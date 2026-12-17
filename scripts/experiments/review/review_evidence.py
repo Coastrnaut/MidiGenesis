@@ -1085,9 +1085,11 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     """Newly silent notes: a candidate note whose trigger the kit does not sound while its matching note in the parent
     (or in O, when given) did sound or was unknown. Notes pair in (onset, key) order when a lane keeps its attack
     count and every onset lies within pair_ticks (timing nudges allowed, decision 128); otherwise the lane is reported
-    unpaired. Lanes absent from the map are not judged. Blocking by default (decision 140): a count above 0 refuses,
-    except notes whose cell an MG-3608 receipt proves audible (`proven`: (track, tick, key) triples).
-    report_only (--silent-report-only) is for diagnostics only."""
+    unpaired. A key the map has not probed is unknown, not silent: outside a lane's probed ranges, or on a lane the map
+    does not list when the key is not one the reference lane already plays. unknown_new counts candidate notes that
+    became unknown from a sounding note. Blocking by default (decision 140): silent_new above 0 refuses with code
+    "silent_new" and unknown_new above 0 with code "needs_probe", except notes whose cell an MG-3608 receipt proves
+    audible (`proven`: (track, tick, key) triples). report_only (--silent-report-only) is for diagnostics only."""
     import score_audit
     lanes = read_keymap(keymap)
     sha = hashlib.sha256(json.dumps(keymap, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -1099,13 +1101,18 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     refs = {"parent": tracks(parent_raw)}
     if original_raw is not None:
         refs["original"] = tracks(original_raw)
-    per_lane, by_ref, unknown, unpaired, first = {}, {r: 0 for r in refs}, 0, [], []
+    per_lane, unknown_lanes, by_ref, unpaired, first = {}, {}, {r: 0 for r in refs}, [], []
     for name, notes in tracks(child_raw).items():
         lane = name if name in lanes else next((k for k in lanes if k.lower() in name.lower().split()), None)
-        if lane is None or not notes:
+        if not notes:
             continue
-        spec = lanes[lane]
-        mine = [key_state(spec, n[2]) for n in notes]
+        spec = lanes.get(lane)
+        if spec is None:   # unmapped lane: a key the reference lane already plays sounds; any other key is unknown
+            lane, played = name, {o[2] for data in refs.values() for o in data.get(name, [])}
+            state = lambda k: "ok" if k in played else "unknown"
+        else:
+            state = lambda k, spec=spec: key_state(spec, k)
+        mine = [state(n[2]) for n in notes]
         hit, unk = set(), set()
         for ref, data in refs.items():
             other = data.get(name, [])
@@ -1113,22 +1120,51 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
                 unpaired.append(dict(lane=lane, track=name, reference=ref))
                 continue
             for i, (n, o) in enumerate(zip(notes, other)):
-                was = key_state(spec, o[2])
-                if mine[i] == "silent" and was != "silent" and (name, n[0], n[2]) not in proven:
+                was = state(o[2])
+                if (name, n[0], n[2]) in proven:
+                    continue
+                if mine[i] == "silent" and was != "silent":
                     hit.add(i)
                     by_ref[ref] += 1
                     if len(first) < 10:
                         first.append(dict(lane=lane, track=name, reference=ref, tick=n[0], key=n[2],
-                                          trigger=n[2] + spec["shift"], was=o[2]))
+                                          trigger=n[2] + (spec["shift"] if spec else 0), was=o[2]))
                 if mine[i] == "unknown" and was == "ok":
                     unk.add(i)
         if hit:
             per_lane[name] = len(hit)
-        unknown += len(unk)
-    total = sum(per_lane.values())
+        if unk:
+            unknown_lanes[name] = len(unk)
+    total, unknown = sum(per_lane.values()), sum(unknown_lanes.values())
+    codes = [c for c, n in (("silent_new", total), ("needs_probe", unknown)) if n]
     return dict(schema=KEYMAP_SCHEMA, keymap_sha256=sha, rule=SILENT_RULE, silent_new=total, lanes=per_lane,
-                by_reference=by_ref, unknown_new=unknown, unpaired=unpaired, first=first, receipts_cleared=len(proven),
-                blocking=not report_only, refused=not report_only and total > 0)
+                by_reference=by_ref, unknown_new=unknown, unknown_lanes=unknown_lanes, unpaired=unpaired, first=first,
+                receipts_cleared=len(proven), blocking=not report_only, codes=codes,
+                refused=not report_only and bool(codes))
+
+
+def step_chain(records, final):
+    """The real parent chain from `final` back to O, from step records {step: {"parent": id-or-None, ...}}; never
+    by step-number order. Returns [O-side first ... final]; refuses a missing parent or a cycle."""
+    chain, seen, cur = [], set(), final
+    while cur is not None and cur in records:
+        require(cur not in seen, "step chain has a cycle at " + cur)
+        seen.add(cur)
+        chain.append(cur)
+        cur = records[cur].get("parent")
+    require(cur is None or cur == "O", "step %s names a parent that has no record: %s" % (chain[-1], cur))
+    return chain[::-1]
+
+
+def silent_by_step(keymap, records, final, read):
+    """Attribute newly silent and unknown notes to the step that made them, each step against its real parent."""
+    rows = []
+    for sid in step_chain(records, final):
+        parent = records[sid].get("parent")
+        u = silent_new(keymap, read(sid), read(parent or "O"), report_only=True)
+        rows.append(dict(step=sid, parent=parent or "O", silent_new=u["silent_new"], unknown_new=u["unknown_new"],
+                         lanes=u["lanes"], unknown_lanes=u["unknown_lanes"]))
+    return rows
 
 
 def term_explanations(before, after, before_raw=None, after_raw=None, floor=1e-9, keymap=None, original_raw=None,
@@ -1199,8 +1235,12 @@ def term_explanations(before, after, before_raw=None, after_raw=None, floor=1e-9
     if keymap is not None and after_raw is not None:
         out["silent"] = silent_new(keymap, after_raw, before_raw, original_raw, silent_report_only, proven=proven)
         out["silent_new"] = out["silent"]["silent_new"]
-        if out["silent"]["refused"]:
-            out["refusals"].append("broken output: %d newly silent notes %s" % (out["silent_new"], out["silent"]["lanes"]))
+        u = out["silent"]
+        if u["refused"] and u["silent_new"]:
+            out["refusals"].append("silent_new: broken output, %d newly silent notes %s" % (u["silent_new"], u["lanes"]))
+        if u["refused"] and u["unknown_new"]:
+            out["refusals"].append("needs_probe: %d notes on keys the kit map has not probed %s"
+                                   % (u["unknown_new"], u["unknown_lanes"]))
     return out
 
 if __name__ == "__main__":

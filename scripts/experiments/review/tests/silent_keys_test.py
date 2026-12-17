@@ -39,7 +39,7 @@ assert u["silent_new"] == 1 and u["lanes"] == {"23 FX hits": 1} and u["first"][0
 assert u["unknown_new"] == 1 and u["by_reference"] == {"parent": 1} and u["blocking"] and u["refused"]
 assert u["rule"].startswith("owner decision 140") and len(u["keymap_sha256"]) == 64
 # An MG-3608 receipt proving the moved cell audible clears it.
-assert ev.silent_new(KEYMAP, child, parent, proven=[("23 FX hits", 0, 28)])["refused"] is False
+assert ev.silent_new(KEYMAP, child, parent, proven=[("23 FX hits", 0, 28), ("09 Pad", 0, 104)])["refused"] is False
 assert ev.silent_new(KEYMAP, child, parent, report_only=True)["refused"] is False
 # A note that was already silent in the parent (pad 50 -> 49, trigger 38 -> 37) is not newly silent.
 assert ev.silent_new(KEYMAP, smf([(0, 60)], [(0, 49)]), smf([(0, 60)], [(0, 50)]))["silent_new"] == 0
@@ -55,7 +55,26 @@ report = {"chart": {"score": .9, "coverage": .65, "terms": {}, "known": {}}, "mi
 e = ev.term_explanations(report, report, parent, child, keymap=KEYMAP, silent_report_only=True)
 assert e["silent_new"] == 1 and not e["refusals"]
 e = ev.term_explanations(report, report, parent, child, keymap=KEYMAP)
-assert e["refusals"] == ["broken output: 1 newly silent notes {'23 FX hits': 1}"]
+assert e["refusals"] == ["silent_new: broken output, 1 newly silent notes {'23 FX hits': 1}",
+                         "needs_probe: 1 notes on keys the kit map has not probed {'09 Pad': 1}"]
+assert ev.silent_new(KEYMAP, child, parent)["codes"] == ["silent_new", "needs_probe"]
+# Unknown alone blocks under its own code; a lane the map does not list is unknown on a key the reference never plays.
+only = ev.silent_new({"schema": "mg.kit.keymap/1", "lanes": {"FX": {"keys": [60]}}}, smf([(0, 60)], [(0, 47)]),
+                     smf([(0, 60)], [(0, 48)]))
+assert only["codes"] == ["needs_probe"] and only["unknown_lanes"] == {"09 Pad": 1} and only["silent_new"] == 0
+# Steps are attributed along the recorded parent chain, never by step number.
+recs = {"t-s003": {"parent": "t-s001"}, "t-s001": {"parent": None}, "t-s002": {"parent": "t-s001"}}
+assert ev.step_chain(recs, "t-s003") == ["t-s001", "t-s003"]
+files = {"O": parent, "t-s001": parent, "t-s003": child, "t-s002": parent}
+rows = ev.silent_by_step(KEYMAP, recs, "t-s003", files.get)
+assert [(r["step"], r["parent"], r["silent_new"]) for r in rows] == [("t-s001", "O", 0), ("t-s003", "t-s001", 1)]
+for broken in ({"a": {"parent": "b"}, "b": {"parent": "a"}}, {"a": {"parent": "zz"}}):
+    try:
+        ev.step_chain(broken, "a")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("broken chain accepted")
 for bad in ({"lanes": {"FX": {"keys": [60]}}}, dict(KEYMAP, lanes={"FX": {"keys": [128]}}),
             dict(KEYMAP, lanes={"Pad": {"ranges": [[72, 40]]}}), dict(KEYMAP, lanes={"Pad": {"range": [[1, 2]]}})):
     try:
