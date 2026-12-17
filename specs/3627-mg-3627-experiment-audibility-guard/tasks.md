@@ -15,8 +15,8 @@ description: "Task list for MG-3627 experiment audibility guard (implemented; ta
 
 ## Phase 1: Setup
 
-- [ ] T001 Register CTest `core.experiment_audibility_guard` (experiment Python `-I -B` running scripts/experiments/review/tests/audibility_guard_test.py, `MG_BIN_DIR` for `mg_evidence`) in tests/cli/CMakeLists.txt
-- [ ] T002 Add "audibility" and "keymap" to the allowed plan keys of `normalized` in scripts/experiments/review/experiment.py
+- [X] T001 Register CTest `core.experiment_audibility_guard` (experiment Python `-I -B` running scripts/experiments/review/tests/audibility_guard_test.py, `MG_BIN_DIR` for `mg_evidence`) in tests/cli/CMakeLists.txt
+- [X] T002 Add "audibility" and "keymap" to the allowed plan keys of `normalized` in scripts/experiments/review/experiment.py
 
 ## Phase 2: Foundational
 
@@ -24,15 +24,15 @@ description: "Task list for MG-3627 experiment audibility guard (implemented; ta
 
 ## Phase 3: User Story 1 - No new low velocity, no receipt needed (P1)
 
-- [ ] T004 [US1] Return {outcome "ok", new_low_notes 0, receipts_needed 0} from `audibility_guard` when there are no low notes, in scripts/experiments/review/experiment.py
-- [ ] T005 [US1] Test a raise-only child in scripts/experiments/review/tests/audibility_guard_test.py
+- [X] T004 [US1] Return {outcome "ok", new_low_notes 0, receipts_needed 0} from `audibility_guard` when there are no low notes, in scripts/experiments/review/experiment.py
+- [X] T005 [US1] Test a raise-only child in scripts/experiments/review/tests/audibility_guard_test.py
 
 ## Phase 4: User Story 2 - A low cell without a passing receipt is refused, named (P1)
 
-- [ ] T006 [US2] Refuse without a binding (reason "no audibility receipts bound", every note listed with status refused, reason "no receipt for this cell") in `audibility_guard`, scripts/experiments/review/experiment.py
-- [ ] T007 [US2] Call `midigenesis_studio_core studio audibility check CHILD --parent PARENT --setup SETUP --receipts DIR --json` (timeout 120 s, no stdin) and return outcome, new_low_notes, proven, refused and the non-proven notes with cell_id and reason, in scripts/experiments/review/experiment.py
-- [ ] T008 [US2] Keep only rows whose audibility outcome is "ok" in the shortlist and recommend the first of them in `run`, scripts/experiments/review/experiment.py
-- [ ] T009 [US2] Test the low note fields, the unbound refusal and the stubbed check verdicts (no receipt, failing receipt, proven) with cell ids, in scripts/experiments/review/tests/audibility_guard_test.py
+- [X] T006 [US2] Refuse without a binding (reason "no audibility receipts bound", every note listed with status refused, reason "no receipt for this cell") in `audibility_guard`, scripts/experiments/review/experiment.py
+- [X] T007 [US2] Call `midigenesis_studio_core studio audibility check CHILD --parent PARENT --setup SETUP --receipts DIR --json` (timeout 120 s, no stdin) and return outcome, new_low_notes, proven, refused and the non-proven notes with cell_id and reason, in scripts/experiments/review/experiment.py
+- [X] T008 [US2] Keep only rows whose audibility outcome is "ok" in the shortlist and recommend the first of them in `run`, scripts/experiments/review/experiment.py
+- [X] T009 [US2] Test the low note fields, the unbound refusal and the stubbed check verdicts (no receipt, failing receipt, proven) with cell ids, in scripts/experiments/review/tests/audibility_guard_test.py
 
 ## Phase 5: User Story 3 - Receipts are bound safely (P1)
 
@@ -41,14 +41,14 @@ description: "Task list for MG-3627 experiment audibility guard (implemented; ta
 
 ## Phase 6: User Story 4 - Kit key map (decision 140) (P2)
 
-- [ ] T012 [US4] Implement `keymap_report(spec, parent, child, original, base, title, audibility, remote)` (pinned path and sha256, optional report_only; receipts folder and setup from `audibility` for local runs) over review_evidence.silent_with_receipts in scripts/experiments/review/experiment.py
-- [ ] T013 [US4] In `run`, record `silent` and `silent_new` for each shortlisted row and turn a refused key-map report into audibility outcome "refused" with reason "decision 140: <code> <count>" in scripts/experiments/review/experiment.py
-- [ ] T014 [US4] Test silent_new refusal, report_only and an unchanged pair in scripts/experiments/review/tests/audibility_guard_test.py
+- [X] T012 [US4] Implement `keymap_report(spec, parent, child, original, base, title, audibility, remote)` (pinned path and sha256, optional report_only; receipts folder and setup from `audibility` for local runs) over review_evidence.silent_with_receipts in scripts/experiments/review/experiment.py
+- [X] T013 [US4] In `run`, record `silent` and `silent_new` for each shortlisted row and turn a refused key-map report into audibility outcome "refused" with reason "decision 140: <code> <count>" in scripts/experiments/review/experiment.py
+- [X] T014 [US4] Test silent_new refusal, report_only and an unchanged pair in scripts/experiments/review/tests/audibility_guard_test.py
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T015 [P] Document the audibility binding and the guard in the experiment section of docs/cli/README.md
-- [ ] T016 Confirm the guard never changes scores, eligibility, ranking or the 0.90 gate, and never renders audio or starts REAPER, in scripts/experiments/review/experiment.py
+- [X] T015 [P] Document the audibility binding and the guard in the experiment section of docs/cli/README.md
+- [X] T016 Confirm the guard never changes scores, eligibility, ranking or the 0.90 gate, and never renders audio or starts REAPER, in scripts/experiments/review/experiment.py
 - [ ] T017 Run `core.experiment_audibility_guard` in the Release suite per quickstart.md
 
 ## Dependencies
@@ -62,3 +62,10 @@ description: "Task list for MG-3627 experiment audibility guard (implemented; ta
 ## Implementation Strategy
 
 MVP: US1 + US2 + US3 (the ledger acceptance with safe bindings); then the decision 140 key map (US4).
+
+## Verification (speckit-implement, 2026-12-17)
+
+Checked against main 2a88e4b76 (code unchanged since gate 20261217T051341Z, where `core.experiment_audibility_guard` passed).
+T003 is open: with two parent tracks of the same name the later track's minimum replaces the earlier one instead of
+taking the lower. T010 and T011 are open: when the check run fails, the refusal does not list the low notes. T017 waits
+for the local Release run after those fixes.
