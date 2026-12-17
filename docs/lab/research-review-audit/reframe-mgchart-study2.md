@@ -897,3 +897,13 @@ v2 (range-aware role, per-lane velocity span) is computed on all 200 beside it, 
 position for the paper: v2 is designed after seeing v1's failures, so any v1-v2 comparison is exploratory; v2's
 definition and weights must be frozen and hashed before it is computed on the 200, must not be tuned on the blind-pair
 answers, and every result is reported under both versions with the version named (decision 146).
+
+**Ceiling assumptions against measured values (Codex's round 2 question; C:/GIT/MidiGenesis-tmp/research-r/ceiling/).**
+No title, of the 80 modelled above 90 or the 120 short, has every ceiling term reproduced (gap at most 0.001 points) on
+a measured step or O; 25 of the 80 and 102 of the 120 have no measured step at all. With each term at its best measured
+value, even mixed across steps, 38 of the 80 stay above 90 (an optimistic bound) and none of the 120. The weakest
+assumption is rhythm: meter plus twice syncopation at 1.8 is reached on 2 of 55 measured titles. Decision 147 breaks the
+role search's assumption for 180 of 200 titles (it moves some lane more than 7 semitones), including 099 (CLAV -33) and
+194 (ORGAN +43, GTL -24), neither of which has any measurement. Holding FX off-key duration at O lowers 52 ceilings by a
+median 0.052 points and moves 017, 019, 075 and 118 to 90 or below. Lead onset count N did not change on any valid step
+of the 67 titles with step MIDIs (observed, not proved invariant).
