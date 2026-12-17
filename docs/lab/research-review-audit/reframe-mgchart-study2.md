@@ -995,3 +995,6 @@ with the owner's standing wish to hear of every crossing. Music did not start th
 route before any scoring. The draw is kept but no longer clean: Music's title agents are now working several drawn
 titles (for example 015 017 037 055 059 108 114 153 155 175), so a restart needs a fresh draw excluding titles Music has
 touched, under a dated amendment.
+**R8 on hold (owner, research session, 2026-12-17: "Keep R8 on hold").** Nothing was scored. A restart needs the owner's
+word, a fresh draw that excludes titles Music has touched, and a dated amendment settling which file defines the HD1
+check (likely f19/hd153/hd153.py).
