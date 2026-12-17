@@ -38,6 +38,11 @@ with tempfile.TemporaryDirectory() as tmp:
     assert fast["proposed"] == 50 and fast["scored"] == 50 and fast["primary_complete"], fast["scored"]
     assert all(d["e1"]["term"] == "melody.interval_entropy" for d in fast["decisions"])
     assert set(fast["shortlist"]) == {d["index"] for d in fast["decisions"] if d["status"] == "dual gain"}
+    # MG-3647 coverage on the batch path: one record per setting, from chart-morph's event changes.
+    rc = fast["coverage"]["receipt"]
+    setting_records = [r for r in rc["records"] if r["id"].startswith("setting-")]
+    assert len(setting_records) == fast["proposed"] and rc["requests"]["tested"] >= 1, rc["requests"]
+    assert "BASS" in rc["changed_lanes"] and fast["coverage"]["summary"].startswith("COVERAGE"), rc["changed_lanes"]
     emitted = json.loads((tmp/"edits.json").read_text(encoding="utf-8"))
     assert fast["emitted_edits"]["count"] == len(emitted) == 50 and fast["emitted_edits"]["sha256"] == sha(
         (tmp/"edits.json").read_bytes())
@@ -55,6 +60,12 @@ with tempfile.TemporaryDirectory() as tmp:
     # The full review of the same settings: same exports, same CHART and MIDI scores; its output gains only the
     # emitted_edits field (backward compatible).
     full, full_s = trial("--seconds", "600", "--emit-edits", str(tmp/"full.json"), "--emit-charts", str(tmp/"fullcharts"))
+    # The batch path's per-setting coverage agrees with the full review's on what was requested and tested.
+    full_rec = {r["id"]: r for r in full["coverage"]["receipt"]["records"]}
+    for r in setting_records:
+        f = full_rec[r["id"]]
+        assert r["outcome"] == f["outcome"] and [(c["lane"], c["field"], c["requested"], c["changed"]) for c in r["counts"]] == \
+            [(c["lane"], c["field"], c["requested"], c["changed"]) for c in f["counts"]], (r, f)
     assert full["complete"] and "scoring" not in full and full["emitted_edits"]["count"] == full["scored"]
     by = {d["index"]: d for d in full["decisions"]}
     for d in fast["decisions"]:
