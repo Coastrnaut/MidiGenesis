@@ -75,7 +75,7 @@ alone. Moved so far: the patch-profile check (`midigenesis chart-patch-profile`,
 which `chart_review.py` now calls; contract in specs/3618-mg-3618-mgchart-consolidate-core-and-python/. Hashing and sorted
 JSON (`review_evidence.fingerprint`, `file_hash`, `bytes_hash`, `canonical`) run in one `mg_evidence review-serve`
 process per Python process (tools/evidence/review_serve.cpp), so every module that hashes or writes JSON also needs
-`mg_evidence` from `MG_BIN_DIR`, the `--bin-dir` folder or its own folder (`mg_offline_experiment` builds it); this keeps
+`mg_evidence` from `MG_BIN_DIR`, the `--bin-dir` folder or its own folder (the default build places it beside the CLI); this keeps
 the package within `governance.r7_thin_wrappers`. The old
 `scripts/*.py` paths have no shims: `governance.r6_no_python_tooling` allows Python only under `scripts/experiments/`.
 

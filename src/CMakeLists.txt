@@ -137,10 +137,12 @@ if(MG_EXPERIMENT_PYTHON)
     list(TRANSFORM _experiment_files PREPEND "${PROJECT_SOURCE_DIR}/scripts/experiments/review/")
     file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/experiment-python.txt"
         CONTENT "${MG_EXPERIMENT_PYTHON}\n")
+    # The review package also needs mg_evidence (MG-3618), which the default build places in the same folder; a product
+    # target never depends on a tools/ target (build.incremental_graph G1), so it is not listed here.
     add_custom_target(mg_offline_experiment
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${_experiment_files}
             "${CMAKE_CURRENT_BINARY_DIR}/experiment-python.txt" "$<TARGET_FILE_DIR:midigenesis>"
-        DEPENDS midigenesis midigenesis_mcp midigenesis_studio_core mg_evidence
+        DEPENDS midigenesis midigenesis_mcp midigenesis_studio_core
         VERBATIM)
 endif()
 

@@ -681,7 +681,7 @@ CatalogInfo probeCellsCatalog() {
         "cells": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: where the cell list is written"},
         "overwrite": {"type": "boolean", "description": "replace an existing --cells file"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "cells", "probes"], "properties": {
-        "outcome": {"type": "string", "enum": ["listed"]}, "cells": {"type": "integer", "minimum": 1}, "probes": {"type": "array"}, "written": {"type": "object"}}})json");
+        "outcome": {"type": "string", "enum": ["listed"]}, "cells": {"type": "integer", "minimum": 1}, "probes": {"type": "array", "items": {"type": "object"}}, "written": {"type": "object"}}})json");
     c.outcomes = {"listed"};
     c.sideEffect = "read";
     c.baseRevision = "none";
@@ -717,7 +717,7 @@ CatalogInfo receiptCatalog() {
         "script": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the probe Lua that rendered, for measurements naming no render.script_path; the tool hashes it into pins.probe_script_sha256 and a script other than this build's audibility_probe.lua makes the cell unavailable"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "pass", "fail", "unavailable", "created", "rule", "receipts"], "properties": {
         "outcome": {"type": "string", "enum": ["receipted"]}, "pass": {"type": "integer", "minimum": 0}, "fail": {"type": "integer", "minimum": 0},
-        "unavailable": {"type": "integer", "minimum": 0}, "created": {"type": "integer", "minimum": 0}, "rule": {"type": "object"}, "receipts": {"type": "array"}}})json");
+        "unavailable": {"type": "integer", "minimum": 0}, "created": {"type": "integer", "minimum": 0}, "rule": {"type": "object"}, "receipts": {"type": "array", "items": {"type": "object"}}}})json");
     c.outcomes = {"receipted"};
     c.sideEffect = "read";
     c.baseRevision = "none";
@@ -738,7 +738,7 @@ CatalogInfo checkCatalog() {
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "new_low_notes", "proven", "refused", "cells", "invalid_receipts", "notes"], "properties": {
         "outcome": {"type": "string", "enum": ["ok", "refused"]}, "new_low_notes": {"type": "integer", "minimum": 0}, "proven": {"type": "integer", "minimum": 0},
         "refused": {"type": "integer", "minimum": 0}, "cells": {"type": "integer", "minimum": 0}, "invalid_receipts": {"type": "integer", "minimum": 0},
-        "notes": {"type": "array"}, "keys": {"type": "array"}, "written": {"type": "object"}}})json");
+        "notes": {"type": "array", "items": {"type": "object"}}, "keys": {"type": "array", "items": {"type": "object"}}, "written": {"type": "object"}}})json");
     c.outcomes = {"ok", "refused"};
     c.sideEffect = "read";
     c.baseRevision = "none";

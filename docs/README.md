@@ -382,6 +382,18 @@ The research readiness verdict that the last evidence line of the experiments ha
 
 Evidence build record: the record of which build produced a piece of evidence, with its commit and binary digests.
 
+### CHART
+
+The composite score computed from an MG Chart file itself (as opposed to the MIDI score computed from its exported MIDI), as reported by `midigenesis suggest`.
+
+### QUIET
+
+A marker file in the build-token folder: while it exists, no gate, build or test run starts on the machine.
+
+### PCM
+
+Pulse-code modulation: plain sampled audio, as stored in a WAV file.
+
 ### gate
 
 A full build and test run on one pinned commit whose logs are recorded as evidence before features are marked passed.
