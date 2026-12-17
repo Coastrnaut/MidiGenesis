@@ -378,8 +378,10 @@ int controllerSection(const fs::path& root) {
         CHECK(credit(ws, v).error().code == "experiment.no_credit");
         v.verdict = "strict_pass";
         v.pair.midi = hx("mid-tie");
+        v.rulesStamp = kRulesStamp;
         CHECK(credit(ws, v).error().code == "experiment.no_credit");
         v.pair.midi = hx("mid-win");
+        v.rulesStamp.clear();
         CHECK(credit(ws, v).error().code == "experiment.rules_stamp");  // decision 147: no stamp, no credit
         v.rulesStamp = kRulesStamp;
         CHECK(r.value().result["rules_stamp"].asString() == kRulesStamp);

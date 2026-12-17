@@ -151,6 +151,9 @@ int editSizeNeutral(const fs::path& root) {
     if (std::abs(ppc - 100.0 * tot["chart_points"].asDouble() / 30.0) > 1e-9) return 9;
     xa.mutObject().erase("edit_size");
     xb.mutObject().erase("edit_size");
+    // Wall, CPU and first-eligible times are measured per process and differ between any two runs.
+    xa.mutObject().erase("resources");
+    xb.mutObject().erase("resources");
     if (!(xa == xb)) return 10;
     return 0;
 }
