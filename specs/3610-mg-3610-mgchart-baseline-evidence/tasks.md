@@ -85,4 +85,11 @@ and F14.
 
 ## Phase 8: Convergence
 
-- [ ] T016 Run the join twice on the current inputs in two scratch copies, show cohort.csv, checks.json and rpp31.json byte-identical between them (determinism), and record the checkpoint 03 folder drift since F03 as a baseline correction in this file per T006 / FR-009 (partial)
+- [X] T016 Run the join twice on the current inputs in two scratch copies, show cohort.csv, checks.json and rpp31.json byte-identical between them (determinism), and record the checkpoint 03 folder drift since F03 as a baseline correction in this file per T006 / FR-009 (partial)
+
+T016 result (2026-12-17): two replays on the current inputs are byte-identical (cohort.csv sha256 2b8840d5…,
+checks.json d7a0add1…, rpp31.json identical), so the join is deterministic. Against the F03 records they differ only in
+the checkpoint 03 columns: the private checkpoint 03 render folder now holds 3 different V3 titles and the checkpoint 03
+project folder yields no project for the 7 F03 titles. Baseline correction: the F03 records
+(quickstart.md digests) remain the reference for the 2026-12-16 checkpoint 03 state; the handoff inputs themselves are
+unchanged (0 mismatches). T006 stays unticked as written, because the 12-16 state cannot be replayed.
