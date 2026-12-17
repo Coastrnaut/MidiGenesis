@@ -122,6 +122,8 @@ status is COMPLETE.
   only their count is recorded for the lead.
 - A whole-lane replace request has no per-field request; its requested count is recorded under the field `replace`.
 - Duplicate requests (experiment aliases) are recorded once, under the request that ran.
+- An experiment choice skipped by its round condition or a fixed timing ceiling is listed as `no-op` with the reason
+  prefixed `skipped: `.
 - A run that stops early (budget, cancel) still writes a receipt; pending requests are listed as `pending` and the arm is
   INCOMPLETE.
 - If the expected lanes cannot be read (export or extract fails), the lane is listed as `unknown` with the error and the
@@ -187,7 +189,7 @@ status is COMPLETE.
 - **SC-003**: A single-lane run on a parent with more than one eligible lane reads INCOMPLETE, and a merged set covering
   every eligible lane reads COMPLETE, in the automated test.
 - **SC-004**: Existing Morph and experiment results keep every existing field value unchanged for the same inputs (only
-  the `coverage` field is added).
+  the `coverage` field is added, plus `actual_changes` on each scored experiment decision row).
 
 ## Assumptions
 
