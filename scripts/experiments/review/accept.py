@@ -48,7 +48,9 @@ candidates. Every candidate gets the guard sections above against O (parent = O,
 (pass, fail, report_only, pending, not_measured) and refused_by (the first "fail" in GUARD_ORDER); the candidates to
 score go to one `midigenesis suggest --score-batch` start, which gives scores, v1 terms, chart_v2 and the E1 delta.
 With --guard-first a refused candidate is not scored. Prints mg.accept.batch/1; exit 0 when the batch ran, 3 when it
-stopped (verdict error), 2 for a usage error. Chain, span and gain checks stay in single acceptance.
+stopped (verdict error), 2 for a usage error. Each scored candidate also carries `strict` (decision 146): the verdict
+and causes this script gives the contract {final: the candidate, parent: O, original: O, no chain} with the same
+switches, from the same verdict() code. Every pinned row carries `category` (decision 181).
 """
 import argparse
 from datetime import datetime
