@@ -10,31 +10,31 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all entry fields of the description enumerated? [Completeness, Spec §FR-2]
-- [ ] CHK002 Is every kind of breaking change enumerated, with additions declared non-breaking? [Completeness, Spec §FR-4]
-- [ ] CHK003 Are the existing readers that must keep working named? [Completeness, Spec §Scenario 3, §FR-6]
-- [ ] CHK004 Is the requirement that the CLI and MCP references describe the new version stated? [Gap, ledger acceptance]
+- [x] CHK001 Are all entry fields of the description enumerated? [Completeness, Spec §FR-2]
+- [x] CHK002 Is every kind of breaking change enumerated, with additions declared non-breaking? [Completeness, Spec §FR-4]
+- [x] CHK003 Are the existing readers that must keep working named? [Completeness, Spec §Scenario 3, §FR-6]
+- [x] CHK004 Is the requirement that the CLI and MCP references describe the new version stated? [Gap, ledger acceptance]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the unknown-field policy and the refusal rule for another schema name or major version stated? [Clarity, Spec §FR-3]
-- [ ] CHK006 Is a valid migration row defined (id, optional parameter, kind, non-empty reason)? [Clarity, Spec §FR-4]
-- [ ] CHK007 Is "two clean builds produce identical metadata" (programme F10) expressed in a way that can be checked? [Ambiguity, Spec §SC-1]
+- [x] CHK005 Is the unknown-field policy and the refusal rule for another schema name or major version stated? [Clarity, Spec §FR-3]
+- [x] CHK006 Is a valid migration row defined (id, optional parameter, kind, non-empty reason)? [Clarity, Spec §FR-4]
+- [x] CHK007 Is "two clean builds produce identical metadata" (programme F10) expressed in a way that can be checked? [Ambiguity, Spec §SC-1]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the unit rule consistent between FR-5 and the Assumptions (one unit per name unless overridden)? [Consistency]
-- [ ] CHK009 Are the planted cases of SC-2 consistent with the breaking-change kinds of FR-4? [Consistency]
+- [x] CHK008 Is the unit rule consistent between FR-5 and the Assumptions (one unit per name unless overridden)? [Consistency]
+- [x] CHK009 Are the planted cases of SC-2 consistent with the breaking-change kinds of FR-4? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Does every functional requirement, including the CLI view of FR-6, have a measurable success criterion? [Measurability, Spec §FR-6]
-- [ ] CHK011 Is a time bound stated for the metadata checks? [Gap, Non-Functional]
+- [x] CHK010 Does every functional requirement, including the CLI view of FR-6, have a measurable success criterion? [Measurability, Spec §FR-6]
+- [x] CHK011 Is a time bound stated for the metadata checks? [Gap, Non-Functional]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Are disabled registrations and duplicate identities covered? [Edge Case, Spec §FR-2, §SC-2]
-- [ ] CHK013 Is the behaviour for a migration without a reason specified? [Edge Case, Spec §FR-4, §SC-2]
+- [x] CHK012 Are disabled registrations and duplicate identities covered? [Edge Case, Spec §FR-2, §SC-2]
+- [x] CHK013 Is the behaviour for a migration without a reason specified? [Edge Case, Spec §FR-4, §SC-2]
 
 ## Notes
 
