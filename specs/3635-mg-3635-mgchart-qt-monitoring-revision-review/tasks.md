@@ -43,7 +43,7 @@ description: "Task list for MG-3635 MGChart Qt monitoring and revision review (b
 
 ## Phase 7: Polish
 
-- [ ] T016 Share runStatus/cancelRun with the CLI (`midigenesis experiment status|cancel`) and keep the read model in src/workspace (Qt-free; guarded by the mg_core link closure check and governance.qt_free_core)
+- [ ] T016 Keep the panel offline and confined to the named folder (FR-012: no network module linked or used by the panel and read model); share runStatus/cancelRun with the CLI (`midigenesis experiment status|cancel`) and keep the read model in src/workspace (Qt-free; guarded by the mg_core link closure check and governance.qt_free_core)
 - [ ] T017 Record the passing run of `test_experiment_monitor` in the product gate (gate 20261217T051341Z test-release.log) and, after T007/T008/T015, a targeted run of the test
 
 ## Dependencies
