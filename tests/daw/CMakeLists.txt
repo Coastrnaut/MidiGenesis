@@ -57,3 +57,8 @@ add_test(NAME daw.reaper_template_config COMMAND "${CMAKE_COMMAND}"
     "-DOWNER_DIR=${CMAKE_CURRENT_SOURCE_DIR}/../cmake/owner" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_reaper_template_config"
     -P "${MG_DAW_TESTS}/ReaperTemplateConfig.cmake")
 set_tests_properties(daw.reaper_template_config PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "reaper_template_config: OK")
+
+# MG-1156: the REAPER import script never waits on REAPER inside one step (static check with planted busy waits).
+add_test(NAME daw.reaper_script_loops COMMAND "${CMAKE_COMMAND}"
+    "-DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/../tools/daw/reaper_import_check.lua" -P "${MG_DAW_TESTS}/ReaperScriptLoops.cmake")
+set_tests_properties(daw.reaper_script_loops PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "reaper_script_loops: OK")

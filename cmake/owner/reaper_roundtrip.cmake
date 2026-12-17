@@ -1,7 +1,7 @@
 # MG-1090 T011 (programme item F27): one scripted REAPER edit roundtrip, no person involved.
 #
 #   cmake -DREAPER=<reaper.exe> -DTEMPLATE_CONFIG=<working REAPER config folder> -DINPUT=<song .mid> -DOUT_DIR=<new dir>
-#         -DDELTA=<mg_oracle_daw_delta.exe> [-DIMPORT_METHOD=open|insert]
+#         -DDELTA=<mg_oracle_daw_delta.exe> [-DIMPORT_METHOD=auto|open|insert]
 #         [-DMIDIIMPORT=<value>] [-DTIMEOUT=300] [-DFIRST_TIMEOUT=180] [-DDRY_RUN=ON] -P cmake/owner/reaper_roundtrip.cmake
 #
 # Steps, each REAPER run in its own instance (-newinst) on OUT_DIR/config, a copy of TEMPLATE_CONFIG made by
@@ -26,7 +26,7 @@ if(NOT DEFINED TIMEOUT OR TIMEOUT STREQUAL "")
     set(TIMEOUT 300)
 endif()
 if(NOT DEFINED IMPORT_METHOD OR IMPORT_METHOD STREQUAL "")
-    set(IMPORT_METHOD "open")  # File > Open of the MIDI file as a project: no MIDI File Import question (see reaper_sandbox)
+    set(IMPORT_METHOD "auto")  # per file: Insert > Media for one track, File > Open for multitrack (see reaper_sandbox)
 endif()
 if(NOT DEFINED FIRST_TIMEOUT OR FIRST_TIMEOUT STREQUAL "")
     set(FIRST_TIMEOUT 180)
