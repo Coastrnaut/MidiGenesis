@@ -7,7 +7,11 @@
 A read-only report for one title: from O, the current chart and supplied witnesses (each with an optional accept.py
 verdict) it gives, per weighted CHART v1 term, the current value, the best guard-passing witness value and the points
 still needed for 90; where the missing points sit (lanes, lane pairs, bars, measured as slices of the current chart);
-and the title status (feasible, infeasible with the blocking guard, or no witness). Core logic in mg_core; the studio
+and the title status (`passing_witness`, `no_passing_witness` or `no_witness`, always heuristic; `proven_bound: none`).
+Revision 2 (Codex round 6): twelve guards per witness with their numbers (RG7 envelope and median slack, decision-154
+values, signed E1 slack with the MG-3640 `e1` block, 140/141 receipts, `terms_equal_O`, stamp and rule hashes, the
+acceptance verdict), the first unresolved guard, gaps and gains of the best single passing witness, conditional ceilings
+with their assumptions, the decision-171 population, and the triage-only label. The mixed bound is removed. Core logic in mg_core; the studio
 command `chart headroom` and the MCP tool `chart.headroom` return the same object.
 
 ## Technical Context
@@ -20,7 +24,7 @@ unknown rules, `chart_v2`), `computeMetrics`, `compositeScore`, `weightProfileFo
 planted dev fixtures built from tests/fixtures/chart (funk-002, industrial-035).
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds unaffected (no platform code).
 **Project Type**: library + CLI (`studio chart headroom`) + MCP tool (`chart.headroom`).
-**Performance Goals**: one title with eight witnesses under 10 s (SC-006); slices are computed once per lane, pair and
+**Performance Goals**: one title with eight witnesses under 30 s (SC-006); slices are computed once per lane, pair and
 bar of the current chart only.
 **Constraints**: input caps as chart analyze (262,144 bytes per chart, 50,000 notes, 512 sections); at most 32 witnesses;
 `std::stable_sort` only; no I/O in the core.
@@ -32,8 +36,9 @@ bar of the current chart only.
   same inputs give the same bytes (pinned). PASS.
 - III Safe optional integrations: the MCP tool is read-only (`mgl.read`), texts inline, no paths. PASS.
 - V Proportionate verification: one focused test program, cases for each AC; regenerated catalogues. PASS.
-- VI Honest quality: the mixed bound is labelled a bound, not a reproduced score; slices are labelled diagnostics; an
-  unproven guard is `unknown`, never `pass`. PASS.
+- VI Honest quality: no score combines different witnesses; the status is labelled heuristic and never retires an id;
+  ceilings are conditional with their assumptions; no proven bound is claimed; slices are labelled diagnostics; an
+  unproven guard (missing receipt, pending verdict, old stamp) is `unknown`, never `pass`; `use` says triage only. PASS.
 - VII Privacy: fixtures are the committed dev charts with planted edits; nothing from MidiGenesis-tmp or -out is read
   or committed; holdout paths refused by the command. PASS.
 - Workflow: full Spec Kit, MG id, checklists ticked before implement. PASS.
@@ -79,6 +84,12 @@ pipeline so the report's term values are exactly chart analyze's.
   `melody.interval_entropy` values from the same analysis.
 - Slices of the current chart: lane = all other lanes emptied; pair = two pitched lanes kept; bar = `sectionCut` of one
   bar. Each slice runs `chartTerms` once with the whole chart's key; all terms read from that one result.
+- Witness guards (fixed order RG7, HD1, pcset30, bass_line, legato, held_ratio, E1, silent_140, length_141,
+  terms_equal_O, stamp, acceptance): the verdict-read guards carry their per-lane numbers (FR-018, FR-019); E1, the
+  population and `terms_equal_O` are computed from the charts; the verdict's `e1` and `lane_counts` blocks are carried.
+- Population: notes per lane matched by (onset tick, key) as multisets; added/removed = unmatched counts; lead moving
+  intervals = non-zero steps of the lead's highest key per onset, from the lead lane the analysis measured.
+- `ceil_frozen5`: frozen terms at the current score, every other known weighted term at 1, over the current known weight.
 - Ranking: missing amount = (1 - slice score) x slice notes, stable order by lane index or bar number on ties.
 
 ## Complexity Tracking
