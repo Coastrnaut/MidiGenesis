@@ -17,6 +17,7 @@
 //                   sixteenth positions): prints the fields each changes (MG-3645 AC-4).
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <map>
 #include <set>
@@ -81,6 +82,40 @@ int compare(const std::string& tag, const Context& ctx, const std::vector<Note>&
             ++changed;
             if (!inKey(ctx, b[i].pitch)) fail(tag + ": pitch " + std::to_string(b[i].pitch) + " out of key");
         }
+    }
+    for (std::size_t i = 0; i < b.size(); ++i)
+        for (std::size_t j = 0; j < b.size(); ++j)
+            if (i != j && b[i].pitch == b[j].pitch && b[i].start <= b[j].start && b[j].start < b[i].end() && (b[i].start < b[j].start || i < j)) {
+                fail(tag + ": same-pitch overlap at tick " + std::to_string(b[j].start));
+                return -1;
+            }
+    return changed;
+}
+
+int compareGroups(const std::string& tag, const Context& ctx, const std::vector<Note>& a, const std::vector<Note>& b) {
+    if (a.size() != b.size()) { fail(tag + ": note count changed"); return -1; }
+    std::map<Tick, std::vector<const Note*>> ga, gb;
+    for (const auto& n : a) ga[n.start].push_back(&n);
+    for (const auto& n : b) gb[n.start].push_back(&n);
+    int changed = 0;
+    for (const auto& [t, xs] : ga) {
+        const auto it = gb.find(t);
+        if (it == gb.end() || it->second.size() != xs.size()) { fail(tag + ": onsets changed at tick " + std::to_string(t)); return -1; }
+        std::vector<int> va, vb, pa, pb;
+        std::vector<Tick> da, db;
+        for (auto* n : xs) { va.push_back(n->velocity); da.push_back(n->duration); pa.push_back(n->pitch); }
+        for (auto* n : it->second) {
+            vb.push_back(n->velocity); db.push_back(n->duration); pb.push_back(n->pitch);
+            if (!inKey(ctx, n->pitch) && std::find(pa.begin(), pa.end(), n->pitch) == pa.end())
+                fail(tag + ": pitch " + std::to_string(n->pitch) + " out of key at tick " + std::to_string(t));
+        }
+        for (auto* v : {&va, &vb, &pa, &pb}) std::stable_sort(v->begin(), v->end());
+        std::stable_sort(da.begin(), da.end());
+        std::stable_sort(db.begin(), db.end());
+        if (va != vb) { fail(tag + ": velocities changed at tick " + std::to_string(t)); return -1; }
+        for (std::size_t i = 0; i < da.size(); ++i)
+            if (db[i] > da[i] || db[i] < 1) { fail(tag + ": duration grew at tick " + std::to_string(t)); return -1; }
+        for (std::size_t i = 0; i < pa.size(); ++i) changed += pa[i] != pb[i];
     }
     for (std::size_t i = 0; i < b.size(); ++i)
         for (std::size_t j = 0; j < b.size(); ++j)
@@ -168,7 +203,7 @@ int caseChartMorph(const std::string& dir) {
     int accepted = 0, refused = 0;
     for (const auto& [lane, section] : {std::pair{std::string("CLAV"), 2}, std::pair{std::string("ORGAN"), 3}}) {
         Json query = JsonObject{{"source", source.value()}, {"dialect", "funk"}, {"lane", lane}, {"section", section}, {"boundary_policy", "preserve"}};
-        auto part = extractChart(query);
+        auto part = chart::extractChart(query);
         if (!part) { fail(lane + ": extract " + part.error().message); continue; }
         auto request = part.value()["request"];
         request["source"] = source.value();
@@ -177,9 +212,10 @@ int caseChartMorph(const std::string& dir) {
             auto morph = request;
             morph["morph"] = JsonObject{{"strategy", id}, {"seed", 1}};
             const std::string tag = lane + " " + id;
-            auto r = morphChart(morph);
+            auto r = chart::morphChart(morph);
             if (!r) {
                 if (r.error().code != "edit.repitch") fail(tag + ": refused " + r.error().code + " " + r.error().message);
+                else std::printf("%s: refused %s\n", tag.c_str(), r.error().message.c_str());
                 ++refused;
                 if (mustChange(id)) fail(tag + ": must be accepted");
                 continue;
@@ -187,11 +223,12 @@ int caseChartMorph(const std::string& dir) {
             ++accepted;
             auto again = query;
             again["source"] = r.value()["source"];
-            auto after = extractChart(again);
+            auto after = chart::extractChart(again);
             if (!after) { fail(tag + ": re-extract " + after.error().message); continue; }
             auto out = notesOf(after.value()["request"]);
-            // Trims are reported; compare() accepts shortened durations only.
-            const int changed = compare(tag, key, before, out);
+            // The chart lists simultaneous notes by pitch, so compare per onset: the same count and velocities,
+            // durations only shortened (reported trims), pitches in key, no same-pitch overlap.
+            const int changed = compareGroups(tag, key, before, out);
             int trims = static_cast<int>(r.value()["repitch_trims"].size());
             if (changed == 0 && mustChange(id)) fail(tag + ": no pitch changed");
             if (mustChange(id)) std::printf("%s: %d pitches changed, %d trims\n", tag.c_str(), changed, trims);
@@ -206,7 +243,7 @@ int casePolicyNoop(const std::string& dir) {
     const auto source = readText(dir + "/funk-002.mgchart");
     if (!source) { fail("fixture unreadable"); return 1; }
     Json query = JsonObject{{"source", source.value()}, {"dialect", "funk"}, {"lane", "BASS"}, {"section", 3}, {"boundary_policy", "preserve"}};
-    auto part = extractChart(query);
+    auto part = chart::extractChart(query);
     if (!part) { fail("extract " + part.error().message); return 1; }
     auto request = part.value()["request"];
     request["source"] = source.value();
@@ -214,7 +251,7 @@ int casePolicyNoop(const std::string& dir) {
     auto readBack = [&](const Json& result) {
         auto again = query;
         again["source"] = result["source"];
-        auto after = extractChart(again);
+        auto after = chart::extractChart(again);
         return after ? after.value()["request"]["notes"] : Json();
     };
     // Policy-only transpose, without a strategy and with strength 0 next to a strategy.
@@ -226,8 +263,8 @@ int casePolicyNoop(const std::string& dir) {
             m["morph"]["seed"] = 1;
             m["morph"]["strength"] = 0;
         }
-        auto r = morphChart(m);
-        auto r2 = morphChart(m);
+        auto r = chart::morphChart(m);
+        auto r2 = chart::morphChart(m);
         const std::string tag = variant ? "strength 0" : "policy only";
         if (!r) { fail(tag + ": refused " + r.error().code + " " + r.error().message); continue; }
         if (!r2 || r2.value().dump() != r.value().dump()) fail(tag + ": not repeatable");
@@ -246,8 +283,8 @@ int casePolicyNoop(const std::string& dir) {
     // No-op reports.
     {
         auto m = request;
-        m["morph"] = JsonObject{{"input_policy", JsonObject{{"silence", JsonArray{JsonArray{0, 1}}}}}};
-        auto r = morphChart(m);
+        m["morph"] = JsonObject{{"input_policy", JsonObject{{"silence", Json::parse("[[0,1]]").value()}}}};
+        auto r = chart::morphChart(m);
         if (!r) fail("empty silence: refused " + r.error().code + " " + r.error().message);
         else if (!r.value().contains("no_op") || r.value()["no_op"]["code"].asString() != "no_matching_notes")
             fail("empty silence: no no_op report");
@@ -256,7 +293,7 @@ int casePolicyNoop(const std::string& dir) {
     {
         auto m = request;
         m["morph"] = JsonObject{{"strategy", "comp_block"}, {"seed", 1}};
-        auto r = morphChart(m);
+        auto r = chart::morphChart(m);
         if (!r) std::printf("policy_noop: comp_block refused %s\n", r.error().code.c_str());
         else if (r.value()["event_changes"].size() == 0 && !r.value().contains("no_op")) fail("comp_block: unchanged without a no_op report");
         else if (r.value().contains("no_op")) std::printf("policy_noop: %s (%s)\n", r.value()["no_op"]["message"].asString().c_str(),
