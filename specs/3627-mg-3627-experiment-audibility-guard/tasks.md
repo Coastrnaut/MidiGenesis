@@ -20,7 +20,7 @@ description: "Task list for MG-3627 experiment audibility guard (implemented; ta
 
 ## Phase 2: Foundational
 
-- [ ] T003 Implement `low_notes(parent_raw, child_raw)` returning {track, tick, key, velocity, parent_min} for child notes below the parent's minimum velocity on the same-named track, in scripts/experiments/review/experiment.py
+- [ ] T003 Implement `low_notes(parent_raw, child_raw)` returning {track, tick, key, velocity, parent_min} for child notes below the parent's minimum velocity over all parent notes on tracks with the same name, in scripts/experiments/review/experiment.py
 
 ## Phase 3: User Story 1 - No new low velocity, no receipt needed (P1)
 
@@ -36,8 +36,8 @@ description: "Task list for MG-3627 experiment audibility guard (implemented; ta
 
 ## Phase 5: User Story 3 - Receipts are bound safely (P1)
 
-- [ ] T010 [US3] Require exactly {setup, receipts}, a local request and a setup matching its sha256 (via `binding`), and refuse with "audibility check failed: ..." when the check exits with an error, in scripts/experiments/review/experiment.py
-- [ ] T011 [US3] Test a binding without receipts and a setup hash mismatch in scripts/experiments/review/tests/audibility_guard_test.py
+- [ ] T010 [US3] Require exactly {setup, receipts}, a local request and a setup matching its sha256 (via `binding`), and refuse with "audibility check failed: ..." when the check exits with an error, listing every new low note (track, tick, key, velocity, parent_min) with status refused, in scripts/experiments/review/experiment.py
+- [ ] T011 [US3] Test a binding without receipts, a setup hash mismatch and a failing check run that still names the low note in scripts/experiments/review/tests/audibility_guard_test.py
 
 ## Phase 6: User Story 4 - Kit key map (decision 140) (P2)
 
