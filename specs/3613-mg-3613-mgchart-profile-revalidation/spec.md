@@ -12,6 +12,20 @@ profiles. Ledger acceptance: each profile is re-measured or marked not run with 
 profiles are listed. Built on feat/f04-f09-catalogue (79c326497, table at 3dfe8f526), gated in batch gate
 20261217T051341Z (source 4e3baefae).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously (no owner available; documented defaults).
+
+- Q: Which 175 profiles are meant, the registered ones or the historical ones? → A: The census rows of class
+  "profile" (MG-3611): 175 historical IDs, all still registered, so both sets are the same.
+- Q: What does "differences from MG-3605 profiles are listed" require when MG-3605 left only counts? → A: A
+  count-level comparison (175 profiles, 47 attack-motion: both reproduce, so the list of differences is empty), plus an
+  explicit statement that a per-profile comparison was not possible because no per-profile MG-3605 table exists.
+- Q: Where are the no-change profiles listed for F07? → A: In the gaps column of tests/catalog/overlap.tsv (MG-3614),
+  "profile changes nothing on the four synthetic lanes" (13 rows).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every profile is re-measured on fixed lanes (Priority: P1)
@@ -81,7 +95,7 @@ earlier MG-3605 profile report is stated, including what it could not compare.
 - **FR-006**: Properties not exercised (field locks, rounded-away changes) MUST be marked not run with the reason.
 - **FR-007**: The comparison with the MG-3605 profile report MUST be stated: which counts reproduce and what could not
   be compared.
-- **FR-008**: Profiles that change nothing on any lane MUST be listed as gaps for F07.
+- **FR-008**: Profiles that change nothing on any lane MUST be listed as gaps for F07 (the overlap table's gaps column).
 
 ### Key Entities
 
