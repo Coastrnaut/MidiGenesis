@@ -53,6 +53,39 @@ struct Guide {
 };
 
 // Guide pitches for onset t: sounding at t, else the latest earlier onset, else the first later onset.
+// Harmony for the guide when the context has no chord in the section (a chart without chord events): one diatonic
+// triad per bar, rooted on the scale pitch class nearest the bar's lowest note (the key's tonic for an empty bar).
+std::vector<ChordEvent> barHarmony(const Events& notes, const StrategyInput& in) {
+    std::vector<ChordEvent> out;
+    const auto s = in.ctx.scale();
+    const int n = static_cast<int>(s.intervals.size());
+    if (n == 0) return out;
+    const int tonic = in.ctx.key.tonic;
+    for (int bar = in.startBar; bar < in.startBar + in.bars; ++bar) {
+        const Tick b0 = in.ctx.barTick(bar), b1 = in.ctx.barTick(bar + 1);
+        int low = -1;
+        for (const auto& x : notes)
+            if (x.start >= b0 && x.start < b1 && (low < 0 || x.pitch < low)) low = x.pitch;
+        int degree = 0;
+        if (low >= 0) {
+            const int pc = ((low - tonic) % 12 + 12) % 12;
+            int best = 99;
+            for (int d = 0; d < n; ++d) {
+                const int diff = std::min((pc - s.intervals[d] + 12) % 12, (s.intervals[d] - pc + 12) % 12);
+                if (diff < best) { best = diff; degree = d; }
+            }
+        }
+        ChordEvent c;
+        c.start = b0;
+        c.duration = b1 - b0;
+        c.root = (tonic + s.intervals[degree]) % 12;
+        for (int k : {0, 2, 4}) c.pitchClasses.push_back((tonic + s.intervals[(degree + k) % n]) % 12);
+        c.estimated = true;
+        out.push_back(c);
+    }
+    return out;
+}
+
 std::vector<int> guideAt(const Guide& g, Tick t) {
     std::vector<int> v;
     for (const auto& n : g.notes)
@@ -83,6 +116,12 @@ R repitchInPlace(const GeneratorRegistry& registry, const std::string& id, const
     lo = std::max(0, lo);
     hi = std::min(127, hi);
     input.role = info->roles.empty() ? TrackRole::Lead : info->roles.front();
+    {
+        const Tick t0 = input.ctx.barTick(input.startBar), t1 = input.ctx.barTick(input.startBar + input.bars);
+        bool harmony = false;
+        for (const auto& c : input.ctx.chords) harmony = harmony || (c.start < t1 && c.start + c.duration > t0 && !c.pitchClasses.empty());
+        if (!harmony) input.ctx.chords = barHarmony(notes, input);
+    }
     // The guide: the op on the section in the notes' register, then 24 semitones, then the op's catalogue register moved
     // by whole octaves towards the notes (first that yields notes).
     Guide g;

@@ -171,7 +171,36 @@ std::string combined(const std::string& id) {
 
 // Pinned combined fingerprints (first 16 hex digits), in repitchIds() order.
 const std::map<std::string, std::string>& pinned() {
-    static const std::map<std::string, std::string> m{};
+    static const std::map<std::string, std::string> m{
+        {"expect_controlled_surprise", "931ad9fedf874b86"},
+        {"expect_implication_realization", "381f2646a40cd29e"},
+        {"expect_leap_compensation", "b599aa4113439351"},
+        {"expect_phrase_arch", "7210663741d8876d"},
+        {"expect_repetition_avoidance", "10c57733e27760a3"},
+        {"motif_fragmentation", "15727a2fe37f3325"},
+        {"motif_interpolation", "ba64a88900c3b566"},
+        {"motif_interval_contraction", "519ffc0fd2b43eb9"},
+        {"motif_interval_expansion", "bbf0729cec4539ff"},
+        {"motif_inversion_answer", "86dd268e623e7ac8"},
+        {"motif_pitch_rotation", "1dab7724762ec5ab"},
+        {"motif_recombination", "72d5008adab1ee80"},
+        {"motif_repetition", "4723ce85087bba6c"},
+        {"motif_retrograde_answer", "650d258f3b89f866"},
+        {"motif_sequence_down", "f8d9d534fe48c482"},
+        {"motif_sequence_up", "f21e09e90f8551ee"},
+        {"search_bidirectional_phrase", "5ec801b86aa15535"},
+        {"search_cadence_target", "4ea2668f3030cf87"},
+        {"search_dp_smooth", "3f16d76c278bc2a7"},
+        {"search_exact_endpoint", "d0015d71ad5db526"},
+        {"search_forward_check", "7723806913bea5e9"},
+        {"search_interval_budget", "b5b974ad0ea7e0ed"},
+        {"search_rhythm_conditioned", "6a797756ab229365"},
+        {"vl_assignment_motion", "0e5445b018d257f9"},
+        {"vl_common_tone", "391c9cf4d8b14fe6"},
+        {"vl_contrary_outer", "305f8a1f310e620e"},
+        {"vl_register_aware", "c7a8cc37d2d27a5d"},
+        {"vl_shortest_path", "7fb1780bb215d2ff"},
+        {"vl_spacing_targets", "fef440054ff8da7a"}};
     return m;
 }
 
