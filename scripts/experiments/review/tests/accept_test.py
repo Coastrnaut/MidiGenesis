@@ -49,6 +49,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all(x == "unknown" or isinstance(x, dict) for x in v["playable_range"]["lanes"].values())
     assert v["harmony_drift"]["flagged"] == [] and not v["harmony_drift"]["rule"]["report_only"] is False
     assert "lowpc.py" in v["harmony_drift"]["bass_line_provenance"]
+    assert v["legato"]["codes"] == [] and not v["legato"]["blocking"] and "AGENT-RULES" in v["legato"]["rule"]["source"]
+    rc5, pc = run(tmp/"c.json", "--harmony-rule", "pcset30")
+    assert pc["legato"]["rule"]["blocking"] and (rc5, pc["verdict"], pc["causes"]) == (rc, v["verdict"], v["causes"])
     rc3, hb = run(tmp/"c.json", "--harmony-blocking")
     assert not hb["harmony_drift"]["rule"]["report_only"] and (rc3, hb["verdict"], hb["causes"]) == (rc, v["verdict"], v["causes"])
     rc2, rep = run(tmp/"c.json", "--register-report-only")

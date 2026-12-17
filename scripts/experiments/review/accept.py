@@ -261,6 +261,14 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     if hd["blocking"]:
         causes.append("harmony drift (%s): %s" % (", ".join(hd["codes"]), {k: "codes %s, new pc %d/%d" % (
             hd["lanes"][k]["codes"], hd["lanes"][k]["new_pc"], hd["lanes"][k]["notes"]) for k in hd["flagged"]}))
+    # Legato (Music's AGENT-RULES legato rule): blocking only under --harmony-rule pcset30.
+    lg = ev.legato_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
+                         dict(blocking=bool(harmony and harmony.get("pcset30"))))
+    out["legato"] = {k: lg[k] for k in ("rule", "lanes", "flagged", "codes", "blocking")}
+    if lg["blocking"]:
+        causes.append("legato (%s): %s" % (", ".join(lg["codes"]), {k: "held x%.2f%s" % (lg["lanes"][k]["ratio"] or 0, (
+            ", %d longer, max +%d ticks" % (lg["lanes"][k]["longer_than_o"], lg["lanes"][k]["largest_stretch"])
+            if lg["lanes"][k].get("longer_than_o") else "")) for k in lg["flagged"]}))
     out["playable_range"] = ev.playable_range(files["final"]["midi"].read_bytes())
     out["rules_stamp"] = RULES_STAMP
     low = []

@@ -85,6 +85,29 @@ for start, move, ok in ((40, -11, True), (41, -13, True), (40, 3, False), (40, -
     cb = smf(track("09 Synth bass", [(0, start + move), (480, 43)]), track("21 Strings", scale_run))
     row = ev.harmony_drift(cb, ob)["lanes"]["09 Synth bass"]
     assert (row["bass_bad_moves"] == 0) == ok, (move, row)
+# Legato: a chop lane (13) note held longer than O's flags legato_stretch; a pad held 1.5x flags legato_ratio; report
+# only unless blocking is set (accept.py sets it under --harmony-rule pcset30).
+def held(name, notes):
+    events = [(0, b"\xff\x03" + bytes([len(name)]) + name.encode())]
+    for tick, key, length in notes:
+        events += [(tick, bytes([0x90, key, 100])), (tick + length, bytes([0x80, key, 0]))]
+    data, now = b"", 0
+    for tick, body in sorted(events, key=lambda e: e[0]):
+        d, out = tick - now, [(tick - now) & 0x7F]
+        d >>= 7
+        while d:
+            out.insert(0, 0x80 | d & 0x7F)
+            d >>= 7
+        data += bytes(out) + body
+        now = tick
+    data += b"\x00\xff\x2f\x00"
+    return b"MTrk" + struct.pack(">I", len(data)) + data
+OL = smf(held("13 Clavinet", [(0, 60, 60), (480, 62, 60)]), held("21 Strings", [(0, 64, 400)]))
+CL = smf(held("13 Clavinet", [(1, 60, 200), (480, 62, 60)]), held("21 Strings", [(0, 64, 600)]))
+lg = ev.legato_check(CL, OL)
+assert lg["lanes"]["13 Clavinet"]["longer_than_o"] == 1 and lg["lanes"]["13 Clavinet"]["largest_stretch"] == 140
+assert lg["lanes"]["21 Strings"]["codes"] == ["legato_ratio"] and not lg["blocking"]
+assert ev.legato_check(CL, OL, dict(blocking=True))["blocking"] and ev.legato_check(OL, OL)["codes"] == []
 # A diatonic move (C major: every note up two degrees, mixed semitone steps) flags harmony_same_degree.
 O3 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 50, 52, 53, 55, 57, 59])]),
          track("21 Strings", [(i * 480, 60) for i in range(7)]))
@@ -127,6 +150,12 @@ if (MW / "ledger/store").is_dir():
     assert ev.harmony_drift(raw("124-s002"), o("124-s002"))["lanes"]["08 Electric bass, finger and slap"]["new_pc"] == 405
     assert ev.harmony_drift(raw("129-s009"), o("129-s009"))["lanes"]["17 Trumpet"]["new_pc"] == 196
     assert ev.harmony_drift(raw("037-s002"), o("037-s002"))["lanes"]["09 Synth bass"]["new_pc"] == 62
+    # Legato fixtures (Music: 169-s002 CLAV x6.17, brass pad x2.10, EP x1.38; the strict steps are clean).
+    lg = ev.legato_check(raw("169-s002"), o("169-s002"))
+    assert {"13 Clavinet", "14 Electric piano", "23 Brass pad"} <= set(lg["flagged"]), lg["flagged"]
+    assert round(lg["lanes"]["13 Clavinet"]["ratio"], 2) == 6.17
+    for step in ("057-s005", "076-s008", "103-s006", "133-s018", "137-s025", "148-s006"):
+        assert ev.legato_check(raw(step), o(step))["codes"] == [], step
     for step, lead in (("057-s005", "15 Organ"), ("169-s002", "22 Mono synth lead")):
         assert ev.harmony_drift(raw(step), o(step), lead)["flagged"] == [], step   # the lead lane is skipped
     # bass_line (a31's lowpc.py counts: 057 591 lowest, 0 changed, 4 snaps; 169 675, 0, 60): 137-s024's clavinet

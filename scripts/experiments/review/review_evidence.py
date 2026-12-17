@@ -1734,3 +1734,49 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
     return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged, codes=codes, bass_line=bass_line,
                 bass_line_provenance=BASS_LINE_PROVENANCE,
                 blocking=bool(degree_codes) and not rule["report_only"] or bool(pcset_codes) and rule["pcset30"])
+
+
+# Legato (Music's AGENT-RULES legato rule; blocking under --harmony-rule pcset30, else report only). Per non-drum lane:
+# the held duration (sum of note lengths, ticks) as a ratio to O's; legato_ratio when over ratio_limit. On chop and
+# stab lanes (codes in CHOP_LANES, data from Music's rule) any note longer than its O pair (onsets exact or +/-1 tick,
+# equal counts, pitches sorted) flags legato_stretch, with the count and the largest stretch in ticks.
+LEGATO_RULE = dict(id="legato", ratio_limit=1.25, chop_lane_codes=("10", "11", "13", "17", "18", "19", "20"),
+                   source="Music's AGENT-RULES legato rule (lane list and 1.25 limit as relayed by the lead)",
+                   exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",), blocking=False)
+
+
+def legato_check(child_raw, original_raw, rule=None):
+    rule = dict(LEGATO_RULE, **(rule or {}))
+    keep = lambda e: e["channel"] != 10 and e["track_name"].split(" ")[0] not in rule["exempt_lane_codes"]
+    side = {}
+    for k, raw in (("o", original_raw), ("c", child_raw)):
+        lanes = defaultdict(lambda: defaultdict(list))
+        for e in note_events(raw):
+            if keep(e):
+                lanes[e["track_name"]][e["onset"]].append((e["pitch"], e["end"] - e["onset"]))
+        side[k] = lanes
+    out, codes = {}, set()
+    for lane, lc in sorted(side["c"].items()):
+        lo = side["o"].get(lane, {})
+        held_c = sum(d for v in lc.values() for _, d in v)
+        held_o = sum(d for v in lo.values() for _, d in v)
+        row = dict(held=held_c, held_o=held_o, ratio=held_c / held_o if held_o else None, codes=[])
+        if row["ratio"] is not None and row["ratio"] > rule["ratio_limit"]:
+            row["codes"].append("legato_ratio")
+        if lane.split(" ")[0] in rule["chop_lane_codes"]:
+            longer, worst, used = 0, 0, set()
+            for t in sorted(lo):
+                for u in (t, t + 1, t - 1):
+                    if u not in used and len(lc.get(u, [])) == len(lo[t]) and (u == t or u not in lo):
+                        used.add(u)
+                        for (_, da), (_, db) in zip(sorted(lo[t]), sorted(lc[u])):
+                            if db > da:
+                                longer, worst = longer + 1, max(worst, db - da)
+                        break
+            row.update(longer_than_o=longer, largest_stretch=worst)
+            if longer:
+                row["codes"].append("legato_stretch")
+        codes.update(row["codes"])
+        out[lane] = row
+    return dict(rule=rule, lanes=out, codes=sorted(codes), flagged=sorted(k for k, v in out.items() if v["codes"]),
+                blocking=bool(codes) and rule["blocking"])
