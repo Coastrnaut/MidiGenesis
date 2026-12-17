@@ -1,6 +1,6 @@
 # Data model: RP-233
 
-## MatchRow (`docs/lab/research-review-audit/rp-233/inventory.tsv`)
+## MatchRow (`out/rp-233/inventory.tsv`, kept outside git)
 
 | Field | Values | Rule |
 |---|---|---|

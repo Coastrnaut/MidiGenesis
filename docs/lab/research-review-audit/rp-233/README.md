@@ -28,7 +28,7 @@ check (B25/B27) which uses of "round" must change and which stay.
 | File | What it is |
 |---|---|
 | [terms.txt](terms.txt) | the 27 words searched for, one per line |
-| [inventory.tsv](inventory.tsv) | one row per (file, line, word) match and per path match: `path line kind term class reason` |
+| inventory.tsv (not in git: kept at out/rp-233/inventory.tsv, see "Full inventory file" below) | one row per (file, line, word) match and per path match: `path line kind term class reason` |
 | [allow-list.tsv](allow-list.tsv) | what may keep a round word: `kind value reason` (format: `specs/rp-233-remove-rounds-1-inventory/contracts/allow-list.md`) |
 
 ## What counts as a match
