@@ -40,7 +40,7 @@ and tests.
 
 **Independent Test**: `catalog.f05_defect_regressions` passes; verification-exceptions.json lists no exceptions; fixtures unchanged.
 
-- [ ] T010 [US3] Declare each defect with its reproducer in tests/catalog/verification-exceptions.json (MG-3616 reads it)
+- [ ] T010 [US3] Declare, with its reproducer, each defect that an F09 edge context reaches (10 rows: 5 empty_scale_register source-only, sp_weighted_grammar meter_12_8 skipped, 4 at_* single_pc_chords skipped) in tests/catalog/verification-exceptions.json (MG-3616 reads it); the other 4 (tintinnabuli, ax_register_exchange, rg_additive_grouping, rg_metric_displacement) are reached by no edge context and go straight to T011/T012
 - [ ] T011 [US3] Fix the 14 defects (register guards, empty sieve, tintinnabuli triad, at_*/ax_* one-pitch-class chords, 1/x and 2/x refusals, sp_weighted_grammar range) in src/generators/catalog.cpp, src/generators/rhythm_grammar.cpp, src/generators/engines/stochastic_phrases.cpp, src/generators/textures/accompaniment_textures.cpp and src/generators/textures/arpeggio_extensions.cpp
 - [ ] T012 [US3] Add the `defects` regression command in tests/tools/catalog_verify_tool.cpp and the CTest catalog.f05_defect_regressions in tests/catalog/CMakeLists.txt; empty the exception list in tests/catalog/verification-exceptions.json
 - [ ] T013 [US3] Correct the 10 overstated descriptions or seed-policy reasons in src/generators/catalog.cpp and the melody_search, narrative_energy, phrase_architecture and voice_leading sources, with no output change
