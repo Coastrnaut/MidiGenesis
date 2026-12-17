@@ -3,6 +3,8 @@
 // Positions are in the song's ticks; the old judge's tick constants (PPQ 480) are scaled to the song's PPQ.
 #include "midigenesis/analysis/factory_judge.h"
 
+#include "midigenesis/core/project.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -552,9 +554,44 @@ std::vector<const GuardResult*> Judgement::holds() const {
     return out;
 }
 
-Judgement judgeSong(const SongView& s, const JudgeProfile& p) {
+const char* ruleSetName(RuleSet r) { return r == RuleSet::Judge400 ? "judge-400" : "judge-strict"; }
+
+std::optional<RuleSet> ruleSetFromName(const std::string& name) {
+    if (name == "judge-400") return RuleSet::Judge400;
+    if (name == "judge-strict") return RuleSet::Strict;
+    return std::nullopt;
+}
+
+std::string judgeConstantsSha256(const JudgeProfile& p, RuleSet r) {
+    Json c = profileConstantsJson(p);
+    c["rule_set"] = ruleSetName(r);
+    c["unreadable_hold_over"] = r == RuleSet::Judge400 ? 4 : 0;
+    return sha256Hex(c.dump());
+}
+
+std::string tuningOf(int low) {
+    static const std::map<int, std::string> t = {{40, "standard E"}, {39, "E flat"}, {38, "drop D"}, {37, "drop C sharp"},
+                                                  {36, "drop C"}, {35, "drop B"}, {34, "drop B flat"}, {33, "drop A"}};
+    auto it = t.find(low);
+    return it == t.end() ? std::string() : it->second;
+}
+
+Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, const ChartFindings& findings) {
     Judgement j;
     j.profile = p.name;
+    j.ruleSet = rules;
+    j.constantsSha256 = judgeConstantsSha256(p, rules);
+    {
+        const double n = static_cast<double>(findings.errors.size());
+        const bool hold = rules == RuleSet::Strict ? n > 0 : n > 4;
+        std::string list;
+        for (std::size_t i = 0; i < findings.errors.size() && i < 4; ++i) list += (i ? "; " : ": ") + findings.errors[i];
+        guard(j, "factory.judge.unreadable", hold ? "hold" : n > 0 ? "remark" : "pass", n, fmt("%.0f unreadable or uneven lines", n) + list);
+        const double w = static_cast<double>(findings.warnings.size());
+        std::string wl;
+        for (std::size_t i = 0; i < findings.warnings.size() && i < 4; ++i) wl += (i ? "; " : ": ") + findings.warnings[i];
+        guard(j, "factory.judge.warnings", w > 0 ? "remark" : "pass", w, fmt("%.0f checker warnings (fed back to the writer)", w) + wl);
+    }
     const Look k(s);
     j.bars = static_cast<int>(k.grid.size());
     j.seconds = s.seconds(k.last);
@@ -720,6 +757,12 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p) {
         for (const auto& [t, v] : hit) three += v > 2;
         guard(j, "factory.judge.three_hands", three > 4 ? "remark" : "pass", three, fmt("%.0f drum moments need three hands", three));
     }
+    if (p.name == "industrial") {
+        int low = 1000;
+        for (const char* c : {"GTL", "GTR", "GTW", "GTS", "CLEAN"})
+            for (const auto& n : k.by(c)) low = std::min(low, n.pitch);
+        if (low < 1000) j.tuning = tuningOf(low);
+    }
     readback(j, k, p);
     return j;
 }
@@ -728,10 +771,13 @@ Json judgementJson(const Judgement& j) {
     Json o = Json::object();
     o["rules"] = kJudgeRules;
     o["profile"] = j.profile;
+    o["rule_set"] = ruleSetName(j.ruleSet);
+    o["constants_sha256"] = j.constantsSha256;
     Json g = Json::array();
     for (const auto& x : j.guards) {
         Json e = Json::object();
         e["code"] = x.code;
+        e["rule"] = std::string(ruleSetName(j.ruleSet)) + "/" + x.code;
         e["verdict"] = x.verdict;
         e["value"] = std::round(x.value * 1000.0) / 1000.0;
         e["message"] = x.message;
@@ -753,6 +799,10 @@ Json judgementJson(const Judgement& j) {
     f["lanes"] = j.lanesUsed;
     f["own"] = j.own;
     f["doubles"] = j.doubles;
+    Json roles = Json::object();
+    for (const auto& [c, r] : j.roles) roles[c] = r;
+    f["roles"] = roles;
+    if (!j.tuning.empty()) f["tuning"] = j.tuning;
     o["facts"] = f;
     return o;
 }

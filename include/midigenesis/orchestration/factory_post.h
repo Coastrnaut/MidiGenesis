@@ -39,6 +39,7 @@ struct PostOptions {
     std::string reason;
     std::string ownerOrder;            // repair and hand attempts (Music F-6)
     std::string credit = "MG Chart";   // the MIDI's credit text, as midi-export
+    std::string rules = "judge-strict";  // MG-3670: judge-400 | judge-strict
     std::vector<std::string> catalogues;  // fingerprint files or folders
     std::string parentChart, binding, coverage;  // accept and coverage (a song made from a parent)
     std::vector<std::pair<std::string, std::string>> pins;  // NAME, FILE: extra inputs pinned by sha256

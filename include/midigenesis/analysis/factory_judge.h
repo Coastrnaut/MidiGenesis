@@ -76,6 +76,20 @@ const JudgeProfile& profileFor(chart::Dialect d);
 // Every threshold of the profile and the likeness constants as canonical JSON; its sha256 is the judge constants hash.
 Json profileConstantsJson(const JudgeProfile& p);
 
+// MG-3670: the two delivered rule sets. They differ only in the unreadable-line rule: judge-400 (the 400 as delivered)
+// holds over 4 chart check errors and remarks 1-4; judge-strict (2026-12-16) holds on any. Warnings never hold.
+enum class RuleSet { Judge400, Strict };
+const char* ruleSetName(RuleSet r);                              // "judge-400" | "judge-strict"
+std::optional<RuleSet> ruleSetFromName(const std::string& name);
+// The chart check's findings as the judge reads them (error and warning texts, "<code>@<line>: message").
+struct ChartFindings {
+    std::vector<std::string> errors, warnings;
+};
+// The sha256 of profileConstantsJson plus the rule set: the judge constants hash recorded per song.
+std::string judgeConstantsSha256(const JudgeProfile& p, RuleSet r);
+// Industrial tuning from the lowest guitar note (33-40), else empty.
+std::string tuningOf(int lowestGuitarNote);
+
 // One guard: verdict pass | hold | remark | not_applicable; value is the measured number.
 struct GuardResult {
     std::string code;
@@ -96,9 +110,14 @@ struct Judgement {
     int bars = 0, lanesUsed = 0, own = 0, doubles = 0;
     double seconds = 0;
     std::map<std::string, std::string> roles;  // lane -> empty | split of the drum kit | own part | deliberate double of X
+    std::string tuning;                        // industrial only (MG-3670)
+    RuleSet ruleSet = RuleSet::Strict;
+    std::string constantsSha256;
     std::vector<const GuardResult*> holds() const;
 };
-Judgement judgeSong(const SongView& song, const JudgeProfile& profile);
+// The rule set's unreadable and warnings guards come first (from `findings`), then the song's guards and read-back.
+Judgement judgeSong(const SongView& song, const JudgeProfile& profile, RuleSet rules = RuleSet::Strict,
+                    const ChartFindings& findings = {});
 Json judgementJson(const Judgement& j);
 
 // The product score of a built chart as a SongView (notes after the writer's same-pitch trim).

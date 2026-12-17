@@ -2392,6 +2392,11 @@ midigenesis factory check DIR [--json]
   hold, read-back metrics that never hold) and compares riff and hook fingerprints with the catalogue (riff 0.85, hook 8).
   `attempt-N/post.json` (`mg.factory.post/1`) names the sha256 of every input and output, says `credit: none` (credit
   comes only from an `mg.binding/1` record written by `accept.py --out`) and lists every hold reason. Exit 0 ready, 5 held.
+- `--rules judge-strict` (default) holds on any unreadable chart line; `--rules judge-400` reproduces the rules the 400
+  were delivered under (more than 4 unreadable lines hold, 1-4 are a remark and the song is still built, recorded as
+  `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
+  guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
+  tuning) (MG-3670).
 - Attempt 1 is the first reply; later attempts name their kind and parent and are never first-pass. A `repair` or `hand`
   attempt without `--owner-order` is held with `factory.repair.no_owner_order`, which no override clears.
 - A song made from a parent needs its binding (`factory.accept.missing`, `.mismatch`, `.not_strict`); the coverage

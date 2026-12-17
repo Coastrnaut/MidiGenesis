@@ -337,6 +337,81 @@ int likeness() {
     return 0;
 }
 
+
+// MG-3670: the unreadable rule under both sets, the warnings remark, and the constants hash per set.
+int rulesets() {
+    using chart::Dialect;
+    auto s = song(Dialect::Funk);
+    for (int b = 0; b < 60; ++b) add(s, "BASS", b * kBar, kSix * 2, 36 + b % 7, 60 + b % 40);
+    const auto& p = fj::profileFor(Dialect::Funk);
+    auto judged = [&](fj::RuleSet r, int errors, int warnings) {
+        fj::ChartFindings f;
+        for (int i = 0; i < errors; ++i) f.errors.push_back("chart.read.bad: line " + std::to_string(i + 3));
+        for (int i = 0; i < warnings; ++i) f.warnings.push_back("chart.drum.uneven: line " + std::to_string(i + 9));
+        return fj::judgeSong(s, p, r, f);
+    };
+    using R = fj::RuleSet;
+    FJ_CHECK(verdict(judged(R::Strict, 0, 0), "factory.judge.unreadable") == "pass");
+    FJ_CHECK(verdict(judged(R::Judge400, 0, 0), "factory.judge.unreadable") == "pass");
+    FJ_CHECK(verdict(judged(R::Strict, 2, 0), "factory.judge.unreadable") == "hold");
+    FJ_CHECK(verdict(judged(R::Judge400, 2, 0), "factory.judge.unreadable") == "remark");
+    FJ_CHECK(verdict(judged(R::Judge400, 4, 0), "factory.judge.unreadable") == "remark");
+    FJ_CHECK(verdict(judged(R::Judge400, 5, 0), "factory.judge.unreadable") == "hold");
+    for (R r : {R::Strict, R::Judge400}) {
+        const auto j = judged(r, 0, 6);
+        FJ_CHECK(verdict(j, "factory.judge.warnings") == "remark" && verdict(j, "factory.judge.unreadable") == "pass");
+        for (const auto* g : j.holds()) FJ_CHECK(g->code != "factory.judge.warnings");
+    }
+    // The same song under the two sets differs only in the unreadable verdict, the set name and the constants hash.
+    Json a = fj::judgementJson(judged(R::Strict, 2, 1)), b = fj::judgementJson(judged(R::Judge400, 2, 1));
+    FJ_CHECK(a["rule_set"].asString() == "judge-strict" && b["rule_set"].asString() == "judge-400");
+    FJ_CHECK(a["constants_sha256"].asString() != b["constants_sha256"].asString() && a["constants_sha256"].asString().size() == 64);
+    FJ_CHECK(a["guards"].size() == b["guards"].size());
+    for (std::size_t i = 0; i < a["guards"].size(); ++i) {
+        const Json& x = a["guards"].asArray()[i];
+        const Json& y = b["guards"].asArray()[i];
+        FJ_CHECK(x["rule"].asString() == "judge-strict/" + x["code"].asString() && y["rule"].asString() == "judge-400/" + y["code"].asString());
+        if (x["code"].asString() != "factory.judge.unreadable") FJ_CHECK(x["verdict"].dump() == y["verdict"].dump() && x["message"].dump() == y["message"].dump());
+    }
+    FJ_CHECK(fj::ruleSetFromName("judge-400") == R::Judge400 && fj::ruleSetFromName("judge-strict") == R::Strict && !fj::ruleSetFromName("strict"));
+    return 0;
+}
+
+// MG-3670: facts (roles, own, doubles) and the industrial tuning.
+int facts() {
+    using chart::Dialect;
+    const std::vector<std::pair<int, std::string>> table = {{40, "standard E"}, {39, "E flat"}, {38, "drop D"}, {37, "drop C sharp"},
+                                                            {36, "drop C"}, {35, "drop B"}, {34, "drop B flat"}, {33, "drop A"}};
+    for (const auto& [low, name] : table) {
+        auto i = song(Dialect::Industrial);
+        for (int b = 0; b < 20; ++b) add(i, "GTL", b * kBar, kSix, low + (b % 3) * 5, 90);
+        FJ_CHECK(fj::judgeSong(i, fj::profileFor(Dialect::Industrial)).tuning == name);
+    }
+    FJ_CHECK(fj::tuningOf(41).empty() && fj::tuningOf(32).empty());
+    auto none = song(Dialect::Industrial);
+    FJ_CHECK(fj::judgeSong(none, fj::profileFor(Dialect::Industrial)).tuning.empty());
+    auto f = song(Dialect::Funk);
+    for (int b = 0; b < 20; ++b) {
+        add(f, "GTL", b * kBar, kSix, 38, 90);
+        add(f, "BASS", b * kBar + 3 * kSix, kSix, 40 + b % 5, 90);
+    }
+    const auto jf = fj::judgeSong(f, fj::profileFor(Dialect::Funk));
+    FJ_CHECK(jf.tuning.empty());
+    const Json out = fj::judgementJson(jf);
+    FJ_CHECK(out["facts"]["roles"].isObject() && out["facts"]["bars"].asInt() == jf.bars && out["facts"]["lanes"].asInt() == jf.lanesUsed);
+    FJ_CHECK(!out["facts"].contains("tuning"));
+    // An industrial lane that plays exactly what another plays is a double; an unused lane is empty.
+    auto d = song(Dialect::Industrial);
+    for (int b = 0; b < 20; ++b) {
+        add(d, "GTL", b * kBar, kSix, 40 + b % 4, 90);
+        add(d, "GTR", b * kBar, kSix, 40 + b % 4, 90);
+    }
+    const auto jd = fj::judgeSong(d, fj::profileFor(Dialect::Industrial));
+    FJ_CHECK(jd.roles.at("GTR").rfind("deliberate double of", 0) == 0 || jd.roles.at("GTL").rfind("deliberate double of", 0) == 0);
+    FJ_CHECK(jd.roles.at("CHOIR") == "empty" && jd.doubles >= 1);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(factory_judge_check, int argc, char** argv) {
@@ -345,6 +420,8 @@ MG_TEST_MAIN_ARGS(factory_judge_check, int argc, char** argv) {
     if (wanted == "guards") failed = guards();
     if (wanted == "readback") failed = readback();
     if (wanted == "likeness") failed = likeness();
+    if (wanted == "rulesets") failed = rulesets();
+    if (wanted == "facts") failed = facts();
     if (failed == 0) std::printf("factory_judge_check %s: OK\n", wanted.c_str());
     return failed;
 }

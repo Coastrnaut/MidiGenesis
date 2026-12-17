@@ -493,6 +493,8 @@ Result<PostResult> postReply(const PostOptions& o) {
     using R = Result<PostResult>;
     static const std::set<std::string> kinds = {"first", "join", "repair", "hand", "rebuild"};
     if (!kinds.count(o.kind)) return R::fail("factory.usage", "--kind must be first, join, repair, hand or rebuild");
+    const auto ruleSet = judge::ruleSetFromName(o.rules);
+    if (!ruleSet) return R::fail("factory.usage", "--rules must be judge-400 or judge-strict");
     const std::string author = o.author.empty() ? toolAuthor() : o.author;
     if (!validAuthor(author)) return R::fail("factory.usage", "--author must be person:NAME, tool:NAME@VERSION or agent:SESSION");
     if (o.kind != "first" && o.reason.empty()) return R::fail("factory.usage", "a " + o.kind + " attempt needs --reason");
@@ -606,7 +608,9 @@ Result<PostResult> postReply(const PostOptions& o) {
     record["title"] = "";
     record["built"] = false;
     const auto& profile = judge::profileFor(o.dialect);
-    record["judge_constants_sha256"] = sha256Hex(judge::profileConstantsJson(profile).dump());
+    record["rule_set"] = judge::ruleSetName(*ruleSet);
+    record["judge_constants_sha256"] = judge::judgeConstantsSha256(profile, *ruleSet);
+    record["built_with_errors"] = 0;
 
     std::string midiSha;
     if (!hasChartStatement(chartText)) {
@@ -620,7 +624,14 @@ Result<PostResult> postReply(const PostOptions& o) {
         c["first_error"] = chart::firstErrorText(check);
         c["rules"] = check.version >= 3 ? chart::kCheckRulesV3 : check.version == 2 ? chart::kCheckRulesV2 : chart::kCheckRules;
         record["check"] = c;
-        if (!check.accepted) {
+        judge::ChartFindings findings;
+        for (const auto& d : check.findings) {
+            if (d.severity == chart::Severity::Error) findings.errors.push_back(d.code + ": " + d.text());
+            else if (d.severity == chart::Severity::Warning) findings.warnings.push_back(d.code + ": " + d.text());
+        }
+        // judge-400 builds a chart with 1-4 unreadable lines, as the 400 were delivered (MG-3670 FR-004).
+        const bool tolerated = *ruleSet == judge::RuleSet::Judge400 && !findings.errors.empty() && findings.errors.size() <= 4;
+        if (!check.accepted && !tolerated) {
             std::string msg = chart::firstErrorText(check);
             for (const auto& d : check.findings)
                 if (d.severity == chart::Severity::Error) {
@@ -645,8 +656,9 @@ Result<PostResult> postReply(const PostOptions& o) {
                 record["built"] = true;
                 record["title"] = out.doc.title;
                 record["timing_rules"] = out.song.timingRules;
+                if (tolerated) record["built_with_errors"] = static_cast<std::int64_t>(findings.errors.size());
                 const auto view = judge::songViewFromChart(out.song, out.doc);
-                const auto jd = judge::judgeSong(view, profile);
+                const auto jd = judge::judgeSong(view, profile, *ruleSet, findings);
                 Json jj = judge::judgementJson(jd);
                 jj["midi_sha256"] = midiSha;
                 record["judge"] = jj;

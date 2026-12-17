@@ -114,6 +114,17 @@ file(WRITE "${DIR}/broken.txt" "${broken}")
 run(5 factory post "${DIR}/broken.txt" --dialect funk --song "${DIR}/song-c/004" --json)
 expect("check error: ${out}" out MATCHES "factory.check.error")
 expect("no MIDI for an unreadable chart" NOT EXISTS "${DIR}/song-c/004/attempt-1/song.mid")
+# MG-3670: under judge-400 one unreadable line is a remark and the song is built; an unknown rule set is a usage error.
+execute_process(COMMAND "${EXE}" factory post "${DIR}/broken.txt" --dialect funk --song "${DIR}/song-c4/004" --rules judge-400 --json
+                OUTPUT_VARIABLE out RESULT_VARIABLE rc)
+string(JSON rs GET "${out}" rule_set)
+string(JSON bwe GET "${out}" built_with_errors)
+string(JSON jrs GET "${out}" judge rule_set)
+expect("judge-400 build: ${out}" rs STREQUAL "judge-400" AND jrs STREQUAL "judge-400" AND bwe EQUAL 1 AND NOT out MATCHES "factory.check.error"
+       AND NOT out MATCHES "\"code\" *: *\"factory.judge.unreadable\", *\"message\"" AND EXISTS "${DIR}/song-c4/004/attempt-1/song.mid")
+string(JSON g0 GET "${out}" judge guards 0 verdict)
+expect("unreadable remark under judge-400: ${g0}" g0 STREQUAL "remark")
+run(2 factory post "${DIR}/broken.txt" --dialect funk --song "${DIR}/song-c5/004" --rules strict)
 
 # 6. Likeness: the same chart under another number is held against the catalogue of song A; an override shows as one.
 run(5 factory post "${DIR}/reply.txt" --dialect funk --song "${DIR}/song-d/005" --catalogue "${DIR}/song-a" --json)

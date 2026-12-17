@@ -52,7 +52,7 @@ int usageFactory() {
                  "  midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN]\n"
                  "      [--kind first|join|repair|hand|rebuild] [--parent-attempt N] [--author AUTHOR] [--reason TEXT]\n"
                  "      [--owner-order REF] [--catalogue FILE_OR_DIR]... [--parent PARENT.mgchart --binding BINDING.json\n"
-                 "      [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--credit TEXT] [--json]\n"
+                 "      [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--credit TEXT] [--rules judge-400|judge-strict] [--json]\n"
                  "      (check, MIDI with every lane, judge guards, likeness, accept/coverage binding; a new attempt folder;\n"
                  "       exit 0 ready, 5 held)\n"
                  "  midigenesis factory event DIR --kind join|repair|hand|rebuild|override|render|deliver --attempt N\n"
@@ -82,7 +82,7 @@ std::string codes(const Json& reasons) {
 int cmdPost(int argc, char** argv) {
     const auto p = parse(argc, argv, 3,
                          {"dialect", "song", "number", "kind", "parent-attempt", "author", "reason", "owner-order", "parent", "binding",
-                          "coverage", "credit"},
+                          "coverage", "credit", "rules"},
                          {"catalogue", "pin"}, {"json"});
     if (!p.error.empty()) return usageError(p.error);
     if (p.positional.size() != 1) return usageError("factory post takes one reply file");
@@ -106,6 +106,7 @@ int cmdPost(int argc, char** argv) {
     o.reason = p.one("reason");
     o.ownerOrder = p.one("owner-order");
     if (p.has("credit")) o.credit = p.one("credit");
+    if (p.has("rules")) o.rules = p.one("rules");
     if (auto it = p.values.find("catalogue"); it != p.values.end()) o.catalogues = it->second;
     o.parentChart = p.one("parent");
     o.binding = p.one("binding");
