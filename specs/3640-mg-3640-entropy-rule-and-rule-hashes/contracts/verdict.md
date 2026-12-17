@@ -7,6 +7,9 @@ Additive fields; existing fields and meanings unchanged.
   `e1_entropy_drop (E1): lead <track> <final> bits vs O <o> bits, delta <d> (limit -0.2)` to the retained-reference causes.
 - `rule_hashes`: see data-model.md; present on every verdict, including `error`.
 
+- `hook`: hook survival and label (data-model.md); never a cause, never in the stamp.
+
 CLI additions to accept.py:
 - `--grandfathered FILE`: step ids, one per line, `#` comments and blank lines ignored; unreadable -> verdict `error`.
 - `--e1-report-only`: E1 never blocks and the stamp has no `+E1`.
+- `--hookmap FILE`: Music's frozen hook map (`hookmaps/maps/<id>.json`); report only; unreadable -> verdict `error`.

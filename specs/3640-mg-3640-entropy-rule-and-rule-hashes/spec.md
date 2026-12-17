@@ -1,6 +1,6 @@
 # MG-3640 · Lead interval entropy rule (E1) and rule hashes in the acceptance verdict
 
-Owner decision 160 plus its round-4 follow-up, 2026-12-17. Extends MG-3628 (F19 independent acceptance) and decision 154's
+Owner decision 160 plus its round-4 follow-up, and owner decisions 161 and 163 (hook survival and its label), 2026-12-17. Extends MG-3628 (F19 independent acceptance) and decision 154's
 sound rules. Scope: the acceptance tool and its evidence library under scripts/experiments/review and their tests.
 
 ## Clarifications
@@ -35,7 +35,13 @@ Autonomous run (lead decision under the standing authorization; each answer is t
 3. (P1) A paper replay reads a verdict and must show exactly which rules ran. Beside the stamp the verdict lists every
    enabled rule, whether it blocked, and a hash of its code, plus the hashes of the two tool files.
    Given two verdicts, When their rule hashes are equal, Then the same rule code ran for both.
-4. (P2) An operator re-checks a step with no step record on disk. A grandfathered-list file decides; with neither, the
+4. (P2) Music supplies its frozen hook map for the title. The verdict reports how many of O's hook occurrences
+   survive in the final lead (exactly or transposed) as a share from 0 to 1, and, when none survive, the label
+   "lead/hook replaced". Neither ever changes the verdict.
+   Given a hook map that matches O, When the final keeps every occurrence, Then survival is 1 and there is no label;
+   When it keeps none, Then survival is 0 and the label is "lead/hook replaced"; the verdict and causes are the same as
+   without the map.
+5. (P2) An operator re-checks a step with no step record on disk. A grandfathered-list file decides; with neither, the
    step is treated as new (the rule blocks), which is the conservative choice.
 
 Edge cases: a lead with fewer than two onsets on either side has no E1 (reported `e1_unmeasured`, never blocking); a
@@ -84,6 +90,19 @@ stamp and the rule-hash block; an unreadable `--grandfathered` file gives an err
   new step), `silent_140` (enabled with a keymap), `lengths_141` (always enabled) and `chain_revoked` (enabled with a
   revocation list). All hashing uses the project's evidence tool (the same path as the existing file hashes).
 - FR-6. The rule changes no other check, threshold or verdict path; offline only; no new language or tool.
+- FR-8. Hook survival (decision 161, report only): with `--hookmap FILE` (one of Music's frozen
+  `hookmaps/maps/<id>.json` files, read only) the verdict reports the map's sha256, its status and, for a map whose
+  `o_midi_sha256` equals the contract's O MIDI hash and whose status is `mapped` with at least one occurrence, the
+  counts exact / transposed / lost and survival = (exact + transposed) / occurrences, 0..1. Method (Music's
+  hooksurv.py): the final's lead top line on the map's `lead_track` (highest key per onset, drum channel 10 left out);
+  for each occurrence tick the first top-line note within +-PPQ/8 ticks gives the key; the occurrence is exact when the
+  keys equal the map's keys, transposed when every key is found and the intervals equal the map's hook intervals, else
+  lost. A map for another O, an unmapped title or a map with no occurrence reports survival null with the reason. An
+  unreadable map file gives an error verdict (like the other input files). Without `--hookmap` the field says
+  "not measured (no hook map supplied)".
+- FR-9. Label (decision 163): when survival is exactly 0 the hook report carries `label: "lead/hook replaced"`;
+  otherwise the label is null. Hook survival and the label never block and never change the verdict, causes or stamp;
+  the rule-hash block lists `hook_161` (enabled with a map, never in blocking mode).
 - FR-7. Measurement (report only): E1 against O for the eight strict steps on their last inputs, written outside the
   repository (C:/GIT/MidiGenesis-tmp/f19/e1/); their recorded status is not changed. The repository cites those results
   only by path or hash; no private MIDI, source or score is committed.
@@ -97,6 +116,9 @@ stamp and the rule-hash block; an unreadable `--grandfathered` file gives an err
 - SC-3. The stamp is `128-142+RG7+HD1+E1` for a new step and `128-142+RG7+HD1` for a grandfathered one or under the
   report-only switch.
 - SC-4. The verdict's rule hashes equal independently computed hashes of the two files and of each rule's source.
+- SC-6. With a matching hook map, a final that keeps every occurrence reports survival 1 and no label; one that
+  keeps none reports 0 and "lead/hook replaced"; a map for another O reports null; the verdict and causes are equal to
+  the run without the map in every case.
 - SC-5. The eight strict steps' E1 deltas are written as a report and none of their verdicts change.
 
 ## Assumptions

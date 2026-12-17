@@ -11,6 +11,12 @@
 - codes: [] | ["e1_entropy_drop"] | ["e1_unmeasured"]; blocking_mode: bool (new step and not report-only);
   blocking: bool (blocking_mode and outcome fail); registration: as above.
 
+## Hook survival (verdict field `hook`, decisions 161 and 163; report only)
+- map: path name, sha256, id, status (`mapped` | `unknown` | `map_mismatch`), lead_track
+- occurrences, exact, transposed, lost (counts), lost_at (first 5 "bar B beat X: keys -> keys")
+- survival: (exact + transposed) / occurrences, or null with `reason`; label: "lead/hook replaced" when survival == 0
+- Without --hookmap: the string "not measured (no hook map supplied)".
+
 ## Rule hashes (verdict field `rule_hashes`, beside `rules_stamp`)
 - files: {"accept.py": sha256, "review_evidence.py": sha256}
 - rules: list ordered by id, each {id, functions [qualified names], enabled, blocking_mode, code_sha256}
