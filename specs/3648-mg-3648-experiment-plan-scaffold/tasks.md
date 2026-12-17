@@ -21,7 +21,7 @@ contracts/scaffold-cli.md, quickstart.md)
 Independent test: scaffold from funk-002 and a step made from it, run the plan, compare sha256.
 
 - [ ] T003 [US1] In scripts/experiments/review/experiment.py add the note reader: sections 1..N from the parent's
-  `SECTION` lines, lanes from coverage.expected, per lane and section `chart-extract --lane L --section N
+  `SECTION` lines, lanes from coverage.expected on the parent and on the step, per lane and section `chart-extract --lane L --section N
   --boundary-policy preserve` notes for P and S (FR-002)
 - [ ] T004 [US1] In scripts/experiments/review/experiment.py add the differ: one edit item per changed note with only
   the changed fields among pitch, start, duration, velocity ("index" 1-based; "start" section-relative; at most 4096),
@@ -35,7 +35,8 @@ Independent test: scaffold from funk-002 and a step made from it, run the plan, 
   the workspace, exit 0/3 (FR-009, FR-010)
 - [ ] T007 [US1] Round trip in scripts/experiments/review/tests/scaffold_test.py: build a step from funk-002 with
   pitch, start, duration and velocity changes in two lanes and sections; scaffold; check report reproduced true and a
-  separate runner run gives the step's sha256; check the parent's MIDI export when no .mid exists (AC-1, AC-3)
+  separate runner run gives the step's sha256; check the parent's MIDI export when no .mid exists; check the parent,
+  step and their MIDI bytes are unchanged (AC-1, AC-3, FR-011)
 
 ## Phase 4: User Story 2 - fields and allowed kit/mix values (P2)
 
