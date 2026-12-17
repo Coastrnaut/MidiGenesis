@@ -1152,3 +1152,13 @@ Attainment of 90 (the 8, kept with the E1 flag and "lead/hook replaced") is repo
 - The note-adding (decision-171) counterfactual is held until gates resume (decision 182). It will then run as its own preregistration, written after the R7 readout.
 - R7 is not extended to cover it, and no such operator is run before then.
 - Until then, decision-171 outputs are reported descriptively in their own category (decision 181).
+
+The PM numbered the four answers as owner decisions 184-187 (owner wording as relayed by the PM):
+- **184 "Grandfather the 8, with flag".** Under the gated E1 stamp the 8 count, flagged "fails E1, grandfathered". The 0/200 E1 reading is shown beside them.
+- **185 "Faithful translation + metric check".** This is the primary paper claim.
+- **186 "Yes, labelled".** The post-hoc selection is reported as a labelled sensitivity analysis beside variant C.
+- **187 "Park it; Research owns re-checker".** The addition counterfactual is parked under 182 with its own preregistration. Research owns the independent reprover as well as scorer parity.
+
+Research's scope for the reprover:
+- It is a measuring script under research's own folders. It shares no code with accept.py or the credit path, and it reads only the pinned binaries' outputs and the frozen definitions.
+- It is not product code. Any product change it reveals goes to engineering as a proposal.
