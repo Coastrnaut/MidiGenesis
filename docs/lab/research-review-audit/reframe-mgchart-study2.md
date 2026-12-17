@@ -1328,3 +1328,20 @@ Cite both, with their predicates.
 **Prototype 9 (build-proto-0ce9d6ba8)** has both R7 chart-write fixes: order completion, reported as order_completed and byte-identical, and the MG-3673 explicit empty TAKE (CHART 3 only, version-gated).
 - R7's titles are legacy-dialect charts, so C5 (silence) still can't be expressed on them without a dialect change. A C5 run would need its own dated amendment that fixes the conversion before scoring.
 - A sensitivity rerun of R7's refused rows on P9 is optional, under a dated amendment, and never merged into the preregistered verdicts.
+
+**Decision 210: research settled the 8 uncertain F-programme items (eng-f-programme-marking.md §4).**
+
+| Item | Marking | Condition or note |
+|---|---|---|
+| F16 | product | off F18's predecessors |
+| F18/F20/F23 | product | the step files are kept unchanged and hashed in an evidence bundle at the cited sha |
+| MG-3608/3627 | paper | the receipts are in the accept path; 075-s003 depends on one |
+| F33/F34 | product | research recomputes every statistic it cites |
+| F39-A/B | R2 | only before any API study-arm spend |
+| F30 | product | |
+| F11-1/2 | product | research's adjudicator uses its own stdlib SMF decoder |
+| F03 | paper | record it first |
+
+Research commitments that follow:
+- research writes an independent stdlib SMF decoder for the adjudicator;
+- research recomputes every cited statistic.
