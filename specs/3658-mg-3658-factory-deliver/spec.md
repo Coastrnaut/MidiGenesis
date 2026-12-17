@@ -1,131 +1,143 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Song factory delivery (MG-3658)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3657-factory-post` (group branch; spec folder `specs/3658-mg-3658-factory-deliver`)
 
-**Created**: [DATE]
+**Created**: 2026-12-17
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Owner decision 195 ("make create fully implement the song factory") and 200 (full harness parity); ledger
+MG-3658 AC-1..AC-4; Music factory requirements F-1..F-10 (record, hashes, no overwrite); safety review AC-5 (delivery and
+index refuse a song whose files differ from its last recorded event; index arm column; holdout guard; files written once);
+parity rows 135-145 and 152.
+
+## Background
+
+MG-3657 leaves each song in a song folder with numbered attempts and a hash-chained event log, ending ready or held. The
+harness then copied a ready song into the album folder under a fixed naming rule, appended a row to the catalogue index,
+added the song's riff and hook print to the print store, and never overwrote a file (a changed MIDI became "version N").
+Delivery is the step that makes a ready song public in the album; it must refuse anything the record does not vouch for.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Deliver a ready song to the album (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person delivers a ready song. The album gets a folder named "NNN Title - BPM bpm, IDEA" holding the MIDI, the built
+chart, the records and `delivery.json` with the sha256 of every file. The song's event log gets a `deliver` event.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: Delivery is the factory's output; without it nothing reaches the album.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Post the dev chart, deliver it to an empty album folder, and compare every file's hash with
+`delivery.json` and the MIDI with the attempt's MIDI.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a ready song whose check is clean, **When** delivered, **Then** the folder "NNN Title - BPM bpm, IDEA" holds
+   "Title - N tracks.mid" (27 funk, 26 industrial), source.txt (the built chart), post.json, fingerprint.json, prompt.txt when
+   a `prompt` pin exists, reply-original.txt when the reply differs from the chart, and delivery.json; delivery.json lists the
+   sha256 of every other file and says `credit: none`.
+2. **Given** a held song, **When** delivered, **Then** it is refused with `factory.deliver.held` naming the reasons and
+   nothing is written.
+3. **Given** a song whose files differ from its last recorded event, **When** delivered, **Then** it is refused with
+   `factory.record_mismatch` and nothing is written.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Nothing is ever overwritten (Priority: P1)
 
-[Describe this user journey in plain language]
+Delivering the same song again with the same MIDI adds nothing. A later attempt with a different MIDI adds
+"Title - version N.mid" and "source - version N.txt" beside the old files. A folder of the same number the factory did not
+create is refused.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: The harness's lesson: hand-delivered folders (009) and silent rebuilds must never be touched.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Deliver twice (no change), then post a rebuild with a changed chart and deliver: the first files keep
+their bytes and version 2 appears; an album folder "NNN Something" without delivery.json is refused.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a delivered song, **When** delivered again unchanged, **Then** no file changes and the result says
+   `unchanged`.
+2. **Given** a newer ready attempt with a different MIDI, **When** delivered, **Then** version files are added and
+   delivery.json is not replaced; a new `delivery - version N.json` lists the hashes of the new files.
+3. **Given** an album folder starting with the song's number and no delivery.json of that number, **When** delivered,
+   **Then** it is refused with `factory.folder_foreign`.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Catalogue index row and print store (Priority: P2)
 
-[Describe this user journey in plain language]
+With `--index FILE`, one row is appended to an existing index.csv using that file's header, its line endings and BOM, and
+never a second row for the same path; the note says "not listened to" plus every likeness override remark. With `--prints
+FILE`, the song's fingerprint is added to the print store; a different print under the same number is refused.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: Parity rows 120-121 and 142; the index is how the catalogue is read.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: A planted CRLF index with a BOM and an unusual column order gets one CRLF row with the right cells; a
+second delivery adds none; a print store holding a different print for the number refuses.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** an index with columns in any order (path, idea_in_words, idea, brief, form, label, workflow, model, bars,
+   seconds, note, sha256, and arm when present), **When** delivered with `--index`, **Then** one row fills the known columns
+   by name and leaves others empty; line endings and BOM are kept.
+2. **Given** a print store, **When** a ready song is delivered with `--prints`, **Then** its print is added under its
+   number; a held song never enters it; a different print under the same number is refused with
+   `factory.prints.duplicate`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A title or idea with illegal file-name characters is cleaned (< > : " / \ | ? * and control characters become spaces,
+  whitespace collapsed, ends stripped of spaces and dots; title cut at 40, idea at 34 characters).
+- An album path inside the holdout is refused (`factory.holdout_path`).
+- Audio files already in the delivered folder are listed in do-not-commit.txt (written once, a new version when the list
+  changes).
+- The index file is missing or has no header: refused with `factory.index.bad`, nothing delivered.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001** `factory deliver SONGDIR --album DIR` delivers the latest attempt only when the song checks clean and its state
+  is ready; otherwise `factory.record_mismatch`, `factory.event_chain_broken` or `factory.deliver.held` (exit 5), with
+  nothing written.
+- **FR-002** Folder name "NNN Title - BPM bpm, IDEA" (BPM from the chart tempo, rounded; IDEA from `--idea`, default the
+  dialect); files as US1 scenario 1. The clean rule is the edge case above.
+- **FR-003** Every file is written once and never replaced. Same MIDI again: nothing written (`unchanged`). Different MIDI:
+  "Title - version N.mid", "source - version N.txt" and "delivery - version N.json", N from 2.
+- **FR-004** A folder of the same number without this song's delivery.json is refused (`factory.folder_foreign`).
+- **FR-005** delivery.json (`mg.factory.delivery/1`): number, title, attempt, rule set, credit `none`, album folder name, and
+  `files` {name: sha256} of every file written with it.
+- **FR-006** A `deliver` event is appended to the song's events naming the album folder and the delivered files with their
+  hashes; the delivered copies are outside the song folder, so the song folder checks clean afterwards.
+- **FR-007** `--index FILE` appends one row (FR text of US3), with `--idea`, `--label`, `--workflow`, `--model`, `--arm`
+  filling their columns, `brief` the number, `form` "full-song", bars and seconds from the judge facts, sha256 the MIDI's,
+  path the MIDI's path relative to `--index-root` (default the index's folder), using forward slashes. A path already in the
+  index adds no row. Written atomically with the old bytes as an exact prefix.
+- **FR-008** `--prints FILE` adds the print to a JSON object {number: print}; same print again: unchanged; different print:
+  `factory.prints.duplicate`. Missing file: created.
+- **FR-009** Every path passes the holdout guard. No model call, no network, no other program; preview render is not part of
+  this drop (off; a later drop), and no DAW is needed by build, tests or gates.
+- **FR-010** Exit codes: 0 delivered or unchanged, 5 refused by the record or state, 2 usage, 3 file problem.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Delivery record** `mg.factory.delivery/1` (FR-005).
+- **Index row**: the catalogue's own columns, filled by name.
+- **Print store**: number -> fingerprint.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001** Every delivered file's sha256 equals its entry in the delivery record in 100% of tests.
+- **SC-002** No delivery in tests changes a byte of an existing file.
+- **SC-003** A planted CRLF index gets exactly one CRLF row; a repeat delivery adds zero rows.
+- **SC-004** Held, mismatched and foreign cases write zero files.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The album folder is a plain folder; the out repository's commits stay the person's act (parity row 152: the product never
+  runs git).
+- MG-3663 writes notes.txt into the delivered folder later; this drop leaves room for it.
+- The tempo for the name is the chart header tempo.
