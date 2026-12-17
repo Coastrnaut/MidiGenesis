@@ -75,10 +75,12 @@ std::string rewriteLane(std::string text, const std::string& lane, int semis, in
     return text;
 }
 
-// The funk lead's MIDI track name, as accept.py records it in the verdict's e1.lead.
-std::string funkLeadTrack(const std::string& o) {
+// The lane the analysis measures as the funk lead (its code), and its MIDI track name as accept.py records it in e1.lead.
+std::string funkLeadCode(const std::string& o) {
     const auto rep = mg::chart::analyzeChart(o, mg::chart::Dialect::Funk, Json(JsonObject{{"weights", "funk"}})).value();
-    const auto code = rep["leads"].asArray().front()["lane"].asString();
+    return rep["leads"].asArray().front()["lane"].asString();
+}
+std::string trackOf(const std::string& code) {
     for (const auto& lane : mg::chart::dialectInfo(mg::chart::Dialect::Funk).lanes)
         if (lane.code == code) return lane.trackName;
     return code;
@@ -127,10 +129,11 @@ Planted planted(const fs::path& fixtures) {
     Planted p;
     p.o = slurp(fixtures / "funk-002.mgchart");
     p.current = p.o;
-    p.lead = funkLeadTrack(p.o);
+    const auto leadCode = funkLeadCode(p.o);
+    p.lead = trackOf(leadCode);
     p.pass = rewriteLane(p.o, "BASS", -12);
-    p.rg7 = rewriteLane(p.o, "LEAD", 12);
-    p.flat = rewriteLane(p.o, "LEAD", 0, 69);
+    p.rg7 = rewriteLane(p.o, leadCode, 12);
+    p.flat = rewriteLane(p.o, leadCode, 0, 69);
     p.added = rewriteLane(p.o, "BASS", 0, 0, 3);
     Json stale = verdictFor(p.pass, Json::array(), Json::array(), p.lead);
     stale["hashes"]["final"]["source"] = std::string(64, '0');
@@ -157,7 +160,7 @@ bool near(const Json& j, double v) { return j.isNumber() && std::abs(j.asDouble(
 
 int caseCore(const fs::path& fixtures) {
     auto p = planted(fixtures);
-    EXPECT_HEADROOM(!p.o.empty() && p.pass != p.o && p.rg7 != p.o && p.flat != p.o);
+    EXPECT_HEADROOM(!p.o.empty() && p.pass != p.o && p.rg7 != p.o && p.flat != p.o && p.added != p.o);
     const auto t0 = std::chrono::steady_clock::now();
     auto report = mg::chart::headroomReport(p.input);
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
@@ -306,9 +309,9 @@ int caseCore(const fs::path& fixtures) {
     inf["witnesses"] = JsonArray{witness("a", p.rg7, verdictFor(p.rg7, JsonArray{Json("06 Lead")}, JsonArray{Json("05 Clav")}, p.lead)),
                                  witness("b", p.pass, pending), witness("c", p.added, inconclusive), witness("d", p.current, old),
                                  witness("e", p.flat, unmeasured)};
-    auto none = mg::chart::headroomReport(inf);
-    EXPECT_HEADROOM(none.ok());
-    const Json& n = none.value();
+    auto stopped = mg::chart::headroomReport(inf);
+    EXPECT_HEADROOM(stopped.ok());
+    const Json& n = stopped.value();
     EXPECT_HEADROOM(n["status"].asString() == "no_passing_witness" && n["status_basis"].asString() == "heuristic");
     const auto firstOf = [&](const char* id) { return (*findRow(n["witnesses"], "id", id))["first_unresolved_guard"].asString(); };
     EXPECT_HEADROOM(firstOf("a") == "RG7" && firstOf("b") == "length_141" && firstOf("c") == "acceptance" && firstOf("d") == "stamp");
