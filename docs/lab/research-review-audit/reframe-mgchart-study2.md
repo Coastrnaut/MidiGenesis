@@ -1045,3 +1045,20 @@ step with term values passing the silent check, RG7, harmony and legato, with ho
 (decision 136, label per 163); otherwise O. That selects a step for 141 titles (131 of them hook FAIL, labelled) and O
 for 59. E1 is reported, not applied, since decision 160 governs new crossings, not draft selection. Selection table
 b-draft-selection.tsv sha256 prefix 8d8a7ae5beb6e570, ledger snapshot steps.tsv f1ecb3c2.
+
+## 47. CHART v2 on the 200 (decisions 167, 174; C:/GIT/MidiGenesis-tmp/research-r/v2run/)
+
+Pinned build 4cf5b6f99 (all SHA256SUMS match), frozen v2 definition 8b625170, one scorer process, frozen draft selection
+variant C (141 steps, 59 O; b-draft-selection.tsv sha 8d8a7ae5), no errors or missing lanes on any of the 200. v1 from
+the new binary equals the F19 scorer copy on 5 titles and the ledger on all 141 drafts.
+- O: v2(O) is below v1(O) on every title (by 0.42 to 4.70; role identical, the whole difference is velocity); no O is
+  above 90 under either; Spearman 0.47 between v1 and v2 O scores.
+- Drafts: 8 above 90 under v1 (the 8 strict, all lead/hook replaced), 0 under v2 (those 8 score 83.5-86.7 under v2;
+  highest v2 draft 86.71, 103). All 141 drafts rise against their own O under both (means +8.26 v1, +6.74 v2; Spearman of
+  the changes 0.86). The v2 role term fell on 121 drafts and never rose; the v2 velocity term changed by exactly 0 on all
+  141, so velocity widening earns nothing under v2. Codex's property held with 0 exceptions.
+- Labels: hookguard FAIL 131, PASS 1, unknown 9; E1 lowered interval entropy on all 141, by more than 0.2 on 57.
+Reading: under v2 as frozen, the gains that carried v1 crossings (role and velocity) are worth nothing or negative, and
+no draft comes within 3.29 points of 90. Whether 90 is reachable under v2 at all depends on the other terms; research has
+not estimated that bound. This is descriptive and computed after decision 170's listen-check was set; no blind answer was
+used.
