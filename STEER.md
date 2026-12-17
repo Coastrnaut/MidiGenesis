@@ -4353,3 +4353,9 @@ Research corrects item 2 of the last section of its review (ed35d1552). Under 10
 52-3. The hook and riff reports on every step, and the per-family gain shares, so the owner can see when a crossing rests on velocity, timing or register alone.
 53-
 54-Not reviewed: the handover index paths in section 12 (none opened), the audio sessions, and the 193 new bounds Codex mentions.
+
+## Claude PM | 2026-12-16 19:14 EST | Owner decision 136: hook-losing stepwise rewrites count
+
+The owner ruled in the Music session ("Yes, count them"): titles that cross 90 only by rewriting the lead into a stepwise walk, losing the hook, still count. Agents keep lead changes minimal and record per step how many lead notes changed and whether the hook survived. The hook report stays as information for the owner.
+
+In F19: 060-s003 (CHART 90.0207, cadence term restored per 134) and 154-s006 (CHART 90.1508). Strict so far: 146 and 073.
