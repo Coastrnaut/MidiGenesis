@@ -162,7 +162,9 @@ the resume continues it in its own workspace and finishes it.
   line) holds the arm label, every item's state, one merged MG-3647 receipt per (parent chart, lead) group, the lane
   accounting of the declared lanes, and the status. COMPLETE only when every item is `finished`, every group receipt is
   COMPLETE and every declared lane is tested or accounted for in some group; otherwise INCOMPLETE.
-- **FR-007**: Receipts of two arms are merged only when their labels match; otherwise refused `arm.mixed`.
+- **FR-007**: Receipts of two arms (for example two workspaces of one arm run on two machines) are merged only when their
+  labels match; otherwise refused `arm.mixed`. A same-label merge lists the items of both, prefixed by the workspace
+  name, and recomputes the groups, lane accounting and status by FR-006.
 - **FR-008**: Resume: a run over an existing workspace skips `finished` items and continues `started` items in their
   own workspace through the experiment's own resume; `pending` items run in order.
 - **FR-009**: `--rerun ITEM` makes attempt n+1 of a finished or failed item in a new folder and keeps attempt n; it is
@@ -173,8 +175,9 @@ the resume continues it in its own workspace and finishes it.
 - **FR-011**: Experiment arms make no provider call; the identity's route only names where the material came from.
   Nothing is sent, so nothing can be resent.
 - **FR-012**: `--status` prints the arm receipt of the workspace without running anything.
-- **FR-013**: Exit codes: 0 when every item is finished, 3 when the arm stopped or an item is unfinished or failed, 2 on
-  a refusal.
+- **FR-013**: The arm's stop reason is one of `done` (no item left to start), `QUIET`, `CPU pressure`, `memory
+  pressure`, `low disk space` or `cap`. Exit codes: 0 when every item is finished, 3 when the arm stopped early or an
+  item is unfinished or failed, 2 on a refusal.
 
 ### Key Entities
 
