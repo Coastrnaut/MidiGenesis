@@ -20,12 +20,12 @@ industrial adds arrangement.section_contrast. Industrial default locked lanes: M
 `guards` = {profile, sha256}; requires a card; hidden from the editor view.
 
 ## Row additions
-term_values {metric: value}, points {metric: chart points}, edit_fields [pitch|start|release|velocity], key_status, card_outcome.
+term_values {metric: value}, points {metric: the term's CHART contribution in points for this row} (absolute), edit_fields [pitch|start|release|velocity], key_status, card_outcome.
 
 ## card_outcome
 card_sha256, guards_profile ("default" when none), guards_hidden, terms [{metric, delta|null, minimum, met}], edit_fields,
 labels[], guards [{id, status pass|fail|open|not_measured, blocking, metric?, why?}], sound required|not_required,
-velocity_points, chart_points, better (true|false|"pending_sound"), register, midi_gate (industrial).
+velocity_points, chart_points (points moved per term: row points minus parent points), better (true|false|"pending_sound"), register, midi_gate (industrial).
 
 ## Result additions
 card_sha256; card_refused (null or reason; non-null empties the shortlist).
