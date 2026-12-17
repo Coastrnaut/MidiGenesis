@@ -978,3 +978,10 @@ drafted": R7 runs now (frozen, with the no-op control); R8 is pre-registered as 
 judging waiting for the owner's go (draft: r8-route-attainment-prereg.md). Research note for the record: the 8 current
 passes fell by 0.32 to 0.53 (codex-round4.md section 18), so all 8 would fail the 160 guard; the guard applies to new
 crossings only, and the 8 stand under the rules they passed.
+
+**R8 frozen.** r8-route-attainment-prereg.md, sha256 4e0c6b6e9a0c3fb5e83a30a0df11b1732de856642ddae3d0de809be5270b480d (committed content at a42d3debb); titles not yet drawn; run and
+judging wait for the owner's go (decision 162).
+**Decision 163 (relayed by the PM): "Count, label 'hook replaced'".** Music's hook maps show 0 hook survival on all 8
+strict steps. Decision 136 stands and the 8 count, but every paper mention labels them "lead/hook replaced". Research
+reads this as: the 8 show the edited songs reach the CHART threshold with a new lead line, not that the original song
+was improved; the paper's tables carry the label in the row, not only in a footnote.
