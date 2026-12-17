@@ -1573,10 +1573,14 @@ if __name__ == "__main__":
 
 
 # RG7 register guard (owner ruling 2026-12-16 "Guard, accept <90"; blocking in the strict check). For every non-drum
-# lane (lane codes 01-07 and channel-10 notes exempt), each candidate note lies within O's lane [min - margin,
+# lane (lane codes 01-07 and 27, and channel-10 notes exempt), each candidate note lies within O's lane [min - margin,
 # max + margin] and the lane's median pitch moves by at most max_median_shift semitones from O's. Set report_only to
-# make it a report again; margin and max_median_shift are the owner's settings.
-REGISTER_RULE = dict(id="RG7", margin=7, max_median_shift=7, exempt_lane_codes=("01", "02", "03", "04", "05", "06", "07"),
+# make it a report again; margin and max_median_shift are the owner's settings. Lane 27 (MG-3640, research's
+# classification finding): funk's "27 Percussion pickup" is an FX lane on channel 13 whose keys Music's kit keymap marks
+# as sample keys, like 06 and 07, so a register limit means nothing there; industrial has 26 lanes, so only funk has it.
+# (CHART v1 scoring is unchanged: chart analysis still treats FX as pitched; changing that needs an owner decision.)
+REGISTER_RULE = dict(id="RG7", margin=7, max_median_shift=7,
+                     exempt_lane_codes=("01", "02", "03", "04", "05", "06", "07", "27"),
                      report_only=False)
 # Report-only playable ranges (sounding MIDI keys). "catalog": the product's MG-030 instrument catalog; "practice":
 # general-practice defaults for instruments the catalog does not hold: the sounding ranges of the range charts in
@@ -1660,7 +1664,7 @@ def playable_range(child_raw):
 # HD1 (decision 153) is harmony_same_interval (raw semitones); harmony_same_degree stays a report-only view.
 HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5, report_only=False,
                     pcset30_report_only=False, bass_line_report_only=False, new_pc_limit=0.30, bass_lane_codes=("08", "09"),
-                    exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",))
+                    exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"])   # 01-07 and 27, as before
 
 
 BASS_LINE_PROVENANCE = ("aligned to Music's a31 lowpc.py rule after an independent first pass disagreed; not an "
@@ -1816,7 +1820,7 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
 # equal counts, pitches sorted) flags legato_stretch, with the count and the largest stretch in ticks.
 LEGATO_RULE = dict(id="legato", ratio_limit=1.25, chop_lane_codes=("10", "11", "13", "17", "18", "19", "20"),
                    source="Music's AGENT-RULES legato rule (lane list and 1.25 limit as relayed by the lead)",
-                   exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",),
+                   exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"],   # 01-07 and 27, as before
                    stretch_report_only=False, ratio_report_only=False)
 
 

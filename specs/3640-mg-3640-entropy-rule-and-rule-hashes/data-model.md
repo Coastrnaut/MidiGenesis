@@ -11,6 +11,13 @@
 - codes: [] | ["e1_entropy_drop"] | ["e1_unmeasured"]; blocking_mode: bool (new step and not report-only);
   blocking: bool (blocking_mode and outcome fail); registration: as above.
 
+## E1 additions (decision 168)
+- moving_intervals: {final, o, final_source, o_source} (scorer "N moves" or computed); flags: [] | ["e1_short_lead"]
+
+## Lane counts (verdict field `lane_counts`, decision 171; report only)
+- lanes: {lane: {o, cand, delta, density_o, density_cand, density_delta}}; bars: {o, cand}; note
+- records[*].attack_count_changed and source.aligned {method, blocks}: reports, never refusals
+
 ## Hook survival (verdict field `hook`, decisions 161 and 163; report only)
 - map: path name, sha256, id, status (`mapped` | `unknown` | `map_mismatch`), lead_track
 - occurrences, exact, transposed, lost (counts), lost_at (first 5 "bar B beat X: keys -> keys")

@@ -1,6 +1,6 @@
 # MG-3640 · Lead interval entropy rule (E1) and rule hashes in the acceptance verdict
 
-Owner decision 160 plus its round-4 follow-up, and owner decisions 161 and 163 (hook survival and its label), 2026-12-17. Extends MG-3628 (F19 independent acceptance) and decision 154's
+Owner decision 160 plus its round-4 follow-up, owner decisions 161 and 163 (hook survival and its label), 168 (flag short leads) and 171 (Music may add and remove notes), 2026-12-17. Extends MG-3628 (F19 independent acceptance) and decision 154's
 sound rules. Scope: the acceptance tool and its evidence library under scripts/experiments/review and their tests.
 
 ## Clarifications
@@ -110,6 +110,38 @@ stamp and the rule-hash block; an unreadable `--grandfathered` file gives an err
 - FR-9. Label (decision 163): when survival is exactly 0 the hook report carries `label: "lead/hook replaced"`;
   otherwise the label is null. Hook survival and the label never block and never change the verdict, causes or stamp;
   the rule-hash block lists `hook_161` (enabled with a map, never in blocking mode).
+- FR-10. Short leads (decision 168, "flag short leads, don't exempt"): when the lead has fewer than 24 moving
+  intervals (non-zero intervals of the scorer's lead line) on the final or on O, the E1 report carries the flag
+  `e1_short_lead` and both counts; report only, E1 still blocks as in FR-2. The counts come from the scorer: its
+  `analyze --all` output states them in melody.stepwise_ratio's explanation ("S steps of N moves", N = moving
+  intervals of the same lead line). Only when the scorer reports that term unknown (under 4 intervals) the count is
+  computed from the documented extraction (top note per onset on the scorer's lead track, rests skipped, intervals
+  not 0); the source of each count is reported.
+- FR-11. Added and removed notes (decision 171: "i want music to be able to use the generators to add and remove
+  notes"). Audit of accept.py, every refusal tied to adding or removing notes or lines:
+  (a) `attack_count_changed` against the parent or O made the verdict inconclusive. It was an identity rule
+      (MG-3628 FR-3), not a sound or harmony guard: removed as a refusal, kept as a report in each record.
+  (b) the source line count differing from the parent's made every change "outside the recorded spans"
+      (inconclusive). Relaxed: when the counts differ the lines are aligned (Python difflib) and each inserted,
+      removed or replaced block must touch the recorded spans in the parent's numbering (an insertion sits between
+      parent lines i and i+1); comment-only blocks never count. Equal line counts keep the old line-by-line path.
+  (c) onset moves and pitch changes per lane were computed only for lanes with equal counts: report only, unchanged.
+  (d) no note-count equality, one-to-one matching or edit cap refuses elsewhere: edit sizes (decision 144) are
+      report only; the decision-140 silent-key check skips a note on a sounding key and refuses only new notes on
+      unknown or silent keys (kept); harmony and legato pair notes only to measure.
+  Every guard is kept and applied to the result: the gains and the 0.90 goal, the hard gate, the full term set
+  (ruling 134), the lead identity, the MIDI chunk layout, bytes inside the spans, RG7, the decision-154 set (HD1,
+  pcset30, bass_line, legato, held_ratio), E1, 140 (new notes on unknown or silent keys), 141 (lengths), the velocity
+  receipts (decisions 108 and 110) and the revocation list. The scorer's own hard gate (C++) is unchanged.
+- FR-12. Lane counts (decision 171, report only): per lane against O the note count of O and of the candidate, the
+  delta, and notes per bar of each and their delta (bars: the file's last note end in its time signatures, 4/4
+  when none).
+- FR-13. RG7 lane 27 (research's classification finding): lane code 27 joins RG7's exempt lanes (01-07). Funk's
+  "27 Percussion pickup" is an FX lane on channel 13 whose keys Music's kit keymap marks as sample keys, like 06 and
+  07; industrial has 26 lanes, so only funk has it. HD1 and legato already exempted 27 (unchanged). CHART v1 scoring
+  is unchanged: chart analysis still treats FX as pitched, and changing that needs an owner decision. The RG7 rule
+  hash changes accordingly.
+- SC-9. A candidate that moves only lane 27 far out of O's range passes RG7; moving lane 10 the same way fails.
 - FR-7. Measurement (report only): E1 against O for the eight strict steps on their last inputs, written outside the
   repository (C:/GIT/MidiGenesis-tmp/f19/e1/); their recorded status is not changed. The repository cites those results
   only by path or hash; no private MIDI, source or score is committed.
@@ -126,7 +158,12 @@ stamp and the rule-hash block; an unreadable `--grandfathered` file gives an err
 - SC-6. With a matching hook map, a final that keeps every occurrence reports survival 1 and no label; one that
   keeps none reports 0 and "lead/hook replaced"; a map for another O reports null; the verdict and causes are equal to
   the run without the map in every case.
-- SC-5. The eight strict steps' E1 deltas are written as a report and none of their verdicts change.
+- SC-7. A candidate with an added note and one with a removed note (all on a sounding key) are refused only by
+  guards; no cause mentions the attack count, and the lane counts show +1 and -1 on the changed lane. Source
+  insertions and removals inside the spans pass and outside them are reported.
+- SC-8. A lead under 24 moving intervals carries `e1_short_lead` with both counts and an otherwise identical verdict.
+- SC-5. The eight strict steps' E1 deltas are written as a report and none of their verdicts change (after
+  decisions 168 and 171 too: identical apart from the new columns and flags).
 
 ## Assumptions
 

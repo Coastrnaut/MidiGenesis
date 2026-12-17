@@ -112,9 +112,11 @@ h = accept.rule_hashes(accept.rule_modes(e1_blocking=True))
 assert [r["id"] for r in h["rules"]] == sorted(accept.rule_table()) and h["files"]["accept.py"] == ev.file_hash(
     here / "accept.py") and h["files"]["review_evidence.py"] == ev.file_hash(here / "review_evidence.py")
 e1 = next(r for r in h["rules"] if r["id"] == "E1")
-assert e1["functions"] == ["review_evidence.entropy_check", "accept.registration", "accept.suggest"] and e1["blocking_mode"] is True
+assert e1["functions"] == ["review_evidence.entropy_check", "accept.registration", "accept.suggest",
+                           "accept.analyze_known", "accept.moving_intervals"] and e1["blocking_mode"] is True
 import inspect   # noqa: E402
-text = "\n".join(inspect.getsource(f) for f in (ev.entropy_check, accept.registration, accept.suggest))
+text = "\n".join(inspect.getsource(f) for f in (ev.entropy_check, accept.registration, accept.suggest,
+                                                accept.analyze_known, accept.moving_intervals))
 assert e1["code_sha256"] == ev.bytes_hash(text.encode("utf-8")) and len(e1["code_sha256"]) == 64
 silent = next(r for r in h["rules"] if r["id"] == "silent_140")
 assert not silent["enabled"] and not silent["blocking_mode"]
@@ -142,4 +144,43 @@ other = ev.hook_survival(hmap, HOOK, "b" * 64)
 assert (other["status"], other["survival"], other["label"]) == ("map_mismatch", None, None)
 assert ev.hook_survival(dict(hmap, status="unknown", reason="no hook"), HOOK, o_sha)["reason"] == "no hook"
 assert ev.hook_survival(dict(hmap, occurrences=[]), HOOK, o_sha)["survival"] is None
+# Decision 171: source lines may be added or removed; blocks are aligned against the recorded spans (parent numbering).
+with tempfile.TemporaryDirectory() as tmp:
+    par, fin = Path(tmp) / "p.txt", Path(tmp) / "f.txt"
+    base = [b"A", b"B", b"C", b"D", b"E", b"F"]
+    par.write_bytes(b"\n".join(base) + b"\n")
+
+    def src(lines, spans):
+        fin.write_bytes(b"\n".join(lines) + b"\n")
+        return accept.source_bytes(fin, par, spans)
+    assert src(base[:3] + [b"N"] + base[3:], [[3, 4]])["outside_spans"] == []          # inserted between 3 and 4
+    assert src(base[:3] + [b"N"] + base[3:], [[5, 6]])["outside_spans"] == [3]         # inserted outside the spans
+    assert src(base[:2] + base[3:], [[3, 3]])["outside_spans"] == []                   # line 3 removed, inside
+    assert src(base[:2] + base[3:], [[5, 6]])["outside_spans"] == [3]
+    assert src(base[:1] + [b"# note"] + base[1:], [[5, 6]])["outside_spans"] == []     # comment-only insertion
+    assert src(base[:3] + [b"N", b"M"] + base[4:], [[4, 4]])["aligned"]["method"] == "difflib"
+    assert "aligned" not in src(base[:3] + [b"X"] + base[4:], [[4, 4]])               # same count: the old path
+
+# Decision 171 report: per-lane note counts and notes-per-bar against O.
+lc = accept.lane_counts(song([60, 62, 64, 65, 67, 69, 71, 72]), song([60, 62, 64, 65]),
+                        {LEAD: [0] * 8, "08 Bass": [0] * 3}, {LEAD: [0] * 4, "08 Bass": [0] * 3})
+assert lc["lanes"][LEAD]["delta"] == 4 and lc["lanes"]["08 Bass"]["delta"] == 0 and lc["bars"]["o"] < lc["bars"]["cand"]
+assert lc["lanes"][LEAD]["density_delta"] == 8 / lc["bars"]["cand"] - 4 / lc["bars"]["o"]
+assert abs(accept.bars(song([60, 62, 64, 65])) - (3 * 480 + 1) / 1920) < 1e-12              # 4/4 by default
+
+# Decision 168 fallback count: moving (non-zero) intervals of the top line.
+with tempfile.TemporaryDirectory() as tmp:
+    mf = Path(tmp) / "m.mid"
+    mf.write_bytes(song([60, 60, 62, (1440, 62), (1440, 50), 64]))
+    assert accept.moving_intervals(mf, LEAD) == 2 and accept.SHORT_LEAD == 24
+# RG7 exempts lane 27 (funk's "27 Percussion pickup", FX on channel 13, sample keys like 06 and 07); 10 still guarded.
+def lanes27(pickup, scratch):
+    return smf(track("10 Scratch guitar", [(i * 480, k) for i, k in enumerate(scratch)]),
+               track("27 Percussion pickup", [(i * 480, k) for i, k in enumerate(pickup)], 12))
+o27 = lanes27([60, 62, 64, 65], [52, 55, 57, 59])
+far27 = ev.register_check(lanes27([100, 102, 104, 105], [52, 55, 57, 59]), o27)
+assert far27["codes"] == [] and not far27["blocking"] and "27 Percussion pickup" not in far27["lanes"]
+far10 = ev.register_check(lanes27([60, 62, 64, 65], [92, 95, 97, 99]), o27)
+assert "register_out_of_range" in far10["codes"] and far10["blocking"] and far10["flagged"] == ["10 Scratch guitar"]
+assert "27" in ev.REGISTER_RULE["exempt_lane_codes"] and ev.HARMONY_RULE["exempt_lane_codes"] == ev.REGISTER_RULE["exempt_lane_codes"]
 print("entropy_rule_test: OK")

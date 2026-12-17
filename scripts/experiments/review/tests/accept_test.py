@@ -35,6 +35,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # A tie (the pair against itself) is never a pass: no gain above 1e-9 against either record (10A).
     rc, v = run(tmp/"c.json")
     assert rc == 3 and v["verdict"] == "retained reference", v["verdict"]
+    v_tie_causes = v["causes"]
     assert sum("gain against" in x for x in v["causes"]) == 2 and len(v["records"]) == 2
     assert v["sound"]["decision"] == "not_required" and v["silent"].startswith("not measured")
     assert v["states"]["installed"].startswith("unchanged") and v["hook"].startswith("not judged")
@@ -164,6 +165,38 @@ with tempfile.TemporaryDirectory() as tmp:
     # An unreadable --grandfathered file is an error verdict, never a silent "new".
     bad_gf = run(tmp/"e1.json", "--grandfathered", str(tmp/"missing.txt"))[1]
     assert bad_gf["verdict"] == "error" and "rule_hashes" in bad_gf
+    # Decision 171: notes may be added or removed; such a candidate fails only on a guard, never on the note count.
+    guards = ("gain against", "CHART ", "chain_", "e1_entropy_drop", "register_", "HD1", "pcset30", "bass_line", "legato",
+              "held_ratio", "needs_", "silent_new", "chart known terms", "midi known terms", "analyze --all known set",
+              "final: not verified", "parent: not verified", "original: not verified", "lead track differs",
+              "MIDI chunk layout", "line endings", "source changes outside")
+    end = "N 1:0.7:A3:94 2:0.6:C#4:80 3:0.6:D4:86 4:2.6:E4:104"
+    for name, line, delta in (("added", "N 1:0.7:A3:94 1.5:0.3:B3:90 2:0.6:C#4:80 3:0.6:D4:86 4:2.6:E4:104", 1),
+                              ("removed", "N 1:0.7:A3:94 3:0.6:D4:86 4:2.6:E4:104", -1)):
+        text = (root/"tests/fixtures/chart/funk-002.mgchart").read_text(encoding="utf-8")
+        assert end in text
+        cand_src, cand_mid = tmp/(name + ".mgchart"), tmp/(name + ".mid")
+        cand_src.write_text(text.replace(end, line), encoding="utf-8")
+        subprocess.check_call([cli, "midi-export", cand_src, "--out", cand_mid, "--dialect", "funk", "--credit", "Pair A"])
+        cand = {"source": {"path": cand_src.name, "sha256": sha(cand_src)}, "midi": {"path": cand_mid.name, "sha256": sha(cand_mid)}}
+        (tmp/(name + ".json")).write_text(json.dumps(dict(c, final=dict(cand, id="200-s00" + str(delta + 5)),
+                                                          parent=dict(pair, spans=[[1, 400]]))), encoding="utf-8")
+        rc9, nv = run(tmp/(name + ".json"))
+        clav = [k for k in nv["lane_counts"]["lanes"] if k.endswith("Clavinet")][0]
+        lane = nv["lane_counts"]["lanes"][clav]
+        assert lane["delta"] == lane["cand"] - lane["o"] != 0 and (lane["delta"] > 0) == (delta > 0), lane
+        assert nv["records"][1]["attack_count_changed"] and nv["verdict"] in ("retained reference", "inconclusive", "pending")
+        assert not any("attack count" in x for x in nv["causes"]), nv["causes"]
+        assert all(x.startswith(guards) for x in nv["causes"]), [x for x in nv["causes"] if not x.startswith(guards)]
+        assert nv["source"]["outside_spans"] == [] and nv["lane_counts"]["note"].startswith("decision 171")
+        assert nv["e1"]["moving_intervals"]["final_source"].startswith("scorer") and nv["e1"]["flags"] == []
+    # Decision 168: e1_short_lead flags (report only) a lead under 24 moving intervals; in-process with a raised limit.
+    import os   # noqa: E402
+    os.environ["MG_BIN_DIR"] = str(folder)
+    accept.SHORT_LEAD = 10 ** 6
+    short = accept.accept(tmp/"c.json", folder)
+    assert short["e1"]["flags"] == ["e1_short_lead"] and short["causes"] == v_tie_causes and short["rules_stamp"].endswith("+E1")
+    assert isinstance(short["e1"]["moving_intervals"]["final"], int) and short["e1"]["moving_intervals"]["o"] > 24
 # The E1 measure, its fixtures and the registration order (run here so cli.chart_accept covers it in CTest).
 subprocess.check_call([sys.executable, "-I", "-B", str(here/"tests"/"entropy_rule_test.py"), "--bin-dir", str(folder)])
 print("accept_test: OK")

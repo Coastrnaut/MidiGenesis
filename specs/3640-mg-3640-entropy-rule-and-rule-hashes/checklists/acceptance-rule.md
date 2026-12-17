@@ -61,6 +61,18 @@
 - [x] CHK030 - Are the null cases (another O, unmapped, no occurrence) and an unreadable map handled? [Edge Case, Spec §FR-8]
 - [x] CHK031 - Does a success criterion show survival 1, 0 with the label, null, and an unchanged verdict? [Measurability, Spec §SC-6]
 
+## Decisions 168 and 171
+
+- [x] CHK032 - Is "moving interval" defined and is the source of the count (scorer first, documented fallback) stated? [Clarity, Spec §FR-10]
+- [x] CHK033 - Is it explicit that e1_short_lead never exempts and never changes the verdict? [Consistency, Spec §FR-10]
+- [x] CHK034 - Does the spec list each add/remove refusal found and what was done with it? [Completeness, Spec §FR-11]
+- [x] CHK035 - Are the kept guards enumerated so the relaxation cannot be read as removing any of them? [Consistency, Spec §FR-11]
+- [x] CHK036 - Is the line alignment rule for unequal line counts defined in the parent's numbering? [Clarity, Spec §FR-11b]
+- [x] CHK037 - Is notes-per-bar defined (bar count source and default meter)? [Clarity, Spec §FR-12]
+- [x] CHK038 - Do success criteria cover added, removed, short-lead and the unchanged 8? [Measurability, Spec §SC-5, SC-7, SC-8]
+
+- [x] CHK039 - Is lane 27's exemption justified with its source and is the unchanged CHART v1 scoring stated? [Clarity, Spec §FR-13]
+
 ## Notes
 
 - Evaluated 2026-12-17 against spec/plan/data-model/contracts/quickstart. Fixed before ticking: CHK001 (lead side),

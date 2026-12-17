@@ -67,3 +67,12 @@ MVP = US1 (E1 blocking for new steps); US2 and US3 complete the owner's scope; a
 - [X] T021 Take E1 from the scorer's CHART term melody.interval_entropy (suggest output) in scripts/experiments/review/accept.py, with the decision in scripts/experiments/review/review_evidence.py entropy_check(final_norm, o_norm); report norm and bits, limit 0.2 on the normalised delta; no Python reimplementation
 - [X] T022 Update scripts/experiments/review/tests/entropy_rule_test.py and accept_test.py for the scorer-term E1 (fail, pass, limit, unknown term); both OK
 - [X] T023 Re-measure the 8 strict steps in C:/GIT/MidiGenesis-tmp/f19/e1/ and compare each delta with Music's ledger/ent160.py to 1e-9
+
+## Phase 9: Decisions 168 and 171 (lead, 2026-12-17)
+
+- [X] T024 [US1] e1_short_lead (decision 168): moving intervals from the scorer's analyze explanation (fallback: computed from the documented extraction), flag under 24 on either side, report only, in scripts/experiments/review/accept.py
+- [X] T025 Audit accept.py for add/remove refusals; remove the attack-count refusal, align source lines with difflib against the spans, keep every guard (FR-11) in scripts/experiments/review/accept.py
+- [X] T026 Lane counts report (FR-12) in scripts/experiments/review/accept.py
+- [X] T027 Tests: added-notes and removed-notes candidates fail only on guards, source alignment, lane counts, the short-lead flag (scripts/experiments/review/tests/entropy_rule_test.py, accept_test.py)
+- [ ] T028 Rerun the 8 strict steps; identical apart from the new columns and flags; push
+- [X] T029 RG7 exempts lane 27 (FR-13) in scripts/experiments/review/review_evidence.py; test in scripts/experiments/review/tests/entropy_rule_test.py (27 far out passes, 10 fails)
