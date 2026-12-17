@@ -1981,6 +1981,12 @@
     },
     {
       "coverage": "mcp",
+      "matched": "chart.identity_check",
+      "tool": "chart.identity_check",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
       "matched": "chart.morph",
       "tool": "chart.morph",
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
@@ -2466,7 +2472,7 @@
         "studio": 12
       },
       "mcp": {
-        "mcp": 72,
+        "mcp": 73,
         "planned": 7,
         "studio": 15
       }
@@ -2474,7 +2480,7 @@
     "experiments": 18,
     "ia": 143,
     "legacy": 98,
-    "mcp": 94,
+    "mcp": 95,
     "unmapped": 0,
     "violations": 0
   }
