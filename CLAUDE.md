@@ -3,9 +3,9 @@
 Working rule (owner decision 97, 2026-12-14: "yes approve all as recommended", via the PM; confirmed in the lead
 session, "Yes, apply both"): The working tree describes the current product. The ledger owns open work, dependencies and
 acceptance. Preserve every open, blocked and parked item. Use an existing MG id where it fits. New capabilities and changed
-public contracts need an MG id. Use a short Spec Kit spec for substantial or risky behavior changes. Routine fixes,
-refactors and documentation need a focused diff and relevant checks, without eight mandatory skills, a new id or a separate
-gate. Group related changes behind one product gate. Update readers with every move. Keep at most 40 tracked docs files
+public contracts need an MG id. Every feature with an MG id gets a spec folder through the full Spec Kit workflow
+(owner 2026-12-17, lead session: "in the future, all features need spec files"). Routine fixes, refactors and documentation
+without an MG id need a focused diff and relevant checks, without the skills, a new id or a separate gate. Group related changes behind one product gate. Update readers with every move. Keep at most 40 tracked docs files
 including paper and contracts. History lives in Git. Historical freezes govern reproduction at the cited revision only. No
 tags, bundles, history rewrites or force pushes.
 Constitution: `.specify/memory/constitution.md` (3.0.0). Phase 2 of the slim-down (the approved STEER.md proposal on
@@ -384,10 +384,14 @@ Qt-free core proof: `cmake --preset windows-msvc-core` + `windows-msvc-core-debu
 Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). Skills:
 `/speckit-specify`, `-clarify`, `-plan`, `-checklist`, `-tasks`, `-analyze`, `-implement`,
 `-converge`. One `specs/NNN-mg-XXX-slug/` directory per feature.
-**When to use Spec Kit (owner decision 97)**: substantial or risky behavior changes get a short spec through the Spec
-Kit skills (bind the MG id with `mg_ledger bind`, then the skills that the change needs, through the Skill tool; never
-scripts that write spec artifacts directly). Routine fixes, refactors and documentation need a focused diff and relevant
-checks only.
+**When to use Spec Kit (owner 2026-12-17, lead session: "in the future, all features need spec files, remember this";
+this narrows decision 97)**: every feature with an MG id gets its `specs/NNN-mg-XXX-slug/` folder through the full Spec
+Kit workflow before merge (bind the MG id with `mg_ledger bind`, then specify, clarify, plan, checklist with every item
+reviewed, tasks, analyze, implement and converge, through the Skill tool; never scripts that write spec artifacts
+directly). A feature built as a focused diff without spec files is not accepted, and mg_ledger is not bypassed for missing
+specs. Routine fixes, refactors and documentation that carry no MG id need a focused diff and relevant checks only.
+Lesson 2026-12-17: 16 gated F-programme features had no or partial spec folders and could not be recorded; the specs were
+written afterwards.
 Owner amendment 2026-12-09 (steer.md 11.10 Q5/Q6, owner: "Align to 11.10 (Recommended)"): the canonical `specs/NNN-…`
 folders stay the home of specs. The manual holds a read-only shadow projection of them. Any change to Spec
 Kit output (for example writing needs pages or temporary spec folders) needs a pilot and a separate owner amendment, and
