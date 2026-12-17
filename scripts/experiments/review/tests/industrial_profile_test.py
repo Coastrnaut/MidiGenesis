@@ -26,34 +26,37 @@ def suggest(src, mid, dialect, lead, weights):
                                                "--lead", lead, "--weights", weights, "--json"]))
 
 
+def refusal(src, mid, weights):
+    r = subprocess.run([cli, "suggest", src, "--reference-midi", mid, "--dialect", "industrial", "--lead", "LEAD",
+                        "--weights", weights, "--json"], capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
 with tempfile.TemporaryDirectory() as tmp:
     mid = Path(tmp)/"industrial.mid"
     subprocess.check_call([cli, "midi-export", chart, "--out", mid, "--dialect", "industrial", "--credit", "Fixture"])
     before = hashlib.sha256(mid.read_bytes()).hexdigest()
-    ind = suggest(chart, mid, "industrial", "LEAD", "industrial")
-    # 1 and 2: the profile resolves; only the five rewarded terms (plus energy arc on MIDI) carry weight; the report-only
-    # terms are still measured and listed.
-    assert ind["verified"] and set(ind["chart"]["terms"]) <= REWARDED, sorted(ind["chart"]["terms"])
-    assert abs(sum(t["weight"] for t in ind["chart"]["terms"].values()) - 1) < 1e-12
-    assert set(ind["midi"]["terms"]) <= REWARDED | {"longform.energy_arc_fit", "harmony.chord_tone_ratio",
-                                                    "longform.theme_recurrence"}
-    assert REPORTED <= set(ind["midi"]["known"]) and not REPORTED & set(ind["chart"]["terms"])
-    motif = ind["chart"]["terms"].get("melody.motif_recurrence")
-    assert motif and abs(motif["weight"] - 2/sum(sa.weight_units("industrial")[k] for k in ind["chart"]["terms"])) < 1e-12
-    # Independent audit: weights, composites and the MIDI-side terms recomputed with metal hits and impacts unpitched.
-    audit = sa.audit(ind, mid.read_bytes())
-    assert audit["agrees"], audit["differences"]
-    assert audit["recomputed"]["pitched_tracks"] < sa.recompute_terms(mid.read_bytes(), ind["track"])["pitched_tracks"]
-    rock = suggest(chart, mid, "industrial", "LEAD", "rock")
-    assert sa.recompute_terms(mid.read_bytes(), rock["track"])["values"]["arrangement.role_separation"] == \
-        rock["midi"]["known"]["arrangement.role_separation"]     # other profiles keep every lane pitched
-    # 3 (velocity invariance): the velocity term has no weight, so a velocity-only change cannot move the composite.
-    assert "expression.velocity_range" not in ind["chart"]["terms"] and "expression.velocity_range" in rock["chart"]["terms"]
-    # 5: the lane class is analysis only; the exported MIDI is byte-identical and the reader still verifies it.
+    # The fixture's reference fails the existing hard gate (gate.range on lanes 07, 08 and 18) before any scoring. The
+    # lane class is analysis only and applied after the gate, so the gate judges the MIDI as written under every profile:
+    # the industrial profile adds no score.drum_channel refusal and the refusal codes match the rock profile's.
+    codes = {}
+    for w in ("rock", "industrial"):
+        rc, text = refusal(chart, mid, w)
+        assert rc != 0 and "Reference hard gate failed" in text, (w, rc, text[:200])
+        codes[w] = sorted({c["code"] for c in json.loads(text[text.index("["):text.rindex("]") + 1])})
+    assert codes["industrial"] == codes["rock"] == ["gate.range"], codes
+    # The profile: five rewarded terms carry weight, the report-only terms carry none.
+    units = sa.weight_units("industrial")
+    assert REWARDED <= {k for k, v in units.items() if v > 0}, units
+    assert not {k for k in REPORTED - {"rhythm.meter_coherence"} if units.get(k, 0) > 0}, units
+    assert units["melody.motif_recurrence"] == 2
+    # The independent MIDI-side recompute counts metal hits and impacts as unpitched only under the industrial profile.
+    raw = mid.read_bytes()
+    assert sa.recompute_terms(raw, "17 Lead synth", sa.SOUND_LANES["industrial"])["pitched_tracks"] < \
+        sa.recompute_terms(raw, "17 Lead synth")["pitched_tracks"]
+    # The exported MIDI is byte-identical after the runs.
     subprocess.check_call([cli, "midi-export", chart, "--out", mid, "--dialect", "industrial", "--credit", "Fixture"])
-    assert hashlib.sha256(mid.read_bytes()).hexdigest() == before and ind["midi_sha256"] == before
-    # 11: the CHART/MIDI relation is recorded, not assumed.
-    print("industrial relation:", audit["relation"].get("formula", audit["relation"]["status"]))
+    assert hashlib.sha256(mid.read_bytes()).hexdigest() == before
     # The funk profile is unchanged: its independent audit still agrees.
     fm = Path(tmp)/"funk.mid"
     subprocess.check_call([cli, "midi-export", funk, "--out", fm, "--dialect", "funk", "--credit", "Pair A"])

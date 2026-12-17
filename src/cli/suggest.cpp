@@ -530,7 +530,6 @@ Json suggest(const std::string& path, const Options& o) {
     check(opened.ok(),"Cannot decode reference score");
     auto& imported=opened->song;
     theory::completeOpenedSong(imported,opened->report.tracksWithoutProgram);
-    cli::classSoundLanes(imported,weights);  // MG-3636
     check(pin<static_cast<int>(score.tracks.size()),"Missing chart lead");
     const auto& name=info.lanes.at(pin).trackName;
     const Track* selected=nullptr;
@@ -541,6 +540,7 @@ Json suggest(const std::string& path, const Options& o) {
         selected->role!=TrackRole::Percussion,"Missing pitched reference lead");
     const auto gate=analysis::hardGate(imported,{});
     if (!gate.passed) throw std::runtime_error("Reference hard gate failed: "+analysis::gateReasonsJson(imported,gate).dump());
+    cli::classSoundLanes(imported,weights);  // MG-3636: analysis only, after the gate judged the MIDI as written
     Composition isolated=imported;
     isolated.tracks={*selected};
     isolated.tracks.front().role=TrackRole::Lead;
