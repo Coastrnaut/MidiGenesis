@@ -210,6 +210,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
+# MG-3649: chart-morph results carry the mg.edit.trace/1 directive-to-occurrence trace.
+add_test(NAME cli.chart_edit_trace
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_edit_trace.cmake")
+set_tests_properties(cli.chart_edit_trace PROPERTIES PASS_REGULAR_EXPRESSION "chart_edit_trace: OK" TIMEOUT 300)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

@@ -160,6 +160,31 @@ written as a preserved `TAKE` through `chart-write`, so its checks still run.
 `--out` is written only when every check passes. The answer lists, per
 written section, the `added` and `removed` notes and the new `note_count`.
 
+**Edit trace (MG-3649).** Every `chart-morph`, `chart-write` and `chart-replace`
+result (and each `chart-replace` scope) carries `edit_trace`, an
+`mg.edit.trace/1` object for its lane and section: `dialect`, `lane`,
+`section`, `begin_tick`, `end_tick`, `scope_sha256` (null for a new lane),
+`before_sha256`, `after_sha256`, `directives` and `occurrences`, and `counts`
+(`unchanged`, `added`, `removed`, `changed`, `reverted`, `trimmed`). A
+directive is `{index, op, request_index, lane, section}`: a morph's strategy,
+`input_policy` or `policy` is one directive and each explicit change is one
+more; a write is `write` and a replace scope is `replace`, with the position of
+its request entry. Each occurrence names one note the edit touched:
+`{occurrence_id, kind, directive, before, after, changed_fields, paired,
+reason, ids}`, kind `added`, `removed`, `changed`, `reverted` (a re-pitch undone
+for a locked overlap; `after` is the attempted note) or `trimmed` (a re-pitch
+whose duration a same-pitch trim cut). `before` and `after` hold absolute
+`onset`, `duration`, `pitch` and `velocity`. `ids` joins the four id schemes:
+`scope_index` (the note's 1-based position in `chart-extract`, which the review
+evidence id hashes with `scope_sha256`), `trace_key` (the MG-3595 note trace),
+and `midi_before` and `midi_after` (`midigenesis events` ids of the old and new
+bytes). The `occurrence_id` is `midi_before`, else `midi_after`. Unchanged notes
+are counted, not listed. A morph pairs notes by request index; a write or
+replace pairs them as `events pair` does, and a note left unpaired is listed
+with `paired: false`. The trace repeats byte for byte. Review rows embed it and
+coverage receipts count from it, gross; a reverted note is never counted as
+changed.
+
 ```powershell
 $sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
 python -I chart_review.py original.mgchart --sha256 $sha --edits edits.json --lane BASS --section 3 --lead GTL --weights funk --dialect funk --seconds 30

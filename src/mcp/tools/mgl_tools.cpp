@@ -906,6 +906,8 @@ void registerMglTools(ToolRegistry& r) {
         writer.outputSchema["properties"][key]["minItems"] = 0;
     writer.outputSchema["properties"]["emptied"] = Json::parse(writer.outputSchema["properties"]["removed"].dump()).value();  // MG-3673
     writer.outputSchema["properties"]["emptied"]["items"]["properties"]["index"] = JsonObject{{"type", "integer"}, {"minimum", 1}};
+    writer.outputSchema["properties"]["edit_trace"] = Json::parse(  // MG-3649
+        R"({"type":"object","description":"mg.edit.trace/1: each directive's added, removed, changed, reverted and trimmed note occurrences with their scope index, MG-3595 trace key and events MIDI ids."})").value();
     writer.sideEffect = SideEffect::ReadOnly;
     writer.handler = [](const Json& args, ToolContext&) {
         auto result = chart::writeChart(args);

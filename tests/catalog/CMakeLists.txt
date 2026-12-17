@@ -165,3 +165,10 @@ set_tests_properties(catalog.mg3645_repitch_fields PROPERTIES PASS_REGULAR_EXPRE
 set_tests_properties(catalog.mg3645_repitch_replay PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check replay: OK" TIMEOUT 300)
 set_tests_properties(catalog.mg3645_chart_morph PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check chart_morph: OK" TIMEOUT 300)
 set_tests_properties(catalog.mg3645_clavinet_noops PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check clavinet_noops: OK" TIMEOUT 300)
+
+# MG-3649: mg.edit.trace/1 on planted edits (specs/3649-mg-3649-edit-trace).
+mg_test_program(mg_core_tests edit_trace_check core_standalone/edit_trace_check.cpp)
+target_link_libraries(edit_trace_check PRIVATE mg_core)
+mg_apply_flags(edit_trace_check)
+add_test(NAME core.edit_trace COMMAND mg_core_tests edit_trace_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.edit_trace PROPERTIES PASS_REGULAR_EXPRESSION "edit_trace_check: OK" TIMEOUT 300)

@@ -3,6 +3,7 @@
 #include "midigenesis/generators/performance_edit.h"
 #include "../generators/performance_curves.h"
 #include "midigenesis/mgl/chart_writer.h"
+#include "midigenesis/mgl/edit_trace.h"
 
 #include <algorithm>
 #include <array>
@@ -594,6 +595,12 @@ Result<Json> morphChart(const Json& request) {
     Json omissions=Json::array();
     for (const auto& [idx,reason]:policy.removed)
         omissions.push(JsonObject{{"index",idx},{"reason",reason},{"before",prior.at(idx-1)},{"matched",notes.at(idx-1)}});
+    // MG-3649: what each input note became (by input index), before the removals are erased.
+    std::vector<std::optional<std::array<int, 4>>> afterOf(notes.size());
+    for (std::size_t i = 0; i < notes.size(); ++i)
+        if (!policy.removed.contains(static_cast<int>(i + 1)))
+            afterOf[i] = std::array<int, 4>{static_cast<int>(notes[i]["start"].asInt()), static_cast<int>(notes[i]["duration"].asInt()),
+                                            static_cast<int>(notes[i]["pitch"].asInt()), static_cast<int>(notes[i]["velocity"].asInt())};
     for (auto it=policy.removed.rbegin();it!=policy.removed.rend();++it)
         notes.erase(notes.begin()+(it->first-1));
     for (auto& added : strategyAdded) notes.push_back(std::move(added));
@@ -621,6 +628,43 @@ Result<Json> morphChart(const Json& request) {
         }
         result.value()["no_op"] = JsonObject{{"op", op}, {"code", noopCode}, {"reason", noopDetail},
                                              {"message", "no_op: " + op + " " + noopCode}};
+    }
+    {  // MG-3649: the directive-to-occurrence trace of this morph
+        TraceRequest t;
+        t.dialect = *dialectFromName(request["dialect"].asString());
+        t.lane = request["lane"].asString();
+        t.section = static_cast<int>(request["section"].asInt());
+        t.before = request["source"].asString();
+        t.after = result.value()["source"].asString();
+        t.scopeSha256 = request["scope_sha256"].asString();
+        t.indexed = true;
+        t.afterOf = afterOf;
+        Json dirs = Json::array();
+        auto dir = [&](const std::string& op, int requestIndex) {
+            dirs.push(JsonObject{{"op", op}, {"request_index", requestIndex}});
+            return static_cast<int>(dirs.size() - 1);
+        };
+        if (morph.contains("strategy")) dir(morph["strategy"].asString(), 0);
+        if (policyOnly) dir("input_policy", 0);
+        if (morph.contains("changes")) {
+            int k = 0;
+            for (const auto& change : morph["changes"].asArray()) t.directiveOf[static_cast<int>(change["index"].asInt())] = dir("changes", k++);
+        }
+        if (morph.contains("policy")) {
+            const int d = dir("policy", 0);
+            if (dirs.size() == 1)
+                for (int i = 1; i <= size; ++i) t.directiveOf[i] = d;
+        }
+        if (dirs.size() == 0) dir("changes", 0);
+        t.directives = dirs;
+        for (const auto& [idx, reason] : policy.removed) t.removedReason[idx] = reason;
+        if (repitch) {
+            for (const auto& r : repitchReverted.asArray()) t.reverted[static_cast<int>(r["index"].asInt())] = r;
+            for (const auto& r : repitchTrims.asArray()) t.trimmed[static_cast<int>(r["index"].asInt())] = r;
+        }
+        auto trace = editTrace(t);
+        if (!trace) return trace.error();
+        result.value()["edit_trace"] = std::move(trace).take();
     }
     result.value()["event_changes"] = std::move(changed);
     if (repitch) {
@@ -1079,6 +1123,19 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
                            {"lane",lane},{"section",static_cast<int>(section + 1)},{"begin_tick",begin},{"end_tick",begin+length},
                            {"replaced",static_cast<int>(replaced)},{"note_count",static_cast<int>(wanted.size())},
                            {"line",anchor + (old == sec.takes.end() ? 1 : 0)}});
+    {  // MG-3649: the write's trace (one `write` directive; notes paired by the events pairing)
+        TraceRequest t;
+        t.dialect = *dialect;
+        t.lane = lane;
+        t.section = static_cast<int>(section + 1);
+        t.before = revision ? base : std::string();
+        t.after = text;
+        t.scopeSha256 = request["scope_sha256"].asString();
+        t.directives = Json::parse(R"([{"op":"write","request_index":0}])").value();
+        auto trace = editTrace(t);
+        if (!trace) return trace.error();
+        out["edit_trace"] = std::move(trace).take();
+    }
     if (guard)  // MG-3619: an exact source receipt per write; comment-only parents keep distinct receipts
         out["receipt"] = JsonObject{{"parent_sha256", guard->parent}, {"source_sha256", sha256Hex(text)}, {"midi_sha256", sha256Hex(built->smf)},
                                     {"protection_sha256", guard->sha}, {"section", guard->section}, {"lane", guard->lane},
@@ -1278,10 +1335,24 @@ Result<Json> replaceChart(const Json& request) {
             if (!out) return Error{out.error().code, code + " section " + std::to_string(s + 1) + ": " + out.error().message};
             text = out.value()["source"].asString();
             midiTracks = static_cast<int>(out.value()["midi_tracks"].asInt());
+            // MG-3649: the scope's trace, its directive the replace entry that asked for this lane.
+            Json trace = out.value()["edit_trace"];
+            int asked = 0;
+            const Json& entries = request["lanes"].isArray() ? request["lanes"] : request["scopes"];
+            if (entries.isArray())
+                for (std::size_t k = 0; k < entries.asArray().size(); ++k) {
+                    const auto& e = entries.asArray()[k];
+                    if (e["lane"].asString() == code && (!e.contains("section") || e["section"].asInt() == static_cast<std::int64_t>(s + 1))) {
+                        asked = static_cast<int>(k);
+                        break;
+                    }
+                }
+            trace["directives"] = Json(JsonArray{Json(JsonObject{{"index", 0}, {"op", "replace"}, {"request_index", asked},
+                                                                  {"lane", code}, {"section", static_cast<std::int64_t>(s + 1)}})});
             written.push_back(JsonObject{{"lane", code}, {"section", static_cast<std::int64_t>(s + 1)},
                                          {"track", out.value()["track"]}, {"begin_tick", begin}, {"end_tick", finish},
                                          {"added", out.value()["added"]}, {"removed", out.value()["removed"]},
-                                         {"note_count", out.value()["note_count"]}});
+                                         {"note_count", out.value()["note_count"]}, {"edit_trace", std::move(trace)}});
         }
     }
     if (written.empty()) {
