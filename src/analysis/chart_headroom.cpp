@@ -140,7 +140,7 @@ Slices slicesOf(const Composition& score, Dialect d, const std::string& lead, co
             }
     const int bars = score.totalBars();
     for (int b = 0; b < bars; ++b) {
-        Section one;
+        mg::Section one;
         one.label = "bar " + std::to_string(b + 1);
         one.startBar = b;
         one.bars = 1;
