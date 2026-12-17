@@ -23,10 +23,12 @@ render {origin_s, attack_s, end_s, sample_rate, channels, reaper_version, permit
 emitted_velocity, time_error_s, problems [..]}}`, beside `fx-state.tsv` (track, plug-in and parameter values right
 before the render; the receipt's `render.session_fx_sha256`, required). Recorded evidence instead holds `recorded {peak_dbfs,
 rendered_after_attack_s, preroll_peak_dbfs?, momentary_lufs (array or null), rail_samples}` and `source`.
-**Rule** `mg.audibility.rule/1`: `peak_above_dbfs` -60, `momentary_max_min_lufs` -55, `frame_above_lufs` -60,
-`frames_min` 3, `window_cap_s` 3, `block_s` 0.4, `hop_s` 0.1, `preroll_max_dbfs` -60 (owner decision 110 defaults).
-**Receipt** `mg.audibility.receipt/1`, `schema_version` 1: `cell_id, cell, setup {rpp_sha256, fx_state_sha256,
-reaper_version}, measured_from (wav|recorded), wav_sha256, render, window {from: attack, length_s, gate_s, cap_s},
+**Rule** `mg.audibility.rule/2`: `peak_above_dbfs` -60, `momentary_max_min_lufs` -55, `frame_above_lufs` -60,
+`frames_min` 3, `window_min_s` 0.4, `block_s` 0.4, `hop_s` 0.1, `preroll_max_dbfs` -60 (owner decision 110 defaults; window
+of owner decision 138: attack .. attack + max(gate, window_min_s)). Rule version 1 (`window_cap_s` 3, window min(gate, 3 s))
+is refused as a rule file; its receipts stay distinguishable by `schema_version` 1 and `rule.schema`.
+**Receipt** `mg.audibility.receipt/1`, `schema_version` 2 (1 before decision 138): `cell_id, cell, setup {rpp_sha256, fx_state_sha256,
+reaper_version}, measured_from (wav|recorded), wav_sha256, render, window {from: attack, length_s, gate_s, min_s, rule},
 levels {peak_dbfs, silent, preroll_peak_dbfs, rail_samples, rendered_after_attack_s, momentary_lufs, max_momentary_lufs,
 frames_above}, repeat {n, peak_spread_db, momentary_max_spread_db} | null, rule, verdict, reasons, scope, created_utc`.
 Stored at `receipts/<first 16 hex digits of cell_id>/<sha256 of the body without created_utc>.json`; never overwritten. Readers ignore unknown

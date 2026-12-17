@@ -22,20 +22,23 @@ inline constexpr const char* kCellsSchema = "mg.audibility.cells/1";
 inline constexpr const char* kSetupSchema = "mg.audibility.setup/1";
 inline constexpr const char* kMeasurementSchema = "mg.audibility.measurement/1";
 inline constexpr const char* kReceiptSchema = "mg.audibility.receipt/1";
-inline constexpr const char* kRuleSchema = "mg.audibility.rule/1";
+inline constexpr const char* kRuleSchema = "mg.audibility.rule/2";
 
-// The pass rule. Defaults are owner decision 110 (2026-12-16); every value is recorded in each receipt and may be
-// changed only by a rule file (--rule), never by code.
+// The pass rule. Defaults are owner decision 110 (2026-12-16) with the window of owner decision 138 (option A,
+// "Include the ringing tail"): rule version 2. Every value is recorded in each receipt and may be changed only by a
+// rule file (--rule), never by code. Version 1 receipts (window min(gate, 3 s)) stay distinguishable by their rule schema.
 struct Rule {
     double peakAboveDbfs = -60.0;        // pass needs sample peak over the window strictly above this
     double momentaryMaxMinLufs = -55.0;  // pass needs max momentary loudness >= this
     double frameAboveLufs = -60.0;       // a momentary frame counts when strictly above this
     int framesMin = 3;                   // pass needs at least this many counted frames
-    double windowCapS = 3.0;             // window = attack .. attack + min(gate, cap)
+    double windowMinS = 0.4;             // window = attack .. attack + max(gate, min) (decision 138)
     double blockS = 0.4;                 // momentary block (EBU R128)
     double hopS = 0.1;                   // one momentary frame every hop, block ending inside the window
     double prerollMaxDbfs = -60.0;       // pre-roll (render start .. attack) peak must be at or below this
 };
+// The measurement window length after the attack for a note of gate `gateS` (decision 138: max(gate, windowMinS)).
+inline double windowFor(double gateS, const Rule& r) { return gateS > r.windowMinS ? gateS : r.windowMinS; }
 Json ruleJson(const Rule& r);
 Result<Rule> ruleFromJson(const Json& j);
 

@@ -94,7 +94,7 @@ Json ruleJson(const Rule& r) {
     o["momentary_max_min_lufs"] = r.momentaryMaxMinLufs;
     o["frame_above_lufs"] = r.frameAboveLufs;
     o["frames_min"] = r.framesMin;
-    o["window_cap_s"] = r.windowCapS;
+    o["window_min_s"] = r.windowMinS;
     o["block_s"] = r.blockS;
     o["hop_s"] = r.hopS;
     o["preroll_max_dbfs"] = r.prerollMaxDbfs;
@@ -103,9 +103,9 @@ Json ruleJson(const Rule& r) {
 
 Result<Rule> ruleFromJson(const Json& j) {
     std::string bad;
-    if (!closedKeys(j, {"schema", "peak_above_dbfs", "momentary_max_min_lufs", "frame_above_lufs", "frames_min", "window_cap_s",
+    if (!closedKeys(j, {"schema", "peak_above_dbfs", "momentary_max_min_lufs", "frame_above_lufs", "frames_min", "window_min_s",
                         "block_s", "hop_s", "preroll_max_dbfs"}, bad) || j["schema"].asString() != kRuleSchema)
-        return err("audibility.rule", "rule file must be a mg.audibility.rule/1 object" + (bad.empty() ? "" : " (unknown key " + bad + ")"));
+        return err("audibility.rule", "rule file must be a mg.audibility.rule/2 object" + (bad.empty() ? "" : " (unknown key " + bad + ")"));
     Rule r;
     auto take = [&](const char* k, double& v, double lo, double hi) {
         if (!j.contains(k)) return true;
@@ -116,7 +116,7 @@ Result<Rule> ruleFromJson(const Json& j) {
     double frames = r.framesMin;
     if (!take("peak_above_dbfs", r.peakAboveDbfs, -180, 0) || !take("momentary_max_min_lufs", r.momentaryMaxMinLufs, -180, 0) ||
         !take("frame_above_lufs", r.frameAboveLufs, -180, 0) || !take("frames_min", frames, 0, 1000) ||
-        !take("window_cap_s", r.windowCapS, 0.1, 30) || !take("block_s", r.blockS, 0.05, 3) || !take("hop_s", r.hopS, 0.01, 1) ||
+        !take("window_min_s", r.windowMinS, 0.05, 30) || !take("block_s", r.blockS, 0.05, 3) || !take("hop_s", r.hopS, 0.01, 1) ||
         !take("preroll_max_dbfs", r.prerollMaxDbfs, -180, 0))
         return err("audibility.rule", "a rule value is not a number in range");
     r.framesMin = static_cast<int>(frames);
@@ -332,7 +332,7 @@ Levels measure(const Pcm& pcm, double attackOffsetS, double windowS, const Rule&
 
 Verdict judge(const Cell& cell, const Levels& L, const Rule& rule, const std::vector<std::string>& problems) {
     Verdict v;
-    v.windowS = std::min(cell.gateS, rule.windowCapS);
+    v.windowS = windowFor(cell.gateS, rule);
     v.maxMomentaryLufs = kNegInf;
     for (double m : L.momentaryLufs) {
         v.maxMomentaryLufs = std::max(v.maxMomentaryLufs, m);
@@ -369,7 +369,7 @@ Receipt makeReceipt(const Cell& cell, const Levels& L, const Verdict& v, const R
                     const std::string& measuredFrom, const std::string& wavSha) {
     JsonObject o;
     o["schema"] = kReceiptSchema;
-    o["schema_version"] = 1;
+    o["schema_version"] = 2;  // 2: decision 138 window attack + max(gate, min_s)
     o["cell_id"] = cell.id;
     o["cell"] = cell.json;
     const Json& t = cell.json["template"];
@@ -385,7 +385,8 @@ Receipt makeReceipt(const Cell& cell, const Levels& L, const Verdict& v, const R
     w["from"] = "attack";
     w["length_s"] = num4(v.windowS);
     w["gate_s"] = num4(cell.gateS);
-    w["cap_s"] = rule.windowCapS;
+    w["min_s"] = rule.windowMinS;
+    w["rule"] = "attack + max(gate, min_s)";
     o["window"] = Json(w);
     JsonObject lv;
     lv["peak_dbfs"] = num4(L.peakDbfs);

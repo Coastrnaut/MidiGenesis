@@ -335,7 +335,7 @@ R cmdReceipt(Invocation& inv) {
                 if (!pcm) { problems.push_back(pcm.error().message); break; }
                 if (pcm.value().channels != 2) problems.push_back("render is not stereo");
                 const double attack = render["attack_s"].asDouble() - render["origin_s"].asDouble();
-                all.push_back(au::measure(pcm.value(), attack, std::min(cell.value().gateS, rule.windowCapS), rule));
+                all.push_back(au::measure(pcm.value(), attack, au::windowFor(cell.value().gateS, rule), rule));
                 render["sample_rate"] = pcm.value().sampleRate;
                 render["bits"] = pcm.value().bits;
                 render["float"] = pcm.value().isFloat;
@@ -604,7 +604,7 @@ CatalogInfo receiptCatalog() {
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
         "root": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the working root holding jobs/<cell>/cell.json and measurement.json"},
         "receipts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "receipt folder (default <root>/receipts)"},
-        "rule": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a mg.audibility.rule/1 file replacing the default pass rule (owner decision 110)"}}})json");
+        "rule": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a mg.audibility.rule/2 file replacing the default pass rule (owner decision 110)"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "pass", "fail", "unavailable", "created", "rule", "receipts"], "properties": {
         "outcome": {"type": "string", "enum": ["receipted"]}, "pass": {"type": "integer", "minimum": 0}, "fail": {"type": "integer", "minimum": 0},
         "unavailable": {"type": "integer", "minimum": 0}, "created": {"type": "integer", "minimum": 0}, "rule": {"type": "object"}, "receipts": {"type": "array"}}})json");

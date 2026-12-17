@@ -13,11 +13,11 @@
 --   KIT_WAIT              optional: seconds to wait after opening the template for Kontakt to load (default 20).
 --   MG_NO_QUIT            optional: "1" keeps REAPER open afterwards.
 -- Lay-out per cell (project seconds): controller state at 0, keyswitch note at 0.75 s (0.05 s long), attack at
--- 1.0 s, note off at 1.0 + gate, CC11 curve points at 1.0 + t; render 0 .. 1.0 + min(gate, 3) + 0.3 s (at most 12 s).
+-- 1.0 s, note off at 1.0 + gate, CC11 curve points at 1.0 + t; render 0 .. 1.0 + max(gate, 0.4) + 0.3 s (at most 12 s; decision 138).
 -- Lease: <root>/lease.lock while running (refused when present). Journal: <root>/journal.jsonl.
 
 local R = (os.getenv("MG_ROOT") or ""):gsub("\\", "/"):gsub("/$", "")
-local ATTACK, KS_AT, KS_LEN, TAIL, CAP, MAXLEN = 1.0, 0.75, 0.05, 0.3, 3.0, 12.0
+local ATTACK, KS_AT, KS_LEN, TAIL, WMIN, MAXLEN = 1.0, 0.75, 0.05, 0.3, 0.4, 12.0
 
 local function esc(s) s = tostring(s) return (s:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('[%c]', function(c) return string.format('\\u%04x', c:byte()) end)) end
 local function enc(v)
@@ -108,7 +108,7 @@ nextjob = function()
   for _, tr in pairs(lane) do while reaper.CountTrackMediaItems(tr) > 0 do reaper.DeleteTrackMediaItem(tr, reaper.GetTrackMediaItem(tr, 0)) end end
   for i = reaper.CountTempoTimeSigMarkers(0) - 1, 0, -1 do reaper.DeleteTempoTimeSigMarker(0, i) end
   if reaper.CountTempoTimeSigMarkers(0) > 0 then problems[#problems + 1] = "TEMPO LEFT" end
-  local window = math.min(j.gate, CAP)
+  local window = math.max(j.gate, WMIN)  -- decision 138: attack + max(gate, 0.4 s)
   local stop = math.min(ATTACK + window + TAIL, MAXLEN)
   local emitted, timeError = nil, nil
   if t then

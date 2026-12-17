@@ -59,10 +59,10 @@ au::Pcm swell(double dbfs, double swellS, double gateS, double seconds, int rate
 
 au::Verdict judgeWav(const au::Pcm& p, const au::Cell& c) {
     au::Rule r;
-    return au::judge(c, au::measure(p, 1.0, std::min(c.gateS, r.windowCapS), r), r, {});
+    return au::judge(c, au::measure(p, 1.0, au::windowFor(c.gateS, r), r), r, {});
 }
 
-// Organ CC11 case: the plateau 243-289 ms after the attack lies inside the window (attack .. min(gate, 3 s)), so these
+// Organ CC11 case: the plateau 243-289 ms after the attack lies inside the window (attack .. attack + max(gate, 0.4 s)), so these
 // peaks are measured; none is unavailable because of the gate.
 int organPlateau() {
     for (double plateau : {0.243, 0.289}) {
@@ -86,8 +86,8 @@ int organPlateau() {
 // (b) A window that ends before the CC11 plateau is unavailable, never pass, however loud the note is.
 int plateauAfterWindow() {
     const auto loud = swell(-20.0, 0.289, 6.0, 7.5);
-    AU_CHECK(judgeWav(loud, cellOf(6.0, Json(3.5))).verdict == "unavailable");     // plateau after the 3 s cap
-    AU_CHECK(judgeWav(loud, cellOf(0.25, Json(0.289))).verdict == "unavailable");  // gate ends before the plateau
+    AU_CHECK(judgeWav(loud, cellOf(3.0, Json(3.5))).verdict == "unavailable");     // plateau after the 3 s gate
+    AU_CHECK(judgeWav(loud, cellOf(0.25, Json(0.5))).verdict == "unavailable");    // plateau after the 0.4 s minimum window
     AU_CHECK(judgeWav(loud, cellOf(6.0, Json())).verdict == "unavailable");        // plateau unknown
     AU_CHECK(judgeWav(loud, cellOf(6.0, Json(0.289))).verdict == "pass");
     // A render shorter than the window is unavailable too (the old 0.6 s calibration renders).
@@ -127,7 +127,7 @@ int receiptStable() {
     };
     const auto a = once(), b = once();
     AU_CHECK(a.contentSha == b.contentSha && a.body.dump() == b.body.dump());
-    AU_CHECK(a.body["schema_version"].asInt() == 1 && a.body["setup"]["fx_state_sha256"].asString() == kB);
+    AU_CHECK(a.body["schema_version"].asInt() == 2 && a.body["setup"]["fx_state_sha256"].asString() == kB);
     AU_CHECK(a.body["rule"]["frames_min"].asInt() == 3 && a.body["rule"]["momentary_max_min_lufs"].asDouble() == -55.0);
     AU_CHECK(au::cellFromJson(cellJson(1.9875, Json(0.289), 20, kD)).value().id != c.id);
     // WAV round trip (24-bit) keeps the peak within one step.
@@ -143,6 +143,48 @@ int receiptStable() {
     bad["extra"] = 1;
     AU_CHECK(!au::cellFromJson(bad));
     AU_CHECK(!au::cellFromJson(cellJson(1.0, Json(0.0), 0)));
+    return 0;
+}
+
+// Decision 138 (option A, "Include the ringing tail"): the window runs from the attack to attack + max(gate, 0.4 s).
+// A 0.05 s note whose ringing tail is audible passes on the tail; the same short note in digital silence is unavailable.
+au::Pcm tail(double dbfs, double gateS, double decayDbPerS, double seconds, int rate = 44100) {
+    au::Pcm p;
+    p.sampleRate = rate;
+    p.channels = 2;
+    p.bits = 32;
+    p.isFloat = true;
+    const auto n = static_cast<std::size_t>(seconds * rate);
+    p.samples.assign(2, std::vector<double>(n, 0.0));
+    for (std::size_t i = 0; i < n; ++i) {
+        const double t = static_cast<double>(i) / rate - 1.0;
+        if (t < 0) continue;
+        const double db = t <= gateS ? dbfs : dbfs - decayDbPerS * (t - gateS);
+        const double v = std::pow(10.0, db / 20.0) * std::sin(2 * 3.14159265358979323846 * 1000.0 * t);
+        p.samples[0][i] = v;
+        p.samples[1][i] = v;
+    }
+    return p;
+}
+
+int tailWindow() {
+    const au::Rule r;
+    AU_CHECK(r.windowMinS == 0.4 && au::windowFor(0.05, r) == 0.4 && au::windowFor(1.5, r) == 1.5);
+    AU_CHECK(std::string(au::kRuleSchema) == "mg.audibility.rule/2" && au::ruleJson(r)["window_min_s"].asDouble() == 0.4);
+    const au::Cell c = cellOf(0.05, Json(0.0));
+    const auto ring = judgeWav(tail(-30.0, 0.05, 30.0, 2.0), c);
+    AU_CHECK(ring.verdict == "pass" && std::fabs(ring.windowS - 0.4) < 1e-9 && ring.framesAbove >= 3 && ring.maxMomentaryLufs >= -55.0);
+    const auto silent = judgeWav(tail(-300.0, 0.05, 0.0, 2.0), c);
+    AU_CHECK(silent.verdict == "unavailable" && std::fabs(silent.windowS - 0.4) < 1e-9);
+    // The receipt records the decision 138 window.
+    const Json render = Json::parse(R"({"origin_s": 0, "attack_s": 1.0})").value();
+    const auto p = tail(-30.0, 0.05, 30.0, 2.0);
+    const auto l = au::measure(p, 1.0, au::windowFor(c.gateS, r), r);
+    const auto rec = au::makeReceipt(c, l, au::judge(c, l, r, {}), r, render, "wav", kD);
+    AU_CHECK(rec.body["schema_version"].asInt() == 2 && rec.body["window"]["min_s"].asDouble() == 0.4 &&
+             rec.body["window"]["rule"].asString() == "attack + max(gate, min_s)" && rec.body["rule"]["schema"].asString() == "mg.audibility.rule/2");
+    // A version 1 rule file (window_cap_s) is refused, so old and new receipts never mix silently.
+    AU_CHECK(!au::ruleFromJson(Json::parse(R"({"schema": "mg.audibility.rule/1", "window_cap_s": 3})").value()));
     return 0;
 }
 
@@ -214,6 +256,7 @@ MG_TEST_MAIN_ARGS(audibility_check, int argc, char** argv) {
     if (wanted == "recorded_floor") failed = recordedFloor();
     if (wanted == "receipt_stable") failed = receiptStable();
     if (wanted == "new_lows") failed = newLowNotes();
+    if (wanted == "tail_window") failed = tailWindow();
     if (failed == 0) std::printf("audibility_check %s: OK\n", wanted.c_str());
     return failed;
 }

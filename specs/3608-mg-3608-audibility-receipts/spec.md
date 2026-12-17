@@ -9,7 +9,7 @@
 **Input**: Priority tool request from the Music session; owner decision 108 option A (a velocity below a note's old
 minimum is allowed only with a REAPER proof per instrument, key and velocity: peak above -60 dBFS and usable loudness)
 and owner decision 110 (2026-12-16), which ratifies the pass rule: maximum EBU R128 momentary loudness >= -55 LUFS, at
-least 3 momentary frames above -60 LUFS, window from the attack to min(gate, 3 s), peak > -60 dBFS, both thresholds
+least 3 momentary frames above -60 LUFS, window from the attack to min(gate, 3 s) (replaced by owner decision 138, below), peak > -60 dBFS, both thresholds
 recorded as parameters. Design input: the Music session's proof-cell note (cell mode for synthetic single-note probes,
 a configurable working root, the window and loudness changes). Alignment note: the receipt becomes stage 4 (sound
 evidence) of a later unattended-review controller, so it carries a schema version, the frozen setup identity and an
@@ -98,7 +98,8 @@ receipts.
   right before the render, hashed into the receipt as `session_fx_sha256`; a render without it is unavailable); it
   never saves the template. Builds and tests never
   need REAPER.
-- **FR-004**: The measurement window runs from the attack to min(gate, 3 s); the measurement gives the sample peak, the
+- **FR-004**: The measurement window runs from the attack to attack + max(gate, 0.4 s) (owner decision 138, option A,
+  "Include the ringing tail"; rule version 2; version 1 used min(gate, 3 s)); the measurement gives the sample peak, the
   pre-roll peak, full-scale sample count and EBU R128 momentary loudness (400 ms block, one frame every 100 ms).
 - **FR-005**: Verdict: `pass` only when peak > -60 dBFS, max momentary >= -55 LUFS and at least 3 frames > -60 LUFS,
   with no full-scale samples; `unavailable` for every case under Edge Cases; `fail` otherwise. Each reason is listed.
