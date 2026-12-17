@@ -14,6 +14,7 @@
 
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/experiment_controller.h"
 #include "midigenesis/workspace/experiment_io.h"
@@ -34,7 +35,8 @@ int lifecycleUsage() {
                  "      (plan, run or resume an mg.experiment.controller/1 plan; each step's observation is read from\n"
                  "       DIR/<input_sha256>.json; a missing one leaves the step failed and its dependants unresolved)\n"
                  "  midigenesis lifecycle status|cancel|inspect WORKSPACE\n"
-                 "  midigenesis lifecycle credit WORKSPACE VERDICT.json   (mg.accept.verdict/1 from accept.py)\n"
+                 "  midigenesis lifecycle credit WORKSPACE VERDICT.json [--rules-stamp STAMP]   (mg.accept.verdict/1 from accept.py)\n"
+                 "      (the verdict's rules_stamp must contain every '+' part of STAMP, else MG_RULES_STAMP, else 128-142+RG7)\n"
                  "  midigenesis lifecycle report WORKSPACE... [--engineer-hours H] [--elapsed-hours H] [--qa-hours H]\n"
                  "      [--starting-strict ID,ID,...]\n"
                  "  The controller only proposes; credit needs a strict pass verdict and never moves a pointer.\n";
@@ -134,7 +136,12 @@ int runLifecycleCommand(int argc, char** argv) {
         if (!vj.ok()) return fail(vj.error());
         auto v = parseVerdict(vj.value());
         if (!v.ok()) return fail(v.error());
-        auto c = credit(pathFromUtf8(pos[0]), v.value());
+        // The required stamp is configuration: --rules-stamp, else MG_RULES_STAMP, else the built-in default.
+        std::string need = get("rules-stamp");
+        if (need.empty())
+            if (auto e = platform::getEnv("MG_RULES_STAMP"); e && !e->empty()) need = *e;
+        if (need.empty()) need = kRulesStamp;
+        auto c = credit(pathFromUtf8(pos[0]), v.value(), need);
         if (!c.ok()) return fail(c.error());
         return print(c.value());
     }
@@ -170,6 +177,9 @@ int runLifecycleCommand(int argc, char** argv) {
         RunOptions o;
         o.catalogueRoot = pathFromUtf8(get("catalogue"));
         o.memoryRoot = pathFromUtf8(get("memory-root"));
+        o.rulesStamp = get("rules-stamp");
+        if (o.rulesStamp.empty())
+            if (auto e = platform::getEnv("MG_RULES_STAMP"); e && !e->empty()) o.rulesStamp = *e;
         try {
             if (opt.count("workers")) o.limits.maxWorkers = std::stoi(opt["workers"]);
             if (opt.count("budget")) o.budgetSeconds = std::stod(opt["budget"]);

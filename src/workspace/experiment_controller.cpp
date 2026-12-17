@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cmath>
 #include <mutex>
+#include <set>
 #include <cctype>
 #include <system_error>
 #include <thread>
@@ -708,7 +709,7 @@ Result<RunSummary> Controller::run(const Plan& p) {
     result["schema"] = "mg.experiment.controller.result/1";
     result["title"] = p.title;
     result["plan_sha256"] = p.digest;
-    result["rules_stamp"] = kRulesStamp;
+    result["rules_stamp"] = opt_.rulesStamp.empty() ? std::string(kRulesStamp) : opt_.rulesStamp;
     result["question"] = p.question;
     result["parent"] = pairJson(p.parent);
     if (p.original) result["original"] = pairJson(*p.original);
@@ -762,7 +763,7 @@ Result<RunSummary> Controller::run(const Plan& p) {
         prop["pair"] = pairJson(DigestPair{o.sourceSha, o.midiSha});
         prop["parent"] = pairJson(p.parent);
         if (p.original) prop["original"] = pairJson(*p.original);
-        prop["rules_stamp"] = kRulesStamp;
+        prop["rules_stamp"] = opt_.rulesStamp.empty() ? std::string(kRulesStamp) : opt_.rulesStamp;
         prop["acceptance"] = "pending";  // F19 decides; the controller never changes a pointer
         auto w = writeJson(ws_ / "proposal.json", prop);
         if (!w.ok()) return w.error();
@@ -887,7 +888,27 @@ Result<Verdict> parseVerdict(const Json& j) {
     return v;
 }
 
-Result<Json> credit(const fs::path& ws, const Verdict& v) {
+bool stampCovers(const std::string& verdictStamp, const std::string& requiredStamp) {
+    auto parts = [](const std::string& s) {
+        std::set<std::string> out;
+        std::size_t b = 0;
+        while (b <= s.size()) {
+            const auto e = s.find('+', b);
+            const std::string p = s.substr(b, e == std::string::npos ? std::string::npos : e - b);
+            if (!p.empty()) out.insert(p);
+            if (e == std::string::npos) break;
+            b = e + 1;
+        }
+        return out;
+    };
+    const auto have = parts(verdictStamp), need = parts(requiredStamp);
+    if (need.empty()) return false;
+    for (const auto& n : need)
+        if (!have.count(n)) return false;
+    return true;
+}
+
+Result<Json> credit(const fs::path& ws, const Verdict& v, const std::string& requiredStamp) {
     std::error_code ec;
     auto prop = readJson(ws / "proposal.json");
     if (!prop.ok()) return Error{"experiment.no_credit", "no proposal in this workspace"};
@@ -907,8 +928,9 @@ Result<Json> credit(const fs::path& ws, const Verdict& v) {
                 if (s.revoked && s.digests.source == v.pair.source && s.digests.midi == v.pair.midi)
                     return Error{"experiment.revoked", "the step was revoked: " + s.revokeReason};
     }
-    if (v.rulesStamp != kRulesStamp)
-        return Error{"experiment.rules_stamp", "the verdict carries rules stamp '" + v.rulesStamp + "', not " + kRulesStamp};
+    if (!stampCovers(v.rulesStamp, requiredStamp))
+        return Error{"experiment.rules_stamp",
+                     "the verdict carries rules stamp '" + v.rulesStamp + "', which lacks part of " + requiredStamp};
     if (v.pair.source != pj["pair"]["source_sha256"].asString() || v.pair.midi != pj["pair"]["midi_sha256"].asString())
         return Error{"experiment.no_credit", "the verdict's pair differs from the proposal"};
     Json c = Json::object();

@@ -120,6 +120,7 @@ struct RunOptions {
     Limits limits;
     ResourceProbe* probe = nullptr;       // null: FixedProbe with plenty of headroom and no QUIET
     Clock clock;                          // null: steady_clock
+    std::string rulesStamp;               // the rules stamp written on result and proposal; empty = kRulesStamp
     double budgetSeconds = 0;             // 0 = no budget; otherwise stop dispatch at budget - reserve
     double reserveSeconds = 0;
     // Fault injection (tests and drills): stop dispatch after this many evaluations in this process (0 = never) and
@@ -197,7 +198,10 @@ Result<std::optional<Lease>> readLease(const std::filesystem::path& catalogueRoo
 // was judged under. The current stamp is decisions 128-142 plus RG7 (each non-drum lane within O's [min-7, max+7], its
 // median within 7 semitones). result.json, proposal.json and credit.json carry it; credit refuses a verdict whose
 // rules_stamp differs (experiment.rules_stamp).
+// The required stamp is configuration (default kRulesStamp). A verdict passes when its stamp contains every '+'-separated
+// component of the required one, so a superset (128-142+RG7+HD1) passes and a subset (128-142) is refused.
 inline constexpr const char* kRulesStamp = "128-142+RG7";
+bool stampCovers(const std::string& verdictStamp, const std::string& requiredStamp);
 
 struct Verdict {
     std::string title, verdict, sound;
@@ -209,6 +213,6 @@ Result<Verdict> parseVerdict(const Json& j);
 // Writes credit.json once for a strict_pass verdict whose pair equals the proposal's. A second call with the same
 // verdict returns the existing credit ({"already": true}); any other verdict, pair or title is refused
 // (experiment.no_credit). Never moves a pointer.
-Result<Json> credit(const std::filesystem::path& workspace, const Verdict& v);
+Result<Json> credit(const std::filesystem::path& workspace, const Verdict& v, const std::string& requiredStamp = kRulesStamp);
 
 }  // namespace mg::exper
