@@ -1247,3 +1247,13 @@ Rule: every paper count of strict candidates comes from verdicts.tsv.
 - bin/accept.py sha256: 88863e5bbdf426219d251e7441391772aeb1c88c1033a33e9eb119daf7281f7a. It is LF (0 CR) and matches git ee3ad3226 byte for byte.
 - GRANDFATHERED is exactly the 8 by id (accept.py:90), and the constants hash covers RULES_STAMP, E1_SINCE and GRANDFATHERED (line 735).
 - Results from it are labelled "prototype ee3ad3226" and are provisional (decision 182).
+
+**Historical cohort predicates (Codex 60b8f2523 point 4; research-r8-assessment.md addendum).** Cite only named predicates:
+- P-382: mgchart-check/1 on reply.txt;
+- P-384: on source.txt, adding 035 and 148;
+- P-373: first CLI call;
+- P-350: single-turn first call;
+- P-349: also excluding 009.
+"398/400" is retired: the PM confirmed it had no predicate.
+
+Retries: 13 re-calls over 9 industrial songs. Joins: 25 two-turn deliveries, of which 18 were joined. Interventions: 106 industrial ids (29 without the 92 bend rebuilds); funk has none.
