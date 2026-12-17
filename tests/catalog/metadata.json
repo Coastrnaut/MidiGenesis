@@ -2588,7 +2588,7 @@
      "name": "energy",
      "opt_in": false,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "level 0..1"
     },
     {
      "default": 1.0,
@@ -2608,7 +2608,7 @@
      "name": "energy_velocity",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "switch 0/1"
     },
     {
      "default": 1.0,
@@ -2618,7 +2618,7 @@
      "name": "rules",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "variant index (rule set 1 or 2)"
     }
    ],
    "prefix": "drums",
@@ -2659,7 +2659,7 @@
      "name": "energy",
      "opt_in": false,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "level 0..1"
     },
     {
      "default": 1.0,
@@ -2679,7 +2679,7 @@
      "name": "energy_velocity",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "switch 0/1"
     },
     {
      "default": 1.0,
@@ -2689,7 +2689,7 @@
      "name": "rules",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "variant index (rule set 1 or 2)"
     }
    ],
    "prefix": "drums",
@@ -2730,7 +2730,7 @@
      "name": "energy",
      "opt_in": false,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "level 0..1"
     },
     {
      "default": 1.0,
@@ -2750,7 +2750,7 @@
      "name": "energy_velocity",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "switch 0/1"
     },
     {
      "default": 1.0,
@@ -2760,7 +2760,7 @@
      "name": "rules",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "variant index (rule set 1 or 2)"
     }
    ],
    "prefix": "drums",
@@ -2801,7 +2801,7 @@
      "name": "energy",
      "opt_in": false,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "level 0..1"
     },
     {
      "default": 1.0,
@@ -2821,7 +2821,7 @@
      "name": "energy_velocity",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "switch 0/1"
     },
     {
      "default": 1.0,
@@ -2831,7 +2831,7 @@
      "name": "rules",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "variant index (rule set 1 or 2)"
     }
    ],
    "prefix": "drums",
@@ -2872,7 +2872,7 @@
      "name": "energy",
      "opt_in": false,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "level 0..1"
     },
     {
      "default": 1.0,
@@ -2892,7 +2892,7 @@
      "name": "energy_velocity",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "switch 0/1"
     },
     {
      "default": 1.0,
@@ -2902,7 +2902,7 @@
      "name": "rules",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "variant index (rule set 1 or 2)"
     }
    ],
    "prefix": "drums",
@@ -2943,7 +2943,7 @@
      "name": "energy",
      "opt_in": false,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "level 0..1"
     },
     {
      "default": 1.0,
@@ -2963,7 +2963,7 @@
      "name": "energy_velocity",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "switch 0/1"
     },
     {
      "default": 1.0,
@@ -2973,7 +2973,7 @@
      "name": "rules",
      "opt_in": true,
      "truncated": false,
-     "unit": "unspecified"
+     "unit": "variant index (rule set 1 or 2)"
     }
    ],
    "prefix": "drums",
