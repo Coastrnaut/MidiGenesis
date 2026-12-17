@@ -735,3 +735,10 @@ Catalogue at C:/GIT/MidiGenesis-tmp/research-r/pressure/pressure.md (ledger snap
 - Record defects: 155-s002 is recorded as a kind that moves no lead pitch, but it moves 38 lead notes.
 Proposed checks: silent notes block (now decision 140); G3 in stepreg on every step that raises motif, report-only;
 reports of notes pinned at 127 or at a lane's minimum, and of single-token term keepers.
+
+**Music adopted the section 35 reports (stepreg, report-only).** Every new step records a pressure block: motif_rose
+with G3 deltas (pitch, interval and contour variety, range) and g3_fires whether or not motif is on the card; the lead's
+distinct-key count; notes at 127 and at the lane's O minimum; and a single-token keeper flag (from the step note only,
+so it misses unstated keepers). Example: strict 146-s002 went from 0 to 68 notes at 127 and from 16 to 83 at the O
+minimum. 155-s002's kind is corrected by annotation (38 lead notes down a semitone). Fixes now build only from ancestors
+with 0 silent notes, and stepreg blocks strict on any newly silent or newly unknown note (decision 140).
