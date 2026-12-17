@@ -7,19 +7,19 @@ branch `feat/mg-3651-factory-batch` is merged into this one).
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the tests: `core.factory_songs` (tests/core/test_factory_songs.cpp in the core runner, beside the
+- [x] T001 Register the tests: `core.factory_songs` (tests/core/test_factory_songs.cpp in the core runner, beside the
   other factory tests) and properties for the globbed `test_factory_panel` in tests/qt/CMakeLists.txt (TIMEOUT 300,
   RESOURCE_LOCK qt-offscreen); re-run `cmake --preset windows-msvc-ninja` after the CMake edits
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write include/midigenesis/orchestration/factory_songs.h and src/orchestration/factory_songs.cpp (Qt-free):
+- [x] T002 Write include/midigenesis/orchestration/factory_songs.h and src/orchestration/factory_songs.cpp (Qt-free):
   `SongRow { rel, state, events, problems, title }`, `listSongs(runDir)` (folders at most three levels down whose
   record.json has schema `mg.factory.song/1`; `checkRecord` on each; "`rel`: folder relative to the run folder, `/`
   separators"; "Sorted by `rel` (byte order)"; "Symlinked folders are not followed"), `Pick { order, cell, file,
   sha256 }`, `readPicks(runDir)` reading `0 Play first/picks.json` then `picks.json` (`mg.factory.picks/1`;
   `factory.picks_missing`, `factory.picks_schema`)
-- [ ] T003 [P] Write tests/core/test_factory_songs.cpp: planted run with three song folders (delivered, held, planned)
+- [x] T003 [P] Write tests/core/test_factory_songs.cpp: planted run with three song folders (delivered, held, planned)
   at depths 1..3, one at depth 4 (ignored), a non-song json (ignored), a tampered record (problem listed); picks read
   in order; missing and malformed picks codes
 
