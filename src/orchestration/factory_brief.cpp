@@ -965,4 +965,13 @@ std::vector<Problem> checkPool(const Json& pool) {
     return out;
 }
 
+std::vector<std::string> spelledScaleOf(const std::string& tonic, const std::string& mode) {
+    const auto steps = modeSteps(tonic, mode);
+    if (steps.size() != 7) return {};
+    auto s = spelledScale(tonic, steps);
+    return s.size() == 7 ? s : std::vector<std::string>{};
+}
+std::optional<int> notePitchOf(std::string_view note) { return notePitch(note); }
+int stepsPerBar(std::string_view metre) { return stepsOf(metre); }
+
 }  // namespace mg::factory

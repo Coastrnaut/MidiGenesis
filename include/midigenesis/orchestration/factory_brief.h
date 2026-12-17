@@ -126,4 +126,11 @@ Result<Pool> importPool(std::string_view tsv, std::string_view profile);
 // FR-009: hit steps of a grid and the near-duplicate rule.
 bool nearPockets(std::string_view a, std::string_view b);
 
+// Shared with the prompt sheet (MG-3654): the spelled scale (one letter per degree, single sharps or flats; empty
+// when the tonic or mode is unknown or would need a double accidental), the MIDI pitch of a note name (C4 = 60,
+// octave 1-7) and the sixteenth steps of one bar of a metre "N/D" (0 when malformed).
+std::vector<std::string> spelledScaleOf(const std::string& tonic, const std::string& mode);
+std::optional<int> notePitchOf(std::string_view note);
+int stepsPerBar(std::string_view metre);
+
 }  // namespace mg::factory

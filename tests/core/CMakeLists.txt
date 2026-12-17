@@ -1596,6 +1596,11 @@ target_link_libraries(factory_brief_check PRIVATE mg_core)
 mg_apply_flags(factory_brief_check)
 add_test(NAME core.factory_brief COMMAND mg_core_tests factory_brief_check)
 set_tests_properties(core.factory_brief PROPERTIES PASS_REGULAR_EXPRESSION "factory_brief_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_prompt_check core/test_factory_prompt.cpp)
+target_link_libraries(factory_prompt_check PRIVATE mg_core)
+mg_apply_flags(factory_prompt_check)
+add_test(NAME core.factory_prompt COMMAND mg_core_tests factory_prompt_check)
+set_tests_properties(core.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "factory_prompt_check: OK" TIMEOUT 300)
 
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).

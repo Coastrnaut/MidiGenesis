@@ -10,6 +10,7 @@
 
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_prompt.h"
 #include "option_table.h"
 
 using namespace mg;
@@ -26,7 +27,9 @@ int factoryUsage() {
                  "        [--out FILE.json]\n"
                  "  midigenesis factory pool --profile ID --count N --seed S --out POOL.json\n"
                  "  midigenesis factory check-pool POOL.json\n"
-                 "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n";
+                 "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n"
+                 "  midigenesis factory sheets\n"
+                 "  midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]\n";
     return 2;
 }
 
@@ -187,6 +190,74 @@ int cmdCheckPool(const cli::ParsedOptions& o) {
     return problems.empty() ? 0 : 5;
 }
 
+int cmdSheets() {
+    for (const auto& s : factory::builtinSheets())
+        std::cout << s.name() << "  " << s.dialect << "  chart " << s.chartVersion << "  " << s.placement << "  "
+                  << factory::sheetHash(s) << "\n";
+    return 0;
+}
+
+// Reads a JSON file (at most 16 MiB): 0 and `out` set, or the exit code already reported.
+int readJson(const std::string& path, Json& out) {
+    std::string text;
+    int rc = 0;
+    if (!readSmall(path, text, rc)) return rc;
+    auto j = Json::parse(text);
+    if (!j) return factoryFail(4, "cli.parse", path + ": " + j.error().message);
+    out = j.value();
+    return 0;
+}
+
+int cmdPrompt(const cli::ParsedOptions& o) {
+    if (!o.positional.empty() || !o.values.count("sheet") || !o.values.count("brief")) return factoryUsage();
+    const std::string sheetArg = o.values.at("sheet");
+    factory::PromptSheet sheet;
+    if (sheetArg.size() > 5 && sheetArg.substr(sheetArg.size() - 5) == ".json") {
+        Json j;
+        if (int rc = readJson(sheetArg, j)) return rc;
+        auto s = factory::sheetFromJson(j);
+        if (!s) return factoryFail(5, s.error().code, s.error().message);
+        sheet = s.value();
+    } else {
+        auto s = factory::findSheet(sheetArg);
+        if (!s) return factoryFail(5, s.error().code, s.error().message);
+        sheet = s.value();
+    }
+    Json bj;
+    if (int rc = readJson(o.values.at("brief"), bj)) return rc;
+    if (bj["schema"].asString() == factory::kPoolSchema) {
+        if (!o.values.count("number")) return factoryFail(2, "cli.usage", "a pool needs --number N");
+        int n = 0;
+        if (!smallInt(o.values.at("number"), n) || n < 1 || static_cast<std::size_t>(n) > (bj["briefs"].isArray() ? bj["briefs"].size() : 0))
+            return factoryFail(2, "cli.usage", "--number is not a brief of the pool");
+        bj = Json::parse(bj["briefs"].asArray()[static_cast<std::size_t>(n - 1)].dump()).value();
+    }
+    auto b = factory::briefFromJson(bj);
+    if (!b) return factoryFail(5, "factory.brief_range", b.error().message);
+    auto problems = factory::rangeProblems(b.value());
+    for (auto& p : factory::nameProblems(b.value())) problems.push_back(p);
+    if (!problems.empty()) return factoryFail(5, "factory.brief_range", problems.front());
+    if (b.value().sha256 != factory::briefHash(b.value()))
+        return factoryFail(5, "factory.brief_range", "the brief's sha256 does not match its fields");
+    auto a = factory::assemblePrompt(sheet, b.value());
+    if (!a) return factoryFail(5, a.error().code, a.error().message);
+    const std::string manifest = a.value().manifest.dump(1) + "\n";
+    if (o.values.count("out-dir")) {
+        namespace fs = std::filesystem;
+        const fs::path dir = o.values.at("out-dir");
+        std::error_code ec;
+        if (fs::exists(dir, ec) && !fs::is_empty(dir, ec))
+            return factoryFail(5, "factory.exists", dir.string() + " is not empty; nothing is overwritten");
+        fs::create_directories(dir, ec);
+        if (ec) return factoryFail(3, "cli.io", "cannot create " + dir.string());
+        if (int rc = writeNew((dir / "system.txt").string(), a.value().system)) return rc;
+        if (int rc = writeNew((dir / "user.txt").string(), a.value().user)) return rc;
+        if (int rc = writeNew((dir / "prompt.json").string(), manifest)) return rc;
+    }
+    std::cout << manifest;
+    return 0;
+}
+
 }  // namespace
 
 int runFactoryCommand(int argc, char** argv) {
@@ -200,6 +271,8 @@ int runFactoryCommand(int argc, char** argv) {
     else if (sub == "pool") t.valued = {"profile", "count", "seed", "out"};
     else if (sub == "check-pool") t.valued = {};
     else if (sub == "import") t.valued = {"profile", "out"};
+    else if (sub == "sheets") t.valued = {};
+    else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir"};
     else return factoryUsage();
     const auto o = cli::parseOptions(args, 3, t, "factory " + sub);
     if (o.help) return factoryUsage();
@@ -207,5 +280,7 @@ int runFactoryCommand(int argc, char** argv) {
     if (sub == "brief") return o.positional.empty() ? cmdBrief(o) : factoryUsage();
     if (sub == "pool") return o.positional.empty() ? cmdPool(o) : factoryUsage();
     if (sub == "import") return cmdImport(o);
+    if (sub == "sheets") return o.positional.empty() ? cmdSheets() : factoryUsage();
+    if (sub == "prompt") return cmdPrompt(o);
     return cmdCheckPool(o);
 }

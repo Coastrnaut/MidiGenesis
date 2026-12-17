@@ -1,0 +1,442 @@
+// MG-3654: prompt sheets and request assembly for the song factory. See include/midigenesis/orchestration/factory_prompt.h.
+#include "midigenesis/orchestration/factory_prompt.h"
+
+#include <cmath>
+#include <map>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart.h"
+
+namespace mg::factory {
+
+namespace {
+
+// ---------------- built-in texts (written for the product; FR-002) ----------------
+
+const char* kSystemText =
+    "You write new songs as MG Chart text for MidiGenesis. Reply with one complete chart between the lines BEGIN CHART "
+    "and END CHART and nothing else. Use only the lanes in the lane list. Every field of the brief is binding: keep its "
+    "tempo, metre, scale, front lanes, pocket, hook, form, surprise and ending. Write original music: never name, quote "
+    "or imitate a real artist, band, song or record. If you cannot write the song, reply DECLINE: and the reason.\n";
+
+const char* kTemplate =
+    "Write one new song from this brief.\n"
+    "\n"
+    "BRIEF\n<<BRIEF>>\n"
+    "SCALE\n<<SCALE>>\n"
+    "METRE\n<<METRE>>\n"
+    "TUNING\n<<TUNING>>\n"
+    "LANES (number, code, instrument)\n<<LANES>>\n"
+    "FORMAT\n<<FORMAT>>\n"
+    "EXAMPLE (shows the form only; do not reuse its notes)\n<<EXAMPLE>>\n"
+    "Reply with the chart between BEGIN CHART and END CHART.\n";
+
+std::string formatGuide(const std::string& dialect, int chart) {
+    std::string g = "MG Chart, ";
+    g += chart == 1 ? "legacy form (no CHART line)" : "CHART " + std::to_string(chart);
+    g += ", " + dialect + " dialect.\n";
+    g += "- One statement per line. A # starts a comment.\n";
+    if (chart >= 2) g += "- The first statement is CHART " + std::to_string(chart) + ".\n";
+    g += "- Header: SONG \"title\", TEMPO bpm, METRE N/D";
+    g += dialect == "funk" ? ", SWING percent (50 is straight)" : "";
+    g += ", KEY and the seven scale notes.\n";
+    g += "- PAT name LANE opens a pattern for one lane. A G line has one character per sixteenth step, grouped by beat "
+         "with spaces: a loudness letter (X O x o g h, strongest first) starts a note, a dot is a rest. After a colon comes "
+         "the pitch, or a chord in square brackets, that the hits play.\n";
+    g += "- An M line holds one note: @velocity, the note and its length in steps.\n";
+    g += "- PAT name KIT holds the drums: one row per drum (kick, snare, ...) with the same step letters.\n";
+    g += "- SECTION \"name\" bars=N opens a section. Each following line places patterns: a bar or bar range, then "
+         "pattern names separated by commas.\n";
+    if (chart >= 2) g += "- Inside a section, CHORDS 1-4 Em names the chord of whole bars (one chord per line).\n";
+    if (chart >= 3) g += "- SWING applies to both dialects, and a ramp stops at the end of its pattern.\n";
+    g += "- The chart ends with END OF SONG.\n";
+    return g;
+}
+
+std::string exampleChart(const std::string& dialect, int chart) {
+    std::string e;
+    if (chart >= 2) e += "CHART " + std::to_string(chart) + "\n";
+    if (dialect == "funk") {
+        e += "SONG \"Example Groove\"\nTEMPO 98\nMETRE 4/4\nSWING 55\nKEY D E F G A B C\n"
+             "PAT low BASS\nG X..x ..x. X... x.x. : D2\n"
+             "PAT keys CLAV\nG .x.x .x.. .x.x .x.. : [D4 F4 A4]\n"
+             "PAT drums KIT\nkick  X... ..X. X... ....\nsnare .... X... .... X...\n"
+             "SECTION \"Groove\" bars=4\n";
+        if (chart >= 2) e += "CHORDS 1-4 Dm7\n";
+        e += "1-4 low, keys, drums\nSECTION \"Break\" bars=2\n1-2 drums\nEND OF SONG\n";
+    } else {
+        e += "SONG \"Example Engine\"\nTEMPO 132\nMETRE 4/4\nKEY D E F G A Bb C\n"
+             "PAT chug GTL\nG X.x. X.x. X..X .x.. : D2\n"
+             "PAT root BASS\nG X... X... X... X... : D1\n"
+             "PAT beat KIT\nkick  X.X. ..X. X.X. ..X.\nsnare .... X... .... X...\n"
+             "SECTION \"Drive\" bars=4\n";
+        if (chart >= 2) e += "CHORDS 1-4 Dm\n";
+        e += "1-4 chug, root, beat\nSECTION \"Drop\" bars=2\n1-2 root\nEND OF SONG\n";
+    }
+    return e;
+}
+
+PromptSheet makeBuiltin(const std::string& dialect, int chart) {
+    PromptSheet s;
+    s.id = dialect + (chart == 1 ? "-legacy" : "-chart" + std::to_string(chart));
+    s.version = 1;
+    s.dialect = dialect;
+    s.chartVersion = chart;
+    s.placement = "system";
+    s.system = kSystemText;
+    s.templ = kTemplate;
+    s.format = formatGuide(dialect, chart);
+    s.example = exampleChart(dialect, chart);
+    return s;
+}
+
+// ---------------- helpers ----------------
+
+std::vector<std::string> split(std::string_view s, char sep) {
+    std::vector<std::string> out;
+    std::size_t at = 0;
+    while (true) {
+        const auto k = s.find(sep, at);
+        out.emplace_back(s.substr(at, k == std::string_view::npos ? std::string_view::npos : k - at));
+        if (k == std::string_view::npos) break;
+        at = k + 1;
+    }
+    return out;
+}
+
+Status bad(const std::string& code, const std::string& why) { return Status::fail(code, why); }
+
+// Slot tokens in a template, in order of appearance; an unterminated "<<" is an unknown slot "".
+std::vector<std::string> slotsIn(std::string_view t) {
+    std::vector<std::string> out;
+    for (std::size_t at = t.find("<<"); at != std::string_view::npos; at = t.find("<<", at + 2)) {
+        const auto end = t.find(">>", at + 2);
+        out.emplace_back(end == std::string_view::npos ? std::string_view{} : t.substr(at + 2, end - at - 2));
+        if (end == std::string_view::npos) break;
+    }
+    return out;
+}
+
+std::string dialectOfProfile(std::string_view profile) {
+    if (profile.rfind("funk@", 0) == 0) return "funk";
+    if (profile.rfind("industrial_metal@", 0) == 0) return "industrial";
+    return {};
+}
+
+bool compoundMetre(int num, int den) { return den == 8 && num % 3 == 0 && num >= 6; }
+
+// One bar of a count line: beat numbers at the group starts, dots elsewhere, groups split by spaces.
+std::string countLine(const std::vector<int>& groups) {
+    std::string out;
+    int beat = 1;
+    for (std::size_t g = 0; g < groups.size(); ++g) {
+        if (g) out += ' ';
+        out += std::to_string(beat % 10);
+        out += std::string(static_cast<std::size_t>(groups[g] - 1), '.');
+        ++beat;
+    }
+    return out;
+}
+
+std::string hex(const std::string& text) { return sha256Hex(text); }
+
+}  // namespace
+
+// ---------------- sheets ----------------
+
+const std::vector<std::string>& sheetSlots() {
+    static const std::vector<std::string> s = {"BRIEF", "FORMAT", "EXAMPLE", "LANES", "SCALE", "METRE", "TUNING"};
+    return s;
+}
+
+const std::vector<PromptSheet>& builtinSheets() {
+    static const std::vector<PromptSheet> s = {makeBuiltin("funk", 1),       makeBuiltin("funk", 2),
+                                               makeBuiltin("funk", 3),       makeBuiltin("industrial", 1),
+                                               makeBuiltin("industrial", 2), makeBuiltin("industrial", 3)};
+    return s;
+}
+
+Result<PromptSheet> findSheet(std::string_view name) {
+    for (const auto& s : builtinSheets())
+        if (s.name() == name) return s;
+    return Result<PromptSheet>::fail("factory.sheet_schema", "'" + std::string(name) + "' is not a built-in sheet (see factory sheets)");
+}
+
+Json sheetToJson(const PromptSheet& s, bool withHash) {
+    Json j = Json::object();
+    j["schema"] = kSheetSchema;
+    j["id"] = s.id;
+    j["version"] = s.version;
+    j["dialect"] = s.dialect;
+    j["chart_version"] = s.chartVersion;
+    j["placement"] = s.placement;
+    j["system"] = s.system;
+    j["template"] = s.templ;
+    j["format"] = s.format;
+    j["example"] = s.example;
+    if (withHash) j["sha256"] = sheetHash(s);
+    return j;
+}
+
+std::string sheetHash(const PromptSheet& s) { return hex(sheetToJson(s, false).dump()); }
+
+Status validateSheet(const PromptSheet& s) {
+    if (s.id.empty() || s.id.size() > 64) return bad("factory.sheet_schema", "id must be 1-64 characters");
+    for (char c : s.id)
+        if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'))
+            return bad("factory.sheet_schema", "id '" + s.id + "' may hold only a-z, 0-9 and -");
+    if (s.version < 1) return bad("factory.sheet_schema", "version must be 1 or more");
+    if (s.dialect != "funk" && s.dialect != "industrial")
+        return bad("factory.sheet_dialect", "dialect '" + s.dialect + "' is not funk or industrial");
+    if (s.chartVersion < 1 || s.chartVersion > 3)
+        return bad("factory.sheet_dialect", "chart version " + std::to_string(s.chartVersion) + " is not 1, 2 or 3");
+    if (s.placement != "system" && s.placement != "user")
+        return bad("factory.sheet_schema", "placement '" + s.placement + "' is not system or user");
+    for (const auto* t : {&s.system, &s.templ, &s.format, &s.example})
+        if (t->find('\r') != std::string::npos) return bad("factory.sheet_schema", "a sheet text holds a carriage return; use LF line endings");
+    if (s.system.size() > kMaxSystemBytes)
+        return bad("factory.sheet_too_long", "the system text is " + std::to_string(s.system.size()) + " bytes, over " +
+                                                 std::to_string(kMaxSystemBytes) + "; it is never truncated");
+    bool brief = false;
+    for (const auto& slot : slotsIn(s.templ)) {
+        bool known = false;
+        for (const auto& k : sheetSlots()) known = known || k == slot;
+        if (!known) return bad("factory.sheet_slot", "the template has an unknown slot <<" + slot + ">>");
+        brief = brief || slot == "BRIEF";
+    }
+    if (!brief) return bad("factory.sheet_slot", "the template has no <<BRIEF>> slot");
+    return okStatus();
+}
+
+Result<PromptSheet> sheetFromJson(const Json& j) {
+    using R = Result<PromptSheet>;
+    if (!j.isObject() || j["schema"].asString() != kSheetSchema) return R::fail("factory.sheet_schema", "schema is not mg.factory.sheet/1");
+    for (const char* k : {"id", "dialect", "placement", "system", "template", "format", "example"})
+        if (!j[k].isString()) return R::fail("factory.sheet_schema", std::string(k) + " is absent or not a string");
+    for (const char* k : {"version", "chart_version"})
+        if (!j[k].isInt()) return R::fail("factory.sheet_schema", std::string(k) + " is absent or not a whole number");
+    PromptSheet s;
+    s.id = j["id"].asString();
+    s.version = static_cast<int>(j["version"].asInt());
+    s.dialect = j["dialect"].asString();
+    s.chartVersion = static_cast<int>(j["chart_version"].asInt());
+    s.placement = j["placement"].asString();
+    s.system = j["system"].asString();
+    s.templ = j["template"].asString();
+    s.format = j["format"].asString();
+    s.example = j["example"].asString();
+    if (auto st = validateSheet(s); !st) return st.error();
+    if (j.contains("sha256") && j["sha256"].asString() != sheetHash(s))
+        return R::fail("factory.sheet_schema", "the stored sha256 does not match the sheet");
+    return s;
+}
+
+// ---------------- generated parts ----------------
+
+std::string briefBlock(const FactoryBrief& b) {
+    std::string t = "Every field below is binding.\n";
+    t += "Title: " + b.title + "\n";
+    t += "Tempo: " + std::to_string(b.tempo) + " bpm (felt)\n";
+    t += "Metre: " + b.metre + "\n";
+    t += "Swing: " + std::to_string(b.swing) + (b.swing == 50 ? " (straight)\n" : "\n");
+    t += "Scale: " + b.tonic + " " + b.mode + "\n";
+    t += "Groove family: " + b.family + "\n";
+    t += "Front lanes:";
+    for (std::size_t i = 0; i < b.frontLanes.size(); ++i) t += (i ? ", " : " ") + b.frontLanes[i];
+    t += "\nPocket (kick and bass): " + b.riffGrid + "\n";
+    if (!b.hook.text.empty()) {
+        t += "Hook: " + b.hook.text + "\n";
+    } else {
+        t += "Hook: " + b.hook.lane;
+        for (const auto& n : b.hook.notes) t += " " + n.note + "/" + std::to_string(n.steps);
+        t += ", top note " + b.hook.top + " (lengths in sixteenth steps)\n";
+    }
+    if (!b.form.text.empty()) {
+        t += "Form: " + b.form.text + "\n";
+    } else {
+        t += "Form: " + b.form.density + " density:";
+        for (std::size_t i = 0; i < b.form.sections.size(); ++i)
+            t += (i ? ", " : " ") + b.form.sections[i].name + " " + std::to_string(b.form.sections[i].bars) + " bars";
+        t += "\n";
+    }
+    t += "Surprise: " + b.surprise + "\n";
+    t += "Ending: " + b.ending + "\n";
+    return t;
+}
+
+std::string laneText(std::string_view dialect) {
+    const auto& info = chart::dialectInfo(dialect == "funk" ? chart::Dialect::Funk : chart::Dialect::Industrial);
+    std::string t;
+    for (const auto& l : info.lanes) {
+        const auto sp = l.trackName.find(' ');
+        const std::string num = sp == std::string::npos ? std::string{} : l.trackName.substr(0, sp);
+        const std::string name = sp == std::string::npos ? l.trackName : l.trackName.substr(sp + 1);
+        t += num + " " + l.code + " " + name + "\n";
+    }
+    return t;
+}
+
+std::string scaleText(const FactoryBrief& b) {
+    const auto notes = spelledScaleOf(b.tonic, b.mode);
+    std::string t = b.tonic + " " + b.mode + ":";
+    for (const auto& n : notes) t += " " + n;
+    if (notes.empty()) t += " (the notes cannot be spelled with single sharps or flats)";
+    t += "\nKEY line: KEY";
+    for (const auto& n : notes) t += " " + n;
+    return t + "\n";
+}
+
+std::string metreText(const FactoryBrief& b) {
+    std::string t;
+    std::vector<int> groups;
+    int total = 0;
+    const auto parts = split(b.metre, '+');
+    for (const auto& p : parts) {
+        const int steps = stepsPerBar(p);
+        const auto nd = split(p, '/');
+        int num = 0, den = 0;
+        if (nd.size() == 2) {
+            try {
+                num = std::stoi(nd[0]);
+                den = std::stoi(nd[1]);
+            } catch (...) {
+                num = den = 0;
+            }
+        }
+        if (steps <= 0 || num <= 0 || den <= 0) return "Metre " + b.metre + ": cannot be counted\n";
+        total += steps;
+        if (parts.size() > 1) t += "Part " + p + ": " + std::to_string(steps) + " steps.\n";
+        if (compoundMetre(num, den)) {
+            for (int k = 0; k < num / 3; ++k) groups.push_back(6);
+        } else if (p == "5/4") {
+            groups.insert(groups.end(), {12, 8});
+        } else if (p == "7/8") {
+            groups.insert(groups.end(), {4, 4, 6});
+        } else if (den == 4) {
+            for (int k = 0; k < num; ++k) groups.push_back(4);
+        } else {
+            for (int k = 0; k < steps / 2; ++k) groups.push_back(2);
+            if (steps % 2) groups.push_back(1);
+        }
+    }
+    t = "Metre " + b.metre + ": " + std::to_string(total) + " sixteenth steps per bar.\n" + t;
+    t += "Beats start at steps";
+    int at = 1;
+    for (std::size_t g = 0; g < groups.size(); ++g) {
+        t += (g ? ", " : " ") + std::to_string(at);
+        at += groups[g];
+    }
+    t += ".\n";
+    const bool compound = parts.size() == 1 && [&] {
+        const auto nd = split(b.metre, '/');
+        return nd.size() == 2 && compoundMetre(std::atoi(nd[0].c_str()), std::atoi(nd[1].c_str()));
+    }();
+    if (compound)
+        t += "Compound metre: each beat is a dotted quarter of 6 steps. Write TEMPO " +
+             std::to_string(static_cast<int>(std::lround(b.tempo * 1.5))) + " (the felt " + std::to_string(b.tempo) +
+             " bpm times 1.5).\n";
+    else if (b.metre == "5/4")
+        t += "Grouping: 3+2 beats.\n";
+    else if (b.metre == "7/8")
+        t += "Grouping: 2+2+3 eighths.\n";
+    else
+        t += "Write TEMPO " + std::to_string(b.tempo) + ".\n";
+    t += "One bar counted: " + countLine(groups) + "\n";
+    return t;
+}
+
+std::string tuningText(const FactoryBrief& b, std::string_view dialect) {
+    if (dialect != "industrial") return "Standard tuning; the lowest guitar string is E2.\n";
+    const auto pitch = notePitchOf(b.tonic + "4");
+    if (!pitch) return "Standard tuning; the lowest guitar string is E2.\n";
+    const int pc = *pitch % 12;
+    int low = pc + 12 * ((40 - pc) / 12);  // the highest pitch of the tonic at or below E2 (40)
+    if (low > 40) low -= 12;
+    // The octave belongs to the letter: Cb sits one octave up, B# one octave down.
+    int octave = low / 12 - 1;
+    if (b.tonic == "Cb") ++octave;
+    if (b.tonic == "B#") --octave;
+    return "Drop tuning: the lowest guitar string is " + b.tonic + std::to_string(octave) + " (the tonic at or below E2).\n";
+}
+
+// ---------------- assembly ----------------
+
+Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBrief& brief) {
+    using R = Result<AssembledPrompt>;
+    if (auto st = validateSheet(sheet); !st) return st.error();
+    const std::string want = dialectOfProfile(brief.profile);
+    if (want != sheet.dialect)
+        return R::fail("factory.sheet_profile", "the brief's profile " + brief.profile + " does not match the sheet's " +
+                                                    sheet.dialect + " dialect");
+    std::map<std::string, std::string> parts;
+    parts["BRIEF"] = briefBlock(brief);
+    parts["LANES"] = laneText(sheet.dialect);
+    parts["SCALE"] = scaleText(brief);
+    parts["METRE"] = metreText(brief);
+    parts["TUNING"] = tuningText(brief, sheet.dialect);
+    parts["FORMAT"] = sheet.format;
+    parts["EXAMPLE"] = sheet.example;
+
+    std::string user;
+    const std::string& t = sheet.templ;
+    std::size_t at = 0;
+    while (true) {
+        const auto open = t.find("<<", at);
+        if (open == std::string::npos) {
+            user += t.substr(at);
+            break;
+        }
+        const auto close = t.find(">>", open + 2);
+        user += t.substr(at, open - at);
+        user += parts.at(t.substr(open + 2, close - open - 2));
+        at = close + 2;
+    }
+    AssembledPrompt out;
+    if (sheet.placement == "user") {
+        user = sheet.system + "\n" + user;
+    } else {
+        out.system = sheet.system;
+    }
+    if (user.empty() || user.size() > kMaxUserBytes)
+        return R::fail("factory.sheet_too_long", "the assembled user text is " + std::to_string(user.size()) +
+                                                     " bytes; it must be 1-" + std::to_string(kMaxUserBytes));
+    out.user = user;
+
+    Json m = Json::object();
+    m["schema"] = kPromptSchema;
+    Json s = Json::object();
+    s["id"] = sheet.id;
+    s["version"] = sheet.version;
+    s["dialect"] = sheet.dialect;
+    s["chart_version"] = sheet.chartVersion;
+    s["placement"] = sheet.placement;
+    s["sha256"] = sheetHash(sheet);
+    m["sheet"] = s;
+    Json sp = Json::object();
+    sp["system"] = hex(sheet.system);
+    sp["template"] = hex(sheet.templ);
+    sp["format"] = hex(sheet.format);
+    sp["example"] = hex(sheet.example);
+    m["sheet_parts"] = sp;
+    Json g = Json::object();
+    g["brief"] = hex(parts["BRIEF"]);
+    g["lanes"] = hex(parts["LANES"]);
+    g["scale"] = hex(parts["SCALE"]);
+    g["metre"] = hex(parts["METRE"]);
+    g["tuning"] = hex(parts["TUNING"]);
+    m["generated"] = g;
+    m["brief_sha256"] = brief.sha256.empty() ? briefHash(brief) : brief.sha256;
+    Json sy = Json::object();
+    sy["sha256"] = hex(out.system);
+    sy["bytes"] = static_cast<std::int64_t>(out.system.size());
+    m["system"] = sy;
+    Json us = Json::object();
+    us["sha256"] = hex(out.user);
+    us["bytes"] = static_cast<std::int64_t>(out.user.size());
+    m["user"] = us;
+    m["sha256"] = hex(m.dump());
+    out.manifest = m;
+    return out;
+}
+
+}  // namespace mg::factory
