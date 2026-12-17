@@ -21,6 +21,9 @@ const std::vector<CliParityRow>& chartCliParity() {
          "MG-3618 (F11): checks a patch profile file and prints its SHA-256 for the review package; no MCP tool by design"},
         {"midigenesis_ws studio chart analyze", "chart.analyze", "native", "files", "inline", "chart.analysis.*", "budget",
          "parity", "references travel inline in the tool"},
+        {"midigenesis_ws studio chart headroom", "chart.headroom", "native", "files", "inline", "chart.headroom.*", "budget",
+         "parity", "MG-3642: the CLI reads the chart, witness and verdict files and matches verdicts by hashes.final.source; "
+         "the tool takes them inline"},
         {"midigenesis_ws studio chart format", "chart.format_preview", "native", "files", "inline", "chart.format.*", "budget",
          "parity", "MG-3594"},
         {"midigenesis_ws studio chart from-score", "chart.from_score", "native", "project", "opaque-id", "chart.from_score.*",

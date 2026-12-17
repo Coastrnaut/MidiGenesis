@@ -19,6 +19,7 @@
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/analysis/chart_analysis.h"
+#include "midigenesis/analysis/chart_headroom.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
@@ -838,6 +839,28 @@ void registerMglTools(ToolRegistry& r) {
         return out;
     };
     addBuiltin(r, std::move(inspect));
+
+    ToolSpec headroom;  // MG-3642
+    headroom.name = "chart.headroom";
+    headroom.title = "Per-title headroom under the current guards";
+    headroom.description = "For one title (original O, the current chart and witness charts with their accept.py verdicts, all inline) "
+                           "reports per weighted CHART v1 term the current value, the best value of any guard-passing witness and the "
+                           "points still needed for 90; the lanes, lane pairs and bars where the missing points sit; and whether the "
+                           "title is feasible, infeasible (with the blocking guard: RG7, HD1, pcset30, bass_line, legato, held_ratio "
+                           "or E1) or has no witness. The same result as `studio chart headroom`. Read only: no file access, "
+                           "nothing is changed or rescored.";
+    headroom.inputSchema = chart::headroomInputSchema();
+    headroom.outputSchema = chart::headroomOutputSchema();
+    headroom.capabilities = {"mgl.read"};
+    headroom.sideEffect = SideEffect::ReadOnly;
+    headroom.handler = [](const Json& args, ToolContext&) {
+        auto result = chart::headroomReport(args);
+        if (!result.ok()) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    addBuiltin(r, std::move(headroom));
 
     ToolSpec writer;
     writer.name = "chart.write";

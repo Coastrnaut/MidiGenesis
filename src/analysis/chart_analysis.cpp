@@ -1,4 +1,5 @@
 #include "midigenesis/analysis/chart_analysis.h"
+#include "midigenesis/analysis/chart_headroom.h"
 
 #include <algorithm>
 #include <cmath>
@@ -415,6 +416,50 @@ Json chartV2(const Composition& candidate, const Composition& original, const st
     return out;
 }
 
+// ---------------- MG-3642: the analyze pipeline's metric part, shared with the headroom report ----------------
+void laneClasses(Composition& score, const std::string& weights) {
+    for (auto& t : score.tracks)  // MG-3636: analysis-only lane class; the chart and its MIDI are unchanged
+        if (analysis::unpitchedSoundLane(weights, t.name)) t.role = TrackRole::Percussion;
+}
+
+Result<Composition> chartScore(std::string_view text, Dialect dialect, const std::string& weights) {
+    ChartDocument doc;
+    auto built = scratch(text, dialect, doc);
+    if (!built.ok()) return built.error();
+    auto score = std::move(built).take();
+    laneClasses(score, weights);
+    return score;
+}
+
+ChartTerms chartTerms(Composition& score, Dialect dialect, const std::string& leadLane, const Json* inheritedKey) {
+    ChartTerms out;
+    out.keyEstimate = JsonObject{{"status", "unknown"}};
+    if (inheritedKey) {
+        out.keyEstimate = *inheritedKey;  // a slice of a song: the whole song's key, already in score.key
+    } else {
+        std::set<int> pcs;
+        for (const auto& t : score.tracks)
+            if (pitched(t)) for (const auto& n : t.notes) pcs.insert(n.pitch % 12);
+        if (score.keyDeclared) {
+            out.keyEstimate = JsonObject{{"status", "declared"}, {"tonic_pc", score.key.tonic}, {"scale", score.key.scale}};
+        } else if (pcs.size() >= 3) {
+            const auto key = analysis::estimateKey(score, analysis::KeyEvidence::NotesOnly);
+            if (std::isfinite(key.correlation) && key.correlation > 0) {
+                score.key = key.key;
+                out.keyEstimate = JsonObject{{"status", "estimated"}, {"tonic_pc", key.key.tonic}, {"scale", key.key.scale}, {"correlation", key.correlation}};
+            }
+        }
+    }
+    out.metrics = analysis::computeMetrics(score);
+    out.leads = leadRows(score, dialect, out.metrics, leadLane);
+    const auto missing = unsupportedMetrics(score);
+    const bool keyUnknown = out.keyEstimate["status"].asString() == "unknown";
+    for (auto& m : out.metrics)
+        if (missing.count(m.id) || !std::isfinite(m.value) ||
+            (keyUnknown && (m.id == "harmony.scale_alignment" || m.id == "harmony.chromaticism"))) m.unknown = true;
+    return out;
+}
+
 Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& options) {
     const auto weights = options["weights"].asString();
     if (weights.empty()) return Report::fail("chart.analysis.weights", "name a weight profile explicitly");
@@ -428,8 +473,7 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     auto built = scratch(source, dialect, doc);
     if (!built.ok()) return built.error();
     auto score = std::move(built).take();
-    for (auto& t : score.tracks)  // MG-3636: analysis-only lane class; the chart and its MIDI are unchanged
-        if (analysis::unpitchedSoundLane(weights, t.name)) t.role = TrackRole::Percussion;
+    laneClasses(score, weights);
     const auto leadLane = options["lead_lane"].asString();
     if (options.contains("lead_lane")) {
         const auto& lanes = dialectInfo(dialect).lanes;
@@ -447,8 +491,7 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         auto read = scratch(options["original"].asString(), dialect, originalDoc);
         if (!read.ok()) return read.error();
         original = std::move(read).take();
-        for (auto& t : original->tracks)
-            if (analysis::unpitchedSoundLane(weights, t.name)) t.role = TrackRole::Percussion;
+        laneClasses(*original, weights);
     }
     auto comparison = likeness(score, options["references"]);
     if (!comparison.ok()) return comparison.error();
@@ -459,28 +502,12 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     out["interpretation"] = "Observations only. Melody and loop flags are hypotheses. Likeness is limited to the selected references.";
     out["diagnostics"] = static_cast<std::int64_t>(doc.problems.size());
     out["likeness"] = std::move(comparison).take();
-    out["key_estimate"] = JsonObject{{"status", "unknown"}};
-    std::set<int> pcs;
-    for (const auto& t : score.tracks)
-        if (pitched(t)) for (const auto& n : t.notes) pcs.insert(n.pitch % 12);
-    if (score.keyDeclared) {
-        out["key_estimate"] = JsonObject{{"status", "declared"}, {"tonic_pc", score.key.tonic}, {"scale", score.key.scale}};
-    } else if (pcs.size() >= 3) {
-        const auto key = analysis::estimateKey(score, analysis::KeyEvidence::NotesOnly);
-        if (std::isfinite(key.correlation) && key.correlation > 0) {
-            score.key = key.key;
-            out["key_estimate"] = JsonObject{{"status", "estimated"}, {"tonic_pc", key.key.tonic}, {"scale", key.key.scale}, {"correlation", key.correlation}};
-        }
-    }
-    auto metrics = analysis::computeMetrics(score);
-    out["leads"] = leadRows(score, dialect, metrics, leadLane);
+    auto terms = chartTerms(score, dialect, leadLane);  // MG-3642: shared with the headroom report
+    auto& metrics = terms.metrics;
+    out["key_estimate"] = std::move(terms.keyEstimate);
+    out["leads"] = std::move(terms.leads);
     out["metrics"] = Json::object();
-    const auto missing = unsupportedMetrics(score);
-    for (auto& m : metrics) {
-        if (missing.count(m.id) || !std::isfinite(m.value) || (out["key_estimate"]["status"].asString() == "unknown" &&
-            (m.id == "harmony.scale_alignment" || m.id == "harmony.chromaticism"))) m.unknown = true;
-        out["metrics"][m.id] = m.unknown ? Json("unknown") : Json(m.value);
-    }
+    for (const auto& m : metrics) out["metrics"][m.id] = m.unknown ? Json("unknown") : Json(m.value);
     const auto composite = analysis::compositeScore(metrics, profile.value());
     Json excluded = Json::array();
     for (const auto& id : composite.excluded) excluded.push(id);
