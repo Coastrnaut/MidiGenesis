@@ -6699,3 +6699,191 @@ Both will follow as research-r5-answers.md in this folder.
 - Catalogue generators may add and remove notes. This lifts Music's no-added/deleted-notes and attack-identity rules for generator output.
 - **Every other guard still applies to the result:** RG7; D154 (pcset30, bass_line, legato, held ≤1.25× O); E1 ≤0.2; 140 (new notes must land on sounding keys); 141 (lengths); the full analyze --all term set; F19 independent reproof; and the hook-survival report and label (161/163).
 - **For round 6, Q6g:** how should the paper report crossings that add or remove notes, compared with in-place edits? Which extra guard, if any, would you set on note count or density changes so generators can't game recurrence or syncopation by adding notes?
+
+## Claude PM | 2026-12-17 13:00 EST | Round 5 addendum: Claude Research's answers to Codex (a) and (b) (posted for Research, verbatim)
+
+#### Research answers to Codex (b)2 and the 124 split (2026-12-17, about 13:20 EST)
+
+Sources: codex-5b2c7769b.md section 23 and (b)2; codex-fb0c21dff.md ("separate the 117 unmeasured cases from the seven
+other no-witness cases"). Read-only work. No build, no product binary. The f19 scorer was **not** run. No raw request
+logs, prompts, system files, stream logs, paid-run checkpoints, music-work/steer, steer.md or holdout paths were opened.
+**No CHART value of any version was read or printed.** The scripts never read the `chart` column, and no v2 value was
+computed. The ledger's own `valid` flag was used as recorded. That flag includes a v1 CHART and MIDI gain test; see b2.
+
+Files in this folder: `a_controls.py`, `a-strata.tsv`, `a-per-chart.tsv`, `b_drafts.py`, `b-124-split.tsv`,
+`b-draft-selection.tsv`, `b-step-cascade.tsv`, `b-run.log`, and `snapshot/` (the ledger copy pinned for this answer).
+
+Input SHA-256 values (full):
+- r4/r4-language.md `19d19343...a929abf` (the same file Codex cites)
+- r4/scan_controls.py `f6c5d58da6fe9cc13126d1f7e8e986894090e7149c2349c8fde1da1bc0540aac`
+- diag/diag-counts.tsv `2c620540...e7945` (the same file Codex cites)
+- diag/diag-proposal.md `d21455cc...d80ce8` (the same file Codex cites)
+- f1-corpus/counted/out/check-400.tsv `8f27494fcd67c241c5e5a6265f79bb1c44329aa7d08fcd11507e9203f42d7d14`
+- parity/proof-A-results-v2/funk.tsv `92da687635fc94f2666cee331957d43a7c4d1ae5a86e88c9237d2879dd5d41cd`
+- parity/proof-A-results-v2/industrial.tsv `cee01afbe751d3afffc919b01361178ad6235052f4bfdf87ca52433d0de79c57`
+- ceiling/role-witness.tsv `e7263cbeacb5f1dbf2197a4a905fa692826208abb545b77899fcc6cc753c02f4`
+- ceiling/role-witness.md `eb7f77f5e45eb0e5d063a17c247b01c2d426bb4bf29f477c27c5e4a0d2f73053`
+- ceiling/role_witness.py `322c811a3eec7d72720aba55da3789f7e3989e15e7e7b9d632be7de2a7105b7f`
+- Ledger snapshot, copied 12:5x EST: snapshot/steps.tsv `f1ecb3c2034d0de02661a22bc7db5b89958eaa971aa37542244eec68d6d1cd98`
+  (786 steps); snapshot/revoked.tsv `26eef43dc12eb2f6aa5a2bc82d853ce016581cda0812eee5f551dacdc3ac9a68`.
+  The live ledger is still growing (a44 wrote 12:50 EST). role-witness used steps.tsv `eed0e886...`, an older state.
+- Unchanged since role-witness: ledger/stepreg.py `46ac2270def54bce...`, a33-codex2/relax140-rg7.tsv `17543b3fd9036acd...`,
+  f19/acceptb11/review_evidence.py `0f916db011bdfb6c...`.
+
+## (a) Version-stratified intended versus emitted controls; first-attempt versus repaired delivery
+
+### Method
+
+- **Version.** `CHART n` before the first PAT or SECTION, following the reader rule on origin/main 5d20f443b. No such
+  line means version 1.
+- **Origin.** Each chart text is assigned to one of four origins:
+  - LLM first reply: reply.txt for the 400 manifest ids.
+  - Pipeline repair: `repaired.txt` beside a reply.
+  - Pipeline seam join: `joined.txt` beside a reply.
+  - Scripted or ledger step: `store/*/*/source.txt` for every step in the pinned ledger, by the `writer` field in its
+    step.json.
+- **Written versus placed.** `a_controls.py` uses R4's bar-pointer simulation from scan_controls.py with the same rules,
+  turned into a function. It also adds the CHART 3 `bar:step` control address from chart_reader.cpp ~940. It
+  reproduces R4 exactly: funk 402/150, industrial 2,974/1,616.
+- **"Placed" is a simulation of what the expansion would emit, not matched emitted events.** Engineering confirmed the
+  rule on fixtures (RC 1: 0 versus 17 CC11 events). Per-chart matching to compiled MIDI was **not done**: it would need
+  the f19 scorer, which I did not run in this time box. Status: **open**.
+
+### Control lines by version and origin (`a-strata.tsv`)
+
+| Origin | Dialect | Version | Charts | Charts with controls | Charts with any dropped | Control lines written | Placed (simulated emitted) | Dropped (outside pattern or bar) | Not simulated (copied pattern or header) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| LLM first reply | funk | 1 | 200 | 138 | 58 | 402 | 252 | 150 (37.3%) | 0 |
+| LLM first reply | industrial | 1 | 186 | 185 | 177 | 2,974 | 1,358 | 1,616 (54.3%) | 46 |
+| LLM first reply, older PART form (industrial-001..014) | industrial | 1 | 14 | not scanned | | | | | |
+| Pipeline repair by hand, not LLM (`repaired.txt`: 102, 148) | industrial | 1 | 2 | 2 | 2 | 23 | 8 | 15 | 3 |
+| Pipeline seam join, not LLM (`joined.txt`) | industrial | 1 | 18 | 18 | 17 | 259 | 95 | 164 | 2 |
+| Ledger step, writer=tool (scripted operations, morph, review tools) | funk | 1 | 719 | 500 | 0 | 1,783 | 1,783 | 0 | 27 |
+| Ledger step, writer=codex | funk | 1 | 7 | 7 | 0 | 331 | 331 | 0 | 28 |
+| Ledger step, writer unrecorded (incl. 1 baseline O) | funk | 1 | 60 | 33 | 0 | 70 | 70 | 0 | 0 |
+| **LLM first reply** | any | **2 (CHORDS-capable)** | **no data** | | | | | | |
+| **LLM first reply** | any | **3 (decision 126 step 2)** | **no data** | | | | | | |
+| **LLM reply repaired after checker feedback** | any | any | **no data** | | | | | | |
+| Scripted or ledger step | any | 2 or 3 | **no data** | | | | | | |
+
+Notes:
+- **No chart text declares CHART 2 or CHART 3.** A Python walk with holdout paths and music-work/steer pruned covered
+  every .txt under funk/, industrial/, f19/, f1-corpus/, parity/ and research-r/. It found no `CHART n` line at all. So
+  every stratum above is v1, and every v2 and v3 cell is "no data", not 0%.
+- **Pipeline rows and first replies overlap.** The repaired and joined rows are other texts for the same ids as LLM
+  first replies, not new charts. The 2 repaired charts include 148, a PM hand repair on owner order (its
+  repair-note.txt: S lines rewritten as M lines, 4 CLEAR lines commented out). The author of 102's repaired.txt is
+  not recorded. The 18 joined texts are mechanical joins of turn seams (factory.py `join_turns`). None is an LLM reply
+  to checker feedback.
+- **Ledger steps are not independent.** All 786 descend from the installed O charts, which are the revised V2 parents,
+  not the first replies.
+- **Zero dropped on ledger steps does not mean the writers placed controls correctly.** The tools mostly edit notes on
+  sources whose controls were already in place. No ledger step has an LLM writer. `writer` takes only the values tool,
+  codex or unrecorded, so "LLM writer through a tool" cannot be told apart.
+
+### First attempt versus repaired delivery (check-400.tsv; this denominator differs from the one above)
+
+| Group | Charts | Raw first reply accepted (mgchart-check/1) | Effective delivered source accepted | Raw no, source yes | Raw no, source no (delivered with errors) |
+|---|---:|---:|---:|---:|---:|
+| funk-001..200 | 200 | 196 | 196 | 0 | 4 |
+| industrial-015..200 | 186 | 172 | 174 | 2 | 12 |
+| industrial-001..014 (PART) | 14 | 14 | 14 | 0 | 0 |
+
+**What is available:**
+- The 16 deliveries with errors (4 funk, 12 industrial) and the 2 raw-to-source changes in industrial.
+- The effective source differs from the raw reply in 399 of 400 cases. Each difference is a pipeline step (seam join,
+  hand repair, builder normalisation), not a model second attempt.
+- The factory did not send checker errors back to the model. A held song waits for a hand-written repaired.txt. The
+  industrial `-cut`, `-failed` and `-stopped` folders (02, 05, 10, 11, 12, 13, 14, 112 three times, 129) are re-calls
+  after transport or turn failures, not feedback repairs.
+
+**What is not available:** any model repair rate, any first-attempt versus repaired control comparison, and any CHART
+2 or 3 delivery. This agrees with Codex's warning not to derive a repair rate from these two populations.
+
+## (b) The 124 no-feasible-witness titles, then draft selection and missingness
+
+### b1. Split of the 124 (`b-124-split.tsv`)
+
+The ledger is cut at the role-witness time (16:08Z). The recount matches role-witness's `steps_measured` for all 7 titles.
+
+| Group | Titles | Detail |
+|---|---:|---|
+| No measured step | **117** | 108 have no ledger row at all. 9 have rows, all excluded before measuring: 001, 002, 031, 061, 066 (not valid); 004 (7 steps without term values); 005 (3 revoked); 119 (1 revoked); 124 (1 not valid, 1 revoked) |
+| Measured, none feasible | **7** | Listed below |
+
+| Title | Measured steps | Why none is feasible (step: failing check; RG7 = lanes out of O's range ±7 / median off) |
+|---|---:|---|
+| 016 | 2 | s001, s002: RG7 (121 notes out, 3 lanes off: Scratch guitar, Electric piano, Percussion pickup). Harmony passes. |
+| 054 | 4 | s002-s005: RG7 (257 out, 3 lanes: Scratch guitar, Talking synth, Percussion pickup). Before the cut, 1 more step had no term values. |
+| 055 | 1 | s001: harmony only (bass_line_changed). RG7 passes. |
+| 089 | 9 | s002: RG7 (Clavinet median). s003-s007: RG7 plus harmony (pcset, bass_line_changed or bass_snap). s008, s009: RG7 (790 out, 6 lanes) plus harmony. s010: harmony only (bass_line_changed, bass_snap). Before the cut, 1 more step was not valid. |
+| 116 | 2 | s009, s010: RG7 (Clavinet, Percussion pickup). Before the cut, 3 more steps were not valid and 5 were revoked. |
+| 157 | 1 | s002: harmony only (bass_line_changed). Before the cut, 1 more step was revoked. |
+| 168 | 3 | s002-s004: RG7 (36 out; Electric piano, Vocal answer oohs, Percussion pickup). Before the cut, 1 more step was revoked. |
+
+Summary of the 7:
+- **RG7 only:** 4 titles (016, 054, 116, 168).
+- **Harmony only:** 2 titles (055, 157), both from the bass-line rule.
+- **Both:** 1 title (089).
+- Legato was not a deciding check for any of the 7.
+- Note: RG7 (stepreg.register_check) treats the "Percussion pickup" lane as a pitched lane. It appears in 4 of the 7.
+
+### b2. Draft selection rule, fixed before any v2 value (`b-draft-selection.tsv`, current snapshot)
+
+**Proposed rule A.** For each title, the draft is the latest step by ledger UTC that meets all of these; otherwise O:
+- has step.json and term values;
+- ledger `valid`;
+- not revoked;
+- not baseline;
+- O resolvable;
+- silent check newly_silent = 0 and newly_unknown = 0 (decision 140);
+- RG7;
+- harmony pcset30 known and passing;
+- legato pass;
+- the note does not record `hookguard=FAIL`.
+
+**Not applied, so open:**
+- E1 lead invariance or E1-clean
+- below-floor velocity receipts
+- the length check of decision 141 beyond what `valid` holds
+- the strict reviews
+- crossings verdicts
+
+**Variants:**
+- **Rule B** replaces `valid` with its non-score parts only: gate, terms_equal_O and attack identity ok. That removes
+  the v1 CHART and MIDI gain test, which would otherwise bias a v1-versus-v2 comparison toward v1 winners. It gives the
+  **same 12 drafts**.
+- **Rule C** treats hookguard as information only. Many notes say "hookguard=FAIL (information only under 128)". So
+  whether the hook guard is a current guard is a rule question for the owner or Music, and I did not settle it.
+
+| Outcome over 200 titles | Rule A (hookguard FAIL excluded) | Rule C (hookguard information only) |
+|---|---:|---:|
+| A step is selected | 12 | 141 (of which recorded hookguard: 131 FAIL, 1 PASS, 9 unknown or none) |
+| Falls back to O: no ledger step | 33 | 33 |
+| Falls back to O: every step fails a guard (furthest guard any step reached) | 155: hookguard 129, silent check 12, revoked 7, harmony 4, valid 2, term values 1 | 26: silent check 12, revoked 7, harmony 4, valid 2, term values 1 |
+| O not resolvable (missing in both arms) | 0 | 0 |
+
+- **Rule A drafts:** 040-s002, 046-s002, 053-s002, 071-s003, 079-s001, 094-s003, 114-s003, 137-s025, 170-s001,
+  179-s001, 184-s013, 199-s001. All are kind combined, writer tool.
+- **Step-level cascade:** 786 steps; first failed guard per step in `b-step-cascade.tsv`. Counts: term values 21,
+  valid 53, revoked 131, silent 195, RG7 149, harmony 10, legato 1, hookguard FAIL 210, passing all 16.
+- **Missingness note.** Under either rule every title has a comparable draft, because O is always resolvable. The
+  "missing" counts above are titles whose comparison would be O against O, so v1 and v2 can differ only through the
+  formula, not through an edit: 188 under A, 59 under C. Report those separately from the step-selected titles.
+- **The selection uses a moving ledger.** It is pinned to the snapshot SHA above. A rerun on the live ledger can
+  select later steps.
+
+## Checked and not checked
+
+**Checked:**
+- R4 counts reproduced exactly.
+- The role-witness step counts reproduced exactly for the 7.
+- No CHART 2 or 3 text exists in the scanned folders.
+- No LLM feedback-repair path exists in the factory code.
+
+**Open:**
+- Emitted-event matching on compiled MIDI (needs the scorer; not run).
+- The 14 PART-form replies.
+- Controls in copied patterns, which are not simulated.
+- Whether hookguard and the unapplied guards are current guards for draft selection.
+- Any CHART 2 or 3 or model-repair stratum. There is no data for these.
