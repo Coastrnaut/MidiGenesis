@@ -2,7 +2,10 @@
 # scripts/daw/run_reaper_import.ps1).
 #
 #   cmake -DREAPER=<reaper.exe> -DJOBS=<jobs.tsv> -DOUT_DIR=<dir> [-DRENDER="<in.mid>\t<out.wav>"] [-DTIMEOUT=300]
-#         [-DDRY_RUN=ON] -P cmake/owner/reaper_import.cmake
+#         [-DDRY_RUN=ON] [-DCFGFILE=<scratch reaper.ini>] -P cmake/owner/reaper_import.cmake
+# CFGFILE (MG-1156): REAPER runs with -cfgfile <file>, so the user's own REAPER settings are neither read nor written;
+# cmake/owner/reaper_sandbox.cmake passes a scratch file inside its run folder. A third job column (the input sha256)
+# is copied by the import script into that report as input_sha256.
 #   cmake -DEXPORT_DIR=<folder written by midigenesis midi-export> -DOUT_DIR=<dir> [-DPREPARE_ONLY=ON] [-DREAPER=...] ...
 #
 # EXPORT_DIR (MG-1392) takes the place of JOBS: the song file and every stem named in its stems.json are checked against
@@ -29,7 +32,7 @@ if(NOT DEFINED TIMEOUT OR TIMEOUT STREQUAL "")
 endif()
 owner_bool(DRY_RUN "${DRY_RUN}")
 owner_bool(PREPARE_ONLY "${PREPARE_ONLY}")
-owner_paths(REAPER JOBS OUT_DIR EXPORT_DIR)
+owner_paths(REAPER JOBS OUT_DIR EXPORT_DIR CFGFILE)
 if(NOT TIMEOUT MATCHES "^[0-9]+$" OR TIMEOUT GREATER 300 OR TIMEOUT LESS 1)
     owner_say("reaper_import: TIMEOUT is capped at 300 seconds (got '${TIMEOUT}')")
     owner_exit(1)
@@ -215,7 +218,12 @@ else()
 endif()
 _reaper_log("start ${REAPER} -nosplash -new ${script} (timeout ${TIMEOUT} s, ${njobs} job(s))")
 string(TIMESTAMP t0 "%s" UTC)
-execute_process(COMMAND "${REAPER}" -nosplash -new "${script}"
+set(cfg_args "")
+if(DEFINED CFGFILE AND NOT CFGFILE STREQUAL "")
+    get_filename_component(cfg_abs "${CFGFILE}" ABSOLUTE)
+    set(cfg_args -cfgfile "${cfg_abs}")
+endif()
+execute_process(COMMAND "${REAPER}" ${cfg_args} -nosplash -new "${script}"
     WORKING_DIRECTORY "${out_abs}" RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET TIMEOUT ${TIMEOUT})
 string(TIMESTAMP t1 "%s" UTC)
 if(DEFINED prepared)

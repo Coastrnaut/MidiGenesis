@@ -9,7 +9,8 @@
 -- (File: Quit REAPER). If REAPER still does not exit, the runner's timeout stops it.
 --
 -- Inputs (environment variables, set by the runner):
---   MG_REAPER_JOBS    text file, one job per line: <input .mid path> TAB <output .json path>
+--   MG_REAPER_JOBS    text file, one job per line: <input .mid path> TAB <output .json path> [TAB <input sha256>]
+--                     (MG-1156: the optional sha256 is copied into the report as input_sha256 for the sandbox receipt)
 --   MG_REAPER_DONE    file written (with "done <n>") after the last report
 --   MG_REAPER_RENDER  optional: <input .mid path> TAB <output .wav path>; renders that file once through ReaSynth
 --   MG_REAPER_NO_QUIT optional: "1" keeps REAPER open after the run (manual inspection)
@@ -224,7 +225,7 @@ local function project_report(path)
   return rep
 end
 
-local function import_one(midi, out)
+local function import_one(midi, out, sha)
   clear_project()
   local t0 = reaper.time_precise()
   local rv = reaper.InsertMedia(midi, 1)  -- 1 = add new track (multi-track files expand per the import dialog)
@@ -232,6 +233,7 @@ local function import_one(midi, out)
   rep.insert_media_return = rv
   rep.import_seconds = r6(reaper.time_precise() - t0)
   rep.method = 'reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0'
+  if sha and sha ~= '' then rep.input_sha256 = sha end
   write_file(out, encode(rep) .. '\n')
 end
 
@@ -261,8 +263,9 @@ local count, errors = 0, {}
 if jobs then
   for line in io.lines(jobs) do
     local midi, out = line:match('^([^\t]+)\t([^\t\r]+)')
+    local sha = line:match('^[^\t]+\t[^\t\r]+\t(%x+)')
     if midi then
-      local ok, err = pcall(import_one, midi, out)
+      local ok, err = pcall(import_one, midi, out, sha)
       if ok then count = count + 1 else errors[#errors + 1] = midi .. ': ' .. tostring(err) end
     end
   end

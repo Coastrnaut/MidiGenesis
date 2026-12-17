@@ -1,0 +1,122 @@
+# MG-1156: one isolated, scripted REAPER import run with a writer receipt (programme item F27, owner decision 115).
+#
+#   cmake -DREAPER=<reaper.exe> -DINPUTS=<folder of .mid files> -DSANDBOX_ROOT=<dir> [-DTIMEOUT=300] -P cmake/owner/reaper_sandbox.cmake
+#
+# REAPER is taken only from -DREAPER (never searched for, installed or downloaded); without it: SKIPPED, exit 4, nothing
+# written. Each run makes a new folder <SANDBOX_ROOT>/<YYYYMMDD-HHMMSS local time of the host of record (EST)>-<first 8
+# hex of the first input's sha256> (an existing folder is refused) holding:
+#   inputs/        copies of the .mid files (only read afterwards)
+#   config/        reaper.ini, an empty scratch settings file passed as -cfgfile, so the user's REAPER settings are
+#                  neither read nor written
+#   out/           the host reports (reaper_import.cmake with CFGFILE; each job carries the input sha256, which the
+#                  import script copies into its report) plus the runner's own files
+#   receipt.json   mg.daw.sandbox-receipt/1: host {version, exe_sha256}, script_sha256, inputs [{name, sha256}],
+#                  outputs [{name, sha256, role}] (role host only for a report written inside REAPER that records
+#                  reaper_version and an input's sha256; every other file is writer), time_est, status ok|timeout|error.
+# No project is saved, nothing is written outside the run folder and no network connection is made. Check the receipt
+# with `mg_repo_check daw-sandbox-receipt <SANDBOX_ROOT>`. Exit 0 only for status ok.
+cmake_minimum_required(VERSION 3.25)
+include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
+
+owner_paths(REAPER INPUTS SANDBOX_ROOT)
+if(NOT DEFINED TIMEOUT OR TIMEOUT STREQUAL "")
+    set(TIMEOUT 300)
+endif()
+if(NOT DEFINED REAPER OR REAPER STREQUAL "" OR NOT EXISTS "${REAPER}" OR IS_DIRECTORY "${REAPER}")
+    owner_say("reaper_sandbox: SKIPPED (REAPER not given or not found; nothing started, nothing written)")
+    owner_exit(4)
+    return()
+endif()
+if(NOT DEFINED INPUTS OR NOT IS_DIRECTORY "${INPUTS}" OR NOT DEFINED SANDBOX_ROOT OR SANDBOX_ROOT STREQUAL "")
+    owner_say("reaper_sandbox: INPUTS (a folder of .mid files) and SANDBOX_ROOT are required")
+    owner_exit(1)
+    return()
+endif()
+file(GLOB mids LIST_DIRECTORIES false "${INPUTS}/*.mid")
+list(SORT mids)
+list(LENGTH mids n)
+if(n EQUAL 0)
+    owner_say("reaper_sandbox: INPUTS holds no .mid file")
+    owner_exit(1)
+    return()
+endif()
+list(GET mids 0 first)
+file(SHA256 "${first}" first_sha)
+string(SUBSTRING "${first_sha}" 0 8 sha8)
+string(TIMESTAMP stamp "%Y%m%d-%H%M%S")
+string(TIMESTAMP time_est "%Y-%m-%d %H:%M:%S EST")
+get_filename_component(root_abs "${SANDBOX_ROOT}" ABSOLUTE)
+set(run "${root_abs}/${stamp}-${sha8}")
+if(EXISTS "${run}")
+    owner_say("reaper_sandbox: run folder exists already; nothing overwritten")
+    owner_exit(1)
+    return()
+endif()
+file(MAKE_DIRECTORY "${run}/inputs" "${run}/config" "${run}/out/reports")
+file(WRITE "${run}/config/reaper.ini" "")
+
+set(jobs "")
+set(inputs_json "")
+foreach(m IN LISTS mids)
+    get_filename_component(name "${m}" NAME)
+    get_filename_component(stem "${m}" NAME_WE)
+    file(COPY "${m}" DESTINATION "${run}/inputs")
+    file(SHA256 "${run}/inputs/${name}" sha)
+    string(APPEND jobs "${run}/inputs/${name}\t${run}/out/reports/${stem}.json\t${sha}\n")
+    owner_json_string(jn "inputs/${name}")
+    if(NOT inputs_json STREQUAL "")
+        string(APPEND inputs_json ", ")
+    endif()
+    string(APPEND inputs_json "{\"name\": ${jn}, \"sha256\": \"${sha}\"}")
+endforeach()
+file(WRITE "${run}/out/jobs.tsv" "${jobs}")
+
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DREAPER=${REAPER}" "-DJOBS=${run}/out/jobs.tsv" "-DOUT_DIR=${run}/out"
+                        "-DCFGFILE=${run}/config/reaper.ini" "-DTIMEOUT=${TIMEOUT}"
+                        -P "${CMAKE_CURRENT_LIST_DIR}/reaper_import.cmake"
+                RESULT_VARIABLE import_rc OUTPUT_VARIABLE import_out ERROR_VARIABLE import_err)
+if(import_rc EQUAL 0)
+    set(status "ok")
+elseif("${import_out}${import_err}" MATCHES "timeout")
+    set(status "timeout")
+else()
+    set(status "error")
+endif()
+
+# Outputs and roles.
+set(version "")
+set(outputs_json "")
+file(GLOB_RECURSE outs LIST_DIRECTORIES false RELATIVE "${run}" "${run}/out/*")
+list(SORT outs)
+foreach(rel IN LISTS outs)
+    file(SHA256 "${run}/${rel}" sha)
+    set(role "writer")
+    if(rel MATCHES "^out/reports/.*\\.json$")
+        file(READ "${run}/${rel}" rep)
+        string(JSON v ERROR_VARIABLE e1 GET "${rep}" reaper_version)
+        string(JSON s ERROR_VARIABLE e2 GET "${rep}" input_sha256)
+        if(NOT e1 AND NOT e2 AND NOT v STREQUAL "" AND inputs_json MATCHES "\"${s}\"")
+            set(role "host")
+            if(version STREQUAL "")
+                set(version "${v}")
+            endif()
+        endif()
+    endif()
+    owner_json_string(jn "${rel}")
+    if(NOT outputs_json STREQUAL "")
+        string(APPEND outputs_json ", ")
+    endif()
+    string(APPEND outputs_json "{\"name\": ${jn}, \"sha256\": \"${sha}\", \"role\": \"${role}\"}")
+endforeach()
+file(SHA256 "${REAPER}" exe_sha)
+file(SHA256 "${OWNER_REPO_ROOT}/tools/daw/reaper_import_check.lua" script_sha)
+owner_json_string(vj "${version}")
+file(WRITE "${run}/receipt.json"
+     "{\"schema\": \"mg.daw.sandbox-receipt/1\", \"host\": {\"version\": ${vj}, \"exe_sha256\": \"${exe_sha}\"}, "
+     "\"script_sha256\": \"${script_sha}\", \"inputs\": [${inputs_json}], \"outputs\": [${outputs_json}], "
+     "\"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
+owner_redact(shown "${run}")
+owner_say("reaper_sandbox: ${status}; receipt ${shown}/receipt.json")
+if(NOT status STREQUAL "ok")
+    owner_exit(1)
+endif()
