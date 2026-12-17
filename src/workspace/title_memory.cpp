@@ -192,7 +192,7 @@ Status apply(State& s, const Json& e) {
         st.note = e["note"].asString();
         st.utc = utc;
         // Decision 146: only /2 events carry a rules stamp; a /1 record is read as unstamped and never rewritten.
-        st.rules = e["schema"].asString() == "mg.memory.event/1" ? std::string() : e["rules"].asString();
+        st.rules = e["schema"].asString() == "mg.memory.event/1" ? std::string() : e["rules_stamp"].asString();
         if (!isDigest(st.digests.source) || !isDigest(st.digests.midi) || !isDigest(st.parent.source) || !isDigest(st.parent.midi))
             return err("memory.bad_digest", "a step needs four SHA-256 digests");
         if (!kStepStatus.count(st.status))
@@ -427,7 +427,7 @@ Json titleJson(const Title& t, const std::string& currentRules) {
         Json vs = Json::array();
         for (const auto& v : s.verdicts) {
             Json o = Json::object();
-            o["rules"] = v.rules;
+            o["rules_stamp"] = v.rules;
             o["status"] = v.status;
             o["utc"] = v.utc;
             vs.push(o);
@@ -610,7 +610,7 @@ Json stepEvent(const std::string& title, const Step& st) {
     e["status"] = st.status;
     e["step_kind"] = st.kind;
     e["note"] = st.note;
-    e["rules"] = st.rules;
+    e["rules_stamp"] = st.rules;
     return e;
 }
 Json revokeEvent(const std::string& title, const Pair& p, const std::string& reason) {

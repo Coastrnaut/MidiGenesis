@@ -241,11 +241,11 @@ MG_TEST_MAIN_ARGS(title_memory_check, int argc, char** argv) {
     {
         const std::string OLD = "128-141", NEW = "128-142+RG7";
         memory::Store rs(work / "rules", fixed);
-        const auto O = pr("RO"), S = pr("RS");
-        expect(rs.setOriginal("020", O, "installed", "").ok(), "(g) O");
+        const auto RO = pr("RO"), RS = pr("RS");
+        expect(rs.setOriginal("020", RO, "installed", "").ok(), "(g) O");
         memory::Step x;
-        x.digests = S;
-        x.parent = O;
+        x.digests = RS;
+        x.parent = RO;
         x.attempt = "020-s001";
         x.status = "strict_candidate";
         x.rules = OLD;
@@ -267,7 +267,7 @@ MG_TEST_MAIN_ARGS(title_memory_check, int argc, char** argv) {
         const Json shown = memory::titleJson(st2.titles.at("020"), NEW);
         expect(shown["steps"].asArray()[0]["credit"].asString() == "invalid", "(g) show --rules NEW never credits the old strict verdict");
         const std::string journal = slurp(rs.journalPath());
-        expect(journal.find("\"schema\":\"mg.memory.event/2\"") != std::string::npos && journal.find("\"rules\":\"" + NEW + "\"") != std::string::npos,
+        expect(journal.find("\"schema\":\"mg.memory.event/2\"") != std::string::npos && journal.find("\"rules_stamp\":\"" + NEW + "\"") != std::string::npos,
                "(g) step events are /2 with a rules stamp");
         expect(slurp(rs.indexPath()).find("mg.memory.index/2") != std::string::npos, "(g) index /2");
         // A /1 journal is read as unstamped (advisory only) and never edited in place.
@@ -280,7 +280,7 @@ MG_TEST_MAIN_ARGS(title_memory_check, int argc, char** argv) {
         expect(l1.ok() && !memory::creditFor(l1.value().titles.at("020").steps.at(0), OLD).creditable, "(g) unstamped is advisory, never credit");
         memory::Step y;
         y.digests = pr("RS2");
-        y.parent = O;
+        y.parent = RO;
         y.status = "valid";
         y.rules = NEW;
         expect(old1.addStep("020", y).ok(), "(g) append to a /1 journal");
