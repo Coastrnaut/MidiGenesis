@@ -321,7 +321,10 @@ Result<Json> morphChart(const Json& request) {
             JsonArray roles;
             for (const auto role : s.roles) roles.emplace_back(roleName(role));
             const auto* editor = gen::editorFor(s.id);
-            rows.emplace_back(JsonObject{{"id",s.id},{"name",s.name},{"description",s.description},
+            JsonArray params;  // MG-3645: the contract morph.params is checked against
+            for (const auto& p : s.params)
+                params.emplace_back(JsonObject{{"name",p.name},{"min",p.min},{"max",p.max},{"default",p.def},{"integer",p.integer}});
+            rows.emplace_back(JsonObject{{"id",s.id},{"params",std::move(params)},{"name",s.name},{"description",s.description},
                                          {"category",s.category},{"roles",std::move(roles)},
                                          {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",editor != nullptr},
                                          {"edit_fields",editor ? editor->fields : ""},{"edit_effect",editor ? editor->effect : ""},
@@ -339,11 +342,15 @@ Result<Json> morphChart(const Json& request) {
         return R::fail("chart.morph.input_policy",
                        "--input-policy (input_policy) takes a strategy or nothing (policy only), without manual changes or an "
                        "output policy. Use --policy (policy) for standalone rules or manual changes.");
+    // Music P7: params name a strategy's parameters, so params without a strategy have their own refusal.
+    if (morph.isObject() && morph.contains("params") && !morph.contains("strategy"))
+        return R::fail("chart.morph.params_strategy", "params require a strategy");
     if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes") && !morph.contains("policy") && !native))
         return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
     for (const auto& entry : morph.asObject())
         if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes" &&
-            entry.first != "input_policy" && entry.first != "strength" && entry.first != "policy" && entry.first != "grid_tolerance_ticks")
+            entry.first != "input_policy" && entry.first != "strength" && entry.first != "policy" && entry.first != "grid_tolerance_ticks" &&
+            entry.first != "params")
             return R::fail("chart.morph.request", "Unknown morph field");
     Json query = JsonObject{{"source",request["source"]},{"dialect",request["dialect"]},{"lane",request["lane"]},
                             {"section",request["section"]},{"source_sha256",request["source_sha256"]}};
@@ -374,12 +381,13 @@ Result<Json> morphChart(const Json& request) {
             if (!bounded(i, 1, size) || !selected.insert(static_cast<int>(i.asInt())).second)
                 return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
     }
-    JsonArray strategyAdded;      // MG-3644: generator output notes without a source identity
-    std::set<int> strategyRemoved;  // MG-3644: source notes the generator did not return
     Json repitchTrims = Json::array();  // MG-3645
+    Json repitchReverted = Json::array();  // MG-3645: re-pitches undone because they would overlap a locked note
     // MG-3645: why a morph left the part unchanged (reported as no_op instead of silently returning the parent).
     std::string noopCode = "op_output_equals_input", noopDetail;
     const bool repitch = morph.contains("strategy") && gen::repitchEditor(morph["strategy"].asString());
+    JsonArray strategyAdded;      // MG-3644: generator output notes without a source identity
+    std::set<int> strategyRemoved;  // MG-3644: source notes the generator did not return
     if (morph.contains("strategy") && !policyOnly) {
         const auto id = morph["strategy"].asString();
         if (!gen::performanceEditor(id) || !gen::GeneratorRegistry::builtin().enabled(id) ||
@@ -394,6 +402,25 @@ Result<Json> morphChart(const Json& request) {
             if (!bounded(morph["grid_tolerance_ticks"], 0, 30))
                 return R::fail("chart.morph.tolerance","Use 0..30 whole ticks");
             input.params["grid_tolerance_ticks"] = morph["grid_tolerance_ticks"].asDouble();
+        }
+        // MG-3645 (Codex R7-13): op parameters, validated against the catalogue contract (name, range, integer).
+        if (morph.contains("params")) {
+            if (!morph["params"].isObject())
+                return R::fail("chart.morph.params", "Use an object of op parameter names and numbers");
+            const auto info = gen::GeneratorRegistry::builtin().info(id);
+            if (!info) return info.error();
+            for (const auto& [name, value] : morph["params"].asObject()) {
+                const gen::ParamSpec* spec = nullptr;
+                for (const auto& p : info.value().params)
+                    if (p.name == name) spec = &p;
+                if (!spec)
+                    return R::fail("chart.morph.params_unknown", "Parameter " + name + " is not a parameter of " + id);
+                if (!value.isNumber())
+                    return R::fail("chart.morph.params", "Parameter " + name + " of " + id + " must be a number");
+                if (auto st = gen::checkParamValue(*spec, value.asDouble()); !st)
+                    return R::fail("chart.morph.params_range", "Parameter " + name + " of " + id + ": " + st.error().message);
+                input.params[name] = value.asDouble();
+            }
         }
         input.ctx.timeMap = score.timeMap;
         input.ctx.key = score.key;
@@ -451,12 +478,14 @@ Result<Json> morphChart(const Json& request) {
             // pitch and duration; every remaining duration change is a reported overlap trim.
             auto& out = shaped.value();
             for (auto& n : out) {
-                if (n.id < 1 || n.id > given.size()) continue;  // MG-3644 added notes keep their pitch
+                if (n.id < 1 || n.id > given.size()) continue;  // MG-3644: an added note has no source
                 const auto& before = given.at(static_cast<std::size_t>(n.id - 1));
                 if (request["locked_notes"].isArray())
                 for (const auto& l : request["locked_notes"].asArray())
                     if (n.pitch != before.pitch && l["pitch"].asInt() == n.pitch && l["start"].asInt() < n.end() &&
                         n.start < l["start"].asInt() + l["duration"].asInt()) {
+                        repitchReverted.push(JsonObject{{"index", static_cast<std::int64_t>(n.id)}, {"from", before.pitch},
+                                                        {"to", n.pitch}, {"reason", "locked_overlap"}});
                         n.pitch = before.pitch;
                         n.duration = before.duration;
                     }
@@ -494,7 +523,7 @@ Result<Json> morphChart(const Json& request) {
         else
             for (int index = 1; index <= size; ++index)
                 if (!accounted.contains(index)) strategyRemoved.insert(index);
-    } else if (!policyOnly && (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks"))) {
+    } else if (!policyOnly && (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks") || morph.contains("params"))) {
         return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
     }
     if (morph.contains("changes")) {
@@ -584,7 +613,7 @@ Result<Json> morphChart(const Json& request) {
         result.value()["policy_target_count"]=prepared.targetCount;
         result.value()["omissions"]=omissions;
     }
-    if (changed.empty() && omissions.size() == 0) {
+    if (changed.empty() && omissions.size() == 0 && strategyAdded.empty()) {
         std::string op = policyOnly ? "input_policy" : morph.contains("strategy") ? morph["strategy"].asString() : morph.contains("policy") ? "policy" : "changes";
         if (!morph.contains("strategy") && !policyOnly) {
             noopCode = morph.contains("changes") ? "already_at_target" : "no_matching_notes";
@@ -594,7 +623,10 @@ Result<Json> morphChart(const Json& request) {
                                              {"message", "no_op: " + op + " " + noopCode}};
     }
     result.value()["event_changes"] = std::move(changed);
-    if (repitch) result.value()["repitch_trims"] = std::move(repitchTrims);
+    if (repitch) {
+        result.value()["repitch_trims"] = std::move(repitchTrims);
+        result.value()["repitch_reverted"] = std::move(repitchReverted);
+    }
     return result;
 }
 
@@ -674,7 +706,43 @@ std::string protectionHash(const Json& j) {
     return sha256Hex(body.dump());
 }
 
-static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& retryOrder) {
+// The lane's complete wire order for one retry (MG-3620 / F13), and the 0-based section whose TAKE carries the lane's
+// order clause when it is another section's line (npos: this section's line).
+struct OrderRetry {
+    std::vector<int> order;
+    std::size_t section = std::string::npos;
+};
+
+// Rewrite the order clause on one TAKE line (1-based line number) of a chart text; the rest of the line, its comment
+// and its line ending stay. std::nullopt when the line is not an ordered TAKE.
+static std::optional<std::string> withOrderClause(const std::string& text, int lineNo, const std::vector<int>& order) {
+    std::size_t pos = 0;
+    for (int i = 1; i < lineNo; ++i) {
+        const auto next = text.find('\n', pos);
+        if (next == std::string::npos) return std::nullopt;
+        pos = next + 1;
+    }
+    const auto next = text.find('\n', pos);
+    if (next == std::string::npos) return std::nullopt;
+    const bool crlf = next > pos && text[next - 1] == '\r';
+    const auto raw = text.substr(pos, next - pos - (crlf ? 1u : 0u));
+    const auto body = py::cutComment(raw);
+    const auto indent = body.find_first_not_of(" \t");
+    if (indent == std::string::npos) return std::nullopt;
+    auto w = py::split(body.substr(indent));
+    if (w.size() < 5 || w[0] != "TAKE" || w[2] != "preserve" || w[3] != "order") return std::nullopt;
+    const auto count = static_cast<std::size_t>(py::toInt(w[4]));
+    if (w.size() < 5 + count) return std::nullopt;
+    std::string line = "TAKE " + w[1] + " preserve order " + std::to_string(order.size());
+    for (int key : order) line += " " + std::to_string(key);
+    for (std::size_t i = 5 + count; i < w.size(); ++i) line += " " + w[i];
+    std::string out = text;
+    out.replace(pos + indent, body.size() - indent, line);
+    return out;
+}
+
+static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) {
+    const auto& retryOrder = retry.order;
     const auto dialect = dialectFromName(request["dialect"].asString());
     if (!dialect) return R::fail("chart.write.dialect", "Specify funk or industrial");
     const auto lane = request["lane"].asString();
@@ -683,9 +751,20 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     const auto target = static_cast<std::size_t>(index);
     const bool revision = request.contains("source");
     const auto& notes = request["notes"];
-    if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
+    // MG-3673: an explicit empty take needs empty:true; an empty or missing list alone is still refused.
+    const bool emptyTake = request.contains("empty");
+    if (emptyTake) {
+        if (!request["empty"].isBool() || !request["empty"].asBool())
+            return R::fail("chart.write.empty", "empty must be true; leave it out for an ordinary write");
+        if (request.contains("notes") && (!notes.isArray() || notes.size() != 0))
+            return R::fail("chart.write.empty", "An empty take carries no notes");
+        if (!revision || !request.contains("boundary_policy"))
+            return R::fail("chart.write.empty", "An empty take needs an intact preserve extraction of a source");
+        for (const auto* key : {"transpose","transpose_degrees","pitch_range","note_indices"})
+            if (request.contains(key)) return R::fail("chart.write.empty", std::string("An empty take takes no ") + key);
+    } else if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
         return R::fail("chart.write.notes", "Supply 1 to 4096 note records");
-    static const std::set<std::string> fields{"dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
+    static const std::set<std::string> fields{"empty","dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
                                                "boundary_policy","locked_notes","transpose","transpose_degrees","pitch_range","note_indices",
                                                "protection"};
     const bool preserve = request.contains("boundary_policy");
@@ -748,13 +827,15 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     if (!doc.finished || section >= doc.sections.size() ||
         std::any_of(doc.problems.begin(), doc.problems.end(), [](const auto& d) { return d.severity == Severity::Error; }))
         return R::fail("chart.write.base", "Check the source, section number and END OF SONG first");
+    if (emptyTake && doc.version < 3)
+        return R::fail("chart.write.version", "An empty take needs a CHART 3 (or later) source");
     const auto& sec = doc.sections[section];
     int begin = 0;
     for (std::size_t i = 0; i < section; ++i) begin += span(doc.sections[i]);
     const int length = span(sec);
     Rows wanted;
     static const std::set<std::string> noteFields{"start","duration","pitch","velocity","end","bar","tick_in_bar"};
-    for (const auto& n : notes.asArray()) {
+    for (const auto& n : emptyTake ? JsonArray{} : notes.asArray()) {
         if (!n.isObject() || !bounded(n["start"], 0, length - 1) || !bounded(n["duration"], 1, length) ||
             !bounded(n["pitch"], 0, 127) || !bounded(n["velocity"], 1, 127))
             return R::fail("chart.write.note", "Expected integer section-relative start, duration, pitch and velocity");
@@ -813,14 +894,18 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     if (preserve && Json(locked).dump() != request["locked_notes"].dump())
         return R::fail("chart.write.locked", "Locked events differ from the source");
     std::string line = "TAKE " + lane + (preserve ? " preserve" : "");
+    static const std::vector<int> noOrder;
     const auto priorTake=sec.takes.find(lane);
-    const auto& order=priorTake!=sec.takes.end() && !priorTake->second.wireOrder.empty()
-        ? priorTake->second.wireOrder : retryOrder;
+    // A retry's complete order goes on this line unless the lane's order clause sits on another section's TAKE.
+    const bool retryHere = !retryOrder.empty() && (retry.section == std::string::npos || retry.section == section);
+    const auto& order = retryHere ? retryOrder
+        : priorTake != sec.takes.end() && !priorTake->second.wireOrder.empty() ? priorTake->second.wireOrder : noOrder;
     if (!order.empty()) {
         if (!preserve) return R::fail("chart.write.order","Keep preserve mode on an ordered TAKE");
         line+=" order "+std::to_string(order.size());
         for (int key:order) line+=" "+std::to_string(key);
     }
+    if (emptyTake) line += " empty";
     std::array<int, 128> release{};
     for (const auto& row : wanted) {
         auto& previous = release.at(static_cast<std::size_t>(row[2]));
@@ -853,6 +938,13 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
         if (indent == std::string::npos || !raw.substr(indent).starts_with("TAKE "))
             return R::fail("chart.write.lines", "Cannot identify the original TAKE");
         text.replace(pos + indent, py::cutComment(raw).size() - indent, line);
+    }
+    if (!retryOrder.empty() && !retryHere) {  // complete the lane's order clause on its own section's TAKE line
+        int clauseLine = doc.sections.at(retry.section).takes.at(lane).line;
+        if (old == sec.takes.end() && clauseLine > anchor) ++clauseLine;  // a TAKE line was inserted above it
+        auto completed = withOrderClause(text, clauseLine, retryOrder);
+        if (!completed) return R::fail("chart.write.order", "Cannot locate the lane's TAKE order clause");
+        text = std::move(*completed);
     }
     if (text.size() > 262144) return R::fail("chart.write.size", "Candidate exceeds the chart reader limit");
     const auto built = compileChart(text, *dialect);
@@ -930,17 +1022,44 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     const auto rendered = midi::readSmf(built->smf);
     if (!rendered || rendered->tracks.size() != b.lanes.size() + 1 || rendered->division != 480)
         return R::fail("chart.write.midi", "MIDI readback lost the conductor or a lane");
+    // The single order retry (MG-3620 / F13) for a proven same-tick permutation, in preserve mode only. A lane with no
+    // order clause gets one on this line. A lane whose clause is incomplete (R8 chart-write item 5: witness charts list
+    // only some keys) has its clause completed with the prior wire order, wherever the clause sits, only when the
+    // completed clause alone leaves the parent's MIDI byte-identical; the result reports it as order_completed.
+    auto completeOrder = [&]() -> std::optional<Result<Json>> {
+        if (!preserve || !retryOrder.empty()) return std::nullopt;
+        const auto& had = a.lanes[target].wireOrder;
+        const auto priorOrder = wirePitchOrder(a.lanes[target]);
+        if (priorOrder.empty() || priorOrder == had) return std::nullopt;
+        if (had.empty()) {
+            auto checked = writeChartImpl(request, OrderRetry{priorOrder, std::string::npos});
+            return checked ? std::optional<Result<Json>>(std::move(checked)) : std::nullopt;
+        }
+        std::size_t clause = std::string::npos;
+        for (std::size_t k = 0; k < doc.sections.size(); ++k) {
+            const auto t = doc.sections[k].takes.find(lane);
+            if (t != doc.sections[k].takes.end() && !t->second.wireOrder.empty()) clause = k;
+        }
+        if (clause == std::string::npos) return std::nullopt;
+        const auto proof = withOrderClause(base, doc.sections[clause].takes.at(lane).line, priorOrder);
+        if (!proof) return std::nullopt;
+        const auto same = compileChart(*proof, *dialect);
+        if (!same || same->smf != original->smf) return std::nullopt;   // completing must change no MIDI byte
+        auto checked = writeChartImpl(request, OrderRetry{priorOrder, clause});
+        if (!checked) return std::nullopt;
+        auto out = std::move(checked).take();
+        JsonArray addedKeys;
+        for (int key : priorOrder)
+            if (std::find(had.begin(), had.end(), key) == had.end()) addedKeys.push_back(key);
+        out["order_completed"] = JsonObject{{"section", static_cast<int>(clause + 1)}, {"lane", lane},
+                                            {"added_keys", std::move(addedKeys)}};
+        return Result<Json>(std::move(out));
+    };
     if (revision && !original->smf.empty()) {
         if (preserve && removed.empty() && added.empty() && original->smf != built->smf) {
             // MG-3620 (F13): an unchanged write that only permutes same-tick notes (111 EP section 1) gets the same
             // single retry with the original lane's wire order; the retry must still reproduce identical MIDI.
-            if (retryOrder.empty() && a.lanes[target].wireOrder.empty()) {
-                const auto priorOrder = wirePitchOrder(a.lanes[target]);
-                if (!priorOrder.empty()) {
-                    auto checked = writeChartImpl(request, priorOrder);
-                    if (checked) return checked;
-                }
-            }
+            if (auto checked = completeOrder()) return std::move(*checked);
             return R::fail("chart.write.identity", "Unchanged notes must reproduce identical MIDI");
         }
         const auto prior = midi::readSmf(original->smf);
@@ -949,14 +1068,8 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
         if (!mismatch.empty()) {
             // Retry once only for a proven permutation. Reparse and compare
             // against the original bytes again, including protected channels.
-            if (preserve && retryOrder.empty() && a.lanes[target].wireOrder.empty() &&
-                mismatch.ends_with("(same-tick event order changed)")) {
-                const auto priorOrder=wirePitchOrder(a.lanes[target]);
-                if (!priorOrder.empty()) {
-                    auto checked=writeChartImpl(request,priorOrder);
-                    if (checked) return checked;
-                }
-            }
+            if (mismatch.ends_with("(same-tick event order changed)"))
+                if (auto checked = completeOrder()) return std::move(*checked);
             return R::fail("chart.write.midi",mismatch);
         }
     }
@@ -970,10 +1083,19 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
         out["receipt"] = JsonObject{{"parent_sha256", guard->parent}, {"source_sha256", sha256Hex(text)}, {"midi_sha256", sha256Hex(built->smf)},
                                     {"protection_sha256", guard->sha}, {"section", guard->section}, {"lane", guard->lane},
                                     {"branch", guard->branch}};
+    if (emptyTake) {  // MG-3673: every removed note, with its 1-based index in the extraction
+        JsonArray emptied;
+        for (std::size_t i = 0; i < priorRows.size(); ++i) {
+            Json e = noteJson(priorRows[i], 0);
+            e["index"] = static_cast<int>(i + 1);
+            emptied.push_back(std::move(e));
+        }
+        out["emptied"] = std::move(emptied);
+    }
     return out;
 }
 Result<Json> writeChart(const Json& request) {
-    return writeChartImpl(request,{});
+    return writeChartImpl(request,OrderRetry{});
 }
 
 // MG-3644 (owner decisions 171-175): replace the full notes of whole lanes, or of single sections, in one operation.

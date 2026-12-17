@@ -34,8 +34,8 @@ model; zero automatic decisions on needs-a-person items.
 include/midigenesis/ai/factory.h          lock, events, status table, watch, attention declarations
 src/ai/factory/factory_watch.cpp          new (mg_core via the src/ai/** glob)
 src/ai/factory/factory_run.cpp            lock + heartbeat + recovery + events in runFactory
-src/cli/factory_cli.cpp                   watch, status --attention, --detach refused (exit 7) without a host detacher
-src/cli/factory_cli.h                     HostRoutes gains an optional detacher
+src/cli/factory_batch_cli.cpp                   watch, status --attention, --detach refused (exit 7) without a host detacher
+src/cli/factory_batch_cli.h                     HostRoutes gains an optional detacher
 src/cli_ws/factory_detach.cpp/.h          QProcess::startDetached of applicationFilePath()
 src/cli_ws/factory_host.cpp, CMakeLists   wire the detacher
 docs/architecture/threat-register.json    allowlist entry

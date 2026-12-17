@@ -1,6 +1,6 @@
 // MG-3645 in-place re-pitch mode for the vl_*, search_*, expect_* and adapter-less motif_* ops. Qt-free, offline,
 // synthetic lanes and the committed synthetic chart tests/fixtures/chart/funk-002.mgchart only.
-// Usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | policy_noop CHART_DIR | clavinet_noops
+// Usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | params CHART_DIR | policy_noop CHART_DIR | clavinet_noops
 //   fields          every op on a four-voice chord lane and a single-note line lane (catalogue fixture context, seeds
 //                   1..3): count, order, onsets and velocities equal; durations only shortened (overlap trims); every
 //                   pitch in key; no same-pitch overlap; a refusal is edit.repitch. vl_register_aware and
@@ -9,6 +9,10 @@
 //   chart_morph     chart-morph on the funk fixture: CLAV (Verse 1) and ORGAN (Refrain 1); every op is accepted or
 //                   refuses edit.repitch; accepted runs keep count, onsets and velocities, durations change only as
 //                   reported trims, pitches stay in key; the two vl ops change at least one pitch on both lanes.
+//   params          Music's T1-T4: every parameter of every op at its default reproduces the no-parameter answer (3
+//                   seeds, repeated); min, max and an interior value are accepted with the in-place invariants or
+//                   refused edit.repitch; parameters that change no pitch on the fixtures are listed; out-of-range,
+//                   unknown and non-number parameters are named refusals.
 //   policy_noop     policy-only mode (input_policy with no strategy, and with strength 0): transpose +2 moves every
 //                   pitch by 2 and nothing else; silence over the whole section omits every note; both repeat
 //                   byte-identically. A morph with no effect reports no_op (op, code, reason): comp_block on a lane
@@ -18,6 +22,7 @@
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <map>
 #include <set>
@@ -263,6 +268,27 @@ int caseChartMorph(const std::string& dir) {
             if (mustChange(id)) std::printf("%s: %d pitches changed, %d trims\n", tag.c_str(), changed, trims);
         }
     }
+    // FR-012: indices keep every other note unchanged; an input policy combines with the re-pitch.
+    {
+        Json q = JsonObject{{"source", source.value()}, {"dialect", "funk"}, {"lane", "CLAV"}, {"section", 2}, {"boundary_policy", "preserve"}};
+        auto part = chart::extractChart(q);
+        if (!part) fail("indices: extract");
+        else {
+            auto m = part.value()["request"];
+            m["source"] = source.value();
+            m["morph"] = JsonObject{{"strategy", "vl_register_aware"}, {"seed", 1}, {"indices", Json::parse("[1,2,3]").value()}};
+            auto r = chart::morphChart(m);
+            if (!r) fail("indices: refused " + r.error().message);
+            else
+                for (const auto& c : r.value()["event_changes"].asArray())
+                    if (c["index"].asInt() > 3) fail("indices: note " + std::to_string(c["index"].asInt()) + " outside the selection changed");
+            m["morph"] = JsonObject{{"strategy", "vl_register_aware"}, {"seed", 1}, {"input_policy", JsonObject{{"transpose", 2}}}};
+            auto p2 = chart::morphChart(m);
+            if (!p2) fail("input_policy: refused " + p2.error().message);
+            else if (p2.value()["event_changes"].size() == 0) fail("input_policy: nothing changed");
+            else std::printf("chart_morph: indices and input_policy combine (%zu changes)\n", p2.value()["event_changes"].size());
+        }
+    }
     std::printf("chart_morph: %d accepted, %d refused, %d failures\n", accepted, refused, failures);
     if (!failures) std::printf("inplace_repitch_check chart_morph: OK\n");
     return failures ? 1 : 0;
@@ -333,6 +359,120 @@ int casePolicyNoop(const std::string& dir) {
     return failures ? 1 : 0;
 }
 
+// Music's acceptance tests T1-T4 (R7 part b §3) on the synthetic funk chart: CLAV (section 2) and ORGAN (section 3).
+int caseParams(const std::string& dir) {
+    const auto source = readText(dir + "/funk-002.mgchart");
+    if (!source) { fail("fixture unreadable"); return 1; }
+    Context key;
+    key.key = {9, "mixolydian"};
+    std::vector<std::pair<std::string, Json>> scopes;
+    for (const auto& [lane, section] : {std::pair{std::string("CLAV"), 2}, std::pair{std::string("ORGAN"), 3}}) {
+        Json q = JsonObject{{"source", source.value()}, {"dialect", "funk"}, {"lane", lane}, {"section", section}, {"boundary_policy", "preserve"}};
+        auto part = chart::extractChart(q);
+        if (!part) { fail(lane + ": extract"); return 1; }
+        auto r = part.value()["request"];
+        r["source"] = source.value();
+        scopes.emplace_back(lane, r);
+    }
+    auto run = [&](const Json& request, const std::string& id, int seed, const Json* params) {
+        auto m = request;
+        m["morph"] = JsonObject{{"strategy", id}, {"seed", seed}};
+        if (params) m["morph"]["params"] = *params;
+        return chart::morphChart(m);
+    };
+    auto pitches = [](const Json& result) {
+        std::string fp;
+        for (const auto& c : result["event_changes"].asArray()) fp += std::to_string(c["index"].asInt()) + ":" + std::to_string(c["pitch"].asInt()) + ";";
+        return fp;
+    };
+    const auto& reg = GeneratorRegistry::builtin();
+    int t1 = 0, t2changed = 0, t2inert = 0, t4 = 0;
+    for (const auto& id : repitchIds()) {
+        const auto info = reg.info(id).value();
+        for (const auto& p : info.params) {
+            bool sensitive = false;
+            for (const auto& [lane, request] : scopes) {
+                const std::string tag = id + "." + p.name + " " + lane;
+                // T2: the default reproduces the no-parameter bytes, in 3 same-seed repeats.
+                for (int seed = 1; seed <= 3; ++seed) {
+                    const auto plain = run(request, id, seed, nullptr);
+                    const Json defParams = JsonObject{{p.name, p.def}};
+                    const auto a = run(request, id, seed, &defParams), b = run(request, id, seed, &defParams);
+                    if (static_cast<bool>(plain) != static_cast<bool>(a) || (plain && a.value().dump() != plain.value().dump()))
+                        fail(tag + " seed " + std::to_string(seed) + ": the default differs from no parameter");
+                    if (static_cast<bool>(a) != static_cast<bool>(b) || (a && a.value().dump() != b.value().dump()))
+                        fail(tag + " seed " + std::to_string(seed) + ": repeat differs");
+                }
+                // T1 and T2: min, max and an interior value; accepted (T3 invariants) or a named refusal.
+                const auto base = run(request, id, 1, nullptr);
+                double interior = p.min + (p.max - p.min) / 2;
+                if (p.integer) interior = std::round(interior);
+                for (double v : {p.min, p.max, interior}) {
+                    const Json params = JsonObject{{p.name, v}};
+                    const auto r = run(request, id, 1, &params);
+                    ++t1;
+                    if (!r) {
+                        if (r.error().code != "edit.repitch") fail(tag + "=" + std::to_string(v) + ": refused " + r.error().code);
+                        continue;
+                    }
+                    auto again = JsonObject{{"source", r.value()["source"]}, {"dialect", "funk"}, {"lane", lane},
+                                            {"section", lane == "CLAV" ? 2 : 3}, {"boundary_policy", "preserve"}};
+                    auto after = chart::extractChart(again);
+                    if (!after) { fail(tag + ": re-extract"); continue; }
+                    compareGroups(tag + "=" + std::to_string(v), key, notesOf(request), notesOf(after.value()["request"]));
+                    if (base && pitches(r.value()) != pitches(base.value())) sensitive = true;
+                }
+            }
+            if (sensitive) ++t2changed;
+            else {
+                ++t2inert;
+                std::printf("params: %s.%s changes no pitch on the CLAV and ORGAN fixture sections (seed 1)\n", id.c_str(), p.name.c_str());
+            }
+            // T4: out of range, and a fraction of an integer parameter, are named refusals.
+            const Json high = JsonObject{{p.name, p.max + 1}};
+            const auto r = run(scopes.front().second, id, 1, &high);
+            ++t4;
+            if (r || r.error().code != "chart.morph.params_range") fail(id + "." + p.name + ": out of range not refused by name");
+        }
+        const Json unknown = JsonObject{{"zz_unknown", 1}};
+        const auto r = run(scopes.front().second, id, 1, &unknown);
+        ++t4;
+        if (r || r.error().code != "chart.morph.params_unknown") fail(id + ": unknown parameter not refused by name");
+        const Json text = JsonObject{{info.params.empty() ? "zz" : info.params.front().name, "x"}};
+        const auto r2 = run(scopes.front().second, id, 1, &text);
+        if (r2) fail(id + ": a non-number parameter was accepted");
+    }
+    // T4 (Music P7): params without a strategy have their own code; rg_hemiola's variant is a whole number, so a
+    // fraction is a range refusal, while the default (0, or no parameter) keeps its bytes.
+    {
+        auto m = scopes.front().second;
+        m["morph"] = JsonObject{{"params", JsonObject{{"variant", 1}}}};
+        const auto r = chart::morphChart(m);
+        ++t4;
+        if (r || r.error().code != "chart.morph.params_strategy" || r.error().message != "params require a strategy")
+            fail("params without a strategy not refused as chart.morph.params_strategy");
+        m["morph"] = JsonObject{{"policy", "humanize"}, {"params", JsonObject{{"variant", 1}}}};
+        const auto p2 = chart::morphChart(m);
+        if (p2 || p2.error().code != "chart.morph.params_strategy") fail("policy-only params not refused as chart.morph.params_strategy");
+        const auto spec = reg.info("rg_hemiola").value().params;
+        if (spec.size() != 1 || spec.front().name != "variant" || !spec.front().integer || spec.front().min != 0 || spec.front().max != 2)
+            fail("rg_hemiola.variant is not an integer 0..2 parameter");
+        for (const auto& [lane, request] : scopes) {
+            const Json half = JsonObject{{"variant", 0.5}}, zero = JsonObject{{"variant", 0}};
+            const auto f = run(request, "rg_hemiola", 1, &half);
+            ++t4;
+            if (f || f.error().code != "chart.morph.params_range") fail("rg_hemiola variant 0.5 " + lane + ": not refused as params_range");
+            const auto plain = run(request, "rg_hemiola", 1, nullptr), def = run(request, "rg_hemiola", 1, &zero);
+            if (static_cast<bool>(plain) != static_cast<bool>(def) || (plain && plain.value().dump() != def.value().dump()))
+                fail("rg_hemiola " + lane + ": the default variant differs from no parameter");
+        }
+    }
+    std::printf("params: %d runs, %d parameters change pitch, %d inert on the fixtures, %d refusal probes, %d failures\n", t1, t2changed,
+                t2inert, t4, failures);
+    if (!failures) std::printf("inplace_repitch_check params: OK\n");
+    return failures ? 1 : 0;
+}
+
 int caseClavinet() {
     const auto& reg = GeneratorRegistry::builtin();
     auto in = sectionInput("ot_register_partition");
@@ -355,13 +495,15 @@ int caseClavinet() {
             on += r.value()[i].start != clav[i].start;
         }
         std::printf("clavinet %s: %zu notes, changed duration %d, velocity %d, pitch %d, onset %d\n", op, clav.size(), dur, vel, pit, on);
+        // The measured cause (research.md R4): velocity only, so a pitch- and timing-based score cannot move.
+        if (vel == 0 || dur != 0 || pit != 0 || on != 0) fail(std::string("clavinet ") + op + ": expected velocity-only edits");
     }
-    std::printf("inplace_repitch_check clavinet_noops: OK\n");
-    return 0;
+    if (!failures) std::printf("inplace_repitch_check clavinet_noops: OK\n");
+    return failures ? 1 : 0;
 }
 
 int usage() {
-    std::fprintf(stderr, "usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | policy_noop CHART_DIR | clavinet_noops\n");
+    std::fprintf(stderr, "usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | params CHART_DIR | policy_noop CHART_DIR | clavinet_noops\n");
     return 2;
 }
 }  // namespace
@@ -372,6 +514,7 @@ MG_TEST_MAIN_ARGS(inplace_repitch_check, int argc, char** argv) {
     if (cmd == "fields" && argc == 2) return caseFields();
     if (cmd == "replay" && argc == 2) return caseReplay();
     if (cmd == "chart_morph" && argc == 3) return caseChartMorph(argv[2]);
+    if (cmd == "params" && argc == 3) return caseParams(argv[2]);
     if (cmd == "policy_noop" && argc == 3) return casePolicyNoop(argv[2]);
     if (cmd == "clavinet_noops" && argc == 2) return caseClavinet();
     return usage();

@@ -62,6 +62,8 @@ const std::map<std::string, std::string>& unitOverrides() {
     static const std::map<std::string, std::string> units{
         {"hp_modal_interchange.rate", "probability"},
         {"hp_secondary_dominant_chain.length", "count (chords)"},
+        // Music P7 sensitivity run: a fractional variant gave no distinct output (the figure reads round(variant)).
+        {"rg_hemiola.variant", "variant index (whole number; Music P7: fractions gave no distinct output)"},
     };
     return units;
 }

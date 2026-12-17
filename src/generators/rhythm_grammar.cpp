@@ -292,6 +292,12 @@ Result<RhythmFigure> rhythmFigure(const std::string& id, const StrategyInput& in
 void registerRhythmGrammarStrategies(GeneratorRegistry& r) {
     const std::vector<TrackRole> roles = {TrackRole::Lead, TrackRole::Percussion};
     const std::vector<ParamSpec> params = {{"variant", 0.0, 2.0, 0.0, "0 = seeded; 1, 2 = fixed variants"}};
+    // rg_hemiola's variant is a whole number: the figure reads round(variant) (0 seeded, 1 metric grouping first, 2
+    // hemiola first), and Music's P7 sensitivity run found no distinct output for a fractional value, so fractions
+    // are refused (chart.morph.params_range, registry.param_integer). Default 0 is unchanged.
+    const std::vector<ParamSpec> hemiolaParams = {{"variant", 0.0, 2.0, 0.0,
+        "0 = seeded; 1 = metric grouping first; 2 = hemiola first; whole numbers only (Music P7: fractions gave no distinct output)",
+        true}};
     struct Def { const char* id; const char* name; const char* desc; const char* prov; };
     const Def defs[] = {
         {"rg_additive_grouping", "Rhythm: additive grouping",
@@ -318,7 +324,7 @@ void registerRhythmGrammarStrategies(GeneratorRegistry& r) {
     };
     for (const auto& d : defs) {
         std::string id = d.id;
-        addStrategy(r, makeInfo(d.id, d.name, "rhythm", roles, d.desc, d.prov, params),
+        addStrategy(r, makeInfo(d.id, d.name, "rhythm", roles, d.desc, d.prov, id == "rg_hemiola" ? hemiolaParams : params),
                     [id](const StrategyInput& in, RandomStream& rng) -> RV {
                         auto b = build(id, in, rng);
                         if (!b) return b.error();

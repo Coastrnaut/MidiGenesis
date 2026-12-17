@@ -36,6 +36,9 @@ public:
     QString pressSend();
     void pressStop();  // while sending: cancels (the attempt still counts once started)
     void setSynchronous(bool on) { synchronous_ = on; }
+    // MG-3662: at Send, when no reading is fresh, read Claude Code's own usage report first (on by default). A hand
+    // reading that is still fresh is used as it is.
+    void setAutoUsageRead(bool on) { autoRead_ = on; }
 
     QString outboundText() const;
     QString readingText() const;
@@ -57,6 +60,7 @@ private:
     qt::CliSendPreview preview_;
     ConsentAsk ask_;
     std::optional<mg::ai::UsageReading> reading_;
+    bool autoRead_ = true;
     std::optional<qt::CliSendOutcome> outcome_;
     bool synchronous_ = false;
     QString refusedCode_;

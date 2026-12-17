@@ -85,7 +85,7 @@
 #include "midigenesis/theory/opened_song.h"
 #include "midigenesis/workspace/experiment_monitor.h"
 #include "brief_options.h"
-#include "factory_cli.h"
+#include "factory_batch_cli.h"
 #include "option_table.h"
 #include "param_parse.h"
 
@@ -96,6 +96,7 @@ namespace mg::cli { int runEvents(const std::vector<std::string>&, const std::ma
 int runChartCommand(const std::vector<std::string>&, const std::map<std::string, std::string>&);  // src/cli/chart_identity_cli.cpp (MG-3607)
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
+int runFactoryCommand(int argc, char** argv);  // src/cli/factory_cli.cpp (MG-3653)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
@@ -129,8 +130,8 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"analyze", {{"weights", "brief", "melody-track"}, {"all", "weight-details"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance"}, {"json"}}},
-        {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
-        {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
+        {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
+        {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty"}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"chart-replace", {{"base", "out"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
@@ -193,7 +194,7 @@ int usage() {
                  "  midigenesis suggest --batch TITLES.csv|TITLES.json --out REPORT.json [--require-above 0.9] [--dialect funk] [--weights funk] [--json]   (read-only fixed-timing ceilings per title)\n"
                  "  midigenesis suggest --score-batch BATCH.json --out REPORT.json [--midi-dir DIR] [--json]   (MG-3641: O and N candidate pairs in one start; per pair the suggest object, the chart analysis with O and the E1 delta)\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
-                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
+                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--out NEW.mgchart]\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
@@ -219,6 +220,7 @@ int usage() {
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
+                 "  midigenesis factory brief|pool|check-pool ...   (song factory briefs and pools; run: midigenesis factory)\n"
                  "  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)\n"
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis beat-feel FILE.mgproj|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R | --regions A-B:R[,...]] --out FILE.mgproj|FILE.mid\n"
@@ -1957,7 +1959,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     }
     if (!request || !request.value().isObject()) return fail(4, "chart-write expects a JSON object");
     if (morph) {
-        for (const auto& option : {"strategy","policy","input-policy","strength","seed","indices"}) {
+        for (const auto& option : {"strategy","policy","input-policy","strength","seed","indices","params"}) {
             if (!a.has(option)) continue;
             const std::string field=std::string(option)=="input-policy"?"input_policy":option;
             auto& op = request.value()["morph"];
@@ -1978,6 +1980,12 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         request.value()["source"] = base.value();
     }
     if (a.has("track") && !a.has("notes-from-midi")) return fail(2, "--track requires --notes-from-midi");
+    if (a.has("empty")) {  // MG-3673: an explicit empty TAKE; it replaces the extraction's notes, never MIDI notes
+        if (a.has("notes-from-midi") || request.value().contains("empty"))
+            return fail(2, "--empty takes no --notes-from-midi and no empty field in the request");
+        request.value()["empty"] = true;
+        request.value()["notes"] = JsonArray{};
+    }
     if (a.has("notes-from-midi")) {
         if (request.value().contains("notes")) return fail(2, "choose either JSON notes or --notes-from-midi");
         const auto bytes = midi::readMidiFile(a.get("notes-from-midi"));
@@ -2535,7 +2543,9 @@ int main(int argc, char** argv) {
     if (argc < 2) return usage();
     std::string cmd = argv[1];
     if (cmd == "experiment") return runExperiment(argc, argv);
-    if (cmd == "factory") {  // MG-3656: the song factory batch runner (mock route here; cli in midigenesis_ws)
+    if (cmd == "factory" && argc >= 3 && mg::cli::isFactoryBatchCommand(argv[2])) {
+        // MG-3656: the song factory batch runner (mock route here; cli in midigenesis_ws). Other factory commands
+        // (brief, pool, record, ...) go to MG-3653's runFactoryCommand below.
         std::vector<std::string> rest(argv + 2, argv + argc);
         return mg::cli::runFactoryCommand(rest, std::cout, std::cerr, mg::cli::mockOnlyRoutes());
     }
@@ -2543,6 +2553,13 @@ int main(int argc, char** argv) {
     if (cmd == "mgl") {
         try {
             return runMglCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "factory") {  // MG-3653: factory brief | pool | check-pool
+        try {
+            return runFactoryCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }

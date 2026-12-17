@@ -26,6 +26,9 @@ def call(*args, ok=True):
 def experiment(plan, base, workspace):
     """Run the experiment runner from the binary folder in this process. The CPU-pressure pause is switched off here
     only, because the test suite itself loads the machine; QUIET and every other check stay."""
+    # The runner expects its scripts beside the binaries (as in a drop's bin/); stage them there.
+    for py in here.glob("*.py"):
+        shutil.copyfile(py, folder/py.name)
     sys.path.insert(0, str(folder))
     import experiment as ex
     ex.q.Pressure.busy = lambda self: False
@@ -94,7 +97,8 @@ assert (c["changed"], c["added"], c["removed"]) == (1, 0, 0) and c["fields"] == 
 from review_evidence import category_181  # noqa: E402  (decision 181, the single definition)
 from review_evidence import category_181_record  # noqa: E402
 # Gross (eng-r7-p4): adding one note and removing another is an addition and a removal, never "171-none".
-assert category_181(1, 1) == "171-add-remove" and category_181_record(1, 1) == dict(category="171-add-remove", added=1, removed=1)
+assert category_181(1, 1) == "171-add-remove" and category_181_record(1, 1) == dict(category="171-add-remove", added=1, removed=1,
+                                                                                    ambiguous=0)
 assert category_181({("BASS", 1): 1}, {("CLAV", 2): 1}) == "171-add-remove"   # across lanes: never cancels
 assert category_181(0, 0) == "171-none" and category_181({"BASS": 0}, {}) == "171-none"
 assert category_181(1, 0) == category_181(0, 2) == "171-add-remove"
@@ -218,7 +222,9 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     assert r1["gross_added"] == 1 and r1["gross_removed"] == 1 and r1["changes"] == 3 if "changes" in r1 else True
     assert r1["acceptance"]["verdict"] in ("strict pass", "retained reference", "inconclusive", "pending", "error", "not run")
     assert r1["acceptance"]["verdict"] == "strict pass" or not r1.get("eligible"), "eligible only on a strict pass"
-    assert r2["state"] == "completed" and "acceptance" not in r2, str(r2)[:400]
+    # R8-9: a row the runner does not run the guards on says why.
+    assert r2["state"] == "completed" and r2["acceptance"] == dict(
+        verdict="not run", causes=["guards: not run in the runner (credit needs accept.py)"]), str(r2)[:400]
     assert r3["state"] == "invalid" and "stale" in r3["reason"], str(r3)[:400]
     r4 = rows["R-04"]
     assert r4["state"] == "completed" and r4["notes_added"] == 1 and r4["notes_removed"] == 0, str(r4)[:600]

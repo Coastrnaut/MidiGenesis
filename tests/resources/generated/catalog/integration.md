@@ -5,10 +5,10 @@ preset including core-only) regenerates it and fails when this copy is stale or 
 
 ## Target
 
-- Registered strategies: 292 (target >= 250)
-- Strategies without any gap: 292
-- Distinct fixture outputs (seed 2026, default parameters): 292
-- Committed fixture matches (`tests/catalog/fixtures.json`): 292
+- Registered strategies: 293 (target >= 250)
+- Strategies without any gap: 293
+- Distinct fixture outputs (seed 2026, default parameters): 293
+- Committed fixture matches (`tests/catalog/fixtures.json`): 293
 - Category vocabulary: 36 names (closed list in `src/generators/catalog_integration.cpp`)
 
 ## Rules checked per strategy
@@ -25,11 +25,11 @@ preset including core-only) regenerates it and fails when this copy is stale or 
 
 | path | how it is checked | strategies reached |
 |---|---|---|
-| catalog listing (`midigenesis catalog`) | `cli.catalog` (count line) | 292 |
-| CLI describe + fixture run (`midigenesis catalog <id>`) | `catalog.cli_reachability` compares every fingerprint with the committed fixtures | 292 (by CTest) |
+| catalog listing (`midigenesis catalog`) | `cli.catalog` (count line) | 293 |
+| CLI describe + fixture run (`midigenesis catalog <id>`) | `catalog.cli_reachability` compares every fingerprint with the committed fixtures | 293 (by CTest) |
 | CLI compose (`midigenesis generate --strategy ROLE=ID`) | `cli.generate_strategy_*` (one per role group, plus negatives); every id through the compose override via the MGL compile row | sampled |
-| MGL semantic validation (`ENGINE <id>`) | this tool | 292 |
-| MGL compile (engine routed through the compose request override) | this tool | 292 |
+| MGL semantic validation (`ENGINE <id>`) | this tool | 293 |
+| MGL compile (engine routed through the compose request override) | this tool | 293 |
 | MCP `generator.run` / `generator.describe` | `core.mcp_standalone` (MG-187) runs `generator.run` for every enabled id | registry-driven |
 | MGL editor engine completion | `src/mgl/editor.cpp` lists `registry.list()` | registry-driven |
 | Studio | shows the registry size only (model manager engine count); no strategy list to update | registry-driven |
@@ -65,7 +65,7 @@ preset including core-only) regenerates it and fails when this copy is stale or 
 | idiom | 5 |
 | lsystem | 5 |
 | math | 2 |
-| melody | 7 |
+| melody | 8 |
 | minimalism | 7 |
 | motif | 18 |
 | orchestration | 6 |
@@ -93,7 +93,7 @@ preset including core-only) regenerates it and fails when this copy is stale or 
 | chords | 32 |
 | drums | 14 |
 | guitar | 1 |
-| lead | 187 |
+| lead | 188 |
 | pad | 27 |
 | percussion | 14 |
 | piano | 52 |

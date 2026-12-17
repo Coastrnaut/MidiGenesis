@@ -13,7 +13,12 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <fstream>
+#include <sstream>
+
+#include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
+#include "ai_verb_preview.h"
 #include "ai_verb_transport.h"
 #include "mainwindow.h"
 #include "midigenesis/core/project.h"
@@ -42,6 +47,38 @@ int notes(const Composition& c) {
     for (const auto& t : c.tracks) n += static_cast<int>(t.notes.size());
     return n;
 }
+// MG-3660: a stub verb backend; replies with `reply` when sent (counts sends).
+class ReplyStub : public VerbTransport {
+public:
+    explicit ReplyStub(std::string reply = {}) : reply_(std::move(reply)) {}
+    QString label() const override { return QStringLiteral("Claude API stub"); }
+    bool isMock() const override { return true; }
+    VerbSendResult send(const ai::verbs::VerbRequest&) override {
+        ++sends;
+        VerbSendResult r;
+        r.ok = true;
+        r.reply = reply_;
+        return r;
+    }
+    void cancel() override {}
+    void recordOutcome(const ai::verbs::VerbOutcome&) override {}
+    int sends = 0;
+
+private:
+    std::string reply_;
+};
+std::string fixtureText(const std::string& rel) {
+    std::ifstream f(std::string(MG_FIXTURE_DIR) + "/ai_verbs/" + rel, std::ios::binary);
+    std::ostringstream s;
+    s << f.rdbuf();
+    return s.str();
+}
+VerbRoute routeOf(std::shared_ptr<VerbTransport> t) {
+    VerbRoute r;
+    r.chosen = [] { return true; };
+    r.transport = [t] { return t; };
+    return r;
+}
 bool waitFor(const std::function<bool()>& f, int ms = 60000) {
     QElapsedTimer t;
     t.start();
@@ -63,6 +100,9 @@ private slots:
     void legacySaveText();
     void aiCreateGoesToVerbPanel();
     void aiChosenButMissingRefusesNoOfflineSong();
+    void apiChosenOpensPreparedPanel();
+    void unavailableRefusesWithOfflineButton();
+    void noSongCreateMakesNewProject();
 };
 
 void TestSimpleMode::pageIsTheComposeWorkspace() {
@@ -228,6 +268,100 @@ void TestSimpleMode::aiChosenButMissingRefusesNoOfflineSong() {
     QVERIFY(p->flow().jobId() != -1);
     setVerbBackendChosen({});
     setVerbTransportSource({});
+}
+
+// MG-3660 US1: the Claude API chosen -> Create goes to the AI verbs panel, prepared; nothing sent, no offline job.
+void TestSimpleMode::apiChosenOpensPreparedPanel() {
+    QTemporaryDir d, ws;
+    MainWindow w(opts(d, ws.path()));
+    QVERIFY(w.document()->attached());
+    auto stub = std::make_shared<ReplyStub>();
+    setVerbRoute("api", routeOf(stub));
+    SimpleComposePage* p = w.studioShell()->composePage();
+    p->promptEdit()->setPlainText(QStringLiteral("a funk song at 104 BPM"));
+    QVERIFY(p->create());
+    QCOMPARE(p->flow().jobId(), -1);
+    AiVerbPanel* panel = w.findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    QCOMPARE(panel->verb(), ai::verbs::Verb::Create);
+    QVERIFY(panel->outboundText().contains("a funk song at 104 BPM"));
+    QCOMPARE(stub->sends, 0);
+    clearVerbRoute("api");
+}
+
+// MG-3660 US2: a chosen AI that cannot be used -> ai.backend.unavailable naming it, an explicit offline button; the
+// button (only) makes one offline song, labelled offline; editing the text hides the button.
+void TestSimpleMode::unavailableRefusesWithOfflineButton() {
+    QTemporaryDir d, ws;
+    MainWindow w(opts(d, ws.path()));
+    QVERIFY(w.document()->attached());
+    VerbRoute cli;
+    cli.chosen = [] { return true; };
+    cli.transport = []() -> std::shared_ptr<VerbTransport> { return nullptr; };
+    setVerbRoute("cli", cli);
+    SimpleComposePage* p = w.studioShell()->composePage();
+    p->promptEdit()->setPlainText(QStringLiteral("an industrial metal song at 140 BPM"));
+    QVERIFY(!p->create());
+    QCOMPARE(p->flow().jobId(), -1);
+    QVERIFY(p->stateLabel()->toolTip().contains("ai.backend.unavailable"));
+    QVERIFY(p->stateLabel()->text().contains("Claude Code"));
+    QVERIFY(!p->offlineInsteadButton()->isHidden());
+    p->promptEdit()->setPlainText(QStringLiteral("an industrial metal song at 141 BPM"));
+    QVERIFY(p->offlineInsteadButton()->isHidden());  // the choice belonged to the refused text
+    QVERIFY(!p->create());
+    QVERIFY(!p->offlineInsteadButton()->isHidden());
+    p->offlineInsteadButton()->click();
+    QVERIFY(p->flow().jobId() != -1);  // one offline job, on the person's choice
+    QVERIFY(p->offlineInsteadButton()->isHidden());
+    QVERIFY(waitFor([&] { return p->flow().state() != FlowState::Creating; }));
+    QVERIFY2(p->stateLabel()->text().contains("Made offline (no AI)"), qPrintable(p->stateLabel()->text()));
+    clearVerbRoute("cli");
+    // The Claude API chosen and unavailable is named as such.
+    VerbRoute api;
+    api.chosen = [] { return true; };
+    api.transport = []() -> std::shared_ptr<VerbTransport> { return nullptr; };
+    setVerbRoute("api", api);
+    QVERIFY(!p->create());
+    QVERIFY(p->stateLabel()->text().contains("Claude API"));
+    clearVerbRoute("api");
+}
+
+// MG-3660 US3: no song open -> the new-song window; nothing on disk until a valid reply is applied, then exactly one
+// new song folder, attached, holding the chart. A second Create reuses the window.
+void TestSimpleMode::noSongCreateMakesNewProject() {
+    QTemporaryDir d, songs;
+    MainWindow w(opts(d));
+    QVERIFY(!w.document()->workspaceService());
+    w.studioShell()->setNewSongFolder(songs.path());
+    auto stub = std::make_shared<ReplyStub>(fixtureText("replies/create_valid.txt"));
+    setVerbRoute("api", routeOf(stub));
+    SimpleComposePage* p = w.studioShell()->composePage();
+    p->promptEdit()->setPlainText(QStringLiteral("an industrial metal song at 140 BPM"));
+    QVERIFY(p->create());
+    QVERIFY(w.studioShell()->newSongWindow());
+    auto* close = w.studioShell()->newSongWindow()->findChild<QPushButton*>(QStringLiteral("aiNewSongClose"));
+    QVERIFY(close);
+    close->click();  // Close writes nothing
+    QVERIFY(QDir(songs.path()).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).isEmpty());
+    QVERIFY(p->create());
+    AiNewSongWindow* win = w.studioShell()->newSongWindow();
+    QVERIFY(win && win->isVisible());
+    QCOMPARE(stub->sends, 0);
+    QVERIFY(QDir(songs.path()).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).isEmpty());
+    QVERIFY(p->create());
+    QCOMPARE(w.studioShell()->newSongWindow(), win);  // one window
+    AiVerbPanel* panel = win->panel();
+    QVERIFY(panel->outboundText().contains("an industrial metal song at 140 BPM"));
+    QVERIFY(panel->confirmSend());
+    QTRY_VERIFY_WITH_TIMEOUT(!panel->busy() && panel->preview()->applyEnabled(), 10000);
+    QCOMPARE(stub->sends, 1);
+    QVERIFY(QDir(songs.path()).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).isEmpty());  // nothing before Apply
+    QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+    QTRY_VERIFY(w.document()->workspaceService() != nullptr);
+    const QStringList made = QDir(songs.path()).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    QCOMPARE(made.size(), 1);
+    QVERIFY(notes(w.document()->comp()) > 0);
+    clearVerbRoute("api");
 }
 
 MG_QTEST_MAIN(test_simple_mode, TestSimpleMode)

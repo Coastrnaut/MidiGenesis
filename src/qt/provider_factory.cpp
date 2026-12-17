@@ -84,6 +84,7 @@ std::string entryPointName(ProviderEntryPoint e) {
         case ProviderEntryPoint::ExperimentCli: return "experiment_cli";
         case ProviderEntryPoint::StudioCliCritic: return "studio_cli_critic";
         case ProviderEntryPoint::StudioClaudeCli: return "studio_claude_cli";
+        case ProviderEntryPoint::StudioVerbApi: return "studio_verb_api";
     }
     return "unknown";
 }

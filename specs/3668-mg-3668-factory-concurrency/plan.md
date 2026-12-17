@@ -31,7 +31,7 @@ targeted tests pass; VI the fake is a mock, pass; VII no content logged, pass. P
 include/midigenesis/ai/factory.h, src/ai/factory/factory_spec.cpp, src/ai/factory/factory_run.cpp
 include/midigenesis/qt/claude_cli.h, src/qt/claude_cli.cpp          (endProcessTree)
 src/cli_ws/factory_host.cpp                                         (wall limit, endProcessTree on)
-src/cli/factory_cli.cpp                                             (status: class, next action)
+src/cli/factory_batch_cli.cpp                                             (status: class, next action)
 tests/tools/fake_claude_cli.cpp                                     (hang_tree mode)
 tests/core_standalone/factory_run_check.cpp, tests/cli/factory/test_factory_cli_route.cpp
 tests/fixtures/claude_cli/factory_refusal.jsonl

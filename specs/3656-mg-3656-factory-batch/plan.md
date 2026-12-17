@@ -8,7 +8,7 @@ A Qt-free factory core in mg_core (`include/midigenesis/ai/factory.h`, `src/ai/f
 readers, the run folder (pin, status, usage, consent, PAUSE/STOP, cells/attempts), the runner (bounded worker threads,
 guards before every send, records before display, no resend), the join_turns seam rule and a scripted mock route. Routes
 sit behind one interface (`FactoryRoute`: identity plus one `ai::ModelProvider` per worker plus the raw stream of the
-last send). The command code (`src/cli/factory_cli.cpp`) is compiled into `midigenesis` (mock route only) and into
+last send). The command code (`src/cli/factory_batch_cli.cpp`) is compiled into `midigenesis` (mock route only) and into
 `midigenesis_ws` (mock plus the Claude Code CLI route in `src/cli_ws/factory_host.cpp`, which wraps the MG-1208
 `ClaudeCodeCliProvider`; no new process start in the product). MG-3655 adds an `api` route to the same interface.
 
@@ -48,7 +48,7 @@ include/midigenesis/ai/factory.h
 src/ai/factory/factory_spec.cpp      (arm, pool, label, mock script)
 src/ai/factory/factory_run.cpp       (run folder, runner, guards)
 src/ai/factory/factory_join.cpp      (join_turns)
-src/cli/factory_cli.cpp + .h         (commands, shared by both hosts)
+src/cli/factory_batch_cli.cpp + .h         (commands, shared by both hosts)
 src/cli/main.cpp                     (dispatch `factory`)
 src/cli_ws/factory_host.cpp + .h     (cli route over ClaudeCodeCliProvider)
 src/cli_ws/ws_cli.cpp                (dispatch `factory`)

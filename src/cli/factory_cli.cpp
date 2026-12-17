@@ -1,238 +1,475 @@
-// MG-3656: `factory plan|run|rerun|usage|consent|status|pause|resume|stop` (see factory_cli.h). Exit codes: 0 done, 3 a
-// cell pending, uncertain or failed, 4 paused, 5 stopped, 2 refused or usage error, 7 route not in this host.
-#include "factory_cli.h"
+// midigenesis factory (MG-3653, owner decision 195): brief | pool | check-pool. Builds factory briefs from a typed
+// request and a seed, writes seeded brief pools and checks them. Offline: no model call, no network.
+// Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. Contract: specs/3653-mg-3653-factory-brief/contracts/cli.md.
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
 
-#include <chrono>
-#include <ctime>
-#include <map>
-#include <set>
-#include <thread>
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_notes.h"
+#include "midigenesis/orchestration/factory_prompt.h"
+#include "midigenesis/orchestration/factory_record.h"
+#include "option_table.h"
 
-#include "midigenesis/core/fs.h"
-#include "midigenesis/core/project.h"
-
-namespace mg::cli {
-
-namespace fac = mg::ai::factory;
-namespace fs = std::filesystem;
+using namespace mg;
 
 namespace {
 
-int refuse(std::ostream& err, const std::string& code, const std::string& message) {
-    err << Json(JsonObject{{"error", Json(JsonObject{{"code", Json(code)}, {"message", Json(message)}})}}).dump() << "\n";
-    if (code == "factory.route_unavailable") return 7;
+constexpr std::size_t kMaxFactoryFileBytes = 16u * 1024u * 1024u;
+
+int factoryUsage() {
+    std::cerr << "usage:\n"
+                 "  midigenesis factory brief --profile ID --seed S [--title T] [--tempo N] [--metre A/B] [--swing N]\n"
+                 "        [--scale \"TONIC MODE\"] [--family F] [--front L,L[,L,L]] [--grid \"...\"]\n"
+                 "        [--hook \"LANE:NOTE/STEPS,...^TOP\"] [--form \"DENSITY:NAME=BARS,...\"] [--surprise T] [--ending T]\n"
+                 "        [--out FILE.json]\n"
+                 "  midigenesis factory pool --profile ID --count N --seed S --out POOL.json\n"
+                 "  midigenesis factory check-pool POOL.json\n"
+                 "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n"
+                 "  midigenesis factory sheets\n"
+                 "  midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]\n"
+                 "  midigenesis factory record init DIR --header FILE.json\n"
+                 "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
+                 "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]\n"
+                 "  midigenesis factory record check DIR [--study]\n"
+                 "  midigenesis factory record show DIR\n"
+                 "  midigenesis factory rebuild DIR --chart REL --midi REL --dialect funk|industrial --builder ID\n"
+                 "        --author-kind K --author NAME [--author-version V] [--session S] --reason TEXT [--credit TEXT]\n"
+                 "  midigenesis factory decision add RUN --rule R --value V --author-kind K --author NAME\n"
+                 "        [--author-version V] [--session S] --reason TEXT [--ref TEXT]\n"
+                 "  midigenesis factory decision check|show RUN\n"
+                 "  midigenesis factory notes write|check|show DIR\n";
     return 2;
 }
 
-const char* kUsage =
-    "usage: factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
-    "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
-    "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH]\n"
-    "       factory release --run DIR --author NAME\n"
-    "       factory usage --run DIR --five-hour P --weekly P\n"
-    "       factory consent --run DIR --plan-sha256 SHA\n"
-    "       factory status --run DIR [--attention [--stall-minutes 1..240]] [--json]\n"
-    "       factory pause|resume|stop --run DIR\n"
-    "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
-    "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n";
-
-std::optional<long long> number(const std::string& s) {
-    if (s.empty() || s.size() > 12) return std::nullopt;
-    for (char c : s)
-        if (c < '0' || c > '9') return std::nullopt;
-    return std::stoll(s);
+int factoryFail(int code, const std::string& id, const std::string& msg) {
+    std::cerr << "error: [" << id << "] " << msg << "\n";
+    return code;
 }
-std::optional<double> percent(const std::string& s) {
+
+bool wholeNumber(const std::string& s, std::uint64_t& out) {
+    if (s.empty() || s.size() > 20 || s.find_first_not_of("0123456789") != std::string::npos) return false;
     try {
-        std::size_t used = 0;
-        double v = std::stod(s, &used);
-        if (used != s.size()) return std::nullopt;
-        return v;
+        out = std::stoull(s);
     } catch (...) {
-        return std::nullopt;
+        return false;
     }
+    return true;
+}
+
+bool smallInt(const std::string& s, int& out) {
+    std::uint64_t v = 0;
+    if (!wholeNumber(s, v) || v > 100000) return false;
+    out = static_cast<int>(v);
+    return true;
+}
+
+int writeNew(const std::string& path, const std::string& text) {
+    std::error_code ec;
+    if (std::filesystem::exists(path, ec)) return factoryFail(5, "factory.exists", path + " exists; it is never overwritten");
+    auto st = midi::writeFileAtomic(path, std::vector<std::uint8_t>(text.begin(), text.end()));
+    if (!st) return factoryFail(3, "cli.io", st.error().message);
+    return 0;
+}
+
+int cmdBrief(const cli::ParsedOptions& o) {
+    if (!o.values.count("profile") || !o.values.count("seed")) return factoryUsage();
+    factory::BriefRequest q;
+    q.profile = o.values.at("profile");
+    if (!wholeNumber(o.values.at("seed"), q.seed)) return factoryFail(2, "cli.usage", "--seed must be an unsigned 64-bit number");
+    auto get = [&](const char* k) -> std::optional<std::string> {
+        auto it = o.values.find(k);
+        return it == o.values.end() ? std::nullopt : std::optional<std::string>(it->second);
+    };
+    q.title = get("title");
+    q.metre = get("metre");
+    q.family = get("family");
+    q.riffGrid = get("grid");
+    q.surprise = get("surprise");
+    q.ending = get("ending");
+    for (const char* k : {"tempo", "swing"}) {
+        if (auto v = get(k)) {
+            int n = 0;
+            if (!smallInt(*v, n)) return factoryFail(5, "factory.brief_range", std::string(k) + ": '" + *v + "' is not a whole number");
+            (std::string(k) == "tempo" ? q.tempo : q.swing) = n;
+        }
+    }
+    if (auto v = get("scale")) {
+        const auto sp = v->find(' ');
+        if (sp == std::string::npos) return factoryFail(5, "factory.brief_range", "scale: write \"TONIC MODE\"");
+        q.tonic = v->substr(0, sp);
+        q.mode = v->substr(sp + 1);
+    }
+    if (auto v = get("front")) {
+        std::vector<std::string> lanes;
+        std::stringstream ss(*v);
+        for (std::string l; std::getline(ss, l, ',');) lanes.push_back(l);
+        q.frontLanes = lanes;
+    }
+    if (auto v = get("hook")) {
+        auto h = factory::parseHook(*v);
+        if (!h) return factoryFail(5, h.error().code, h.error().message);
+        q.hook = h.value();
+    }
+    if (auto v = get("form")) {
+        auto f = factory::parseForm(*v);
+        if (!f) return factoryFail(5, f.error().code, f.error().message);
+        q.form = f.value();
+    }
+    auto b = factory::buildBrief(q);
+    if (!b) return factoryFail(5, b.error().code, b.error().message);
+    const std::string text = factory::briefToJson(b.value()).dump() + "\n";
+    if (auto out = get("out")) {
+        if (int rc = writeNew(*out, text)) return rc;
+        std::cout << "brief: " << b.value().title << ", sha256 " << b.value().sha256 << ", " << *out << "\n";
+        return 0;
+    }
+    std::cout << text;
+    return 0;
+}
+
+int cmdPool(const cli::ParsedOptions& o) {
+    for (const char* k : {"profile", "count", "seed", "out"})
+        if (!o.values.count(k)) return factoryUsage();
+    std::uint64_t seed = 0, count = 0;
+    if (!wholeNumber(o.values.at("seed"), seed)) return factoryFail(2, "cli.usage", "--seed must be an unsigned 64-bit number");
+    if (!wholeNumber(o.values.at("count"), count) || count < 1 || count > static_cast<std::uint64_t>(factory::kMaxPoolCount))
+        return factoryFail(2, "cli.usage", "--count must be 1-1000");
+    const std::string out = o.values.at("out");
+    std::error_code ec;
+    if (std::filesystem::exists(out, ec)) return factoryFail(5, "factory.exists", out + " exists; it is never overwritten");
+    auto p = factory::makePool(o.values.at("profile"), static_cast<int>(count), seed);
+    if (!p) return factoryFail(5, p.error().code, p.error().message);
+    if (int rc = writeNew(out, factory::poolToJson(p.value()).dump(1) + "\n")) return rc;
+    std::cout << "pool: " << p.value().briefs.size() << " briefs, sha256 " << p.value().sha256 << ", " << out << "\n";
+    return 0;
+}
+
+bool readSmall(const std::string& path, std::string& text, int& rc) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        rc = factoryFail(3, "cli.io", "cannot read " + path);
+        return false;
+    }
+    in.seekg(0, std::ios::end);
+    const auto size = in.tellg();
+    if (size < 0 || static_cast<std::size_t>(size) > kMaxFactoryFileBytes) {
+        rc = factoryFail(3, "cli.io", path + " is over 16 MiB");
+        return false;
+    }
+    in.seekg(0, std::ios::beg);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    text = ss.str();
+    return true;
+}
+
+int cmdImport(const cli::ParsedOptions& o) {
+    if (o.positional.size() != 1 || !o.values.count("profile") || !o.values.count("out")) return factoryUsage();
+    std::string text;
+    int rc = 0;
+    if (!readSmall(o.positional[0], text, rc)) return rc;
+    const std::string out = o.values.at("out");
+    std::error_code ec;
+    if (std::filesystem::exists(out, ec)) return factoryFail(5, "factory.exists", out + " exists; it is never overwritten");
+    auto p = factory::importPool(text, o.values.at("profile"));
+    if (!p) return factoryFail(5, p.error().code, p.error().message);
+    if (int w = writeNew(out, factory::poolToJson(p.value()).dump(1) + "\n")) return w;
+    std::cout << "import: " << p.value().briefs.size() << " briefs, sha256 " << p.value().sha256 << ", " << out << "\n";
+    return 0;
+}
+
+int cmdCheckPool(const cli::ParsedOptions& o) {
+    if (o.positional.size() != 1) return factoryUsage();
+    const std::string path = o.positional[0];
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return factoryFail(3, "cli.io", "cannot read " + path);
+    in.seekg(0, std::ios::end);
+    const auto size = in.tellg();
+    if (size < 0 || static_cast<std::size_t>(size) > kMaxFactoryFileBytes) return factoryFail(3, "cli.io", path + " is over 16 MiB");
+    in.seekg(0, std::ios::beg);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    auto j = Json::parse(ss.str());
+    if (!j) return factoryFail(4, "cli.parse", path + ": " + j.error().message);
+    const auto problems = factory::checkPool(j.value());
+    for (const auto& p : problems) std::cout << "brief " << p.number << ": " << p.code << ": " << p.detail << "\n";
+    const std::size_t n = j.value()["briefs"].isArray() ? j.value()["briefs"].size() : 0;
+    std::cout << "check-pool: " << n << " briefs, " << problems.size() << " problems (" << factory::kNameGuardVersion << ")\n";
+    return problems.empty() ? 0 : 5;
+}
+
+int cmdSheets() {
+    for (const auto& s : factory::builtinSheets())
+        std::cout << s.name() << "  " << s.dialect << "  chart " << s.chartVersion << "  " << s.placement << "  "
+                  << factory::sheetHash(s) << "\n";
+    return 0;
+}
+
+// Reads a JSON file (at most 16 MiB): 0 and `out` set, or the exit code already reported.
+int readJson(const std::string& path, Json& out) {
+    std::string text;
+    int rc = 0;
+    if (!readSmall(path, text, rc)) return rc;
+    auto j = Json::parse(text);
+    if (!j) return factoryFail(4, "cli.parse", path + ": " + j.error().message);
+    out = j.value();
+    return 0;
+}
+
+int cmdPrompt(const cli::ParsedOptions& o) {
+    if (!o.positional.empty() || !o.values.count("sheet") || !o.values.count("brief")) return factoryUsage();
+    const std::string sheetArg = o.values.at("sheet");
+    factory::PromptSheet sheet;
+    if (sheetArg.size() > 5 && sheetArg.substr(sheetArg.size() - 5) == ".json") {
+        Json j;
+        if (int rc = readJson(sheetArg, j)) return rc;
+        auto s = factory::sheetFromJson(j);
+        if (!s) return factoryFail(5, s.error().code, s.error().message);
+        sheet = s.value();
+    } else {
+        auto s = factory::findSheet(sheetArg);
+        if (!s) return factoryFail(5, s.error().code, s.error().message);
+        sheet = s.value();
+    }
+    Json bj;
+    if (int rc = readJson(o.values.at("brief"), bj)) return rc;
+    if (bj["schema"].asString() == factory::kPoolSchema) {
+        if (!o.values.count("number")) return factoryFail(2, "cli.usage", "a pool needs --number N");
+        int n = 0;
+        if (!smallInt(o.values.at("number"), n) || n < 1 || static_cast<std::size_t>(n) > (bj["briefs"].isArray() ? bj["briefs"].size() : 0))
+            return factoryFail(2, "cli.usage", "--number is not a brief of the pool");
+        bj = Json::parse(bj["briefs"].asArray()[static_cast<std::size_t>(n - 1)].dump()).value();
+    }
+    auto b = factory::briefFromJson(bj);
+    if (!b) return factoryFail(5, "factory.brief_range", b.error().message);
+    auto problems = factory::rangeProblems(b.value());
+    for (auto& p : factory::nameProblems(b.value())) problems.push_back(p);
+    if (!problems.empty()) return factoryFail(5, "factory.brief_range", problems.front());
+    if (b.value().sha256 != factory::briefHash(b.value()))
+        return factoryFail(5, "factory.brief_range", "the brief's sha256 does not match its fields");
+    auto a = factory::assemblePrompt(sheet, b.value());
+    if (!a) return factoryFail(5, a.error().code, a.error().message);
+    const std::string manifest = a.value().manifest.dump(1) + "\n";
+    if (o.values.count("out-dir")) {
+        namespace fs = std::filesystem;
+        const fs::path dir = o.values.at("out-dir");
+        std::error_code ec;
+        if (fs::exists(dir, ec) && !fs::is_empty(dir, ec))
+            return factoryFail(5, "factory.exists", dir.string() + " is not empty; nothing is overwritten");
+        fs::create_directories(dir, ec);
+        if (ec) return factoryFail(3, "cli.io", "cannot create " + dir.string());
+        if (int rc = writeNew((dir / "system.txt").string(), a.value().system)) return rc;
+        if (int rc = writeNew((dir / "user.txt").string(), a.value().user)) return rc;
+        if (int rc = writeNew((dir / "prompt.json").string(), manifest)) return rc;
+    }
+    std::cout << manifest;
+    return 0;
+}
+
+int cmdRecord(const std::vector<std::string>& args) {
+    if (args.size() < 5) return factoryUsage();
+    const std::string action = args[3];
+    cli::OptionTable t;
+    if (action == "init") t.valued = {"header"};
+    else if (action == "event")
+        t.valued = {"kind", "author-kind", "author", "author-version", "session", "reason", "file", "data"};
+    else if (action == "check") t.flags = {"study"};
+    else if (action == "show") t.valued = {};
+    else return factoryUsage();
+    // --file may repeat: collect every occurrence before the table parse keeps the last.
+    std::vector<std::string> files;
+    for (std::size_t i = 4; i + 1 < args.size(); ++i)
+        if (args[i] == "--file") files.push_back(args[i + 1]);
+    const auto o = cli::parseOptions(args, 4, t, "factory record " + action);
+    if (o.help) return factoryUsage();
+    if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
+    if (o.positional.size() != 1) return factoryUsage();
+    const std::string dir = o.positional[0];
+    if (action == "init") {
+        if (!o.values.count("header")) return factoryUsage();
+        Json h;
+        if (int rc = readJson(o.values.at("header"), h)) return rc;
+        auto r = factory::writeHeader(dir, h);
+        if (!r) return factoryFail(r.error().code.rfind("io.", 0) == 0 ? 3 : 5, r.error().code, r.error().message);
+        std::cout << "record: " << r.value() << "\n";
+        return 0;
+    }
+    if (action == "event") {
+        for (const char* k : {"kind", "author-kind", "author"})
+            if (!o.values.count(k)) return factoryUsage();
+        factory::EventInput in;
+        in.kind = o.values.at("kind");
+        in.authorKind = o.values.at("author-kind");
+        in.author = o.values.at("author");
+        if (o.values.count("author-version")) in.authorVersion = o.values.at("author-version");
+        if (o.values.count("session")) in.session = o.values.at("session");
+        if (o.values.count("reason")) in.reason = o.values.at("reason");
+        in.files = files;
+        if (o.values.count("data")) {
+            if (int rc = readJson(o.values.at("data"), in.data)) return rc;
+        }
+        auto e = factory::appendEvent(dir, in);
+        if (!e) return factoryFail(e.error().code.rfind("io.", 0) == 0 ? 3 : 5, e.error().code, e.error().message);
+        std::cout << "event " << e.value()["seq"].asInt() << ": " << in.kind << " " << e.value()["sha256"].asString() << "\n";
+        return 0;
+    }
+    const auto c = factory::checkRecord(dir, o.flags.count("study") > 0);
+    if (action == "check") {
+        for (const auto& p : c.problems) std::cout << "record " << p.code << ": " << p.detail << "\n";
+        std::cout << "check: " << c.events << " events, " << c.problems.size() << " problems, state " << c.state << "\n";
+        return c.problems.empty() ? 0 : 5;
+    }
+    std::cout << "state " << c.state << "\n";
+    std::ifstream in(std::filesystem::path(dir) / factory::kEventsFile, std::ios::binary);
+    for (std::string line; std::getline(in, line);) {
+        auto e = Json::parse(line);
+        if (!e) continue;
+        const Json& v = e.value();
+        std::cout << v["seq"].asInt() << " " << v["kind"].asString() << " " << v["author"]["kind"].asString() << ":"
+                  << v["author"]["name"].asString();
+        for (const auto& f : v["files"].asArray()) std::cout << " " << f["path"].asString();
+        std::cout << "\n";
+    }
+    std::cout << "head " << c.head << "\n";
+    return c.problems.empty() ? 0 : 5;
+}
+
+// MG-3672: the author options shared by rebuild and decision add.
+factory::EventInput authorOf(const cli::ParsedOptions& o) {
+    factory::EventInput in;
+    in.authorKind = o.values.at("author-kind");
+    in.author = o.values.at("author");
+    if (o.values.count("author-version")) in.authorVersion = o.values.at("author-version");
+    if (o.values.count("session")) in.session = o.values.at("session");
+    if (o.values.count("reason")) in.reason = o.values.at("reason");
+    return in;
+}
+
+int refusal(const Error& e) { return factoryFail(e.code.rfind("io.", 0) == 0 ? 3 : 5, e.code, e.message); }
+
+int cmdRebuild(const std::vector<std::string>& args) {
+    cli::OptionTable t;
+    t.valued = {"chart", "midi", "dialect", "builder", "author-kind", "author", "author-version", "session", "reason", "credit"};
+    const auto o = cli::parseOptions(args, 3, t, "factory rebuild");
+    if (o.help) return factoryUsage();
+    if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
+    if (o.positional.size() != 1) return factoryUsage();
+    for (const char* k : {"chart", "midi", "dialect", "builder", "author-kind", "author", "reason"})
+        if (!o.values.count(k)) return factoryUsage();
+    factory::RebuildInput in;
+    in.chart = o.values.at("chart");
+    in.midi = o.values.at("midi");
+    in.dialect = o.values.at("dialect");
+    in.builder = o.values.at("builder");
+    if (o.values.count("credit")) in.credit = o.values.at("credit");
+    in.event = authorOf(o);
+    auto r = factory::rebuildMidi(o.positional[0], in);
+    if (!r) return refusal(r.error());
+    std::cout << "rebuild: " << in.midi << " " << (r.value().changed ? "changed" : "unchanged") << " " << r.value().after
+              << " event " << r.value().event["seq"].asInt() << "\n";
+    return 0;
+}
+
+int cmdDecision(const std::vector<std::string>& args) {
+    if (args.size() < 5) return factoryUsage();
+    const std::string action = args[3];
+    cli::OptionTable t;
+    if (action == "add") t.valued = {"rule", "value", "author-kind", "author", "author-version", "session", "reason", "ref"};
+    else if (action != "check" && action != "show") return factoryUsage();
+    const auto o = cli::parseOptions(args, 4, t, "factory decision " + action);
+    if (o.help) return factoryUsage();
+    if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
+    if (o.positional.size() != 1) return factoryUsage();
+    const std::string run = o.positional[0];
+    if (action == "add") {
+        for (const char* k : {"rule", "value", "author-kind", "author", "reason"})
+            if (!o.values.count(k)) return factoryUsage();
+        auto in = authorOf(o);
+        in.data["rule"] = o.values.at("rule");
+        in.data["value"] = o.values.at("value");
+        if (o.values.count("ref")) in.data["ref"] = o.values.at("ref");
+        auto e = factory::appendDecision(run, in);
+        if (!e) return refusal(e.error());
+        std::cout << "decision " << e.value()["seq"].asInt() << ": " << o.values.at("rule") << " " << e.value()["sha256"].asString() << "\n";
+        return 0;
+    }
+    const auto c = factory::checkDecisions(run);
+    if (action == "check") {
+        for (const auto& p : c.problems) std::cout << "record " << p.code << ": " << p.detail << "\n";
+        std::cout << "check: " << c.events << " decisions, " << c.problems.size() << " problems\n";
+        return c.problems.empty() ? 0 : 5;
+    }
+    std::ifstream in(std::filesystem::path(run) / factory::kDecisionsFile, std::ios::binary);
+    for (std::string line; std::getline(in, line);) {
+        auto e = Json::parse(line);
+        if (!e) continue;
+        const Json& v = e.value();
+        std::cout << v["seq"].asInt() << " " << v["data"]["rule"].asString() << " = " << v["data"]["value"].dump() << " by "
+                  << v["author"]["name"].asString() << ": " << v["reason"].asString() << "\n";
+    }
+    std::cout << "head " << c.head << "\n";
+    return c.problems.empty() ? 0 : 5;
+}
+
+// MG-3663: notes.txt from the record (write), its staleness check (check) and a preview (show).
+int cmdNotes(const std::vector<std::string>& args) {
+    if (args.size() != 5) return factoryUsage();
+    const std::string action = args[3], dir = args[4];
+    if (dir.rfind("--", 0) == 0) return factoryUsage();
+    auto exitOf = [](const std::string& code) { return code.rfind("io.", 0) == 0 ? 3 : 5; };
+    if (action == "write") {
+        auto r = factory::writeNotes(dir);
+        if (!r) return factoryFail(exitOf(r.error().code), r.error().code, r.error().message);
+        std::cout << "notes: " << r.value() << "\n";
+        return 0;
+    }
+    if (action == "check") {
+        auto s = factory::checkNotes(dir);
+        if (!s) return factoryFail(exitOf(s.error().code), s.error().code, s.error().message);
+        std::cout << "notes: current\n";
+        return 0;
+    }
+    if (action == "show") {
+        auto r = factory::renderNotes(dir);
+        if (!r) return factoryFail(exitOf(r.error().code), r.error().code, r.error().message);
+        std::cout << r.value();
+        return 0;
+    }
+    return factoryUsage();
 }
 
 }  // namespace
 
-HostRoutes mockOnlyRoutes() {
-    return [](const fac::Arm& arm, const fs::path&, const std::map<std::string, std::string>&) -> Result<std::unique_ptr<fac::Route>> {
-        if (arm.route == "mock") return fac::makeMockRoute(arm);
-        return Result<std::unique_ptr<fac::Route>>::fail(
-            "factory.route_unavailable", "the " + arm.route + " route runs in midigenesis_ws factory (this program has the mock route only)");
-    };
+int runFactoryCommand(int argc, char** argv) {
+    if (argc < 3) return factoryUsage();
+    const std::string sub = argv[2];
+    std::vector<std::string> args(argv, argv + argc);
+    if (sub == "record") return cmdRecord(args);
+    if (sub == "rebuild") return cmdRebuild(args);
+    if (sub == "decision") return cmdDecision(args);
+    if (sub == "notes") return cmdNotes(args);
+    cli::OptionTable t;
+    if (sub == "brief")
+        t.valued = {"profile", "seed", "title", "tempo", "metre", "swing", "scale", "family", "front", "grid", "hook", "form",
+                    "surprise", "ending", "out"};
+    else if (sub == "pool") t.valued = {"profile", "count", "seed", "out"};
+    else if (sub == "check-pool") t.valued = {};
+    else if (sub == "import") t.valued = {"profile", "out"};
+    else if (sub == "sheets") t.valued = {};
+    else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir"};
+    else return factoryUsage();
+    const auto o = cli::parseOptions(args, 3, t, "factory " + sub);
+    if (o.help) return factoryUsage();
+    if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
+    if (sub == "brief") return o.positional.empty() ? cmdBrief(o) : factoryUsage();
+    if (sub == "pool") return o.positional.empty() ? cmdPool(o) : factoryUsage();
+    if (sub == "import") return cmdImport(o);
+    if (sub == "sheets") return o.positional.empty() ? cmdSheets() : factoryUsage();
+    if (sub == "prompt") return cmdPrompt(o);
+    return cmdCheckPool(o);
 }
-
-int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, const HostRoutes& routes,
-                      const Detacher& detach) {
-    if (args.empty() || args[0] == "--help" || args[0] == "-h") {
-        (args.empty() ? err : out) << kUsage;
-        return args.empty() ? 2 : 0;
-    }
-    const std::string sub = args[0];
-    static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
-                                                 "--stall-minutes", "--stall-seconds"};
-    static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
-    std::map<std::string, std::string> opt;
-    for (std::size_t i = 1; i < args.size(); ++i) {
-        if (flags.count(args[i])) { opt[args[i]] = "1"; continue; }
-        if (!valued.count(args[i]) || i + 1 >= args.size()) return refuse(err, "cli.usage", "unknown or incomplete option " + args[i] + "\n" + kUsage);
-        opt[args[i]] = args[i + 1];
-        ++i;
-    }
-    auto has = [&](const char* k) { return opt.count(k) > 0; };
-    if (!has("--run")) return refuse(err, "cli.usage", std::string("--run DIR is required\n") + kUsage);
-    const fs::path run = pathFromUtf8(opt["--run"]);
-    const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
-
-    if (sub == "usage") {
-        auto f = percent(opt["--five-hour"]), w = percent(opt["--weekly"]);
-        if (!f || !w) return refuse(err, "cli.usage", "--five-hour P and --weekly P are percentages 0..100");
-        auto s = fac::writeUsage(run, *f, *w, now);
-        if (!s.ok()) return refuse(err, s.error().code, s.error().message);
-        out << "usage reading recorded (valid for 10 minutes and until the next send)\n";
-        return 0;
-    }
-    if (sub == "consent") {
-        auto s = fac::writeConsent(run, opt["--plan-sha256"], now);
-        if (!s.ok()) return refuse(err, s.error().code, s.error().message);
-        out << "consent recorded: this exact plan is approved (any other bytes are refused)\n";
-        return 0;
-    }
-    if (sub == "release") {
-        auto s = fac::releaseRun(run, opt["--author"], now);
-        if (!s.ok()) return refuse(err, s.error().code, s.error().message);
-        out << "pilot released by " << opt["--author"] << "; the next run sends the rest\n";
-        return 0;
-    }
-    if (sub == "pause" || sub == "resume" || sub == "stop") {
-        auto s = sub == "pause" ? fac::setFlag(run, "PAUSE", true)
-                 : sub == "stop" ? fac::setFlag(run, "STOP", true)
-                                 : fac::setFlag(run, "PAUSE", false);
-        if (s.ok() && sub == "resume") s = fac::setFlag(run, "STOP", false);
-        if (!s.ok()) return refuse(err, s.error().code, s.error().message);
-        out << "factory " << sub << ": done\n";
-        return 0;
-    }
-    std::int64_t stall = fac::kDefaultStallSeconds;  // MG-3669: the stall limit of watch and the attention list
-    if (has("--stall-minutes")) {
-        auto m = number(opt["--stall-minutes"]);
-        if (!m || *m < 1 || *m > 240) return refuse(err, "cli.usage", "--stall-minutes is 1..240");
-        stall = *m * 60;
-    }
-    if (has("--stall-seconds")) {  // test seam
-        auto sec = number(opt["--stall-seconds"]);
-        if (!sec || *sec < 1) return refuse(err, "cli.usage", "--stall-seconds is at least 1");
-        stall = *sec;
-    }
-    if (sub == "status" && has("--attention")) {  // MG-3669: the needs-a-person list; decides nothing
-        auto a = fac::attention(run, now, stall);
-        if (!a.ok()) return refuse(err, a.error().code, a.error().message);
-        if (has("--json")) {
-            out << a.value().dump() << "\n";
-        } else if (a.value()["items"].size() == 0) {
-            out << "nothing needs a person\n";
-        } else {
-            for (const auto& i : a.value()["items"].asArray()) out << i["what"].asString() << "  next: " << i["next"].asString() << "\n";
-        }
-        return 0;
-    }
-    if (sub == "watch") {  // MG-3669: counts, new events once, the stall alarm; never acts on the run
-        std::size_t offset = 0;
-        bool stallPrinted = false;
-        while (true) {
-            auto w = fac::watchOnce(run, static_cast<std::int64_t>(std::time(nullptr)), stall, offset, stallPrinted);
-            if (!w.ok()) return refuse(err, w.error().code, w.error().message);
-            out << w.value().text << std::flush;
-            offset = w.value().offset;
-            stallPrinted = stallPrinted || w.value().stalled;
-            if (has("--once") || w.value().ended) return w.value().exitCode;
-            std::this_thread::sleep_for(std::chrono::seconds(5));
-        }
-    }
-    if (sub == "status") {
-        auto st = fac::runStatus(run);
-        if (!st.ok()) return refuse(err, st.error().code, st.error().message);
-        if (has("--json")) {
-            out << st.value().dump() << "\n";
-        } else {
-            for (const auto& c : st.value()["cells"].asArray())
-                out << c["number"].asInt() << " " << c["state"].asString() << " attempt " << c["attempt"].asInt()
-                    << (c["code"].asString().empty() ? "" : " " + c["code"].asString()) << "  " << c["title"].asString()
-                    << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString()) << "\n";
-            out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
-        }
-        return 0;
-    }
-    if (sub != "plan" && sub != "run" && sub != "rerun") return refuse(err, "cli.usage", "unknown factory command " + sub + "\n" + kUsage);
-    if (!has("--arm") || !has("--pool")) return refuse(err, "cli.usage", "--arm and --pool are required");
-    auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
-    if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
-    std::string poolSha;
-    auto pool = fac::readPool(pathFromUtf8(opt["--pool"]), &poolSha);
-    if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
-
-    fac::RunOptions ro;
-    ro.runDir = run;
-    ro.dryRun = sub == "plan" || has("--dry-run");
-    if (has("--jobs")) {
-        auto j = number(opt["--jobs"]);
-        if (!j) return refuse(err, "factory.jobs", "jobs is 1..16");
-        ro.jobs = static_cast<int>(*j);
-    }
-    if (has("--cap-cells")) {
-        auto c = number(opt["--cap-cells"]);
-        if (!c || *c < 1) return refuse(err, "factory.cap", "--cap-cells is at least 1");
-        ro.capCells = static_cast<int>(*c);
-    }
-    if (has("--pilot")) {
-        auto p = number(opt["--pilot"]);
-        if (!p || *p < 1) return refuse(err, "factory.pilot", "--pilot is at least 1");
-        ro.pilot = static_cast<int>(*p);
-    }
-    if (has("--purpose")) {
-        ro.purpose = opt["--purpose"];  // checked by the plan (factory.purpose)
-    }
-    if (sub == "rerun") {
-        auto c = number(opt["--cell"]);
-        if (!c) return refuse(err, "cli.usage", "rerun needs --cell N");
-        ro.rerunCell = static_cast<int>(*c);
-    }
-    if (has("--detach") && !ro.dryRun) {  // MG-3669: the runner continues on its own; this command returns at once
-        if (!detach)
-            return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
-        // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
-        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose); !pin.ok())
-            return refuse(err, pin.error().code, pin.error().message);
-        std::vector<std::string> again{"factory"};
-        for (const auto& a : args)
-            if (a != "--detach") again.push_back(a);
-        again.push_back("--unattended");  // owner decision 207: a detached runner is unattended (80% target)
-        auto pid = detach(again);
-        if (!pid.ok()) return refuse(err, "factory.detach_failed", pid.error().message + "; nothing was sent");
-        out << "runner pid " << pid.value() << "\nwatch: midigenesis_ws factory watch --run " << opt["--run"] << "\n";
-        return 0;
-    }
-    ro.attended = !has("--unattended");
-    ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
-    const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
-    auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
-    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
-    const auto& r = res.value();
-    if (ro.dryRun) {
-        auto pin = fac::runStatus(run);
-        out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
-        for (const auto& c : pool.value())
-            out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
-        out << "cell " << pool.value().front().number << " outbound text (exact bytes, between the lines):\n-----\n"
-            << r.cell1Text << "\n-----\nnothing was sent\n";
-        return 0;
-    }
-    out << "run " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message) << " (sends "
-        << r.sends << ")\n";
-    if (auto c = fac::completion(run); c.ok()) out << fac::completionLine(c.value()) << "\n";
-    return r.exitCode;
-}
-
-}  // namespace mg::cli

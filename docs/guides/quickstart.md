@@ -251,7 +251,7 @@ av ...short feed_frames=... section_cues=2 beat_cues=... fps=30
 ```console mg-verify
 $ midigenesis catalog
 ...
-292 strategies
+293 strategies
 $ midigenesis presets
 ...
 57 presets
@@ -604,7 +604,7 @@ av ...short feed_frames=... section_cues=2 beat_cues=... fps=30
 ```console mg-verify
 $ midigenesis catalog
 ...
-292 strategies
+293 strategies
 $ midigenesis presets
 ...
 57 presets

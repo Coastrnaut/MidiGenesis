@@ -9,17 +9,17 @@
 ## Phase 2: User Story 1 - detach and resume (P1)
 
 - [x] T002 [US1] Wire runFactory in src/ai/factory/factory_run.cpp: take the lock (factory.runner_busy), recover attempts left `sending` to `uncertain` (code factory.runner_gone, next action `factory rerun --cell N`, never resent), log start/end/pause/stop/release_wait/takeover/uncertain events, heartbeat thread every 30 s (RunOptions seam), status.tsv after every event, release the lock at the end
-- [x] T003 [US1] Add `--detach` in src/cli/factory_cli.cpp/.h (HostRoutes gains an optional detacher; none in `midigenesis` → exit 7 naming midigenesis_ws) and src/cli_ws/factory_detach.cpp/.h (QProcess::startDetached of QCoreApplication::applicationFilePath() with the arguments minus --detach; prints `runner pid N` and the watch command; factory.detach_failed exit 2), wired in src/cli_ws/factory_host.cpp and src/cli_ws/CMakeLists.txt
+- [x] T003 [US1] Add `--detach` in src/cli/factory_batch_cli.cpp/.h (HostRoutes gains an optional detacher; none in `midigenesis` → exit 7 naming midigenesis_ws) and src/cli_ws/factory_detach.cpp/.h (QProcess::startDetached of QCoreApplication::applicationFilePath() with the arguments minus --detach; prints `runner pid N` and the watch command; factory.detach_failed exit 2), wired in src/cli_ws/factory_host.cpp and src/cli_ws/CMakeLists.txt
 - [x] T004 [US1] Add the surface_allowlist entry (src/cli_ws/factory_detach.cpp, QProcess, justification) to docs/architecture/threat-register.json
 
 ## Phase 3: User Story 2 + 3 - watch and stall (P1/P2)
 
 - [x] T005 [US2] Implement watchOnce (counts per state, new event lines once by byte offset, end state and exit 0/3/4/5/6) and the stall rule (last progress = newest attempt start/end or runner start; only while the run is running with cells waiting; `stall.json` and one `stall` event per last-progress time; never acts) in src/ai/factory/factory_watch.cpp
-- [x] T006 [US2] Add `factory watch --run DIR [--once] [--stall-minutes 1..240] [--stall-seconds N (tests)]` (poll 5 s) to src/cli/factory_cli.cpp
+- [x] T006 [US2] Add `factory watch --run DIR [--once] [--stall-minutes 1..240] [--stall-seconds N (tests)]` (poll 5 s) to src/cli/factory_batch_cli.cpp
 
 ## Phase 4: User Story 4 - needs-a-person list (P1)
 
-- [x] T007 [US4] Implement attention(runDir, now) (cells held/uncertain/refused/failed; no consent; no fresh usage reading on the CLI route; pilot waiting; PAUSE/STOP; stall; dead runner; each with its next command; decides nothing) in src/ai/factory/factory_watch.cpp and `factory status --attention [--json]` in src/cli/factory_cli.cpp
+- [x] T007 [US4] Implement attention(runDir, now) (cells held/uncertain/refused/failed; no consent; no fresh usage reading on the CLI route; pilot waiting; PAUSE/STOP; stall; dead runner; each with its next command; decides nothing) in src/ai/factory/factory_watch.cpp and `factory status --attention [--json]` in src/cli/factory_batch_cli.cpp
 
 ## Phase 5: Tests and docs
 

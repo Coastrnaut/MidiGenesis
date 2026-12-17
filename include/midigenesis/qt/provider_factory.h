@@ -57,6 +57,7 @@ enum class ProviderEntryPoint {
     ExperimentCli,         // MG-1208: experiment lanes started with --backend cli; the only non-test entry for the CLI (Q2)
     StudioCliCritic,       // MG-1196 T011: `studio critique s5a` in midigenesis_ws; local:qwen on loopback only
     StudioClaudeCli,       // MG-3588: the studio's opt-in, announced Claude Code CLI route (owner amendment 2026-12-13)
+    StudioVerbApi,         // MG-3655: the studio's Claude API route for the AI verbs (studio_verb_api), beside the CLI route
 };
 std::string entryPointName(ProviderEntryPoint e);  // snake_case, stable
 

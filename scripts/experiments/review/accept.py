@@ -207,10 +207,9 @@ def count_changed(final_notes, ref_notes):
 
 def category(final_raw, parent_raw):
     """Decision 181 through the single definition (review_evidence.category_181_record): notes added and removed
-    against the parent, counted gross by event pairing, so one addition and one removal never cancel."""
-    a, b = ev.note_events(parent_raw), ev.note_events(final_raw)
-    _, removed, added = ev.pair_events(a, b)
-    return ev.category_181_record(len(added), len(removed))
+    against the parent, counted gross by event pairing, so one addition and one removal never cancel; ties that
+    pair_events leaves unpaired are "171-ambiguous" (R8-9, the same rule the review runner uses)."""
+    return ev.category_181_events(ev.note_events(parent_raw), ev.note_events(final_raw))
 
 
 def source_bytes(final, parent, spans):
@@ -753,6 +752,11 @@ def rule_constants(grandfathered=()):
     """The module values the rules read besides their functions' source (research r7 M3): the stamp, the E1 cut-off and
     built-in grandfather list, the run's --grandfathered ids, the goal and floors, the guard order, the E1 rule and its
     tolerance, and review_evidence's RG7, HD1, legato, silent and length rule constants."""
+    # JSON-normalised (tuples become lists), so a record read back from result.json compares equal.
+    return json.loads(json.dumps(_rule_constants(grandfathered)))
+
+
+def _rule_constants(grandfathered):
     return dict(RULES_STAMP=RULES_STAMP, E1_SINCE=E1_SINCE, GRANDFATHERED=list(GRANDFATHERED),
                 grandfathered_file_ids=sorted(set(grandfathered)), GOAL=GOAL, FLOOR=FLOOR, SHORT_LEAD=SHORT_LEAD,
                 GUARD_ORDER=list(GUARD_ORDER), E1_RULE=ev.E1_RULE, E1_TOLERANCE=ev.E1_TOLERANCE,

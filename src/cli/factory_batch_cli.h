@@ -24,5 +24,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
 
 // The Qt-free host's routes: the mock route only; cli and api name the host that has them (exit 7).
 HostRoutes mockOnlyRoutes();
+// True for the batch runner's own subcommands (plan, run, rerun, usage, consent, release, status, watch, pause, resume,
+// stop); `midigenesis factory` sends every other subcommand to MG-3653's brief/pool/record commands.
+bool isFactoryBatchCommand(const std::string& sub);
 
 }  // namespace mg::cli

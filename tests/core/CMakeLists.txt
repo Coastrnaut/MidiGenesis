@@ -1541,6 +1541,19 @@ add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self 
                  --work "${CMAKE_CURRENT_BINARY_DIR}/budget_journal_faults")
 set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
                      RUN_SERIAL TRUE TIMEOUT 900)
+# MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
+# closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
+mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)
+target_link_libraries(api_verb_route_check PRIVATE mg_core)
+mg_apply_flags(api_verb_route_check)
+add_test(NAME core.api_verb_route COMMAND mg_core_tests api_verb_route_check all)
+set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300 RUN_SERIAL TRUE)
+# MG-3662: the Claude Code usage reader's parser, arguments, due rule and log entry (planted reports only).
+mg_test_program(mg_core_tests cli_usage_reader_check ai/cli_usage_reader_check.cpp)
+target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
+mg_apply_flags(cli_usage_reader_check)
+add_test(NAME core.cli_usage_reader COMMAND mg_core_tests cli_usage_reader_check all)
+set_tests_properties(core.cli_usage_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli_usage_reader_check: OK" TIMEOUT 120)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
@@ -1600,6 +1613,40 @@ target_link_libraries(proof_e_flow_check PRIVATE mg_core)
 mg_apply_flags(proof_e_flow_check)
 add_test(NAME core.proof_e_flow COMMAND mg_core_tests proof_e_flow_check "${MG_FIXTURE_DIR}/proof_e")
 set_tests_properties(core.proof_e_flow PROPERTIES PASS_REGULAR_EXPRESSION "proof_e_flow_check: OK" TIMEOUT 300)
+
+# MG-3653: the song factory brief, pool and pool check (Qt-free): derivation, determinism, refusals and one planted
+# fault per check code. Synthetic data only.
+mg_test_program(mg_core_tests factory_brief_check core/test_factory_brief.cpp)
+target_link_libraries(factory_brief_check PRIVATE mg_core)
+mg_apply_flags(factory_brief_check)
+add_test(NAME core.factory_brief COMMAND mg_core_tests factory_brief_check)
+set_tests_properties(core.factory_brief PROPERTIES PASS_REGULAR_EXPRESSION "factory_brief_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_prompt_check core/test_factory_prompt.cpp)
+target_link_libraries(factory_prompt_check PRIVATE mg_core)
+mg_apply_flags(factory_prompt_check)
+add_test(NAME core.factory_prompt COMMAND mg_core_tests factory_prompt_check)
+set_tests_properties(core.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "factory_prompt_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_record_check core/test_factory_record.cpp)
+target_link_libraries(factory_record_check PRIVATE mg_core)
+mg_apply_flags(factory_record_check)
+add_test(NAME core.factory_record COMMAND mg_core_tests factory_record_check)
+set_tests_properties(core.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "factory_record_check: OK" TIMEOUT 300)
+# MG-3663: per-song listening notes from the record (specs/3663-*).
+mg_test_program(mg_core_tests factory_notes_check core/test_factory_notes.cpp)
+target_link_libraries(factory_notes_check PRIVATE mg_core)
+mg_apply_flags(factory_notes_check)
+add_test(NAME core.factory_notes COMMAND mg_core_tests factory_notes_check)
+set_tests_properties(core.factory_notes PROPERTIES PASS_REGULAR_EXPRESSION "factory_notes_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_twists_check core/test_factory_twists.cpp)
+target_link_libraries(factory_twists_check PRIVATE mg_core)
+mg_apply_flags(factory_twists_check)
+add_test(NAME core.factory_twists COMMAND mg_core_tests factory_twists_check)
+set_tests_properties(core.factory_twists PROPERTIES PASS_REGULAR_EXPRESSION "factory_twists_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_rebuild_check core/test_factory_rebuild.cpp)
+target_link_libraries(factory_rebuild_check PRIVATE mg_core)
+mg_apply_flags(factory_rebuild_check)
+add_test(NAME core.factory_rebuild COMMAND mg_core_tests factory_rebuild_check)
+set_tests_properties(core.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "factory_rebuild_check: OK" TIMEOUT 300)
 
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).

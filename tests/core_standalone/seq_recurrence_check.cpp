@@ -107,7 +107,8 @@ int caseInKey() {
 }
 
 // Pinned fingerprints of the catalogue fixture input with default parameters (seeds 1, 2, 3).
-const char* kPinned[] = {"", "", ""};
+const char* kPinned[] = {"bf883cfd52549273beda03038423b44b672ea5f906cbbf0446089f75502b621f", "e9bec82b73e78be505aba76a0da2abc743cd86d04e29a48dbddeb49a66233444",
+                               "49aef6e1c3fcf945a5b826c7f2a66baa1cd94846fb389c698105fc82cfb816b5"};
 
 int caseReplay() {
     if (info().id != kId) { std::printf("replay: %s is not registered\n", kId); return 1; }

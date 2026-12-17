@@ -20,7 +20,7 @@
 
 ## Phase 4: Commands and routes
 
-- [x] T008 Commands plan|run|rerun|usage|consent|status|pause|resume|stop in src/cli/factory_cli.cpp (+ .h), dispatched from src/cli/main.cpp (mock only; `cli` -> exit 7 naming midigenesis_ws)
+- [x] T008 Commands plan|run|rerun|usage|consent|status|pause|resume|stop in src/cli/factory_batch_cli.cpp (+ .h), dispatched from src/cli/main.cpp (mock only; `cli` -> exit 7 naming midigenesis_ws)
 - [x] T009 Claude Code CLI route over ClaudeCodeCliProvider (transcript in the attempt folder, raw stream for join_turns) in src/cli_ws/factory_host.cpp (+ .h), dispatched from src/cli_ws/ws_cli.cpp; sources added in src/CMakeLists.txt and src/cli_ws/CMakeLists.txt
 
 ## Phase 5: User Story 4 - joins in records (P2)
@@ -31,7 +31,7 @@
 
 - [x] T011 Test tests/core/core/test_factory_run.cpp registered as core.factory_run in tests/core/CMakeLists.txt
 - [x] T012 Test tests/qt/test_factory_cli_route.cpp registered as qt.factory_cli_route in tests/qt/CMakeLists.txt (fake claude by absolute path)
-- [x] T015 [US1] Pilot hold and release (`--pilot N`, `factory release --author`, release.json) and frozen request bytes (cells/NNN/request.txt, hash checked before every send) in src/ai/factory/factory_run.cpp and src/cli/factory_cli.cpp (FR-017, FR-018)
+- [x] T015 [US1] Pilot hold and release (`--pilot N`, `factory release --author`, release.json) and frozen request bytes (cells/NNN/request.txt, hash checked before every send) in src/ai/factory/factory_run.cpp and src/cli/factory_batch_cli.cpp (FR-017, FR-018)
 - [x] T013 Document the factory commands in docs/cli/README.md
 - [x] T016 Owner decisions 207/208 (FR-019, FR-020): refuse run folders inside MidiGenesis-out (`factory.out_repo`); completion per batch (`completion()`, `completionLine()`, status JSON, run output, `status.json` attended); tests in tests/core_standalone/factory_watch_check.cpp and tests/cli/factory/test_factory_cli_route.cpp
 - [x] T014 Build Release and run the targeted tests (core.factory_run, qt.factory_cli_route, the CLI and studio suites touched: core.ai_verbs, core.cli_send_guard, qt claude cli tests) through the test token; record results here
