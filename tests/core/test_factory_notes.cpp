@@ -193,6 +193,7 @@ int run() {
     bad = listen("x");
     bad.files = {"take.wav.txt"};
     CHECK(refused(bad, "factory.record_schema"));
+    fs::remove(b / "take.wav.txt");
     CHECK(refused(listen("my key is sk-ant-abc"), "factory.record_secret"));
     CHECK(checkRecord(b.string()).problems.empty());
 
