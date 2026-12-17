@@ -115,6 +115,9 @@ the rest re-made from the measurement.
   assumption MUST say so in their notes.
 - **FR-004**: A second reviewer independent of the first reviewers and the code's authors MUST check every defect and
   claim-overstated row and at least one sample per family, giving a verdict and reason per row.
+  A family is the second reviewer's grouping: an ID prefix shared by several registrations (for example at_, rg_,
+  motif_), and one pooled family, catalog-misc, for the prefixes with one or two IDs registered in catalog.cpp
+  (64 IDs at the audit SHA).
 - **FR-005**: Each defect MUST end with a fix plus a regression case, or a declared exception with its reproducer.
 - **FR-006**: Each overstated claim MUST end with corrected catalogue text, without changing generator output.
 - **FR-007**: The committed catalogue fixtures MUST stay byte-identical after the defect fixes.
@@ -134,7 +137,8 @@ the rest re-made from the measurement.
 
 - **SC-001**: 292 of 292 census IDs have a review row and a disposition (167 confirmed, 101 confirmed-with-notes,
   14 defect, 10 claim-overstated at the audit SHA).
-- **SC-002**: 24 of 24 disputed rows have a second verdict; every family has at least one second-reviewer sample.
+- **SC-002**: 24 of 24 disputed rows have a second verdict; each of the 44 families (FR-004) has at least one
+  second-reviewer row (36 family samples plus the disputed rows; the pooled catalog-misc family has one sample).
 - **SC-003**: 14 of 14 defects are fixed with regression cases, and the regression check reports 0 failures; the
   declared-exception list is empty.
 - **SC-004**: 10 of 10 overstated texts are corrected, with 0 changes to catalogue fixtures.

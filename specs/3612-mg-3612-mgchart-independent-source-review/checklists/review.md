@@ -13,44 +13,47 @@ coverage.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is full coverage (every census ID exactly once) required? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are all fields of a review row enumerated? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is an outcome required for every defect (fix with regression case, or declared exception)? [Completeness, Spec §FR-005]
-- [ ] CHK004 Is the surfacing of untested claims required per ID? [Completeness, Spec §FR-009]
+- [x] CHK001 Is full coverage (every census ID exactly once) required? [Completeness, Spec §FR-001]
+- [x] CHK002 Are all fields of a review row enumerated? [Completeness, Spec §FR-002]
+- [x] CHK003 Is an outcome required for every defect (fix with regression case, or declared exception)? [Completeness, Spec §FR-005]
+- [x] CHK004 Is the surfacing of untested claims required per ID? [Completeness, Spec §FR-009]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Are the four dispositions named and mutually exclusive? [Clarity, Spec §FR-002]
-- [ ] CHK006 Is "independent of the author" defined? [Clarity, Spec §Assumptions]
-- [ ] CHK007 Is "family" defined well enough that "one sample per family" can be checked? [Clarity, Spec §FR-004]
-- [ ] CHK008 Are the "capability flags" named? [Clarity, Spec §Clarifications]
+- [x] CHK005 Are the four dispositions named and mutually exclusive? [Clarity, Spec §FR-002]
+- [x] CHK006 Is "independent of the author" defined? [Clarity, Spec §Assumptions]
+- [x] CHK007 Is "family" defined well enough that "one sample per family" can be checked? [Clarity, Spec §FR-004]
+- [x] CHK008 Are the "capability flags" named? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do the disposition counts in SC-001 sum to 292 and match the disputed count (24) in SC-002? [Consistency]
-- [ ] CHK010 Is the review-then-fix order consistent between the clarifications, US3 and the success criteria? [Consistency, Spec §Clarifications, §SC-003]
+- [x] CHK009 Do the disposition counts in SC-001 sum to 292 and match the disputed count (24) in SC-002? [Consistency]
+- [x] CHK010 Is the review-then-fix order consistent between the clarifications, US3 and the success criteria? [Consistency, Spec §Clarifications, §SC-003]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Is fixture byte-identity after the fixes stated as a measurable outcome? [Measurability, Spec §FR-007, §SC-004]
-- [ ] CHK012 Is the defect regression outcome stated with a checkable count? [Measurability, Spec §SC-003]
+- [x] CHK011 Is fixture byte-identity after the fixes stated as a measurable outcome? [Measurability, Spec §FR-007, §SC-004]
+- [x] CHK012 Is the defect regression outcome stated with a checkable count? [Measurability, Spec §SC-003]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are reachability-limited defects and undefined behaviour addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is a partial second-reviewer agreement addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Are reachability-limited defects and undefined behaviour addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Is a partial second-reviewer agreement addressed? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional and Constraints
 
-- [ ] CHK015 Is the source-only nature of conclusions required to be marked? [Honesty, Spec §FR-003]
-- [ ] CHK016 Is the timing-before-scaling requirement stated? [Process, Spec §FR-008]
+- [x] CHK015 Is the source-only nature of conclusions required to be marked? [Honesty, Spec §FR-003]
+- [x] CHK016 Is the timing-before-scaling requirement stated? [Process, Spec §FR-008]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK017 Are the predecessor (MG-3611) and consumers (MG-3614, MG-3615, MG-3616) named? [Dependency, Spec §Assumptions]
-- [ ] CHK018 Is it stated where the working tables live and how they are cited? [Assumption, Spec §Assumptions]
+- [x] CHK017 Are the predecessor (MG-3611) and consumers (MG-3614, MG-3615, MG-3616) named? [Dependency, Spec §Assumptions]
+- [x] CHK018 Is it stated where the working tables live and how they are cited? [Assumption, Spec §Assumptions]
 
 ## Notes
+
+- Review 2026-12-17: 18/18 met. CHK007 failed first: "family" was undefined; FR-004 now defines it as the second
+  reviewer's grouping (shared prefixes, plus one pooled catalog-misc family of 64 IDs) and SC-002 states the 44 families.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
