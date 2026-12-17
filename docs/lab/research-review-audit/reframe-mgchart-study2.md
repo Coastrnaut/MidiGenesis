@@ -673,3 +673,13 @@ nobody can hear: the same defect class as blind pairs P08/P09. CHART reads the M
 this. Research position: a newly silent note is broken output, not a style choice, so it should be checked like a MIDI
 gate failure (blocking, not report-only); whether credited crossings with silent notes keep their credit is the owner's
 call. Music is building fixes with 0 newly silent notes.
+
+**Draw report (RP-378, RP-753; C:/GIT/MidiGenesis-tmp/research-r/r6/draw-report.md).** Re-applying pairs.py's rule to
+candidates.tsv gives exactly P07-P14, and the seeded control draw repeats (008, 018, 134, 174, 194, 199). S2 funnel: 71
+ledger steps, 47 scored, 31 eligible, 6 taken, plus 012/014 by name. The four drops were made before the listening
+folder was built (it was built from pairs-used.tsv, 16 pairs). Gaps recorded as deviations: the draw cannot be re-run
+from today's files because steps.tsv and revoked.tsv changed after the 18:19 EST draw and frozen.json holds no hashes of
+the files pairs.py read; pairs.py does not enforce 061's exclusion (not drawn, no effect); one excerpt window, not two;
+loudness measured once on the excerpt with a sample-peak (not true-peak) ceiling, against the protocol's two passes
+and -1 dBTP; no type (b) controls. Defects D1-D4 (silent key, setup_match, full-scale samples, control render noise of
+up to 0.4 LU with 7-28 differing envelope lines) are filed with fix owners.
