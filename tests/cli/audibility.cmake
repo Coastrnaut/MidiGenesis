@@ -131,13 +131,17 @@ if(NOT _r MATCHES "different template")
     fail("another template: reason '${_r}'")
 endif()
 
-# Owner decision 140: key cells (title, track, written key, velocity). The passing receipt clears exactly its key cell
-# (organ key 47 at velocity 20); velocity 21 and another template are refused.
-file(WRITE "${WORK}/keys.json" "{\"schema\": \"mg.audibility.keys/1\", \"cells\": [{\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 21}]}")
+# Owner decision 140: key cells (title, track, written key, velocity) with their context (Codex review: mix, shift, gate
+# ticks, CC7/CC11 at the attack, keyswitch). The passing receipt clears exactly its key cell (organ key 47 at velocity 20,
+# CC11 0 at the attack, gate 1908 ticks); velocity 21, CC11 100, an unstated context and another template are refused.
+set(_ctx "\"mix_sha256\": \"${MIX}\", \"shift\": 0, \"gate_ticks\": 1908, \"cc7\": null, \"keyswitch\": null")
+file(WRITE "${WORK}/keys.json" "{\"schema\": \"mg.audibility.keys/1\", \"cells\": [{\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20, ${_ctx}, \"cc11\": 0}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 21, ${_ctx}, \"cc11\": 0}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20, ${_ctx}, \"cc11\": 100}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20}]}")
 run(out 0 "${CORE}" studio audibility check --keys "${WORK}/keys.json" --setup "${WORK}/setup.json" --receipts "${WORK}/root/receipts" --json)
 expect("${out}" "refused" "key cells: one unproven" result outcome)
 expect("${out}" "proven" "key cell with a passing receipt" result keys 0 status)
 expect("${out}" "refused" "key cell at another velocity" result keys 1 status)
+expect("${out}" "receipt only for a different CC11 at the attack" "key cell with expression at another level" result keys 2 reason)
+expect("${out}" "refused" "key cell without its context" result keys 3 status)
 run(out 0 "${CORE}" studio audibility check --keys "${WORK}/keys.json" --setup "${WORK}/setup-other.json" --receipts "${WORK}/root/receipts" --json)
 expect("${out}" "refused" "key cell on another template" result keys 0 status)
 # probe-cells without a tick: the key cell's first note on that track and key.

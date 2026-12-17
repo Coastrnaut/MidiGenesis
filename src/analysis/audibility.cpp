@@ -129,7 +129,7 @@ Result<Rule> ruleFromJson(const Json& j) {
 Result<Cell> cellFromJson(const Json& j) {
     std::string bad;
     auto fail = [&](const std::string& why) { return Result<Cell>(err("audibility.cell", "invalid cell: " + why)); };
-    if (!closedKeys(j, {"schema", "template", "title", "mix_sha256", "track", "key", "trigger", "velocity", "gate_s", "cc", "keyswitch"}, bad))
+    if (!closedKeys(j, {"schema", "template", "title", "mix_sha256", "track", "key", "trigger", "velocity", "gate_s", "gate_ticks", "cc", "keyswitch"}, bad))
         return fail(bad.empty() ? "not an object" : "unknown key " + bad);
     if (j["schema"].asString() != kCellSchema) return fail("schema must be mg.audibility.cell/1");
     const Json& t = j["template"];
@@ -160,6 +160,7 @@ Result<Cell> cellFromJson(const Json& j) {
     if (!cc["cc11_plateau_s"].isNull() && (!cc["cc11_plateau_s"].isNumber() || cc["cc11_plateau_s"].asDouble() < 0))
         return fail("cc.cc11_plateau_s");
     if (!j["keyswitch"].isNull() && !intIn(j["keyswitch"], 0, 127)) return fail("keyswitch");
+    if (j.contains("gate_ticks") && (!j["gate_ticks"].isInt() || j["gate_ticks"].asInt() < 0)) return fail("gate_ticks must be a tick count >= 0");
     c.json = j;
     c.id = sha256Hex(j.dump());
     c.templateSha = t["rpp_sha256"].asString();
@@ -294,6 +295,7 @@ Levels measure(const Pcm& pcm, double attackOffsetS, double windowS, const Rule&
     const std::size_t a = std::min(frames, toFrame(attackOffsetS));
     const std::size_t e = std::min(frames, toFrame(attackOffsetS + windowS));
     L.renderedAfterAttackS = static_cast<double>(frames - a) / sr;
+    L.prerollS = static_cast<double>(a) / sr;
     const double railLimit = pcm.isFloat ? 1.0 : 1.0 - 1.0 / std::pow(2.0, pcm.bits - 1);
     double peak = 0, pre = 0;
     for (const auto& ch : pcm.samples) {
@@ -351,6 +353,9 @@ Verdict judge(const Cell& cell, const Levels& L, const Rule& rule, const std::ve
                               " s after the attack, window " + std::to_string(round4(v.windowS)) + " s)");
     if (L.silent || L.peakDbfs <= kFloorDb)
         unavailable.push_back("digital silence (-180 dBFS floor): nothing rendered, a range limit and not a level");
+    if (L.prerollS && *L.prerollS + 1e-6 < rule.blockS - rule.hopS)
+        unavailable.push_back("pre-roll shorter than the momentary block reaches back (" + std::to_string(round4(*L.prerollS)) +
+                              " s, needs " + std::to_string(round4(rule.blockS - rule.hopS)) + " s): frames may hold sound from before the attack");
     if (L.prerollPeakDbfs && *L.prerollPeakDbfs > rule.prerollMaxDbfs)
         unavailable.push_back("pre-roll is not silent: the level may not come from this note");
     if (!L.loudnessKnown) unavailable.push_back("momentary loudness not recorded");
@@ -368,7 +373,7 @@ Verdict judge(const Cell& cell, const Levels& L, const Rule& rule, const std::ve
 }
 
 Receipt makeReceipt(const Cell& cell, const Levels& L, const Verdict& v, const Rule& rule, const Json& render,
-                    const std::string& measuredFrom, const std::string& wavSha) {
+                    const std::string& measuredFrom, const std::string& wavSha, const std::string& binarySha) {
     JsonObject o;
     o["schema"] = kReceiptSchema;
     o["schema_version"] = 2;  // 2: decision 138 window attack + max(gate, min_s)
@@ -380,6 +385,16 @@ Receipt makeReceipt(const Cell& cell, const Levels& L, const Verdict& v, const R
     setup["fx_state_sha256"] = t["fx_state_sha256"];
     setup["reaper_version"] = t["reaper_version"];
     o["setup"] = Json(setup);
+    // Codex review: every receipt pins what produced it.
+    JsonObject pins;
+    pins["probe_binary_sha256"] = isSha256(binarySha) ? Json(binarySha) : Json();
+    pins["probe_script_sha256"] = render["script_sha256"].isString() ? render["script_sha256"] : Json();
+    pins["rule"] = kRuleSchema;
+    pins["kit_sha256"] = t["fx_state_sha256"];
+    pins["project_sha256"] = t["rpp_sha256"];
+    pins["reaper_version"] = t["reaper_version"];
+    pins["mix_sha256"] = cell.json["mix_sha256"];
+    o["pins"] = Json(pins);
     o["measured_from"] = measuredFrom;
     o["wav_sha256"] = wavSha.empty() ? Json() : Json(wavSha);
     o["render"] = render;
@@ -512,6 +527,7 @@ Result<Cell> noteCell(const midi::doc::Doc& C, const std::vector<std::array<std:
     cell["trigger"] = key + shift;
     cell["velocity"] = vel;
     cell["gate_s"] = round4(gate);
+    cell["gate_ticks"] = n[3];
     cell["cc"] = Json(cc);
     cell["keyswitch"] = keyswitch ? Json(*keyswitch) : Json();
     auto c = cellFromJson(Json(cell));
@@ -620,19 +636,51 @@ KeyProof KeyReceipts::proof(const KeyCell& cell, const Json& templ) const {
         p.reason = "no receipt for this key cell";
         return p;
     }
-    bool pass = false, contrary = false;
-    std::string other;
+    const auto ccOk = [](const Json& v) { return v.isNull() || (v.isInt() && v.asInt() >= 0 && v.asInt() <= 127); };
+    if (!isSha256(cell.mixSha) || !cell.shift || !cell.gateTicks || !ccOk(cell.cc7) || !ccOk(cell.cc11) || !ccOk(cell.keyswitch)) {
+        p.reason = "the key cell does not state its context (mix_sha256, shift, gate_ticks, cc7, cc11, keyswitch)";
+        return p;
+    }
+    const auto sameInt = [](const Json& a, const Json& b) { return a.isNull() ? b.isNull() : (!b.isNull() && a.asInt() == b.asInt()); };
+    // The first context field in which receipt cell `c` differs from the asked-for cell; empty when none.
+    const auto differs = [&](const Json& c) -> std::string {
+        if (c["mix_sha256"].asString() != cell.mixSha) return "mix";
+        if (c["trigger"].asInt() - c["key"].asInt() != *cell.shift) return "trigger shift";
+        if (!c["gate_ticks"].isInt()) return "gate (the receipt does not record gate ticks)";
+        if (c["gate_ticks"].asInt() != *cell.gateTicks) return "gate";
+        if (!sameInt(c["cc"]["cc7"], cell.cc7)) return "CC7 at the attack";
+        if (!sameInt(c["cc"]["cc11"], cell.cc11)) return "CC11 at the attack";
+        if (!sameInt(c["keyswitch"], cell.keyswitch)) return "keyswitch (articulation)";
+        return {};
+    };
+    bool pass = false, contrary = false, onTemplate = false, pinned = false;
+    std::string other, firstDiff;
     for (const auto& b : it->second) {
         const Json& t = b["cell"]["template"];
         if (!templ.isNull() && (t["rpp_sha256"].asString() != templ["rpp_sha256"].asString() ||
                                 t["fx_state_sha256"].asString() != templ["fx_state_sha256"].asString() ||
                                 t["reaper_version"].asString() != templ["reaper_version"].asString()))
             continue;
+        onTemplate = true;
+        const Json& pin = b["pins"];
+        if (!isSha256(pin["probe_binary_sha256"].asString()) || pin["rule"].asString() != kRuleSchema ||
+            pin["kit_sha256"].asString() != t["fx_state_sha256"].asString() || pin["reaper_version"].asString() != t["reaper_version"].asString() ||
+            pin["mix_sha256"].asString() != b["cell"]["mix_sha256"].asString())
+            continue;
+        pinned = true;
+        if (const std::string d = differs(b["cell"]); !d.empty()) {
+            if (firstDiff.empty()) firstDiff = d;
+            continue;
+        }
         ++p.receipts;
-        if (b["verdict"].asString() == "pass" && b["measured_from"].asString() == "wav") pass = true;
-        else contrary = true, other = b["verdict"].asString();
+        const Json& rep = b["repeat"];
+        const bool repeatsAgree = rep.isNull() || !(rep["peak_spread_db"].asDouble(0) > 1.0);
+        if (b["verdict"].asString() == "pass" && b["measured_from"].asString() == "wav" && repeatsAgree) pass = true;
+        else contrary = true, other = repeatsAgree ? b["verdict"].asString() : "repeat renders more than 1 dB apart";
     }
-    if (p.receipts == 0) p.reason = "receipt only on a different template, kit/FX state or REAPER version";
+    if (!onTemplate) p.reason = "receipt only on a different template, kit/FX state or REAPER version";
+    else if (!pinned) p.reason = "no receipt pins the probe binary, rule version, kit, REAPER version and mix";
+    else if (p.receipts == 0) p.reason = "receipt only for a different " + firstDiff;
     else if (!pass) p.reason = "no passing receipt (" + other + ")";
     else if (contrary) p.reason = "receipts disagree for this key cell";
     else p.status = "proven";

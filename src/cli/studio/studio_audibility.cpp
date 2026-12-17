@@ -278,6 +278,7 @@ R cmdReceipt(Invocation& inv) {
     JsonArray rows;
     std::map<std::string, int> counts{{"pass", 0}, {"fail", 0}, {"unavailable", 0}};
     int createdCount = 0;
+    const std::string binarySha = executableSha256();  // pinned in every receipt (Codex review)
     for (const auto& dir : jobs) {
         auto cj = jsonOf(pathToUtf8(dir / "cell.json"), "cell.json");
         if (!cj) return R(cj.error());
@@ -357,7 +358,7 @@ R cmdReceipt(Invocation& inv) {
             }
         }
         const au::Verdict v = au::judge(cell.value(), levels, rule, problems);
-        au::Receipt r = au::makeReceipt(cell.value(), levels, v, rule, render, from, wavSha);
+        au::Receipt r = au::makeReceipt(cell.value(), levels, v, rule, render, from, wavSha, binarySha);
         if (!repeat.isNull()) {
             r.body["repeat"] = repeat;
             r.contentSha = sha256Hex(r.body.dump());
@@ -425,13 +426,15 @@ void indexReceipts(const fs::path& dir, std::map<std::string, std::vector<Indexe
 
 // Owner decision 140: `check --keys KEYS.json --receipts DIR [--setup SETUP.json]` answers, per key cell (title, track,
 // written key, velocity), whether a passing receipt exists for exactly that key cell (on the setup's template when given).
+// Codex review: each key cell also states its context (mix_sha256, shift, gate_ticks, cc7, cc11, keyswitch; the last
+// three may be null), and a receipt counts only when it matches all of it.
 R cmdCheckKeys(Invocation& inv) {
     if (inv.params["receipts"].asString().empty())
         return R::fail("studio.usage.audibility", "usage: studio audibility check --keys KEYS.json --receipts DIR [--setup SETUP.json]");
     auto keys = jsonOf(inv.params["keys"].asString(), "the key cell list");
     if (!keys) return R(keys.error());
     if (keys.value()["schema"].asString() != "mg.audibility.keys/1" || !keys.value()["cells"].isArray())
-        return R::fail("studio.validation.audibility", "the key cell list must be {\"schema\": \"mg.audibility.keys/1\", \"cells\": [{title, track, key, velocity}]}");
+        return R::fail("studio.validation.audibility", "the key cell list must be {\"schema\": \"mg.audibility.keys/1\", \"cells\": [{title, track, key, velocity, mix_sha256, shift, gate_ticks, cc7, cc11, keyswitch}]}");
     Json templ;
     if (const std::string sp = inv.params["setup"].asString(); !sp.empty()) {
         auto setup = jsonOf(sp, "the setup");
@@ -446,6 +449,13 @@ R cmdCheckKeys(Invocation& inv) {
         if (!k["title"].isString() || !k["track"].isString() || !k["key"].isInt() || !k["velocity"].isInt())
             return R::fail("studio.validation.audibility", "a key cell needs title, track, key and velocity");
         au::KeyCell cell{k["title"].asString(), k["track"].asString(), static_cast<int>(k["key"].asInt()), static_cast<int>(k["velocity"].asInt())};
+        cell.mixSha = k["mix_sha256"].asString();
+        if (k["shift"].isInt()) cell.shift = static_cast<int>(k["shift"].asInt());
+        if (k["gate_ticks"].isInt()) cell.gateTicks = k["gate_ticks"].asInt();
+        // A missing cc7/cc11/keyswitch is not the same as null: it leaves the context unstated (refused).
+        cell.cc7 = k.contains("cc7") ? k["cc7"] : Json("unstated");
+        cell.cc11 = k.contains("cc11") ? k["cc11"] : Json("unstated");
+        cell.keyswitch = k.contains("keyswitch") ? k["keyswitch"] : Json("unstated");
         const auto pr = index.proof(cell, templ);
         (pr.status == "proven" ? proven : refused)++;
         JsonObject row;
@@ -672,7 +682,7 @@ CatalogInfo checkCatalog() {
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
         "args": {"type": "array", "minItems": 0, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "the candidate MIDI file (not with --keys)"},
         "parent": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the parent MIDI whose per-key minimum velocities are the old floor"},
-        "keys": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.audibility.keys/1 key cells (title, track, key, velocity): is there a passing receipt for exactly each key cell (owner decision 140)"},
+        "keys": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.audibility.keys/1 key cells (title, track, key, velocity and their context: mix_sha256, shift, gate_ticks, cc7, cc11, keyswitch): is there a passing receipt for exactly each key cell in that context (owner decision 140)"},
         "setup": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: mg.audibility.setup/1 (template, title, mix_sha256, lanes)"},
         "receipts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the receipt folder"},
         "cells": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the cell list of every new low velocity here"},

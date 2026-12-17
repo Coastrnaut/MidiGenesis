@@ -100,7 +100,9 @@ receipts.
   need REAPER.
 - **FR-004**: The measurement window runs from the attack to attack + max(gate, 0.4 s) (owner decision 138, option A,
   "Include the ringing tail"; rule version 2; version 1 used min(gate, 3 s)); the measurement gives the sample peak, the
-  pre-roll peak, full-scale sample count and EBU R128 momentary loudness (400 ms block, one frame every 100 ms).
+  pre-roll peak, full-scale sample count and EBU R128 momentary loudness (400 ms block, one frame every 100 ms; a 0.4 s
+  window has 4 frames). The pre-roll must be measured for at least 0.3 s (block minus hop) and be silent, so no frame
+  counts sound from before the attack, such as a neighbour's tail (Codex review).
 - **FR-005**: Verdict: `pass` only when peak > -60 dBFS, max momentary >= -55 LUFS and at least 3 frames > -60 LUFS,
   with no full-scale samples; `unavailable` for every case under Edge Cases; `fail` otherwise. Each reason is listed.
 - **FR-006**: The rule values are the decision 110 defaults and change only through a rule file; every receipt records
@@ -112,7 +114,11 @@ receipts.
   unknown fields, so later checks can add fields under a new schema version.
 - **FR-008**: `studio audibility check CANDIDATE --parent --setup --receipts [--cells]` reports every new low velocity,
   accepts only passing `wav` receipts of the exact cell with no contrary receipt, names a receipt on a different
-  template, and optionally writes the cell list.
+  template, and optionally writes the cell list. With `--keys` (owner decision 140) it answers per key cell (title,
+  track, written key, velocity) with its stated context (mix sha, trigger shift, gate ticks, CC7/CC11 at the attack,
+  keyswitch); a receipt proves a key cell only in exactly that context and only when it pins the probe binary sha, rule
+  version, kit sha, REAPER version and mix sha (Codex review: a key receipt never establishes another gate, shift, CC
+  state, articulation or mix).
 - **FR-010**: `studio audibility probe-cells PROBES --cells OUT` lists probe cells of existing notes (title, MIDI, setup,
   track, written key, onset tick, optional length in ticks, target velocities and an optional control velocity), any
   velocity 1..127, each keeping the note's gate and controller context; a wrong length or a missing note is refused.

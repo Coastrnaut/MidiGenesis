@@ -3,6 +3,7 @@
 // and MIDI inputs of cli.audibility (`write-wav`, `write-midi`).
 #include "mg_test_main.h"
 
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -167,6 +168,27 @@ au::Pcm tail(double dbfs, double gateS, double decayDbPerS, double seconds, int 
     return p;
 }
 
+// Sine parts {start s, dBFS, gate s, decay dB/s after the gate}, summed, stereo float; `seconds` long.
+au::Pcm parts(const std::vector<std::array<double, 4>>& ps, double seconds, int rate = 44100) {
+    au::Pcm p;
+    p.sampleRate = rate;
+    p.channels = 2;
+    p.bits = 32;
+    p.isFloat = true;
+    const auto n = static_cast<std::size_t>(seconds * rate);
+    p.samples.assign(2, std::vector<double>(n, 0.0));
+    for (const auto& q : ps)
+        for (std::size_t i = 0; i < n; ++i) {
+            const double t = static_cast<double>(i) / rate - q[0];
+            if (t < 0) continue;
+            const double db = t <= q[2] ? q[1] : q[1] - q[3] * (t - q[2]);
+            const double v = std::pow(10.0, db / 20.0) * std::sin(2 * 3.14159265358979323846 * 1000.0 * t);
+            p.samples[0][i] += v;
+            p.samples[1][i] += v;
+        }
+    return p;
+}
+
 int tailWindow() {
     const au::Rule r;
     AU_CHECK(r.windowMinS == 0.4 && au::windowFor(0.05, r) == 0.4 && au::windowFor(1.5, r) == 1.5);
@@ -183,6 +205,24 @@ int tailWindow() {
     const auto rec = au::makeReceipt(c, l, au::judge(c, l, r, {}), r, render, "wav", kD);
     AU_CHECK(rec.body["schema_version"].asInt() == 2 && rec.body["window"]["min_s"].asDouble() == 0.4 &&
              rec.body["window"]["rule"].asString() == "attack + max(gate, min_s)" && rec.body["rule"]["schema"].asString() == "mg.audibility.rule/2");
+    // Codex review: frame counting. A 0.4 s window has 4 momentary frames (block ends 0.1 .. 0.4 s after the attack);
+    // the blocks reach back 0.3 s before the attack, so the measured pre-roll must be silent and at least 0.3 s long.
+    AU_CHECK(l.momentaryLufs.size() == 4 && l.prerollS && std::fabs(*l.prerollS - 1.0) < 1e-9 && l.prerollPeakDbfs && *l.prerollPeakDbfs <= -60.0);
+    AU_CHECK(au::measure(p, 1.0, 1.0, r).momentaryLufs.size() == 10);
+    // Silent pre-roll and the note's own tail: pass (above). A neighbour's tail alone (the probed note renders nothing, a
+    // note started at 0.5 s rings through the window) is unavailable: the pre-roll is not silent.
+    const auto neighbour = parts({{0.5, -30.0, 0.05, 30.0}}, 2.0);
+    const auto nv = judgeWav(neighbour, c);
+    AU_CHECK(nv.verdict == "unavailable");
+    bool loudPreroll = false;
+    for (const auto& why : nv.reasons) loudPreroll = loudPreroll || why.find("pre-roll is not silent") != std::string::npos;
+    AU_CHECK(loudPreroll);
+    // The neighbour leaking into the probed note's window does not make an otherwise silent or audible note pass either.
+    AU_CHECK(judgeWav(parts({{0.5, -30.0, 0.05, 30.0}, {1.0, -30.0, 0.05, 30.0}}, 2.0), c).verdict == "unavailable");
+    // A pre-roll shorter than the block reaches back (attack 0.2 s into the file) is unavailable even when silent.
+    const auto early = parts({{0.2, -30.0, 0.05, 30.0}}, 1.2);
+    const auto ev = au::judge(c, au::measure(early, 0.2, 0.4, r), r, {});
+    AU_CHECK(ev.verdict == "unavailable" && ev.reasons.size() == 1 && ev.reasons[0].find("pre-roll shorter") != std::string::npos);
     // A version 1 rule file (window_cap_s) is refused, so old and new receipts never mix silently.
     AU_CHECK(!au::ruleFromJson(Json::parse(R"({"schema": "mg.audibility.rule/1", "window_cap_s": 3})").value()));
     return 0;
@@ -232,36 +272,89 @@ int newLowNotes() {
     return 0;
 }
 
-// Owner decision 140: a key cell (title, track, written key, velocity) is cleared by any passing receipt for exactly that
-// key cell on the template; another velocity, another template or a disagreeing receipt is refused.
+// Owner decision 140: a key cell (title, track, written key, velocity) is cleared by a passing receipt for exactly that
+// key cell on the template. Codex review: the receipt also has to match the cell's context (mix, trigger shift, gate
+// ticks, CC7/CC11 at the attack, keyswitch) and pin the binary, rule, kit, REAPER version and mix; negative controls below.
 int keyCells() {
     au::Rule r;
     const Json render = Json::parse(R"({"origin_s": 0, "attack_s": 1.0})").value();
-    auto body = [&](double gate, double dbfs) {
-        const au::Cell c = cellOf(gate, Json(0.0));
-        const auto l = au::measure(swell(dbfs, 0.0, gate, gate + 1.5), 1.0, au::windowFor(gate, r), r);
-        return au::makeReceipt(c, l, au::judge(c, l, r, {}), r, render, "wav", kD).body;
+    auto cellCtx = [](int cc11, int shift) {
+        Json j = cellJson(1.0, Json(0.0));
+        j["gate_ticks"] = 1908;
+        j["cc"]["cc11"] = cc11;
+        j["trigger"] = 47 + shift;
+        return au::cellFromJson(j).value();
     };
+    auto bodyOf = [&](const au::Cell& c, const au::Pcm& pcm, const std::string& bin = kD) {
+        const auto l = au::measure(pcm, 1.0, au::windowFor(c.gateS, r), r);
+        return au::makeReceipt(c, l, au::judge(c, l, r, {}), r, render, "wav", kD, bin).body;
+    };
+    const au::Cell base = cellCtx(100, 0);
+    const Json good = bodyOf(base, swell(-30.0, 0.0, 1.0, 2.5));
+    AU_CHECK(good["verdict"].asString() == "pass" && good["pins"]["probe_binary_sha256"].asString() == kD &&
+             good["pins"]["rule"].asString() == "mg.audibility.rule/2" && good["pins"]["kit_sha256"].asString() == kB &&
+             good["pins"]["reaper_version"].asString() == "7.22/win64" && good["pins"]["mix_sha256"].asString() == kC);
     au::KeyReceipts k;
-    k.add(body(1.0, -30.0));
+    k.add(good);
     AU_CHECK(k.size() == 1);
     const Json tpl = cellJson(1.0, Json(0.0))["template"];
-    const auto ok = k.proof({"006", "15 Organ", 47, 20}, tpl);
+    auto ask = [](int velocity) {
+        au::KeyCell q{"006", "15 Organ", 47, velocity};
+        q.mixSha = kC;
+        q.shift = 0;
+        q.gateTicks = 1908;
+        q.cc11 = Json(100);
+        return q;
+    };
+    const auto ok = k.proof(ask(20), tpl);
     AU_CHECK(ok.status == "proven" && ok.receipts == 1 && ok.reason.empty());
-    AU_CHECK(k.proof({"006", "15 Organ", 47, 21}, tpl).reason == "no receipt for this key cell");
-    AU_CHECK(k.proof({"006", "15 Organ", 48, 20}, Json()).status == "refused");
+    AU_CHECK(k.proof(ask(21), tpl).reason == "no receipt for this key cell");
+    AU_CHECK(k.proof({"006", "15 Organ", 47, 20}, tpl).reason.find("does not state its context") != std::string::npos);
     Json other = tpl;
     other["rpp_sha256"] = kC;
-    AU_CHECK(k.proof({"006", "15 Organ", 47, 20}, other).status == "refused");
-    AU_CHECK(k.proof({"006", "15 Organ", 47, 20}, Json()).status == "proven");
-    k.add(body(0.3, -75.0));  // the same key cell with another gate fails: the key cell is no longer proven
-    AU_CHECK(k.proof({"006", "15 Organ", 47, 20}, tpl).reason == "receipts disagree for this key cell");
-    // A key-cell probe (no tick) uses the first note on that track and key.
+    AU_CHECK(k.proof(ask(20), other).status == "refused");
+    AU_CHECK(k.proof(ask(20), Json()).status == "proven");
+    // Negative controls: expression muted (CC11 = 0), a changed shift, a stale mix sha, another gate.
+    auto q = ask(20);
+    q.cc11 = Json(0);
+    AU_CHECK(k.proof(q, tpl).reason == "receipt only for a different CC11 at the attack");
+    q = ask(20);
+    q.shift = 12;
+    AU_CHECK(k.proof(q, tpl).reason == "receipt only for a different trigger shift");
+    q = ask(20);
+    q.mixSha = kA;
+    AU_CHECK(k.proof(q, tpl).reason == "receipt only for a different mix");
+    q = ask(20);
+    q.gateTicks = 120;
+    AU_CHECK(k.proof(q, tpl).reason == "receipt only for a different gate");
+    // A receipt actually rendered with expression muted renders nothing: refused in that context.
+    au::KeyReceipts muted;
+    muted.add(bodyOf(cellCtx(0, 0), swell(-300.0, 0.0, 1.0, 2.5)));
+    q = ask(20);
+    q.cc11 = Json(0);
+    AU_CHECK(muted.proof(q, tpl).reason == "no passing receipt (unavailable)");
+    // A neighbouring note's tail alone (the probed note silent) is refused.
+    au::KeyReceipts leak;
+    leak.add(bodyOf(base, parts({{0.5, -30.0, 0.05, 30.0}}, 2.5)));
+    AU_CHECK(leak.proof(ask(20), tpl).reason == "no passing receipt (unavailable)");
+    // A receipt that does not pin the probe binary never proves a key.
+    au::KeyReceipts unpinned;
+    unpinned.add(bodyOf(base, swell(-30.0, 0.0, 1.0, 2.5), ""));
+    AU_CHECK(unpinned.proof(ask(20), tpl).reason.find("no receipt pins") == 0);
+    // Contradictory repeats: repeat renders more than 1 dB apart, or a second receipt of the same cell that fails.
+    au::KeyReceipts spread;
+    Json rep = good;
+    rep["repeat"] = Json::parse(R"({"n": 2, "peak_spread_db": 3.0, "momentary_max_spread_db": 3.0})").value();
+    spread.add(rep);
+    AU_CHECK(spread.proof(ask(20), tpl).reason == "no passing receipt (repeat renders more than 1 dB apart)");
+    k.add(bodyOf(base, swell(-75.0, 0.0, 1.0, 2.5)));
+    AU_CHECK(k.proof(ask(20), tpl).reason == "receipts disagree for this key cell");
+    // A key-cell probe (no tick) uses the first note on that track and key, and records its gate in ticks.
     const Json setup = Json::parse(R"({"schema": "mg.audibility.setup/1", "template": {"rpp_sha256": ")" + kA +
                                    R"(", "fx_state_sha256": ")" + kB + R"(", "reaper_version": "7.22/win64"}, "title": "006", "mix_sha256": ")" + kC +
                                    R"(", "lanes": {"15 Organ": {"shift": 0}}})").value();
     const auto probes = au::probeCells(organMidi(40, 80), setup, "15 Organ", 55, std::nullopt, std::nullopt, {5});
-    AU_CHECK(probes && probes.value().size() == 1 && probes.value()[0].key == 55);
+    AU_CHECK(probes && probes.value().size() == 1 && probes.value()[0].key == 55 && probes.value()[0].json["gate_ticks"].asInt() == 480);
     return 0;
 }
 

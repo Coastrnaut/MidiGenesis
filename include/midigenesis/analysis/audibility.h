@@ -81,8 +81,15 @@ struct Levels {
     std::int64_t railSamples = 0;
     double renderedAfterAttackS = 0;        // how much audio exists after the attack
     bool loudnessKnown = true;              // false for recorded evidence without momentary frames
+    std::optional<double> prerollS;         // measured audio before the attack (nullopt for recorded evidence)
 };
 // Measures `pcm` with the attack at `attackOffsetS` seconds into the file; the window is attack .. attack + windowS.
+// Momentary frames: one 0.4 s block (blockS) ending at attack + k * hopS for k = 1 .. floor(windowS / hopS), so a 0.4 s
+// window has 4 frames (block ends 0.1, 0.2, 0.3, 0.4 s after the attack). The first three blocks reach back before the
+// attack; judge() therefore needs at least blockS - hopS of measured pre-roll at or below prerollMaxDbfs, so a frame can
+// count only sound that starts at the attack (a neighbour's tail ringing into the window makes the pre-roll loud and the
+// cell unavailable). The render holds the probed note alone (tools/daw/audibility_probe.lua), so nothing else can start
+// inside the window.
 Levels measure(const Pcm& pcm, double attackOffsetS, double windowS, const Rule& rule);
 
 struct Verdict {
@@ -100,8 +107,10 @@ struct Receipt {
     Json body;
     std::string contentSha;
 };
+// `binarySha`: sha256 of the measuring binary (the probe's analysis program); recorded in the receipt's pins with the rule
+// version, kit (FX state) sha, project sha, REAPER version and mix sha. A receipt without a binary sha never proves a key.
 Receipt makeReceipt(const Cell& cell, const Levels& levels, const Verdict& v, const Rule& rule, const Json& render,
-                    const std::string& measuredFrom, const std::string& wavSha);
+                    const std::string& measuredFrom, const std::string& wavSha, const std::string& binarySha = "");
 
 // Candidate check: every note whose velocity is below the parent's minimum on the same track and written key (or on a
 // key the parent never plays) is a new low velocity and becomes a cell under `setup`.
@@ -132,11 +141,18 @@ std::optional<Json> validReceipt(const std::vector<std::uint8_t>& bytes, const s
 // Owner decision 140: a note moved onto a key or range the kit may not sound needs a receipt. A key cell is (title,
 // track, written key, velocity); any receipt for exactly that key cell counts, under the same pass rule as `check`:
 // proven needs at least one passing receipt measured from a WAV and no other verdict for that key cell on the template.
+// Scope (Codex review of MG-3608): a receipt proves only the context it was rendered in, so the asked-for key cell also
+// states that context and proof() refuses on any difference: mix sha, trigger shift, gate in ticks, CC7 and CC11 at the
+// attack (null = no controller event before the attack) and the keyswitch (articulation; null = none).
 struct KeyCell {
     std::string title;
     std::string track;
     int key = 0;
     int velocity = 0;
+    std::string mixSha;                     // required
+    std::optional<int> shift;               // required
+    std::optional<std::int64_t> gateTicks;  // required
+    Json cc7, cc11, keyswitch;              // null or 0..127
 };
 struct KeyProof {
     std::string status;  // proven | refused
@@ -146,6 +162,9 @@ struct KeyProof {
 class KeyReceipts {
 public:
     void add(const Json& receiptBody);
+    // Refused unless: the cell states its whole context; a receipt of this key cell exists on the template, pins the
+    // binary, rule version, kit, REAPER version and mix, and matches every context field; at least one such receipt passes
+    // from a WAV; none of them has another verdict or repeat renders more than 1 dB apart.
     // templ: the setup's {"rpp_sha256", "fx_state_sha256", "reaper_version"}; null Json = any template.
     KeyProof proof(const KeyCell& cell, const Json& templ) const;
     std::size_t size() const { return count_; }
