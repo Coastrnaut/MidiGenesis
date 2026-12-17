@@ -180,6 +180,10 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_batch_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
     set_tests_properties(cli.chart_score_batch PROPERTIES TIMEOUT 900)  # exit status decides
+    # MG-3641 witness margins at their exact limits (inclusive, exclusive and count boundaries); synthetic inputs.
+    add_test(NAME core.experiment_witness
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/witness_test.py")
+    set_tests_properties(core.experiment_witness PROPERTIES TIMEOUT 120)  # exit status decides
     # MG-3641 (lead scope, owner decision 175): morph.py --batch-score and --emit-edits; 900 s local cap, 90 s over MCP.
     add_test(NAME cli.morph_score_batch
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/morph_score_batch_test.py"
@@ -203,7 +207,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
     set_tests_properties(core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
-        cli.chart_accept cli.chart_score_batch cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
+        cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 add_test(NAME cli.chart_write

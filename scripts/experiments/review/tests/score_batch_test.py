@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, v = accept_batch(tmp/"b.json", "--keymap", str(tmp/"k.json"))
     assert rc == 0 and v["schema"] == "mg.accept.batch/1" and v["scorer_starts"] == 1 and v["probe_starts"] == 0, v
     assert [r["id"] for r in v["candidates"]] == list(cands) and v["mode"] == "score-all"
-    assert v["rules_stamp"] == accept.RULES_STAMP and v["lead_track"] == "13 Clavinet", (v["rules_stamp"], v["lead_track"])
+    assert v["rules_stamp"] == accept.RULES_STAMP + "+E1" and v["lead_track"] == "13 Clavinet", (v["rules_stamp"], v["lead_track"])
     for r in v["candidates"]:
         assert r["status"] == "scored", r
         assert sorted(r["guards"]) == GUARDS and set(r["scores"]) == {"chart", "midi"}
@@ -127,6 +127,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert rec["scores"] == one["scores"]["final"], row["id"]
         # Decision 146: the batch's strict verdict and causes are accept.py's for the same contract, exactly.
         strict = dict(verdict=one["verdict"], causes=one["causes"], rules_stamp=one["rules_stamp"], category=one["category"],
+                      witness=one["witness"],
                       e1_flags=one["e1"]["flags"], e1_registration=one["e1"]["registration"]["status"])
         assert canon(rec["strict"]) == canon(strict), (row["id"], rec["strict"], strict)
         print("score_batch_test: strict parity %s: %s %s" % (row["id"], one["verdict"], [x[:40] for x in one["causes"]]))
@@ -139,6 +140,28 @@ with tempfile.TemporaryDirectory() as tmp:
     flat = next(r for r in v["candidates"] if r["id"] == "flat")
     assert any(x.startswith("e1_entropy_drop") for x in flat["strict"]["causes"]), flat["strict"]
     assert any("(RG7)" in x for x in up["strict"]["causes"]), up["strict"]
+    # Witness fields (eng-r7-p2): margins with their boundary, five-state guard status, binding guards, a stable id.
+    byid = {r["id"]: r["strict"]["witness"] for r in v["candidates"]}
+    assert all(len(w["id"]) == 64 and w["parent"]["parent_is_O"] for w in byid.values())
+    assert len({w["id"] for w in byid.values()}) == len(byid)
+    assert byid["flat"]["guard_status"]["E1"] == "failed" and "E1" in byid["flat"]["binding_guards"], byid["flat"]["binding_guards"]
+    assert byid["bassup"]["guard_status"]["RG7"] == "failed" and any(
+        not x["passes"] for x in byid["bassup"]["margins"]["RG7"] if x["lane"].startswith("08"))
+    g0 = byid["same"]["margins"]["gain"][0]   # delta 0 against the 1e-9 floor: exclusive, a fail, slack -1e-9
+    assert g0["boundary"] == "exclusive" and not g0["passes"] and g0["slack"] < 0 and byid["same"]["guard_status"]["gain"] == "failed"
+    assert byid["same"]["margins"]["E1"][0]["boundary"] == "inclusive" and byid["same"]["margins"]["E1"][0]["slack"] == 0.2
+    # Decision 184: a step.json registered before E1_SINCE no longer grandfathers; the batch verdict inherits it.
+    sub = tmp/"reg"
+    sub.mkdir()
+    for part in ("source", "midi"):
+        shutil.copy(tmp/cands["flat"][part]["path"], sub/Path(cands["flat"][part]["path"]).name)
+    (sub/"step.json").write_text(json.dumps(dict(step="flat", midi_sha256=cands["flat"]["midi"]["sha256"],
+                                                 utc="2026-12-01T00:00:00Z")), encoding="utf-8")
+    moved = {k: dict(x, path="reg/" + x["path"]) for k, x in cands["flat"].items()}
+    (tmp/"r184.json").write_text(json.dumps(dict(batch, candidates=[dict(id="flat", **moved)])), encoding="utf-8")
+    rc, r184 = accept_batch(tmp/"r184.json")
+    s184 = r184["candidates"][0]["strict"]
+    assert s184["e1_registration"] == "new" and any(x.startswith("e1_entropy_drop") for x in s184["causes"]), s184
     print("score_batch_test: AC-2 identical on %d candidates" % len(report["candidates"]))
 
     # A stale candidate hash is that candidate's error only; a stale O stops the batch.

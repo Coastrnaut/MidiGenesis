@@ -196,7 +196,8 @@ exports and scores equal the full review's for the same settings; the emitted fi
   candidate is not scored (status `refused`, scorer parts null); without it every valid candidate is scored.
 - **FR-008**: Each batch record MUST carry `scores` (`{chart, midi}` from `suggest`), `v1_terms` (`{chart, midi}`, the
   known terms), `chart_v2` (from `analysis`) and `e1` copied from the scorer report without recomputation.
-- **FR-009**: The batch MUST NOT change any single-candidate command's output, verdict or exit code, and MUST NOT write
+- **FR-009**: The batch MUST NOT change any single-candidate command's verdict, causes or exit code; single outputs gain only
+  the additive report-only fields FR-020 and FR-022 name (category, witness, RG7 cand_min/cand_max). It MUST NOT write
   any file but its own report; hashing and canonical JSON in the script go through the existing review helpers
   (mg_evidence review-serve).
 - **FR-010**: The scoring stays in the Qt-free scorer program; guards keep their single implementation in the review
@@ -230,6 +231,25 @@ exports and scores equal the full review's for the same settings; the emitted fi
 - **FR-020** (decision 181): Every pinned batch row and every single verdict MUST carry `category`: "171-add-remove"
   when any lane's note count differs from the parent (O in a batch; accept.py's decision-171 lane count comparison),
   else "171-none". The category never changes a verdict.
+- **FR-021** (MG-3647 on the batch path): `morph.py --batch-score` MUST return the same `coverage` {summary, receipt}
+  as the full path, with one record per setting built from chart-morph's own event changes (no extra start); a setting
+  that failed to apply is a `refused` record with its reason.
+- **FR-022** (joint witness, eng-r6-c3 #20-#39 as amended by eng-r7-p2): every verdict, and so every batch row's
+  `strict`, MUST carry `witness` {id, candidate, parent (with parent_is_O), original, reader_sha256, rules_stamp,
+  rule_hashes, margins, guard_status, binding_guards, binding_kind, normalised_slack, binding_tolerance,
+  first_unresolved_guard, category, category_basis}. Each margin is {observed, limit, comparator, boundary, slack,
+  unit, at_bound, passes, status}; exclusive slack keeps full precision and at_bound is never reported beside passes
+  there; the E1 comparator follows the rule (with E1_RULE tolerance: the unrounded delta against -max_drop minus the
+  tolerance); cause texts print full-precision shares and ratios: boundary inclusive (E1, RG7 low/high/median, HD1, held_ratio, length), exclusive
+  (pcset30, gain, goal), count (bass_line, legato, silent: no slack, never binding) or exact (terms); slack > 0 is inside
+  the pass region and zero slack is marked `at_bound`; `passes` is the guard's own result. guard_status has five
+  states (proven, failed, pending, heuristic, missing). The witness id is the fingerprint of the pins and every
+  comparator and limit. RG7 rows gain cand_min and cand_max (report only). The witness never changes a verdict.
+- **FR-023**: the decision-181 category MUST come from `review_evidence.category_181_record` (MG-3644's single
+  definition, gross added and removed notes by event pairing, so a mixed add/remove step is never "171-none"), with
+  `category_added` and `category_removed` beside it;
+  E1 grandfathering follows decision 184 (the eight credited steps only) through the shared verdict code; the batch
+  header `rules_stamp` is the rows' strict stamp when they agree.
 - **FR-019**: `morph.py --deep` (local CLI only) MUST allow up to 200 settings and default the budget to 300 s,
   matching experiment.py's deep budget (4 x 50; the strength grid is finer, so the settings differ from a normal run's), `requested`
   reports 200 and `--emit-edits` writes up to 200 items. It is refused with `--edits` and on the MCP path.
@@ -249,8 +269,9 @@ exports and scores equal the full review's for the same settings; the emitted fi
 - **SC-002**: On dev fixture candidates, every batch part equals the single-candidate output byte for byte (apart from
   `elapsed_seconds`) in 100% of compared parts.
 - **SC-003**: A planted register-breaking candidate is refused by RG7 in guard-first mode and is not scored.
-- **SC-004**: The test log records the wall time for 50 dev candidates; the batch takes less time than 50 single scorer
-  runs, projected from 5 single runs timed in the same test (50 times their mean).
+- **SC-004**: The test log records the wall time for 50 dev candidates with their strict verdicts (decision 146); the batch
+  takes less time than 50 single accept.py runs, projected from 3 single runs timed in the same test (50 times their
+  mean). The single scorer time is printed beside it.
 - **SC-005**: Existing acceptance and scorer tests still pass unchanged.
 - **SC-006**: Morph50 on the dev fixture with `--batch-score` scores 50 of 50 settings from one scorer start, with the
   same MIDI sha256 and scores (within 1e-12) as the full review, and the emitted file expands to 50 experiment choices.

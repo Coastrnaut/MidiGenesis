@@ -166,7 +166,7 @@ def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lea
                 *(("--credit",credit) if credit is not None else ()),binary=True)
     mids=work/"mids"
     mids.mkdir()
-    cands,failed=[],{}
+    cands,failed,proposals=[],{},{}
     for i,edit in enumerate(edits,1):
         request=work/"request.json"
         request.write_text(json.dumps({**part["request"],**edit},allow_nan=False),encoding="utf-8")
@@ -177,6 +177,7 @@ def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lea
             cr.require(proposal["base_sha256"]==part["request"]["source_sha256"]
                        and proposal["source_sha256"]==cr.digest(data),"proposal hash mismatch")
             cands.append(dict(id="s%02d"%i,source=dict(path=str(out),sha256=cr.digest(data))))
+            proposals[i]=proposal
         except ValueError as exc:
             failed[i]=str(exc)
     baseline,rows=None,{}
@@ -210,6 +211,9 @@ def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lea
             d["reason"]=row["reason"]
         decisions.append(d)
     scored=[d for d in decisions if d["chart"] is not None]
+    # MG-3647 coverage inputs per scored setting: (actual, scored, accepted). A screen accepts nothing.
+    coverage={d["index"]:(cov.actual(dict(evidence=[evidence_of(part,proposals[d["index"]])]),lead),True,False)
+              for d in scored}
     for control in trace:
         if control["index"] is not None:
             d=decisions[control["index"]-1]
@@ -223,7 +227,22 @@ def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lea
                 baseline=baseline,source_sha256=sha256.lower(),recommendation=None,timed_out=False,
                 decision="batch screen: confirm a shortlisted setting with the full review before keeping it",
                 elapsed_seconds=round(time.monotonic()-start,4),**emit(emit_edits,edits,[d["index"] for d in scored],count),
-                **(charts.summary() if charts is not None else {}))
+                **(charts.summary() if charts is not None else {}),_coverage=coverage)
+
+
+def evidence_of(part, proposal):
+    """The evidence block coverage.actual reads, from chart-morph's own event_changes (no extra extract): changed
+    fields per index against the extracted notes, ids as the full review names them."""
+    notes=part["request"]["notes"]
+    keys=("start","duration","pitch","velocity")
+    after={}
+    for change in proposal.get("event_changes",[]):
+        after.setdefault(change["index"],{k:notes[change["index"]-1][k] for k in keys}).update({k:change[k] for k in keys if k in change})
+    # before/after let coverage.replaced take a changed note out of the added and removed lists, as the full review does.
+    events=[dict(index=i,id=ev.event_id(part,i),changed_fields=f,before={k:notes[i-1][k] for k in keys},after=a)
+            for i,a in sorted(after.items()) for f in [[k for k in keys if a[k]!=notes[i-1][k]]] if f]
+    return dict(lane=part["request"]["lane"],section=part["request"]["section"],events=events,
+                added=proposal.get("added",[]),removed=proposal.get("removed",[]),omissions=[])
 
 
 def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both", seconds=30,
@@ -433,7 +452,13 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             return covered(dict(requested=count,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
                         catalogue=audit,pinned=trace,primary_complete=True,attribution_complete=True,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None),untested())
         if batch_score:
-            return batch_morph(runner,base,part,edits,knobs,trace,audit,raw,sha256,lead,credit,start,emit_edits,charts,count)
+            result=batch_morph(runner,base,part,edits,knobs,trace,audit,raw,sha256,lead,credit,start,emit_edits,charts,count)
+            # MG-3647 coverage on the batch path too: one record per setting from chart-morph's event changes.
+            done=result.pop("_coverage")
+            return covered(result,[cov.record("setting-%d"%i,asked[i-1],*done[i]) if i in done else
+                                   cov.record("setting-%d"%i,asked[i-1],outcome="refused",
+                                              reason=result["decisions"][i-1]["reason"] or "not scored")
+                                   for i in range(1,len(edits)+1)]+untested())
         path = work/"settings.json"
         path.write_text(json.dumps(edits,separators=(",",":")),encoding="utf-8")
         args = SimpleNamespace(source=src,sha256=sha256,edits=path,bin_dir=folder,plan=plan,

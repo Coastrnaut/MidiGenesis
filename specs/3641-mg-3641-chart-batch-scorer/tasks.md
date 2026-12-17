@@ -59,11 +59,14 @@
 - [x] T022 [US2] Decision 146: merge proto/1217 (MG-3640), split accept() into verdict(), give each batch candidate `strict` from verdict() and add the parity assertions to scripts/experiments/review/tests/score_batch_test.py
 - [x] T023 [US5] Add `--deep` (200 settings, 300 s) to scripts/experiments/review/morph.py and its test in scripts/experiments/review/tests/morph_score_batch_test.py
 - [x] T024 [US2] Decision 181: `category` from the lane counts in scripts/experiments/review/accept.py (verdict and batch rows) with a planted removed-note candidate in scripts/experiments/review/tests/score_batch_test.py
+- [x] T025 [US5] Coverage receipt on the morph batch path from chart-morph event changes (scripts/experiments/review/morph.py) and its check against the full review in scripts/experiments/review/tests/morph_score_batch_test.py
+- [x] T026 [US2] Witness fields with boundary conventions in scripts/experiments/review/accept.py (verdict and batch rows), RG7 cand_min/cand_max in review_evidence.py, boundary tests in scripts/experiments/review/tests/witness_test.py registered as core.experiment_witness
+- [x] T027 [US2] Category from review_evidence.category_181, decision-184 check and header stamp in scripts/experiments/review/accept.py and scripts/experiments/review/tests/score_batch_test.py
 - [x] T018 [US5] Write scripts/experiments/review/tests/morph_score_batch_test.py and register `cli.morph_score_batch` in tests/cli/CMakeLists.txt
 
 ## Phase 8: Polish
 
-- [ ] T013 Build Release and run `cli.chart_score_batch`, `cli.chart_accept`, the CLI suite and `ctest --preset agent-ninja-product` (tests/ changed); record the timing line in the spec folder notes of the report
+- [x] T013 Build Release and run `cli.chart_score_batch`, `cli.chart_accept`, the CLI suite and `ctest --preset agent-ninja-product` (tests/ changed); record the timing line in the spec folder notes of the report
 - [x] T014 Update the accept.py docstring and the review tests' entry-point baseline if the module surface changed (scripts/experiments/review/tests/entry_points.expected.json)
 
 ## Dependencies
@@ -79,3 +82,9 @@ US2-US4 extend the same test file and the same script, so they run in sequence a
 ## Implementation Strategy
 
 MVP is US1 (one scorer start, all parts present). US2 proves identity, US3 adds screening, US4 records timing.
+
+## Phase 9: Convergence
+
+- [x] T028 Reword FR-009 in spec.md so additive report-only fields (category, witness, RG7 cand_min/cand_max) are allowed while verdicts, causes and exit codes stay unchanged per FR-009 (contradicts)
+- [x] T029 Restate SC-004 in spec.md: the 50-candidate batch with strict verdicts is timed against single accept.py runs, as scripts/experiments/review/tests/score_batch_test.py does, per SC-004 (contradicts)
+- [x] T030 Document `witness` and batch-path `coverage` in contracts/score-batch.md and data-model.md per FR-021/FR-022 (partial)
