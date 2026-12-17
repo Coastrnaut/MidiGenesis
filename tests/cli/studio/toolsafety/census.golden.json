@@ -1752,7 +1752,7 @@
    "roles": [
     "melody_specialist"
    ],
-   "schema_sha256": "49857fff4553a91d07ae8a9239bc50499c1798ad06e3eab61b9c04b61493b102",
+   "schema_sha256": "f55e04f6b4aab93d38a9588b4bf0ba35195cf39939eaf01c61be4637937bcf07",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,

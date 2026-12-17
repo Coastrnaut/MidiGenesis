@@ -12,7 +12,7 @@ Counts are reported per kind and never summed.
 |---|---|---|
 | Tool contracts | 96 | `tools/list` |
 | Distinct operations (tool contracts minus variants) | 91 | `tools/list` |
-| Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
+| Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 293 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
 | Arrangement templates (aliases not counted) | 108 | `arrangement.templates` |
@@ -22,7 +22,7 @@ Counts are reported per kind and never summed.
 - Variants: 5 (same output schema, capabilities and class as another tool, with a strict subset of its inputs; counted as tool
   contracts, excluded from distinct operations, never counted toward the target).
 - Round-2 target: at least 100 callable operations or independently parameterized registered
-  strategies with discoverability. Counted kind: generator_strategies = 292 (distinct ids). Met: yes.
+  strategies with discoverability. Counted kind: generator_strategies = 293 (distinct ids). Met: yes.
 
 ## Variants
 
