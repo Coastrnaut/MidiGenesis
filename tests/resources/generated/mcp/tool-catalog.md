@@ -48,7 +48,7 @@ Counts are reported per kind and never summed.
 | `candidate.create` | Create a candidate from a transaction | candidate_write | candidate.write, score.read | project_id, session_id, transaction | from_candidate_id |
 | `candidate.discard` | Discard a candidate | candidate_write | candidate.write | candidate_id, session_id | - |
 | `candidate.list` | List session candidates | read_only | workspace.session | session_id | - |
-| `chart.analyze` | Analyze MG Chart text | read_only | mgl.read | dialect, source, weights | lead_lane, loop_bars, references |
+| `chart.analyze` | Analyze MG Chart text | read_only | mgl.read | dialect, source, weights | lead_lane, loop_bars, original, references |
 | `chart.check` | Check MG Chart text | read_only | mgl.read | dialect, source | kit_revision, lanes, version |
 | `chart.export_midi` | Export MG Chart text as MIDI | read_only | mgl.read | dialect, source | credit |
 | `chart.extract` | Extract one performance from a chart | read_only | mgl.read | dialect, section, source | boundary_policy, lane, source_sha256, track |
