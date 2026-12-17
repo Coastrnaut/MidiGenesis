@@ -985,3 +985,8 @@ judging wait for the owner's go (decision 162).
 strict steps. Decision 136 stands and the 8 count, but every paper mention labels them "lead/hook replaced". Research
 reads this as: the 8 show the edited songs reach the CHART threshold with a new lead line, not that the original song
 was improved; the paper's tables carry the label in the row, not only in a footnote.
+
+**R8 started (owner: "go ahead with R8", 2026-12-17).** Amendment 1 (written before the draw: eligibility, budget of
+40 scored candidates or 30 minutes per title per route, MECH search procedure, guards) and the seeded draw of 30 titles
+from 167 eligible are in r8-amendment-1.md and r8-draw.txt (e097dfe63). MUSIC route briefed to Music (no R8 render or
+result shared with the owner before blind judging); MECH route run by research on the scorer copy after R7 finishes.
