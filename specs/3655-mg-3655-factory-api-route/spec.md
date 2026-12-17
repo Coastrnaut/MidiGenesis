@@ -187,7 +187,7 @@ API records with the same arm label: accepted.
 
 ## Assumptions
 
-- The studio's existing Claude API connection (StudioAiConnection, the provider factory and its spend safety) is the
+- The studio's existing Claude API connection (its provider chain and spend safety) is the
   provider; the route adds the per-song consent, the journal reservation, the call record, the pin and the stop.
 - The studio's Claude API connection uses one stored key; its label is the credential's name (`studio`). A chain built
   with a key ring (the `studio` CLI host) is refused rather than pinned, until MG-3656 needs a factory arm over a ring.
