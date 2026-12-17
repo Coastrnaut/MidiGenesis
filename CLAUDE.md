@@ -77,7 +77,11 @@ Engineering plans, round folders, release, security, research register and repor
   `--bare`; refuse to start when any API-key variable is set, and log the auth mode; never read, copy or log Claude Code's
   stored credentials or other secrets. A usage guard pauses at the configured 5-hour limit and stops at 79% of the week.
   Each call records the CLI version and flags. The person consents before the first call and sees the outbound content
-  and usage before each send. There is no silent fallback or switch to the API or another provider, and the API and
+  and usage before each send. Owner amendment 2026-12-17 (decision 201, "Approve the plan once"; confirmed in the lead
+  session, "Yes, add it"): for a factory batch the person may instead approve the exact recorded plan once (every cell's
+  brief and prompt hash, the arm, N and the caps); the approval is recorded, any send whose bytes differ from an approved
+  cell is refused, each song records its outbound content and usage, and the usage guard, consent before the first call,
+  no silent fallback or switch and no automatic resend still hold. There is no silent fallback or switch to the API or another provider, and the API and
   offline paths are unchanged. In experiments, CLI cells stay a separate arm.
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
 - Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
