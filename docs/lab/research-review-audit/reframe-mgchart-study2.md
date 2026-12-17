@@ -1235,3 +1235,9 @@ Research's earlier counts are scored on reply.txt first replies, so they are una
 
 **Refinement (lead, via PM, 2026-12-17).** The 400 were built by the harness's own Python builder (funk/tools/build_song.py). It was later ported to C++ by MG-3571 and checked against the delivered songs by MG-3572. No MidiGenesis binary ran at generation time. The paper's wording should say: "built by the harness builder at generation time; the product port (MG-3571) was checked against the delivered songs (MG-3572)". Before citing MG-3572's agreement, research should verify its scope.
 Owner decisions 197 (2 extra build agents for the factory until Sat 06:00) and 198 (real CLI test calls on the subscription under the 12-13 guards; real API test calls capped at 5 USD) were given in the PM session.
+
+**R8 assessment and the strict-candidate count (2026-12-17).** Research's round 8 assessment is final: steer-dialogue/research-r8-assessment.md.
+
+Counted under the verdict of record (ledger/verdicts.tsv, not the steps.tsv pre-flags), there are 85 strict candidates, of which 78 fail E1: all 8 grandfathered, plus 70 across 45 titles. 075-s003 was unflagged at registration only because lane 27 lacks gates-1 calibration; its MG-3608 receipt passes it at accept.
+
+Rule: every paper count of strict candidates comes from verdicts.tsv.
