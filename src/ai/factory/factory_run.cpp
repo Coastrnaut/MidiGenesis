@@ -147,7 +147,7 @@ Outcome classify(const StructuredResponse& r, int cell) {
 }
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
-                     int pilot, const std::string& purpose) {
+                     int pilot, const std::string& purpose, const std::string& poolSchema) {
     static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
     if (!kPurposes.count(purpose))
         return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
@@ -163,7 +163,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
                                        {"brief_sha256", Json(sha256Hex(c.brief))}, {"request_sha256", Json(sha256Hex(t.value()))}}));
     }
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
-                        {"pool_sha256", Json(poolSha256)}, {"cells", Json(rows)}, {"pilot", Json(pilot)},
+                        {"pool_sha256", Json(poolSha256)}, {"pool_schema", Json(poolSchema)}, {"cells", Json(rows)}, {"pilot", Json(pilot)},
                         {"purpose", Json(purpose)}});
     for (const auto& part : fs::absolute(runDir)) {  // owner decision 208: the app writes nothing into MidiGenesis-out
         std::string name = part.generic_string();
@@ -293,7 +293,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (opt.capCells && *opt.capCells < 1) return R::fail("factory.cap", "--cap-cells is at least 1");
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
-    auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose);
+    auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema);
     if (!pin.ok()) return R(pin.error());
     std::map<int, std::string> texts;  // FR-018: the frozen bytes, checked against the pin
     for (const auto& row : pin.value()["cells"].asArray()) {

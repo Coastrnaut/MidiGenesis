@@ -164,8 +164,12 @@ print the exact bytes of cell 1.
 - **FR-002**: The factory arm (`mg.factory.arm/1`) holds the route (`cli`, `api`, `mock`), the prompt sheet (`create-v1`
   today: MG-3589's built-in Create request; MG-3654 adds others), model, effort, max output tokens, the five-hour pause
   limit (1..95, default 95) and, for the CLI, the CLI version. The label is the sha256 of these fields. The pool
-  (`mg.factory.pool/1`) holds cells: number (1..9999, unique), title (unique), brief (the Create sentence, 1..4000
-  characters), seed.
+  (`mg.factory.cells/1`; lead decision: renamed from mg.factory.pool/1, which is MG-3653's brief pool) holds cells:
+  number (1..9999, unique), title (unique), brief (the Create sentence, 1..4000 characters), seed. The commands also
+  read an MG-3653 brief pool (`mg.factory.pool/1`, after its own check): each brief becomes a cell (number, title,
+  seed, and as the Create sentence "Create a song from this brief." plus MG-3654's brief block); `run.json` pins the
+  file's sha256 (`pool_sha256`) and schema (`pool_schema`). Any other schema is refused (`factory.pool_schema`); a
+  shape is never guessed.
 - **FR-003**: `midigenesis factory run --arm ARM.json --pool POOL.json --run DIR [--jobs N] [--cap-cells N] [--dry-run]`
   plans the run if it is new (FR-001) and then runs each cell that has no attempt yet, in number order, at most N (1..16,
   default 8; owner decision 200 parity, MG-3668 owns the concurrency proof) at a time. A run whose pinned label, pool or settings differ from the given ones is refused
@@ -230,7 +234,7 @@ print the exact bytes of cell 1.
 ### Key Entities
 
 - **Factory arm** (`mg.factory.arm/1`) and its label.
-- **Pool** (`mg.factory.pool/1`) of cells.
+- **Pool** (`mg.factory.cells/1`, or an MG-3653 `mg.factory.pool/1` read as cells).
 - **Run folder**: `run.json` (pin), `status.json`, `usage.json`, `consent.json`, `PAUSE`, `STOP`, `cells/NNN/attempt-K/`
   (`record.json` `mg.factory.attempt/1`, `reply.txt`, `stream.jsonl`, `joined.txt`).
 

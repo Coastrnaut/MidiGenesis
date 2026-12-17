@@ -26,7 +26,8 @@
 namespace mg::ai::factory {
 
 inline constexpr const char* kArmSchema = "mg.factory.arm/1";
-inline constexpr const char* kPoolSchema = "mg.factory.pool/1";
+// The batch runner's own cell list (lead decision: renamed from mg.factory.pool/1, which is MG-3653's brief pool).
+inline constexpr const char* kCellsSchema = "mg.factory.cells/1";
 inline constexpr const char* kMockSchema = "mg.factory.mock/1";
 inline constexpr const char* kRunSchema = "mg.factory.run/1";
 inline constexpr std::int64_t kHeartbeatSeconds = 30;   // MG-3669: the runner refreshes runner.lock and status.tsv
@@ -68,7 +69,8 @@ struct Cell {
 // Errors: factory.arm (and io.*). The mock file is read and hashed when route is mock.
 Result<Arm> readArm(const std::filesystem::path& file);
 Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir);
-// Errors: factory.pool.
+// Errors: factory.pool (a bad cell list), factory.pool_schema (any schema other than mg.factory.cells/1; an MG-3653
+// brief pool is converted by the factory commands before this, never guessed here).
 Result<std::vector<Cell>> parsePool(const Json& j);
 Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::string* sha256Out = nullptr);
 
@@ -131,6 +133,7 @@ struct RunOptions {
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
     int pilot = 0;                        // plan: the first N cells are the pilot
+    std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
     std::string purpose = "dev";          // plan: study | pilot | smoke | dev | conformance (pinned; §3 study.purpose)
     std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
     std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
@@ -157,7 +160,8 @@ struct RunResult {
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, io.*.
 // pilot: the first N cells are the pilot (0 = none); the rest wait for factory release (FR-017).
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
-                     const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev");
+                     const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
+                     const std::string& poolSchema = kCellsSchema);
 // Records the release of a pilot run (release.json: author, time). Errors: factory.run, factory.release.
 Status releaseRun(const std::filesystem::path& runDir, const std::string& author, std::int64_t now);
 // Runs (plan first). Refusals (Error): factory.mixed, consent.required, factory.rerun, factory.jobs.

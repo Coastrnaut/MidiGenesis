@@ -4,7 +4,8 @@
   `max_tokens` (1..128000, default 8192); `pause_limit` (1..95, default 95); `cli_version` (cli); `mock` (path of a
   `mg.factory.mock/1` file, mock only). Label = sha256 of the canonical arm without `mock` path text but with the mock
   file's sha256.
-- **Pool** `mg.factory.pool/1`: `cells` [{`number` 1..9999 unique, `title` unique non-empty, `brief` 1..4000 chars,
+- **Pool** `mg.factory.cells/1` (an MG-3653 `mg.factory.pool/1` brief pool is converted to it; `run.json` pins
+  `pool_schema` and `pool_sha256`): `cells` [{`number` 1..9999 unique, `title` unique non-empty, `brief` 1..4000 chars,
   `seed` integer}].
 - **Mock** `mg.factory.mock/1`: `default` reply and `cells` {"<number>": reply}; reply = {`text`} | {`turns`: [..]} |
   {`failure`: {`kind`, `code`, `message`}} | {`delay_ms`}.

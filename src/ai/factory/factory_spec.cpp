@@ -98,7 +98,9 @@ Result<Arm> readArm(const std::filesystem::path& file) {
 Result<std::vector<Cell>> parsePool(const Json& j) {
     using R = Result<std::vector<Cell>>;
     auto fail = [](const std::string& m) { return R::fail("factory.pool", m); };
-    if (!j.isObject() || j["schema"].asString() != kPoolSchema) return fail(std::string("expected schema ") + kPoolSchema);
+    if (!j.isObject() || j["schema"].asString() != kCellsSchema)
+        return R::fail("factory.pool_schema", "unknown pool schema \"" + (j.isObject() ? j["schema"].asString() : std::string()) +
+                                                  "\"; the factory reads mg.factory.cells/1 or an MG-3653 mg.factory.pool/1");
     std::string unknown;
     if (!allowedKeys(j, {"schema", "cells"}, unknown)) return fail("unknown field " + unknown);
     if (!j["cells"].isArray() || j["cells"].size() == 0 || j["cells"].size() > 9999) return fail("1..9999 cells");

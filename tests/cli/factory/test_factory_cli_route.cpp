@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QJsonArray>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -102,7 +103,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     const QString d = tmp.path();
     write(d + "/arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
                            R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})J");
-    write(d + "/pool.json", R"({"schema":"mg.factory.pool/1","cells":[)"
+    write(d + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[)"
                             R"({"number":1,"title":"One","brief":"a short funk song","seed":1},)"
                             R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},)"
                             R"({"number":3,"title":"Three","brief":"a third funk song","seed":3}]})");
@@ -149,7 +150,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
 
     // a two-turn reply is flagged and joined
     const QString run2 = d + "/run2";
-    write(d + "/pool1.json", R"({"schema":"mg.factory.pool/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
+    write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
     QStringList two = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2, "--fake-claude", fake};
     Out plan2 = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2});
     (void)run(ws, {"factory", "consent", "--run", run2, "--plan-sha256", planSha(plan2.out)});
@@ -214,6 +215,19 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "decision 207: the detached run is unattended (80% target) and met");
     Out nodetach = run(cli, {"factory", "run", "--arm", d + "/mockarm.json", "--pool", d + "/pool.json", "--run", d + "/run5", "--detach"});
     check(nodetach.code == 7 && nodetach.err.contains("midigenesis_ws"), "the Qt-free program refuses --detach (exit 7)");
+    // Lead decision: an MG-3653 brief pool (mg.factory.pool/1) is read as cells; any other schema is refused by name.
+    Out bp = run(cli, {"factory", "pool", "--profile", "funk", "--count", "3", "--seed", "7", "--out", d + "/briefs.json"});
+    check(bp.code == 0, "MG-3653 writes a brief pool");
+    Out bplan = run(cli, {"factory", "plan", "--arm", d + "/mockarm.json", "--pool", d + "/briefs.json", "--run", d + "/runB"});
+    const QJsonObject pinB = QJsonDocument::fromJson(read(d + "/runB/run.json")).object();
+    const QString fileSha = QString::fromLatin1(QCryptographicHash::hash(read(d + "/briefs.json"), QCryptographicHash::Sha256).toHex());
+    check(bplan.code == 0 && pinB.value("pool_schema").toString() == "mg.factory.pool/1" &&
+              pinB.value("pool_sha256").toString() == fileSha && pinB.value("cells").toArray().size() == 3 &&
+              read(d + "/runB/cells/001/request.txt").contains("Every field below is binding."),
+          "a brief pool becomes 3 cells; the run pins its schema and file sha256");
+    write(d + "/odd.json", R"({"schema":"mg.factory.something/9","cells":[]})");
+    Out odd = run(cli, {"factory", "plan", "--arm", d + "/mockarm.json", "--pool", d + "/odd.json", "--run", d + "/runOdd"});
+    check(odd.code == 2 && odd.err.contains("factory.pool_schema") && !QDir(d + "/runOdd").exists(), "an unknown pool schema is refused by name");
     Out att = run(ws, {"factory", "status", "--run", run4, "--attention"});
     check(att.code == 0 && att.out.contains("nothing needs a person"), "a finished run: nothing needs a person");
 

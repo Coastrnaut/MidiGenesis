@@ -405,7 +405,10 @@ midigenesis factory status|pause|resume|stop --run DIR [--json]
 ...`, the same commands; `api` comes with MG-3655), `sheet` (`create-v1`), `model`, `effort`, `max_tokens`,
 `pause_limit` (1-95, default 95), `cli_version` (cli) and `mock` (a `mg.factory.mock/1` script). Its sha256 is the label;
 a run folder holds one label and one pool, and anything else is refused `factory.mixed`. `POOL.json`
-(`mg.factory.pool/1`) lists cells: `number` (1-9999), `title`, `brief` (the Create sentence) and `seed`. Factory arm
+is either a cell list (`mg.factory.cells/1`: `number` 1-9999, `title`, `brief` (the Create sentence) and `seed`) or an
+MG-3653 brief pool (`mg.factory.pool/1`, checked first): each brief becomes a cell with its number, title and seed and,
+as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256 and schema; any other schema is refused
+(`factory.pool_schema`). Factory arm
 labels are not experiment arms: songs of two labels become two experiment arms (MG-3651) with their identity recorded.
 
 `plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their

@@ -9,7 +9,10 @@
 #include <thread>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_prompt.h"
 
 namespace mg::cli {
 
@@ -17,6 +20,37 @@ namespace fac = mg::ai::factory;
 namespace fs = std::filesystem;
 
 namespace {
+
+// Lead decision (MG-3656 vs MG-3653): the pool file is either the runner's own cell list (mg.factory.cells/1) or an
+// MG-3653 brief pool (mg.factory.pool/1). A brief becomes a cell: its number, title and seed, and as the Create
+// sentence MG-3654's generated brief block. The file's sha256 and schema are pinned in run.json. Any other schema is
+// refused (factory.pool_schema); a shape is never guessed.
+Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::string& sha, std::string& schema) {
+    using R = Result<std::vector<fac::Cell>>;
+    auto text = platform::readLimited(file, std::size_t{64} << 20);
+    if (!text.ok()) return R(text.error());
+    sha = sha256Hex(text.value());
+    auto j = Json::parseStrict(text.value());
+    if (!j.ok()) return R::fail("factory.pool", "the pool is not JSON: " + j.error().message);
+    schema = j.value().isObject() ? j.value()["schema"].asString() : std::string();
+    if (schema != mg::factory::kPoolSchema) return fac::parsePool(j.value());
+    if (const auto problems = mg::factory::checkPool(j.value()); !problems.empty())
+        return R::fail("factory.pool", "the MG-3653 pool fails its check (brief " + std::to_string(problems.front().number) + ": " +
+                                           problems.front().code + " " + problems.front().detail + ")");
+    const Json& briefs = j.value()["briefs"];
+    if (!briefs.isArray() || briefs.size() == 0)
+        return R::fail("factory.pool", "the MG-3653 pool has no briefs");
+    JsonArray cells;
+    for (const auto& b : briefs.asArray()) {
+        auto brief = mg::factory::briefFromJson(b);
+        if (!brief.ok()) return R::fail("factory.pool", "an MG-3653 brief cannot be read: " + brief.error().message);
+        const auto& fb = brief.value();
+        cells.push_back(Json(JsonObject{{"number", Json(fb.number)}, {"title", Json(fb.title)},
+                                        {"brief", Json("Create a song from this brief.\n" + mg::factory::briefBlock(fb))},
+                                        {"seed", Json(static_cast<std::int64_t>(fb.seed & 0x7fffffffffffffffULL))}}));
+    }
+    return fac::parsePool(Json(JsonObject{{"schema", Json(fac::kCellsSchema)}, {"cells", Json(cells)}}));
+}
 
 int refuse(std::ostream& err, const std::string& code, const std::string& message) {
     err << Json(JsonObject{{"error", Json(JsonObject{{"code", Json(code)}, {"message", Json(message)}})}}).dump() << "\n";
@@ -169,12 +203,13 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (!has("--arm") || !has("--pool")) return refuse(err, "cli.usage", "--arm and --pool are required");
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
-    std::string poolSha;
-    auto pool = fac::readPool(pathFromUtf8(opt["--pool"]), &poolSha);
+    std::string poolSha, poolSchema;
+    auto pool = readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema);
     if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
 
     fac::RunOptions ro;
     ro.runDir = run;
+    ro.poolSchema = poolSchema;
     ro.dryRun = sub == "plan" || has("--dry-run");
     if (has("--jobs")) {
         auto j = number(opt["--jobs"]);
@@ -203,7 +238,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (!detach)
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
-        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose); !pin.ok())
+        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
         std::vector<std::string> again{"factory"};
         for (const auto& a : args)

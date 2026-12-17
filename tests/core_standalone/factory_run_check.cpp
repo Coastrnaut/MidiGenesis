@@ -140,9 +140,13 @@ MG_TEST_MAIN(factory_run_check) {
     {
         check(!parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("ftp")}, {"model", Json("m")}}), root).ok(), "unknown route refused");
         check(!parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("cli")}, {"model", Json("m")}}), root).ok(), "cli arm without cli_version refused");
-        Json dup = Json::parse(R"({"schema":"mg.factory.pool/1","cells":[{"number":1,"title":"A","brief":"x","seed":1},{"number":1,"title":"B","brief":"y","seed":2}]})").value();
+        Json dup = Json::parse(R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"A","brief":"x","seed":1},{"number":1,"title":"B","brief":"y","seed":2}]})").value();
         auto p = parsePool(dup);
         check(!p.ok() && p.error().code == "factory.pool", "duplicate number refused");
+        auto brief = parsePool(Json::parse(R"({"schema":"mg.factory.pool/1","briefs":[]})").value());
+        auto odd = parsePool(Json::parse(R"({"schema":"mg.factory.x/1","cells":[]})").value());
+        check(!brief.ok() && brief.error().code == "factory.pool_schema" && !odd.ok() && odd.error().code == "factory.pool_schema",
+              "the core reads mg.factory.cells/1 only; other schemas are refused by name (the CLI converts MG-3653 pools)");
         check(arm.label == mockArm(root).label && arm.label != mockArm(root, "other").label, "label is stable and changes with the model");
     }
 
