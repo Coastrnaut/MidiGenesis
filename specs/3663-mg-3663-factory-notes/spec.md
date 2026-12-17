@@ -8,6 +8,15 @@
 
 **Input**: Owner decision 200 (feature parity with the funk and industrial factory; parity checklist gap G-1). Each delivered song of the old factory had a notes.txt, written by its scripts, that told a person what the song is and where to listen, and that nobody had listened to it yet. The in-app factory needs the same, built from the MG-3659 per-song record. Predecessors: MG-3657, MG-3658 (ledger); this feature reads only the MG-3659 record, so it does not wait on them.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Is writing notes.txt itself recorded as an event in the song's log? → A: No. notes.txt is a derived file; the notes check (FR-007) proves it matches the record. Only the person's listening is an event. (Lead decision, reversible.)
+- Q: Which facts are shown, and in what form? → A: From `data.facts`: `bars` (whole number), `seconds` (shown as M:SS), `bpm`, `metre` (text), `feel` (text), `lanes_used` and `lanes_total` (whole numbers). Missing keys are left out of the line; other keys are ignored. (Lead decision, reversible.)
+- Q: Which phrases count as quality words? → A: A fixed list, matched case-insensitively as whole words or phrases: "sounds good", "sounds great", "great", "excellent", "amazing", "beautiful", "catchy", "masterpiece", "perfect", "best", "brilliant", "stunning", "awesome", "fantastic". Version `mg.factory.notes/1`. (Lead decision, reversible.)
+- Q: How is the twist shown? → A: `Twist: <variant id> (rule <rule>)`, or `Twist: none` when the manifest has no variant or the id is "none". (Lead decision, reversible.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Notes for a delivered song (Priority: P1)
