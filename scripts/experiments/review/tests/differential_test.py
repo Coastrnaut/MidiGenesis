@@ -447,17 +447,17 @@ def memory_case(tmp):
     args = SimpleNamespace(history=folder, sha256="a" * 64, weights="default", dialect="funk", lead="CLAV",
                            lead_section=None, lane="CLAV", section=1, credit=None, replay=None)
     runner = SimpleNamespace(cli=probe, studio=probe)
-    journal = ev.Journal(args, runner, {"plan": 1}, {"profile": 1})
+    journal = ev.MeasurementCache(args, runner, {"plan": 1}, {"profile": 1})
     check(journal.cached("score", lambda: {"chart": 0.91}) == {"chart": 0.91}, "memory saved")
     entry = next(folder.glob("*.json"))
     damaged = 0
     for bad in (json.dumps(dict(value={"chart": 0.99}, digest="0" * 64)).encode(),
                 entry.read_bytes()[:20], b"", b"\xff\xfe not json"):
         entry.write_bytes(bad)
-        fresh = ev.Journal(args, runner, {"plan": 1}, {"profile": 1})
+        fresh = ev.MeasurementCache(args, runner, {"plan": 1}, {"profile": 1})
         check(fresh.cached("score", lambda: {"chart": 0.91}) == {"chart": 0.91}, "damaged memory never trusted")
         check(fresh.repaired == 1, "damaged memory repaired in place")
-        again = ev.Journal(args, runner, {"plan": 1}, {"profile": 1})
+        again = ev.MeasurementCache(args, runner, {"plan": 1}, {"profile": 1})
         check(again.cached("score", lambda: {"chart": -1}) == {"chart": 0.91} and again.hits == 1, "repaired entry reused")
         damaged += 1
     check(sorted(p.name for p in folder.iterdir()) == [entry.name], "no repair debris")
