@@ -7,7 +7,10 @@
 //   MG_STANDIN_PYTHON   otherwise the stand-in runs this interpreter with its own arguments and returns its exit code.
 // With `--hold-append FILE READY` it is the other program of governance.ledger_crash_safety (MG-3434): it opens FILE,
 // writes the file READY, waits until mg_ledger has put its new file (FILE.<...>.tmp) beside it, adds one line end to FILE
-// half a second later and closes it. Exit 0 when it did, 3 when no new file showed up within two minutes.
+// a tenth of a second later and closes it. mg_ledger retries the replace for about two seconds (41 tries, 50 ms apart);
+// the earlier half-second wait left too little of that window on a loaded machine (gate, CI shards), where a late
+// wake-up let mg_ledger give up with "cannot replace" before the change was made (the likely cause of the flaky
+// governance.ledger_crash_safety). Exit 0 when it did, 3 when no new file showed up within two minutes.
 // Standard C++ only; it opens no file other than those named here and starts no program other than MG_STANDIN_PYTHON.
 #include <chrono>
 #include <cstdio>
@@ -36,7 +39,7 @@ int holdAndAppend(const std::filesystem::path& file, const std::filesystem::path
         for (fs::directory_iterator it(file.parent_path(), ec), end; !ec && it != end; it.increment(ec)) {
             const std::string n = it->path().filename().string();
             if (n.rfind(name, 0) != 0 || it->path().extension() != ".tmp") continue;
-            std::this_thread::sleep_for(std::chrono::milliseconds(500));  // the first attempts to replace FILE fail meanwhile
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));  // the first attempts to replace FILE fail meanwhile
             held << "\n";
             held.close();
             return held ? 0 : 2;

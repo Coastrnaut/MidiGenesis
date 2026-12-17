@@ -3,7 +3,7 @@ from pathlib import Path
 folder=Path(sys.argv[1]).resolve()
 src=Path("tests/fixtures/chart/funk-002.mgchart").resolve()
 original=src.read_bytes()
-cmd=[sys.executable,"-I","-B",folder/"morph.py" if (folder/"morph.py").exists() else Path("scripts/morph.py"),
+cmd=[sys.executable,"-I","-B",folder/"morph.py" if (folder/"morph.py").exists() else (Path(__file__).resolve().parents[1]/"morph.py"),
      src,"--sha256",hashlib.sha256(original).hexdigest(),"--dialect","funk","--lane","BASS",
      "--section","3","--lead","GTL","--weights","funk","--bin-dir",folder]
 def trial(*args):
@@ -61,7 +61,7 @@ c=trial("--seconds","1.5")
 assert not c["complete"] and c["recommendation"] is None and c["timed_out"]
 print("distinct exports, winner or abstention, limited scope and timeout OK")
 
-server=folder/"morph_stdio.py" if (folder/"morph_stdio.py").exists() else Path("scripts/morph_stdio.py")
+server=folder/"morph_stdio.py" if (folder/"morph_stdio.py").exists() else (Path(__file__).resolve().parents[1]/"morph_stdio.py")
 args=dict(source=original.decode(),sha256=hashlib.sha256(original).hexdigest(),dialect="funk",lane="BASS",
           section=3,lead="GTL",weights="funk")
 def request(i,method,**params):

@@ -9,9 +9,9 @@ import sys
 import tempfile
 import wave
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]
 BIN = Path(sys.argv[1]).resolve()
-SCRIPT = BIN/"chart_review.py" if (BIN/"chart_review.py").exists() else ROOT/"scripts/chart_review.py"
+SCRIPT = BIN/"chart_review.py" if (BIN/"chart_review.py").exists() else ROOT/"scripts/experiments/review/chart_review.py"
 SRC = ROOT/"tests/fixtures/chart/funk-002.mgchart"
 SHA = hashlib.sha256(SRC.read_bytes()).hexdigest()
 

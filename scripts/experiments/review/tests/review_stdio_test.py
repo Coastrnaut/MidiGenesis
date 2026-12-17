@@ -2,7 +2,7 @@
 import json,subprocess,sys,tempfile,hashlib,base64
 from pathlib import Path
 folder=Path(sys.argv[1]).resolve()
-script=folder/"morph_stdio.py" if (folder/"morph_stdio.py").exists() else Path("scripts/morph_stdio.py").resolve()
+script=folder/"morph_stdio.py" if (folder/"morph_stdio.py").exists() else (Path(__file__).resolve().parents[1]/"morph_stdio.py")
 counter=0
 
 def send(method,**params):

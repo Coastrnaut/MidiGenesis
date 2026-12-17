@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json,sys,subprocess,tempfile
 folder=Path(sys.argv[1]).resolve()
-scripts=folder if (folder/"catalog_review.py").is_file() else Path("scripts").resolve()
+scripts=folder if (folder/"catalog_review.py").is_file() else Path(__file__).resolve().parents[1]
 source=Path("tests/fixtures/chart/funk-002.mgchart")
 raw=source.read_bytes()
 sha=hashlib.sha256(raw).hexdigest()

@@ -8,8 +8,9 @@ import sys
 import tempfile
 
 folder = Path(sys.argv[1]).resolve()
-root = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(root/"scripts"))
+here = Path(__file__).resolve().parents[1]
+root = here.parents[2]
+sys.path.insert(0, str(here))
 import score_audit as sa
 
 cli = folder/"midigenesis.exe"
@@ -54,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(result["recomputed"]["values"]) == 7, result["recomputed"]
     # The command-line form reports the same verdict and exit code 0.
     (Path(tmp)/"s.json").write_text(json.dumps(report))
-    p = subprocess.run([sys.executable, "-I", "-B", root/"scripts/score_audit.py", Path(tmp)/"s.json", "--midi", mid],
+    p = subprocess.run([sys.executable, "-I", "-B", here/"score_audit.py", Path(tmp)/"s.json", "--midi", mid],
                        capture_output=True)
     assert p.returncode == 0 and json.loads(p.stdout)["agrees"]
     # Planted disagreements are found, never absorbed: a changed weight, a changed score, a changed term value.
