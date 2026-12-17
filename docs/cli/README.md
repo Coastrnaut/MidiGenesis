@@ -285,6 +285,37 @@ Inspect `result.json`. The score ranking prioritizes the smaller gain and then t
 
 For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
 
+#### Experiment lifecycle, replay cache and report
+
+`midigenesis lifecycle` runs a declared `mg.experiment.controller/1` plan for one three-digit title: its question, the
+parent pair (and the trusted original when the parent is a private step) and a graph of steps. Each step has an input
+digest, ordered `when` edges (`{"step":"A","predicate":"loss","polarity":true}`), and optional `required`, `control`
+with an `expect`ed predicate, linked `group` and `audio` (the exclusive DAW lease). The plan is refused before anything
+runs when it has a cycle, a dangling edge or an unknown predicate.
+
+```text
+midigenesis lifecycle run PLAN.json --workspace DIR --observations OBS [--catalogue CAT] [--memory-root ROOT] [--workers 1|2] [--cache CACHE]
+midigenesis lifecycle status|cancel|inspect DIR
+midigenesis lifecycle credit DIR VERDICT.json
+midigenesis lifecycle report DIR... --engineer-hours 3 --elapsed-hours 1.5 [--qa-hours 1] [--starting-strict 001,002]
+```
+
+A verified true condition runs its child, a verified false one skips it with the reason, and an unknown one (a failed,
+timed-out, cancelled or malformed parent) leaves it unresolved; a failure is never a measured loss. Receipts make resume
+exact: rerunning the same plan reuses every valid receipt and runs only what is pending, and a changed plan or parent in
+the same workspace is refused (`experiment.stale_plan`, `experiment.stale_parent`). `result.json` has no times, so one
+and two workers give the same bytes; times, CPU and cache use go to `metrics-<n>.json`. `inspect` decides completion from
+the records, never from the exit code. `--catalogue` holds one lease per title, so a second workspace cannot write the
+same title; `--memory-root` applies the MG-3609 9A rotation (a resumed run does not spend the follow-up twice). The run
+starts serial and admits a second worker only with measured headroom (run it through the build-token wrapper and pass
+`--token-held`); QUIET or low scratch pauses it. The run only proposes (`proposal.json`); `credit` needs an
+`mg.chart.accept/1` `strict_pass` verdict for the same pair and never moves a pointer. `--cache` reuses complete results
+whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
+withholds any forecast while a rate is zero or unknown.
+
+The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
+SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
+
 #### Title memory and rotation
 
 `midigenesis memory` keeps one record per title: the trusted original O
