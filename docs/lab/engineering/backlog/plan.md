@@ -10079,3 +10079,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3659 — Song factory: per-song record and pins (mg.factory.song/1)
 
 **Dependency:** MG-3654, MG-3649. **Spec slug:** mg-3659-factory-record. **Scope:** src/orchestration (Qt-free). **Acceptance:** AC-1: every song writes mg.factory.song/1 before display: prompt, format and brief hashes; model; CLI version and flags or API model id; usage, cost, tokens, turns, rc; first attempt vs repair; the MG-3649 directive trace hash; the arm label (format version x provider path). AC-2: records are write-once and refuse overwrite. AC-3: a record checker refuses a song whose files do not match the record. AC-4: Qt-free tests.
+
+#### MG-3660 — Main text box creates a song through Create on every provider, with no silent fallback
+
+**Dependency:** MG-3589, MG-3655. **Spec slug:** mg-3660-factory-textbox. **Scope:** src/gui simple compose page, studio shell. **Acceptance:** AC-1: with Claude Code or the Claude API chosen, the main text box sends the typed request to Create (exact preview, consent, guards, records); today the API choice makes an offline song (simple_compose_page.cpp:269-298). AC-2: when the chosen AI backend is missing or not connected, Create refuses with a named, announced reason and offers offline as an explicit choice; it never makes an offline song silently. AC-3: with no song open (start screen), Create makes a new project from the reply. AC-4: offscreen GUI tests for each case with a fake claude and a mock provider; nothing sent before consent.
+
+#### MG-3661 — Song factory panel in the studio
+
+**Dependency:** MG-3656, MG-3659. **Spec slug:** mg-3661-factory-panel. **Scope:** src/gui. **Acceptance:** AC-1: a studio panel starts, pauses and stops a factory arm, shows per-song state (pending, sent, delivered, held with reason), usage and cost, and opens each song's record. AC-2: it uses the same batch runner and records as `midigenesis factory run`; no second path. AC-3: accessible keyboard equivalents; offscreen tests.
+
+#### MG-3662 — Automatic usage reader for the Claude Code usage guard
+
+**Dependency:** MG-3588, MG-3656. **Spec slug:** mg-3662-factory-usage. **Scope:** src/ai CLI backend. **Acceptance:** AC-1: the 5-hour and weekly usage figures the guard needs are read automatically from Claude Code's own usage report command, never from stored credentials or private files; a reading failure pauses sends with a named reason. AC-2: each reading is recorded with time and source. AC-3: tests with a fake claude that prints planted usage, including the 79% weekly stop and a malformed reply.

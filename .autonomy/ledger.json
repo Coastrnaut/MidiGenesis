@@ -179869,9 +179869,96 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3660",
+      "name": "Main text box creates a song through Create on every provider, with no silent fallback",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3589",
+        "MG-3655"
+      ],
+      "slug": "mg-3660-factory-textbox",
+      "spec_path": "specs/3660-mg-3660-factory-textbox",
+      "scope": "src/gui simple compose page, studio shell",
+      "acceptance": "AC-1: with Claude Code or the Claude API chosen, the main text box sends the typed request to Create (exact preview, consent, guards, records); today the API choice makes an offline song (simple_compose_page.cpp:269-298). AC-2: when the chosen AI backend is missing or not connected, Create refuses with a named, announced reason and offers offline as an explicit choice; it never makes an offline song silently. AC-3: with no song open (start screen), Create makes a new project from the reply. AC-4: offscreen GUI tests for each case with a fake claude and a mock provider; nothing sent before consent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:02:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decisions 194/195 (2026-12-17); eng-song-factory-proposal G-1: three gaps found in the MG-3589 T010 wiring."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3661",
+      "name": "Song factory panel in the studio",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3659"
+      ],
+      "slug": "mg-3661-factory-panel",
+      "spec_path": "specs/3661-mg-3661-factory-panel",
+      "scope": "src/gui",
+      "acceptance": "AC-1: a studio panel starts, pauses and stops a factory arm, shows per-song state (pending, sent, delivered, held with reason), usage and cost, and opens each song's record. AC-2: it uses the same batch runner and records as `midigenesis factory run`; no second path. AC-3: accessible keyboard equivalents; offscreen tests",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:02:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 195; eng-song-factory-proposal G-15."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3662",
+      "name": "Automatic usage reader for the Claude Code usage guard",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3588",
+        "MG-3656"
+      ],
+      "slug": "mg-3662-factory-usage",
+      "spec_path": "specs/3662-mg-3662-factory-usage",
+      "scope": "src/ai CLI backend",
+      "acceptance": "AC-1: the 5-hour and weekly usage figures the guard needs are read automatically from Claude Code's own usage report command, never from stored credentials or private files; a reading failure pauses sends with a named reason. AC-2: each reading is recorded with time and source. AC-3: tests with a fake claude that prints planted usage, including the 79% weekly stop and a malformed reply",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:02:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 195; eng-song-factory-proposal G-16."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T20:01:28+00:00",
+  "updated_utc": "2026-12-17T20:02:46+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -180069,7 +180156,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2373,
+    "count": 2376,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
