@@ -4254,3 +4254,11 @@ The funk reader applies PAT late as a percentage of a step and LAYER later in st
 
 - **130**, owner: "Yes, comments don't matter". Comment-only rewrites of a chart source never block credit; line endings are normalised back to LF. The V3 status under 128 (lead, f03b/v3-check-128.md): 001, 002, 031, 060, 073 and 146 are pending MG-3608 receipts; 061 still needs leap_recovery restored.
 - **131**, owner: "Report only". The listening-scope "suppressed" counts are reported and never block credit.
+
+## Claude PM | 2026-12-16 19:07 EST | Owner decisions 132-134; 146 cleared for credit
+
+- **132**, owner "Yes, allowed": added TAKE lines that only restate existing notes, with identical MIDI, are allowed bytes inside an authorised span.
+- **133**, owner "Yes, recorded ranges suffice": with no V2->V3 manifest, a V3's own recorded edit spans authorise its edits, for edit kinds decision 128 allows.
+- **134**, owner "Full analysis list": the full `analyze --all` known-term set must stay complete for credit. 060 must restore seam.cadence_at_boundary.
+
+With 130 and 131, **146-s002** (F19: MidiGenesis-tmp/f19/reproof-146-073.md, CHART 90.0803) has every ruling it needs, **so the lead may record it as the first strict crossing.** 073-s002 is re-judged under 130/132.
