@@ -86,7 +86,8 @@ int guards() {
         for (int b = 0; b < 60; ++b) add(s, "BASS", b * kBar, kSix, 40, 90);
         FJ_CHECK(funk(s, "factory.judge.copied_bars") == "hold");
         FJ_CHECK(funk(base, "factory.judge.copied_bars") != "hold");
-        auto d = song(Dialect::Funk);  // every bar different (the marker pitch and loudness move)
+        auto d = song(Dialect::Funk, 0);  // every bar different: a new marker pitch each bar
+        for (int b = 0; b < 60; ++b) add(d, "FX", b * kBar, kSix, 30 + b, 70);
         FJ_CHECK(funk(d, "factory.judge.copied_bars") == "pass");
     }
     // equal chorus bars: 20 chorus bars of the same bass/scratch/kick rhythm hold (funk over 16)
@@ -155,6 +156,7 @@ int guards() {
         FJ_CHECK(funk(s, "factory.judge.flat_loudness") == "hold");
         auto t = base;
         for (int k = 0; k < 20; ++k) add(t, "SNARE", k * kBar + 4 * kSix, kSix, 38, 60 + 3 * k);
+        for (auto& n : t.lanes["BASS"]) n.vel = 70 + static_cast<int>(n.start / kBar) % 40;  // the base's bass is flat too (a hold lane)
         FJ_CHECK(funk(t, "factory.judge.flat_loudness") == "remark");  // the base's kick is flat: a remark only
         for (auto& n : t.lanes["KICK"]) n.vel = 70 + static_cast<int>(n.start / kBar) % 40;
         FJ_CHECK(funk(t, "factory.judge.flat_loudness") == "pass");
@@ -222,7 +224,8 @@ int readback() {
         FJ_CHECK(funk(s, "readback.ghost_gap") == "pass");
         FJ_CHECK(funk(t, "readback.ghost_gap") == "inspect");
         const auto j = fj::judgeSong(t, fj::profileFor(Dialect::Funk));
-        FJ_CHECK(j.holds().empty() || std::none_of(j.holds().begin(), j.holds().end(), [](const auto* g) { return g->code.rfind("readback", 0) == 0; }));
+        const auto held = j.holds();
+        FJ_CHECK(std::none_of(held.begin(), held.end(), [](const auto* g) { return g->code.rfind("readback", 0) == 0; }));
     }
     // hat spread
     {
