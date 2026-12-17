@@ -13,6 +13,21 @@ record whether each old failure still reproduces; repair or reject bad memory, r
 manifest drift; a failed or incomplete title never advances its pointer, even if the process returns zero.
 Predecessors: MG-3618 (F11 consolidate core and Python), MG-3620 (F13 lossless readback).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously with documented defaults (CLAUDE.md autonomy rule; reversible lead decisions).
+
+- Q: No failure record is committed yet, so the replay of old failures never runs; must the replay path be exercised
+  anyway? → A: Yes. Every run saves a record of the agreeing original funk case into its temporary folder, replays
+  it, and requires an intact input hash and "does not reproduce", so the replay path is tested without a committed
+  failure.
+- Q: Does "pin" mean only the git revision? → A: No: the git revision (or none outside a checkout) plus the SHA-256 of
+  the four tools and of the harness file, so a record names the exact binaries that produced it.
+- Q: Do 006, 058 and 147 require the private titles? → A: No. They name failure shapes from the takeover plan; the
+  harness reproduces each shape on synthetic stores and committed fixtures only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The three chart-check contracts agree on malformed input (Priority: P1)
@@ -109,7 +124,8 @@ chart check over stdio (a modern client and a legacy client), and requires one i
 - **FR-004**: A disagreement is minimized and saved as a failure record (schema mg.differential.failure/1) with seed,
   pin and the minimized input; the run then fails.
 - **FR-005**: Committed failure records are replayed at start and reported as still reproducing or not; a single
-  record can be replayed alone.
+  record can be replayed alone. Every run also round-trips one record of an agreeing case (save, replay, intact hash,
+  "does not reproduce").
 - **FR-006**: Exports are repeatable byte for byte; refusals, access failures and cancellations never leave a partial
   or changed previous output.
 - **FR-007**: The queue store keeps a title's pointer on every injected write fault, access failure and cancellation,
