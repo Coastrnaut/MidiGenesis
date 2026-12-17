@@ -920,3 +920,14 @@ neither before the blind-pair result: the capped median distance is the simpler 
 stay); octave-invariant harmonic overlap is a new construct needing its own fixture validation and must never reward
 thinning or silencing. Codex's later snapshot lists three strict (057-s005, 169-s002, 076-s008); 124-s002, 129-s009 and
 189-s008 are REVOKED-HARMONY.
+
+**Role witnesses (Codex round 3 Q4; C:/GIT/MidiGenesis-tmp/research-r/ceiling/role-witness.md).** A feasible witness is
+O or a valid, unrevoked step passing RG7 and the pcset30 harmony rule (Music's re-voicing rule, decisions 147/149); 158
+of 470 measured steps qualify. With role taken from the best witness, 11 titles have a model ceiling above 90 (RG7 model:
+6); 8 have an observed CHART above 90 on a feasible witness, exactly the 8 strict rows at that snapshot (057-s005,
+075-s003, 076-s008, 103-s006, 133-s018, 137-s025, 148-s006, 169-s004), all within 0.24 points of 90. The model ceiling is
+an estimate, not a bound (40 titles have witnesses above its role cap; terms are assumed jointly at maxima); best
+observed is a lower bound on what is achievable; the only true upper bound that can be stated is the trivial 99.94 (98.5
+to 99.8 with an O-minimum velocity floor). 124 titles have no feasible measured step. The harmony rule found 8 harmony
+revocations, not 6 (adding 137-s024 and 037-s002 for the bass rule); its bass part was aligned to lowpc.py and is not an
+independent check.
