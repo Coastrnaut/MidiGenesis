@@ -1016,3 +1016,11 @@ seen, then missingness; the informative tests are R7 under v2 and how many title
 terms. Research accepts flagging short leads under E1 rather than exempting them. Round 6 agenda additions sent to the
 PM: whether the paper may say the loop improves songs given decision 163 and E1, and how the thesis reads if R7 finds
 CHART gameable.
+
+**Decisions 167-171 (relayed by the PM; round 6, paper thesis, open at ba628de81).** 167: frozen v2 run on the 200.
+168: short leads flagged under E1, not exempt. 169: Codex's engineering order. 170: the v1/v2 choice waits for the
+fitness test, the v2 run and a listen-check. 171 ("i want music to be able to use the generators to add and remove
+notes"): generators may add and remove notes under every guard; note-count and density change against O are recorded
+per step; in the paper, crossings that add or remove notes are a separate category from in-place edits. Research note:
+added notes change CHART's denominators (moving intervals, recurrence windows, velocity percentiles), so that category
+is reported with its note-count change beside every gain, and R7's in-place operators are not a control for it.
