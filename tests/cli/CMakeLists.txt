@@ -1526,3 +1526,17 @@ set_tests_properties(cli.memory PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "
 add_test(NAME cli.experiment_lifecycle COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lifecycle_cli"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/lifecycle_cli.cmake")
 set_tests_properties(cli.experiment_lifecycle PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lifecycle_cli: OK")
+
+# MG-3656 cli.factory_cli_route: `midigenesis_ws factory` over the Claude Code CLI route with the fake claude (absolute
+# path; every record a mock; no model, no connection) and `midigenesis factory` refusing the cli route (exit 7).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGET midigenesis)
+    mg_test_program(mg_qt_tests factory_cli_route cli/factory/test_factory_cli_route.cpp)
+    target_link_libraries(factory_cli_route PRIVATE Qt6::Core)
+    target_compile_definitions(factory_cli_route PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_CLI_EXE="$<TARGET_FILE:midigenesis>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_cli_route)
+    add_dependencies(factory_cli_route midigenesis_ws midigenesis)
+    add_test(NAME cli.factory_cli_route COMMAND mg_qt_tests factory_cli_route)
+    set_tests_properties(cli.factory_cli_route PROPERTIES PASS_REGULAR_EXPRESSION "factory_cli_route: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

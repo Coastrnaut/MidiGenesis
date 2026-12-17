@@ -1,5 +1,6 @@
 // MG-1206: Claude Code CLI invoker (service layer). See include/midigenesis/qt/claude_cli.h. Stops only the child it
-// started (QProcess::kill of its own process); reads no credential file; never passes --bare.
+// started (QProcess::kill of its own process; with endProcessTree, MG-3668, also the processes that child started);
+// reads no credential file; never passes --bare.
 #include "midigenesis/qt/claude_cli.h"
 
 #include <QCryptographicHash>
@@ -16,6 +17,16 @@
 #include <QTemporaryDir>
 
 #include <map>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <csignal>
+#include <sys/types.h>
+#include <unistd.h>
+#endif
 #include <tuple>
 
 namespace mg::qt {
@@ -173,6 +184,9 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     p.setWorkingDirectory(cell.path());
     p.setProcessEnvironment(env);
     p.setProcessChannelMode(QProcess::SeparateChannels);
+#ifndef _WIN32
+    if (cfg.endProcessTree) p.setChildProcessModifier([] { ::setpgid(0, 0); });  // MG-3668: own process group
+#endif
     QElapsedTimer total;
     total.start();
     p.start();
@@ -183,6 +197,34 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         return r;
     }
     r.started = true;
+#ifdef _WIN32
+    // MG-3668: the child joins a job object (kill on close); processes it starts later join it too. A process the child
+    // starts before this assignment would not (the CLI starts its helpers much later than this).
+    struct Job {
+        HANDLE h = nullptr;
+        ~Job() { if (h) CloseHandle(h); }
+    } job;
+    if (cfg.endProcessTree) {
+        job.h = CreateJobObjectW(nullptr, nullptr);
+        HANDLE proc = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, FALSE, static_cast<DWORD>(p.processId()));
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (!job.h || !proc || !SetInformationJobObject(job.h, JobObjectExtendedLimitInformation, &limits, sizeof limits) ||
+            !AssignProcessToJobObject(job.h, proc)) {
+            if (job.h) CloseHandle(job.h);
+            job.h = nullptr;
+        }
+        if (proc) CloseHandle(proc);
+    }
+#endif
+    const auto endTree = [&] {
+        if (!cfg.endProcessTree) return;
+#ifdef _WIN32
+        if (job.h) TerminateJobObject(job.h, 1);
+#else
+        if (p.processId() > 0) ::kill(-static_cast<pid_t>(p.processId()), SIGKILL);
+#endif
+    };
     p.write(stdinText.data(), static_cast<qint64>(stdinText.size()));
     p.closeWriteChannel();
 
@@ -192,7 +234,8 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     auto stop = [&](CliRunEnd end, FailureKind kind, const char* code, const char* message) {
         r.end = end;
         r.failure = makeFailure(kind, code, message);
-        p.kill();  // own child only
+        endTree();  // MG-3668: the child's whole tree when asked
+        p.kill();   // own child only
         p.waitForFinished(5000);
         out += p.readAllStandardOutput();
     };
