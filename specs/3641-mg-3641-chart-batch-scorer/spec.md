@@ -132,7 +132,8 @@ The engineer records how long 50 dev candidates take in one batch and in total, 
 - **FR-001**: The paired scorer `midigenesis suggest` MUST accept `--score-batch FILE --out REPORT` (plus optional
   `--json`): FILE is `mg.suggest.score_batch.input/1` naming `dialect`, `weights`, `lead`, the `original` pair and 1 to
   4096 `candidates`, each `{id, source, midi}` with `source` and `midi` either a path or `{path, sha256}` (paths
-  relative to FILE). No other `suggest` option is accepted with it (usage error, exit 2).
+  relative to FILE). No other `suggest` option is accepted with it (refused with exit 5, as `suggest --batch`
+  refuses a foreign option; an option unknown to `suggest` stays a usage error, exit 2).
 - **FR-002**: The report `mg.suggest.score_batch/1` MUST carry, for O and for each candidate in input order: `id`,
   `status` (`scored` or `error`), `reason`, `suggest` (the single-candidate `suggest --json` object for that pair with
   the same dialect, weights, lead and sha256 values, without `elapsed_seconds`), `analysis` (the chart analysis of the
@@ -141,8 +142,8 @@ The engineer records how long 50 dev candidates take in one batch and in total, 
   from the `suggest` objects' known chart terms; `delta` is candidate minus O, or `"unknown"` when either side is
   unknown. It is reported only; no verdict reads it in this feature (the E1 blocking rule is MG-3640).
 - **FR-004**: One failing candidate MUST NOT stop the batch: its row is `error` with the reason; an invalid batch file,
-  an O that cannot be scored, or an `--out` that would overwrite an input refuses the whole run (exit 2 for usage, 5
-  otherwise, as `suggest` uses) and writes no report.
+  an O that cannot be scored, or an `--out` that would overwrite an input refuses the whole run (exit 5, as every
+  `suggest` refusal) and writes no report.
 - **FR-005**: The acceptance script MUST offer a batch mode, `accept.py --batch BATCH.json --bin-dir DIR`, with the
   same report-only switches and `--keymap`, `--receipts`, `--setup`, `--studio` options as single acceptance, and
   `--guard-first`. It verifies every pinned sha256, starts the paired scorer exactly once for all scored candidates (0

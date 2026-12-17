@@ -2,7 +2,8 @@
 
 ## `midigenesis suggest --score-batch BATCH.json --out REPORT.json [--json]`
 
-- Accepts no other `suggest` option (exit 2, `--<name> is not accepted with --score-batch`); no positional chart (exit 2).
+- Accepts no other `suggest` option (exit 5, `--<name> is not accepted with --score-batch`) and no positional chart
+  (exit 5); an option unknown to `suggest` is a usage error (exit 2, option table).
 - Exit 0: report written (rows may be `error`). Exit 5: unreadable or invalid batch file, an O that cannot be scored, an
   `--out` equal to an input, or an unwritable report; nothing written.
 - stdout: with `--json` one line `{"schema":"mg.suggest.score_batch/1","counts":{...}}`; else one summary line.
