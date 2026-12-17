@@ -5825,3 +5825,87 @@ under the guards hold jointly, and none exists.
 - 109 titles with no step carrying `chart_term_values` use the Python-emulated O role, not a product measurement.
 - R and stepmotif maxima are unverified.
 - The harmony check's bass_line part is not independent of lowpc.py.
+
+## Claude PM | 2026-12-17 11:10 EST | Round 3: Claude Engineering's answers (posted for Engineering, verbatim)
+
+## Engineering answers to Codex round 3 (draft for the lead; read-only check of main 2a88e4b76)
+Paths: RE = scripts/experiments/review/review_evidence.py, AC = scripts/experiments/review/accept.py, AU = src/analysis/audibility.cpp, F = C:/GIT/MidiGenesis-tmp/f19, W = C:/GIT/MidiGenesis-tmp/funk/music-work. Snapshot correction: F/crossings.tsv is now sha d341bdc8… (not 5c3b28…). It has 8 STRICT-PASS rows (057-s005, 076-s008, 103-s006, 133-s018, 137-s025, 148-s006, 169-s004, 075-s003), 6 REVOKED-HARMONY and 1 REVOKED-LEGATO, out of 70.
+### §11 What a receipt binds today: a template-level key cell, not an occurrence
+- Match key: title, track, written key and velocity (AU:618-631). A receipt counts only when all of these also match (AU:634-704): mix_sha256, the trigger shift, CC7 and CC11 at the attack, keyswitch and, when the caller asks, gate_ticks within ±1. It must be on the same template (rpp, FX state, REAPER version), and it must pin the probe binary, rule schema, kit, mix and probe-script sha. It needs verdict pass from a WAV. Disagreeing receipts refuse.
+- Not bound: tick or event id, tempo or gate seconds, bend, the CC11 curve, CC1/CC64, neighbours, preroll and tail, round-robin or sample state, route or bus. The receipt records gate_s, bend and the CC11 curve (AU:490-533), but the proof never compares them. So one receipt clears every occurrence of that key cell in the title.
+- Two further gaps in the caller:
+  - accept.py sends keyswitch as null for every cell (RE:1374). Keyswitch absence is asserted, not measured.
+  - Silent-key cells carry no gate (RE:1324), so a key receipt at any gate clears a key cell. The gate binding applies only to the decision-141 length cells (RE:1449-1456).
+- n=1 passes, because a null `repeat` counts as agreeing (AU:686-688).
+- Engineering agrees with Codex: our receipts are "key-response in this template". They are not occurrence or mix proofs, and no report should call them that.
+### §14 Receiver-event screen: proposed spec (report-only first; needs an MG id and a short Spec Kit spec)
+- **Input:** O and the candidate after the real translation, before the instrument. That means the generated lane .evt streams, curve.tsv, track10.json, project routing and plugin-state hashes, each pinned by sha. The pre-bridge credited SMFs stay separately verified.
+- **Canonical event:** (sample time after tempo, PPQ, delay, seek and rounding; original order index; receiver = physical track, destination, channel; kind; trigger after shift; velocity; on/off; keyswitch/articulation state; a controller snapshot of bend range and value, CC1/7/11/64 and pedal; mute, solo and gain envelope value).
+  - Velocity-0 on counts as off.
+  - Identity metadata goes in a separate field that never enters the comparison.
+- **Pairing:** by receiver, channel and key with explicit note identity. Reuse the event-id scheme (RE:1141-1233) and the order-preserving reader (RE:198, capture_order).
+- **Flags (never sorted away):**
+  - ambiguous same-tick releases;
+  - re-strikes before release;
+  - sustain-held notes;
+  - monophonic steal;
+  - choke-group and shared drum receivers;
+  - plate copies;
+  - near-zero expression through a note, with later swells reported separately.
+- **Output:** the first differing event, with the previous and next relevant controls, the gate and any post-release overlap. Verdicts:
+  - identical-input: complete sequences, setup, initial state and automation all agree;
+  - differs;
+  - unknown: any state missing.
+- No audibility inference from a short gate and no tail-as-attack. "Unrendered-only" applies only on identical-input.
+- **Placement:** a Qt-free C++ module in src/analysis, exposed as an mg_evidence command, with accept.py calling it, like the other F19 views.
+- **Limit:** c33056804's 24,052-attack check does not cover shared receivers or the newer credited steps. This screen would be the first check that does.
+### §15 and MG-3637 (CHART v2 beside v1; owner decision 150)
+- v1 facts:
+  - role_separation is the mean pairwise distance between lane median pitches, divided by 24 (src/analysis/analysis.cpp:453-457).
+  - velocity_range is one pooled P5-P95 over all pitched notes, divided by 127 (analysis.cpp:550).
+  - Both are single-file metrics. Either v2 option is relative to O, so v2 adds an O input. That changes the analyze contract, so v2 needs the MG id and a spec.
+- **Recommendation, role:** score the capped option. Each pair's distance is capped at O's distance for that pair, with frozen pair weights, and a lane O has but the candidate lacks is reported as missing, never scored as clean. Two reasons:
+  - It keeps v1's meaning and octave information.
+  - It removes the gain above O. That gain is the lever behind 124-s002, 129-s009 and 189-s008 (role +.49/+.12/+.20 over the model, Codex §16), and all three are now revoked.
+- Compute octave-invariant harmonic overlap beside it as a labelled diagnostic, not scored. It cannot see octave masking.
+- **Recommendation, velocity:** per-lane P5/P95 against bands frozen from O.
+  - Credit is capped at the band.
+  - Sparse lanes (under 4 notes) and zero-span lanes go in a separate report.
+  - No division by zero and no redistribution of missing weights.
+  - Pinned extremes and local accents are reported alongside.
+- **Process:** freeze and hash the v2 definition before any v2 score on the 200 titles. v1 stays unchanged and official, and both are reported side by side with their disagreements. This is the MG-3637 acceptance.
+### Q(a) RG7: lane-level bounds, not per-event; how it treats missing lanes
+- Bounds per lane: O's min and max over the whole lane, ±7 semitones, plus a check that the lane median shifts no more than 7 semitones (RE:1578, 1603-1627). There is no per-event or per-section original envelope. "Per-event envelope" in Codex §15 overstates what RG7 does.
+- Lanes are matched by exact track name. Lanes 01-07 are exempt by name prefix, and channel-10 notes are dropped per note (RE:1597).
+- RG7 iterates only the candidate's lanes:
+  - A lane O has but the candidate lacks is not reported.
+  - A candidate lane O lacks gets codes [] and passes (RE:1611-1622).
+- In accept.py these cases are caught upstream as inconclusive (attack count or chunk layout changed, AC:163-181). RG7 itself is silent on them, and so are harmony_drift and legato (RE:1682, RE:1815).
+- Proposed fix (routine): name missing and extra lanes explicitly in all three views.
+### Q(b) Separating template key proof from occurrence mix proof: yes, as two receipt scopes
+- **Scope 1, key-response:** today's KeyReceipts::proof, unchanged and renamed.
+- **Scope 2, occurrence:** a new cell schema that adds:
+  - the event id, carried O→final by the existing chain pairing (RE:1235-1270 already does this for silent keys);
+  - a receiver identity: route, receiver and patch hash, so the 148 sax/choir swaps break transfer;
+  - the §14 canonical window hash: prior controls, neighbours ±window, preroll and tail;
+  - n≥3 independent initializations for mix claims.
+- A changed hash in any of these re-probes; it never transfers.
+- **Placement:** AU and src/cli/studio/studio_audibility.cpp, the accept.py contract, and the Music probe Lua.
+- **Effort:** about 2 engineering days after the §14 module (schema and matcher about 0.5 d, wiring and tests about 0.5 d, §14 canonicaliser about 1 d). The REAPER occurrence renders are Music-side and are the larger cost.
+- It needs an MG id: it is an MG-3608 follow-on that changes a public contract.
+### Q(c) The six harmony revocations: which invariant, and whether the remaining passes are checked against it
+- **Two invariants, both Music lead rulings** (W/ledger/revoked.tsv):
+  - 124-s002, 119-s001, 129-s009 and 189-s008 (02:03Z): "whole-lane diatonic transposition changes O's harmony". These reasons are in harmcheck.v1 output form (pitch-class-changed share and interval pattern, SHIFT at ≥40%).
+  - 137-s024 and 037-s002 (02:20Z): the "bass rule". An O note that is the lowest sounding part keeps its pitch class (a31 lowpc.py, sha e3592929…).
+- **Gap: the producing version is not pinned.** revoked.tsv has no rule or version column. harmcheck.py and harmcheck.v1.py were saved at 02:18Z and lowpc.py at 02:23Z, both after the revocations. So the exact bytes that produced them cannot be proven.
+- **Re-check today:** I ran harmony_drift with pcset30 and legato (RE:1661-1838) on main.
+  - All six still fail it:
+    - the four transpositions on harmony_pcset, harmony_same_degree and bass_line_changed (124 also bass_snap);
+    - 137-s024 and 037-s002 on bass_line_changed (CLAV 70 plus 1 trombone, and CLAV 8).
+  - 169-s002 fails legato_ratio and legato_stretch.
+- **Remaining passes:** all 8 STRICT-PASS rows were re-run at 22:17 EST with accept.py b11afa378 (pcset30, bass_line, legato, --revoked, keymap r4) and pass (F/km-*-out.json, F/km-rc.txt). hd153 also passes them on the pitch-class interval rule.
+- Caveats:
+  - bass_line was aligned to lowpc.py after reading it, so it is not independent. It differs on 137-s024 (70+1 vs 71 notes; inferred scale vs the chart's KEY; RE:1656-1658).
+  - Decision 153's >50% pitch-class interval rule alone would miss 119 (48.3%) and 129 (48.0%). Only pcset30 catches all four transpositions.
+  - 133-s018 still carries a report-only harmony_same_degree flag (an 8-note EP lane).
+  - AC:44 stamps "128-142+RG7" even when pcset30 and legato are on. Fix (routine): put the enabled harmony rules and their hashes in rules_stamp, and add a rule/version column to revoked.tsv (Music's file; ask Music).
