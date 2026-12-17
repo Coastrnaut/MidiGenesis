@@ -94,6 +94,7 @@ class MeasurementCache:
         self.key = fingerprint(self.inputs)
         self.hits = 0
         self.saved = 0
+        self.repaired = 0
         self.memory = {}
         self.replay = bool(args.replay)
 
@@ -103,6 +104,7 @@ class MeasurementCache:
         if token in self.memory:
             self.hits += 1
             return self.memory[token]
+        damaged = False
         if path and not self.replay and not path.is_symlink() and path.exists():
             try:
                 obj = json.loads(safe(path).read_bytes())
@@ -112,15 +114,24 @@ class MeasurementCache:
                     return obj["value"]
             except (OSError, ValueError, TypeError, KeyError):
                 pass
+            # MG-3621: a damaged entry under a valid-looking name is never trusted; it is replaced below.
+            damaged = True
         value = compute()
         self.memory[token] = value
         if path and not self.replay:
             item = dict(value=value, digest=fingerprint([token, value]))
             try:
-                with path.open("x", encoding="utf-8") as f:
-                    json.dump(item, f, allow_nan=False)
+                if damaged:
+                    tmp = path.with_name(path.name + ".repair-" + str(time.time_ns()))
+                    with tmp.open("x", encoding="utf-8") as f:
+                        json.dump(item, f, allow_nan=False)
+                    os.replace(tmp, path)
+                    self.repaired += 1
+                else:
+                    with path.open("x", encoding="utf-8") as f:
+                        json.dump(item, f, allow_nan=False)
                 self.saved += 1
-            except FileExistsError:
+            except (FileExistsError, PermissionError):
                 pass
         return value
 
