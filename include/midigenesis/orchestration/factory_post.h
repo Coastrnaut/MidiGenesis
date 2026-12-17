@@ -92,6 +92,7 @@ struct DeliverOptions {
     std::string indexRoot;  // empty: the index's folder
     std::string label, workflow, model, arm;
     std::string prints;   // print store (optional)
+    std::string prompt;   // the prompt file; its sha256 must equal the post's "pin:prompt" (copied as prompt.txt)
 };
 struct DeliverResult {
     std::string state;   // delivered | unchanged
@@ -101,6 +102,18 @@ struct DeliverResult {
 // Errors: factory.deliver.held, factory.record_mismatch, factory.event_chain_broken, factory.folder_foreign,
 // factory.prints.duplicate, factory.index.bad, factory.io, factory.holdout_path, factory.usage, factory.busy.
 Result<DeliverResult> deliverSong(const DeliverOptions& options);
+
+// ---------------- MG-3663 listening notes ----------------
+// Words a note never uses: metrics are guards and read-back, never a quality claim (whole words, case-insensitive).
+inline constexpr const char* kBannedNoteWords[] = {"good", "great", "catchy", "beautiful", "sounds", "strong", "best", "quality", "excellent"};
+// The notes of the latest attempt, from post.json, its chart (rebuilt in memory) and the events; byte-stable. A held song
+// starts with "HELD BACK:". `midiName` names the delivered MIDI in the file lines (empty: "the .mid").
+// Errors: factory.notes.unbuilt, factory.io, factory.event_chain_broken.
+Result<std::string> notesText(const std::string& songDir, const std::string& midiName = {});
+// The banned words found in generated text (empty when clean); titles and section names are skipped by the caller.
+std::vector<std::string> bannedWordsIn(const std::string& text);
+// Writes a new file once; never replaces one (factory.attempt_exists when the name is taken, factory.io).
+Status writeNewFile(const std::string& path, const std::string& bytes);
 
 // ---------------- MG-3652 binding record ----------------
 inline constexpr const char* kBindingSchema = "mg.binding/1";

@@ -2406,7 +2406,7 @@ midigenesis factory check DIR [--json]
   file, author, reason and UTC and EST times). An override names the rule it waives and is shown as an override, never as a
   pass; a riff likeness above 0.90 stays held.
 - `deliver SONGDIR --album DIR [--idea TEXT] [--index FILE [--index-root DIR] [--label] [--workflow] [--model] [--arm]]
-  [--prints FILE]` (MG-3658) copies the latest ready attempt into "NNN Title - BPM bpm, IDEA" (title cut at 40, idea at
+  [--prints FILE] [--prompt FILE]` (MG-3658) copies the latest ready attempt into "NNN Title - BPM bpm, IDEA" (title cut at 40, idea at
   34, illegal file-name characters removed): "Title - 27 tracks.mid" (26 for industrial), source.txt, post.json,
   fingerprint.json, reply-original.txt when the reply held more than the chart, and delivery.json (`mg.factory.delivery/1`,
   sha256 of every file, `credit: none`). Files are written once: the same MIDI again changes nothing, a different one adds
@@ -2414,6 +2414,12 @@ midigenesis factory check DIR [--json]
   (`factory.folder_foreign`) and a different print under the same number (`factory.prints.duplicate`) are refused. The
   index row uses the index's own header, line endings and BOM, never twice for one path, with the note "not listened to"
   plus every likeness exemption. No preview is rendered; no DAW is needed.
+- `notes SONGDIR [--out FILE]` (MG-3663) prints the song's listening notes, generated from post.json, the chart and the
+  events, never hand-edited: facts, "Nobody has listened to it yet" until a person records a `listen` event (`factory
+  event SONG --kind listen --author person:NAME --reason NOTE`; tools and agents are refused), places to listen for,
+  checker remarks, the groove read-back with "<- listen here", tracks by role, sections with times and track counts and
+  likeness remarks. A held song's notes start with "HELD BACK:". Deliver writes the same text as notes.txt; `--out`
+  writes once, outside the song folder. The text never uses quality words.
 - `binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX] [--coverage RECEIPT]
   [--require-coverage] [--verdict FILE]` (MG-3652) checks an `mg.binding/1` record, written with the verdict by
   `scripts/experiments/review/accept.py --out DIR` (verdict.json and binding.json together, binding last; credit label

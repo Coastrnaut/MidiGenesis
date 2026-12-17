@@ -55,7 +55,7 @@ make_ready("${S}" 1)
 # A CRLF index with a BOM and its own column order; a print store.
 string(ASCII 239 187 191 bom)
 file(WRITE "${DIR}/index.csv" "${bom}sha256,path,note,bars,idea,extra\r\nabc,old/one.mid,x,1,y,z\r\n")
-run(0 factory deliver "${S}" --album "${ALBUM}" --idea "Dev funk" --index "${DIR}/index.csv" --index-root "${DIR}" --prints "${DIR}/prints.json" --json)
+run(0 factory deliver "${S}" --album "${ALBUM}" --idea "Dev funk" --index "${DIR}/index.csv" --index-root "${DIR}" --prints "${DIR}/prints.json" --prompt "${DIR}/prompt.txt" --json)
 string(JSON state GET "${out}" state)
 string(JSON folder GET "${out}" folder)
 string(JSON credit GET "${out}" credit)
@@ -78,6 +78,20 @@ foreach(i RANGE ${last})
     file(SHA256 "${F}/${name}" have)
     expect("${name} hash differs" have STREQUAL want)
 endforeach()
+# MG-3663: notes.txt from the record, hashed in the delivery record; prompt.txt from the pinned file.
+file(READ "${F}/notes.txt" notes)
+expect("notes blocks: ${notes}" notes MATCHES "^Hinge and Pivot\nNumber 002\. Built by the MidiGenesis song factory, attempt 1 \\(first\\), 20[0-9-]+\\.\n"
+       AND notes MATCHES "\nNobody has listened to it yet: everything below is read from the notes\\.\n\nListen for:\n- the barest place"
+       AND notes MATCHES "\nSections:\n- Intro at 0:00, 4 bars \\([0-9]+ tracks\\)\n- Verse 1 at 0:09, 8 bars"
+       AND notes MATCHES "Groove read-back \\(triggers a listen, does not rank the song\\):" AND notes MATCHES "prompt\\.txt is the request")
+string(TOLOWER "${notes}" lnotes)
+string(REGEX MATCH "[^a-z](good|great|catchy|beautiful|sounds|strong|best|quality|excellent)[^a-z]" banned "${lnotes}")
+expect("banned word in notes: ${banned}" "${banned}" STREQUAL "")
+file(READ "${F}/prompt.txt" ptxt)
+expect("prompt copied" ptxt STREQUAL "dev prompt\n")
+execute_process(COMMAND "${EXE}" factory notes "${S}" OUTPUT_VARIABLE n1)
+execute_process(COMMAND "${EXE}" factory notes "${S}" OUTPUT_VARIABLE n2)
+expect("notes not byte-stable" n1 STREQUAL n2 AND NOT n1 STREQUAL "")
 expect("source and records present" EXISTS "${F}/source.txt" AND EXISTS "${F}/post.json" AND EXISTS "${F}/fingerprint.json" AND NOT EXISTS "${F}/reply-original.txt")
 # One CRLF row, BOM kept, columns by name.
 file(READ "${DIR}/index.csv" idx HEX)
@@ -97,6 +111,16 @@ expect("state delivered: ${out}" st STREQUAL "delivered")
 file(READ "${DIR}/prints.json" prints)
 string(JSON pr ERROR_VARIABLE perr GET "${prints}" 002)
 expect("print stored" perr STREQUAL "NOTFOUND")
+
+# Listening is an event by a person, never a file edit.
+run(2 factory event "${S}" --kind listen --attempt 1 --author tool:bot@1 --reason "heard it")
+run(0 factory event "${S}" --kind listen --attempt 1 --author person:dev --reason "drums too loud in the bridge")
+run(0 factory notes "${S}")
+expect("listen line: ${out}" out MATCHES "\nListened to by dev on 20[0-9-]+ \\(attempt 1\\): drums too loud in the bridge\n" AND NOT out MATCHES "Nobody has listened")
+run(2 factory notes "${S}" --out "${S}/notes.txt")
+run(0 factory notes "${S}" --out "${DIR}/notes-002.txt")
+run(3 factory notes "${S}" --out "${DIR}/notes-002.txt")
+run(0 factory check "${S}")
 
 # Delivering again changes nothing and adds no row.
 file(SHA256 "${DIR}/index.csv" idx_before)
@@ -126,10 +150,18 @@ file(APPEND "${S}/attempt-2/chart.mgchart" "# hand edit\n")
 run(5 factory deliver "${S}" --album "${ALBUM}")
 expect("mismatch: ${err}" err MATCHES "factory.record_mismatch")
 
+# A held song's notes start with HELD BACK (here: its riff equals 002's print).
+set(H "${DIR}/songs/004")
+execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${H}" --catalogue "${DIR}/prints.json")
+run(0 factory notes "${H}")
+expect("held notes: ${out}" out MATCHES "^HELD BACK: [^\n]*factory\\.likeness")
+
 # A foreign folder of the same number is refused.
 set(T "${DIR}/songs/003")
 execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${T}")
 make_ready("${T}" 1)
+run(5 factory deliver "${T}" --album "${ALBUM}" --prompt "${DIR}/reply.txt")
+expect("prompt not pinned: ${err}" err MATCHES "factory.record_mismatch")
 file(MAKE_DIRECTORY "${ALBUM}/003 Made by hand")
 run(5 factory deliver "${T}" --album "${ALBUM}")
 expect("foreign: ${err}" err MATCHES "factory.folder_foreign")
