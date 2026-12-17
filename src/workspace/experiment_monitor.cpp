@@ -9,6 +9,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 
@@ -110,6 +111,26 @@ std::optional<fs::path> inside(const fs::path& root, const std::string& rel) {
     return root / p;
 }
 
+// The run record of a lifecycle controller workspace (MG-3629), when the folder holds one.
+std::optional<Json> controllerRun(const fs::path& folder) {
+    auto run = loadJson(folder / "run.json");
+    if (!run || (*run)["schema"].asString() != "mg.experiment.run/1") return std::nullopt;
+    return run;
+}
+
+// The identity of a run workspace: experiment.json with a 32-hex run id (review runner, or the stdio adapter's
+// controller runs), or, for a lifecycle controller workspace without one (`midigenesis lifecycle run PLAN --workspace
+// DIR`), a derived id: the first 32 hex characters of SHA-256 of the folder's name. The run record's own run_id has
+// another shape and is absent before the first run, so it cannot name the row.
+std::optional<Json> identityOf(const fs::path& folder) {
+    if (auto id = loadJson(folder / "experiment.json", 1u << 20)) {
+        if (validRunId((*id)["run_id"].asString())) return id;
+        return std::nullopt;
+    }
+    if (!controllerRun(folder)) return std::nullopt;
+    return Json(JsonObject{{"run_id", sha256Hex(pathToGenericUtf8(folder.filename())).substr(0, 32)}});
+}
+
 RunRow rowOf(const fs::path& folder, const Json& identity, std::int64_t staleSeconds) {
     RunRow r;
     r.runId = identity["run_id"].asString();
@@ -123,8 +144,16 @@ RunRow rowOf(const fs::path& folder, const Json& identity, std::int64_t staleSec
     r.decision = res["decision"].asString();
     r.promoted = res["promoted"].asBool();
     r.updatedSeconds = epochSeconds(result ? folder / "result.json" : folder / "experiment.json");
+    // A lifecycle controller run (MG-3629): its run record holds the explicit state and stop and is rewritten at every
+    // step boundary; the decision record (result.json) adds the decision once the run ends.
+    const auto run = controllerRun(folder);
+    if (run) {
+        r.state = runState(*run, true);
+        r.stop = (*run)["stop"].asString();
+        r.updatedSeconds = epochSeconds(folder / "run.json");
+    }
     r.stale = r.state == "running" && nowSeconds() - r.updatedSeconds > staleSeconds;
-    const Json& rows = res["decisions"];
+    const Json& rows = res["decisions"].isArray() ? res["decisions"] : res["nodes"];
     if (rows.isArray()) {
         for (std::size_t i = 0; i < rows.size(); ++i) {
             const Json& row = rows.asArray()[i];
@@ -292,8 +321,8 @@ Result<std::vector<RunRow>> FolderMonitorSource::listRuns() {
     std::vector<RunRow> rows;
     for (const auto& e : fs::directory_iterator(root_, ec)) {
         if (!e.is_directory(ec)) continue;
-        const auto identity = loadJson(e.path() / "experiment.json", 1u << 20);
-        if (!identity || !validRunId((*identity)["run_id"].asString())) continue;
+        const auto identity = identityOf(e.path());
+        if (!identity) continue;
         rows.push_back(rowOf(e.path(), *identity, staleSeconds_));
     }
     if (ec) return Result<std::vector<RunRow>>::fail("monitor.root.unavailable", "the experiment folder could not be listed");
@@ -308,10 +337,10 @@ Result<fs::path> FolderMonitorSource::runFolder(const std::string& runId) const 
     std::error_code ec;
     if (!fs::is_directory(root_, ec)) return Result<fs::path>::fail("monitor.root.unavailable", "the experiment folder is not reachable");
     const fs::path direct = root_ / ("experiment-" + runId);
-    if (auto id = loadJson(direct / "experiment.json", 1u << 20); id && (*id)["run_id"].asString() == runId) return direct;
+    if (auto id = identityOf(direct); id && (*id)["run_id"].asString() == runId) return direct;
     for (const auto& e : fs::directory_iterator(root_, ec)) {
         if (!e.is_directory(ec)) continue;
-        if (auto id = loadJson(e.path() / "experiment.json", 1u << 20); id && (*id)["run_id"].asString() == runId) return e.path();
+        if (auto id = identityOf(e.path()); id && (*id)["run_id"].asString() == runId) return e.path();
     }
     return Result<fs::path>::fail("monitor.run.unknown", "no run with this id under the experiment folder");
 }
@@ -319,15 +348,16 @@ Result<fs::path> FolderMonitorSource::runFolder(const std::string& runId) const 
 Result<RunDetail> FolderMonitorSource::detail(const std::string& runId) {
     auto folder = runFolder(runId);
     if (!folder) return folder.error();
-    const auto identity = loadJson(folder.value() / "experiment.json", 1u << 20);
-    if (!identity) return Result<RunDetail>::fail("monitor.run.unreadable", "experiment.json is missing or not JSON");
+    const auto identity = identityOf(folder.value());
+    if (!identity) return Result<RunDetail>::fail("monitor.run.unreadable", "experiment.json or run.json is missing or not JSON");
     RunDetail d;
     d.row = rowOf(folder.value(), *identity, staleSeconds_);
     const Json plan = planOf(folder.value());
     d.protectedLanes = protectedLanesOf(plan);
     const auto result = loadJson(folder.value() / "result.json");
     const Json res = result ? *result : Json::object();
-    const Json& rows = res["decisions"];
+    // Review runner: decisions[]; lifecycle controller: the decision record's nodes[] (same id, state, reason, control).
+    const Json& rows = res["decisions"].isArray() ? res["decisions"] : res["nodes"];
     for (std::size_t i = 0; rows.isArray() && i < rows.size(); ++i) {
         const Json& r = rows.asArray()[i];
         ChoiceRow c;
@@ -367,7 +397,7 @@ Result<RunDetail> FolderMonitorSource::detail(const std::string& runId) {
         d.revisions.push_back(std::move(n));
     }
     // Evidence: the run's own records, each choice's proof manifest and each stored revision's chart.
-    for (const char* name : {"experiment.json", "plan.json", "intent.json", "build.json", "result.json"})
+    for (const char* name : {"experiment.json", "plan.json", "intent.json", "build.json", "run.json", "result.json"})
         if (fs::exists(folder.value() / name)) d.evidence.push_back(link(root_, folder.value() / name, name, ""));
     std::error_code ec;
     std::vector<fs::path> checkpoints;
