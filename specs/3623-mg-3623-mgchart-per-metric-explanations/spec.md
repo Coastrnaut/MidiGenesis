@@ -123,7 +123,7 @@ weights; a one-tick nudge off a beat raises its syncopation weakness from 0.25 t
 ### Functional Requirements
 
 - **FR-001**: The comparison explanation MUST list, per side (CHART, MIDI), every term known on either side with its
-  before value, after value, share on each side, delta when known on both, and points moved (100 x contribution change).
+  before value, after value, share on each side, delta when known on both, and points moved (100 x the change in contribution, where a term's contribution is its weight share times its value; a term unknown on one side contributes 0 there).
 - **FR-002**: Terms MUST be ordered by points moved, ascending (largest loss first), and the weakest local change MUST
   be named whenever any term moved more than the floor (default 1e-9) with a negative change, even if the headline improved; otherwise the weakest change is null.
 - **FR-003**: A side MUST be marked a tie when its absolute score delta is at most the floor.

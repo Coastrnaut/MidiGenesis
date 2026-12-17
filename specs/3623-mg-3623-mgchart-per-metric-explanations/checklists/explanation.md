@@ -10,47 +10,47 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the fields of each term row (values, shares, delta, points, unknown reason) all specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the ordering of term rows defined? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the product report fields added to `suggest --json` each named with their meaning? [Completeness, Spec §FR-009]
-- [ ] CHK004 Is the plain-line rendering's content specified (which lines, which conditions)? [Completeness, Spec §FR-010]
-- [ ] CHK005 Are the velocity and timing sections' fields defined, including the case where notes cannot be paired? [Completeness, Spec §FR-007, §FR-008]
+- [x] CHK001 Are the fields of each term row (values, shares, delta, points, unknown reason) all specified? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the ordering of term rows defined? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the product report fields added to `suggest --json` each named with their meaning? [Completeness, Spec §FR-009]
+- [x] CHK004 Is the plain-line rendering's content specified (which lines, which conditions)? [Completeness, Spec §FR-010]
+- [x] CHK005 Are the velocity and timing sections' fields defined, including the case where notes cannot be paired? [Completeness, Spec §FR-007, §FR-008]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "points moved" defined with a formula rather than a description? [Clarity, Spec §FR-001]
-- [ ] CHK007 Is the tie tolerance quantified? [Clarity, Spec §FR-003]
-- [ ] CHK008 Is "weakest local change" defined, including when nothing lost points? [Clarity, Spec §FR-002]
-- [ ] CHK009 Is a "velocity percentile unit" defined in measurable terms? [Clarity, Spec §FR-007]
+- [x] CHK006 Is "points moved" defined with a formula rather than a description? [Clarity, Spec §FR-001]
+- [x] CHK007 Is the tie tolerance quantified? [Clarity, Spec §FR-003]
+- [x] CHK008 Is "weakest local change" defined, including when nothing lost points? [Clarity, Spec §FR-002]
+- [x] CHK009 Is a "velocity percentile unit" defined in measurable terms? [Clarity, Spec §FR-007]
 
 ## Refusal Rules and Consistency
 
-- [ ] CHK010 Is the lost-known-term refusal stated to apply independently of coverage? [Consistency, Spec §FR-004]
-- [ ] CHK011 Is the gained-term case distinguished from the lost-term case? [Clarity, Spec §FR-005]
-- [ ] CHK012 Is it stated that the explanation never changes scores, thresholds or eligibility? [Consistency, Spec §FR-011]
-- [ ] CHK013 Is the treatment of terms present in both scores (one source of evidence) specified? [Completeness, Spec §FR-006]
+- [x] CHK010 Is the lost-known-term refusal stated to apply independently of coverage? [Consistency, Spec §FR-004]
+- [x] CHK011 Is the gained-term case distinguished from the lost-term case? [Clarity, Spec §FR-005]
+- [x] CHK012 Is it stated that the explanation never changes scores, thresholds or eligibility? [Consistency, Spec §FR-011]
+- [x] CHK013 Is the treatment of terms present in both scores (one source of evidence) specified? [Completeness, Spec §FR-006]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Does each user story have Given/When/Then acceptance scenarios? [Coverage, Spec §User Scenarios]
-- [ ] CHK015 Are identical reports, audio absence and different note counts addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 Is the behaviour with a supplied key map (silent and unprobed notes) bounded to this feature or deferred? [Coverage, Spec §Edge Cases]
+- [x] CHK014 Does each user story have Given/When/Then acceptance scenarios? [Coverage, Spec §User Scenarios]
+- [x] CHK015 Are identical reports, audio absence and different note counts addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK016 Is the behaviour with a supplied key map (silent and unprobed notes) bounded to this feature or deferred? [Coverage, Spec §Edge Cases]
 
 ## Non-Functional, Privacy and Offline
 
-- [ ] CHK017 Is it specified that the explanation opens no network connection and reads only supplied inputs? [Non-Functional, Spec §FR-012]
-- [ ] CHK018 Is it stated that test data is synthetic or public, with private replays outside the repository? [Privacy, Spec §Assumptions]
+- [x] CHK017 Is it specified that the explanation opens no network connection and reads only supplied inputs? [Non-Functional, Spec §FR-012]
+- [x] CHK018 Is it stated that test data is synthetic or public, with private replays outside the repository? [Privacy, Spec §Assumptions]
 
 ## Acceptance Criteria and Test Evidence
 
-- [ ] CHK019 Are success criteria measurable with numeric tolerances where numbers appear? [Measurability, Spec §SC-004]
-- [ ] CHK020 Is the test that provides the evidence named? [Traceability, Spec §SC-005]
-- [ ] CHK021 Do the success criteria cover the F16 acceptance cases (147 lost leap, 006 tie, velocity reconciliation)? [Coverage, Spec §SC-002..SC-004]
+- [x] CHK019 Are success criteria measurable with numeric tolerances where numbers appear? [Measurability, Spec §SC-004]
+- [x] CHK020 Is the test that provides the evidence named? [Traceability, Spec §SC-005]
+- [x] CHK021 Do the success criteria cover the F16 acceptance cases (147 lost leap, 006 tie, velocity reconciliation)? [Coverage, Spec §SC-002..SC-004]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK022 Are the predecessor (MG-3622) and the shared tolerance documented? [Dependency, Spec §Context, §Assumptions]
-- [ ] CHK023 Is the meaning of "every comparison" bounded? [Assumption, Spec §Clarifications]
+- [x] CHK022 Are the predecessor (MG-3622) and the shared tolerance documented? [Dependency, Spec §Context, §Assumptions]
+- [x] CHK023 Is the meaning of "every comparison" bounded? [Assumption, Spec §Clarifications]
 
 ## Notes
 
