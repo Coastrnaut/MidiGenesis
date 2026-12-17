@@ -26,9 +26,11 @@ int memoryUsage() {
                  "  midigenesis memory complete TITLE --route ID [--note TEXT]   (completion work on an open route: a proof or repair, never a new trial)\n"
                  "  midigenesis memory close TITLE --route ID --outcome gain|zero_gain|ceiling|exhausted|evidence_failure --reason TEXT\n"
                  "  midigenesis memory original TITLE --source-sha256 SHA --midi-sha256 SHA [--label TEXT] [--supersede REASON]\n"
-                 "  midigenesis memory step TITLE --source-sha256 SHA --midi-sha256 SHA --parent-source SHA --parent-midi SHA --status candidate|valid|strict_candidate|invalid [--attempt NAME] [--kind TEXT] [--note TEXT]\n"
+                 "  midigenesis memory step TITLE --source-sha256 SHA --midi-sha256 SHA --parent-source SHA --parent-midi SHA --status candidate|valid|strict_candidate|invalid [--attempt NAME] [--kind TEXT] [--note TEXT] [--rules STAMP]\n"
+                 "      (--rules: the rules version of this verdict, e.g. 128-142+RG7; the same step under a new stamp adds a verdict)\n"
                  "  midigenesis memory revoke TITLE --source-sha256 SHA --midi-sha256 SHA --reason TEXT\n"
-                 "  midigenesis memory show [TITLE]   (the title record, or every title, replayed from the journal)\n"
+                 "  midigenesis memory show [TITLE] [--rules STAMP]   (the record replayed from the journal; --rules adds each step's credit:\n"
+                 "      only a verdict stamped with exactly STAMP is credited, other stamps and unstamped verdicts are history only)\n"
                  "  midigenesis memory rebuild   (rewrite index.json from the journal)\n"
                  "  midigenesis memory import-steps DIR   (read Music's step ledger: steps.tsv, revoked.tsv, store/; never writes DIR)\n"
                  "  A private step never becomes the trusted original. After zero gain a title gets one follow-up question, then rotates\n"
@@ -86,9 +88,9 @@ int runMemoryCommand(int argc, char** argv) {
         {"complete", {{"root", "route", "note"}, {}}},
         {"close", {{"root", "route", "outcome", "reason"}, {}}},
         {"original", {{"root", "source-sha256", "midi-sha256", "label", "supersede"}, {}}},
-        {"step", {{"root", "source-sha256", "midi-sha256", "parent-source", "parent-midi", "status", "attempt", "kind", "note"}, {}}},
+        {"step", {{"root", "source-sha256", "midi-sha256", "parent-source", "parent-midi", "status", "attempt", "kind", "note", "rules"}, {}}},
         {"revoke", {{"root", "source-sha256", "midi-sha256", "reason"}, {}}},
-        {"show", {{"root"}, {}}},
+        {"show", {{"root", "rules"}, {}}},
         {"rebuild", {{"root"}, {}}},
         {"import-steps", {{"root"}, {}}},
     };
@@ -126,10 +128,11 @@ int runMemoryCommand(int argc, char** argv) {
     if (sub == "show" || sub == "rebuild") {
         auto s = sub == "show" ? store.load() : store.rebuild();
         if (!s.ok()) return fail(s.error());
-        if (title.empty()) return print(memory::indexJson(s.value()));
+        const std::string rules = val(p, "rules");
+        if (title.empty()) return print(memory::indexJson(s.value(), rules));
         auto it = s.value().titles.find(title);
         if (it == s.value().titles.end()) return fail(exitcode::kRefused, "[memory.unknown_title] no record of title " + title);
-        return print(memory::titleJson(it->second));
+        return print(memory::titleJson(it->second, rules));
     }
     if (sub == "import-steps") {
         auto c = store.importSteps(pathFromUtf8(title));
@@ -149,6 +152,7 @@ int runMemoryCommand(int argc, char** argv) {
         st.attempt = val(p, "attempt");
         st.kind = val(p, "kind");
         st.note = val(p, "note");
+        st.rules = val(p, "rules");
         r = store.addStep(title, st);
     } else if (sub == "revoke") {
         if (auto m = need({"source-sha256", "midi-sha256", "reason"}); !m.empty()) return fail(exitcode::kUsage, "memory revoke needs --" + m);

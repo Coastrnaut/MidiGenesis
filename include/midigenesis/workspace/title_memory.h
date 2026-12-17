@@ -29,11 +29,19 @@ struct Pair {
     bool operator==(const Pair& o) const { return source == o.source && midi == o.midi; }
 };
 
+// One verdict on a step under one rules version (decision 146). An empty stamp is an unstamped (/1 or unstamped /2)
+// verdict: history only, never credit.
+struct Verdict {
+    std::string rules, status, utc;
+};
+
 struct Step {
     Pair digests;
     Pair parent;
     std::string attempt;  // free name (e.g. 004-s003); never identity
-    std::string status;   // candidate, valid, strict_candidate, invalid
+    std::string status;   // latest verdict: candidate, valid, strict_candidate, invalid
+    std::string rules;    // the rules stamp of the verdict being recorded (input); "" = unstamped
+    std::vector<Verdict> verdicts;  // every verdict in journal order (replayed state)
     std::string kind, note, utc;
     bool revoked = false;
     std::string revokeReason;
@@ -135,7 +143,7 @@ public:
 
     struct ImportCounts {
         std::size_t rows = 0, titles = 0, originals = 0, stepsAdded = 0, alreadyPresent = 0, baselineAliases = 0,
-                    revoked = 0, revokedAlready = 0, storeVerified = 0, storeMismatched = 0, storeMissing = 0,
+                    revoked = 0, revokedAlready = 0, stamped = 0, unstamped = 0, reverdicts = 0, storeVerified = 0, storeMismatched = 0, storeMissing = 0,
                     conflicts = 0;
         std::vector<std::string> conflictNotes;
         Json json() const;
@@ -150,13 +158,25 @@ private:
     Result<Json> commit(State& s, Json event);
 };
 
+// Credit of a step under the current rules (decisions 146, 147): only a verdict stamped with exactly `currentRules` can
+// be credited. A verdict under another stamp is refused for credit and kept as history; an unstamped verdict (every /1
+// record) is advisory only. An empty `currentRules` credits nothing.
+struct Credit {
+    bool creditable = false;
+    std::string status;  // the matching verdict's status when creditable
+    std::string reason;  // why not, otherwise
+};
+Credit creditFor(const Step& step, const std::string& currentRules);
+
 // The memory root: `explicitRoot` when given, else the MG_ROOT environment variable; memory.no_root with neither (no
 // default folder is ever chosen).
 Result<std::filesystem::path> resolveRoot(const std::string& explicitRoot);
 
 // Applies one event to the state (used by replay and by every write). Fails without changing the state.
 Status apply(State& s, const Json& event);
-Json titleJson(const Title& t);
-Json indexJson(const State& s);
+// With `currentRules`, every step also carries its credit under those rules (shown, never stored in the index).
+Json titleJson(const Title& t, const std::string& currentRules = {});
+// index.json is always written without `currentRules`; `memory show --rules` passes them to add each step's credit.
+Json indexJson(const State& s, const std::string& currentRules = {});
 
 }  // namespace mg::memory
