@@ -39,6 +39,21 @@ def emit(path, obj):
     return write(path,ev.canonical(obj,"pretty-unicode").encode("utf8"))
 
 
+def kept_refusal(root, row):
+    """The refusal record of a row that is not eligible (beside its candidate pair when it was built and scored)."""
+    folder=root/f"ineligible-{row['index']:03d}"
+    folder.mkdir(exist_ok=True)
+    pair=(folder/"take.mgchart").is_file()
+    record={k:row[k] for k in ("index","edit","status","outcome","reason","source_sha256","delta","comparable",
+                                "coverage_changes","known_metrics") if k in row}
+    if "scores" in row:
+        record["scores"]={k:row["scores"][k] for k in ("chart","midi","midi_sha256","hard_gate") if k in row["scores"]}
+    sha=emit(folder/"refusal.json",record)
+    label=folder.name
+    return dict(index=row["index"],status=row["status"],refusal=label+"/refusal.json",refusal_sha256=sha,
+                chart=label+"/take.mgchart" if pair else None,midi=label+"/take.mid" if pair else None)
+
+
 def match(catalogue, row):
     # Observation overlap is not evidence that a generator produced the supplied edit.
     ids={}
@@ -109,6 +124,11 @@ def execute(args):
         captured={}
         def capture(row,data,midi):
             if row["status"]!="eligible":
+                if getattr(args,"keep_ineligible",False):   # kept so the refusal can be checked independently
+                    folder=root/f"ineligible-{row['index']:03d}"
+                    folder.mkdir()
+                    write(folder/"take.mgchart",data)
+                    write(folder/"take.mid",midi)
                 return
             if (not getattr(args,"keep_comparisons",False) and args.require_above is not None
                     and row["scores"]["chart"]<=args.require_above):
@@ -159,6 +179,8 @@ def execute(args):
                 row["above_goal"]=row["scores"]["chart"]>plan.get("goal",.9)
                 row["clears_required_threshold"]=args.require_above is None or row["scores"]["chart"]>args.require_above
         observations["unmatched_observations"]=sorted(set(observations["observed_groups"])-matched)
+        if getattr(args,"keep_ineligible",False):
+            report["ineligible"]=[kept_refusal(root,row) for row in report["results"] if row["status"]!="eligible"]
         chosen=[i for i in report["ranking"] if report["results"][i-1]["clears_required_threshold"]]
         aliases={}
         physical={}
@@ -288,6 +310,8 @@ def main():
     p.add_argument("--seconds",type=float,default=30)
     p.add_argument("--require-above",type=float)
     p.add_argument("--keep-comparisons",action="store_true")
+    p.add_argument("--keep-ineligible",action="store_true",
+                   help="keep each ineligible row's candidate pair and refusal record (ineligible-NNN/)")
     for arg in ("roles","plan","patch-check"):
         p.add_argument("--"+arg,type=Path)
     p.add_argument("--bin-dir",type=Path,default=Path(__file__).resolve().parent)

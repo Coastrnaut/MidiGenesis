@@ -317,6 +317,9 @@ records for a default acceptance of a new step (with the plan's keymap), whether
 `cpu_seconds` is the CPU time of this run's process tree: on Windows the runner puts itself in its own job
 object, so its native children count and other work in the containing job does not (`cpu_scope` says which);
 `cpu_seconds_process` is the runner's Python process alone.
+A completed row that is not eligible carries `kept`: the workspace paths of its candidate pair (`chart`, `midi`;
+null when no candidate was built, for example a refusal before scoring) and `refusal`, its refusal record (status,
+reason, edit, scores and deltas), so the refusal can be checked independently, for example with accept.py.
 
 Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
 

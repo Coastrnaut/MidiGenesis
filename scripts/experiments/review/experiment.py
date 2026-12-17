@@ -388,6 +388,13 @@ def readback(report,root,lead=None):
                 baseline=fingerprint(manifest["baseline"]),manifest=report["manifest_sha256"],
                 proof=report["comparison"],cached=report["reused"],bytes=report["peak_scratch_bytes"],
                 actual_changes=cov.actual(r,lead))
+    kept=next((k for k in manifest.get("ineligible",[]) if k["index"]==r["index"]),None)
+    if kept:   # an ineligible row keeps its candidate pair and refusal record, checked against the scored hashes
+        require(digest(safe(folder/kept["refusal"]))==kept["refusal_sha256"] and (kept["chart"] is None or (
+                digest(safe(folder/kept["chart"]))==r["source_sha256"] and
+                digest(safe(folder/kept["midi"]))==r["scores"]["midi_sha256"])),"kept ineligible pair drift")
+        detail["kept"]={k:None if kept[k] is None else str(Path("work")/report["comparison"]/kept[k]).replace("\\","/")
+                        for k in ("chart","midi","refusal")}
     if "scores" in r:
         s=r["scores"]
         detail.update(scores={k:s[k] for k in ("chart","midi","midi_sha256","hard_gate","chart_coverage","midi_coverage")},

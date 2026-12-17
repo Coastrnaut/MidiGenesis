@@ -80,7 +80,8 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
                 reference=dict(source=dict(path=src.name, sha256=ex.digest(src)), midi=dict(path=mid.name,
                                sha256=ex.digest(mid)), kit="KIT", mix="MIX", weights="funk", dialect="funk",
                                lead="CLAV", lead_section=2, lane="BASS", section=2, plan={}),
-                choices=[dict(id="soft", bundle=[dict(lane="BASS", section=2, index=1, velocity=40)])])
+                choices=[dict(id="soft", bundle=[dict(lane="BASS", section=2, index=1, velocity=40)]),
+                         dict(id="far", bundle=[dict(lane="BASS", section=2, index=9999, velocity=40)])])
 
     # Three busy sibling processes started before the runner's first call: the runner's own job object must not
     # count them (prototype 3 read 124.8 CPU seconds for 6.5 s elapsed from the containing job).
@@ -119,6 +120,21 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
     saved = json.loads((tmp / "ws" / "result.json").read_text(encoding="utf-8"))
     assert saved["rules_stamp"] == result["rules_stamp"] and saved["rule_hashes"] == result["rule_hashes"]
     print("rules stamp and rule_hashes at the top of result.json OK", flush=True)
+    # 5. Ineligible rows keep their candidate pair (when one was built) and refusal record (MG-3647 follow-up).
+    rows = {r["id"]: r for r in result["decisions"]}
+    for r in rows.values():
+        if r["state"] == "completed" and not r.get("eligible"):
+            kept = r["kept"]
+            refusal = json.loads((tmp / "ws" / kept["refusal"]).read_text(encoding="utf-8"))
+            assert refusal["status"] == r["status"] and refusal.get("reason") == r.get("reason"), refusal
+            if "scores" in r:
+                assert ex.digest(tmp / "ws" / kept["chart"]) == r["source_sha256"]
+                assert ex.digest(tmp / "ws" / kept["midi"]) == r["scores"]["midi_sha256"] == refusal["scores"]["midi_sha256"]
+            else:
+                assert kept["chart"] is None and kept["midi"] is None
+    assert rows["soft"].get("kept", {}).get("chart") and rows["far"]["kept"]["refusal"], (rows["soft"], rows["far"])
+    print("ineligible rows: candidate pair and refusal record kept", flush=True)
+
     # 4. accept.py --help describes the contract; MG_BIN_DIR stands in for --bin-dir.
     acc = [sys.executable, "-I", "-B", str(pkg / "accept.py")]
     usage = subprocess.run(acc + ["--help"], capture_output=True, text=True, timeout=60).stdout
