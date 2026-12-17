@@ -21,7 +21,16 @@ namespace {
 #define CHECK(x) do { if (!(x)) { std::printf("factory_twists_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
 
 // Manifest sha256 of briefs 1-8 (SC-001), pinned from `print`.
-const char* const kGolden[8] = {"", "", "", "", "", "", "", ""};
+const char* const kGolden[8] = {
+    "691489027fa44b90339693661f2cf753a22efe2f77b02a60db7f95330201bbcc",
+    "35150fe8344c99ddf69a0a52d6f3644a6358e0fe849fd5b91a3e455af1db152f",
+    "cc5ad4ba67e6605b8066ce3f3cd4f6127507c43ddad7d55d19bf5fddd9dbd257",
+    "d220ec5dc0ba98697d569d93e579f9faa1dde04585cdb0c0d1539804b7efb47f",
+    "5067ad4dea373937afb824c2f25f984ca434451ebf0a6fefb7dba8dd5b39e46c",
+    "5f9f016ad7c77a452478ab696044c4aa7c215a6e8e634774642164feb9ec8f69",
+    "04fc255d6177b1f7732b9fa611bf5aa78a3681f8409fdcd0982fe8fb146628cc",
+    "b4c422fd1f14ed23e476e602f7955951e3cf25e79a4c9f6f19088fedf9463d72",
+};
 
 PromptSheet twisted() {
     PromptSheet s = findSheet("industrial-chart3@1").value();

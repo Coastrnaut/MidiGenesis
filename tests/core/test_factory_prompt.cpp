@@ -24,16 +24,28 @@ namespace {
 // Golden user-text and system-text hashes for the fixed brief of each profile (SC-001).
 const std::map<std::string, std::pair<std::string, std::string>>& golden() {
     static const std::map<std::string, std::pair<std::string, std::string>> g = {
-        {"funk-legacy@1", {"", ""}},
-        {"funk-chart2@1", {"", ""}},
-        {"funk-chart3@1", {"", ""}},
-        {"industrial-legacy@1", {"", ""}},
-        {"industrial-chart2@1", {"", ""}},
-        {"industrial-chart3@1", {"", ""}},
+        {"funk-legacy@1",
+         {"508097fffb6070ec5c6a16a57b4c97da2ea47f3272ee55661fd0e9bc7b827d17",
+          "472705cc65222018b93c795d4359172b42882ed333c23fcaab84e75ccbc8059d"}},
+        {"funk-chart2@1",
+         {"a519595f8fe278a5b3e59009bbd8d25f0daef43047856f0ec69e2f301dcebca3",
+          "472705cc65222018b93c795d4359172b42882ed333c23fcaab84e75ccbc8059d"}},
+        {"funk-chart3@1",
+         {"2a29bc5ab5d6c9812d94cce899c7ae38021cbc3eba75b45236c64e8bea25377f",
+          "472705cc65222018b93c795d4359172b42882ed333c23fcaab84e75ccbc8059d"}},
+        {"industrial-legacy@1",
+         {"c190205a0a17c52c5a9e9b76538a6a0cd086b50be2953b7020d8143dd75b33ea",
+          "472705cc65222018b93c795d4359172b42882ed333c23fcaab84e75ccbc8059d"}},
+        {"industrial-chart2@1",
+         {"b9f1737f870b0dfc1df8f67d3d999516bea34cca97668b7d5ed75fbfa9e07a42",
+          "472705cc65222018b93c795d4359172b42882ed333c23fcaab84e75ccbc8059d"}},
+        {"industrial-chart3@1",
+         {"f1fe808d0d1698dd5d8f3b6b167431211343618e9e6042974ae02b525beb6202",
+          "472705cc65222018b93c795d4359172b42882ed333c23fcaab84e75ccbc8059d"}},
     };
     return g;
 }
-const char* kCreatePin = "";  // sha256 of the MG-3589 Create text for the fixed sentence (FR-010)
+const char* kCreatePin = "885b0d05f0df4af5fbb9d123c260c6c8e3390f092e0e6b74ea97310c56eb24c1";  // sha256 of the MG-3589 Create text for the fixed sentence (FR-010)
 
 FactoryBrief fixedBrief(const char* profile) {
     BriefRequest q;
