@@ -54,6 +54,8 @@
 - [ ] T016 [US5] Add `--batch-score` (batch_morph) and `--emit-edits` (emit) to scripts/experiments/review/morph.py; keep every existing output field
 - [ ] T017 [US5] Lift the time cap to 900 s for local CLI runs in scripts/experiments/review/morph.py and scripts/experiments/review/chart_review.py (`max_seconds`), 90 s on the MCP path unchanged
 - [ ] T019 [US5] Add `--emit-charts DIR` (ChartSink: NN.mgchart, NN.mid, hashes in rows) to scripts/experiments/review/morph.py on both paths
+- [ ] T020 [US5] Default `--seconds` to 90 and report `budget_seconds` in scripts/experiments/review/morph.py
+- [ ] T021 [US5] Add `match.indices` to the policy matcher in src/generators/performance_edit.cpp (validation, matching, policyEditors text)
 - [ ] T018 [US5] Write scripts/experiments/review/tests/morph_score_batch_test.py and register `cli.morph_score_batch` in tests/cli/CMakeLists.txt
 
 ## Phase 8: Polish

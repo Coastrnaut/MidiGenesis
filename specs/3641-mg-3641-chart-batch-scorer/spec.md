@@ -215,6 +215,11 @@ exports and scores equal the full review's for the same settings; the emitted fi
   credited export as `DIR/NN.mid` (NN the setting index, two digits), add `emitted_chart` {path, sha256, midi_path,
   midi_sha256} to that decision row and `emitted_charts` {folder, count, indices} to the report, on the batch and the
   full path alike, so a winner can be named directly in an accept.py contract.
+- **FR-016**: morph.py's `--seconds` MUST default to 90 on the local CLI (cap rules of FR-013 unchanged; the MCP
+  default stays 30) and every morph report MUST carry `budget_seconds`.
+- **FR-017**: A morph policy's `match` MUST accept `indices` (1 to 4096 distinct 1-based note indices of the lane and
+  section, refused as `chart.morph.policy` otherwise), so a `transpose` (or any policy action) applies only to the
+  chosen notes; the pitch-range match is unchanged.
 
 ### Key Entities
 
