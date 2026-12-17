@@ -1175,3 +1175,5 @@ Other reprover findings:
 - **Line endings.** accept.py's hash depends on them (LF 0958685b, CRLF 641c82a2), so pins state the byte form.
 
 The parity rules and reprover drafts are in research-r/parity. They are not frozen yet; they freeze before the first parity run.
+
+**Correction to the decision-185 note above.** It said MidiGenesis translates "without silent loss: a directive either takes effect or is reported". That overstates what can be shown today. The wording to use is: the layer is *designed* to report what it cannot play, and the legacy v1 dialect measurably did not (1,766 of 3,376 control lines fell outside its scope, in 235 of 386 charts). A claim of no silent loss needs the directive trace and CHART 2/3 data (R2). This matches Codex's answer to 6a.
