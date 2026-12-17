@@ -52,6 +52,15 @@ least 12 pitches wide). Add `--note-indices 1,3` for the first and third
 editable notes. Omit it to select all editable notes. Drum lanes are excluded.
 Review the added and removed events before keeping the proposal.
 
+To silence a lane for one section, or to delete a hook there (MG-3673), give
+`chart-write` an unmodified preserve extraction of a `CHART 3` chart with
+`--empty` (MCP: `"empty": true` and `"notes": []`). The section gets the line
+`TAKE <lane> preserve empty` (with the lane's `order` clause, if any). Notes
+that cross the section's edges stay, and `emptied` lists every removed note
+with its 1-based index, start, duration, pitch and velocity. An empty note list
+without `--empty` is still refused (`chart.write.notes`). A CHART 2 or older
+source is refused with `chart.write.version`, and older readers refuse the line.
+
 Run `midigenesis strategies --shape-notes` for existing-part strategies.
 The extracted `request.notes` array has four fields per attack. The adjacent
 `context` describes the sounding pitches' declared key when known, written
