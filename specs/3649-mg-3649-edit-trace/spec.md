@@ -26,6 +26,25 @@ Four id schemes describe the same notes and none links to the others:
 
 A reader of an experiment row cannot say which directive moved which note, or tell a silent revert from a no-op.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved with documented defaults (autonomous run, recorded as reversible lead-agent decisions):
+
+- Q: Is the trace always written or only on request? → A: Always, on every successful chart-morph, chart-write and
+  chart-replace result (AC-1 says "every"). It is an added result field; no existing field changes.
+- Q: Which tick frame do before/after use? → A: Absolute song ticks (as `events` and the MIDI ids use). The scope index
+  still points into the section-relative extraction.
+- Q: How are a morph's notes paired when a changed onset re-sorts them? → A: By the morph's own input index (note i of
+  the request becomes note i of the proposal). Re-sorting never breaks a pair. The `events` pairing is used only where
+  no index exists (chart-write and chart-replace).
+- Q: Which directive owns a note when one morph op touches many notes? → A: The single op directive (index 0). With
+  explicit `changes`, each change is its own directive. Notes the policy changed beyond them belong to a `policy`
+  directive listed after them.
+- Q: What do MCP chart tools return? → A: The same result object, so the trace appears there too. The tool output
+  schemas are widened by the one optional `edit_trace` field (goldens refreshed, nothing else changes).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every edit names what it changed (Priority: P1)
