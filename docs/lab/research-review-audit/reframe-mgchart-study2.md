@@ -1318,3 +1318,9 @@ Research's handling: R7's preregistered results stand on the frozen scorer 57375
 - Cite "178 revoked steps (180 revocation events)" with the date.
 - The earlier figures, 160/158 at 26eef43d and 173/171 at 394a3101, are snapshots.
 - Pin: revoked.tsv sha256 a69dfd52a9e5fa4c… (not in git), 180 rows, 178 steps, 104 titles; last row 002-s003 at 2026-12-17T20:11:08Z. "Revoked" means unique steps. The duplicates are re-revocations by a second actor, not errors.
+
+**Correction to the 85/78 entry above.** These counts are not "under the verdict of record". The named predicates are:
+- S84: steps.tsv 554d438a strict_candidate=True. That gives 84, of which 7 have a verdict row.
+- S85: S84 ∪ {075-s003}. That gives 85.
+- E1-fail: step.json term_deltas_O["melody.interval_entropy"] < −0.2. That gives 77 in S84 and 78 in S85; 19 of the 70 non-8 are revoked.
+Cite both, with their predicates.
