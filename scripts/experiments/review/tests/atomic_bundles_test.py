@@ -224,7 +224,8 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     assert r1["acceptance"]["verdict"] == "strict pass" or not r1.get("eligible"), "eligible only on a strict pass"
     # R8-9: a row the runner does not run the guards on says why.
     assert r2["state"] == "completed" and r2["acceptance"] == dict(
-        verdict="not run", causes=["guards: not run in the runner (credit needs accept.py)"]), str(r2)[:400]
+        verdict="not run", causes=["guards: not run in the runner (credit needs accept.py)"]), \
+        {k: r2.get(k) for k in ("state", "status", "reason", "seconds", "acceptance")}
     assert r3["state"] == "invalid" and "stale" in r3["reason"], str(r3)[:400]
     r4 = rows["R-04"]
     assert r4["state"] == "completed" and r4["notes_added"] == 1 and r4["notes_removed"] == 0, str(r4)[:600]
