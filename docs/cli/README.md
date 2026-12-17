@@ -2414,6 +2414,14 @@ midigenesis factory check DIR [--json]
   (`factory.folder_foreign`) and a different print under the same number (`factory.prints.duplicate`) are refused. The
   index row uses the index's own header, line endings and BOM, never twice for one path, with the note "not listened to"
   plus every likeness exemption. No preview is rendered; no DAW is needed.
+- `binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX] [--coverage RECEIPT]
+  [--require-coverage] [--verdict FILE]` (MG-3652) checks an `mg.binding/1` record, written with the verdict by
+  `scripts/experiments/review/accept.py --out DIR` (verdict.json and binding.json together, binding last; credit label
+  none unless the verdict is a strict pass). It refuses with `binding.schema`, `binding.label_invalid`,
+  `binding.chart_mismatch`, `binding.midi_mismatch`, `binding.verdict_mismatch`, `binding.not_strict`,
+  `binding.stamp_mismatch`, `binding.constants_changed`, `binding.receipt_missing` or `binding.receipt_mismatch` (exit 5).
+  Any credit step (the F29 aggregate, re-proof reports) gives credit only when this command exits 0 with the rules stamp
+  and constants hash in force; the factory post-step's `--binding` runs the same check.
 - `check` refuses a song whose files differ from their last recorded hashes (`factory.record_mismatch`) or whose event
   chain was changed (`factory.event_chain_broken`). Every path passes the holdout guard.
 

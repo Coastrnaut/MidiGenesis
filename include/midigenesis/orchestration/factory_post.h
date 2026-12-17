@@ -102,6 +102,28 @@ struct DeliverResult {
 // factory.prints.duplicate, factory.index.bad, factory.io, factory.holdout_path, factory.usage, factory.busy.
 Result<DeliverResult> deliverSong(const DeliverOptions& options);
 
+// ---------------- MG-3652 binding record ----------------
+inline constexpr const char* kBindingSchema = "mg.binding/1";
+struct BindingCheckOptions {
+    std::string chartSha256, midiSha256;   // the bytes in hand (required)
+    std::string rulesStamp;                // compared when not empty
+    std::string constantsSha256;           // compared when not empty
+    std::string coverageSha256;            // compared when not empty (a receipt in hand)
+    bool requireCoverage = false;
+    std::string verdictSha256;             // compared when not empty
+};
+struct BindingCheck {
+    bool bound = false;
+    std::string code;     // empty when bound
+    std::string message;
+    std::string label;    // credit label of a bound record
+    std::string outcome;  // verdict outcome
+};
+// Checks run in order: schema, label, chart, midi, verdict, strict, stamp, constants, coverage. Codes: binding.schema,
+// binding.label_invalid, binding.chart_mismatch, binding.midi_mismatch, binding.verdict_mismatch, binding.not_strict,
+// binding.stamp_mismatch, binding.constants_changed, binding.receipt_missing, binding.receipt_mismatch.
+BindingCheck checkBinding(const Json& binding, const BindingCheckOptions& options);
+
 // sha256 of a file as hex, or "" when the file does not exist. factory.io on a read failure.
 Result<std::string> fileSha256(const std::string& path);
 

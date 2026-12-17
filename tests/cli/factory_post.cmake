@@ -160,8 +160,10 @@ file(WRITE "${DIR}/bad-binding.json" "{\"schema\":\"mg.binding/1\",\"chart_sha25
 run(5 factory post "${DIR}/reply.txt" --dialect funk --song "${E}" --kind rebuild --reason r --parent "${FIXTURE}" --binding "${DIR}/bad-binding.json" --json)
 expect("binding mismatch: ${out}" out MATCHES "factory.accept.mismatch")
 string(JSON chart_sha GET "${out}" inputs chart)
-file(WRITE "${DIR}/binding.json" "{\"schema\":\"mg.binding/1\",\"chart_sha256\":\"${chart_sha}\",\"midi_sha256\":\"${export_sha}\",\"verdict\":\"strict pass\"}")
 file(WRITE "${DIR}/cov.json" "{\"schema\":\"mg.coverage.receipt/1\",\"summary\":\"dev\"}")
+file(SHA256 "${DIR}/cov.json" cov_sha)
+set(h64 "0000000000000000000000000000000000000000000000000000000000000000")
+file(WRITE "${DIR}/binding.json" "{\"schema\":\"mg.binding/1\",\"chart\":{\"path\":\"c\",\"sha256\":\"${chart_sha}\"},\"midi\":{\"path\":\"m\",\"sha256\":\"${export_sha}\"},\"verdict\":{\"sha256\":\"${h64}\",\"outcome\":\"strict pass\"},\"rules_stamp\":\"s\",\"rule_hashes\":{\"constants_sha256\":\"${h64}\"},\"build\":{\"id\":\"dev\"},\"coverage\":{\"path\":\"cov.json\",\"sha256\":\"${cov_sha}\"},\"trace\":null,\"credit_label\":\"strict\",\"drop_sha\":null}")
 execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${E}" --kind rebuild --reason r --parent "${FIXTURE}"
                 --binding "${DIR}/binding.json" --coverage "${DIR}/cov.json" --json OUTPUT_VARIABLE out)
 string(JSON acc GET "${out}" accept state)

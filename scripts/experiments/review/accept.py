@@ -724,6 +724,45 @@ def rule_constants(grandfathered=()):
                 GUARD_ORDER=list(GUARD_ORDER), E1_RULE=ev.E1_RULE)
 
 
+CREDIT_LABELS = ("none", "strict", "first_pass", "grandfathered", "lead_hook_replaced", "prototype")
+
+
+def write_bound(out, text, result, a):
+    """MG-3652: verdict.json and binding.json (mg.binding/1) together: both to temporary names, then moved into place,
+    binding last, so a binding never exists without its verdict. The check that refuses credit is C++:
+    midigenesis factory binding-check."""
+    c = json.loads(a.contract.read_text(encoding="utf-8"))
+    folder = a.contract.resolve().parent
+    final = c.get("final") or {}
+
+    def ref(path, name):
+        if path is None:
+            return None
+        if not Path(path).is_file():
+            raise SystemExit("accept: %s %s is missing" % (name, path))
+        return dict(path=str(path), sha256=sha(path))
+    strict = result.get("verdict") == "strict pass"
+    binding = dict(schema="mg.binding/1",
+                   chart=dict(path=final["source"]["path"], sha256=sha(folder / final["source"]["path"])),
+                   midi=dict(path=final["midi"]["path"], sha256=sha(folder / final["midi"]["path"])),
+                   verdict=dict(sha256=ev.bytes_hash(text.encode("utf-8")), outcome=result.get("verdict")),
+                   rules_stamp=result.get("rules_stamp"), rule_hashes=result.get("rule_hashes"),
+                   build=dict(id=a.build_id, reader_sha256=result.get("reader_sha256")),
+                   coverage=ref(a.coverage, "coverage receipt"), trace=ref(a.trace, "edit trace"),
+                   credit_label=a.credit_label if strict else "none",
+                   drop_sha=a.drop_sha if strict and a.credit_label == "prototype" else None,
+                   written=datetime.utcnow().strftime(UTC_FORMAT))
+    out.mkdir(parents=True, exist_ok=True)
+    files = (("verdict.json", text), ("binding.json", ev.canonical(binding, "indent1") + "\n"))
+    for name, body in files:
+        with open(out / (name + ".tmp"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(body)
+            f.flush()
+            os.fsync(f.fileno())
+    for name, _ in files:
+        os.replace(out / (name + ".tmp"), out / name)
+
+
 def rule_hashes(modes, grandfathered=()):
     """The two tool files' sha256 and, per rule (ordered by id), the sha256 of its functions' source joined by one
     newline (UTF-8), with whether it was enabled and in blocking mode, plus constants_sha256: the canonical JSON of
@@ -772,9 +811,19 @@ def main():
                    "survival 0..1 and the 'lead/hook replaced' label (report only)")
     p.add_argument("--e1-report-only", action="store_true", help="E1 (lead interval entropy drop over 0.2 bits) as a "
                    "report only")
+    p.add_argument("--out", type=Path, help="MG-3652: write verdict.json and binding.json (mg.binding/1) here together")
+    p.add_argument("--coverage", type=Path, help="with --out: the coverage receipt to bind")
+    p.add_argument("--trace", type=Path, help="with --out: the edit trace to bind")
+    p.add_argument("--build-id", default="", help="with --out: the prototype or build identity")
+    p.add_argument("--credit-label", default="none", choices=CREDIT_LABELS, help="with --out: none unless a strict pass")
+    p.add_argument("--drop-sha", default=None, help="with --out and --credit-label prototype: the drop sha")
     a = p.parse_args()
     if (a.contract is None) == (a.batch is None) or (a.guard_first and a.batch is None):
         p.error("give a contract, or --batch (with optional --guard-first)")
+    if a.out is not None and a.batch is not None:
+        p.error("--out binds one accepted result; it does not go with --batch")
+    if a.out is not None and any((a.out / n).exists() for n in ("verdict.json", "binding.json")):
+        p.error("--out already holds verdict.json or binding.json; nothing is replaced")
     register = dict(report_only=True) if a.register_report_only else None
     harmony = dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
                    bass_line_report_only=a.bass_line_report_only)
@@ -808,6 +857,8 @@ def main():
                       rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato,
                                                          hookmap=hm or a.hookmap), listed))
     print(ev.canonical(result, "indent1"))
+    if a.out is not None:
+        write_bound(a.out, ev.canonical(result, "indent1") + "\n", result, a)
     if a.batch is not None:
         return 3 if result.get("verdict") == "error" else 0
     return 0 if result["verdict"] == "strict pass" else 3

@@ -31,6 +31,8 @@ namespace {
 template <class T>
 Result<T> failR(const std::string& code, const std::string& message) { return Result<T>::fail(code, message); }
 
+bool strictOutcomeText(const std::string& v) { return v == "strict pass" || v == "strict_pass"; }
+
 Status guardPath(const std::string& path) {
     if (path.empty()) return okStatus();
     auto g = analysis::corpus::holdoutGuard(path);
@@ -736,17 +738,24 @@ Result<PostResult> postReply(const PostOptions& o) {
             reasons.push(reason("factory.accept.missing", "a song made from a parent needs its mg.binding/1 record (accept.py --out)"));
         } else {
             acc["binding_sha256"] = bindingSha;
-            const std::string bchart = binding["chart_sha256"].asString(), bmidi = binding["midi_sha256"].asString();
-            const std::string verdict = binding["verdict"].isString() ? binding["verdict"].asString() : binding["verdict"]["verdict"].asString();
-            acc["verdict"] = verdict;
-            if (binding["schema"].asString() != "mg.binding/1" || bchart != inputs["chart"].asString() || midiSha.empty() || bmidi != midiSha) {
-                acc["state"] = "mismatch";
-                reasons.push(reason("factory.accept.mismatch", "the binding names chart " + bchart.substr(0, 12) + " and MIDI " + bmidi.substr(0, 12) +
-                                                                   ", not this attempt's chart " + inputs["chart"].asString().substr(0, 12) +
-                                                                   " and MIDI " + midiSha.substr(0, std::min<std::size_t>(12, midiSha.size()))));
-            } else if (verdict != "strict pass" && verdict != "strict_pass") {
+            // MG-3652: the same check as `factory binding-check`; a credited label must sit on a strict pass.
+            BindingCheckOptions bo;
+            bo.chartSha256 = inputs["chart"].asString();
+            bo.midiSha256 = midiSha;
+            bo.coverageSha256 = coverageSha;
+            const BindingCheck bc = checkBinding(binding, bo);
+            acc["verdict"] = bc.outcome;
+            acc["credit_label"] = bc.label;
+            if (bc.bound && !strictOutcomeText(bc.outcome)) {
                 acc["state"] = "not_strict";
-                reasons.push(reason("factory.accept.not_strict", "the acceptance verdict is " + (verdict.empty() ? std::string("missing") : verdict)));
+                reasons.push(reason("factory.accept.not_strict", "the acceptance verdict is " + (bc.outcome.empty() ? std::string("missing") : bc.outcome)));
+            } else if (!bc.bound && bc.code == "binding.not_strict") {
+                acc["state"] = "not_strict";
+                reasons.push(reason("factory.accept.not_strict", bc.message));
+            } else if (!bc.bound) {
+                acc["state"] = "mismatch";
+                acc["binding_code"] = bc.code;
+                reasons.push(reason("factory.accept.mismatch", bc.code + ": " + bc.message));
             } else {
                 acc["state"] = "strict_pass";
             }
@@ -1092,6 +1101,57 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     r.state = "delivered";
     r.folder = pathToUtf8(folder);
     r.record = d;
+    return r;
+}
+
+}  // namespace mg::orch::factory
+
+// ---------------- MG-3652 binding record ----------------
+namespace mg::orch::factory {
+
+namespace {
+bool isHex(const std::string& s, std::size_t n) {
+    if (s.size() != n) return false;
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+    return true;
+}
+bool strictOutcome(const std::string& v) { return v == "strict pass" || v == "strict_pass"; }
+}  // namespace
+
+BindingCheck checkBinding(const Json& b, const BindingCheckOptions& o) {
+    BindingCheck r;
+    auto refuse = [&](const std::string& code, const std::string& msg) {
+        r.code = code;
+        r.message = msg;
+        return r;
+    };
+    auto shaOf = [&](const char* k) { return b.contains(k) && b[k].isObject() ? b[k]["sha256"].asString() : std::string(); };
+    if (!b.isObject() || b["schema"].asString() != kBindingSchema) return refuse("binding.schema", "not an mg.binding/1 record");
+    if (!isHex(shaOf("chart"), 64) || !isHex(shaOf("midi"), 64) || !isHex(shaOf("verdict"), 64) || !b["verdict"]["outcome"].isString() ||
+        !b["rules_stamp"].isString() || !b["rule_hashes"].isObject() || !b["credit_label"].isString() || !b.contains("coverage") || !b.contains("trace") ||
+        !b["build"].isObject())
+        return refuse("binding.schema", "the binding lacks chart, midi, verdict, rules_stamp, rule_hashes, build, coverage, trace or credit_label");
+    r.label = b["credit_label"].asString();
+    r.outcome = b["verdict"]["outcome"].asString();
+    static const char* labels[] = {"none", "strict", "first_pass", "grandfathered", "lead_hook_replaced", "prototype"};
+    if (std::find(std::begin(labels), std::end(labels), r.label) == std::end(labels))
+        return refuse("binding.label_invalid", "credit label " + r.label + " is not one of none, strict, first_pass, grandfathered, lead_hook_replaced, prototype");
+    if (r.label == "prototype" && !isHex(b["drop_sha"].asString(), 40)) return refuse("binding.label_invalid", "the prototype label needs drop_sha (40 hex)");
+    if (shaOf("chart") != o.chartSha256) return refuse("binding.chart_mismatch", "the binding names chart " + shaOf("chart").substr(0, 12) + ", not " + o.chartSha256.substr(0, 12));
+    if (shaOf("midi") != o.midiSha256) return refuse("binding.midi_mismatch", "the binding names MIDI " + shaOf("midi").substr(0, 12) + ", not " + o.midiSha256.substr(0, 12));
+    if (!o.verdictSha256.empty() && shaOf("verdict") != o.verdictSha256) return refuse("binding.verdict_mismatch", "the verdict file is not the one bound");
+    if (r.label != "none" && !strictOutcome(r.outcome)) return refuse("binding.not_strict", "label " + r.label + " needs a strict pass; the verdict is " + r.outcome);
+    if (!o.rulesStamp.empty() && b["rules_stamp"].asString() != o.rulesStamp)
+        return refuse("binding.stamp_mismatch", "rules stamp " + b["rules_stamp"].asString() + ", expected " + o.rulesStamp);
+    if (!o.constantsSha256.empty() && b["rule_hashes"]["constants_sha256"].asString() != o.constantsSha256)
+        return refuse("binding.constants_changed", "the acceptance constants changed since the binding was written");
+    const bool hasCov = b["coverage"].isObject() && isHex(b["coverage"]["sha256"].asString(), 64);
+    if ((o.requireCoverage || !o.coverageSha256.empty()) && !hasCov) return refuse("binding.receipt_missing", "the binding names no coverage receipt");
+    if (o.requireCoverage && o.coverageSha256.empty()) return refuse("binding.receipt_missing", "no coverage receipt in hand");
+    if (!o.coverageSha256.empty() && b["coverage"]["sha256"].asString() != o.coverageSha256)
+        return refuse("binding.receipt_mismatch", "the coverage receipt is not the one bound");
+    r.bound = true;
     return r;
 }
 

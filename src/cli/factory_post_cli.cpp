@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_post.h"
 
 using namespace mg;
@@ -61,6 +62,8 @@ int usageFactory() {
                  "  midigenesis factory deliver SONGDIR --album DIR [--idea TEXT] [--author AUTHOR] [--index FILE [--index-root DIR]\n"
                  "      [--label TEXT] [--workflow TEXT] [--model TEXT] [--arm TEXT]] [--prints FILE] [--json]\n"
                  "      (a ready song to its album folder, write-once; exit 5 held, mismatched, foreign folder or print duplicate)\n"
+                 "  midigenesis factory binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX]\n"
+                 "      [--coverage RECEIPT] [--require-coverage] [--verdict FILE] [--json]   (mg.binding/1; exit 0 bound, 5 refused)\n"
                  "  midigenesis factory check DIR [--json]   (exit 0 clean, 5 factory.record_mismatch or factory.event_chain_broken)\n";
     return 2;
 }
@@ -193,6 +196,53 @@ int cmdDeliver(int argc, char** argv) {
     return 0;
 }
 
+int cmdBindingCheck(int argc, char** argv) {
+    const auto p = parse(argc, argv, 3, {"chart", "midi", "rules-stamp", "constants-sha256", "coverage", "verdict"}, {}, {"json", "require-coverage"});
+    if (!p.error.empty()) return usageError(p.error);
+    if (p.positional.size() != 1) return usageError("factory binding-check takes one binding file");
+    if (p.one("chart").empty() || p.one("midi").empty()) return usageError("--chart FILE and --midi FILE are required");
+    auto hash = [](const std::string& path, std::string& out) -> int {
+        if (path.empty()) return 0;
+        auto h = fp::fileSha256(path);
+        if (!h.ok()) {
+            std::cerr << "error: [factory.io] cannot read " << path << "\n";
+            return 3;
+        }
+        out = h.value();
+        return 0;
+    };
+    fp::BindingCheckOptions o;
+    o.rulesStamp = p.one("rules-stamp");
+    o.constantsSha256 = p.one("constants-sha256");
+    o.requireCoverage = p.flags.count("require-coverage") > 0;
+    if (int rc = hash(p.one("chart"), o.chartSha256) | hash(p.one("midi"), o.midiSha256) | hash(p.one("verdict"), o.verdictSha256); rc) return 3;
+    // A named receipt that is missing on disk is binding.receipt_missing, not a file error.
+    if (!p.one("coverage").empty() && fp::fileSha256(p.one("coverage")).ok()) hash(p.one("coverage"), o.coverageSha256);
+    else if (!p.one("coverage").empty()) o.requireCoverage = true;
+    auto text = readText(p.positional[0]);
+    if (!text.ok()) {
+        std::cerr << "error: [factory.io] cannot read " << p.positional[0] << "\n";
+        return 3;
+    }
+    auto j = Json::parse(text.value());
+    const fp::BindingCheck r = fp::checkBinding(j.ok() ? j.value() : Json(), o);
+    if (p.flags.count("json")) {
+        Json out = Json::object();
+        out["bound"] = r.bound;
+        out["code"] = r.code.empty() ? Json() : Json(r.code);
+        out["message"] = r.message;
+        out["credit_label"] = r.label;
+        out["outcome"] = r.outcome;
+        std::cout << out.dump(1) << "\n";
+    }
+    if (!r.bound) {
+        std::cerr << "error: [" << r.code << "] " << r.message << "\n";
+        return 5;
+    }
+    if (!p.flags.count("json")) std::cout << "bound " << r.label << "\n";
+    return 0;
+}
+
 int cmdCheck(int argc, char** argv) {
     const auto p = parse(argc, argv, 3, {}, {}, {"json"});
     if (!p.error.empty()) return usageError(p.error);
@@ -225,5 +275,6 @@ int runFactoryPostCommand(int argc, char** argv) {
     if (sub == "event") return cmdEvent(argc, argv);
     if (sub == "check") return cmdCheck(argc, argv);
     if (sub == "deliver") return cmdDeliver(argc, argv);
+    if (sub == "binding-check") return cmdBindingCheck(argc, argv);
     return usageFactory();
 }
