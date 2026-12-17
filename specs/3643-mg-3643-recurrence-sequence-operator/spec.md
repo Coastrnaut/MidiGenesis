@@ -17,6 +17,23 @@ whose normalised lead interval entropy (`melody.interval_entropy`: interval size
 above, 13 bins, Shannon entropy in bits divided by log2(13)) drops by more than 0.2. This feature earns recurrence the
 way composers do, with a melodic sequence of a varied cell, instead of repeating identical small intervals.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run (no questions asked; each answer is the recommended default, a reversible lead-side decision).
+
+- Q: Where does each phrase of the sequence start in the register? → A: At the scale degree that centres the whole
+  phrase's tonal realisation in [low, high] (ties: the lower start); a statement that would still leave the register
+  moves by whole octaves, keeping its intervals.
+- Q: When several exact transpositions qualify for a statement, which one is used? → A: The one nearest the statement's
+  scale-step target (in semitones); ties: the one equal to the tonal shift, then the lower one.
+- Q: Does the operator follow the chord map (chord-tone snap)? → A: No; it is chord-agnostic and in key only, so the
+  exact interval pattern is never broken by a snap. Chord fitting stays with the existing apply and guard paths.
+- Q: Which velocities are written? → A: 90 on the first note of each statement, 80 on the others.
+- Q: What are the dev fixtures? → A: Three synthetic 8-bar leads on the catalogue fixture context (a varied stepwise
+  line, an arch line with leaps, a wide-interval line); the window replaced is bars 5..8 (the last four bars).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - State a varied cell as an in-key melodic sequence (Priority: P1)
@@ -111,7 +128,11 @@ and a replay test runs the operator twice per seed and compares a pinned fingerp
   key's scale and in the register within two semitones of the statement's scale-step target; otherwise as the
   scale-step (tonal) transposition. Every note MUST be a pitch of the context's scale inside [low, high].
 - **FR-005**: Statement rhythm MUST be fixed: a statement lasts `statement_beats` beats; the first four notes each last
-  one eighth of the statement and the fifth note the remaining half.
+  one eighth of the statement and the fifth note the remaining half. Velocity is 90 on each statement's first note and
+  80 on the others.
+- **FR-005a**: Each phrase starts at the scale degree that centres the phrase's tonal realisation in [low, high] (ties:
+  lower); a statement still outside the register moves by whole octaves. Among qualifying exact transpositions the one
+  nearest the scale-step target wins (ties: equal to the tonal shift, then lower). The operator does not snap to chords.
 - **FR-006**: Parameters (all integers): `seq_step` 1..3 default 1 (scale degrees); `ascending` 0..1 default 0
   (switch); `statements` 2..6 default 4 (statements per phrase); `statement_beats` 2..8 default 4 (beats); `variety`
   3..4 default 3 (distinct interval sizes in the cell). Each MUST have an audited unit in the catalogue metadata.
@@ -126,7 +147,8 @@ and a replay test runs the operator twice per seed and compares a pinned fingerp
 - **FR-011**: A test MUST check AC-2 on every fixture: replacing the fixture's window with the operator's output (default
   parameters, seeds 1..5) raises the lane recurrence term and keeps the normalised interval entropy at or above the
   original minus 0.2, both computed as CHART computes its lead terms (top line of the lane, the engine's melody metrics).
-- **FR-012**: Dev fixtures MUST live under `tests/catalog/seq_recurrence/` with a README that names the slot
+- **FR-012**: Dev fixtures (three synthetic 8-bar leads on the catalogue fixture context, window bars 5..8) MUST live
+  under `tests/catalog/seq_recurrence/` with a README that names the slot
   (`tests/catalog/seq_recurrence/research/`) where research's fixtures and checks go, to be used as given (AC-4).
 - **FR-013**: The operator MUST live in the Qt-free core and link no Qt.
 
