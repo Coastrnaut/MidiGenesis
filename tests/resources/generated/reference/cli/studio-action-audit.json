@@ -1378,6 +1378,24 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "experiment cancel",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "experiment resume",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "experiment status",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
       "command": "export",
       "coverage": "planned",
       "program": "midigenesis",
@@ -1444,6 +1462,42 @@
       "value": "DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout"
     },
     {
+      "command": "lifecycle cancel",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "lifecycle credit",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "lifecycle inspect",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "lifecycle report",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "lifecycle run",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "lifecycle status",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
       "command": "listen package",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1454,6 +1508,66 @@
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
+      "command": "memory check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "memory close",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "memory complete",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "memory import-steps",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "memory open",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "memory original",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "memory rebuild",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "memory revoke",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "memory show",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
+    },
+    {
+      "command": "memory step",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
     },
     {
       "command": "mgl compile",
@@ -1544,6 +1658,12 @@
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "revisions",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records"
     },
     {
       "command": "score-check",
@@ -1816,6 +1936,12 @@
       "matched": "chart.check",
       "tool": "chart.check",
       "value": "chart check"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "chart.export_midi",
+      "tool": "chart.export_midi",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
     {
       "coverage": "mcp",
@@ -2118,6 +2244,12 @@
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
     {
+      "coverage": "mcp",
+      "matched": "memory.check",
+      "tool": "memory.check",
+      "value": "reads the server's own title memory (MG-3609); the person uses midigenesis memory"
+    },
+    {
       "coverage": "planned",
       "matched": "metrics.*",
       "tool": "metrics.catalog",
@@ -2311,20 +2443,20 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 50,
+        "legacy": 70,
         "planned": 13,
         "studio": 12
       },
       "mcp": {
-        "mcp": 70,
+        "mcp": 72,
         "planned": 7,
         "studio": 15
       }
     },
     "experiments": 18,
     "ia": 143,
-    "legacy": 75,
-    "mcp": 92,
+    "legacy": 95,
+    "mcp": 94,
     "unmapped": 0,
     "violations": 0
   }
