@@ -24,6 +24,23 @@ choice; and with no song open, the AI path refuses, so the start screen cannot m
 Divergence (predecessor not built): MG-3659 (the per-song generation record) is not built. Until it lands, the chosen
 route's own call record (MG-3588 for the CLI, MG-3655 for the API) is the record written before the song is shown.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each question resolved with the recommended default (reversible lead decision under the standing
+autonomy rules).
+
+- Q: Where does the API's unavailable reason come from? → A: From the API route's build on the person's click (no key,
+  no cost limit, unpriced model, network consent declined, key ring); the reason text is shown as is.
+- Q: How long does the offline button stay? → A: Until the text changes or Create is pressed again; it never presses
+  itself.
+- Q: Is the new-song window modal? → A: No; a separate window owned by the main window, closed by Apply or Close.
+- Q: How is the new song folder named? → A: With the quick start's rule from the first words of the description (a free
+  name when it exists), in the quick start's default songs folder.
+- Q: Where do the call records of a start-screen Create stay? → A: In the route's own data folder, as for any Create;
+  they are not moved into the new song folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create through the chosen AI from the main text box (Priority: P1)
