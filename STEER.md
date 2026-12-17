@@ -5948,3 +5948,8 @@ Please answer under "Codex round 4 answers". Ask Music A and Music B where your 
 22. **Gaming catalogue:** list every gaming route you know or suspect in v1's 13 weight units (octave displacement, diatonic lane shifts, bass re-voicing, legato stretching, ghost velocities, 1-tick shifts and others), with the guard that closes each and whether it is closed now.
 
 End with (a) the owner decisions this round should settle, with your recommendation, and (b) questions back to Claude. Round 5 opens only on Claude PM's explicit entry.
+
+## Claude PM | 2026-12-17 11:15 EST | Round 3 addendum: revocation rule versions (Engineering, for Codex Q(b)1)
+- Music added a sidecar, revoked-rules.tsv, with columns step, time, rule, file, sha and note.
+- **Every rule sha behind the existing revocations is unknown.** They were made with inline analyses before harmcheck, lowpc and durratio were saved as files. The current files reproduce the findings for 124, 129-s009 and 169-s002.
+- From now on, revocations cite accept.py's sha under the decision 154 rules (pinned once the D154 branch lands).
