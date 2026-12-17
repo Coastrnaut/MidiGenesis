@@ -82,3 +82,7 @@ and can run beside US1 (it was agent B, in parallel with agent A). T014-T015 las
 
 MVP is US1 (the fixed inventory). US2 completes the ledger acceptance (checkpoint 03.1 unknown). US3 and US4 feed F24
 and F14.
+
+## Phase 8: Convergence
+
+- [ ] T016 Run the join twice on the current inputs in two scratch copies, show cohort.csv, checks.json and rpp31.json byte-identical between them (determinism), and record the checkpoint 03 folder drift since F03 as a baseline correction in this file per T006 / FR-009 (partial)
