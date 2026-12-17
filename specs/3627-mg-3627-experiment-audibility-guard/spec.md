@@ -20,6 +20,16 @@ decision 140 adds a kit key map: newly silent notes or notes on unprobed keys re
 receipts from the same receipts folder clear them. The independent acceptance tool reads these records as a reader
 only; its own rules are outside this feature. Predecessor: MG-3608.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Questions resolved autonomously with documented defaults that follow the built code and the ledger acceptance (owner standing rule: no blocking questions).
+
+- Q: Which tracks define the "parent lane minimum" when a song has several tracks with the same name? → A: Tracks are matched by name; the minimum is taken over the parent's notes on that name, and a child track whose name is absent from the parent has no minimum (no receipt needed under this rule).
+- Q: When the receipt check itself cannot run, must the refusal still name the cells? → A: Yes. The ledger acceptance says every refusal names the cell, so the guard lists each new low note with its track, tick, key, velocity and parent minimum, and the reason "audibility check failed".
+- Q: Are choices outside the shortlist checked? → A: No. The guard runs on shortlisted choices only, because only they can be recommended; the ranking is reported unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No new low velocity, no receipt needed (Priority: P1)
