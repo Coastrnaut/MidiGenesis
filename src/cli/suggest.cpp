@@ -1201,7 +1201,7 @@ ScoreBatch readScoreBatch(const std::string& path) {
     const auto bytes=midi::readFileBytes(path,8*1024*1024);
     check(bytes.ok(),"Unreadable or oversized batch file");
     const auto parsed=Json::parse(std::string(bytes->begin(),bytes->end()));
-    check(parsed && parsed->isObject() && (*parsed)["schema"].asString()=="mg.suggest.score_batch.input/1",
+    check(parsed && parsed->isObject() && parsed.value()["schema"].asString()=="mg.suggest.score_batch.input/1",
           "Expected an mg.suggest.score_batch.input/1 object");
     const Json& doc=parsed.value();
     ScoreBatch b{doc["dialect"].asString(),doc["weights"].asString(),doc["lead"].asString(),{},{}};
