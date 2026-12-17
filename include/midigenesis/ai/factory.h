@@ -1,0 +1,158 @@
+#pragma once
+// MG-3656: the song factory batch runner over Create (owner decision 195: "make create fully implement the song
+// factory"). Qt-free and network-free: it reads the factory arm and the pool, keeps the run folder, and sends each cell's
+// Create request through a route (an interface; the routes live with their hosts: the scripted mock here, the Claude Code
+// CLI route in midigenesis_ws, the API route of MG-3655). Every cell's record is written before its send and again before
+// anything is shown; nothing is resent, switched or replaced by offline generation. The CLI usage reading is re-read
+// before every CLI send and must be fresh (the product guard's rule): without an automatic reader (MG-3662) a run pauses
+// at each stale reading, so it never runs unattended. Contract: specs/3656-mg-3656-factory-batch/contracts/factory.md.
+//
+// "Arm" here is the factory arm label (route x prompt sheet x model x CLI version); MG-3651's experiment arm keeps the
+// ledger meaning (one plan template over items). Songs of two factory arm labels are two experiment arms there.
+#include <atomic>
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::ai::factory {
+
+inline constexpr const char* kArmSchema = "mg.factory.arm/1";
+inline constexpr const char* kPoolSchema = "mg.factory.pool/1";
+inline constexpr const char* kMockSchema = "mg.factory.mock/1";
+inline constexpr const char* kRunSchema = "mg.factory.run/1";
+inline constexpr const char* kCellSchema = "mg.factory.cell/1";
+inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
+inline constexpr int kMaxJobs = 25;                         // industrial peaked at 25 concurrent
+inline constexpr int kDefaultJobs = 4;
+
+struct Arm {
+    std::string route;            // cli | api | mock
+    std::string sheet = kSheetCreateV1;
+    std::string model;            // pinned model id (mock: a label)
+    std::string effort;           // "" or low | medium | high | xhigh | max
+    int maxTokens = 8192;         // 1..128000
+    double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
+    std::string cliVersion;       // cli: `claude --version` text, recorded per cell
+    std::string mockPath;         // mock: the mg.factory.mock/1 file (relative to the arm file)
+    std::string mockSha256;       // filled by readArm
+    Json json;                    // the canonical arm as pinned (mock path replaced by its sha256)
+    std::string label;            // sha256 of json.dump()
+    std::filesystem::path baseDir;  // the arm file's folder (the mock script is read from there)
+};
+
+struct Cell {
+    int number = 0;     // 1..9999, unique
+    std::string title;  // unique, not empty
+    std::string brief;  // the Create sentence, 1..4000 characters
+    std::int64_t seed = 0;
+};
+
+// Errors: factory.arm (and io.*). The mock file is read and hashed when route is mock.
+Result<Arm> readArm(const std::filesystem::path& file);
+Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir);
+// Errors: factory.pool.
+Result<std::vector<Cell>> parsePool(const Json& j);
+Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::string* sha256Out = nullptr);
+
+// The exact outbound user text of a cell (MG-3589 Create request for its brief: one user turn, no system prompt).
+Result<std::string> cellRequestText(const Cell& c);
+
+// ---- join_turns (also used by Create, N=1) --------------------------------------------------------------------------
+struct Seam {
+    std::string kind;  // repeat | line_end | cut_line
+    std::string note;  // what happened, e.g. "3 repeated lines taken out"
+};
+struct Join {
+    bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
+    std::string text;         // the joined text (empty when not resolved)
+    std::vector<Seam> seams;
+    std::string unresolvedNote;
+};
+// The texts of the assistant messages of a stream-json run that carry text, in order.
+std::vector<std::string> assistantTurnTexts(std::string_view streamJson);
+// Joins two or more turns by the factory seam rule. With fewer than two turns: resolved, text = the single turn.
+Join joinTurns(const std::vector<std::string>& turns);
+
+// ---- routes -------------------------------------------------------------------------------------------------------
+struct SendOutcome {
+    StructuredResponse response;
+    std::vector<std::string> turns;   // per assistant turn texts when the route can see them (else empty)
+    std::string rawStream;            // the raw stream when the route has one (saved as stream.jsonl)
+    Json identity;                    // route facts of this send (CLI version, auth mode, flags sha256, mock ...)
+};
+class RouteSender {
+public:
+    virtual ~RouteSender() = default;
+    // One send; never retries, never resends, never throws. attemptDir is the attempt folder (the route may write its
+    // transcript there).
+    virtual SendOutcome send(const StructuredRequest& req, const std::filesystem::path& attemptDir) = 0;
+};
+class Route {
+public:
+    virtual ~Route() = default;
+    virtual std::string name() const = 0;         // cli | api | mock
+    virtual bool isMock() const = 0;
+    virtual bool usesSubscriptionGuard() const = 0;  // cli: the usage reading and consent apply
+    virtual Json identity() const = 0;            // recorded in the pin and every record
+    // One sender per worker thread (providers are not shared between threads).
+    virtual std::unique_ptr<RouteSender> makeSender() = 0;
+};
+// Resolves the arm's route in a host; a host without the route returns factory.route_unavailable.
+using RouteResolver = std::function<Result<std::unique_ptr<Route>>(const Arm&, const std::filesystem::path& runDir)>;
+
+// The scripted mock route (mg.factory.mock/1). Every response and record is a mock.
+Result<std::unique_ptr<Route>> makeMockRoute(const Arm& arm);
+
+// ---- run folder and runner ----------------------------------------------------------------------------------------
+struct RunOptions {
+    std::filesystem::path runDir;
+    int jobs = kDefaultJobs;              // 1..25
+    std::optional<int> capCells;          // sends in this invocation
+    bool dryRun = false;
+    std::optional<int> rerunCell;         // factory rerun --cell N
+    std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
+    std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
+};
+
+struct RunResult {
+    std::string state;   // planned | done | paused | stopped | incomplete
+    std::string code;    // reason code (factory.usage_stale, factory.spend_refusal, ...), "" when done
+    std::string message;
+    int sends = 0;       // sends started in this invocation
+    int exitCode = 0;    // 0 done, 3 incomplete, 4 paused, 5 stopped
+    std::string cell1Text;  // plan / dry run: the exact outbound bytes of the first cell
+};
+
+// Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, io.*.
+Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const Route* route,
+                     const std::filesystem::path& runDir);
+// Runs (plan first). Refusals (Error): factory.mixed, consent.required, factory.rerun, factory.jobs.
+Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
+                             const RouteResolver& resolve, const RunOptions& opt);
+
+// The person's typed-in reading (usage.json) and consent (consent.json).
+Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now);
+Status writeConsent(const std::filesystem::path& runDir, const std::string& outboundSha256, std::int64_t now);
+// PAUSE / STOP files.
+Status setFlag(const std::filesystem::path& runDir, const std::string& name, bool on);
+
+// Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed.
+struct CellState {
+    int number = 0;
+    std::string title;
+    int attempt = 0;
+    std::string state;
+    std::string code;
+};
+Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir);
+Result<Json> runStatus(const std::filesystem::path& runDir);
+
+}  // namespace mg::ai::factory

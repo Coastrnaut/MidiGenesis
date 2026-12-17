@@ -1,0 +1,398 @@
+// MG-3656: the factory run folder and the batch runner (see midigenesis/ai/factory.h and
+// specs/3656-mg-3656-factory-batch). One run is one factory arm label and one pool. Each send is gated, in this order,
+// by the STOP file, the PAUSE file, the cap and (routes on the subscription) consent and a fresh usage reading; its
+// record is written before the send and rewritten before the line is printed; a failure is recorded, never retried.
+#include <algorithm>
+#include <ctime>
+#include <map>
+#include <mutex>
+#include <thread>
+
+#include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
+
+namespace fs = std::filesystem;
+
+namespace mg::ai::factory {
+
+namespace {
+
+std::int64_t systemNow() { return static_cast<std::int64_t>(std::time(nullptr)); }
+
+Status saveJson(const fs::path& p, const Json& j) {
+    std::error_code ec;
+    fs::create_directories(p.parent_path(), ec);
+    return platform::saveAtomic(p, j.dump(1) + "\n");
+}
+Status saveText(const fs::path& p, const std::string& s) {
+    std::error_code ec;
+    fs::create_directories(p.parent_path(), ec);
+    return platform::saveAtomic(p, s);
+}
+std::optional<Json> loadJson(const fs::path& p) {
+    auto t = platform::readLimited(p, std::size_t{64} << 20);
+    if (!t.ok()) return std::nullopt;
+    auto j = Json::parse(t.value());
+    if (!j.ok()) return std::nullopt;
+    return j.value();
+}
+
+std::string cellFolderName(int n) {
+    std::string s = std::to_string(n);
+    return std::string(s.size() < 3 ? 3 - s.size() : 0, '0') + s;
+}
+fs::path cellDir(const fs::path& run, int n) { return run / "cells" / cellFolderName(n); }
+fs::path attemptDir(const fs::path& run, int n, int k) { return cellDir(run, n) / ("attempt-" + std::to_string(k)); }
+
+int lastAttempt(const fs::path& run, int n) {
+    int k = 0;
+    while (fs::exists(attemptDir(run, n, k + 1))) ++k;
+    return k;
+}
+
+StructuredRequest requestFor(const Arm& arm, const std::string& text) {
+    StructuredRequest r;
+    r.model = arm.model;
+    r.turns.push_back(ChatTurn{"user", text, {}, {}, {}});
+    r.maxTokens = arm.maxTokens;
+    r.role = "factory";
+    return r;
+}
+
+// Refusals that stop the run (FR-010): spend, credit, login or usage limits.
+bool stopsRun(const ProviderFailure& f) {
+    if (f.kind == FailureKind::SpendLimit || f.kind == FailureKind::Authentication) return true;
+    std::string t = f.message + " " + f.code;
+    std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    for (const char* w : {"usage limit", "credit balance", "spend limit", "spending limit", "usage_limit", "login"})
+        if (t.find(w) != std::string::npos) return true;
+    return false;
+}
+
+std::string iso(std::int64_t t) {
+    const std::tm tm = platform::utcCalendar(static_cast<std::time_t>(t));
+    char buf[32];
+    std::strftime(buf, sizeof buf, "%Y-%m-%dT%H:%M:%SZ", &tm);
+    return buf;
+}
+
+struct UsageCheck {
+    std::string halt;  // "" | paused | stopped
+    std::string code, message;
+};
+
+UsageCheck checkUsage(const fs::path& run, const Arm& arm, std::int64_t now, std::optional<std::int64_t> lastSend) {
+    auto j = loadJson(run / "usage.json");
+    UsageReading r;
+    if (j) {
+        r.fiveHourPercent = (*j)["five_hour_percent"].asDouble(-1);
+        r.weeklyPercent = (*j)["weekly_percent"].asDouble(-1);
+        r.readAt = (*j)["read_at"].asInt(0);
+        r.source = (*j)["source"].asString();
+    }
+    if (!j || !validateUsageReading(r).ok())
+        return {"paused", "factory.usage_unknown",
+                "no valid usage reading: enter one with `factory usage --run DIR --five-hour P --weekly P`; nothing was sent"};
+    if (!readingFresh(r, now, lastSend))
+        return {"paused", "factory.usage_stale",
+                "the usage reading is older than 10 minutes or than the last send; enter a new one (a reading is valid for 10 "
+                "minutes and not after a send); nothing was sent"};
+    if (r.weeklyPercent >= kCliWeeklyStopPercent)
+        return {"stopped", "cli.usage.weekly_stop", "weekly usage is at or above the 79% stop; the run stops"};
+    if (r.fiveHourPercent >= arm.pauseLimit)
+        return {"paused", "cli.usage.five_hour_pause", "five-hour usage is at or above the pause limit; nothing was sent"};
+    return {};
+}
+
+std::optional<std::int64_t> lastSendStart(const fs::path& run) {
+    std::optional<std::int64_t> last;
+    std::error_code ec;
+    if (!fs::exists(run / "cells")) return last;
+    for (const auto& c : fs::directory_iterator(run / "cells", ec))
+        for (const auto& a : fs::directory_iterator(c.path(), ec))
+            if (auto r = loadJson(a.path() / "record.json"); r && (*r)["started_at"].isInt())
+                last = std::max(last.value_or(0), (*r)["started_at"].asInt());
+    return last;
+}
+
+}  // namespace
+
+Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const Route*,
+                     const fs::path& runDir) {
+    JsonArray rows;
+    for (const auto& c : cells) {
+        auto t = cellRequestText(c);
+        if (!t.ok()) return Result<Json>(t.error());
+        rows.push_back(Json(JsonObject{{"number", Json(c.number)}, {"title", Json(c.title)}, {"seed", Json(c.seed)},
+                                       {"request_sha256", Json(sha256Hex(t.value()))}}));
+    }
+    Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
+                        {"pool_sha256", Json(poolSha256)}, {"cells", Json(rows)}});
+    const fs::path p = runDir / "run.json";
+    if (auto old = loadJson(p)) {
+        if (!(*old == pin))
+            return Result<Json>::fail("factory.mixed", "this run folder belongs to another factory arm label or pool; runs never pool");
+        return pin;
+    }
+    std::error_code ec;
+    if (fs::exists(runDir) && !fs::is_empty(runDir, ec))
+        return Result<Json>::fail("factory.mixed", "use a new folder or the run's own folder");
+    if (auto s = saveJson(p, pin); !s.ok()) return Result<Json>(s.error());
+    if (auto s = saveJson(runDir / "status.json", Json(JsonObject{{"state", Json("planned")}})); !s.ok()) return Result<Json>(s.error());
+    return pin;
+}
+
+Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now) {
+    UsageReading r{fiveHour, weekly, now, "entered"};
+    if (auto v = validateUsageReading(r); !v.ok()) return v;
+    if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
+    return saveJson(runDir / "usage.json",
+                    Json(JsonObject{{"five_hour_percent", Json(fiveHour)}, {"weekly_percent", Json(weekly)},
+                                    {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")}}));
+}
+
+Status writeConsent(const fs::path& runDir, const std::string& outboundSha256, std::int64_t now) {
+    auto pin = loadJson(runDir / "run.json");
+    if (!pin) return Status::fail("factory.run", "not a factory run folder");
+    const Json& first = (*pin)["cells"].asArray().front();
+    if (first["request_sha256"].asString() != outboundSha256)
+        return Status::fail("consent.mismatch", "the sha256 is not cell 1's outbound text; read the plan again");
+    const Json& arm = (*pin)["arm"];
+    return saveJson(runDir / "consent.json",
+                    Json(JsonObject{{"label", (*pin)["label"]}, {"route", arm["route"]}, {"model", arm["model"]},
+                                    {"cli_version", arm["cli_version"]}, {"outbound_sha256", Json(outboundSha256)},
+                                    {"accepted_at", Json(now)}, {"accepted_at_utc", Json(iso(now))}}));
+}
+
+Status setFlag(const fs::path& runDir, const std::string& name, bool on) {
+    if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
+    std::error_code ec;
+    if (!on) {
+        fs::remove(runDir / name, ec);
+        return okStatus();
+    }
+    return saveText(runDir / name, "set by factory " + std::string(name == "STOP" ? "stop" : "pause") + "\n");
+}
+
+Result<std::vector<CellState>> cellStates(const fs::path& runDir) {
+    auto pin = loadJson(runDir / "run.json");
+    if (!pin) return Result<std::vector<CellState>>::fail("factory.run", "not a factory run folder");
+    std::vector<CellState> out;
+    for (const auto& c : (*pin)["cells"].asArray()) {
+        CellState s;
+        s.number = static_cast<int>(c["number"].asInt());
+        s.title = c["title"].asString();
+        s.attempt = lastAttempt(runDir, s.number);
+        s.state = "pending";
+        if (s.attempt > 0) {
+            auto r = loadJson(attemptDir(runDir, s.number, s.attempt) / "record.json");
+            s.state = r ? (*r)["state"].asString() : "sending";
+            s.code = r ? (*r)["code"].asString() : "";
+            if (s.state == "sending") s.state = "uncertain";
+        }
+        out.push_back(s);
+    }
+    return out;
+}
+
+Result<Json> runStatus(const fs::path& runDir) {
+    auto states = cellStates(runDir);
+    if (!states.ok()) return Result<Json>(states.error());
+    Json st = loadJson(runDir / "status.json").value_or(Json::object());
+    JsonArray cells;
+    std::map<std::string, int> counts;
+    for (const auto& s : states.value()) {
+        ++counts[s.state];
+        cells.push_back(Json(JsonObject{{"number", Json(s.number)}, {"title", Json(s.title)}, {"attempt", Json(s.attempt)},
+                                        {"state", Json(s.state)}, {"code", Json(s.code)}}));
+    }
+    JsonObject c;
+    for (const auto& [k, v] : counts) c[k] = Json(v);
+    st["cells"] = Json(cells);
+    st["counts"] = Json(c);
+    st["pause_file"] = Json(fs::exists(runDir / "PAUSE"));
+    st["stop_file"] = Json(fs::exists(runDir / "STOP"));
+    return st;
+}
+
+Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
+                             const RouteResolver& resolve, const RunOptions& opt) {
+    using R = Result<RunResult>;
+    if (opt.jobs < 1 || opt.jobs > kMaxJobs) return R::fail("factory.jobs", "jobs is 1..25");
+    if (opt.capCells && *opt.capCells < 1) return R::fail("factory.cap", "--cap-cells is at least 1");
+    const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
+    const fs::path& run = opt.runDir;
+    auto pin = planRun(arm, cells, poolSha256, nullptr, run);
+    if (!pin.ok()) return R(pin.error());
+    std::map<int, std::string> texts;
+    for (const auto& c : cells) texts[c.number] = cellRequestText(c).value();
+    RunResult res;
+    res.cell1Text = texts.begin()->second;
+    if (opt.dryRun) {  // FR-012: no route, no program, no connection
+        res.state = "planned";
+        return res;
+    }
+    auto route = resolve(arm, run);
+    if (!route.ok()) return R(route.error());
+    Route& rt = *route.value();
+    if (rt.usesSubscriptionGuard()) {  // FR-014
+        auto consent = loadJson(run / "consent.json");
+        if (!consent || (*consent)["label"].asString() != arm.label ||
+            (*consent)["outbound_sha256"].asString() != sha256Hex(res.cell1Text))
+            return R::fail("consent.required",
+                           "read the plan (cell 1's exact text) and record consent with `factory consent --run DIR "
+                           "--outbound-sha256 SHA`; nothing was sent");
+    }
+    // The work: one rerun cell, or every cell with no attempt yet (FR-003, FR-006, FR-007).
+    std::vector<const Cell*> work;
+    if (opt.rerunCell) {
+        auto it = std::find_if(cells.begin(), cells.end(), [&](const Cell& c) { return c.number == *opt.rerunCell; });
+        if (it == cells.end()) return R::fail("factory.rerun", "no cell " + std::to_string(*opt.rerunCell) + " in this run");
+        if (lastAttempt(run, it->number) == 0) return R::fail("factory.rerun", "cell " + std::to_string(it->number) + " has no attempt yet; use run");
+        work.push_back(&*it);
+    } else {
+        for (const auto& c : cells)
+            if (lastAttempt(run, c.number) == 0) work.push_back(&c);
+    }
+
+    std::mutex m;
+    std::size_t next = 0;
+    std::string halt, haltCode, haltMessage;
+    std::optional<std::int64_t> lastSend = lastSendStart(run);
+    const Json routeIdentity = rt.identity();
+
+    auto gate = [&]() -> bool {  // under m: may the next send start?
+        if (!halt.empty() || next >= work.size()) return false;
+        if (fs::exists(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return false; }
+        if (fs::exists(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return false; }
+        if (opt.capCells && res.sends >= *opt.capCells) { halt = "paused"; haltCode = "factory.cap"; haltMessage = "the cell cap is reached"; return false; }
+        if (rt.usesSubscriptionGuard()) {  // FR-009: re-read before every send
+            auto u = checkUsage(run, arm, now(), lastSend);
+            if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return false; }
+        }
+        return true;
+    };
+
+    auto worker = [&]() {
+        std::unique_ptr<RouteSender> sender;
+        while (true) {
+            const Cell* cell = nullptr;
+            int attempt = 0;
+            std::int64_t started = 0;
+            Json rec;
+            fs::path dir;
+            {
+                std::lock_guard<std::mutex> lock(m);
+                if (!gate()) return;
+                cell = work[next++];
+                attempt = lastAttempt(run, cell->number) + 1;
+                dir = attemptDir(run, cell->number, attempt);
+                started = now();
+                rec = Json(JsonObject{{"schema", Json(kCellSchema)}, {"label", Json(arm.label)}, {"route", Json(rt.name())},
+                                      {"mock", Json(rt.isMock())}, {"cell", Json(cell->number)}, {"title", Json(cell->title)},
+                                      {"seed", Json(cell->seed)}, {"attempt", Json(attempt)}, {"state", Json("sending")},
+                                      {"request_sha256", Json(sha256Hex(texts[cell->number]))}, {"route_identity", routeIdentity},
+                                      {"started_at", Json(started)}, {"started_at_utc", Json(iso(started))}});
+                if (auto s = saveJson(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
+                    halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
+                    return;
+                }
+                lastSend = started;
+                ++res.sends;
+            }
+            if (!sender) sender = rt.makeSender();
+            SendOutcome out = sender->send(requestFor(arm, texts[cell->number]), dir);
+            const StructuredResponse& resp = out.response;
+            std::string state = "replied", code;
+            if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
+            if (!resp.ok) {
+                state = resp.failure.kind == FailureKind::RateLimited || stopsRun(resp.failure) ? "refused" : "failed";
+                code = resp.failure.code.empty() ? failureKindName(resp.failure.kind) : resp.failure.code;
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
+                                                 {"message", Json(resp.failure.message)}});
+            } else if (resp.text.empty()) {
+                state = "failed";
+                code = "factory.empty_reply";
+            } else {
+                (void)saveText(dir / "reply.txt", resp.text);
+                const std::string replySha = sha256Hex(resp.text);
+                rec["reply_sha256"] = Json(replySha);
+                std::vector<std::string> turns = out.turns.empty() && !out.rawStream.empty() ? assistantTurnTexts(out.rawStream) : out.turns;
+                rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
+                if (turns.size() > 1) {  // FR-011: flagged; the raw reply stays as it came
+                    Join j = joinTurns(turns);
+                    if (!j.resolved) {
+                        state = "held";
+                        code = "factory.seam_unresolved";
+                        rec["joined"] = Json(JsonObject{{"resolved", Json(false)}, {"note", Json(j.unresolvedNote)}});
+                    } else {
+                        (void)saveText(dir / "joined.txt", j.text);
+                        JsonArray seams;
+                        for (const auto& s : j.seams) seams.push_back(Json(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}}));
+                        rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},
+                                                        {"parent_sha256", Json(replySha)}, {"seams", Json(seams)}});
+                    }
+                }
+            }
+            const std::int64_t ended = now();
+            rec["state"] = Json(state);
+            rec["code"] = Json(code);
+            rec["provider"] = Json(resp.providerName);
+            rec["model_served"] = Json(resp.model);
+            rec["stop_reason"] = Json(stopReasonName(resp.stopReason));
+            rec["usage"] = Json(JsonObject{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
+                                           {"output_tokens", Json(resp.usage.outputTokens)}});
+            if (!out.identity.isNull()) rec["send_identity"] = out.identity;
+            rec["ended_at"] = Json(ended);
+            rec["ended_at_utc"] = Json(iso(ended));
+            const Status saved = saveJson(dir / "record.json", rec);  // before display (FR-005)
+            std::lock_guard<std::mutex> lock(m);
+            if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
+            if (opt.print)
+                opt.print(Json(JsonObject{{"cell", Json(cell->number)}, {"attempt", Json(attempt)}, {"state", Json(state)},
+                                          {"code", Json(code)}}).dump());
+            if (state == "refused" && halt.empty()) {
+                if (resp.failure.kind == FailureKind::RateLimited) {
+                    halt = "paused"; haltCode = "factory.rate_limited";
+                    haltMessage = "cell " + std::to_string(cell->number) + " was rate limited; the run pauses (no switch)";
+                } else {
+                    halt = "stopped"; haltCode = "factory.spend_refusal";
+                    haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
+                }
+            }
+        }
+    };
+    {
+        const int n = std::min<int>(opt.jobs, static_cast<int>(std::max<std::size_t>(work.size(), 1)));
+        std::vector<std::thread> threads;
+        for (int i = 0; i < n; ++i) threads.emplace_back(worker);
+        for (auto& t : threads) t.join();
+    }
+
+    auto states = cellStates(run);
+    int open = 0;
+    for (const auto& s : states.value())
+        if (s.state == "pending" || s.state == "uncertain" || s.state == "failed") ++open;
+    if (!halt.empty()) {
+        res.state = halt;
+        res.code = haltCode;
+        res.message = haltMessage;
+        res.exitCode = halt == "paused" ? 4 : 5;
+    } else if (open == 0) {
+        res.state = "done";
+        res.exitCode = 0;
+    } else {
+        res.state = "incomplete";
+        res.code = "factory.uncertain";
+        res.message = std::to_string(open) + " cells are pending, uncertain or failed; rerun them only with `factory rerun`";
+        res.exitCode = 3;
+    }
+    (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json(res.state)}, {"code", Json(res.code)},
+                                                        {"message", Json(res.message)}, {"updated_at", Json(now())}}));
+    return res;
+}
+
+}  // namespace mg::ai::factory

@@ -204,9 +204,11 @@ print the exact bytes of cell 1.
 - **FR-014**: A CLI run needs the person's consent, recorded by `factory consent --run DIR --outbound-sha256 SHA`
   after reading the plan (the sha256 must equal cell 1's outbound text hash); it names the CLI version and the model. A
   run without it sends nothing (`consent.required`).
-- **FR-015**: `--cap-cells N` stops the run after N sends in this invocation (`cap`).
+- **FR-015**: `--cap-cells N` pauses the run after N sends in this invocation (`factory.cap`, exit 4); the next `run`
+  continues with the cells that have no attempt.
 - **FR-016**: `factory status --run DIR [--json]` prints each cell's latest state and the run state. Exit codes of
-  `run`: 0 all cells have an outcome; 4 paused; 5 stopped; 3 a cell is uncertain or failed; 2 refused.
+  `run`: 0 all cells have an outcome; 4 paused; 5 stopped; 3 a cell is uncertain or failed; 2 refused; 7 the route is
+  not in this host (`factory.route_unavailable`).
 
 ### Key Entities
 
