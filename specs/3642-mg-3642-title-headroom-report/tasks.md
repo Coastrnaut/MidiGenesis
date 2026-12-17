@@ -42,8 +42,8 @@ Independent test: planted verdicts; `no_passing_witness` (heuristic) with each w
 
 ## Phase 7: Polish and generated files
 
-- [ ] T014 Regenerate catalogues (`cmake -DREASON=... -DCLASS=mcp,catalogs ... -P cmake/goldens_update.cmake`), tests/resources/generated/mcp/tool-catalog.md, the tool-safety census golden; add free-text fields to tests/ai/boundary/free-text-fields.tsv, the parity map tests/cli/studio/parity/parity-map.json, coverage map tests/cli/studio/audit/coverage-map.json, honesty reasons and the test audit as their checks require
-- [ ] T015 Targeted tests after `git merge origin/cand/gate-1217`: `chart_headroom|chart_analysis`, the CLI/MCP/studio suites, and `ctest --preset agent-ninja-product`
+- [x] T014 Regenerate catalogues (`cmake -DREASON=... -DCLASS=mcp,catalogs ... -P cmake/goldens_update.cmake`), tests/resources/generated/mcp/tool-catalog.md, the tool-safety census golden; add free-text fields to tests/ai/boundary/free-text-fields.tsv, the parity map tests/cli/studio/parity/parity-map.json, coverage map tests/cli/studio/audit/coverage-map.json, honesty reasons and the test audit as their checks require
+- [x] T015 Targeted tests after `git merge origin/cand/gate-1217`: `chart_headroom|chart_analysis`, the CLI/MCP/studio suites, and `ctest --preset agent-ninja-product`
 - [x] T016 Performance: one title with eight witnesses under 30 s (SC-006), measured in the core test and printed
 
 ## Phase 8: Revision 2 (Codex round 6)
