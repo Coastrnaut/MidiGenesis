@@ -7,8 +7,9 @@
 New Qt-free module `src/generators/inplace_repitch.cpp` (header `include/midigenesis/generators/inplace_repitch.h`):
 `repitchEditor(id)` names the 29 ops; `repitchInPlace(registry, id, notes, input, rng)` runs the op on the section as a
 guide (register from the notes, widened to 12 semitones), maps each onset group's notes to guide pitches by rank
-(single note: nearest guide pitch, ties lower), snaps to the key scale (ties lower), keeps the original pitch where a
-same-pitch overlap would arise, and refuses `edit.repitch` when the guide is empty. `performance_edit.cpp`: `editorFor`
+(single note: nearest guide pitch, ties lower), snaps to the key scale (ties lower), moves same-onset duplicates to the
+nearest free scale pitch, trims an earlier same-pitch note at a later onset (reported as `repitch_trims`), and refuses
+`edit.repitch` when the guide is empty or a same-onset group has no free scale pitch. Scope: 29 ops (spec FR-001). `performance_edit.cpp`: `editorFor`
 returns a pitch-field adapter for these ids, `editorSource` reports `repitch`, `transform` dispatches, and
 `editPerformance` checks that only pitches changed for these ids (the existing check forbids pitch changes for every
 other editor). `chart_writer.cpp`: for these ids the section input carries the chart's chords. Tests: one Qt-free test
