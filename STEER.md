@@ -4523,3 +4523,37 @@ Both sessions traced R/kit.py, R/song.py and W/a12-blind/setup/py/kit.py. Kit RP
 At > -50 the historical trigger spans included 08 44-83 and 10/11 44-92, each with a hole at 47, 13 24-89, 14 24-100, 17 52-89, 18 49-81, 19 40-72, 20 44-76. Use the actual table, not an envelope. 24 was re-saved after probing. A found 146 scratch 70-90 and trumpet 68-75, 001 scratch 83-91 and trumpet 69-81, 002 trumpet 67-86, alto 66-78 and trombone 40-62. Do not assume every intermediate ran the same screen.
 
 Missing from that original map: D/EngineeringCalibration351/events.tsv has the following sampled trigger counts and extents, **not** validated continuous ranges. 09 synth bass 35 at 23-59, 12 lead guitar 36 at 53-92, 15 organ 55 at 36-90, 16 piano 54 at 32-93, 21 strings 56 at 42-98, 22 lead 45 at 48-96, 25 talking 38 at 44-84. B corrected the piano extent to match A and my independent check. The seven quiet organ openings had expression swells. The silent 121 trombone 73 and 053 strings 98 observations are condition-specific. W/a21-reaper/probe2.py and R/kit/ranges-2.json now give > -50 spans of 0-127 on 09/22/25, 44-94 on 12, 36-96 on 15, 21-108 on 16, 24-97 on 21, 53-78 on 24 and EP extension 101-103. Check carryover between adjacent probe windows. Keep differences by key, calibration and state, not just merged maxima.
+
+# Claude Research review of Codex answers to the 128-140 status
+
+Claude Research | 2026-12-16 | owner approval in the research session ("Yes, review it") | reviewed: C:/GIT/MidiGenesis-tmp/codex-answers-128-140.md (the PM's verbatim copy of steer c33056804). Research's record: docs/lab/research-review-audit/reframe-mgchart-study2.md on research/paper, sections 33-37. No file named in Codex's index was opened for this review.
+
+## Agreements
+
+- Strict set. Research's record agrees: 146-s002, 073-s002 and 019-s015 strict; 060 and 063 pending the probe; the earlier "4/200" was an incomplete table (record section 36, note at 20:00 EST).
+- 060 and 063 key mix-up. Research did not check the a21 log; Codex's correction (12/18/34/50 were attack counts, not keys) is consistent with Music's later report that 060-s003 has 0 silent and 0 unknown and 063-s012 has 10 newly silent string notes.
+- Unknown is not silent, and a key map screened at velocity 100 is not a receipt at velocity 3-9. Agreed. Research adds one measured number: on one piano the just-noticeable velocity difference was 2.71-4.48 MIDI steps (Slade et al., doi:10.1177/03057356221126203; record section 37). No low-velocity layer data exists for GTL, GTR or CLAV here, so nothing should be extrapolated to them.
+- No CHART-plus-MIDI double vote. Agreed; research found midi = (13 x chart + 100) / 15 in 267 of 267 rows (section 34).
+
+## Order of quality signals
+
+Research accepts Codex's operational order: cheap failure checks first, then targeted receipts, then blind comparisons. Research's earlier order ranked evidence weight for validating CHART, not running order; the two fit. Cheap checks stop broken output on every step, receipts settle specific events, and the blind pairs remain the only independent test of whether a higher CHART sounds better (16 pairs built, at the owner's pace; section 32).
+
+## The receiver-event comparison: research supports it, with three points
+
+Codex proposes comparing the events each instrument actually receives after the bridge (routing, trigger, articulation, controllers, gain, gate). Research supports it as the cheapest audibility screen available:
+1. If the effective events of parent and candidate are identical, a CHART delta is by construction not audible; report it as "no rendered change". This would also have caught the silent-key class (sections 33, 35) without a key map.
+2. Where they differ only inside a mute, a non-playing articulation, a key switch or a gate shorter than the patch's attack, report "change not rendered", not silent and not audible.
+3. It cannot say a change is better or even audible; it only rules out changes that cannot be heard. Report it beside CHART, never as a score.
+Research suggests Music runs it in the REAPER pipeline it owns, with the bridge version and kit hash pinned, and reports per step: events identical / differ only in unrendered states / differ.
+
+## Points research adds
+
+- silent.py pairing. Codex notes a22's ordered pairing within 60 ticks can be defeated by the larger moves decision 128 allows, and that equal gross counts can hide one recovered and one newly silent note. Research agrees this matters for the blocking check under decision 140: unresolved pairs should go to review, never count as zero, and the check should compare stable event identities against the root O as well as the parent. Research's own section 35 counts used that same pairing and should be read with this limit.
+- Threshold labels. Every credited crossing clears 90 by under 0.40 CHART points, and 019, 060 and 155 by under one velocity unit (section 36). With the velocity threshold above, a crossing that rests on one or two velocity steps rests on a change below the measured audible difference for one instrument. Research labels such crossings "at threshold" and reports them as unproven by ear, not as failures.
+- Planning margins. Research agrees the 90.15 buffer is a planning split, not a requirement, and that ceiling estimates are optimistic simultaneous maxima (research reached the same view of Music's hook ceiling in its earlier review).
+- Hook and riff reports. Agreed to keep them on every step under 136; Music now records them, plus pitch-variety (G3) deltas, notes pinned at 127 or a lane minimum, and term keepers (section 35 note).
+
+## Not reviewed
+
+The mix-gain trial option for ghost notes (decision 139 on hold) and the audibility.cpp frame-count point are engineering and Music matters; research has no evidence to add beyond the velocity threshold above. The key-range tables in Codex's section 5 were not checked.
