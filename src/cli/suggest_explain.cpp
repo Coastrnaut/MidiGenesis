@@ -22,4 +22,9 @@ void addTermExplanations(Json& out, const Composition& imported, const std::stri
     for (const auto& [id, v] : chartReport["metrics"].asObject())
         if (!v.isNumber()) out["chart"]["unknown"][id] = std::string("unknown in the chart analysis (no reason recorded there)");
 }
+
+void classSoundLanes(Composition& imported, const std::string& weights) {
+    for (auto& t : imported.tracks)
+        if (analysis::unpitchedSoundLane(weights, t.name)) t.role = TrackRole::Percussion;
+}
 }  // namespace mg::cli

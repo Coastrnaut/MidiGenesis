@@ -215,6 +215,8 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     auto built = scratch(source, dialect, doc);
     if (!built.ok()) return built.error();
     auto score = std::move(built).take();
+    for (auto& t : score.tracks)  // MG-3636: analysis-only lane class; the chart and its MIDI are unchanged
+        if (analysis::unpitchedSoundLane(weights, t.name)) t.role = TrackRole::Percussion;
     const auto leadLane = options["lead_lane"].asString();
     if (options.contains("lead_lane")) {
         const auto& lanes = dialectInfo(dialect).lanes;

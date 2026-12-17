@@ -101,6 +101,10 @@ const std::vector<WeightProfile>& genreWeightProfiles();  // the authored profil
 const std::vector<WeightProfile>& presetWeightProfiles();
 // An authored profile, else the preset's profile, else "score.unknown_profile".
 Result<WeightProfile> weightProfileFor(const std::string& genre);
+// MG-3636: profiles outside the preset catalogue (industrial); weightProfileFor finds them last.
+const std::vector<WeightProfile>& extraWeightProfiles();
+// MG-3636: the fixed lanes the named profile analyses as unpitched sound lanes (industrial: 07 Metal hits, 08 Big impacts).
+bool unpitchedSoundLane(const std::string& weights, const std::string& trackName);
 struct CompositeScore {
     double score = 0.0;            // 0..1 over known metrics only
     double coverage = 0.0;         // fraction of positive weight that was scorable

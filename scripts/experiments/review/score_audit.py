@@ -25,10 +25,19 @@ COMMON = {"harmony.scale_alignment": 2, "harmony.chord_tone_ratio": 2, "harmony.
           "longform.final_resolution": 1, "expression.velocity_range": 1}
 EXTRA = {"rnb": {"expression.microtiming": 2, "rhythm.syncopation": 2, "harmony.chromaticism": 1}}
 DERIVED = {"funk": "rnb"}
+# MG-3636 industrial (research proposal 1.4, option A): 11 units; zero-weight terms are reported, never scored.
+OVERRIDE = {"industrial": {"harmony.scale_alignment": 1, "harmony.chord_tone_ratio": 1, "harmony.cadence_strength": 0,
+                           "longform.final_resolution": 0, "expression.velocity_range": 0,
+                           "arrangement.section_contrast": 1}}
+# Lanes a profile analyses as unpitched sound lanes (fixed list, never from the data).
+SOUND_LANES = {"industrial": ("07 Metal hits", "08 Big impacts")}
 
 
 def weight_units(profile):
     """Unnormalised weight units of a profile (funk is derived from rnb)."""
+    if profile in OVERRIDE:
+        units = dict(COMMON, **OVERRIDE[profile])
+        return {k: w for k, w in units.items() if w > 0}
     base = DERIVED.get(profile, profile)
     if base not in EXTRA:
         raise ValueError("no independent weight table for profile " + profile)
@@ -139,7 +148,7 @@ def _top_line(notes):
     return [top[t] for t in sorted(top)]
 
 
-def recompute_terms(raw, lead_track):
+def recompute_terms(raw, lead_track, sound_lanes=()):
     """Seven funk terms recomputed from the MIDI bytes. Drums = channel 10. One meter only (else not recomputed)."""
     ppq, tracks, meters = read_smf(raw)
     out, notes_by = {}, {}
@@ -148,7 +157,7 @@ def recompute_terms(raw, lead_track):
     num, den = (meters[0][1], meters[0][2]) if meters else (4, 4)
     beat = ppq * 4 // den
     bar = beat * num
-    pitched = [t for t in tracks if t["notes"] and all(n[4] != 9 for n in t["notes"])]
+    pitched = [t for t in tracks if t["notes"] and all(n[4] != 9 for n in t["notes"]) and t["name"] not in sound_lanes]
     every = [n for t in tracks for n in t["notes"]]
     notes = [n for t in pitched for n in t["notes"]]
     if len(notes) >= 4:
@@ -230,10 +239,11 @@ def audit(report, raw=None, lead_track=None, tolerance=TOLERANCE):
     else:
         record["relation"] = dict(status="shared terms differ", independent_votes=None)
     if raw is not None:
-        own = recompute_terms(raw, lead_track or report.get("track"))
+        own = recompute_terms(raw, lead_track or report.get("track"), SOUND_LANES.get(report["weights"], ()))
         record["recomputed"] = own
+        midi_known = report["midi"].get("known", {})
         for metric, value in own["values"].items():
-            reported = midi_values.get(metric)
+            reported = midi_values.get(metric, midi_known.get(metric))
             if reported is None or abs(reported - value) > tolerance:
                 record["differences"].append(dict(side="midi", metric=metric, field="value",
                                                   product=reported, independent=value))

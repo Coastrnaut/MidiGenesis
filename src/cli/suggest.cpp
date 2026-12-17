@@ -530,6 +530,7 @@ Json suggest(const std::string& path, const Options& o) {
     check(opened.ok(),"Cannot decode reference score");
     auto& imported=opened->song;
     theory::completeOpenedSong(imported,opened->report.tracksWithoutProgram);
+    cli::classSoundLanes(imported,weights);  // MG-3636
     check(pin<static_cast<int>(score.tracks.size()),"Missing chart lead");
     const auto& name=info.lanes.at(pin).trackName;
     const Track* selected=nullptr;

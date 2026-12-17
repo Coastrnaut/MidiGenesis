@@ -126,6 +126,10 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # MG-3627: a velocity below the parent lane minimum needs a passing MG-3608 receipt (decisions 108 and 110).
     add_test(NAME core.experiment_audibility_guard
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/audibility_guard_test.py")
+    # MG-3636: industrial weight profile, its fixed sound lanes (analysis only) and the independent audit.
+    add_test(NAME cli.industrial_profile
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_profile_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
