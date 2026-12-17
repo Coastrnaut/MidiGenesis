@@ -872,3 +872,11 @@ far: an informal listener report of a CHART gain that sounded worse, traced to a
 28 of 33 crossings. It supports the thesis wording in research's round 6 input (claims about the layer, not about
 musical quality) and the round 4 and 8 questions on co-outcomes and on presenting the gaming catalogue. It remains one
 unblinded listener; the blind pairs stay the only pre-specified listening evidence.
+
+**Decision 147 details and corrections (lead).** RG7 blocks: every non-drum lane's notes stay within O's [min-7, max+7]
+and its median within 7 semitones; strict is 5/200 (057, 124, 119, 129, 189), 33 FAIL-RG7, confirmed independently
+(f19/rg7-check.md). Correction to section 41: the beeps were register, not added short notes; every lane's count of
+notes of 60 ticks or less equals O's on 089, 117 and 076, and the beeps are O's own short chops and clav moved down two
+octaves plus organ and EP moved up three to four. Decision 148: sax and choir patches swapped after A/B clips. The owner
+heard renders from a folder holding blind S1 titles 060, 073 and 146 (001, 002, 031 earlier that day); RQ6 addendum 1
+(rq6-analysis-plan-addendum-1.md, written before any answers) marks those pairs.
