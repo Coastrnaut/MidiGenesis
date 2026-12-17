@@ -2016,6 +2016,23 @@ A song folder holds `record.json` (`mg.factory.song/1`), written once before the
 
 A send with no result reads as state `uncertain`, never as a failure, and is not resent. `init` refuses an existing record with `factory.record_exists`. `show` lists the events and the chain head. No secret is ever written.
 
+### Song factory listening notes (MG-3663)
+
+```
+midigenesis factory notes write DIR
+midigenesis factory notes check DIR
+midigenesis factory notes show DIR
+```
+
+`write` renders the song's `notes.txt` only from its record: run and cell, how it was made, whether anyone has listened
+(`Listening: not listened to yet.` until a person records a `listen` event), the measured facts of the latest `scores`
+step (guards, not quality), places to listen, the twist, check remarks, likeness remarks, the read-back of the brief and
+any overrides. A held song's notes start with `HELD BACK:` and its reasons. `check` regenerates the notes and reports
+`factory.notes_stale` when the file was edited by hand or the record moved on, and `show` prints them without writing.
+Tool-written text with a quality phrase such as "sounds good" is refused (`factory.notes_quality`). A person records
+listening with `factory record event DIR --kind listen --author-kind person --author NAME --data LISTEN.json`, where
+the data is `{"text": "...", "where": "bar 33"}`.
+
 ### Production MIDI export
 
 ```text
