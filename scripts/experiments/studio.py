@@ -943,6 +943,12 @@ class api:
         return client.call("chart from-score", *words, **given(locals()))
 
     @staticmethod
+    def chart_headroom(client, *words, dialect: str = None, lead_lane: str = None, original: str = None,
+                       parent: str = None, verdict: list = None, weights: str = None, witness: list = None,
+                       **host) -> Result:
+        return client.call("chart headroom", *words, **given(locals()))
+
+    @staticmethod
     def chart_manifest(client, *words, out: str = None, overwrite: bool = None, status: str = None, **host) -> Result:
         return client.call("chart manifest", *words, **given(locals()))
 
