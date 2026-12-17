@@ -619,6 +619,47 @@ struct SummaryAsk {
     std::string date, edit = "not-run";
 };
 
+// MG-1156 load guard (lead, 2026-12-16: a run whose reports were all empty passed the sandbox check). The expected
+// tracks, notes and tempo map come from the fixture file through the independent SMF reader, never from the report: the
+// report must hold every MIDI track and note of the file and its first tempo, and must not say load_timeout. A fixture
+// with no notes is itself a finding, so no check passes on empty data. Returns the findings (empty = loaded).
+std::vector<std::string> loadGuard(const std::string& midBytes, const V& rep) {
+    std::vector<std::string> out;
+    ReaperExpected exp;
+    try {
+        exp = reaperExpected(midBytes);
+    } catch (const std::exception& ex) {
+        return {std::string("fixture unreadable: ") + ex.what()};
+    }
+    std::int64_t fileNotes = 0;
+    for (const auto& t : exp.tracks) fileNotes += t.notes;
+    if (fileNotes == 0) out.push_back("the fixture has no notes, so nothing can be checked");
+    if (truthy(rep.get("load_timeout"))) out.push_back("load_timeout: REAPER never finished loading the file");
+    std::int64_t midiTracks = 0, notes = 0;
+    for (const V& t : rep.get("tracks").items) {
+        bool midi = false;
+        for (const V& i : t.get("items").items)
+            if (truthy(i.get("is_midi"))) {
+                midi = true;
+                notes += toInt(i.get("midi").get("notes"), 0);
+            }
+        if (midi) ++midiTracks;
+    }
+    if (midiTracks == 0) out.push_back("the report holds no MIDI track (empty import)");
+    if (midiTracks != static_cast<std::int64_t>(exp.tracks.size()))
+        out.push_back("MIDI tracks: report " + std::to_string(midiTracks) + ", fixture " + std::to_string(exp.tracks.size()));
+    if (notes != fileNotes) out.push_back("notes: report " + std::to_string(notes) + ", fixture " + std::to_string(fileNotes));
+    const auto& markers = rep.get("tempo_timesig_markers").items;
+    if (!exp.tempos.empty()) {
+        if (markers.empty())
+            out.push_back("tempo map: the report has no tempo marker, the fixture " + std::to_string(exp.tempos.size()) + " tempo event(s)");
+        else if (std::fabs(markers[0].get("bpm").num() - exp.tempos[0].second) > kBpmTol)
+            out.push_back("tempo map: first tempo " + toStr(markers[0].get("bpm")) + " BPM in the report, " + fixed(exp.tempos[0].second, 6) +
+                          " in the fixture");
+    }
+    return out;
+}
+
 int reaperRun(const fs::path& runDir, bool write, const SummaryAsk* ask = nullptr) {
     const auto manifest = loadJson(runDir / "inputs" / "manifest.json");
     if (!manifest) {
@@ -678,6 +719,10 @@ int reaperRun(const fs::path& runDir, bool write, const SummaryAsk* ask = nullpt
             std::cout << name << ": division " << exp.ppq << " too fine for the 1e-6 QN tolerance\n";
             ++bad;
             continue;
+        }
+        for (const auto& g : loadGuard(*bytes, *rep)) {
+            std::cout << name << ": load DIFFER - " << g << "\n";
+            ++bad;
         }
         Checks cmp = reaperCompare(exp, *rep);
         if (schema == 2) {
@@ -1207,6 +1252,17 @@ void reaperSelfTest(Cases& c, const Context&) {
         const bool info = std::string(p.name) == "item-end-info";
         c.expect(p.name, (info ? o.exit == 0 : o.exit == 1) && o.contains(p.needle), "expected: " + p.needle);
     }
+    {  // MG-1156: an empty import (no tracks, no tempo map) never passes, whatever else agrees.
+        TempTree t("daw_reaper_empty");
+        writeReaperRun(t, "runs/reaper-1", 2, R"({"track_count": 0, "tracks": [], "tempo_timesig_markers": [], "project_markers": []})");
+        const auto o = runRoot(t);
+        c.expect("empty-import", o.exit == 1 && o.contains("song.mid: load DIFFER - the report holds no MIDI track (empty import)") &&
+                                     o.contains("notes: report 0, fixture 3") && o.contains("tempo map: the report has no tempo marker") &&
+                                     !o.contains("daw_reaper_reports: OK"),
+                 "a report with track_count 0 must fail");
+        writeReaperRun(t, "runs/reaper-1", 2, replaced(plantedReaperReport(), "\"track_count\": 2,", "\"load_timeout\": true, \"track_count\": 2,"));
+        c.expect("load-timeout", runRoot(t).contains("load_timeout: REAPER never finished loading the file"), "load_timeout fails");
+    }
     {
         TempTree t("daw_reaper_sha");
         writeReaperRun(t, "runs/reaper-1", 2, plantedReaperReport(), plantedSmf(), std::string(64, '0'));
@@ -1343,6 +1399,15 @@ void liveSelfTest(Cases& c, const Context&) {
 }
 
 }  // namespace
+
+// Shared with daw-sandbox-receipt (MG-1156).
+std::vector<std::string> reaperLoadGuard(const std::string& midBytes, const fs::path& reportPath) {
+    const auto rep = loadJson(reportPath);
+    if (!rep) return {"cannot read the report"};
+    return loadGuard(midBytes, *rep);
+}
+std::string reaperPlantedSmf() { return plantedSmf(); }
+std::string reaperPlantedReport() { return plantedReaperReport(); }
 
 MG_REPO_CHECK(daw_reaper_reports, "daw-reaper-reports",
               "stored REAPER import reports agree with the independent SMF reader (was scripts/daw/reaper_report_compare.py)",
