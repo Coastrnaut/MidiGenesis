@@ -1,0 +1,3 @@
+test	reason	in_release_suite
+cli.a	same test, same sources, runs in test-release	yes
+cli.w	same test, same sources, runs in test-release	yes

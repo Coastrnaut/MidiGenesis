@@ -52,10 +52,12 @@ Result<RevisionIndexCounts> RevisionIndex::rebuild(const rev::RevisionStore& sto
             failure = sqlError(QStringLiteral("open"), db.lastError());
         } else {
             QSqlQuery query(db);
+            // One named literal, so the array holds no concatenated element (AppleClang -Wstring-concatenation).
+            static const char kRevisions[] =
+                "CREATE TABLE revisions (id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, parent TEXT, "
+                "source_sha256 TEXT NOT NULL, midi_sha256 TEXT NOT NULL, alias TEXT)";
             const char* ddl[] = {
-                // One statement split over two lines; the parentheses mark the concatenation as intended.
-                ("CREATE TABLE revisions (id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, parent TEXT, "
-                 "source_sha256 TEXT NOT NULL, midi_sha256 TEXT NOT NULL, alias TEXT)"),
+                kRevisions,
                 "CREATE TABLE failures (id TEXT PRIMARY KEY, reason TEXT NOT NULL)",
                 "CREATE INDEX revisions_parent ON revisions(parent)",
             };
