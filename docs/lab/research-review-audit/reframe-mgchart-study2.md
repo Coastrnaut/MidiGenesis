@@ -1298,3 +1298,11 @@ Research's handling: R7's preregistered results stand on the frozen scorer 57375
 - **204:** R2's size and cap are decided after the factory is research-ready and research's preregistration exists. Research drafts the R2 prereg with both designs: (i) per-dialect Holm at 175 per cell, and (ii) the standardized fallback at 74 per cell.
 - **205:** decision 170 is settled. CHART v1 counts toward attainment, and v2 is a diagnostic with no threshold.
 - N2 (legacy format guides as hashed product data) is with the owner.
+
+**Owner decisions 206-209 (via the PM, 2026-12-17).**
+- **206 (N2):** "guides only and fresh sheets". The legacy format guides go into the repo fingerprinted, with fresh product sheets.
+  - Consequence for R2: the in-app legacy arm reproduces the 400's format guide but not their exact prompts. So R2's legacy arm is a fresh paired run, not a re-creation of the 400. The 400 stay a descriptive historical cohort (P-382 etc.), never R2's control.
+  - The prereg must state this, and must name the sheet and guide hashes per arm.
+- **207:** the usage pause is at 80% when unattended and 95% when attended.
+- **208:** one run folder per arm.
+- **209 (D-1, option C):** engineering builds the no-LLM generator and fixtures; research owns the frozen expected outcomes and the independent adjudicator.
