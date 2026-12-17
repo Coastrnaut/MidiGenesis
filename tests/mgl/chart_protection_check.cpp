@@ -24,11 +24,11 @@ MG_TEST_MAIN(chart_protection_check) {
     using namespace mg::chart;
     auto created = writeChart(JsonObject{{"dialect", "funk"}, {"lane", "BASS"}, {"bars", 2}, {"notes", bassNotes()}});
     CK(created);
-    const std::string first = (*created)["source"].asString();
+    const std::string first = created.value()["source"].asString();
     auto withKick = writeChart(JsonObject{{"dialect", "funk"}, {"lane", "KICK"}, {"source", first}, {"source_sha256", sha256Hex(first)},
                                           {"section", 1}, {"notes", JsonArray{note(0, 36), note(1920, 36)}}});
     CK(withKick);
-    const std::string parent = (*withKick)["source"].asString();
+    const std::string parent = withKick.value()["source"].asString();
     auto protection = [&](const std::string& src) {
         return sealed(JsonObject{{"parent_sha256", sha256Hex(src)}, {"section", 1}, {"lane", "BASS"},
                                  {"spans", JsonArray{Json(JsonObject{{"start", 0}, {"end", 1920}})}},
@@ -52,7 +52,7 @@ MG_TEST_MAIN(chart_protection_check) {
     // An authorised edit passes with a receipt, and repeats byte for byte.
     const auto ok = writeChart(request(parent, edited));
     if (!ok) std::fprintf(stderr, "%s\n", ok.error().message.c_str());
-    CK(ok && (*ok)["receipt"]["parent_sha256"].asString() == sha256Hex(parent) && (*ok)["receipt"]["branch"].asString() == "take-a");
+    CK(ok && ok.value()["receipt"]["parent_sha256"].asString() == sha256Hex(parent) && ok.value()["receipt"]["branch"].asString() == "take-a");
     CK(writeChart(request(parent, edited))->dump() == ok->dump());
 
     Json r = request(parent, edited);
@@ -97,9 +97,9 @@ MG_TEST_MAIN(chart_protection_check) {
     const std::string commented = parent.substr(0, cut) + "# a comment line\n" + parent.substr(cut);
     const auto ok2 = writeChart(request(commented, edited));
     if (!ok2) std::fprintf(stderr, "%s\n", ok2.error().message.c_str());
-    CK(ok2 && (*ok2)["receipt"]["midi_sha256"] == (*ok)["receipt"]["midi_sha256"] &&
-       (*ok2)["receipt"]["parent_sha256"] != (*ok)["receipt"]["parent_sha256"] &&
-       (*ok2)["receipt"]["source_sha256"] != (*ok)["receipt"]["source_sha256"]);
+    CK(ok2 && ok2.value()["receipt"]["midi_sha256"] == ok.value()["receipt"]["midi_sha256"] &&
+       ok2.value()["receipt"]["parent_sha256"] != ok.value()["receipt"]["parent_sha256"] &&
+       ok2.value()["receipt"]["source_sha256"] != ok.value()["receipt"]["source_sha256"]);
     std::printf("chart_protection_check: OK\n");
     return 0;
 }

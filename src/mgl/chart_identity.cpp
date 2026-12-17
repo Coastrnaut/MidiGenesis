@@ -1204,24 +1204,6 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
                 const std::optional<int> actual = a && b ? std::optional<int>(b->pitch - a->pitch) : std::nullopt;
                 if (actual != expected) fail(ref.lane, "hook.interval_changed", pn[k + 1], b, static_cast<int>(k) + 1, expected, actual);
             }
-            int doubling = 0;
-            for (const auto& n : pn) {
-                if (hook != "pass") break;
-                for (const auto& other : names) {
-                    if (other == ref.lane || hook != "pass") continue;
-                    for (const auto& m : laneOf(P, other).notes) {
-                        if (m.ch == 9 || n.ch == 9 || std::abs(m.on - n.on) > kDoublingWindow || (m.pitch - n.pitch) % 12 != 0) continue;
-                        ++doubling;
-                        const auto a = partner(ref.lane, n), b = partner(other, m);
-                        const int expected = m.pitch - n.pitch;
-                        const std::optional<int> actual = a && b ? std::optional<int>(b->pitch - a->pitch) : std::nullopt;
-                        if (actual != expected) {
-                            fail(other, "hook.doubling_changed", m, b, doubling, expected, actual);
-                            break;
-                        }
-                    }
-                }
-            }
             // A doubling layer keeps its octave relation to the lane it doubles, note by note (lead 12-16, song 063).
             if (ph.role == "doubling" && hook == "pass") {
                 const std::string with = resolve(ph.doubles);
@@ -1245,6 +1227,24 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
                     const int expected = n.pitch - best->pitch;
                     const std::optional<int> actual = a && b ? std::optional<int>(a->pitch - b->pitch) : std::nullopt;
                     if (actual != expected) fail(ref.lane, "hook.doubling_changed", n, a, static_cast<int>(k) + 1, expected, actual);
+                }
+            }
+            int doubling = 0;
+            for (const auto& n : pn) {
+                if (hook != "pass") break;
+                for (const auto& other : names) {
+                    if (other == ref.lane || hook != "pass") continue;
+                    for (const auto& m : laneOf(P, other).notes) {
+                        if (m.ch == 9 || n.ch == 9 || std::abs(m.on - n.on) > kDoublingWindow || (m.pitch - n.pitch) % 12 != 0) continue;
+                        ++doubling;
+                        const auto a = partner(ref.lane, n), b = partner(other, m);
+                        const int expected = m.pitch - n.pitch;
+                        const std::optional<int> actual = a && b ? std::optional<int>(b->pitch - a->pitch) : std::nullopt;
+                        if (actual != expected) {
+                            fail(other, "hook.doubling_changed", m, b, doubling, expected, actual);
+                            break;
+                        }
+                    }
                 }
             }
             pj["intervals"] = pn.empty() ? 0 : static_cast<int>(pn.size()) - 1;

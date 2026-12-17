@@ -329,9 +329,9 @@ int caseCore() {
     // Unknown never passes: an unknown required check, an unresolved anchor, an unknown anchor kind, an unknown lane.
     {
         Json an = anchorsJson();
-        an["required"] = Json(JsonArray{Json("attacks"), Json("harmony")});
+        an["required"] = Json(JsonArray{Json("attacks"), Json("harmony_of_the_spheres")});  // not a check of these rules
         Json r = run(parentSong(), parentSong(), an);
-        CK(r["status"].asString() == "unknown" && identityExitCode(r) == 7);
+        CK(r["status"].asString() == "unknown" && r["verdict"].asString() == "unknown" && r["verdict_exit"].asInt() == 7);
         Json bad = anchorsJson();
         bad["phrases"].mutArray()[0]["anchors"].push(JsonObject{{"kind", "motif_head"}, {"tick", 100}});
         r = run(parentSong(), parentSong(), bad);
@@ -534,7 +534,8 @@ int caseCore() {
                     f["shift_ms"].dump().c_str());
         CK(r["status"].asString() == "fail" && f["check"].asString() == "timing" && f["kind"].asString() == "onset_shift_too_far" &&
            f["lane"].asString() == "Bass" && f["tick"].asInt() == 960 && f["shift_ms"].asDouble() == 15.1);
-        CK(run(parentSong(), shifted(3, 960, 15, true), anchorsJson(), 480000, 480000)["first_failure"]["kind"].asString() == "onset_shift");
+        // decision 128: an onset move pairs as the same event whether or not onset_nudge is set; it never blocks
+        CK(run(parentSong(), shifted(3, 960, 15, true), anchorsJson(), 480000, 480000)["verdict"].asString() == "pass");
         // a nudge in a hook phrase fails (zero shift there)
         Json hooks = nudge;
         for (auto& ph : hooks["phrases"].mutArray()) {
