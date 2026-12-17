@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
         shutil.copy2(BIN / (name + EXE), pkg / (name + EXE))
     sys.path.insert(0, str(pkg))
     import experiment as ex  # noqa: E402
+    import accept  # noqa: E402
     import queue_render  # noqa: E402
 
     # 1. Bounded wait. QUIET stops at once; CPU, memory and disk wait with back-off and give up after max_wait.
@@ -94,4 +95,13 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
     assert result["capacity_waits"] and result["capacity_waits"][0]["reason"] == "cleared", result["capacity_waits"]
     print("run: CPU pressure stop at max_wait 0; wait then finish", result["capacity_waits"], flush=True)
 
+    # 3. The acceptance rules at the top level, whether or not acceptance ran on any row.
+    expected = accept.run_rules()
+    assert result["rules_stamp"] == expected["rules_stamp"] == "128-142+RG7+HD1+E1", result.get("rules_stamp")
+    assert result["rule_hashes"] == expected["rule_hashes"] and stopped["rule_hashes"] == expected["rule_hashes"]
+    assert result["rule_hashes"]["files"]["accept.py"] == ex.digest(pkg / "accept.py")
+    assert all("acceptance" not in r for r in result["decisions"])   # a velocity choice never runs acceptance
+    saved = json.loads((tmp / "ws" / "result.json").read_text(encoding="utf-8"))
+    assert saved["rules_stamp"] == result["rules_stamp"] and saved["rule_hashes"] == result["rule_hashes"]
+    print("rules stamp and rule_hashes at the top of result.json OK", flush=True)
 print("runner fixes: OK")

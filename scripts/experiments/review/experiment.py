@@ -320,6 +320,16 @@ def acceptance(row,root,ref,plan,base):
         return dict(verdict="error",causes=[str(error)[:300]],contract=path.name)
 
 
+def rules(plan,base):
+    """The acceptance rules every row of this run is held to: accept.py's stamp and rule_hashes, computed the same way
+    accept.py computes them (with the plan's keymap when there is one), whether or not acceptance runs on a row."""
+    import accept
+    keymap=None
+    if isinstance(plan.get("keymap"),dict):
+        keymap=load(binding(base,{k:plan["keymap"][k] for k in ("path","sha256")},1<<20))
+    return accept.run_rules(keymap)
+
+
 def write_once(path,data):
     if not path.exists():
         with safe(path).open("xb") as f:
@@ -727,7 +737,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
                     workers=workers,seconds=seconds,reserve=reserve,limit=limit,top=top,rounds=[],recommendation=None,
                     decision="retain",sound="unknown",primary_complete=False,verified=[],
                     promoted=False,owner_actions=0,baseline=None,original=original,
-                    checkpoint_seconds=30,cpu_scope=cpu_scope,first_gain_seconds=None)
+                    checkpoint_seconds=30,cpu_scope=cpu_scope,first_gain_seconds=None,**rules(plan,base))
         old=root/"cancel"
         stamp=old.stat().st_mtime_ns if old.exists() and (root/"result.json").exists() else None
         pressure=q.Pressure()
