@@ -2033,6 +2033,38 @@ Tool-written text with a quality phrase such as "sounds good" is refused (`facto
 listening with `factory record event DIR --kind listen --author-kind person --author NAME --data LISTEN.json`, where
 the data is `{"text": "...", "where": "bar 33"}`.
 
+### Song factory listen-first picks (MG-3664)
+
+```text
+midigenesis factory pick RUN [--count N]      # N from 1 to 200, default 20
+```
+
+Chooses up to N songs to play first from a run folder of song records. It considers only delivered songs whose
+record check is clean and whose recorded MIDI file still matches its hash. It picks the songs that differ most
+from each other: it starts with the lowest song number, then repeatedly adds the song farthest from those already
+picked. Tempo counts up to 1 point (a full point at 40 bpm apart), and each different family, metre, scale or feel
+counts 1 point. Ties go to the lower song number. No score ranks the songs.
+
+The pick writes copies named `NN - song CCCC - TITLE.mid` into `RUN/0 Play first/`, together with:
+
+- `READ ME.txt`, which says the songs differ most, that nobody has listened to them yet, and that the numbers are
+  guards rather than quality judgements;
+- `0 Play first.m3u8`;
+- `picks.json` (`mg.factory.picks/1`: the rule, every candidate's facts, the skipped songs with their reasons and
+  the picks).
+
+When you pick again, the earlier contents move to `earlier picks/K`. Nothing is deleted.
+
+Refusals exit with code 5:
+
+| Code | When |
+|------|------|
+| `factory.pick_count` | N is outside 1 to 200. |
+| `factory.pick_out_repo` | The run path is inside `MidiGenesis-out`. |
+| `factory.pick_empty` | No song is eligible. |
+
+An I/O failure exits with code 3.
+
 ### Production MIDI export
 
 ```text
