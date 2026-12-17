@@ -25,6 +25,27 @@ This feature gives every factory song one record, made of two parts:
 
 A checker proves that the files on disk are exactly the ones the log describes.
 
+## Clarifications
+
+### Session 2026-12-17
+
+These are reversible lead decisions, taken during an autonomous run.
+
+- Q: Which files does the check for unrecorded files look at? → A: Every regular file under the song folder, at any depth, except record.json and events.jsonl. Folders themselves are not checked.
+- Q: Where does an event's before-hash come from? → A: From the last after-hash recorded for that path, or `absent` when the path has never been recorded. A change made without an event is caught by the check (`factory.record_mismatch`), not at append time. The post-step and the runner run the check before each recorded step (MG-3657), so a later event cannot hide an earlier unrecorded edit.
+- Q: Which header fields are required? → A: Always required:
+  - `schema`, `run_id`, `cell`, `purpose`, `mock`;
+  - `build` {version, commit};
+  - `brief` {sha256, seed};
+  - `prompt` (the MG-3654 manifest);
+  - `arm` {label, route, model, effort, tools};
+  - `consent`;
+  - `created` {utc, est}.
+
+  When the route is `cli`, `cli` {version, flags, argv_sha256, auth_mode} is also required. When the route is `api`, `api` {model_id, key_label} is required instead. `route` is `cli` or `api`, and `tools` is `none`.
+- Q: What is the time format? → A: UTC as `YYYY-MM-DDTHH:MM:SSZ`, and EST as the same instant in UTC−5, written `YYYY-MM-DDTHH:MM:SS-05:00`.
+- Q: What exactly counts as a secret? → A: Any string containing `sk-ant-`. Also any string where `key`, `token` or `secret` (any case) is followed, after at most 3 characters of `=`, `:`, `"` or space, by a run of 40 or more characters from [A-Za-z0-9_-]. A sha256 hex value (64 hex characters) under a field named `sha256` or ending in `_sha256` is not a secret.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song's record exists before its send and survives a crash (Priority: P1)
