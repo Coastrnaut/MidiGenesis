@@ -46,9 +46,10 @@ Defaults used (no interaction possible): depth Standard, audience reviewer at me
 
 ## Notes
 
-- Review 2026-12-17: 16/16 met. Failed first: CHK007 ("still untested" undefined; FR-006 now defines it) and CHK010
-  (SC-004 had no count; it now states 102 of 102). The 102 exposes a gap in the gated table (97 named): the join skipped
-  claims whose text contains the word "untested"; converge records the fix.
+- Review 2026-12-17: 16/16 met. Failed first: CHK007 ("still untested" undefined; FR-006 now takes the F05 record as
+  is and leaves later coverage to the F09 matrix) and CHK010 (SC-004 had no count; it now states 103 of 103). The 103
+  exposes a gap in the gated table (97 named): the join skipped claims whose text contains the word "untested";
+  converge records the fix.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation

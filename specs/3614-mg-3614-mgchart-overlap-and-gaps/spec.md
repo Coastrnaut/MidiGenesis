@@ -19,8 +19,8 @@ feat/f04-f09-catalogue (table at 3dfe8f526, committed in 40cb389c5), gated in ba
 Resolved autonomously (no owner available; documented defaults).
 
 - Q: What counts as "every gap" for the matrix? → A: The two gap kinds the inputs can show: a profile that changes
-  nothing on the four synthetic lanes (F06), and a claim the F05 reviewer recorded as untested and that no later test
-  covers. Missing capabilities outside the census are out of scope (the census defines the catalogue).
+  nothing on the four synthetic lanes (F06), and a claim the F05 reviewer recorded as untested (later coverage is the
+  F09 matrix's job). Missing capabilities outside the census are out of scope (the census defines the catalogue).
 - Q: Must the gated tasks.md be rewritten to the new spec? → A: No. T001-T003 and the findings section stay as gated;
   new work is appended after them.
 - Q: Which "proposed disposition" values are allowed? → A: "keep" or "consolidate: no (no differential proof)"; a
@@ -72,8 +72,9 @@ untested claim that is still untested.
 
 ### Edge Cases
 
-- An untested claim later covered by a regression case (tintinnabuli's triad claim, F05 defect regression): no longer a
-  gap; the covering test is named in tasks.md.
+- An untested claim that a later regression case covers (for example the F05 defect regressions for tintinnabuli,
+  at_* and ax_register_exchange): the gap stays as recorded by F05; later coverage is tracked per ID by the F09
+  verification matrix (MG-3616), not re-judged here.
 - An F05 untested-claim text that itself contains the word "untested": still a gap.
 - Profiles with identical effect on all four lanes: none exist; the column stays for future runs.
 
@@ -90,8 +91,7 @@ untested claim that is still untested.
   entries (103).
 - **FR-005**: The 47 attack-motion IDs MUST all lie inside the 175 profiles.
 - **FR-006**: The gap column MUST name every no-change profile (F06) and every ID whose F05 untested_claims value names
-  a claim (anything other than empty, "none" or "-") that no committed test under tests/ exercises; such a claim is
-  "still untested".
+  a claim (anything other than empty, "none" or "-"), whatever words the claim text uses.
 - **FR-007**: Open findings (no-change profiles, untested claims) MUST be listed for later items with their counts.
 - **FR-008**: The matrix MUST ship in the repository beside the verification matrix.
 
@@ -108,8 +108,7 @@ untested claim that is still untested.
   0 equivalent.
 - **SC-002**: 0 consolidation recommendations; 26 rows explain "no differential proof".
 - **SC-003**: 47 of 47 attack-motion IDs are profiles; flags count 11 filters and 3 direct-edit actions.
-- **SC-004**: 13 of 13 no-change profiles and 102 of 102 still-untested F05 claims (103 F05 rows name a claim; the
-  tintinnabuli triad claim is now covered by catalog.f05_defect_regressions) are named as gaps.
+- **SC-004**: 13 of 13 no-change profiles and 103 of 103 IDs with an F05 untested claim are named as gaps.
 
 ## Assumptions
 
