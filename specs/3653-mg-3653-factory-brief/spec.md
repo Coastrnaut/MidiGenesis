@@ -161,6 +161,14 @@ Running the same request (or the same pool command) with the same seed again giv
   - their sha256 values are equal;
   - their riff grids, taken as the set of hit steps (X x O o) over the whole grid, have the same length, and one rotation of one is within one hit of the other, when the first has at least 3 hits.
 - **FR-010**: Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. Input files are at most 16 MiB. Nothing calls a model, uses the network or runs Python.
+- **FR-012**: The profile is named as `id@version` or as a bare `id`; a bare id means the profile's current version. An unknown profile is refused with `factory.profile` (exit 5). `factory brief --out FILE` refuses an existing FILE with `factory.exists`, like `pool`. A problem with the pool as a whole (its schema, count or pool hash) is reported as `brief 0`.
+- **FR-013**: Every given field has a command-line form (contract `contracts/cli.md`):
+  - `--hook "LANE:NOTE/STEPS,NOTE/STEPS,...^TOP"`;
+  - `--form "DENSITY:NAME=BARS,NAME=BARS,..."`;
+  - `--front L,L`;
+  - `--scale "TONIC MODE"`;
+  - `--grid "..."`;
+  - one plain option for every other field.
 - **FR-011**: The brief logic MUST live in the Qt-free core, so the studio, the batch runner and the command line share it.
 
 ### Key Entities

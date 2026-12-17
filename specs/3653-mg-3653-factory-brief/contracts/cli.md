@@ -2,7 +2,7 @@
 
 ```text
 midigenesis factory brief --profile ID --seed S [--title T] [--tempo N] [--metre A/B] [--swing N] [--scale "TONIC MODE"]
-        [--family F] [--front L,L[,L,L]] [--grid "..."] [--form "density:name=bars,name=bars,..."] [--surprise T]
+        [--family F] [--front L,L[,L,L]] [--grid "..."] [--hook "LANE:NOTE/STEPS,...^TOP"] [--form "density:name=bars,name=bars,..."] [--surprise T]
         [--ending T] [--out FILE.json]
 midigenesis factory pool --profile ID --count N --seed S --out POOL.json
 midigenesis factory check-pool POOL.json
