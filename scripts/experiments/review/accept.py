@@ -586,7 +586,8 @@ def witness(v, g, e, rules):
     lim, tol = -e["rule"]["max_drop"], e["rule"].get("tolerance")
     m["E1"] = [margin(e["delta"], lim, ("fail if final - O < %g - %g" % (lim, tol)) if tol is not None else
                       "fail if round(final - O, 12) < %g" % lim, "inclusive",
-                      None if e["delta"] is None else e["delta"] - lim, "normalised entropy", e["outcome"] != "fail",
+                      None if e["delta"] is None else e["final"]["norm"] - e["o"]["norm"] - lim, "normalised entropy",
+                      e["outcome"] != "fail",
                       "missing" if e["delta"] is None else mode(e["blocking_mode"], e["outcome"] != "fail"),
                       lane=v["e1"]["lead"], bits=dict(final=e["final"]["bits"], o=e["o"]["bits"]),
                       registration=v["e1"]["registration"]["status"], flags=v["e1"]["flags"], tolerance=tol)]
