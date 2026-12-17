@@ -784,3 +784,13 @@ Review of 20 sources at C:/GIT/MidiGenesis-tmp/research-r/lit-gaming/lit-gaming.
   the three crossings under one unit (section 36) rest on a change below the measured threshold for one instrument.
 - No literature was found on notes mapped to keys a sampled instrument does not sound; that pattern rests on Music's
   probe alone. No primary loudness threshold in LU for full music was found.
+
+## 38. Codex's 128-140 answers reviewed (owner-approved in this session)
+
+Review at C:/GIT/MidiGenesis-tmp/research-review-codex-128-140.md, sent to the PM for posting. Research accepts Codex's
+running order (cheap failure checks, targeted receipts, then blind pairs); research's order ranked evidence weight, so
+the two fit. Research supports comparing the events each instrument receives after the bridge as the cheapest
+audibility screen: identical events mean a CHART delta cannot be heard; changes confined to mutes, key switches or
+too-short gates are "not rendered"; it never says a change is better. Asked Music to run it per step, report-only. Codex
+notes a22's 60-tick ordered pairing can miss moves allowed under 128 and equal totals can hide a recovered and a newly
+silent note; section 35's silent counts carry that limit, and research asked Music to send unresolved pairs to review.
