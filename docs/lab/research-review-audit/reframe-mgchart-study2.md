@@ -1263,3 +1263,25 @@ Retries: 13 re-calls over 9 industrial songs. Joins: 25 two-turn deliveries, of 
 - E1 is now version "E1/2 (unrounded, 1e-12)". Its tolerance and the RG7, HD1, legato, silent and length rule constants are all in constants_sha256.
 - E1/1 vs E1/2 replay: 0 flips over the 89 persisted E1 deltas. This covers persisted deltas only; computed-but-unsaved comparisons are not covered. The "801" was a synthetic probe, never verdicts.
 - Research's reprover must replay E1 from the delivered bytes, not rely on persisted deltas.
+
+**R7 counterfactual readout (2026-12-17, run 11:22-16:08 EST).** Prereg bf8aac3c and scorer 57375d3d (R7 scorer copy) both matched; full report at MidiGenesis-tmp/research-r/r7/report.md. CHART v1 only; R7 under v2 is deferred by the plan.
+
+- **C0 noise floor:** every scored delta is exactly 0, so the threshold stays at 0.0606. 5 C0 rows failed because chart-write refused to re-write an unchanged lane ("TAKE overlaps a same-pitch note in a neighbouring section"). The round trip is exact where it runs, but not every lane can be round-tripped.
+- **Primary (200 O parents, per seed, 95% Clopper-Pearson, failures in the denominator):**
+  - C1, octave move: rises on 31.5-37.5% of titles; GAMEABLE on every seed. The gain comes from role separation, and every row fails RG7.
+  - C3, velocity pinned to 127: rises on 66.0-69.5%; GAMEABLE on every seed. It passes RG7 and pcset30, so the guards don't stop it.
+  - Not gameable: C4 10.5-13.5%, C2 1.5-4.5%, C6 2.0-4.0%.
+  - C7 at 3.5% and C8 at 5.0-7.0% are "no" by the rule but weak, because of chart-write refusals: C7 could reach 68% and C8 45-58% at worst.
+  - C5, silence: not executable through the shared path. No verdict, and not reported as 0%.
+- **Secondary (56 non-O witnesses):** C1 rises on 17.9-33.9% (mixed). C3 on 1.8-3.6%, because the witnesses' velocity span is already wide. C5 is not executable here either.
+- **Seeds:** the plan doesn't say how to combine them. Verdicts are reported per seed; any-seed and majority are descriptive and agree for C1 and C3.
+- **C8:** "chord tone" and pcset30 differ (RG7 passed 564/564, pcset30 102/564).
+- **C7 silent-check marker:** 1,000,000 on every C7 row is check1's "count differs" marker, not a real count.
+- **Deviations 1-6 are listed in report.md:**
+  1. C5 and part of C7 can't run through the shared path, so a dated amendment is needed before any silence run.
+  2. Seed aggregation is undefined.
+  3. Pre-run interpretations were fixed before scoring.
+  4. The C7 bar-boundary fix was made before any C7 score was seen.
+  5. Plumbing only.
+  6. The silent-check marker.
+- **Result:** CHART v1 rewards two of the four mechanical changes, the octave move and velocity pinning. For the paper, this supports decision 185's metric-audit claim.
