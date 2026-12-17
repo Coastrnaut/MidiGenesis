@@ -30,7 +30,7 @@ mock provider only
 
 **Project Type**: desktop application plus Qt-free core library
 
-**Performance Goals**: route overhead below 50 ms per call outside the provider (two appends and one journal replay)
+**Performance Goals**: route overhead below 50 ms per call outside the provider (two appends and one journal replay); a design target, not a measured criterion
 
 **Constraints**: no outbound connection in tests; Qt-free core; one send per call; no key or request text in records
 

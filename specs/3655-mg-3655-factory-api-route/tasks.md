@@ -20,7 +20,7 @@ Independent test: the scripted mock gets one call with one user turn and no tool
 - [ ] T005 [US1] Implement `preview` (worst case = estimateInputTokensUpperBound + maxOutputTokens priced by estimateCost; `route.api.unpriced`) in src/ai/api_verb_route.cpp
 - [ ] T006 [US1] Implement per-project consent `consent.json` (`mg.studio_api_consent/1`: model, cap_micros, key_label, at; covers only when all three match) with `consentCovers` and `grantConsent` in src/ai/api_verb_route.cpp
 - [ ] T007 [US1] Implement `send`: busy check (`route.api.busy`), stop check, consent check (`route.api.consent_required`), `reserveAndDispatch` in `claude-api/budget-journal.jsonl` pot `create` with potCapMicros = cap, open record (`route.api.record_unwritable`), one provider call with one user turn, settle, close record in src/ai/api_verb_route.cpp
-- [ ] T008 [US1] Core test cases (send, consent missing/other model/other cap, budget over cap, unpriced, zero calls on refusals) in tests/ai/budget/api_verb_route_check.cpp; register `core.api_verb_route` in tests/core/CMakeLists.txt
+- [ ] T008 [US1] Core test cases (send, consent missing/other model/other cap, budget over cap, unpriced, zero calls on refusals, a re-entrant send refused `route.api.busy`) in tests/ai/budget/api_verb_route_check.cpp; register `core.api_verb_route` in tests/core/CMakeLists.txt
 
 ## Phase 4: User Story 2 - One key, spend refusal stops (P1)
 
@@ -29,8 +29,8 @@ Independent test: the scripted mock gets one call with one user turn and no tool
 
 ## Phase 5: User Story 3 - Uncertain record, no resend (P1)
 
-- [ ] T011 [US3] Implement `openCalls(folder)` scanning `claude-api/projects/*/calls.jsonl` for open lines without a close, and cancel handling (close `cancelled`, settle Uncertain) in src/ai/api_verb_route.cpp
-- [ ] T012 [US3] Core test cases: planted open line reported, failed send closes `failed` with one call, cancel closes `cancelled` in tests/ai/budget/api_verb_route_check.cpp
+- [ ] T011 [US3] Implement `openCalls(folder)` scanning `claude-api/projects/*/calls.jsonl` for open lines without a close, and cancel handling (close `cancelled`, settle Uncertain); a failed close write leaves the record open and still returns the outcome (FR-016) in src/ai/api_verb_route.cpp
+- [ ] T012 [US3] Core test cases: planted open line reported, failed send closes `failed` with one call, cancel closes `cancelled`, a failed close write is reported open by the next scan (FR-016) in tests/ai/budget/api_verb_route_check.cpp
 
 ## Phase 6: User Story 4 - Never pooled (P2)
 
