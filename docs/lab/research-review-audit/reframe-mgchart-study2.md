@@ -663,3 +663,13 @@ difference below that is no evidence an edit is audible; excerpts are matched wi
 (S1 6, S2 4, S3 6); S2 is thin. Folder C:/GIT/MidiGenesis-tmp/funk/listen-r6 (one 20-30 s bar-aligned window per pair,
 seeded sides); answer key kept apart, sha256 d0a6f7d173afdb38.... Metric validation only, one listener, at the owner's
 pace; it decides and credits nothing.
+
+## 33. Silent notes in credited crossings (Music, a22-silent/silent.tsv)
+
+Music counted notes that edits moved onto kit keys or ranges that make no sound, in the credited crossings: 154 (250),
+155 (67), 117 (40), 125 (37), 195 (19), 019 (3), and 076, 083, 089, 010 (1 each, lane 27). 146, 073, 060, 063 and every
+O parent have 0. All come from register, role and re-pitch steps, so part of the CHART role-separation gain credits notes
+nobody can hear: the same defect class as blind pairs P08/P09. CHART reads the MIDI, not the sound, so it cannot see
+this. Research position: a newly silent note is broken output, not a style choice, so it should be checked like a MIDI
+gate failure (blocking, not report-only); whether credited crossings with silent notes keep their credit is the owner's
+call. Music is building fixes with 0 newly silent notes.
