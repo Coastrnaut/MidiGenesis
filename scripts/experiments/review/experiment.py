@@ -15,6 +15,7 @@ import subprocess
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import review_queue as q
+import card
 from review_queue import atomic,load,safe,require,digest,fingerprint,binding
 
 ID=re.compile("[a-zA-Z0-9_-]{1,48}")
@@ -273,8 +274,41 @@ def readback(report,root):
                       contacts=r.get("semitones",{}).get("introduced",0),
                       effects=sorted(json.dumps(v) for v in q.signature(r)),
                       metrics=fingerprint([s["bounds"],r["known_metrics"]]),
+                      term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
     return detail,manifest["baseline"],report.get("fixed_timing")
+
+
+def term_values(scores):
+    return {t["metric"]:t["value"] for t in scores.get("bounds",{}).get("chart",{}).get("bottlenecks",[])}
+
+
+def term_points(scores):
+    return {t["metric"]:100*t["contribution"] for t in scores.get("bounds",{}).get("chart",{}).get("bottlenecks",[])}
+
+
+def edit_fields(result):
+    """The event fields a choice actually changed (start, release, pitch, velocity), from its review evidence."""
+    names={"duration":"release","end":"release","release":"release","start":"start","pitch":"pitch","velocity":"velocity"}
+    if "evidence" not in result:
+        return []
+    return sorted({names.get(f,f) for lane,section,f,_ in q.signature(result) if f not in ("removed","contact")})
+
+
+def bundle_fields(bundle):
+    """Fields a supplied bundle asks to change, for the card's frozen-field check before scoring."""
+    found=set()
+    for e in bundle:
+        for k in e:
+            if k in ("pitch","octaves"):
+                found.add("pitch")
+            elif k.startswith("start"):
+                found.add("start")
+            elif k.startswith("release") or k=="duration":
+                found.add("release")
+            elif k.startswith("velocity") or k=="accent_from":
+                found.add("velocity")
+    return found
 
 
 def compare(edit,root,ref,build,seconds):
@@ -301,7 +335,7 @@ def reprove(row,root,ref,build):
                 source_sha256=digest(chart),midi_sha256=digest(midi),reader=pair["minimum_reader"])
 
 def normalized(plan,base,root,remote):
-    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups"}
+    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups","card","guards"}
     require(isinstance(plan,dict) and set(plan)<=allowed and plan["schema"]=="mg.experiment/1",
             "expected mg.experiment/1")
     require(isinstance(plan["question"],str) and 0<len(plan["question"])<=512,"supply a question")
@@ -330,6 +364,7 @@ def normalized(plan,base,root,remote):
                 "supply a stable title ID for optional audio")
         import queue_evidence
         queue_evidence.objective(plan["objective"])
+    card.validate(plan,ref["weights"],plan.get("track"))
     return ref,inputs
 
 
@@ -473,6 +508,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
             name=c["id"]
             row=rows[name]=dict(id=name,state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
             try:
+                if "card" in plan:
+                    frozen=card.frozen_breach(plan["card"],bundle_fields(c.get("bundle",[])))
+                    require(not frozen,"changes card-frozen fields: "+", ".join(frozen))
                 key,edit=entry(c,base,inputs,remote)
                 row["key"]=fingerprint([key,row["section"]])
                 edits[name]=edit
@@ -575,6 +613,18 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                 else:
                                     details["delta_from_original"]=None
                             details["useful"]=bool(details.get("eligible") and min(details["delta"].values())>minimum)
+                            if "card" in plan and "scores" in details:
+                                parent=term_values(baseline)
+                                if "card_refused" not in report:
+                                    try:
+                                        card.check_terms(plan["card"],parent)
+                                        report["card_refused"]=None
+                                    except ValueError as error:
+                                        report["card_refused"]=str(error)
+                                before=term_points(baseline)
+                                details["card_outcome"]=card.outcome(plan["card"],plan,parent,details["term_values"],
+                                    details["edit_fields"],{k:v-before.get(k,0) for k,v in details["points"].items()},
+                                    details["delta"]["chart"])
                             rows[name].update(details)
                             if details.get("eligible") and report["first_gain_seconds"] is None:
                                 report["first_gain_seconds"]=round(time.monotonic()-start,4)
@@ -612,6 +662,10 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                               record(row,None,minimum))
                     row["useful"]=row["useful"] and row["ten_a"]["pass"]
         ranking,selected=choose(report["decisions"],top)
+        if "card" in plan:
+            report["card_sha256"]=card.digest(plan["card"])
+            if report.get("card_refused"):
+                selected=[]
         report["groups"]=group_results(plan.get("groups",[]),rows)
         blocked={g["primary"] for g in report["groups"] if not g["qualified"]}
         selected=[i for i in selected if i not in blocked]

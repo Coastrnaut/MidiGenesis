@@ -120,6 +120,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.term_explanation
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/term_explanation_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3626: experiment target card (schema refusals, report-only labels under decisions 128 and 136, pinned card).
+    add_test(NAME core.experiment_card
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/card_test.py")
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
