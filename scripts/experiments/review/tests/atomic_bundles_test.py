@@ -1,16 +1,29 @@
 """MG-3644: lane replace entries, generator steps that add or remove notes, auto-split bundles over 512 changes and
 final-state overlap checks, end to end on the funk-002 dev fixture (no private charts)."""
+import atexit
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 
-folder = Path(sys.argv[1]).resolve()
 here = Path(__file__).resolve().parents[1]
 root = here.parents[2]
-sys.path.insert(0, str(here))
+# A private package folder: this checkout's scripts beside copies of the binaries, as mg_offline_experiment installs
+# them. Nothing is written into the shared build folder (a parallel test or build could be reading it), and every
+# module, the runner's HERE and the mg_evidence lookup (MG_BIN_DIR) resolve to this one folder.
+bin_dir = Path(sys.argv[1]).resolve()
+folder = Path(tempfile.mkdtemp(prefix="mg-3644-pkg-"))
+atexit.register(shutil.rmtree, folder, True)
+for py in here.glob("*.py"):
+    shutil.copy2(py, folder/py.name)
+for name in ("midigenesis", "mg_evidence", "midigenesis_studio_core"):
+    exe = name + (".exe" if os.name == "nt" else "")
+    shutil.copy2(bin_dir/exe, folder/exe)
+os.environ["MG_BIN_DIR"] = str(folder)
+sys.path.insert(0, str(folder))
 import review_evidence as ev  # noqa: E402
 
 cli = folder/"midigenesis.exe"
@@ -26,11 +39,7 @@ def call(*args, ok=True):
 def experiment(plan, base, workspace):
     """Run the experiment runner from the binary folder in this process. The CPU-pressure pause is switched off here
     only, because the test suite itself loads the machine; QUIET and every other check stay."""
-    # The runner expects its scripts beside the binaries (as in a drop's bin/); stage them there.
-    for py in here.glob("*.py"):
-        shutil.copyfile(py, folder/py.name)
-    sys.path.insert(0, str(folder))
-    import experiment as ex
+    import experiment as ex   # from the private package folder staged above
     ex.q.Pressure.busy = lambda self: False
     workspace.mkdir()
     return ex.run(plan, base, workspace, 1, 900)
@@ -224,7 +233,8 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     assert r1["acceptance"]["verdict"] == "strict pass" or not r1.get("eligible"), "eligible only on a strict pass"
     # R8-9: a row the runner does not run the guards on says why.
     assert r2["state"] == "completed" and r2["acceptance"] == dict(
-        verdict="not run", causes=["guards: not run in the runner (credit needs accept.py)"]), str(r2)[:400]
+        verdict="not run", causes=["guards: not run in the runner (credit needs accept.py)"]), \
+        {k: r2.get(k) for k in ("state", "status", "reason", "seconds", "acceptance")}
     assert r3["state"] == "invalid" and "stale" in r3["reason"], str(r3)[:400]
     r4 = rows["R-04"]
     assert r4["state"] == "completed" and r4["notes_added"] == 1 and r4["notes_removed"] == 0, str(r4)[:600]

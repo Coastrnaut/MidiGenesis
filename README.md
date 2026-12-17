@@ -25,7 +25,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 
 ## What it does
 
-- **Engines.** <!--count:strategies-->292 catalog strategies and <!--count:presets-->57 genre profiles
+- **Engines.** <!--count:strategies-->293 catalog strategies and <!--count:presets-->57 genre profiles
   ([engines guide](docs/guides/engines.md)).
 - **MGL.** A plan language with validator, formatter, compiler and decompiler ([MGL reference](docs/mgl/README.md));
   MGL 1 has <!--count:mgl-constructs-->148 constructs.
@@ -35,7 +35,7 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
   ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
 - **Language models (optional).** Claude over the official API or a local server such as LM Studio plan pieces that
   the built-in engines then compose, with consent, budgets and audit.
-- **MCP.** A stdio MCP server with <!--count:mcp-tools-->95 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
+- **MCP.** A stdio MCP server with <!--count:mcp-tools-->96 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
 - **Export.** MIDI, per-track MIDI, MusicXML, WAV preview and reproducible bundles.
 
 ## Status
