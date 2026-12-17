@@ -116,6 +116,10 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.score_audit
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_audit_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # F16 (MG-3623): per-metric explanations (lost terms, ties, velocity units, one-tick nudges, melody source).
+    add_test(NAME cli.term_explanation
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/term_explanation_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

@@ -302,3 +302,28 @@ def meter_evidence(plan, row):
             event["written_outside_range"]=not limits[track][0]<=event["written"]<=limits[track][1] if track in limits else None
             event["track_windows"]=[i for i,r in enumerate(readings)
                                     if r["start_seconds"]<=event["attack_seconds"]<r["end_seconds"]]
+
+
+def explanation_lines(expl):
+    """F16 (MG-3623): plain lines for one term explanation, strongest loss first."""
+    lines=[]
+    melody=expl.get("melody") or {}
+    if melody:
+        lines.append("MIDI melody terms read %s; other melody-line metrics read %s (%s)"%(
+            melody.get("weighted_terms_track"),", ".join(melody.get("melody_source_tracks",[])) or "nothing",
+            melody.get("melody_source")))
+    for side,info in expl["sides"].items():
+        lines.append("%s %+.9f points%s"%(side.upper(),100*info["delta"]," (tie)" if info["tie"] else ""))
+        for row in info["terms"]:
+            if abs(row["points"])>1e-7 or "unknown_reason" in row:
+                why=" unknown: "+row["unknown_reason"] if "unknown_reason" in row else ""
+                lines.append("  %-32s %+.9f points%s"%(row["metric"],row["points"],why))
+    for reason in expl["refusals"]:
+        lines.append("REFUSED: "+reason)
+    if "velocity" in expl:
+        v=expl["velocity"]
+        lines.append("velocity span %d -> %d (%+d units, %.8f chart points each)"%(*v["span"],v["units"],v["chart_points_per_unit"]))
+    if "timing" in expl and "moved" in expl["timing"]:
+        t=expl["timing"]
+        lines.append("timing: %d onsets moved, %d by one tick, %.9f chart points from timing terms"%(t["moved"],t["one_tick"],t["timing_chart_points"]))
+    return lines

@@ -1001,6 +1001,109 @@ def history_summary(path):
             "requested","completed","outcomes","ranking","decision","next_measurement","brief")}
 
 
+
+# ---- F16 (MG-3623): per-metric explanations of one comparison (two `suggest --json` reports) ----
+
+TIMING_TERMS = ("rhythm.meter_coherence", "rhythm.syncopation", "expression.microtiming")
+
+
+def _side_terms(report, side):
+    s = report[side]
+    return {k: v for k, v in s["terms"].items()}, set(s.get("known", {})), s.get("unknown", {})
+
+
+def onset_shifts(before_raw, after_raw):
+    """Pair notes per track in order (same counts only) and list every onset that moved, in ticks."""
+    import score_audit
+    ppq, old, meters = score_audit.read_smf(before_raw)
+    _, new, _ = score_audit.read_smf(after_raw)
+    if len(old) != len(new) or any(len(a["notes"]) != len(b["notes"]) for a, b in zip(old, new)):
+        return None
+    num, den = (meters[0][1], meters[0][2]) if meters else (4, 4)
+    beat = ppq * 4 // den
+    bar = beat * num
+
+    def grid(t):  # syncopation weakness (1 - w) and on-beat flag, as the scorer defines them
+        pos = t % bar
+        w = 1.0 if pos == 0 else .75 if pos % beat == 0 else .5 if pos % (beat // 2) == 0 \
+            else .25 if pos % (beat // 4) == 0 else .1
+        return 1 - w, pos % beat == 0, t % max(1, beat // 4) != 0
+    moved = []
+    for a, b in zip(old, new):
+        for x, y in zip(sorted(a["notes"], key=lambda n: (n[0], n[2])), sorted(b["notes"], key=lambda n: (n[0], n[2]))):
+            if x[0] != y[0]:
+                gb, ga = grid(x[0]), grid(y[0])
+                moved.append(dict(track=a["name"], before=x[0], after=y[0], ticks=y[0] - x[0], pitch=y[2],
+                                  weakness=[gb[0], ga[0]], on_beat=[gb[1], ga[1]], off_grid=[gb[2], ga[2]]))
+    return dict(ppq=ppq, moved=moved)
+
+
+def term_explanations(before, after, before_raw=None, after_raw=None, floor=1e-9):
+    """Explain every weighted term of both scores: value, share, contribution and points moved, the known and unknown
+    sets with reasons, the weakest local change, the velocity percentile units and the size of any timing nudges.
+    A lost known term refuses the comparison even when the coverage figure is unchanged."""
+    out = dict(schema="mg.term.explanation/1", sides={}, refusals=[], audio="not measured (reported separately)")
+    for side in ("chart", "midi"):
+        tb, kb, _ = _side_terms(before, side)
+        ta, ka, ua = _side_terms(after, side)
+        rows = []
+        for metric in sorted(set(tb) | set(ta)):
+            b, a = tb.get(metric), ta.get(metric)
+            row = dict(metric=metric, before=b and b["value"], after=a and a["value"],
+                       share=[b and b["weight"], a and a["weight"]],
+                       points=100 * ((a["contribution"] if a else 0) - (b["contribution"] if b else 0)))
+            if a and b:
+                row["delta"] = a["value"] - b["value"]
+            if not a:
+                row["unknown_reason"] = ua.get(metric, "unknown")
+            explanation = after[side].get("explanations", {}).get(metric)
+            if explanation:
+                row["measured"] = explanation
+            rows.append(row)
+        lost, gained = sorted(kb - ka), sorted(ka - kb)
+        info = dict(score=[before[side]["score"], after[side]["score"]],
+                    delta=after[side]["score"] - before[side]["score"],
+                    coverage=[before[side]["coverage"], after[side]["coverage"]],
+                    terms=sorted(rows, key=lambda r: r["points"]), lost=lost, gained=gained,
+                    lost_reasons={k: ua.get(k, "unknown") for k in lost}, comparable=not lost and not gained)
+        moved = [r for r in rows if abs(r["points"]) > 100 * floor]
+        info["weakest"] = moved[0]["metric"] if moved and min(r["points"] for r in moved) < 0 else None
+        info["tie"] = abs(info["delta"]) <= floor
+        out["sides"][side] = info
+        for k in lost:
+            out["refusals"].append("%s lost known term %s (%s)" % (side, k, ua.get(k, "unknown")))
+        if gained:
+            out["refusals"].append("%s gained terms %s: not comparable" % (side, ", ".join(gained)))
+    chart, midi = out["sides"]["chart"], out["sides"]["midi"]
+    shared = sorted({r["metric"] for r in chart["terms"]} & {r["metric"] for r in midi["terms"]})
+    out["shared_sources"] = dict(terms=shared, independent_votes=False,
+                                 note="a term in both scores is one measurement, counted once")
+    out["melody"] = after["midi"].get("melody")
+    vr = "expression.velocity_range"
+    rows = {r["metric"]: r for r in chart["terms"]}
+    if vr in rows and rows[vr].get("delta") is not None:
+        units = round(127 * rows[vr]["delta"])
+        known = sum(t["weight"] for t in after["chart"]["terms"].values())
+        per_unit = 100 * after["chart"]["terms"][vr]["weight"] / known / 127
+        out["velocity"] = dict(span=[round(127 * rows[vr]["before"]), round(127 * rows[vr]["after"])], units=units,
+                               chart_points_per_unit=per_unit, chart_points=rows[vr]["points"],
+                               reconciled=abs(rows[vr]["points"] - units * per_unit) <= 1e-9)
+    if before_raw is not None and after_raw is not None:
+        shifts = onset_shifts(before_raw, after_raw)
+        if shifts is None:
+            out["timing"] = dict(status="note counts differ: shifts not paired")
+        else:
+            m = shifts["moved"]
+            tiny = [x for x in m if abs(x["ticks"]) <= 1]
+            points = sum(r["points"] for r in chart["terms"] if r["metric"] in TIMING_TERMS)
+            out["timing"] = dict(moved=len(m), one_tick=len(tiny), max_ticks=max((abs(x["ticks"]) for x in m), default=0),
+                                 one_tick_off_grid=sum(1 for x in tiny if x["off_grid"] == [False, True]),
+                                 weakness_gain=sum(x["weakness"][1] - x["weakness"][0] for x in m),
+                                 timing_chart_points=points,
+                                 one_tick_only=bool(m) and len(tiny) == len(m),
+                                 first=m[:5])
+    return out
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Retrieve summaries of named local review records")
