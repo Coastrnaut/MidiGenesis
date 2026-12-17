@@ -77,6 +77,14 @@ assert ev.harmony_drift(smf(track("09 Synth bass", [(0, 48), (480, 43)]), track(
 bl = ev.harmony_drift(smf(track("09 Synth bass", [(0, 38), (480, 43)]), track("21 Strings", [(0, 60), (480, 64)])),
                       O5)["bass_line"]["09 Synth bass"]
 assert bl["changed"] == 1 and bl["codes"] == ["bass_line_changed"]
+# bass_snap uses the pitch-class distance: -11 (E to F) and -13 (F to E), an octave plus a 1-semitone in-key snap,
+# pass; +-3 fails. The strings spell C major so the inferred scale is complete.
+scale_run = [(i * 480, k) for i, k in enumerate([60, 62, 64, 65, 67, 69, 71])]
+for start, move, ok in ((40, -11, True), (41, -13, True), (40, 3, False), (40, -3, False)):
+    ob = smf(track("09 Synth bass", [(0, start), (480, 43)]), track("21 Strings", scale_run))
+    cb = smf(track("09 Synth bass", [(0, start + move), (480, 43)]), track("21 Strings", scale_run))
+    row = ev.harmony_drift(cb, ob)["lanes"]["09 Synth bass"]
+    assert (row["bass_bad_moves"] == 0) == ok, (move, row)
 # A diatonic move (C major: every note up two degrees, mixed semitone steps) flags harmony_same_degree.
 O3 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 50, 52, 53, 55, 57, 59])]),
          track("21 Strings", [(i * 480, 60) for i in range(7)]))

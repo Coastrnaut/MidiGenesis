@@ -1681,7 +1681,8 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
         row["new_pc_share"] = new_pc / total if total else 0.0
         bass = lane.split(" ")[0] in rule["bass_lane_codes"]
         if bass:
-            row["bass_bad_moves"] = sum(not (abs(b - a) in (1, 2) and b % 12 in scale) for a, b, _ in moved)
+            # Pitch-class distance (signed into -6..+5): an octave plus a snap is a snap; register is RG7's.
+            row["bass_bad_moves"] = sum(not (abs((b - a + 6) % 12 - 6) in (1, 2) and b % 12 in scale) for a, b, _ in moved)
         if row["new_pc_share"] >= rule["new_pc_limit"]:
             row["codes"].append("harmony_pcset")
         if bass and row["bass_bad_moves"]:
