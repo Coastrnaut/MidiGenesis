@@ -9214,7 +9214,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 
 #### MG-3444 — Research ledger schema check
 
-**Dependency:** none. **Spec slug:** mg-3444-research-ledger-schema-check. **Scope:** tools/evidence or tools/ledger check; docs/lab/paper/ledger.json (read-only). **Acceptance:** AC-1: a read-only check of docs/lab/paper/ledger.json validates schema fields, unique ids, parent links that resolve and statuses in {pending, in_progress, done, superseded}, per docs/lab/paper/rules/RP-723-ledger-schema.md. | AC-2: it passes on the current file and fails with a named reason on planted bad copies (duplicate id, dangling parent, unknown status, missing field); registered as a governance test.
+**Dependency:** none. **Spec slug:** mg-3444-research-ledger-schema-check. **Scope:** tools/evidence or tools/ledger check; docs/lab/paper/ledger.json (read-only). **Acceptance:** AC-1: a read-only check of docs/lab/paper/ledger.json validates schema fields, unique ids, parent links that resolve and statuses in {pending, in_progress, done, superseded}, per docs/lab/paper/rules/RP-723-rules.md#rp-723. | AC-2: it passes on the current file and fails with a named reason on planted bad copies (duplicate id, dangling parent, unknown status, missing field); registered as a governance test.
 
 #### MG-3445 — Lint for source: RP-NNN notes in research rules files
 
@@ -9222,7 +9222,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 
 #### MG-3446 — Register-builder checks for the literature and screening registers
 
-**Dependency:** none. **Spec slug:** mg-3446-register-builder-literature-screening-checks. **Scope:** register builder (build_sources) checks and fields. **Acceptance:** AC-1: the register builder checks the fields and conventions of the literature and screening registers per docs/lab/paper/rules/RP-388-register-conventions.md (RP-388, RP-385). | AC-2: passes on the current registers; fails on planted rows with a missing field or broken convention, naming the row.
+**Dependency:** none. **Spec slug:** mg-3446-register-builder-literature-screening-checks. **Scope:** register builder (build_sources) checks and fields. **Acceptance:** AC-1: the register builder checks the fields and conventions of the literature and screening registers per docs/lab/paper/rules/RP-723-rules.md#rp-388 (RP-388, RP-385). | AC-2: passes on the current registers; fails on planted rows with a missing field or broken convention, naming the row.
 
 #### MG-3447 — Wording-proposal check
 
