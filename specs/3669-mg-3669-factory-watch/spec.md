@@ -126,6 +126,9 @@ once and exits 0; `status.tsv` has one header and one row per cell.
   and decide none of them.
 - **FR-008**: Tests MUST use only the fake claude (absolute path) and the mock route: zero real calls, zero connections.
   A test-only seam `--stall-seconds` (fake and tests only) MAY shorten the stall limit.
+- **FR-009** (owner decision 207): a runner started with `--detach` is unattended (target 80% delivered); every other run
+  is attended (95%). `watch` prints the completion line (MG-3656 FR-020) after the counts, and the attention list adds a
+  `completion` item when a run has ended (done, stopped or incomplete) below its target.
 
 ### Key Entities
 

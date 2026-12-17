@@ -140,6 +140,8 @@ struct RunOptions {
     // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
     int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);
     Liveness liveness;
+    // Owner decision 207: a detached runner is unattended (target 80% delivered), any other run attended (95%).
+    bool attended = true;
 };
 
 struct RunResult {
@@ -192,6 +194,21 @@ struct CellState {
 };
 Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir);
 Result<Json> runStatus(const std::filesystem::path& runDir);
+
+// Owner decision 207: a batch counts as working when at least 80% (unattended) or 95% (attended) of its cells finish
+// with a delivered song (state replied). Reported per batch; read by the watch and the needs-a-person list.
+constexpr int kTargetUnattendedPercent = 80;
+constexpr int kTargetAttendedPercent = 95;
+struct Completion {
+    int delivered = 0;
+    int cells = 0;
+    double percent = 0.0;
+    bool attended = true;
+    int target = kTargetAttendedPercent;
+    bool met = false;
+};
+Result<Completion> completion(const std::filesystem::path& runDir);
+std::string completionLine(const Completion& c);  // "completion: delivered D of N (P%); target T% attended: met|below"
 
 // ---- MG-3669: single runner, restart, events, status table, watch, stall alarm, needs-a-person list -------------------
 // Takes runner.lock (FR-002). Returns the takeover note ({old_pid, reason not_alive|heartbeat_old}) or null.

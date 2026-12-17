@@ -165,6 +165,12 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
                         {"pool_sha256", Json(poolSha256)}, {"cells", Json(rows)}, {"pilot", Json(pilot)},
                         {"purpose", Json(purpose)}});
+    for (const auto& part : fs::absolute(runDir)) {  // owner decision 208: the app writes nothing into MidiGenesis-out
+        std::string name = part.generic_string();
+        std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        if (name == "midigenesis-out")
+            return Result<Json>::fail("factory.out_repo", "run folders never live in MidiGenesis-out; use a folder outside it");
+    }
     const fs::path p = runDir / "run.json";
     if (auto old = loadJson(p)) {
         Json again = pin;
@@ -273,6 +279,10 @@ Result<Json> runStatus(const fs::path& runDir) {
     st["counts"] = Json(c);
     st["pause_file"] = Json(fs::exists(runDir / "PAUSE"));
     st["stop_file"] = Json(fs::exists(runDir / "STOP"));
+    if (auto done = completion(runDir); done.ok())
+        st["completion"] = Json(JsonObject{{"delivered", Json(done.value().delivered)}, {"cells", Json(done.value().cells)},
+                                           {"percent", Json(done.value().percent)}, {"attended", Json(done.value().attended)},
+                                           {"target_percent", Json(done.value().target)}, {"met", Json(done.value().met)}});
     return st;
 }
 
@@ -325,7 +335,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         appendEvent(run, now(), "takeover", 0, 0, taken.value()["reason"].asString(),
                     "old pid " + std::to_string(taken.value()["old_pid"].asInt()));
     (void)recoverSending(run, now());
-    (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}}));
+    (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}, {"attended", Json(opt.attended)}}));
     (void)writeStatusTsv(run);
     std::mutex beatMutex;
     std::condition_variable beatCv;
@@ -476,7 +486,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (opt.print)
                 opt.print(Json(JsonObject{{"cell", Json(cell->number)}, {"attempt", Json(attempt)}, {"state", Json(state)},
                                           {"code", Json(code)}}).dump());
-            if (!oc.runEffect.empty() && halt.empty()) {
+            // A spend stop outranks a pause another worker set meanwhile (a used-up reading, a cap): the run stops.
+            if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause"))) {
                 if (oc.runEffect == "pause") {
                     halt = "paused"; haltCode = "factory.rate_limited";
                     haltMessage = "cell " + std::to_string(cell->number) + " was rate limited; the run pauses (no switch)";
@@ -531,7 +542,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     res.state, res.code);
     appendEvent(run, now(), "runner_end", 0, 0, res.state, res.code);
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json(res.state)}, {"code", Json(res.code)},
-                                                        {"message", Json(res.message)}, {"updated_at", Json(now())}}));
+                                                        {"message", Json(res.message)}, {"updated_at", Json(now())},
+                                                        {"attended", Json(opt.attended)}}));
     (void)writeStatusTsv(run);
     return res;
 }

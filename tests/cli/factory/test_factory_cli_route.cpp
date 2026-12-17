@@ -44,6 +44,12 @@ Out run(const QString& exe, const QStringList& args, const QString& fixture = {}
         const QString& childPidFile = {}) {
     QProcess p;
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    // The send guard refuses to start while an API-key variable is set (cli.api_key_env); the developer's shell may
+    // carry one, so the fake runs start without them.
+    for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "ANTHROPIC_BEDROCK_BASE_URL",
+                          "ANTHROPIC_VERTEX_BASE_URL", "ANTHROPIC_FOUNDRY_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK",
+                          "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "AWS_BEARER_TOKEN_BEDROCK"})
+        env.remove(QString::fromLatin1(k));
     if (!fixture.isEmpty()) env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/") + fixture);
     if (!mode.isEmpty()) env.insert("FAKE_CLAUDE_MODE", mode);
     if (!childPidFile.isEmpty()) env.insert("FAKE_CLAUDE_CHILD_PID", childPidFile);
@@ -129,7 +135,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     Out one = run(ws, base, "success.jsonl");
     const QJsonObject r1 = record(run1, 1, 1);
     check(one.code == 4 && one.out.contains("factory.usage_stale"), "one reading, one send, then paused stale");
-    check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route").toString() == "cli",
+    check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route_actual").toString() == "cli",
           "cell 1 replied through the cli route, recorded as a mock");
     check(!QDir(run1 + "/cells/002/attempt-1").exists(), "cell 2 not started on the stale reading");
     check(QFile::exists(run1 + "/cells/001/attempt-1/stream.jsonl"), "the stream is kept in the attempt folder");
@@ -198,12 +204,14 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(det.code == 0 && det.out.contains("runner pid ") && det.out.contains("factory watch --run") && started.elapsed() < 5000,
           "--detach returns at once with the runner's process number and the watch command");
     auto stateOf = [&](const QString& r) {
-        return QJsonDocument::fromJson(read(r + "/status.json").toUtf8()).object().value("state").toString();
+        return QJsonDocument::fromJson(read(r + "/status.json")).object().value("state").toString();
     };
     for (int i = 0; i < 600 && stateOf(run4) != "done"; ++i) QThread::msleep(100);
     check(stateOf(run4) == "done" && record(run4, 3, 1).value("state").toString() == "replied", "the detached runner finished the run");
     Out w4 = run(ws, {"factory", "watch", "--run", run4, "--once"});
     check(w4.code == 0 && w4.out.contains("counts: replied 3") && w4.out.contains("\trunner_end\t"), "watch --once: done (exit 0)");
+    check(w4.out.contains("completion: delivered 3 of 3 (100%); target 80% unattended: met"),
+          "decision 207: the detached run is unattended (80% target) and met");
     Out nodetach = run(cli, {"factory", "run", "--arm", d + "/mockarm.json", "--pool", d + "/pool.json", "--run", d + "/run5", "--detach"});
     check(nodetach.code == 7 && nodetach.err.contains("midigenesis_ws"), "the Qt-free program refuses --detach (exit 7)");
     Out att = run(ws, {"factory", "status", "--run", run4, "--attention"});
@@ -223,7 +231,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     QThread::msleep(4000);
     Out w6 = run(ws, {"factory", "watch", "--run", run6, "--once", "--stall-seconds", "3"});
     check(w6.code == 6 && w6.out.split("STALL ").size() == 2, "watch: one STALL line, exit 6");
-    Out a6 = run(ws, {"factory", "status", "--run", run6, "--attention"});
+    Out a6 = run(ws, {"factory", "status", "--run", run6, "--attention", "--stall-seconds", "3"});
     check(a6.out.contains("no attempt started or ended"), "attention lists the stall");
     for (int i = 0; i < 300 && stateOf(run6) == "running"; ++i) QThread::msleep(100);  // the wall limit ends the call
     check(record(run6, 1, 1).value("class").toString() == "timeout" && !QDir(run6 + "/cells/001/attempt-2").exists(),

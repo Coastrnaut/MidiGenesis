@@ -197,6 +197,28 @@ Status writeStatusTsv(const fs::path& runDir) {
     return platform::saveAtomic(runDir / "status.tsv", t);
 }
 
+Result<Completion> completion(const fs::path& runDir) {
+    auto cells = cellStates(runDir);
+    if (!cells.ok()) return Result<Completion>(cells.error());
+    Completion c;
+    c.cells = static_cast<int>(cells.value().size());
+    for (const auto& s : cells.value())
+        if (s.state == "replied") ++c.delivered;
+    c.percent = c.cells == 0 ? 0.0 : 100.0 * c.delivered / c.cells;
+    const Json st = loadJson(runDir / "status.json").value_or(Json::object());
+    c.attended = st["attended"].isNull() ? true : st["attended"].asBool(true);
+    c.target = c.attended ? kTargetAttendedPercent : kTargetUnattendedPercent;
+    c.met = c.cells > 0 && c.delivered * 100 >= c.target * c.cells;
+    return c;
+}
+
+std::string completionLine(const Completion& c) {
+    std::ostringstream o;
+    o << "completion: delivered " << c.delivered << " of " << c.cells << " (" << static_cast<int>(c.percent) << "%); target "
+      << c.target << "% " << (c.attended ? "attended" : "unattended") << ": " << (c.met ? "met" : "below");
+    return o.str();
+}
+
 Result<WatchResult> watchOnce(const fs::path& runDir, std::int64_t now, std::int64_t stallSeconds, std::size_t offset,
                               bool stallPrinted, const Liveness& live) {
     using R = Result<WatchResult>;
@@ -219,6 +241,7 @@ Result<WatchResult> watchOnce(const fs::path& runDir, std::int64_t now, std::int
         first = false;
     }
     o << "\n";
+    if (auto c = completion(runDir); c.ok()) o << completionLine(c.value()) << "\n";
     if (auto log = platform::readLimited(runDir / "events.log", std::size_t{64} << 20); log.ok() && log.value().size() > offset) {
         o << log.value().substr(offset);
         w.offset = log.value().size();
@@ -309,6 +332,10 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
     if (auto alive = runnerAlive(runDir, now, live); alive && !*alive)
         add("runner", 0, "the runner holding runner.lock is gone", "factory run (the same command) to take the lock over and resume");
     const std::string state = loadJson(runDir / "status.json").value_or(Json::object())["state"].asString();
+    if (state == "done" || state == "stopped" || state == "incomplete")  // owner decision 207
+        if (auto c = completion(runDir); c.ok() && !c.value().met)
+            add("completion", 0, "the batch is below its target: " + completionLine(c.value()),
+                "read the cells above; rerun or report the batch as not working");
     if (state == "running") {
         const std::int64_t last = lastProgress(runDir, cells.value());
         int inFlight = 0;

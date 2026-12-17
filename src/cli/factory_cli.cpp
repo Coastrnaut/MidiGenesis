@@ -31,7 +31,7 @@ const char* kUsage =
     "       factory release --run DIR --author NAME\n"
     "       factory usage --run DIR --five-hour P --weekly P\n"
     "       factory consent --run DIR --plan-sha256 SHA\n"
-    "       factory status --run DIR [--attention] [--json]\n"
+    "       factory status --run DIR [--attention [--stall-minutes 1..240]] [--json]\n"
     "       factory pause|resume|stop --run DIR\n"
     "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
     "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n";
@@ -73,7 +73,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds"};
-    static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention"};
+    static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
         if (flags.count(args[i])) { opt[args[i]] = "1"; continue; }
@@ -115,8 +115,19 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         out << "factory " << sub << ": done\n";
         return 0;
     }
+    std::int64_t stall = fac::kDefaultStallSeconds;  // MG-3669: the stall limit of watch and the attention list
+    if (has("--stall-minutes")) {
+        auto m = number(opt["--stall-minutes"]);
+        if (!m || *m < 1 || *m > 240) return refuse(err, "cli.usage", "--stall-minutes is 1..240");
+        stall = *m * 60;
+    }
+    if (has("--stall-seconds")) {  // test seam
+        auto sec = number(opt["--stall-seconds"]);
+        if (!sec || *sec < 1) return refuse(err, "cli.usage", "--stall-seconds is at least 1");
+        stall = *sec;
+    }
     if (sub == "status" && has("--attention")) {  // MG-3669: the needs-a-person list; decides nothing
-        auto a = fac::attention(run, now);
+        auto a = fac::attention(run, now, stall);
         if (!a.ok()) return refuse(err, a.error().code, a.error().message);
         if (has("--json")) {
             out << a.value().dump() << "\n";
@@ -128,17 +139,6 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     if (sub == "watch") {  // MG-3669: counts, new events once, the stall alarm; never acts on the run
-        std::int64_t stall = fac::kDefaultStallSeconds;
-        if (has("--stall-minutes")) {
-            auto m = number(opt["--stall-minutes"]);
-            if (!m || *m < 1 || *m > 240) return refuse(err, "cli.usage", "--stall-minutes is 1..240");
-            stall = *m * 60;
-        }
-        if (has("--stall-seconds")) {  // test seam
-            auto sec = number(opt["--stall-seconds"]);
-            if (!sec || *sec < 1) return refuse(err, "cli.usage", "--stall-seconds is at least 1");
-            stall = *sec;
-        }
         std::size_t offset = 0;
         bool stallPrinted = false;
         while (true) {
@@ -202,14 +202,19 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (has("--detach") && !ro.dryRun) {  // MG-3669: the runner continues on its own; this command returns at once
         if (!detach)
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
+        // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
+        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose); !pin.ok())
+            return refuse(err, pin.error().code, pin.error().message);
         std::vector<std::string> again{"factory"};
         for (const auto& a : args)
             if (a != "--detach") again.push_back(a);
+        again.push_back("--unattended");  // owner decision 207: a detached runner is unattended (80% target)
         auto pid = detach(again);
         if (!pid.ok()) return refuse(err, "factory.detach_failed", pid.error().message + "; nothing was sent");
         out << "runner pid " << pid.value() << "\nwatch: midigenesis_ws factory watch --run " << opt["--run"] << "\n";
         return 0;
     }
+    ro.attended = !has("--unattended");
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
@@ -226,6 +231,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     out << "run " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message) << " (sends "
         << r.sends << ")\n";
+    if (auto c = fac::completion(run); c.ok()) out << fac::completionLine(c.value()) << "\n";
     return r.exitCode;
 }
 

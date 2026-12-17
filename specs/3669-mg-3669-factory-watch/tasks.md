@@ -25,6 +25,7 @@
 
 - [ ] T008 [P] Core test tests/core_standalone/factory_watch_check.cpp registered as core.factory_watch in tests/core/CMakeLists.txt: busy lock, takeover (dead pid, old heartbeat), recovery to uncertain with 0 resends, status.tsv rows, events once, stall once, all seven attention kinds, `nothing needs a person`
 - [ ] T009 [P] Extend tests/cli/factory/test_factory_cli_route.cpp: `--detach` 3-cell fake run finishes (wait up to 60 s for status done), `watch --once` exit 0, `midigenesis ... --detach` exit 7, a silent_hang cell with `--stall-seconds 3` gives watch exit 6 and one STALL line (the hung child ended by its own wall limit afterwards)
+- [ ] T011 Owner decision 207 (FR-009): `--detach` passes `--unattended` to the runner; watch prints the completion line; attention adds a `completion` item below target; tests in factory_watch_check.cpp and test_factory_cli_route.cpp
 - [ ] T010 Document watch, attention, detach and the run-folder files in docs/cli/README.md; build Release and run `^(core\.factory_(watch|run)|cli\.factory_cli_route)$` through the test token
 
 ## Dependencies

@@ -33,4 +33,5 @@
 - [ ] T012 Test tests/qt/test_factory_cli_route.cpp registered as qt.factory_cli_route in tests/qt/CMakeLists.txt (fake claude by absolute path)
 - [ ] T015 [US1] Pilot hold and release (`--pilot N`, `factory release --author`, release.json) and frozen request bytes (cells/NNN/request.txt, hash checked before every send) in src/ai/factory/factory_run.cpp and src/cli/factory_cli.cpp (FR-017, FR-018)
 - [ ] T013 Document the factory commands in docs/cli/README.md
+- [ ] T016 Owner decisions 207/208 (FR-019, FR-020): refuse run folders inside MidiGenesis-out (`factory.out_repo`); completion per batch (`completion()`, `completionLine()`, status JSON, run output, `status.json` attended); tests in tests/core_standalone/factory_watch_check.cpp and tests/cli/factory/test_factory_cli_route.cpp
 - [ ] T014 Build Release and run the targeted tests (core.factory_run, qt.factory_cli_route, the CLI and studio suites touched: core.ai_verbs, core.cli_send_guard, qt claude cli tests) through the test token; record results here

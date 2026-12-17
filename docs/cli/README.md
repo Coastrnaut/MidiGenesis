@@ -422,7 +422,7 @@ the route is not in this program.
 ```text
 midigenesis_ws factory run ... --detach          (also rerun; prints the runner's process number and the watch command)
 midigenesis_ws factory watch --run DIR [--once] [--stall-minutes 1..240]
-midigenesis_ws factory status --run DIR --attention [--json]
+midigenesis_ws factory status --run DIR --attention [--stall-minutes 1..240] [--json]
 ```
 
 One runner works on a run folder at a time: `runner.lock` (process number, start time, host, heartbeat every 30 s) refuses
@@ -436,7 +436,14 @@ every 5 s, and ends with 0 done, 3 needs a person, 4 paused or waiting for relea
 and no attempt started or ended for the stall limit (default 10 minutes) it prints one `STALL` line and writes
 `stall.json`; it never ends, restarts or resends anything. `status --attention` lists every held, uncertain, refused or
 failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, PAUSE or STOP,
-a stall, a dead runner), each with its next command, and decides none of them.
+a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
+them.
+
+Completion (owner decision 207): `run`, `watch` and `status --json` report delivered cells (state `replied`) of all
+cells per batch: `completion: delivered D of N (P%); target T% attended|unattended: met|below`. A `--detach` runner is
+unattended (target 80%); any other run is attended (95%). One run folder holds one arm and never mixes arms (decision
+208); a run folder inside `MidiGenesis-out` is refused (`factory.out_repo`) before anything is written. `--detach` plans
+or checks the folder first, so a wrong folder is refused at once.
 
 ##### Plan scaffold from a registered step (MG-3648)
 

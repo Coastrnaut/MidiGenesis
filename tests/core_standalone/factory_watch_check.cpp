@@ -140,11 +140,16 @@ MG_TEST_MAIN(factory_watch_check) {
                   countOf(w.value().text, "\ttakeover\t") == 1,
               "watch: needs a person (exit 3), counts and the events");
         auto w2 = watchOnce(d, t0, kDefaultStallSeconds, w.value().offset);
-        check(w2.ok() && countOf(w2.value().text, "\n") == 1, "watch prints each event once");
+        check(w2.ok() && countOf(w2.value().text, "\n") == 2, "watch prints each event once (counts and completion lines only)");
+        auto c = completion(d);
+        check(c.ok() && c.value().delivered == 2 && c.value().cells == 3 && c.value().attended && c.value().target == 95 &&
+                  !c.value().met && w.value().text.find("completion: delivered 2 of 3 (66%); target 95% attended: below") != std::string::npos,
+              "decision 207: completion 2 of 3, attended target 95%, below");
         auto a = attention(d, t0, kDefaultStallSeconds, kDead);
-        check(a.ok() && a.value()["items"].size() == 1 && a.value()["items"].asArray()[0]["kind"].asString() == "cell" &&
-                  a.value()["items"].asArray()[0]["next"].asString().find("factory rerun --cell 2") != std::string::npos,
-              "attention: the uncertain cell with its next command");
+        check(a.ok() && a.value()["items"].size() == 2 && a.value()["items"].asArray()[0]["kind"].asString() == "cell" &&
+                  a.value()["items"].asArray()[0]["next"].asString().find("factory rerun --cell 2") != std::string::npos &&
+                  a.value()["items"].asArray()[1]["kind"].asString() == "completion",
+              "attention: the uncertain cell with its next command, then the batch below its target");
     }
 
     // --- a clean run: watch exit 0, nothing needs a person
@@ -156,6 +161,25 @@ MG_TEST_MAIN(factory_watch_check) {
         check(w.ok() && w.value().exitCode == 0 && w.value().ended, "watch: done (exit 0)");
         auto a = attention(o.runDir, t0, kDefaultStallSeconds);
         check(a.ok() && a.value()["items"].size() == 0, "attention: nothing needs a person");
+        auto c = completion(o.runDir);
+        check(c.ok() && c.value().met && c.value().percent == 100.0, "decision 207: a clean attended run meets 95%");
+        check(runStatus(o.runDir).value()["completion"]["met"].asBool(false), "status JSON carries the completion");
+    }
+
+    // --- decision 207: a detached (unattended) runner is held to 80%; decision 208: never inside MidiGenesis-out
+    {
+        RunOptions o;
+        o.runDir = root / "unattended";
+        o.attended = false;
+        o.capCells = 4;
+        (void)runFactory(arm, pool(5), "p", mock, o);
+        auto c = completion(o.runDir);
+        check(c.ok() && !c.value().attended && c.value().target == 80 && c.value().delivered == 4 && c.value().met &&
+                  completionLine(c.value()) == "completion: delivered 4 of 5 (80%); target 80% unattended: met",
+              "decision 207: unattended 4 of 5 meets 80%");
+        auto out = planRun(arm, pool(1), "p", root / "MidiGenesis-out" / "run1");
+        check(!out.ok() && out.error().code == "factory.out_repo" && !fs::exists(root / "MidiGenesis-out"),
+              "decision 208: a run folder inside MidiGenesis-out is refused and nothing is written");
     }
 
     // --- the stall alarm: once, never acting; and every needs-a-person kind
@@ -182,7 +206,7 @@ MG_TEST_MAIN(factory_watch_check) {
         check(w2.ok() && w2.value().stalled && countOf(w2.value().text, "STALL") == 0 &&
                   countOf(readFile(d / "events.log"), "\tstall\t") == 1,
               "one stall is recorded and printed once");
-        check(readFile(d / "cells" / "001" / "attempt-1" / "record.json") == before && !fs::exists(d / "cells" / "002"),
+        check(readFile(d / "cells" / "001" / "attempt-1" / "record.json") == before && !fs::exists(d / "cells" / "002" / "attempt-1"),
               "the watch changed no record and sent nothing");
         writeFile(d / "PAUSE", "x");
         writeFile(d / "STOP", "x");

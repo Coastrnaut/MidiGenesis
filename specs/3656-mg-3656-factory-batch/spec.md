@@ -219,6 +219,13 @@ print the exact bytes of cell 1.
 - **FR-016**: `factory status --run DIR [--json]` prints each cell's latest state and the run state. Exit codes of
   `run`: 0 all cells have an outcome; 4 paused; 5 stopped; 3 a cell is uncertain or failed; 2 refused; 7 the route is
   not in this host (`factory.route_unavailable`).
+- **FR-019** (owner decision 208, "Run folder per arm"): one run folder holds one factory arm (its MG-3651 label) and
+  never mixes arms or pools (`factory.mixed`). The app writes nothing into MidiGenesis-out: a run folder with any path
+  part named `MidiGenesis-out` (any case) is refused before anything is written (`factory.out_repo`).
+- **FR-020** (owner decision 207, "80% unattended, 95% attended"): every run reports its completion per batch: delivered
+  cells (state `replied`) of all cells, the percent and the target (80% for a detached, unattended runner; 95% for any
+  other run), and whether the target is met. `run` prints the line `completion: delivered D of N (P%); target T%
+  attended|unattended: met|below`; `status --json` carries it as `completion`; `status.json` records `attended`.
 
 ### Key Entities
 
@@ -237,6 +244,8 @@ print the exact bytes of cell 1.
 - **SC-004**: After a spend refusal, 0 further sends start.
 - **SC-005**: An interrupted cell is resent 0 times without an explicit rerun; a rerun keeps 100% of earlier attempts.
 - **SC-006**: Each of the three seam kinds and the undecidable seam is recognised on its planted case.
+- **SC-007**: A run folder inside a planted `MidiGenesis-out` path is refused with 0 files written; an unattended run
+  with 4 of 5 cells delivered reports 80% and met; an attended run with 2 of 3 reports below its 95% target.
 
 ## Assumptions
 
