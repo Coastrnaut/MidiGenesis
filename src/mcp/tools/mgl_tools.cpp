@@ -843,12 +843,14 @@ void registerMglTools(ToolRegistry& r) {
     ToolSpec headroom;  // MG-3642
     headroom.name = "chart.headroom";
     headroom.title = "Per-title headroom under the current guards";
-    headroom.description = "For one title (original O, the current chart and witness charts with their accept.py verdicts, all inline) "
-                           "reports per weighted CHART v1 term the current value, the best value of any guard-passing witness and the "
-                           "points still needed for 90; the lanes, lane pairs and bars where the missing points sit; and whether the "
-                           "title is feasible, infeasible (with the blocking guard: RG7, HD1, pcset30, bass_line, legato, held_ratio "
-                           "or E1) or has no witness. The same result as `studio chart headroom`. Read only: no file access, "
-                           "nothing is changed or rescored.";
+    headroom.description = "For one title (original O, the current chart, an optional parent and witness charts with their accept.py "
+                           "verdicts, all inline) reports per weighted CHART v1 term the current value, the best value of one passing "
+                           "witness and the points still needed for 90; the lanes, lane pairs and bars where the missing points sit; "
+                           "twelve guards per witness with their numbers (RG7, HD1, pcset30, bass_line, legato, held_ratio, E1 slack, "
+                           "silent_140, length_141, terms_equal_O, stamp, acceptance) and its first unresolved guard; conditional "
+                           "ceilings; and passing_witness, no_passing_witness or no_witness (heuristic, never retires an id; no proven "
+                           "bound). Triage only: F19 decides credit. The same result as `studio chart headroom`. Read only: no file "
+                           "access, nothing is changed or rescored.";
     headroom.inputSchema = chart::headroomInputSchema();
     headroom.outputSchema = chart::headroomOutputSchema();
     headroom.capabilities = {"mgl.read"};

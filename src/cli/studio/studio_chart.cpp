@@ -17,10 +17,11 @@
 // `studio chart repair --replies FILE --project DIR` runs the two-attempt repair loop over captured replies only (no
 // provider, no network) and returns mg.chart.repair/1. Neither applies: only the person applies a kept candidate
 // (specs/3596-mg-3596-chart-patch/).
-// MG-3642: `studio chart headroom <current.mgchart> --original O --dialect D --weights W [--lead-lane L] [--witness FILE]...
-// [--verdict FILE]...` returns chart::headroomReport, the same object as the MCP tool chart.headroom: per weighted CHART term
-// the current value, the best guard-passing witness value and the points still needed for 90, where the missing points
-// sit, and feasible | infeasible | no_witness. Read only (specs/3642-mg-3642-title-headroom-report/).
+// MG-3642: `studio chart headroom <current.mgchart> --original O --dialect D --weights W [--lead-lane L] [--parent P] [--witness
+// FILE]... [--verdict FILE]...` returns chart::headroomReport, the same object as the MCP tool chart.headroom: per weighted CHART term
+// the current value, the best passing witness value and the points still needed for 90, where the missing points sit,
+// twelve guards with their numbers per witness and passing_witness | no_passing_witness | no_witness (heuristic; triage
+// only, F19 decides credit). Read only (specs/3642-mg-3642-title-headroom-report/).
 // Registered by addChartCommands (studio_core.h, studio_commands.cpp).
 #include <filesystem>
 #include <map>
@@ -296,7 +297,7 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
 Result<Json> cmdHeadroom(Invocation& inv) {
     using R = Result<Json>;
     const char* usage = "studio chart headroom <current.mgchart> --original O.mgchart --dialect industrial|funk --weights PROFILE "
-                        "[--lead-lane CODE] [--witness FILE]... [--verdict FILE]...";
+                        "[--lead-lane CODE] [--parent FILE] [--witness FILE]... [--verdict FILE]...";
     const Json& args = inv.params["args"];
     if (!args.isArray() || args.size() != 1 || !chart::dialectFromName(inv.params["dialect"].asString()) ||
         inv.params["weights"].asString().empty() || !inv.params["original"].isString())
@@ -324,6 +325,11 @@ Result<Json> cmdHeadroom(Invocation& inv) {
     auto original = read(inv.params["original"].asString(), 262144);
     if (!original.ok()) return R(original.error());
     input["original"] = original.value();
+    if (inv.params.contains("parent")) {
+        auto parent = read(inv.params["parent"].asString(), 262144);
+        if (!parent.ok()) return R(parent.error());
+        input["parent"] = parent.value();
+    }
     Json witnesses = Json::array();
     std::map<std::string, std::size_t> bySha;
     for (const auto& file : list("witness")) {
@@ -566,6 +572,7 @@ CatalogInfo headroomCatalog() {
         "dialect":{"type":"string","enum":["industrial","funk"],"description":"required chart dialect"},
         "weights":{"type":"string","minLength":1,"maxLength":128,"description":"required explicit composite profile"},
         "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
+        "parent":{"type":"string","minLength":1,"maxLength":4096,"description":"optional parent chart file (gains and E1)"},
         "witness":{"type":"array","maxItems":32,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"witness chart files (repeat the option); the id is the file name"},
         "verdict":{"type":"array","maxItems":32,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"accept.py mg.accept.verdict/1 files (repeat the option), matched to witnesses by hashes.final.source"}}})json");
     c.output = chart::headroomOutputSchema();
@@ -751,7 +758,7 @@ void addChartCommands(Registry& r) {
     analyze.songOptional = true;
     r.add(std::move(analyze));
     CommandRow headroom{"chart headroom",
-                        "per-title headroom under the current guards: per weighted CHART term the current value, the best value of any guard-passing witness and the points still needed for 90, the lanes, lane pairs and bars where the missing points sit, and feasible | infeasible (with the blocking guard) | no_witness; read only; the same result as the MCP tool chart.headroom",
+                        "per-title headroom under the current guards: per weighted CHART term the current value, the best value of a passing witness and the points still needed for 90, the lanes, lane pairs and bars where the missing points sit, twelve guards with their numbers per witness, conditional ceilings, and passing_witness | no_passing_witness | no_witness (heuristic; triage only, F19 decides credit); read only; the same result as the MCP tool chart.headroom",
                         nullptr, false, {0, 1, 2, 3, 7}, cmdHeadroom};
     headroom.catalog = headroomCatalog();
     headroom.songOptional = true;
