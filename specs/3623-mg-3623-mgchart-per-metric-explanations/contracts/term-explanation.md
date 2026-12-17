@@ -14,7 +14,7 @@
 Existing fields are unchanged.
 
 ## C2 `review_evidence.term_explanations(before, after, before_raw=None, after_raw=None, floor=1e-9, keymap=None, original_raw=None, silent_report_only=False, proven=())`
-Returns `mg.term.explanation/1` (see data-model.md). Never raises for lost or gained terms; it records refusals.
+Returns `mg.term.explanation/1` (see data-model.md). Never raises for lost or gained terms; it records refusals. The optional `keymap` arguments add the `silent`/`silent_new` section and the `silent_new`/`needs_probe` refusals; that rule is owned by decision 140 and MG-3627, not by this feature.
 
 ## C3 `review_summary.explanation_lines(explanation) -> list[str]`
 Lines: melody sources; per side `CHART +x.xxxxxxxxx points (tie)`; per moved or unknown term `metric +points [unknown: reason]`;

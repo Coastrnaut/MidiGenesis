@@ -64,7 +64,10 @@ description: "Task list for MG-3623 per-metric explanations (implemented; tasks 
 
 ## Dependencies
 
-- T001, T002 before all stories. US1 (T003-T006) before US2 rows share the function; US3 (T009-T011) is independent of the Python stories except T011's last assertion uses T003. US4 depends on T003.
+- T001 and T002 come before all stories.
+- US2 (T007-T008) extends the function built in US1 (T003), so it follows T003.
+- US3 (T009-T011) is independent of the Python stories, except that T011's last assertion uses T003.
+- US4 (T012-T014) depends on T003.
 
 ## Parallel Example
 
