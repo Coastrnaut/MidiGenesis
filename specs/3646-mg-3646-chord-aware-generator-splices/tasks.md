@@ -45,7 +45,7 @@ Golden hashes taken from the Release build before any code change (FR-010, SC-00
 ## Phase 8: Polish
 
 - [x] T014 [P] Document the options in docs/cli/README.md and update tests/cli/studio/audit/coverage-map.json if the audit lists preview or generate options
-- [ ] T015 Build (agent-ninja-release through the build token) and run cli.preview_fit plus the cli, generators and catalogue targeted tests
+- [x] T015 Build (agent-ninja-release through the build token) and run cli.preview_fit plus the cli, generators and catalogue targeted tests
 
 ## Dependencies
 
