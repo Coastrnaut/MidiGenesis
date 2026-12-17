@@ -152,6 +152,8 @@ int editSizeNeutral(const fs::path& root) {
     xa.mutObject().erase("edit_size");
     xb.mutObject().erase("edit_size");
     // Wall, CPU and first-eligible times are measured per process and differ between any two runs.
+    for (const char* k : {"evaluations", "cache_hits", "reused_receipts", "peak_step_scratch_bytes"})
+        if (!(xa["resources"][k] == xb["resources"][k])) return 11;
     xa.mutObject().erase("resources");
     xb.mutObject().erase("resources");
     if (!(xa == xb)) return 10;
