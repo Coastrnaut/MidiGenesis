@@ -50,6 +50,8 @@ void registerArrangementTools(ToolRegistry& r);
 void registerEvaluationTools(ToolRegistry& r);
 // evaluate.critique_support (read only): critique statements checked against measured facts (MG-747).
 void registerCritiqueCheckTools(ToolRegistry& r);
+// memory.check (read only): the per-title controller memory's 9A decision over the server's memory root (MG-3609).
+void registerMemoryTools(ToolRegistry& r);
 
 // recipe.list, recipe.describe, recipe.validate (read only, catalog.read): curated recipes (MG-1068).
 // Contract: specs/1068-mg-1068-recipes-interface-validation-cli-mcp/contracts/recipe-mcp-tools.md
