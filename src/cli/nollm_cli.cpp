@@ -21,7 +21,7 @@ namespace {
 
 int nollmUsage() {
     std::cerr << "usage:\n"
-                 "  midigenesis nollm generate --seed S --count N --out DIR\n"
+                 "  midigenesis nollm generate --seed S --count N --out DIR [--class mixed|take-bounds]\n"
                  "  midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR\n";
     return 2;
 }
@@ -81,7 +81,9 @@ int cmdGenerate(const cli::ParsedOptions& o) {
         return nollmFail(2, "cli.usage", "--count must be a whole number");
     }
     const std::string out = o.values.at("out");
-    auto set = chart::nollm::generateFixtures(seed, count);
+    const std::string cls = o.values.count("class") ? o.values.at("class") : "mixed";
+    if (cls != "mixed" && cls != "take-bounds") return nollmFail(2, "cli.usage", "--class is mixed or take-bounds");
+    auto set = cls == "mixed" ? chart::nollm::generateFixtures(seed, count) : chart::nollm::generateTakeBounds(seed, count);
     if (!set) return nollmFail(5, set.error().code, set.error().message);
     if (const int rc = checkOut(out)) return rc;
     const std::string manifest = set.value().manifest.dump(2) + "\n";
@@ -128,7 +130,7 @@ int runNollmCommand(int argc, char** argv) {
     const std::string sub = argv[2];
     std::vector<std::string> args(argv, argv + argc);
     cli::OptionTable t;
-    if (sub == "generate") t.valued = {"seed", "count", "out"};
+    if (sub == "generate") t.valued = {"seed", "count", "out", "class"};
     else if (sub == "run") t.valued = {"outcomes-sha256", "out"};
     else return nollmUsage();
     const auto o = cli::parseOptions(args, 3, t, "nollm " + sub);

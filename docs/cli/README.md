@@ -2083,6 +2083,9 @@ midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR
   - the MIDI export sha256, or the product's refusal;
   - each edit's extract and write result.
   Where a stage did not run, it records `no product report`.
+- `--class take-bounds` (amendment 001) writes the single-directive TAKE-bounds class instead. It has 29 fixed cases,
+  T0001 onward: ticks just inside, at and past the section end, and the reader's 0..1e8 bounds. The default class is
+  `mixed`.
 - No file states an expected effect. Research owns the expected outcomes and their adjudication (decision 209).
 - Both commands refuse, with exit 5, a folder that is not empty (`nollm.out_not_empty`) or that lies inside
   MidiGenesis-out (`nollm.out_repo`).

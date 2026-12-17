@@ -57,3 +57,9 @@ implemented.
   [Boundary, Spec §Assumptions]
 - [x] CHK024 Is the scale limit stated (count at most 5000)? [Non-Functional, Spec §Edge Cases]
 - [x] CHK025 Are Qt-free placement and determinism constraints (no clock, no locale) stated? [Constraint, plan.md]
+
+## Amendment 001
+
+- [x] CHK026 Are the TAKE-bounds cases listed exactly, with field, value and the plain values of the other fields? [Completeness, amendments/001.md FR-A2]
+- [x] CHK027 Is it stated that the class is opt-in, and that the default class's bytes and pin are unchanged? [Consistency, FR-A1, FR-A3]
+- [x] CHK028 Is research's expectation ("whole chart refused with a named code") kept out of the requirements, so the runner only records? [Boundary, FR-A4]

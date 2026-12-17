@@ -48,6 +48,12 @@ struct FixtureSet {
 };
 // count 1..kMaxCount (nollm.count otherwise). Deterministic in (seed, count, generator version).
 Result<FixtureSet> generateFixtures(std::uint64_t seed, int count);
+// Amendment 001 (research ruling 2026-12-17): the single-directive TAKE-bounds class. One TAKE line per chart on a
+// fixed clean base, through a fixed list of kTakeBoundsCases cases (ticks outside the section and the reader's
+// 0..1e8 bounds); count selects the first N (1..kTakeBoundsCases). The seed is recorded and changes nothing.
+inline constexpr int kTakeBoundsCases = 29;
+std::string takeBoundsDescription();
+Result<FixtureSet> generateTakeBounds(std::uint64_t seed, int count);
 
 struct RunOutput {
     Json run;

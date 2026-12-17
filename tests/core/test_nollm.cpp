@@ -103,6 +103,28 @@ MG_TEST_MAIN(nollm_check) {
     if (const auto k = findForbiddenKey(run)) std::fprintf(stderr, "forbidden key %s\n", k->c_str());
     CK(!findForbiddenKey(run));
     CK(findForbiddenKey(Json(JsonObject{{"a", Json(JsonArray{Json(JsonObject{{"verdict", 1}})})}})).value_or("") == "verdict");
+    // Amendment 001: the TAKE-bounds class (opt-in; the default class above keeps its pin)
+    CK(generateTakeBounds(7, 0).error().code == "nollm.count" && !generateTakeBounds(7, kTakeBoundsCases + 1));
+    const auto tb = generateTakeBounds(7, kTakeBoundsCases), tb2 = generateTakeBounds(7, kTakeBoundsCases);
+    CK(tb && tb2 && tb.value().manifest.dump() == tb2.value().manifest.dump() && files(tb.value()) == files(tb2.value()));
+    CK(tb.value().manifest["class"].asString() == "take_bounds");
+    CK(tb.value().manifest["generator"]["sha256"].asString() != generatorSha256());
+    std::set<std::string> fields;
+    for (const auto& e : tb.value().manifest["charts"].asArray()) {
+        CK(e["class"].asString() == "take_bounds" && e["directives"].size() == 1 && e["edits"].size() == 0);
+        fields.insert(e["case"]["field"].asString());
+    }
+    CK(fields.size() == 5 && tb.value().charts.size() == 29);
+    CK(tb.value().charts[8].text.find("\nTAKE KICK 100000000 120 36 100\n") != std::string::npos);
+    const std::string tsha = sha256Hex(tb.value().manifest.dump(2) + "\n");
+    const auto tr = runFixtures(tb.value().manifest, files(tb.value()), kHash, tsha, "t");
+    CK(tr && tr.value().run["rows"].size() == 29 && !findForbiddenKey(tr.value().run) && !findForbiddenKey(tb.value().manifest));
+    int built = 0, stopped = 0;
+    for (const auto& row : tr.value().run["rows"].asArray()) {
+        CK(productOrNone(row["check"]) && productOrNone(row["build"]));
+        (row["build"]["code"].isString() ? stopped : built) += 1;
+    }
+    std::printf("nollm_check: take-bounds %d built, %d build codes\n", built, stopped);
     std::printf("nollm_check: OK\n");
     return 0;
 }

@@ -352,6 +352,64 @@ Result<FixtureSet> generateFixtures(std::uint64_t seed, int count) {
     return set;
 }
 
+std::string takeBoundsDescription() {
+    return "class take_bounds: funk, CHART 3, 4/4, SECTION S1 bars=1 (1920 ticks), PAT b BASS N 1:2:C2:90, then one\n"
+           "TAKE KICK start duration pitch velocity; plain values 0 120 36 100; one field per case:\n"
+           "start -1 0 1 1918 1919 1920 1921 99999999 100000000 100000001\n"
+           "duration 0 1 2 1919 1920 1921 99999999 100000000 100000001\n"
+           "pitch -1 0 127 128\n"
+           "velocity 0 1 127 128\n"
+           "section_end start 1919 with duration 1, then 2\n";
+}
+
+Result<FixtureSet> generateTakeBounds(std::uint64_t seed, int count) {
+    struct Case {
+        std::string field;
+        std::int64_t value, start, duration, pitch, velocity;
+    };
+    std::vector<Case> cases;
+    for (std::int64_t v : {-1LL, 0LL, 1LL, 1918LL, 1919LL, 1920LL, 1921LL, 99999999LL, 100000000LL, 100000001LL})
+        cases.push_back({"start", v, v, 120, 36, 100});
+    for (std::int64_t v : {0LL, 1LL, 2LL, 1919LL, 1920LL, 1921LL, 99999999LL, 100000000LL, 100000001LL})
+        cases.push_back({"duration", v, 0, v, 36, 100});
+    for (std::int64_t v : {-1LL, 0LL, 127LL, 128LL}) cases.push_back({"pitch", v, 0, 120, v, 100});
+    for (std::int64_t v : {0LL, 1LL, 127LL, 128LL}) cases.push_back({"velocity", v, 0, 120, 36, v});
+    for (std::int64_t v : {1LL, 2LL}) cases.push_back({"section_end_duration", v, 1919, v, 36, 100});
+    if (count < 1 || count > static_cast<int>(cases.size()))
+        return Result<FixtureSet>::fail("nollm.count", "count must be 1 to " + std::to_string(cases.size()) + " for take-bounds");
+    FixtureSet set;
+    JsonArray charts;
+    for (int k = 1; k <= count; ++k) {
+        const auto& c = cases[static_cast<std::size_t>(k - 1)];
+        FixtureChart f;
+        f.fixture = "T" + pad4(k);
+        f.file = f.fixture + ".chart";
+        f.text = "CHART 3\nSONG \"Fixture " + f.fixture + "\"\nTEMPO 120\nMETRE 4/4\nKEY C D E F G A B\n"
+                 "PAT b BASS unit=1 len=1\nN 1:2:C2:90\nSECTION \"S1\" bars=1\n1 b\nTAKE KICK " +
+                 std::to_string(c.start) + " " + std::to_string(c.duration) + " " + std::to_string(c.pitch) + " " +
+                 std::to_string(c.velocity) + "\nEND OF SONG\n";
+        JsonArray directives;
+        directives.push_back(Json(JsonObject{{"n", static_cast<std::int64_t>(1)}, {"id", "take.take"}, {"family", "take"},
+                                             {"line", static_cast<std::int64_t>(10)}, {"lines", static_cast<std::int64_t>(1)},
+                                             {"in_place", true}}));
+        charts.push_back(Json(JsonObject{{"fixture", f.fixture}, {"class", "take_bounds"}, {"file", f.file},
+                                         {"case", Json(JsonObject{{"field", c.field}, {"value", c.value}})},
+                                         {"sha256", sha256Hex(f.text)}, {"bytes", static_cast<std::int64_t>(f.text.size())},
+                                         {"dialect", "funk"}, {"version", static_cast<std::int64_t>(3)},
+                                         {"directives", Json(std::move(directives))}, {"edits", Json(JsonArray{})}}));
+        set.charts.push_back(std::move(f));
+    }
+    set.manifest = Json(JsonObject{
+        {"schema", kFixturesSchema},
+        {"class", "take_bounds"},
+        {"generator", Json(JsonObject{{"id", kGeneratorId}, {"version", static_cast<std::int64_t>(kGeneratorVersion)},
+                                      {"sha256", sha256Hex(generatorDescription() + takeBoundsDescription())}})},
+        {"seed", std::to_string(seed)},
+        {"count", static_cast<std::int64_t>(count)},
+        {"charts", Json(std::move(charts))}});
+    return set;
+}
+
 namespace {
 
 bool hex64(const std::string& s) {
