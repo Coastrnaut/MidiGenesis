@@ -904,9 +904,6 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (row->name.rfind("audibility ", 0) == 0)  // MG-3608
                 for (const char* k : {"parent", "setup", "receipts", "cells", "rule", "template", "kit", "mix", "permit", "root"})
                     if (p.has(k)) params[k] = p.get(k);
-            if (row->name == "sound check")  // MG-3678
-                for (const char* k : {"parent", "original", "keymap", "proven"})
-                    if (p.has(k)) params[k] = p.get(k);
             for (const auto& f : row->flags)
                 if (p.has(f)) params[f] = true;
         }

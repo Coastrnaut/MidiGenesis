@@ -51,7 +51,7 @@ R cmdSoundCheck(Invocation& inv) {
     if (files.size() > 1 && (parentPath.empty() || originalPath.empty()))
         return R::fail("studio.usage.sound", std::string("chain files need --parent and --original; ") + kUsage);
     if (parentPath.empty() && !originalPath.empty()) return R::fail("studio.usage.sound", std::string("--original needs --parent; ") + kUsage);
-    const bool reportOnly = inv.params["report-only"].asBool(), enforce = inv.params["enforce"].asBool();
+    const bool reportOnly = inv.params["report_only"].asBool(), enforce = inv.params["enforce"].asBool();
 
     std::optional<snd::Keymap> keymap;
     if (const std::string kp = inv.params["keymap"].asString(); !kp.empty()) {
@@ -124,7 +124,7 @@ CatalogInfo soundCheckCatalog() {
         "original": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "O, the original MIDI (relative mode)"},
         "keymap": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the render setup's kit key map (mg.kit.keymap/1); without it the status is pending, never pass"},
         "proven": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "cells an MG-3608 receipt proves audible: [{track, key, velocity, cc7, cc11, gate_ticks}]"},
-        "report-only": {"type": "boolean", "description": "mark the sections non-blocking (diagnostics); counts and status unchanged"},
+        "report_only": {"type": "boolean", "description": "mark the sections non-blocking (diagnostics); counts and status unchanged"},
         "enforce": {"type": "boolean", "description": "refuse (exit 7) a fail or pending status"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "schema", "status", "mode", "keymap_sha256", "report_only"], "properties": {
         "outcome": {"type": "string", "enum": ["pass", "fail", "pending"]}, "schema": {"type": "string", "enum": ["mg.sound.check/1"]}, "status": {"type": "string", "enum": ["pass", "fail", "pending"]},
@@ -145,7 +145,6 @@ void addSoundCommands(Registry& r) {
                      nullptr, false, {0, 1, 2, 3, 7}, cmdSoundCheck};
     check.catalog = soundCheckCatalog();
     check.songOptional = true;
-    check.flags = {"report-only", "enforce"};
     r.add(std::move(check));
 }
 

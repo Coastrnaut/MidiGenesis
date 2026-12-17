@@ -76,8 +76,10 @@ CASES = 0
 def same(tmp, name, keymap, final, parent, original=None, chain=None, proven=(), report_only=False):
     """Both sections equal, field by field."""
     global CASES
-    py_s = norm(ev.silent_new(keymap, final, parent, original, report_only, proven, chain))
-    py_l = norm(ev.length_check(final, original if original is not None else parent, report_only, proven, keymap))
+    # As in accept.py: key receipts (no gate) go to silent_new, gate receipts to length_check; the product gets both.
+    keys, gates = [c for c in proven if c[5] is None], [c for c in proven if c[5] is not None]
+    py_s = norm(ev.silent_new(keymap, final, parent, original, report_only, keys, chain))
+    py_l = norm(ev.length_check(final, original if original is not None else parent, report_only, gates, keymap))
     extra = ["--report-only"] if report_only else []
     rc, r, doc = product(tmp, final, parent, original, chain or (), keymap, list(proven), extra)
     assert rc == 0, (name, rc, doc)
@@ -135,7 +137,7 @@ with tempfile.TemporaryDirectory() as d:
     r = same(tmp, "lengths", KEYMAP, pc, po, po)
     assert r["lengths"]["below"] == 2 and r["lengths"]["exempt_one_tick"] == 2 and r["status"] == "pending"
     r = same(tmp, "length receipt", KEYMAP, pc, po, po, proven=[("Bass", 40, 100, None, None, 8)])
-    assert r["lengths"]["lanes"]["Bass"]["cleared"] == 2 and r["lengths"]["below"] == 0
+    assert r["lengths"]["lanes"]["Bass"]["cleared"] == 1 and r["lengths"]["below"] == 1
     same(tmp, "no change", KEYMAP, parent, parent, parent)
 
     # A missing keymap: pending, never pass; --enforce refuses (exit 7) and still prints the result.
@@ -147,7 +149,7 @@ with tempfile.TemporaryDirectory() as d:
     assert rc == 0 and r["status"] == "pass", r
     # Absolute mode (no parent, the factory): each note's own key state; an unlisted lane is unknown.
     rc, r, _ = product(tmp, child, keymap=KEYMAP)
-    assert rc == 0 and r["mode"] == "absolute" and r["absolute"]["silent"] == 1 and r["absolute"]["unknown"] == 1, r
+    assert rc == 0 and r["mode"] == "absolute" and r["absolute"]["silent"] == 2 and r["absolute"]["unknown"] == 1, r
     assert r["status"] == "fail" and r["keymap_sha256"] == ev.fingerprint(KEYMAP)
     rc, r, _ = product(tmp, smf(track("Other", [(0, 60)])), keymap=KEYMAP)
     assert r["status"] == "pending" and r["absolute"]["unknown"] == 1, r

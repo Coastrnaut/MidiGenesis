@@ -52,7 +52,7 @@ Bytes track(const std::string& name, const std::vector<Note>& notes, const std::
         data.insert(data.end(), body.begin(), body.end());
         now = t;
     }
-    for (std::uint8_t b : {0x00, 0xFF, 0x2F, 0x00}) data.push_back(b);
+    for (int b : {0x00, 0xFF, 0x2F, 0x00}) data.push_back(static_cast<std::uint8_t>(b));
     Bytes out{'M', 'T', 'r', 'k'};
     for (int s = 24; s >= 0; s -= 8) out.push_back(static_cast<std::uint8_t>((data.size() >> s) & 0xFF));
     out.insert(out.end(), data.begin(), data.end());
