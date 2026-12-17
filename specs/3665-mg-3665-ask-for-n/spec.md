@@ -81,6 +81,7 @@ else is sent.
 - The chosen AI is unavailable: the same refusal and explicit offline choice as MG-3660; no plan is made.
 - The person changes the sentence after the plan is shown: the plan is discarded; a new Create makes a new plan.
 - The studio closes during the pilot: the run is resumable later; uncertain sends are listed, never resent silently.
+- The person closes the plan view before Approve: the plan stays recorded but nothing is sent; no approval exists.
 - Two batch requests at once: the second is refused while a run is going (one run at a time from the text box).
 
 ## Requirements *(mandatory)*
@@ -105,6 +106,9 @@ else is sent.
   word; the seed MUST be recorded in the plan.
 - **FR-011**: Delivered songs MUST stay in the run folder and be listed in the view; opening one MUST make a new song as
   MG-3660 does.
+- **FR-012**: Closing the view before Approve MUST send nothing and record no approval.
+- **FR-013**: Approve, Release, Pause and Stop MUST have accessible names and keyboard access; Approve is never the
+  default button.
 - **FR-009**: Tests MUST use a fake Claude Code only (offscreen).
 
 ### Key Entities
