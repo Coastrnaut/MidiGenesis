@@ -8,6 +8,7 @@
 #include <cmath>
 #include <iterator>
 #include <map>
+#include <optional>
 #include <set>
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/expression_generation.h"
@@ -507,6 +508,82 @@ Result<Json> morphChart(const Json& request) {
     return result;
 }
 
+// MG-3619 (F12): a protection record binds a write to its parent, section, lane, spans, original notes and protected
+// events. Parsed and checked before any output; the post-build checks run on the removed and added lists.
+struct Protection {
+    std::string parent, lane, branch, sha;
+    int section = 0;
+    std::vector<std::pair<int, int>> spans;
+    std::vector<std::pair<int, Row>> indices;
+    std::vector<std::pair<std::string, Row>> held;
+};
+bool rowOf(const Json& n, Row& out) {
+    if (!n.isObject() || !n["start"].isInt() || !n["duration"].isInt() || !n["pitch"].isInt() || !n["velocity"].isInt()) return false;
+    for (const auto& [k, v] : n.asObject()) {
+        (void)v;
+        if (k != "start" && k != "duration" && k != "pitch" && k != "velocity" && k != "end") return false;
+    }
+    out = {static_cast<int>(n["start"].asInt()), static_cast<int>(n["duration"].asInt()), static_cast<int>(n["pitch"].asInt()),
+           static_cast<int>(n["velocity"].asInt())};
+    return true;
+}
+std::string rowText(const std::string& lane, const Row& r) {
+    return lane + " note " + std::to_string(r[2]) + " at section tick " + std::to_string(r[0]) + " (duration " + std::to_string(r[1]) +
+           ", velocity " + std::to_string(r[3]) + ")";
+}
+Result<Protection> parseProtection(const Json& j) {
+    using P = Result<Protection>;
+    auto bad = [](const std::string& m) { return P::fail("chart.write.protection", m); };
+    if (!j.isObject()) return bad("protection must be an object");
+    static const std::set<std::string> keys{"parent_sha256", "section", "lane", "spans", "indices", "protected", "branch", "sha256"};
+    for (const auto& [k, v] : j.asObject()) {
+        (void)v;
+        if (!keys.count(k)) return bad("Unexpected protection field: " + k);
+    }
+    Protection p;
+    if (!j["parent_sha256"].isString() || !j["lane"].isString() || !j["section"].isInt() || !j["sha256"].isString() || !j["spans"].isArray() ||
+        j["spans"].size() == 0)
+        return bad("protection needs parent_sha256, section, lane, spans (at least one) and sha256");
+    p.parent = j["parent_sha256"].asString();
+    p.lane = j["lane"].asString();
+    p.section = static_cast<int>(j["section"].asInt());
+    p.sha = j["sha256"].asString();
+    if (j.contains("branch")) {
+        if (!j["branch"].isString()) return bad("branch must be text");
+        p.branch = j["branch"].asString();
+    }
+    for (const auto& s : j["spans"].asArray()) {
+        if (!s.isObject() || !s["start"].isInt() || !s["end"].isInt() || s.size() != 2 || s["end"].asInt() <= s["start"].asInt() ||
+            s["start"].asInt() < 0)
+            return bad("each span is {start, end} with 0 <= start < end");
+        p.spans.push_back({static_cast<int>(s["start"].asInt()), static_cast<int>(s["end"].asInt())});
+    }
+    if (j.contains("indices")) {
+        if (!j["indices"].isArray()) return bad("indices must be a list");
+        for (const auto& x : j["indices"].asArray()) {
+            Row r{};
+            if (!x.isObject() || !x["index"].isInt() || x["index"].asInt() < 1 || !rowOf(x["note"], r) || x.size() != 2)
+                return bad("each index is {index (from 1), note}");
+            p.indices.push_back({static_cast<int>(x["index"].asInt()), r});
+        }
+    }
+    if (j.contains("protected")) {
+        if (!j["protected"].isArray()) return bad("protected must be a list");
+        for (const auto& x : j["protected"].asArray()) {
+            Row r{};
+            if (!x.isObject() || !x["lane"].isString() || !rowOf(x["note"], r) || x.size() != 2)
+                return bad("each protected event is {lane, note}");
+            p.held.push_back({x["lane"].asString(), r});
+        }
+    }
+    return p;
+}
+std::string protectionHash(const Json& j) {
+    Json body = j;
+    body.mutObject().erase("sha256");
+    return sha256Hex(body.dump());
+}
+
 static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& retryOrder) {
     const auto dialect = dialectFromName(request["dialect"].asString());
     if (!dialect) return R::fail("chart.write.dialect", "Specify funk or industrial");
@@ -519,7 +596,8 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
         return R::fail("chart.write.notes", "Supply 1 to 4096 note records");
     static const std::set<std::string> fields{"dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
-                                               "boundary_policy","locked_notes","transpose","transpose_degrees","pitch_range","note_indices"};
+                                               "boundary_policy","locked_notes","transpose","transpose_degrees","pitch_range","note_indices",
+                                               "protection"};
     const bool preserve = request.contains("boundary_policy");
     if (preserve != request.contains("locked_notes") ||
         (preserve && (!revision || request["boundary_policy"].asString() != "preserve" ||
@@ -530,6 +608,32 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     for (const auto& [name, value] : request.asObject()) {
         (void)value;
         if (!fields.count(name)) return R::fail("chart.write.request", "Unexpected input field: " + name);
+    }
+
+    std::optional<Protection> guard;
+    if (request.contains("protection")) {
+        auto parsed = parseProtection(request["protection"]);
+        if (!parsed) return parsed.error();
+        guard = std::move(parsed).take();
+        if (!revision) return R::fail("chart.write.protection", "A protection record needs a parent source");
+        if (protectionHash(request["protection"]) != guard->sha)
+            return R::fail("chart.write.protection_changed", "The protection record changed after it was hashed");
+        if (guard->parent != request["source_sha256"].asString() || sha256Hex(request["source"].asString()) != guard->parent)
+            return R::fail("chart.write.stale", "The parent bytes differ from the protected parent digest");
+        if (guard->lane != request["lane"].asString() || !request["section"].isInt() || guard->section != request["section"].asInt())
+            return R::fail("chart.write.scope", "The protection record names another section or lane");
+        auto spans = guard->spans;
+        std::sort(spans.begin(), spans.end());
+        for (std::size_t i = 1; i < spans.size(); ++i)
+            if (spans[i].first < spans[i - 1].second)
+                return R::fail("chart.write.ambiguous", "Authorised spans [" + std::to_string(spans[i - 1].first) + ", " +
+                                                            std::to_string(spans[i - 1].second) + ") and [" + std::to_string(spans[i].first) +
+                                                            ", " + std::to_string(spans[i].second) + ") overlap");
+        for (const auto& [l, r] : guard->held)
+            if (l == guard->lane)
+                for (const auto& [a, b] : guard->spans)
+                    if (r[0] < b && r[0] + r[1] > a)
+                        return R::fail("chart.write.ambiguous", "Protected " + rowText(l, r) + " lies inside an authorised span");
     }
 
     std::string base;
@@ -581,6 +685,34 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
         wanted = std::move(moved).take();
     }
     std::stable_sort(wanted.begin(), wanted.end());
+    Rows priorRows;  // the target lane's original notes of this section, section-relative, in start order
+    for (auto row : events(before.tracks.at(target)))
+        if (row[0] >= begin && row[0] + row[1] <= finish) {
+            row[0] -= begin;
+            priorRows.push_back(row);
+        }
+    auto sectionRows = [&](const Composition& c, std::size_t lane) {
+        Rows rows;
+        for (auto row : events(c.tracks.at(lane)))
+            if (row[0] >= begin && row[0] < finish) {
+                row[0] -= begin;
+                rows.push_back(row);
+            }
+        return rows;
+    };
+    std::vector<std::pair<std::size_t, Row>> heldRows;
+    if (guard) {
+        for (const auto& [k, r] : guard->indices)
+            if (k > static_cast<int>(priorRows.size()) || priorRows[static_cast<std::size_t>(k - 1)] != r)
+                return R::fail("chart.write.stale_index", "Original index " + std::to_string(k) + " no longer holds " + rowText(lane, r));
+        for (const auto& [l, r] : guard->held) {
+            const int li = dialectInfo(*dialect).laneIndex(l);
+            const auto rows = li < 0 ? Rows{} : sectionRows(before, static_cast<std::size_t>(li));
+            if (std::find(rows.begin(), rows.end(), r) == rows.end())
+                return R::fail("chart.write.stale_protected", "Protected " + rowText(l, r) + " is not in the parent");
+            heldRows.push_back({static_cast<std::size_t>(li), r});
+        }
+    }
     JsonArray locked;
     for (const auto& row : events(before.tracks.at(target))) {
         if (!crosses(row, begin, finish)) continue;
@@ -673,6 +805,38 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
         if (expected != events(after.tracks[i]))
             return R::fail("chart.write.readback", "Expansion changed supplied events or affected another section");
     }
+    if (guard) {
+        for (const auto& [li, r] : heldRows) {
+            const auto rows = sectionRows(after, li);
+            if (std::find(rows.begin(), rows.end(), r) == rows.end())
+                return R::fail("chart.write.protected", "Protected " + rowText(before.tracks.at(li).name, r) + " changed or is missing");
+        }
+        auto inside = [&](const Json& n) {
+            const int s0 = static_cast<int>(n["start"].asInt()), e0 = s0 + static_cast<int>(n["duration"].asInt());
+            return std::any_of(guard->spans.begin(), guard->spans.end(), [&](const auto& sp) { return s0 >= sp.first && e0 <= sp.second; });
+        };
+        for (const auto* list : {&removed, &added})
+            for (const auto& n : *list) {
+                Row r{};
+                rowOf(n, r);
+                if (!inside(n))
+                    return R::fail("chart.write.unauthorised", "Edit outside the authorised spans: " + rowText(lane, r) +
+                                                                   (list == &removed ? " removed" : " added"));
+            }
+        if (priorRows.size() == wanted.size()) {
+            std::map<std::pair<int, int>, int> slots;
+            for (const auto& r : priorRows) ++slots[{r[0], r[1]}];
+            for (const auto& r : wanted) --slots[{r[0], r[1]}];
+            const auto gained = std::find_if(slots.begin(), slots.end(), [&](const auto& kv) {
+                return kv.second < 0 && std::any_of(priorRows.begin(), priorRows.end(), [&](const Row& p) { return p[0] == kv.first.first && p[1] == kv.first.second; });
+            });
+            const auto lost = std::find_if(slots.begin(), slots.end(), [](const auto& kv) { return kv.second > 0; });
+            if (gained != slots.end() && lost != slots.end())
+                return R::fail("chart.write.substitution", lane + ": the attack at section tick " + std::to_string(lost->first.first) +
+                                                               " is removed and the one at " + std::to_string(gained->first.first) +
+                                                               " duplicated (8C)");
+        }
+    }
     const auto rendered = midi::readSmf(built->smf);
     if (!rendered || rendered->tracks.size() != b.lanes.size() + 1 || rendered->division != 480)
         return R::fail("chart.write.midi", "MIDI readback lost the conductor or a lane");
@@ -696,12 +860,17 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
             return R::fail("chart.write.midi",mismatch);
         }
     }
-    return Json(JsonObject{{"source",text},{"source_sha256",sha256Hex(text)},{"base_sha256",revision ? sha256Hex(base) : ""},
+    Json out = Json(JsonObject{{"source",text},{"source_sha256",sha256Hex(text)},{"base_sha256",revision ? sha256Hex(base) : ""},
                            {"removed",std::move(removed)},{"added",std::move(added)},
                            {"track",b.lanes[target].info.trackName},{"midi_tracks",static_cast<int>(rendered->tracks.size())},
                            {"lane",lane},{"section",static_cast<int>(section + 1)},{"begin_tick",begin},{"end_tick",begin+length},
                            {"replaced",static_cast<int>(replaced)},{"note_count",static_cast<int>(wanted.size())},
                            {"line",anchor + (old == sec.takes.end() ? 1 : 0)}});
+    if (guard)  // MG-3619: an exact source receipt per write; comment-only parents keep distinct receipts
+        out["receipt"] = JsonObject{{"parent_sha256", guard->parent}, {"source_sha256", sha256Hex(text)}, {"midi_sha256", sha256Hex(built->smf)},
+                                    {"protection_sha256", guard->sha}, {"section", guard->section}, {"lane", guard->lane},
+                                    {"branch", guard->branch}};
+    return out;
 }
 Result<Json> writeChart(const Json& request) {
     return writeChartImpl(request,{});

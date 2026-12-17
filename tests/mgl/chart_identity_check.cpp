@@ -205,6 +205,7 @@ int caseCore() {
     // Identity with itself, and determinism.
     {
         const Json r = run(parentSong(), parentSong(), anchorsJson());
+        if (r["status"].asString() != "pass") std::printf("%s\n", r["text"].asString().c_str());
         CK(r["status"].asString() == "pass");
         CK(r["first_failure"].isNull());
         CK(r.dump() == run(parentSong(), parentSong(), anchorsJson()).dump());
@@ -248,7 +249,7 @@ int caseCore() {
     {
         SongT c = parentSong();
         find(c, 0, 2400)->on = 2420;
-        if (expectFail("(c) onset shift", c, "timing", "Lead", 2400, "onset_shift")) return 1;
+        if (expectFail("(c) onset shift", c, "timing", "Lead", 2400, "onset_shift_too_far")) return 1;
         c = parentSong();
         find(c, 0, 2400)->off = 2600;
         if (expectFail("(c) release shift", c, "timing", "Lead", 2400, "release_shift")) return 1;

@@ -1121,7 +1121,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
             for (const auto& [p, c] : span.pairs)
                 if (!(p == c) && protectedNotes.count({ref.lane, p})) {
                     fieldsStatus = "fail";
-                    fails.push_back({"anchors", ref.lane, ph.id, "anchor_changed", p.on, noteJson(p), noteJson(c)});
+                    fails.push_back({"anchors", ref.lane, ph.id, "anchor.changed", p.on, noteJson(p), noteJson(c)});
                 }
         }
         Json anchorsJson = Json::array();

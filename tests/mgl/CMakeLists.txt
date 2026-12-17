@@ -419,3 +419,9 @@ add_test(NAME core.chart_identity COMMAND mg_core_tests chart_identity_check cor
 set_tests_properties(core.chart_identity PROPERTIES PASS_REGULAR_EXPRESSION "chart_identity_check core: OK" TIMEOUT 300)
 add_test(NAME mcp.chart_identity COMMAND mg_core_tests chart_identity_check mcp "${MG_FIXTURE_DIR}/chart/identity")
 set_tests_properties(mcp.chart_identity PROPERTIES PASS_REGULAR_EXPRESSION "chart_identity_check mcp: OK" TIMEOUT 300)
+# MG-3619 (F12): protected source identity of chart_writer requests.
+mg_test_program(mg_core_tests chart_protection_check mgl/chart_protection_check.cpp)
+target_link_libraries(chart_protection_check PRIVATE mg_core)
+mg_apply_flags(chart_protection_check)
+add_test(NAME core.chart_protection COMMAND mg_core_tests chart_protection_check)
+set_tests_properties(core.chart_protection PROPERTIES PASS_REGULAR_EXPRESSION "chart_protection_check: OK" TIMEOUT 300)
