@@ -912,6 +912,9 @@ void registerMglTools(ToolRegistry& r) {
     props["morph"]["properties"]["policy"]=performancePolicySchema(false);
     props["morph"]["properties"]["input_policy"]=performancePolicySchema(true);
     props["morph"]["properties"]["strength"]=Json::parse(R"({"type":"number","minimum":0,"maximum":1})").value();
+    // MG-3645: op parameters for the strategy, checked against its catalogue contract (name, range, integer).
+    props["morph"]["properties"]["params"]=Json::parse(
+        R"({"type":"object","additionalProperties":{"type":"number"},"description":"Op parameters by catalogue name. Unknown names, out-of-range values and fractions of integer parameters are refused."})").value();
     morph.outputSchema["properties"]["input_policy"]=performancePolicySchema(true);
     morph.outputSchema["properties"]["policy_target_count"] = JsonObject{{"type","integer"}};
     morph.outputSchema["properties"]["policy"] = props["morph"]["properties"]["policy"];

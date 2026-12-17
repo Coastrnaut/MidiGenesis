@@ -126,7 +126,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"analyze", {{"weights", "brief", "melody-track"}, {"all", "weight-details"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance"}, {"json"}}},
-        {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
+        {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"chart-replace", {{"base", "out"}, {}}},
@@ -1812,7 +1812,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     }
     if (!request || !request.value().isObject()) return fail(4, "chart-write expects a JSON object");
     if (morph) {
-        for (const auto& option : {"strategy","policy","input-policy","strength","seed","indices"}) {
+        for (const auto& option : {"strategy","policy","input-policy","strength","seed","indices","params"}) {
             if (!a.has(option)) continue;
             const std::string field=std::string(option)=="input-policy"?"input_policy":option;
             auto& op = request.value()["morph"];

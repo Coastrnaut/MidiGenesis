@@ -321,7 +321,10 @@ Result<Json> morphChart(const Json& request) {
             JsonArray roles;
             for (const auto role : s.roles) roles.emplace_back(roleName(role));
             const auto* editor = gen::editorFor(s.id);
-            rows.emplace_back(JsonObject{{"id",s.id},{"name",s.name},{"description",s.description},
+            JsonArray params;  // MG-3645: the contract morph.params is checked against
+            for (const auto& p : s.params)
+                params.emplace_back(JsonObject{{"name",p.name},{"min",p.min},{"max",p.max},{"default",p.def},{"integer",p.integer}});
+            rows.emplace_back(JsonObject{{"id",s.id},{"params",std::move(params)},{"name",s.name},{"description",s.description},
                                          {"category",s.category},{"roles",std::move(roles)},
                                          {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",editor != nullptr},
                                          {"edit_fields",editor ? editor->fields : ""},{"edit_effect",editor ? editor->effect : ""},
@@ -343,7 +346,8 @@ Result<Json> morphChart(const Json& request) {
         return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
     for (const auto& entry : morph.asObject())
         if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes" &&
-            entry.first != "input_policy" && entry.first != "strength" && entry.first != "policy" && entry.first != "grid_tolerance_ticks")
+            entry.first != "input_policy" && entry.first != "strength" && entry.first != "policy" && entry.first != "grid_tolerance_ticks" &&
+            entry.first != "params")
             return R::fail("chart.morph.request", "Unknown morph field");
     Json query = JsonObject{{"source",request["source"]},{"dialect",request["dialect"]},{"lane",request["lane"]},
                             {"section",request["section"]},{"source_sha256",request["source_sha256"]}};
@@ -375,6 +379,7 @@ Result<Json> morphChart(const Json& request) {
                 return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
     }
     Json repitchTrims = Json::array();  // MG-3645
+    Json repitchReverted = Json::array();  // MG-3645: re-pitches undone because they would overlap a locked note
     // MG-3645: why a morph left the part unchanged (reported as no_op instead of silently returning the parent).
     std::string noopCode = "op_output_equals_input", noopDetail;
     const bool repitch = morph.contains("strategy") && gen::repitchEditor(morph["strategy"].asString());
@@ -394,6 +399,25 @@ Result<Json> morphChart(const Json& request) {
             if (!bounded(morph["grid_tolerance_ticks"], 0, 30))
                 return R::fail("chart.morph.tolerance","Use 0..30 whole ticks");
             input.params["grid_tolerance_ticks"] = morph["grid_tolerance_ticks"].asDouble();
+        }
+        // MG-3645 (Codex R7-13): op parameters, validated against the catalogue contract (name, range, integer).
+        if (morph.contains("params")) {
+            if (!morph["params"].isObject())
+                return R::fail("chart.morph.params", "Use an object of op parameter names and numbers");
+            const auto info = gen::GeneratorRegistry::builtin().info(id);
+            if (!info) return info.error();
+            for (const auto& [name, value] : morph["params"].asObject()) {
+                const gen::ParamSpec* spec = nullptr;
+                for (const auto& p : info.value().params)
+                    if (p.name == name) spec = &p;
+                if (!spec)
+                    return R::fail("chart.morph.params_unknown", "Parameter " + name + " is not a parameter of " + id);
+                if (!value.isNumber())
+                    return R::fail("chart.morph.params", "Parameter " + name + " of " + id + " must be a number");
+                if (auto st = gen::checkParamValue(*spec, value.asDouble()); !st)
+                    return R::fail("chart.morph.params_range", "Parameter " + name + " of " + id + ": " + st.error().message);
+                input.params[name] = value.asDouble();
+            }
         }
         input.ctx.timeMap = score.timeMap;
         input.ctx.key = score.key;
@@ -457,6 +481,8 @@ Result<Json> morphChart(const Json& request) {
                 for (const auto& l : request["locked_notes"].asArray())
                     if (n.pitch != before.pitch && l["pitch"].asInt() == n.pitch && l["start"].asInt() < n.end() &&
                         n.start < l["start"].asInt() + l["duration"].asInt()) {
+                        repitchReverted.push(JsonObject{{"index", static_cast<std::int64_t>(n.id)}, {"from", before.pitch},
+                                                        {"to", n.pitch}, {"reason", "locked_overlap"}});
                         n.pitch = before.pitch;
                         n.duration = before.duration;
                     }
@@ -494,7 +520,7 @@ Result<Json> morphChart(const Json& request) {
         else
             for (int index = 1; index <= size; ++index)
                 if (!accounted.contains(index)) strategyRemoved.insert(index);
-    } else if (!policyOnly && (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks"))) {
+    } else if (!policyOnly && (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks") || morph.contains("params"))) {
         return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
     }
     if (morph.contains("changes")) {
@@ -594,7 +620,10 @@ Result<Json> morphChart(const Json& request) {
                                              {"message", "no_op: " + op + " " + noopCode}};
     }
     result.value()["event_changes"] = std::move(changed);
-    if (repitch) result.value()["repitch_trims"] = std::move(repitchTrims);
+    if (repitch) {
+        result.value()["repitch_trims"] = std::move(repitchTrims);
+        result.value()["repitch_reverted"] = std::move(repitchReverted);
+    }
     return result;
 }
 
