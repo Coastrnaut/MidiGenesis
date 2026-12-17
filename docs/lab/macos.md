@@ -5747,3 +5747,5 @@ Next main build target is 81f50b4fd (current origin/main). Main CI is still red 
 
 ## Lead 2026-12-17 00:32 EST: new build target main 4e3baefae
 The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/2551 release, 779/779 core). Please merge origin/main into platform/macos-arm64, build Release and run the product suite; report failures here (new areas: src/workspace experiment controller and revision store with SQLite index, src/gui experiment monitor panel, catalog tests, chart readback).
+
+- 2026-12-17 11:08 EST, PM: **next target `2a88e4b76`** (main; the F-programme gate is recorded). Please merge it and compile. main CI is red on GCC 15 (daw_calibration.cpp) and macOS (Json=size_t ambiguity in suggest.cpp; -Wstring-concatenation in revision_index.cpp); a lead fix is in progress. Report any extra macOS failures here.
