@@ -712,9 +712,20 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     const auto target = static_cast<std::size_t>(index);
     const bool revision = request.contains("source");
     const auto& notes = request["notes"];
-    if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
+    // MG-3673: an explicit empty take needs empty:true; an empty or missing list alone is still refused.
+    const bool emptyTake = request.contains("empty");
+    if (emptyTake) {
+        if (!request["empty"].isBool() || !request["empty"].asBool())
+            return R::fail("chart.write.empty", "empty must be true; leave it out for an ordinary write");
+        if (request.contains("notes") && (!notes.isArray() || notes.size() != 0))
+            return R::fail("chart.write.empty", "An empty take carries no notes");
+        if (!revision || !request.contains("boundary_policy"))
+            return R::fail("chart.write.empty", "An empty take needs an intact preserve extraction of a source");
+        for (const auto* key : {"transpose","transpose_degrees","pitch_range","note_indices"})
+            if (request.contains(key)) return R::fail("chart.write.empty", std::string("An empty take takes no ") + key);
+    } else if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
         return R::fail("chart.write.notes", "Supply 1 to 4096 note records");
-    static const std::set<std::string> fields{"dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
+    static const std::set<std::string> fields{"empty","dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
                                                "boundary_policy","locked_notes","transpose","transpose_degrees","pitch_range","note_indices",
                                                "protection"};
     const bool preserve = request.contains("boundary_policy");
@@ -777,13 +788,15 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     if (!doc.finished || section >= doc.sections.size() ||
         std::any_of(doc.problems.begin(), doc.problems.end(), [](const auto& d) { return d.severity == Severity::Error; }))
         return R::fail("chart.write.base", "Check the source, section number and END OF SONG first");
+    if (emptyTake && doc.version < 3)
+        return R::fail("chart.write.version", "An empty take needs a CHART 3 (or later) source");
     const auto& sec = doc.sections[section];
     int begin = 0;
     for (std::size_t i = 0; i < section; ++i) begin += span(doc.sections[i]);
     const int length = span(sec);
     Rows wanted;
     static const std::set<std::string> noteFields{"start","duration","pitch","velocity","end","bar","tick_in_bar"};
-    for (const auto& n : notes.asArray()) {
+    for (const auto& n : emptyTake ? JsonArray{} : notes.asArray()) {
         if (!n.isObject() || !bounded(n["start"], 0, length - 1) || !bounded(n["duration"], 1, length) ||
             !bounded(n["pitch"], 0, 127) || !bounded(n["velocity"], 1, 127))
             return R::fail("chart.write.note", "Expected integer section-relative start, duration, pitch and velocity");
@@ -850,6 +863,7 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
         line+=" order "+std::to_string(order.size());
         for (int key:order) line+=" "+std::to_string(key);
     }
+    if (emptyTake) line += " empty";
     std::array<int, 128> release{};
     for (const auto& row : wanted) {
         auto& previous = release.at(static_cast<std::size_t>(row[2]));
@@ -999,6 +1013,15 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
         out["receipt"] = JsonObject{{"parent_sha256", guard->parent}, {"source_sha256", sha256Hex(text)}, {"midi_sha256", sha256Hex(built->smf)},
                                     {"protection_sha256", guard->sha}, {"section", guard->section}, {"lane", guard->lane},
                                     {"branch", guard->branch}};
+    if (emptyTake) {  // MG-3673: every removed note, with its 1-based index in the extraction
+        JsonArray emptied;
+        for (std::size_t i = 0; i < priorRows.size(); ++i) {
+            Json e = noteJson(priorRows[i], 0);
+            e["index"] = static_cast<int>(i + 1);
+            emptied.push_back(std::move(e));
+        }
+        out["emptied"] = std::move(emptied);
+    }
     return out;
 }
 Result<Json> writeChart(const Json& request) {

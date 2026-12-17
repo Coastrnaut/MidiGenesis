@@ -588,6 +588,19 @@ void Reader::line(int n, const std::string& ln) {
                 }
                 w.erase(w.begin()+1,w.begin()+3+static_cast<std::ptrdiff_t>(count));
             }
+            // MG-3673: an explicit empty take (silence or hook deletion). Older readers refuse the line, since it has
+            // no note groups; this reader takes it only in CHART 3 or later, only in preserve mode, and alone.
+            if (w.size()>1 && w[1]=="empty") {
+                if (d_.version < 3) bad("TAKE ... empty needs CHART 3 or later");
+                if (!preserve) bad("TAKE ... empty requires preserve");
+                if (w.size()!=2 || !info_.lane(w.front())) bad("TAKE ... empty takes a lane and nothing after empty");
+                if (sec().takes.count(w.front())) bad("duplicate TAKE for this lane");
+                take.preserveEdges = true;
+                take.empty = true;
+                take.line = n;
+                sec().takes.emplace(w.front(), std::move(take));
+                return;
+            }
             if (w.size() < 5 || w.size() > 16385 || (w.size() - 1) % 4 || !info_.lane(w.front()))
                 bad("TAKE needs a lane and groups of start duration pitch velocity");
             if (sec().takes.count(w.front())) bad("duplicate TAKE for this lane");
