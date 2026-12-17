@@ -252,6 +252,55 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     assert manifest.get("handoff", []) == [] and manifest.get("comparisons", []) == [], list(manifest)
     assert src.read_bytes() == parent_bytes
     print("auto-split [512, 88], swap applies, final overlap named", flush=True)
+    # 7. Process kill mid-bundle (round 6 follow-up): the runner, in its own process tree, is killed while it writes a
+    # scope that belongs to part 2 of the 600-entry bundle. Nothing partial is kept, and the same workspace resumes.
+    killed_plan = dict(plan, morph_batches=[dict(id="K", section=3, edits=[dict(bundle=big)])])
+    steps = chart_review.groups({"bundle": big}, 3, "BASS")
+    last = {}
+    for pos, e in enumerate(big, 1):
+        last[(e["lane"], e["section"])] = pos
+    target = next(i for i, (code, number, _) in enumerate(steps) if last[(code, number)] > 512)
+    driver = tmp/"kill_driver.py"
+    driver.write_text("\n".join([
+        "import json, sys",
+        "from pathlib import Path",
+        "sys.path.insert(0, sys.argv[1])",
+        "import experiment as ex",
+        "ex.q.Pressure.busy = lambda self: False",
+        "plan = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+        "ws = Path(sys.argv[4]); ws.mkdir()",
+        "ex.run(plan, Path(sys.argv[3]), ws, 1, 900)"]), encoding="utf-8")
+    kfile = tmp/"kill-plan.json"
+    kfile.write_text(json.dumps(killed_plan), encoding="utf-8")
+    ws3 = tmp/"ws3"
+    import os
+    import time
+    child = subprocess.Popen([sys.executable, "-I", "-B", str(driver), str(folder), str(kfile), str(inputs), str(ws3)],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=os.name != "nt")
+    marker, hit, deadline = "step%d.mgchart" % target, None, time.monotonic() + 600
+    while hit is None and child.poll() is None and time.monotonic() < deadline:
+        hit = next((Path(d) for d, _, files in os.walk(ws3) if marker in files), None)
+        if hit is None:
+            time.sleep(0.02)
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(child.pid)], capture_output=True)
+    else:
+        import signal
+        os.killpg(child.pid, signal.SIGKILL)
+    child.wait(60)
+    assert hit is not None, "the runner ended before it reached part 2 (step %d)" % target
+    saved = json.loads((ws3/"result.json").read_text(encoding="utf-8")) if (ws3/"result.json").exists() else dict(decisions=[])
+    k_row = next((r for r in saved["decisions"] if r["id"] == "K-01"), dict(state="pending"))
+    assert k_row["state"] == "pending" and not k_row.get("proof"), str(k_row)[:400]
+    assert not any(f in ("primary.json", "manifest.json") for _, _, files in os.walk(ws3) for f in files), \
+        "a killed bundle left a kept record"
+    assert src.read_bytes() == parent_bytes
+    sys.path.insert(0, str(folder))
+    import experiment as ex
+    resumed = {r["id"]: r for r in ex.run(killed_plan, inputs, ws3, 1, 900)["decisions"]}["K-01"]
+    assert resumed["state"] == "completed" and resumed["parts"] == [512, 88], str(resumed)[:400]
+    assert resumed["source_sha256"] == rows["S-01"]["source_sha256"] and resumed["cost"]["total"] == 600
+    print("killed in part 2 (step %d): nothing kept; the workspace resumed to the same result" % target, flush=True)
     # The acceptance call itself (decisions 171-173): a pair equal to its parent is a tie, never a strict pass.
     import experiment as ex
     proof = tmp/"acc"/"work"/"p1"
