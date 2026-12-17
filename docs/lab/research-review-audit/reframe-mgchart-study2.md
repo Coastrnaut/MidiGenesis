@@ -1241,3 +1241,9 @@ Owner decisions 197 (2 extra build agents for the factory until Sat 06:00) and 1
 Counted under the verdict of record (ledger/verdicts.tsv, not the steps.tsv pre-flags), there are 85 strict candidates, of which 78 fail E1: all 8 grandfathered, plus 70 across 45 titles. 075-s003 was unflagged at registration only because lane 27 lacks gates-1 calibration; its MG-3608 receipt passes it at accept.
 
 Rule: every paper count of strict candidates comes from verdicts.tsv.
+
+**Prototype 5 pins (research check, 2026-12-17, about 15:35 EST).**
+- Path: MidiGenesis-tmp/build-proto-ee3ad3226, built at ee3ad3226 (LATEST, 15:19 EST).
+- bin/accept.py sha256: 88863e5bbdf426219d251e7441391772aeb1c88c1033a33e9eb119daf7281f7a. It is LF (0 CR) and matches git ee3ad3226 byte for byte.
+- GRANDFATHERED is exactly the 8 by id (accept.py:90), and the constants hash covers RULES_STAMP, E1_SINCE and GRANDFATHERED (line 735).
+- Results from it are labelled "prototype ee3ad3226" and are provisional (decision 182).
