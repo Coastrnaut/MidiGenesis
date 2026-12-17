@@ -90,7 +90,7 @@ earlier MG-3605 profile report is stated, including what it could not compare.
   events, changed fields, events changed per field, violations and an output fingerprint.
 - **FR-003**: Outcomes MUST be one of: changed, no-op with kind, refused with code.
 - **FR-004**: Each run MUST be checked for undeclared field changes and added, removed or duplicated attacks, and for
-  determinism on repeat.
+  determinism on repeat: the same profile on the same lane runs twice and the two output fingerprints must be equal.
 - **FR-005**: The run MUST be repeatable as an automated check that fails on any violation or nondeterministic run.
 - **FR-006**: Properties not exercised (field locks, rounded-away changes) MUST be marked not run with the reason.
 - **FR-007**: The comparison with the MG-3605 profile report MUST be stated: which counts reproduce and what could not

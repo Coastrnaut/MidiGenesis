@@ -12,43 +12,46 @@ Defaults used (no interaction possible): depth Standard, audience reviewer at me
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the profile population (which 175) defined with its source? [Completeness, Spec §Clarifications]
-- [ ] CHK002 Are the four lanes and their fixture context specified? [Completeness, Spec §US1]
-- [ ] CHK003 Are all fields of a run row enumerated? [Completeness, Spec §FR-002]
-- [ ] CHK004 Are all outcome kinds enumerated, including every no-op kind and refusal codes? [Completeness, Spec §FR-003, §US1]
+- [x] CHK001 Is the profile population (which 175) defined with its source? [Completeness, Spec §Clarifications]
+- [x] CHK002 Are the four lanes and their fixture context specified? [Completeness, Spec §US1]
+- [x] CHK003 Are all fields of a run row enumerated? [Completeness, Spec §FR-002]
+- [x] CHK004 Are all outcome kinds enumerated, including every no-op kind and refusal codes? [Completeness, Spec §FR-003, §US1]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "attack-motion profile" defined? [Clarity, Spec §US1]
-- [ ] CHK006 Is a contract violation defined in checkable terms? [Clarity, Spec §FR-004]
-- [ ] CHK007 Is "nondeterministic" defined by what is compared? [Clarity, Spec §US2]
+- [x] CHK005 Is "attack-motion profile" defined? [Clarity, Spec §US1]
+- [x] CHK006 Is a contract violation defined in checkable terms? [Clarity, Spec §FR-004]
+- [x] CHK007 Is "nondeterministic" defined by what is compared? [Clarity, Spec §US2]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the outcome counts in SC-002 sum to 700 and match the no-op kinds in the edge cases? [Consistency]
-- [ ] CHK009 Is the MG-3605 comparison consistent between FR-007, the clarification and the assumptions? [Consistency]
+- [x] CHK008 Do the outcome counts in SC-002 sum to 700 and match the no-op kinds in the edge cases? [Consistency]
+- [x] CHK009 Is the MG-3605 comparison consistent between FR-007, the clarification and the assumptions? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Is reproducibility stated as a byte-level outcome? [Measurability, Spec §SC-005]
-- [ ] CHK011 Is the automated check's pass condition stated? [Measurability, Spec §FR-005, §SC-003]
+- [x] CHK010 Is reproducibility stated as a byte-level outcome? [Measurability, Spec §SC-005]
+- [x] CHK011 Is the automated check's pass condition stated? [Measurability, Spec §FR-005, §SC-003]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Are profiles that change nothing on every lane addressed, with where they are listed? [Edge Case, Spec §FR-008]
-- [ ] CHK013 Are refusals on unsuitable lanes addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Are profiles that change nothing on every lane addressed, with where they are listed? [Edge Case, Spec §FR-008]
+- [x] CHK013 Are refusals on unsuitable lanes addressed? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional and Honesty
 
-- [ ] CHK014 Are not-exercised properties (field lock, rounded-away change) required to be named with reasons? [Honesty, Spec §FR-006]
-- [ ] CHK015 Is the takeover's "unsupported operation" no-op kind addressed? [Coverage, Spec §Assumptions]
-- [ ] CHK016 Is the private table's location and citation rule stated? [Privacy, Spec §Assumptions]
+- [x] CHK014 Are not-exercised properties (field lock, rounded-away change) required to be named with reasons? [Honesty, Spec §FR-006]
+- [x] CHK015 Is the takeover's "unsupported operation" no-op kind addressed? [Coverage, Spec §Assumptions]
+- [x] CHK016 Is the private table's location and citation rule stated? [Privacy, Spec §Assumptions]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK017 Are the predecessor (MG-3611) and consumers (MG-3614, MG-3616) named? [Dependency, Spec §Assumptions]
+- [x] CHK017 Are the predecessor (MG-3611) and consumers (MG-3614, MG-3616) named? [Dependency, Spec §Assumptions]
 
 ## Notes
+
+- Review 2026-12-17: 17/17 met. CHK007 failed first: "determinism on repeat" did not say what is compared;
+  FR-004 now compares the output fingerprints of two runs of the same profile on the same lane.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
