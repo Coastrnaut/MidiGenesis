@@ -19,7 +19,7 @@ description: "Task list for MG-3625 supplied comparison protocol (implemented; t
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add "groups" to the allowed plan keys of `normalized` (allowed: schema, reference, choices, question, budget, objective, original, track, title, goal_only, morph_batches, minimum_gain, groups) in scripts/experiments/review/experiment.py
+- [ ] T002 Add "groups" to the allowed plan keys of `normalized` (allowed after F18: schema, reference, choices, question, budget, objective, original, track, title, goal_only, morph_batches, minimum_gain, groups; later features add card, guards, audibility and keymap) in scripts/experiments/review/experiment.py
 
 ## Phase 3: User Story 1 - Existing plans keep running (P1)
 
