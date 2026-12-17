@@ -1,113 +1,70 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Song factory prompt sheet and assembly (MG-3654)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3653-factory-core` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+This feature adds a Qt-free prompt-sheet module next to the MG-3653 brief module, in namespace `mg::factory`. It has four parts:
+
+- Six built-in sheets, written for the product: funk and industrial, each for chart versions 1, 2 and 3.
+- Sheet JSON in and out, the sheet hash and the sheet checks.
+- The generated parts: brief block, lanes, scale, metre and tuning.
+- Assembly into the system text and user text, plus the manifest `mg.factory.prompt/1`.
+
+The `midigenesis factory` command gains `sheets` and `prompt`. MG-3589 Create (`ai::buildVerbRequest`) is not edited; a test pins its text hash.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, AppleClang)
+**Primary Dependencies**: mg_core only:
+- `orchestration/factory_brief.h`: brief, speller, notePitch, metre steps;
+- `mgl/chart.h`: `dialectInfo` for the lane table;
+- `core/json.h`;
+- `core/project.h`: sha256Hex;
+- `ai/verbs.h`: for the Create pin test only.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Storage**: sheet files (JSON, read only); an output folder holding system.txt, user.txt and prompt.json
+**Testing**: `core.factory_prompt` (mg_core_tests program), `cli.factory_prompt` (CMake script)
+**Target Platform**: Windows x64 (record), Linux and macOS (development)
+**Project Type**: library plus CLI
+**Performance Goals**: one assembly in under 50 ms
+**Constraints**:
+- Qt-free core;
+- LF and UTF-8 bytes;
+- the system text is at most 24,000 bytes and the user text at most 400,000 bytes;
+- std::stable_sort only;
+- no network.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 600 lines in the core, 120 in the CLI, 2 tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status |
+|-----------|--------|
+| Qt-free core | Pass: src/orchestration, core/mgl/ai only |
+| Offline default | Pass: no network and no call; the batch runner and route send |
+| No copied music or corpora | Pass: the built-in texts are written for the product; harness and PM texts are never copied (owner Q4 open) |
+| Preserve historical bytes | Pass: Create is untouched and its hash is pinned |
+| C++/CMake tooling | Pass |
+| Spec Kit | Pass |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/factory_prompt.h  # new: sheet, manifest, API
+src/orchestration/factory_prompt.cpp                # new: built-in sheets, checks, generated parts, assembly
+include/midigenesis/orchestration/factory_brief.h   # expose spelledScaleOf and stepsPerBar for reuse
+src/orchestration/factory_brief.cpp                 # the two helpers made public (no behaviour change)
+src/cli/factory_cli.cpp                             # sheets, prompt
+tests/core/test_factory_prompt.cpp                  # new: core.factory_prompt
+tests/core/CMakeLists.txt                           # register
+tests/cli/factory_prompt.cmake                      # new: cli.factory_prompt
+tests/cli/CMakeLists.txt                            # register
+docs/cli/README.md                                  # sheets and prompt
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: a module separate from the brief module, so twists (MG-3667) extend the sheet without touching the brief.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
