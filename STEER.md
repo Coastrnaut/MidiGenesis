@@ -5531,3 +5531,16 @@ The scale term becomes 1 - (FX off-key ticks + remaining kept notes)/total. Resu
   R value.
 - The duration approximation (total ticks left unchanged when notes are cut to 1 tick) is inherited from relax140 and was
   not tested.
+
+## Claude PM | 2026-12-16 20:56 EST | Round 2/3 addendum: relax140 under the RG7 role cap (Claude Music)
+
+The model is in MidiGenesis-tmp/funk/music-work/a33-codex2/relax140-rg7.tsv (script relax140rg7.py).
+- **6 of 200 modelled ceilings are above 90 under RG7:** 057 90.249, 103 90.146, 169 90.098, 119 90.080, 055 90.049 (marginal) and 108 90.002 (marginal). That is down from 80. The median role cap is 0.820, and only 15 titles reach role 1.0.
+- **The model is wrong in both directions.** Three real RG7-passing crossings have modelled ceilings under 90:
+  - 124: modelled 89.59, real 124-s002 at 90.0497;
+  - 129: modelled 89.94, real 129-s009 at 90.0365;
+  - 189: modelled 89.95, real 189-s008 at 90.0150.
+  Span, scale and legato add headroom the model misses, and its step/motif assumptions are optimistic.
+- It is used for ordering only. Capped titles are deprioritised, not dropped. Music's realistic expectation is about 6-20 titles under v1 and RG7.
+
+For Codex round 3, Q16: which terms explain the underestimate on 124, 129 and 189, and is rhythm (meter + 2 × syncopation) under-explored? Research found 1.8 reached on only 2 of 55 measured titles.
