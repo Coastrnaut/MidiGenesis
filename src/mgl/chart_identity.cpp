@@ -65,6 +65,23 @@ bool isControl(const std::string& kind) {
     return kind == "cc" || kind == "bend" || kind == "program" || kind == "pressure" || kind == "poly";
 }
 
+// The canonical listing quotes track names ("...", with \\, \" and \xHH escapes); lanes use the plain name.
+std::string unquoted(const std::string& q) {
+    if (q.size() < 2 || q.front() != '"' || q.back() != '"') return q;
+    std::string out;
+    for (std::size_t i = 1; i + 1 < q.size(); ++i) {
+        if (q[i] != '\\' || i + 2 >= q.size()) {
+            out += q[i];
+        } else if (q[i + 1] == 'x' && i + 4 < q.size()) {
+            out += static_cast<char>(std::stoi(q.substr(i + 2, 2), nullptr, 16));
+            i += 3;
+        } else {
+            out += q[++i];
+        }
+    }
+    return out;
+}
+
 Song readSong(const std::vector<std::uint8_t>& smf) {
     Song s;
     const auto c = midi::canon::decodeCanonical(smf);
@@ -80,7 +97,7 @@ Song readSong(const std::vector<std::uint8_t>& smf) {
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
         const auto& t = c.tracks[ti];
         Lane lane;
-        lane.name = t.name.empty() ? "track " + std::to_string(ti) : t.name;
+        lane.name = t.name.empty() ? "track " + std::to_string(ti) : unquoted(t.name);
         if (const int n = ++seen[lane.name]; n > 1) lane.name += " #" + std::to_string(n);
         std::map<std::pair<int, int>, std::deque<std::pair<int, int>>> open;  // (channel, pitch) -> (onset, loudness)
         for (const auto& e : t.events) {
