@@ -891,3 +891,9 @@ Correction to section 37: research withdraws the direct comparison of one CHART 
 loudness threshold. A CHART velocity unit is a one-step change in a percentile span across all pitched notes, not the
 loudness change of any note heard. The section 36 labels ("threshold-adjacent", "at threshold") are score-sensitivity
 labels only and say nothing about audibility.
+
+**Decision 150 (relayed by the PM): "Build a fairer v2 beside v1".** CHART v1 stays official and comparable; a versioned
+v2 (range-aware role, per-lane velocity span) is computed on all 200 beside it, and the owner chooses later. Research
+position for the paper: v2 is designed after seeing v1's failures, so any v1-v2 comparison is exploratory; v2's
+definition and weights must be frozen and hashed before it is computed on the 200, must not be tuned on the blind-pair
+answers, and every result is reported under both versions with the version named (decision 146).
