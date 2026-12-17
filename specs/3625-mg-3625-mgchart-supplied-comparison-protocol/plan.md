@@ -20,7 +20,7 @@ records the built design.
 
 **Storage**: run folder in the plan's workspace (`result.json`, written once per state)
 
-**Testing**: CTest `core.experiment_contract` (`tests/experiment_test.py` contract mode, synthetic rows); private replays in `exercise()` outside CTest
+**Testing**: CTest `core.experiment_contract` (`scripts/experiments/review/tests/test_experiment.py` contract mode, synthetic rows); private replays in `exercise()` outside CTest
 
 **Target Platform**: Windows x64 of record (CTest registered under `WIN32`)
 
