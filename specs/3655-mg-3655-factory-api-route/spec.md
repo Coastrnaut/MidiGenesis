@@ -37,8 +37,8 @@ overnight and autonomy rules).
   and the next session uses the same single key, never another one.
 - Q: What label names the pinned key of the studio's Claude API connection? → A: `studio`, the name of its one stored
   credential; a chain with a multi-key ring is refused rather than pinned.
-- Q: How is the worst-case cost estimated before the send? → A: input tokens counted as the request's UTF-8 bytes
-  divided by 2, rounded up (a safe over-count), plus the answer limit as output tokens, priced from the studio's price
+- Q: How is the worst-case cost estimated before the send? → A: the studio's existing input-token estimate (characters
+  divided by 2, rounded up, plus 16 per turn), plus the answer limit as output tokens, priced from the studio's price
   table; a model without a complete price is refused `route.api.unpriced`.
 - Q: What happens to the reservation of a cancelled or unanswered call? → A: It stays held as uncertain in the journal
   (settled `uncertain`); it is never released automatically and the call is never resent.
@@ -212,6 +212,6 @@ API records with the same arm label: accepted.
   provider; the route adds the per-song consent, the journal reservation, the call record, the pin and the stop.
 - The studio's Claude API connection uses one stored key; its label is the credential's name (`studio`). A chain built
   with a key ring (the `studio` CLI host) is refused rather than pinned, until MG-3656 needs a factory arm over a ring.
-- The cap is the Provider Studio's per-session cost limit; the worst case is the request's UTF-8 bytes / 2 (rounded up)
-  as input tokens plus the answer limit as output tokens, priced from the studio's price table.
+- The cap is the Provider Studio's per-session cost limit; the worst case is the studio's input-token estimate
+  (characters / 2 rounded up, plus 16 per turn) plus the answer limit as output tokens, priced from the studio's price table.
 - MG-3660 wires Create on the main text box to this route and shows its refusals; this feature provides the route.
