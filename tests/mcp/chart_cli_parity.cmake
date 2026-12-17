@@ -12,9 +12,9 @@ endforeach()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 function(cli name)
-    execute_process(COMMAND "${EXE}" ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 120)
-    file(WRITE "${WORK}/${name}.out" "${out}")
-    file(WRITE "${WORK}/${name}.err" "${err}")
+    # Raw bytes to files: captured variables would be decoded with the console code page on Windows.
+    execute_process(COMMAND "${EXE}" ${ARGN} RESULT_VARIABLE rc OUTPUT_FILE "${WORK}/${name}.out" ERROR_FILE "${WORK}/${name}.err"
+        TIMEOUT 120)
     file(WRITE "${WORK}/${name}.rc" "${rc}")
 endfunction()
 
