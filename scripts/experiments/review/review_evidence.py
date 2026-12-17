@@ -1600,6 +1600,13 @@ def pitched_lanes(raw):
     return out
 
 
+def lane_presence(o_lanes, cand_lanes, skip=lambda name: False):
+    """Lanes (by track name) with notes in O but none in the candidate, and the reverse; named, never skipped
+    silently. Report only: the checks above judge only lanes both sides play."""
+    o, c = {k for k in o_lanes if not skip(k)}, {k for k in cand_lanes if not skip(k)}
+    return dict(o_only=sorted(o - c), cand_only=sorted(c - o))
+
+
 def register_check(child_raw, original_raw, rule=None):
     """RG7 per lane against O: o_min/o_max/o_median, cand_median, shift (semitones), out (notes outside O's range
     +/- margin), share, codes. A lane O does not play is reported with codes [] and o_min null."""
@@ -1624,6 +1631,7 @@ def register_check(child_raw, original_raw, rule=None):
         codes.update(row["codes"])
         lanes[name] = row
     return dict(rule=rule, lanes=lanes, codes=sorted(codes), flagged=sorted(k for k, v in lanes.items() if v["codes"]),
+                missing_lanes=lane_presence(o, cand, lambda k: k.split(" ")[0] in rule["exempt_lane_codes"]),
                 blocking=bool(codes) and not rule["report_only"])
 
 
@@ -1638,7 +1646,7 @@ def playable_range(child_raw):
     return dict(lanes=out, note="report only (blocking only on an owner ruling)")
 
 
-# Harmony drift (report only; switchable to blocking): RG7 cannot see a backing lane transposed along the scale, which
+# Harmony drift (decision 154: HD1, pcset30 and bass_line block by default; each has a report_only switch): RG7 cannot see a backing lane transposed along the scale, which
 # changes O's harmony (Music revoked 095-s003 for it). Per non-drum, non-lead lane, notes are paired with O's by onset
 # (exact or +/-1 tick, pitches sorted, onsets with equal counts only); a moved note changed pitch. Its chord is O's sounding pitch classes
 # at the onset on the other non-drum lanes (O's chart HARMONY is not read; an onset with nothing else sounding is
@@ -1648,8 +1656,9 @@ def playable_range(child_raw):
 # key is always inferred). Flags: harmony_same_interval (one interval on > 50% of the lane's notes) and
 # harmony_same_degree (more than moved_share of the lane's notes moved, and one non-zero degree shift, folded degree
 # shift or interval mod 12 on > 50% of those moved notes; the moved_share floor keeps scattered one-note nudges out).
-HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5, report_only=True, pcset30=False,
-                    new_pc_limit=0.30, bass_lane_codes=("08", "09"),
+# HD1 (decision 153) is harmony_same_interval (raw semitones); harmony_same_degree stays a report-only view.
+HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5, report_only=False,
+                    pcset30_report_only=False, bass_line_report_only=False, new_pc_limit=0.30, bass_lane_codes=("08", "09"),
                     exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",))
 
 
@@ -1755,8 +1764,9 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
     # suspected cause is the inferred scale here versus the chart's KEY there (not chased).
     # bass_line (a31's lowest-part rule, Music's lowpc.py): every O note that is the lowest sounding pitch at its onset
     # (non-drum lanes, lead lane skipped) must still be held as a pitch class by the same candidate lane at that onset
-    # (-1..+2 ticks). A change of an O note outside the scale is an allowed snap; a change of an in-key O note flags
-    # bass_line_changed. The scale is the inferred one above (the chart's KEY is not read on this MIDI-only path).
+    # (-1..+2 ticks). Decision 154: a change is an allowed snap only when the lane holds there an in-key pitch class
+    # 1 or 2 semitones from O's (bass_snap's distance); any other change flags bass_line_changed (before decision 154
+    # every change of an off-key O note counted as a snap). The scale is the inferred one above (the chart's KEY is not read on this MIDI-only path).
     spans = [(e["onset"], e["end"], e["pitch"]) for e in o]
     held = defaultdict(lambda: defaultdict(set))
     for e in c:
@@ -1770,9 +1780,11 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
         row = bass_lanes[e["track_name"]]
         row["lowest"] += 1
         h = held[e["track_name"]]
-        if e["pitch"] % 12 in h[e["onset"]] | h[e["onset"] + 1] | h[e["onset"] + 2] | h[e["onset"] - 1]:
+        near = h[e["onset"]] | h[e["onset"] + 1] | h[e["onset"] + 2] | h[e["onset"] - 1]
+        if e["pitch"] % 12 in near:
             continue
-        if e["pitch"] % 12 not in scale:
+        # Decision 154: the only allowed change is a +-1/+-2 in-key snap (bass_snap's signed pitch-class distance).
+        if any(abs((q - e["pitch"] + 6) % 12 - 6) in (1, 2) and q in scale for q in near):
             row["snaps"] += 1
             continue
         row["changed"] += 1
@@ -1785,20 +1797,26 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
             lanes[k]["codes"].append("bass_line_changed")
             flagged += [k] if k not in flagged else []
     codes = sorted({x for v in lanes.values() for x in v["codes"]} | {x for v in bass_line.values() for x in v["codes"]})
-    degree_codes = {"harmony_same_interval", "harmony_same_degree"} & set(codes)
-    pcset_codes = {"harmony_pcset", "bass_snap", "bass_line_changed"} & set(codes)
+    rules = {}
+    for name, want, off in (("HD1", {"harmony_same_interval"}, "report_only"), ("pcset30", {"harmony_pcset"},
+                            "pcset30_report_only"), ("bass_line", {"bass_snap", "bass_line_changed"}, "bass_line_report_only")):
+        hit = sorted({k for k, v in list(lanes.items()) + list(bass_line.items()) if want & set(v["codes"])})
+        rules[name] = dict(codes=sorted(want & set(codes)), lanes=hit, blocking=bool(hit) and not rule[off])
     return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged, codes=codes, bass_line=bass_line,
-                bass_line_provenance=BASS_LINE_PROVENANCE,
-                blocking=bool(degree_codes) and not rule["report_only"] or bool(pcset_codes) and rule["pcset30"])
+                bass_line_provenance=BASS_LINE_PROVENANCE, rules=rules,
+                missing_lanes=lane_presence({e["track_name"] for e in o}, {e["track_name"] for e in c},
+                                            lambda k: k == lead_track), blocking=any(v["blocking"] for v in rules.values()))
 
 
-# Legato (Music's AGENT-RULES legato rule; blocking under --harmony-rule pcset30, else report only). Per non-drum lane:
+# Legato (Music's AGENT-RULES legato rule; decision 154: both parts block by default, each with a report_only switch).
+# Per non-drum lane:
 # the held duration (sum of note lengths, ticks) as a ratio to O's; legato_ratio when over ratio_limit. On chop and
 # stab lanes (codes in CHOP_LANES, data from Music's rule) any note longer than its O pair (onsets exact or +/-1 tick,
 # equal counts, pitches sorted) flags legato_stretch, with the count and the largest stretch in ticks.
 LEGATO_RULE = dict(id="legato", ratio_limit=1.25, chop_lane_codes=("10", "11", "13", "17", "18", "19", "20"),
                    source="Music's AGENT-RULES legato rule (lane list and 1.25 limit as relayed by the lead)",
-                   exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",), blocking=False)
+                   exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",),
+                   stretch_report_only=False, ratio_report_only=False)
 
 
 def legato_check(child_raw, original_raw, rule=None):
@@ -1834,5 +1852,11 @@ def legato_check(child_raw, original_raw, rule=None):
                 row["codes"].append("legato_stretch")
         codes.update(row["codes"])
         out[lane] = row
+    rules = {}
+    for name, code, off in (("legato", "legato_stretch", "stretch_report_only"),
+                            ("held_ratio", "legato_ratio", "ratio_report_only")):
+        hit = sorted(k for k, v in out.items() if code in v["codes"])
+        rules[name] = dict(codes=[code] if hit else [], lanes=hit, blocking=bool(hit) and not rule[off])
     return dict(rule=rule, lanes=out, codes=sorted(codes), flagged=sorted(k for k, v in out.items() if v["codes"]),
-                blocking=bool(codes) and rule["blocking"])
+                rules=rules, missing_lanes=lane_presence(side["o"], side["c"]),
+                blocking=any(v["blocking"] for v in rules.values()))

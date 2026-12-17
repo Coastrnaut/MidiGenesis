@@ -43,16 +43,31 @@ with tempfile.TemporaryDirectory() as tmp:
     assert v["chain"]["first_failure"] == {"step": "final", "codes": ["chain_not_improving"]}
     assert [r["step"] for r in v["chain"]["steps"]] == ["final"] and "chain_not_improving at final" in v["causes"]
     # RG7 is stamped and blocking by default; the tie moves no register, so --register-report-only changes nothing.
-    assert v["rules_stamp"] == accept.RULES_STAMP == "128-142+RG7" and v["register"]["codes"] == [] and not v["register"]["rule"]["report_only"]
+    assert v["rules_stamp"] == accept.RULES_STAMP == "128-142+RG7+HD1" and v["register"]["codes"] == [] and not v["register"]["rule"]["report_only"]
     assert v["chain"]["steps"][0]["register_drift"] == {} and "role_separation_gain" in v["chain"]["steps"][0]
     assert all(x == "unknown" or isinstance(x, dict) for x in v["playable_range"]["lanes"].values())
-    assert v["harmony_drift"]["flagged"] == [] and not v["harmony_drift"]["rule"]["report_only"] is False
+    # Decision 154: HD1, pcset30, bass_line, legato and held_ratio block by default (all clean on the tie).
+    hr, lr = v["harmony_drift"]["rule"], v["legato"]["rule"]
+    assert v["harmony_drift"]["flagged"] == [] and not any(hr[k] for k in ("report_only", "pcset30_report_only",
+                                                                         "bass_line_report_only"))
+    assert not lr["stretch_report_only"] and not lr["ratio_report_only"] and set(v["harmony_drift"]["rules"]) == {
+        "HD1", "pcset30", "bass_line"} and set(v["legato"]["rules"]) == {"legato", "held_ratio"}
+    assert all(v[k]["missing_lanes"] == dict(o_only=[], cand_only=[]) for k in ("register", "harmony_drift", "legato"))
     assert "lowpc.py" in v["harmony_drift"]["bass_line_provenance"]
     assert v["legato"]["codes"] == [] and not v["legato"]["blocking"] and "AGENT-RULES" in v["legato"]["rule"]["source"]
-    rc5, pc = run(tmp/"c.json", "--harmony-rule", "pcset30")
-    assert pc["legato"]["rule"]["blocking"] and (rc5, pc["verdict"], pc["causes"]) == (rc, v["verdict"], v["causes"])
-    rc3, hb = run(tmp/"c.json", "--harmony-blocking")
-    assert not hb["harmony_drift"]["rule"]["report_only"] and (rc3, hb["verdict"], hb["causes"]) == (rc, v["verdict"], v["causes"])
+    # The old switches are no-ops; each report-only switch sets its rule and drops HD1 from the stamp.
+    for extra in (["--harmony-rule", "pcset30"], ["--harmony-blocking"]):
+        rc5, pc = run(tmp/"c.json", *extra)
+        assert (rc5, pc["verdict"], pc["causes"], pc["rules_stamp"], pc["harmony_drift"]["rule"], pc["legato"]["rule"]) \
+            == (rc, v["verdict"], v["causes"], v["rules_stamp"], hr, lr), extra
+    for flag, part, key in (("--harmony-report-only", "harmony_drift", "report_only"),
+                            ("--pcset30-report-only", "harmony_drift", "pcset30_report_only"),
+                            ("--bass-line-report-only", "harmony_drift", "bass_line_report_only"),
+                            ("--legato-report-only", "legato", "stretch_report_only"),
+                            ("--held-ratio-report-only", "legato", "ratio_report_only")):
+        rc3, ro = run(tmp/"c.json", flag)
+        assert ro[part]["rule"][key] and ro["rules_stamp"] == "128-142+RG7", flag
+        assert (rc3, ro["verdict"], ro["causes"]) == (rc, v["verdict"], v["causes"]), flag
     rc2, rep = run(tmp/"c.json", "--register-report-only")
     assert rep["register"]["rule"]["report_only"] and (rc2, rep["verdict"], rep["causes"]) == (rc, v["verdict"], v["causes"])
     # A pinned chain step is part of the walk; a stale chain hash is an error.
@@ -76,7 +91,7 @@ with tempfile.TemporaryDirectory() as tmp:
     bad = dict(c, final=dict(pair, midi=dict(pair["midi"], sha256="0" * 64)))
     (tmp/"bad.json").write_text(json.dumps(bad), encoding="utf-8")
     rc, v = run(tmp/"bad.json")
-    assert v["rules_stamp"] == "128-142+RG7"
+    assert v["rules_stamp"] == "128-142+RG7+HD1"
     assert rc == 3 and v["verdict"] == "error" and "does not match its recorded sha256" in v["causes"][0]
     (tmp/"none.json").write_text(json.dumps(dict(c, original=dict(pair, source=dict(pair["source"], path="x")))))
     assert run(tmp/"none.json")[1]["causes"] == ["original source missing: x"]
