@@ -13,6 +13,17 @@ stops at 79% of the week. Today a person enters the reading by hand every 10 min
 cannot keep going. The hand-run factory read the figures every 5 minutes from Claude Code's own usage report. This
 feature makes the app take the same reading by itself, record it, and pause with a named reason when a reading fails.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Is the raw text of the usage report kept? → A: No. Only the two figures (or the failure code and reason) are
+  recorded; the report text is discarded, since it may carry account details.
+- Q: Can the person still enter a reading by hand? → A: Yes. A hand reading stays allowed (source "entered"); the
+  newest valid reading of either kind is the one the guard uses.
+- Q: Does a failed reading clear a weekly stop? → A: No. A stop set at 79% of the week stays until a valid reading
+  below 79%, as the MG-3588 guard already rules; a failure never clears it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Readings taken automatically (Priority: P1)
@@ -90,6 +101,9 @@ code and reason), the source and, when a run gives it, the number of songs deliv
   reason, source, and the delivered count when given.
 - **FR-007**: Readings MUST be taken only after a person's action: at Send when the last reading is older than 600
   seconds, and every 5 minutes while a run the person started is going. Never on reopen or at start-up.
+- **FR-009**: Only the figures, or the failure code and reason, MUST be kept; the report text itself MUST NOT be
+  stored or logged.
+- **FR-010**: A reading entered by hand MUST stay allowed; the guard MUST use the newest valid reading of either source.
 - **FR-008**: Tests MUST use a fake Claude Code program that prints planted reports; no real program runs in tests.
 
 ### Key Entities
