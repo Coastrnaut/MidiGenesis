@@ -9,6 +9,16 @@
 #include "midigenesis/mgl/chart.h"
 
 namespace mg::factory {
+namespace detail {
+struct EmbeddedGuide {
+    const char* id;
+    const unsigned char* data;
+    std::size_t size;
+};
+extern const EmbeddedGuide kEmbeddedGuides[];
+extern const std::size_t kEmbeddedGuideCount;
+}  // namespace detail
+
 
 namespace {
 
@@ -157,8 +167,57 @@ const std::vector<PromptSheet>& builtinSheets() {
     return s;
 }
 
+const std::vector<LegacyGuide>& legacyGuides() {
+    static const std::vector<LegacyGuide> g = [] {
+        std::vector<LegacyGuide> out;
+        for (std::size_t i = 0; i < detail::kEmbeddedGuideCount; ++i) {
+            const auto& e = detail::kEmbeddedGuides[i];
+            LegacyGuide x;
+            x.id = e.id;
+            std::string text(reinterpret_cast<const char*>(e.data), e.size);
+            for (char c : text)
+                if (c != '\r') x.text += c;  // a CRLF checkout embeds CR; the fingerprint is over the LF bytes
+            const std::string tag = x.id.substr(std::string_view("factory.guide.").size());
+            x.dialect = tag.rfind("funk", 0) == 0 ? "funk" : "industrial";
+            x.sha256 = hex(x.text);
+            out.push_back(std::move(x));
+        }
+        return out;
+    }();
+    return g;
+}
+
+const std::vector<PromptSheet>& legacyGuideSheets() {
+    static const std::vector<PromptSheet> s = [] {
+        std::vector<PromptSheet> out;
+        for (const auto& g : legacyGuides()) {
+            PromptSheet sheet = makeBuiltin(g.dialect, 1);
+            const std::string tag = g.id.substr(std::string_view("factory.guide.").size());
+            sheet.id = g.dialect + "-guide" + tag.substr(g.dialect.size());
+            sheet.format = g.text;
+            out.push_back(std::move(sheet));
+        }
+        return out;
+    }();
+    return s;
+}
+
+Result<std::vector<PromptSheet>> sheetSet(std::string_view name) {
+    using R = Result<std::vector<PromptSheet>>;
+    if (name == "fresh") return builtinSheets();
+    if (name == "legacy") return legacyGuideSheets();
+    if (name == "all") {
+        auto all = builtinSheets();
+        all.insert(all.end(), legacyGuideSheets().begin(), legacyGuideSheets().end());
+        return all;
+    }
+    return R::fail("factory.sheet_set", "'" + std::string(name) + "' is not a sheet set (fresh, legacy or all)");
+}
+
 Result<PromptSheet> findSheet(std::string_view name) {
     for (const auto& s : builtinSheets())
+        if (s.name() == name) return s;
+    for (const auto& s : legacyGuideSheets())
         if (s.name() == name) return s;
     return Result<PromptSheet>::fail("factory.sheet_schema", "'" + std::string(name) + "' is not a built-in sheet (see factory sheets)");
 }

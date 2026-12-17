@@ -246,6 +246,12 @@ add_test(NAME cli.factory_notes
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_notes"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_notes.cmake")
 set_tests_properties(cli.factory_notes PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_notes: OK" TIMEOUT 300)
+# MG-3664: listen-first picks (specs/3664-*).
+add_test(NAME cli.factory_pick
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pick"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pick.cmake")
+set_tests_properties(cli.factory_pick PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pick: OK" TIMEOUT 300)
 # MG-3667: twists as sheet variants through factory prompt (specs/3667-*).
 add_test(NAME cli.factory_twists
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
