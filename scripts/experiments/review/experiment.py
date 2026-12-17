@@ -388,7 +388,7 @@ def readback(report,root):
                       term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
         for key in ("parts","cost","mutation_cost","gross_added","gross_removed","replaced_lanes","notes_added",
-                    "notes_removed","note_count_changed","category"):
+                    "notes_removed","note_count_changed","category","category_added","category_removed"):
             if key in r:
                 detail[key]=r[key]
     return detail,manifest["baseline"],report.get("fixed_timing")
@@ -814,7 +814,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                     row["useful"]=row["useful"] and row["ten_a"]["pass"]
         for row in rows.values():   # an alias shares its source's edit, so it shares its category
             if row.get("alias"):
-                row["category"]=rows[row["alias"]].get("category","171-none")
+                for key in ("category","category_added","category_removed"):
+                    if key in rows[row["alias"]]:
+                        row[key]=rows[row["alias"]][key]
         ranking,selected=choose(report["decisions"],top)
         if "card" in plan:
             report["card_sha256"]=card.digest(plan["card"])
@@ -845,7 +847,8 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                and digest(folder/"manifest.json")==row["manifest"],"control proof drift")
                         checked[row["key"]]=dict(manifest=row["manifest"],status=row["status"])
                 bucket="verified_controls" if rows[name]["control"] else "verified"
-                report[bucket].append(dict(id=name,category=rows[name]["category"],**checked[row["key"]]))
+                report[bucket].append(dict(id=name,category=rows[name]["category"],category_added=rows[name].get("category_added",0),
+                                           category_removed=rows[name].get("category_removed",0),**checked[row["key"]]))
             except Exception as error:
                 return save("reproof failed: "+str(error)[:300])
         if interruption(deadline):
@@ -863,7 +866,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         report["best_verified_gain"]=ranking[0] if ranking else None
         report["best_comparisons"]=ranking[:top]
         report["finalists"]=[{k:rows[name][k] for k in
-            ("id","category","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
+            ("id","category","category_added","category_removed","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
         report["batches"]={b["id"]:account([r for r in rows.values() if r["batch"]==b["id"]])
                            for b in plan.get("morph_batches",[])}
         # Round 6: the expanded per-note mutations per entry (row "cost") and per batch (summed over scored rows).
