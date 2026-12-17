@@ -10,6 +10,20 @@
 the harness wrote it: "not listened to" until a person records listening, where to listen, the read-back, likeness
 remarks; generated from the record, never hand-edited; a person's listening note is a recorded event.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Which lane is the lead for the highest-note place? → A: the dialect's lead lane by role: CLAV-led funk uses the
+  first of LEAD, HORN, CLAV that plays; industrial uses the first of LEAD, SYNL, GTL that plays; else the place is left
+  out.
+- Q: What does "tracks playing" in a section count? → A: lanes with at least one note starting inside the section.
+- Q: Which date is used? → A: the UTC date (YYYY-MM-DD) of the attempt's post event; listen events use their own date.
+- Q: Where do held-song notes go? → A: only to `--out FILE` or standard output; deliver never writes held notes (it
+  refuses held songs).
+- Q: How are banned words matched? → A: whole words, case-insensitive, in the generated text excluding quoted chart text
+  (titles and section names are the song's own words and are not checked).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every delivered song carries its notes (Priority: P1)
