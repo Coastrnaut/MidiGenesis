@@ -11,6 +11,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_notes.h"
+#include "midigenesis/orchestration/factory_picks.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
 #include "option_table.h"
@@ -37,7 +38,8 @@ int factoryUsage() {
                  "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]\n"
                  "  midigenesis factory record check DIR [--study]\n"
                  "  midigenesis factory record show DIR\n"
-                 "  midigenesis factory notes write|check|show DIR\n";
+                 "  midigenesis factory notes write|check|show DIR\n"
+                 "  midigenesis factory pick RUN [--count N]\n";
     return 2;
 }
 
@@ -361,6 +363,33 @@ int cmdNotes(const std::vector<std::string>& args) {
     return factoryUsage();
 }
 
+// MG-3664: the listen-first picks of a run folder ("0 Play first").
+int cmdPick(const std::vector<std::string>& args) {
+    if (args.size() != 4 && args.size() != 6) return factoryUsage();
+    const std::string run = args[3];
+    if (run.rfind("--", 0) == 0) return factoryUsage();
+    int count = factory::kDefaultPickCount;
+    if (args.size() == 6) {
+        if (args[4] != "--count") return factoryUsage();
+        try {
+            std::size_t used = 0;
+            count = std::stoi(args[5], &used);
+            if (used != args[5].size()) return factoryUsage();
+        } catch (...) {
+            return factoryUsage();
+        }
+    }
+    auto r = factory::pickPlayFirst(run, count);
+    if (!r) return factoryFail(r.error().code.rfind("io.", 0) == 0 ? 3 : 5, r.error().code, r.error().message);
+    const Json& doc = r.value();
+    for (const auto& p : doc["picks"].asArray()) {
+        const int n = p["order"].asInt();
+        std::cout << (n < 10 ? "0" : "") << n << " cell " << p["cell"].asInt() << " dir " << p["dir"].asString() << "\n";
+    }
+    std::cout << "picked " << doc["picked"].asInt() << " of " << doc["candidates"].size() << " delivered\n";
+    return 0;
+}
+
 }  // namespace
 
 int runFactoryCommand(int argc, char** argv) {
@@ -369,6 +398,7 @@ int runFactoryCommand(int argc, char** argv) {
     std::vector<std::string> args(argv, argv + argc);
     if (sub == "record") return cmdRecord(args);
     if (sub == "notes") return cmdNotes(args);
+    if (sub == "pick") return cmdPick(args);
     cli::OptionTable t;
     if (sub == "brief")
         t.valued = {"profile", "seed", "title", "tempo", "metre", "swing", "scale", "family", "front", "grid", "hook", "form",
