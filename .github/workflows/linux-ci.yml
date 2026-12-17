@@ -138,14 +138,16 @@ jobs:
           fi
           test -f build/linux-gcc/build-Release.ninja
           grep -q "MidiGenesis: compiler cache active" "$RUNNER_TEMP/configure.log" || { echo "::error::sccache is not the compiler launcher"; exit 1; }
-      # The build tree records the interpreter path (Python3_EXECUTABLE, /opt/hostedtoolcache/Python/<x.y.z>/x64). The
+      # The build tree records the interpreter path (_Python3_EXECUTABLE, /opt/hostedtoolcache/Python/<x.y.z>/x64). The
       # shards run on other runners whose images may carry a newer patch release (12-16: build 3.15.2, shards 6 and 8
       # 3.15.3, so every Python-driven test there failed with "no such file or directory"). The shards install this
       # exact version, which lands at the same path.
       - name: Record the build tree's Python version
         id: python
         run: |
-          exe=$(sed -n 's/^Python3_EXECUTABLE:[A-Z]*=//p' build/linux-gcc/CMakeCache.txt)
+          # FindPython keeps the interpreter in the internal cache entry _Python3_EXECUTABLE (Python3_EXECUTABLE is a
+          # cache entry only when set on the command line).
+          exe=$(sed -n 's/^_\{0,1\}Python3_EXECUTABLE:[A-Z]*=//p' build/linux-gcc/CMakeCache.txt | head -n 1)
           test -x "$exe" || { echo "::error::Python3_EXECUTABLE '$exe' from the build tree is not executable"; exit 1; }
           echo "version=$("$exe" -c 'import platform; print(platform.python_version())')" | tee -a "$GITHUB_OUTPUT"
       # `-k 0` (Ninja): keep compiling after a failed object so one run lists every Linux compile error; the step
