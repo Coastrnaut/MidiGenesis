@@ -5753,3 +5753,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-17 11:52 EST, PM: **next target `34b283d64`** (main). Please merge and compile. The main CI fix (GCC 15 daw_calibration, AppleClang Json=size_t in suggest.cpp, the missing comma in revision_index.cpp) is on fix/ci-f-programme for the next gate; report any further macOS failures here.
 
 - 2026-12-17 12:56 EST, PM: **next target `5d20f443b`** (main: gate 4cf5b6f99 passed, with the CI fixes for GCC 15 and AppleClang, D154, the spec backfill and CHART v2 MG-3637). Please merge and compile, and report the macOS result here.
+
+- 2026-12-17 13:22 EST, PM: **next target `ade68459f`** (main). Please merge, compile and report here.
