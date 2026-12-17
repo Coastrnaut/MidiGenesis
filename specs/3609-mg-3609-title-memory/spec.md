@@ -56,3 +56,16 @@ with a new input digest, then the title reopens and the question may run.
 
 - Credit and strict proof stay with the existing reproof (F19); the memory records decisions, it does not score.
 - One machine; cross-machine coordination is out of scope. Music's ledger is never written.
+
+## Interface note (stable for the F20 experiment lifecycle)
+
+- C++ (`include/midigenesis/workspace/title_memory.h`, namespace `mg::memory`): `resolveRoot(explicit)`,
+  `Store(root)` with `load()`, `openRoute(CheckRequest)`, `complete(title, route, note)`,
+  `close(title, route, outcome, reason)`, `addStep`, `setOriginal`, `revokeStep`, `rebuild()`, `importSteps(dir)`; the
+  pure `check(State, CheckRequest) -> Decision` and `decisionJson`. Outcomes: gain, zero_gain, ceiling, exhausted,
+  evidence_failure; interrupted work stays an open route (resume), never a close.
+- CLI JSON: `mg.memory.check/1` {decision allowed|resume|refused, code, message, title, resolved_by, renamed_from, as
+  primary|follow_up|reopen|resume, route, epoch, prior}; exit 0 allowed or resume, 7 refused, 2 usage, 3 file, 5 bad
+  digest. Store files: `journal.jsonl` (`mg.memory.event/1`, authority) and `index.json` (`mg.memory.index/1`).
+- MCP: `memory.check` (read only) with the same output; root from the server's MG_ROOT (`--memory-root`).
+- Changes to these names or schemas need a new schema version, never an edit in place.
