@@ -132,6 +132,8 @@ byte for byte for the same inputs (MG-3634 parity).
 - E1 cannot be measured (lead interval entropy unknown on O or the witness): E1 is `unknown`, so the witness is not
   guard-passing.
 - Witness ids repeat or witness count exceeds the limit (32): refused.
+- No weighted term is known on the current chart: CHART and needed points are `unknown` (FR-015).
+- A verdict file matches no witness, or two match the same witness: refused (FR-016).
 - O, current or a witness is not a readable chart of the named dialect: refused with the chart analysis error code.
 - A verdict produced with report-only switches: the report judges the guards by the recorded lanes and codes, not by
   the verdict's blocking flags, so every current guard still counts.
@@ -178,6 +180,13 @@ byte for byte for the same inputs (MG-3634 parity).
 - **FR-013**: Refusals MUST be named: missing weights or dialect, an unreadable chart, more than 32 witnesses, a repeated
   witness id, an unmatched or unreadable verdict, a holdout path (command).
 - **FR-014**: The same inputs MUST give the same report byte for byte; dev fixtures pin its SHA-256.
+- **FR-015**: When the current chart has no known weighted term, its CHART, `needed_points`, every term's points and
+  alone-needed values MUST be `unknown`; a witness whose CHART is unknown MUST NOT be the best witness, and its unknown
+  terms never count as best values.
+- **FR-016**: The command MUST refuse (usage error) a verdict file that matches no witness, two verdict files that match
+  the same witness, and a verdict file over 3 MiB or not a JSON object.
+- **FR-017**: Limits: each chart text at most 262,144 bytes (as chart analyze), at most 32 witnesses, witness ids 1 to
+  80 characters. The report's `lead_lane` is the given lane code, or `auto` when none was given.
 
 ### Key Entities
 

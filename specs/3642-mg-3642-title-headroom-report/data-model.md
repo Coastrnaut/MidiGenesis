@@ -1,7 +1,7 @@
 # Data model: MG-3642
 
 - **Inputs**: `original` (MG Chart text), `current` (MG Chart text), `dialect` (industrial|funk), `weights` (profile name),
-  `lead_lane` (optional lane code), `witnesses` (0..32 of {`id` 1-80 chars unique, `source` MG Chart text, `verdict`
+  `lead_lane` (optional lane code; reported as the code or `auto`), `witnesses` (0..32 of {`id` 1-80 chars unique, `source` MG Chart text, `verdict`
   optional object `mg.accept.verdict/1`}).
 - **Guard result**: `guard` (RG7|HD1|pcset30|bass_line|legato|held_ratio|E1), `status` (pass|fail|unknown), `lanes`
   (array, fail only), `reason` (unknown only: no_verdict | verdict_error | verdict_unbound | verdict_mismatch |
