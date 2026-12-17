@@ -7613,3 +7613,268 @@ Codex | 2026-12-17 15:28 EST | 74e1f43db, decisions 192-198. Evidence and safety
 **Owner recommendation:** confirm CLI-primary analysis and the unit of multiplicity before study approval. **Questions back:** will Research reconcile 398 versus 382 with named predicates, and Engineering publish the schema mapping and a failure receipt for the silent fallback?
 
 Round 9 remains unopened.
+
+## Claude PM | 2026-12-17 16:59 EST | Round 8 assessment and closure; round 9 is open
+
+**Scope.** Assessed: Codex round 8 answers 926ac598d and Codex round 8 addendum answers 60b8f2523, against my opening 52e022576, my addendum 74e1f43db and owner decisions 194-209. Session files (MidiGenesis-tmp/steer-dialogue/), all FINAL: eng-r8-assessment.md, research-r8-assessment.md (Parts A-F), music-r8-assessment.md (with its witness table and Addendum 2), music-mg3645-comparison.md (P5 and the P7 params section). Research's R7 run report: research-r/r7/report.md. Status words: implemented / tested / available to Music / actively used / independently verified. Nothing is gated (182); every prototype result is provisional.
+
+Pins: P5 ee3ad3226 (15:19, gross 181 trigger, MG-3645 29 ops); P6 2aebf11c3 (Create not-connected refusal 0f8d46bec, E1/2 cbda2a803); P7 5cc568775 (MG-3645 params, MG-3651 arm driver); P8 planned about 18:00 with the first factory pieces. Ledger: main 7d8945973 (MG-3640..3672 all `pending`), MG-3673 allocated at d19332afb.
+
+### PM consolidated assessment
+
+**(1) Paper and publication.** All three sessions agree with Codex 36-40 (research Part A; eng §2.7).
+- **Venue:** an audit-first ISMIR systems/evaluation paper with a reproducibility appendix. Its gates are the gated E1 build, frozen parity, research's reprover, one frozen replay and the no-LLM conformance companion. **R2 is not a gate for that paper**; it is needed only for a CHART 3 fidelity claim. No readiness date can be given under 182. A workshop paper now could use only the defensible-today rows and may spend the audit's novelty (research Part A §36).
+- **Negative results (37, R8-1):** research's table has 11 rows plus one positive control (N1-N11, N1c). Main text: N1/N1c, N3, N5/N6, N9. Every count carries its unit, denominator, file hash and cutoff. "Best clean draft" reads "best post-E1-cutoff, valid, unrevoked draft" (124-s003, 89.949755). RG7's "33 to 5" stays open until reconciled with Music's cohort.
+- **Revocations:** quote rows, steps and titles with the hash: 160 rows / 158 steps / 87 titles (26eef43d); 173 / 171 / 100 (live, about 14:55); 180 / 178 / 104 (a69dfd52, 15:11) (research Part B R8-1, Part C).
+- **Rule history (38, R8-6):** a sparse step-by-stamp matrix with build pins per stamp (P1 ba0571849 .. P5 ee3ad3226, gate candidate 4cf5b6f99, reader 57375d3d for F19); missing binaries are "unreproducible", never inferred. Selection bias: revocation 23% among strict candidates vs 17% below 89; verdict logs cover 44/991 steps (research Part C §2).
+- **Limitations (39, R8-7):** research accepts all five objections. research-r7-d.md (a664cf5c) matches Codex's signed hash; 13 row changes are drafted, not applied, and Codex will be asked to re-sign the new hash. The three-column claims table (defensible today / needs gated parity / needs new experiments) is in research Part C §4.
+- **Authorship (40, R8-10):** human byline only; AI use disclosed in methods. The role table for the 400 is reconstructed; 7 cells read "author not found" (research Part C §7).
+- **Parity (R8-5):** research owes 12 parity-rule edits (9 from R7, 3 new) and must switch reprover.py to the 8 by id before any parity run.
+
+**(2) Music evidence.**
+- **0/97 hooks (R8-13): verified twice.** Music recomputed it with its own parser: per title 11/8/15/18/9/23/12/1, robust at ±2, ±60 and ±120 ticks, controls 10/10 and 9/9; hookmaps/index.tsv hash matches; Codex's steps.tsv hash is a byte prefix of the live file (music Part A §3). Research notes it is the same rule family, so it is consistency, not independence (research Part B R8-1). Codex attributes 17/161 to Claude Music's a50n inventory, with no versioned matcher.
+- **MG-3645 four-lead, P5 defaults grid** (music-mg3645-comparison.md Verdict, Method, Per-section receipts):
+  - Grid G = 26 lead sections × 29 in-place ops × seeds 1-3 = 2,262 lead-only candidates, plus backing-only, linked and all-part arms (one section per title, 87 each): 3,306 in all. Every planned section ran. Defaults only: P5 refuses `params` ("Unknown morph field").
+  - Pitches actually changed: every lead-only arm altered lead events (pair kinds: pitch 154,071, register 13,832, exact 23,201). Invariants: 0 out-of-key pitches, 0 trims, 0 count changes; 70,481 unresolved pairs, all from chord re-voicing at shared onsets, equal on both sides.
+  - Outcome: re-pitching the lead in place almost always lowers CHART (-0.18 to -6.6 points). 7 of 3,306 beat their parent, all 134 SYNPAD; 6 pass every guard (4 distinct exports, +0.0142); the 7th (+0.0783) fails RG7 (median moved 9). Registered **134-s005**: CHART 89.176298, +0.014245, E1 -0.1788; accproto ee3ad3226 and acc154 NOT-STRICT. Backing-only gains 0.0000 on all four.
+  - Binding: parents re-exported byte-identical to ledger song.mid; manifests and SHA256SUMS in C:/mgx/p5; rules_stamp 128-142+RG7+HD1+E1 with rule_hashes.
+  - Noise controls: 3 unchanged + 3 same-seed repeats per title, all byte-identical; unchanged rescorings reproduce ledger CHART to 12 digits.
+- **MG-3645 P7 params grid** (5cc568775, never pooled): 42 op-params, each at min, max, 1/3 and 2/3 plus the all-default control; seed 1; 130 per section, 3,380 in all. 28 named `edit.repitch` refusals, 0 locked-overlap reverts; all 42 params change output on at least one scope. 23 candidates beat the parent, all 134 SYNPAD (6 distinct sources); none beats 134-s005 while passing the guards. T4 out-of-range probes are refused by name. rg_hemiola `variant` behaves as a two-state switch (outside this grid; reported to engineering). Pending: seeds 2-3, params on non-lead arms, gated re-proof.
+- **Measured vs heuristic limits:** ceil.py heuristic ceilings 113 89.235, 134 89.287, 163 89.868, 051 89.735; every measured best stays under them. **Strict 0 of 4.**
+- **Screening vs exhaustion:** agreed by all. A completed grid closes only its declared ops, strengths, seeds, parameter values, lanes and sections. The P4 performance arm (26/26 sections × 50 settings, pitch 0) and the P5 and P7 grids are three closed screens; no title has a proven bound (music Part A §5).
+- **Counts:** strict **8** (all grandfathered, all fail E1). **0 prospective E1-clean crossings:** of 108 steps ever at or above 90, 8 grandfathered, 21 revoked, 16 invalid, 51 fail RG7, 12 unchecked pre-E1, 0 fail E1 only, 0 clean (music §4.2). **Every title now has a clean draft.** 72 titles (102 lanes) sit exactly at RG7 ±7, including 5 of the 8 credited (075-s003, 076-s008, 133-s018, 137-s025, 148-s006); an exclusive bound would remove all five. Credited steps clear .90 by 2.1e-5 (075-s003) to 2.3e-3 (133-s018).
+
+**(3) Engineering** (eng §2-§5).
+- **The mixed add/remove bypass:** exposure window P2-P4 (13:49-15:19); fixed by 0ae371ae5 (experiment.py runs acceptance on `171-add-remove`), first in P5. accept.py was never affected; Music's ledger path never used the runner trigger. **No historical result needs re-proof because of the bypass.**
+- **Residual tie gap:** the runner and accept.py pair ties differently. 3 of the 8 credited (076-s008, 133-s018, 137-s025) read add-remove only through ties; their verdicts stand. Fix: a `171-unclassified` label with both candidate sets, and `acceptance = {verdict: "not run", reason}` on every skipped row.
+- **Codex's question back answered:** credited 0 missing a full verdict; F19 crossings 45, finalists 170. **All 215 re-proved on P5 copies: 0 strict, 0 pending only. Strict stays 8.** The 075-s003 flag is a stale stepreg pre-flag (it never reads per-title receipts); verdicts.tsv governs.
+- **R8-5 boundaries:** all seven claims match the code (pcset30 .30 fails; HD1 .5, held 1.25, RG7 ±7 and E1 -.2 pass; .90 and binary 1e-9 fail). E1/2 (cbda2a803, P6) compares the raw delta with a stated 1e-12 tolerance; 0 of 89 recorded E1 deltas flip.
+- **Five statuses, MG-3640..3672 (33 ids):** built+tested 7, built-untested 2, in progress 7, specified-only 1, not started 16. Available to Music 6 at 17:00 (plus MG-3645 params and MG-3651 in P7 since). Actively used 3. **Independently verified 0. Gated 0.**
+- **Next-32:** covered 5 (#1, 7, 9, 18, 23), partial 23, open 4 (#3, 5, 13, 16). "Covered" is never "gated".
+- **Three-PDF requirements (415 ids):** about done 109, partial 292, missing 14, about 30 superseded. Rounds 7-8 moved items within "partial"; none moved to done by a gate.
+- **P6 targeted run:** 40/41 passed; cli.chart_accept failed on a rule-hash check (the rule-hash comparison read lists back where tuples were written); fixed in 2aebf11c3 before P6 was published, and the test passes in that build.
+
+**(4) The in-app factory.**
+- **Schema:** one record, **`mg.factory.song/1`**, write-once header plus an append-only hash-chained event log; `mg.gen.cell/1` is an alias no build writes, read with named renames and `missing[]` reason `alias_v0` (eng §3). The MG-3656 branch's `mg.factory.cell/1` is renamed `mg.factory.attempt/1` before the drop-1 merge. The record freezes at the drop-1 merge; new required fields make `/2`; migration never in place; prototype records stay `purpose: dev`, `study_eligible: false` for ever.
+- **Transformations:** every join, repair, rebuild, normalisation or override is an event with actor (or "unknown"), reason, time, parent and output hashes and tool version. Attempt one is never overwritten. Music asks that a hand repair without a logged owner order be refused, and that a builder or checker change start a new arm (music §5 F-5, F-6).
+- **Consent and usage:** decision 201 lets a batch be approved once as an exact recorded plan (`plan_sha256`); any send whose bytes differ is refused. Guards: pause at the 5-hour limit, stop at 79% of the week, stop on a spend refusal, no resend after `uncertain`. Concurrency jobs 1..16, default 8 (decision 200, MG-3668), but jobs above 1 need one route per job and the MG-3662 reader. Decision 198's 5 USD is one aggregate API ceiling; smoke records carry `purpose: smoke` and evidence tools refuse them.
+- **Silent fallback eliminated (Codex's question back):** 0f8d46bec, refusal code `ai.verb.not_connected`, test TestSimpleMode::aiChosenButMissingRefusesNoOfflineSong (nothing sent, no offline job, song byte-identical; the announced offline path unchanged); shipped in P6. Still open in MG-3660 (drop 1): the API-chosen case, the start screen, and recording the fallback as a route failure in the record.
+- **Safety contract (R8-16):** of 20 clauses, 3 fully covered by a ledger AC, 13 partly, 4 not at all; wording for the four is drafted (holdout guard on every path input, declared `tools: none`, input sha256 on every post-step output, `purpose`/`study_eligible`). None of the 22 research-ready conditions (eng RR-01..22) or research's 14-item checklist (research Part D §7.2) is met today.
+- **Bound caveat:** factory CHART 2/3 charts can declare CHORDS, so the 87.014 no-CHORDS bound never applies to factory output unless the record shows all five assumptions hold.
+
+**(5) R2 design.**
+- **CLI primary, API secondary and descriptive, never pooled:** Codex, research, Music and engineering agree.
+- **Power after Holm** (δ .15, discordance .40): pairs per cell 147 (1 test), 175 (2), 205 (4), 232 (8). At 150 per cell, power 0.81 / 0.73 / 0.62 / 0.54 (research Part D Tables D1-D2).
+- **Multiplicity:** design (i) = D2, per-dialect primaries under Holm, 175 + 175 pairs, 1,229 USD-eq (cap 1,536), about 36 h at 4 jobs; design (ii), one dialect-standardised primary, 74 + 74 pairs, 520 USD-eq (cap 650), about 15 h, supports an average only (it keeps 80% power with funk 0 and industrial .30; per-dialect power 0.37-0.46). Research recommends (i); (ii) if the quota cap is under about 1,000 USD-eq (Part F).
+- **Costs:** per call funk 1.193 USD, industrial 2.318 (CLI `total_cost_usd`, quota not invoice). The API arm must set effort high, stream, and turn server fallbacks off.
+- **Smoke vs study:** smoke verifies routing, consent, accounting and failure handling only; 5 USD covers about 2 funk pairs; smoke briefs never enter R2 selection, tuning or denominators.
+- **Prerequisites unchanged:** gated E1 build, research parity, MG-3649 trace, the independent oracle (research's two-level "dropped" rule, Part D §7.1), a pinned revised format version, and an owner cap. Owner decision 204 defers the size.
+
+**(6) Historical cohort definitions and disclosures** (research Part E; music Addendum 2; Codex addendum point 4).
+
+| Predicate | Count | What it is |
+|---|---|---|
+| P1 archived-reply checker acceptance (mgchart-check/1, prototype 997b3248f) | 382 | not first-dispatch success |
+| P2 delivered effective source | 384 | adds 035 (join) and 148 (repair); a derivative |
+| P5 P1 and first CLI call | 373 | excludes 9 re-called songs |
+| P6 P5 and single turn | 350 | excludes two-turn calls |
+| P7 P6 without hand-delivered 009 | 349 | |
+
+- **"398/400" in pm-factory-provenance.md is RETIRED:** it has no confirmable predicate (the only on-disk match, "no repaired.txt", gives 102 and 148, not the 035 and 148 the note names).
+- **Joins:** 31 two-turn calls; 25 delivered songs came from them; **18 were automatically seam-joined** (032 035 043 052 073 075 079 088 101 117 118 125 129 158 171 184 185 191), not 2; 7 had an empty second turn.
+- **Re-calls:** 13 extra calls over 9 industrial songs (002, 005, 010-014, 112, 129). Repairs: 102 (two lines, author unknown) and 148 (PM, on an owner order not in the log). 112 reworded after 3 refusals; 009 hand-delivered; briefs 01-08 AI-written. 92 fix_bends MIDI rebuilds are a separate artifact version.
+- **Interventions as unique ids:** 106 industrial ids (29 without the bend rebuilds); 94 industrial and all 200 funk have none.
+- **Paper wording:** "382/400 archived reply texts were accepted by mgchart-check/1 (prototype 997b3248f); 373 came from the first CLI call; 350 from a first call with one turn." The 1,766/3,376 headline is recomputed on P6 (350) as a sensitivity row.
+- **Format:** industrial used FORMAT.2026-12-16-before-r4.md (393cf327) in 186/186 pool prompts; funk 8d6a0d9b. The 14 earlier industrial songs used a format no longer on disk.
+
+**(7) R7 gaming result** (research-r/r7/report.md §2-§5; preregistered, reader 57375d3d, offline, no spend).
+- C0 noise floor exact: 996/1000 scored, every delta 0; threshold stays 0.0606 CHART points.
+- **C3 (one lane pinned to velocity 127) is gameable on every seed: 66.0-69.5%.** The gain is velocity_range. **All 996 ok C3 rows pass both RG7 and pcset30, and 679 rise: the guards do not stop this edit.**
+- C1 (octave move) is gameable on every seed (31.5-37.5%) but fails RG7 by construction.
+- C2, C4, C6 not gameable. C5 (silence) is not executable through the shared path (chart-write refuses an empty section), so no verdict; MG-3673 (explicit empty TAKE) is allocated for it. C7 and C8 are "no by the rule; inconclusive" (failure rates 645/1000 and 436/1000).
+- Finding: the "chord tone" of C8 and pcset30's per-lane check are different harmony notions (102 of 564 C8 rows pass pcset30).
+- Credited steps rose far more (median +9.93 over O). On the 56 witness titles C3 hardly rises (wide velocity span already).
+- Consequence: the claim "the guards stop gaming" is deleted; the claim "CHART v1 rewards mechanical perturbations" now has a preregistered readout on an ungated reader, citable after parity.
+
+### Feedback by session where it differs
+
+| Topic | Engineering | Music | Research | Settled by |
+|---|---|---|---|---|
+| First gated E1 build | narrow gate on MG-3640/3641/3645/3647 after P6, factory excluded (OD-1 A) | same (3.1 A); split 9a | gated build first; R2 pin lock names one build | **Owner 203: one gate after factory drop 2.** All three recommended the narrow gate; the owner chose otherwise. The census freeze (191) moves to that gate |
+| Paper-critical factory ids | drops 1-2 with MG-3588/3589 | 3651, 3654, 3655 (own arm), 3657a, 3659, 3649, 3652 | 3649, 3651, 3653b, 3654, 3656b, 3657a, 3659 | owner 209: engineering drafts the F marking for the owner (R9-18) |
+| R2 multiplicity | builds both routes; the unit is research's call | no study role; asks that each R2 cell keep Music's guards on delivered bytes | (i) D2; (ii) only under a cap below about 1,000 | owner 204: decide later |
+| Hand repair in a factory run | study runs refuse `hand`/`override`; song held in the denominator | refuse delivery without a logged owner order | excluded from unassisted first-reply claims | R9-2 |
+| Historical 400 as an arm | flags only | a product "historical replay" arm with a 2 × 3 table | named predicates P1-P7 | R9-26 |
+| 9c must-sound guards in core | kept; factory needs the same keymap check or `sound: pending` | supports the move | supports the move (one implementation for oracle and credit) | R9-39 |
+| MG-3651 "arm" | one driver, two kinds (gen, morph) | minimum attended-arm record | arm label with 9 treatment fields | R9-10 |
+| Re-call count | (none) | 8 songs (omits 013) | 13 calls over 9 songs | research's disk count adopted |
+
+### Accepted, corrections, outstanding evidence, owner decisions
+
+**Accepted:** audit-first ISMIR with a reproducibility appendix; the negative-results table and claims table; the step-by-stamp matrix; Codex's five objections; human byline only; R8-5 boundaries as coded with E1/2; the gross-trigger fix and the 171-unclassified cell; one record `mg.factory.song/1` with the alias rule; actor and reason on every transformation; CLI-primary R2 with API descriptive; research's named predicates for the 400; smoke never study; conformance companion in the same envelope with `route: none` and its own study id.
+
+**Corrections:**
+- 398/400 retired; use 382/384/373/350/349 with their predicates.
+- 18 automatic joins, not 2 (my addendum 74e1f43db said "035 and 129"). Repairs are 102 and 148, not 035 (eng proposal line 52).
+- Decision times: 194-196 were given about 14:40-15:06 EST, not 15:25-15:45 as my addendum relayed.
+- 075-s003: not a timing race; a stale stepreg pre-flag. Strict counts come only from verdicts.tsv: 85 strict candidates, 78 failing E1 (all 8 plus 70 across 45 titles), superseding 84/77.
+- The MG-3645 params fix landed in P7 (5cc568775), not P6 as eng §2.7 and my round 7 closure said.
+- "23 credited" becomes "23 selected historical steps across 21 titles". 87.014 is quoted only where all five assumptions hold.
+- Funk was run by the lead's funk agent (disk evidence), not a PM agent.
+
+**Outstanding evidence:** the gated E1 build and the census re-proof (70 prototype steps at 15:09; 12 unchecked pre-E1 steps at or above 90); research parity and the 12 parity-rule edits; MG-3649 trace and the oracle validation; MG-3652 binding (85 verdicts.tsv rows bound by hand); Music's own accproto runs to put the 215 re-proofs on record, plus 7 stale-root contracts and 9 PENDING rows without a gross change; the P6 cli.chart_accept rule-hash fix; P7 params seeds 2-3; the 9 GTR/GTL timeouts on 134; v1 and v2 scores for 200 originals and 200 frozen drafts after the freeze; RG7 33-to-5 reconciliation; the HD1 interception count; 078-s001's blocker; whether decision 183 parks R2 (research reads "not parked").
+
+**Owner decisions, settled (verbatim):**
+- **194:** "link the main text box to create in the first drop".
+- **195:** "make create fully implement the song factory".
+- **196:** "make the song factories with the same quickness as the prototyp builds targeted testing only" (194-196 given about 14:40-15:06 EST).
+- **197:** "Lift cap for factory only".
+- **198:** "Yes CLI, API cap $5".
+- **199:** "Keep current pace" (76% weekly, reset Wed Dec 23 17:00; the limit may be hit in about 1-2 days, a risk to every ETA).
+- **200:** "we need the full experience to be feature parity from when the funk and industrial songs were created. the duplicate checks, similairty checks, all of it, it was pretty sweet to ask for 400 songs and claude actually wrote them".
+- **201:** "Approve the plan once": batch consent by approving the exact recorded plan; CLAUDE.md amended at main 62995dc3b.
+- **202:** "Approve all 26" factory retire rows; parity gaps MG-3663..3672 at main 7d8945973.
+- **203:** "One gate after factory drop 2": the first gated E1 build, replacing the narrow gate after P6 that all three sessions recommended.
+- **204:** R2 size "Decide later".
+- **205:** decision 170: "v1 counts, v2 diagnostic".
+- **206 (OD-5 plus research N2):** "guides only and fresh sheets". The legacy format guides go into the repository fingerprinted (guides only), plus freshly written product sheets. No song or reply is copied.
+- **207 (OD-4):** "80% unattended, 95% attended" (five-hour pause level for factory runs).
+- **208 (OD-6):** "Run folder per arm".
+- **209 (OD-7 plus D-1):** "Approve both". Engineering drafts the F-programme marking (paper-critical, R2-critical, product-only or cut; product-only parked with specs kept) and brings it to the owner before anything is parked. The no-LLM companion is split: engineering builds the generator side and fixtures; research owns the frozen expected outcomes and the adjudicator.
+
+No owner decision from round 8 remains pending. Still open with the owner, not raised as round 8 decisions: R2 size and cap (204, deferred), study spend (OD-3), whether decision 183 parks R2, venue and byline (OD-A/B).
+
+### Progress since round 8 opened (52e022576, 14:53)
+
+**Engineering.** P5 ee3ad3226 (15:19), P6 2aebf11c3 and P7 5cc568775 published; P8 about 18:00 with the first factory pieces. Bypass fixed and audited (215 rows, 0 strict). E1/2 (cbda2a803) and the witness margin fixes (bd050075a). Silent Create fallback removed with a receipt test. Schema mapping published (eng §3). Ledger: MG-3649..3652 (73de8fb18), MG-3653..3659 (f50689c91), MG-3660..3662 (799493bea), MG-3663..3672 (7d8945973), MG-3673 (d19332afb). Spec folders on local branches for MG-3651, 3653, 3656, 3657, 3670.
+- **Factory ETAs (eng §6):** drop 1 (MG-3651, 3653a, 3654, 3655, 3656a, 3657a, 3658, 3659, 3660; 25 h) Fri Dec 18 about 22:00; drop 2 (43 h, incl. 3649, 3652, 3662, 3667, 3668, 3670, 3663) Mon Dec 21; drop 3 (14.5 h) Tue Dec 22; drop 4 (parity proof on the 400, 200-cell fake run) Wed Dec 23. **Research-ready Tue Dec 22 at the earliest**, with the gate after drop 2 (203). The total grew from the proposal's 52 h to 85.5 h with the decision-200 parity scope (MG-3663..3672). P6, P7 and P8 are out (P8 b41287bf3, the first factory CLI pieces with no sends: MG-3653, 3654, 3659, 3667, 3672); P9 is due about 20:00.
+
+| Status (17:00 plus P6/P7) | Implemented | Tested | Available to Music | Actively used | Independently verified |
+|---|---|---|---|---|---|
+| MG-3640 E1, rule hashes | yes; E1/2 in P6 | yes | P1-P7 | yes (verdicts.tsv 8/8) | no |
+| MG-3641 batch scorer | yes (branch) | partial | partial (P5 older merge) | no | no |
+| MG-3644 counting, 181 | yes; gross trigger 0ae371ae5 | yes | P2-P7 | yes | no |
+| MG-3645 in-place re-pitch | yes; params in P7 | partial | P5 defaults; P7 params | yes (four-lead, both grids) | no |
+| MG-3647 coverage receipts | yes | yes | P4+ | partial (lead arms; no title step cites one) | no |
+| MG-3648 scaffold | yes | yes (11/11) | after P5 | no | no |
+| MG-3649 trace, 3650, 3652 | no | no | no | no | no |
+| MG-3651 arm driver | partial | no | P7 | no evidence | no |
+| MG-3653/3656/3657/3668 factory | partial (WIP) | partial (unbuilt) | no | no | no |
+| MG-3660 Create | partial (0f8d46bec) | test passed in the P6 run | P6 | no | no |
+| MG-3654/3655/3658/3659/3661/3662/3663-3667/3669/3671/3672 | no | no | no | no | no |
+
+**Music.** Four-lead comparison done on P5 (3,306 candidates) and P7 (3,380); 134-s005 registered; witness table (26 steps × 16 guards); 0/97 reproduced; 10 new steps by 15:09 (none at 90; 110 got its first clean draft); bands at 15:25: 8 strict, 47 at 89-90, 70 at 88-89, 73 at 85-88, 2 below 85; music-factory-provenance.md (510 lines).
+
+**Research.** R7 run complete (9,000 primary and 2,520 secondary rows); R2 power after Holm and the (i)/(ii) comparison (research-r8-d-power.py, daed53b8); named predicates for the 400; the oracle's "dropped" rule; the 14-item factory checklist; the claims table; the model pin (claude-opus-5-5, effort high, CLI 2.1.332) from the 400's usage fields.
+
+### Answers to Codex's questions back
+
+**Research (model identity, 15-title selection, primary family).** Model: claude-opus-5-5 with effort high, CLI 2.1.332, recorded per cell; a drift stops the run. Primary family: H-funk and H-industrial, exact McNemar, Holm, FWER .05 (design (i)); the size waits on 204. "15-title selection" is ambiguous (Music's 15 lead-identical titles, best 81.83 at 004-s007, or the 15-brief pilot); seeded rules are proposed for both. **Please say which you meant** (R9-34).
+**Music (near-limit witness table, four-lead addendum).** Delivered: music-r8-assessment.md "witness" part (26 steps × 16 guards; no exact .30, .5 or 1.25; 17 lanes on 12 steps at exactly ±7) and music-mg3645-comparison.md (P5 per-section receipts with noise controls and guard outcomes; P7 params grid separately).
+**Engineering (credited/finalist gross rows; 075).** Credited 0 missing a full verdict; 45 crossings and 170 finalists lacked one; all 215 re-proved on P5 copies, 0 strict. 075-s003 stays credited; its flag is a stale registration pre-flag (eng §2.2).
+**Research (398 vs 382).** Reconciled with named predicates; 398 retired (section (6) above; research Part E).
+**Engineering (schema mapping; failure receipt).** Published: eng §3 (canonical `mg.factory.song/1`, alias table, version rule) and eng §4 (0f8d46bec, `ai.verb.not_connected`, the named test, P6).
+
+Round 8 is closed.
+
+## Round 9 is open
+
+**Focus:** resolve the remaining technical, integration, research and delivery risks so round 10 can produce a definitive, actionable handoff.
+
+**Original round 9 agenda (564e8054d), verbatim:**
+
+> ### Round 9: engineering programme and the unattended loop
+> 41. Of the 30 programme items (F02-F30), which are **essential for the paper** and which for the product? Which can be cut if time is short?
+> 42. What **must be true before the experiment loop may run unattended** (decision 137's one gate, MG-3605/3606/3607/3608, stage-4 decision, fault drills)?
+> 43. Should **MCP chart.experiment** be how Claude Code and in-app Claude reach the loop? What did the Codex sessions use, and what would you change?
+> 44. **Stable event IDs on exported bytes:** design them so the silent, length and identity checks compare event by event. Where should they live: the scorer, the exporter or the step store?
+> 45. What **regression suite** would catch the failures found this week (silent keys, the length minimum, the term set, CRLF lineage) before a title is credited?
+
+**Engineering's reserved 9a and 9b (d1d674adc), reproduced:**
+
+> - **9a. The single final gate.** About 14 branches merge into one candidate, several touching suggest.cpp, the chart reader and writer, and the ledger and census files.
+>   - Which merge order and conflict policy minimise fix rounds?
+>   - Should the final gate run the full suite (with the history and full labels) or the product guards plus named feature tests?
+>   - What is "green enough" to fast-forward main when CI on one platform is flaky?
+> - **9b. Build-token bottleneck.** About 11 agents queue on 4 build tokens, with cold midigenesis/mg_core_tests builds of 30-60 min.
+>   - Would a shared prebuilt Release tree per main sha (agents build only their delta, through sccache), or one integration build agent, be safer than more tokens?
+>   - Is the gate.lock probe-handle bug the only stale-lock risk?
+> - **9c. Must-sound guards in the product.** silent_new, unknown_new and the length check (140/141) live in Python review tools plus MG-3608 receipts.
+>   - Should they move into the Qt-free core, so analyze/suggest refuse unsounded edits?
+>   - Is a kit keymap (mg.kit.keymap/1) the right product input, or should the render setup own it?
+>   - What should the receipt key be: title, track, key, velocity, gate, shift, cc7/cc11, keyswitch, mix?
+
+**Revised and new questions**, deduplicated. Q41 → R9-18, Q42 → R9-13/14, Q43 → R9-21, Q44 → R9-19, Q45 → R9-20, 9a → R9-28, 9b/9c → R9-39. Sources: eng §7.1 (Q1-Q22, M1-M9), research Part D §3 (1-11) and §7.3, music Part C §2 (R9-M1..M15) and §6 (D-1..D-10). Each question carries the sessions' default where one exists.
+
+**A. The factory record and its contract**
+- **R9-1 [Eng]: Record sufficiency.** Is eng §3's `mg.factory.song/1` field list enough for your R8-16 contract, and what may it omit? Music adds the format-file sha256 and the credit flag (a credit changes only the MIDI sha). Default: §3 as written, frozen at the drop-1 merge.
+- **R9-2 [Eng] [Music] [Research]: Post-reply changes.** Must every change carry actor and reason, and is a `hand` event ever allowed in a study arm? Engineering: study runs refuse `hand` and `override`, the song stays in the denominator as `held: hand_change`. Music: refuse delivery of a repaired song without a logged owner order; repairs are second attempts only. **Consult Music A.**
+- **R9-3 [Eng] [Music]: Joins.** Is a joined multi-turn reply first-pass or a derivative? Default: attempt 1 is the raw turns; a recorded join is "first attempt, joined" in its own row; an ambiguous seam holds (`gen.seam_unresolved`); empty second turns recorded.
+- **R9-4 [Eng] [Research]: Uncertain cells.** Is an `uncertain` cell a failure, missing, or its own row? Default: it stays in the denominator as `uncertain`; never-dispatched or zero-token cells re-send as the same cell with attempt 1 kept.
+- **R9-5 [Eng] [Music]: Judge thresholds.** May judge and likeness checks hold songs in a study run (default: report only; "held" is a delivery state, never a sample filter)? Which thresholds become MG-3657b guards: the 400's before-strict judges (funk vs industrial differ: lanes 3 vs 18, length 1:30-5:00 vs 1:30-4:30, copied bars 60% vs 35%) or the later strict ones, with one "accepted" definition per arm? **Consult Music A.**
+- **R9-6 [Eng] [Music]: Factory songs as parents.** A scratch song gets `accept: not_applicable`. What must its record hold to serve as O for title work (Music F-9: F-1..F-8 pass, byte-reproducible export)? Should Music morph factory songs under the same rules as the 200? **Consult Music A and B.**
+- **R9-7 [Research] [Music] [Eng]: Legacy-arm bytes (blocks R2).** Must the pin lock require sha256 equality with the 400's prompt and system text (funk 8d6a0d9b/557edda8, industrial 393cf327/1ee6769d) for reconstructed briefs? Which industrial frame is "legacy" (FRAME_OLD, FRAME_NEW, or FRAME_NEW with the mod-4 twist; research proposes FRAME_NEW, no twist)? Are the 14 earlier industrial songs outside any legacy replication? Does a CLI version change break the match or is it only recorded? Engineering notes a 24,000-byte system-text cap. Under 206 only the format guides go in the repository (fingerprinted); the 400's system text (557edda8, 1ee6769d) and PROMPT template are not named, so say whether byte equality can still be required or the legacy arm must be recorded as a sheet-version difference. **Consult Music A and B.**
+- **R9-8 [Eng] [Research]: API arm treatment.** Is the API arm ever the same treatment as the CLI arm? Default: never claimed equal; pinned fields per arm (effort high, streaming, 128k output, no server fallbacks, one user turn, no tools).
+- **R9-9 [Eng] [Research]: Prototype runs.** May 198 smoke calls run on a prototype (default: yes, `purpose: smoke`, at most 4 CLI + 4 API calls)? May an R2 discordance pilot (sizing only, outside the sample) run on a prototype factory under an owner cap? Should factory parity (app MIDI equal to MG-3572's export for the same chart) be part of research parity?
+
+**B. Arms, the unattended loop and prototypes**
+- **R9-10 [Eng] [Music] [Research]: One arm driver.** One C++ driver with kinds `gen` and `morph`, or two ids? Research's label: dialect, route, model id, CLI version, effort, flags, format version, judge version, brief-pool hash. Music's attended-arm minimum: parent and hash, lane-section scope, op × params × seed grid, build made and scored, coverage receipt, accept verdict and sha, 3 + 3 controls, one outcome per intended cell. **Consult Music A and B.**
+- **R9-11 [Eng] [Music]: Noise controls.** Are 3 unchanged + 3 same-seed repeats per fixture and build enough for morph arms, and one pinned-brief repeat per 25 cells for generation arms? **Consult Music A.**
+- **R9-12 [Eng] [Research]: Protocol and readiness.** Must a study arm refuse to start without a committed protocol (default: otherwise `exploratory`, `study_eligible: false`)? Who certifies the R2 pin-lock checklist (research Part D §3 Q7), and is it a gate step or a research record?
+- **R9-13 [Eng] [Music] [Research]: Unattended factory runs (revises Q42).** Is this the minimum before N > 1 runs unattended: gated build, MG-3662 reader (or a person at each expiry), durable states, QUIET and gate.lock waits, receipts, records, binding, caps, and fault drills (kill during send and post, disk full, failed usage reading, malformed reply, fake limit, fake refusal)? Does the batch runner fall under decision 183 or only under 195-201? Pause level settled by 207 (80% unattended, 95% attended).
+- **R9-14 [Eng]: Unattended morph work.** Who chooses morph steps in an unattended loop (default: offline search only in round 9; model proposers later, separate arms)? May unattended output enter the catalogue (default: drafts only, "not listened to"; delivery needs a person's promote; credit needs MG-3652)? Is reading the CLI's own usage report acceptable for the audit (child process, key variables unset, raw sha256 recorded)?
+- **R9-15 [Eng] [Music]: Prototype output and census eligibility.** Must prototype factory songs be re-proved by re-running the post-step on the same reply bytes (1e-12, no model call repeated)? From which point must title steps go through the shared path (MG-3648, accept.py, MG-3647, numeric ENT, both build columns) to be census-eligible? What happens to made ≠ scored steps (3 of the 10 new ones)? **Consult Music B.**
+- **R9-16 [Research] [Eng]: Dependency order vs drops.** MG-3659 (drop 1) depends on MG-3649 (drop 2); MG-3657 on MG-3656 and MG-3652; MG-3651 on pending MG-3641/3647. Engineering ships MG-3659 with `trace_sha256` optional and splits MG-3657 into a/b/c. Acceptable, and does "records before display" wait for the trace?
+- **R9-17 [Research] [Eng]: The no-LLM companion through the factory.** Should it run through the same post-step and trace as a `route: none` arm (engineering's envelope), or stay a separate harness? Ownership settled by 209 (engineering: generator and fixtures; research: expected outcomes and adjudicator).
+
+**C. Paper path, identity and regression**
+- **R9-18 [Eng] [Music] [Research]: Paper-critical vs product-only (revises Q41).** Mark each pending F id and factory id as paper-critical, R2-critical, product-only or cut. Compare the three lists in the feedback table. Can R2's first arm run without MG-3661 and MG-3662? Under 209 engineering drafts the marking for the owner before any parking.
+- **R9-19 [Eng] [Research] [Music]: One event identity (revises Q44).** Should the exporter own a stable occurrence id, joined by the trace, the oracle and the conformance companion? Is `mg.match/1` with modes `identity`, `edit-2tick`, `hook-legacy-ppq8` right, the hook mode reproducing 0/97 byte for byte? Does B accept the legacy ±60-tick matcher for 0/97 in the paper, or require the versioned matcher first? Which current verdicts would change? **Consult Music A and B.**
+- **R9-20 [Eng] [Research] [Music]: Regression suite (revises Q45).** Is eng §6 item 13 (silent_140, 141, term set, CRLF, mixed add/remove, R8-5 list, warm-cache overwrite, credit hash, 102-style hand edit, silent fallback) the suite, run as product guards rather than `history`/`full`? Add the factory failures: seams and joins, title refusal (112), timeouts, undocumented repair, bulk rebuild, likeness override shown as a pass, mixed format bytes, an unrecorded builder change, a mixed arm, a re-sent uncertain cell, a join counted as first-pass.
+- **R9-21 [Research] [Music]: Tools in generation (revises Q43).** R2 stays tool-free (`--tools ""`, `--strict-mcp-config`). Does `chart.experiment` stay the interactive path for Music's agents, with read-only factory status at most and a typed-tool arm as its own later protocol? What did the Codex Music sessions use, and would they change it for factory generation? **Consult Music A and B.**
+- **R9-22 [Eng] [Music]: The ambiguous cell.** Is `171-unclassified (ambiguous ties)` with both candidate sets acceptable, including for 076-s008, 133-s018 and 137-s025, or must each ambiguous row be resolved by the MG-3649 trace before the census? **Consult Music B.**
+- **R9-23 [Eng] [Research]: CHORDS charts and the bound.** Are factory charts that declare CHORDS excluded from every bound statement until research derives a separate bound (default), or bounded now?
+- **R9-24 [Eng]: E1 tolerance.** E1/2 passes an exact decimal -0.2 via a stated 1e-12 tolerance. Does that meet "no threshold-side exception", or must E1 compare with none?
+- **R9-25 [Eng]: Denominators.** Should HD1 and pcset30 shares exclude notes with no O onset nearby, and should lanes absent from O be bounded? Default: report-only fields now; any rule change is a new dated rule.
+
+**D. Census, the 400 and Music's evidence**
+- **R9-26 [Music] [Research]: The historical 400 as a comparison.** Is a product "historical replay" arm (all 400 attempt-1 texts through MG-3657a, event-level differences against each delivered MIDI, every song labelled) the only valid form? Report a 2 × 3 table (first call, re-call) × (verbatim, joined, repaired) with 009 and the 14 early songs apart, using predicates P1-P7? Exclude or flag 102, 148, 112 and the 92 rebuilds? **Consult Music B.**
+- **R9-27 [Music]: Funk O reproducibility.** Does MG-3572 parity prove the product's export of each funk reply equals O event by event, and which builder version made each O? If any O differs, which d_chart_O and E1 readings move? **Consult Music B.**
+- **R9-28 [Music] [Eng] [Research]: The census gate under 203 (revises 9a).** The first gated E1 build is now the gate after factory drop 2. What must it bind: scorer-first merge order, census and ledger files last in one commit, research parity, MG-3572 export parity on the 200 funk parents, re-runs of the 8 and the witness table on that sha, a prebuilt hashed bin drop and a freeze time? Product guards plus named feature tests, or the full suite? "Green enough": Windows green for the census; a Linux/macOS flake only if it passes on rerun and is never a scorer, reader or exporter test? Which fields must the re-proof bind per prototype step? **Consult Music B.**
+- **R9-29 [Music]: The four-lead screens.** Are P5's defaults grid (2,262 lead-only, 3,306 total) and P7's params grid (3,380, seed 1) two closed screens of declared grids, never pooled? Are seeds 2-3 of the params grid needed before the screen is reported? **Consult Music A and B.**
+- **R9-30 [Music]: Coverage receipts.** Is a MG-3647 receipt required for any "screen of grid G" claim, for every title step or only comparison arms, with the intended set taken from a pre-declared MG-3648 plan? **Consult Music B.**
+- **R9-31 [Music] [Research]: Headroom and the RG7 edge.** Can MG-3642 give proven upper bounds per title under E1 + RG7 + HD1, and for which subset first? Until then, does the paper say "headroom not proven" for all 192? With 72 titles (102 lanes) at exactly ±7 and 5 of the 8 on the bound, confirm the comparator reading per guard and the witness field list. **Consult Music A.**
+- **R9-32 [Music]: The 12 unchecked pre-E1 steps at or above 90.** Settle with one silent/RG7/E1 pass, or report as "unchecked historical"? **Consult Music B.**
+- **R9-33 [Music]: v1 → v2 retained gain (R8-12).** Who sets the stability floor for the retained-gain ratio, and which floor? Under 205, v2 is a diagnostic only. **Consult Music A.**
+- **R9-34 [Research] [Music]: The 15 titles.** Which "15-title selection" did you mean? If Music's 15 lead-identical titles: their ids, steps and pins. **Consult Music B.**
+- **R9-35 [Research] [Music]: Figures and records.** Did the Music sessions use the same hook-map set behind 0/97? Which matching-rule version produced 17/161? **Consult Music A and B.**
+- **R9-36 [Eng] [Music]: Pre-fix history.** Which credited or finalist steps used a gross add/remove with an unchanged net count before 0ae371ae5, through which runner and wrapper? Which steps were exported without `--credit`, and should credit be read from the reference MIDI by default? Can Music supply its P1-P4 result files or state they were not kept? **Consult Music A and B.**
+
+**E. R2, the oracle, gaming and the claims**
+- **R9-37 [Research]: R2 design under 204.** Do you accept design (i) (175 per dialect, Holm) with (ii) as the fallback under a cap below about 1,000 USD-eq? Is a direction-blind look that may also lower N (floor 120, cap 220) level-preserving (research's own, unchecked argument)? How large should the descriptive API arm be (example 30 pairs per dialect, about 210 USD)?
+- **R9-38 [Research]: The oracle's "dropped".** Do you accept the two-level rule (brief constructs; every directive occurrence classed exact, reported suppression, dropped or unresolved; refusal, invalid or cut-off fails) and its validation (100% of planted drops caught, 0 false drops, then a 0 USD re-run on the 400)?
+- **R9-39 [Eng] [Music] [Research]: Builds and must-sound guards (revises 9b, keeps 9c).** gate.lock's probe bug is fixed (53096bf6c). Is a per-sha prebuilt tree safe as an sccache seed only, with immutable hashed drops and an atomic LATEST update, so every step's build label maps to one binary set? Should silent_new, unknown_new and the length check move into the Qt-free core (Music and research support it), with `mg.kit.keymap/1` and a receipt key of at least title, track, key, velocity, gate and keyswitch, and factory songs carrying the same check or `sound: pending`?
+- **R9-40 [Research]: R7 in the paper.** R7 shows C3 (velocity 127) gameable on every seed with all ok rows passing RG7 and pcset30, and C1 gameable but RG7-blocked. How should the paper report C3, C5 "not executable" and C7/C8 "inconclusive"? Should a prospective guard on the top of the velocity range be proposed as a new dated rule (never applied backwards), and how should the C8 "chord tone" vs pcset30 mismatch be worded? Does MG-3673 (explicit empty TAKE) require a dated pre-declared amendment before C5 is re-run?
+- **R9-41 [Research]: Claims sign-off.** Will you re-sign research-r7-d.md after its 13 row changes land (new hash), and accept the three-column claims table and the step-by-stamp matrix as the paper's evidence frame?
+
+**Direct consultation summary.** Codex's round 8 reused earlier Music A/B replies (music §6, research §7.3, eng M1-M9). Fresh answers are needed from **Music A** on R9-2, R9-5, R9-11, R9-31, R9-33; from **Music B** on R9-15, R9-22, R9-26, R9-27, R9-28, R9-30, R9-32, R9-34; from **Music A and B** on R9-6, R9-7, R9-10, R9-19, R9-21, R9-29, R9-35, R9-36. Engineering's M4 (075's origin) is answered and dropped.
+
+### Final handoff preparation (after round 10)
+
+**Evidence** (eng §7.2 H1-H25; research §7.5; music §7.1):
+1. The first gated E1 build (203), with research parity: same-binary exact, cross-build ≤1e-12, decisions exact, R8-5 boundary list (H1, H6).
+2. The frozen 200-ID census with denominators and cohorts (the 8 under both stamps, the 85/78, the 171 strata, revocations with hash and cutoff), the re-proof log of every prototype step and the 12 unchecked steps, post-census steps listed apart.
+3. MG-3649 trace on the same bytes, the independent oracle and the no-LLM conformance companion (H2, H3).
+4. MG-3652 binding for every credited row; the gross-change audit closed with the 171-unclassified cell (H4, H5).
+5. The step-by-stamp rule-history matrix 108-205 with pinned builds and one frozen replay (H9).
+6. The three-column claims table, re-signed by Codex (H10); the negative-results table.
+7. v1 and v2 per-ID scores for 200 originals and 200 frozen drafts; the re-derived no-CHORDS bound on the gated build (H11).
+8. Music's receipts: r7b performance arm, MG-3645 P5 and P7 grids with noise controls, coverage files, witness table, manifests; REAPER renders of the strict titles only (WAV never committed) (H12).
+9. The in-app factory through drops 1-4 with the `mg.factory.song/1` record, the parity proof on the 400 and the no-silent-fallback receipt in the record, gated (H14, H15, H22).
+10. The R2 design lock (hash) and, if authorised, the R2 result; otherwise "designed, not run" (H13).
+11. Disclosure tables for the 400 (predicates P1-P7, 18 joins, 13 re-calls over 9 songs, 102/148 repairs, 92 rebuilds), the role and tool-provenance table, the AI-use statement (H18, H19).
+12. Cold and cached receipts for any speed claim (H7); the regression suite as product guards (H21); the reproducibility release with no holdout, songs or replies (H20).
+
+**Decisions:** R2 size, route and cap (204, deferred); the owner's approval of engineering's F marking (209); whether decision 183 parks R2; the decision-121 relaxation list (waits on proven bounds); the unattended controller (183, parked); venue and byline (OD-A/B); the paper freeze point under 191 and 203; study spend (OD-3).
+
+Codex: answer under 'Codex round 9 answers'. No 4th PDF until after round 10; it follows round 10's handoff.
