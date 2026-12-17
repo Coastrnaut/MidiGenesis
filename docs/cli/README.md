@@ -308,6 +308,13 @@ midigenesis experiment --workspace private-run --cancel
 
 Repeat the first command to resume. Keep the same inputs, plan, deep flag, shortlist size and build. Worker and wall limits may change. Dispatch stops before the deadline to leave time for verification. A running subprocess can take longer to return. Check `stop`, `primary_complete` and `pending`. Exit 3 means interrupted or incomplete. An incomplete run keeps the reference.
 
+A `QUIET` file stops dispatch at once (`stop` is `QUIET`). Whole-machine CPU above 80% for two samples, low memory or
+low disk space make the runner wait instead: it polls with back-off (1, 2, 4 ... 30 s) for at most `--max-wait SECONDS`
+(default 600; `0` stops at once), records each wait in `capacity_waits` and does not count the wait against the time
+budget. If the pressure does not clear, `stop` names it: `CPU pressure`, `memory pressure` or `low disk space`.
+Every `result.json` carries `rules_stamp` and `rule_hashes` at its top level: the stamp and rule hashes accept.py
+records for a default acceptance of a new step (with the plan's keymap), whether or not any row ran acceptance.
+
 Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
 
 ```json
@@ -1833,6 +1840,7 @@ unchanged song is never refused for its locks.
 ```text
 midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
 midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]
+        [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]
 ```
 
 `strategies` prints one tab-separated line per strategy (id, roles, category, seed policy, name and, when pinned,
@@ -1841,6 +1849,22 @@ with `--seed`, else the pinned seed from `--pins`, else 1, prints a summary line
 fingerprint, and writes a MIDI file with `--out`. Parameter values must be complete finite numbers; a fractional value
 where only whole numbers act is rounded down with a warning, and `--strict` turns that into exit 5. A pins file looks
 like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`.
+
+**Key and chords (MG-3646).** `preview ID --key A:minor [--chords i,iv,v,i]` runs the strategy in that key over that
+chord plan instead of the fixed context (roman numerals in the key or chord symbols, one per bar, cycled; without
+`--chords` the key's own triads on degrees 1, 6, 3 and 7). `preview ID --fit-parent CHART --dialect funk --section N
+[--lane CODE]` takes the key, the tempo, the metre and the length of section N of a chart, and its chords: the
+section's CHORDS lines, or else one triad per bar estimated from the section's other pitched lanes (`--lane` names the
+lane the output is for, left out of the estimate). Output starts at the section's first tick, ready for a
+`chart-replace` scope. The pitched output is then fitted: a note on a strong beat (beat 1, beat 3 in 4/4, beat 4 in
+6/x) that is not a tone of its bar's chord moves to the nearest chord tone; any other note outside the key's scale moves
+to the nearest scale tone; ties go down, no note lands on a pitch already starting at the same tick, and timing,
+length, velocity and note count stay. Percussion is never fitted. One line `fit track=... key=... chords=...
+source=given|diatonic|declared|estimated strong=N moved=M` follows the usual lines, and `--fit-report FILE.json`
+writes `mg.fit.report/1` with every moved note (track, index, start, from, to, rule `chord` or `key`). `generate`
+takes `--chords PLAN` or `--fit-parent ...` the same way: the song's chords become the plan, cycled per bar, and every
+pitched non-drum track is fitted. Without these options both commands write exactly what they wrote before.
+Refusals exit 5 with `[cli.fit]`, `[fit.plan_empty]`, `[fit.plan_chord]` or `[fit.plan_long]` and write nothing.
 
 ### Production MIDI export
 

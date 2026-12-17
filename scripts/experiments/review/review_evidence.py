@@ -1418,13 +1418,20 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
 CATEGORY_ADD_REMOVE, CATEGORY_NONE = "171-add-remove", "171-none"
 
 
-def category_181(before_counts, after_counts):
-    """Owner decision 181, the single definition (MG-3644): a choice is "171-add-remove" when the note count of any
-    scope differs between the parent and the final state, otherwise "171-none". The counts map a scope key to its
-    note count; the review runner keys by (lane, section) of every written scope, and a caller that only has whole
-    lanes may key by lane. Such a choice counts when every rule passes; the label is never dropped."""
-    keys = set(before_counts) | set(after_counts)
-    return CATEGORY_ADD_REMOVE if any(before_counts.get(k, 0) != after_counts.get(k, 0) for k in keys) else CATEGORY_NONE
+def category_181(added, removed):
+    """Owner decision 181, the single definition (MG-3644): a choice is "171-add-remove" when it adds or removes any
+    note, counted gross, otherwise "171-none". `added` and `removed` are the gross counts against the parent (a paired
+    note whose pitch, onset, length or velocity changed is neither); each may be a whole number or a mapping of scope
+    (or lane) to a count, which is summed, so an addition on one lane and a removal on another both count and never
+    cancel. Such a choice counts when every rule passes; the label is never dropped."""
+    return category_181_record(added, removed)["category"]
+
+
+def category_181_record(added, removed):
+    """The decision-181 label with the two gross counts beside it: {category, added, removed}."""
+    total = lambda x: sum(x.values()) if isinstance(x, dict) else int(x)
+    a, r = total(added), total(removed)
+    return dict(category=CATEGORY_ADD_REMOVE if a > 0 or r > 0 else CATEGORY_NONE, added=a, removed=r)
 
 
 def edit_size(before_raw, after_raw, tolerance=2):

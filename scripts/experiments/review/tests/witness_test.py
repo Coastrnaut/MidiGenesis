@@ -83,6 +83,16 @@ goal = w["margins"]["goal"][0]
 assert goal["at_bound"] and not goal["passes"] and goal["observed"] == repr(0.90)
 assert w["binding_kind"] == "failing" and set(w["binding_guards"]) == {"gain", "goal"}
 
+# Exclusive limits keep full precision: just above the floor passes and is never at_bound.
+w = witness(v=verdict(gain=1e-9 + 1e-13))
+assert all(x["passes"] and not x["at_bound"] and x["slack"] > 0 for x in w["margins"]["gain"]), w["margins"]["gain"]
+
+# E1 with a tolerance in the rule (unrounded delta against -max_drop - tolerance): the comparator says so.
+e = dict(ev.entropy_check(0.3, 0.5), rule=dict(ev.E1_RULE, tolerance=1e-12))
+w = accept.witness(verdict(), guards(), e, (dict(ev.HARMONY_RULE), dict(ev.LEGATO_RULE), dict(ev.REGISTER_RULE)))
+e1 = w["margins"]["E1"][0]
+assert e1["passes"] and e1["at_bound"] and e1["tolerance"] == 1e-12 and "- 1e-12" in e1["comparator"], e1
+
 # The id pins the comparators: the same values with another limit give another id.
 a, b = witness(), witness()
 assert a["id"] == b["id"] and len(a["id"]) == 64

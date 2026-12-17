@@ -192,9 +192,12 @@ def count_changed(final_notes, ref_notes):
     return sorted(l for l in set(final_notes) | set(ref_notes) if len(final_notes.get(l, [])) != len(ref_notes.get(l, [])))
 
 
-def note_counts(notes):
-    """Lane -> note count of a lanes() map, the per-lane keys review_evidence.category_181 accepts."""
-    return {lane: len(v) for lane, v in notes.items()}
+def category(final_raw, parent_raw):
+    """Decision 181 through the single definition (review_evidence.category_181_record): notes added and removed
+    against the parent, counted gross by event pairing, so one addition and one removal never cancel."""
+    a, b = ev.note_events(parent_raw), ev.note_events(final_raw)
+    _, removed, added = ev.pair_events(a, b)
+    return ev.category_181_record(len(added), len(removed))
 
 
 def source_bytes(final, parent, spans):
@@ -388,7 +391,8 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         if not r["strict_gain"]:
             causes.append("gain against %s not above %g (chart %+.12f, midi %+.12f)" % (ref, FLOOR, d["chart"], d["midi"]))
     out["records"] = records
-    out["category"] = ev.category_181(note_counts(notes["parent"][0]), note_counts(notes["final"][0]))   # decision 181
+    label = category(files["final"]["midi"].read_bytes(), files[records[0]["reference"]]["midi"].read_bytes())
+    out["category"], out["category_added"], out["category_removed"] = label["category"], label["added"], label["removed"]
     # The real parent chain, O first: every step against its own parent (lead reproof method).
     walk = [("O", files["original"])] + list(zip(step_ids, steps))
     if out["hashes"]["parent"] != out["hashes"]["original"]:
@@ -466,9 +470,9 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
             reg["lanes"][k]["shift"], reg["lanes"][k]["out"], reg["lanes"][k]["total"]) for k in reg["flagged"]}))
     # Decision 154: HD1, pcset30 and bass_line (harmony drift) and legato and held_ratio block unless report only.
     out["harmony_drift"] = sections["harmony_drift"]
-    show = lambda k: ("codes %s, new pc %d/%d, same interval %+d on %d%%" % (
+    show = lambda k: ("codes %s, new pc %d/%d, same interval %+d on share %r" % (
         hd["lanes"][k]["codes"], hd["lanes"][k]["new_pc"], hd["lanes"][k]["notes"], hd["lanes"][k]["same_interval"],
-        round(100 * hd["lanes"][k]["same_interval_share"])) if k in hd["lanes"] else "") + (
+        hd["lanes"][k]["same_interval_share"]) if k in hd["lanes"] else "") + (
         " bass_line changed %d of %d lowest" % (hd["bass_line"][k]["changed"], hd["bass_line"][k]["lowest"])
         if hd["bass_line"].get(k, {}).get("changed") else "")
     for name, r in hd["rules"].items():
@@ -477,7 +481,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     out["legato"] = sections["legato"]
     for name, r in lg["rules"].items():
         if r["blocking"]:
-            causes.append("%s (%s): %s" % (name, ", ".join(r["codes"]), {k: "held x%.2f%s" % (
+            causes.append("%s (%s): %s" % (name, ", ".join(r["codes"]), {k: "held x%r%s" % (
                 lg["lanes"][k]["ratio"] or 0, ", %d longer, max +%d ticks" % (
                     lg["lanes"][k]["longer_than_o"], lg["lanes"][k]["largest_stretch"])
                 if lg["lanes"][k].get("longer_than_o") else "") for k in r["lanes"]}))
@@ -504,16 +508,13 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
                                               e["final"]["bits"], e["o"]["bits"]))
     # HD1 in the stamp only while every decision-154 sound rule blocks; any report-only switch drops it. +E1 when E1
     # is in blocking mode for this step.
-    out["rules_stamp"] = (RULES_STAMP if all(r["rule"].get(k) is False for r, ks in (
-        (hd, ("report_only", "pcset30_report_only", "bass_line_report_only")),
-        (lg, ("stretch_report_only", "ratio_report_only"))) for k in ks) else RULES_STAMP.replace("+HD1", "")) + (
-        "+E1" if e["blocking_mode"] else "")
+    out["rules_stamp"] = stamp(hd["rule"], lg["rule"], e["blocking_mode"])
     # Hook survival (decisions 161 and 163): report only; never a cause and never part of the stamp.
     out["hook_survival"] = "not measured (no hook map supplied)" if hookmap is None else dict(
         ev.hook_survival(hookmap["map"], files["final"]["midi"].read_bytes(), out["hashes"]["original"]["midi"]),
         map=dict(name=hookmap["name"], sha256=hookmap["sha256"]))
     out["rule_hashes"] = rule_hashes(rule_modes(keymap, silent_report_only, revoked, register, harmony, legato,
-                                                e["blocking_mode"], hookmap))
+                                                e["blocking_mode"], hookmap), grandfathered)
     low = []
     for lane, final_notes in notes["final"][0].items():
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
@@ -552,9 +553,13 @@ WITNESS_ORDER = ("RG7", "HD1", "pcset30", "bass_line", "legato", "held_ratio", "
 
 
 def margin(observed, limit, comparator, boundary, slack, unit, passes, status, **extra):
-    slack = None if slack is None else round(slack, 12)
+    # Exclusive limits keep full precision, so zero slack means exactly at the limit, which fails; at_bound is never
+    # reported beside passes there. Inclusive slack is rounded to 12 decimals, the guards' own precision.
+    if slack is not None and boundary != "exclusive":
+        slack = round(slack, 12)
+    at_bound = slack == 0 and not (boundary == "exclusive" and passes) if slack is not None else False
     return dict(observed=observed, limit=limit, comparator=comparator, boundary=boundary, slack=slack, unit=unit,
-                at_bound=slack == 0 if slack is not None else False, passes=passes, status=status, **extra)
+                at_bound=at_bound, passes=passes, status=status, **extra)
 
 
 def witness(v, g, e, rules):
@@ -563,13 +568,15 @@ def witness(v, g, e, rules):
     reg, hd, lg, u, n = g["register"], g["harmony_drift"], g["legato"], g["silent"], g["lengths"]
     mode = lambda blocking_mode, ok: "proven" if ok and blocking_mode else "failed" if not ok and blocking_mode else "heuristic"
     m, status = {}, {}
-    # E1: fails when the delta, rounded to 12 decimals, is below -max_drop (inclusive pass at the limit).
-    lim = -e["rule"]["max_drop"]
-    m["E1"] = [margin(e["delta"], lim, "fail if round(final - O, 12) < %g" % lim, "inclusive",
+    # E1: inclusive, an exact -max_drop passes. With E1_RULE["tolerance"] the guard compares the unrounded delta
+    # with -max_drop - tolerance; without it, the delta rounded to 12 decimals with -max_drop.
+    lim, tol = -e["rule"]["max_drop"], e["rule"].get("tolerance")
+    m["E1"] = [margin(e["delta"], lim, ("fail if final - O < %g - %g" % (lim, tol)) if tol is not None else
+                      "fail if round(final - O, 12) < %g" % lim, "inclusive",
                       None if e["delta"] is None else e["delta"] - lim, "normalised entropy", e["outcome"] != "fail",
                       "missing" if e["delta"] is None else mode(e["blocking_mode"], e["outcome"] != "fail"),
                       lane=v["e1"]["lead"], bits=dict(final=e["final"]["bits"], o=e["o"]["bits"]),
-                      registration=v["e1"]["registration"]["status"], flags=v["e1"]["flags"])]
+                      registration=v["e1"]["registration"]["status"], flags=v["e1"]["flags"], tolerance=tol)]
     # RG7 (inclusive): every note within [o_min - margin, o_max + margin] and |median shift| <= max_median_shift.
     rows, k7, md = [], reg_rule["margin"], reg_rule["max_median_shift"]
     for lane, r in sorted(reg["lanes"].items()):
@@ -654,11 +661,28 @@ def witness(v, g, e, rules):
              reader_sha256=v["reader_sha256"], rules_stamp=v["rules_stamp"], rule_hashes=v["rule_hashes"], margins=m,
              guard_status=status, binding_guards=binding, binding_kind="failing" if failed else "least_slack",
              normalised_slack=slacks, binding_tolerance=WITNESS_TOLERANCE, first_unresolved_guard=first,
-             category=v["category"], category_basis="review_evidence.category_181 on lane note counts against the parent")
+             category=v["category"], category_added=v.get("category_added"),
+             category_removed=v.get("category_removed"),
+             category_basis="review_evidence.category_181_record, gross added and removed notes by event pairing "
+                            "against the parent")
     pins = dict({k: w[k] for k in ("candidate", "parent", "original", "reader_sha256", "rules_stamp", "rule_hashes")},
                 limits={k: [(x["comparator"], x["limit"]) for x in rows] for k, rows in m.items()})
     w["id"] = ev.fingerprint(pins)
     return w
+
+
+def stamp(harmony_rule, legato_rule, e1_blocking):
+    """The rules stamp: HD1 only while every decision-154 sound rule blocks; +E1 when E1 is in blocking mode."""
+    full = all(harmony_rule.get(k) is False for k in ("report_only", "pcset30_report_only", "bass_line_report_only")) \
+        and all(legato_rule.get(k) is False for k in ("stretch_report_only", "ratio_report_only"))
+    return (RULES_STAMP if full else RULES_STAMP.replace("+HD1", "")) + ("+E1" if e1_blocking else "")
+
+
+def run_rules(keymap=None):
+    """The stamp and rule_hashes of a default acceptance (no report-only switch; a new step, so E1 blocks), as the
+    experiment runner calls it. Every result.json carries these at its top level."""
+    return dict(rules_stamp=stamp(ev.HARMONY_RULE, ev.LEGATO_RULE, not ev.E1_RULE["report_only"]),
+                rule_hashes=rule_hashes(rule_modes(keymap, e1_blocking=not ev.E1_RULE["report_only"])))
 
 
 GUARD_ORDER = ("RG7", "HD1", "pcset30", "bass_line", "legato", "held_ratio", "length", "silent")
@@ -729,7 +753,8 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             for part in files.values():
                 ev.safe(part)
             rec["hashes"] = {p: sha(v) for p, v in files.items()}
-            rec["category"] = ev.category_181(note_counts(o_notes), note_counts(lanes(files["midi"])[0]))   # decision 181
+            label = category(files["midi"].read_bytes(), o_raw)   # decision 181, parent = O, gross
+            rec["category"], rec["category_added"], rec["category_removed"] = label["category"], label["added"], label["removed"]
             sections, g = guard_sections(files["midi"].read_bytes(), o_raw, o_raw, [], track, title, bin_dir, keymap,
                                          silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
             rec.update(sections)
@@ -828,16 +853,27 @@ def rule_table():
             "hook_161": [ev.lead_top_line, ev.hook_survival]}
 
 
-def rule_hashes(modes):
+def rule_constants(grandfathered=()):
+    """The module values the rules read besides their functions' source (research r7 M3): the stamp, the E1 cut-off and
+    built-in grandfather list, the run's --grandfathered ids, the goal and floors, the guard order and the E1 rule."""
+    return dict(RULES_STAMP=RULES_STAMP, E1_SINCE=E1_SINCE, GRANDFATHERED=list(GRANDFATHERED),
+                grandfathered_file_ids=sorted(set(grandfathered)), GOAL=GOAL, FLOOR=FLOOR, SHORT_LEAD=SHORT_LEAD,
+                GUARD_ORDER=list(GUARD_ORDER), E1_RULE=ev.E1_RULE)
+
+
+def rule_hashes(modes, grandfathered=()):
     """The two tool files' sha256 and, per rule (ordered by id), the sha256 of its functions' source joined by one
-    newline (UTF-8), with whether it was enabled and in blocking mode. Hashing goes through review-serve."""
+    newline (UTF-8), with whether it was enabled and in blocking mode, plus constants_sha256: the canonical JSON of
+    rule_constants(), so a changed list, cut-off or floor changes the record. Hashing goes through review-serve."""
     rules = []
     for rid, fns in sorted(rule_table().items()):
         text = "\n".join(inspect.getsource(f) for f in fns)
         rules.append(dict(id=rid, functions=["%s.%s" % (Path(inspect.getsourcefile(f)).stem, f.__name__) for f in fns],
                           enabled=modes[rid][0], blocking_mode=modes[rid][1], code_sha256=ev.bytes_hash(text.encode("utf-8"))))
+    constants = rule_constants(grandfathered)
     return dict(files={"accept.py": sha(HERE / "accept.py"), "review_evidence.py": sha(HERE / "review_evidence.py")},
-                rules=rules)
+                rules=rules, constants=constants,
+                constants_sha256=ev.fingerprint(constants))
 
 
 def main():
@@ -881,6 +917,7 @@ def main():
                    bass_line_report_only=a.bass_line_report_only)
     legato = dict(stretch_report_only=a.legato_report_only, ratio_report_only=a.held_ratio_report_only)
     km = rv = hm = None
+    listed = ()
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
         if a.hookmap:
@@ -906,7 +943,7 @@ def main():
         result = dict(schema="mg.accept.batch/1" if a.batch is not None else "mg.accept.verdict/1", verdict="error",
                       causes=[str(e)], rules_stamp=RULES_STAMP,
                       rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato,
-                                                         hookmap=hm or a.hookmap)))
+                                                         hookmap=hm or a.hookmap), listed))
     print(ev.canonical(result, "indent1"))
     if a.batch is not None:
         return 3 if result.get("verdict") == "error" else 0

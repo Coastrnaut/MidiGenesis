@@ -238,12 +238,16 @@ exports and scores equal the full review's for the same settings; the emitted fi
   `strict`, MUST carry `witness` {id, candidate, parent (with parent_is_O), original, reader_sha256, rules_stamp,
   rule_hashes, margins, guard_status, binding_guards, binding_kind, normalised_slack, binding_tolerance,
   first_unresolved_guard, category, category_basis}. Each margin is {observed, limit, comparator, boundary, slack,
-  unit, at_bound, passes, status}: boundary inclusive (E1, RG7 low/high/median, HD1, held_ratio, length), exclusive
+  unit, at_bound, passes, status}; exclusive slack keeps full precision and at_bound is never reported beside passes
+  there; the E1 comparator follows the rule (with E1_RULE tolerance: the unrounded delta against -max_drop minus the
+  tolerance); cause texts print full-precision shares and ratios: boundary inclusive (E1, RG7 low/high/median, HD1, held_ratio, length), exclusive
   (pcset30, gain, goal), count (bass_line, legato, silent: no slack, never binding) or exact (terms); slack > 0 is inside
   the pass region and zero slack is marked `at_bound`; `passes` is the guard's own result. guard_status has five
   states (proven, failed, pending, heuristic, missing). The witness id is the fingerprint of the pins and every
   comparator and limit. RG7 rows gain cand_min and cand_max (report only). The witness never changes a verdict.
-- **FR-023**: the decision-181 category MUST come from `review_evidence.category_181` (MG-3644's single definition);
+- **FR-023**: the decision-181 category MUST come from `review_evidence.category_181_record` (MG-3644's single
+  definition, gross added and removed notes by event pairing, so a mixed add/remove step is never "171-none"), with
+  `category_added` and `category_removed` beside it;
   E1 grandfathering follows decision 184 (the eight credited steps only) through the shared verdict code; the batch
   header `rules_stamp` is the rows' strict stamp when they agree.
 - **FR-019**: `morph.py --deep` (local CLI only) MUST allow up to 200 settings and default the budget to 300 s,

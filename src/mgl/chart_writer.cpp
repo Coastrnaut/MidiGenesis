@@ -1,4 +1,5 @@
 // Resolve existing-event edits against immutable chart text, then validate the replacement TAKE.
+#include "midigenesis/generators/inplace_repitch.h"
 #include "midigenesis/generators/performance_edit.h"
 #include "../generators/performance_curves.h"
 #include "midigenesis/mgl/chart_writer.h"
@@ -333,11 +334,12 @@ Result<Json> morphChart(const Json& request) {
         (morph.contains("strategy") || morph.contains("changes")))
         return R::fail("chart.morph.policy","Use join_touching as a standalone policy");
     const bool native = morph.isObject() && morph.contains("input_policy");
-    if (native && (!morph.contains("strategy") || morph.contains("changes") || morph.contains("policy")))
+    // MG-3645: input_policy alone (no strategy, or strength 0) is the policy-only mode.
+    if (native && (morph.contains("changes") || morph.contains("policy")))
         return R::fail("chart.morph.input_policy",
-                       "--input-policy (input_policy) requires a strategy without manual changes or an output policy. "
-                       "Use --policy (policy) for standalone rules or manual changes.");
-    if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes") && !morph.contains("policy")))
+                       "--input-policy (input_policy) takes a strategy or nothing (policy only), without manual changes or an "
+                       "output policy. Use --policy (policy) for standalone rules or manual changes.");
+    if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes") && !morph.contains("policy") && !native))
         return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
     for (const auto& entry : morph.asObject())
         if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes" &&
@@ -351,9 +353,10 @@ Result<Json> morphChart(const Json& request) {
     double strength=1.0;
     if (morph.contains("strength")) {
         strength=morph["strength"].asDouble();
-        if (!native || !morph["strength"].isNumber() || !(strength>0 && strength<=1))
-            return R::fail("chart.morph.strength","Strength in (0,1] requires an input policy");
+        if (!native || !morph["strength"].isNumber() || !(strength>=0 && strength<=1))
+            return R::fail("chart.morph.strength","Strength in [0,1] requires an input policy (0 = policy only)");
     }
+    const bool policyOnly = native && (!morph.contains("strategy") || strength == 0);
     gen::InputEdits prepared;
     auto proposal = request;
     proposal.mutObject().erase("source");
@@ -373,7 +376,11 @@ Result<Json> morphChart(const Json& request) {
     }
     JsonArray strategyAdded;      // MG-3644: generator output notes without a source identity
     std::set<int> strategyRemoved;  // MG-3644: source notes the generator did not return
-    if (morph.contains("strategy")) {
+    Json repitchTrims = Json::array();  // MG-3645
+    // MG-3645: why a morph left the part unchanged (reported as no_op instead of silently returning the parent).
+    std::string noopCode = "op_output_equals_input", noopDetail;
+    const bool repitch = morph.contains("strategy") && gen::repitchEditor(morph["strategy"].asString());
+    if (morph.contains("strategy") && !policyOnly) {
         const auto id = morph["strategy"].asString();
         if (!gen::performanceEditor(id) || !gen::GeneratorRegistry::builtin().enabled(id) ||
             !bounded(morph["seed"], 0, 2147483647))
@@ -390,12 +397,16 @@ Result<Json> morphChart(const Json& request) {
         }
         input.ctx.timeMap = score.timeMap;
         input.ctx.key = score.key;
+        if (repitch) input.ctx.chords = score.chords;  // MG-3645: the op's guide follows the chart's harmony
         input.startBar = score.timeMap.tickToBar(begin).bar;
         input.bars = built->doc.sections.at(static_cast<std::size_t>(request["section"].asInt() - 1)).bars;
         std::vector<Note> given;
         for (const auto& n : notes)
             given.push_back({static_cast<StableId>(given.size() + 1), begin + n["start"].asInt(), n["duration"].asInt(),
                              static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
+        // MG-3645: unselected notes stay fixed, so the re-pitch resolves overlaps around them.
+        if (repitch && !selected.empty())
+            for (auto& n : given) n.locked = !selected.contains(static_cast<int>(n.id));
         RandomStream rng(static_cast<std::uint64_t>(morph["seed"].asInt()));
         const bool percussion = gen::percussionEditor(id);
         if (percussion && extracted.value()["context"]["channel"].asInt() != 9)
@@ -403,7 +414,7 @@ Result<Json> morphChart(const Json& request) {
         if ((id.starts_with("arp_") || id.starts_with("bass_") || id.starts_with("comp_")) && extracted.value()["context"]["channel"].asInt() == 9)
             return R::fail("chart.morph.role","This articulation requires a pitched lane");
         // A figure uses only the requested events. Other controls need lane context.
-        const bool subset = !selected.empty() && (gen::curveEditor(id) || id.starts_with("motif_") || id == "ax_rhythmic_mask");
+        const bool subset = !selected.empty() && !repitch && (gen::curveEditor(id) || id.starts_with("motif_") || id == "ax_rhythmic_mask");
         std::vector<Note> figure;
         if (subset)
             for (int index : selected) figure.push_back(given.at(static_cast<std::size_t>(index - 1)));
@@ -413,9 +424,47 @@ Result<Json> morphChart(const Json& request) {
             prepared.declaredKey=score.keyDeclared;
             prepared.percussion=extracted.value()["context"]["channel"].asInt()==9;
         }
-        const auto shaped=gen::editPerformance(gen::GeneratorRegistry::builtin(),id,subset ? figure : given,input,rng,
+        auto shaped=gen::editPerformance(gen::GeneratorRegistry::builtin(),id,subset ? figure : given,input,rng,
                                                                 native ? &prepared : nullptr);
         if (!shaped) return shaped.error();
+        {
+            bool edited = shaped.value().size() != (subset ? figure.size() : given.size());
+            for (const auto& n : shaped.value()) {
+                if (n.id < 1 || n.id > given.size()) { edited = true; continue; }  // MG-3644: an added note
+                const auto& o = given.at(static_cast<std::size_t>(n.id - 1));
+                edited = edited || n.start != o.start || n.duration != o.duration || n.pitch != o.pitch || n.velocity != o.velocity;
+            }
+            if (given.empty()) {
+                noopCode = "no_matching_notes";
+                noopDetail = "the lane has no notes in this section";
+            } else if (!edited) {
+                noopCode = repitch ? "already_at_target" : "no_matching_notes_or_already_at_target";
+                noopDetail = repitch ? "the op's guide pitches equal the current pitches"
+                                     : "the op matched no note it edits (pattern positions, pitch bands, gates) or every value is already at its target";
+            } else {
+                noopCode = "parameter_at_identity";
+                noopDetail = "the op's edits round to no change at this strength";
+            }
+        }
+        if (repitch) {
+            // A re-pitched note that would overlap a locked note outside the section on its pitch keeps its original
+            // pitch and duration; every remaining duration change is a reported overlap trim.
+            auto& out = shaped.value();
+            for (auto& n : out) {
+                if (n.id < 1 || n.id > given.size()) continue;  // MG-3644 added notes keep their pitch
+                const auto& before = given.at(static_cast<std::size_t>(n.id - 1));
+                if (request["locked_notes"].isArray())
+                for (const auto& l : request["locked_notes"].asArray())
+                    if (n.pitch != before.pitch && l["pitch"].asInt() == n.pitch && l["start"].asInt() < n.end() &&
+                        n.start < l["start"].asInt() + l["duration"].asInt()) {
+                        n.pitch = before.pitch;
+                        n.duration = before.duration;
+                    }
+                if (n.duration != before.duration)
+                    repitchTrims.push(JsonObject{{"index", static_cast<std::int64_t>(n.id)}, {"duration_before", before.duration},
+                                                 {"duration_after", n.duration}});
+            }
+        }
         // A deleted attack must not cause later notes to inherit its index. MG-3644 (owner decision 171): a generator
         // may add and remove notes. An output note without a free source identity is an added note; an input note the
         // strategy did not return is an omission with reason "strategy". Both are reported, never refused.
@@ -435,7 +484,7 @@ Result<Json> morphChart(const Json& request) {
                 return static_cast<Tick>(std::nearbyint(v+(target-v)*strength));
             };
             note["start"]=blend("start",n.start-begin);
-            note["duration"]=blend("duration",n.duration);
+            note["duration"]=repitch ? n.duration : blend("duration",n.duration);  // MG-3645: trims are exact
             note["velocity"]=blend("velocity",n.velocity);
         }
         if (subset)
@@ -445,7 +494,7 @@ Result<Json> morphChart(const Json& request) {
         else
             for (int index = 1; index <= size; ++index)
                 if (!accounted.contains(index)) strategyRemoved.insert(index);
-    } else if (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks")) {
+    } else if (!policyOnly && (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks"))) {
         return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
     }
     if (morph.contains("changes")) {
@@ -474,6 +523,20 @@ Result<Json> morphChart(const Json& request) {
         const int index=static_cast<int>(item["index"].asInt());
         policy.removed.emplace(index,item["reason"].asString());
         notes.at(index-1)=item["matched"];
+    }
+    if (policyOnly) {
+        // MG-3645 policy-only mode: the input policy on the selected notes (all when no indices), nothing else.
+        std::set<int> chosen = selected;
+        if (chosen.empty())
+            for (int i = 1; i <= size; ++i) chosen.insert(i);
+        const int length=static_cast<int>(extracted.value()["end_tick"].asInt()-extracted.value()["begin_tick"].asInt());
+        auto applied=applyPolicy(morph["input_policy"],extracted.value()["context"],length,chosen,notes);
+        if (!applied) return applied.error();
+        policy=std::move(applied).take();
+        prepared.rules=morph["input_policy"];
+        prepared.targetCount=policy.targetCount;
+        noopCode="no_matching_notes";
+        noopDetail="the input policy matched no note";
     }
     std::set<int> targets;
     if (morph.contains("policy")) {
@@ -521,7 +584,17 @@ Result<Json> morphChart(const Json& request) {
         result.value()["policy_target_count"]=prepared.targetCount;
         result.value()["omissions"]=omissions;
     }
+    if (changed.empty() && omissions.size() == 0) {
+        std::string op = policyOnly ? "input_policy" : morph.contains("strategy") ? morph["strategy"].asString() : morph.contains("policy") ? "policy" : "changes";
+        if (!morph.contains("strategy") && !policyOnly) {
+            noopCode = morph.contains("changes") ? "already_at_target" : "no_matching_notes";
+            noopDetail = morph.contains("changes") ? "every explicit change equals the current value" : "the policy matched no note";
+        }
+        result.value()["no_op"] = JsonObject{{"op", op}, {"code", noopCode}, {"reason", noopDetail},
+                                             {"message", "no_op: " + op + " " + noopCode}};
+    }
     result.value()["event_changes"] = std::move(changed);
+    if (repitch) result.value()["repitch_trims"] = std::move(repitchTrims);
     return result;
 }
 

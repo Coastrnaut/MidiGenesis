@@ -74,6 +74,7 @@
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
+#include "midigenesis/generators/chord_fit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/mgl/chart.h"
@@ -116,7 +117,8 @@ struct Args {
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
-                       "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "beats"},
+                       "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "beats",
+                       "chords", "fit-parent", "dialect", "section", "lane", "fit-report"},
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
@@ -146,7 +148,8 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"presets", {{"search", "meter"}, {}}},
         {"aliases", {{"resolve"}, {}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled", "shape-notes"}}},
-        {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out"}, {"strict"}}},
+        {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out", "key", "chords", "fit-parent",
+                      "dialect", "section", "lane", "fit-report"}, {"strict"}}},
         {"additive-compare", {{"groups", "with", "hats-per-unit", "bars", "out"}, {}}},
         {"pipeline", {{"seed", "project", "out"}, {"json"}}},
     };
@@ -171,7 +174,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -211,7 +214,7 @@ int usage() {
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--shape-notes] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]\n"
-                 "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]\n"
+                 "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid] [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
@@ -425,6 +428,113 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
     return r;
 }
 
+// MG-3646: chord-aware output. A fit is asked for by --chords, --fit-parent or (preview) --key; without them nothing here
+// runs and both commands keep their bytes.
+struct FitSetup {
+    bool on = false;
+    KeySignature key;
+    std::string keySource = "given", planSource = "given";
+    std::vector<ChordEvent> barPlan;  // one chord per bar of the plan (preview window or parent section), from bar 0
+    TimeMap timeMap{480};             // --fit-parent: the section's tempo and metre
+    int sectionBars = 0;
+    Json parent;                      // null, or {sha256, section, lane}
+};
+
+bool fitAsked(const Args& a, bool preview) {
+    return a.has("chords") || a.has("fit-parent") || (preview && a.has("key"));
+}
+
+// Checks the option combinations and reads the parent chart. Errors are [cli.fit] or the plan's own codes.
+Result<FitSetup> fitSetup(const Args& a, bool preview) {
+    using R = Result<FitSetup>;
+    FitSetup f;
+    f.parent = Json();
+    const bool parent = a.has("fit-parent");
+    for (const char* o : {"dialect", "section", "lane"})
+        if (a.has(o) && !parent) return R::fail("cli.fit", std::string("--") + o + " goes with --fit-parent");
+    if (a.has("fit-report") && !fitAsked(a, preview))
+        return R::fail("cli.fit", preview ? "--fit-report needs --key, --chords or --fit-parent" : "--fit-report needs --chords or --fit-parent");
+    if (!fitAsked(a, preview)) return f;
+    f.on = true;
+    if (!parent) {
+        if (preview && a.has("chords") && !a.has("key")) return R::fail("cli.fit", "--chords needs --key (the key the roman numerals and the scale rule use)");
+        return f;
+    }
+    for (const char* o : {"key", "chords", "start-bar"})
+        if (a.has(o)) return R::fail("cli.fit", std::string("--fit-parent takes the key, chords and start from the parent; drop --") + o);
+    if (!a.has("dialect") || !a.has("section")) return R::fail("cli.fit", "--fit-parent needs --dialect and --section");
+    const auto dialect = chart::dialectFromName(a.get("dialect"));
+    if (!dialect) return R::fail("cli.fit", "--dialect must be funk or industrial");
+    const auto number = cli::parseNumber(a.get("section"));
+    if (!number || *number != std::floor(*number)) return R::fail("cli.fit", "--section needs a whole number");
+    auto text = readText(a.get("fit-parent"), 16 * 1024 * 1024);
+    if (!text) return R::fail("cli.fit", text.error().message);
+    auto built = chart::compileChart(text.value(), *dialect);
+    if (!built) return R::fail("cli.fit", "the parent chart does not build: " + built.error().message);
+    const Composition score = chart::toComposition(built.value().song, built.value().doc);
+    const int count = static_cast<int>(score.sections.size());
+    if (*number < 1 || *number > count)
+        return R::fail("cli.fit", "--section " + a.get("section") + " is outside the chart's sections 1.." + std::to_string(count));
+    const auto& sec = score.sections[static_cast<std::size_t>(*number) - 1];
+    std::set<std::size_t> excluded;
+    std::string lane;
+    if (a.has("lane")) {
+        lane = a.get("lane");
+        const int index = chart::dialectInfo(*dialect).laneIndex(lane);
+        if (index < 0 || static_cast<std::size_t>(index) >= score.tracks.size()) return R::fail("cli.fit", "the chart has no lane '" + lane + "'");
+        excluded.insert(static_cast<std::size_t>(index));
+    }
+    if (score.keyDeclared) {
+        f.key = score.key;
+        f.keySource = "declared";
+    } else {
+        f.key = analysis::estimateKey(score).key;
+        f.keySource = "estimated";
+    }
+    const Tick begin = score.timeMap.barToTick(sec.startBar), end = score.timeMap.barToTick(sec.startBar + sec.bars);
+    const auto meter = score.timeMap.meterAtBar(sec.startBar);
+    f.timeMap.setTempoMicros(0, score.timeMap.microsAt(begin));
+    f.timeMap.setMeter(0, meter.numerator, meter.denominator);
+    f.sectionBars = std::clamp(sec.bars, 1, gen::kFitPlanLimit);
+    const auto declared = gen::chordsInside(score.chords, begin, end);
+    if (!declared.empty()) {
+        f.planSource = "declared";
+        for (int b = 0; b < f.sectionBars; ++b) {  // one chord per bar: the declared chord sounding at the bar's start
+            const Tick at = f.timeMap.barToTick(b);
+            const ChordEvent* hit = nullptr;
+            for (const auto& c : declared) if (c.start <= at) hit = &c;
+            ChordEvent e = hit ? *hit : declared.front();
+            e.start = at;
+            e.duration = f.timeMap.ticksPerBar(b);
+            f.barPlan.push_back(e);
+        }
+    } else {
+        f.planSource = "estimated";
+        f.barPlan = gen::estimateBarChords(score, sec.startBar, f.sectionBars, excluded, f.key, f.timeMap);
+    }
+    f.parent = JsonObject{{"sha256", sha256Hex(text.value())}, {"section", static_cast<std::int64_t>(*number)},
+                          {"lane", lane.empty() ? Json() : Json(lane)}, {"meter", std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator)}};
+    return f;
+}
+
+void printFit(const gen::FitTrack& t, const FitSetup& f, const std::vector<ChordEvent>& plan) {
+    if (!t.fitted) {
+        std::cout << "fit track=" << t.track << " percussion, not fitted\n";
+        return;
+    }
+    std::cout << "fit track=" << t.track << " key=" << gen::keyText(f.key) << " chords=" << gen::planText(plan) << " source=" << f.planSource
+              << " strong=" << t.strong << " moved=" << t.moved << "\n";
+}
+
+int writeFitReport(const Args& a, const FitSetup& f, const std::vector<ChordEvent>& plan, const TimeMap& tm,
+                   const std::vector<gen::FitTrack>& tracks, const std::vector<gen::FitMove>& moves) {
+    if (!a.has("fit-report")) return 0;
+    const std::string text = gen::fitReportJson(f.key, f.keySource, plan, f.planSource, tm, tracks, moves, f.parent).dump(1) + "\n";
+    auto st = midi::writeFileAtomic(a.get("fit-report"), std::vector<std::uint8_t>(text.begin(), text.end()));
+    if (!st) return fail(3, st.error().message);
+    return 0;
+}
+
 int cmdGenerate(const Args& a) {
     if (!a.has("out")) return fail(2, "--out is required");
     // MG-653: whole-number and numeric options are parsed completely; a fractional --seed warns or (--strict) fails.
@@ -443,8 +553,11 @@ int cmdGenerate(const Args& a) {
     if (a.has("beats") && a.get("beats") != gen::kDottedBeats) return fail(2, "--beats takes only the word dotted, got '" + a.get("beats") + "'");
     const auto brief = cli::readBriefOptions(a.opts);  // MG-1645
     if (brief.exitCode != 0) return fail(brief.exitCode, brief.message);
+    auto fit = fitSetup(a, false);  // MG-3646 (nothing changes without the new options)
+    if (!fit) return fail(5, "[" + fit.error().code + "] " + fit.error().message);
     auto req = requestFrom(a, brief);
     if (!req) return fail(5, req.error().message);
+    if (fit.value().on && a.has("fit-parent")) req.value().key = fit.value().key;
     gen::ComposeReport report;
     auto c = gen::composeSong(req.value(), &report);
     if (!c && (c.error().code == "song.bad_length" || c.error().code == "song.bad_meter")) return fail(5, "[" + c.error().code + "] " + c.error().message);
@@ -467,6 +580,32 @@ int cmdGenerate(const Args& a) {
                   << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";
         for (std::size_t i = 0; i < r.reasons.size(); ++i) std::cout << (i ? "; " : "") << r.reasons[i];
         std::cout << "\n";
+    }
+    std::vector<gen::FitTrack> fitTracks;
+    std::vector<gen::FitMove> fitMoves;
+    if (fit.value().on) {  // MG-3646: the song's chords become the plan, then every pitched non-drum track is fitted
+        Composition& song = c.value();
+        FitSetup& f = fit.value();
+        if (!a.has("fit-parent")) {
+            f.key = song.key;
+            const std::string text = a.get("chords");
+            const int entries = static_cast<int>(std::count(text.begin(), text.end(), ',')) + 1;
+            auto plan = gen::parseChordPlan(text, song.key, song.timeMap, 0, entries);  // one chord per entry, in order
+            if (!plan) return fail(5, "[" + plan.error().code + "] " + plan.error().message);
+            f.barPlan = plan.value();
+        }
+        song.chords = gen::cyclePlan(f.barPlan, song.timeMap, std::max(1, song.totalBars()));
+        gen::Context ctx;
+        ctx.timeMap = song.timeMap;
+        ctx.key = song.key;
+        ctx.chords = song.chords;
+        for (auto& t : song.tracks) {
+            if (t.channel == kPercussionChannel) {
+                fitTracks.push_back(gen::FitTrack{t.name, false, static_cast<int>(t.notes.size()), 0, 0});
+                continue;
+            }
+            fitTracks.push_back(gen::fitNotes(t.notes, ctx, t.name, fitMoves));
+        }
     }
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value(), midi::SmfExportVersion::V3, &midiReport)));
@@ -524,6 +663,11 @@ int cmdGenerate(const Args& a) {
               << " seconds=" << c.value().timeMap.tickToSeconds(c.value().endTick()) << " engine=algorithmic\n";
     if (a.has("strategy"))
         for (const auto& t : c.value().tracks) std::cout << "track " << roleName(t.role) << " strategy=" << t.engine << " notes=" << t.notes.size() << "\n";
+    if (fit.value().on) {  // MG-3646: one line per track, after every existing line
+        const auto& f = fit.value();
+        for (const auto& t : fitTracks) printFit(t, f, f.barPlan);
+        if (int rc = writeFitReport(a, f, c.value().chords, c.value().timeMap, fitTracks, fitMoves)) return rc;
+    }
     return 0;
 }
 
@@ -2146,13 +2290,50 @@ int cmdPreview(const Args& a) {
             params.push_back(entry);
         }
     }
-    const gen::Context fx = gen::catalogFixtureContext();
+    gen::Context fx = gen::catalogFixtureContext();
+    auto fit = fitSetup(a, true);  // MG-3646: without --key, --chords or --fit-parent the fixture context is unchanged
+    if (!fit) return fail(5, "[" + fit.error().code + "] " + fit.error().message);
+    if (fit.value().on) {
+        FitSetup& f = fit.value();
+        if (a.has("fit-parent")) {
+            fx.timeMap = f.timeMap;
+            fx.key = f.key;
+            r.startBar = 0;
+            if (!a.has("bars")) r.bars = f.sectionBars;
+            fx.chords = gen::cyclePlan(f.barPlan, f.timeMap, std::clamp(r.bars, 1, 1024));
+        } else {
+            const std::string k = a.get("key");
+            const auto colon = k.find(':');
+            auto tonic = theory::pitchClassFromName(k.substr(0, colon));
+            const std::string scale = colon == std::string::npos ? "major" : k.substr(colon + 1);
+            if (!tonic || !theory::findScale(scale)) return fail(5, "[cli.fit] --key needs NOTE:scale with a built-in scale, got '" + k + "'");
+            f.key = KeySignature{tonic.value(), scale};
+            fx.key = f.key;
+            const int from = std::clamp(r.startBar, 0, 1023), bars = std::clamp(r.bars, 1, 64);
+            if (a.has("chords")) {
+                auto plan = gen::parseChordPlan(a.get("chords"), f.key, fx.timeMap, from, bars);
+                if (!plan) return fail(5, "[" + plan.error().code + "] " + plan.error().message);
+                fx.chords = plan.value();
+            } else {
+                f.planSource = "diatonic";
+                fx.chords = gen::diatonicPlan(f.key, fx.timeMap, from, bars);
+            }
+        }
+    }
     Composition base;
     base.timeMap = fx.timeMap;
     base.key = fx.key;
     base.chords = fx.chords;
     auto p = gen::previewStrategy(r, fx);
     if (!p) return fail(p.error().code == "pipeline.stage_failed" ? 6 : 5, "[" + p.error().code + "] " + p.error().message);
+    std::vector<gen::FitTrack> fitTracks;
+    std::vector<gen::FitMove> fitMoves;
+    if (fit.value().on) {
+        if (p.value().type == gen::LayerType::Percussion)
+            fitTracks.push_back(gen::FitTrack{r.strategy, false, static_cast<int>(p.value().notes.size()), 0, 0});
+        else
+            fitTracks.push_back(gen::fitNotes(p.value().notes, fx, r.strategy, fitMoves));
+    }
     const auto info = infoR.value();
     // MG-653: a value other than the default whose output equals the default output is reported (never an error).
     // A value whose effective value is the default itself (as given or after rounding) keeps its action.
@@ -2191,6 +2372,10 @@ int cmdPreview(const Args& a) {
     // One line per given value, after the existing preview/wrote lines that scripts parse.
     for (const auto& e : record.entries)
         std::cout << e.kind << " " << e.name << " requested=" << e.requestedText << " effective=" << cli::numberText(e.effective) << " action=" << e.action << "\n";
+    if (fit.value().on) {  // MG-3646
+        for (const auto& t : fitTracks) printFit(t, fit.value(), fx.chords);
+        if (int rc = writeFitReport(a, fit.value(), fx.chords, fx.timeMap, fitTracks, fitMoves)) return rc;
+    }
     return 0;
 }
 
