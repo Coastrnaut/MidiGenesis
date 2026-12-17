@@ -14,7 +14,7 @@ description: "Task list for MG-3634 MGChart CLI and MCP parity (built on main be
 
 ## Phase 2: Foundational
 
-- [ ] T002 Define the versioned map type and schema id `mg.chart.cli_mcp_parity/1` with fields cli, tool, server, cli_inputs, tool_inputs ("inline" or "opaque-id" for tools; "none" only for CLI-only rows), refusal, cancellation, status ("parity", "cli-only", "mcp-only", "pending:MG-NNNN") and note in include/midigenesis/mcp/cli_parity.h
+- [ ] T002 Define the versioned map type and schema id `mg.chart.cli_mcp_parity/1` with fields cli, tool, server, cli_inputs, tool_inputs ("inline" or "opaque-id" for tools; "none" only for CLI-only rows), refusal, cancellation, status ("parity", "cli-only", "mcp-only", "pending:MG-NNNN") and note, with the breaking-change rule (FR-002: leaving parity, a removed row or a changed refusal family needs a new schema version and an MG id) in the header comment, in include/midigenesis/mcp/cli_parity.h
 - [ ] T003 Write the 19 rows and the JSON form in src/mcp/cli_parity.cpp (depends on T002)
 - [ ] T004 Write the CLI half that runs every CLI step and stores raw stdout, stderr and exit code per step (no console code page decoding) in tests/mcp/chart_cli_parity.cmake
 
@@ -47,7 +47,7 @@ description: "Task list for MG-3634 MGChart CLI and MCP parity (built on main be
 ## Phase 7: Polish
 
 - [ ] T017 [P] Refresh the tool inventory and audits for chart.export_midi: docs/mcp/README.md, tests/resources/generated/mcp/tool-catalog.md, tests/fixtures/mcp/interop/tools.catalog.txt, tests/ai/boundary/free-text-fields.tsv, tests/cli/studio/audit/coverage-map.json, tests/cli/studio/toolsafety/census.golden.json
-- [ ] T018 Record the passing run of `mcp.chart_cli_parity` in the product gate (gate 20261217T051341Z, .autonomy/evidence/MG-3606/20261217T051341Z/test-release.log)
+- [ ] T018 Confirm the test is offline (FR-012: no provider, no network; stated in the test header) and record the passing run of `mcp.chart_cli_parity` in the product gate (gate 20261217T051341Z, .autonomy/evidence/MG-3606/20261217T051341Z/test-release.log)
 
 ## Dependencies
 

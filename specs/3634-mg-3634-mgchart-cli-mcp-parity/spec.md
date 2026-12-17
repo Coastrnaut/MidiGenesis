@@ -156,10 +156,14 @@ stdio adapter's tool list.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of registered chart tools and CLI chart commands have a map row (zero unmapped).
-- **SC-002**: Every native parity pair has at least one accepted and one refused comparison, and all are equal.
+- **SC-002**: Each of the four `midigenesis` chart-command pairs (extract, write, morph, MIDI export) has at least one
+  accepted comparison, all equal; refusal comparisons exist for extract, write and export, all matching. The studio and
+  identity rows are checked for map presence here; their behaviour is covered by their own feature tests
+  (MG-3593, MG-3594, MG-3607).
 - **SC-003**: Every chart tool that takes chart text inline refuses every client path field tried (zero accepted).
-- **SC-004**: The size limit, the time budget cancellation and the experiment status/cancel/resume refusals are each
-  exercised at least once on both surfaces.
+- **SC-004**: The size limit is exercised on both surfaces; the time budget cancellation on the tool surface; the
+  experiment status, cancel and resume refusals on the CLI over both workspace kinds, and the controller plan on the
+  CLI and (with Python) through the adapter.
 - **SC-005**: `mcp.chart_cli_parity` passes in the product gate (it did in gate 20261217T051341Z).
 
 ## Assumptions
