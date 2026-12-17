@@ -256,7 +256,7 @@ byte for byte for the same inputs (MG-3634 parity).
 - **FR-011**: The report MUST be read-only and MUST state `use: "triage only; F19 decides credit"`: it never changes a
   chart, a score, a verdict or any record, and the command writes no file.
 - **FR-012**: The studio command and the MCP tool MUST return the same report for the same inputs; the command takes
-  files (the parent with `--parent`), the tool takes texts and verdict objects inline. The command matches verdict files
+  files (the parent with `--parent`), the tool takes the chart texts and each verdict's JSON text inline (MCP inputs are closed objects). The command matches verdict files
   to witnesses by the hash.
 - **FR-013**: Refusals MUST be named: missing weights or dialect, an unreadable chart, more than 32 witnesses, a repeated
   witness id, an unmatched or unreadable verdict, a holdout path (command).

@@ -112,6 +112,7 @@ schema	mcp:chart.headroom:in/parent	data-only	mcp-args	-
 schema	mcp:chart.headroom:in/weights	data-only	mcp-args	-
 schema	mcp:chart.headroom:in/witnesses/*/id	data-only	mcp-args	-
 schema	mcp:chart.headroom:in/witnesses/*/source	data-only	mcp-args	-
+schema	mcp:chart.headroom:in/witnesses/*/verdict	data-only	mcp-args	-
 schema	mcp:chart.extract:in/lane	data-only	mcp-args	-
 schema	mcp:chart.extract:in/source	data-only	mcp-args	-
 schema	mcp:chart.extract:in/source_sha256	data-only	mcp-args	-

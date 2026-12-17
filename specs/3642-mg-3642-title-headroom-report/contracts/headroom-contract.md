@@ -8,7 +8,7 @@
   `hashes.final.source`; a verdict matching no witness, an unreadable or non-object verdict, or two witnesses with the
   same file name is `studio.usage.chart`.
 - MCP: tool `chart.headroom`, read-only (`mgl.read`), inputs `original`, `current`, `parent`, `dialect`, `weights`, `lead_lane`,
-  `witnesses` [{`id`, `source`, `verdict`}], all inline. Errors are `chart.headroom.*` or `chart.analysis.*` codes.
+  `witnesses` [{`id`, `source`, `verdict` (the verdict's JSON text, at most 1 MiB)}], all inline. Errors are `chart.headroom.*` or `chart.analysis.*` codes.
 - Parity: the same inputs give the same `result` byte for byte.
 
 ## Core refusals

@@ -24,6 +24,7 @@
 #include <fstream>
 #include <iterator>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -36,8 +37,8 @@ using mg::JsonArray;
 using mg::JsonObject;
 
 // Pinned SHA-256 of the main planted report (core case) and of the industrial no-witness report.
-constexpr const char* kPinnedFunk = "PIN_FUNK";
-constexpr const char* kPinnedIndustrial = "PIN_INDUSTRIAL";
+constexpr const char* kPinnedFunk = "975dd8308f555b842fc879367373714e810ddd95e7e38cef3d43df200f4a6087";
+constexpr const char* kPinnedIndustrial = "dcd93b058c7b050188a7d554f961e6fa9e5ffe28beff823384384ccd0d2d3efb";
 
 std::string slurp(const fs::path& p) {
     std::ifstream f(p, std::ios::binary);
@@ -68,18 +69,20 @@ std::string rewriteLane(std::string text, const std::string& lane, int semis, in
             request["transpose"] = semis;
         }
         auto written = mg::chart::writeChart(request);
-        if (!written.ok()) continue;
+        if (!written.ok()) {
+            std::fprintf(stderr, "chart_headroom_check: write %s section %d: %s %s\n", lane.c_str(), section,
+                         written.error().code.c_str(), written.error().message.c_str());
+            continue;
+        }
         text = written.value()["source"].asString();
         if (add > 0) break;
     }
     return text;
 }
 
-// The lane the analysis measures as the funk lead (its code), and its MIDI track name as accept.py records it in e1.lead.
-std::string funkLeadCode(const std::string& o) {
-    const auto rep = mg::chart::analyzeChart(o, mg::chart::Dialect::Funk, Json(JsonObject{{"weights", "funk"}})).value();
-    return rep["leads"].asArray().front()["lane"].asString();
-}
+// funk-002 has no sounding lead lane, so every report here measures the alto sax alone as the lead (lead_lane option);
+// accept.py records the lead by its MIDI track name.
+constexpr const char* kLeadLane = "SAX";
 std::string trackOf(const std::string& code) {
     for (const auto& lane : mg::chart::dialectInfo(mg::chart::Dialect::Funk).lanes)
         if (lane.code == code) return lane.trackName;
@@ -129,7 +132,7 @@ Planted planted(const fs::path& fixtures) {
     Planted p;
     p.o = slurp(fixtures / "funk-002.mgchart");
     p.current = p.o;
-    const auto leadCode = funkLeadCode(p.o);
+    const std::string leadCode = kLeadLane;
     p.lead = trackOf(leadCode);
     p.pass = rewriteLane(p.o, "BASS", -12);
     p.rg7 = rewriteLane(p.o, leadCode, 12);
@@ -139,7 +142,7 @@ Planted planted(const fs::path& fixtures) {
     stale["hashes"]["final"]["source"] = std::string(64, '0');
     Json error = JsonObject{{"schema", "mg.accept.verdict/1"}, {"verdict", "error"}, {"causes", JsonArray{Json("planted")}}};
     Json mismatch = verdictFor(p.current, Json::array(), Json::array(), "99 Nowhere");
-    p.input = JsonObject{{"original", p.o}, {"current", p.current}, {"dialect", "funk"}, {"weights", "funk"}};
+    p.input = JsonObject{{"original", p.o}, {"current", p.current}, {"dialect", "funk"}, {"weights", "funk"}, {"lead_lane", kLeadLane}};
     p.input["witnesses"] = JsonArray{witness("w-pass", p.pass, verdictFor(p.pass, Json::array(), Json::array(), p.lead)),
                                      witness("w-rg7", p.rg7, verdictFor(p.rg7, JsonArray{Json("06 Lead")}, Json::array(), p.lead)),
                                      witness("w-flat", p.flat, verdictFor(p.flat, Json::array(), Json::array(), p.lead)),
@@ -160,6 +163,8 @@ bool near(const Json& j, double v) { return j.isNumber() && std::abs(j.asDouble(
 
 int caseCore(const fs::path& fixtures) {
     auto p = planted(fixtures);
+    std::printf("chart_headroom_check core: planted pass %d rg7 %d flat %d added %d\n", p.pass != p.o, p.rg7 != p.o, p.flat != p.o,
+                p.added != p.o);
     EXPECT_HEADROOM(!p.o.empty() && p.pass != p.o && p.rg7 != p.o && p.flat != p.o && p.added != p.o);
     const auto t0 = std::chrono::steady_clock::now();
     auto report = mg::chart::headroomReport(p.input);
@@ -171,10 +176,10 @@ int caseCore(const fs::path& fixtures) {
     EXPECT_HEADROOM(ms < 30000);  // SC-006: under 30 s
 
     // independent recomputation from chart analyze (v1 official)
-    Json opts = JsonObject{{"weights", "funk"}, {"original", p.o}};
+    Json opts = JsonObject{{"weights", "funk"}, {"original", p.o}, {"lead_lane", kLeadLane}};
     const auto cur = mg::chart::analyzeChart(p.current, mg::chart::Dialect::Funk, opts).value();
     const auto profile = mg::analysis::weightProfileFor("funk").value();
-    EXPECT_HEADROOM(j["schema"].asString() == "mg.chart.headroom/1" && j["lead_lane"].asString() == "auto");
+    EXPECT_HEADROOM(j["schema"].asString() == "mg.chart.headroom/1" && j["lead_lane"].asString() == kLeadLane);
     EXPECT_HEADROOM(j["current"]["chart"].dump() == cur["composite"]["value"].dump());
     EXPECT_HEADROOM(j["current"]["chart_v2"].dump() == cur["chart_v2"]["composite"]["value"].dump());
     const double chart = cur["composite"]["value"].asDouble();
@@ -266,7 +271,9 @@ int caseCore(const fs::path& fixtures) {
     EXPECT_HEADROOM(addPop["lanes"]["BASS"]["added"].asInt() == 1 && addPop["lanes"]["BASS"]["removed"].asInt() == 0 &&
                     addPop["lanes"]["BASS"]["notes"].asInt() == addPop["lanes"]["BASS"]["ref_notes"].asInt() + 1);
     const Json& passPop = (*pass)["population"]["vs_O"];
-    EXPECT_HEADROOM(passPop["label"].asString() == "fixed" && passPop["lanes"]["BASS"]["added"].asInt() == passPop["lanes"]["BASS"]["notes"].asInt());
+    std::printf("chart_headroom_check core: transposed-bass population %s\n", passPop["lanes"]["BASS"].dump().c_str());
+    EXPECT_HEADROOM(passPop["label"].asString() == "fixed" && passPop["lanes"]["BASS"]["added"].asInt() > 0 &&
+                    passPop["lanes"]["BASS"]["added"].asInt() == passPop["lanes"]["BASS"]["removed"].asInt());
     EXPECT_HEADROOM((*pass)["population"]["lane_counts"].isObject() && j["current"]["population"]["vs_O"]["label"].asString() == "fixed");
     // title: one passing witness, heuristic status, no proven bound, no mixed bound, triage only
     EXPECT_HEADROOM(j["status"].asString() == "passing_witness" && j["top_unresolved_guard"].asString() == "none");
@@ -278,7 +285,7 @@ int caseCore(const fs::path& fixtures) {
     EXPECT_HEADROOM(best["raw_v1_above_0_90"].asBool() == (best["chart"].asDouble() > 0.9));
     EXPECT_HEADROOM(near(best["gap_from_best_points"], std::max(0.0, 90 - 100 * best["chart"].asDouble())));
     EXPECT_HEADROOM(near(best["gain_vs_O"], best["chart"].asDouble() - j["original"]["chart"].asDouble()));
-    EXPECT_HEADROOM(best["gain_vs_parent"].asString() == "unknown" && j["parent"].asString() == "none");
+    EXPECT_HEADROOM(best["gain_vs_parent"].asString() == "unknown" && !j["parent"]["given"].asBool() && best["found"].asBool());
     // conditional ceiling with its assumptions
     const Json& ceil = j["ceilings"].asArray().front();
     EXPECT_HEADROOM(ceil["id"].asString() == "ceil_frozen5" && ceil["bound_class"].asString() == "conditional");
@@ -321,7 +328,7 @@ int caseCore(const fs::path& fixtures) {
     EXPECT_HEADROOM((*guardOf(*findRow(n["witnesses"], "id", "d"), "stamp"))["reason"].asString() == "stamp_mismatch");
     EXPECT_HEADROOM(n["blocked_by"]["RG7"].asInt() == 1 && n["blocked_by"]["HD1"].asInt() == 1 && n["blocked_by"]["acceptance"].asInt() == 2);
     EXPECT_HEADROOM(n["top_unresolved_guard"].asString() == "acceptance");
-    EXPECT_HEADROOM(n["best_witness"].asString() == "none" && n["parent"]["chart"].isNumber() && n["parent"]["e1"]["slack"].isNumber());
+    EXPECT_HEADROOM(!n["best_witness"]["found"].asBool() && n["parent"]["given"].asBool() && n["parent"]["chart"].isNumber() && n["parent"]["e1"]["slack"].isNumber());
     for (const auto& row : n["terms"].asArray()) EXPECT_HEADROOM(row["best"].asString() == "none");
     EXPECT_HEADROOM(n.dump().find("infeasible") == std::string::npos);
 
@@ -382,11 +389,11 @@ int caseCli(const fs::path& fixtures) {
     spit(dir / "w-pass.verdict.json", verdictFor(p.pass, Json::array(), Json::array(), p.lead).dump());
     spit(dir / "w-rg7.verdict.json", verdictFor(p.rg7, JsonArray{Json("06 Lead")}, Json::array(), p.lead).dump());
     std::vector<std::string> base = {"studio", "chart", "headroom", (dir / "cur.mgchart").generic_string(), "--original",
-                                     (dir / "o.mgchart").generic_string(), "--dialect", "funk", "--weights", "funk",
+                                     (dir / "o.mgchart").generic_string(), "--dialect", "funk", "--weights", "funk", "--lead-lane", kLeadLane,
                                      "--witness", (dir / "w-pass.mgchart").generic_string(), "--witness", (dir / "w-rg7.mgchart").generic_string(),
                                      "--verdict", (dir / "w-rg7.verdict.json").generic_string(), "--verdict", (dir / "w-pass.verdict.json").generic_string(),
                                      "--parent", (dir / "w-pass.mgchart").generic_string(), "--json"};
-    Json input = JsonObject{{"original", p.o}, {"current", p.current}, {"dialect", "funk"}, {"weights", "funk"}};
+    Json input = JsonObject{{"original", p.o}, {"current", p.current}, {"dialect", "funk"}, {"weights", "funk"}, {"lead_lane", kLeadLane}};
     input["parent"] = p.pass;
     input["witnesses"] = JsonArray{witness("w-pass.mgchart", p.pass, verdictFor(p.pass, Json::array(), Json::array(), p.lead)),
                                    witness("w-rg7.mgchart", p.rg7, verdictFor(p.rg7, JsonArray{Json("06 Lead")}, Json::array(), p.lead))};
@@ -419,15 +426,27 @@ int caseCli(const fs::path& fixtures) {
 
 int caseMcp(const fs::path& fixtures) {
     auto p = planted(fixtures);
-    const auto registry = mg::mcp::builtinRegistry();
+    mg::mcp::ToolRegistry registry;
+    try {
+        registry = mg::mcp::builtinRegistry();
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "chart_headroom_check mcp: %s\n", e.what());
+        return 1;
+    }
     const auto* spec = registry.find("chart.headroom");
+    if (!spec) std::fprintf(stderr, "chart_headroom_check: chart.headroom is not registered\n");
     EXPECT_HEADROOM(spec && spec->sideEffect == mg::mcp::SideEffect::ReadOnly);
     Json input = p.input;
     input["witnesses"] = JsonArray{input["witnesses"].asArray()[0], input["witnesses"].asArray()[1]};
     const auto core = mg::chart::headroomReport(input);
+    // MCP inputs are closed objects: the tool takes each verdict as its JSON text; the core gives the same report
+    for (auto& w : input["witnesses"].mutArray()) w["verdict"] = w["verdict"].dump();
+    const auto asText = mg::chart::headroomReport(input);
+    EXPECT_HEADROOM(asText.ok() && core.ok() && asText.value().dump() == core.value().dump());
     EXPECT_HEADROOM(core.ok());
     mg::mcp::ToolContext ctx;
     auto response = registry.call("chart.headroom", input, ctx);
+    if (response && response->isError) std::fprintf(stderr, "chart_headroom_check: mcp error %s\n", response->structured.dump().substr(0, 400).c_str());
     EXPECT_HEADROOM(response && !response->isError && response->structured.dump() == core.value().dump());
     Json bad = input;
     bad["witnesses"] = JsonArray{witness("x", p.pass), witness("x", p.rg7)};

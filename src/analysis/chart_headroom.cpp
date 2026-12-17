@@ -21,6 +21,7 @@ using R = Result<Json>;
 constexpr double kGoal = 0.9;     // accept.py GOAL: a CHART counts only when strictly above
 constexpr double kE1Limit = 0.2;  // E1: the lead interval entropy may drop at most this much against O
 constexpr std::size_t kMaxWitnesses = 32, kTop = 5;
+constexpr std::size_t kMaxVerdictBytes = 1024u * 1024u;  // MCP string cap for a verdict given as JSON text
 constexpr const char* kRole = "arrangement.role_separation";
 constexpr const char* kEntropy = "melody.interval_entropy";
 constexpr const char* kStamp = "128-142+RG7+HD1+E1";  // accept.py after MG-3640 with every rule blocking
@@ -376,6 +377,15 @@ Json where(const std::vector<Slice>& slices, const char* field, const std::strin
 }
 
 R refuse(const char* code, const std::string& why) { return R::fail(code, why); }
+
+// A verdict is the mg.accept.verdict/1 object, or its JSON text (MCP inputs are closed objects, so the tool takes the
+// verdict file's text); anything else is not an object and is refused.
+Json verdictOf(const Json& v) {
+    if (v.isObject()) return v;
+    if (!v.isString() || v.asString().size() > kMaxVerdictBytes) return Json();
+    auto parsed = Json::parse(v.asString());
+    return parsed.ok() && parsed.value().isObject() ? parsed.value() : Json();
+}
 }  // namespace
 
 R headroomReport(const Json& input) {
@@ -403,8 +413,8 @@ R headroomReport(const Json& input) {
                 return refuse("chart.headroom.witnesses", "each witness needs a unique id of 1 to 80 characters");
             if (!w["source"].isString() || w["source"].asString().empty())
                 return refuse("chart.headroom.witnesses", "witness " + id + " needs its MG Chart source");
-            if (w.contains("verdict") && !w["verdict"].isObject())
-                return refuse("chart.headroom.witnesses", "witness " + id + ": verdict must be an mg.accept.verdict/1 object");
+            if (w.contains("verdict") && !verdictOf(w["verdict"]).isObject())
+                return refuse("chart.headroom.witnesses", "witness " + id + ": verdict must be an mg.accept.verdict/1 object or its JSON text");
         }
     const bool hasLead = input.contains("lead_lane");
     const auto lead = input["lead_lane"].asString();
@@ -453,7 +463,7 @@ R headroomReport(const Json& input) {
             Scored s = scored(w["id"].asString(), text, std::move(rep).take(), p);
             auto wNotes = notesOf(text);
             if (!wNotes.ok()) return R::fail(wNotes.error().code, "witness " + s.id + ": " + wNotes.error().message);
-            const Json& verdict = w["verdict"];
+            const Json verdict = w.contains("verdict") ? verdictOf(w["verdict"]) : Json();
             const char* why = verdictProblem(verdict, s.sha);
             auto guards = verdictGuards(verdict, why);
             const Json e1 = e1Row(O.entropy, s.entropy);
@@ -589,7 +599,8 @@ R headroomReport(const Json& input) {
         {"source", "RG7, HD1, pcset30, bass_line, legato, held_ratio, silent_140, length_141, stamp and acceptance from each witness's "
                    "mg.accept.verdict/1 (bound by hashes.final.source); E1 and terms_equal_O computed here against O"}};
     out["original"] = JsonObject{{"sha256", O.sha}, {"chart", numberOr(O.chart)}};
-    out["parent"] = P ? Json(JsonObject{{"sha256", P->sha}, {"chart", numberOr(P->chart)}, {"e1", e1Row(O.entropy, P->entropy)}}) : Json("none");
+    out["parent"] = P ? Json(JsonObject{{"given", true}, {"sha256", P->sha}, {"chart", numberOr(P->chart)}, {"e1", e1Row(O.entropy, P->entropy)}})
+                      : Json(JsonObject{{"given", false}});
     Json excluded = C.report["composite"]["excluded"];
     out["current"] = JsonObject{{"sha256", C.sha}, {"chart", currentKnown ? numberOr(C.chart) : Json("unknown")},
                                 {"chart_v2", numberOr(C.chartV2)}, {"coverage", C.report["composite"]["coverage"]}, {"excluded", excluded},
@@ -615,12 +626,12 @@ R headroomReport(const Json& input) {
         const auto gain = [&](const std::optional<double>& ref) { return ref ? Json(*b.chart - *ref) : Json("unknown"); };
         const auto above = [&](const std::optional<double>& ref) { return ref ? Json(*b.chart - *ref > kGainFloor) : Json("unknown"); };
         const std::optional<double> parentChart = P ? P->chart : std::nullopt;
-        out["best_witness"] = JsonObject{{"id", b.id}, {"chart", *b.chart}, {"chart_v2", numberOr(b.chartV2)},
+        out["best_witness"] = JsonObject{{"found", true}, {"id", b.id}, {"chart", *b.chart}, {"chart_v2", numberOr(b.chartV2)},
                                          {"raw_v1_above_0_90", *b.chart > kGoal}, {"gap_from_best_points", std::max(0.0, 100.0 * kGoal - 100.0 * *b.chart)},
                                          {"gain_vs_O", gain(O.chart)}, {"gain_vs_O_above_1e-9", above(O.chart)},
                                          {"gain_vs_parent", gain(parentChart)}, {"gain_vs_parent_above_1e-9", above(parentChart)}};
     } else {
-        out["best_witness"] = "none";
+        out["best_witness"] = JsonObject{{"found", false}};
     }
     out["ceilings"] = std::move(ceilings);
     out["terms"] = std::move(termRows);
@@ -639,7 +650,7 @@ Json headroomInputSchema() {
       "witnesses":{"type":"array","maxItems":32,"description":"witness charts (earlier steps or experiments), each with its optional acceptance verdict",
       "items":{"type":"object","additionalProperties":false,"required":["id","source"],"properties":{
       "id":{"type":"string","minLength":1,"maxLength":80},"source":{"type":"string","minLength":1,"maxLength":262144},
-      "verdict":{"type":"object","description":"the witness's mg.accept.verdict/1 from accept.py; bound by hashes.final.source"}}}}}})js").value();
+      "verdict":{"type":"string","minLength":2,"maxLength":1048576,"description":"the JSON text of the witness's mg.accept.verdict/1 from accept.py; bound by hashes.final.source"}}}}}})js").value();
 }
 
 Json headroomOutputSchema() {
@@ -647,9 +658,9 @@ Json headroomOutputSchema() {
       "required":["schema","use","dialect","weights","lead_lane","interpretation","chart_v2_assumptions","guard_rules","original","parent","current","goal","status","status_basis","proven_bound","blocked_by","top_unresolved_guard","best_witness","ceilings","terms","witnesses"],
       "properties":{"schema":{"type":"string","enum":["mg.chart.headroom/1"]},"use":{"type":"string"},"dialect":{"type":"string","enum":["industrial","funk"]},
       "weights":{"type":"string"},"lead_lane":{"type":"string"},"interpretation":{"type":"string"},"chart_v2_assumptions":{"type":"string"},
-      "guard_rules":{"type":"object"},"original":{"type":"object"},"parent":{},"current":{"type":"object"},"goal":{"type":"object"},
+      "guard_rules":{"type":"object"},"original":{"type":"object"},"parent":{"type":"object","properties":{"given":{"type":"boolean"}}},"current":{"type":"object"},"goal":{"type":"object"},
       "status":{"type":"string","enum":["passing_witness","no_passing_witness","no_witness"]},"status_basis":{"type":"string","enum":["heuristic"]},
-      "proven_bound":{"type":"object"},"blocked_by":{"type":"object"},"top_unresolved_guard":{"type":"string"},"best_witness":{},
+      "proven_bound":{"type":"object"},"blocked_by":{"type":"object"},"top_unresolved_guard":{"type":"string"},"best_witness":{"type":"object","properties":{"found":{"type":"boolean"}}},
       "ceilings":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"bound_class":{"type":"string","enum":["conditional"]}}}},
       "terms":{"type":"array","items":{"type":"object","properties":{"term":{"type":"string"}}}},
       "witnesses":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"passing":{"type":"boolean"},"first_unresolved_guard":{"type":"string"}}}}}})js").value();
