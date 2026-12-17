@@ -160,6 +160,47 @@ MG_TEST_MAIN_ARGS(chart_format3_check, int argc, char** argv) {
         const BuiltLane* fx = laneOf(out.value().song, "FX");
         CK(fx && fx->notes.size() == 2 && fx->notes[0].pitch == 60 && fx->notes[1].pitch == 60);
     }
+    // A same-pitch note that rings into the next section: an unchanged write of that section is the identity (Music
+    // report, 107 BASS 6, 2026-12-16), and a TAKE note that a later note would cut is still refused.
+    {
+        const std::string base = "SONG \"t\"\nTEMPO 100\nMETRE 4/4\nSWING 50\nKEY C D E F G A B\nPAT a BASS\nN 13:8:E1:100\n"
+                                 "PAT b BASS\nN 1:2:E1:90 9:2:G1:90\nSECTION \"A\" bars=1\n1 a\nSECTION \"B\" bars=1\n1 b\nEND OF SONG\n";
+        auto orig = compileChart(base, Dialect::Funk);
+        CK(orig.ok());
+        const Composition score = toComposition(orig.value().song, orig.value().doc);
+        const auto lane = static_cast<std::size_t>(dialectInfo(Dialect::Funk).laneIndex("BASS"));
+        Json notes = Json::array();
+        bool rings = false;
+        for (const auto& n : score.tracks[lane].notes) {
+            if (n.start < 1920) {
+                rings = rings || n.pitch == 28;
+                continue;
+            }
+            notes.push(Json(JsonObject{{"start", static_cast<std::int64_t>(n.start - 1920)}, {"duration", static_cast<std::int64_t>(n.duration)},
+                                       {"pitch", n.pitch}, {"velocity", n.velocity}}));
+        }
+        const auto& built = laneOf(orig.value().song, "BASS")->notes;
+        CK(rings && built.front().start + built.front().length > 1920);  // the built note rings past the boundary
+        const Json request(JsonObject{{"dialect", "funk"}, {"lane", "BASS"}, {"source", base}, {"source_sha256", sha256Hex(base)},
+                                      {"section", 2}, {"notes", notes}});
+        auto written = writeChart(request);
+        if (!written.ok()) std::printf("chart_format3_check: round trip %s\n", written.error().message.c_str());
+        CK(written.ok());
+        auto again = compileChart(written.value()["source"].asString(), Dialect::Funk);
+        CK(again.ok() && again.value().smf == orig.value().smf);
+        // a real edit that lets the ringing neighbour sound longer (B's E1 moved later) changes section A and is refused
+        Json moved = notes;
+        Json shifted = Json::array();
+        bool first = true;
+        for (const auto& n : moved.asArray()) {
+            Json m = n;
+            if (first && n["pitch"].asInt() == 28) m["start"] = n["start"].asInt() + 280, first = false;
+            shifted.push(m);
+        }
+        Json edit = request;
+        edit["notes"] = shifted;
+        CK(!writeChart(edit).ok());
+    }
     std::printf("chart_format3_check: OK\n");
     return 0;
 }

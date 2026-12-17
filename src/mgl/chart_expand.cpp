@@ -558,11 +558,14 @@ BuiltSong Builder::build() {
         std::vector<const BuiltNote*> ordered;
         for (const auto& n : l.notes) ordered.push_back(&n);
         std::stable_sort(ordered.begin(), ordered.end(), [](const auto* a, const auto* b) { return a->start < b->start; });
-        std::map<int, int> ends, literalEnds;
+        std::map<int, int> literalEnds;
         for (const auto* n : ordered) {
-            if ((n->literal && ends[n->pitch] > n->start) || literalEnds[n->pitch] > n->start)
+            // A TAKE note must not be cut: no same-pitch note may start inside it, and it may not start inside an earlier
+            // TAKE note. An earlier non-literal neighbour that still rings is cut at the TAKE note by the SMF writer's
+            // same-pitch trim, exactly as the pattern note it replaces cut it (MG-3620: a no-op extract and write of
+            // 107 BASS 6 was refused here); chart-write's readback refuses an edit that changes such a neighbour.
+            if (literalEnds[n->pitch] > n->start)
                 py::raise("ValueError", "TAKE overlaps a same-pitch note in a neighbouring section");
-            ends[n->pitch] = std::max(ends[n->pitch], n->start + n->length);
             if (n->literal) literalEnds[n->pitch] = n->start + n->length;
         }
     }
@@ -577,8 +580,8 @@ Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options) 
     if (!doc.fatal.empty()) return Error{"chart.expand.reader_stopped", "the builder stops while reading: " + doc.fatal};
     try {
         Builder b(doc, options);
-        auto built = b.build();
-        if (built.ok() && doc.version >= 3) built.value().timingRules = kTimingRulesV3;
+        BuiltSong built = b.build();
+        if (doc.version >= 3) built.timingRules = kTimingRulesV3;
         return built;
     } catch (const py::PyError& e) {
         if (e.kind == "UnknownDrum") return Error{"chart.expand.unknown_drum_pitch", e.message};
