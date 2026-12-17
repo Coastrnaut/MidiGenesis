@@ -62,9 +62,12 @@ def expand(plan,base,remote):
         for n,item in enumerate(entries,1):
             if isinstance(item,dict) and set(item)=={"replace"}:
                 # MG-3644 (decisions 171-175): the full notes of whole lanes, pinned; may add, remove and repitch notes.
+                # The digest is checked when the entry is read (entry) and again when it is applied (chart_review).
+                r=item["replace"]
                 require(not remote,"MCP accepts inline edits only")
-                binding(base,item["replace"],8<<20)
-                choices.append(dict(replace=item["replace"],id=f"{name}-{n:02d}",batch=name,
+                require(isinstance(r,dict) and set(r)=={"path","sha256"} and isinstance(r["path"],str)
+                        and isinstance(r["sha256"],str),"a lane replace needs a pinned path and sha256")
+                choices.append(dict(replace=dict(path=str(safe(base/r["path"])),sha256=r["sha256"]),id=f"{name}-{n:02d}",batch=name,
                                     section=batch.get("section",ref["section"]),round=batch.get("round",1),
                                     control=batch.get("control",False),when=batch.get("when",{})))
                 continue

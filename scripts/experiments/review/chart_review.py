@@ -193,11 +193,11 @@ class Review:
         require(after["request"]["locked_notes"] == before["locked_notes"], "crossing note changed")
         def performance(notes):
             return sorted((n["start"], n["duration"], n["velocity"]) for n in notes)
-        generated = morph and "strategy" in edit["morph"] and (proposal.get("strategy_added") or any(
+        generated = morph and "strategy" in edit["morph"] and (policy is None or proposal.get("strategy_added") or any(
             o.get("reason") == "strategy" for o in proposal.get("omissions", [])))
         if generated:
-            # MG-3644 (decision 171): a generator added or removed notes. The written lane must equal the parent's
-            # notes minus the writer's removed list plus its added list; counts and pitches may change.
+            # MG-3644 (decision 171): a generator step is read back against the writer's own answer: the written lane
+            # must equal the parent's notes minus its removed list plus its added list; counts and pitches may change.
             require(Counter(map(ev.tuple4, before["notes"])) - Counter(map(ev.tuple4, proposal["removed"])) +
                     Counter(map(ev.tuple4, proposal["added"])) == Counter(map(ev.tuple4, after["request"]["notes"])),
                     "generator readback mismatch")
@@ -432,7 +432,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
                 locked = len(original["request"]["locked_notes"])
             except ValueError:  # the parent had no notes of this lane in the section: every note is added
                 record = dict(track=scope["track"], begin=scope["begin_tick"], end=scope["end_tick"], events=[
-                    dict(index=None, after=n) for n in scope["added"]], omissions=[], policy_targets=0)
+                    dict(index=None, after=n) for n in scope["added"]], omissions=[], policy_targets=0,
+                    before=ev.describe([]), after=ev.describe(after))
                 locked = 0
             changes.append(dict(section=number_, lane=code, added=scope["added"], removed=scope["removed"],
                                 locked_count=locked, **record))
