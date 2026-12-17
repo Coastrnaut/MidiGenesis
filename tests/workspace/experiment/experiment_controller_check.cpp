@@ -46,11 +46,18 @@ public:
     std::map<std::string, int> calls;
     std::atomic<int> active{0}, peak{0};
     int sleepMs = 0;
+    // meetAt > 0: the evaluation with that call number (1-based, over all steps) waits, at most 10 s, until a second
+    // evaluation is in flight, so a controller that dispatches two workers is seen at two concurrent evaluations
+    // whatever the thread start order (one fast worker could otherwise drain the queue alone). Only that one call waits.
+    int meetAt = 0;
+    std::atomic<int> callCount{0};
     std::mutex mu;
     Observation evaluate(const Plan&, const Node& n) override {
         const int now = ++active;
         int seen = peak.load();
         while (now > seen && !peak.compare_exchange_weak(seen, now)) {}
+        if (meetAt > 0 && ++callCount == meetAt)
+            for (int i = 0; i < 10000 && active.load() < 2; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
         if (sleepMs) std::this_thread::sleep_for(std::chrono::milliseconds(sleepMs));
         Observation o;
         {
@@ -538,6 +545,7 @@ int limitsSection(const fs::path& root) {
     o.limits.maxWorkers = 2;
     o.probe = &probe;
     o.stopAfterEvaluations = 53;
+    f.meetAt = 2;  // call 1 is the serial start; calls 2 and 3 go to the two workers
     {
         Controller c(root / "r54", f, o);
         auto r = c.run(p54);
