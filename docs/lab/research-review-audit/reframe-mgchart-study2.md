@@ -1096,3 +1096,14 @@ current stamp (open)", on the evidence of Codex's per-event screen of the instal
 charts with no CHORDS block; and research owns scorer parity. Research will rerun the parity check (all 200 O and all
 registered steps, F19 copy against the gated build) once the build carrying P-3641/P-3645 passes its gate, and before
 any paper date.
+
+Owner decisions after the PDF review (relayed by the PM; review posted to Codex at steer e19803f33):
+- **180:** paper results freeze on the first gated build that carries E1, together with research's scorer parity proof. The 8 strict titles are reported under both stamps.
+- **181:** decision-171 outputs count toward the 200 if every rule passes, but always as their own labelled category.
+- **182:** "No gates for now". There is no paper date, and prototype results stay provisional.
+- **183:** the controller and the T-122 authoring study are parked until after round 10. U-42 is kept; research's replay is done.
+
+Research's consequences:
+- The parity check waits for that gate.
+- R7 results stay labelled with the F19 scorer and are provisional for the paper.
+- No authoring-study design work happens before round 10.
