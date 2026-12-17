@@ -34,6 +34,10 @@ fields (later stages add fields under a new schema_version).
 
 ## Commands
 
+- `studio audibility probe-cells PROBES --cells OUT [--overwrite]`: PROBES is `mg.audibility.probes/1`:
+  `{schema, probes: [{title, midi, setup, track, key, tick, length?, velocities: [1..127], control?}]}` (paths relative to
+  the probe file). Result `{outcome: listed, cells, probes: [{title, track, key, trigger, tick, velocity, role
+  (target|control), gate_s, cell_id}]}`.
 - `studio audibility plan CELLS --template RPP --kit DIR --mix DIR --permit FILE --root DIR [--dry-run]`: checks per
   the spec; writes `<root>/plan.json`, `<root>/jobs.tsv` and `<root>/jobs/<cell id>/` (cell.json plus the title's mix
   files). Result `{outcome: planned, cells, template_sha256, fx_state_sha256, permit_sha256}`.

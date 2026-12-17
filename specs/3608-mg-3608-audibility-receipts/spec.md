@@ -112,6 +112,9 @@ receipts.
 - **FR-008**: `studio audibility check CANDIDATE --parent --setup --receipts [--cells]` reports every new low velocity,
   accepts only passing `wav` receipts of the exact cell with no contrary receipt, names a receipt on a different
   template, and optionally writes the cell list.
+- **FR-010**: `studio audibility probe-cells PROBES --cells OUT` lists probe cells of existing notes (title, MIDI, setup,
+  track, written key, onset tick, optional length in ticks, target velocities and an optional control velocity), any
+  velocity 1..127, each keeping the note's gate and controller context; a wrong length or a missing note is refused.
 - **FR-009**: The analysis is Qt-free and offline. The commands are CLI-only: they read and write host files by path,
   and the MCP server exposes no file-system tools (parity map: cli_only).
 
