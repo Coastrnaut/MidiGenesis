@@ -1354,3 +1354,9 @@ Research commitments that follow:
 - **N-2:** all 63 valid, non-revoked, non-strict steps at CHART ≥ 90 fail at least one recorded guard, and 11 of the 12 pre-E1 steps also fail E1. Apart from the grandfathered 8, none of the 108 steps ever at or above 90 is clean.
 - **V2 maker: unconfirmed.** The PM's record has no V2 decision or file activity on 12-15. Its best lead is a Codex executor session (the 12-15 handover; lineage v1 → v2 → v3 in f03/predeclare.md:27 and codex-ab-answers.md:153). The question goes to Codex at the round 10 opening.
 - Until it is answered, the paper states O as "V2 revision, maker unconfirmed".
+
+**Round 9 closing facts (2026-12-17).**
+- research-r9-assessment.md is FINAL. The claim table is research-r7-d-v2.md, sha256 585a8c84…. The R7 report after the R9-40 clarification is sha256 6a1e76c4…. The reporting floor was declared at 0aee7b88… before any ratio was seen.
+- Engineering's 215 re-proof dispositions: 210 bound, 2 unbound, 3 pending, 0 strict (eng-r9-215.tsv). None of the 8 credited steps used MG-3644 behaviour.
+- New ids: MG-3675..3681, among them MG-3676 (mg.match/1) and MG-3677 (the export occurrence sidecar).
+- Funk V2 was not made by the lead session or its agents; its provenance must come from Codex's 12-15 executor log.
