@@ -1,0 +1,168 @@
+# Feature Specification: MG-3641 · Batch candidate scorer with all acceptance guards in one call
+
+**Feature Branch**: `feat/mg-3641-batch-scorer`
+
+**Created**: 2026-12-17
+
+**Status**: Draft
+
+**Input**: Ledger MG-3641 (owner 2026-12-17, lead session: "Yes, start all four"; speed-to-90 features from Music,
+research and PM feedback on build 4cf5b6f99). Music's agents spend most of their time scoring: each candidate costs two
+program starts (the chart reader and the paired scorer) plus the decision-154 guard checks of the acceptance script, run
+one candidate at a time.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Score many candidates against one original in one call (Priority: P1)
+
+A Music agent has N candidate chart/MIDI pairs derived from one original (O). It names O and the N candidates in one
+batch file and receives, per candidate, the v1 terms and scores (chart and MIDI), the CHART v2 block, the E1 term delta
+(the normalised CHART term `melody.interval_entropy`, candidate minus O) and every decision-154 guard verdict (RG7, HD1,
+pcset30, bass_line, legato, held_ratio, silent and length), from one scorer program start.
+
+**Why this priority**: This is the time sink the feature removes; everything else builds on it.
+
+**Independent Test**: Run the batch over three dev fixture candidates and check that each candidate's record carries all
+the named parts and that the scorer program was started once.
+
+**Acceptance Scenarios**:
+
+1. **Given** O and N valid candidates, **When** the batch runs, **Then** the report has N candidate records in input
+   order, each with `scores`, `v1_terms`, `chart_v2`, `e1` and `guards` (eight named guards), and `scorer_starts` is 1.
+2. **Given** a candidate whose recorded sha256 does not match its file, **When** the batch runs, **Then** that candidate's
+   record has status `error` with the stale-hash reason and every other candidate is still scored.
+3. **Given** a batch file that is not the batch schema, lacks O, has no candidates, has more than 4096 candidates, or
+   repeats a candidate id, **When** the batch runs, **Then** it is refused as a whole with a usage error and nothing is
+   scored.
+
+---
+
+### User Story 2 - Batch results equal the single-candidate results (Priority: P1)
+
+The reviewer must be able to trust a batch number as much as a single run. For every candidate, the scorer part equals
+the single-candidate scorer output, the chart-analysis part equals the single-candidate chart analysis with O, and each
+guard part equals the matching part of the single-candidate acceptance verdict, byte for byte in canonical JSON.
+
+**Why this priority**: A faster score that disagrees with the official one is worse than no batch.
+
+**Independent Test**: On dev fixture candidates, compare each batch record part with the single command's output.
+
+**Acceptance Scenarios**:
+
+1. **Given** a dev fixture candidate, **When** it is scored in a batch and alone, **Then** the scorer object is equal
+   byte for byte apart from the elapsed-time field (wall clock, the one field that differs between any two runs).
+2. **Given** the same candidate, **When** its chart is analysed alone with O and the same lead lane, **Then** the batch's
+   analysis object (v1 metrics and `chart_v2`) is equal byte for byte.
+3. **Given** the same candidate as the final pair of a single acceptance contract whose parent and original are O,
+   **When** both run, **Then** the register, harmony_drift, legato, lengths and silent sections are equal byte for byte.
+
+---
+
+### User Story 3 - Guard-first screening (Priority: P2)
+
+When asked, the batch runs the guards before scoring, records for each candidate the first refusing blocking guard, and
+scores only the candidates no blocking guard refused.
+
+**Why this priority**: Guards are cheap and refuse many candidates; scoring them is wasted time.
+
+**Independent Test**: A planted candidate that moves a lane far outside O's register is refused by RG7 in guard-first
+mode, its `refused_by` is `RG7`, and it carries no scores.
+
+**Acceptance Scenarios**:
+
+1. **Given** guard-first mode and a candidate refused by a blocking guard, **When** the batch runs, **Then** its status is
+   `refused`, `refused_by` names the first refusing guard in the fixed order, and `scores` is null.
+2. **Given** guard-first mode and a candidate refused only by a report-only guard, **When** the batch runs, **Then** it is
+   scored and `refused_by` is null.
+3. **Given** the default mode, **When** the batch runs, **Then** every valid candidate is scored and the guards still run,
+   and `refused_by` still names the first refusing blocking guard.
+
+---
+
+### User Story 4 - Timing on 50 candidates (Priority: P2)
+
+The engineer records how long 50 dev candidates take in one batch and in total, so Music can plan around it.
+
+**Independent Test**: Run 50 dev candidates; the test log shows the count, the wall time and one scorer start.
+
+**Acceptance Scenarios**:
+
+1. **Given** 50 dev candidates, **When** the batch runs, **Then** all 50 are reported, `scorer_starts` is 1 and the
+   elapsed seconds are printed in the test log.
+
+### Edge Cases
+
+- A candidate equal to O: E1 delta is 0, every guard passes, and it is scored normally (a tie is not judged here).
+- The E1 term is unknown in the candidate or in O: `e1.delta` is `"unknown"` with the side named, never 0.
+- No key map supplied: the silent guard is `not_measured`, as in single acceptance.
+- A guard whose report-only switch is given: its verdict is `report_only` with its codes; it never refuses.
+- A length or silent cell that needs an audibility receipt: the guard verdict is `pending`, which is not a refusal.
+- A candidate that fails the chart check or the paired MIDI verification: status `error` with the scorer's reason.
+- A batch file path under the sealed holdout folder: refused (the CLI's holdout refusal).
+- The report file would overwrite an input: refused before anything is scored.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The paired scorer `midigenesis suggest` MUST accept `--score-batch FILE --out REPORT` (plus optional
+  `--json`): FILE is `mg.suggest.score_batch.input/1` naming `dialect`, `weights`, `lead`, the `original` pair and 1 to
+  4096 `candidates`, each `{id, source, midi}` with `source` and `midi` either a path or `{path, sha256}` (paths
+  relative to FILE). No other `suggest` option is accepted with it (usage error, exit 2).
+- **FR-002**: The report `mg.suggest.score_batch/1` MUST carry, for O and for each candidate in input order: `id`,
+  `status` (`scored` or `error`), `reason`, `suggest` (the single-candidate `suggest --json` object for that pair with
+  the same dialect, weights, lead and sha256 values, without `elapsed_seconds`), `analysis` (the chart analysis of the
+  candidate chart with O as `original` and the lead as `lead_lane`, including `chart_v2`) and, for candidates, `e1`.
+- **FR-003**: `e1` MUST be `{term: "melody.interval_entropy", candidate, original, delta}` with the CHART-side values
+  from the `suggest` objects' known chart terms; `delta` is candidate minus O, or `"unknown"` when either side is
+  unknown. It is reported only; no verdict reads it in this feature (the E1 blocking rule is MG-3640).
+- **FR-004**: One failing candidate MUST NOT stop the batch: its row is `error` with the reason; an invalid batch file,
+  an O that cannot be scored, or an `--out` that would overwrite an input refuses the whole run (exit 2 for usage, 5
+  otherwise, as `suggest` uses) and writes no report.
+- **FR-005**: The acceptance script MUST offer a batch mode, `accept.py --batch BATCH.json --bin-dir DIR`, with the
+  same report-only switches and `--keymap`, `--receipts`, `--setup`, `--studio` options as single acceptance, and
+  `--guard-first`. It verifies every pinned sha256, starts the paired scorer exactly once for all scored candidates and
+  writes `mg.accept.batch/1` with `scorer_starts`.
+- **FR-006**: Each candidate record in `mg.accept.batch/1` MUST hold `guards` with exactly the eight entries RG7, HD1,
+  pcset30, bass_line, legato, held_ratio, length and silent, each `{verdict, codes}` with verdict `pass`, `fail`,
+  `report_only`, `pending` or `not_measured`, and the full sections `register`, `harmony_drift`, `legato`, `lengths`
+  and `silent` exactly as single acceptance writes them for final = candidate, parent = O, original = O.
+- **FR-007**: `refused_by` MUST name the first guard with verdict `fail` in the fixed order RG7, HD1, pcset30,
+  bass_line, legato, held_ratio, length, silent, or be null. With `--guard-first` the guards run first and a refused
+  candidate is not scored (status `refused`, scorer parts null); without it every valid candidate is scored.
+- **FR-008**: Each batch record MUST carry `scores` (`{chart, midi}` from `suggest`), `v1_terms` (`{chart, midi}`, the
+  known terms), `chart_v2` (from `analysis`) and `e1` copied from the scorer report without recomputation.
+- **FR-009**: The batch MUST NOT change any single-candidate command's output, verdict or exit code, and MUST NOT write
+  any file but its own report; hashing and canonical JSON in the script go through the existing review helpers
+  (mg_evidence review-serve).
+- **FR-010**: The scoring stays in the Qt-free scorer program; guards keep their single implementation in the review
+  helpers; the batch is offline (no provider, no network).
+- **FR-011**: A test MUST time 50 dev candidates in one batch and print the count, `scorer_starts` and wall seconds.
+
+### Key Entities
+
+- **Batch input** (`mg.suggest.score_batch.input/1`): dialect, weights, lead, O pair, candidate pairs with ids.
+- **Scorer batch report** (`mg.suggest.score_batch/1`): reader identity, O row, candidate rows, counts.
+- **Acceptance batch report** (`mg.accept.batch/1`): rules stamp, switches, `scorer_starts`, mode, per-candidate
+  records with scores, v1 terms, chart_v2, e1, guards, guard sections and `refused_by`.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For N candidates the scorer program starts once (`scorer_starts` = 1 for N = 3 and N = 50).
+- **SC-002**: On dev fixture candidates, every batch part equals the single-candidate output byte for byte (apart from
+  `elapsed_seconds`) in 100% of compared parts.
+- **SC-003**: A planted register-breaking candidate is refused by RG7 in guard-first mode and is not scored.
+- **SC-004**: The test log records the wall time for 50 dev candidates; the batch takes less time than 50 single runs
+  of the scorer measured in the same test.
+- **SC-005**: Existing acceptance and scorer tests still pass unchanged.
+
+## Assumptions
+
+- All candidates in one batch share O, dialect, weights and lead (one batch per title).
+- In batch mode the candidate's parent is taken to be O: the chain walk, source-span and parent-gain checks of single
+  acceptance are not part of the batch; the batch screens and scores, and single acceptance stays the record of a
+  crossing.
+- Dev fixtures are the repository's chart fixtures and variants made from them in the test's temporary folder; no
+  private Music data is read or committed.
