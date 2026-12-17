@@ -10,46 +10,49 @@
 
 ## Verdict Rule
 
-- [ ] CHK001 Are all pass thresholds quantified (peak, max momentary, frame count and level, clipping)? [Clarity, Spec §FR-005]
-- [ ] CHK002 Is the measurement window defined with its rule version and the superseded version? [Clarity, Spec §FR-004]
-- [ ] CHK003 Are the momentary-loudness block, hop and frame count defined, including the pre-roll the first blocks need? [Completeness, Spec §FR-004]
-- [ ] CHK004 Is it stated how rule values may change and that each receipt records its rule? [Completeness, Spec §FR-006]
+- [x] CHK001 Are all pass thresholds quantified (peak, max momentary, frame count and level, clipping)? [Clarity, Spec §FR-005]
+- [x] CHK002 Is the measurement window defined with its rule version and the superseded version? [Clarity, Spec §FR-004]
+- [x] CHK003 Are the momentary-loudness block, hop and frame count defined, including the pre-roll the first blocks need? [Completeness, Spec §FR-004]
+- [x] CHK004 Is it stated how rule values may change and that each receipt records its rule? [Completeness, Spec §FR-006]
 
 ## Unavailable Cases
 
-- [ ] CHK005 Is every condition that yields `unavailable` listed (silence, short render, noisy pre-roll, readback problems, version or template drift, unbound render, missing FX dump)? [Coverage, Spec §Edge Cases, §FR-003]
-- [ ] CHK006 Is it explicit that an unmeasurable cell is never `pass`, with an acceptance scenario for the plateau case? [Consistency, Spec §US3]
+- [x] CHK005 Is every condition that yields `unavailable` listed (silence, short render, noisy pre-roll, readback problems, version or template drift, unbound render, missing FX dump)? [Coverage, Spec §Edge Cases, §FR-003]
+- [x] CHK006 Is it explicit that an unmeasurable cell is never `pass`, with an acceptance scenario for the plateau case? [Consistency, Spec §US3]
 
 ## Receipt Identity
 
-- [ ] CHK007 Are the receipt path, naming by content hash and the never-overwrite rule specified? [Completeness, Spec §FR-007]
-- [ ] CHK008 Is the receipt's schema version consistent with the window rule version? [Consistency, Spec §FR-004, §FR-007, Amendment 001]
-- [ ] CHK009 Is rerun stability (bytes identical apart from created_utc) stated and measurable? [Measurability, Spec §US2 AC4, §SC-004]
-- [ ] CHK010 Is forward compatibility (unknown fields ignored, later schema versions) stated? [Completeness, Spec §FR-007]
+- [x] CHK007 Are the receipt path, naming by content hash and the never-overwrite rule specified? [Completeness, Spec §FR-007]
+- [x] CHK008 Is the receipt's schema version consistent with the window rule version? [Consistency, Spec §FR-004, §FR-007, Amendment 001]
+- [x] CHK009 Is rerun stability (bytes identical apart from created_utc) stated and measurable? [Measurability, Spec §US2 AC4, §SC-004]
+- [x] CHK010 Is forward compatibility (unknown fields ignored, later schema versions) stated? [Completeness, Spec §FR-007]
 
 ## Setup Pinning
 
-- [ ] CHK011 Are template, kit/FX state, session FX dump, REAPER version and mix identities defined, including how kit and mix identities are computed? [Clarity, Spec §FR-001, §FR-003, §Assumptions]
-- [ ] CHK012 Is the check's reason named for each kind of setup mismatch? [Completeness, Spec §US1 AC3-AC4, contracts]
+- [x] CHK011 Are template, kit/FX state, session FX dump, REAPER version and mix identities defined, including how kit and mix identities are computed? [Clarity, Spec §FR-001, §FR-003, §Assumptions]
+- [x] CHK012 Is the check's reason named for each kind of setup mismatch? [Completeness, Spec §US1 AC3-AC4, contracts]
 
 ## Permit and Lease Safety
 
-- [ ] CHK013 Are permit fields, the environment binding, expiry limits and refusal exit codes specified? [Completeness, Spec §FR-002, §US2 AC1]
-- [ ] CHK014 Are the working-root restriction and lease behaviour specified? [Completeness, Spec §FR-002, §FR-003, §US2 AC2]
-- [ ] CHK015 Is it stated that only the operator mints permits and that builds and tests never need REAPER? [Assumption, Spec §Assumptions, §FR-003]
+- [x] CHK013 Are permit fields, the environment binding, expiry limits and refusal exit codes specified? [Completeness, Spec §FR-002, §US2 AC1]
+- [x] CHK014 Are the working-root restriction and lease behaviour specified? [Completeness, Spec §FR-002, §FR-003, §US2 AC2]
+- [x] CHK015 Is it stated that only the operator mints permits and that builds and tests never need REAPER? [Assumption, Spec §Assumptions, §FR-003]
 
 ## Key Cells and Probes
 
-- [ ] CHK016 Is the exact context a key receipt proves (mix, shift, CC7, CC11, keyswitch, optional gate +-1 tick) specified, and what it never proves? [Clarity, Spec §FR-008]
-- [ ] CHK017 Are probe-cells inputs and refusals (wrong length, missing note) specified? [Completeness, Spec §FR-010]
+- [x] CHK016 Is the exact context a key receipt proves (mix, shift, CC7, CC11, keyswitch, optional gate +-1 tick) specified, and what it never proves? [Clarity, Spec §FR-008]
+- [x] CHK017 Are probe-cells inputs and refusals (wrong length, missing note) specified? [Completeness, Spec §FR-010]
 
 ## Scope, Non-Functional and Evidence
 
-- [ ] CHK018 Is the Qt-free, offline, CLI-only scope stated, including the MCP parity classification? [Non-Functional, Spec §FR-009]
-- [ ] CHK019 Does each success criterion name its evidence test, and is the private-evidence criterion kept out of the repository? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK018 Is the Qt-free, offline, CLI-only scope stated, including the MCP parity classification? [Non-Functional, Spec §FR-009]
+- [x] CHK019 Does each success criterion name its evidence test, and is the private-evidence criterion kept out of the repository? [Measurability, Spec §SC-001..SC-005]
 
 ## Notes
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
+- Review 2026-12-17: 19/19 met. CHK008 is met through amendment 001 (FR-007's schema_version 1 predates decision 138;
+  receipts now carry 2). CHK012 relies on contracts/audibility.md for the REAPER-version reason, which spec.md names
+  only as an unavailable render condition.
