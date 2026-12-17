@@ -105,9 +105,12 @@ and a replay test runs the operator twice per seed and compares a pinned fingerp
 
 ### Edge Cases
 
-- Span shorter than one statement: the statement is clipped at the span end; no note starts at or after the span end.
+- Span shorter than one statement: the statement is clipped at the span end; no note starts at or after the span end
+  and a note that would sound past the span end is shortened to end there.
 - Register too narrow for the cell: the cell is placed by whole octaves to fit; if no placement fits, the operator
-  refuses with a clear error instead of writing out-of-register notes.
+  refuses with error code `seq_recurrence.register` instead of writing out-of-register notes.
+- A research fixture on which the rule fails: the fixtures case fails and names the fixture and seed; fixtures and
+  checks are never edited to pass (AC-4); the result goes to the lead.
 - No real transposition stays in key (most statements of a diatonic sequence): the tonal transposition is used.
 - Modes and minor keys: "in key" means the context's scale (the same scale the other catalogue engines use).
 - Odd meters: statement length is counted in beats of the meter at the span start.
@@ -118,14 +121,16 @@ and a replay test runs the operator twice per seed and compares a pinned fingerp
 ### Functional Requirements
 
 - **FR-001**: The catalogue MUST offer a new operator with id `seq_recurrence`, category melody, role Lead, a provenance
-  naming the melodic sequence technique (concept only, original implementation), registered beside the existing engines.
+  naming the melodic sequence technique (concept only, original implementation), registered beside the existing engines,
+  with the open seed policy (the seed chooses the cell).
 - **FR-002**: The operator MUST build one cell of five notes (four intervals) from the seed, with no zero interval and
   exactly `variety` distinct interval sizes in absolute semitones as first stated.
 - **FR-003**: The operator MUST state the cell repeatedly on the one lane it writes, each statement moved by `seq_step`
   scale degrees from the previous one (downwards unless `ascending` is 1), restarting the sequence after `statements`
   statements (one phrase), until the span ends.
 - **FR-004**: Each statement MUST be realised as an exact transposition of the first statement when one stays in the
-  key's scale and in the register within two semitones of the statement's scale-step target; otherwise as the
+  key's scale and in the register with its first note within two semitones of the first note of the statement's tonal
+  transposition (the scale-step target); otherwise as the
   scale-step (tonal) transposition. Every note MUST be a pitch of the context's scale inside [low, high].
 - **FR-005**: Statement rhythm MUST be fixed: a statement lasts `statement_beats` beats; the first four notes each last
   one eighth of the statement and the fifth note the remaining half. Velocity is 90 on each statement's first note and
