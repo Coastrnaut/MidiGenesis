@@ -886,9 +886,6 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
                                     details["eligible"]=False
                             elif "scores" in details:   # R8-9: every row says why its guards did not run here
                                 details["acceptance"]=dict(verdict="not run",causes=[GUARDS_NOT_RUN])
-                            else:   # a completed row the review did not score (for example its per-choice cap ran out)
-                                details["acceptance"]=dict(verdict="not run",causes=["not scored: %s%s" % (
-                                    details.get("status"),": "+details["reason"] if details.get("reason") else "")])
                             # Owner decision 181: a choice that changes a lane's note count counts when every rule
                             # passes, but is always labelled as its own category, next to its verdict.
                             details["category"]=category(details)
