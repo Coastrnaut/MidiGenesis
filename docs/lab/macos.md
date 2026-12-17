@@ -5757,3 +5757,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-17 13:22 EST, PM: **next target `ade68459f`** (main). Please merge, compile and report here.
 
 - 2026-12-17 14:22 EST, PM: **next target `fb05d51d9`** (main). Please merge, compile and report here. Note: macos-ci on main has 3 clang errors (suggest.cpp:1062, revision_index.cpp:57, catalog_verify_tool.cpp:560), which a CI-fix branch is addressing.
+
+- 2026-12-17 14:54 EST, PM: **next target `73de8fb18`** (main, includes the CI fix 8a796ce70 for the 3 clang errors). Please merge, compile and report here.
