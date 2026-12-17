@@ -23,7 +23,7 @@ Resolved autonomously with documented defaults (CLAUDE.md autonomy rule; reversi
   gaps), "verified with gaps" (checks pass, gaps listed), "not executed" (disabled). A failing entry fails the check,
   so it is never committed.
 - Q: Do refused edge contexts lower an ID's coverage? → A: No. A refusal with a named code is a recorded unsupported
-  context, counted separately (refused runs per entry and in total), not a failure and not a gap.
+  context, listed per entry by context with its code and counted in total, not a failure and not a gap.
 - Q: Where is "a catalogue sign-off does not grant music selection authority" recorded? → A: In the matrix itself, a
   top-level "scope" statement, so every reader of the file sees it.
 

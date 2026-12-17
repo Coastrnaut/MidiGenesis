@@ -19,7 +19,7 @@ status, scope and counts.
 
 **Independent Test**: tests/catalog/verification-matrix.json has 292 entries, each with status, tests and gaps.
 
-- [ ] T004 [US1] One entry per registered ID sorted by id, denominator = registered count, schema name and version 1, edge context list and exceptions file name, in `matrix()` of tests/tools/catalog_verify_tool.cpp
+- [ ] T004 [US1] One entry per registered ID sorted by id, denominator = registered count, schema name and version 1, edge context list and exceptions file name, in `matrix()` of tests/tools/catalog_verify_tool.cpp (FR-011 status and refusal counts: T009, T015)
 - [ ] T005 [US1] Named tests per entry (six for every ID, catalog.f06_profiles for profiles, policy probes for selectors and actions) in tests/tools/catalog_verify_tool.cpp
 - [ ] T006 [US1] Gaps per entry: "disabled: not executed", "no committed fixture", "source-only defect: <reason>", counted and printed, in tests/tools/catalog_verify_tool.cpp
 - [ ] T013 [US1] Per-entry `status`: "not executed" when disabled (takes precedence), "verified" with no gaps, "verified with gaps" otherwise, in tests/tools/catalog_verify_tool.cpp
