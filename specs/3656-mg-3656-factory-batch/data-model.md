@@ -17,3 +17,5 @@
 - **Status** `status.json`: state (planned|running|paused|stopped|done), reason, counts, updated_at.
 - **Usage** `usage.json`: five_hour_percent, weekly_percent, read_at (epoch s), source "entered".
 - **Consent** `consent.json`: cli_version, model, outbound_sha256 (cell 1), accepted_at.
+- **Pilot**: `run.json` `pilot` (0 = none); `release.json`: author, released_at. Frozen bytes: `cells/NNN/request.txt`.
+- Jobs: 1..16, default 8 (MG-3668).

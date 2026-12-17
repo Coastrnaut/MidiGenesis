@@ -26,7 +26,7 @@ consent, fresh reading per send, stale pause, usage-limit stop, multi-turn flagg
 **Target Platform**: Windows of record; portable code.
 **Constraints**: mg_core stays Qt-free and network-free; no new process launch (threat model allowlist unchanged); no
 real call in tests; zero outbound connections.
-**Scale/Scope**: up to 9,999 cells, jobs 1..25 (default 4).
+**Scale/Scope**: up to 9,999 cells, jobs 1..16 (default 8).
 
 ## Constitution Check
 

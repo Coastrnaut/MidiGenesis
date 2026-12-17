@@ -28,9 +28,10 @@ The round 8 review fixed this mapping.
 Autonomous run: each question was resolved with the recommended default (reversible lead decision under the standing
 rule) and recorded here.
 
-- Q: When is a seam "undecidable"? → A: When a turn is empty or blank, or when neither the repeat rule nor the line-end
-  rule applies and the earlier turn ends in a space or tab (the harness would have glued two words or two statements
-  without knowing which); those cells are held (FR-011).
+- Q: When is a seam "undecidable"? → A: When neither the repeat rule nor the line-end rule applies and the earlier turn
+  ends in a space or tab (the harness would have glued two words or two statements without knowing which); those cells
+  are held (FR-011). A turn with no text (empty or blank) is not a seam: it is left out, and a reply with one text turn
+  is delivered unchanged with no join (parity checklist row 91: seven industrial songs were delivered that way).
 - Q: What is the cell seed used for, since Create has no seed of its own? → A: It is recorded in the cell record and the
   request identity for MG-3653's seeded briefs; the Create request bytes do not include it (FR-002, FR-004).
 - Q: Do the usage guard and consent apply to the mock route? → A: No: the mock is not the subscription; its records say
@@ -151,7 +152,7 @@ print the exact bytes of cell 1.
 - A pool or arm changed after planning: refused `factory.mixed` (arms never pool, and a run never mixes pools).
 - A run folder planned by another factory arm label: refused `factory.mixed`.
 - A reply that is empty or not text: the attempt is `failed` with the reason; never resent.
-- Jobs outside 1..25: refused.
+- Jobs outside 1..16: refused.
 
 ## Requirements *(mandatory)*
 
@@ -166,8 +167,8 @@ print the exact bytes of cell 1.
   (`mg.factory.pool/1`) holds cells: number (1..9999, unique), title (unique), brief (the Create sentence, 1..4000
   characters), seed.
 - **FR-003**: `midigenesis factory run --arm ARM.json --pool POOL.json --run DIR [--jobs N] [--cap-cells N] [--dry-run]`
-  plans the run if it is new (FR-001) and then runs each cell that has no attempt yet, in number order, at most N (1..25,
-  default 4) at a time. A run whose pinned label, pool or settings differ from the given ones is refused
+  plans the run if it is new (FR-001) and then runs each cell that has no attempt yet, in number order, at most N (1..16,
+  default 8; owner decision 200 parity, MG-3668 owns the concurrency proof) at a time. A run whose pinned label, pool or settings differ from the given ones is refused
   `factory.mixed`.
 - **FR-004**: Each cell's request is MG-3589's Create request for its brief, one user turn, no tools, built by the same
   code as Create (N=1); a cell record equals an N=1 call record plus the run and cell ids.
@@ -206,6 +207,13 @@ print the exact bytes of cell 1.
   run without it sends nothing (`consent.required`).
 - **FR-015**: `--cap-cells N` pauses the run after N sends in this invocation (`factory.cap`, exit 4); the next `run`
   continues with the cells that have no attempt.
+- **FR-017** (owner decision 200, parity rows 85 and 174: pilot then release): `factory plan --pilot N` marks the first
+  N cells (number order) as the pilot. `run` sends only pilot cells and then reports `waiting_for_release` (exit 4,
+  `factory.pilot_hold`) until `factory release --run DIR --author NAME` records the release (author and time in
+  `release.json`); later runs send the rest. A run planned without `--pilot` has no hold.
+- **FR-018** (parity row 29): plan writes each cell's exact outbound bytes to `cells/NNN/request.txt`; every send uses
+  those bytes and checks their hash against the pin, so a planned cell's bytes are frozen. A re-plan that would change
+  any cell is refused (`factory.mixed`), so a started cell never changes.
 - **FR-016**: `factory status --run DIR [--json]` prints each cell's latest state and the run state. Exit codes of
   `run`: 0 all cells have an outcome; 4 paused; 5 stopped; 3 a cell is uncertain or failed; 2 refused; 7 the route is
   not in this host (`factory.route_unavailable`).
