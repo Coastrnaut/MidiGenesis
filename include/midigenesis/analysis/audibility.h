@@ -8,6 +8,7 @@
 // low velocity has a passing receipt on the same template. Qt-free, network-free, deterministic.
 // Contract: specs/3608-mg-3608-audibility-receipts/contracts/audibility.md.
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -119,8 +120,42 @@ Result<std::vector<NewLow>> newLows(const std::vector<std::uint8_t>& candidate, 
 
 // Probe cells (any velocity 1..127) of one existing note, found by track name, written key and onset tick (and its
 // length in ticks when given), keeping the note's gate and controller context. Errors: audibility.probe, .midi, .setup.
+// tick nullopt (owner decision 140, key cells): the first note on that track and written key.
 Result<std::vector<Cell>> probeCells(const std::vector<std::uint8_t>& midi, const Json& setup, const std::string& track, int key,
-                                     std::int64_t tick, std::optional<std::int64_t> length, const std::vector<int>& velocities);
+                                     std::optional<std::int64_t> tick, std::optional<std::int64_t> length, const std::vector<int>& velocities);
+
+// A receipt file as stored under receipts/<first 16 hex of the cell id>/<sha256>.json: the body (without created_utc)
+// when the file name is the sha256 of that body, the schema is kReceiptSchema, the folder matches the cell id and the
+// cell id is the sha256 of the cell; nullopt otherwise.
+std::optional<Json> validReceipt(const std::vector<std::uint8_t>& bytes, const std::string& fileStem, const std::string& folderName);
+
+// Owner decision 140: a note moved onto a key or range the kit may not sound needs a receipt. A key cell is (title,
+// track, written key, velocity); any receipt for exactly that key cell counts, under the same pass rule as `check`:
+// proven needs at least one passing receipt measured from a WAV and no other verdict for that key cell on the template.
+struct KeyCell {
+    std::string title;
+    std::string track;
+    int key = 0;
+    int velocity = 0;
+};
+struct KeyProof {
+    std::string status;  // proven | refused
+    std::string reason;  // empty when proven
+    int receipts = 0;    // receipts of this key cell on the template
+};
+class KeyReceipts {
+public:
+    void add(const Json& receiptBody);
+    // templ: the setup's {"rpp_sha256", "fx_state_sha256", "reaper_version"}; null Json = any template.
+    KeyProof proof(const KeyCell& cell, const Json& templ) const;
+    std::size_t size() const { return count_; }
+
+private:
+    std::map<std::string, std::vector<Json>> byKey_;
+    std::size_t count_ = 0;
+};
+// Every valid receipt below `dirUtf8` (the receipt folder of `studio audibility receipt`); `invalid` counts the others.
+KeyReceipts loadKeyReceipts(const std::string& dirUtf8, int* invalid);
 
 bool isSha256(const std::string& s);
 

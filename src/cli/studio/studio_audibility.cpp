@@ -423,7 +423,55 @@ void indexReceipts(const fs::path& dir, std::map<std::string, std::vector<Indexe
     }
 }
 
+// Owner decision 140: `check --keys KEYS.json --receipts DIR [--setup SETUP.json]` answers, per key cell (title, track,
+// written key, velocity), whether a passing receipt exists for exactly that key cell (on the setup's template when given).
+R cmdCheckKeys(Invocation& inv) {
+    if (inv.params["receipts"].asString().empty())
+        return R::fail("studio.usage.audibility", "usage: studio audibility check --keys KEYS.json --receipts DIR [--setup SETUP.json]");
+    auto keys = jsonOf(inv.params["keys"].asString(), "the key cell list");
+    if (!keys) return R(keys.error());
+    if (keys.value()["schema"].asString() != "mg.audibility.keys/1" || !keys.value()["cells"].isArray())
+        return R::fail("studio.validation.audibility", "the key cell list must be {\"schema\": \"mg.audibility.keys/1\", \"cells\": [{title, track, key, velocity}]}");
+    Json templ;
+    if (const std::string sp = inv.params["setup"].asString(); !sp.empty()) {
+        auto setup = jsonOf(sp, "the setup");
+        if (!setup) return R(setup.error());
+        templ = setup.value()["template"];
+    }
+    int invalid = 0;
+    const auto index = au::loadKeyReceipts(pathToUtf8(fs::absolute(pathFromUtf8(inv.params["receipts"].asString()))), &invalid);
+    JsonArray rows;
+    int proven = 0, refused = 0;
+    for (const auto& k : keys.value()["cells"].asArray()) {
+        if (!k["title"].isString() || !k["track"].isString() || !k["key"].isInt() || !k["velocity"].isInt())
+            return R::fail("studio.validation.audibility", "a key cell needs title, track, key and velocity");
+        au::KeyCell cell{k["title"].asString(), k["track"].asString(), static_cast<int>(k["key"].asInt()), static_cast<int>(k["velocity"].asInt())};
+        const auto pr = index.proof(cell, templ);
+        (pr.status == "proven" ? proven : refused)++;
+        JsonObject row;
+        row["title"] = cell.title;
+        row["track"] = cell.track;
+        row["key"] = cell.key;
+        row["velocity"] = cell.velocity;
+        row["status"] = pr.status;
+        row["receipts"] = pr.receipts;
+        if (!pr.reason.empty()) row["reason"] = pr.reason;
+        rows.push_back(Json(row));
+    }
+    JsonObject out;
+    out["outcome"] = refused == 0 ? "ok" : "refused";
+    out["new_low_notes"] = 0;
+    out["proven"] = proven;
+    out["refused"] = refused;
+    out["cells"] = static_cast<std::int64_t>(rows.size());
+    out["invalid_receipts"] = invalid;
+    out["notes"] = Json(JsonArray{});
+    out["keys"] = Json(rows);
+    return Json(out);
+}
+
 R cmdCheck(Invocation& inv) {
+    if (!inv.params["keys"].asString().empty()) return cmdCheckKeys(inv);
     const std::string candidate = argOf(inv, 0);
     if (candidate.empty() || inv.params["parent"].asString().empty() || inv.params["setup"].asString().empty() ||
         inv.params["receipts"].asString().empty())
@@ -518,9 +566,11 @@ R cmdProbeCells(Invocation& inv) {
     std::set<std::string> listed;
     for (const auto& p : probes["probes"].asArray()) {
         const std::string where = "probe " + p["title"].asString() + " " + p["track"].asString() + " key " + std::to_string(p["key"].asInt()) +
-                                  " tick " + std::to_string(p["tick"].asInt());
-        if (!p["track"].isString() || !p["key"].isInt() || !p["tick"].isInt() || !p["velocities"].isArray() || !p["midi"].isString() || !p["setup"].isString())
-            return R::fail("studio.validation.audibility", where + ": needs title, midi, setup, track, key, tick and velocities");
+                                  (p["tick"].isInt() ? " tick " + std::to_string(p["tick"].asInt()) : std::string(" (key cell)"));
+        // Owner decision 140: without "tick" the probe is a key cell (the first note on that track and written key).
+        if (!p["track"].isString() || !p["key"].isInt() || (!p["tick"].isNull() && !p["tick"].isInt()) || !p["velocities"].isArray() ||
+            !p["midi"].isString() || !p["setup"].isString())
+            return R::fail("studio.validation.audibility", where + ": needs title, midi, setup, track, key and velocities (tick optional)");
         auto midiBytes = bytesOf(rel(p["midi"].asString()), "the probe MIDI");
         if (!midiBytes) return R(midiBytes.error());
         auto setup = jsonOf(rel(p["setup"].asString()), "the setup");
@@ -533,7 +583,9 @@ R cmdProbeCells(Invocation& inv) {
         if (p["control"].isInt()) vels.push_back(static_cast<int>(p["control"].asInt())), roles.push_back("control");
         std::optional<std::int64_t> length;
         if (p["length"].isInt()) length = p["length"].asInt();
-        auto cells = au::probeCells(midiBytes.value(), setup.value(), p["track"].asString(), static_cast<int>(p["key"].asInt()), p["tick"].asInt(),
+        std::optional<std::int64_t> tick;
+        if (p["tick"].isInt()) tick = p["tick"].asInt();
+        auto cells = au::probeCells(midiBytes.value(), setup.value(), p["track"].asString(), static_cast<int>(p["key"].asInt()), tick,
                                     length, vels);
         if (!cells) return R::fail("studio.validation.audibility", where + ": " + cells.error().message);
         for (std::size_t i = 0; i < cells.value().size(); ++i) {
@@ -543,7 +595,7 @@ R cmdProbeCells(Invocation& inv) {
             row["track"] = c.track;
             row["key"] = c.key;
             row["trigger"] = c.trigger;
-            row["tick"] = p["tick"];
+            row["tick"] = p["tick"].isInt() ? p["tick"] : Json();
             row["velocity"] = c.velocity;
             row["role"] = roles[i];
             row["gate_s"] = c.gateS;
@@ -618,8 +670,9 @@ CatalogInfo receiptCatalog() {
 CatalogInfo checkCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
-        "args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "the candidate MIDI file"},
+        "args": {"type": "array", "minItems": 0, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "the candidate MIDI file (not with --keys)"},
         "parent": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the parent MIDI whose per-key minimum velocities are the old floor"},
+        "keys": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.audibility.keys/1 key cells (title, track, key, velocity): is there a passing receipt for exactly each key cell (owner decision 140)"},
         "setup": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: mg.audibility.setup/1 (template, title, mix_sha256, lanes)"},
         "receipts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the receipt folder"},
         "cells": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the cell list of every new low velocity here"},
@@ -627,7 +680,7 @@ CatalogInfo checkCatalog() {
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "new_low_notes", "proven", "refused", "cells", "invalid_receipts", "notes"], "properties": {
         "outcome": {"type": "string", "enum": ["ok", "refused"]}, "new_low_notes": {"type": "integer", "minimum": 0}, "proven": {"type": "integer", "minimum": 0},
         "refused": {"type": "integer", "minimum": 0}, "cells": {"type": "integer", "minimum": 0}, "invalid_receipts": {"type": "integer", "minimum": 0},
-        "notes": {"type": "array"}, "written": {"type": "object"}}})json");
+        "notes": {"type": "array"}, "keys": {"type": "array"}, "written": {"type": "object"}}})json");
     c.outcomes = {"ok", "refused"};
     c.sideEffect = "read";
     c.baseRevision = "none";

@@ -232,6 +232,39 @@ int newLowNotes() {
     return 0;
 }
 
+// Owner decision 140: a key cell (title, track, written key, velocity) is cleared by any passing receipt for exactly that
+// key cell on the template; another velocity, another template or a disagreeing receipt is refused.
+int keyCells() {
+    au::Rule r;
+    const Json render = Json::parse(R"({"origin_s": 0, "attack_s": 1.0})").value();
+    auto body = [&](double gate, double dbfs) {
+        const au::Cell c = cellOf(gate, Json(0.0));
+        const auto l = au::measure(swell(dbfs, 0.0, gate, gate + 1.5), 1.0, au::windowFor(gate, r), r);
+        return au::makeReceipt(c, l, au::judge(c, l, r, {}), r, render, "wav", kD).body;
+    };
+    au::KeyReceipts k;
+    k.add(body(1.0, -30.0));
+    AU_CHECK(k.size() == 1);
+    const Json tpl = cellJson(1.0, Json(0.0))["template"];
+    const auto ok = k.proof({"006", "15 Organ", 47, 20}, tpl);
+    AU_CHECK(ok.status == "proven" && ok.receipts == 1 && ok.reason.empty());
+    AU_CHECK(k.proof({"006", "15 Organ", 47, 21}, tpl).reason == "no receipt for this key cell");
+    AU_CHECK(k.proof({"006", "15 Organ", 48, 20}, Json()).status == "refused");
+    Json other = tpl;
+    other["rpp_sha256"] = kC;
+    AU_CHECK(k.proof({"006", "15 Organ", 47, 20}, other).status == "refused");
+    AU_CHECK(k.proof({"006", "15 Organ", 47, 20}, Json()).status == "proven");
+    k.add(body(0.3, -75.0));  // the same key cell with another gate fails: the key cell is no longer proven
+    AU_CHECK(k.proof({"006", "15 Organ", 47, 20}, tpl).reason == "receipts disagree for this key cell");
+    // A key-cell probe (no tick) uses the first note on that track and key.
+    const Json setup = Json::parse(R"({"schema": "mg.audibility.setup/1", "template": {"rpp_sha256": ")" + kA +
+                                   R"(", "fx_state_sha256": ")" + kB + R"(", "reaper_version": "7.22/win64"}, "title": "006", "mix_sha256": ")" + kC +
+                                   R"(", "lanes": {"15 Organ": {"shift": 0}}})").value();
+    const auto probes = au::probeCells(organMidi(40, 80), setup, "15 Organ", 55, std::nullopt, std::nullopt, {5});
+    AU_CHECK(probes && probes.value().size() == 1 && probes.value()[0].key == 55);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(audibility_check, int argc, char** argv) {
@@ -257,6 +290,7 @@ MG_TEST_MAIN_ARGS(audibility_check, int argc, char** argv) {
     if (wanted == "receipt_stable") failed = receiptStable();
     if (wanted == "new_lows") failed = newLowNotes();
     if (wanted == "tail_window") failed = tailWindow();
+    if (wanted == "key_cells") failed = keyCells();
     if (failed == 0) std::printf("audibility_check %s: OK\n", wanted.c_str());
     return failed;
 }

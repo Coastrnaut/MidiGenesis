@@ -11,7 +11,9 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/smf_doc.h"
 
 namespace mg::analysis::audibility {
@@ -557,7 +559,7 @@ Result<std::vector<NewLow>> newLows(const std::vector<std::uint8_t>& candidateBy
 }
 
 Result<std::vector<Cell>> probeCells(const std::vector<std::uint8_t>& midiBytes, const Json& setup, const std::string& track, int key,
-                                     std::int64_t tick, std::optional<std::int64_t> length, const std::vector<int>& velocities) {
+                                     std::optional<std::int64_t> tick, std::optional<std::int64_t> length, const std::vector<int>& velocities) {
     if (auto st = checkSetup(setup); !st) return st.error();
     auto doc = midi::doc::read(midiBytes);
     if (!doc) return err("audibility.midi", doc.error().message);
@@ -565,9 +567,9 @@ Result<std::vector<Cell>> probeCells(const std::vector<std::uint8_t>& midiBytes,
     const auto tempo = midi::doc::tempoMap(C);
     const auto ctls = readCtls(C).value();
     for (const auto& n : midi::doc::notes(C)) {
-        if (C.tracks[static_cast<std::size_t>(n[0])].name != track || n[2] != key || n[1] != tick) continue;
+        if (C.tracks[static_cast<std::size_t>(n[0])].name != track || n[2] != key || (tick && n[1] != *tick)) continue;
         if (length && n[3] != *length)
-            return err("audibility.probe", "the note at tick " + std::to_string(tick) + " lasts " + std::to_string(n[3]) + " ticks, not " +
+            return err("audibility.probe", "the note at tick " + std::to_string(n[1]) + " lasts " + std::to_string(n[3]) + " ticks, not " +
                                                std::to_string(*length));
         std::vector<Cell> out;
         for (int v : velocities) {
@@ -578,7 +580,82 @@ Result<std::vector<Cell>> probeCells(const std::vector<std::uint8_t>& midiBytes,
         }
         return out;
     }
-    return err("audibility.probe", "no note on track '" + track + "' at key " + std::to_string(key) + ", tick " + std::to_string(tick));
+    return err("audibility.probe", "no note on track '" + track + "' at key " + std::to_string(key) +
+                                       (tick ? ", tick " + std::to_string(*tick) : std::string(" (any tick)")));
+}
+
+std::optional<Json> validReceipt(const std::vector<std::uint8_t>& bytes, const std::string& fileStem, const std::string& folderName) {
+    auto j = Json::parse(std::string(bytes.begin(), bytes.end()));
+    if (!j || !j.value().isObject()) return std::nullopt;
+    Json body = j.value();
+    body.mutObject().erase("created_utc");
+    if (sha256Hex(body.dump()) != fileStem || body["schema"].asString() != kReceiptSchema ||
+        body["cell_id"].asString().substr(0, 16) != folderName || sha256Hex(body["cell"].dump()) != body["cell_id"].asString())
+        return std::nullopt;
+    return body;
+}
+
+namespace {
+std::string keyOf(const std::string& title, const std::string& track, std::int64_t key, std::int64_t velocity) {
+    JsonObject o;
+    o["title"] = title;
+    o["track"] = track;
+    o["key"] = key;
+    o["velocity"] = velocity;
+    return Json(o).dump();
+}
+}  // namespace
+
+void KeyReceipts::add(const Json& body) {
+    const Json& c = body["cell"];
+    byKey_[keyOf(c["title"].asString(), c["track"].asString(), c["key"].asInt(), c["velocity"].asInt())].push_back(body);
+    ++count_;
+}
+
+KeyProof KeyReceipts::proof(const KeyCell& cell, const Json& templ) const {
+    KeyProof p;
+    p.status = "refused";
+    auto it = byKey_.find(keyOf(cell.title, cell.track, cell.key, cell.velocity));
+    if (it == byKey_.end()) {
+        p.reason = "no receipt for this key cell";
+        return p;
+    }
+    bool pass = false, contrary = false;
+    std::string other;
+    for (const auto& b : it->second) {
+        const Json& t = b["cell"]["template"];
+        if (!templ.isNull() && (t["rpp_sha256"].asString() != templ["rpp_sha256"].asString() ||
+                                t["fx_state_sha256"].asString() != templ["fx_state_sha256"].asString() ||
+                                t["reaper_version"].asString() != templ["reaper_version"].asString()))
+            continue;
+        ++p.receipts;
+        if (b["verdict"].asString() == "pass" && b["measured_from"].asString() == "wav") pass = true;
+        else contrary = true, other = b["verdict"].asString();
+    }
+    if (p.receipts == 0) p.reason = "receipt only on a different template, kit/FX state or REAPER version";
+    else if (!pass) p.reason = "no passing receipt (" + other + ")";
+    else if (contrary) p.reason = "receipts disagree for this key cell";
+    else p.status = "proven";
+    return p;
+}
+
+KeyReceipts loadKeyReceipts(const std::string& dirUtf8, int* invalid) {
+    KeyReceipts out;
+    std::error_code ec;
+    for (const auto& cdir : std::filesystem::directory_iterator(pathFromUtf8(dirUtf8), ec)) {
+        if (!cdir.is_directory()) continue;
+        for (const auto& f : std::filesystem::directory_iterator(cdir.path(), ec)) {
+            if (f.path().extension() != ".json") continue;
+            auto b = midi::readFileBytes(pathToUtf8(f.path()));
+            auto body = b ? validReceipt(b.value(), pathToUtf8(f.path().stem()), pathToUtf8(cdir.path().filename())) : std::nullopt;
+            if (!body) {
+                if (invalid) ++*invalid;
+                continue;
+            }
+            out.add(*body);
+        }
+    }
+    return out;
 }
 
 }  // namespace mg::analysis::audibility

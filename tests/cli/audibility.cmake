@@ -131,6 +131,20 @@ if(NOT _r MATCHES "different template")
     fail("another template: reason '${_r}'")
 endif()
 
+# Owner decision 140: key cells (title, track, written key, velocity). The passing receipt clears exactly its key cell
+# (organ key 47 at velocity 20); velocity 21 and another template are refused.
+file(WRITE "${WORK}/keys.json" "{\"schema\": \"mg.audibility.keys/1\", \"cells\": [{\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 21}]}")
+run(out 0 "${CORE}" studio audibility check --keys "${WORK}/keys.json" --setup "${WORK}/setup.json" --receipts "${WORK}/root/receipts" --json)
+expect("${out}" "refused" "key cells: one unproven" result outcome)
+expect("${out}" "proven" "key cell with a passing receipt" result keys 0 status)
+expect("${out}" "refused" "key cell at another velocity" result keys 1 status)
+run(out 0 "${CORE}" studio audibility check --keys "${WORK}/keys.json" --setup "${WORK}/setup-other.json" --receipts "${WORK}/root/receipts" --json)
+expect("${out}" "refused" "key cell on another template" result keys 0 status)
+# probe-cells without a tick: the key cell's first note on that track and key.
+file(WRITE "${WORK}/probes-key.json" "{\"schema\": \"mg.audibility.probes/1\", \"probes\": [{\"title\": \"006\", \"midi\": \"parent.mid\", \"setup\": \"setup.json\", \"track\": \"15 Organ\", \"key\": 47, \"velocities\": [5]}]}")
+run(out 0 "${CORE}" studio audibility probe-cells "${WORK}/probes-key.json" --cells "${WORK}/probe-key-cells.json" --json)
+expect("${out}" "1" "one key-cell probe" result cells)
+
 # probe-cells: velocities 3, 5, 7, 9 and a control 40 of the parent's organ note (tick 0, length 1908).
 file(WRITE "${WORK}/probes.json" "{\"schema\": \"mg.audibility.probes/1\", \"probes\": [{\"title\": \"006\", \"midi\": \"parent.mid\", \"setup\": \"setup.json\", \"track\": \"15 Organ\", \"key\": 47, \"tick\": 0, \"length\": 1908, \"velocities\": [3, 5, 7, 9], \"control\": 40}]}")
 run(out 0 "${CORE}" studio audibility probe-cells "${WORK}/probes.json" --cells "${WORK}/probe-cells.json" --json)
