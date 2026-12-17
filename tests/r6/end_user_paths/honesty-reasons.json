@@ -22,9 +22,10 @@
         "reapertemplateconfig.cmake",
         "reaperscriptloops.cmake",
         "differential_test.py",
-        "catalog_metadata.cmake"
+        "catalog_metadata.cmake",
+        "chart_replace.cmake"
       ],
-      "reason": "F-programme drivers (MG-3634 chart CLI parity, MG-3608 audibility and REAPER template config, MG-3609 memory, MG-3629..3633 lifecycle, RP-218 fixtures, MG-3621 differential harness). Each ends with message(FATAL_ERROR), a non-zero return or a raised exception when any case fails; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
+      "reason": "F-programme drivers (MG-3634 chart CLI parity, MG-3608 audibility and REAPER template config, MG-3609 memory, MG-3629..3633 lifecycle, RP-218 fixtures, MG-3621 differential harness, MG-3644 chart-replace). Each ends with message(FATAL_ERROR), a non-zero return or a raised exception when any case fails; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "proof-d-record-driver",

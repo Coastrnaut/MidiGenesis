@@ -351,7 +351,8 @@ def verify(part, after, plan, step, mapping=None, removed=()):
         def stable(n):
             return (n["start"],n["duration"],n["velocity"])
         identities = {stable(n):n for n in after}
-        if len(identities) == len(before):
+        # MG-3644: a replace or generator step may add and remove notes; map only when every note is still there.
+        if len(identities) == len(before) and all(stable(n) in identities for n in before):
             expected = [identities[stable(n)] for n in before]
             explicit = True
     if global_fields:
