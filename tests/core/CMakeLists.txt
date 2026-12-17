@@ -1589,6 +1589,14 @@ mg_apply_flags(proof_e_flow_check)
 add_test(NAME core.proof_e_flow COMMAND mg_core_tests proof_e_flow_check "${MG_FIXTURE_DIR}/proof_e")
 set_tests_properties(core.proof_e_flow PROPERTIES PASS_REGULAR_EXPRESSION "proof_e_flow_check: OK" TIMEOUT 300)
 
+# MG-3653: the song factory brief, pool and pool check (Qt-free): derivation, determinism, refusals and one planted
+# fault per check code. Synthetic data only.
+mg_test_program(mg_core_tests factory_brief_check core/test_factory_brief.cpp)
+target_link_libraries(factory_brief_check PRIVATE mg_core)
+mg_apply_flags(factory_brief_check)
+add_test(NAME core.factory_brief COMMAND mg_core_tests factory_brief_check)
+set_tests_properties(core.factory_brief PROPERTIES PASS_REGULAR_EXPRESSION "factory_brief_check: OK" TIMEOUT 300)
+
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).
 mg_test_program(mg_core_tests proof_d_cases_check core_standalone/proof_d_cases_check.cpp)
