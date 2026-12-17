@@ -78,6 +78,12 @@ Autonomous run: each answer is the recommended default, recorded as a reversible
   `rhythm.meter_coherence` and `rhythm.syncopation` frozen at the current score, every other known weighted term at 1,
   guards ignored, population not fixed).
 
+- Q: Which lead lane does `e1_lead_mismatch` compare? → A: The lane code (the first word of the verdict's `e1.lead`
+  track name) against the lead lane the report actually measured (the given code, or the lane the analysis chose for
+  `auto`); a missing verdict lead is not a mismatch.
+- Q: What does `ceil_frozen5` do with a frozen term that is unknown or has no weight? → A: It is left out like any
+  unknown term; the ceiling divides by the current known weight and lists only the frozen terms it used.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how far each CHART term can still move (Priority: P1)
