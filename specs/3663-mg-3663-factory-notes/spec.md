@@ -1,131 +1,105 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Per-song listening notes (MG-3663)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3657-factory-post` (group branch; spec folder `specs/3663-mg-3663-factory-notes`)
 
-**Created**: [DATE]
+**Created**: 2026-12-17
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-3663 AC-1..AC-3 (owner decision 200, parity row 141 and G-1): each delivered song gets notes.txt as
+the harness wrote it: "not listened to" until a person records listening, where to listen, the read-back, likeness
+remarks; generated from the record, never hand-edited; a person's listening note is a recorded event.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Every delivered song carries its notes (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person opens a delivered song folder and reads notes.txt: what the song is, its facts, that nobody has listened to it,
+where to listen, what the automatic check remarked, the groove read-back with "listen here" marks, the tracks by role,
+the sections with their times and track counts, likeness remarks and what each file is.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: The harness's notes were how a person chose what to play; parity requires them.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Deliver the dev chart; notes.txt is in the folder, its hash is in the delivery record, and it holds
+"Nobody has listened to it yet", a "Listen for:" block and a "Sections:" block; generating again gives the same bytes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a ready song, **When** delivered, **Then** notes.txt is written once with the rest and listed in the delivery
+   record; a later version writes "notes - version N.txt".
+2. **Given** the same record, **When** notes are generated twice, **Then** the bytes are equal (no clock, no randomness).
+3. **Given** notes text, **When** checked against the banned quality words, **Then** none appear.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Listening is a recorded event (Priority: P1)
 
-[Describe this user journey in plain language]
+A person who listened records it as a `listen` event with their note. From then on the notes say who listened, when, and
+the note, instead of "Nobody has listened to it yet". Nobody edits notes.txt by hand.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: AC-2; a claim of listening must be traceable to a person.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Record a listen event by `person:dev`; the generated notes name the person and the note; a listen
+event by a tool or agent author is refused.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a `listen` event by a person, **When** notes are generated, **Then** the line "Listened to by dev on DATE:
+   NOTE" replaces the not-listened sentence.
+2. **Given** a `listen` event by `tool:` or `agent:`, **When** appended, **Then** it is refused (`factory.usage`).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Notes for a held song (Priority: P2)
 
-[Describe this user journey in plain language]
+`factory notes` writes the notes of any song, held or ready, to a named file outside the song folder; a held song's notes
+start with "HELD BACK:" and its reasons, and end with the chart lines that could not be read.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+**Independent Test**: A held dev song's notes start with "HELD BACK:"; writing into the song folder is refused.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A song with no attempt or no built chart: `factory.notes.unbuilt`.
+- No chorus section: the chorus place is left out; no lead lane notes: the highest-note place is left out.
+- The output file exists: refused, nothing replaced.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001** notes text from the latest attempt's record, its chart (rebuilt in memory) and the song's events, in this
+  order: title; "Number NNN. Built by the MidiGenesis song factory, attempt N (KIND), DATE." (DATE from the post event);
+  facts line "B bars, M:SS long, BPM bpm, METRES[, TUNING], U of N tracks used."; the listening line; "Listen for:" places;
+  "Remarks of the automatic check:" (judge remarks and holds not marked on purpose); "Groove read-back (triggers a listen,
+  does not rank the song):" with "  <- listen here" on entries that did not pass; "Tracks:" grouped by role; "Sections:"
+  with "NAME at M:SS, B bars (K tracks)"; "Likeness:" remarks and exemptions when present; fixed file explanations.
+- **FR-002** Listening line: "Nobody has listened to it yet: everything below is read from the notes." unless the song has
+  `listen` events; then one line per event "Listened to by NAME on DATE: NOTE".
+- **FR-003** Places: the barest section (fewest tracks playing, not the first), the first section named with "chorus",
+  the fullest section (most tracks playing), and the highest note of the lead lane, each "- LABEL at M:SS (bar B, SECTION)".
+- **FR-004** The text never contains the banned quality words (good, great, catchy, beautiful, sounds, strong, best,
+  quality, excellent); metrics appear as guards and read-back only.
+- **FR-005** Deliver writes notes.txt (or "notes - version N.txt") with the other files and lists its hash.
+- **FR-006** `factory notes SONGDIR [--out FILE]` prints the notes or writes them once to FILE outside the song folder;
+  held songs get the "HELD BACK:" header and the unreadable lines.
+- **FR-007** Event kind `listen` (author `person:` only, reason = the note) joins the event kinds.
+- **FR-008** Offline; byte-stable for the same record and events.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Notes text**: generated, never stored in the song folder.
+- **Listen event**: `mg.factory.event/1` kind listen.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001** Two generations from the same song give identical bytes.
+- **SC-002** Zero banned words in generated notes of the dev fixtures.
+- **SC-003** 100% of deliveries in tests include notes in the delivery record.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The model and harness-specific sentences (FluidSynth preview, Claude's plan) are not claimed; the factory states only
+  what its record holds. The variant (twist) line needs the brief, which the record does not hold; it is left for the
+  brief-driven create path.
