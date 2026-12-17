@@ -13,4 +13,4 @@
 
 ## Phase 2: Convergence
 
-- [ ] T011 Print each cell's class in the plain `factory status` lines (src/cli/factory_batch_cli.cpp) and check it in tests/cli/factory/test_factory_cli_route.cpp per FR-005 (partial)
+- [x] T011 Print each cell's class in the plain `factory status` lines (src/cli/factory_batch_cli.cpp) and check it in tests/cli/factory/test_factory_cli_route.cpp per FR-005 (partial)
