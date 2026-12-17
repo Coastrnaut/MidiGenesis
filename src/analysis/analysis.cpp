@@ -154,7 +154,20 @@ std::vector<int> intervalsOf(const std::vector<Note>& line) {
     return iv;
 }
 MetricResult unknownMetric(const MetricInfo& mi, const std::string& why) { return {mi.id, mi.category, 0.0, 0.0, true, "unknown: " + why}; }
+// Sorted pitched velocities v; P5 = v[floor(0.05n)], P95 = v[min(n-1, floor(0.95n))].
+std::pair<int, int> velocityP5P95(const std::vector<const Note*>& notes) {
+    std::vector<int> vel; for (auto* n : notes) vel.push_back(n->velocity);
+    std::sort(vel.begin(), vel.end());
+    return {vel[vel.size() * 5 / 100], vel[std::min(vel.size() - 1, vel.size() * 95 / 100)]};
+}
 }  // namespace
+
+std::optional<std::pair<int, int>> velocityPercentiles(const Composition& c) {
+    std::vector<const Note*> notes;
+    for (const auto& t : c.tracks) if (pitched(t)) for (const auto& n : t.notes) notes.push_back(&n);
+    if (notes.size() < 4) return std::nullopt;
+    return velocityP5P95(notes);
+}
 
 std::string categoryName(MetricCategory c) {
     switch (c) {
@@ -533,9 +546,7 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
     if (notes.size() < 4) {
         for (const char* id : {"expression.velocity_range", "expression.velocity_arc", "expression.microtiming", "expression.articulation_variety"}) unk(id, "fewer than four pitched notes");
     } else {
-        std::vector<int> vel; for (auto* n : notes) vel.push_back(n->velocity);
-        std::sort(vel.begin(), vel.end());
-        int p5 = vel[vel.size() * 5 / 100], p95 = vel[std::min(vel.size() - 1, vel.size() * 95 / 100)];
+        const auto [p5, p95] = velocityP5P95(notes);
         put("expression.velocity_range", double(p95 - p5) / 127.0, conf(notes.size()), "velocity p5-p95 span " + std::to_string(p95 - p5));
         std::vector<double> v, arc;
         Tick phrase = 4 * bar;

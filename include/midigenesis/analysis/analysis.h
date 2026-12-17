@@ -50,6 +50,9 @@ struct MetricInfo { std::string id; MetricCategory category; std::string descrip
 const std::vector<MetricInfo>& metricCatalog();  // the 39 named baseline metrics; the metric registry (metricRegistry(), metric_registry.h) holds every registered metric
 std::vector<MetricResult> computeMetrics(const Composition& c);
 std::optional<MetricResult> findMetric(const std::vector<MetricResult>& r, const std::string& id);
+// MG-3606: the 5th and 95th percentile pitched velocities behind expression.velocity_range, by the same rule;
+// nullopt below four pitched notes (where the metric is unknown).
+std::optional<std::pair<int, int>> velocityPercentiles(const Composition& c);
 
 // MG-617 whole-song melody line shared by every melody metric. Melody tracks: every non-empty pitched Lead-role track;
 // without one, every non-empty pitched non-Bass track holding a note tagged with a theme or motif id; without those,

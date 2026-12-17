@@ -128,6 +128,18 @@ add_test(NAME cli.chart_midi_analysis
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_midi_analysis"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_midi_analysis.cmake")
+# MG-3606: batch fixed-timing ceilings on copies of the funk fixture (parity, unknown rows, rerun bytes, refusals).
+add_test(NAME cli.suggest_batch
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/suggest_batch"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/suggest_batch.cmake")
+# MG-3624 (F17): bound inputs and invalidation of suggest's fixed-timing ceiling.
+add_test(NAME cli.suggest_bound
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/suggest_bound"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/suggest_bound.cmake")
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.

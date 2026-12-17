@@ -3,6 +3,8 @@
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/section_trajectory.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/listening_draw.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -12,6 +14,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <fstream>
 #include <iostream>
 #include <set>
 #include <stdexcept>
@@ -482,11 +485,132 @@ Json local(Composition score, const Track& track, bool chartView, const std::str
                       {"interpretation","Slice deviation only. Not a causal attribution."}};
 }
 
+// A chart and its credited MIDI. With a reference, the rebuilt bytes must equal
+// it and the credit comes from it. Without one, the supplied credit is compiled
+// and the rebuilt bytes are the credited MIDI.
+struct VerifiedPair {
+    std::string source,chartHash,midiHash;
+    std::vector<std::uint8_t> midi;
+    midi::SmfFile smf;
+    chart::ExpandOptions options;
+    chart::CompileOutput built;
+};
+VerifiedPair verifyPair(const std::string& source,const std::vector<std::uint8_t>* ref,
+                        chart::Dialect d,const std::string& credit) {
+    VerifiedPair p;
+    p.source=source;
+    p.chartHash=sha256Hex(source);
+    p.options.credit.clear();
+    if (ref) {
+        auto smf=midi::readSmf(*ref);
+        check(smf && !smf->tracks.empty(),"Invalid reference MIDI");
+        p.smf=std::move(smf.value());
+        for (const auto& e:p.smf.tracks.front().events) if (!e.tick && e.isMeta() && e.metaType==1) {
+            p.options.credit.assign(e.data.begin(),e.data.end()); break;
+        }
+    } else p.options.credit=credit;
+    check(!p.options.credit.empty() && p.options.credit.size()<=4096,"Missing or oversized MIDI credit");
+    check(chart::checkChart(source,d).accepted,"Chart check failed");
+    auto built=chart::compileChart(source,d,p.options);
+    check(built && built->doc.finished && !built->smf.empty(),"Incomplete or invalid chart");
+    p.built=std::move(built.value());
+    if (ref && p.built.smf!=*ref) {
+        const auto expected=midi::readSmf(p.built.smf);
+        throw std::runtime_error(expected?firstDifference(expected.value(),p.smf):"Invalid chart export");
+    }
+    if (!ref) {
+        auto smf=midi::readSmf(p.built.smf);
+        check(smf && !smf->tracks.empty(),"Invalid chart export");
+        p.smf=std::move(smf.value());
+    }
+    p.midi=ref?*ref:p.built.smf;
+    p.midiHash=sha256Hex(p.midi);
+    return p;
+}
+
+// The chart reader's known terms and pinned lead, as every Suggest ceiling uses them.
+struct ChartTerms {
+    Json report;
+    Numbers values;
+    int onsets=0;
+};
+ChartTerms chartTerms(const std::string& source,chart::Dialect d,const std::string& weights,const std::string& lead) {
+    auto report=chart::analyzeChart(source,d,JsonObject{{"weights",weights},{"lead_lane",lead}});
+    if (!report) throw std::runtime_error(report.error().message);
+    ChartTerms t;
+    t.report=report.value();
+    check(t.report["leads"].size()==1 &&
+          t.report["leads"].asArray().front()["onsets"].asInt()>=5,"Too few lead onsets");
+    t.onsets=static_cast<int>(t.report["leads"].asArray().front()["onsets"].asInt());
+    for (const auto& [id,v]:t.report["metrics"].asObject()) if (v.isNumber()) t.values[id]=v.asDouble();
+    return t;
+}
+
+
+// MG-3624 (F17): everything a fixed-timing ceiling depends on. The proof holds
+// only while every input is unchanged; a changed, missing or unreadable input
+// invalidates it, and an invalid or unknown proof never allows pruning.
+// Decision 128 allows timing nudges, so fixed starts are an explicit input:
+// any moved onset voids this proof (recompute it, or use a nudged bound).
+Json boundInputs(const VerifiedPair& p,const ChartTerms& t,const std::string& lead,const std::string& dialect,
+                 const std::string& weights,double goal,int forced,const Json& plan,const std::string& reader) {
+    const auto score=chart::toComposition(p.built.song,p.built.doc);
+    Json meters=Json::array();
+    for (const auto& m:score.timeMap.meters()) meters.push(JsonArray{m.bar+1,m.numerator,m.denominator});
+    Json velocity=JsonObject{{"p5",Json()},{"p95",Json()},{"span",Json()},{"allowed",JsonArray{0,127}}};
+    if (const auto v=analysis::velocityPercentiles(score))
+        velocity=JsonObject{{"p5",v->first},{"p95",v->second},{"span",v->second-v->first},{"allowed",JsonArray{0,127}}};
+    Json known=Json::array();
+    for (const auto& [id,v]:t.values) known.push(id);
+    Json timing=JsonObject{{"assumption","fixed starts"}};
+    for (const auto* id:{"rhythm.meter_coherence","rhythm.syncopation","expression.microtiming"})
+        timing[id]=t.values.contains(id)?Json(t.values.at(id)):Json();
+    return JsonObject{{"parent",JsonObject{{"source_sha256",p.chartHash},{"midi_sha256",p.midiHash}}},
+        {"scope","whole song"},{"lead",lead},{"dialect",dialect},{"profile",weights},{"require_above",goal},
+        {"locks_sha256",sha256Hex(plan.dump())},{"onsets",t.onsets},{"forced_nonsteps",forced},{"timing",timing},
+        {"meter",meters},{"velocity",velocity},{"coverage",t.report["composite"]["coverage"]},{"known_terms",known},
+        {"reader_sha256",reader.empty()?Json():Json(reader)}};
+}
+Json boundProof(const Json& inputs) {
+    return JsonObject{{"schema","mg.suggest.bound/1"},{"proof_sha256",sha256Hex(inputs.dump())},{"inputs",inputs},
+        {"validity","Holds only for these exact inputs: same parent pair, lead, locks, onset population, fixed starts, meter, coverage, known terms, profile and reader. Velocities may vary within the allowed range."},
+        {"invalidated_by",JsonArray{"any changed input","a moved onset start (timing nudges, decision 128)",
+            "a lost or gained known term","another reader or profile"}}};
+}
+// Compare a saved proof with the current one. Missing fields are unknown, not equal.
+Json proofCheck(const std::string& path,const Json& current,bool conditional) {
+    Json result=JsonObject{{"status","unknown"},{"changed",Json::array()},{"missing",Json::array()},{"prune_allowed",false}};
+    const auto bytes=midi::readFileBytes(path,32*1024*1024);
+    if (!bytes) { result["reason"]="Unreadable saved proof"; return result; }
+    const auto parsed=Json::parse(std::string(bytes->begin(),bytes->end()));
+    if (!parsed || !parsed->isObject()) { result["reason"]="Unreadable saved proof"; return result; }
+    const Json& doc=parsed.value();
+    const Json& saved=doc["schema"].asString()=="mg.suggest.bound/1"?doc:doc["fixed_timing"]["proof"];
+    if (!saved["inputs"].isObject()) { result["reason"]="No saved proof inputs"; return result; }
+    for (const auto& [key,value]:current["inputs"].asObject()) {
+        if (!saved["inputs"].contains(key)) result["missing"].push(key);
+        else if (saved["inputs"][key].dump()!=value.dump()) result["changed"].push(key);
+    }
+    for (const auto& [key,value]:saved["inputs"].asObject())
+        if (!current["inputs"].contains(key)) result["changed"].push(key);
+    if (result["missing"].size()) result["reason"]="Saved proof lacks bound inputs";
+    else if (result["changed"].size()) {
+        result["status"]="invalidated";
+        result["reason"]="Bound inputs changed. Recompute before reuse.";
+    } else {
+        result["status"]="valid";
+        result["prune_allowed"]=conditional;
+    }
+    result["saved_proof_sha256"]=saved["proof_sha256"];
+    return result;
+}
+
 Json suggest(const std::string& path, const Options& o) {
     const auto start=std::chrono::steady_clock::now();
     const auto dialect=get(o,"dialect"), weights=get(o,"weights"), lead=get(o,"lead");
     const auto d=chart::dialectFromName(dialect);
     const auto profile=analysis::weightProfileFor(weights);
+    check(!o.contains("out"),"--out is accepted only with --batch");
     check(d && !lead.empty() && profile && !weights.empty() && o.contains("reference-midi"),
           "Supply --reference-midi, --dialect, --weights and --lead");
     const auto& info=chart::dialectInfo(*d);
@@ -499,31 +623,19 @@ Json suggest(const std::string& path, const Options& o) {
     const auto ref=midi::readFileBytes(o.at("reference-midi"),32*1024*1024);
     check(input && ref,"Unreadable or oversized input");
     const std::string source(input->begin(),input->end());
-    const auto chartHash=sha256Hex(source), midiHash=sha256Hex(ref.value());
-    check(!o.contains("source-sha256") || chartHash==o.at("source-sha256"),"Stale source SHA-256");
-    check(!o.contains("midi-sha256") || midiHash==o.at("midi-sha256"),"Stale MIDI SHA-256");
-    const auto smf=midi::readSmf(ref.value());
-    check(smf && !smf->tracks.empty(),"Invalid reference MIDI");
-    chart::ExpandOptions options;
-    options.credit.clear();
-    for (const auto& e:smf->tracks.front().events) if (!e.tick && e.isMeta() && e.metaType==1) {
-        options.credit.assign(e.data.begin(),e.data.end()); break;
-    }
-    check(!options.credit.empty() && options.credit.size()<=4096,"Missing or oversized MIDI credit");
-    check(chart::checkChart(source,*d).accepted,"Chart check failed");
-    const auto built=chart::compileChart(source,*d,options);
-    check(built && built->doc.finished && !built->smf.empty(),"Incomplete or invalid chart");
-    if (built->smf!=ref.value()) {
-        const auto expected=midi::readSmf(built->smf);
-        throw std::runtime_error(expected?firstDifference(expected.value(),smf.value()):"Invalid chart export");
-    }
+    check(!o.contains("source-sha256") || sha256Hex(source)==o.at("source-sha256"),"Stale source SHA-256");
+    check(!o.contains("midi-sha256") || sha256Hex(ref.value())==o.at("midi-sha256"),"Stale MIDI SHA-256");
+    const auto pair=verifyPair(source,&ref.value(),*d,"");
+    const auto& chartHash=pair.chartHash;
+    const auto& midiHash=pair.midiHash;
+    const auto& options=pair.options;
+    const auto* built=&pair.built;
+    const auto* smf=&pair.smf;
     std::set<std::pair<Tick,int>> pinned;
     ScopeIndex scopes{source,dialect};
     const Json plan=protections(o,scopes,lead,pinned);
-    const auto chartReport=chart::analyzeChart(source,*d,JsonObject{{"weights",weights},{"lead_lane",lead}});
-    if (!chartReport) throw std::runtime_error(chartReport.error().message);
-    check(chartReport.value()["leads"].size()==1 &&
-          chartReport.value()["leads"].asArray().front()["onsets"].asInt()>=5,"Too few lead onsets");
+    const auto terms=chartTerms(source,*d,weights,lead);
+    const auto* chartReport=&terms.report;
     const auto score=chart::toComposition(built->song,built->doc);
     auto opened=midi::openSong(ref.value(),"reference.mid");
     check(opened.ok(),"Cannot decode reference score");
@@ -550,9 +662,9 @@ Json suggest(const std::string& path, const Options& o) {
             if (const auto replacement=analysis::findMetric(line,m.id)) m=*replacement;
         if (!m.unknown) mv[m.id]=m.value;
     }
-    for (const auto& [id,v]:chartReport.value()["metrics"].asObject()) if (v.isNumber()) cv[id]=v.asDouble();
+    cv=terms.values;
     const auto mc=analysis::compositeScore(measured,profile.value());
-    const auto& cc=chartReport.value()["composite"];
+    const auto& cc=(*chartReport)["composite"];
     const auto chartBounds=bounds(cv,profile.value(),cc["value"].asDouble(),cc["coverage"].asDouble(),goal);
     const auto midiBounds=bounds(mv,profile.value(),mc.score,mc.coverage,goal);
     Json out=JsonObject{{"schema","mg.chart.suggest/1"},{"verified",true},{"source_sha256",chartHash},
@@ -643,7 +755,7 @@ Json suggest(const std::string& path, const Options& o) {
         }
         gaps.push(std::move(item));
     }
-    const auto& counts=chartReport.value()["leads"].asArray().front();
+    const auto& counts=(*chartReport)["leads"].asArray().front();
     check(counts["moves"].asInt()==moves && counts["onsets"].asInt()==static_cast<std::int64_t>(lineHits.size()) &&
           (!moves || std::abs(counts["stepwise_share"].asDouble()-double(steps)/moves)<1e-9),
           "Pinned lead trace differs from chart observation");
@@ -656,6 +768,12 @@ Json suggest(const std::string& path, const Options& o) {
     out["stepwise"]=std::move(trace);
     const int count=static_cast<int>(lineHits.size());
     out["fixed_timing"]=timingCeiling(cv,profile.value(),count,goal);
+    {
+        Json proof=boundProof(boundInputs(pair,terms,lead,dialect,weights,goal,0,plan,out["reader"]["executable_sha256"].asString()));
+        if (o.contains("proof"))
+            out["proof_check"]=proofCheck(o.at("proof"),proof,out["fixed_timing"]["status"].asString()=="conditional");
+        out["fixed_timing"]["proof"]=std::move(proof);
+    }
     // A lower member of a chord could overtake the original top note.
     // Require global attack locks and pitch locks on every competing key.
     if (locksField(plan["all_lanes"],"start")) {
@@ -841,10 +959,205 @@ Json suggest(const std::string& path, const Options& o) {
     out["elapsed_seconds"]=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
     return out;
 }
+
+// MG-3606: one read-only fixed-timing ceiling row per title. Each row uses the
+// same pair verification, known terms, bounds and timingCeiling as Suggest.
+struct BatchItem {
+    std::string id,version,lead,source,sourceSha,midi,midiSha,credit;
+    std::string forced;  // optional hook-locked non-step count, digits only
+};
+std::string batchPath(const std::filesystem::path& base,const std::string& value) {
+    if (value.empty()) return value;
+    auto p=pathFromUtf8(value);
+    if (p.is_relative()) p=base/p;
+    const auto u8=p.lexically_normal().u8string();
+    return std::string(reinterpret_cast<const char*>(u8.data()),u8.size());
+}
+std::vector<BatchItem> readBatch(const std::string& path) {
+    const auto bytes=midi::readFileBytes(path,8*1024*1024);
+    check(bytes.ok(),"Unreadable or oversized batch file");
+    const std::string text(bytes->begin(),bytes->end());
+    const auto base=pathFromUtf8(path).parent_path();
+    std::vector<BatchItem> items;
+    const auto parsed=Json::parse(text);
+    if (parsed && parsed->isObject()) {
+        // JSON: {"titles":[{id, lead, version, source, midi, credit}]}; source and
+        // midi are a path or {path, sha256}.
+        const Json& list=parsed.value();
+        check(list["titles"].isArray(),"Expected a titles array");
+        for (const auto& t:list["titles"].asArray()) {
+            check(t.isObject(),"Expected title objects");
+            BatchItem item{t["id"].asString(),t["version"].asString(),t["lead"].asString(),"","","","",t["credit"].asString(),
+                           t["forced_non_steps"].isNull()?std::string():t["forced_non_steps"].dump()};
+            auto file=[&](const Json& v,std::string& where,std::string& sha) {
+                where=batchPath(base,v.isObject()?v["path"].asString():v.asString());
+                if (v.isObject()) sha=v["sha256"].asString();
+            };
+            file(t["source"],item.source,item.sourceSha);
+            file(t["midi"],item.midi,item.midiSha);
+            items.push_back(std::move(item));
+        }
+    } else {
+        // CSV: id and lead, a source (or reference) path; optional midi, credit,
+        // version, source_sha256 and midi_sha256.
+        // The reader returns the required columns only, so require the whole header.
+        auto table=analysis::listen::parseCsv(text,{"id","lead"});
+        if (table) table=analysis::listen::parseCsv(text,table->header);
+        if (!table) throw std::runtime_error(table.error().message);
+        std::map<std::string,std::size_t> col;
+        for (std::size_t i=0;i<table->header.size();++i) col.emplace(table->header[i],i);
+        check(col.contains("source") || col.contains("reference"),"Batch CSV needs a source column");
+        const auto sourceColumn=col.contains("source")?"source":"reference";
+        for (const auto& r:table->rows) {
+            auto cell=[&](const std::string& name) {return col.contains(name)?r.at(col.at(name)):std::string();};
+            items.push_back({cell("id"),cell("version"),cell("lead"),batchPath(base,cell(sourceColumn)),cell("source_sha256"),
+                             batchPath(base,cell("midi")),cell("midi_sha256"),cell("credit"),cell("forced_non_steps")});
+        }
+    }
+    check(!items.empty() && items.size()<=4096,"Expected 1 to 4096 titles");
+    std::stable_sort(items.begin(),items.end(),[](const BatchItem& a,const BatchItem& b){return a.id<b.id;});
+    for (std::size_t i=0;i<items.size();++i)
+        check(!items[i].id.empty() && (!i || items[i].id!=items[i-1].id),"Empty or duplicate title id");
+    return items;
+}
+
+Json batchRow(const BatchItem& item,chart::Dialect d,const std::string& weights,
+              const analysis::WeightProfile& profile,double goal,const std::string& reader) {
+    Json row=JsonObject{{"id",item.id},{"version",item.version.empty()?Json():Json(item.version)},{"lead",item.lead},
+        {"status","unknown"},{"reason",Json()},{"source_sha256",Json()},{"credited_midi_sha256",Json()},
+        {"lead_onsets",Json()},{"score",Json()},{"coverage",Json()},{"known_terms",Json::array()},{"known_count",0},
+        {"unknown_terms",Json::array()},{"terms",Json::object()},{"fixed_timing_sum",Json()},
+        {"current_span",Json()},{"p5",Json()},{"p95",Json()},{"ceiling_at_current_span",Json()},
+        {"ceiling_at_span_119",Json()},{"ceiling_at_span_126",Json()},{"minimum_span_for_strict",Json()},
+        {"maximum_p5",Json()},{"proof",Json()}};
+    try {
+        check(chart::dialectInfo(d).laneIndex(item.lead)>=0,"Unknown lead lane");
+        int forced=-1;
+        if (!item.forced.empty()) {
+            check(item.forced.size()<=6 && std::all_of(item.forced.begin(),item.forced.end(),
+                  [](char c){return c>='0' && c<='9';}),"Invalid forced_non_steps");
+            forced=std::stoi(item.forced);
+        }
+        const auto input=midi::readFileBytes(item.source,262144);
+        check(input.ok(),"Unreadable or oversized source");
+        const std::string source(input->begin(),input->end());
+        check(item.sourceSha.empty() || sha256Hex(source)==item.sourceSha,"Stale source SHA-256");
+        std::optional<std::vector<std::uint8_t>> ref;
+        if (!item.midi.empty()) {
+            auto bytes=midi::readFileBytes(item.midi,32*1024*1024);
+            check(bytes.ok(),"Unreadable or oversized MIDI");
+            ref=std::move(bytes.value());
+            check(item.midiSha.empty() || sha256Hex(*ref)==item.midiSha,"Stale MIDI SHA-256");
+        } else check(!item.credit.empty(),"Supply a MIDI path or a credit");
+        const auto pair=verifyPair(source,ref?&*ref:nullptr,d,item.credit);
+        row["source_sha256"]=pair.chartHash;
+        row["credited_midi_sha256"]=pair.midiHash;
+        const auto terms=chartTerms(source,d,weights,item.lead);
+        row["lead_onsets"]=terms.onsets;
+        for (const auto& [id,w]:profile.weights)
+            if (w>0) row[terms.values.contains(id)?"known_terms":"unknown_terms"].push(id);
+        row["known_count"]=row["known_terms"].size();
+        const auto& cc=terms.report["composite"];
+        const auto b=bounds(terms.values,profile,cc["value"].asDouble(),cc["coverage"].asDouble(),goal);
+        row["score"]=b["score"];
+        row["coverage"]=b["coverage"];
+        // Gap to the term's own maximum (fit 1), in weighted points of the score.
+        for (const auto& [id,t]:b["terms"].asObject())
+            row["terms"][id]=JsonObject{{"value",t["value"]},{"weight",t["weight"]},
+                {"gap_points",100*(t["weight"].asDouble()-t["contribution"].asDouble())}};
+        if (const auto v=analysis::velocityPercentiles(chart::toComposition(pair.built.song,pair.built.doc))) {
+            row["p5"]=v->first;
+            row["p95"]=v->second;
+            row["current_span"]=v->second-v->first;
+        }
+        check(forced<terms.onsets,"forced_non_steps exceeds the lead moves");
+        const auto timing=timingCeiling(terms.values,profile,terms.onsets,goal);
+        if (timing["status"].asString()!="conditional") {
+            row["reason"]=timing["reason"];
+            return row;
+        }
+        check(row["current_span"].isInt() && row["current_span"].asInt()==timing["observed_span"].asInt(),
+              "Velocity percentiles differ from the measured span");
+        row["fixed_timing_sum"]=timing["fixed_timing_sum"];
+        row["ceiling_at_current_span"]=timing["at_observed_span"];
+        row["ceiling_at_span_119"]=timing["at_span_119"];
+        row["ceiling_at_span_126"]=timing["at_max_span"];
+        row["minimum_span_for_strict"]=timing["minimum_span_for_strict_gain"];
+        row["maximum_p5"]=timing["maximum_p5"];
+        if (forced>=0) {
+            // Hook-locked ceiling: the same forced non-step model as --plan's protected_timing.
+            const auto locked=timingCeiling(terms.values,profile,terms.onsets,goal,forced);
+            row["forced"]=JsonObject{{"forced_non_steps",forced},{"minimum_joint_loss",locked["minimum_joint_loss"]},
+                {"ceiling_at_current_span",locked["at_observed_span"]},{"ceiling_at_span_119",locked["at_span_119"]},
+                {"ceiling_at_span_126",locked["at_max_span"]},
+                {"minimum_span_for_strict",locked["minimum_span_for_strict_gain"]},{"maximum_p5",locked["maximum_p5"]}};
+        }
+        row["proof"]=boundProof(boundInputs(pair,terms,item.lead,chart::dialectName(d),weights,goal,
+                                            0,Json::object(),reader));
+        row["status"]="conditional";
+    } catch (const std::exception& e) {
+        row["reason"]=e.what();
+    }
+    return row;
+}
+
+int suggestBatch(const Options& o) {
+    for (const auto& [key,value]:o)
+        check(key=="batch" || key=="out" || key=="json" || key=="require-above" || key=="dialect" || key=="weights",
+              "--"+key+" is not accepted with --batch");
+    check(o.contains("out") && !get(o,"out").empty(),"Supply --out with --batch");
+    const auto dialect=o.contains("dialect")?get(o,"dialect"):"funk";
+    const auto weights=o.contains("weights")?get(o,"weights"):"funk";
+    const auto d=chart::dialectFromName(dialect);
+    const auto profile=analysis::weightProfileFor(weights);
+    check(d && profile,"Unknown --dialect or --weights");
+    const double goal=numeric(o,"require-above",.90,0,1);
+    const auto items=readBatch(get(o,"batch"));
+    std::error_code ec;
+    const auto out=std::filesystem::weakly_canonical(pathFromUtf8(get(o,"out")),ec);
+    check(!ec,"Invalid --out");
+    std::vector<std::string> inputs{get(o,"batch")};
+    for (const auto& item:items) for (const auto* p:{&item.source,&item.midi}) if (!p->empty()) inputs.push_back(*p);
+    for (const auto& p:inputs) {
+        std::error_code e;
+        check(std::filesystem::weakly_canonical(pathFromUtf8(p),e)!=out || e,"--out would overwrite an input");
+    }
+    const auto reader=reviewReader(chart::ChartDocument{})["executable_sha256"].asString();
+    Json rows=Json::array();
+    int conditional=0,strict=0;
+    for (const auto& item:items) {
+        auto row=batchRow(item,*d,weights,profile.value(),goal,reader);
+        if (row["status"].asString()=="conditional") {
+            ++conditional;
+            if (!row["minimum_span_for_strict"].isNull()) ++strict;
+        }
+        rows.push(std::move(row));
+    }
+    const int total=static_cast<int>(items.size());
+    const Json counts=JsonObject{{"titles",total},{"conditional",conditional},{"unknown",total-conditional},
+        {"strict_span_at_most_126",strict},{"no_strict_span_at_most_126",conditional-strict}};
+    Json doc=JsonObject{{"schema","mg.suggest.batch/1"},{"require_above",goal},{"dialect",dialect},{"weights",weights},
+        {"counts",counts},{"units","Scores and ceilings 0..1 as in suggest; gap_points in weighted points (x100)."},
+        {"assumptions","Same attack ticks, meter, pitched population, pinned lead and known terms including leap recovery. Optimistic chart bound only. Velocity cannot establish audibility."},
+        {"rows",rows}};
+    {
+        std::ofstream file(out,std::ios::binary|std::ios::trunc);
+        file<<doc.dump()<<'\n';
+        check(static_cast<bool>(file.flush()),"Cannot write --out");
+    }
+    if (o.contains("json")) std::cout<<Json(JsonObject{{"schema","mg.suggest.batch/1"},{"counts",counts}}).dump()<<'\n';
+    else std::cout<<"Wrote "<<total<<" rows: "<<conditional<<" conditional, "<<total-conditional<<" unknown, "
+                  <<strict<<" with a strict span at most 126\n";
+    return 0;
+}
 } // namespace
 
 int runSuggest(const std::string& path,const std::map<std::string,std::string>& opts) {
     try {
+        if (opts.contains("batch")) {
+            check(path.empty(),"Give either FILE.mgchart or --batch, not both");
+            return suggestBatch(opts);
+        }
         const auto report=suggest(path,opts);
         if (opts.contains("json")) std::cout<<report.dump()<<'\n';
         else {
