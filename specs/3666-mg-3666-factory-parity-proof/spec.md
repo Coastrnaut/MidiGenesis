@@ -12,6 +12,31 @@ in-app post-step re-judges the delivered 400 under the judge-400 rule set and re
 outcomes, differences listed with reasons; AC-2 200 cells run end to end against the fake claude with the same counts,
 joins and refusals as the harness records; AC-3 no real calls.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved with documented defaults (autonomous run; reversible lead-agent decisions).
+
+- Q: What is the command's name and home? → A: `midigenesis factory parity`, beside the MG-3657 post-step commands;
+  `--catalogue DIR --status FILE --profile funk|industrial` may repeat once per profile; `--rules` defaults to judge-400;
+  `--out RUN/parity.json`.
+- Q: Which columns of the harness status table are read? → A: `number`, `state` and `reasons` by header name (the 19-column
+  layout of both catalogues: number, title, state, ..., reasons, remarks, ..., folder); `folder` locates the song's chart
+  when present. A missing required column is a refusal naming it (`factory.parity_status_column`). Title, remarks and
+  other text columns are never copied into the report.
+- Q: How are the recorded states compared? → A: `delivered` agrees with the app's `ready`; `held` agrees with `held`;
+  reasons are compared by rule code after mapping the harness wording to the post-step's rule codes in a committed
+  table (rule names only, no song content). A state agreement with different reasons is `agree` with a `reasons_differ`
+  note, not a `differ`.
+- Q: Where do overrides come from? → A: from the song folder's MG-3659 record when it has one; else from an optional
+  `--overrides FILE` (number, rule, author, reason) that the operator writes from the hand-step list (H-1..H-22);
+  without either, a recorded delivery the app holds is `differ`.
+- Q: What is the expected record of the 200-cell run? → A: a committed JSON of planted events per cell (reply kind,
+  refusal kind, timeout, usage-stop index) and the counts they must yield, built from the harness's recorded event
+  kinds (joins with and without seam, safeguard refusal reworded, timeout re-run, usage stop and resume); its numbers
+  are synthetic, not the private runs' figures.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The app judges the 400 as the harness did (Priority: P1)
