@@ -148,7 +148,8 @@ bool attemptOk(const std::string& a) {
 
 const std::set<std::string>& eventKinds() {
     static const std::set<std::string> k = {"send",     "result", "join", "repair",   "revise",   "hand_edit",
-                                            "rebuild",  "rerender", "step", "override", "decision", "state"};
+                                            "rebuild",  "rerender", "step", "override", "decision", "state",
+                                            "listen"};  // MG-3663: a person's listening note
     return k;
 }
 
@@ -181,6 +182,11 @@ std::string dataProblem(const std::string& kind, const Json& d) {
         const std::string v = d["value"].asString();
         if (v != "delivered" && v != "held") return "state: value must be delivered or held";
         if (!d["reasons"].isArray()) return "state: reasons must be a list";
+    } else if (kind == "listen") {  // MG-3663
+        const std::string t = d["text"].asString();
+        if (!d["text"].isString() || t.empty() || t.size() > 2000) return "listen: data.text must be 1 to 2000 characters";
+        if (d.contains("where") && (!d["where"].isString() || d["where"].asString().size() > 200))
+            return "listen: data.where must be text of at most 200 characters";
     } else if (kind == "step") {
         static const std::set<std::string> names = {"chart", "midi", "scores", "trace", "binding"};
         if (!names.count(d["name"].asString())) return "step: name must be chart, midi, scores, trace or binding";
@@ -205,6 +211,8 @@ std::string eventProblem(const Json& e) {
     const Json& t = e["time"];
     if (!secondsOf(t["utc"].asString()) || t["est"].asString() != estOf(t["utc"].asString())) return "time.utc and time.est are malformed";
     if (!e["files"].isArray()) return "files must be a list";
+    if (kind == "listen" && (ak != "person" || e["files"].size() != 0))  // MG-3663: only a person listens
+        return "listen: only a person author, and no files";
     for (const auto& f : e["files"].asArray()) {
         if (auto p = pathProblem(f["path"].asString()); !p.empty()) return p;
         if (!hashOrAbsent(f["before"].asString()) || !hashOrAbsent(f["after"].asString())) return "files: before and after must be sha256 or absent";
@@ -526,7 +534,8 @@ RecordCheck checkRecord(const std::string& dir, bool study) {
     for (fs::recursive_directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec)) {
         if (!it->is_regular_file(ec)) continue;
         const std::string rel = fs::relative(it->path(), d, ec).generic_string();
-        if (rel == kRecordFile || rel == kEventsFile) continue;
+        // MG-3663: notes.txt is derived from the record and checked by factory notes check, not logged.
+        if (rel == kRecordFile || rel == kEventsFile || rel == "notes.txt") continue;
         if (!l.after.count(rel)) unnamed.push_back(rel);
     }
     std::stable_sort(unnamed.begin(), unnamed.end());

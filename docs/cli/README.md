@@ -52,6 +52,15 @@ least 12 pitches wide). Add `--note-indices 1,3` for the first and third
 editable notes. Omit it to select all editable notes. Drum lanes are excluded.
 Review the added and removed events before keeping the proposal.
 
+To silence a lane for one section, or to delete a hook there (MG-3673), give
+`chart-write` an unmodified preserve extraction of a `CHART 3` chart with
+`--empty` (MCP: `"empty": true` and `"notes": []`). The section gets the line
+`TAKE <lane> preserve empty` (with the lane's `order` clause, if any). Notes
+that cross the section's edges stay, and `emptied` lists every removed note
+with its 1-based index, start, duration, pitch and velocity. An empty note list
+without `--empty` is still refused (`chart.write.notes`). A CHART 2 or older
+source is refused with `chart.write.version`, and older readers refuse the line.
+
 Run `midigenesis strategies --shape-notes` for existing-part strategies.
 The extracted `request.notes` array has four fields per attack. The adjacent
 `context` describes the sounding pitches' declared key when known, written
@@ -2020,6 +2029,23 @@ midigenesis factory decision check|show RUN
 `rebuild` regenerates a song's MIDI from its recorded chart with the product's chart builder. `--builder` must name that builder (`mgchart-timing/1` today), so a record never claims a builder that did not run. The song's record must check clean for the chart and the MIDI: a file changed since its last event is refused with `factory.record_mismatch`, a broken log with `factory.record_chain`, and a chart that does not build with `factory.rebuild_chart`. Nothing is written when a rebuild is refused. The MIDI is rewritten only when its bytes change. Either way a `rebuild` event records the author, the reason, the builder, the chart hash and the MIDI hash before and after, and the command prints `rebuild: <midi> changed|unchanged <sha256> event <n>`. Delivery copies and indexes are left to the delivery step.
 
 `decision add` appends a run decision (a guard threshold, an exemption, a builder tolerance change) to `RUN/decisions.jsonl`. Each decision is a hash-chained `decision` event with a rule, a value, an optional reference to an owner decision, an author and a reason. `decision check` verifies the chain (exit 5 on any problem) and `decision show` lists the decisions.
+
+### Song factory listening notes (MG-3663)
+
+```
+midigenesis factory notes write DIR
+midigenesis factory notes check DIR
+midigenesis factory notes show DIR
+```
+
+`write` renders the song's `notes.txt` only from its record: run and cell, how it was made, whether anyone has listened
+(`Listening: not listened to yet.` until a person records a `listen` event), the measured facts of the latest `scores`
+step (guards, not quality), places to listen, the twist, check remarks, likeness remarks, the read-back of the brief and
+any overrides. A held song's notes start with `HELD BACK:` and its reasons. `check` regenerates the notes and reports
+`factory.notes_stale` when the file was edited by hand or the record moved on, and `show` prints them without writing.
+Tool-written text with a quality phrase such as "sounds good" is refused (`factory.notes_quality`). A person records
+listening with `factory record event DIR --kind listen --author-kind person --author NAME --data LISTEN.json`, where
+the data is `{"text": "...", "where": "bar 33"}`.
 
 ### Production MIDI export
 

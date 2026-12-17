@@ -116,7 +116,10 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
     assert result["rules_stamp"] == expected["rules_stamp"] == "128-142+RG7+HD1+E1", result.get("rules_stamp")
     assert result["rule_hashes"] == expected["rule_hashes"] and stopped["rule_hashes"] == expected["rule_hashes"]
     assert result["rule_hashes"]["files"]["accept.py"] == ex.digest(pkg / "accept.py")
-    assert all("acceptance" not in r for r in result["decisions"])   # a velocity choice never runs acceptance
+    # A velocity choice never runs acceptance; a scored row says why (R8-9), an unscored row carries nothing.
+    skipped = dict(verdict="not run", causes=["guards: not run in the runner (credit needs accept.py)"])
+    assert all(r.get("acceptance", skipped) == skipped for r in result["decisions"]), [r.get("acceptance") for r in result["decisions"]]
+    assert any("acceptance" in r for r in result["decisions"])
     saved = json.loads((tmp / "ws" / "result.json").read_text(encoding="utf-8"))
     assert saved["rules_stamp"] == result["rules_stamp"] and saved["rule_hashes"] == result["rule_hashes"]
     print("rules stamp and rule_hashes at the top of result.json OK", flush=True)

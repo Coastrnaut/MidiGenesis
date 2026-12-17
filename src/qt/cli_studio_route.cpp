@@ -13,6 +13,7 @@
 #include <QStandardPaths>
 #include <QTimeZone>
 
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude_cli.h"
@@ -565,6 +566,50 @@ Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const
         {"binary_sha256", cell["binary_sha256"].asString()},
         {"stdout_sha256", cell["stdout_sha256"].asString()},
     });
+}
+
+QString CliStudioRoute::usageLogFile() const { return QDir(dataDir_).filePath(QStringLiteral("usage-log.jsonl")); }
+
+Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered) {
+    const std::int64_t at = now();
+    std::vector<std::string> names;
+    Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
+    if (program_) {
+        const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
+        names = apiKeyVariables(parent, program_->extraEnv);
+        if (!names.empty()) {
+            r = Error{"cli.usage.api_key_set", "an API-key variable is set, so Claude Code would not use the subscription; nothing was started"};
+        } else {
+            QProcess p;
+            QProcessEnvironment env;
+            for (const auto& [k, v] : buildCliEnvironment(parent, program_->extraEnv, 0))
+                env.insert(QString::fromStdString(k), QString::fromStdString(v));
+            p.setProcessEnvironment(env);
+            QStringList args = program_->prefixArgs;
+            for (const auto& a : usageReportArgs()) args << QString::fromStdString(a);
+            p.setProgram(program_->program);
+            p.setArguments(args);
+            p.start();
+            const bool started = p.waitForStarted(10000);
+            if (started) p.closeWriteChannel();
+            if (!started) {
+                r = Error{"cli.usage.reader_failed", "Claude Code could not be started"};
+            } else if (!p.waitForFinished(usageTimeoutMs_)) {
+                p.kill();  // never left running (FR-011)
+                p.waitForFinished(5000);
+                r = Error{"cli.usage.reader_failed",
+                          "Claude Code's usage report gave no answer within " + std::to_string(usageTimeoutMs_ / 1000) + " seconds"};
+            } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+                r = Error{"cli.usage.reader_failed", "the usage command failed (exit " + std::to_string(p.exitCode()) + ")"};
+            } else {
+                r = parseUsageReport(p.readAllStandardOutput().toStdString(), at);  // the text itself is not kept
+            }
+        }
+    }
+    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names).dump())) {
+        return Error{"cli.usage.log_unwritable", "the usage reading could not be recorded; sends pause until it can be"};
+    }
+    return r;
 }
 
 }  // namespace mg::qt

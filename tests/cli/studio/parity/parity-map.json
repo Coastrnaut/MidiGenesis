@@ -226,6 +226,17 @@
         }
       ]
     },
+    "chart headroom": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::headroomReport("
+          ]
+        }
+      ]
+    },
     "chart format": {
       "kind": "cli_only",
       "cli": [

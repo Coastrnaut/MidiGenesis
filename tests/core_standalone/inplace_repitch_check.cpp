@@ -442,6 +442,31 @@ int caseParams(const std::string& dir) {
         const auto r2 = run(scopes.front().second, id, 1, &text);
         if (r2) fail(id + ": a non-number parameter was accepted");
     }
+    // T4 (Music P7): params without a strategy have their own code; rg_hemiola's variant is a whole number, so a
+    // fraction is a range refusal, while the default (0, or no parameter) keeps its bytes.
+    {
+        auto m = scopes.front().second;
+        m["morph"] = JsonObject{{"params", JsonObject{{"variant", 1}}}};
+        const auto r = chart::morphChart(m);
+        ++t4;
+        if (r || r.error().code != "chart.morph.params_strategy" || r.error().message != "params require a strategy")
+            fail("params without a strategy not refused as chart.morph.params_strategy");
+        m["morph"] = JsonObject{{"policy", "humanize"}, {"params", JsonObject{{"variant", 1}}}};
+        const auto p2 = chart::morphChart(m);
+        if (p2 || p2.error().code != "chart.morph.params_strategy") fail("policy-only params not refused as chart.morph.params_strategy");
+        const auto spec = reg.info("rg_hemiola").value().params;
+        if (spec.size() != 1 || spec.front().name != "variant" || !spec.front().integer || spec.front().min != 0 || spec.front().max != 2)
+            fail("rg_hemiola.variant is not an integer 0..2 parameter");
+        for (const auto& [lane, request] : scopes) {
+            const Json half = JsonObject{{"variant", 0.5}}, zero = JsonObject{{"variant", 0}};
+            const auto f = run(request, "rg_hemiola", 1, &half);
+            ++t4;
+            if (f || f.error().code != "chart.morph.params_range") fail("rg_hemiola variant 0.5 " + lane + ": not refused as params_range");
+            const auto plain = run(request, "rg_hemiola", 1, nullptr), def = run(request, "rg_hemiola", 1, &zero);
+            if (static_cast<bool>(plain) != static_cast<bool>(def) || (plain && plain.value().dump() != def.value().dump()))
+                fail("rg_hemiola " + lane + ": the default variant differs from no parameter");
+        }
+    }
     std::printf("params: %d runs, %d parameters change pitch, %d inert on the fixtures, %d refusal probes, %d failures\n", t1, t2changed,
                 t2inert, t4, failures);
     if (!failures) std::printf("inplace_repitch_check params: OK\n");

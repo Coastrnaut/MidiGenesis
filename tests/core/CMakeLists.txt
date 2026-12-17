@@ -1541,6 +1541,19 @@ add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self 
                  --work "${CMAKE_CURRENT_BINARY_DIR}/budget_journal_faults")
 set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
                      RUN_SERIAL TRUE TIMEOUT 900)
+# MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
+# closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
+mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)
+target_link_libraries(api_verb_route_check PRIVATE mg_core)
+mg_apply_flags(api_verb_route_check)
+add_test(NAME core.api_verb_route COMMAND mg_core_tests api_verb_route_check all)
+set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300 RUN_SERIAL TRUE)
+# MG-3662: the Claude Code usage reader's parser, arguments, due rule and log entry (planted reports only).
+mg_test_program(mg_core_tests cli_usage_reader_check ai/cli_usage_reader_check.cpp)
+target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
+mg_apply_flags(cli_usage_reader_check)
+add_test(NAME core.cli_usage_reader COMMAND mg_core_tests cli_usage_reader_check all)
+set_tests_properties(core.cli_usage_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli_usage_reader_check: OK" TIMEOUT 120)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
@@ -1606,6 +1619,12 @@ target_link_libraries(factory_record_check PRIVATE mg_core)
 mg_apply_flags(factory_record_check)
 add_test(NAME core.factory_record COMMAND mg_core_tests factory_record_check)
 set_tests_properties(core.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "factory_record_check: OK" TIMEOUT 300)
+# MG-3663: per-song listening notes from the record (specs/3663-*).
+mg_test_program(mg_core_tests factory_notes_check core/test_factory_notes.cpp)
+target_link_libraries(factory_notes_check PRIVATE mg_core)
+mg_apply_flags(factory_notes_check)
+add_test(NAME core.factory_notes COMMAND mg_core_tests factory_notes_check)
+set_tests_properties(core.factory_notes PROPERTIES PASS_REGULAR_EXPRESSION "factory_notes_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests factory_twists_check core/test_factory_twists.cpp)
 target_link_libraries(factory_twists_check PRIVATE mg_core)
 mg_apply_flags(factory_twists_check)

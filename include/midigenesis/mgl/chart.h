@@ -198,6 +198,7 @@ struct LaneTake {
     std::vector<TakeNote> notes;
     bool preserveEdges = false;
     std::vector<int> wireOrder{};  // optional lane-wide pitch order for simultaneous MIDI messages
+    bool empty = false;  // MG-3673: `TAKE LANE preserve [order ...] empty` (CHART 3+): no notes, edge notes kept
 };
 struct Section {
     std::string name;

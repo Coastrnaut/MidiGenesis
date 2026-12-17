@@ -216,7 +216,7 @@ add_test(NAME cli.chart_replace
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_replace"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
 set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
-# MG-3657: the song factory post-step, change events and record checker (specs/3657-*).
+# MG-3657: the song factory post-step on MG-3659 records (specs/3657-*).
 add_test(NAME cli.factory_post
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
@@ -237,6 +237,12 @@ add_test(NAME cli.factory_binding
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_binding"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_binding.cmake")
 set_tests_properties(cli.factory_binding PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_binding: OK" TIMEOUT 300)
+# MG-3673: chart-write --empty writes an explicit empty TAKE (specs/3673-*).
+add_test(NAME cli.chart_empty_take
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_empty_take"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_empty_take.cmake")
+set_tests_properties(cli.chart_empty_take PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_empty_take: OK" TIMEOUT 300)
 # MG-3653: song factory briefs and pools (specs/3653-*).
 add_test(NAME cli.factory_pool
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -255,6 +261,12 @@ add_test(NAME cli.factory_record
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_record"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_record.cmake")
 set_tests_properties(cli.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_record: OK" TIMEOUT 300)
+# MG-3663: per-song listening notes (specs/3663-*).
+add_test(NAME cli.factory_notes
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_notes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_notes.cmake")
+set_tests_properties(cli.factory_notes PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_notes: OK" TIMEOUT 300)
 # MG-3667: twists as sheet variants through factory prompt (specs/3667-*).
 add_test(NAME cli.factory_twists
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -345,7 +357,7 @@ add_test(NAME cli.r6_export_report COMMAND mg_core_tests r6_export_report_check
          $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
 set_tests_properties(cli.r6_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_check: OK items=[0-9]+")
-set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
+set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "293 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
 add_test(NAME cli.presets COMMAND midigenesis presets)
 set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")

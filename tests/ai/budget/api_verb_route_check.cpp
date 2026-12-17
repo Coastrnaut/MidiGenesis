@@ -1,0 +1,317 @@
+// MG-3655: the Claude API route for the AI verbs, against a scripted mock provider only (no network, no real model).
+// Cases: send (one call, one user turn, no tools, reservation and open record before the call, closed after); consent
+// (missing, other model, other cap); budget over cap; unpriced; key ring refused; no cap; spend refusal stops the route;
+// a 429 does not stop it; cancel; a failed close stays open and is reported; a planted open record is reported and never
+// resent; a re-entrant send is refused busy; CLI and API records never pool. Every refusal reaches the provider 0 times.
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/budget_journal.h"
+
+namespace fs = std::filesystem;
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::ai::apiroute;
+
+namespace {
+
+int g_fail = 0;
+#define EXPECT(cond)                                                                   \
+    do {                                                                               \
+        if (!(cond)) {                                                                 \
+            std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);                \
+            ++g_fail;                                                                  \
+        }                                                                              \
+    } while (0)
+
+const char* kKeyText = "sk-ant-test-NEVER-WRITTEN";  // the test's stand-in for a key: must never appear in a record
+
+class ScriptProvider : public ModelProvider {
+public:
+    std::vector<StructuredResponse> script;
+    std::vector<StructuredRequest> seen;
+    std::function<void()> during;  // runs inside send (re-entrant and cancel cases)
+    std::string name() const override { return "mock-claude"; }
+    bool isMock() const override { return true; }
+    ProviderCapabilities capabilities() const override {
+        ProviderCapabilities c;
+        c.kind = ProviderKind::Claude;
+        return c;
+    }
+    StructuredResponse send(const StructuredRequest& req) override {
+        seen.push_back(req);
+        if (during) during();
+        StructuredResponse r = script.empty() ? StructuredResponse{} : script.front();
+        if (!script.empty()) script.erase(script.begin());
+        return r;
+    }
+};
+
+StructuredResponse okReply(const std::string& text) {
+    StructuredResponse r;
+    r.ok = true;
+    r.text = text;
+    r.usage.reported = true;
+    r.usage.inputTokens = 100;
+    r.usage.outputTokens = 200;
+    r.requestId = "req_mock_1";
+    r.isMock = true;
+    return r;
+}
+StructuredResponse failReply(FailureKind k, const std::string& code, int http) {
+    StructuredResponse r;
+    r.ok = false;
+    r.failure = makeFailure(k, code, "mock failure", http);
+    return r;
+}
+
+fs::path freshDir(const std::string& name) {
+    const fs::path d = fs::temp_directory_path() / ("mg_api_verb_route_" + name);
+    std::error_code ec;
+    fs::remove_all(d, ec);
+    fs::create_directories(d, ec);
+    return d;
+}
+
+Options options(const fs::path& folder, std::int64_t capMicros = 5'000'000) {
+    Options o;
+    o.model = "claude-test-model";
+    o.keyLabel = "studio";
+    o.capMicros = capMicros;
+    o.maxOutputTokens = 1000;
+    o.folder = folder;
+    ModelPrice p;
+    p.model = o.model;
+    p.inputPerMTok = 10.0;
+    p.outputPerMTok = 50.0;
+    (void)o.prices.set(p);
+    return o;
+}
+
+std::string readAll(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::stringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+std::vector<Json> lines(const fs::path& p) {
+    std::vector<Json> out;
+    std::istringstream in(readAll(p));
+    std::string l;
+    while (std::getline(in, l))
+        if (!l.empty()) out.push_back(Json::parse(l).value());
+    return out;
+}
+
+std::shared_ptr<ApiVerbRoute> make(std::shared_ptr<ScriptProvider> p, Options o) {
+    auto r = ApiVerbRoute::create(p, std::move(o));
+    EXPECT(r.ok());
+    return r.ok() ? r.value() : nullptr;
+}
+
+const std::string kProject = "project-A";
+const std::string kText = "Create a funk song.\nBEGIN CHART..END CHART";
+
+void sendCase() {
+    const fs::path d = freshDir("send");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("CHART v1 ...")};
+    auto r = make(p, options(d));
+    // The open record and the reservation exist before the provider is called.
+    bool openBefore = false, reservedBefore = false;
+    p->during = [&] {
+        const auto ls = lines(d / "projects" / projectKey(kProject) / "calls.jsonl");
+        openBefore = ls.size() == 1 && ls[0]["event"].asString() == "open";
+        auto j = BudgetJournal::open(d / "budget-journal.jsonl");
+        if (j.ok()) {
+            auto ro = j.value().readOut();
+            reservedBefore = ro.ok() && ro.value().pots.at("create").held > 0;
+        }
+    };
+    EXPECT(!r->consentCovers(kProject));
+    EXPECT(r->grantConsent(kProject).ok());
+    EXPECT(r->consentCovers(kProject));
+    auto pv = r->preview(kText);
+    EXPECT(pv.ok() && pv.value().worstMicros > 0 && pv.value().armLabel == "api/create-v1/claude-test-model");
+    const SendOutcome o = r->send(kProject, kText);
+    EXPECT(o.ok && o.outcome == "ok" && o.reply == "CHART v1 ..." && o.callRecordId == "api-call-1");
+    EXPECT(p->seen.size() == 1);
+    EXPECT(p->seen[0].turns.size() == 1 && p->seen[0].turns[0].role == "user" && p->seen[0].turns[0].text == kText);
+    EXPECT(p->seen[0].tools.empty() && p->seen[0].system.empty() && p->seen[0].model == "claude-test-model");
+    EXPECT(openBefore && reservedBefore);
+    const auto ls = lines(d / "projects" / projectKey(kProject) / "calls.jsonl");
+    EXPECT(ls.size() == 2);
+    if (ls.size() == 2) {
+        EXPECT(ls[0]["route"].asString() == "api" && ls[0]["key_label"].asString() == "studio" && ls[0]["mock"].asBool(false));
+        EXPECT(ls[0]["sheet"].asString() == "create-v1" && ls[0]["request_sha256"].asString().size() == 64);
+        EXPECT(ls[1]["event"].asString() == "close" && ls[1]["outcome"].asString() == "ok" && ls[1]["input_tokens"].asInt() == 100 &&
+               ls[1]["output_tokens"].asInt() == 200 && ls[1]["cost_micros"].asInt() == 11000 && ls[1]["request_id"].asString() == "req_mock_1");
+    }
+    const std::string all = readAll(d / "projects" / projectKey(kProject) / "calls.jsonl");
+    EXPECT(all.find("funk song") == std::string::npos && all.find("CHART v1") == std::string::npos && all.find(kKeyText) == std::string::npos);
+    auto j = BudgetJournal::open(d / "budget-journal.jsonl");
+    EXPECT(j.ok());
+    if (j.ok()) {
+        auto ro = j.value().readOut();
+        EXPECT(ro.ok() && ro.value().pots.at("create").settled == 11000 && ro.value().pots.at("create").held == 0);
+    }
+    EXPECT(openCalls(d).empty());
+}
+
+void consentCase() {
+    const fs::path d = freshDir("consent");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("x")};
+    auto r = make(p, options(d));
+    SendOutcome o = r->send(kProject, kText);
+    EXPECT(!o.ok && o.failureCode == "route.api.consent_required" && !o.providerCalled);
+    EXPECT(r->grantConsent(kProject).ok());
+    auto other = options(d);
+    other.model = "claude-other";
+    ModelPrice mp;
+    mp.model = "claude-other";
+    mp.inputPerMTok = 1.0;
+    mp.outputPerMTok = 1.0;
+    (void)other.prices.set(mp);
+    auto r2 = make(p, other);
+    EXPECT(!r2->consentCovers(kProject));
+    EXPECT(r2->send(kProject, kText).failureCode == "route.api.consent_required");
+    auto r3 = make(p, options(d, 9'000'000));
+    EXPECT(!r3->consentCovers(kProject));
+    EXPECT(r3->send(kProject, kText).failureCode == "route.api.consent_required");
+    EXPECT(p->seen.empty());
+}
+
+void refusalCases() {
+    const fs::path d = freshDir("refusals");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("x")};
+    // Budget over the cap: the worst case (1000 output tokens at 50/MTok = 0.05 USD + input) is above a 0.01 USD cap.
+    auto small = make(p, options(d, 10'000));
+    EXPECT(small->grantConsent(kProject).ok());
+    SendOutcome o = small->send(kProject, kText);
+    EXPECT(!o.ok && o.failureCode.rfind("journal.over", 0) == 0 && !o.providerCalled);
+    // Unpriced model.
+    auto unpriced = options(d);
+    unpriced.prices = PriceTable{};
+    auto u = make(p, unpriced);
+    EXPECT(u->grantConsent(kProject).ok());
+    EXPECT(u->send(kProject, kText).failureCode == "route.api.unpriced");
+    // Key ring and no cap are refused at creation.
+    auto ring = options(d);
+    ring.chainLayers = {"adapter", "key_ring", "budget"};
+    auto rr = ApiVerbRoute::create(p, ring);
+    EXPECT(!rr.ok() && rr.error().code == "route.api.key_ring");
+    auto nc = ApiVerbRoute::create(p, options(d, 0));
+    EXPECT(!nc.ok() && nc.error().code == "route.api.no_cap");
+    EXPECT(p->seen.empty());
+}
+
+void spendCase() {
+    const fs::path d = freshDir("spend");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {failReply(FailureKind::RateLimited, "http.429", 429), failReply(FailureKind::SpendLimit, "claude.billing", 400), okReply("never")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    SendOutcome a = r->send(kProject, kText);
+    EXPECT(!a.ok && a.outcome == "failed" && a.failureCode == "http.429" && !r->stopped());
+    SendOutcome b = r->send(kProject, kText);
+    EXPECT(!b.ok && b.outcome == "spend_refused" && r->stopped());
+    SendOutcome c = r->send(kProject, kText);
+    EXPECT(!c.ok && c.failureCode == "route.api.stopped" && !c.providerCalled);
+    EXPECT(p->seen.size() == 2);
+    auto j = BudgetJournal::open(d / "budget-journal.jsonl");
+    EXPECT(j.ok() && j.value().readOut().ok() && j.value().readOut().value().keysRefused == 1);
+    const auto ls = lines(d / "projects" / projectKey(kProject) / "calls.jsonl");
+    EXPECT(ls.size() == 4 && ls[3]["outcome"].asString() == "spend_refused" && ls[2]["key_label"].asString() == "studio");
+}
+
+void uncertainCases() {
+    const fs::path d = freshDir("uncertain");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("a"), failReply(FailureKind::ServerError, "http.500", 500), okReply("c")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    // Cancel during the send: closes cancelled, held as uncertain, nothing resent.
+    p->during = [&] { r->cancel(); };
+    SendOutcome a = r->send(kProject, kText);
+    EXPECT(a.cancelled && a.outcome == "cancelled" && p->seen.size() == 1);
+    p->during = nullptr;
+    // A provider failure closes failed with one call.
+    SendOutcome b = r->send(kProject, kText);
+    EXPECT(!b.ok && b.outcome == "failed" && b.failureCode == "http.500" && p->seen.size() == 2);
+    // A failed close write stays open and is reported; the route never resends it.
+    r->failNextCloseForTest();
+    SendOutcome c = r->send(kProject, kText);
+    EXPECT(c.ok && p->seen.size() == 3);
+    auto open = openCalls(d);
+    EXPECT(open.size() == 1 && open[0].id == c.callRecordId && open[0].keyLabel == "studio");
+    // A planted open record from a crash in another project is reported too, and a new route sends nothing by itself.
+    const fs::path other = d / "projects" / projectKey("project-B");
+    fs::create_directories(other);
+    std::ofstream(other / "calls.jsonl", std::ios::binary)
+        << R"({"at":1,"call":99,"event":"open","id":"api-call-99","key_label":"studio","model":"claude-test-model","project":"x","schema":"mg.studio_api_call/1"})"
+        << "\n";
+    auto fresh = make(p, options(d));
+    (void)fresh;
+    EXPECT(openCalls(d).size() == 2 && p->seen.size() == 3);
+}
+
+void busyCase() {
+    const fs::path d = freshDir("busy");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("a"), okReply("b")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    SendOutcome inner;
+    p->during = [&] {
+        p->during = nullptr;
+        inner = r->send(kProject, kText);
+    };
+    SendOutcome outer = r->send(kProject, kText);
+    EXPECT(outer.ok && inner.failureCode == "route.api.busy" && !inner.providerCalled && p->seen.size() == 1);
+}
+
+void poolCase() {
+    Json api = Json::object();
+    api["schema"] = kCallSchema;
+    api["arm"] = "api/create-v1/claude-test-model";
+    Json api2 = api;
+    Json cli = Json::object();
+    cli["schema"] = "mg.studio_cli_call/1";
+    auto mixed = checkArmsNotPooled({api, cli});
+    EXPECT(!mixed.ok() && mixed.error().code == "gen.arms_mixed");
+    EXPECT(checkArmsNotPooled({api, api2}).ok());
+    EXPECT(checkArmsNotPooled({}).ok());
+    EXPECT(armLabel("cli", "create-v1", "m") != armLabel("api", "create-v1", "m"));
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
+    const std::string which = argc > 1 ? argv[1] : "all";
+    if (which == "all") {
+        sendCase();
+        consentCase();
+        refusalCases();
+        spendCase();
+        uncertainCases();
+        busyCase();
+        poolCase();
+    } else {
+        std::printf("usage: api_verb_route_check all\n");
+        return 2;
+    }
+    if (g_fail) return 1;
+    std::printf("api_verb_route_check: OK (%s)\n", which.c_str());
+    return 0;
+}
