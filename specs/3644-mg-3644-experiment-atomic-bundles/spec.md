@@ -47,6 +47,16 @@ Three problems block Music today:
   the independent acceptance (`accept.py`): RG7, the decision 154 rules including HD1, the E1 chain rule and decisions
   140 and 141. The acceptance verdict is attached to the row; a row whose acceptance verdict is not "strict pass" is not
   eligible.
+- Q: How large may a lane replace file be? → A: At most 8 MiB, at most 16 lanes, and per section at most 4096 notes
+  (the chart writer's existing per-section limit). Larger files are refused with the limit named.
+- Q: Which acceptance options does the runner pass? → A: The plan's `keymap` when present (decision 140; without it the
+  silent-key check is reported "not measured", as accept.py already does), the guards' default blocking switches, and no
+  receipts folder. The runner never passes a report-only switch.
+- Q: Which rows need the acceptance call? → A: Every scored row of a lane replace entry and every scored row whose
+  writes added or removed notes. Index edits that change no note count keep today's flow (they are accepted later by
+  Music's own accept step, unchanged).
+- Q: Is there a new time limit for split or replaced choices? → A: No. The plan's existing time budget applies; a choice
+  that runs out of budget is refused as today and leaves no state (FR-005).
 - Q: Does a split or replaced choice change credit? → A: No. A choice is one row, one verdict and at most one credit,
   whatever its number of parts or lanes. Revocation and replay are unchanged.
 
@@ -172,7 +182,8 @@ carries an acceptance verdict.
 - **FR-007**: `mg.experiment/1` morph batches MUST accept a second entry kind, `{"replace": {"path", "sha256"}}`, a
   pinned `mg.lane.replace/1` file. Batches MAY mix entry kinds; the cap stays 4 batches of at most 50 entries.
 - **FR-008**: A lane replace MAY change pitches and add or remove notes. Its digest MUST be checked when the plan is read
-  and again when it is applied.
+  and again when it is applied. The file MUST be at most 8 MiB with at most 16 lanes and at most 4096 notes per
+  section of a lane.
 - **FR-009**: Every scored row of a lane replace entry, and of any choice that adds or removes notes, MUST also run the
   independent acceptance (`accept.py`) against the parent and the original; the row MUST carry `acceptance` (verdict,
   causes) and MUST NOT be eligible unless that verdict is "strict pass".
