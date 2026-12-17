@@ -29,6 +29,14 @@ bass_line bass_snap/bass_line_changed, legato legato_stretch on lanes 10, 11, 13
 over 1.25x O's held duration) and "strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
 O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks are not judged (decision 136).
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
+
+MG-3641 batch mode: python -I accept.py --batch BATCH.json --bin-dir DIR [--guard-first] [the switches above]
+BATCH (mg.suggest.score_batch.input/1) names dialect, weights, lead, optional title, the pinned original and the pinned
+candidates. Every candidate gets the guard sections above against O (parent = O, no chain), one verdict per guard
+(pass, fail, report_only, pending, not_measured) and refused_by (the first "fail" in GUARD_ORDER); the candidates to
+score go to one `midigenesis suggest --score-batch` start, which gives scores, v1 terms, chart_v2 and the E1 delta.
+With --guard-first a refused candidate is not scored. Prints mg.accept.batch/1; exit 0 when the batch ran, 3 when it
+stopped (verdict error), 2 for a usage error. Chain, span and gain checks stay in single acceptance.
 """
 import argparse
 import json
@@ -69,8 +77,8 @@ def pinned(folder, pair, name):
     return out
 
 
-def run(exe, args):
-    p = subprocess.run([str(exe)] + [str(a) for a in args], capture_output=True, timeout=300, stdin=subprocess.DEVNULL)
+def run(exe, args, timeout=300):
+    p = subprocess.run([str(exe)] + [str(a) for a in args], capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL)
     if p.returncode != 0:
         raise Error("reader failed: " + (p.stdout + p.stderr).decode(errors="replace")[:300])
     return p.stdout.decode()
@@ -127,6 +135,39 @@ def source_bytes(final, parent, spans):
     elif spans is not None:
         out["outside_spans"] = ["line count changed"]
     return out
+
+
+def guard_sections(final_raw, parent_raw, o_raw, chain_raws, track, title, bin_dir, keymap=None, silent_report_only=False,
+                   receipts=None, setup=None, studio=None, runner=None, register=None, harmony=None, legato=None):
+    """The decision-154 guard sections of one final pair against O, shared by single acceptance and the MG-3641 batch
+    (one implementation, so both write the same bytes). Returns (sections as the verdict writes them, raw results).
+    chain_raws: the MIDI bytes of the steps between O and the parent, in real parent-chain order."""
+    reg = ev.register_check(final_raw, o_raw, register)
+    hd = ev.harmony_drift(final_raw, o_raw, track, harmony)
+    lg = ev.legato_check(final_raw, o_raw, legato)
+    out = dict(register={k: reg[k] for k in ("rule", "lanes", "codes", "flagged", "missing_lanes", "blocking")},
+               harmony_drift={k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "rules", "blocking",
+                                                 "bass_line", "bass_line_provenance", "missing_lanes")},
+               legato={k: lg[k] for k in ("rule", "lanes", "flagged", "codes", "rules", "missing_lanes", "blocking")})
+    u = None
+    if keymap is not None:
+        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
+        u = ev.silent_with_receipts(keymap, final_raw, parent_raw, o_raw, silent_report_only, title, receipts, studio,
+                                    setup, runner, [o_raw] + list(chain_raws))
+        out["silent"] = {k: u[k] for k in ("blocking_total", "split", "silent_new", "unknown_new", "unresolved_new",
+                                           "resolved_by_group_bound", "lanes", "unknown_lanes",
+                                           "unresolved_lanes", "codes", "rule", "keymap_sha256", "keymap_sources",
+                                           "pairing", "blocking", "receipts")}
+    else:
+        out["silent"] = "not measured (no keymap supplied)"
+    # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
+    lengths = ev.length_check(final_raw, o_raw, silent_report_only, keymap=keymap)
+    if lengths["cells"] and receipts is not None:
+        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
+        proven, _ = ev.audibility_cells(lengths["cells"], title, receipts, studio, setup, runner)
+        lengths = ev.length_check(final_raw, o_raw, silent_report_only, proven, keymap)
+    out["lengths"] = {k: lengths[k] for k in ("rule", "below", "exempt_one_tick", "lanes", "codes", "blocking")}
+    return out, dict(register=reg, harmony_drift=hd, legato=lg, silent=u, lengths=lengths)
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
@@ -250,15 +291,17 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     if c.get("recorded"):
         out["recorded_match"] = {k: abs(c["recorded"][k] - s["final"][k]["score"]) <= 1e-12 for k in c["recorded"]}
     # RG7 register guard (owner ruling "Guard, accept <90"): blocking unless the rule says report_only.
-    reg = ev.register_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), register)
-    out["register"] = {k: reg[k] for k in ("rule", "lanes", "codes", "flagged", "missing_lanes", "blocking")}
+    raw = {k: files[k]["midi"].read_bytes() for k in files}
+    sections, g = guard_sections(raw["final"], raw["parent"], raw["original"], [step["midi"].read_bytes() for step in steps],
+                                 track, c["title"], bin_dir, keymap, silent_report_only, receipts, setup, studio, runner,
+                                 register, harmony, legato)
+    reg, hd, lg, u, lengths = g["register"], g["harmony_drift"], g["legato"], g["silent"], g["lengths"]
+    out["register"] = sections["register"]
     if reg["blocking"]:
         causes.append("%s (RG7): %s" % (", ".join(reg["codes"]), {k: "shift %+g, out %d/%d" % (
             reg["lanes"][k]["shift"], reg["lanes"][k]["out"], reg["lanes"][k]["total"]) for k in reg["flagged"]}))
     # Decision 154: HD1, pcset30 and bass_line (harmony drift) and legato and held_ratio block unless report only.
-    hd = ev.harmony_drift(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), track, harmony)
-    out["harmony_drift"] = {k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "rules", "blocking",
-                                                "bass_line", "bass_line_provenance", "missing_lanes")}
+    out["harmony_drift"] = sections["harmony_drift"]
     show = lambda k: ("codes %s, new pc %d/%d, same interval %+d on %d%%" % (
         hd["lanes"][k]["codes"], hd["lanes"][k]["new_pc"], hd["lanes"][k]["notes"], hd["lanes"][k]["same_interval"],
         round(100 * hd["lanes"][k]["same_interval_share"])) if k in hd["lanes"] else "") + (
@@ -267,9 +310,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     for name, r in hd["rules"].items():
         if r["blocking"]:
             causes.append("%s (%s): %s" % (name, ", ".join(r["codes"]), {k: show(k) for k in r["lanes"]}))
-    lg = ev.legato_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), legato)
-    out["legato"] = {k: lg[k] for k in ("rule", "lanes", "flagged", "codes", "rules", "missing_lanes",
-                                        "blocking")}
+    out["legato"] = sections["legato"]
     for name, r in lg["rules"].items():
         if r["blocking"]:
             causes.append("%s (%s): %s" % (name, ", ".join(r["codes"]), {k: "held x%.2f%s" % (
@@ -289,30 +330,11 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     out["sound"] = dict(decision="pending" if low else "not_required", notes_below_lane_minimum=len(low),
                         first=low[:5], why="needs MG-3608 receipts" if low else "no note below the parent or O lane minimum")
     receipt_pending = []
-    if keymap is not None:
-        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
-        chain = [step["midi"].read_bytes() for step in steps]
-        u = ev.silent_with_receipts(keymap, files["final"]["midi"].read_bytes(), files["parent"]["midi"].read_bytes(),
-                                    files["original"]["midi"].read_bytes(), silent_report_only, c["title"],
-                                    receipts, studio, setup, runner, [files["original"]["midi"].read_bytes()] + chain)
-        out["silent"] = {k: u[k] for k in ("blocking_total", "split", "silent_new", "unknown_new", "unresolved_new",
-                                           "resolved_by_group_bound", "lanes", "unknown_lanes",
-                                           "unresolved_lanes", "codes", "rule", "keymap_sha256", "keymap_sources",
-                                           "pairing", "blocking", "receipts")}
-        if u["refused"]:
-            where = dict(silent_new=u["lanes"], needs_probe=u["unknown_lanes"], needs_review=u["unresolved_lanes"])
-            receipt_pending = ["%s (decision 140): %s" % (code, where[code]) for code in u["codes"]]
-    else:
-        out["silent"] = "not measured (no keymap supplied)"
-    # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
-    lengths = ev.length_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
-                              silent_report_only, keymap=keymap)
-    if lengths["cells"] and receipts is not None:
-        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
-        proven, _ = ev.audibility_cells(lengths["cells"], c["title"], receipts, studio, setup, runner)
-        lengths = ev.length_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
-                                  silent_report_only, proven, keymap)
-    out["lengths"] = {k: lengths[k] for k in ("rule", "below", "exempt_one_tick", "lanes", "codes", "blocking")}
+    out["silent"] = sections["silent"]
+    if u is not None and u["refused"]:
+        where = dict(silent_new=u["lanes"], needs_probe=u["unknown_lanes"], needs_review=u["unresolved_lanes"])
+        receipt_pending = ["%s (decision 140): %s" % (code, where[code]) for code in u["codes"]]
+    out["lengths"] = sections["lengths"]
     pending = receipt_pending + (["needs_length_probe (decision 141): %s" % {k: "O min %d cand min %d below %d" % (
         v["o_min"], v["cand_min"], v["below"]) for k, v in lengths["lanes"].items() if v["below"]}]
         if lengths["refused"] else [])
@@ -323,9 +345,129 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     return out
 
 
+GUARD_ORDER = ("RG7", "HD1", "pcset30", "bass_line", "legato", "held_ratio", "length", "silent")
+
+
+def guard_verdicts(g):
+    """MG-3641: one {verdict, codes} per decision-154 guard (research R3). Only "fail" refuses; "pending" needs a receipt."""
+    def rule(r):
+        return dict(verdict="fail" if r["blocking"] else "report_only" if r["codes"] else "pass", codes=r["codes"])
+    out = dict(RG7=rule(g["register"]))
+    out.update({k: rule(g["harmony_drift"]["rules"][k]) for k in ("HD1", "pcset30", "bass_line")})
+    out.update({k: rule(g["legato"]["rules"][k]) for k in ("legato", "held_ratio")})
+    n = g["lengths"]
+    out["length"] = dict(verdict="pending" if n["refused"] else "report_only" if n["codes"] else "pass", codes=n["codes"])
+    u = g["silent"]
+    out["silent"] = dict(verdict="not_measured", codes=[]) if u is None else dict(
+        verdict="pending" if u["refused"] else "report_only" if u["codes"] else "pass", codes=u["codes"])
+    return out
+
+
+def lead_track(midi_raw, lead):
+    """The O track whose name's first word is the lead lane code (the scorer's pinned lead track)."""
+    names = [t["name"] for t in sa.read_smf(midi_raw)[1] if t["name"].split(" ")[0] == lead]
+    if len(names) != 1:
+        raise Error("O needs exactly one track for lead %s, found %d" % (lead, len(names)))
+    return names[0]
+
+
+def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_only=False, receipts=None, setup=None,
+          studio=None, register=None, harmony=None, legato=None):
+    """MG-3641: N candidates against one O; the guards in-process, the scorer started once (contract in
+    specs/3641-mg-3641-chart-batch-scorer/contracts/score-batch.md)."""
+    import tempfile
+    import time
+    start = time.perf_counter()
+    batch_path = ev.safe(Path(batch_path).resolve())
+    b = json.loads(batch_path.read_text(encoding="utf-8"))
+    if b.get("schema") != "mg.suggest.score_batch.input/1":
+        raise Error("batch schema must be mg.suggest.score_batch.input/1")
+    for k in ("dialect", "weights", "lead"):
+        if not isinstance(b.get(k), str) or not b[k]:
+            raise Error("batch needs " + k)
+    cands = b.get("candidates")
+    if not isinstance(cands, list) or not 1 <= len(cands) <= 4096:
+        raise Error("batch needs 1 to 4096 candidates")
+    ids = [x.get("id") if isinstance(x, dict) else None for x in cands]
+    if not all(isinstance(i, str) and i for i in ids) or len(set(ids)) != len(ids):
+        raise Error("every candidate needs a unique non-empty id")
+    folder = batch_path.parent
+    o = pinned(folder, b.get("original"), "original")
+    for part in o.values():
+        ev.safe(part)
+    o_raw = o["midi"].read_bytes()
+    track = lead_track(o_raw, b["lead"])
+    title = b.get("title") if isinstance(b.get("title"), str) else ""   # receipts are looked up by title
+    starts = dict(probe=0)
+
+    def runner(*a, **k):   # counts the studio probe-reader starts that --receipts causes
+        starts["probe"] += 1
+        return subprocess.run(*a, **k)
+    records = []
+    for cand_id, ref in zip(ids, cands):
+        rec = dict(id=cand_id, status="error", reason=None, hashes=None, guards=None, refused_by=None, scores=None,
+                   v1_terms=None, chart_v2=None, e1=None)
+        try:
+            files = pinned(folder, ref, "candidate " + cand_id)
+            for part in files.values():
+                ev.safe(part)
+            rec["hashes"] = {p: sha(v) for p, v in files.items()}
+            sections, g = guard_sections(files["midi"].read_bytes(), o_raw, o_raw, [], track, title, bin_dir, keymap,
+                                         silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
+            rec.update(sections)
+            rec["guards"] = guard_verdicts(g)
+            rec["refused_by"] = next((k for k in GUARD_ORDER if rec["guards"][k]["verdict"] == "fail"), None)
+            rec["status"] = "refused" if guard_first and rec["refused_by"] else "to_score"
+            rec["_files"] = files
+        except (Error, ValueError, OSError, KeyError) as e:
+            rec["reason"] = str(e)
+        records.append(rec)
+    todo = [r for r in records if r["status"] == "to_score"]
+    exe = Path(bin_dir) / "midigenesis.exe"
+    out = dict(schema="mg.accept.batch/1", mode="guard-first" if guard_first else "score-all", reader_sha256=sha(exe),
+               lead=b["lead"], lead_track=track, dialect=b["dialect"], weights=b["weights"],
+               original=dict(hashes={p: sha(v) for p, v in o.items()}, scores=None), scorer_starts=0)
+    if todo:
+        with tempfile.TemporaryDirectory() as tmp:
+            pair = lambda f: {p: dict(path=str(f[p]), sha256=sha(f[p])) for p in ("source", "midi")}
+            doc = dict(schema="mg.suggest.score_batch.input/1", dialect=b["dialect"], weights=b["weights"], lead=b["lead"],
+                       original=pair(o), candidates=[dict(id=r["id"], **pair(r["_files"])) for r in todo])
+            (Path(tmp) / "in.json").write_text(json.dumps(doc), encoding="utf-8")
+            out["scorer_starts"] = 1
+            run(exe, ["suggest", "--score-batch", Path(tmp) / "in.json", "--out", Path(tmp) / "out.json", "--json"],
+                timeout=300 + 30 * len(todo))
+            report = json.loads((Path(tmp) / "out.json").read_text(encoding="utf-8"))
+        so = report["original"]["suggest"]
+        if so["track"] != track:
+            raise Error("scorer lead track %s differs from %s" % (so["track"], track))
+        out["original"]["scores"] = dict(chart=so["chart"]["score"], midi=so["midi"]["score"])
+        rows = {r["id"]: r for r in report["candidates"]}
+        for rec in todo:
+            row = rows[rec["id"]]
+            if row["status"] != "scored":
+                rec.update(status="error", reason=row["reason"])
+                continue
+            sg = row["suggest"]
+            rec.update(status="scored", scores=dict(chart=sg["chart"]["score"], midi=sg["midi"]["score"]),
+                       v1_terms=dict(chart=sg["chart"]["known"], midi=sg["midi"]["known"]),
+                       chart_v2=row["analysis"].get("chart_v2"), e1=row["e1"])
+    for rec in records:
+        rec.pop("_files", None)
+    flags = [(harmony or {}).get(k) for k in ("report_only", "pcset30_report_only", "bass_line_report_only")] + [
+        (legato or {}).get(k) for k in ("stretch_report_only", "ratio_report_only")]
+    out.update(rules_stamp=RULES_STAMP if not any(flags) else RULES_STAMP.replace("+HD1", ""),
+               probe_starts=starts["probe"], candidates=records,
+               counts={k: sum(r["status"] == k for r in records) for k in ("scored", "refused", "error")},
+               elapsed_seconds=round(time.perf_counter() - start, 3))
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description="MG-3628 independent acceptance of one chart pair")
-    p.add_argument("contract", type=Path)
+    p.add_argument("contract", type=Path, nargs="?", help="mg.accept.contract/1 (omit with --batch)")
+    p.add_argument("--batch", type=Path, help="MG-3641: mg.suggest.score_batch.input/1; N candidates against one O, "
+                   "the scorer started once")
+    p.add_argument("--guard-first", action="store_true", help="with --batch: guards first, refused candidates unscored")
     p.add_argument("--bin-dir", type=Path, required=True)
     p.add_argument("--keymap", type=Path, help="mg.kit.keymap/1 JSON (decision 140 silent-key rule)")
     p.add_argument("--silent-report-only", action="store_true", help="diagnostics only: report silent keys")
@@ -349,6 +491,21 @@ def main():
     p.add_argument("--revoked", type=Path, help="revoked.tsv (first column: step id); a listed step is chain_revoked")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
     a = p.parse_args()
+    if (a.contract is None) == (a.batch is None) or (a.guard_first and a.batch is None):
+        p.error("give a contract, or --batch (with optional --guard-first)")
+    harmony = dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
+                   bass_line_report_only=a.bass_line_report_only)
+    legato = dict(stretch_report_only=a.legato_report_only, ratio_report_only=a.held_ratio_report_only)
+    register = dict(report_only=True) if a.register_report_only else None
+    if a.batch is not None:
+        try:
+            km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
+            result = batch(a.batch, a.bin_dir, a.guard_first, km, a.silent_report_only, a.receipts, a.setup, a.studio,
+                           register, harmony, legato)
+        except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
+            result = dict(schema="mg.accept.batch/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP)
+        print(ev.canonical(result, "indent1"))
+        return 3 if result.get("verdict") == "error" else 0
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
         rv = None
