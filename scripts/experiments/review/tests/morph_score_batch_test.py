@@ -104,10 +104,12 @@ with tempfile.TemporaryDirectory() as tmp:
                     "--policy", json.dumps({"scope": "selection", "transpose": -1, "match": {"pitch": [0, 127]}}))
     assert wide["budget_seconds"] == 60 and all(r["policy_targets"] == total for r in wide["decisions"]
                                                  if r.get("chart") is not None) and total > 2
+    # Bad indices: chart-morph refuses every setting with chart.morph.policy (rows refused, nothing scored).
     for bad in ([0], [total + 1], [1, 1], []):
-        err, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08",
-                       "--policy", json.dumps({"transpose": -1, "match": {"indices": bad}}), code=2)
-        assert "indices" in err or "match" in err, (bad, err[:200])
+        out, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08", "--seconds", "60",
+                       "--policy", json.dumps({"transpose": -1, "match": {"indices": bad}}))
+        assert out["scored"] == 0 and out["decisions"] and all(
+            r["status"] == "refused" and "match.indices" in str(r["reason"]) for r in out["decisions"]), (bad, out)
 
     # Local CLI: up to 900 s; above it, refused. Policy runs cannot emit plain edits.
     err, _ = trial("--batch-score", "--seconds", "901", code=2)
