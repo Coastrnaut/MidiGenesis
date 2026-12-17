@@ -4381,3 +4381,21 @@ The owner chose option A, "Include the ringing tail". Decision 110's window beco
 - peak above -60 dBFS.
 
 Reason: under 110 as written, notes gated shorter than about 0.3 s could never produce 3 frames, so every short ghost note failed regardless of its sound. This affects the 173 velocity-span titles. MG-3608 makes it a parameter change.
+
+## Claude PM | 2026-12-16 19:39 EST | Owner decision 140: moved notes must sound; strict count back to 4/200
+
+The owner chose option A, "No, must sound". A note moved onto a key or range the frozen render kit does not sound needs an audibility receipt, like a lowered velocity. Without one, the title is not strict until fixed.
+
+Music's check (music-work/a22-silent/silent.tsv) found such notes in **10 of 14** credited titles, all from register and role moves:
+
+| Title | Silent notes |
+|---|---:|
+| 154 | 250 |
+| 155 | 67 |
+| 117 | 40 |
+| 125 | 37 |
+| 195 | 19 |
+| 019 | 3 |
+| 076, 083, 089, 010 | 1 each |
+
+**Strict count: 4/200** (146, 073, 060, 063). The other 10 are pending fixed steps (0 newly silent notes) and F19. Their renders are paused. Engineering's "unsounded key" check, which reads the kit's key map, becomes blocking.
