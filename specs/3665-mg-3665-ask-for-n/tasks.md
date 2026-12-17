@@ -11,8 +11,8 @@
 
 ## Phase 2: User Story 1 - Plan for one approval (P1)
 
-- [ ] T003 [US1] FactoryAskView (`factoryAskView`): builds the pool (MG-3653, seed recorded), plans with pilot min(4, N) through MG-3656's library in a new run folder under `<studio data>/factory-runs/`, shows N, pilot, sheet, arm label, jobs, guard figures and worst case; Approve (`factoryAskApprove`, never default), Close sends nothing (FR-012) in src/gui/factory_ask_view.h and src/gui/factory_ask_view.cpp
-- [ ] T004 [US1] Simple page: a batch sentence with an AI chosen and available opens the view (one at a time; a second request while a run is going is refused); non-batch sentences keep MG-3660 routing; unavailable AI keeps MG-3660's refusal in src/gui/simple_compose_page.cpp and src/gui/studio_shell.cpp
+- [ ] T003 [US1] FactoryAskView (`factoryAskView`): builds the pool (MG-3653, seed recorded) with the note attached to every brief as the person's `said` note (FR-002), plans with pilot min(4, N) through MG-3656's library in a new run folder under `<studio data>/factory-runs/`, shows N, pilot, sheet, arm label, jobs, guard figures and worst case; Approve (`factoryAskApprove`, never default), Close sends nothing (FR-012) in src/gui/factory_ask_view.h and src/gui/factory_ask_view.cpp
+- [ ] T004 [US1] Simple page: a batch sentence with an AI chosen and available opens the view (one at a time; a second request while a run is going is refused); non-batch sentences keep MG-3660 routing; unavailable AI keeps MG-3660's refusal; a changed sentence after the plan discards the shown plan (a new Create plans again) in src/gui/simple_compose_page.cpp and src/gui/studio_shell.cpp
 
 ## Phase 3: User Story 2 - Approve once, pilot, release (P1)
 
