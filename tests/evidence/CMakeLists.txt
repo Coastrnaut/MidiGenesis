@@ -138,10 +138,12 @@ if(GIT_EXECUTABLE)
     set_tests_properties(evidence.r7_sha256_lane_files PROPERTIES LABELS evidence TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "r7_sha256_lane_files: OK")
 endif()
-# MG-1198: RUN_SERIAL dropped (no reason was recorded for it). The self-test's children listen on ephemeral loopback
-# ports and it reads the connection tables only for its own child process ids, so no file, port or key is shared.
+# MG-1198 (FR-009): RUN_SERIAL kept. The self-test shares no file, port or key (its children listen on ephemeral
+# loopback ports and it reads the connection tables only for its own child process ids), but it samples those tables
+# on a timer: in the 2026-12-16 proof at -j 24 beside a running gate, repetition 7 of 20 missed the bound-only socket
+# ("did not see a bound endpoint, 24 samples, 2 bound sweeps"). Running alone keeps its sampling window.
 add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
-set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600
+set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600 RUN_SERIAL TRUE
                      PASS_REGULAR_EXPRESSION "\"outcome\": \"(passed|not_supported)\"")
 
 # MG-916: build check|freeze --check-only against evidence.py on planted git repositories, and the cli.md generator.
