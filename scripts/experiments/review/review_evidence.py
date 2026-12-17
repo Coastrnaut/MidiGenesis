@@ -1189,8 +1189,7 @@ def note_events(raw):
             n["end"] = tick if n["end"] is None else n["end"]
             n["occurrence"] = seen[(n["onset"], n["pitch"])] = seen.get((n["onset"], n["pitch"]), -1) + 1
             n["track_name"] = name.decode("latin-1")
-            n["id"] = hashlib.sha256(b"\x1f".join([name] + [str(n[k]).encode() for k in ("onset", "pitch", "occurrence")])
-                                     ).hexdigest()[:16]
+            n["id"] = bytes_hash(b"\x1f".join([name] + [str(n[k]).encode() for k in ("onset", "pitch", "occurrence")]))[:16]
         out += notes
     return out
 
@@ -1247,7 +1246,7 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     "silent_new", "needs_probe" and "needs_review", except notes whose cell an MG-3608 receipt proves audible
     (`proven`: cell_key tuples). report_only (--silent-report-only) is for diagnostics only."""
     lanes = read_keymap(keymap)
-    sha = hashlib.sha256(json.dumps(keymap, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    sha = fingerprint(keymap)
     proven = {tuple(x) for x in proven}
 
     def link(ref_events, cand_events):

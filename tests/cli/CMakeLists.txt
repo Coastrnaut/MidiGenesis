@@ -150,7 +150,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_profile_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
-    set_tests_properties(core.experiment_contract core.experiment_entry_points PROPERTIES
+    set_tests_properties(core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
+        core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
+        cli.chart_accept cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 add_test(NAME cli.chart_write

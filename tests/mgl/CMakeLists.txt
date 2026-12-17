@@ -385,7 +385,8 @@ if(MG_EXPERIMENT_PYTHON AND WIN32 AND TARGET midigenesis_mcp AND TARGET midigene
                 --native "$<TARGET_FILE:mg_core_tests>" --cli "$<TARGET_FILE:midigenesis_studio_core>"
                 --export "$<TARGET_FILE:midigenesis>" --mcp "$<TARGET_FILE:midigenesis_mcp>"
                 --fixtures "${MG_FIXTURE_DIR}" --out "${CMAKE_CURRENT_BINARY_DIR}/differential" --seed 3621)
-    set_tests_properties(core.differential_harness PROPERTIES PASS_REGULAR_EXPRESSION "differential_test: OK" TIMEOUT 900)
+    set_tests_properties(core.differential_harness PROPERTIES PASS_REGULAR_EXPRESSION "differential_test: OK" TIMEOUT 900
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 
 # MG-3596 (design v2 F3 with F2): chart_patch and the two-attempt repair loop over captured replies (no provider).
