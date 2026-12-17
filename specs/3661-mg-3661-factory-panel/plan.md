@@ -19,7 +19,7 @@ dock. The run page is built last, after MG-3656 is on the integration branch.
 mg_qt (the host route resolver, moved from src/cli_ws when MG-3656 lands, see research R3)
 **Storage**: files only: the run folder of MG-3656, song folders of MG-3659; the person's author name in QSettings
 **Testing**: `tests/core/test_factory_songs.cpp` (`core.factory_songs`, Qt-free) and
-`tests/qt/gui/test_factory_panel.cpp` (`test_factory_panel`, offscreen, mock route only, RESOURCE_LOCK qt-offscreen)
+`tests/gui/test_factory_panel.cpp` (`test_factory_panel`, offscreen, mock route only, RESOURCE_LOCK qt-offscreen)
 **Target Platform**: Windows x64 primary; Linux and macOS through CI
 **Project Type**: desktop app panel + small library helper
 **Performance Goals**: cell state shown within 2 s of its record (FR-016); listing 500 song folders well under 1 s
@@ -66,7 +66,7 @@ include/midigenesis/qt/factory_routes.h, src/qt/factory_routes.cpp
                                                          src/cli_ws/factory_host.*; midigenesis_ws calls it
 tests/core/test_factory_songs.cpp                   NEW  core.factory_songs
 tests/core/CMakeLists.txt (or factory .cmake)       EDIT register core.factory_songs
-tests/qt/gui/test_factory_panel.cpp                 NEW  globbed; TIMEOUT 300, RESOURCE_LOCK qt-offscreen
+tests/gui/test_factory_panel.cpp                 NEW  globbed; TIMEOUT 300, RESOURCE_LOCK qt-offscreen
 tests/qt/CMakeLists.txt                             EDIT test properties for test_factory_panel
 ```
 

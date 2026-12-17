@@ -2,19 +2,24 @@
 
 Object names are the test contract; each control has the accessible name in quotes.
 
-## Pages (QTabWidget `factoryTabs`, Ctrl+1..Ctrl+4)
+## Pages (QTabWidget `factoryTabs`; Ctrl+Tab and Ctrl+Shift+Tab move between pages)
+
+Keyboard: every button and field has an Alt mnemonic unique among the visible controls (shown underlined), and a tab
+stop. No new Ctrl shortcut is added: the studio window already owns Ctrl+S, Ctrl+R and others, and a second binding
+would make both ambiguous. `factoryRunDir` "Run folder" (Alt+D) sits above the pages and is shared by Run and Songs.
 
 | Page | Controls (objectName: accessible name) |
 |------|----------------------------------------|
-| Briefs | `factoryProfile` "Profile", `factoryCount` "Number of briefs", `factorySeed` "Seed", `factoryBuild` "Build pool" (Ctrl+B), `factoryImport` "Import TSV pool", `factoryCheck` "Check pool", `factorySavePool` "Save pool" (Ctrl+S), `factoryPoolTable` "Briefs", `factoryPoolProblems` "Pool problems" |
+| Briefs | `factoryProfile` "Profile", `factoryCount` "Number of briefs", `factorySeed` "Seed", `factoryBuild` "Build pool", `factoryImport` "Import TSV pool", `factoryOpenPool` "Open pool file", `factoryCheck` "Check pool", `factorySavePool` "Save pool", `factoryPoolTable` "Briefs", `factoryPoolProblems` "Pool problems" |
 | Sheets | `factorySheets` "Prompt sheets", `factoryBriefPick` "Brief", `factoryPrompt` "Outbound prompt (read only)", `factoryVariant` "Twist variant" |
-| Run | `factoryRunDir` "Run folder", `factoryArmRoute` "Route", `factoryArmSheet` "Sheet", `factoryArmModel` "Model", `factoryArmEffort` "Effort", `factoryArmMaxTokens` "Maximum tokens", `factoryJobs` "Jobs", `factoryCap` "Cell cap", `factoryPlan` "Plan" (Ctrl+P), `factoryPlanTable` "Plan", `factoryCellRequest` "Cell request text (read only)", `factoryPlanSha` "Plan sha256", `factoryApprove` "Approve this plan", `factoryFive` "Five-hour usage percent", `factoryWeekly` "Weekly usage percent", `factoryUseReadings` "Use these readings", `factoryReading` "Usage reading", `factoryStart` "Start" (Ctrl+R), `factoryPause` "Pause" (Ctrl+.), `factoryResume` "Resume" (Ctrl+Shift+R), `factoryStop` "Stop" (Ctrl+Shift+.), `factoryCells` "Cells", `factoryRerun` "Rerun this cell", `factoryRunState` "Run state" |
-| Songs | `factoryAuthor` "Your name", `factorySongs` "Songs", `factoryOpenFolder` "Open record folder", `factoryNotes` "Notes (read only)", `factoryListen` "Listening note", `factoryAddListen` "Add listening note", `factoryDecisionRule` "Decision rule", `factoryDecisionValue` "Decision value", `factoryDecisionReason` "Reason", `factoryAddDecision` "Record decision", `factoryRebuild` "Rebuild MIDI", `factoryPicks` "Play-first picks" |
+| Run | `factoryRunDir` "Run folder", `factoryArmRoute` "Route", `factoryArmSheet` "Sheet", `factoryArmModel` "Model", `factoryArmEffort` "Effort", `factoryArmMaxTokens` "Maximum tokens", `factoryJobs` "Jobs", `factoryCap` "Cell cap", `factoryPlan` "Plan", `factoryPlanTable` "Plan", `factoryCellRequest` "Cell request text (read only)", `factoryPlanSha` "Plan sha256", `factoryApprove` "Approve this plan", `factoryFive` "Five-hour usage percent", `factoryWeekly` "Weekly usage percent", `factoryUseReadings` "Use these readings", `factoryReading` "Usage reading", `factoryStart` "Start", `factoryPause` "Pause", `factoryResume` "Resume", `factoryStop` "Stop", `factoryCells` "Cells", `factoryRerun` "Rerun this cell", `factoryRunState` "Run state" |
+| Songs | `factoryAuthor` "Your name", `factorySongs` "Songs", `factoryRefreshSongs` "Refresh the songs", `factoryOpenFolder` "Open record folder", `factoryNotes` "Notes (read only)", `factoryListen` "Listening note", `factoryListenWhere` "Where in the song (optional)", `factoryAddListen` "Add listening note", `factoryDecisionRule` "Decision rule", `factoryDecisionValue` "Decision value", `factoryDecisionReason` "Reason", `factoryAddDecision` "Record decision", `factoryRebuildChart` "Recorded chart", `factoryRebuildMidi` "MIDI file", `factoryRebuildDialect` "Chart dialect", `factoryRebuildReason` "Rebuild reason", `factoryRebuild` "Rebuild MIDI", `factoryPicks` "Play-first picks" |
 
 ## Behaviour
 
 - Every action posts `statusPosted(text, assertive)`; refusals are assertive and start with the code.
-- Build/Import/Check/Save call the MG-3653 functions; Save writes `poolToJson` bytes (same as the CLI).
+- Build/Import/Check/Save call the MG-3653 functions; Save writes the pool document as `factory pool` does (`dump(1)` plus a line end), is enabled only for a
+  pool that checks clean, and never overwrites a file (`factory.exists`). Open pool file shows any pool document and its problems.
 - The prompt view is `assemblePrompt(sheet, brief)` text, read only; the variant label is `id sha256`.
 - Plan writes `arm.json` and `pool.json` into the run folder and calls `planRun`; it shows the result's
   plan sha256. A refusal shows its code and writes nothing else.
@@ -26,10 +31,13 @@ Object names are the test contract; each control has the accessible name in quot
   selected held, failed or uncertain cell only.
 - Songs: list from `listSongs`; Open folder uses QDesktopServices on the folder (local file URL); notes from
   `renderNotes`; Add listening note → `appendEvent(kind listen, person, author)` then `writeNotes`; Record decision →
-  `appendDecision`; Rebuild → `rebuildMidi` with the recorded chart and MIDI of the song; picks from `readPicks`.
+  `appendDecision` (value as text, like `factory decision add --value`); Rebuild → `rebuildMidi` with the recorded chart and MIDI of the song; picks from `readPicks`.
 
 ## Injection (tests)
 
-- `FactoryPanel(Routes routes, QWidget* parent)`; `Routes` has the signature of `mg::cli::HostRoutes`.
+- `FactoryPanel(QWidget* parent, QString settingsFile)`; the Run page (`FactoryRunPage(Routes, ...)`, `Routes` with the
+  signature of `mg::cli::HostRoutes`) is added with `setRunPage`. Until then the Run tab says the runner is not in this
+  build and offers no controls.
+- `setFilePicker(...)` replaces the file dialogs (tests return scratch paths).
 - `setSynchronous(bool)` runs Start on the calling thread (tests).
 - `setOpenFolder(std::function<void(QString)>)` replaces the desktop open (tests record the path).

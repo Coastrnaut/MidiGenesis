@@ -129,8 +129,8 @@ event per action; a decision appears in the run's decision log.
 
 Every action has a keyboard path and every control has an accessible name; state changes reach assistive technology.
 
-**Independent Test**: offscreen, each button is reachable by Tab and has a non-empty accessible name; the shortcuts
-for Plan, Start, Pause, Resume and Stop trigger the same actions as the buttons.
+**Independent Test**: offscreen, each button is reachable by Tab, has an Alt mnemonic and a non-empty accessible name;
+Space on a focused button does what a click does.
 
 **Acceptance Scenarios**:
 

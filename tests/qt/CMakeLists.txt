@@ -343,6 +343,8 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300 RESOURCE_LOCK qt-offscreen)
         endif()
     endforeach()
+    # MG-3661: the Song factory panel (tests/gui/test_factory_panel.cpp, offscreen, scratch folders, no provider).
+    set_tests_properties(test_factory_panel PROPERTIES TIMEOUT 300 RESOURCE_LOCK qt-offscreen)
     # MG-3635 (F26): the experiment monitor panel (tests/gui/test_experiment_monitor.cpp, offscreen, bounded).
     set_tests_properties(test_experiment_monitor PROPERTIES TIMEOUT 180 RESOURCE_LOCK qt-offscreen)
     # MG-3603: the proof E window over captured replies (offscreen, bounded).

@@ -28,13 +28,13 @@ branch `feat/mg-3651-factory-batch` is merged into this one).
 **Independent test**: pool of 5 (seed 7) saved bytes equal `poolToJson` output (what `factory pool` writes); prompt
 for brief 1 equals `assemblePrompt` text; a bad pool lists its problems and is not marked checked.
 
-- [ ] T004 [US1] Write src/gui/factory_panel.h/.cpp: `FactoryPanel(Routes, QWidget*)` with `factoryTabs` (Ctrl+1..4),
+- [ ] T004 [US1] Write src/gui/factory_panel.h/.cpp: `FactoryPanel(QWidget*, settingsFile)` with `factoryTabs` (Ctrl+Tab between pages; Alt mnemonics, no new Ctrl shortcuts),
   `statusPosted(text, assertive)`, author name in QSettings `factory/author` (`factoryAuthor`)
-- [ ] T005 [US1] Briefs page in src/gui/factory_panel.cpp: profile, count, seed, Build (Ctrl+B), Import TSV, Check,
-  Save (Ctrl+S), briefs table with sha256, problems list with codes (MG-3653 functions only)
+- [ ] T005 [US1] Briefs page in src/gui/factory_panel.cpp: profile, count, seed, Build, Import TSV, Open pool file, Check,
+  Save, briefs table with sha256, problems list with codes (MG-3653 functions only)
 - [ ] T006 [US1] Sheets page in src/gui/factory_panel.cpp: sheet list (`builtinSheets`), brief picker, read-only prompt
   view (`assemblePrompt`), variant label `id sha256`; refusals shown with their code
-- [ ] T007 [P] [US1] tests/qt/gui/test_factory_panel.cpp: Briefs and Sheets cases above, accessible names non-empty
+- [ ] T007 [P] [US1] tests/gui/test_factory_panel.cpp: Briefs and Sheets cases above, accessible names non-empty
 
 ## Phase 4: User Story 3 - Follow up on the songs (P2)
 
@@ -46,15 +46,15 @@ it; a decision adds one checked decision; picks listed in order; empty folder me
   kind listen, author kind person, then `writeNotes`), Record decision (`appendDecision`), Rebuild MIDI (`rebuildMidi`
   with the song's recorded chart and MIDI), picks from `readPicks`; empty author refuses; a record with problems
   enables only Open folder; "no song records in this folder"
-- [ ] T009 [P] [US3] tests/qt/gui/test_factory_panel.cpp: Songs cases above (records planted through `writeHeader`
+- [ ] T009 [P] [US3] tests/gui/test_factory_panel.cpp: Songs cases above (records planted through `writeHeader`
   and `appendEvent`, fixed utc)
 
 ## Phase 5: User Story 4 - Keyboard and assistive technology (P2)
 
 - [ ] T010 [US4] Shortcuts and tab order for every page in src/gui/factory_panel.cpp; polite messages for state
   changes, assertive for refusals
-- [ ] T011 [P] [US4] tests/qt/gui/test_factory_panel.cpp: every enabled button reachable by Tab with a non-empty
-  accessible name; Ctrl+1..4 switch pages; Ctrl+B builds
+- [ ] T011 [P] [US4] tests/gui/test_factory_panel.cpp: every enabled button reachable by Tab with a non-empty
+  accessible name and an Alt mnemonic; Space on the focused Build button builds
 
 ## Phase 6: Studio wiring (pages without the runner)
 
@@ -79,7 +79,7 @@ with the mock-only resolver shows `factory.route_unavailable` and nothing starts
   (held, failed or uncertain only), blank usage or cost when absent
 - [ ] T015 [US2] Close during a run in src/gui/factory_run_page.cpp and the shell: ask, write STOP, wait for the worker
 - [ ] T016 [US2] Pass `mg::qt::factoryRoutes()` from src/gui/studio_shell.cpp into the panel
-- [ ] T017 [P] [US2] tests/qt/gui/test_factory_panel.cpp: the Run cases above, plus the CLI parity check against a run
+- [ ] T017 [P] [US2] tests/gui/test_factory_panel.cpp: the Run cases above, plus the CLI parity check against a run
   made by `runFactory` called directly with the same inputs
 
 ## Phase 8: Polish

@@ -33,7 +33,7 @@
 
 ## Accessibility and keyboard
 
-- [x] CHK020 Is a keyboard path required for every action, with named shortcuts for the run controls? [Coverage, Spec §FR-013, Contract §Pages]
+- [x] CHK020 Is a keyboard path required for every action, with the keys named (Alt mnemonics, Tab, Ctrl+Tab between pages)? [Coverage, Spec §FR-013, Contract §Pages]
 - [x] CHK021 Are accessible names defined for every control? [Completeness, Contract §Pages]
 - [x] CHK022 Are state changes required to reach assistive technology as polite messages, refusals assertive? [Clarity, Spec §FR-013, Contract §Behaviour]
 
