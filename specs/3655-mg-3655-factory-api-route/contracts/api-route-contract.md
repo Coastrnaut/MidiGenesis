@@ -7,6 +7,7 @@
 | route.api.no_cap | no cost cap is set |
 | route.api.unpriced | the model has no complete price |
 | route.api.stopped | a spend refusal stopped this route session |
+| route.api.busy | another send of this route is running |
 | route.api.consent_required | no consent for this song covers the model, cap and key |
 | route.api.record_unwritable | the open call record could not be written |
 | journal.over_pot / journal.over_global / journal.* | the budget journal refused the reservation |

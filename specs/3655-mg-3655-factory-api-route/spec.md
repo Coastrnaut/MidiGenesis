@@ -146,6 +146,10 @@ API records with the same arm label: accepted.
   open record.
 - The reply is not usable (empty, cut off): the record closes as `ok` with the reply's usage; applying the reply is
   MG-3589's job and its refusal is recorded as the verb outcome.
+- A rate limit (429): the call closes as `failed`; the route keeps working; nothing is resent (FR-014).
+- A second Create while one is sending: refused `route.api.busy` (FR-015).
+- The closing line cannot be written: reported as uncertain at the next scan (FR-016).
+- Claude Code chosen but missing while the API is connected: the API is not used (FR-017).
 - The mock provider: the route works with it and labels every record `mock: true`; a mock never counts as a real model.
 
 ## Requirements *(mandatory)*
@@ -182,6 +186,16 @@ API records with the same arm label: accepted.
 - **FR-012**: The route's records, consent and journal MUST live in the studio's AI data folder under `claude-api/`,
   per project, never in the song's portable archive and never with a credential.
 - **FR-013**: Tests MUST use only the scripted mock provider and make no outbound connection.
+- **FR-014**: A spend refusal is a provider answer of the spend-limit kind (a billing, credit or usage-limit refusal, or
+  the spend hard stop). A rate limit (429) is not a spend refusal: the call closes as `failed` with its code, the route
+  does not stop, and nothing is retried or resent by itself. A local limit of the chain (requests, tokens) refuses
+  before contact and settles the reservation as `not_sent`.
+- **FR-015**: One call at a time per route: a send while another is running is refused `route.api.busy` and sends
+  nothing.
+- **FR-016**: If the closing line cannot be written, the outcome is still returned to the person, the record stays open
+  and the next scan reports it as uncertain; it is never resent.
+- **FR-017**: When the person has chosen Claude Code and it is not available, the verbs MUST NOT use the API route in its
+  place, even when the Claude API is connected (no silent switch); MG-3660 shows the refusal.
 
 ### Key Entities
 
