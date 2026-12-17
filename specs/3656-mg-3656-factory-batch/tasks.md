@@ -1,0 +1,35 @@
+# Tasks: Song factory batch runner over Create (MG-3656)
+
+**Input**: spec.md, plan.md, data-model.md, contracts/factory.md
+
+## Phase 1: Foundational (core, Qt-free)
+
+- [ ] T001 Declare the factory types and functions in include/midigenesis/ai/factory.h (arm, pool, mock script, route interface, run options, results, join_turns)
+- [ ] T002 Arm/pool/mock readers and the label in src/ai/factory/factory_spec.cpp (`number` "1..9999 unique", `title` "unique non-empty", `brief` "1..4000 chars", `max_tokens` "1..128000", `pause_limit` "1..95")
+- [ ] T003 join_turns seam rule (repeat, line_end, cut_line, undecidable -> held) in src/ai/factory/factory_join.cpp
+
+## Phase 2: User Stories 1, 3, 5 - plan, run, records, uncertain, rerun, dry run (P1)
+
+- [ ] T004 [US1] Run folder (pin, status, cells/NNN/attempt-K records written before send and before display), plan and dry run, bounded worker threads, cap in src/ai/factory/factory_run.cpp
+- [ ] T005 [US3] Uncertain cells skipped, `rerun` as attempt K+1 with the same request hash in src/ai/factory/factory_run.cpp
+- [ ] T006 [US1] Scripted mock route (`mg.factory.mock/1`, `mock: true`) in src/ai/factory/factory_spec.cpp
+
+## Phase 3: User Story 2 - guards (P1)
+
+- [ ] T007 [US2] PAUSE/STOP files, usage reading re-read before every CLI send (unknown, stale, five-hour, weekly), consent, spend refusal stop, 429 pause in src/ai/factory/factory_run.cpp
+
+## Phase 4: Commands and routes
+
+- [ ] T008 Commands plan|run|rerun|usage|consent|status|pause|resume|stop in src/cli/factory_cli.cpp (+ .h), dispatched from src/cli/main.cpp (mock only; `cli` -> exit 7 naming midigenesis_ws)
+- [ ] T009 Claude Code CLI route over ClaudeCodeCliProvider (transcript in the attempt folder, raw stream for join_turns) in src/cli_ws/factory_host.cpp (+ .h), dispatched from src/cli_ws/ws_cli.cpp; sources added in src/CMakeLists.txt and src/cli_ws/CMakeLists.txt
+
+## Phase 5: User Story 4 - joins in records (P2)
+
+- [ ] T010 [US4] Record turns, joined.txt with seams and hashes, held on an undecidable seam (runner uses the route's per-turn texts) in src/ai/factory/factory_run.cpp
+
+## Phase 6: Tests and polish
+
+- [ ] T011 Test tests/core/core/test_factory_run.cpp registered as core.factory_run in tests/core/CMakeLists.txt
+- [ ] T012 Test tests/qt/test_factory_cli_route.cpp registered as qt.factory_cli_route in tests/qt/CMakeLists.txt (fake claude by absolute path)
+- [ ] T013 Document the factory commands in docs/cli/README.md
+- [ ] T014 Build Release and run the targeted tests (core.factory_run, qt.factory_cli_route, the CLI and studio suites touched: core.ai_verbs, core.cli_send_guard, qt claude cli tests) through the test token; record results here
