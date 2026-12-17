@@ -566,7 +566,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         n = len(edit["bundle"])
         row["parts"] = [min(512, n - k) for k in range(0, n, 512)]
     row.update(notes_added=sum(len(c["added"]) for c in changes), notes_removed=sum(len(c["removed"]) for c in changes),
-               note_count_changed=any(len(c["added"])!=len(c["removed"]) for c in changes) or bool(replaced))
+               note_count_changed=any(len(c["added"])!=len(c["removed"]) for c in changes))
     if replaced is not None:
         row["replaced_lanes"]=replaced
     runner.remaining()

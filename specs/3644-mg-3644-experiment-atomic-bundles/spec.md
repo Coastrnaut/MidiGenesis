@@ -214,6 +214,9 @@ carries an acceptance verdict.
 - **FR-014**: Credit, revocation and replay semantics MUST be unchanged; a replayed split choice MUST reproduce the same
   parts, bytes and scores.
 - **FR-015**: Product code that orders notes MUST use stable ordering, and the chart writer stays free of Qt.
+- **FR-016** (owner decision 181): Every result row of `mg.experiment/1`, and every verified entry and finalist drawn
+  from it, MUST carry `category`: `"171-add-remove"` when the choice changes the note count of a lane in any written
+  section, otherwise `"171-none"`. Such a choice counts when every rule passes; the label is never dropped.
 
 ### Key Entities
 

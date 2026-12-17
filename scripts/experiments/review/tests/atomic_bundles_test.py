@@ -111,6 +111,9 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     print("final-state swap applies; real overlap refused and named; no partial output", flush=True)
 
     # 4. The experiment runner: a batch mixing a lane replace and a supplied morph, and a stale replace.
+    grow = inputs/"grow.replace.json"   # one added note only: the lane's note count changes (decision 181)
+    grow.write_text(json.dumps(dict(doc, lanes=[dict(lane="BASS", notes=bass + [dict(start=begin, duration=30, pitch=101,
+                                                                                    velocity=90)])])), encoding="utf-8")
     stale = inputs/"stale.replace.json"
     stale.write_text(json.dumps(doc), encoding="utf-8")
     stale_ref = dict(path=stale.name, sha256=sha(stale))
@@ -122,7 +125,8 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
                 morph_batches=[dict(id="R", section=3, edits=[
                     dict(replace=dict(path=rfile.name, sha256=sha(rfile))),
                     dict(morph=dict(changes=[dict(index=1, velocity=max(1, s3["request"]["notes"][0]["velocity"]-1))])),
-                    dict(replace=stale_ref)])])
+                    dict(replace=stale_ref),
+                    dict(replace=dict(path=grow.name, sha256=sha(grow)))])])
     # 5. Auto-split: 600 velocity edits (parts of 512 and 88) and a two-note swap, each one row.
     sn = s3["request"]["notes"]
     big = []   # 600 distinct notes over several lanes and sections, each one step softer
@@ -152,6 +156,12 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     assert r1["acceptance"]["verdict"] == "strict pass" or not r1.get("eligible"), "eligible only on a strict pass"
     assert r2["state"] == "completed" and "acceptance" not in r2, str(r2)[:400]
     assert r3["state"] == "invalid" and "stale" in r3["reason"], str(r3)[:400]
+    r4 = rows["R-04"]
+    assert r4["state"] == "completed" and r4["notes_added"] == 1 and r4["notes_removed"] == 0, str(r4)[:600]
+    # Decision 181: every row carries its category next to its verdict.
+    assert r4["category"] == "171-add-remove" and r1["category"] == r2["category"] == "171-none", (r4["category"], r1["category"])
+    assert r3["category"] == "171-none" and all("category" in r for r in result["decisions"])
+    assert all("category" in v for v in result["verified"] + result.get("finalists", []))
     assert rows["S-01"]["state"] == "completed" and rows["S-01"]["parts"] == [512, 88], str(rows["S-01"])[:400]
     assert rows["S-02"]["state"] == "completed", str(rows["S-02"])[:400]
     # 6. A bundle whose final state overlaps is refused with its bundle positions named.
