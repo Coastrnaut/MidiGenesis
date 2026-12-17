@@ -753,6 +753,11 @@ def rule_constants(grandfathered=()):
     """The module values the rules read besides their functions' source (research r7 M3): the stamp, the E1 cut-off and
     built-in grandfather list, the run's --grandfathered ids, the goal and floors, the guard order, the E1 rule and its
     tolerance, and review_evidence's RG7, HD1, legato, silent and length rule constants."""
+    # JSON-normalised (tuples become lists), so a record read back from result.json compares equal.
+    return json.loads(json.dumps(_rule_constants(grandfathered)))
+
+
+def _rule_constants(grandfathered):
     return dict(RULES_STAMP=RULES_STAMP, E1_SINCE=E1_SINCE, GRANDFATHERED=list(GRANDFATHERED),
                 grandfathered_file_ids=sorted(set(grandfathered)), GOAL=GOAL, FLOOR=FLOOR, SHORT_LEAD=SHORT_LEAD,
                 GUARD_ORDER=list(GUARD_ORDER), E1_RULE=ev.E1_RULE, E1_TOLERANCE=ev.E1_TOLERANCE,
