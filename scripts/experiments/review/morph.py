@@ -479,7 +479,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 decision["pitch_changes"]=sum("pitch" in e["changed_fields"] for c in evidence for e in c["events"])
         completion=("complete" if complete else "timeout" if report["timed_out"] else
                     "finite_settings" if len(edits)<count else "insufficient_distinct_exports")
-        emitted=emit(emit_edits,edits,[r["index"] for r in rows if "scores" in r])
+        emitted=emit(emit_edits,edits,[r["index"] for r in rows if "scores" in r],count)
         return dict(catalogue=audit,pinned=trace,completion_reason=completion,requested=count,proposed=len(edits),scored=report["counts"]["evaluated"],
                     distinct=distinct,complete=complete,distinct_eligible_midi=report["distinct_eligible_midi"],
                     distinct_shortlist=report["distinct_shortlist"],raw_dual_gains=report["raw_dual_gains"],
