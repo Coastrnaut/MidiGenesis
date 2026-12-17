@@ -179466,9 +179466,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3646",
+      "name": "Chord-aware generator output for splices: fit generated notes to the parent section key and chord plan",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3644"
+      ],
+      "slug": "mg-3646-chord-aware-generator-splices",
+      "spec_path": "specs/3646-mg-3646-chord-aware-generator-splices",
+      "scope": "generator catalogue, preview/generate CLI, chart-replace inputs (Qt-free core)",
+      "acceptance": "AC-1: preview and generate take --key and a chord plan (or --fit-parent PARENT.mgchart --section N) and the produced notes follow those chords (pitch classes on strong beats in the chord, others in the key), so a chart-replace splice of generator output passes lowpc and harmcheck on fixtures where the unfitted output fails. AC-2: minor keys keep scale alignment (no transposition offset; fixtures in natural and harmonic minor). AC-3: the fit is deterministic for a seed and reports which notes it moved. AC-4: existing generator output without the new options is byte-identical",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T18:58:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music P2 round 2 (2026-12-17): 20 chart-replace splices on 113/134/163/051 all failed lowpc/harmcheck because preview ignores the song chords; scale_alignment collapses in minor. Makes decision-171 adds viable."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T18:10:32+00:00",
+  "updated_utc": "2026-12-17T18:59:01+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -179666,7 +179694,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2359,
+    "count": 2360,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
