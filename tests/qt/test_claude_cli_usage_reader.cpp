@@ -46,6 +46,7 @@ struct Rig {
         s.model = "claude-opus-5-5";
         QVERIFY(route->setSettings(s).ok());
         route->setProgram(program(fixtureName, exitCode, mode));
+        QVERIFY(route->recordConsent("proj-1").ok());
     }
     QStringList logLines() const {
         QFile f(route->usageLogFile());
@@ -111,11 +112,12 @@ private slots:
         r.route->setProgram(r.program("usage_ok.txt", "0", "usage_hang"));
         auto h = r.route->readUsage();
         QVERIFY(!h.ok() && QString::fromStdString(h.error().message).contains("no answer"));
+        // A failure leaves no reading: the guard refuses the send.
+        r.route->setProgram(r.program("usage_ok.txt"));
+        QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), std::nullopt).code), QString("cli.usage.unknown"));
         r.route->setProgram(std::nullopt);
         auto missing = r.route->readUsage();
         QVERIFY(!missing.ok() && QString::fromStdString(missing.error().code) == "cli.usage.reader_failed");
-        // A failure leaves no reading: the guard refuses the send.
-        QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), std::nullopt).code), QString("cli.usage.unknown"));
         // One log line per attempt, in order.
         QCOMPARE(r.logLines().size(), 4);
     }
