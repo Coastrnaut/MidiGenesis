@@ -311,9 +311,13 @@ NameList names(std::string_view text) {
     return out;
 }
 
-// number(): '3', '0.5' or '4/3'
+// MG-3620 step 2: set while a CHART 3 document is read (one reader per thread at a time); a leading '+' is a number.
+thread_local bool gPlusNumbers = false;
+
+// number(): '3', '0.5' or '4/3' (CHART 3 also '+3')
 double number(std::string_view x) {
     std::size_t i = 0;
+    if (gPlusNumbers && i < x.size() && x[i] == '+') x.remove_prefix(1);
     if (i < x.size() && x[i] == '-') ++i;
     const std::size_t d0 = i;
     while (i < x.size() && isDigit(x[i])) ++i;
@@ -422,6 +426,21 @@ private:
     const DialectInfo& info_;
     int pat_ = -1;
     int sec_ = -1;
+    // MG-3620 step 2 (owner decision 126): CHART 3 reads one grammar for both dialects and keeps @ across M lines.
+    int carryPat_ = -1;
+    int carryVel_ = 100;
+    bool v3() const { return d_.version >= 3; }
+    bool funkGrammar() const { return info_.funk() || v3(); }
+    // The dialect's loudness letters; CHART 3 adds the funk letters the dialect lacks (industrial O and h).
+    int loud(const std::map<char, int>& own, const std::map<char, int>& funk, char c) const {
+        if (auto it = own.find(c); it != own.end()) return it->second;
+        if (v3()) {
+            if (auto it = funk.find(c); it != funk.end()) return it->second;
+        }
+        return -1;
+    }
+    int drumLoud(char c) const { return loud(info_.drumLoud, dialectInfo(Dialect::Funk).drumLoud, c); }
+    int noteLoud(char c) const { return loud(info_.noteLoud, dialectInfo(Dialect::Funk).noteLoud, c); }
 
     void say(int n, const std::string& what) {
         Diagnostic g;
@@ -530,8 +549,8 @@ void Reader::line(int n, const std::string& ln) {
     }
     static const std::vector<std::string> headInd = {"SONG", "TEMPO", "METRE", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
     static const std::vector<std::string> headFunk = {"SONG", "TEMPO", "METRE", "SWING", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
-    const auto& head = funk ? headFunk : headInd;
-    const bool sectionWord = word == "TEMPO" || word == "METRE" || (funk && word == "SWING");
+    const auto& head = funk || v3() ? headFunk : headInd;
+    const bool sectionWord = word == "TEMPO" || word == "METRE" || ((funk || v3()) && word == "SWING");
     if (std::find(head.begin(), head.end(), word) != head.end() && !(sec_ >= 0 && sectionWord)) {
         if (word == "PAT" || word == "SECTION") pat_ = sec_ = -1;
         if (word == "SONG") d_.title = py::stripChars(rest, "\"");
@@ -550,7 +569,45 @@ void Reader::line(int n, const std::string& ln) {
         return;
     }
     if (sec_ >= 0) {
-        if (d_.version == 2 && word == "CHORDS") {  // MG-3599: takes no statement number, so occurrence IDs stay
+        if (word == "TAKE") {
+            auto w = py::split(rest);
+            const bool preserve = w.size() > 1 && w[1] == "preserve";
+            if (preserve) w.erase(w.begin() + 1);
+            LaneTake take;
+            if (w.size()>1 && w[1]=="order") {
+                if (!preserve || w.size()<4) bad("TAKE order requires preserve and a key count");
+                const auto count=py::toInt(w[2]);
+                if (count<1 || count>128 || w.size()<3+static_cast<std::size_t>(count))
+                    bad("Invalid TAKE order size");
+                std::set<int> seen;
+                for (std::size_t j=3;j<3+static_cast<std::size_t>(count);++j) {
+                    const auto key=py::toInt(w[j]);
+                    if (key<0 || key>127 || !seen.insert(static_cast<int>(key)).second)
+                        bad("TAKE order requires distinct MIDI keys");
+                    take.wireOrder.push_back(static_cast<int>(key));
+                }
+                w.erase(w.begin()+1,w.begin()+3+static_cast<std::ptrdiff_t>(count));
+            }
+            if (w.size() < 5 || w.size() > 16385 || (w.size() - 1) % 4 || !info_.lane(w.front()))
+                bad("TAKE needs a lane and groups of start duration pitch velocity");
+            if (sec().takes.count(w.front())) bad("duplicate TAKE for this lane");
+            take.preserveEdges = preserve;
+            take.line = n;
+            std::map<int, int> ends;
+            for (std::size_t i = 1; i < w.size(); i += 4) {
+                const auto t = py::toInt(w[i]), d = py::toInt(w[i + 1]);
+                const auto pch = py::toInt(w[i + 2]), vel = py::toInt(w[i + 3]);
+                if (t < 0 || t > 100000000 || d < 1 || d > 100000000 || pch < 0 || pch > 127 || vel < 1 || vel > 127)
+                    bad("TAKE value out of range");
+                auto& end = ends[static_cast<int>(pch)];
+                if (t < end) bad("TAKE same-pitch notes overlap or are out of order");
+                end = static_cast<int>(t + d);
+                take.notes.push_back({static_cast<int>(t), static_cast<int>(d), static_cast<int>(pch), static_cast<int>(vel)});
+            }
+            sec().takes.emplace(w.front(), std::move(take));
+            return;  // no change to pattern placement numbering
+        }
+        if (d_.version >= 2 && word == "CHORDS") {  // MG-3599: takes no statement number, so occurrence IDs stay
             chordsLine(n, rest);
             return;
         }
@@ -565,8 +622,9 @@ void Reader::line(int n, const std::string& ln) {
 }
 
 void Reader::doChart(const std::string& r) {
-    if (r != "2") bad("CHART: unknown version '" + r + "'; this build reads CHART 2 (no CHART line is version 1)");
-    d_.version = 2;
+    if (r != "2" && r != "3") bad("CHART: unknown version '" + r + "'; this build reads CHART 2 and CHART 3 (no CHART line is version 1)");
+    d_.version = r == "3" ? 3 : 2;
+    gPlusNumbers = d_.version >= 3;
 }
 
 // CHORDS 1-4 Em: whole bars of the section, one chord name the product's chord reader accepts.
@@ -604,17 +662,31 @@ void Reader::doKey(int n, const std::string& r) {
         {"F#", 6}, {"Gb", 6}, {"G", 7}, {"G#", 8}, {"Ab", 8}, {"A", 9}, {"A#", 10}, {"Bb", 10}, {"B", 11}, {"Cb", 11}};
     const auto ns = py::split(r);
     std::set<int> pcs;
+    int tonic = -1;
     bool okK = ns.size() >= 5;
     for (const auto& x : ns) {
         auto it = std::find_if(noteNames.begin(), noteNames.end(), [&](const auto& e) { return e.first == x; });
         if (it == noteNames.end()) okK = false;
-        else pcs.insert(it->second);
+        else {
+            if (tonic < 0) tonic = it->second;
+            pcs.insert(it->second);
+        }
     }
     if (!okK) {
         say(n, "note: KEY needs the notes of the scale, for example KEY D Eb F G A Bb C");
         return;
     }
     d_.scale = std::vector<int>(pcs.begin(), pcs.end());
+    // Keep the absolute sorted ladder for steps=, but identify the mode relative to
+    // the written tonic. Major/minor precede their ionian/aeolian aliases.
+    d_.declaredKey.reset();
+    for (const auto& scale : theory::builtinScales()) {
+        if (scale.intervals.size() == pcs.size() &&
+            std::all_of(scale.intervals.begin(), scale.intervals.end(), [&](int i) { return pcs.count((tonic + i) % 12); })) {
+            d_.declaredKey = KeySignature{tonic, scale.name};
+            break;
+        }
+    }
 }
 
 void Reader::doSound(const std::string& r) {  // preview sounds only: checked, not kept
@@ -788,8 +860,8 @@ void Reader::doPat(int n, const std::string& r) {
         p.line = n;
     }
     const std::vector<std::string> rest(w.begin() + 2, w.end());
-    const auto o = info_.funk() ? options(rest, {"metre", "unit", "vel", "len", "swing", "late"}) : options(rest, {"metre", "unit", "vel", "len"});
-    if (info_.funk()) {
+    const auto o = funkGrammar() ? options(rest, {"metre", "unit", "vel", "len", "swing", "late"}) : options(rest, {"metre", "unit", "vel", "len"});
+    if (funkGrammar()) {
         if (o.count("swing")) p.swing = okSwing(o.at("swing"));
         if (o.count("late")) {
             p.late = number(o.at("late"));
@@ -862,12 +934,21 @@ void Reader::patternLine(int n, const std::string& word, const std::string& rest
     else if (word == "N") exact(n, p, rest);
     else if (word == "BEND" || word == "DIP" || word == "SWELL" || word == "CC") {
         std::vector<double> v;
-        for (const auto& x : py::split(py::replaceAll(rest, ">", " "))) v.push_back(number(x));
+        int at = p.bar;
+        auto words = py::split(py::replaceAll(rest, ">", " "));
+        const std::size_t placeAt = word == "CC" ? 1 : 0;  // CHART 3: the place may be bar:step inside the pattern
+        if (v3() && words.size() > placeAt && words[placeAt].find(':') != std::string::npos) {
+            const auto bs = py::partition(words[placeAt], ":");
+            at = static_cast<int>(py::toInt(bs.head) - 1);
+            if (!(0 <= at && at < 64)) bad("bar out of range");
+            words[placeAt] = bs.tail;
+        }
+        for (const auto& x : words) v.push_back(number(x));
         const std::size_t need = word == "BEND" ? 4 : word == "DIP" ? 3 : word == "SWELL" ? 4 : 5;
         if (v.size() != need) bad(word + " needs " + std::to_string(need) + " numbers");
         if (word == "CC") std::swap(v[0], v[1]);  // step first
         Control c;
-        c.bar = p.bar;
+        c.bar = at;
         c.step = (v[0] - 1) * p.unit;
         c.kind = word;
         for (std::size_t i = 1; i < v.size(); ++i) c.values.push_back(i - 1 == v.size() - 2 ? v[i] * p.unit : v[i]);
@@ -886,14 +967,14 @@ void Reader::patternLine(int n, const std::string& word, const std::string& rest
             bad("unknown drum '" + word + "' (known: " + known + ")");
         }
         const std::string g = py::replaceAll(py::replaceAll(py::expandRepeats(rest), " ", ""), "|", "");
-        const std::string allowed = info_.funk() ? "XOxogh.-" : "Xxog.-";
+        const std::string allowed = funkGrammar() ? "XOxogh.-" : "Xxog.-";
         for (char c : g)
-            if (allowed.find(c) == std::string::npos) bad(info_.funk() ? "drum grids use only X O x o g h ." : "drum grids use only X x o g .");
+            if (allowed.find(c) == std::string::npos) bad(funkGrammar() ? "drum grids use only X O x o g h ." : "drum grids use only X x o g .");
         const double len = static_cast<double>(g.size());
         if (len * p.unit > p.size() * 64.0) bad("too long");
         for (std::size_t i = 0; i < g.size(); ++i) {
-            auto it = info_.drumLoud.find(g[i]);
-            if (it != info_.drumLoud.end()) put(p, static_cast<double>(i), 0.5, {*dp}, it->second, "main", "", n);
+            const int v = drumLoud(g[i]);
+            if (v >= 0) put(p, static_cast<double>(i), 0.5, {*dp}, v, "main", "", n);
         }
         if (py::mod(len * p.unit, p.size()) > .01 && len * p.unit > p.size())
             say(n, "drum row has " + std::to_string(g.size()) + " steps, not whole bars of " + py::formatG(p.size() / p.unit));
@@ -909,7 +990,7 @@ void Reader::grid(int n, Pattern& p, const std::string& rest) {
     const auto parts = py::partition(rest, ":");
     if (parts.sep.empty()) bad("G needs 'grid : notes'");
     const std::string g = py::replaceAll(py::replaceAll(py::expandGridOnce(parts.head), " ", ""), "|", "");
-    const std::string allowed = p.kind == "guitar" ? "XxO-." : (info_.funk() ? "XxOogh-." : "XxOog-.");
+    const std::string allowed = p.kind == "guitar" ? "XxO-." : (funkGrammar() ? "XxOogh-." : "XxOog-.");
     for (char c : g)
         if (allowed.find(c) == std::string::npos) {
             std::string joined;
@@ -933,14 +1014,18 @@ void Reader::grid(int n, Pattern& p, const std::string& rest) {
         while (i + 1 + ring < g.size() && g[i + 1 + ring] == '-') ++ring;
         const auto& [ps, marks] = *ns[k];
         const int extra = 10 * static_cast<int>(std::count(marks.begin(), marks.end(), '!'));
+        const bool shortMark = v3() && marks.find('\'') != std::string::npos;  // CHART 3: ' sounds (r+1) x 0.4 steps
         if (p.kind == "guitar" && (c == 'X' || c == 'x')) {
             const int v = c == 'X' ? 112 : 86;
             const double size = c == 'X' ? .55 : .44;
             put(p, static_cast<double>(i), p.unit > 1 ? size / p.unit : size, ps, v + extra, "mute", "", n);
         } else if (p.kind == "guitar") {
-            put(p, static_cast<double>(i), static_cast<double>(ring) + 0.85, ps, 108 + extra, "open", marks, n);
+            put(p, static_cast<double>(i), shortMark ? (static_cast<double>(ring) + 1) * .4 : static_cast<double>(ring) + 0.85, ps, 108 + extra, "open", marks, n);
         } else {
-            put(p, static_cast<double>(i), static_cast<double>(ring) + (ring == 0 ? p.length : 0.85), ps, info_.noteLoud.at(c) + extra, "main", marks, n);
+            const double len = shortMark ? (static_cast<double>(ring) + 1) * .4 : static_cast<double>(ring) + (ring == 0 ? p.length : 0.85);
+            const int loudness = noteLoud(c);
+            if (loudness < 0) py::raise("KeyError", std::string(1, c));
+            put(p, static_cast<double>(i), len, ps, loudness + extra, "main", marks, n);
         }
     }
     advance(n, p, static_cast<double>(g.size()), "the grid");
@@ -948,19 +1033,21 @@ void Reader::grid(int n, Pattern& p, const std::string& rest) {
 
 void Reader::melody(int n, Pattern& p, const std::string& rest) {
     if (p.kind != "guitar" && p.kind != "notes") bad("M lines are for guitar and notes parts");
-    int vel = 100;
+    if (carryPat_ != pat_) carryPat_ = pat_, carryVel_ = 100;
+    int vel = v3() ? carryVel_ : 100;  // CHART 3: @ lasts until the next @ of the pattern
     double at = 0.0;
     const auto w = py::tokens(py::expandRepeats(py::replaceAll(rest, "|", " ")));
     std::size_t k = 0;
     while (k < w.size()) {
         if (w[k][0] == '@') {
             vel = static_cast<int>(py::toInt(w[k].substr(1)));
+            if (v3()) carryVel_ = vel;
             k += 1;
             continue;
         }
         if (k + 1 >= w.size()) bad("the last note has no length");
         std::string noteTok = w[k], lenTok = w[k + 1];
-        if (info_.funk()) {  // A4 4\ : a mark written after the length counts for the note (DECISIONS 12)
+        if (funkGrammar()) {  // A4 4\ : a mark written after the length counts for the note (DECISIONS 12)
             std::size_t t = lenTok.size();
             while (t > 0 && isMarkChar(lenTok[t - 1])) --t;
             const std::string tail = lenTok.substr(t);
@@ -984,7 +1071,7 @@ void Reader::melody(int n, Pattern& p, const std::string& rest) {
 
 void Reader::exact(int n, Pattern& p, const std::string& restIn) {
     std::string rest = restIn;
-    if (info_.funk()) {  // N 11:0.4:[E3 A3 C#4]:56 is read as E3,A3,C#4 (DECISIONS 12)
+    if (funkGrammar()) {  // N 11:0.4:[E3 A3 C#4]:56 is read as E3,A3,C#4 (DECISIONS 12)
         std::string out;
         std::size_t i = 0;
         while (i < rest.size()) {
@@ -1041,7 +1128,8 @@ void Reader::stream(int n, Pattern& p, const std::string& rest) {
         if (!ns[i]) continue;
         const auto& [ps, marks] = *ns[i];
         const int accent = py::mod(static_cast<double>(i) * p.unit, 4.0) == 0 ? 16 : 0;
-        put(p, static_cast<double>(i), p.length, ps, 84 + accent + 10 * static_cast<int>(std::count(marks.begin(), marks.end(), '!')), "main", marks, n);
+        const double len = v3() && marks.find('\'') != std::string::npos ? .4 : p.length;  // CHART 3: ' is short on S lines
+        put(p, static_cast<double>(i), len, ps, 84 + accent + 10 * static_cast<int>(std::count(marks.begin(), marks.end(), '!')), "main", marks, n);
     }
     advance(n, p, static_cast<double>(ns.size()), "the stream");
 }
@@ -1095,7 +1183,7 @@ void Reader::doSection(int n, const std::string& r) {
 
 void Reader::sectionLine(int n, const std::string& word, const std::string& rest, int statement, int position) {
     Section& s = sec();
-    if (info_.funk() && word == "SWING") {
+    if (funkGrammar() && word == "SWING") {
         s.swing = okSwing(rest);
     } else if (word == "TEMPO") {
         const auto p = py::partition(rest, " ");
@@ -1216,7 +1304,9 @@ ChartDocument readChart(std::string_view text, Dialect dialect) {
     ChartDocument doc;
     doc.dialect = dialect;
     doc.lines = py::splitlines(py::decodeText(text));
+    gPlusNumbers = false;
     Reader(doc).read();
+    gPlusNumbers = false;
     for (auto& p : doc.patterns)
         for (std::size_t i = 0; i < p.events.size(); ++i) p.events[i].id = p.name + "#" + std::to_string(i + 1);
     return doc;

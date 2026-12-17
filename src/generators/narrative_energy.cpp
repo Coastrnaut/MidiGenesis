@@ -110,7 +110,7 @@ void registerNarrativeEnergyStrategies(GeneratorRegistry& r) {
         {"ne_delayed_climax", "Delayed climax",
          "Energy rises slowly to a single peak at 75-85 % of the span, then falls quickly."},
         {"ne_multiple_climaxes", "Multiple climaxes",
-         "Two or three energy peaks separated by dips, each peak higher than the previous one."},
+         "Two or three energy peaks separated by dips, each peak higher than the previous one (short spans of four to six bars may merge a dip)."},
         {"ne_controlled_release", "Controlled release",
          "High energy held, then released linearly to a quiet, sparse, low ending."},
     };

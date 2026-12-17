@@ -340,3 +340,72 @@ mg_apply_flags(concurrent_realisation_check)
 add_test(NAME core.concurrent_realisation COMMAND mg_core_tests concurrent_realisation_check
          "${CMAKE_CURRENT_SOURCE_DIR}/workspace/fixtures/concurrent_realisation_plan.mgl")
 set_tests_properties(core.concurrent_realisation PROPERTIES PASS_REGULAR_EXPRESSION "concurrent_realisation_check: OK" TIMEOUT 300)
+
+# MG-3609: title memory and 9A rotation (rename and branch identity, repeat refusal naming the prior route, reopening by a
+# new input digest, crash between journal append and index rebuild, a step never becomes O, stepreg import counts) and the
+# read-only MCP tool memory.check. Qt-free, offline; links mg_mcp for the tool.
+mg_test_program(mg_core_tests title_memory_check workspace/title_memory/title_memory_check.cpp)
+target_link_libraries(title_memory_check PRIVATE mg_mcp)
+mg_apply_flags(title_memory_check)
+add_test(NAME workspace.title_memory COMMAND mg_core_tests title_memory_check "${CMAKE_CURRENT_BINARY_DIR}/title_memory_work")
+set_tests_properties(workspace.title_memory PROPERTIES PASS_REGULAR_EXPRESSION "title_memory_check: OK" TIMEOUT 120)
+
+# MG-3629 (F20) and MG-3630 (F21): the experiment lifecycle controller on synthetic fixtures (plan validation, 124 linked
+# drill serial = parallel = interrupted and resumed, roles-124, cancel, stale plan and parent, unknown predicates, required
+# controls, limits, proposal and credit, title lease; 9A through MG-3609 title memory; admission, QUIET, disk pressure,
+# the exclusive audio lease, 30/90/300 s budgets and the 001 interruption after 53 of 54). Qt-free, offline.
+mg_test_program(mg_core_tests experiment_controller_check workspace/experiment/experiment_controller_check.cpp)
+target_link_libraries(experiment_controller_check PRIVATE mg_core)
+mg_apply_flags(experiment_controller_check)
+foreach(_mg_section controller rotation_9a limits)
+    string(REPLACE "_9a" "" _mg_arg "${_mg_section}")
+    if(_mg_arg STREQUAL "rotation")
+        set(_mg_arg rotation)
+    endif()
+    add_test(NAME core.experiment_${_mg_section}
+        COMMAND mg_core_tests experiment_controller_check ${_mg_arg} "${CMAKE_CURRENT_BINARY_DIR}/experiment_controller_work")
+    set_tests_properties(core.experiment_${_mg_section} PROPERTIES PASS_REGULAR_EXPRESSION "experiment_controller_check: OK" TIMEOUT 300)
+endforeach()
+
+# MG-3631 (F22): the replay cache (layers, key fields, quarantine, failed and partial records, failed write, the 001
+# identity case, cold/warm/resumed agreement through the controller). Qt-free, offline.
+mg_test_program(mg_core_tests replay_cache_check workspace/experiment/replay_cache_check.cpp)
+target_link_libraries(replay_cache_check PRIVATE mg_core)
+mg_apply_flags(replay_cache_check)
+add_test(NAME core.replay_cache COMMAND mg_core_tests replay_cache_check "${CMAKE_CURRENT_BINARY_DIR}/replay_cache_work")
+set_tests_properties(core.replay_cache PROPERTIES PASS_REGULAR_EXPRESSION "replay_cache_check: OK" TIMEOUT 120)
+
+# MG-3632 (F23): the revision store and private pointer (crash drills at every durable boundary, corrupt child receipt,
+# revalidation, retry, sibling race, stale promotion after rollback, the O-S-F lineage with the trusted pointer and the 9A
+# allowance unchanged, the 001 wrong source), each hashing the installed reference before and after. Qt-free, offline.
+mg_test_program(mg_core_tests revision_store_check workspace/experiment/revision_store_check.cpp)
+target_link_libraries(revision_store_check PRIVATE mg_core)
+mg_apply_flags(revision_store_check)
+foreach(_mg_section recovery lease)
+    add_test(NAME core.revision_store_${_mg_section}
+        COMMAND mg_core_tests revision_store_check ${_mg_section} "${CMAKE_CURRENT_BINARY_DIR}/revision_store_work")
+    set_tests_properties(core.revision_store_${_mg_section} PROPERTIES PASS_REGULAR_EXPRESSION "revision_store_check: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME core.revision_lineage_osf
+    COMMAND mg_core_tests revision_store_check osf "${CMAKE_CURRENT_BINARY_DIR}/revision_store_work")
+set_tests_properties(core.revision_lineage_osf PROPERTIES PASS_REGULAR_EXPRESSION "revision_store_check: OK" TIMEOUT 300)
+# The rebuildable SQLite index (mg_workspace_qt): delete and rebuild, siblings, aliases, failure reasons.
+if(TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests revision_index_check workspace/experiment/revision_index_check.cpp)
+    target_link_libraries(revision_index_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(revision_index_check)
+    add_test(NAME workspace_qt.revision_index_rebuild
+        COMMAND mg_qt_tests revision_index_check "${CMAKE_CURRENT_BINARY_DIR}/revision_index_work")
+    set_tests_properties(workspace_qt.revision_index_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "revision_index_check: OK" TIMEOUT 120)
+endif()
+
+# MG-3633 (F24): experiment reporting (six 124 runs, the 001 recovery with cache reuse, partitions, denominators, rates
+# and the withheld forecast, a question charged twice, transitions without evidence). Qt-free, offline.
+mg_test_program(mg_core_tests experiment_report_check workspace/experiment/experiment_report_check.cpp)
+target_link_libraries(experiment_report_check PRIVATE mg_core)
+mg_apply_flags(experiment_report_check)
+add_test(NAME core.experiment_report COMMAND mg_core_tests experiment_report_check "${CMAKE_CURRENT_BINARY_DIR}/experiment_report_work")
+set_tests_properties(core.experiment_report PROPERTIES PASS_REGULAR_EXPRESSION "experiment_report_check: OK" TIMEOUT 300)
+# Owner decision 144 (reporting only): rankings, proposals, states and verdicts are identical with and without edit sizes.
+add_test(NAME core.experiment_edit_size_neutral COMMAND mg_core_tests experiment_report_check "${CMAKE_CURRENT_BINARY_DIR}/experiment_edit_size_work" edit_size)
+set_tests_properties(core.experiment_edit_size_neutral PROPERTIES PASS_REGULAR_EXPRESSION "experiment_report_check: OK" TIMEOUT 300)

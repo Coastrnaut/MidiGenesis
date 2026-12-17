@@ -48,7 +48,8 @@ AiSongFlow::~AiSongFlow() {
     }
 }
 
-bool AiSongFlow::isBusy() const { return watcher_->isRunning() || (composer_ && composer_->isRunning() && generating_); }
+// Keep the request reserved through queued completion and any recorded repair.
+bool AiSongFlow::isBusy() const { return ask_.has_value() || (composer_ && composer_->isRunning() && generating_); }
 
 void AiSongFlow::waitForIdle() {
     for (int i = 0; i < 1000; ++i) {
@@ -58,7 +59,7 @@ void AiSongFlow::waitForIdle() {
             composer_->waitForRun();
             QCoreApplication::processEvents();
         }
-        if (!watcher_->isRunning() && !(composer_ && composer_->isRunning())) return;
+        if (!ask_ && !(composer_ && composer_->isRunning())) return;
     }
 }
 
@@ -210,8 +211,9 @@ void AiSongFlow::onReply() {
     const ai::StructuredResponse reply = watcher_->result();
     auto step = planner_->receive(*ask_, reply);
     if (!step.ok()) {
-        setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
         ask_.reset();
+        inFlight_.reset();
+        setStatus(tr("The answer could not be stored, so it is not shown: %1. The request keeps an unknown outcome.").arg(qs(step.error().message)));
         return;
     }
     if (step.value().status == orch::LlmPlanStatus::NeedsRepair) {

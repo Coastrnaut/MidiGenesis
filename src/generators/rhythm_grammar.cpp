@@ -255,6 +255,13 @@ Result<std::pair<Grid, Built>> build(const std::string& id, const StrategyInput&
     if (it == builders().end()) return R::fail("rhythm.unknown_strategy", "no rhythm-grammar strategy '" + id + "'");
     auto g = makeGrid(in);
     if (!g) return g.error();
+    // MG-3612: refuse bars too short for the figure before any draw (2/x and 1/x meters threw RandomStream::below(0),
+    // read past the shuffled positions or returned no notes). Every meter that worked before is unchanged.
+    const Grid& grid = g.value();
+    if (id == "rg_additive_grouping" && threesFirst(static_cast<int>(grid.bar / (grid.N == 6 ? grid.pulse / 2 : grid.pulse))).empty())
+        return R::fail("rhythm.infeasible", "additive grouping needs a bar that splits into groups of two and three");
+    if (id == "rg_metric_displacement" && (grid.N < 4 || (grid.variant == 0 && grid.N < 6)))
+        return R::fail("rhythm.infeasible", "metric displacement needs at least six half-beats per bar (four with a fixed variant)");
     Built b = it->second(g.value(), rng);
     return std::make_pair(g.value(), std::move(b));
 }

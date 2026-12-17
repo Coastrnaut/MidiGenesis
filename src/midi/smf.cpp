@@ -554,6 +554,15 @@ Result<SmfFile> joinTracks(const SmfFile& f, const TimeMap& map) {
     return out;
 }
 
+void appendKeySignature(RawTrack& track, Tick tick, const KeySignature& key, SmfExportVersion version, SmfExportReport* report, int bar) {
+    const bool v3 = static_cast<int>(version) >= static_cast<int>(SmfExportVersion::V3);
+    const WrittenKey w = v3 ? v3KeySignature(key) : legacyKeySignature(key);
+    const bool exact = isExactScale(key.scale);
+    if (report && !exact) report->keyApprox.push_back({tick, bar, key, w.minor, w.sf, v3});
+    track.events.push_back(meta(tick, 0x59, {static_cast<std::uint8_t>(static_cast<std::int8_t>(w.sf)), static_cast<std::uint8_t>(w.minor ? 1 : 0)}));
+    if (v3 && !exact) track.events.push_back(meta(tick, 0x01, textBytes(keyText(key))));
+}
+
 SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExportReport* report) {
     SmfFile f;
     f.format = 1;
@@ -575,17 +584,9 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         std::uint32_t us = t.microsPerQuarter;
         conductor.events.push_back(meta(t.tick, 0x51, {static_cast<std::uint8_t>(us >> 16), static_cast<std::uint8_t>(us >> 8), static_cast<std::uint8_t>(us)}));
     }
-    auto addKey = [&](Tick t, const KeySignature& k, int bar) {
-        const WrittenKey w = v3 ? v3KeySignature(k) : legacyKeySignature(k);
-        // MG-648: a mode the signature cannot hold is listed. V3 also keeps the exact key in an "mg:key" text event.
-        const bool exact = isExactScale(k.scale);
-        if (report && !exact) report->keyApprox.push_back({t, bar, k, w.minor, w.sf, v3});
-        conductor.events.push_back(meta(t, 0x59, {static_cast<std::uint8_t>(static_cast<std::int8_t>(w.sf)), static_cast<std::uint8_t>(w.minor ? 1 : 0)}));
-        if (v3 && !exact) conductor.events.push_back(meta(t, 0x01, textBytes(keyText(k))));
-    };
     // OPP-14 (V3): an undeclared default key (C major) is not written; readers assume C major without a key event.
-    if (!(v3 && !c.keyDeclared && c.key == KeySignature{})) addKey(0, c.key, 0);
-    for (const auto& kc : c.keyChanges) addKey(c.timeMap.barToTick(kc.bar), kc.key, kc.bar);
+    if (!(v3 && !c.keyDeclared && c.key == KeySignature{})) appendKeySignature(conductor, 0, c.key, version, report);
+    for (const auto& kc : c.keyChanges) appendKeySignature(conductor, c.timeMap.barToTick(kc.bar), kc.key, version, report, kc.bar);
     for (const auto& s : c.sections) conductor.events.push_back(meta(c.timeMap.barToTick(s.startBar), 0x06, textBytes(s.label)));
     conductor.events.push_back(meta(end, 0x2F, {}));
     f.tracks.push_back(std::move(conductor));

@@ -1,0 +1,24 @@
+{
+  "schema": "mg.chart.identity-anchors/1",
+  "dialect": "funk",
+  "phrases": [
+    {"id": "hook-1", "lane": "LEAD", "start": 0, "end": 3800, "fields": ["pitch"], "link": "hook",
+     "anchors": [
+       {"kind": "motif_head", "tick": 0},
+       {"kind": "entry", "tick": 0},
+       {"kind": "exit", "tick": 2880},
+       {"kind": "unison", "tick": 479, "with_lane": "TPT", "with_tick": 481},
+       {"kind": "kick_bass", "lane": "BASS", "tick": 3, "with_lane": "KICK", "with_tick": 0},
+       {"kind": "handoff", "tick": 2880, "with_lane": "GTR", "with_tick": 3361}
+     ]},
+    {"id": "hook-2", "lane": "LEAD", "start": 3800, "end": 7680, "fields": ["pitch"], "link": "hook",
+     "anchors": [
+       {"kind": "motif_head", "tick": 3839},
+       {"kind": "entry", "tick": 3839},
+       {"kind": "exit", "tick": 6719},
+       {"kind": "unison", "tick": 4320, "with_lane": "TPT", "with_tick": 4322},
+       {"kind": "kick_bass", "lane": "BASS", "tick": 3842, "with_lane": "KICK", "with_tick": 3840},
+       {"kind": "handoff", "tick": 6719, "with_lane": "GTR", "with_tick": 7197}
+     ]}
+  ]
+}

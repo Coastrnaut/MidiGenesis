@@ -263,6 +263,7 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
     if (!source.ok()) return R::fail("studio.io.chart", source.error().message);
     Json options = Json::object();
     options["weights"] = inv.params["weights"];
+    if (inv.params.contains("lead_lane")) options["lead_lane"] = inv.params["lead_lane"];
     if (inv.params.contains("loop_bars")) options["loop_bars"] = inv.params["loop_bars"];
     if (inv.params.contains("references")) {
         const auto refs = inv.params["references"].asString();
@@ -470,6 +471,7 @@ CatalogInfo analysisCatalog() {
         "args":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"MG Chart text file"},
         "dialect":{"type":"string","enum":["industrial","funk"],"description":"required chart dialect"},
         "weights":{"type":"string","minLength":1,"maxLength":128,"description":"required explicit composite profile"},
+        "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
         "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
         "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"}}})json");
     c.output = chart::analysisOutputSchema();

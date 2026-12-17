@@ -1,0 +1,293 @@
+id	class	primary_category	flags	shared_code_with	close_output_pairs(<0.75)	same_profile_effect_on_4_lanes	gaps	recommendation
+additive_meter_riff	profile	distinct function	direct-edit profile; generator				untested claim	keep
+additive_process	other	distinct function	generator				untested claim	keep
+af_arch	other	distinct function	generator					keep
+af_ground_bass	other	distinct function	generator					keep
+af_passacaglia	other	distinct function	generator					keep
+af_rondo	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+af_sonata	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+af_variation_set	other	distinct function	generator				untested claim	keep
+ambient_texture	other	distinct function	generator				untested claim	keep
+antecedent_consequent	other	shared code, distinct parameters	generator	call_response, question_answer			untested claim	keep
+arp_converge	profile	distinct function	direct-edit profile; generator		arp_down@0.688, arp_evolving@0.748		untested claim	consolidate: no (no differential proof)
+arp_diverge	profile	shared code, distinct parameters	direct-edit profile; generator	arp_down, arp_downup, arp_up, arp_updown	arp_up@0.688		untested claim	consolidate: no (no differential proof)
+arp_down	profile	shared code, distinct parameters	direct-edit profile; generator	arp_diverge, arp_downup, arp_up, arp_updown	arp_converge@0.688, arp_evolving@0.691		untested claim	consolidate: no (no differential proof)
+arp_downup	profile	shared code, distinct parameters	direct-edit profile; generator	arp_diverge, arp_down, arp_up, arp_updown			untested claim	keep
+arp_evolving	profile	shared code, distinct parameters	direct-edit profile; generator	arp_random	arp_down@0.691, arp_updown@0.693, arp_converge@0.748		untested claim	consolidate: no (no differential proof)
+arp_random	profile	shared code, distinct parameters	direct-edit profile; generator	arp_evolving			untested claim	keep
+arp_up	profile	shared code, distinct parameters	direct-edit profile; generator	arp_diverge, arp_down, arp_downup, arp_updown	arp_diverge@0.688		untested claim	consolidate: no (no differential proof)
+arp_updown	profile	shared code, distinct parameters	direct-edit profile; generator	arp_diverge, arp_down, arp_downup, arp_up	arp_evolving@0.693		untested claim	consolidate: no (no differential proof)
+at_broken_contrary	other	distinct function	generator					keep
+at_ostinato_development	other	distinct function	generator					keep
+at_ragtime_alternating	profile	defect fixed (F05)	direct-edit profile (attack motion); generator		at_stride@0.606		untested claim	consolidate: no (no differential proof)
+at_sparse_comping_response	profile	defect fixed (F05)	direct-edit profile (attack motion); generator			ornamented_phrase, rg_metric_displacement, gv_ghost_variation, bi_chromatic_walk, bi_call_response, at_stride	profile changes nothing on the four synthetic lanes; untested claim	consolidate: no (no differential proof)
+at_stride	profile	defect fixed (F05)	direct-edit profile (attack motion); generator		at_ragtime_alternating@0.606	ornamented_phrase, rg_metric_displacement, gv_ghost_variation, bi_chromatic_walk, bi_call_response, at_sparse_comping_response	profile changes nothing on the four synthetic lanes; untested claim	consolidate: no (no differential proof)
+at_waltz	profile	defect fixed (F05)	direct-edit profile (attack motion); generator				untested claim	keep
+ax_alternating_inversion	other	distinct function	generator					keep
+ax_interleaved_sets	other	distinct function	generator				untested claim	keep
+ax_pendulum_skip	other	distinct function	generator					keep
+ax_phase_shift	profile	distinct function	direct-edit profile (attack motion); generator			ornamented_phrase, rg_metric_displacement, gv_ghost_variation, bi_chromatic_walk, bi_call_response, at_stride	profile changes nothing on the four synthetic lanes	consolidate: no (no differential proof)
+ax_register_exchange	action	defect fixed (F05)	direct edit (policy action); generator				untested claim	keep
+ax_rhythmic_mask	profile	distinct function	direct-edit profile; generator					keep
+bass_arpeggiated	profile	distinct function	direct-edit profile; generator				untested claim	keep
+bass_octave	profile	shared code, distinct parameters	direct-edit profile; generator	bass_pedal, bass_root_fifth, bass_syncopated, bass_walking			untested claim	keep
+bass_pedal	profile	shared code, distinct parameters	direct-edit profile; generator	bass_octave, bass_root_fifth, bass_syncopated, bass_walking			untested claim	keep
+bass_root_fifth	profile	shared code, distinct parameters	direct-edit profile; generator	bass_octave, bass_pedal, bass_syncopated, bass_walking			untested claim	keep
+bass_syncopated	profile	shared code, distinct parameters	direct-edit profile; generator	bass_octave, bass_pedal, bass_root_fifth, bass_walking			untested claim	keep
+bass_walking	profile	shared code, distinct parameters	direct-edit profile; generator	bass_octave, bass_pedal, bass_root_fifth, bass_syncopated			untested claim	keep
+beam_search_melody	other	distinct function	generator				untested claim	keep
+bi_call_response	profile	distinct function	direct-edit profile (attack motion); generator			ornamented_phrase, rg_metric_displacement, gv_ghost_variation, bi_chromatic_walk, at_stride, at_sparse_comping_response	profile changes nothing on the four synthetic lanes; untested claim	consolidate: no (no differential proof)
+bi_chromatic_walk	profile	distinct function	direct-edit profile (attack motion); generator			ornamented_phrase, rg_metric_displacement, gv_ghost_variation, bi_call_response, at_stride, at_sparse_comping_response	profile changes nothing on the four synthetic lanes	consolidate: no (no differential proof)
+bi_contrary_to_lead	other	distinct function	generator					keep
+bi_delayed_root	other	distinct function	generator					keep
+bi_pedal_to_walking	other	distinct function	generator					keep
+bi_syncopated_anticipation	profile	distinct function	direct-edit profile (attack motion); generator					keep
+brownian_bridge_melody	other	distinct, claim corrected (F05)	generator				untested claim	keep
+ca_rule110_melody	profile	distinct function	direct-edit profile; generator					keep
+ca_rule184_pulse	profile	distinct, claim corrected (F05)	direct-edit profile; generator				untested claim	keep
+ca_rule30_rhythm	profile	distinct function	direct-edit profile; generator					keep
+ca_rule90_texture	profile	defect fixed (F05)	direct-edit profile; generator				untested claim	keep
+call_response	other	shared code, distinct parameters	generator	antecedent_consequent, question_answer			untested claim	keep
+canon_at_octave	other	distinct function	generator				untested claim	keep
+cantor_rhythm	profile	distinct function	direct-edit profile; generator					keep
+catalan_contour	profile	distinct function	direct-edit profile; generator				untested claim	keep
+chord_tone_weighted	other	defect fixed (F05)	generator				untested claim	keep
+clave_son	profile	distinct function	direct-edit profile (attack motion); generator			pc_call_response	profile changes nothing on the four synthetic lanes; untested claim	consolidate: no (no differential proof)
+cnf_augmentation_canon	other	distinct function	generator				untested claim	keep
+cnf_delayed_canon	other	distinct function	generator					keep
+cnf_diminution_canon	other	distinct function	generator				untested claim	keep
+cnf_fugal_exposition	other	distinct function	generator					keep
+cnf_interval_canon	other	distinct function	generator					keep
+cnf_stretto	other	distinct function	generator					keep
+collatz_melody	profile	distinct function	direct-edit profile; generator					keep
+comp_alberti	profile	distinct function	direct-edit profile; generator					keep
+comp_block	profile	shared code, distinct parameters	direct-edit profile; generator	comp_broken, comp_comping, comp_ostinato				keep
+comp_broken	profile	shared code, distinct parameters	direct-edit profile; generator	comp_block, comp_comping, comp_ostinato				keep
+comp_comping	profile	shared code, distinct parameters	direct-edit profile; generator	comp_block, comp_broken, comp_ostinato				keep
+comp_ostinato	profile	shared code, distinct parameters	direct-edit profile; generator	comp_block, comp_broken, comp_comping				keep
+contour_arch	profile	distinct function	direct-edit profile; generator				untested claim	keep
+contour_ascending	profile	shared code, distinct parameters	direct-edit profile; generator	contour_descending, contour_flat, contour_inverted_arch, contour_wave			untested claim	keep
+contour_descending	profile	shared code, distinct parameters	direct-edit profile; generator	contour_ascending, contour_flat, contour_inverted_arch, contour_wave			untested claim	keep
+contour_flat	profile	shared code, distinct parameters	direct-edit profile; generator	contour_ascending, contour_descending, contour_inverted_arch, contour_wave				keep
+contour_inverted_arch	profile	shared code, distinct parameters	direct-edit profile; generator	contour_ascending, contour_descending, contour_flat, contour_wave			untested claim	keep
+contour_wave	profile	shared code, distinct parameters	direct-edit profile; generator	contour_ascending, contour_descending, contour_flat, contour_inverted_arch			untested claim	keep
+cpx_contrary_motion	other	distinct function	generator					keep
+cpx_florid	other	distinct function	generator				untested claim	keep
+cpx_fourth_species	other	distinct function	generator					keep
+cpx_invertible_octave	other	distinct function	generator					keep
+cpx_rhythmic_imitation	other	distinct function	generator					keep
+cpx_second_species	other	distinct function	generator					keep
+cpx_third_species	other	distinct function	generator					keep
+crab_canon	other	distinct function	generator				untested claim	keep
+drone_fifths	other	distinct function	generator					keep
+drums_ambient_pulse	profile	distinct function	direct-edit profile; generator				untested claim	keep
+drums_breakbeat	profile	shared code, distinct parameters	direct-edit profile; generator	drums_broken_beat, drums_four_on_floor, drums_half_time, drums_rock	drums_rock@0.713			consolidate: no (no differential proof)
+drums_broken_beat	profile	shared code, distinct parameters	direct-edit profile; generator	drums_breakbeat, drums_four_on_floor, drums_half_time, drums_rock				keep
+drums_four_on_floor	profile	shared code, distinct parameters	direct-edit profile; generator	drums_breakbeat, drums_broken_beat, drums_half_time, drums_rock				keep
+drums_half_time	profile	shared code, distinct parameters	direct-edit profile; generator	drums_breakbeat, drums_broken_beat, drums_four_on_floor, drums_rock				keep
+drums_rock	profile	shared code, distinct parameters	direct-edit profile; generator	drums_breakbeat, drums_broken_beat, drums_four_on_floor, drums_half_time	drums_breakbeat@0.713			consolidate: no (no differential proof)
+ds_circle_map_lock	profile	distinct function	direct-edit profile; generator				untested claim	keep
+ds_ikeda_dynamics	profile	distinct function	direct-edit profile; generator				untested claim	keep
+ds_rossler_spikes	profile	distinct function	direct-edit profile; generator					keep
+ds_standard_map_two_voice	profile	distinct function	direct-edit profile; generator					keep
+ds_tent_rational_rhythm	profile	distinct function	direct-edit profile; generator					keep
+ds_thomas_rotation	profile	distinct function	direct-edit profile; generator					keep
+euclid_drum_layers	profile	distinct function	direct-edit profile (attack motion); generator					keep
+euclidean_melody	profile	distinct function	direct-edit profile; generator					keep
+ex_accent_shaping	profile	distinct function	direct-edit profile; generator					keep
+ex_articulation_contrast	profile	distinct function	direct-edit profile; generator					keep
+ex_cadence_ritardando	profile	distinct function	direct-edit profile (attack motion); generator					keep
+ex_ensemble_timing	profile	distinct function	direct-edit profile (attack motion); generator					keep
+ex_phrase_crescendo	profile	distinct function	direct-edit profile; generator					keep
+ex_rubato_compensation	profile	distinct function	direct-edit profile (attack motion); generator					keep
+expect_controlled_surprise	selector	distinct function	filter (policy selector); generator				untested claim	keep
+expect_implication_realization	selector	distinct function	filter (policy selector); generator				untested claim	keep
+expect_leap_compensation	selector	distinct function	filter (policy selector); generator					keep
+expect_phrase_arch	other	distinct function	generator				untested claim	keep
+expect_repetition_avoidance	selector	distinct function	filter (policy selector); generator				untested claim	keep
+fibonacci_degrees	profile	shared code, distinct parameters	direct-edit profile; generator	lucas_degrees				keep
+fibonacci_word_rhythm	profile	distinct function	direct-edit profile; generator					keep
+first_species_counterpoint	other	distinct, claim corrected (F05)	generator				untested claim	keep
+fourier_contour	profile	distinct function	direct-edit profile; generator					keep
+fractal_self_similar_melody	profile	distinct function	direct-edit profile; generator					keep
+fractal_subdivision_rhythm	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+gaussian_brownian_melody	profile	distinct function	direct-edit profile; generator				untested claim	keep
+gc_chord_graph	other	distinct function	generator				untested claim	keep
+gc_degree_walk	other	distinct function	generator					keep
+gc_eulerian_phrase	other	distinct function	generator					keep
+gc_path_motif	other	distinct function	generator					keep
+gc_spanning_tree_form	other	distinct function	generator					keep
+golomb_durations	profile	distinct function	direct-edit profile; generator					keep
+groove_swing_riff	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+gv_accent_redistribution	profile	distinct function	direct-edit profile; generator					keep
+gv_correlated_timing	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+gv_ghost_variation	profile	distinct function	direct-edit profile (attack motion); generator			ornamented_phrase, rg_metric_displacement, bi_chromatic_walk, bi_call_response, at_stride, at_sparse_comping_response	profile changes nothing on the four synthetic lanes	consolidate: no (no differential proof)
+gv_laid_back_bass	profile	distinct function	direct-edit profile (attack motion); generator					keep
+gv_push_pull	profile	distinct function	direct-edit profile (attack motion); generator					keep
+gv_swing_curve	profile	distinct function	direct-edit profile (attack motion); generator					keep
+harmonic_series_melody	other	distinct function	generator					keep
+henon_melody	profile	shared code, distinct parameters	direct-edit profile; generator	lorenz_melody, rossler_melody				keep
+hocket	other	distinct function	generator				untested claim	keep
+hp_ascending_fifths	other	distinct function	generator					keep
+hp_chromatic_approach	other	distinct function	generator					keep
+hp_circle_of_fifths	other	distinct function	generator					keep
+hp_deceptive_cadence	other	distinct function	generator					keep
+hp_descending_thirds	other	distinct function	generator					keep
+hp_modal_interchange	other	distinct function	generator					keep
+hp_pedal_point	other	distinct function	generator					keep
+hp_secondary_dominant_chain	other	distinct, claim corrected (F05)	generator					keep
+ii_brass_call_response	profile	distinct function	direct-edit profile; generator					keep
+ii_guitar_voicing	selector	distinct function	filter (policy selector); generator					keep
+ii_piano_hands	profile	distinct function	direct-edit profile; generator					keep
+ii_string_divisi	profile	distinct function	direct-edit profile; generator					keep
+ii_wind_breath	profile	distinct function	direct-edit profile; generator					keep
+is_beatty_hocket	profile	distinct function	direct-edit profile; generator					keep
+is_golomb_staircase	profile	distinct function	direct-edit profile; generator					keep
+is_prime_gap_rhythm	profile	distinct function	direct-edit profile; generator					keep
+is_rudin_shapiro_walk	profile	distinct function	direct-edit profile; generator					keep
+is_stern_brocot_polyrhythm	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+is_vdc_fill	profile	distinct function	direct-edit profile (attack motion); generator					keep
+isorhythm	profile	distinct function	direct-edit profile; generator					keep
+kolakoski_rhythm	profile	distinct function	direct-edit profile; generator					keep
+levy_flight_melody	profile	distinct function	direct-edit profile; generator					keep
+life_texture	profile	defect fixed (F05)	direct-edit profile; generator				untested claim	keep
+lissajous_two_voice	profile	distinct function	direct-edit profile; generator					keep
+logistic_melody	profile	distinct function	direct-edit profile; generator				untested claim	keep
+look_and_say_density	profile	distinct function	direct-edit profile; generator					keep
+lorenz_melody	profile	shared code, distinct parameters	direct-edit profile; generator	henon_melody, rossler_melody				keep
+lorenz_two_voice	profile	distinct function	direct-edit profile; generator					keep
+lsys_algae_rhythm	other	distinct, claim corrected (F05)	generator					keep
+lsys_dragon_turns	other	shared code, distinct parameters	generator	lsys_koch_melody, lsys_plant_branching, lsys_sierpinski_arrowhead				keep
+lsys_koch_melody	other	shared code, distinct parameters	generator	lsys_dragon_turns, lsys_plant_branching, lsys_sierpinski_arrowhead				keep
+lsys_plant_branching	other	shared code, distinct parameters	generator	lsys_dragon_turns, lsys_koch_melody, lsys_sierpinski_arrowhead				keep
+lsys_sierpinski_arrowhead	other	shared code, distinct parameters	generator	lsys_dragon_turns, lsys_koch_melody, lsys_plant_branching				keep
+lucas_degrees	profile	shared code, distinct parameters	direct-edit profile; generator	fibonacci_degrees				keep
+mandelbrot_escape_melody	profile	distinct function	direct-edit profile; generator					keep
+markov_order1	other	shared code, distinct parameters	generator	markov_order2				keep
+markov_order2	other	shared code, distinct parameters	generator	markov_order1				keep
+mirror_canon	other	distinct function	generator					keep
+motif_augmentation_cycle	profile	distinct function	direct-edit profile; generator				untested claim	keep
+motif_fragmentation	action	distinct function	direct edit (policy action); generator				untested claim	keep
+motif_interpolation	other	distinct function	generator					keep
+motif_interval_contraction	other	distinct function	generator				untested claim	keep
+motif_interval_expansion	other	distinct function	generator				untested claim	keep
+motif_inversion_answer	other	distinct function	generator				untested claim	keep
+motif_metric_displacement	profile	distinct function	direct-edit profile (attack motion); generator				profile changes nothing on the four synthetic lanes; untested claim	keep
+motif_metric_reinterpretation	profile	distinct function	direct-edit profile; generator				untested claim	keep
+motif_pitch_rotation	other	distinct function	generator				untested claim	keep
+motif_progressive_rhythm	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+motif_rational_augmentation	profile	distinct function	direct-edit profile (attack motion); generator				profile changes nothing on the four synthetic lanes	keep
+motif_rational_diminution	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+motif_recombination	other	distinct function	generator				untested claim	keep
+motif_repetition	other	shared code, distinct parameters	generator	motif_sequence_down, motif_sequence_up			untested claim	keep
+motif_retrograde_answer	other	distinct function	generator					keep
+motif_rhythm_rotation	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+motif_sequence_down	other	shared code, distinct parameters	generator	motif_repetition, motif_sequence_up				keep
+motif_sequence_up	other	shared code, distinct parameters	generator	motif_repetition, motif_sequence_down				keep
+mp_additive_process	profile	distinct function	direct-edit profile (attack motion); generator					keep
+mp_phase_shift	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+mp_register_accumulation	profile	distinct function	direct-edit profile (attack motion); generator					keep
+mp_rhythmic_permutation	profile	distinct function	direct-edit profile; generator					keep
+mp_subtractive_process	other	distinct function	generator					keep
+ne_controlled_release	profile	distinct function	direct-edit profile; generator					keep
+ne_delayed_climax	profile	shared code, distinct parameters	direct-edit profile; generator	ne_density_staging, ne_multiple_climaxes, ne_piecewise_target				keep
+ne_density_staging	profile	shared code, distinct parameters	direct-edit profile (attack motion); generator	ne_delayed_climax, ne_multiple_climaxes, ne_piecewise_target				keep
+ne_multiple_climaxes	profile	distinct, claim corrected (F05)	direct-edit profile; generator	ne_delayed_climax, ne_density_staging, ne_piecewise_target			untested claim	keep
+ne_piecewise_target	profile	shared code, distinct parameters	direct-edit profile; generator	ne_delayed_climax, ne_density_staging, ne_multiple_climaxes				keep
+norgard_infinity_series	profile	distinct function	direct-edit profile; generator					keep
+ornamented_phrase	profile	distinct function	direct-edit profile (attack motion); generator			rg_metric_displacement, gv_ghost_variation, bi_chromatic_walk, bi_call_response, at_stride, at_sparse_comping_response	profile changes nothing on the four synthetic lanes; untested claim	consolidate: no (no differential proof)
+ot_antiphonal	profile	distinct function	direct-edit profile; generator				untested claim	keep
+ot_melody_foreground	profile	distinct function	direct-edit profile; generator					keep
+ot_octave_doubling	profile	distinct function	direct-edit profile; generator			ornamented_phrase, rg_metric_displacement, gv_ghost_variation, bi_chromatic_walk, bi_call_response, at_stride	profile changes nothing on the four synthetic lanes	consolidate: no (no differential proof)
+ot_register_partition	profile	distinct function	direct-edit profile; generator					keep
+ot_sparse_to_dense	profile	distinct function	direct-edit profile; generator					keep
+ot_timbral_handoff	profile	distinct function	direct-edit profile; generator				untested claim	keep
+pad_evolving_sparse	other	shared code, distinct parameters	generator	pad_voice_led				keep
+pad_voice_led	other	shared code, distinct parameters	generator	pad_evolving_sparse	vl_assignment_motion@0.307, vl_shortest_path@0.375, vl_register_aware@0.708		untested claim	consolidate: no (no differential proof)
+padovan_rhythm	profile	distinct function	direct-edit profile; generator					keep
+pc_breakbeat_variation	profile	distinct function	direct-edit profile (attack motion); generator					keep
+pc_brush_accents	profile	distinct function	direct-edit profile; generator					keep
+pc_call_response	profile	distinct function	direct-edit profile (attack motion); generator			clave_son	profile changes nothing on the four synthetic lanes	consolidate: no (no differential proof)
+pc_ostinato_development	profile	distinct function	direct-edit profile (attack motion); generator					keep
+pc_phrase_boundary_fills	profile	distinct function	direct-edit profile; generator					keep
+pc_tom_fill	profile	distinct function	direct-edit profile; generator					keep
+pell_rhythm	profile	distinct function	direct-edit profile; generator					keep
+phasing_process	other	distinct function	generator					keep
+phrase_antecedent_expansion	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+phrase_compound_period	other	distinct function	generator				untested claim	keep
+phrase_contrasting_period	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
+phrase_elision	profile	distinct function	direct-edit profile (attack motion); generator					keep
+phrase_rounded	profile	distinct, claim corrected (F05)	direct-edit profile (attack motion); generator				untested claim	keep
+phrase_sentence	profile	distinct function	direct-edit profile (attack motion); generator					keep
+phrase_sequence_to_cadence	profile	distinct function	direct-edit profile (attack motion); generator					keep
+phrase_truncation	profile	distinct function	direct-edit profile (attack motion); generator					keep
+pink_noise_melody	profile	distinct function	direct-edit profile; generator					keep
+poisson_onsets	profile	distinct, claim corrected (F05)	direct-edit profile; generator					keep
+polyrhythm_layers	profile	distinct function	direct-edit profile; generator					keep
+prime_degrees	profile	distinct function	direct-edit profile; generator					keep
+question_answer	other	shared code, distinct parameters	generator	antecedent_consequent, call_response				keep
+ra_coupled_cells	profile	distinct function	direct-edit profile; generator				untested claim	keep
+ra_cyclic_waves	profile	distinct function	direct-edit profile; generator					keep
+ra_excitable_ring	profile	distinct function	direct-edit profile; generator					keep
+ra_gray_scott_rhythm	profile	distinct function	direct-edit profile; generator				untested claim	keep
+ra_reversible_palindrome	profile	distinct function	direct-edit profile; generator					keep
+random_walk_melody	profile	distinct function	direct-edit profile; generator					keep
+recaman_melody	profile	distinct function	direct-edit profile; generator					keep
+rg_additive_grouping	profile	defect fixed (F05)	direct-edit profile; generator				untested claim	keep
+rg_alternating_density	profile	distinct function	direct-edit profile; generator					keep
+rg_complementary	profile	distinct function	direct-edit profile; generator					keep
+rg_cross_rhythm	profile	distinct function	direct-edit profile; generator				untested claim	keep
+rg_hemiola	profile	distinct function	direct-edit profile; generator					keep
+rg_hocket	profile	distinct function	direct-edit profile (attack motion); generator					keep
+rg_metric_displacement	profile	defect fixed (F05)	direct-edit profile (attack motion); generator			ornamented_phrase, gv_ghost_variation, bi_chromatic_walk, bi_call_response, at_stride, at_sparse_comping_response	profile changes nothing on the four synthetic lanes; untested claim	consolidate: no (no differential proof)
+riser_build	profile	distinct function	direct-edit profile; generator					keep
+rossler_melody	profile	shared code, distinct parameters	direct-edit profile; generator	henon_melody, lorenz_melody				keep
+rudin_shapiro_accents	profile	distinct function	direct-edit profile; generator					keep
+sa_beat_accents	profile	distinct function	direct-edit profile; generator					keep
+sa_inharmonic_partials	other	distinct function	generator					keep
+sa_interference_rhythm	profile	distinct function	direct-edit profile; generator					keep
+sa_modal_contour	profile	distinct function	direct-edit profile; generator					keep
+sa_partial_ranking	other	distinct function	generator					keep
+search_bidirectional_phrase	other	distinct function	generator					keep
+search_cadence_target	other	distinct function	generator					keep
+search_dp_smooth	other	distinct, claim corrected (F05)	generator				untested claim	keep
+search_exact_endpoint	other	distinct function	generator					keep
+search_forward_check	other	distinct function	generator					keep
+search_interval_budget	selector	distinct function	filter (policy selector); generator					keep
+search_rhythm_conditioned	other	distinct function	generator					keep
+shepard_ascent	profile	distinct function	direct-edit profile; generator					keep
+sp_constrained_first_order	other	distinct function	generator					keep
+sp_correlated_walk	other	distinct function	generator					keep
+sp_duration_conditioned	other	distinct function	generator					keep
+sp_renewal_rhythm	other	distinct function	generator					keep
+sp_weighted_grammar	other	defect fixed (F05)	generator				untested claim	keep
+stern_diatomic_melody	profile	distinct function	direct-edit profile; generator					keep
+tent_map_rhythm	profile	defect fixed (F05)	direct-edit profile; generator					keep
+thue_morse_rhythm	profile	distinct function	direct-edit profile; generator					keep
+tintinnabuli	other	defect fixed (F05)	generator					keep
+tm_common_tone_modulation	other	distinct function	generator					keep
+tm_direct_modulation	other	distinct function	generator					keep
+tm_pivot_modulation	other	distinct function	generator					keep
+tm_return_to_tonic	other	distinct function	generator					keep
+tm_sequential_modulation	other	distinct function	generator					keep
+tm_tonicization	other	distinct function	generator					keep
+tr_dropout	action	distinct function	direct edit (policy action); generator					keep
+tr_drum_fill	profile	distinct function	direct-edit profile; generator					keep
+tr_energy_ramp	profile	distinct function	direct-edit profile; generator					keep
+tr_motif_pickup	other	distinct function	generator				untested claim	keep
+tr_pivot_bridge	other	distinct function	generator				untested claim	keep
+tr_register_sweep	other	distinct function	generator					keep
+tr_rhythmic_thinning	profile	distinct function	direct-edit profile (attack motion); generator					keep
+tresillo_bass	profile	distinct function	direct-edit profile; generator					keep
+tribonacci_degrees	profile	distinct function	direct-edit profile; generator					keep
+twelve_tone_retrograde_inversion	other	distinct function	generator					keep
+twelve_tone_row	other	distinct function	generator					keep
+van_der_corput_melody	profile	distinct function	direct-edit profile; generator					keep
+vl_assignment_motion	selector	distinct function	filter (policy selector); generator		vl_shortest_path@0.281, pad_voice_led@0.307			consolidate: no (no differential proof)
+vl_common_tone	selector	distinct function	filter (policy selector); generator					keep
+vl_contrary_outer	selector	distinct function	filter (policy selector); generator		vl_spacing_targets@0.689		untested claim	consolidate: no (no differential proof)
+vl_register_aware	selector	distinct function	filter (policy selector); generator		pad_voice_led@0.708			consolidate: no (no differential proof)
+vl_shortest_path	other	distinct, claim corrected (F05)	generator		vl_assignment_motion@0.281, pad_voice_led@0.375		untested claim	consolidate: no (no differential proof)
+vl_spacing_targets	selector	distinct function	filter (policy selector); generator		vl_contrary_outer@0.689			consolidate: no (no differential proof)
+xenakis_sieve	other	defect fixed (F05)	generator					keep
+zipf_melody	profile	distinct function	direct-edit profile; generator					keep

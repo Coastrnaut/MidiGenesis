@@ -187,3 +187,15 @@ target_link_libraries(lane_id_fields_check PRIVATE mg_mcp)
 mg_apply_flags(lane_id_fields_check)
 add_test(NAME mcp.lane_id_fields COMMAND mg_core_tests lane_id_fields_check)
 set_tests_properties(mcp.lane_id_fields PROPERTIES PASS_REGULAR_EXPRESSION "lane_id_fields_check: OK" TIMEOUT 300)
+
+# MG-3634 (F25): CLI and MCP parity of the MG Chart commands (map coverage, equal outcomes, refusals, size caps, client
+# path refusal, budget cancellation). tests/mcp/chart_cli_parity.cmake runs the CLI, chart_cli_parity_check the tools.
+mg_test_program(mg_core_tests chart_cli_parity_check mcp/chart_cli_parity_check.cpp)
+target_link_libraries(chart_cli_parity_check PRIVATE mg_mcp)
+mg_apply_flags(chart_cli_parity_check)
+add_test(NAME mcp.chart_cli_parity
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DRUNNER=$<TARGET_FILE:mg_core_tests>"
+            "-DROOT=${PROJECT_SOURCE_DIR}" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_cli_parity" "-DPYTHON=${MG_EXPERIMENT_PYTHON}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_cli_parity.cmake")
+set_tests_properties(mcp.chart_cli_parity PROPERTIES PASS_REGULAR_EXPRESSION "chart_cli_parity_check: OK" TIMEOUT 600)

@@ -355,6 +355,39 @@ add_test(NAME core.chart_check COMMAND mg_core_tests chart_check_check core "${M
 set_tests_properties(core.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check core: OK" TIMEOUT 300)
 add_test(NAME mcp.chart_check COMMAND mg_core_tests chart_check_check mcp "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(mcp.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check mcp: OK" TIMEOUT 300)
+# MG-3620 step 1: reader diagnostics, fire and no-fire fixtures and the MIDI golden of every chart fixture.
+mg_test_program(mg_core_tests chart_diagnose_check mgl/chart_diagnose_check.cpp)
+target_link_libraries(chart_diagnose_check PRIVATE mg_core)
+mg_apply_flags(chart_diagnose_check)
+add_test(NAME core.chart_diagnose COMMAND mg_core_tests chart_diagnose_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.chart_diagnose PROPERTIES PASS_REGULAR_EXPRESSION "chart_diagnose_check: OK" TIMEOUT 300)
+# MG-3620 step 2: CHART 3 (owner decision 126), one case per answer with its version-1 twin; lane-27 FX round trip.
+mg_test_program(mg_core_tests chart_format3_check mgl/chart_format3_check.cpp)
+target_link_libraries(chart_format3_check PRIVATE mg_core)
+mg_apply_flags(chart_format3_check)
+add_test(NAME core.chart_format3 COMMAND mg_core_tests chart_format3_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.chart_format3 PROPERTIES PASS_REGULAR_EXPRESSION "chart_format3_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_lossless_check mgl/chart_lossless_check.cpp)
+target_link_libraries(chart_lossless_check PRIVATE mg_core)
+mg_apply_flags(chart_lossless_check)
+add_test(NAME core.chart_lossless COMMAND mg_core_tests chart_lossless_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.chart_lossless PROPERTIES PASS_REGULAR_EXPRESSION "chart_lossless_check: OK" TIMEOUT 300)
+# MG-3621 (F14): differential harness. The native leg (diff_native_check, in process), the CLI (`studio chart check`,
+# `midi-export`) and stdio (MCP chart.check, modern and legacy clients) on seeded byte mutations of the two archival
+# fixtures, plus the queue store, memory, manifest and ceiling fault cases. A mismatch is minimized and saved with its
+# seed and pin under the test's out folder; committed records under tests/fixtures/differential are replayed.
+mg_test_program(mg_core_tests diff_native_check mgl/diff_native_check.cpp)
+target_link_libraries(diff_native_check PRIVATE mg_core)
+mg_apply_flags(diff_native_check)
+if(MG_EXPERIMENT_PYTHON AND WIN32 AND TARGET midigenesis_mcp AND TARGET midigenesis_studio_core)
+    add_test(NAME core.differential_harness
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/differential_test.py"
+                --native "$<TARGET_FILE:mg_core_tests>" --cli "$<TARGET_FILE:midigenesis_studio_core>"
+                --export "$<TARGET_FILE:midigenesis>" --mcp "$<TARGET_FILE:midigenesis_mcp>"
+                --fixtures "${MG_FIXTURE_DIR}" --out "${CMAKE_CURRENT_BINARY_DIR}/differential" --seed 3621)
+    set_tests_properties(core.differential_harness PROPERTIES PASS_REGULAR_EXPRESSION "differential_test: OK" TIMEOUT 900
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+endif()
 
 # MG-3596 (design v2 F3 with F2): chart_patch and the two-attempt repair loop over captured replies (no provider).
 # MG-3599 (design v2 F4): declared chords in dialect version 2. reader: version-2 fixture copies keep notes and the
@@ -380,6 +413,10 @@ add_test(NAME mcp.chart_patch COMMAND mg_core_tests chart_patch_check mcp)
 set_tests_properties(mcp.chart_patch PROPERTIES PASS_REGULAR_EXPRESSION "chart_patch_check mcp: OK" TIMEOUT 300)
 add_test(NAME cli.studio.chart_patch COMMAND mg_core_tests chart_patch_check cli)
 set_tests_properties(cli.studio.chart_patch PROPERTIES PASS_REGULAR_EXPRESSION "chart_patch_check cli: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_writer_check mgl/chart_writer_check.cpp)
+target_link_libraries(chart_writer_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(chart_writer_check)
+add_test(NAME mcp.chart_write COMMAND mg_core_tests chart_writer_check "${MG_FIXTURE_DIR}/chart")
 mg_test_program(mg_core_tests chart_analysis_check mgl/chart_analysis_check.cpp)
 target_link_libraries(chart_analysis_check PRIVATE mg_studio_cli mg_mcp mg_core)
 mg_apply_flags(chart_analysis_check)
@@ -404,3 +441,20 @@ add_test(NAME mcp.chart_from_score COMMAND mg_core_tests chart_refresh_check mcp
 set_tests_properties(mcp.chart_from_score PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check mcp: OK" TIMEOUT 300)
 add_test(NAME cli.studio.chart_from_score COMMAND mg_core_tests chart_refresh_check cli "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(cli.studio.chart_from_score PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check cli: OK" TIMEOUT 300)
+
+# MG-3607 (owner decision 108, rule 8C): the chart identity check. core: synthetic MIDI written in the test, acceptance
+# (a)-(e), overlaps, controls, conductor, unknown and determinism; mcp: chart.identity_check equals the core object on the
+# committed chart fixtures. Reads only; no provider, no network.
+mg_test_program(mg_core_tests chart_identity_check mgl/chart_identity_check.cpp)
+target_link_libraries(chart_identity_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(chart_identity_check)
+add_test(NAME core.chart_identity COMMAND mg_core_tests chart_identity_check core)
+set_tests_properties(core.chart_identity PROPERTIES PASS_REGULAR_EXPRESSION "chart_identity_check core: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_identity COMMAND mg_core_tests chart_identity_check mcp "${MG_FIXTURE_DIR}/chart/identity")
+set_tests_properties(mcp.chart_identity PROPERTIES PASS_REGULAR_EXPRESSION "chart_identity_check mcp: OK" TIMEOUT 300)
+# MG-3619 (F12): protected source identity of chart_writer requests.
+mg_test_program(mg_core_tests chart_protection_check mgl/chart_protection_check.cpp)
+target_link_libraries(chart_protection_check PRIVATE mg_core)
+mg_apply_flags(chart_protection_check)
+add_test(NAME core.chart_protection COMMAND mg_core_tests chart_protection_check)
+set_tests_properties(core.chart_protection PROPERTIES PASS_REGULAR_EXPRESSION "chart_protection_check: OK" TIMEOUT 300)

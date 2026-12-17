@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 97,
+  "registry_tools": 103,
   "roles": 20,
   "song_tools": 11,
-  "tools": 108
+  "tools": 114
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -738,7 +738,7 @@
    "name": "chart.analyze",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "18a0483b8d38649b15c53a2937b4f9ee6f1a18423623751483e849751a60af09",
+   "schema_sha256": "e5a60b43281f9244acd399a587f49d75ea471ff8c75f13d08369208dfd9324be",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -767,6 +767,54 @@
    "schema_sha256": "d81e3665179c0c1e029240c97801556719d8671d78fa843523348e345655215f",
    "source": "registry",
    "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "477b2011684b4664633961c33748bad48634ab70d1282a08f271d5e0dc414cff",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.export_midi",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "c2e82aca2960f91c8250169b183ce53f6b699f3d1d453e22af216d3e4f39831b",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "c9c7f967ac26aab2a8887f26f616907e9da2f0e17969d18f30c06171f3123194",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.extract",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "cbafeb8425c0e569e60b58e5f0d676c1fabd928e3f730e80f5125860ddcef6ee",
+   "source": "registry",
+   "strict": false,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },
@@ -826,6 +874,54 @@
    "bounded": true,
    "bounds": "schema",
    "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "35d4e646cbb825f66f4d17d677c016e84d3c5a856697b936a155eb658104beda",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.identity_check",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "c506a0f3a48d4067b412353631da7c52a2391773a739087ac2f1062ce9112f44",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "ba862fcf8b01c23f3ad0207ef6cd1730aebd5ff5e768948f41f6a1f0143bf2aa",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.morph",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e87c13f41b807150966cc69a3111755305dff1fb48f5c84b440dd7b10ffe709f",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 12,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
     "candidate.write",
     "score.read"
    ],
@@ -871,6 +967,30 @@
    "strict": true,
    "unbounded_numbers": 0,
    "unbounded_strings": 1
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "3fe619303b1afa15ecea718f7f2cee1c642f39330efdcee97ad2eab7f380bb89",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.write",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "a64abba6306522bdcd367d31aea94f5b38fc0143d23c54dc3343c2429aa46644",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 10,
+   "unbounded_strings": 0
   },
   {
    "bounded": true,
@@ -989,7 +1109,7 @@
    "roles": [
     "genre_specialist"
    ],
-   "schema_sha256": "be7e72fe7644a0586ae007471f86ab3e587307476940bfe6ac0ec8a526c15572",
+   "schema_sha256": "2fde0f522d2e82f19ef8f35b6a7cd1145c993c887599b16415cca6b08942e364",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1556,7 +1676,7 @@
    "roles": [
     "genre_specialist"
    ],
-   "schema_sha256": "928454e2bbfa5f57e94ea61f578c68bc60c2dfb22f7f3270c6e075418bb0abc0",
+   "schema_sha256": "ca61c3ac7db6ae4f4fa39a3c92373f33c03d14a3bca5a14de8f1397c1b326fae",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -1632,7 +1752,7 @@
    "name": "generator.run",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "f1d9812a3fbc6542fdda375871d7b41fab182d5b03b739a955ea237a2a7b3da2",
+   "schema_sha256": "dd5dca6961488a4114ca0ea18403a707eccfca81a3322cb3bd9a4e2a6675ef4d",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -2005,6 +2125,30 @@
    "schema_sha256": "a08ead58fa84eb6021d3115d61e938789b3305a2d6dd8d2b5722cc4ff04a6394",
    "source": "registry",
    "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "c644bfb4b5d450e7be54538eabdb35d4a3c4ab3730dfb6971ad561dd2bf4a24e",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "memory.check",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "c342a51a1db90fae5e6d37b31777590582c61717f113bc79ddae1d4d210b5ce6",
+   "source": "registry",
+   "strict": false,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },

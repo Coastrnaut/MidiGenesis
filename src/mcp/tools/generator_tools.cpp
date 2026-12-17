@@ -4,6 +4,7 @@
 // transaction (adjust_track engine + regenerate_phrase seed), so locks and the base revision are enforced by the transaction
 // engine and nothing is written to disk. Every run reports provenance (strategy, version, seed, substream, parameters used,
 // method origin, context, fingerprint).
+#include "midigenesis/generators/performance_edit.h"
 #include <algorithm>
 #include <map>
 #include <set>
@@ -20,6 +21,7 @@
 #include "midigenesis/mgl/transaction.h"
 #include "../music_context.h"
 #include "tool_support.h"
+#include "performance_policy_schema.h"
 
 namespace mg::mcp {
 
@@ -76,6 +78,11 @@ Json runOutputSchema() {
     notes["items"] = noteItemSchema();
     s["properties"]["notes"] = std::move(notes);
     s["properties"]["provenance"] = provenanceSchema();
+    // Optional provenance for supplied-note edits. Keep the run family on one output schema.
+    s["properties"]["input_policy"]=performancePolicySchema(true);
+    s["properties"]["original_indices"]=parse(R"({"type":"array","maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096}})");
+    s["properties"]["omissions"]=parse(R"({"type":"array","maxItems":4096,"items":{"type":"object"}})");
+
     // MG-1544: present only when guard_pad_bass repaired the line (1-based bar of each finding, its pitch and code).
     s["properties"]["pad_bass_repairs"] = parse(R"({"type":"array","maxItems":4096,"items":{"type":"object","required":["bar","pitch","reason"],
       "properties":{"bar":{"type":"integer","minimum":1},"pitch":{"type":"integer","minimum":0,"maximum":127},
@@ -129,13 +136,21 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
         for (const auto& p : s.params)
             if (p.name == "chord_snap") given["chord_snap"] = 1.0;  // reported as used
     // MG-1536: shape_notes gives the notes of an existing part; an expression strategy (ex_*) shapes them (velocity,
-    // timing, duration, articulation; pitches, order and count unchanged) instead of drawing its own line. `controls`
+    // timing, duration, articulation). Optional input_policy acts on existing events first. `controls`
     // (opt-in, only with shape_notes) adds the strategy's tempo map, sustain pedal and expression controller.
     const bool shaping = a.contains("shape_notes");
+    const bool corrected = a.contains("input_policy");
+    if (corrected && (!shaping || a.contains("controls")))
+        return fail("mcp.generator.input_policy","Use supplied shape_notes without generated controls","/input_policy");
+    gen::InputEdits edits;
     if (a.contains("controls") && !shaping)
         return fail("mcp.generator.controls_need_notes", "controls shapes given notes; pass shape_notes", "/controls");
-    if (shaping && s.id.rfind("ex_", 0) != 0)
-        return fail("mcp.generator.not_expression_strategy", "shape_notes needs an expression strategy (ex_*); " + s.id + " draws its own line",
+    if (shaping && follow)
+        return fail("mcp.generator.shape_follow", "Supplied pitches cannot follow new chords", "/follow_chords");
+    if (shaping && !s.id.starts_with("ex_") && a.contains("controls"))
+        return fail("mcp.generator.controls_expression_only", "Only expression editors accept controller options", "/controls");
+    if (shaping && !gen::performanceEditor(s.id))
+        return fail("mcp.generator.not_expression_strategy", "shape_notes needs a performance editor; " + s.id + " draws its own line",
                     "/shape_notes");
     std::vector<Note> given_notes;
     if (shaping) {
@@ -155,7 +170,12 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     }
     auto shapeNotes = [&]() -> Result<std::vector<Note>> {
         RandomStream rng(seed);
-        return gen::ex::shapeExpression(s.id, given_notes, bc.input, rng);
+        if (!corrected) return registry().edit(s.id, given_notes, bc.input, rng);
+        edits.rules=a["input_policy"];
+        edits.declaredKey=a.contains("key");
+        edits.percussion=role==TrackRole::Drums || role==TrackRole::Percussion ||
+                         gen::percussionEditor(id);
+        return gen::editPerformance(registry(),s.id,given_notes,bc.input,rng,&edits);
     };
     auto notes = shaping ? shapeNotes()
                  : follow ? gen::runFollowingChords(registry(), id, bc.input, RandomStream(seed))
@@ -212,6 +232,13 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     if (shaping) prov["shaped_notes"] = Json(static_cast<std::int64_t>(given_notes.size()));
     Json r = Json::object();
     r["notes"] = notesJson(notes.value(), bc.input.ctx.timeMap);
+    if (corrected) {
+        Json ids=Json::array();
+        for (const auto& n:notes.value()) ids.push(n.id);
+        r["original_indices"]=ids;
+        r["omissions"]=std::move(edits.omissions);
+        r["input_policy"]=edits.rules;
+    }
     if (!padBassRepairs.empty()) r["pad_bass_repairs"] = Json(std::move(padBassRepairs));  // MG-1544: only when repaired
     if (shaping && a.contains("controls")) {
         JsonArray tempo, controls;
@@ -262,6 +289,18 @@ ToolOutcome describe(const Json& a, ToolContext&) {
     r["description"] = Json(clip(s.description));
     r["method_origin"] = Json(clip(s.provenance));
     r["enabled"] = Json(registry().enabled(s.id));
+    r["accepts_shape_notes"] = Json(gen::performanceEditor(s.id));
+    if (a["metadata_only"].asBool()) {
+        if (const auto* editor = gen::editorFor(s.id)) {
+            r["edit_fields"] = Json(editor->fields);
+            r["edit_effect"] = Json(editor->effect);
+            r["edit_constraint"] = Json(editor->constraint);
+        }
+        if (a.contains("control") || a.contains("chord_response") || a.contains("values") ||
+            a.contains("declares") || a.contains("chord_shift"))
+            return fail("mcp.generator.metadata_only", "Metadata queries cannot request probes", "/metadata_only");
+        return ok(std::move(r));
+    }
     // MG-1543: a sentence when the seed does not matter (declared, or measured on the catalog fixture); absent otherwise.
     if (const std::string note = gen::seedIndependenceNote(registry(), s); !note.empty()) r["seed_note"] = Json(clip(note));
     // MG-1545 (opt-in): what a control really does, and whether the engine follows a change of harmony, measured on
@@ -420,6 +459,7 @@ void registerGeneratorTools(ToolRegistry& r) {
             "origin and every parameter with its range, default and meaning. Read only.",
             [] {
                 Json s = objectSchema({{"strategy", strategyIdSchema()}}, {"strategy"});
+                s["properties"]["metadata_only"] = parse(R"({"type":"boolean","description":"Skip fixture probes and return registry metadata only"})");
                 // MG-1545 (opt-in): control response and chord responsiveness on the catalog fixture.
                 s["properties"]["control"] = parse(R"js({"type":"string","minLength":1,"maxLength":64,"description":
                   "measure what this parameter really does (MG-1545): runs at the default and at each of values"})js");
@@ -434,6 +474,7 @@ void registerGeneratorTools(ToolRegistry& r) {
                 return s;
             }(),
             parse(R"({"type":"object","required":["id","name","version","category","roles","params","description","method_origin","enabled"],"properties":{
+              "accepts_shape_notes":{"type":"boolean"},
               "id":{"type":"string"},"name":{"type":"string"},"version":{"type":"integer","minimum":1},"category":{"type":"string"},
               "roles":{"type":"array","items":{"type":"string"}},"description":{"type":"string","maxLength":512},"method_origin":{"type":"string","maxLength":512},
               "enabled":{"type":"boolean"},"seed_note":{"type":"string","maxLength":512},"control_response":{"type":"object"},
@@ -450,10 +491,11 @@ void registerGeneratorTools(ToolRegistry& r) {
                     parse(R"js({"type":"boolean","description":"run a lead engine in chord-following mode (MG-1539; default false)"})js");
                 // start and duration are ticks, bounded by the piano roll's tick domain 0..2^40 (kMaxTick, MG-408).
                 s["properties"]["shape_notes"] = parse(R"js({"type":"array","minItems":1,"maxItems":4096,"description":
-                  "notes of an existing part for an expression strategy (ex_*) to shape; pitches never change (MG-1536)",
+                  "supplied events for an enabled editor; optional input_policy corrects pitch or filters before shaping. Groove requires two bars",
                   "items":{"type":"object","required":["start","duration","pitch"],"additionalProperties":false,"properties":{
                   "start":{"type":"integer","minimum":0,"maximum":1099511627776},"duration":{"type":"integer","minimum":1,"maximum":1099511627776},
                   "pitch":{"type":"integer","minimum":0,"maximum":127},"velocity":{"type":"integer","minimum":1,"maximum":127}}}})js");
+                s["properties"]["input_policy"] = performancePolicySchema(true);
                 s["properties"]["controls"] = parse(R"js({"type":"object","additionalProperties":false,"description":
                   "with shape_notes: also return the strategy's tempo map, sustain pedal (CC64) and expression (CC11) (MG-1536; default off)",
                   "properties":{"tempo_map":{"type":"boolean"},"pedal":{"type":"boolean"},"expression":{"type":"boolean"}}})js");

@@ -11,6 +11,7 @@
 #include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/chart_parity.h"
+#include "midigenesis/mgl/chart_writer.h"
 #include "studio_core.h"
 #include <chrono>
 #include <cstdio>
@@ -81,7 +82,15 @@ int caseCore(int argc, char** argv) {
             EXPECT_ANALYSIS(section != std::string::npos && kit != std::string::npos);
             auto drums = text.substr(0, text.find('\n', section) + 1) + text.substr(kit, text.find('\n', kit) - kit) + "\nEND OF SONG\n";
             auto sparse = analyzeChart(drums, d, options);
-            EXPECT_ANALYSIS(sparse.ok() && sparse.value()["key_estimate"]["status"].asString() == "unknown");
+            EXPECT_ANALYSIS(sparse.ok() && sparse.value()["key_estimate"]["status"].asString() == "declared");
+            EXPECT_ANALYSIS(sparse.value()["key_estimate"]["tonic_pc"].asInt() == 9);
+            EXPECT_ANALYSIS(sparse.value()["key_estimate"]["scale"].asString() == "mixolydian");
+            auto noKey = drums;
+            const auto keyAt = noKey.find("KEY A B C# D E F# G");
+            EXPECT_ANALYSIS(keyAt != std::string::npos);
+            noKey.erase(keyAt, noKey.find('\n', keyAt) - keyAt);
+            auto undeclared = analyzeChart(noKey, d, options);
+            EXPECT_ANALYSIS(undeclared.ok() && undeclared.value()["key_estimate"]["status"].asString() == "unknown");
             EXPECT_ANALYSIS(sparse.value()["metrics"]["melody.stepwise_ratio"].asString() == "unknown");
             EXPECT_ANALYSIS(sparse.value()["metrics"]["harmony.scale_alignment"].asString() == "unknown");
             const auto bass = text.find("4 bassPick", section);
@@ -116,6 +125,21 @@ int caseCore(int argc, char** argv) {
         mcp::ToolContext ctx;
         auto response = registry.call("chart.analyze", args, ctx);
         EXPECT_ANALYSIS(response && !response->isError && response->structured.dump() == j.dump());
+        if (d == Dialect::Funk) {
+            auto selected = args;
+            selected["lead_lane"] = "EP";
+            auto ep = analyzeChart(text, d, selected);
+            EXPECT_ANALYSIS(ep.ok() && ep.value()["leads"].size() == 1);
+            EXPECT_ANALYSIS(ep.value()["leads"].asArray()[0]["lane"].asString() == "EP");
+            EXPECT_ANALYSIS(ep.value()["metrics"]["melody.motif_recurrence"].isNumber());
+            EXPECT_ANALYSIS(ep.value()["metrics"]["rhythm.syncopation"].dump() == j["metrics"]["rhythm.syncopation"].dump());
+            auto call = registry.call("chart.analyze", selected, ctx);
+            EXPECT_ANALYSIS(call && !call->isError && call->structured.dump() == ep.value().dump());
+            for (const char* lane : {"KICK", "VIBES", "absent", ""}) {
+                selected["lead_lane"] = lane;
+                EXPECT_ANALYSIS(!analyzeChart(text, d, selected).ok());
+            }
+        }
         Json ref = JsonObject{{"id", name}, {"dialect", dialectName(d)}, {"source", text}, {"provenance", "unknown"}};
         args["references"] = JsonArray{ref};
         EXPECT_ANALYSIS(!analyzeChart(text, d, args).ok());
@@ -163,6 +187,27 @@ int caseCli(const fs::path& fixtures) {
         if (r.code != 0) std::printf("chart_analysis_check: cli gave %d %s\n", r.code, r.env.dump().substr(0, 600).c_str());
         EXPECT_ANALYSIS(r.code == 0 && r.env["ok"].asBool() && r.env["result"].dump() == core);
         EXPECT_ANALYSIS(r.env["result"]["likeness"]["maximum_reference_overlap"].asString() == "unknown");
+        if (d == Dialect::Funk) {
+            auto piano = base;
+            piano.insert(piano.end() - 1, {"--lead-lane", "EP"});
+            auto report = runStudio(piano);
+            EXPECT_ANALYSIS(report.code == 0 && report.env["result"]["leads"].size() == 1);
+            EXPECT_ANALYSIS(report.env["result"]["leads"].asArray()[0]["lane"].asString() == "EP");
+            const Json query = JsonObject{{"dialect","funk"},{"source",text},{"lane","KICK"},{"section",1}};
+            const auto take = extractChart(query);
+            EXPECT_ANALYSIS(take);
+            auto named = take.value()["request"];
+            named["source"] = text;
+            const auto proposal = writeChart(named);
+            EXPECT_ANALYSIS(proposal);
+            const auto candidate = dir / "review.mgchart";
+            spit(candidate, proposal.value()["source"].asString());
+            piano[3] = candidate.generic_string();
+            const auto reviewed = runStudio(piano);
+            EXPECT_ANALYSIS(reviewed.code == 0 && reviewed.env["result"]["metrics"].dump() == report.env["result"]["metrics"].dump());
+            const auto checked = runStudio({"studio", "chart", "check", candidate.generic_string(), "--dialect", "funk", "--json"});
+            EXPECT_ANALYSIS(checked.code == 0 && checked.env["result"]["accepted"].asBool());
+        }
         // the references file: one approved reference (the chart itself) gives the core object with that reference
         Json ref = JsonObject{{"id", name}, {"dialect", dialectName(d)}, {"source", text}, {"provenance", "approved:project test fixture"}};
         const fs::path refs = dir / (name + ".refs.json");
@@ -252,7 +297,7 @@ std::map<std::string, Totals> analyseCorpus(const std::vector<ManifestRow>& rows
             T.selfOverlapOne += o.isNumber() && o.asDouble() == 1.0;
         }
         table << row.id << '\t' << row.dialect << "\tpresent\tanalysed\t\t" << j["diagnostics"].asInt() << '\t' << j["leads"].size() << '\t' << silent << '\t'
-              << (keyed ? "estimated" : "unknown") << '\t' << j["composite"]["coverage"].asDouble() << '\t'
+              << j["key_estimate"]["status"].asString() << '\t' << j["composite"]["coverage"].asDouble() << '\t'
               << (composite ? std::to_string(j["composite"]["value"].asDouble()) : std::string("unknown")) << '\t' << unknown << '\t'
               << j["sections"].size() << '\t' << j["patterns"].size() << '\t' << (repeat ? "yes" : "no") << '\t' << overlap << '\t' << ms << '\n';
     }

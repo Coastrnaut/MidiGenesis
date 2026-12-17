@@ -288,6 +288,7 @@ ToolRegistry builtinRegistry() {
     registerArrangementTools(r);
     registerEvaluationTools(r);
     registerCritiqueCheckTools(r);  // MG-747
+    registerMemoryTools(r);  // MG-3609
     registerEvolutionTools(r);
     registerEditTools(r);
     registerExportTools(r);

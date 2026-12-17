@@ -1,0 +1,5 @@
+{
+ "schema": "midigenesis.catalog-verification-exceptions",
+ "note": "MG-3616 (F09). Each row is a known defect from the F05 source review (MG-3612) with its reproducer. kind throws: run and must still throw; output: run and must still violate the output contract; skipped: undefined behaviour, never run; source-only: no edge context runs it. Removing a row needs the fix that makes the case pass.",
+ "exceptions": []
+}

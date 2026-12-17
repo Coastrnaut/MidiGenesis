@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "experiment_monitor_panel.h"
 #include "mainwindow.h"
 #include "online_offer_store.h"
 #include "studio_shell.h"
@@ -30,6 +31,20 @@ int main(int argc, char** argv) {
     // proving the main window was shown through the native platform plugin, exit 0 (1 when no visible window).
     const bool smokeWindow = QApplication::arguments().contains("--smoke-window");
     const bool smokeTest = offerPending || smokeWindow || QApplication::arguments().contains("--smoke-test");
+    // MG-3635 (F26): --monitor <experiment folder> opens the experiment monitor workspace on its own: run queue, title
+    // details, revision tree, protected diffs, score explanations, evidence and the two safe controls (cancel, roll
+    // back). It reads the folder on worker threads every 5 s and opens no song.
+    if (const auto m = QApplication::arguments().indexOf("--monitor"); m >= 0 && m + 1 < QApplication::arguments().size()) {
+        auto source = std::make_shared<mg::monitor::FolderMonitorSource>(QApplication::arguments().at(m + 1).toStdWString());
+        mg::gui::ExperimentMonitorPanel monitor(source);
+        monitor.setWindowTitle(QStringLiteral("MidiGenesis experiment monitor"));
+        monitor.resize(1100, 750);
+        monitor.show();
+        monitor.refresh();
+        monitor.setAutoRefresh(5000);
+        if (smokeTest) QTimer::singleShot(200, &app, &QApplication::quit);
+        return app.exec();
+    }
     mg::gui::MainWindow::Options opt;
     // MG-327 migration flag: --workspace <folder> opens (or creates) a song workspace instead of the legacy document.
     const QStringList args = QApplication::arguments();

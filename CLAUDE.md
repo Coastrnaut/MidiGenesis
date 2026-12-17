@@ -3,12 +3,12 @@
 Working rule (owner decision 97, 2026-12-14: "yes approve all as recommended", via the PM; confirmed in the lead
 session, "Yes, apply both"): The working tree describes the current product. The ledger owns open work, dependencies and
 acceptance. Preserve every open, blocked and parked item. Use an existing MG id where it fits. New capabilities and changed
-public contracts need an MG id. Use a short Spec Kit spec for substantial or risky behavior changes. Routine fixes,
-refactors and documentation need a focused diff and relevant checks, without eight mandatory skills, a new id or a separate
-gate. Group related changes behind one product gate. Update readers with every move. Keep at most 40 tracked docs files
+public contracts need an MG id. Every feature with an MG id gets a spec folder through the full Spec Kit workflow
+(owner 2026-12-17, lead session: "in the future, all features need spec files"). Routine fixes, refactors and documentation
+without an MG id need a focused diff and relevant checks, without the skills, a new id or a separate gate. Group related changes behind one product gate. Update readers with every move. Keep at most 40 tracked docs files
 including paper and contracts. History lives in Git. Historical freezes govern reproduction at the cited revision only. No
 tags, bundles, history rewrites or force pushes.
-Constitution: `.specify/memory/constitution.md` (3.0.0). Phase 2 of the slim-down (the approved STEER.md proposal on
+Constitution: `.specify/memory/constitution.md` (3.1.0). Phase 2 of the slim-down (the approved STEER.md proposal on
 steer/codex, waves 0-4) carries this out; until a wave removes a check, CI may still run it.
 Execution ledger: `.autonomy/ledger.json` (validate with `mg_ledger validate`; mg_ledger is built by the Release build or
 `cmake --build --preset windows-msvc-release --target mg_ledger`). The generated ledger views (`mg_ledger evidence`,
@@ -77,7 +77,11 @@ Engineering plans, round folders, release, security, research register and repor
   `--bare`; refuse to start when any API-key variable is set, and log the auth mode; never read, copy or log Claude Code's
   stored credentials or other secrets. A usage guard pauses at the configured 5-hour limit and stops at 79% of the week.
   Each call records the CLI version and flags. The person consents before the first call and sees the outbound content
-  and usage before each send. There is no silent fallback or switch to the API or another provider, and the API and
+  and usage before each send. Owner amendment 2026-12-17 (decision 201, "Approve the plan once"; confirmed in the lead
+  session, "Yes, add it"): for a factory batch the person may instead approve the exact recorded plan once (every cell's
+  brief and prompt hash, the arm, N and the caps); the approval is recorded, any send whose bytes differ from an approved
+  cell is refused, each song records its outbound content and usage, and the usage guard, consent before the first call,
+  no silent fallback or switch and no automatic resend still hold. There is no silent fallback or switch to the API or another provider, and the API and
   offline paths are unchanged. In experiments, CLI cells stay a separate arm.
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
 - Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
@@ -384,10 +388,14 @@ Qt-free core proof: `cmake --preset windows-msvc-core` + `windows-msvc-core-debu
 Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). Skills:
 `/speckit-specify`, `-clarify`, `-plan`, `-checklist`, `-tasks`, `-analyze`, `-implement`,
 `-converge`. One `specs/NNN-mg-XXX-slug/` directory per feature.
-**When to use Spec Kit (owner decision 97)**: substantial or risky behavior changes get a short spec through the Spec
-Kit skills (bind the MG id with `mg_ledger bind`, then the skills that the change needs, through the Skill tool; never
-scripts that write spec artifacts directly). Routine fixes, refactors and documentation need a focused diff and relevant
-checks only.
+**When to use Spec Kit (owner 2026-12-17, lead session: "in the future, all features need spec files, remember this";
+this narrows decision 97)**: every feature with an MG id gets its `specs/NNN-mg-XXX-slug/` folder through the full Spec
+Kit workflow before merge (bind the MG id with `mg_ledger bind`, then specify, clarify, plan, checklist with every item
+reviewed, tasks, analyze, implement and converge, through the Skill tool; never scripts that write spec artifacts
+directly). A feature built as a focused diff without spec files is not accepted, and mg_ledger is not bypassed for missing
+specs. Routine fixes, refactors and documentation that carry no MG id need a focused diff and relevant checks only.
+Lesson 2026-12-17: 16 gated F-programme features had no or partial spec folders and could not be recorded; the specs were
+written afterwards.
 Owner amendment 2026-12-09 (steer.md 11.10 Q5/Q6, owner: "Align to 11.10 (Recommended)"): the canonical `specs/NNN-…`
 folders stay the home of specs. The manual holds a read-only shadow projection of them. Any change to Spec
 Kit output (for example writing needs pages or temporary spec folders) needs a pilot and a separate owner amendment, and
@@ -457,6 +465,12 @@ class names in a spec are.
   works an unblocked item (a ruling, a check, a merge request, a draft) instead of ending a turn only to wait, and the
   agent count is paced by the token-budget rule toward about 100% of each window, not held at one. Questions go to the
   PM at once; everything else is decided on best judgement and recorded.
+- Don't prompt the owner for simple requests (owner 2026-12-16, research session: "yea automtically do this kind
+  of stuff from now on, dont prompt me for simple reuqests, remember this and commit it to claude"). Routine, reversible
+  research work proceeds without asking: reading and reviewing Codex or steer-dialogue answers the PM copies to files
+  outside steer, replying to peers, reviews, rulings, records and agent batches. Research still never opens steer.md or
+  STEER.md itself, and still asks the owner for spend, holdout access, frozen-record rewrites, publication and other
+  real blockers.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest

@@ -12,6 +12,20 @@
       "reason": "MG-1220/MG-1221/MG-1224 CLI backend drivers (backend-fields cases, lane-switch announce and guard cases, runbook check and self-test). Each collects its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any failed; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "f-programme-drivers",
+      "programs": [
+        "chart_cli_parity.cmake",
+        "audibility.cmake",
+        "memory_cli.cmake",
+        "lifecycle_cli.cmake",
+        "mg_oracle_rp218_fixtures.exe",
+        "reapertemplateconfig.cmake",
+        "reaperscriptloops.cmake",
+        "differential_test.py"
+      ],
+      "reason": "F-programme drivers (MG-3634 chart CLI parity, MG-3608 audibility and REAPER template config, MG-3609 memory, MG-3629..3633 lifecycle, RP-218 fixtures, MG-3621 differential harness). Each ends with message(FATAL_ERROR), a non-zero return or a raised exception when any case fails; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "proof-d-record-driver",
       "programs": [
         "proof_d_record.cmake"

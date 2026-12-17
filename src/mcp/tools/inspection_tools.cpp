@@ -2,6 +2,7 @@
 // Score views read an open session project or one of its candidates and never change the session; catalog views read the
 // built-in generator and metric registries. Every list is paged (offset/limit/total/next_offset, -1 at the end), page sizes are
 // bounded by the input schemas, free text is cut to 512 bytes and every result is held to 256 KiB.
+#include "midigenesis/generators/performance_edit.h"
 #include <algorithm>
 #include <cctype>
 #include <limits>
@@ -381,6 +382,7 @@ ToolOutcome engines(const Json& a, ToolContext&) {
     const std::string role = a["role"].asString("");
     std::vector<const gen::StrategyInfo*> sel;
     for (const auto& s : list) {
+        if (a.contains("accepts_shape_notes") && gen::performanceEditor(s.id) != a["accepts_shape_notes"].asBool()) continue;
         if (!cat.empty() && s.category != cat) continue;
         if (!role.empty() && std::none_of(s.roles.begin(), s.roles.end(), [&](TrackRole r) { return roleName(r) == role; })) continue;
         if (!q.empty() && lower(s.id + "\n" + s.name + "\n" + s.category + "\n" + s.description).find(q) == std::string::npos) continue;
@@ -400,6 +402,7 @@ ToolOutcome engines(const Json& a, ToolContext&) {
         for (auto r : s.roles) roles.emplace_back(roleName(r));
         for (const auto& pp : s.params) params.emplace_back(pp.name);
         e["roles"] = Json(std::move(roles));
+        if (a.contains("accepts_shape_notes")) e["accepts_shape_notes"] = Json(gen::performanceEditor(s.id));
         e["params"] = Json(std::move(params));
         e["description"] = Json(clip(s.description));
         items.push_back(std::move(e));
@@ -563,7 +566,8 @@ void registerInspectionTools(ToolRegistry& r) {
     addTool(r, "engines.search", "Search generator engines",
             "Searches the registered generator strategies (engines) by case-insensitive text over id, name, category and "
             "description, by category and by track role, in registry order; paged. Read only.",
-            objectSchema({{"query", stringSchema(1, 64, "text to look for")}, {"category", stringSchema(1, 64, "strategy category, e.g. melody, bass")},
+            objectSchema({{"accepts_shape_notes", parse(R"({"type":"boolean","description":"Select existing-part compatibility"})")},
+                          {"query", stringSchema(1, 64, "text to look for")}, {"category", stringSchema(1, 64, "strategy category, e.g. melody, bass")},
                           {"role", enumSchema(roleNames(), "track role the strategy serves")}, {"offset", offset},
                           {"limit", limitSchema(kListMax, kListDefault)}},
                          {}),

@@ -41,6 +41,7 @@ jobs:
     timeout-minutes: 150  # a cold build (new branch, empty cache) takes 83-86 min
     outputs:
       tree: ${{ steps.pack.outputs.tree }}
+      python: ${{ steps.python.outputs.version }}
     env:
       QT_QPA_PLATFORM: offscreen
       MIDIGENESIS_SCCACHE: 'ON'
@@ -137,6 +138,18 @@ jobs:
           fi
           test -f build/linux-gcc/build-Release.ninja
           grep -q "MidiGenesis: compiler cache active" "$RUNNER_TEMP/configure.log" || { echo "::error::sccache is not the compiler launcher"; exit 1; }
+      # The build tree records the interpreter path (_Python3_EXECUTABLE, /opt/hostedtoolcache/Python/<x.y.z>/x64). The
+      # shards run on other runners whose images may carry a newer patch release (12-16: build 3.15.2, shards 6 and 8
+      # 3.15.3, so every Python-driven test there failed with "no such file or directory"). The shards install this
+      # exact version, which lands at the same path.
+      - name: Record the build tree's Python version
+        id: python
+        run: |
+          # FindPython keeps the interpreter in the internal cache entry _Python3_EXECUTABLE (Python3_EXECUTABLE is a
+          # cache entry only when set on the command line).
+          exe=$(sed -n 's/^_\{0,1\}Python3_EXECUTABLE:[A-Z]*=//p' build/linux-gcc/CMakeCache.txt | head -n 1)
+          test -x "$exe" || { echo "::error::Python3_EXECUTABLE '$exe' from the build tree is not executable"; exit 1; }
+          echo "version=$("$exe" -c 'import platform; print(platform.python_version())')" | tee -a "$GITHUB_OUTPUT"
       # `-k 0` (Ninja): keep compiling after a failed object so one run lists every Linux compile error; the step
       # still fails if any object fails. -j at the runner's core count (4 on ubuntu-latest).
       - name: Build Release
@@ -280,6 +293,11 @@ jobs:
           arch: linux_gcc_64
           modules: qtmultimedia
           cache: true
+      # The exact Python the build tree recorded (see "Record the build tree's Python version"), at the same path.
+      - name: Python of the build tree
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ needs.build-release.outputs.python }}
       - name: Download the Release build tree
         uses: actions/download-artifact@v4
         with:

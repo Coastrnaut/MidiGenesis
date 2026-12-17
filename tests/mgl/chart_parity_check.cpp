@@ -70,6 +70,7 @@ MG_TEST_MAIN_ARGS(chart_parity_check, int argc, char** argv) {
     // SC-001: a fixture rebuild decodes to 27 tracks (conductor + 26 lanes) and equals itself re-decoded
     ExpandOptions writtenBy;  // a planted writer: the rebuild takes it from the delivered file's credit line
     writtenBy.model = "planted-model-7";
+    writtenBy.legacyKeylessSmf = true;
     auto ind = compileChart(slurp(dir / "industrial-035.mgchart"), Dialect::Industrial, writtenBy);
     CP_CHECK(ind.ok());
     const auto canon = cn::decodeCanonical(ind.value().smf);

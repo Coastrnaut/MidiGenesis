@@ -183,7 +183,7 @@ void TestMcpGenerators::shapeNotesWithControls() {
     QVERIFY2(!plain.isError, plain.text.c_str());
     QVERIFY(!plain.structured.contains("tempo_map") && !plain.structured.contains("control_changes"));
 
-    auto other = f.call("generator.run", args({{"strategy", Json("contour_arch")}, {"seed", Json(static_cast<std::int64_t>(4))},
+    auto other = f.call("generator.run", args({{"strategy", Json("cnf_fugal_exposition")}, {"seed", Json(static_cast<std::int64_t>(4))},
                                                {"shape_notes", Json(given)}}));
     QVERIFY(other.isError && other.text.find("mcp.generator.not_expression_strategy") != std::string::npos);
     auto noNotes = f.call("generator.run", args({{"strategy", Json("ex_cadence_ritardando")}, {"seed", Json(static_cast<std::int64_t>(4))},

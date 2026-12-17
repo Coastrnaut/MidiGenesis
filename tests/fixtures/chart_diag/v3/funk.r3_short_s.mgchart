@@ -1,0 +1,11 @@
+SONG "t"
+TEMPO 100
+METRE 4/4
+SWING 50
+KEY C D E F G A B
+CHART 3
+PAT a SYNB
+S E1' . E1 . E1' . E1 . E1' . E1 . E1' . E1 .
+SECTION "A" bars=1
+1-1 a
+END OF SONG

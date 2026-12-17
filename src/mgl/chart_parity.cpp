@@ -97,6 +97,7 @@ ParityRow paritySong(const ManifestRow& m) {
         r.cause = "missing_file:effective_source";
     } else {
         ExpandOptions opt;
+        opt.legacyKeylessSmf = true;  // parity replays the historical Python writer
         if (!m.buildDate.empty()) opt.buildDate = m.buildDate;
         if (auto delivered = readText(m.deliveredMidi); delivered.ok()) opt.model = creditModel(delivered.value());  // its writer
         auto built = compileChart(src.value(), *dialectFromName(m.dialect), opt);

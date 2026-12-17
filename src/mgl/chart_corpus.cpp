@@ -245,6 +245,7 @@ CorpusRow corpusSong(const CorpusManifestRow& m) {
         return r;
     }
     ExpandOptions opt;
+    opt.legacyKeylessSmf = true;  // compare the raw reply using the same archival writer as parity
     if (!m.row.buildDate.empty()) opt.buildDate = m.row.buildDate;
     if (auto delivered = readText(m.row.deliveredMidi); delivered.ok()) opt.model = creditModel(delivered.value());  // its writer
     auto built = compileChart(raw.value(), *dialectFromName(m.row.dialect), opt);

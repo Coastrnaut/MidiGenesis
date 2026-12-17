@@ -171,3 +171,108 @@ function(owner_run rc_out text_out timeout)
     set(${rc_out} "${rc}" PARENT_SCOPE)
     set(${text_out} "${o}${e}" PARENT_SCOPE)
 endfunction()
+
+# MG-1156 / MG-1090: the REAPER settings folder of one run, copied from an operator-supplied template (a working REAPER
+# config folder, for example Music's a21 setup/cfg; lead, 2026-12-16: a fresh scratch config never ran the Lua, with or
+# without plug-in paths). The template is copied whole, recursively, into `dst`, except licence and credential files
+# (any *.rk file and any file whose name contains "license" or "licence"), which are skipped and listed. Plug-in paths
+# and caches are copied unchanged. In the copied reaper.ini:
+#   - every key that opens or points at a project, a project template or a render/save path is removed, with its value
+#     (lastproject, projecttabs, projecttab<N>, recent<N>, lastrenderpath<N>, lastcwd, defrenderpath, autosavedir,
+#     loadlastproj, newprojtmpl, saveundostatesproj; lead, 2026-12-16: Music's template pointed at the frozen
+#     kit-funk2.RPP), so nothing can reopen and none of those paths reaches the run folder;
+#   - autosavemode, autosaveint and autosaveonrender are 0 (nothing is ever saved);
+#   - `midiimport` (the MIDI File Import answers under test; its bit layout is not published) and `defsavepath` (the
+#     run's own out folder) are set.
+# Results:
+#   <files_out>   JSON array [{"name": <relative path>, "sha256": <of the template file>}] of the copied files
+#   <skipped_out> JSON array of the skipped relative paths
+# Returns with <files_out> set to "ERROR: <reason>" when the template has no reaper.ini.
+function(owner_reaper_config_from_template template dst midiimport outdir files_out skipped_out)
+    if(NOT EXISTS "${template}/reaper.ini")
+        set(${files_out} "ERROR: TEMPLATE_CONFIG has no reaper.ini" PARENT_SCOPE)
+        return()
+    endif()
+    file(GLOB_RECURSE rels LIST_DIRECTORIES false RELATIVE "${template}" "${template}/*")
+    list(SORT rels)
+    set(files "")
+    set(skipped "")
+    foreach(rel IN LISTS rels)
+        get_filename_component(base "${rel}" NAME)
+        string(TOLOWER "${base}" lower)
+        owner_json_string(jn "${rel}")
+        if(lower MATCHES "\\.rk$" OR lower MATCHES "licen[cs]e")
+            if(NOT skipped STREQUAL "")
+                string(APPEND skipped ", ")
+            endif()
+            string(APPEND skipped "${jn}")
+            continue()
+        endif()
+        get_filename_component(sub "${dst}/${rel}" DIRECTORY)
+        file(MAKE_DIRECTORY "${sub}")
+        file(COPY_FILE "${template}/${rel}" "${dst}/${rel}")
+        file(SHA256 "${template}/${rel}" sha)
+        if(NOT files STREQUAL "")
+            string(APPEND files ", ")
+        endif()
+        string(APPEND files "{\"name\": ${jn}, \"sha256\": \"${sha}\"}")
+    endforeach()
+    file(READ "${dst}/reaper.ini" ini)
+    string(REGEX REPLACE "(^|\n)(lastproject|projecttabs|projecttab[0-9]+|recent[0-9]+|lastrenderpath[0-9]*|lastcwd|defsavepath|defrenderpath|autosavedir|autosavemode|autosaveint|autosaveonrender|loadlastproj|newprojtmpl|saveundostatesproj)=[^\n]*"
+           "\\1" ini "${ini}")
+    string(REGEX REPLACE "\n(\r?\n)+" "\n" ini "${ini}")
+    file(TO_NATIVE_PATH "${outdir}" out_native)
+    _owner_ini_set(ini "autosavemode" "0")
+    _owner_ini_set(ini "autosaveint" "0")
+    _owner_ini_set(ini "autosaveonrender" "0")
+    _owner_ini_set(ini "midiimport" "${midiimport}")
+    _owner_ini_set(ini "defsavepath" "${out_native}")
+    file(WRITE "${dst}/reaper.ini" "${ini}")
+    set(${files_out} "[${files}]" PARENT_SCOPE)
+    set(${skipped_out} "[${skipped}]" PARENT_SCOPE)
+endfunction()
+
+# Sets KEY=VALUE in the [REAPER] section of the ini text in variable `var`: replaces an existing line, else inserts one
+# right after the section header (any case), keeping the file's line ending.
+function(_owner_ini_set var key value)
+    set(ini "${${var}}")
+    set(nl "\n")
+    if(ini MATCHES "\r\n")
+        set(nl "\r\n")
+    endif()
+    string(REGEX MATCH "(^|\n)${key}=[^\r\n]*" old "${ini}")
+    if(NOT old STREQUAL "")
+        # Literal replace (a value may hold backslashes, which a regex replacement would read as escapes).
+        string(FIND "${ini}" "${old}" pos)
+        string(LENGTH "${old}" len)
+        string(SUBSTRING "${ini}" 0 ${pos} head)
+        math(EXPR after "${pos} + ${len}")
+        string(SUBSTRING "${ini}" ${after} -1 tail)
+        if(old MATCHES "^\n")
+            set(ini "${head}\n${key}=${value}${tail}")
+        else()
+            set(ini "${head}${key}=${value}${tail}")
+        endif()
+    else()
+        string(TOLOWER "${ini}" lower)
+        string(FIND "${lower}" "[reaper]" at)
+        if(at LESS 0)
+            set(ini "[REAPER]${nl}${key}=${value}${nl}${ini}")
+        else()
+            string(SUBSTRING "${ini}" ${at} -1 rest)
+            string(FIND "${rest}" "\n" eol)
+            if(eol LESS 0)
+                set(ini "${ini}${nl}${key}=${value}${nl}")
+            else()
+                math(EXPR cut "${at} + ${eol} + 1")
+                string(SUBSTRING "${ini}" 0 ${cut} head)
+                string(SUBSTRING "${ini}" ${cut} -1 tail)
+                set(ini "${head}${key}=${value}${nl}${tail}")
+            endif()
+        endif()
+    endif()
+    set(${var} "${ini}" PARENT_SCOPE)
+endfunction()
+
+# Default candidates for `midiimport` (expand tracks, tempo map, markers and "don't ask again"; tried in order).
+set(OWNER_MIDIIMPORT_CANDIDATES "15;7;23;39;71;135;263;519;1031;2055;4103")

@@ -116,6 +116,8 @@ src/export/package.cpp	1	values	whole numbers	for (auto& l : copies) { std::sort
 src/export/package.cpp	1	values	whole numbers	std::nth_element(pitches.begin(), pitches.begin() + static_cast<std::ptrdiff_t>(pitches.size() / 2), pitches.end());
 src/export/package.cpp	1	total	the time map holds one tempo change per tick	std::sort(laterTempi.begin(), laterTempi.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
 src/export/package.cpp	1	values	the two members left out follow the others: the name follows the track, the disposition the kind and detail	std::sort(r.items.begin(), r.items.end(), byPlace);
+src/generators/catalog_metadata.cpp	1	total	strategy ids are unique in the registry	std::sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.id < b.id; });
+src/generators/catalog_metadata.cpp	1	values	names or ids (text)	std::sort(c.disabled.begin(), c.disabled.end());
 src/generators/counterpoint_expansion.cpp	2	values	pairs compared by both members	std::sort(cands.begin(), cands.end());
 src/generators/discovery_lab.cpp	1	total	a strategy id enters the list once	std::sort(out.begin(), out.end(), [](const Pick& x, const Pick& y) { return x.strategy < y.strategy; });
 src/generators/discovery_lab.cpp	1	total	every valid candidate has its own rank	std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) { return a->rank < b->rank; });
@@ -171,7 +173,12 @@ src/generators/textures/rhythm_guide.cpp	1	values	whole numbers	std::sort(v.begi
 src/generators/tonal_motion.cpp	1	values	whole numbers	bool sameSet(std::vector<int> a, std::vector<int> b) { std::sort(a.begin(), a.end()); std::sort(b.begin(), b.end()); return a == b; }
 src/generators/voice_leading.cpp	1	values	pairs compared by both members	std::sort(ranked.begin(), ranked.end());
 src/mgl/chart_expand.cpp	1	values	pairs of (written start, real start); equal pairs are the same value	std::sort(begins.begin(), begins.end());
+src/mgl/chart_identity.cpp	1	values	every field of the note: on, off, pitch, velocity, channel	std::sort(lane.notes.begin(), lane.notes.end());
+src/mgl/chart_identity.cpp	1	values	every field of the note: on, off, pitch, velocity, channel	std::sort(out.added.begin(), out.added.end());
+src/mgl/chart_identity.cpp	1	open-tie	MG-3607: two identical parent attacks may swap their candidate partners in the report; the verdict counts them alike	std::sort(out.pairs.begin(), out.pairs.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
+src/mgl/chart_identity.cpp	1	values	every field of the note: on, off, pitch, velocity, channel	std::sort(out.removed.begin(), out.removed.end());
 src/mgl/chart_reader.cpp	1	values	names (text)	std::sort(sorted.begin(), sorted.end());
+src/mgl/chart_writer.cpp	1	values	pairs compared by both members	std::sort(spans.begin(), spans.end());
 src/mgl/compiler.cpp	1	values	whole numbers	std::sort(e.noteIds.begin(), e.noteIds.end());
 src/mgl/compiler.cpp	1	values	whole numbers	std::sort(ids.begin(), ids.end());
 src/mgl/decompiler.cpp	1	values	whole numbers	std::sort(a.begin(), a.end());

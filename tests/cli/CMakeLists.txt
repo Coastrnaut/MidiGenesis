@@ -108,6 +108,92 @@ set_tests_properties(cli.export_midi_rewritten PROPERTIES FIXTURES_REQUIRED cli_
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
 # MG-617: analyze reports which tracks formed the melody line.
+if(MG_EXPERIMENT_PYTHON AND WIN32)
+    add_test(NAME core.experiment_contract
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/test_experiment.py"
+                "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
+    # MG-3618 (F11): the 17 review modules through their entry points from a clean copy, against the recorded baseline.
+    add_test(NAME core.experiment_entry_points
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/entry_points_test.py"
+                "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
+    set_tests_properties(core.experiment_entry_points PROPERTIES TIMEOUT 300)  # exit status decides
+    # F15 (MG-3622): the independent score calculation agrees with suggest; strict tests at the 0.90 and 1e-9 edges.
+    add_test(NAME cli.score_audit
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_audit_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # F16 (MG-3623): per-metric explanations (lost terms, ties, velocity units, one-tick nudges, melody source).
+    add_test(NAME cli.term_explanation
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/term_explanation_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3626: experiment target card (schema refusals, report-only labels under decisions 128 and 136, pinned card).
+    add_test(NAME core.experiment_card
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/card_test.py")
+    # MG-3627: a velocity below the parent lane minimum needs a passing MG-3608 receipt (decisions 108 and 110).
+    add_test(NAME core.experiment_audibility_guard
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/audibility_guard_test.py")
+    # Decision 140: newly silent notes against a kit key map (mg.kit.keymap/1), blocking unless a receipt clears them.
+    add_test(NAME core.experiment_silent_keys
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/silent_keys_test.py")
+    # RG7 register guard and the report-only playable ranges (owner ruling "Guard, accept <90").
+    add_test(NAME core.experiment_register
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/register_test.py")
+    # MG-3628 (F19): independent acceptance in a separate process (verdicts, 10A records, hashes, silent keys).
+    add_test(NAME cli.chart_accept
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/accept_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
+    add_test(NAME cli.events
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3636: industrial weight profile, its fixed sound lanes (analysis only) and the independent audit.
+    add_test(NAME cli.industrial_profile
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_profile_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
+    set_tests_properties(core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
+        core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
+        cli.chart_accept cli.events cli.industrial_profile PROPERTIES
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+endif()
+add_test(NAME cli.chart_write
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_write"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_write.cmake")
+# MG-3620: midi-export writes the pre-MG-3620 bytes for every chart fixture and prints "<severity> <code>: line N:" lines.
+add_test(NAME cli.chart_diagnostics
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_diagnostics"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_diagnostics.cmake")
+# MG-3618 (F11): the patch-profile check shared by the CLI and the review package (contract in specs/3618-*).
+add_test(NAME cli.chart_patch_profile
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_patch_profile"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/patch_profile.cmake")
+add_test(NAME cli.chart_midi_analysis
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_midi_analysis"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_midi_analysis.cmake")
+# MG-3606: batch fixed-timing ceilings on copies of the funk fixture (parity, unknown rows, rerun bytes, refusals).
+add_test(NAME cli.suggest_batch
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/suggest_batch"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/suggest_batch.cmake")
+# MG-3624 (F17): bound inputs and invalidation of suggest's fixed-timing ceiling.
+add_test(NAME cli.suggest_bound
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/suggest_bound"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/suggest_bound.cmake")
+# MG-3607: chart check --identity on the synthetic chart fixtures (acceptance (a)-(e), unknown, MIDI inputs, exit codes,
+# identical bytes on a second run).
+add_test(NAME cli.chart_identity
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/chart/identity"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_identity"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_identity.cmake")
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.
@@ -1273,9 +1359,25 @@ if(TARGET midigenesis_studio_core)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/proof_d_record" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/proof_d_record.cmake")
     set_tests_properties(cli.proof_d_record PROPERTIES PASS_REGULAR_EXPRESSION "proof_d_record: OK" TIMEOUT 300)
 endif()
+# MG-3608: `studio audibility check|plan|receipt` end to end on synthetic inputs (simulated render; no REAPER).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.audibility
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DTESTS=$<TARGET_FILE:mg_core_tests>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/au" "-DPROBE_LUA=${PROJECT_SOURCE_DIR}/tools/daw/audibility_probe.lua"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/audibility.cmake")
+    set_tests_properties(cli.audibility PROPERTIES PASS_REGULAR_EXPRESSION "audibility: OK" TIMEOUT 300)
+endif()
 
 # MG-3591: `midigenesis export FILE --out OUT.mid --ports N`: the channel plan on the 32-lane song, one port refused with no file,
 # three ports written as OUT-port1..3.mid with the report, usage errors.
 add_test(NAME cli.export_ports COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DDUMP=$<TARGET_FILE:mg_core_tests>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_ports" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_ports.cmake")
 set_tests_properties(cli.export_ports PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "export_ports: OK")
+# MG-3609: `midigenesis memory` (title memory and 9A rotation) end to end on synthetic digests.
+add_test(NAME cli.memory COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/memory_cli"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/memory_cli.cmake")
+set_tests_properties(cli.memory PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "memory_cli: OK")
+# MG-3629..3633: `midigenesis lifecycle` (run, status, cancel, inspect, report, credit) on synthetic observations.
+add_test(NAME cli.experiment_lifecycle COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lifecycle_cli"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/lifecycle_cli.cmake")
+set_tests_properties(cli.experiment_lifecycle PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lifecycle_cli: OK")

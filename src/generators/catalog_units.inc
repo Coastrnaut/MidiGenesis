@@ -1,0 +1,63 @@
+// MG-3615 (F08) audited parameter units, included by catalog_metadata.cpp inside namespace mg::gen.
+// unitsByName: the unit every strategy uses for a parameter name. unitOverrides: "strategy.param" where one strategy
+// uses the same name with another unit. A name missing from both reads "unspecified" and fails catalog.f10_metadata.
+namespace {
+const std::map<std::string, std::string>& unitsByName() {
+    static const std::map<std::string, std::string> units{
+        {"a", "count (pulses per cycle)"},
+        {"amount", "fraction 0..1"},
+        {"b", "count (pulses per cycle)"},
+        {"cadence_on_chord", "switch 0/1"},
+        {"chord_snap", "switch 0/1"},
+        {"density", "notes per beat"},
+        {"density_level", "level 0..1 (below 0 = off)"},
+        {"depth", "count (recursion levels)"},
+        {"energy", "level 0..1"},
+        {"energy_velocity", "switch 0/1"},
+        {"evolve", "probability"},
+        {"figure_len", "count (notes)"},
+        {"focal_position", "fraction of the phrase"},
+        {"gate", "fraction of the step"},
+        {"harmonicity", "weight ratio (chord tone : other)"},
+        {"hat", "count (pulses per cycle)"},
+        {"imag", "map parameter (imaginary part)"},
+        {"kick", "count (pulses per cycle)"},
+        {"leap_rate", "probability"},
+        {"length", "count (notes)"},
+        {"long_bias", "probability"},
+        {"max_leap", "semitones"},
+        {"max_step", "scale degrees"},
+        {"motion", "semitones"},
+        {"noise", "cost weight 0..1"},
+        {"pedal", "switch 0/1 (tonic below 0.5, dominant from 0.5)"},
+        {"phrase_bars", "bars"},
+        {"pulses", "count (pulses per cycle)"},
+        {"r", "map parameter"},
+        {"rate", "onsets per beat"},
+        {"register", "fraction of the register"},
+        {"rest", "probability"},
+        {"rules", "variant index (rule set 1 or 2)"},
+        {"sevenths", "probability"},
+        {"spacing", "fraction 0..1 (close..open)"},
+        {"span", "scale degrees"},
+        {"step", "semitones"},
+        {"surprises", "count (notes per two-bar phrase)"},
+        {"swing", "fraction 0..1"},
+        {"temperature", "softmax temperature"},
+        {"unit_bars", "bars"},
+        {"variant", "variant index"},
+        {"velocity", "scale factor (1 = unchanged)"},
+        {"voices", "count (voices)"},
+        {"window", "count (notes)"},
+        {"window_bars", "bars"},
+    };
+    return units;
+}
+const std::map<std::string, std::string>& unitOverrides() {
+    static const std::map<std::string, std::string> units{
+        {"hp_modal_interchange.rate", "probability"},
+        {"hp_secondary_dominant_chain.length", "count (chords)"},
+    };
+    return units;
+}
+}  // namespace

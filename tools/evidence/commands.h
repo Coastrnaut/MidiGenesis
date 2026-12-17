@@ -26,6 +26,7 @@ Command ne6OperatorScanCommand();         // MG-1151 (ne6_operator_scan.cpp)
 Command tokenBoundCommand();              // MG-1153 (token_bound.cpp)
 Command rolePassKCommand();               // MG-1274 (role_passk.cpp)
 Command harmoniseCompareCommand();        // MG-1510 (harmonise.cpp)
+Command reviewServeCommand();             // MG-3618 (review_serve.cpp: review package hashing and canonical JSON)
 std::vector<Command> cliBackendCommands();  // MG-1221 (cli_backend.cpp: backend-fields)
 
 }  // namespace mgevidence

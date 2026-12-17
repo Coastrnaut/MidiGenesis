@@ -64,6 +64,9 @@ std::vector<int> withPcIn(int pcl, int lo, int hi) {
 // Three (optionally four) consecutive high-zone chord tones, window chosen by seed.
 std::vector<int> voicing(const Grid& g, Tick t, RandomStream& rng, bool allowFour) {
     auto hi = highTones(g, t);
+    // MG-3612: fewer than three high-zone tones (a power chord or one pitch class in a narrow zone) sounds them all,
+    // without a draw; pick(rng, 0) threw and a single tone wrapped the size. Three or more tones are unchanged.
+    if (hi.size() < 3) return hi;
     std::size_t w = static_cast<std::size_t>(pick(rng, hi.size() - 2));
     std::size_t n = (allowFour && w + 3 < hi.size() && rng.chance(0.5)) ? 4 : 3;
     return std::vector<int>(hi.begin() + static_cast<std::ptrdiff_t>(w), hi.begin() + static_cast<std::ptrdiff_t>(w + n));

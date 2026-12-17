@@ -31,7 +31,11 @@ cli-auth
 cmake-script-policy
 coverage-denominator
 daw-ableton-reports
+daw-calibration
+daw-live-inventory
 daw-reaper-reports
+daw-sandbox-receipt
+daw-support
 dep-graph
 design-tokens
 dispositions

@@ -2024,6 +2024,51 @@
           ]
         }
       ]
+    },
+    "audibility check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_audibility.cpp",
+          "calls": [
+            "au::newLows("
+          ]
+        }
+      ]
+    },
+    "audibility plan": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_audibility.cpp",
+          "calls": [
+            "au::cellsFromJson("
+          ]
+        }
+      ]
+    },
+    "audibility probe-cells": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_audibility.cpp",
+          "calls": [
+            "au::probeCells("
+          ]
+        }
+      ]
+    },
+    "audibility receipt": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_audibility.cpp",
+          "calls": [
+            "au::judge(",
+            "au::makeReceipt("
+          ]
+        }
+      ]
     }
   },
   "ia": {

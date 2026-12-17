@@ -53,7 +53,8 @@ bool triad(const std::set<int>& pcs) {
     return false;
 }
 
-Json leadRows(const Composition& score, Dialect dialect, std::vector<analysis::MetricResult>& metrics) {
+Json leadRows(const Composition& score, Dialect dialect, std::vector<analysis::MetricResult>& metrics,
+              const std::string& leadLane) {
     Json rows = Json::array();
     const auto& lanes = dialectInfo(dialect).lanes;
     // The legacy melody selector can fall back to another instrument. Isolate each
@@ -61,7 +62,9 @@ Json leadRows(const Composition& score, Dialect dialect, std::vector<analysis::M
     std::map<std::string, std::pair<double, int>> sums;
     for (std::size_t i = 0; i < score.tracks.size(); ++i) {
         const auto& t = score.tracks[i];
-        if (t.role != TrackRole::Lead && !leadCode(lanes[i].code)) continue;
+        if (leadLane.empty()) {
+            if (t.role != TrackRole::Lead && !leadCode(lanes[i].code)) continue;
+        } else if (lanes[i].code != leadLane) continue;
         auto line = topLine(t);
         auto row = leadObservation(line);
         const auto moves = row["moves"].asInt();
@@ -212,6 +215,17 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     auto built = scratch(source, dialect, doc);
     if (!built.ok()) return built.error();
     auto score = std::move(built).take();
+    for (auto& t : score.tracks)  // MG-3636: analysis-only lane class; the chart and its MIDI are unchanged
+        if (analysis::unpitchedSoundLane(weights, t.name)) t.role = TrackRole::Percussion;
+    const auto leadLane = options["lead_lane"].asString();
+    if (options.contains("lead_lane")) {
+        const auto& lanes = dialectInfo(dialect).lanes;
+        std::size_t i = 0;
+        while (i < lanes.size() && lanes[i].code != leadLane) ++i;
+        if (leadLane.empty() || i == lanes.size() || i >= score.tracks.size() ||
+            !pitched(score.tracks[i]) || score.tracks[i].notes.empty())
+            return Report::fail("chart.analysis.lead", "lead_lane must name a sounding pitched lane in this chart");
+    }
     auto comparison = likeness(score, options["references"]);
     if (!comparison.ok()) return comparison.error();
 
@@ -225,7 +239,9 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     std::set<int> pcs;
     for (const auto& t : score.tracks)
         if (pitched(t)) for (const auto& n : t.notes) pcs.insert(n.pitch % 12);
-    if (pcs.size() >= 3) {
+    if (score.keyDeclared) {
+        out["key_estimate"] = JsonObject{{"status", "declared"}, {"tonic_pc", score.key.tonic}, {"scale", score.key.scale}};
+    } else if (pcs.size() >= 3) {
         const auto key = analysis::estimateKey(score, analysis::KeyEvidence::NotesOnly);
         if (std::isfinite(key.correlation) && key.correlation > 0) {
             score.key = key.key;
@@ -233,7 +249,7 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         }
     }
     auto metrics = analysis::computeMetrics(score);
-    out["leads"] = leadRows(score, dialect, metrics);
+    out["leads"] = leadRows(score, dialect, metrics, leadLane);
     out["metrics"] = Json::object();
     const auto missing = unsupportedMetrics(score);
     for (auto& m : metrics) {
@@ -267,7 +283,7 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         out["patterns"].push(JsonObject{{"pattern", pat.name}, {"bars", pat.bars}, {"loop_drift", drift}});
     }
     // MG-3599: a version-2 chart's chord metrics read its declared chords (never inferred); version 1 has no such field.
-    if (doc.version == 2) out["chords"] = JsonObject{{"source", "declared"}, {"count", static_cast<std::int64_t>(score.chords.size())}};
+    if (doc.version >= 2) out["chords"] = JsonObject{{"source", "declared"}, {"count", static_cast<std::int64_t>(score.chords.size())}};
     return out;
 }
 

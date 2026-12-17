@@ -50,6 +50,9 @@ struct MetricInfo { std::string id; MetricCategory category; std::string descrip
 const std::vector<MetricInfo>& metricCatalog();  // the 39 named baseline metrics; the metric registry (metricRegistry(), metric_registry.h) holds every registered metric
 std::vector<MetricResult> computeMetrics(const Composition& c);
 std::optional<MetricResult> findMetric(const std::vector<MetricResult>& r, const std::string& id);
+// MG-3606: the 5th and 95th percentile pitched velocities behind expression.velocity_range, by the same rule;
+// nullopt below four pitched notes (where the metric is unknown).
+std::optional<std::pair<int, int>> velocityPercentiles(const Composition& c);
 
 // MG-617 whole-song melody line shared by every melody metric. Melody tracks: every non-empty pitched Lead-role track;
 // without one, every non-empty pitched non-Bass track holding a note tagged with a theme or motif id; without those,
@@ -101,6 +104,10 @@ const std::vector<WeightProfile>& genreWeightProfiles();  // the authored profil
 const std::vector<WeightProfile>& presetWeightProfiles();
 // An authored profile, else the preset's profile, else "score.unknown_profile".
 Result<WeightProfile> weightProfileFor(const std::string& genre);
+// MG-3636: profiles outside the preset catalogue (industrial); weightProfileFor finds them last.
+const std::vector<WeightProfile>& extraWeightProfiles();
+// MG-3636: the fixed lanes the named profile analyses as unpitched sound lanes (industrial: 07 Metal hits, 08 Big impacts).
+bool unpitchedSoundLane(const std::string& weights, const std::string& trackName);
 struct CompositeScore {
     double score = 0.0;            // 0..1 over known metrics only
     double coverage = 0.0;         // fraction of positive weight that was scorable

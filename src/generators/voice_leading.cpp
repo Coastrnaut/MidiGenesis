@@ -272,7 +272,7 @@ void registerVoiceLeadingStrategies(GeneratorRegistry& r) {
                     [make](const StrategyInput& in, RandomStream& rng) -> RV { return voiceProgression(in, rng, make(in)); });
     };
     add("vl_shortest_path", "Voice-leading: shortest-path voicing",
-        "Root-position voicings for every chord, chosen by exact dynamic programming to minimise the total semitone movement of all voices over the span.",
+        "Root-position voicings for every chord: after a seeded first voicing, exact dynamic programming minimises the total semitone movement of all voices over the span.",
         "Shortest paths by dynamic programming (Bellman 1957) over voice-leading distance (Tymoczko 2011); original implementation", voicesParam,
         [](const StrategyInput& in) { Config c; c.rootInBass = true; c.voices = static_cast<int>(in.param("voices")); return c; });
     add("vl_assignment_motion", "Voice-leading: assignment-based motion",

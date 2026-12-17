@@ -188,6 +188,17 @@ struct DeclaredChord {
     bool tone(int pitch) const;      // pitch class in the chord or the slash bass
 };
 
+// A TAKE is a literal, post-expansion performance of one lane in a section.
+struct TakeNote {
+    int start, duration, pitch, velocity;
+    bool operator==(const TakeNote&) const = default;
+};
+struct LaneTake {
+    int line = 0;
+    std::vector<TakeNote> notes;
+    bool preserveEdges = false;
+    std::vector<int> wireOrder{};  // optional lane-wide pitch order for simultaneous MIDI messages
+};
 struct Section {
     std::string name;
     int bars = 1;
@@ -200,6 +211,7 @@ struct Section {
     int line = 0;
     int statements = 0;  // statement counter (occurrence IDs)
     std::vector<DeclaredChord> chords;  // MG-3599: version 2 only; CHORDS lines take no statement number
+    std::map<std::string, LaneTake> takes;
 };
 
 struct Layer {
@@ -210,7 +222,7 @@ struct Layer {
 
 struct ChartDocument {
     Dialect dialect = Dialect::Industrial;
-    int version = 1;  // MG-3599: 2 when a `CHART 2` line comes before the first PAT or SECTION
+    int version = 1;  // MG-3599: 2 when a `CHART 2` line comes before the first PAT or SECTION; MG-3620: 3 for `CHART 3`
     std::vector<std::string> lines;  // decoded lines (str.splitlines)
     std::string title = "Untitled";
     double tempo = 120.0;
@@ -218,6 +230,7 @@ struct ChartDocument {
     std::int64_t seed = 1;
     double swing = 50.0;                   // funk header swing
     std::optional<std::vector<int>> scale;  // sorted pitch classes
+    std::optional<KeySignature> declaredKey;  // first KEY pitch plus a matching built-in scale, if recognized
     std::vector<std::pair<std::string, std::string>> alias;  // PART name -> lane, insertion order
     std::map<std::string, std::string> aliasKind;
     std::vector<Layer> layers;
@@ -242,6 +255,8 @@ Span statementSpan(const ChartDocument& doc, int line);
 // patterns only, triplet units and compound metres left straight, CPython random.Random(seed) for looseness and
 // loudness spread, bend gestures resolved after all notes). A later change of the rules gets a new version string.
 inline constexpr const char* kTimingRules = "mgchart-timing/1";
+// MG-3620 step 2: CHART 3 songs (swing read in both dialects, ramps cut at the pattern end).
+inline constexpr const char* kTimingRulesV3 = "mgchart-timing/2";
 
 // MG-3595 (design v2 F8): where one built note came from. Kept beside the score, never in it: the score, its motif
 // labels and the SMF bytes are the same with or without traces. Key forms:
@@ -266,6 +281,7 @@ struct BuiltNote {  // one sounding note after looseness: what the builder's Par
     std::string eventId;  // the written event it came from ("" for derived and layered notes)
     std::string useId;    // the occurrence ("" for derived)
     NoteTrace trace;      // MG-3595
+    bool literal = false;
 };
 struct BuiltEvent {  // a controller or bend message of a lane, in the builder's order
     int tick = 0;
@@ -279,10 +295,11 @@ struct BuiltLane {
     LaneInfo info;
     std::vector<BuiltNote> notes;
     std::vector<BuiltEvent> events;
+    std::vector<int> wireOrder{};
 };
 struct BuiltMeta {
     int tick = 0;
-    int kind = 0;  // 0x51 tempo, 0x58 metre, 6 marker
+    int kind = 0;  // 0x51 tempo, 0x58 metre, 0x59 signature, 1 mode text, 6 marker
     std::vector<std::uint8_t> data;
 };
 struct SectionRow {
@@ -305,6 +322,7 @@ struct ExpandOptions {
     std::string credit;  // empty: the dialect's credit (creditText with model and buildDate)
     std::string model;   // the model that wrote the chart, from the run's records (MG-3571 FR-013; no built-in id, MG-172)
     std::string buildDate = "2026-12-13";  // funk credit date (the builder wrote the day of the build)
+    bool legacyKeylessSmf = false;  // reproduce archived Python deliveries that lacked KEY events
 };
 
 // Expands a read document with the builder's exact rules. Song-level remarks of the build (unused patterns, bars
@@ -313,6 +331,7 @@ struct ExpandOptions {
 Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options = {});
 
 // The builder's Standard MIDI file bytes (kit.Song.save): format 1, PPQ 480, conductor track then one track per lane.
+std::vector<int> wirePitchOrder(const BuiltLane& lane);
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song);
 
 // MG-3571: the same song as the one editable score (mg::Composition): one track per lane (empty lanes kept), notes

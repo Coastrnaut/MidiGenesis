@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 89 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 84 | `tools/list` |
+| Tool contracts | 95 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 90 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 292 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -48,16 +48,21 @@ Counts are reported per kind and never summed.
 | `candidate.create` | Create a candidate from a transaction | candidate_write | candidate.write, score.read | project_id, session_id, transaction | from_candidate_id |
 | `candidate.discard` | Discard a candidate | candidate_write | candidate.write | candidate_id, session_id | - |
 | `candidate.list` | List session candidates | read_only | workspace.session | session_id | - |
-| `chart.analyze` | Analyze MG Chart text | read_only | mgl.read | dialect, source, weights | loop_bars, references |
+| `chart.analyze` | Analyze MG Chart text | read_only | mgl.read | dialect, source, weights | lead_lane, loop_bars, references |
 | `chart.check` | Check MG Chart text | read_only | mgl.read | dialect, source | kit_revision, lanes, version |
+| `chart.export_midi` | Export MG Chart text as MIDI | read_only | mgl.read | dialect, source | credit |
+| `chart.extract` | Extract one performance from a chart | read_only | mgl.read | dialect, section, source | boundary_policy, lane, source_sha256, track |
 | `chart.format_preview` | Preview the canonical form of MG Chart text | read_only | mgl.read | - | dialect, project_id, text |
 | `chart.from_score` | MG Chart of the current score | read_only | mgl.read | project_id | - |
+| `chart.identity_check` | Prove a chart edit keeps its parent's identity | read_only | mgl.read | anchors, candidate, dialect, parent | - |
+| `chart.morph` | Review changes to a supplied performance | read_only | mgl.read | - | boundary_policy, catalog, dialect, lane, locked_notes, morph, notes, scope_sha256, section, source, source_sha256 |
 | `chart.patch` | Stage a patch of one MG Chart block | candidate_write | candidate.write, score.read | base_revision, block, fields, new_block, old_block_sha256, project_id, scope, source_sha256 | - |
+| `chart.write` | Serialize notes as MG Chart source | read_only | mgl.read | dialect, lane, notes | bars, boundary_policy, locked_notes, note_indices, pitch_range, scope_sha256, section, source, source_sha256, tempo, transpose, transpose_degrees |
 | `edit.apply` | Apply a patch as a new candidate | candidate_write | candidate.write, score.read | patch, project_id, session_id | candidate_id |
 | `edit.compare` | Compare two revisions | read_only | score.read | project_id, session_id | from_candidate_id, to_candidate_id |
 | `edit.preview` | Preview a patch | read_only | score.read | patch, project_id, session_id | candidate_id |
 | `edit.undo` | Undo the newest candidate step | candidate_write | candidate.write | candidate_id, expected_revision, session_id | - |
-| `engines.search` | Search generator engines | read_only | catalog.read | - | category, limit, offset, query, role |
+| `engines.search` | Search generator engines | read_only | catalog.read | - | accepts_shape_notes, category, limit, offset, query, role |
 | `evaluate.adherence` | Check adherence to a brief | read_only | score.read | project_id, session_id | brief, candidate_id, mgl, plan |
 | `evaluate.compare` | Compare two versions | read_only | score.read | candidate_b, project_id, session_id | candidate_a, ids, objectives |
 | `evaluate.critique_support` | Check a critique against measured facts | read_only | score.read | critique | candidate_id, facts, project_id, session_id |
@@ -80,10 +85,10 @@ Counts are reported per kind and never summed.
 | `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.bass` | Generate a bass line | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.chords` | Generate a chord part | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
-| `generator.describe` | Describe a generator strategy | read_only | catalog.read | strategy | chord_response, chord_shift, control, declares, values |
+| `generator.describe` | Describe a generator strategy | read_only | catalog.read | strategy | chord_response, chord_shift, control, declares, metadata_only, values |
 | `generator.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.melody` | Generate a melody | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
-| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, controls, follow_chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, role, shape_notes, start_bar |
+| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, controls, follow_chords, guard_pad_bass, high, input_policy, key, low, meter, one_note_riff, params, role, shape_notes, start_bar |
 | `guide.read` | Read MidiGenesis reference material | read_only | catalog.read | uri | - |
 | `harmony.apply` | Revise harmony bars as a candidate | candidate_write | candidate.write, score.read | base_revision, harmony, project_id, revisions, session_id | candidate_id |
 | `harmony.cadence` | Plan a cadence | read_only | catalog.read | seed, type | bars, key, style |
@@ -97,6 +102,7 @@ Counts are reported per kind and never summed.
 | `melody.motif` | Generate a motif | read_only | catalog.read | seed | bars, bpm, chords, high, key, length, low, meter, start_bar |
 | `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, cadence_on_chord, chords, high, key, length, low, meter, start_bar, type |
 | `melody.vary` | Vary a melodic line | read_only | catalog.read | notes, seed | bars, bpm, chords, high, key, low, meter, neighbor, octave, ornament, passing, start_bar, syncopation |
+| `memory.check` | Check a question against the title memory (9A) | read_only | catalog.read | parent_midi_sha256, parent_source_sha256, question | attempt, evidence_sha256, follow_up, observation, title |
 | `metrics.catalog` | Browse the metric catalog | read_only | catalog.read | - | family, kind, limit, offset |
 | `metrics.styles` | List interpretation styles | read_only | catalog.read | - | - |
 | `mgl.compile_candidate` | Compile MGL text into a candidate | candidate_write | candidate.write, score.read | source | base_revision, project_id, reason, seed, session_id |

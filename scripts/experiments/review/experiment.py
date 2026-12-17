@@ -1,0 +1,862 @@
+"""Bounded, offline evaluation of explicitly supplied alternatives to one parent."""
+import argparse
+import base64
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor,wait,FIRST_COMPLETED
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import time
+import uuid
+import subprocess
+
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+import review_queue as q
+import card
+from review_queue import atomic,load,safe,require,digest,fingerprint,binding
+
+ID=re.compile("[a-zA-Z0-9_-]{1,48}")
+KINDS=("completed","failed","skipped","pending")
+WHEN={"dual","strict","tie","loss","scored","refused","no_gain","contact","coverage_loss"}
+
+
+def routes(choices):
+    require(isinstance(choices,list) and 1<=len(choices)<=256,"provide 1..256 request IDs")
+    ids={}
+    for c in choices:
+        require(isinstance(c,dict) and isinstance(c.get("id"),str) and ID.fullmatch(c["id"])
+                and c["id"] not in ids,"invalid or duplicate request ID")
+        ids[c["id"]]=c
+    for c in choices:
+        r=c.get("round",1)
+        require(type(r) is int and 1<=r<=3 and type(c.get("control",False)) is bool,
+                "round must be 1..3 and control must be boolean")
+        conditions=c.get("when",{})
+        require(isinstance(conditions,dict),"when maps earlier IDs to observations")
+        for key,signal in conditions.items():
+            require(key in ids and ids[key].get("round",1)<r and signal in WHEN,
+                    "branches must refer to earlier rounds and known predicates")
+    return sorted(choices,key=lambda c:(c.get("round",1),c["id"]))
+
+
+def expand(plan,base,remote):
+    require(isinstance(plan.get("choices",[]),list),"choices must be an array")
+    choices=list(plan.get("choices",[]))
+    batches=plan.get("morph_batches",[])
+    require(isinstance(batches,list) and len(batches)<=4,"use at most four supplied Morph50 batches")
+    ref=plan["reference"]
+    for batch in batches:
+        require(isinstance(batch,dict) and set(batch)<={"id","round","when","control","edits","file","section"}
+                and ("file" in batch)!=("edits" in batch),"use a pinned edits file or inline edits")
+        name=batch["id"]
+        require(isinstance(name,str) and ID.fullmatch(name) and len(name)<=44,"invalid batch ID")
+        if "file" in batch:
+            require(not remote,"MCP accepts inline edits only")
+            entries=load(binding(base,batch["file"],8<<20))
+        else:
+            entries=batch["edits"]
+        require(isinstance(entries,list) and 1<=len(entries)<=50,"expected 1..50 supplied Morph choices")
+        for n,item in enumerate(entries,1):
+            if isinstance(item,dict) and set(item)=={"morph"}:
+                m=item["morph"]
+                require(isinstance(m,dict) and set(m)=={"changes"} and isinstance(m["changes"],list),
+                        "only supplied morph.changes are accepted")
+                require(all(isinstance(e,dict) and not set(e)&{"section","lane"} for e in m["changes"]),
+                        "use a bundle for cross-scope edits")
+                item=dict(bundle=[dict(e,lane=ref["lane"],section=batch.get("section",ref["section"]))
+                                  for e in m["changes"]])
+            require(isinstance(item,dict) and set(item)=={"bundle"},"expected a supplied linked bundle")
+            choices.append(dict(item,id=f"{name}-{n:02d}",batch=name,
+                                section=batch.get("section",ref["section"]),round=batch.get("round",1),
+                                control=batch.get("control",False),when=batch.get("when",{})))
+    return routes(choices)
+
+
+def observed(row):
+    if row["state"]!="completed":
+        return set()
+    if "scores" not in row:
+        return {"refused"}
+    flags={"scored"}
+    if row["dual"]:
+        flags.add("dual")
+    if row["strict"]:
+        flags.add("strict")
+    if max(map(abs,row["delta"].values()))<=1e-9:
+        flags.add("tie")
+    if min(row["delta"].values())< -1e-9:
+        flags.add("loss")
+    if row.get("contacts"):
+        flags.add("contact")
+    if any(v["lost"] for v in row["coverage"].values()):
+        flags.add("coverage_loss")
+    if row["status"] in ("both scores must improve","identical MIDI"):
+        flags.add("no_gain")
+    elif not row["eligible"]:
+        flags.add("refused")
+    return flags
+
+
+def conditions(choice,rows):
+    """F18: a verified false condition skips; an unknown one (pending, failed or invalid prior) stays unresolved."""
+    why,unresolved=[],[]
+    for dependency,predicate in choice.get("when",{}).items():
+        prior=rows[rows[dependency].get("alias",dependency)]
+        if prior["state"] in ("pending","failed","invalid"):
+            unresolved.append(dependency+" is "+prior["state"])
+        elif predicate not in observed(prior):
+            why.append(dependency+" did not satisfy "+predicate)
+    return why,unresolved
+
+
+def choose(rows,top=2):
+    pool=[r for r in rows if r.get("eligible") and not r["control"]]
+    pool.sort(key=lambda r:(-min(r["delta"].values()),-sum(r["delta"].values()),r["id"]))
+    seen=set()
+    distinct=[]
+    for row in pool:
+        if row["scores"]["midi_sha256"] not in seen:
+            distinct.append(row)
+            seen.add(row["scores"]["midi_sha256"])
+    candidates=[r for r in distinct if r["strict"] and r.get("useful",True)]
+    chosen=[]
+    effects=set()
+    while candidates and len(chosen)<top:
+        r=candidates[0] if len(chosen)<2 else max(candidates,key=lambda v:len(set(v["effects"])-effects))
+        effects.update(r["effects"])
+        candidates.remove(r)
+        chosen.append(r["id"])
+    return [r["id"] for r in distinct],chosen
+
+
+def account(rows):
+    unique=[r for r in rows if not r.get("alias") and r["state"]!="invalid"]
+    scored=[r for r in unique if "scores" in r]
+    counts=Counter(r["state"] for r in rows)
+    values={k:counts[k] for k in KINDS}
+    values.update(requested=len(rows),aliases=counts["alias"],preflight_refused=counts["invalid"],
+                  unique=len(unique),cache_hits=sum(bool(r.get("cached")) for r in unique),
+                  scored=len(scored),distinct_scores=len({(r["scores"]["chart"],r["scores"]["midi"]) for r in scored}),
+                  distinct_charts=len({r["source_sha256"] for r in scored}),
+                  distinct_midi=len({r["scores"]["midi_sha256"] for r in scored}),
+                  distinct_metrics=len({r["metrics"] for r in scored}),
+                  distinct_effects=len({tuple(r["effects"]) for r in scored}),
+                  refused=sum("refused" in observed(r) for r in unique),
+                  no_gain=sum("no_gain" in observed(r) for r in unique),
+                  controls=sum(r["control"] for r in unique))
+    for key in ("dual","comparable","eligible","strict"):
+        values[key]=sum(bool(r.get(key)) for r in scored)
+    require(sum(values[k] for k in KINDS)==len(unique),"inconsistent progress")
+    return values
+
+
+def check_groups(groups,ids):
+    """F18: declared linked groups. The primary is the combined choice; members are its single arms."""
+    require(isinstance(groups,list) and len(groups)<=64,"groups must be a list of at most 64")
+    seen=set()
+    for g in groups:
+        require(isinstance(g,dict) and set(g)<={"id","primary","members","required"} and ID.fullmatch(str(g.get("id")))
+                and g["id"] not in seen,"each group needs a unique id, a primary and members")
+        seen.add(g["id"])
+        members,required=g.get("members",[]),g.get("required",[])
+        require(g.get("primary") in ids and isinstance(members,list) and isinstance(required,list)
+                and all(m in ids for m in members) and set(required)<=set(members) and g["primary"] not in members,
+                "group members must be supplied choices other than the primary")
+
+
+def group_results(groups,rows):
+    """Test each declared primary intact, whatever its members did; a required member left open blocks the group."""
+    out=[]
+    for g in groups:
+        p=rows[rows[g["primary"]].get("alias",g["primary"])]
+        state=lambda m:rows[rows[m].get("alias",m)]["state"]
+        open_required=[m for m in g.get("required",[]) if state(m) not in ("completed","skipped")]
+        open_optional=[m for m in g.get("members",[]) if m not in g.get("required",[]) and state(m)!="completed"]
+        out.append(dict(id=g["id"],primary=g["primary"],state=p["state"],strict=bool(p.get("strict")),
+                        delta=p.get("delta"),members={m:dict(state=state(m),delta=rows[rows[m].get("alias",m)].get("delta"))
+                                                      for m in g.get("members",[])},
+                        qualified=not open_required and p["state"]=="completed",
+                        unresolved_required=open_required,
+                        attribution="complete" if not open_required and not open_optional else
+                                    "unknown" if not open_required else "unresolved"))
+    return out
+
+
+def record(row,base,floor):
+    """One comparison record of the final pair against one parent (base None = the row's own parent)."""
+    final=dict(source_sha256=row["source_sha256"],midi_sha256=row["scores"]["midi_sha256"])
+    if base is None:
+        delta=dict(row["delta"])
+        ok=dict(terms=True,lead=True)
+        parent="parent"
+    else:
+        delta={s:row["scores"][s]-base["scores"][s] for s in ("chart","midi")}
+        ok=dict(terms=base["terms"]==row["terms"],lead=base["track"]==row["lead_track"])
+        parent=base.get("role","original")
+    strict=row["scores"]["chart"]>.90 and all(v>floor for v in delta.values()) and all(ok.values()) \
+        and row.get("comparable") is True and row["scores"].get("hard_gate") is True
+    if base is None:
+        strict=strict and bool(row.get("strict"))
+    return dict(parent=parent,final=final,delta=delta,checks=ok,strict=strict)
+
+
+def link_records(vs_original,vs_step):
+    """10A: the same exact final pair must pass against the step and against the original. Deltas are never added."""
+    reasons=[]
+    if vs_original["final"]!=vs_step["final"]:
+        reasons.append("the two records name different final pairs")
+    for r in (vs_step,vs_original):
+        if not r["strict"]:
+            reasons.append("fails against "+r["parent"])
+    return {"records":[vs_step,vs_original],"reasons":reasons,"pass":not reasons}
+
+
+def low_notes(parent_raw,child_raw):
+    """Notes of the child softer than the parent's quietest note on the same track (decisions 108 and 110)."""
+    import score_audit
+    floor={}
+    for t in score_audit.read_smf(parent_raw)[1]:
+        if t["notes"]:
+            floor[t["name"]]=min(n[3] for n in t["notes"])
+    lows=[]
+    for t in score_audit.read_smf(child_raw)[1]:
+        for start,_,key,vel,_ in t["notes"]:
+            if t["name"] in floor and vel<floor[t["name"]]:
+                lows.append(dict(track=t["name"],tick=start,key=key,velocity=vel,parent_min=floor[t["name"]]))
+    return lows
+
+
+def audibility_guard(parent,child,binding_,base,remote):
+    """MG-3627: refuse a velocity below the parent lane minimum unless an MG-3608 receipt proves the cell audible.
+    The receipts are checked by `studio audibility check`; every refusal names its cell (or its note, with no setup)."""
+    lows=low_notes(Path(parent).read_bytes(),Path(child).read_bytes())
+    if not lows:
+        return dict(outcome="ok",new_low_notes=0,receipts_needed=0)
+    if not binding_:
+        return dict(outcome="refused",new_low_notes=len(lows),reason="no audibility receipts bound",
+                    notes=[dict(n,status="refused",reason="no receipt for this cell") for n in lows])
+    require(not remote and isinstance(binding_,dict) and set(binding_)=={"setup","receipts"},
+            "audibility needs a pinned setup and a receipts folder (local only)")
+    setup=binding(base,binding_["setup"],1<<20)
+    receipts=safe(base/binding_["receipts"])
+    p=subprocess.run([str(HERE/"midigenesis_studio_core.exe"),"studio","audibility","check",str(child),"--parent",str(parent),
+                      "--setup",str(setup),"--receipts",str(receipts),"--json"],capture_output=True,timeout=120,
+                     stdin=subprocess.DEVNULL)
+    if p.returncode not in (0,):
+        return dict(outcome="refused",new_low_notes=len(lows),reason="audibility check failed: "+p.stderr.decode(errors="replace")[:300])
+    result=json.loads(p.stdout)
+    result=result.get("result",result)
+    return dict(outcome=result["outcome"],new_low_notes=result["new_low_notes"],proven=result["proven"],
+                refused=result["refused"],notes=[n for n in result["notes"] if n["status"]!="proven"])
+
+
+def keymap_report(spec,parent,child,original,base,title,audibility=None,remote=False):
+    """Decision 140: newly silent (silent_new) and unprobed (needs_probe) notes against an mg.kit.keymap/1 map.
+    Blocking unless report_only; MG-3608 key receipts from the plan's audibility receipts folder clear proven cells."""
+    import review_evidence
+    require(isinstance(spec,dict) and set(spec)<={"path","sha256","report_only"} and type(spec.get("report_only",False)) is bool,
+            "keymap needs a pinned path and sha256 and an optional report_only flag")
+    data=load(binding(base,{k:spec[k] for k in ("path","sha256")},1<<20))
+    o=binding(base,original["midi"],32<<20).read_bytes() if original and isinstance(original.get("midi"),dict) else None
+    receipts=setup=None
+    if audibility and not remote:
+        require(isinstance(audibility,dict) and set(audibility)=={"setup","receipts"},"audibility needs setup and receipts")
+        setup=binding(base,audibility["setup"],1<<20)
+        receipts=safe(base/audibility["receipts"])
+    return review_evidence.silent_with_receipts(data,Path(child).read_bytes(),Path(parent).read_bytes(),o,
+                                                spec.get("report_only",False),title or "",receipts,
+                                                HERE/"midigenesis_studio_core.exe",setup)
+
+
+def write_once(path,data):
+    if not path.exists():
+        with safe(path).open("xb") as f:
+            f.write(data)
+    require(safe(path).read_bytes()==data,"immutable input changed")
+    return dict(path=str(path),sha256=digest(path))
+
+
+def inline(ref,folder):
+    x=dict(ref)
+    for name,key in (("source","sha256"),("midi","midi_sha256")):
+        if name=="source":
+            data=x.pop("source").encode()
+        else:
+            data=base64.b64decode(x.pop("reference_base64"),validate=True)
+        x[name]=write_once(folder/("parent.mgchart" if name=="source" else "parent.mid"),data)
+        require(x[name]["sha256"]==x.pop(key),"inline reference hash mismatch")
+    return x
+
+
+def entry(c,base,inputs,remote):
+    require(set(c)<={"id","round","when","control","bundle","take","section","batch"},"unsupported choice fields")
+    if "section" in c:
+        require(type(c["section"]) is int and c["section"]>0,"bad focus section")
+    edit={"bundle":c["bundle"]}
+    require(isinstance(edit["bundle"],list) and 0<len(edit["bundle"])<=512,
+            "each choice needs 1..512 specified changes")
+    for item in edit["bundle"]:
+        require(isinstance(item,dict) and not set(item)&{"source","strategy","input_policy","seed"},
+                "supply existing event edits or exact manual policy settings")
+    if "take" in c:
+        require(not remote,"inline requests may not open a file")
+        ref=c["take"]
+        binding(base,ref,262144)
+        edit={"alternative":dict(path=str(safe(base/ref["path"])),sha256=ref["sha256"],changes=c["bundle"])}
+    data=q.canonical([edit]).encode()
+    require(len(data)<=524288,"choice exceeds local limit")
+    key=fingerprint(edit)
+    return key,write_once(inputs/(key+".json"),data)
+
+
+def readback(report,root):
+    folder=safe(root/report["comparison"])
+    manifest=load(folder/"manifest.json",256<<20)
+    require(digest(folder/"manifest.json")==report["manifest_sha256"],"primary changed")
+    r=manifest["results"][0]
+    detail=dict(state="completed",status=r["status"],reason=r.get("reason"),
+                lead_track=manifest["lead_track"],terms=r.get("known_metrics"),
+                inspection=r.get("inspection",{}).get("failure"),
+                baseline=fingerprint(manifest["baseline"]),manifest=report["manifest_sha256"],
+                proof=report["comparison"],cached=report["reused"],bytes=report["peak_scratch_bytes"])
+    if "scores" in r:
+        s=r["scores"]
+        detail.update(scores={k:s[k] for k in ("chart","midi","midi_sha256","hard_gate","chart_coverage","midi_coverage")},
+                      source_sha256=r["source_sha256"],delta=r["delta"],eligible=r["status"]=="eligible",
+                      strict=q.eligible(r,manifest["baseline"]),dual=min(r["delta"].values())>1e-9,
+                      coverage=r["coverage_changes"],comparable=r["comparable"],
+                      contacts=r.get("semitones",{}).get("introduced",0),
+                      effects=sorted(json.dumps(v) for v in q.signature(r)),
+                      metrics=fingerprint([s["bounds"],r["known_metrics"]]),
+                      term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
+                      margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
+    return detail,manifest["baseline"],report.get("fixed_timing")
+
+
+def key_status(scores):
+    """declared, estimated or unknown, as the chart analysis reports the key (industrial guard I1)."""
+    k=scores.get("key_estimate")
+    return k.get("status","unknown") if isinstance(k,dict) else "unknown"
+
+
+def term_values(scores):
+    return {t["metric"]:t["value"] for t in scores.get("bounds",{}).get("chart",{}).get("bottlenecks",[])}
+
+
+def term_points(scores):
+    return {t["metric"]:100*t["contribution"] for t in scores.get("bounds",{}).get("chart",{}).get("bottlenecks",[])}
+
+
+def edit_fields(result):
+    """The event fields a choice actually changed (start, release, pitch, velocity), from its review evidence."""
+    names={"duration":"release","end":"release","release":"release","start":"start","pitch":"pitch","velocity":"velocity"}
+    if "evidence" not in result:
+        return []
+    return sorted({names.get(f,f) for lane,section,f,_ in q.signature(result) if f not in ("removed","contact")})
+
+
+def bundle_fields(bundle):
+    """Fields a supplied bundle asks to change, for the card's frozen-field check before scoring."""
+    found=set()
+    for e in bundle:
+        for k in e:
+            if k in ("pitch","octaves"):
+                found.add("pitch")
+            elif k.startswith("start"):
+                found.add("start")
+            elif k.startswith("release") or k=="duration":
+                found.add("release")
+            elif k.startswith("velocity") or k=="accent_from":
+                found.add("velocity")
+    return found
+
+
+def compare(edit,root,ref,build,seconds):
+    job=dict(ref,id="choice",edits=edit,seconds=90)
+    # Keep the cache identity independent of worker number and wall budget.
+    start=time.monotonic()
+    report=q.prepare(job,root,root/"work",build,None,experiment=True,cap=seconds)
+    row,baseline,limit=readback(report,root/"work")
+    row["seconds"]=round(time.monotonic()-start,5)
+    return row,baseline,limit
+
+
+def quarantine(root,row,reason):
+    """MG-3621: record drifted evidence so no later run trusts it; the files are kept, never deleted."""
+    path=safe(root/"quarantine.json")
+    items=load(path) if path.exists() else []
+    entry=dict(proof=row.get("proof"),manifest=row.get("manifest"),reason=reason)
+    if entry not in items:
+        atomic(path,items+[entry])
+    raise ValueError(reason)
+
+
+def proven(row,root,ok,reason):
+    if not ok:
+        quarantine(root,row,reason)
+
+
+def reprove(row,root,ref,build):
+    folder=safe(root/"work"/row["proof"])
+    proven(row,root,(folder/"manifest.json").is_file() and digest(folder/"manifest.json")==row["manifest"],"manifest drift")
+    manifest=load(folder/"manifest.json",256<<20)
+    pair=(manifest["handoff"]+manifest["comparisons"])[0]
+    chart,midi=[safe(folder/pair[k]) for k in ("chart","midi")]
+    proven(row,root,chart.is_file() and midi.is_file() and digest(chart)==row["source_sha256"]
+           and digest(midi)==row["scores"]["midi_sha256"],"pair drift")
+    proof=q.native_proof(chart,midi,ref,build,manifest["results"][0]["scores"],row["source_sha256"])
+    require(proof["known_metrics"]==manifest["results"][0]["known_metrics"] and
+            proof["track"]==manifest["lead_track"],"known metrics or track drift")
+    return dict(chart=str(chart.relative_to(root)),midi=str(midi.relative_to(root)),
+                source_sha256=digest(chart),midi_sha256=digest(midi),reader=pair["minimum_reader"])
+
+def normalized(plan,base,root,remote):
+    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups","card","guards","audibility","keymap"}
+    require(isinstance(plan,dict) and set(plan)<=allowed and plan["schema"]=="mg.experiment/1",
+            "expected mg.experiment/1")
+    require(isinstance(plan["question"],str) and 0<len(plan["question"])<=512,"supply a question")
+    inputs=safe(root/"inputs")
+    inputs.mkdir(exist_ok=True)
+    ref=dict(plan["reference"])
+    if remote:
+        require("midi" not in ref,"inline references only")
+        ref=inline(ref,inputs)
+    for key,size in (("source",262144),("midi",32<<20)):
+        f=binding(base,ref[key],size)
+        if not remote:
+            require(not f.is_relative_to(root),"keep original inputs outside workspace")
+        ref[key]=dict(path=str(f),sha256=digest(f))
+    guards=dict(ref.get("plan",{}))
+    if "profiles" in guards:
+        require(not remote and isinstance(guards["profiles"],dict),"no inline profile paths")
+        guards["profiles"]={k:dict(path=str(binding(base,v,262144)),sha256=v["sha256"])
+                             for k,v in guards["profiles"].items()}
+    ref["plan"]=guards
+    require(set(ref)=={"source","midi","lead","lead_section","lane","section","weights","dialect",
+                       "plan","kit","mix"},"check reference fields")
+    if "objective" in plan:
+        require(not remote,"audio work is local only")
+        require(isinstance(plan.get("title"),str) and ID.fullmatch(plan["title"]),
+                "supply a stable title ID for optional audio")
+        import queue_evidence
+        queue_evidence.objective(plan["objective"])
+    card.validate(plan,ref["weights"],plan.get("track"))
+    return ref,inputs
+
+
+def budget_for(plan,workers,seconds):
+    b=plan.get("budget",{})
+    require(isinstance(b,dict) and set(b)<={"workers","seconds","reserve","limit","top","deep"},"unknown budget")
+    workers=b.get("workers",2) if workers is None else workers
+    deep=b.get("deep",False)
+    require(type(deep) is bool,"deep must be boolean")
+    top=b.get("top",2)
+    require(type(top) is int and 1<=top<=3,"choose 1..3 finalists")
+    seconds=b.get("seconds",300 if deep else 90) if seconds is None else seconds
+    reserve=b.get("reserve",min(15,seconds//5)) if type(seconds) is int else None
+    limit=b.get("limit",200 if deep else 50)
+    require(all(type(x) is int for x in (workers,seconds,reserve,limit)) and
+            1<=workers<=2 and 1<=seconds<=3600 and 0<=reserve<seconds and 1<=limit<=200,
+            "use 1..2 workers, 1..3600 seconds, reserve below cap, 1..200 unique choices")
+    return workers,seconds,reserve,limit,top
+
+
+def original_scores(original,ref,base,root,remote):
+    if original is None:
+        return None
+    if remote:
+        folder=safe(root/"inputs"/"original")
+        folder.mkdir(exist_ok=True)
+        original=inline(original,folder)
+    require(set(original)=={"source","midi"},"original needs its pinned chart and MIDI")
+    chart=binding(base,original["source"],262144)
+    midi=binding(base,original["midi"],32<<20)
+    check=subprocess.run([str(HERE/"midigenesis.exe"),"suggest",str(chart),"--reference-midi",str(midi),
+        "--source-sha256",original["source"]["sha256"],"--midi-sha256",original["midi"]["sha256"],
+        "--dialect",ref["dialect"],"--weights",ref["weights"],"--lead",ref["lead"],"--json"],
+        stdin=subprocess.DEVNULL,capture_output=True,timeout=30)
+    require(check.returncode==0,"original pair failed readback")
+    result=json.loads(check.stdout)
+    require(result["verified"] and result["hard_gate"],"original not eligible for comparison")
+    return dict(track=result["track"],source_sha256=result["source_sha256"],midi_sha256=result["midi_sha256"],
+                scores={k:result[k]["score"] for k in ("chart","midi")},
+                terms={k:sorted(result[k]["known"]) for k in ("chart","midi")})
+
+
+def handoff(plan,selected,ref,root,report):
+    if not selected or "objective" not in plan:
+        return
+    # Keep the audio budget and private switch outside the CPU loop.
+    table={c["id"]:c for c in plan["choices"]}
+    choices=[dict(bundle=table[i]["bundle"]) for i in selected]
+    data=q.canonical(choices,"spaced").encode()
+    edits=write_once(root/"inputs"/("final-"+fingerprint(choices)+".json"),data)
+    job=dict(ref,id=plan["title"],edits=edits,objective=plan["objective"],question=plan["question"])
+    result=dict(schema="mg.shadow/1",titles=[job])
+    file=root/("audio-"+fingerprint(result)+".json")
+    if not file.exists():
+        atomic(file,result)
+    require(load(file)==result,"changed audio request")
+    report["audio_request"]=dict(file=file.name,ids=selected,sha256=digest(file))
+
+
+def cpu_seconds():
+    # Windows job accounting includes the native descendants of the experiment.
+    if os.name=="nt":
+        import ctypes as ct
+        counters=(ct.c_int64*6)()
+        if ct.windll.kernel32.QueryInformationJobObject(None,1,ct.byref(counters),ct.sizeof(counters),None):
+            return (counters[0]+counters[1])/1e7,"containing job"
+    usage=os.times()
+    return sum(usage[:4]),"scheduler only" if os.name=="nt" else "process and OS-reported children"
+
+
+def conditional_limit(plan,ref):
+    """A timing ceiling cannot prune choices that might move or remove an onset."""
+    if not plan.get("goal_only",False):
+        return None
+    require(plan["goal_only"] is True and "start" in ref["plan"].get("all_lanes",[]),
+            "goal_only requires all attack starts locked")
+    safe_fields={"lane","section","index","group","pitch","duration","velocity","scope_sha256"}
+    for choice in plan["choices"]:
+        require(isinstance(choice.get("bundle"),list) and choice["bundle"] and
+                all(isinstance(e,dict) and set(e)<=safe_fields and "index" in e for e in choice["bundle"]),
+                "cannot prove fixed attack population")
+    args=[str(HERE/"midigenesis.exe"),"suggest",ref["source"]["path"],
+          "--reference-midi",ref["midi"]["path"],"--lead",ref["lead"],"--dialect",ref["dialect"],
+          "--weights",ref["weights"],"--source-sha256",ref["source"]["sha256"],
+          "--midi-sha256",ref["midi"]["sha256"],"--require-above","0.90","--json"]
+    p=subprocess.run(args,capture_output=True,timeout=30,stdin=subprocess.DEVNULL)
+    require(p.returncode==0,"timing ceiling preflight failed")
+    result=json.loads(p.stdout)
+    require(result["verified"] and result["hard_gate"] and result["track"]==plan.get("track",result["track"]),
+            "reference failed ceiling preflight")
+    return result.get("fixed_timing")
+
+
+def action_result(root,action):
+    require(load(root/"experiment.json")["run_id"],"unknown workspace")
+    if action=="cancel":
+        atomic(root/"cancel",dict(at=time.time_ns()))
+    return load(root/"result.json",64<<20)
+
+
+def run(plan,base,root,workers=None,seconds=None,remote=False):
+    root=safe(root)
+    workers,seconds,reserve,limit,top=budget_for(plan,workers,seconds)
+    minimum=plan.get("minimum_gain",1e-9)
+    require(type(minimum) in (float,int) and 1e-9<=minimum<1,
+            "minimum_gain is a strict floor on both 0..1 deltas, at least 1e-9")
+    ordered=expand(plan,base,remote)
+    check_groups(plan.get("groups",[]),{c["id"] for c in ordered})
+    if not root.exists():
+        root.mkdir()
+    require(root.is_dir(),"expected directory")
+    identity=root/"experiment.json"
+    if not identity.exists():
+        require(not any(root.iterdir()),"use a new workspace or a matching experiment")
+        atomic(identity,dict(run_id=uuid.uuid4().hex,plan=fingerprint(plan)))
+    owner=load(identity)
+    require(owner["plan"]==fingerprint(plan),"plan changed, choose a fresh workspace")
+    with q.exclusive(root):
+        start=time.monotonic()
+        deadline=start+seconds
+        stop_at=deadline-reserve
+        cpu_start,cpu_scope=cpu_seconds()
+        ref,inputs=normalized(plan,base,root,remote)
+        original=original_scores(plan.get("original"),ref,base,root,remote)
+        run_plan=root/"intent.json"
+        if not run_plan.exists():
+            atomic(run_plan,plan)
+        require(load(run_plan,48<<20)==plan,"changed intent")
+        build=q.tool_hashes()
+        build["experiment.py"]=digest(Path(__file__))
+        pinned=root/"build.json"
+        if not pinned.exists():
+            atomic(pinned,build)
+        require(load(pinned)==build,"reader or experiment changed, use a fresh workspace")
+        work=safe(root/"work")
+        work.mkdir(exist_ok=True)
+        rows={}
+        edits={}
+        cache={}
+        for c in ordered:
+            name=c["id"]
+            row=rows[name]=dict(id=name,state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
+            try:
+                if "card" in plan:
+                    frozen=card.frozen_breach(plan["card"],bundle_fields(c.get("bundle",[])))
+                    require(not frozen,"changes card-frozen fields: "+", ".join(frozen))
+                    lanes=card.lane_breach(plan["card"],ref["weights"],c.get("bundle",[]),ref["lead"])
+                    require(not lanes,"refused before scoring: "+"; ".join(lanes))
+                key,edit=entry(c,base,inputs,remote)
+                row["key"]=fingerprint([key,row["section"]])
+                edits[name]=edit
+            except (OSError,KeyError,ValueError,TypeError,AttributeError) as error:
+                row.update(state="invalid",reason=str(error))
+        require(len({r["key"] for r in rows.values() if "key" in r})<=limit,"too many unique choices")
+        report=dict(minimum_gain=minimum,verified_controls=[],schema="mg.experiment.result/1",run_id=owner["run_id"],plan=owner["plan"],
+                    build=fingerprint(build),question=plan["question"],decisions=list(rows.values()),
+                    workers=workers,seconds=seconds,reserve=reserve,limit=limit,top=top,rounds=[],recommendation=None,
+                    decision="retain",sound="unknown",primary_complete=False,verified=[],
+                    promoted=False,owner_actions=0,baseline=None,original=original,
+                    checkpoint_seconds=30,cpu_scope=cpu_scope,first_gain_seconds=None)
+        old=root/"cancel"
+        stamp=old.stat().st_mtime_ns if old.exists() and (root/"result.json").exists() else None
+        pressure=q.Pressure()
+        def interruption(end):
+            if old.exists() and old.stat().st_mtime_ns!=stamp:
+                return "cancelled"
+            if not q.dispatchable(root) or pressure.busy():
+                return "pressure or QUIET"
+            if time.monotonic()>=end:
+                return "budget"
+            return None
+
+        def save(reason):
+            cpu,scope=cpu_seconds()
+            sizes=sorted([r.get("bytes",0) for r in rows.values()],reverse=True)
+            controls=[r for r in rows.values() if r["control"] and r["state"]!="skipped"]
+            report["controls_complete"]=all(rows[r.get("alias",r["id"])]["state"]=="completed" for r in controls)
+            report["control_ids"]=[r["id"] for r in controls]
+            report.update(counts=account(report["decisions"]),stop=reason,
+                          cpu_seconds=round(max(0,cpu-cpu_start),4) if scope==cpu_scope else None,
+                          peak_scratch_estimate=sum(sizes[:workers]),
+                          elapsed=round(time.monotonic()-start,4),
+                          pending=[i for i,r in rows.items() if r["state"]=="pending"])
+            if reason!="running" and reason!="round complete":
+                report["time_to_stop_seconds"]=report["elapsed"]
+            atomic(root/"result.json",report)
+            return report
+
+        save("running")
+        stop=interruption(stop_at)
+        if stop:
+            return save(stop)
+        ceiling=conditional_limit(dict(plan,choices=ordered),ref)
+        if ceiling and ceiling.get("at_max_span",1)<=.90:
+            for row in rows.values():
+                if row["state"]=="pending":
+                    row.update(state="skipped",reason="fixed timing ceiling")
+            report.update(fixed_timing=ceiling,primary_complete=True,shortlist=[],ranking=[])
+            return save("conditional ceiling")
+        last=start
+        checkpoint=start+30
+        for phase in (1,2,3):
+            todo=[]
+            for c in ordered:
+                name=c["id"]
+                row=rows[name]
+                if row["round"]!=phase or row["state"]!="pending":
+                    continue
+                why,unresolved=conditions(c,rows)
+                if unresolved:
+                    row.update(reason="unresolved: "+", ".join(unresolved))
+                elif why:
+                    row.update(state="skipped",reason=", ".join(why))
+                elif row["key"] in cache:
+                    row.update(state="alias",alias=cache[row["key"]])
+                else:
+                    cache[row["key"]]=name
+                    todo.append(name)
+            active={}
+            stop=None
+            report["rounds"].append(dict(round=phase,dispatched=[],complete=False))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                while todo or active:
+                    stop=stop or interruption(stop_at)
+                    while not stop and todo and len(active)<(1 if pressure.unknown else workers):
+                        name=todo.pop(0)
+                        future=pool.submit(compare,edits[name],root,dict(ref,section=rows[name]["section"]),build,
+                                           max(1,min(90,int(stop_at-time.monotonic()))))
+                        active[future]=name
+                        report["rounds"][-1]["dispatched"].append(name)
+                    if not active:
+                        break
+                    finished=wait(active,timeout=.2,return_when=FIRST_COMPLETED).done
+                    for task in finished:
+                        name=active.pop(task)
+                        try:
+                            details,baseline,bound=task.result()
+                            if report["baseline"] is None:
+                                report.update(baseline=baseline,fixed_timing=bound)
+                            require(report["baseline"]==baseline,"reference changed across choices")
+                            if plan.get("track") is not None:
+                                require(plan["track"]==details["lead_track"],"wrong lead track")
+                            if original is not None and "scores" in details:
+                                require(details["lead_track"]==original["track"],"original track differs")
+                                if original["terms"]==details["terms"]:
+                                    details["delta_from_original"]={s:details["scores"][s]-original["scores"][s]
+                                                                   for s in ("chart","midi")}
+                                else:
+                                    details["delta_from_original"]=None
+                            details["useful"]=bool(details.get("eligible") and min(details["delta"].values())>minimum)
+                            if "card" in plan and "scores" in details:
+                                parent=term_values(baseline)
+                                if "card_refused" not in report:
+                                    try:
+                                        card.check_terms(plan["card"],parent,ref["weights"],key_status(baseline))
+                                        report["card_refused"]=None
+                                    except ValueError as error:
+                                        report["card_refused"]=str(error)
+                                before=term_points(baseline)
+                                details["card_outcome"]=card.outcome(plan["card"],plan,parent,details["term_values"],
+                                    details["edit_fields"],{k:v-before.get(k,0) for k,v in details["points"].items()},
+                                    details["delta"]["chart"],weights=ref["weights"],
+                                    key_status=[key_status(baseline),details.get("key_status")])
+                            rows[name].update(details)
+                            if details.get("eligible") and report["first_gain_seconds"] is None:
+                                report["first_gain_seconds"]=round(time.monotonic()-start,4)
+                        except Exception as exc:
+                            cause=str(exc)[:400]
+                            if isinstance(exc,subprocess.TimeoutExpired) or any(t in cause.lower()
+                                    for t in ("timeout","timed out","budget","work incomplete")):
+                                stop="budget"
+                                rows[name].update(state="pending",reason="unfinished at deadline")
+                            else:
+                                rows[name].update(state="failed",reason=cause)
+                    if time.monotonic()>=checkpoint:
+                        atomic(root/("checkpoint-"+str(round(checkpoint-start))+".json"),save("running"))
+                        checkpoint+=30
+                    if (finished and time.monotonic()-last>=.5) or time.monotonic()-last>=30:
+                        save("running")
+                        last=time.monotonic()
+            stop=stop or interruption(deadline)
+            if stop or any(r["state"]=="failed" for r in rows.values()):
+                return save(stop or "required comparison failed")
+            # Share evidence without letting an earlier control suppress a selectable request.
+            for alias in rows.values():
+                if alias["round"]==phase and alias.get("alias"):
+                    source=rows[alias["alias"]]
+                    if source["control"] and not alias["control"]:
+                        for field,value in source.items():
+                            if field not in ("seconds","bytes","cached"):
+                                alias.setdefault(field,value)
+            report["rounds"][-1]["complete"]=True
+            save("round complete")
+        if original is not None:
+            for row in rows.values():
+                if row.get("eligible"):
+                    row["ten_a"]=link_records(record(row,dict(original,role="original"),minimum),
+                                              record(row,None,minimum))
+                    row["useful"]=row["useful"] and row["ten_a"]["pass"]
+        ranking,selected=choose(report["decisions"],top)
+        if "card" in plan:
+            report["card_sha256"]=card.digest(plan["card"])
+            if report.get("card_refused"):
+                selected=[]
+        report["groups"]=group_results(plan.get("groups",[]),rows)
+        blocked={g["primary"] for g in report["groups"] if not g["qualified"]}
+        selected=[i for i in selected if i not in blocked]
+        report.update(primary_complete=True,ranking=ranking,shortlist=selected,
+                      best_verified_gain=None,outstanding=[i for i,r in rows.items() if r["state"]=="pending"])
+        if not all(r["state"]!="invalid" for r in rows.values() if r["control"]):
+            return save("invalid required control")
+        if any(r["state"]=="pending" for r in rows.values() if r["control"]):
+            return save("required control unresolved")
+        checked={}
+        for name in dict.fromkeys(ranking[:top]+selected+report["control_ids"]):
+            stop=interruption(deadline)
+            if stop:
+                return save(stop)
+            try:
+                row=rows[rows[name].get("alias",name)]
+                if row["key"] not in checked:
+                    if row.get("eligible"):
+                        checked[row["key"]]=reprove(row,root,ref,build)
+                    else:
+                        folder=safe(root/"work"/row["proof"])
+                        proven(row,root,(folder/"manifest.json").is_file()
+                               and digest(folder/"manifest.json")==row["manifest"],"control proof drift")
+                        checked[row["key"]]=dict(manifest=row["manifest"],status=row["status"])
+                bucket="verified_controls" if rows[name]["control"] else "verified"
+                report[bucket].append(dict(id=name,**checked[row["key"]]))
+            except Exception as error:
+                return save("reproof failed: "+str(error)[:300])
+        if interruption(deadline):
+            return save("interrupted during verification")
+        require(q.tool_hashes()=={k:v for k,v in build.items() if k!="experiment.py"},"build drift")
+        require(normalized(plan,base,root,remote)[0]==ref,"reference changed")
+        for c in ordered:
+            if "take" in c and rows[c["id"]]["state"]!="invalid":
+                binding(base,c["take"],262144)
+        require(load(run_plan,48<<20)==plan and expand(plan,base,remote)==ordered,"intent drift")
+        require(digest(Path(__file__))==build["experiment.py"],"scheduler changed")
+        if interruption(deadline):
+            return save("interrupted during verification")
+        report["verified_seconds"]=round(time.monotonic()-start,4)
+        report["best_verified_gain"]=ranking[0] if ranking else None
+        report["best_comparisons"]=ranking[:top]
+        report["finalists"]=[{k:rows[name][k] for k in
+            ("id","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
+        report["batches"]={b["id"]:account([r for r in rows.values() if r["batch"]==b["id"]])
+                           for b in plan.get("morph_batches",[])}
+        guarded=[]
+        for name in selected:
+            row=rows[rows[name].get("alias",name)]
+            pair=next(v for v in report["verified"] if v["id"]==name)
+            row["audibility"]=audibility_guard(ref["midi"]["path"],root/pair["midi"],plan.get("audibility"),base,remote)
+            if plan.get("keymap"):
+                row["silent"]=keymap_report(plan["keymap"],ref["midi"]["path"],root/pair["midi"],plan.get("original"),base,
+                                            plan.get("title"),plan.get("audibility"),remote)
+                row["silent_new"]=row["silent"]["silent_new"]
+                if row["silent"]["refused"]:
+                    row["audibility"]=dict(row["audibility"],outcome="refused",reason="decision 140: "+", ".join(
+                        "%s %d"%(c,row["silent"]["silent_new" if c=="silent_new" else "unknown_new"]) for c in row["silent"]["codes"]))
+            if row["audibility"]["outcome"]=="ok":
+                guarded.append(name)
+        report["shortlist"]=selected=guarded
+        if selected:
+            report.update(recommendation=selected[0],decision="verified symbolic comparison")
+        report["qualified_titles_per_minute"]=60*int(bool(selected))/max(report["verified_seconds"],.001)
+        handoff(dict(plan,choices=ordered),selected,ref,root,report)
+        return save("authorized choices exhausted")
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("plan",type=Path,nargs="?")
+    parser.add_argument("--workspace",required=True,type=Path)
+    parser.add_argument("--workers",type=int)
+    parser.add_argument("--seconds",type=int)
+    parser.add_argument("--deep",action="store_true")
+    parser.add_argument("--top",type=int,choices=(1,2,3))
+    parser.add_argument("--keymap",type=Path,help="mg.kit.keymap/1 JSON; adds silent_new per row (report-only)")
+    parser.add_argument("--silent-report-only",action="store_true",
+                        help="diagnostics only: report newly silent notes without refusing (decision 140 blocks)")
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--status",action="store_true")
+    mode.add_argument("--cancel",action="store_true")
+    args=parser.parse_args()
+    root=safe(args.workspace)
+    if args.cancel or args.status:
+        require(load(root/"experiment.json")["run_id"],"unknown workspace")
+        if args.cancel:
+            atomic(root/"cancel",dict(at=time.time_ns()))
+        result=load(root/"result.json",64<<20)
+    else:
+        require(args.plan is not None,"expected a plan")
+        path=safe(args.plan)
+        plan=load(path,48<<20)
+        if args.deep:
+            plan.setdefault("budget",{}).update(deep=True)
+        if args.top:
+            plan.setdefault("budget",{})["top"]=args.top
+        if args.keymap:
+            k=safe(args.keymap)
+            plan["keymap"]=dict(plan.get("keymap",{}),report_only=args.silent_report_only,path=os.path.relpath(k,path.parent).replace("\\","/"),
+                                sha256=digest(k))
+        result=run(plan,path.parent,root,args.workers,args.seconds)
+    print(json.dumps(result,allow_nan=False))
+    return 0 if result["stop"] in ("authorized choices exhausted","conditional ceiling") or args.status or args.cancel else 3
+
+
+if __name__=="__main__":
+    try:
+        sys.exit(main())
+    except Exception as e:
+        print(json.dumps(dict(error=str(e))),file=sys.stderr)
+        sys.exit(2)

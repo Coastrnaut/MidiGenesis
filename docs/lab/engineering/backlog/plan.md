@@ -9214,7 +9214,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 
 #### MG-3444 — Research ledger schema check
 
-**Dependency:** none. **Spec slug:** mg-3444-research-ledger-schema-check. **Scope:** tools/evidence or tools/ledger check; docs/lab/paper/ledger.json (read-only). **Acceptance:** AC-1: a read-only check of docs/lab/paper/ledger.json validates schema fields, unique ids, parent links that resolve and statuses in {pending, in_progress, done, superseded}, per docs/lab/paper/rules/RP-723-ledger-schema.md. | AC-2: it passes on the current file and fails with a named reason on planted bad copies (duplicate id, dangling parent, unknown status, missing field); registered as a governance test.
+**Dependency:** none. **Spec slug:** mg-3444-research-ledger-schema-check. **Scope:** tools/evidence or tools/ledger check; docs/lab/paper/ledger.json (read-only). **Acceptance:** AC-1: a read-only check of docs/lab/paper/ledger.json validates schema fields, unique ids, parent links that resolve and statuses in {pending, in_progress, done, superseded}, per docs/lab/paper/rules/RP-723-rules.md#rp-723. | AC-2: it passes on the current file and fails with a named reason on planted bad copies (duplicate id, dangling parent, unknown status, missing field); registered as a governance test.
 
 #### MG-3445 — Lint for source: RP-NNN notes in research rules files
 
@@ -9222,7 +9222,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 
 #### MG-3446 — Register-builder checks for the literature and screening registers
 
-**Dependency:** none. **Spec slug:** mg-3446-register-builder-literature-screening-checks. **Scope:** register builder (build_sources) checks and fields. **Acceptance:** AC-1: the register builder checks the fields and conventions of the literature and screening registers per docs/lab/paper/rules/RP-388-register-conventions.md (RP-388, RP-385). | AC-2: passes on the current registers; fails on planted rows with a missing field or broken convention, naming the row.
+**Dependency:** none. **Spec slug:** mg-3446-register-builder-literature-screening-checks. **Scope:** register builder (build_sources) checks and fields. **Acceptance:** AC-1: the register builder checks the fields and conventions of the literature and screening registers per docs/lab/paper/rules/RP-723-rules.md#rp-388 (RP-388, RP-385). | AC-2: passes on the current registers; fails on planted rows with a missing field or broken convention, naming the row.
 
 #### MG-3447 — Wording-proposal check
 
@@ -9851,3 +9851,291 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3603 — Proof E slice 2: sentence to song, window and GUI
 
 **Dependency:** MG-3602. **Spec slug:** mg-3603-proof-e-sentence-to-song-window. **Scope:** Proof E slice 2 (lead brief 2026-12-15): the studio window and GUI for the sentence-to-song path of slice 1. **Acceptance:** Specified by its own spec (scenarios, success criteria and named tests).
+
+#### MG-3604 — Compare a chart and its MIDI on an explicit melody line
+
+**Dependency:** MG-3572, MG-3574, MG-3598. **Spec slug:** mg-3604-chart-midi-comparison. **Scope:** Expose chart MIDI export, preserve declared keys and select a single pitched melody source in CLI and read-only chart analysis. **Acceptance:** Verify exact selection and refusal, unchanged unrelated metrics, key round trips and unchanged archival fixture hashes.
+
+#### MG-3605 — Write a new MG Chart or propose one lane revision from supplied note events
+
+**Dependency:** MG-3604, MG-3596. **Spec slug:** mg-3605-chart-source-writer. **Scope:** Provide a shared read-only MCP and offline CLI chart serializer for exact note events with source-bound section revisions. **Acceptance:** Round-trip supplied events in both dialects, preserve untouched lanes and sections and refuse stale or lossy proposals.
+
+### Phase — MGChart programme
+
+#### MG-3606 — Suggest batch ceiling and nudged timing mode
+
+**Dependency:** MG-3605. **Spec slug:** mg-3606-suggest-batch-ceiling-nudged-timing. **Scope:** suggest --batch reports the per-title CHART ceiling under the current contract and a nudged-timing mode bounded by 15 ms on non-hook notes (decisions 108 and 114). **Acceptance:** Ceiling values reproduce the fixed-timing limits table within 4e-6 and the nudged mode never exceeds 15 ms or touches hook phrases or their answers.
+
+#### MG-3607 — Chart check identity for changed phrases
+
+**Dependency:** MG-3605. **Spec slug:** mg-3607-chart-check-identity. **Scope:** chart check --identity verifies 8C occurrence identity: hook and answer exact interval sequence and timing, attack identity and counts, form, stops, unisons, bass-kick and handoffs, backing half-step re-pitches in key and harmony, and the 15 ms non-hook nudge limit (decisions 111, 112 and 114). **Acceptance:** Negative fixtures for a removed plus duplicated attack, a changed hook interval, a moved hook onset and a 16 ms nudge are refused, and the whole linked proposal is rejected when one occurrence fails.
+
+#### MG-3608 — Per-cell audibility receipts
+
+**Dependency:** MG-3605. **Spec slug:** mg-3608-per-cell-audibility-receipts. **Scope:** Per-key and per-velocity REAPER calibration receipts proving peak above -60 dBFS and EBU R128 momentary loudness at least -55 LUFS with at least 3 frames above -60 LUFS from attack to min(gate, 3 s), both thresholds recorded as parameters (decision 110). **Acceptance:** Each receipt names host build, script hash, cell, both thresholds and the measured values; a cell below either threshold is recorded as failing, never as passing.
+
+#### MG-3609 — Title memory and 9A rotation
+
+**Dependency:** MG-3605. **Spec slug:** mg-3609-title-memory-9a-rotation. **Scope:** Per-title memory of follow-ups and evidence so a promising title gets one distinct evidence-backed follow-up and then rotates until material evidence changes (review 9A); renames, retries, private steps and worker changes never reset it. **Acceptance:** Tests cover interruption, resumed proof, an alias on another worker, a genuine reopening and a zero-addition decision, and the open set stays visible.
+
+#### MG-3610 — F03 Baseline evidence and 200-title inventory
+
+**Dependency:** MG-3605. **Spec slug:** mg-3610-mgchart-baseline-evidence. **Scope:** Serial CLI baseline, shareable fixtures separate from private data, 200-title join of installed baselines, installed200, assignments, latest14, goldlatest and the CLI overlay, plus the F14 fault cases captured on disposable copies. **Acceptance:** The 200-title table joins by ID and version with every title accounted for, earlier receipts preserved, checkpoint 03.1 recorded as unknown, and private data kept out of git.
+
+#### MG-3611 — F04 Registration census
+
+**Dependency:** MG-3610. **Spec slug:** mg-3611-mgchart-registration-census. **Scope:** Reconcile every historical public registration ID with the native registry, keeping rows for disabled, missing and aliased registrations. **Acceptance:** Every one of the registrations has a census row with its native status; additional IDs are listed separately.
+
+#### MG-3612 — F05 Independent source review
+
+**Dependency:** MG-3611. **Spec slug:** mg-3612-mgchart-independent-source-review. **Scope:** Per-ID independent review of native implementation, operation, schema, mathematical claim and fixtures with a primary disposition and capability flags. **Acceptance:** Every census ID has a disposition and flags from a reviewer independent of the author; source-only conclusions are marked.
+
+#### MG-3613 — F06 Profile revalidation
+
+**Dependency:** MG-3611. **Spec slug:** mg-3613-mgchart-profile-revalidation. **Scope:** Revalidate the performance profiles per registration, building on the MG-3605 profiles. **Acceptance:** Each profile is re-measured or marked not run with the reason; differences from MG-3605 profiles are listed.
+
+#### MG-3614 — F07 Overlap and gaps
+
+**Dependency:** MG-3612, MG-3613. **Spec slug:** mg-3614-mgchart-overlap-and-gaps. **Scope:** Find overlapping, duplicate and missing catalogue capabilities from the review and profiles. **Acceptance:** A matrix names every overlap and gap with evidence and a proposed disposition.
+
+#### MG-3615 — F08 Parameter contracts
+
+**Dependency:** MG-3612, MG-3613. **Spec slug:** mg-3615-mgchart-parameter-contracts. **Scope:** Per-parameter units, bounds and effects for generation and editor parameters, never inferred from a shared label. **Acceptance:** Each parameter has a contract row with units, bounds and a fixture showing its effect.
+
+#### MG-3616 — F09 Catalogue verification matrix
+
+**Dependency:** MG-3614, MG-3615. **Spec slug:** mg-3616-mgchart-catalogue-verification-matrix. **Scope:** Matrix of every catalogue ID against its tests, fixtures and dispositions. **Acceptance:** Every ID has a verification status and named tests or an explicit gap.
+
+#### MG-3617 — F10 Versioned capability interface
+
+**Dependency:** MG-3616. **Spec slug:** mg-3617-mgchart-versioned-capability-interface. **Scope:** Versioned public capability metadata for the catalogue, compatible with existing readers. **Acceptance:** Old readers keep working and the new version is described in the CLI and MCP references.
+
+#### MG-3618 — F11 Consolidate core validation in C++ and experiment Python
+
+**Dependency:** MG-3617. **Spec slug:** mg-3618-mgchart-consolidate-core-and-python. **Scope:** Move shared chart validation into Qt-free C++20 and the MG-3605 Python modules under scripts/experiments as short experiment steps with thin shims at the old paths (decision 109). **Acceptance:** All 17 modules run through supported entry points from a clean checkout with exit status, JSON, paths and failures equal to F03 and the F03 fault pack; governance.r6_no_python_tooling passes unchanged; each extraction rolls back independently.
+
+#### MG-3619 — F12 Protected source identity
+
+**Dependency:** MG-3610, MG-3616. **Spec slug:** mg-3619-mgchart-protected-source-identity. **Scope:** Rule-8 change to the passed MG-3605 writer: proposals carry a protected identity of the source, scope and locked material and are refused when it differs. **Acceptance:** Stale, changed or lossy sources are refused with a named cause; MG-3605's recorded results stay valid.
+
+#### MG-3620 — F13 Lossless readback
+
+**Dependency:** MG-3619. **Spec slug:** mg-3620-mgchart-lossless-readback. **Scope:** Read back written charts and MIDI losslessly against the original events. **Acceptance:** Round trips of every fixture reproduce the original events exactly.
+
+#### MG-3621 — F14 Differential test harness
+
+**Dependency:** MG-3618, MG-3620. **Spec slug:** mg-3621-mgchart-differential-test-harness. **Scope:** Deterministic differential harness over malformed input, interrupted writes, old clients and repeated exports with minimized failures saved with seed and pin. **Acceptance:** Includes corrupt 006 memory, missing 058 native context, changed 147 manifest, a partial queue with a successful sibling and two writers on one title.
+
+#### MG-3622 — F15 Independent score audit
+
+**Dependency:** MG-3610. **Spec slug:** mg-3622-mgchart-independent-score-audit. **Scope:** Trace CHART and MIDI terms, denominators, rounding, weights and shared components and recompute selected fixture results from raw inputs independently. **Acceptance:** Independent values match the product on the selected fixtures or each difference is explained.
+
+#### MG-3623 — F16 Per-metric explanations
+
+**Dependency:** MG-3622. **Spec slug:** mg-3623-mgchart-per-metric-explanations. **Scope:** Explain each score delta per metric term. **Acceptance:** Reports name the terms that moved and by how much for every comparison.
+
+#### MG-3624 — F17 Conditional bounds
+
+**Dependency:** MG-3622, MG-3623, MG-3606. **Spec slug:** mg-3624-mgchart-conditional-bounds. **Scope:** Verify conditional score ceilings per title under the active constraints. **Acceptance:** Each ceiling is independently recomputed; an unknown bound is recorded as unknown, never as closed.
+
+#### MG-3625 — F18 Supplied comparison protocol
+
+**Dependency:** MG-3620, MG-3623. **Spec slug:** mg-3625-mgchart-supplied-comparison-protocol. **Scope:** Protocol for supplied comparisons keeping the mg.experiment/1 schema from MG-3605. **Acceptance:** Existing mg.experiment/1 plans still run; refusals cover a source mismatch and a lost metric.
+
+#### MG-3626 — Experiment target card schema
+
+**Dependency:** MG-3625. **Spec slug:** mg-3626-experiment-target-card-schema. **Scope:** Per-song target card in the experiment request schema: question, named terms, protections, hidden guards and a sound check where relevant; reports show which terms moved (decision 113). **Acceptance:** Requests without a card keep working under mg.experiment/1; reports list the moved terms; the 0.90 gate is unchanged.
+
+#### MG-3627 — Experiment audibility guard
+
+**Dependency:** MG-3608. **Spec slug:** mg-3627-experiment-audibility-guard. **Scope:** Experiments refuse to credit a velocity cell that has no passing MG-3608 audibility receipt (decisions 108 and 110). **Acceptance:** A proposal using a cell without a receipt, or with a failing one, is refused with the cell named.
+
+#### MG-3628 — F19 Independent acceptance
+
+**Dependency:** MG-3621, MG-3624, MG-3625, MG-3607, MG-3627. **Spec slug:** mg-3628-mgchart-independent-acceptance. **Scope:** Independently reprove a proposed pair from disk in a separate process against its recorded contract, with the stage-4 sound decision recorded separately from the portable verdict. **Acceptance:** Strict pass, retained reference, inconclusive or error with exact causes; archived 146 evidence and nonmusical negatives pass; missing host evidence leaves sound pending.
+
+#### MG-3629 — F20 Experiment lifecycle
+
+**Dependency:** MG-3628, MG-3626, MG-3609. **Spec slug:** mg-3629-mgchart-experiment-lifecycle. **Scope:** Controller for declared experiment lifecycles: plan, run, status, cancel, resume and serial parity. **Acceptance:** Serial and parallel runs give equal results; interrupted runs resume without double credit.
+
+#### MG-3630 — F21 Resource-aware scheduling
+
+**Dependency:** MG-3629. **Spec slug:** mg-3630-mgchart-resource-aware-scheduling. **Scope:** Schedule experiment work within CPU, memory, worker and host limits. **Acceptance:** Limits are honoured under load and drained workers restore the last good pointer.
+
+#### MG-3631 — F22 Replay cache
+
+**Dependency:** MG-3629. **Spec slug:** mg-3631-mgchart-replay-cache. **Scope:** Immutable replay cache keyed by source, reference MIDI, plan, settings, protections, toolchain, reader and host digests. **Acceptance:** Damaged-memory, lost-context and drift cases rerun; a filename alone never yields a hit; failed writes keep the original.
+
+#### MG-3632 — F23 Revision store and SQLite index
+
+**Dependency:** MG-3629, MG-3631. **Spec slug:** mg-3632-mgchart-revision-store-sqlite-index. **Scope:** Durable revision store with a rebuildable SQLite index and crash recovery. **Acceptance:** The index rebuilds from the store with equal results after a crash drill; the store stays the source of truth.
+
+#### MG-3633 — F24 Experiment reporting
+
+**Dependency:** MG-3630, MG-3632. **Spec slug:** mg-3633-mgchart-experiment-reporting. **Scope:** Reports of counts, time to proof, distinct verified additions per ID, host and engineer hours, reversals and unresolved work as separate measures. **Acceptance:** Every measure is reported separately with its source; no combined score.
+
+#### MG-3634 — F25 CLI and MCP parity
+
+**Dependency:** MG-3618, MG-3632, MG-3633. **Spec slug:** mg-3634-mgchart-cli-mcp-parity. **Scope:** Parity of the experiment and chart commands between CLI and MCP. **Acceptance:** Parity tests cover every command and refusal.
+
+#### MG-3635 — F26 Qt monitoring and revision review
+
+**Dependency:** MG-3634. **Spec slug:** mg-3635-mgchart-qt-monitoring-revision-review. **Scope:** Studio monitoring of experiments and review of revisions. **Acceptance:** Offscreen GUI tests cover monitoring, review and cancel.
+
+### Phase — Backlog
+
+#### MG-3636 — Industrial weight profile
+
+**Dependency:** MG-3626. **Spec slug:** mg-3636-industrial-weight-profile. **Scope:** Append an industrial weight profile: velocity_range, accent_alignment, groove, meter, syncopation, microtiming, chromaticism and both cadence terms reported but not rewarded; METAL and IMPACT lanes classed unpitched by a fixed lane list with MIDI bytes unchanged; guards I1-I9 on the MG-3626 card plus a pitch-variety guard. Research proposal research-r/industrial/industrial-profile-proposal.md, reframe section 24 (research/paper 008e1159a). **Acceptance:** --weights industrial accepted; 11 fixture tests from the proposal pass; unpitched lane classification leaves exported MIDI byte-identical; the pitch-variety guard fails a planted recurrence-only edit; funk and default profiles unchanged byte for byte.
+
+#### MG-3637 — CHART v2 computed beside v1
+
+**Dependency:** MG-3622. **Spec slug:** mg-3637-chart-v2-beside-v1. **Scope:** CHART v2 (range-aware role_separation, per-lane velocity span) computed beside v1; frozen definition before computing on the 200; owner picks later. **Acceptance:** The v2 definition is frozen (committed and hashed) before any v2 score is computed on the 200 titles; v1 scores are unchanged; v1 and v2 are reported side by side; the owner picks later.
+
+#### MG-3638 — Receiver-event screen
+
+**Dependency:** none. **Spec slug:** mg-3638-receiver-event-screen. **Scope:** Qt-free C++ module in src/analysis behind an mg_evidence command that canonicalises O and candidate events after translation (sample time, original order, receiver, articulation and controller state, velocity 0 treated as off), pairs notes by receiver and key with explicit note identity, flags ambiguous cases (same-tick releases, re-strikes, sustain-held notes, monophonic steal, shared receivers) instead of sorting them away and reports the first difference; report-only at first; Codex steering round 3 section 14. **Acceptance:** Planted fixtures give identical-input for equal streams, differs with the first differing event and its neighbouring controls for a changed event, and unknown when any state is missing; velocity-0 on equals off; each ambiguity class is flagged, never reordered; the module links no Qt.
+
+#### MG-3639 — Receipt occurrence scope
+
+**Dependency:** MG-3638, MG-3608. **Spec slug:** mg-3639-receipt-occurrence-scope. **Scope:** Keep the MG-3608 template key-response receipts as one scope and add an occurrence scope binding the event id carried along the chain, a receiver and patch hash (so the sax and choir patch swaps break transfer), the MG-3638 context-window hash and at least 3 independent repeats for mix claims; close the gaps where keyswitch is always null (review_evidence.py:1374), silent-key cells carry no gate and n=1 passes because a missing repeat counts as agreement (audibility.cpp:686-688). **Acceptance:** Key-response proofs stay byte-identical for existing receipts; an occurrence receipt transfers only when event id, receiver and patch hash and window hash all match, and any changed hash re-probes; occurrence mix claims refuse with fewer than 3 independent repeats; a missing repeat no longer counts as agreement; keyswitch is measured rather than sent as null and silent-key cells carry a gate.
+
+#### MG-3640 — E1 lead interval entropy rule, rule hashes and hook survival label in acceptance
+
+**Dependency:** MG-3637. **Spec slug:** mg-3640-e1-rule-hashes. **Scope:** scripts/experiments/review accept.py. **Acceptance:** AC-1: a new crossing fails when the normalised CHART term melody.interval_entropy drops by more than 0.2 against O (code e1_entropy_drop); the 8 current strict steps are grandfathered and report only. | AC-2: the stamp is 128-142+RG7+HD1+E1 when E1 blocks. | AC-3: every verdict carries rule_hashes (script shas and per-rule function shas with enabled and blocking flags). | AC-4: with --hookmap, hook survival 0..1 is reported and survival 0 adds the label lead/hook replaced, report only.
+
+#### MG-3641 — Batch candidate scorer with all acceptance guards in one call
+
+**Dependency:** MG-3637. **Spec slug:** mg-3641-chart-batch-scorer. **Scope:** studio chart CLI and MCP (Qt-free core scoring). **Acceptance:** AC-1: one process scores N candidate chart/MIDI pairs against an original and returns JSON per candidate with v1 terms, chart_v2, the E1 term delta and every D154 guard verdict (RG7, HD1, pcset30, bass_line, legato, held ratio, silent and length). | AC-2: per-candidate results equal the single-candidate commands bit for bit on dev fixtures. | AC-3: guards run before the full score when asked, and the refusing guard is recorded per candidate. | AC-4: one exe start for N candidates; timing on 50 dev candidates is recorded.
+
+#### MG-3642 — Per-title headroom report under the current guards
+
+**Dependency:** MG-3637. **Spec slug:** mg-3642-title-headroom-report. **Scope:** studio chart CLI (Qt-free core analysis). **Acceptance:** AC-1: for one title, each CHART term reports its current value, the best value reached by any guard-passing witness supplied and the gain still needed for 90. | AC-2: the report names the lanes, lane pairs and bars where the missing points sit. | AC-3: a title with no guard-passing witness is reported as infeasible with the blocking guard. | AC-4: report-only; it never changes a score, and dev fixtures pin its output.
+
+#### MG-3643 — Recurrence by transposed sequence operator, variety-safe
+
+**Dependency:** none. **Spec slug:** mg-3643-recurrence-sequence-operator. **Scope:** generator catalogue operator with a parameter contract. **Acceptance:** AC-1: the operator repeats a varied four-interval cell transposed as a sequence on one lane and keeps the result in key. | AC-2: on research's fixtures it raises the recurrence term while the normalised lead interval entropy drops by no more than 0.2. | AC-3: it has a parameter contract row, a verification-matrix entry and a deterministic replay test. | AC-4: research's fixtures and checks are used as given.
+
+#### MG-3644 — Experiment controller atomic bundles and auto-split
+
+**Dependency:** none. **Spec slug:** mg-3644-experiment-atomic-bundles. **Scope:** midigenesis experiment controller. **Acceptance:** AC-1: a choice over 512 edits is split automatically into ordered parts that apply as one credited step. | AC-2: a bundle is checked for overlaps on its final state, not edit by edit; the title-148 case that was falsely refused now applies. | AC-3: a real overlap is still refused, with the edits named. | AC-4: a partial failure leaves no partial state.
+
+#### MG-3645 — In-place re-pitch mode for voice-leading and search ops in chart-morph
+
+**Dependency:** none. **Spec slug:** mg-3645-chart-morph-inplace-repitch. **Scope:** generator catalogue and chart-morph (Qt-free core). **Acceptance:** AC-1: chart-morph applies the vl_* and search_* ops to existing notes of a lane and section in place: pitches change, onsets, durations, velocities and note count stay identical. | AC-2: the ops vl_register_aware and vl_spacing_targets re-voice a fixture CLAV or ORGAN part in place and the result is in key; a refusal names the op and reason. | AC-3: each such op has a parameter-contract row for the in-place mode and a deterministic replay test. | AC-4: the reported no-ops (ot_register_partition, comp_block on a clavinet part) are explained: either fixed or marked no-op for that input in the contracts with the cause.
+
+#### MG-3646 — Chord-aware generator output for splices: fit generated notes to the parent section key and chord plan
+
+**Dependency:** MG-3644. **Spec slug:** mg-3646-chord-aware-generator-splices. **Scope:** generator catalogue, preview/generate CLI, chart-replace inputs (Qt-free core). **Acceptance:** AC-1: preview and generate take --key and a chord plan (or --fit-parent PARENT.mgchart --section N) and the produced notes follow those chords (pitch classes on strong beats in the chord, others in the key), so a chart-replace splice of generator output passes lowpc and harmcheck on fixtures where the unfitted output fails. AC-2: minor keys keep scale alignment (no transposition offset; fixtures in natural and harmonic minor). AC-3: the fit is deterministic for a seed and reports which notes it moved. AC-4: existing generator output without the new options is byte-identical.
+
+#### MG-3647 — Automatic intended-versus-actual coverage receipts for morph and experiment runs
+
+**Dependency:** MG-3644. **Spec slug:** mg-3647-morph-experiment-coverage-receipts. **Scope:** experiment pipeline Python (scripts/experiments/review), read-only use of chart and accept outputs. **Acceptance:** AC-1: every morph.py and experiment.py request records requested, applicable, changed, scored and accepted counts by actual lane, section and field. AC-2: each record states whether the scored lead was actually changed, with the changed lead event ids. AC-3: no-op, refused, empty-scope and unsupported outcomes are listed separately with reasons and never counted as tested. AC-4: a coverage receipt lists expected playable lanes against tested lanes; a single-lane arm reads INCOMPLETE until every eligible lane is accounted for, and an all-part arm lists its actual changed lanes. AC-5: a run whose scored lead was never changed is flagged LEAD-NOT-TESTED in its summary. AC-6: fixtures cover lead changed, lead untouched, empty scope, no-op and refused.
+
+#### MG-3648 — experiment scaffold: derive an indexed edit-list plan from a step and its parent
+
+**Dependency:** MG-3644. **Spec slug:** mg-3648-experiment-plan-scaffold. **Scope:** experiment pipeline Python (scripts/experiments/review). **Acceptance:** AC-1: `experiment.py scaffold --parent P --step S` writes a valid plan whose edit list reproduces S from P exactly (indexed edits per lane and section, with lane, section and lead_section filled), validated by the runner. AC-2: the plan documents every edit-item field, lane/section/lead_section meaning and the allowed kit and mix values; unknown values such as "none" are refused with the allowed list. AC-3: round-trip test: scaffold, run, compare source sha256 with the step. AC-4: docs/cli/README.md describes the command and the plan schema.
+
+#### MG-3649 — Directive-to-occurrence edit trace (mg.edit.trace/1)
+
+**Dependency:** MG-3645, MG-3647. **Spec slug:** mg-3649-edit-trace. **Scope:** chart-morph, chart-write, chart-replace, experiment runner, accept.py. **Acceptance:** AC-1: every chart-morph, chart-write and chart-replace result carries mg.edit.trace/1 linking each directive (op, request index, lane, section) to the concrete note occurrences it changed, with before/after pitch, onset, duration and velocity, and one stable occurrence id joining the scope index, review_evidence event_id, the MG-3595 note trace and the events MIDI id. AC-2: reverted or trimmed occurrences (locked overlap, same-pitch trim) appear with a reason; nothing is undone silently. AC-3: experiment and morph rows embed the trace, and coverage receipts count changed occurrences from it (gross). AC-4: a planted fixture proves add, remove, repitch, move, revert and trim are each traced; deterministic bytes. AC-5: docs/cli/README.md documents the schema.
+
+#### MG-3650 — Immutable cold and cached run receipts
+
+**Dependency:** MG-3647. **Spec slug:** mg-3650-cold-cached-receipts. **Scope:** experiment runner, morph, scoring cache. **Acceptance:** AC-1: every run writes an immutable receipt (write-once, refusing overwrite) recording cache state (cold, warm, mixed with reuse counts), wall time, per-run CPU time measured in the run's own job object, worker count, binary and script hashes. AC-2: a speed comparison command pairs at least 3 cold runs per arm in alternating order and refuses claims from fewer or from warm-only runs. AC-3: a rerun never overwrites an earlier report or receipt (new numbered file). AC-4: tests plant a warm rerun and a CPU scope error and show both refused.
+
+#### MG-3651 — Arm driver for experiment arms
+
+**Dependency:** MG-3647, MG-3641. **Spec slug:** mg-3651-arm-driver. **Scope:** experiment pipeline (scripts/experiments/review). **Acceptance:** AC-1: one command runs a declared arm (a list of titles or steps with one plan template, lane set and settings) end to end, resumable, with per-item records written before display. AC-2: it merges per-run coverage receipts into the arm receipt and reads INCOMPLETE until every eligible lane and item is accounted for. AC-3: arms never pool (CLI vs API, sheet versions, prototypes are separate arms with their identity recorded). AC-4: QUIET and pressure waits, budgets and no automatic resend hold. AC-5: tests on dev fixtures with a two-item arm and an interrupted resume.
+
+#### MG-3652 — Binding record for credited results
+
+**Dependency:** MG-3640, MG-3647. **Spec slug:** mg-3652-binding-record. **Scope:** accept.py, experiment runner, F29 aggregate. **Acceptance:** AC-1: a credited result is bound by one mg.binding/1 record naming the chart and MIDI hashes, the accept.py verdict, rules_stamp, rule_hashes with constants_sha256, the prototype or build identity, the coverage receipt and the edit trace hash. AC-2: accept.py --out writes the verdict and binding atomically. AC-3: the F29 aggregate and re-proof reports refuse credit without a matching binding. AC-4: tests plant a mismatched stamp, a changed constant and a missing receipt, each refused.
+
+#### MG-3653 — Song factory: brief builder and brief pool
+
+**Dependency:** MG-3589. **Spec slug:** mg-3653-factory-brief. **Scope:** src/orchestration (Qt-free), CLI. **Acceptance:** AC-1: a typed request becomes a full mg.factory.brief/1 (tempo, metre, swing, scale, groove family, front lanes, riff grid, hook seed, form, surprise, ending; unspecified fields filled by a seeded deterministic rule and marked derived). AC-2: `midigenesis factory pool --count N --seed S` writes a brief pool and `factory check-pool` refuses duplicates, out-of-range values and missing fields. AC-3: same request and seed give byte-identical briefs; every brief carries its sha256. AC-4: Qt-free core tests with planted bad pools.
+
+#### MG-3654 — Song factory: prompt assembly with pinned format per arm
+
+**Dependency:** MG-3589, MG-3653. **Spec slug:** mg-3654-factory-prompt. **Scope:** src/orchestration (Qt-free). **Acceptance:** AC-1: the Create request is assembled from a template, the format guide of the arm's pinned dialect (legacy, CHART 2 or CHART 3), the brief, and the generated lane, scale and metre text; each part and the whole are hashed and recorded. AC-2: an unknown dialect or a template without the brief slot is refused before any send. AC-3: MG-3589's existing Create bytes are unchanged when no brief or arm is given. AC-4: golden tests per dialect.
+
+#### MG-3655 — Song factory: Claude API route for Create beside the CLI route
+
+**Dependency:** MG-3588, MG-3589, MG-3654. **Spec slug:** mg-3655-factory-api-route. **Scope:** src/ai provider factory, studio Create. **Acceptance:** AC-1: Create can send through the configured Claude API provider with the same exact preview, consent, budget, TLS/host allowlist, redaction and per-call record (model, usage, tokens, cost) as other API calls. AC-2: the provider path is part of the arm label; CLI and API results are never pooled and never switched silently; no automatic resend. AC-3: a spend refusal stops the route and is recorded. AC-4: tests with a mock provider only (mocks never count as real models); zero outbound connections in tests.
+
+#### MG-3656 — Song factory: batch runner over Create (N songs per arm)
+
+**Dependency:** MG-3651, MG-3654, MG-3655. **Spec slug:** mg-3656-factory-batch. **Scope:** CLI `midigenesis factory run`, studio. **Acceptance:** AC-1: `midigenesis factory run --arm ARM --pool POOL` runs N Create calls with bounded concurrency, PAUSE/STOP files, the 12-13 usage guard (5-hour pause, 79% weekly stop) and stop on a spend refusal. AC-2: a cell (brief, seed, arm) re-runs only as the same cell with an attempt number, never a silent resend; prior attempts are kept. AC-3: multi-turn replies are joined (join_turns) and flagged. AC-4: resumable after interruption; dry-run plan mode makes no call. AC-5: tests with a fake claude and a mock provider.
+
+#### MG-3657 — Song factory: post-step (export, checks, accept, coverage, likeness, hold or deliver)
+
+**Dependency:** MG-3656, MG-3647, MG-3652. **Spec slug:** mg-3657-factory-post. **Scope:** CLI, scripts/experiments/review where Python. **Acceptance:** AC-1: each reply is checked, written as MGChart and exported to MIDI with all lanes. AC-2: the judge's number checks run as metrics and guards with named codes; accept.py and the MG-3647 coverage receipt run per song; likeness fingerprints are compared against the existing catalogue. AC-3: each song ends delivered or held with a named reason; the first attempt is kept apart from any repair. AC-4: tests on dev fixtures with planted failures for each guard.
+
+#### MG-3658 — Song factory: delivery, song folders, index and optional preview render
+
+**Dependency:** MG-3657. **Spec slug:** mg-3658-factory-deliver. **Scope:** CLI, tools/daw (optional). **Acceptance:** AC-1: delivered songs land in per-song folders with chart, MIDI, records and an index row (sha256 of every file). AC-2: a preview render is optional, off by default, never required by the build, tests or gates, and uses the REAPER Lua host or another installed renderer only when the person enables it. AC-3: nothing is overwritten; a re-run writes a new attempt folder. AC-4: tests without any DAW.
+
+#### MG-3659 — Song factory: per-song record and pins (mg.factory.song/1)
+
+**Dependency:** MG-3654, MG-3649. **Spec slug:** mg-3659-factory-record. **Scope:** src/orchestration (Qt-free). **Acceptance:** AC-1: every song writes mg.factory.song/1 before display: prompt, format and brief hashes; model; CLI version and flags or API model id; usage, cost, tokens, turns, rc; first attempt vs repair; the MG-3649 directive trace hash; the arm label (format version x provider path). AC-2: records are write-once and refuse overwrite. AC-3: a record checker refuses a song whose files do not match the record. AC-4: Qt-free tests.
+
+#### MG-3660 — Main text box creates a song through Create on every provider, with no silent fallback
+
+**Dependency:** MG-3589, MG-3655. **Spec slug:** mg-3660-factory-textbox. **Scope:** src/gui simple compose page, studio shell. **Acceptance:** AC-1: with Claude Code or the Claude API chosen, the main text box sends the typed request to Create (exact preview, consent, guards, records); today the API choice makes an offline song (simple_compose_page.cpp:269-298). AC-2: when the chosen AI backend is missing or not connected, Create refuses with a named, announced reason and offers offline as an explicit choice; it never makes an offline song silently. AC-3: with no song open (start screen), Create makes a new project from the reply. AC-4: offscreen GUI tests for each case with a fake claude and a mock provider; nothing sent before consent.
+
+#### MG-3661 — Song factory panel in the studio
+
+**Dependency:** MG-3656, MG-3659. **Spec slug:** mg-3661-factory-panel. **Scope:** src/gui. **Acceptance:** AC-1: a studio panel starts, pauses and stops a factory arm, shows per-song state (pending, sent, delivered, held with reason), usage and cost, and opens each song's record. AC-2: it uses the same batch runner and records as `midigenesis factory run`; no second path. AC-3: accessible keyboard equivalents; offscreen tests.
+
+#### MG-3662 — Automatic usage reader for the Claude Code usage guard
+
+**Dependency:** MG-3588, MG-3656. **Spec slug:** mg-3662-factory-usage. **Scope:** src/ai CLI backend. **Acceptance:** AC-1: the 5-hour and weekly usage figures the guard needs are read automatically from Claude Code's own usage report command, never from stored credentials or private files; a reading failure pauses sends with a named reason. AC-2: each reading is recorded with time and source. AC-3: tests with a fake claude that prints planted usage, including the 79% weekly stop and a malformed reply.
+
+#### MG-3663 — Song factory: per-song listening notes (notes.txt parity)
+
+**Dependency:** MG-3657, MG-3658. **Spec slug:** mg-3663-factory-notes. **Scope:** CLI, delivery. **Acceptance:** AC-1: each delivered song gets notes.txt as the harness wrote it: "not listened to" until a person records listening, where to listen, the read-back of the brief, and likeness remarks. AC-2: notes are generated from the record, never hand-edited; a person's listening note is a recorded event. AC-3: tests on dev fixtures.
+
+#### MG-3664 — Song factory: listen-first picks (play-first folder and playlist)
+
+**Dependency:** MG-3657, MG-3658. **Spec slug:** mg-3664-factory-play-first. **Scope:** CLI, delivery. **Acceptance:** AC-1: after a batch, the top songs by the recorded judge numbers go to a "0 Play first" folder and playlist as the harness did (play_first.py), with the rule and its inputs recorded. AC-2: metrics are labelled as guards, never as quality claims. AC-3: tests on dev fixtures.
+
+#### MG-3665 — Song factory: "ask for N songs" from the main text box and the panel, pilot then release
+
+**Dependency:** MG-3660, MG-3661, MG-3656. **Spec slug:** mg-3665-factory-ask-n. **Scope:** src/gui. **Acceptance:** AC-1: the person types the kind of song and N in the main text box or the factory panel; the app builds the brief pool and plan, shows it for one approval (decision 201), runs a small pilot first, and releases the rest on an explicit Release click. AC-2: consent, usage guard and no silent fallback hold; offscreen tests with a fake claude.
+
+#### MG-3666 — Song factory: parity proof against the 400
+
+**Dependency:** MG-3657, MG-3656. **Spec slug:** mg-3666-factory-parity-proof. **Scope:** tests, CLI. **Acceptance:** AC-1: the in-app post-step re-judges the delivered 400 under the judge-400 rule set and reproduces their recorded hold/deliver outcomes (differences listed with reasons). AC-2: 200 cells run end to end against the fake claude with the same counts, joins and refusals as the harness records. AC-3: no real calls.
+
+#### MG-3667 — Song factory: twists as recorded prompt variants
+
+**Dependency:** MG-3654. **Spec slug:** mg-3667-factory-twists. **Scope:** src/orchestration. **Acceptance:** AC-1: the harness twists become named, hashed prompt variants recorded per cell; a twist is never applied by hand. AC-2: golden tests.
+
+#### MG-3668 — Song factory: concurrency 8-16, per-call timeout and refusal classes
+
+**Dependency:** MG-3656. **Spec slug:** mg-3668-factory-concurrency. **Scope:** CLI batch runner. **Acceptance:** AC-1: concurrency up to 16 (default 8) within the usage guard; AC-2: a per-call timeout ends the whole process tree and records the cell as uncertain, never resent automatically; AC-3: refusals are classed (model refusal, spend, rate limit, malformed, timeout) with the next action per class. AC-4: tests with a fake claude.
+
+#### MG-3669 — Song factory: detach, restart, watch, stall alarm and the needs-a-person list
+
+**Dependency:** MG-3656. **Spec slug:** mg-3669-factory-watch. **Scope:** CLI batch runner. **Acceptance:** AC-1: a batch runs detached and resumes after restart; `midigenesis factory watch` shows status.tsv; no progress for the stall limit raises an alarm; items needing a person are listed, never decided silently. AC-2: tests with a fake claude.
+
+#### MG-3670 — Song factory: judge hold rules, judge-400 and strict rule sets
+
+**Dependency:** MG-3657. **Spec slug:** mg-3670-factory-judge-rules. **Scope:** C++ metrics/guards. **Acceptance:** AC-1: every judge.py hold rule is a product guard with a named code; two rule sets: judge-400 (as the 400 were delivered) and the 12-16 strict set; the set is recorded per song. AC-2: planted fixtures per rule.
+
+#### MG-3671 — Song factory: unisons, answers and pitch-bend reset checks
+
+**Dependency:** MG-3657. **Spec slug:** mg-3671-factory-extra-checks. **Scope:** C++ metrics/guards. **Acceptance:** AC-1: unisons.py, answers.py and the pitch-bend reset check (fix_bends) become product checks with named codes and recorded results. AC-2: planted fixtures.
+
+#### MG-3672 — Song factory: recorded rebuild and run decisions
+
+**Dependency:** MG-3659. **Spec slug:** mg-3672-factory-rebuild. **Scope:** CLI. **Acceptance:** AC-1: `midigenesis factory rebuild` regenerates MIDI from the recorded chart under a named builder version (the fix_bends case), writing a rebuild event with author, reason and before/after hashes; AC-2: run decisions (guard thresholds, exemptions) are recorded events. AC-3: tests.
+
+#### MG-3673 — Chart write: explicit empty TAKE (silence and hook-deletion edits)
+
+**Dependency:** MG-3644. **Spec slug:** mg-3673-chart-empty-take. **Scope:** src/mgl chart reader/writer, CLI, MCP. **Acceptance:** AC-1: an explicit empty TAKE in preserve mode empties a section's lane while keeping locked notes, reporting every removal (index, pitch, onset) and checking protected MIDI; AC-2: version-gated (charts without the new form behave as before; chart.write.notes still refuses an accidental empty section); AC-3: round trip and planted tests; MCP and CLI parity rows.
+
+#### MG-3674 — No-LLM conformance companion: generator and fixtures
+
+**Dependency:** MG-3644. **Spec slug:** mg-3674-nollm-companion. **Scope:** scripts/experiments/review, tests/catalog fixtures, CLI. **Acceptance:** AC-1: a seeded no-LLM generator makes edit plans and charts covering every factory/experiment edit class (repitch, add/remove, replace, empty TAKE once MG-3673 lands) on dev fixtures only; AC-2: fixtures are fingerprinted (sha256 manifest) and byte-reproducible from the seed; AC-3: no expected outcomes or adjudication in engineering code (research owns the frozen outcomes and the adjudicator, decision 209).

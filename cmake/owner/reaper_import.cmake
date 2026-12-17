@@ -2,7 +2,17 @@
 # scripts/daw/run_reaper_import.ps1).
 #
 #   cmake -DREAPER=<reaper.exe> -DJOBS=<jobs.tsv> -DOUT_DIR=<dir> [-DRENDER="<in.mid>\t<out.wav>"] [-DTIMEOUT=300]
-#         [-DDRY_RUN=ON] -P cmake/owner/reaper_import.cmake
+#         [-DDRY_RUN=ON] [-DCFGFILE=<scratch reaper.ini>] -P cmake/owner/reaper_import.cmake
+# CFGFILE (MG-1156): REAPER runs with -cfgfile <file>, so the user's own REAPER settings are neither read nor written;
+# cmake/owner/reaper_sandbox.cmake passes a scratch file inside its run folder. A third job column (the input sha256)
+# is copied by the import script into that report as input_sha256.
+# TEMPLATE_CONFIG (MG-1156, instead of CFGFILE): a working REAPER config folder, copied into <OUT_DIR>/config by
+# owner_reaper_config_from_template (licence files skipped; project, recent, render-path and autosave keys removed;
+# midiimport=MIDIIMPORT, default the first candidate) and used as CFGFILE. The template is only read.
+# IMPORT_METHOD (MG-1156): insert (default, reaper.InsertMedia; a multitrack file can make REAPER ask its MIDI File
+# Import question) or open (reaper.Main_openProject("noprompt:" file): the MIDI file opened as a project, which expands
+# its tracks without that question) or auto (per file: insert for at most one track of channel events, open otherwise).
+# Each report records import_mechanism and the rule.
 #   cmake -DEXPORT_DIR=<folder written by midigenesis midi-export> -DOUT_DIR=<dir> [-DPREPARE_ONLY=ON] [-DREAPER=...] ...
 #
 # EXPORT_DIR (MG-1392) takes the place of JOBS: the song file and every stem named in its stems.json are checked against
@@ -29,7 +39,14 @@ if(NOT DEFINED TIMEOUT OR TIMEOUT STREQUAL "")
 endif()
 owner_bool(DRY_RUN "${DRY_RUN}")
 owner_bool(PREPARE_ONLY "${PREPARE_ONLY}")
-owner_paths(REAPER JOBS OUT_DIR EXPORT_DIR)
+owner_paths(REAPER JOBS OUT_DIR EXPORT_DIR CFGFILE TEMPLATE_CONFIG)
+if(NOT DEFINED IMPORT_METHOD OR IMPORT_METHOD STREQUAL "")
+    set(IMPORT_METHOD "insert")
+endif()
+if(NOT IMPORT_METHOD MATCHES "^(insert|open|auto)$")
+    owner_say("reaper_import: IMPORT_METHOD is insert, open or auto (got '${IMPORT_METHOD}')")
+    owner_exit(1)
+endif()
 if(NOT TIMEOUT MATCHES "^[0-9]+$" OR TIMEOUT GREATER 300 OR TIMEOUT LESS 1)
     owner_say("reaper_import: TIMEOUT is capped at 300 seconds (got '${TIMEOUT}')")
     owner_exit(1)
@@ -208,14 +225,37 @@ if(DEFINED prepared)
 endif()
 set(ENV{MG_REAPER_JOBS} "${jobs_abs}")
 set(ENV{MG_REAPER_DONE} "${done}")
+# Start heartbeat: the script writes this file first thing, so a failed run shows whether the Lua ran at all.
+set(started "${out_abs}/lua-started.txt")
+file(REMOVE "${started}")
+set(ENV{MG_REAPER_STARTED} "${started}")
 if(DEFINED RENDER)
     set(ENV{MG_REAPER_RENDER} "${RENDER}")
 else()
     set(ENV{MG_REAPER_RENDER} "")
 endif()
-_reaper_log("start ${REAPER} -nosplash -new ${script} (timeout ${TIMEOUT} s, ${njobs} job(s))")
+_reaper_log("start ${REAPER} -nosplash -new ${script} (timeout ${TIMEOUT} s, ${njobs} job(s), import ${IMPORT_METHOD})")
 string(TIMESTAMP t0 "%s" UTC)
-execute_process(COMMAND "${REAPER}" -nosplash -new "${script}"
+set(ENV{MG_REAPER_IMPORT} "${IMPORT_METHOD}")
+set(cfg_args "")
+if((NOT DEFINED CFGFILE OR CFGFILE STREQUAL "") AND DEFINED TEMPLATE_CONFIG AND NOT TEMPLATE_CONFIG STREQUAL "")
+    if(NOT EXISTS "${TEMPLATE_CONFIG}/reaper.ini" OR EXISTS "${out_abs}/config")
+        owner_say("reaper_import: TEMPLATE_CONFIG needs a reaper.ini and OUT_DIR must not hold a config folder yet")
+        owner_exit(1)
+    endif()
+    if(NOT DEFINED MIDIIMPORT OR MIDIIMPORT STREQUAL "")
+        list(GET OWNER_MIDIIMPORT_CANDIDATES 0 MIDIIMPORT)
+    endif()
+    get_filename_component(tpl_abs "${TEMPLATE_CONFIG}" ABSOLUTE)
+    owner_reaper_config_from_template("${tpl_abs}" "${out_abs}/config" "${MIDIIMPORT}" "${out_abs}" tpl_files tpl_skipped)
+    file(WRITE "${out_abs}/config-template.json" "{\"template\": ${tpl_files}, \"skipped\": ${tpl_skipped}, \"midiimport\": \"${MIDIIMPORT}\"}\n")
+    set(CFGFILE "${out_abs}/config/reaper.ini")
+endif()
+if(DEFINED CFGFILE AND NOT CFGFILE STREQUAL "")
+    get_filename_component(cfg_abs "${CFGFILE}" ABSOLUTE)
+    set(cfg_args -cfgfile "${cfg_abs}" -newinst)  # MG-1156: own instance with the scratch settings, never a running one
+endif()
+execute_process(COMMAND "${REAPER}" ${cfg_args} -nosplash -new "${script}"
     WORKING_DIRECTORY "${out_abs}" RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET TIMEOUT ${TIMEOUT})
 string(TIMESTAMP t1 "%s" UTC)
 if(DEFINED prepared)
@@ -232,6 +272,11 @@ else()
     set(outcome "failed to start: ${rc}")
 endif()
 _reaper_log("outcome ${outcome} after ${secs} s")
+if(EXISTS "${started}")
+    _reaper_log("script started: yes")
+else()
+    _reaper_log("script started: no (REAPER never ran the Lua)")
+endif()
 if(NOT rc MATCHES "^-?[0-9]+$")
     _reaper_log("reaper stopped by the runner (${rc}; nothing saved)")
 endif()

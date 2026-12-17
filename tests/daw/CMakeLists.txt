@@ -42,3 +42,23 @@ add_test(NAME daw.edit_delta COMMAND "${CMAKE_COMMAND}"
     "-DAFTER=${MG_DAW_TESTS}/fixtures/delta/after.json" "-DPLANTED=${MG_DAW_TESTS}/delta_planted.txt"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_edit_delta" -P "${MG_DAW_TESTS}/EditDelta.cmake")
 set_tests_properties(daw.edit_delta PROPERTIES TIMEOUT 120 LABELS daw)
+
+# MG-1156 (FR-007): the RP-218 host-comparison fixtures F01-F12, each checked with the independent SMF reader (oracle
+# family: oracle sources only, listed by governance.oracle_independence like the other daw oracles).
+mg_add_oracle_target(mg_oracle_rp218_fixtures SOURCES
+    "${MG_DAW_TESTS}/rp218_fixtures.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/smf.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/sha256.cpp")
+add_test(NAME daw.rp218_fixtures COMMAND mg_oracle_rp218_fixtures "${CMAKE_CURRENT_BINARY_DIR}/daw_rp218_fixtures")
+set_tests_properties(daw.rp218_fixtures PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "rp218_fixtures: OK \\(12 of 12 written\\)")
+
+# MG-1156: a REAPER run config copied from an operator template never points at a project (no REAPER needed).
+add_test(NAME daw.reaper_template_config COMMAND "${CMAKE_COMMAND}"
+    "-DOWNER_DIR=${CMAKE_CURRENT_SOURCE_DIR}/../cmake/owner" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_reaper_template_config"
+    -P "${MG_DAW_TESTS}/ReaperTemplateConfig.cmake")
+set_tests_properties(daw.reaper_template_config PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "reaper_template_config: OK")
+
+# MG-1156: the REAPER import script never waits on REAPER inside one step (static check with planted busy waits).
+add_test(NAME daw.reaper_script_loops COMMAND "${CMAKE_COMMAND}"
+    "-DSCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/../tools/daw/reaper_import_check.lua" -P "${MG_DAW_TESTS}/ReaperScriptLoops.cmake")
+set_tests_properties(daw.reaper_script_loops PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "reaper_script_loops: OK")

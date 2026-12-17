@@ -16,14 +16,1722 @@ a model.
 
 The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the [MCP page](../mcp/README.md).
 
+## Write or revise MG Chart source
+
+To review an existing performance, extract the complete section first.
+Use a 1-based section ordinal. Select by lane code or by the exact track
+name or the stable `id:<n>` from that chart. The example assumes a funk chart with a self-contained electric piano part in
+section 1. Use fresh output paths.
+
+```text
+midigenesis chart-extract original.mgchart --dialect funk --lane EP --section 1 --out edit.json
+midigenesis chart-write edit.json --base original.mgchart --out candidate.mgchart
+midigenesis_ws studio chart check candidate.mgchart --dialect funk --json
+midigenesis_ws studio chart analyze candidate.mgchart --dialect funk --weights funk --lead-lane EP --json
+midigenesis midi-export candidate.mgchart --dialect funk --out candidate.mid
+midigenesis analyze candidate.mid --weights funk --melody-track "14 Electric piano"
+```
+
+Between extraction and writing, review the saved note records. Keep
+`source_sha256` and `scope_sha256` unchanged. If duration or start changes,
+recalculate the optional end or remove it. Extract again if the chart, lane
+or section changes. The request uses local ticks. The extraction report gives
+the absolute interval and exact MIDI track name. Crossing notes stop extraction by default.
+To edit only interior notes, use `--boundary-policy preserve` on extraction.
+Leave `locked_notes` (absolute ticks), the policy and both hashes unchanged.
+The resulting `TAKE <lane> preserve ...` retains original crossing events.
+Use the updated reader for these files. A note ending at the start or starting
+at the end belongs outside the interval. Silent lanes remain in the export.
+Keep chart and MIDI comparisons separate because missing-data rules differ.
+
+For a pitch edit, give `chart-write` an unmodified extraction and its original
+base. Pick one of `--transpose N` (−48 to 48 semitones),
+`--transpose-degrees N` (−21 to 21 scale steps, declared key required), or
+`--pitch-range LOW,HIGH` (shift by octaves into an inclusive MIDI range at
+least 12 pitches wide). Add `--note-indices 1,3` for the first and third
+editable notes. Omit it to select all editable notes. Drum lanes are excluded.
+Review the added and removed events before keeping the proposal.
+
+Run `midigenesis strategies --shape-notes` for existing-part strategies.
+The extracted `request.notes` array has four fields per attack. The adjacent
+`context` describes the sounding pitches' declared key when known, written
+metres, tempos, unoccupied intervals, and the lane's controller state.
+Controller -1 represents pitch bend. A control at the end tick is shown
+for review only. Do not append another reset. The note writer leaves
+these events untouched. Select individual edits by changing only those
+records in the complete request. Review the returned `removed` and `added`
+lists before accepting the new source.
+
+`midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]`
+returns the same JSON proposal as the read-only MCP tool `chart.write`.
+Without `--out` the CLI writes only to stdout. Choose a fresh output path.
+The tool never applies a change to an open project.
+
+1. Pick `dialect` (`funk` or `industrial`) and a lane code such as `EP` for funk.
+   Supply `notes` in the format of the notes array returned by `generator.run`.
+   Each record needs integer `start`, `duration`, `pitch` and `velocity`. Times
+   are relative to the selected section, in ticks at 480 PPQ. Subtract any
+   external origin from both start and end before sending. The writer checks
+   an optional end. Bar labels are advisory.
+2. For a new chart give `bars` (1–200) and optionally `tempo` (20–400,
+   default 120). The result has one 4/4 section and the full dialect layout.
+   Add other lanes by revising this result.
+3. For a revision omit bars and tempo. Pass the original `source`, the
+   lowercase SHA-256 of its exact UTF-8 bytes as `source_sha256`, and the
+   1-based `section` number. The CLI can read the source from `--base` instead.
+   Use the returned source and digest together for the next revision.
+4. Review `line`, `replaced`, `note_count` and the half-open tick range
+   `[begin_tick, end_tick)`. The proposal replaces **all attacks of that lane
+   in that section**. Keep the complete desired lane in the request. Reject
+   by discarding the proposal. For a bound workspace use the existing
+   `chart.patch` approval path with its revision, block hash, scope and locks.
+
+The CLI can read a previously saved preview in place of JSON notes. Omit
+`notes` and add `--notes-from-midi FILE.mid`. Use `--track NAME` for an exact,
+unique track when several sound. This copies only notes from one section-local
+480 PPQ track. Tempo, program and controls are not imported from the preview.
+
+A `TAKE` line names the lane followed by groups of four integers in the order
+start, duration, pitch and velocity. It overrides the rendered notes after
+swing and humanization. Shared patterns and the existing controls remain.
+Use a reader that supports `TAKE`. Older readers may ignore it. Each lane
+accepts 1–4096 notes inside the section. Overlapping notes of the same pitch,
+stale bases and changes outside the target fail validation. To return to
+the original pattern, remove the override line and check the chart again.
+
+### Compare supplied edits offline
+
+The Windows preview needs Python 3.10 or later. Run the script beside the
+matching Release binaries, or add `--bin-dir DIR`. The input is a JSON array
+of independent alternatives starting at the same original. Each uses one of the
+pitch fields of `chart.write` and optional one-based `note_indices`, or one
+`morph` object. Each entry starts from the same original section. For example:
+
+```json
+[
+  {"morph":{"strategy":"ex_accent_shaping","seed":7}},
+  {"morph":{"strategy":"ex_articulation_contrast","seed":7,"indices":[1,2]}},
+  {"morph":{"changes":[{"index":1,"velocity":90}]}},
+  {"transpose":0}
+]
+```
+
+`midigenesis catalog --metadata` prints the versioned capability snapshot
+(schema `midigenesis.catalog-metadata`, version 1): every registered ID with
+its parameter units and bounds and the profile, selector and action surfaces
+that reach it. Readers ignore unknown fields and refuse another major version.
+The same bytes are committed as `tests/catalog/metadata.json`; removing an ID
+or changing a unit needs a row in `tests/catalog/metadata-migrations.json`.
+
+`midigenesis chart-morph --catalog` lists the whole registry. Only enabled
+entries with `accepts_shape_notes` can modify an existing performance.
+Use `chart-morph REQUEST.json --base original.mgchart --out proposal.mgchart`
+for one proposal. Add the `morph` field above to an intact extraction.
+Strategy indices select which changes survive after evaluating the full
+editable part. Explicit changes apply last by original one-based index.
+Use absolute `start` and `duration` in local 480 PPQ ticks, `pitch` on
+pitched lanes and `velocity`. Every omitted field keeps its current value.
+The tool adds no attacks. It leaves the controller stream unchanged.
+Only note fields survive, including the duration effect of articulation.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+python -I chart_review.py original.mgchart --sha256 $sha --edits edits.json --lane BASS --section 3 --lead GTL --weights funk --dialect funk --seconds 30
+```
+
+Use `--lead-section N` if the selected lead sounds only in another section.
+Pass `--credit "existing credit"` to match the original export's conductor
+text. The same value is used for every MIDI file. The MIDI hash always
+covers all bytes, including credit. Use matching MG Chart readers for
+`TAKE` files. Older builders may ignore the edited performance.
+
+The script evaluates at most 256 requests in order, always against the original.
+It checks both scores on the same lead, compares coverage and rejects new
+warnings or a failed MIDI check. Both scores must rise. The larger minimum
+gain wins, then the larger total gain, then the earlier request. These are
+measurement gains, not listening judgments. Read `results` for measured changes.
+The JSON recommendation includes source for review or is null. No input
+is overwritten. An expired budget returns only completed results. Allow
+extra time for process shutdown and printing. Exit 3 means no baseline
+within budget. Exit 2 means invalid input or a failed baseline.
+
+Use `--patch-check FILE.json` to exclude changed notes on known silent keys.
+For example, `{"dialect":"funk","lane":"VOX","patch":"my local patch","blocked_keys":[81]}`
+applies only to that lane and dialect. Supply `allowed_keys` for a strict
+list of permitted MIDI keys. Match the file to the loaded patch yourself.
+The check examines changed attacks only. It cannot verify actual audibility.
+Without a profile, recommendations carry an unverified warning.
+
+`near_ties` lists eligible alternatives near the winner on either measure.
+`both` means both gaps are within `--tie-tolerance` (default 0.0001 on a
+0–1 scale). These flags describe numerical proximity only. Scores and ranking
+retain full precision.
+
+#### Compare linked changes
+
+One array entry can contain a `bundle` of up to 512 manual changes across
+sections and lanes. The default `--section` must also have
+editable notes. Indices start at 1 within each section's original
+extraction. Combine fields for the same note in one object.
+
+```json
+[{"bundle":[{"section":2,"index":1,"velocity":71},{"section":3,"index":1,"velocity":70}]}]
+```
+
+The runner checks the complete bundle even when each change alone would
+lose. After the primary comparisons, it spends remaining time on
+`remove_one` trials. These cannot win. Positive `gain_with_change` means
+the complete bundle scored higher than the version missing that change.
+For pairs, `interaction` is the joint gain minus both individual gains.
+Missing comparisons stay pending if time runs out. For a proper subset of
+two or more edits, `remove_group` also removes a whole section or edits
+sharing a supplied `group` string. Each result names its original indices.
+
+The MIDI analyser's optional `--weight-details` supplies the actual weights
+and targets. Read `bounds.chart` and `bounds.midi` under each score summary.
+Both keep the observed melody terms, role separation and coverage fixed.
+They let every other measured term reach its individual optimum. The
+result is `independent_upper_bound`. The tighter `joint_upper_bound`
+(also `upper_bound`) respects the shared beat and syncopation observations
+and the largest possible velocity spread of 126/127. Both remain optimistic. The `bottlenecks` list ranks weighted
+gaps and marks fixed terms. Unknown metrics carry no weight. A mismatch
+between the reconstructed score and the analyser stops that comparison.
+
+A local patch profile may include `floor_db` and `velocity_bands`. For example,
+`{"dialect":"funk","lane":"BASS","patch":"probe","floor_db":-80,"velocity_bands":[{"key":33,"low":110,"high":110,"db":-114.8}]}`
+illustrates a test fixture. Use your own measurements in the same units as
+the floor, indexed by MIDI input key. Inclusive velocity bands may not
+overlap on one key. Changed notes below the floor block recommendation.
+Unmeasured key and velocity pairs are flagged without extrapolation.
+
+`outcomes` counts completed unique scores, exact source and MIDI hash
+duplicates, refusals, failures and pending requests separately. A score
+that loses still counts as scored. `attribution` counts omission trials
+separately. `seconds` splits analyser calls, verification calls (including
+extraction, writes, checks and export), and other work. The timer is a
+limit, so a completed list returns early.
+
+#### Read-only whole-song questions
+
+```text
+midigenesis suggest song.mgchart --reference-midi song.mid --dialect funk --weights funk --lead LEAD --require-above 0.90 --limit 3 --json
+```
+
+Use --source-sha256 and --midi-sha256 to require known inputs. The command
+reads the conductor credit and checks a byte-exact rebuild, ordered tracks,
+validation, the MIDI hard gate and the named lead. Mismatches stop analysis.
+The JSON includes the actual hashes. No candidate is created. Without --json
+the command prints a short summary.
+
+Use `--bar 54 --lane CLAV` to narrow the listening cues. Bars start at 1.
+Focus leaves both full-song scores and bounds intact. Whole-song mode may
+prioritize a conditional score blocker. The other questions cover overlaps
+with the pinned lead, close pitches and short handoffs across pitched tracks.
+These questions describe note gates, not audio. The top three can omit a
+specific event. A missed match or an empty list is valid. Event IDs use
+the same preserve-mode extraction as morph.opportunities. Section-crossing
+events have no editable index.
+
+--plan accepts a local JSON object with all_lanes and locks as in chart.review.
+Supply optional kit and patches objects keyed by lane, with inline calibration,
+key lists and velocity_bands. Trigger keys are shown only for matching
+identities. Controller state includes all changes at the tick. Attack order
+within a tick and sample tails remain unverified. --prior accepts one local
+chart.review report. Saved interactions, lost metrics, duplicate counts and
+audio flags remain historical, even when the source and profile match.
+Older reports may lack the individual metric IDs.
+
+The review stdio server exposes chart.suggest. Send source, sha256,
+reference_base64, midi_sha256, dialect, weights and lead. Optional limit,
+require_above, bar, lane, plan and prior use inline values only. The server
+does not accept file paths. Run scripts/experiments/review/tests/suggest_test.py with the Release
+binary directory as its argument for an isolated fixture check.
+
+fixed_timing.proof lists every input of that ceiling: the parent pair, lead,
+locks, onsets, fixed starts, meter, velocity spread, coverage, known terms,
+profile and reader, with their SHA-256. Pass a saved report with --proof FILE
+to check it: the report says valid, invalidated (and which inputs changed) or
+unknown. Only a valid proof allows pruning. Timing nudges are allowed now
+(decision 128), so any moved start voids a fixed-timing proof.
+
+#### Batch fixed-timing ceilings (MG-3606)
+
+```text
+midigenesis suggest --batch titles.csv --require-above 0.90 --json --out ceilings.json
+```
+
+The list is a CSV with id, lead and source (or reference) columns, and
+optional midi, credit, version, source_sha256 and midi_sha256 columns. A JSON
+list with a titles array of id, lead, version, credit, source and midi (a path
+or {path, sha256}) also works. Relative paths start at the list's folder.
+--dialect and --weights default to funk. A title with a MIDI must rebuild
+from its source byte for byte. A title without one is rebuilt with its credit.
+
+The report has one row per id, in id order: hashes, lead onsets, known and
+unknown terms, each known term's value and gap to its maximum in weighted
+points, R (the fixed timing sum), P5, P95 and the span, the ceilings at the
+current span, at 119 and at 126, and the smallest span above the goal. The
+numbers come from the same code as suggest's fixed_timing. A row is
+`conditional`, or `unknown` with a reason and no ceiling. One failed title
+does not stop the others. An optional forced_non_steps column adds a
+`forced` object with the hook-locked ceilings (the protected_timing model).
+The command writes only --out, and a rerun gives
+the same bytes. There is no stdio tool for it, because that server never
+takes file paths; use chart.suggest per title.
+
+#### Offline experiments with saved Morph50 choices
+
+Build the optional `mg_offline_experiment` target on Windows with Python available. Keep the executables, Python scripts and interpreter path together. Use a private workspace per plan. No DAW or model connection is required.
+
+```text
+midigenesis experiment plan.json --workspace private-run --deep --workers 2 --top 2
+midigenesis experiment --workspace private-run --status
+midigenesis experiment --workspace private-run --cancel
+```
+
+Repeat the first command to resume. Keep the same inputs, plan, deep flag, shortlist size and build. Worker and wall limits may change. Dispatch stops before the deadline to leave time for verification. A running subprocess can take longer to return. Check `stop`, `primary_complete` and `pending`. Exit 3 means interrupted or incomplete. An incomplete run keeps the reference.
+
+Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
+
+```json
+{
+  "schema": "mg.experiment/1",
+  "question": "Which supplied changes improve both measures?",
+  "track": "13 Clavinet",
+  "reference": {
+    "source": {"path":"parent.mgchart","sha256":"CHART_SHA"},
+    "midi": {"path":"parent.mid","sha256":"MIDI_SHA"},
+    "kit":"KIT_ID","mix":"MIX_ID","weights":"funk","dialect":"funk",
+    "lead":"CLAV","lead_section":9,"lane":"BASS","section":2,"plan":{}
+  },
+  "morph_batches": [
+    {"id":"A","section":2,"file":{"path":"first-edits.json","sha256":"FIRST_SHA"}},
+    {"id":"B","section":3,"file":{"path":"second-edits.json","sha256":"SECOND_SHA"}}
+  ]
+}
+```
+
+`reference` needs exactly these eleven fields, and the command refuses a plan that leaves any out or adds another
+(`check reference fields`): `source`, `midi`, `kit`, `mix`, `weights`, `dialect`, `lead`, `lead_section`, `lane`,
+`section` and `plan` (an empty `{}` when there are no guards). `kit` and `mix` are required even when no audio is
+staged.
+
+Each of up to four files is a JSON array of 1–50 saved `{"bundle":[...]}` or `{"morph":{"changes":[...]}}` objects. The latter use the reference lane and batch section. Bundles preserve explicit linked scopes. IDs start at `A-01`. Supply the same array as `edits` instead of `file` for inline data. The program never invents missing alternatives. The default is 50 unique comparisons in 90 seconds. Deep mode allows 200 in 300 seconds. Use one worker when another session is busy.
+
+Direct `choices` each have an `id` and a `bundle` of 1–512 supplied edits. An optional pinned `take` must agree with those edits. Optional `original` binds an earlier source and MIDI for additional deltas. For choices and batches, set `round` to 1–3 and use e.g. `"when":{"A-01":"dual"}` to require earlier observations. Conditions are cumulative. Signals include `scored`, `dual`, `strict`, `tie`, `loss`, `no_gain`, `contact`, `coverage_loss` and `refused`. An optional plan-level `minimum_gain` raises the strict floor on each normalized delta above the default 1e-9. Raw gains remain visible. Diagnostic controls use `control:true`. A selectable duplicate shares the proof and keeps its own ID. A protected refusal differs from a comparable tie. A condition on an earlier choice that is pending, failed or invalid leaves the later choice unresolved (listed in `outstanding`), never skipped; an unresolved control blocks a recommendation. Optional `groups` declare linked groups (`id`, `primary` = the combined choice, `members` = its single arms, `required` ⊆ members): the primary is tested intact whatever its arms do, a group with a required arm left open is unqualified, and an open optional arm only makes its attribution `unknown`. With `original`, each eligible row gets `ten_a`: two separate records of the same final pair, against its parent and against the original, both strict (CHART above 0.90, both deltas above the floor, same terms and lead); deltas are never added across steps. An optional `card` (`mg.card/1`, MG-3626) fixes the question, one or two named terms from the profile's menu (funk: motif_recurrence, stepwise_ratio, scale_alignment, role_separation; velocity_range, the timing terms and chromaticism are reported only), the protections and whether a sound check is required, before any comparison; `question` must equal `card.question`, and a choice that changes a frozen field is refused before scoring. An optional `guards` binding (`profile`, `sha256`) stays out of the editor's view. Each scored row gets `card_outcome`: per-term deltas against the minima, `labels` (`velocity_only`, `timing_only`, `card_met`, `card_missed`, `gain_off_card`, `guard_failed:<id>`, `guard_open:<id>`), `velocity_points` and `better`. Every label is report-only (owner decision 128: timing-only gains count; decision 136: the hook guard never blocks); the card never changes `eligible`, the strict shortlist or the 0.90 gate. A shortlisted choice whose MIDI has a note softer than the parent's quietest note on the same track needs a passing MG-3608 receipt for that cell (owner decisions 108 and 110): bind `audibility` (`setup` pinned by sha256, `receipts` folder; local only) and the runner calls `studio audibility check`; without receipts, or with a missing or failing one, the choice leaves the shortlist and its `audibility` record names each refused cell or note (MG-3627).
+
+Inspect `result.json`. The score ranking prioritizes the smaller gain and then the sum of gains, with stable IDs for ties. `best_comparisons` includes verified gains below target. The strict shortlist requires both gains, unchanged coverage and known terms, protection checks and a chart score strictly above 0.90. Different MIDI hashes can tie. No automatic adoption occurs. An optional local `title` and `objective` stage a separate private audio request. Sound stays unknown without evidence.
+
+For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
+
+#### Experiment lifecycle, replay cache and report
+
+`midigenesis lifecycle` runs a declared `mg.experiment.controller/1` plan for one three-digit title: its question, the
+parent pair (and the trusted original when the parent is a private step) and a graph of steps. Each step has an input
+digest, ordered `when` edges (`{"step":"A","predicate":"loss","polarity":true}`), and optional `required`, `control`
+with an `expect`ed predicate, linked `group` and `audio` (the exclusive DAW lease). The plan is refused before anything
+runs when it has a cycle, a dangling edge or an unknown predicate.
+
+```text
+midigenesis lifecycle run PLAN.json --workspace DIR --observations OBS [--catalogue CAT] [--memory-root ROOT] [--workers 1|2] [--cache CACHE]
+midigenesis lifecycle status|cancel|inspect DIR
+midigenesis lifecycle credit DIR VERDICT.json
+midigenesis lifecycle report DIR... --engineer-hours 3 --elapsed-hours 1.5 [--qa-hours 1] [--starting-strict 001,002]
+```
+
+A verified true condition runs its child, a verified false one skips it with the reason, and an unknown one (a failed,
+timed-out, cancelled or malformed parent) leaves it unresolved; a failure is never a measured loss. Receipts make resume
+exact: rerunning the same plan reuses every valid receipt and runs only what is pending, and a changed plan or parent in
+the same workspace is refused (`experiment.stale_plan`, `experiment.stale_parent`). `result.json` has no times, so one
+and two workers give the same bytes; times, CPU and cache use go to `metrics-<n>.json`. `inspect` decides completion from
+the records, never from the exit code. `--catalogue` holds one lease per title, so a second workspace cannot write the
+same title; `--memory-root` applies the MG-3609 9A rotation (a resumed run does not spend the follow-up twice). The run
+starts serial and admits a second worker only with measured headroom (run it through the build-token wrapper and pass
+`--token-held`); QUIET or low scratch pauses it. The run only proposes (`proposal.json`); `credit` needs an
+`mg.accept.verdict/1` `strict pass` verdict from accept.py for the same pair (`hashes.final`), whose `rules_stamp` contains every `+` part of the required stamp (owner decision 147; `--rules-stamp`, else `MG_RULES_STAMP`, else `128-142+RG7`; a superset passes), and never moves a pointer. `--cache` reuses complete results
+whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
+withholds any forecast while a rate is zero or unknown. A supplied observation may carry `edit_size` (accept.py's
+fields); the report then lists it beside each gain with a per-chain total and points per 100 changes. It is reporting
+only (owner decision 144) and never changes a ranking, proposal or verdict.
+
+The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
+SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
+
+#### Title memory and rotation
+
+`midigenesis memory` keeps one record per title: the trusted original O
+(source and credited MIDI SHA-256), every private step built from it, each
+question asked, whether the one follow-up was used, how each question
+closed and what reopened it. Records are found by content digests, so a
+renamed attempt, a branch or a restart reaches the same record. The folder
+is `--root DIR`, else the `MG_ROOT` environment variable; it holds
+`journal.jsonl` (append-only, the record) and `index.json` (rebuilt from
+the journal with `memory rebuild`).
+
+```text
+midigenesis memory original 004 --source-sha256 SHA --midi-sha256 SHA
+midigenesis memory check 004 --question "Is the backing too long?" --parent-source SHA --parent-midi SHA
+midigenesis memory open 004 --question "..." --parent-source SHA --parent-midi SHA
+midigenesis memory close 004 --route R3 --outcome zero_gain --reason "no crossing"
+midigenesis memory import-steps C:/path/to/music-work/ledger
+```
+
+`check` answers allowed (primary, follow_up or reopen), resume (the
+question is still open) or refused (exit 7) with a code. After a question
+closes without gain, the next different question must be the one
+follow-up (`--follow-up --observation TEXT`); after that the title
+rotates (`memory.rotate`) until `--evidence SHA` declares a new input.
+Asking a closed question again on the same parent, or on a private step
+below it, is refused as `memory.repeat_closed` with the earlier route.
+A title is never retired. A private step never becomes O, and
+`complete --route ID` records a proof or repair without counting a new
+trial. `import-steps` reads Music's step ledger (steps.tsv, revoked.tsv,
+store/) without writing it and prints the counts; importing again adds
+nothing.
+
+#### Unattended private review
+
+Use Python 3.12 or newer with the packaged Review35 readers and queue
+scripts. The input is a list of **existing** credited reference pairs and
+manually supplied linked choices. No generation, models, installation,
+owner rating or album changes. The default command runs comparisons
+alone. It neither starts a DAW nor changes the trusted version.
+
+```text
+python -I -B review_queue.py titles.json --workspace D:/Private/run01
+```
+
+Create a fresh local workspace for each build. Repeating the same command
+there checks the pinned inputs and saved result hashes and resumes.
+New comparisons use two worker processes by default. Set `--workers 1`
+when two Music sessions share the machine, or choose up to six after
+measuring capacity. Each worker runs the native tools for a different
+title. A fully cached replay skips process startup. The parent writes
+decisions in input order and drains outstanding score jobs before host
+work. One renderer holds the shared lease. Dispatch pauses when the `QUIET` file exists, under
+sustained CPU pressure or low memory or disk. Missing CPU telemetry
+falls back to one worker. Use one writer per workspace and the same
+workspace for every revision of a title. Never point it at the album.
+An incomplete queue with pending titles exits 3. A malformed queue or
+workspace exits 2. Individual title failures retain the parent and
+continue. Check `failed` and `reasons` even on exit 0.
+
+```json
+{"schema":"mg.shadow/1","titles":[{
+  "id":"001","source":{"path":"parent.mgchart","sha256":"SOURCE_HASH"},
+  "midi":{"path":"credited.mid","sha256":"MIDI_HASH"},
+  "edits":{"path":"choices.json","sha256":"BUNDLE_FILE_HASH"},
+  "kit":"KIT_DIGEST","mix":"MIX_DIGEST","dialect":"funk","weights":"funk",
+  "lane":"EP","lead":"EP","section":5,"lead_section":5,"seconds":90,
+  "question":"Does the existing reply remain clear on its return?",
+  "anchors":["opening","pickup","last release"],
+  "plan":{"goal":0.9,"all_lanes":["start"]}
+}]}
+```
+
+Replace placeholders with actual hashes. Paths are local and relative
+to the queue file or absolute. Use 1–200 unique title IDs. The edit file
+is a JSON array of 1–256 objects with only `bundle`, each containing
+1–512 explicit existing-event edits in linked review format. Put each
+single comparison and its combination in separate entries against the
+same parent. An individually losing change never vetoes a valid group.
+For a new experiment use a fresh ID for each different title, and retain
+the title ID for the same song. Use the current immutable private pair
+as the next parent after a switch.
+
+The inline `plan` carries the actual locks, protected events, stops,
+timing links, windows and ranges. `anchors` and `question` describe the
+experiment only. They cannot lock notes. Pin each optional patch profile
+in `plan.profiles` by path and digest. The primary comparison uses both
+scores at full precision, the fixed lead, known term sets, gates, credit,
+reader and ordered tracks. It keeps exact linked evidence without waiting
+for per-event attribution. A chart score must be strictly above 0.90 and
+both gains must exceed 1e-9. The two scores share measurements.
+Conditional ceilings in the report assume the listed constraints, and
+never justify reducing velocity or weakening protections.
+
+Read `report.json` for counts and per-title outcomes.
+`peak_scratch_estimate_bytes` uses sampled high water marks for each
+worker, summing the largest concurrent capacity and comparing it to
+the host workspace maximum. This includes temporary review files
+and retained outputs present during sampling. It is an estimate.
+`related_questions` references recent experiments sharing kit, mix,
+lead and profile. Follow each linked memory to its input and primary
+receipt for the original event IDs, objective and timing assumptions.
+Only a question is carried over. A related trial cannot authorize
+a change or establish a new outcome. Each checkpoint
+contains the question, original input bindings, primary receipt, comparison
+manifest, measurements if any and a content-addressed memory of both
+successes and failures. Exact exports share a shortlist slot. Distinct
+ties survive. Compare contact durations and worst regressions in memory,
+then follow the manifest to affected events and MIDI cues. The native
+comparison folder label `recommended` records score order only. A
+`comparison-NNN` pair is private and below threshold. Neither label
+changes the selected version.
+
+**Optional audio stage**
+
+Freeze an `objective` on the title before evaluating any choices.
+For example, window times below are in song seconds. Cue pairs are
+offsets relative to that window. Set them from the supplied performance.
+
+```json
+{"metric":"attack_db","minimum_db":1.0,"setup_sha256":"FROZEN_SETUP_HASH",
+ "windows":[
+  {"role":"control","start":10,"seconds":1,"attacks":[[0.1,0.2]],"rests":[]},
+  {"role":"pickup","start":11,"seconds":1,"attacks":[[0.2,0.3]],"rests":[]},
+  {"role":"changed","start":12,"seconds":1,"attacks":[[0.2,0.3]],"rests":[]},
+  {"role":"decay","start":13,"seconds":1,"attacks":[],"rests":[]},
+  {"role":"stop","start":14,"seconds":1,"attacks":[],"rests":[[0.3,0.8]]}]}
+```
+
+Use one objective per title. `attack_db` measures stronger matched attack
+energy, `rest_db` lower rest energy and `stem_margin_db` greater
+1–4 kHz target margin against backing. The last requires aligned
+target and backing stems. A mix cannot establish individual note
+audibility. Use separate calibrated responses or isolated probes for
+unmeasured or changed instrument responses.
+
+With an objective and qualifying choices the queue writes
+`render-request.json`. It includes the reference and up to three
+distinct finalist MIDI bindings, ordered event positions, actual
+controller context and required isolated probes. An operator-supplied
+receipt beside it can be consumed on resume. The optional dedicated host
+is configured separately from title data. No host is bundled with the
+generic queue. Keep the private setup and its licensed assets local.
+
+```json
+{"host":{"path":"D:/Private/host.py","sha256":"HOST_HASH"},
+ "setup_sha256":"FROZEN_SETUP_HASH","lock":"D:/Private/one.lock",
+ "seconds":1800,"rate":44100}
+```
+
+Use a trusted machine-specific adapter with a frozen offline configuration,
+verified kit, plug-ins, gain, routing, input identities, controller and
+trigger mappings, a dedicated private desktop and kill-on-close ownership
+of every process. Only the operator can provide this code. The configuration
+digest and host digest must match. The lock file must already exist.
+Do not wrap the queue in another acquisition of the same byte lock.
+
+```text
+python -I -B review_queue.py titles.json --workspace D:/Private/run01 --renderer config.json --renderer-sha256 CONFIG_HASH --validate-renderer
+```
+
+Validation invokes only `host.py --validate ABSOLUTE_REQUEST` and requires
+a zero-WAV, no-launch receipt. Omitting `--validate-renderer` with the
+two renderer flags explicitly enables the configured host. It receives
+only the absolute request path and owns its fresh disposable scratch.
+Return 75 for a transient fault. The adapter retries that or a timeout
+once, under the same exclusive lease. Keep persistent evidence outside
+the temporary working directory. An interrupted or failed dispatch with
+no complete receipt is retained for diagnosis without another blind launch.
+
+The normal no-host command has a zero render budget. When separately
+enabled the default budget is **one finalist for the entire invocation**
+and one per title. `--render-budget N` limits total finalist slots,
+`--max-finalists 1..3` limits slots per title. Unresolved shortlists
+over budget retain the reference. Each finalist needs two passes plus a
+reference pair unless validated cache entries match. The working span
+including preroll is at most 12 seconds, with up to eight isolated
+probes per title. Keep all changes in declared windows. Reference cache
+identity includes the host, setup, kit, mix, rate, exact MIDI, objective
+and windows. All reused WAV hashes are checked.
+
+Write `render-response.json` atomically with schema `mg.evidence/1`,
+`request_sha256`, `setup_sha256` and `takes`. Key takes by exact MIDI
+SHA-256. Each value is two independent pass objects with absolute
+`wav`, `sha256`, `midi_sha256`, `kit`, `mix`, `origin`, unique string
+`pass_id` and `setup_sha256`. Origin is song time at sample zero. Include
+`target_stem` and `backing_stem` in the same binding format and pass when
+needed. Preserve `cached_reference` verbatim. Key `isolated` by finalist
+MIDI digest. Each array follows request probe order with the exact
+`event`, compensated `trigger` and isolated WAV `binding` covering the
+attack and next half second. A missing calibrated trigger requires a
+pinned host preflight matching the edited tick, actual trigger and
+controller state. The host reserves two seconds of preroll inside the
+12-second span. Include both edges of moved attacks and releases in
+changed windows. Use matching stereo integer audio samples and local
+FFmpeg. Missing, stale, silent, clipped or contradictory evidence retains
+the reference. Neither a local meter nor an isolated signal is a claim
+of artistic quality.
+
+Only `--select-private` enables the workspace pointer. A winner must
+beat repeat noise and the predeclared floor in its weakest window,
+survive all protections and separate from other finalists. Ambiguity
+keeps the trusted version. The queue reads back the selected pair with
+the pinned reader and verifies the current parent and every file hash
+around the switch. It preserves the previous pair and a recovery journal
+in `title-*/`. Restart the same queue to recover a pending switch.
+Nothing writes to an installed song, owner project or external service.
+
+#### Private catalogue registration and calibration
+
+Use `register_queue.py` to check the 200 supplied pairs in the installed
+baseline CSV against the assignment CSV and private inventory. Pass
+`--baselines FILE --baselines-sha256 HASH --assignments FILE`,
+`--inventory FILE --inventory-sha256 HASH --reaper KIT_ROOT`,
+`--ranges-sha256 HASH --workspace NEW_DIR --workers 2`.
+The examiner checks hashes, MIDI credits, 28 ordered chunks, the selected
+lead, both scores and hard gates with the packaged native reader.
+The registration report binds kit, levels, offsets and per-title mix
+assets. It does not authorize playback or publication.
+
+Pass the printed report path and digest to the calibration command.
+
+```text
+python -I -B calibrate_queue.py --references FILE --references-sha256 HASH --workspace NEW_DIR --session
+```
+
+The default pass creates requests without launching REAPER. Each
+missing or low-response track/key gets one deterministic probe from
+a supplied event. `--all-keys` includes previously measured keys.
+One trigger observation cannot establish audibility at other velocities,
+controller states, articulations or mix settings. The originals are
+never edited. A single session groups up to eight requests per batch
+and records each response separately. The host must check the exact
+MIDI identity, setup, timing, controller state, routing and trigger.
+
+For offline staging add `--renderer CONFIG --renderer-sha256 HASH`,
+`--validate-only` and `--batch-budget 44` for a 44-batch set.
+The private host receives `--validate-calibration-set SET_FILE`.
+Leave activation disabled during staging. Only a separately authorized
+operator may enable `--calibrate-set` by omitting `--validate-only`
+with a positive budget and a pinned private host. The host and queue
+share the one renderer lease. Use the approved host timeout including
+shutdown. Retain the original tool directory and workspace for resume.
+Returned jobs are verified again. A partial set can resume the missing
+jobs under a new set digest. An interrupted session with no output
+cannot auto-relaunch the same set. Unknown results never count as
+measured silence or successful activation.
+
+Each batch receipt `calibration-response.json` binds the request digest,
+setup digest and ordered probe identities. The reader verifies 24-bit
+stereo audio samples at the expected sample rate, rejects clipping and flags low
+levels. Use `report.json` for per-title key coverage and evidence.
+`pending`, `staged`, `unavailable` and `returned` are separate states.
+Check the per-probe results and errors as well as the process status.
+
+On review restart a damaged context triggers native re-verification.
+A memory digest mismatch refuses the title. Physically identical chart
+and MIDI pairs share one stored copy. Their request numbers appear in
+`aliases`. Equal scores with different MIDI remain distinct.
+
+Inspect a running set with `calibration_status.py SET_FILE --sha256 SET_HASH
+--setup-sha256 SETUP_HASH`. Use `--detail` for event identities and
+`--coverage` to distinguish a measured event on its source title from
+the same trigger on another title. This command reads completed
+receipts without taking the renderer lock. It exits 3 while pending
+or 2 on invalid evidence. Its sample peaks are independent of the final
+true-peak and clipping checks. After the host exits, pass `--receipt FILE`
+with the completed session report and `--export NEW_DIR`. The verifier
+compares the request order, measured event IDs, WAV hashes and sample peaks
+to the final receipt and checks the original event timing, velocity,
+controller state and trigger against each registered MIDI. The output
+contains a title table, an event table, a JSON record and checksums.
+An incomplete or conflicting receipt cannot produce a completed export.
+The event table shows expression (controller 11) at the attack, the first later expression change
+and the range during the half-second measurement. A quiet opening of a
+long expression swell leaves its later level unknown. Keep the measured
+peak and that caveat together. Never blacklist a trigger from this
+single observation.
+
+If an isolated launch fails before producing any audio, preserve
+its records. `recover_calibration.py` requires a corrected host digest,
+the exact prior marker digest and a full dry validation. It refuses
+sessions with any completed or ambiguous output. It defaults to
+validation only. A separately authorized operator must confirm the
+empty result and use the original approved set for recovery. Never
+clear a marker or replace an existing receipt to start another run.
+
+#### Review35 reader checks and instrument coverage
+
+Run `midigenesis midi-export FILE.mgchart --dialect funk --reader-check`
+to compile in memory without writing MIDI. Use the matching dialect and
+supply the original `--credit` to compare credited export hashes. This
+check refuses `--out`. It prints the source and MIDI hashes, running
+executable hash, preview identifier, ordered lanes and minimum reader
+required by the order annotation. A null minimum means no such annotation
+was found. It does not certify compatibility with every older reader.
+
+`suggest` and `chart.suggest` include the running reader under `reader`.
+Compare `executable_sha256` against the approved executable. A null digest
+means the running image could not be verified. `scope_reads` counts unique
+extractions and reuse within this request only.
+
+The delivery manifest and summary include `minimum_reader` and
+`ordered_lanes` for the actual handoff, including the original on
+abstention. Each retained candidate lists its own requirements.
+For ordered inputs the reviewer compares preflight hashes with the
+pinned binary, source and exported MIDI. All readers of an ordered
+chart must support Review34 or newer.
+
+`patch_coverage` separates written keys from measured trigger responses.
+Without a patch, `unmeasured_written_keys` holds pairs of written key and
+attack count. No transposition is inferred. For supplied patch maps,
+`other_keys` groups unmeasured, ambiguous, blocked or below-floor attacks
+by written and trigger key. A mismatched calibration leaves the trigger
+unknown. Only matching velocity bands with a supplied floor can establish
+the measured count. This is independent of nominal ranges and does not
+establish audibility.
+
+#### Review34 protected order and fixed intervals
+
+The original MIDI writer orders simultaneous note messages by the first
+appearance of each pitch anywhere on the track. Changing one early
+note can therefore reorder a much later chord.
+
+On a verified same-tick permutation in preserve mode, the chart writer
+can retry once. It records the original pitch order in the edited
+`TAKE` as `preserve order COUNT KEY ...` before the usual note tuples.
+The list holds up to 128 distinct keys. Previously unseen keys follow
+in first-appearance order. One declaration per lane is allowed. The
+retry must recompile, preserve all protected messages in order, and
+pass the same readback as any edit. The original refusal stands if
+it fails. No order directive is added to a normal successful edit.
+
+**Compatibility.** An ordered take requires Review34 or newer readers.
+Keep all tools on the same build when checking a resulting chart.
+Earlier readers can reject this syntax. Keep original files and earlier
+comparison histories with their matching build.
+
+Suggest reports a separate `protected_timing` bound when the plan
+globally locks starts. Each pair of consecutive top attacks moving over
+two semitones counts once only if all keys at both ticks are pitch
+locked. This avoids counting a chord whose top key could change.
+The estimate assumes the same attack population and the same known
+terms as `fixed_timing`. It subtracts the larger of two and the forced
+nonstep count, divided by the number of intervals, from the optimistic
+weighted sum. It does not add the two penalties together. The first
+16 verified tick pairs are included for inspection.
+
+#### Review33 timing and dynamics checks
+
+In a linked bundle, use `start_delta_ms` and `release_delta_ms` for
+signed offsets from an original attack or release. These replace the
+corresponding tick fields. The closest tick is chosen on the full
+tempo map. A start-only edit retains duration in ticks. Include
+`release_delta_ms: 0` to keep the original end instead. Conflicting
+controls and times outside the section are refused. See actual motion
+in each changed event. MIDI ticks remain the source of truth.
+
+Use `velocity` or `velocity_delta` for supplied manual levels. The
+absolute range is `plan.velocity_limits`. A relative limit fits under
+`plan.motion` as `max_velocity_delta` on a lane or the wildcard.
+The compact report includes `velocity_before`, each row's
+`velocity_after`, `motion`, `metric_delta` and `patch_check`. Supply
+separate choices to compare timing, levels and both together.
+
+Optional `plan.timing_links` is an array of objects with `kind`, `from`
+and `to`. Both endpoints name an original lane, section and one-based
+index or verified event ID. A `unison` preserves equal absolute starts.
+A `gap` preserves the original nonnegative release-to-attack gap in
+ticks. Removing a linked endpoint refuses the choice. Pair additional
+voices to the same original event for a larger group. Set
+`keep_beat_slots` to preserve the written bar and beat of each changed
+attack. Set `keep_control_order` to reject movement across or onto a
+controller or bend, including movement off an exact contact. Explicit
+stops and existing locks still apply. Use the full plan on Review.
+Suggest accepts only locks, all_lanes, kit and patches.
+
+Suggest's `fixed_timing` is conditional on the measured nine-term
+chart profile with relative weights summing to 13, known leap recovery,
+unchanged meter, attack ticks, pitched population and lead. With N top
+attacks, retaining a leap costs at least 2/(N−1) weighted units. Two
+nonsteps already lose that much step share. A sole leap also makes at
+least one interval four-gram unique. The remaining adjustable terms
+are optimistically ideal. Bounds use 0–1 scores. The minimum integer
+span clears the requested strict goal only under that relaxation.
+Null means no allowed span clears it. The P5 indicator uses a cutoff
+of 8 and assumes P95 can reach 127. This does not establish audibility.
+
+#### Review32 comparison evidence
+
+Linked review reports `qualifying_leaps` and `last_leap_tick` before and
+after each scored choice. A qualifying move exceeds four semitones on
+the pinned top line. See `lead_diff.last_lost_leap` and `coverage_changes`
+when a metric disappears despite unchanged weighted coverage.
+
+`semitones` compares actual MIDI gate overlaps between distinct pitched
+tracks against the original. A contact is keyed by track pair, lower
+key and half-open overlap ticks. A changed window counts as one cleared
+and one introduced. Up to 24 longest new windows are shown with
+tempo-aware seconds and milliseconds. Channel 10 percussion is excluded.
+The scan abstains above 50,000 contacts. This is evidence for listening,
+not a scoring term or an assertion of audibility. Protected differences
+also include up to five original same-tick note messages. Editable
+references are null unless resolved against an extracted original scope.
+
+Native `suggest` and `chart.suggest` return `form` with section limits,
+declared mutes (local sixteenth steps within each named bar range)
+and `TAKE` lanes. Bar ranges are one-based and inclusive. Mute steps
+are zero-based half-open ranges in 120-tick sixteenths per bar.
+Written steps 10–16 become [9,16) and 16–16 becomes [15,16).
+An open end may appear as 999 and is capped at the bar end.
+The last form tick does not guarantee that all notes have ended.
+`gate_gaps` lists up to 2048 absolute tick windows with
+no active MIDI notes. The measured windows include short gaps and do
+not identify intent, pedal sustain or effect tails.
+
+#### Review31b protected differences
+
+A refused protected MIDI comparison now includes `first_conflict` in
+the delivery decision and `inspection.failure` in the review row.
+For unavailable partial reversions, look under `inspection.unavailable`.
+The native before/after events describe the failing step. A linked
+step can start from an intermediate revision.
+
+`original` checks the before-event against the original track chunk,
+including its tick, channel, message type, key and velocity. Positions
+are one-based among note messages at that tick in physical MIDI order.
+The after-event positions refer to that same original tick. A null
+position list means the comparison could not be made. An empty list
+means no exact match. Presence does not prove the entire earlier track
+was identical. Unsupported events and missing reference tracks remain
+unavailable. The refusal and scoring rules are unchanged.
+
+#### Review30 batch editors for supplied performances
+
+Choose one action under `policy` on `chart.morph` or use the same
+object with `chart-morph --policy`. A supplied linked bundle can use one
+policy per lane and section. Omit indices to edit the entire editable
+selection. The action runs directly on existing notes and needs no seed,
+strategy call or separate match filter. Inspect `event_changes` and
+`omissions` before accepting. Each uses the original one-based indices.
+
+| Policy | Action on the selection |
+| --- | --- |
+| `ax_register_exchange: [low, high]` | Exchange two 12-key bands starting at low and high in one pass. The starts must be 12 or more semitones apart, share a pitch class and be in 0–116. Other keys stay fixed. |
+| `motif_fragmentation: [first, count]` | Keep this one-based range of selected attack times. Remove other selected notes. All selected notes starting together count once. Optionally add `transpose` in the same policy to shift the retained group by −48 to +48 semitones. Original start ticks and rests remain fixed. |
+| `tr_dropout: [tick, minimum_key]` | Remove selected attacks at or after the section-local cutoff whose original key is at least the supplied minimum. Notes already sounding across the cutoff keep their releases. |
+
+These manual variants do not run the catalogue's composition routines.
+They have no randomized settings. Use them separately from other policy
+actions. Pitch edits and register dropout require pitched tracks. A trim
+without transposition also accepts percussion. Emptying the entire
+editable section is refused. All existing locks, motion and MIDI checks
+still apply. In particular, motion limits cannot verify a removed note.
+
+See `policy_editors` on `chart-morph --catalog` and
+`manual_catalogue_editors` on `morph.opportunities`. The latter reports
+enabled actions among the chosen catalogue IDs. It does not certify
+that a particular scope is editable. The 175 performance profiles and
+the manual catalogue actions have separate interfaces.
+
+#### Review29 manual edits on the pinned lead
+
+In a supplied linked bundle, set `select` to `lead_moves_over_two` on a
+section of the pinned lead. Specify one `policy` containing either a
+signed `transpose` or explicit `map_keys` pairs. Optional `indices`
+intersect the original editable positions. Bind `scope_sha256` when
+available. The selection is available through `morph.py --edits`,
+`chart_review.py`, `deliver_review.py` and the linked MCP review calls.
+
+Selection uses the verified original top line across section boundaries.
+It targets only the highest attack after a move larger than two semitones.
+Repeated pitches and sustained notes add no moving intervals. A crossing
+note remains read-only context. Each linked section uses the same original
+line before any edit. A missing match, wrong lane, stale scope, invalid
+index or change to a locked field refuses the choice. Inspect the actual
+event changes and the recomputed lead trace before accepting anything.
+The selector does not infer replacement pitches or optimize the score.
+
+#### Review28 fixed-lead step diagnostics
+
+`suggest` and `chart.suggest` include a read-only `stepwise` trace.
+Count only the highest attack at each exact tick on the pinned lane.
+A held note adds no new attack. Equal consecutive keys stay in the
+line but contribute neither a step nor a move. Steps are moves of one
+or two semitones. No moves means an unknown share. A bar filter narrows
+examples only. The whole-song denominator and neighbors stay intact.
+
+`moves_over_two` shows up to eight landing events in time order. Check
+`omitted` and use a bar filter for more detail. Incoming and outgoing
+intervals are signed semitones. Use the original section and editable
+index only with the verified source. A locked crossing can have no index.
+Inspect field locks before supplying a manual change. The trace itself
+never chooses or applies an edit.
+
+In linked Review, compare `lead_before` and each scored row's
+`lead_after`. Counts come from actual exported attacks. Check
+`matches_chart_observation` before attributing a score change. Each side
+reports the chart and MIDI values for stepwise share, leap recovery and
+motif recurrence separately. Missing terms are null. Check coverage and
+the existing guards as usual.
+
+When the pinned lane is edited, `lead_diff` reports the affected count,
+up to 16 changed onset neighborhoods and up to 16 affected four-interval
+windows, including unchanged windows whose recurrence counts changed.
+Use the original tick and full row evidence for event identities. A
+higher step share alone does not imply a better overall score.
+
+#### Review26 staged verification of supplied choices
+
+All three modes verify every primary comparison within the budget.
+Use `--diagnostics primary` to return before omission trials. Choose
+`--diagnostics groups --diagnostic-row 2` for the group omissions on
+the second supplied choice. Repeat the row flag for other choices.
+Rows refer to input order, never ranking. The default `full` checks
+groups first and then individual instructions. A refused row has no
+omission trials. A group is a proper subset of at least two instructions sharing a
+section, group label or lane.
+
+To keep the verified files from the same comparison, add
+`--deliver NEW_PRIVATE_DIR` to `morph.py --edits`. Its parent must exist.
+The summary includes the path. Inspect `manifest.json` there. The
+recommended and alternative pairs use the same credit and verified
+hashes as the comparison. If none qualify, only the original pair and
+reports remain. A verified gain below the strict threshold is informational.
+Existing destinations are refused. Omit the flag for temporary review.
+
+Use the same flags on `chart_review.py`, `morph.py --edits` and
+`deliver_review.py`. In MCP `chart.review`, `chart.deliver` and
+`morph` with supplied edits, send `diagnostics` and optional
+`diagnostic_rows` (a list of unique one-based row numbers).
+MCP and Morph recheck primary inputs on each call.
+
+For reuse, run `chart_review.py --history DIR --diagnostics primary`
+with your normal review inputs. Keep those inputs and executable fixed.
+Add `--resume PATH` with the returned history record for the next stage.
+Select groups and rows as needed. To finish every omission, resume the
+latest record with `--diagnostics full` and no row filter. The CLI
+revalidates the prior winner. Never mix build versions across stages.
+
+`requested_work_complete` covers only the chosen work.
+`progress.deferred` counts intentionally skipped omissions. These are
+still pending for full attribution. `attribution_complete` covers every
+planned omission, including returned unavailable results. Keep
+`primary_complete` and `timed_out` separate from those indicators.
+
+#### Review25 linked comparison diagnostics
+
+Use `--compact` with `chart_review.py` or `morph.py --edits`, or pass
+`compact: true` to the review server's `chart.review`. The latter two
+return the compact report under `inspection`. Keep full reports for
+individual note and meter evidence.
+
+While a CLI job runs with `--until-complete`, read its last saved totals
+with `python -I -B chart_review.py --progress PATH`. Use the checkpoint
+path printed on stderr or a finished Review25 history record. The reader
+checks the record checksum. Resume with the matching build and inputs.
+`progress` counts each returned comparison once across all rows, with
+separate primary, group and individual totals. An unavailable check has
+no measured gain. It counts as returned. Phase wall times include prior
+checkpoints on resume. Worker time is separate. Policy omissions count
+one instruction even when it selects multiple notes.
+
+Each row distinguishes requested and changed scopes. Protected scopes
+come from explicit stops and locks. For an unavailable reversion, inspect
+the original events, conflict and smallest comparable group actually
+tested. A smaller untested group may work. The threshold uses strict
+comparison before rounding. Margins use points on the 100-point scale.
+`identical_exports` and `different_midi_same_scores` separate byte
+duplicates from distinct performances with tied scores.
+
+Optional plan field `track_activity` accepts up to 2048 readings. Supply
+`track`, `kit`, `mix`, `midi_sha256`, `start_seconds`, `end_seconds` and
+`peak_dbfs` for each. Match the candidate export, exact track name and
+the lane's kit and mix in `plan.kit`. In each scope, `patch_evidence`
+keeps the written range and compensated trigger separate. Its zero-based
+`track_windows` refer to `track_activity` windows containing the attack,
+excluding the end time. Neither a probe nor a meter proves an individual
+note was audible. Range warnings remain in force.
+
+#### Review27 catalogue filters and linked rules
+
+One action can target multiple supplied events. Choose a filter with
+`match.catalogue` and specify the correction once. Morph resolves every
+target before applying that policy. It does not call the generator's
+composition routine or insert notes. These are eleven filters in addition
+to the 175 direct performance editors.
+
+| Catalogue filter | Target |
+| --- | --- |
+| `ii_guitar_voicing` | Select the `lower` or `upper` outer key with `side` when an attack of three or more distinct keys fails the standard guitar fingering check. This checks one attack, without sustain or alternate tuning. |
+| `search_interval_budget` | First attack that takes cumulative absolute movement above `motion_limit` (0–127 semitones) in each single-key run. A return counts as movement. |
+| `expect_leap_compensation` | Landing of a jump of at least five semitones when the next three moves fail to recover half the distance in the opposite direction. A repeat or reversal of recovery ends the check early. Incomplete evidence at the end is skipped. |
+| `expect_implication_realization` | Third attack of a sliding triple with expectancy below 0.6 or all three keys identical. |
+| `expect_controlled_surprise` | Third attack of a sliding triple below 0.35 expectancy when the following attack also scores below 0.6. Requires four attacks. |
+| `vl_register_aware` | Lower or upper key of each adjacent pair less than seven semitones apart where the lower key is below MIDI 52. Set `side` to `lower` or `upper`. |
+| `vl_spacing_targets` | The requested `side` of a four-key attack whose outer span differs from `span_target` by more than two semitones. Supply a target of 12 to 21. |
+| `vl_assignment_motion` | Keys tied for the largest move from the preceding attack when that move exceeds `motion_limit` semitones. |
+| `vl_contrary_outer` | The requested `side` of the later attack if both outer keys moved in the same direction. |
+| `vl_common_tone` | A key repeated at the same rank exactly when the previous note ends. |
+| `expect_repetition_avoidance` | A single key heard among the last three single-key attacks. Simultaneous keys reset the history. |
+
+The four new single-key filters reset on simultaneous keys. They inspect
+the supplied section in its original order by start tick. A rest alone
+does not reset the calculation. The expectancy thresholds describe the
+existing model, not a listening verdict. A match selects an existing
+event for your specified action. No replacement pitches are inferred.
+
+The comparisons use exact onset ticks, with keys ranked from lowest
+to highest. Comparisons between two attacks require equal voice counts.
+A simultaneous duplicate key is ambiguous and is refused. The filters
+operate on pitched lanes only. Index selection limits which events may
+change. For figure editors the input can contain only those indices.
+
+Preview a correction or removal without enumerating the matched notes.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"catalogue":"vl_assignment_motion","motion_limit":12},"clamp_range":[28,52]}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --policy '{"match":{"catalogue":"expect_repetition_avoidance","duration":[1,10]},"remove_matched":true}'
+```
+
+For a tie, use a standalone policy with
+`{"match":{"catalogue":"vl_common_tone"},"join_touching":true}`.
+Only equal-velocity contacts with both events selected can join.
+The first attack retains its index and the final release stays fixed.
+The omitted indices are listed in `omissions`. A gap of one tick is
+enough to prevent a join. Review playback separately since tying an
+attack can change articulation. Motion limits reject count changes.
+
+For linked comparisons, supply a JSON array to `morph.py --edits` or
+inline as `edits` in MCP `morph` or `chart.review`. A bundle may contain
+one policy per lane and section. Optional `indices` and `scope_sha256`
+refer to the original extraction. Indexed edits are allowed in other
+scopes of the same bundle. Both the bundle length and the expanded
+count of changed and removed events are limited to 512. Omitting a
+policy checks the entire matched set as one instruction. An event
+lock violation rejects the full comparison.
+
+```json
+[{"bundle":[
+  {"section":3,"lane":"BASS","policy":{"match":{"catalogue":"vl_assignment_motion","motion_limit":12},"clamp_range":[28,52]}},
+  {"section":3,"lane":"CLAV","policy":{"match":{"catalogue":"vl_common_tone"},"join_touching":true}}
+]}]
+```
+
+#### Review23 timing windows
+
+The catalogue has 175 direct performance editors. These 18 controls
+use existing notes close to the specified timing positions. They never
+add attacks or change the section order. They can move the attack by
+at most 15 ticks or one sixteenth of a beat, whichever is smaller.
+A shorter gate can apply. The same input can remain unchanged when
+it has no matching attacks.
+
+- `phrase_sentence`, `phrase_contrasting_period`, `phrase_rounded`,
+  `phrase_sequence_to_cadence`, `phrase_antecedent_expansion`,
+  `phrase_elision` and `phrase_truncation` use unit boundaries, shared
+  beats and cadence windows. Compound period stays out of this list
+  because its performance matches two sentences.
+- `af_rondo` and `af_sonata` align existing half beats and balance
+  bar openings. They require at least five bars.
+- `pc_call_response` requires matching drum pairs in one lane.
+  `pc_ostinato_development`, `euclid_drum_layers` and `clave_son` also
+  require an existing percussion lane. Clave checks GM key 75 only.
+- `rg_hocket` looks for existing register changes. `is_vdc_fill`,
+  `is_stern_brocot_polyrhythm`, `fractal_subdivision_rhythm` and
+  `ne_density_staging` match existing attacks to subdivision windows.
+  The density editor leaves velocity alone.
+
+#### Review22b linked comparisons
+
+The 12-scope page size and 512-attack display limit apply to interactive
+catalogue inspection. Linked comparisons inspect the full set of supplied
+lane and section pairs, including locks and stops, in one comparison.
+The 512-change limit per bundle still applies. Keep the same source and
+reference MIDI hashes, credit, lead and protections across alternatives.
+
+#### Review22 timing editors
+
+Thirteen new direct editors can move existing attacks. They leave
+pitch and event count alone unless you supply a separate correction.
+Read `event_changes` before accepting. Movement can affect the score
+without helping the performance. Keep the original protected.
+
+| Strategy | Eligible supplied events |
+| --- | --- |
+| `pc_breakbeat_variation` | GM kick 36 away from beat one. Delays by one subdivision if the destination is free. Retains the original offset and gate. |
+| `gv_ghost_variation` | Quiet same-key precursor at velocity 40 or below before a stronger on-beat attack. Aligns to a quarter beat before the anchor. Never inserts a hit. |
+| `bi_syncopated_anticipation` | Sustained pickups into the next bar and isolated offbeats. |
+| `bi_call_response` | Long calls at the start of alternating bars and responses after beat one. |
+| `bi_chromatic_walk` | Two consecutive semitone approaches already present before a barline target. |
+| `ax_phase_shift` | Simultaneous pairs separated by at least an octave. |
+| `at_stride`, `at_ragtime_alternating`, `at_waltz`, `at_sparse_comping_response` | Existing pulse positions with the expected note counts, octave spans or late chord responses. |
+| `mp_register_accumulation`, `mp_additive_process` | Layered or staged half-beat attacks. These two also adjust velocity. |
+| `tr_rhythmic_thinning` | Attacks near the existing transition grid. Leaves all unmatched attacks intact. |
+
+Timing matches require a distance of at most 15 ticks or one sixteenth
+of a beat, whichever is smaller. This is the matching window. The kick
+move itself is a quarter of a beat, or half a beat for numerator six.
+Use explicit indices or a motion limit to keep that shift in scope.
+Other corrections retain the existing release where the gate cap permits.
+An empty match leaves the selection untouched. Use `chart-morph --catalog`
+to inspect the current direct editors. The CLI and MCP review tools share them.
+
+#### Review21 manual selection
+
+Use `match.fragment` to select a contiguous range within the selected
+attacks, or `match.outside_fragment` for its complement. Both take
+`[first,count]`, with the first event numbered 1. Use an ordered,
+non-overlapping selection. A chord or an out-of-bounds interval is
+refused. With explicit indices, the range counts selected events only.
+The fragment operation preserves all original timestamps and identifiers.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"fragment":[2,3]},"transpose":-12}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"outside_fragment":[2,3]},"remove_matched":true}'
+```
+
+Use `match.xenakis_sieve` with true for keys in the catalogue sieve
+or false for keys outside it. Membership means a MIDI key leaves
+remainder 1 when divided by 3, remainder 2 when divided by 4, or
+remainder 0 when divided by 5. Drum lanes reject this selector.
+
+These are selection rules for explicit corrections. They do not run
+the pitch walk or repeat the fragment. The same fields work in
+`chart.morph` and `generator.run` input policies on supplied notes.
+
+#### Review20 complete linked checks
+
+For a large batch of supplied comparisons, use the local CLI with
+`--until-complete --history DIR` in place of `--seconds`. This opts into
+an unbounded wall time. Timed comparisons and MCP retain their usual
+limits. No new notes, audio, releases or model calls are requested.
+
+```powershell
+python -I -B chart_review.py original.mgchart --sha256 $sha --edits edits.json --dialect funk --weights funk --lane BASS --section 3 --lead GTL --until-complete --history local-history --workers 4
+```
+
+Keep the same lead section, exact credit and plan as in the timed call.
+The CLI scores the supplied alternatives first. It checks groups before
+individual omissions. Each worker uses an isolated directory. Choose
+1 to 6 workers. Only steps already verified against identical input
+bytes, lane, section and resolved changes can be reused. Changed steps
+still run in the original order. Every omission is checked against the
+same original with the same scoring and integrity checks.
+
+Progress and the checkpoint path go to standard error. Standard output
+is the final JSON. To restart an interrupted run, add
+`--resume PATH_TO_CHECKPOINT` with the same inputs, build and options.
+An earlier timed `history_record` from the same build also works.
+The CLI saves progress after primary comparison and at most twice
+the worker count of new omissions per batch. A new run never overwrites
+another run's checkpoint. Keep the original checkpoint private.
+
+Read `attribution.groups` and `attribution.events` separately. Checked
+omissions can still be unavailable when a change fails validation.
+Inspect `remove_group` and `remove_one` for specific reasons. The elapsed
+time is `seconds.wall`. The sum of `worker_seconds` can exceed wall time.
+
+#### Review19 batch selection
+
+One rule can address many supplied events. Use `--policy` alone to run
+only the requested correction. The following commands preview changes.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --policy '{"match":{"pitch":[0,27]},"transpose":12}'
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane CLAV --policy '{"match":{"duration":[1,8],"velocity":[1,12]},"remove_matched":true}'
+```
+
+Combine filters inside `match` to require all of them.
+
+| Field | Selection |
+| --- | --- |
+| `pitch`, `velocity`, `duration` | Inclusive low and high pair. Duration is in ticks. |
+| `pitch_class` | Integer from 0 through 11, with C at 0. |
+| `window` | Section-local start and end ticks. The whole note must fit. |
+| `voice` | `highest`, `lowest`, `inner`, `upper_octave`, `lower_octave` or `single`. |
+
+Voice tests use distinct pitches starting at exactly the same tick in the
+input to the rule. Highest and lowest require at least two distinct keys.
+Octave tests require another key exactly 12 semitones away. Drum lanes
+reject voice and pitch-class selection. Explicit indices narrow the match.
+Morph freezes the target list before applying the rule and reports
+`policy_target_count`, `event_changes` and `omissions` by original index.
+
+Use `remove_matched` only with a nonempty filter and no other action.
+Removing the entire editable lane in a section is refused. With a strategy,
+the filter limits the policy only. Performance shaping can still affect
+other selected events. Use indices to restrict both. A figure editor can
+see just the selected notes, so include every needed voice for context.
+The same fields work in MCP `chart.morph` and on supplied `shape_notes`
+in `generator.run` through `input_policy`.
+
+The 144 direct performance editors include these twelve additions.
+They use existing attacks. Pitch corrections and removals require a rule.
+
+- `ii_piano_hands`, `ii_string_divisi`, `ot_octave_doubling` and
+  `ot_register_partition` balance existing voices and cap long releases.
+- `ii_brass_call_response`, `ot_antiphonal` and `ot_sparse_to_dense`
+  adjust levels and releases by phrase position and register.
+- `rg_additive_grouping`, `rg_alternating_density`, `rg_complementary`,
+  `rg_cross_rhythm` and `rg_hemiola` apply accents and duration limits
+  within one eighth of a half-beat pulse. Use constant metre, 3 to 8
+  beats per bar and 2 to 512 bars.
+
+Linked comparisons default to 30 seconds. Set `--seconds 90` or MCP
+`seconds` up to 90. Check `primary_complete` separately from
+`attribution_complete`. The `attribution.groups` and `attribution.events`
+counts cover requested, completed and pending omissions for scored bundles.
+Group checks run first. To continue a partial CLI run, use `chart_review.py`
+with `--history DIR`, then repeat the same inputs with `--resume RECORD.json`
+using the returned `history_record`. Keep the build and inputs unchanged.
+MCP does not accept client checkpoint paths.
+
+#### Review18 passage editors
+
+Review18 introduced ten passage editors. These ten use only the
+performance part of the named strategy. For example, the ornament
+editor delays eligible attacks and keeps their release times. It never
+inserts grace notes. Use `chart-morph --catalog` to check editable fields.
+
+| Strategy | What it changes on supplied events |
+| --- | --- |
+| `mp_phase_shift` | Compresses attacks and releases in alternate bars starting with bar two. |
+| `rg_metric_displacement` | Delays attacks in the second half by odd half-beat steps where space permits. |
+| `ornamented_phrase` | Delays some long notes by a quarter beat. The seed affects selection. |
+| `mp_rhythmic_permutation` | Swaps durations in a single-voice bar only if the entire next permutation fits. |
+| `motif_augmentation_cycle` | Extends releases in two of every three groups up to the next onset. |
+| `ii_wind_breath` | Softens phrase ends and allows half a beat for a breath. |
+| `ot_melody_foreground` | Brings out the highest simultaneous voice against lower notes at least three semitones away. |
+| `riser_build` | Caps durations and raises the velocity target in the four beats before each fourth bar line. |
+| `polyrhythm_layers` | Caps durations and sets accents on exact pulse matches. The first layer takes precedence. |
+| `look_and_say_density` | Uses the sequence length to match attacks to a grid and set duration limits and velocity. |
+
+A passage with no matching attacks can stay unchanged. Use motion limits
+for batch comparisons. Use explicit rules below for pitch and removal.
+A strategy alone preserves pitches and the number of attacks.
+
+#### Review17 input edits
+
+Use `--input-policy` to correct or filter supplied notes **before** the
+editor runs. The performance editor sees the remaining attacks at their
+corrected pitches. This affects how it groups attacks and assigns levels,
+timing or releases. For example, dropping an attack first can change the
+release anchor for a preceding note. Use `--policy` instead to keep the
+original input and apply the rule after shaping. Choose one order per call.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --lane BASS --section 3 --strategy prime_degrees --seed 7 --input-policy '{"clamp_range":[28,52],"min_duration":30}'
+```
+
+An input policy uses the Review16 rules below with selection scope only.
+Give `--indices` to narrow the selection. This also keeps linked corrections
+together regardless of which events the performance editor would touch.
+The policy is fixed across strengths. The optional `--strength` in (0,1]
+scales only the editor's performance changes. Compare the rule alone,
+editor alone and combined against one baseline before attributing a gain.
+Review `omissions` and `event_changes` by original index before saving.
+The hash approval and separate-output rules below apply.
+
+For native MCP pass `morph.input_policy` to `chart.morph`, or pass
+`input_policy` alongside `shape_notes` to `generator.run`. The latter
+returns `original_indices` in output order and an omission record for each
+filtered note. Use an explicit key for scale shifts. Controller generation
+cannot be combined with input edits. A raw note list has no chart routing
+or boundary context, so use the chart tool for source and routing checks.
+Percussion keys remain fixed. No operation adds an attack.
+
+Batch CLI `morph.py --input-policy` and review MCP `morph` with
+`input_policy` compare performance strengths on the corrected selection.
+An editor without a performance change has no strength sweep. For an
+individual comparison, supply its strategy, seed, indices and input_policy
+in an `edits[].morph` object. For a measured blend with explicit changes,
+use `changes`, `indices` and `policy` together without a strategy.
+Original locks, motion constraints, coverage checks and ranking still apply.
+
+#### Review16 pitch and cleanup controls
+
+Use `chart-morph` on a supplied chart. This PowerShell example previews a
+section with a fixed register limit on notes affected by the chosen editor.
+
+```powershell
+.\midigenesis.exe chart-morph song.mgchart --dialect funk --section 3 --lane BASS --strategy prime_degrees --seed 7 --policy '{"scope":"changed","clamp_range":[28,52]}'
+```
+
+Each rule can run alone. For cleanup only, omit the strategy and seed and
+use the default selection scope. Add `--indices 1,3` for a subset of the
+editable attacks. Indices start at 1. The direct CLI protects notes crossing
+the section. Optionally require the original hash with `--source-sha256`.
+The preview lists the changed events, original indices, matched notes,
+removal reasons, target count and proposed source. Review these first.
+Repeat the command with `--approve-sha256 HASH --out new.mgchart` to save
+to an unused path. Use the returned `source_sha256`. To reject, do nothing.
+
+The policy is a JSON object. Choose at most one pitch rule and any cleanup
+rules. The order is performance editor, pitch rule, filters, exact duplicates.
+All thresholds refer to the resulting notes. Pitched rules exclude drums.
+
+| Rule | Input and effect |
+| --- | --- |
+| `transpose` | Shift by −48 to 48 semitones. |
+| `transpose_degrees` | Shift by −21 to 21 scale steps with a declared key. |
+| `invert` | Mirror pitches around a MIDI key. |
+| `clamp_range` | Move by octaves into an inclusive pair spanning at least 12 keys. |
+| `raise_below`, `lower_above` | Shift one octave on the specified side of a cutoff. |
+| `map_keys` | List of source and destination key pairs, applied once without chaining. |
+| `keep_range`, `drop_keys` | Keep an inclusive pair of bounds or remove listed MIDI keys. |
+| `min_duration`, `max_duration` | Drop gates outside inclusive tick limits. |
+| `min_velocity`, `max_velocity` | Drop velocities outside inclusive limits. |
+| `silence` | List of local tick intervals. Remove only notes fully inside a window. Sustained notes across edges remain, so this cannot guarantee audible silence. |
+| `deduplicate` | Set true to collapse identical start, duration, pitch and velocity. Prefer unselected originals. |
+
+Keep at least one editable note. Illegal pitches, overlaps, broken routing
+and changes outside the section stop the proposal. The policy never creates
+an attack. The catalogue lists policies separately from editor metadata.
+
+For native MCP use `chart.morph` with `morph.policy`. For the review server
+use `morph` with `policy`, or put a policy in each supplied `edits[].morph`.
+For batch CLI use `morph.py --policy` with the same JSON. A fixed rule runs
+after each performance blend. Strength controls the performance only.
+With an editor the default scope is `changed`, which targets only events
+the performance changed after rounding. Without an editor the default
+is `selection`. Request `"scope":"selection"` for a uniform correction.
+Inspect `policy_targets`, `pitch_changes` and `omitted_count` on scored
+decisions. Compare editor alone, policy alone and combined against the same
+original. A score gain cannot establish which operation helped by itself.
+Batch mode skips locked events. Motion limits require one-to-one identity
+and reject removals. Fixed-velocity headroom estimates do not apply to
+pitch or count changes.
+
+#### Review14 release controls
+
+Seven release controls use
+the original engine's pulse mask to select existing attacks. The IDs are
+`euclidean_melody`, `cantor_rhythm`, `thue_morse_rhythm`,
+`fibonacci_word_rhythm`, `ca_rule30_rhythm`, `tent_map_rhythm`
+and `tresillo_bass`. A match within one eighth of a step shortens
+the note by one eighth of its duration, rounded down and capped at
+20 ticks. Pitch, onset and velocity stay fixed.
+
+Use `--max-strength 0.08` on morph.py or `max_strength` on the morph
+stdio tool to sample only the first 8 percent of each profile. Pins
+above that cap are rejected. The default is 1. Check first_change_boundary
+for the strength at which the largest change reaches half an integer
+unit. Exact halves round to even. This is a rounding bound. A result
+still has to pass the motion, routing and score checks.
+
+With `suggest --bar`, focused_median_reach shows how much each whole
+track's upper median could move under the widest pitch range if every
+onset outside this bar stayed fixed. Identical bounds rule out movement
+even before locks. A wider interval does not predict an improvement.
+
+#### Review12 registry coverage
+
+There are 115 existing-event profiles. Of the 55 added since Review11,
+42 map numerical models to velocity ranks. At full strength they retain
+the selected velocities as a multiset. Intermediate blends can differ.
+Six contours scale within the original dynamic range. Seven duration
+models cap gates by up to 25 percent without moving onsets. Chord voices
+at one tick share a duration factor. All 55 preserve pitch and attack time.
+A 50-choice batch cannot test every profile. Use focus and pins for comparisons.
+
+#### Review11 registry coverage
+
+The native registry has separate run and edit operations. Edit requires a
+supplied performance and an enabled editor. It preserves event identities,
+count and pitch and fails closed on unsupported IDs. No new part is drawn.
+
+The 25 additional IDs use the following parts of their own algorithms.
+
+| Family | IDs | Effect on supplied notes |
+| --- | ---: | --- |
+| arp | 8 | The pattern selector picks an existing voice at each simultaneous chord attack. The selected voice gets emphasis. Other voices get capped gates and levels. No chord is broken into new attacks. |
+| drums | 6 | The style rules set velocities on matching GM keys within one eighth of a grid step. Unmatched and ambiguous matches stay untouched. |
+| bass | 6 | Style accents and gate caps apply near the corresponding bass slots. Timing and pitch stay fixed. |
+| comp | 5 | The keyboard articulation pattern selects matching voices already present in each bar. Only their velocities and gates change. |
+
+Use `--focus ex_articulation_contrast,ex_accent_shaping` to restrict a
+comparison. In MCP supply a list of IDs in `focus`. To reserve an earlier
+setting, pass `--pins` as a JSON array, or use `pins` in MCP.
+
+```json
+[{"strategy":"ex_articulation_contrast","strength":0.16666666666666666}]
+```
+
+Every pin must belong to the chosen profiles. Pinned settings go first,
+count toward 50 and share a request index if their quantized edits match.
+The pinned array reports the status, output digest and score changes when
+available. For reproducibility use the same input, binaries, section,
+selection, lead, weights, credit and protection plan. Check completion_reason
+for a timeout, exhausted finite settings or too few distinct verified exports.
+
+The three pc editors and tr_drum_fill default to exact grid matches. On
+humanized hits, `--grid-tolerance-ticks` or MCP `grid_tolerance_ticks` accepts
+0–30 ticks. In a named chart.morph request this field belongs inside morph.
+It affects only the velocity lookup. The onset never moves. Matches halfway
+between slots are ambiguous. Inspect catalogue.alignment for key counts and
+distances in ticks. Proximity alone does not guarantee a change.
+
+Use the native catalogue for the current list of existing-event controls. See edit_fields,
+edit_effect and edit_constraint in `chart-morph --catalog`. The names refer to
+the parts of each engine that operate on supplied notes. For example the
+energy editors use only a velocity curve. They never add density or parts.
+
+- The timing and gate editors for motifs and rhythmic masks need a sorted
+  monophonic selection. Use indices to isolate it. Ambiguous overlaps,
+  inexact ratios, wrapped attacks and clipped gates can cause refusals.
+- Ten percussion editors require existing GM drum events. A tom control
+  can have no effect on a snare-only lane.
+- `strategy=all` checks compatibility first. A 50-setting review can have
+  fewer active controls. Look at catalogue.active, skipped and alignment.
+  Recommendations identify the edited lane, track, register and event count.
+- raw_dual_gains counts both scores rising. dual_gains_with_motion_flags
+  counts gains that also violate movement limits. excluded_only_by_motion
+  counts gains that pass other checks. distinct_shortlist lists eligible
+  export hashes and their request aliases. The raw ranking stays available.
+
+#### Protected editing across lanes
+
+Use `morph --headroom-only` (MCP `headroom_only=true`) for baseline scores
+and conditional ceilings without testing any edits. A ceiling is conditional
+on its listed assumptions. It cannot predict audibility.
+
+For up to 50 supplied alternatives call `morph.py` with the usual source,
+SHA, lane, section, lead, dialect and weights, plus `--edits FILE`,
+`--reference-midi ORIGINAL.mid` and `--midi-sha256 HASH`. MCP `morph`
+accepts the same inline edits, reference_base64 and midi_sha256 as
+chart.review. Use chart.deliver to retain verified files in a fresh directory.
+This mode compares the supplied alternatives as a batch. It does not fill
+unused slots or select new passages. Include the combined bundle as one
+alternative. Omission checks measure its parts separately, with group,
+section and lane checks ahead of single attacks when time allows.
+
+Each bundle row names lane, section and original one-based index or event id.
+Optionally bind scope_sha256. Use explicit start, duration, velocity or pitch.
+Relative controls are octaves, semitones, start_delta, duration_delta,
+release_delta and velocity_delta. Time values use 480 ticks per quarter.
+release_delta measures from the original note end even if the onset moves.
+For a handoff, gap_to takes a reference lane, section, index and signed ticks
+of clearance before that reference's original attack. accent_from takes
+the same reference and a signed velocity delta. References always use
+the pinned original. Place locks on the receiver to preserve its onset or
+accent. Conflicting controls, ambiguous IDs and invalid ranges are refused.
+
+Example optional plan for the reviewer's limits
+
+```json
+{"motion":{"*":{"max_start_ms":15,"max_release_ms":25},
+           "BASS":{"min_duration_ratio":0.8,"max_duration_ratio":1.2}}}
+```
+
+The wildcard is the default for all lanes. A lane overrides individual fields.
+These example limits apply only when supplied. Duration ratios use ticks.
+Onset and release shifts use the conductor tempo map. Review motion.first,
+motion_rejections and distinct_eligible_midi before comparing raw gains.
+Motion violations disqualify a take without changing its scores.
+
+#### One-call performance comparison
+
+Run the local preview with the matching binaries. No edits file is
+required. The original file is read only.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+python -I morph.py original.mgchart --sha256 $sha --dialect funk --weights funk --lane BASS --section 3 --lead GTL --seconds 30
+```
+
+`--strategy both` is the default. Choose `ex_accent_shaping` or
+`ex_phrase_crescendo` to use one catalogue profile instead. The sweep
+interpolates from the supplied velocities toward the selected profile at
+different strengths. It keeps pitches, attacks, durations, controls and
+routing fixed. Optional `--indices 1,3` selects editable attacks.
+The output distinguishes proposed settings, scored takes, distinct
+changed MIDI hashes and eligible results. It recommends one take only
+after 50 distinct exports complete and a candidate beats the baseline
+on both measures. Otherwise keep the original. A time limit or a small
+selection may leave fewer than 50 results.
+
+Use `--strategy all` to inspect the registry and compare all supported
+existing-note controls. In addition to the two velocity controls, this
+includes `ex_articulation_contrast` (duration), `ex_cadence_ritardando`,
+`ex_ensemble_timing` and `ex_rubato_compensation` (start and duration).
+Five groove editors add gv_accent_redistribution (velocity) and
+gv_correlated_timing, gv_laid_back_bass, gv_push_pull and gv_swing_curve
+(onsets). They use the native groove amount 0.6 and require at least two
+bars with a constant pulse. Register-dependent rules use the context
+midpoint. The ghost variation may add attacks and is excluded.
+Pitches, attack counts, routing and controllers stay fixed. The result
+lists active controls and skipped controls with reasons. A single other
+registry ID returns inspection only. No missing adapter is simulated.
+For explicit comparisons, chart.review and chart.deliver accept
+`{"morph":{"strategy":"ex_articulation_contrast","seed":0,"indices":[1]}}`
+inside edits. Select original editable indices. Inspect changed_fields,
+release_delta and release.next_control. A fully locked selection abstains.
+
+Plan velocity_limits is an optional inclusive pair from 1 through 127.
+The velocity ceiling holds all other metrics fixed and excludes locked
+attacks. The separate fixed_onsets estimate assumes ideal other terms
+except the stated timing losses and achievable velocity spread.
+Outlying original velocities relax the bound. Neither estimate measures
+audibility. Set compact to true for grouped opportunities or short
+comparison decisions with coverage changes and two-edit interactions.
+
+For a local MCP client launch `python -I morph_stdio.py` over stdio.
+Call `morph` once with the exact inline `source`, `sha256`, `dialect`,
+`weights`, `lane`, `section` and `lead`. Optional fields are `strategy`,
+`indices`, `lead_section` and `seconds`. Give the client enough time for
+shutdown and the JSON response. This standalone adapter accepts no file
+paths. Supply inline plan protections and credit. Use the CLI for local calibration files or history.
+The existing native `chart.morph` endpoint remains a single proposal.
+
+`primary_complete` covers requested comparisons. `attribution_complete`
+also requires the omission trials to finish. Grouped trials for leading
+bundles run before single-event trials.
+
+#### Linked reviews and evidence
+
+Keep `chart_review.py`, `review_evidence.py` and `review_audio.py` together.
+Use the corresponding Release binaries. The plan is structured data.
+`hypothesis` is a note for the history. No text is interpreted as an edit.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+python -I chart_review.py original.mgchart --sha256 $sha --edits edits.json --lane BASS --section 3 --lead GTL --weights funk --dialect funk --plan plan.json --history local-history
+```
+
+Example edits file for a supplied performance, with one-based indices:
+
+```json
+[{"bundle":[
+  {"lane":"BASS","section":3,"index":1,"velocity":110,"group":"a"},
+  {"lane":"CLAV","section":2,"index":2,"velocity":75,"group":"b"}
+]}]
+```
+
+Add `--scope-only` to see the original events, their identities, section
+names, beats and absolute ticks. A change uses the default lane unless it
+specifies another one. Each lane and section is extracted from the original
+again before a linked change. A mismatch invalidates the entire alternative.
+The review checks physical tracks separately even when channels coincide.
+Use `{"alternative":{"path":"take.mgchart","sha256":"…","changes":[…]}}`
+for an existing take that must match declared manual edits byte for byte.
+An unrelated chart or a different serialization is refused.
+
+Example plan:
+
+```json
+{
+  "goal":0.9, "hypothesis":"Compare a quiet passage with its return",
+  "repeat":true, "floors":{"chart":0.7}, "max_warnings":0,
+  "all_lanes":["start"],
+  "locks":[{"lane":"BASS","section":3,"index":1,"fields":["pitch","release"]}],
+  "windows":[{"lane":"BASS","section":3,"label":"quiet"},
+             {"lane":"CLAV","section":2,"label":"return"}]
+}
+```
+
+A lock accepts an event `id` from the preview, an `index`, or both.
+Field names are `start`, `release`, `duration`, `velocity` and `pitch`.
+Omitting fields protects the entire event. Timing is in local ticks.
+Use `stops` with lane, section, start and exclusive end to protect silence.
+All named scopes must have editable interior notes. The `counts` object distinguishes evaluated requests, distinct changed MIDI,
+eligible requests and distinct eligible MIDI. `leader_changes` tracks the
+best eligible deltas against elapsed seconds. Rows carried into a resumed
+run keep their previous time. Omission trials never count as alternatives.
+The conductor, resets,
+controllers, attack count, crossing notes and routing are always protected.
+Repeat mode remeasures the baseline and checks a no-op MIDI export.
+
+Read `goal_check` before interpreting a gain. `dependence` tests whether
+the two composites share proportional metric contributions on this input.
+This is not a general identity. `cliffs` flags absolute metric changes of
+at least 0.05. Inspect `range_change` for the applied and inferred tunings
+and first out-of-range events. `evidence` gives changed events, controls
+at attack and release, and per-bar dynamics. Bars are section-relative.
+`worst_bar` prioritizes lost attacks, then a drop in mean velocity. These
+are review cues. The tool does not infer musical intent from them.
+Window overlap counts the first 256 attacks against other parts as a
+symbolic indication of density. Only audio can establish actual masking.
+
+**Patch evidence.** Map lane codes to profile paths in `profiles`. For
+calibrated sample keys include a `calibration` object in the profile.
+The plan's `kit` object maps each lane to its actual calibration identity.
+Use identical values for `kit`, `plugin_state`, `articulation`, `id`,
+`date`, integer semitone `offset` and `gain_db`. A mismatch leaves the
+response unmeasured. Input plus offset gives the trigger key. Keep the
+original pitch for analysis. Compare probes and floor in the same units.
+Use `require_measured:true` to disqualify unmeasured changes. MIDI volume (controller 7), expression (controller 11)
+and bend (-1, raw 14-bit) are observations, not predicted loudness.
+Simple profiles without calibration retain their existing input-key contract.
+
+**Audio.** Optional plan array `audio` accepts pairs with one-based result
+`index`, `start` and `seconds` (0.5 to 12), and `before` and `after`
+objects. Each object requires `wav`, `sha256`, `midi_sha256`, `kit`,
+`mix` and `origin` (song time at file start, seconds). Use your own
+stereo 16, 24 or 32-bit integer WAV files. FFmpeg on PATH measures loudness and true peak.
+The comparison applies gain to measurements only. No render or audio
+file is written. Specify `rests` and `attacks` as pairs of seconds relative
+to the window. A rest rising over 6 dB or an attack falling over 12 dB
+is flagged for listening. Include `target_stem` and `backing_stem` with the
+same binding fields on each side to inspect 1–4 kHz level competition
+in 50 ms windows. Without stems, instrument attribution is inconclusive.
+
+**Local records.** Use a trusted private directory outside the repository
+for `--history DIR`. It contains measurements and review records, including
+manual edits and failure reasons. Inspect one with
+`python -I review_evidence.py RECORD.json`. Repeat the original call with
+`--resume RECORD.json` to continue a time-limited run, or `--replay RECORD.json`
+to bypass stored measurements and check drift. Use original inputs.
+Replay suppresses recommendations on drift. The manifest is evidence,
+not a signed credential. Paths are resolved from the invocation directory.
+
+#### Interpreting a review
+
+Check `unique_score_pairs` and `metric_vectors` before counting MIDI
+hashes as useful alternatives. The former counts distinct pairs of
+composite scores. The latter counts distinct metric deltas per analyser.
+`velocity` identifies the tracks at each velocity percentile. A track
+at an endpoint may share that value with other tracks.
+
+`velocity_ceiling` varies the selected interior attacks over the full
+velocity range. It tests every division of those attacks between 1 and
+127. This maximizes the possible spread of the two order statistics.
+It assumes all other weighted terms remain fixed. Actual locks, patch
+limits or strategy choices can only narrow the search. A mismatched
+velocity population is reported as unverified. Scores and ranks are
+not modified by these diagnostics.
+
+In the detailed review, `near_duplicate_groups` compares each take
+with the first member of a group. It permits no pitch difference, at
+most 3 ticks of onset change, 5 ticks of duration and 2 velocity units
+per original event. These are screening tolerances. `contrasting_ties`
+identifies near ties on both scores outside these tolerances.
+`weighted_changes` gives each term's contribution to the score change.
+`localized_effects` links measured differences to the single change
+or the group actually removed. A missing omission trial is not evidence
+of zero contribution. Interacting effects need not add up.
+
+Bar warnings prioritize blocked or muted changed attacks, lost attacks,
+newly occupied rest ticks, velocity drops, narrower dynamics and increased
+overlap in that order. `occupied_rests` uses exact half-open intervals
+in local ticks and includes crossing notes when measuring silence.
+`worst_bar` is a review cue. It never changes the ranking.
+
+For a calibrated profile, `responses` can replace `velocity_bands`.
+Each entry has an `id`, trigger `key`, measured `db` and inclusive
+`when` ranges. Example of the response format:
+
+```json
+{"id":"short","key":45,"db":-114.8,"when":{"velocity":[110,110],"duration":[105,106]}}
+```
+
+The velocity interval is required. Optional conditions include duration
+in ticks, controller fields `cc7` and `cc11`, raw `bend` and
+`release_ms` (time from release to the next attack, negative for overlap).
+A missing value or multiple matches is unmeasured. The level must be
+measured at the named gain. Only set `zero_gain_mutes` when the receiver
+actually silences notes on a zero volume or expression value.
+
+For audio, a pair can specify `event` with the changed lane, section
+and original note index. The comparison window defaults to half a second
+of context on each side. The focused level uses only the candidate's
+onset through the earlier of its release or the next attack on that track.
+It compares that same time interval on both recordings. Concurrent parts
+can still contribute. An explicit larger window must contain the focus.
+Flags include full-scale peaks, increased mono loss, transient changes
+and a drop greater than 6 dB in the matched focused interval. No samples
+are written or rendered.
+
+#### Inspect strategies and deliver verified pairs
+
+Run `python -I catalog_review.py original.mgchart --sha256 HASH --dialect funk --lead SOLO --scopes scopes.json`.
+Use a scopes file such as
+
+```json
+{"scopes":[{"lane":"SOLO","section":7,"role":"winds"},{"lane":"SAX","section":7,"role":"winds"},{"lane":"SOLO","section":9,"role":"winds"}],"plan":{"all_lanes":["start","velocity"]}}
+```
+
+The local `morph_stdio.py` adapter offers the same read-only inspection as
+`morph.opportunities`. Supply inline source, hash, dialect, lead, scopes and
+optional protections. The report links every live catalogue ID to observed
+events or a reason it does not apply. Look up `evidence` in
+`observed_groups` and the event IDs in `events`. Roles are optional.
+If omitted, the report does not verify role compatibility. Each observation
+is a diagnostic shared by related strategies. No generator runs in this
+inspection. New strategy families without a diagnostic report the gap.
+Select at most 12 scopes of up to 512 interior attacks each.
+
+Run the following once to inspect the catalogue, evaluate supplied edits,
+and save a new private folder. The existing parent directory must be writable.
+Use an original MIDI exported from the same chart, including its credit.
+
+```powershell
+$sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
+$mid = (Get-FileHash original.mid -Algorithm SHA256).Hash
+python -I deliver_review.py original.mgchart --sha256 $sha --reference-midi original.mid --midi-sha256 $mid --edits edits.json --dialect funk --weights funk --lane SOLO --lead SOLO --section 7 --deliver private/review-01
+```
+
+This path accepts explicit note changes, bundles or bound alternatives only.
+Pass optional `--plan`, `--patch-check` and `--roles` (a JSON map of lane
+codes to roles). Use `--require-above 0.90` for a strict unrounded chart
+threshold. The default requires both scores to rise and all guards to pass.
+Use `lane_ranges` in the plan to specify inclusive written MIDI ranges by
+exact track name. A new out-of-range attack at a new tick or pitch disqualifies
+the take even if its patch is audible. Existing advisories remain visible.
+`coverage_changes` names lost and gained measurements.
+
+Review `manifest.json`, `catalogue.json`, and the paired `take.mgchart`
+and `take.mid` in `recommended` and `alternative-NNN`. If no take qualifies,
+`original` holds the verified input pair. `ranking` records the comparison
+ranking and `handoff_ranking` applies the requested threshold. No prior
+output is replaced. Incomplete primary comparisons prevent publication.
+An unfinished omission analysis is reported separately. Installation,
+playback and listening approval remain separate steps.
+
+### One local MCP configuration
+
+Start one stdio server with `python -I -B <preview>/morph_stdio.py`.
+To enable private output append `--handoff-root <existing-private-directory>`.
+The operator sets this directory. Tool requests cannot supply paths.
+
+| Call | Use |
+| --- | --- |
+| `engines.search` | Page with offset and limit. Filter by query (including ID), category, role and accepts_shape_notes. |
+| `generator.describe` | Supply strategy ID in strategy. Metadata only, without musical probes. |
+| `chart.check`, `chart.extract`, `chart.analyze` | Validate, inspect editable events and measure a pinned lead. |
+| `morph.opportunities` | Send source, sha256, dialect, lead and scopes. Each scope names lane and section. Optional bars are inclusive local one-based bounds. Use event_ids from passage_ids to narrow further. Filter with filters.ids or filters.effects. Category guidance is observational. |
+| `morph` | Use both for dynamics or all for 60 performance controls. Other IDs return observations. |
+| `chart.review` | Compare explicit edits against the reference without retaining files. |
+| `chart.deliver` | Repeat the same verification and save results in a fresh subdirectory. No installation. |
+
+For both comparison calls supply the exact source string, sha256, dialect, weights,
+lane, section, lead, original credited MIDI as reference_base64, midi_sha256
+and the existing edits array. Optional lead_section pins a different sounding
+section. Use inline patches and a plan without file references. Scores are
+fractions. A require_above of 0.90 requires a chart score strictly above 90
+points. Inspect best_verified_gain separately from summary.selected. A gain
+can miss the threshold. Keep the original when selected is null.
+
 ## Inspect a chart
 
-Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights rock --json`.
+Run `midigenesis_ws studio chart analyze my.mgchart --dialect funk --weights funk --json`.
 Choose `industrial` or `funk` to match the source. The weights name a separate
-analysis profile. The example explicitly selects rock weights for comparison.
+analysis profile. The example selects the funk profile.
 Use the same profile across the charts you compare.
 
-The command expands the text in memory. Check `diagnostics` first and use
+To export the chart and check the resulting MIDI with the same profile, run
+
+```sh
+midigenesis midi-export my.mgchart --dialect funk --out my.mid
+midigenesis analyze my.mid --weights funk --all
+```
+
+The first pitch in `KEY` names the tonic. When the pitch classes match a built-in
+scale, chart analysis reports `key_estimate.status` as `declared` and uses that
+scale. A missing or unrecognised scale leaves the chart analyser free to estimate
+the key from the notes. The exporter writes a standard key signature for a
+recognised scale and adds an `mg:key` text event for modes that MIDI cannot
+encode directly. MidiGenesis reads both events together. Other players may
+display only the corresponding major or minor key.
+
+Use `--credit "…"` to retain an existing credit when exporting. To compare the
+same lead on both sides, select the chart lane with `--lead-lane EP` in
+`studio chart analyze` and its track with `--melody-track "14 Electric piano"`
+in `midigenesis analyze`. The track name must match exactly one nonempty pitched
+track. Both selectors apply to the baseline melody metrics and their contribution
+to the composite. Other measurements, including extended metrics in `--all`,
+still use the full score. Omit the selector for automatic lead detection.
+
+Compare chart scores with chart scores and MIDI scores with MIDI scores. A
+chart line with fewer than five onsets has no measured melody values. Without
+moves or leaps, the corresponding step or recovery measurement is unknown.
+MIDI analysis uses its baseline fallbacks, so even a matching lead can give
+different composites.
+
+`studio chart analyze` expands the text in memory. Check `diagnostics` first and use
 `studio chart check` to locate problems. The C_W composite reports its profile,
 coverage and excluded metrics. An unknown observation has insufficient evidence.
 A score with no sounding notes is refused.
@@ -533,6 +2241,10 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio chart manifest` | write the MG Chart corpus manifest of one dialect from its delivered song folders and the factory's reply folders | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-manifest) |
 | `studio chart corpus` | run MG Chart parity over one or more corpus manifests and report the raw first pass separately; outcome match or mismatch | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-corpus) |
 | `studio proof-d record` | build the proof D live record from a project's Claude Code call records and the proof budget (hashes only); outcome ok, mismatch or over_cap | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-proof-d-record) |
+| `studio audibility check` | refuse a candidate whose new low velocities lack a passing REAPER receipt on the same template; outcome ok or refused | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-check) |
+| `studio audibility plan` | check the operator permit and pinned setup, then write the REAPER probe jobs of a cell list | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-plan) |
+| `studio audibility probe-cells` | list probe cells of existing notes at any velocity 1..127, with a control velocity | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-probe-cells) |
+| `studio audibility receipt` | turn each rendered probe measurement into one immutable receipt: pass, fail or unavailable | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-receipt) |
 | `studio chart analyze` | inspect an MG Chart score with explicit weights and optional comparison charts | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-analyze) |
 | `studio chart check` | check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check) |
 | `studio chart from-score` | the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-from-score) |

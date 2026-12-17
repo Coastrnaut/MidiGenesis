@@ -93,7 +93,7 @@ listening, perceptual or quality judgements (S063).
 | `groove_swing_riff` | independent | 1 | 1 | Deterministic timing or accent transform of a fixed pattern; the amount parameter sets the feel. |
 | `vl_assignment_motion` | limited | 3 | 7 | The seed picks the first voicing from a short ranked pool of best candidates; the rest follows deterministically. |
 | `hp_pedal_point` | limited | 3 | 6 | The seed picks the first voicing from a short ranked pool of best candidates; the rest follows deterministically. |
-| `hp_secondary_dominant_chain` | limited | 3 | 6 | The seed chooses the pre-dominant (ii or IV) and optional sevenths: a few fixed variants of one chain. |
+| `hp_secondary_dominant_chain` | limited | 3 | 6 | The chain is fixed; the seed only chooses the first voicing. |
 | `rg_hemiola` | limited | 2 | 2 | With the default variant the seed only chooses which grouping comes first (metric or hemiola): two variants. |
 | `rg_cross_rhythm` | limited | 3 | 3 | With the default variant the seed chooses one ratio from a short list of allowed cross-rhythms. |
 | `gv_laid_back_bass` | independent | 1 | 1 | Deterministic timing or accent transform of a fixed pattern; the amount parameter sets the feel. |
@@ -164,9 +164,9 @@ needed as they are. Nothing is removed or hidden because of this list.
 
 | strategy A | strategy B | seed-set distance | what A does | what B does |
 |---|---|---|---|---|
-| `vl_shortest_path` | `vl_assignment_motion` | 0.281 | Root-position voicings for every chord, chosen by exact dynamic programming to minimise the total semitone movement of all voices over the span. | Free-inversion voicings; each chord change takes the next voicing whose optimal voice assignment (all matchings enumerated) has the smallest largest single-voice move, then the smallest total. |
+| `vl_shortest_path` | `vl_assignment_motion` | 0.281 | Root-position voicings for every chord: after a seeded first voicing, exact dynamic programming minimises the total semitone movement of all voices over the span. | Free-inversion voicings; each chord change takes the next voicing whose optimal voice assignment (all matchings enumerated) has the smallest largest single-voice move, then the smallest total. |
 | `pad_voice_led` | `vl_assignment_motion` | 0.307 | Sustained four-voice pad, voice-led for minimal movement across every chord change. | Free-inversion voicings; each chord change takes the next voicing whose optimal voice assignment (all matchings enumerated) has the smallest largest single-voice move, then the smallest total. |
-| `pad_voice_led` | `vl_shortest_path` | 0.375 | Sustained four-voice pad, voice-led for minimal movement across every chord change. | Root-position voicings for every chord, chosen by exact dynamic programming to minimise the total semitone movement of all voices over the span. |
+| `pad_voice_led` | `vl_shortest_path` | 0.375 | Sustained four-voice pad, voice-led for minimal movement across every chord change. | Root-position voicings for every chord: after a seeded first voicing, exact dynamic programming minimises the total semitone movement of all voices over the span. |
 
 ## Coverage matrix (5 contexts x 8 seeds)
 

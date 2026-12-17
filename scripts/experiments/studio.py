@@ -815,6 +815,25 @@ class api:
         return client.call("analyze seeds", *words, **given(locals()))
 
     @staticmethod
+    def audibility_check(client, *words, cells: str = None, keys: str = None, overwrite: bool = None,
+                         parent: str = None, receipts: str = None, setup: str = None, **host) -> Result:
+        return client.call("audibility check", *words, **given(locals()))
+
+    @staticmethod
+    def audibility_plan(client, *words, kit: str = None, mix: str = None, permit: str = None, root: str = None,
+                        template: str = None, **host) -> Result:
+        return client.call("audibility plan", *words, **given(locals()))
+
+    @staticmethod
+    def audibility_probe_cells(client, *words, cells: str = None, overwrite: bool = None, **host) -> Result:
+        return client.call("audibility probe-cells", *words, **given(locals()))
+
+    @staticmethod
+    def audibility_receipt(client, *words, receipts: str = None, root: str = None, rule: str = None, script: str = None,
+                           **host) -> Result:
+        return client.call("audibility receipt", *words, **given(locals()))
+
+    @staticmethod
     def audit_export(client, *words, audit: str = None, out: str = None, overwrite: bool = None, prices: list = None,
                      **host) -> Result:
         return client.call("audit export", *words, **given(locals()))
@@ -899,8 +918,8 @@ class api:
         return client.call("budget show", *words, **given(locals()))
 
     @staticmethod
-    def chart_analyze(client, *words, dialect: str = None, loop_bars: int = None, references: str = None,
-                      weights: str = None, **host) -> Result:
+    def chart_analyze(client, *words, dialect: str = None, lead_lane: str = None, loop_bars: int = None,
+                      references: str = None, weights: str = None, **host) -> Result:
         return client.call("chart analyze", *words, **given(locals()))
 
     @staticmethod

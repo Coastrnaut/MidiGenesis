@@ -45,6 +45,7 @@ std::vector<Command> builtinCommands() {
     all.push_back(tokenBoundCommand());                                     // MG-1153 (token_bound.cpp)
     all.push_back(rolePassKCommand());                                      // MG-1274 (role_passk.cpp)
     all.push_back(harmoniseCompareCommand());                               // MG-1510 (harmonise.cpp)
+    all.push_back(reviewServeCommand());                                    // MG-3618 (review_serve.cpp)
     for (auto& c : cliBackendCommands()) all.push_back(std::move(c));      // MG-1221 (cli_backend.cpp)
     return all;
 }

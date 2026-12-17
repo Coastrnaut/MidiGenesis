@@ -127,6 +127,9 @@ struct SmfExportReport {
     // instead of 480 before note 2 at tick 240" (", which restarts at tick T instead of S" for a moved unison double).
     std::vector<std::string> describe() const;
 };
+// Shared by the score and MG Chart writers. V3 pairs the standard signature with exact mode text when needed.
+void appendKeySignature(RawTrack& track, Tick tick, const KeySignature& key, SmfExportVersion version = SmfExportVersion::V3,
+                        SmfExportReport* report = nullptr, int bar = 0);
 // `report` (optional) receives every rewrite the writer made; the written events are the same with or without it.
 SmfFile compositionToSmf(const Composition& c, SmfExportVersion version = SmfExportVersion::V3, SmfExportReport* report = nullptr);
 SmfExportVersion smfExportVersionFromInt(int v);  // 1 -> V1, 2 -> V2, anything else -> V3 (current)

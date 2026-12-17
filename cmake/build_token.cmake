@@ -64,6 +64,19 @@
 
 cmake_minimum_required(VERSION 3.29)
 
+# Gate probe (lead fix 2026-12-16): `cmake -D_MG_PROBE_GATE=<TOKEN_DIR>/gate.lock -P build_token.cmake` exits 0 when it
+# can take gate.lock (no gate running) and 1 when it cannot. The wrapper runs the probe in this child process, so the
+# lock and its file handle end with the child: a probe in the wrapper itself left gate.lock open in the token holder
+# for its whole command, and other waiters then saw a phantom gate and capped the pool.
+set(_mg_self "${CMAKE_CURRENT_LIST_FILE}")
+if(DEFINED _MG_PROBE_GATE)
+    file(LOCK "${_MG_PROBE_GATE}" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
+    if(_r STREQUAL "0")
+        cmake_language(EXIT 0)
+    endif()
+    cmake_language(EXIT 1)
+endif()
+
 # MG-988 (L2): host rule (cmake/host_platform.cmake). The job runner is a Windows job object, so only a Windows
 # host wraps the command in mg_job_run; any other host runs the command directly and says so.
 include("${CMAKE_CURRENT_LIST_DIR}/host_platform.cmake" OPTIONAL RESULT_VARIABLE _mg_host_rule)
@@ -208,14 +221,23 @@ set(_token "")
 set(_waited 0)
 while(TRUE)
     _quiet_reason(_quiet)
-    # Chore C12: a running gate holds gate.lock; then agents scan only tokens 1..GATE_SLOTS. The probe takes the lock
-    # and releases it at once; holders of a higher token keep it until their command ends (no preemption).
+    # Chore C12: a running gate holds gate.lock; then agents scan only tokens 1..GATE_SLOTS. The probe runs in a child
+    # process (top of this file), so no handle stays open here. A gate holds the lock for its whole run, another
+    # waiter's probe only for an instant, so a busy lock counts as a gate only when a second probe 1 s later agrees.
+    # Holders of a higher token keep it until their command ends (no preemption).
     set(_limit ${SLOTS})
-    file(LOCK "${TOKEN_DIR}/gate.lock" GUARD PROCESS RESULT_VARIABLE _g TIMEOUT 0)
-    if(_g STREQUAL "0")
-        file(LOCK "${TOKEN_DIR}/gate.lock" RELEASE)
-    elseif(GATE_SLOTS LESS SLOTS)
-        set(_limit ${GATE_SLOTS})
+    if(GATE_SLOTS LESS SLOTS)
+        foreach(_attempt 1 2)
+            execute_process(COMMAND "${CMAKE_COMMAND}" "-D_MG_PROBE_GATE=${TOKEN_DIR}/gate.lock" -P "${_mg_self}"
+                            RESULT_VARIABLE _g OUTPUT_QUIET ERROR_QUIET)
+            if(_g STREQUAL "0")
+                break()
+            elseif(_attempt EQUAL 1)
+                execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 1)
+            else()
+                set(_limit ${GATE_SLOTS})
+            endif()
+        endforeach()
     endif()
     if(_quiet STREQUAL "")
         foreach(i RANGE 1 ${_limit})

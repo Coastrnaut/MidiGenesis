@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 159
+Catalog version: mg.studio.catalog/1 minor 163
 
-Commands: 159. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 163. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19350,6 +19350,12 @@ Parameter schema:
       ],
       "type": "string"
     },
+    "lead_lane": {
+      "description": "use this sounding pitched lane alone for melody metrics, e.g. EP",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
     "loop_bars": {
       "description": "declared harmony loop in bars",
       "maximum": 4096,
@@ -20098,6 +20104,417 @@ Output schema (`result`):
     "budget_total",
     "over_cap",
     "summary"
+  ],
+  "type": "object"
+}
+```
+
+## studio audibility plan
+
+check the operator permit and pinned setup, then write the REAPER probe jobs of a cell list (MG-3608)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `planned`
+
+Examples:
+
+- `studio audibility plan {outdir}/cells.json --json` -> exit 2: without --template and --permit is studio.usage.audibility
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the cell list (mg.audibility.cells/1)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "kit": {
+      "description": "required: the kit folder (fx-funk2.tsv, kset.tsv, levels.tsv)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "mix": {
+      "description": "required: one folder per title with gain.tsv, lowcut.tsv, fxset.tsv, delay.txt",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "permit": {
+      "description": "required: the operator permit; its sha256 must be in MG_AUDIBILITY_PERMIT",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "root": {
+      "description": "required: the working root (MG_ROOT), never inside build/funk-coordination",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "template": {
+      "description": "required: the pinned REAPER template project (.RPP)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cells": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "fx_state_sha256": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "planned"
+      ],
+      "type": "string"
+    },
+    "permit_sha256": {
+      "type": "string"
+    },
+    "template_sha256": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "cells",
+    "template_sha256",
+    "fx_state_sha256",
+    "permit_sha256"
+  ],
+  "type": "object"
+}
+```
+
+## studio audibility probe-cells
+
+list probe cells of existing notes at any velocity 1..127, with a control velocity (MG-3608)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `listed`
+
+Examples:
+
+- `studio audibility probe-cells {outdir}/probes.json --json` -> exit 2: without --cells is studio.usage.audibility
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the probe list (mg.audibility.probes/1)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "cells": {
+      "description": "required: where the cell list is written",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing --cells file",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cells": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "listed"
+      ],
+      "type": "string"
+    },
+    "probes": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "cells",
+    "probes"
+  ],
+  "type": "object"
+}
+```
+
+## studio audibility receipt
+
+turn each rendered probe measurement into one immutable receipt: pass, fail or unavailable (MG-3608)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `receipted`
+
+Examples:
+
+- `studio audibility receipt --json` -> exit 2: without --root is studio.usage.audibility
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "receipts": {
+      "description": "receipt folder (default <root>/receipts)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "root": {
+      "description": "required: the working root holding jobs/<cell>/cell.json and measurement.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "rule": {
+      "description": "a mg.audibility.rule/2 file replacing the default pass rule (owner decision 110)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "script": {
+      "description": "the probe Lua that rendered, for measurements naming no render.script_path; the tool hashes it into pins.probe_script_sha256 and a script other than this build's audibility_probe.lua makes the cell unavailable",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "created": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "fail": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "outcome": {
+      "enum": [
+        "receipted"
+      ],
+      "type": "string"
+    },
+    "pass": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "receipts": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "rule": {
+      "type": "object"
+    },
+    "unavailable": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "outcome",
+    "pass",
+    "fail",
+    "unavailable",
+    "created",
+    "rule",
+    "receipts"
+  ],
+  "type": "object"
+}
+```
+
+## studio audibility check
+
+refuse a candidate whose new low velocities lack a passing receipt on the same template (MG-3608)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `ok`, `refused`
+
+Examples:
+
+- `studio audibility check {song} --json` -> exit 2: without --parent, --setup and --receipts is studio.usage.audibility
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the candidate MIDI file (not with --keys)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 0,
+      "type": "array"
+    },
+    "cells": {
+      "description": "write the cell list of every new low velocity here",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "keys": {
+      "description": "mg.audibility.keys/1 key cells (title, track, key, velocity and their context: mix_sha256, shift, cc7, cc11, keyswitch, optional gate_ticks within +-1 tick): is there a passing receipt for exactly each key cell in that context (owner decisions 140 and 141)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing --cells file",
+      "type": "boolean"
+    },
+    "parent": {
+      "description": "required: the parent MIDI whose per-key minimum velocities are the old floor",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "receipts": {
+      "description": "required: the receipt folder",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "setup": {
+      "description": "required: mg.audibility.setup/1 (template, title, mix_sha256, lanes)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "cells": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "invalid_receipts": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "keys": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "new_low_notes": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "notes": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "refused"
+      ],
+      "type": "string"
+    },
+    "proven": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "refused": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "new_low_notes",
+    "proven",
+    "refused",
+    "cells",
+    "invalid_receipts",
+    "notes"
   ],
   "type": "object"
 }

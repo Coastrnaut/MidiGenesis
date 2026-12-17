@@ -1,6 +1,7 @@
 // MG-3571: the builder's Standard MIDI writer (kit.Song.save) and the conversion of a built MG Chart song to the one
 // editable score (mg::Composition). Qt-free, no I/O.
 #include <algorithm>
+#include <array>
 #include <map>
 #include <tuple>
 #include <utility>
@@ -74,14 +75,23 @@ std::vector<std::vector<Sounding>> soundingGroups(const BuiltLane& lane) {
         if (!by.count(n->pitch)) order.push_back(n->pitch);
         by[n->pitch].push_back(n);
     }
+    if (!lane.wireOrder.empty()) {
+        std::array<int,128> priority{};
+        priority.fill(128);
+        int rank=0;
+        for (int key:lane.wireOrder) priority.at(static_cast<std::size_t>(key))=rank++;
+        std::stable_sort(order.begin(),order.end(),[&](int a,int b) { return priority[a]<priority[b]; });
+    }
     std::vector<std::vector<Sounding>> out;
     for (int k : order) {
         const auto& ns = by[k];
         std::vector<Sounding> group;
         for (std::size_t i = 0; i < ns.size(); ++i) {
             int d = ns[i]->length;
-            if (i + 1 < ns.size()) d = std::min(d, ns[i + 1]->start - ns[i]->start - 4);
-            if (d < 5) continue;
+            if (!ns[i]->literal) {
+                if (i + 1 < ns.size()) d = std::min(d, ns[i + 1]->start - ns[i]->start - 4);
+                if (d < 5) continue;
+            }
             group.push_back({ns[i]->start, d, k, ns[i]->vel, ns[i]->eventId, ns[i]->useId, ns[i]->trace});
         }
         out.push_back(std::move(group));
@@ -90,6 +100,13 @@ std::vector<std::vector<Sounding>> soundingGroups(const BuiltLane& lane) {
 }
 
 }  // namespace
+
+std::vector<int> wirePitchOrder(const BuiltLane& lane) {
+    std::vector<int> order;
+    for (const auto& group:soundingGroups(lane))
+        if (!group.empty()) order.push_back(group.front().pitch);
+    return order;
+}
 
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
     if (!song.written) return {};
@@ -124,6 +141,8 @@ std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
 Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::map<StableId, NoteTrace>* traces) {
     Composition c;
     c.title = song.title;
+    c.keyDeclared = doc.declaredKey.has_value();
+    if (doc.declaredKey) c.key = *doc.declaredKey;
     c.seed = static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed);
     c.metadata["mgchart.dialect"] = dialectName(doc.dialect);
     c.metadata["mgchart.timing"] = kTimingRules;
@@ -154,9 +173,9 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::
     if (meters.empty()) meters.push_back({0, doc.metre.num, doc.metre.den});
     c.timeMap.setTempos(tempos);
     c.timeMap.setMeters(meters);
-    // MG-3599: a version-2 chart's declared chords become the song's chord list. Version 1 adds nothing (no key, no chord).
-    if (doc.version == 2) {
-        c.metadata["mgchart.version"] = "2";
+    // MG-3599: only version 2 has a declared chord list. Both versions support KEY.
+    if (doc.version >= 2) {  // MG-3620: CHART 3 keeps everything version 2 has
+        c.metadata["mgchart.version"] = std::to_string(doc.version);
         for (std::size_t si = 0; si < doc.sections.size(); ++si)
             for (const auto& d : doc.sections[si].chords) {
                 ChordEvent ch;

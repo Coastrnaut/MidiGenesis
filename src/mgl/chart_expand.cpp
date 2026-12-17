@@ -10,6 +10,7 @@
 #include "midigenesis/core/py_random.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_text.h"
+#include "midigenesis/midi/smf.h"
 
 namespace mg::chart {
 
@@ -63,6 +64,11 @@ public:
         : d_(doc), info_(dialectInfo(doc.dialect)), rng_(static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed)) {
         song_.title = doc.title;
         song_.credit = !opt.credit.empty() ? opt.credit : creditText(info_, opt.model, opt.buildDate);
+        if (doc.declaredKey && !opt.legacyKeylessSmf) {
+            midi::RawTrack conductor;
+            midi::appendKeySignature(conductor, 0, *doc.declaredKey);
+            for (auto& e : conductor.events) song_.meta.push_back({0, e.metaType, std::move(e.data)});
+        }
         for (const auto& l : info_.lanes) {
             BuiltLane bl;
             bl.info = l;
@@ -220,6 +226,9 @@ private:
 
 void Builder::doSection(std::size_t si, std::set<std::string>& used) {
     const Section& sec = d_.sections[si];
+    std::map<std::string, std::size_t> beforeTake;
+    for (const auto& entry : sec.takes)
+        beforeTake[entry.first] = song_.lanes[static_cast<std::size_t>(lane(entry.first))].notes.size();
     std::vector<int> starts;
     for (std::size_t i = 0; i < sec.metres.size(); ++i) {
         const auto s = section(i == 0 ? sec.name : std::string(), 1, sec.metres[i]);
@@ -280,7 +289,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         }
         const int lo = S(u.a), hi = E(u.b);
         double sw = 50.0;
-        if (info_.funk()) {
+        if (info_.funk() || d_.version >= 3) {  // MG-3620 step 2: CHART 3 reads swing in both dialects
             sw = p.swing ? *p.swing : sec.swing ? *sec.swing : d_.swing;
             if ((p.unit != 0.5 && p.unit != 1 && p.unit != 2) || (p.metre.den == 8 && p.metre.num % 3 == 0)) sw = 50.0;
         }
@@ -297,7 +306,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 if (e.bar != sp.b) continue;
                 double at = sp.t + e.step * kStep;
                 if (at >= stop - 1 || !inside(at, u, starts, ends)) continue;
-                if (info_.funk()) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
+                if (info_.funk() || d_.version >= 3) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
                 const double f = (u.fade0 + (u.fade1 - u.fade0) * (at - lo) / std::max(1, hi - lo)) / 100;
                 std::vector<int> ps = e.pitches;
                 if (p.kind != "drums" && p.kind != "anvil")
@@ -333,8 +342,13 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 }
             }
             for (const auto& c : p.controls)
-                if (c.bar == sp.b && sp.t + c.step * kStep < stop)
-                    control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, c.values, u.id, sp.rep);
+                if (c.bar == sp.b && sp.t + c.step * kStep < stop) {
+                    std::vector<double> v = c.values;
+                    // MG-3620 step 2 (owner decision 126): in CHART 3 a ramp stops at the end of its pattern.
+                    const double room = static_cast<double>(p.bars) * size - (static_cast<double>(c.bar) * size + c.step);
+                    if (d_.version >= 3 && !v.empty() && v.back() > room) v.back() = room;
+                    control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, v, u.id, sp.rep);
+                }
             if (p.pump) {
                 const double pump = *p.pump;
                 const int beats = static_cast<int>(py::floorDivInt(stop - sp.t, kStep));
@@ -424,6 +438,51 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         ornament(li, x.at, x.length, x.marks);
     }
     std::set<int> barsUsed;
+    // Consume the original random stream first, even for an overridden lane.
+    // The section owns its placements, including attacks nudged across a bar line.
+    int literalCount = 0;
+    for (const auto& [code, take] : sec.takes) {
+        auto& targetLane=song_.lanes[static_cast<std::size_t>(lane(code))];
+        if (!take.wireOrder.empty()) {
+            if (!targetLane.wireOrder.empty()) py::raise("ValueError","Duplicate TAKE wire order for lane");
+            targetLane.wireOrder=take.wireOrder;
+        }
+        auto& notes = targetLane.notes;
+        const auto first = notes.begin() + static_cast<std::ptrdiff_t>(beforeTake.at(code));
+        // A humanized attack may belong to this placement even when it sounds in the previous section.
+        if (take.preserveEdges) {
+            notes.erase(std::remove_if(first, notes.end(), [&](const BuiltNote& n) {
+                return n.start >= starts.front() && n.start + n.length <= song_.now;
+            }), notes.end());
+        } else notes.resize(beforeTake.at(code));
+        const auto placement = "s" + std::to_string(si + 1) + ".take." + code;
+        int index = 0;
+        for (const auto& n : take.notes) {
+            if (n.start + n.duration > song_.now - starts.front())
+                py::raise("ValueError", "TAKE exceeds section at line " + std::to_string(take.line));
+            const int at = starts.front() + n.start;
+            NoteTrace trace;
+            trace.event = "take:" + code + "#" + std::to_string(++index);
+            trace.placement = placement;
+            trace.key = trace.event + "@" + placement + "/r0/p0";
+            notes.push_back({at, n.duration, n.pitch, n.velocity, trace.event, placement, trace, true});
+            barsUsed.insert(static_cast<int>(std::upper_bound(starts.begin(), starts.end(), at) - starts.begin()) - 1);
+            ++literalCount;
+        }
+        // MG-3620: a kept edge note that a TAKE note restates (same start and pitch) is replaced by it. chart-extract
+        // lists such a note as editable when the next section's same-pitch note trims it inside this section, so an
+        // unchanged extract and write must not sound it twice.
+        if (take.preserveEdges) {
+            const auto from = notes.begin() + static_cast<std::ptrdiff_t>(beforeTake.at(code));
+            std::set<std::pair<int, int>> restated;
+            for (auto it = from; it != notes.end(); ++it)
+                if (it->literal) restated.insert({it->start, it->pitch});
+            notes.erase(std::remove_if(from, notes.end(), [&](const BuiltNote& n) {
+                return !n.literal && restated.count({n.start, n.pitch}) != 0;
+            }), notes.end());
+        }
+    }
+    std::erase_if(placed, [&](const Placed& x) { return sec.takes.count(x.lane) != 0; });
     for (const auto& x : placed) {
         int bar = -1;
         for (std::size_t i = 0; i < starts.size(); ++i)
@@ -438,9 +497,10 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
     for (int i = 0; i < sec.bars; ++i)
         if (!barsUsed.count(i)) empty += (empty.empty() ? "" : " ") + std::to_string(i + 1);
     if (!empty.empty()) remark("section \"" + sec.name + "\": no notes start in bar " + empty + " (fine if meant)");
-    SectionRow row{sec.name, sec.bars, static_cast<int>(placed.size()), {}};
+    SectionRow row{sec.name, sec.bars, static_cast<int>(placed.size()) + literalCount, {}};
     for (const auto& l : info_.lanes)
-        if (std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.code; })) row.lanes.push_back(l.code);
+        if (sec.takes.count(l.code) || std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.code; }))
+            row.lanes.push_back(l.code);
     song_.table.push_back(std::move(row));
 }
 
@@ -505,6 +565,22 @@ BuiltSong Builder::build() {
             if (std::none_of(d_.sections.begin(), d_.sections.end(), [&](const Section& s) { return s.name == x; }))
                 remark("LAYER names a section \"" + x + "\" that does not exist");
     }
+    for (const auto& l : song_.lanes) {
+        if (std::none_of(l.notes.begin(), l.notes.end(), [](const BuiltNote& n) { return n.literal; })) continue;
+        std::vector<const BuiltNote*> ordered;
+        for (const auto& n : l.notes) ordered.push_back(&n);
+        std::stable_sort(ordered.begin(), ordered.end(), [](const auto* a, const auto* b) { return a->start < b->start; });
+        std::map<int, int> literalEnds;
+        for (const auto* n : ordered) {
+            // A TAKE note must not be cut: no same-pitch note may start inside it, and it may not start inside an earlier
+            // TAKE note. An earlier non-literal neighbour that still rings is cut at the TAKE note by the SMF writer's
+            // same-pitch trim, exactly as the pattern note it replaces cut it (MG-3620: a no-op extract and write of
+            // 107 BASS 6 was refused here); chart-write's readback refuses an edit that changes such a neighbour.
+            if (literalEnds[n->pitch] > n->start)
+                py::raise("ValueError", "TAKE overlaps a same-pitch note in a neighbouring section");
+            if (n->literal) literalEnds[n->pitch] = n->start + n->length;
+        }
+    }
     song_.written = std::any_of(song_.lanes.begin(), song_.lanes.end(), [](const BuiltLane& l) { return !l.notes.empty(); });
     if (song_.written) writeBends();
     return std::move(song_);
@@ -514,9 +590,15 @@ BuiltSong Builder::build() {
 
 Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options) {
     if (!doc.fatal.empty()) return Error{"chart.expand.reader_stopped", "the builder stops while reading: " + doc.fatal};
+    // MG-3620 (F13): a chart for a newer reader (an unknown CHART version) is never built, so nothing is delivered.
+    for (const auto& p : doc.problems)
+        if (p.code == "chart.version.unknown")
+            return Error{"chart.expand.incompatible_reader", "line " + std::to_string(p.span.line) + ": " + p.message};
     try {
         Builder b(doc, options);
-        return b.build();
+        BuiltSong built = b.build();
+        if (doc.version >= 3) built.timingRules = kTimingRulesV3;
+        return built;
     } catch (const py::PyError& e) {
         if (e.kind == "UnknownDrum") return Error{"chart.expand.unknown_drum_pitch", e.message};
         return Error{"chart.expand.builder_stopped", e.kind + ": " + e.message};

@@ -285,7 +285,7 @@ Result<RefreshResult> refreshImpl(const Composition& score, const std::string& r
         return r;
     }
     // MG-3599: a version-2 song's chord list is its CHORDS lines; a changed chord cannot be carried back into them.
-    if (metaOf(base, kVersionKey) == "2" && base.chords != current.chords) {
+    if ((metaOf(base, kVersionKey) == "2" || metaOf(base, kVersionKey) == "3") && base.chords != current.chords) {
         std::string m = "chords: the chord list changed";
         for (std::size_t i = 0; i < std::max(base.chords.size(), current.chords.size()); ++i) {
             const auto label = [](const ChordEvent& c) { return c.symbol + " at tick " + std::to_string(c.start) + " for " + std::to_string(c.duration); };

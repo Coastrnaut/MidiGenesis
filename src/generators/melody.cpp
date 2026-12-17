@@ -1,5 +1,6 @@
 // MG-031..MG-037, MG-049: contour phrases, motifs, transformations, phrase pairs, variation, constrained search,
 // Markov melody and theme recurrence.
+#include "performance_curves.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -38,7 +39,9 @@ bool isChordTone(const ChordEvent* ch, int pitch) {
     return ch && std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(pitch)) != ch->pitchClasses.end();
 }
 int tonicNear(const Context& ctx, int pitch) { return pitch - pc(pitch - ctx.key.tonic); }
-double shape(Contour c, double x, double climax) {
+}  // namespace
+
+double performanceContour(Contour c, double x, double climax) {
     climax = std::clamp(climax, 0.05, 0.95);
     switch (c) {
         case Contour::Ascending: return x;
@@ -50,7 +53,6 @@ double shape(Contour c, double x, double climax) {
     }
     return 0.5;
 }
-}  // namespace
 
 // ---------------- MG-621 strong-beat chord snap ----------------
 ParamSpec chordSnapParam() {
@@ -221,7 +223,7 @@ Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx
         bool edge = k == 0 || k == positions - 1;
         if (!edge && rng.chance(s.restProbability)) continue;
         double x = positions > 1 ? double(k) / double(positions - 1) : 0.0;
-        int idx = static_cast<int>(std::lround(shape(s.contour, x, s.climaxPosition) * double(cand.size() - 1)));
+        int idx = static_cast<int>(std::lround(performanceContour(s.contour, x, s.climaxPosition) * double(cand.size() - 1)));
         if (!edge && rng.chance(0.3)) idx += rng.range(-1, 1);
         idx = std::clamp(idx, 0, static_cast<int>(cand.size()) - 1);
         bool strong = (t - t0) % ctx.beatTicks(s.startBar) == 0;

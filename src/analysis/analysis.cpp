@@ -154,7 +154,20 @@ std::vector<int> intervalsOf(const std::vector<Note>& line) {
     return iv;
 }
 MetricResult unknownMetric(const MetricInfo& mi, const std::string& why) { return {mi.id, mi.category, 0.0, 0.0, true, "unknown: " + why}; }
+// Sorted pitched velocities v; P5 = v[floor(0.05n)], P95 = v[min(n-1, floor(0.95n))].
+std::pair<int, int> velocityP5P95(const std::vector<const Note*>& notes) {
+    std::vector<int> vel; for (auto* n : notes) vel.push_back(n->velocity);
+    std::sort(vel.begin(), vel.end());
+    return {vel[vel.size() * 5 / 100], vel[std::min(vel.size() - 1, vel.size() * 95 / 100)]};
+}
 }  // namespace
+
+std::optional<std::pair<int, int>> velocityPercentiles(const Composition& c) {
+    std::vector<const Note*> notes;
+    for (const auto& t : c.tracks) if (pitched(t)) for (const auto& n : t.notes) notes.push_back(&n);
+    if (notes.size() < 4) return std::nullopt;
+    return velocityP5P95(notes);
+}
 
 std::string categoryName(MetricCategory c) {
     switch (c) {
@@ -533,9 +546,7 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
     if (notes.size() < 4) {
         for (const char* id : {"expression.velocity_range", "expression.velocity_arc", "expression.microtiming", "expression.articulation_variety"}) unk(id, "fewer than four pitched notes");
     } else {
-        std::vector<int> vel; for (auto* n : notes) vel.push_back(n->velocity);
-        std::sort(vel.begin(), vel.end());
-        int p5 = vel[vel.size() * 5 / 100], p95 = vel[std::min(vel.size() - 1, vel.size() * 95 / 100)];
+        const auto [p5, p95] = velocityP5P95(notes);
         put("expression.velocity_range", double(p95 - p5) / 127.0, conf(notes.size()), "velocity p5-p95 span " + std::to_string(p95 - p5));
         std::vector<double> v, arc;
         Tick phrase = 4 * bar;
@@ -725,9 +736,38 @@ const std::vector<WeightProfile>& presetWeightProfiles() {
     return profiles;
 }
 
+// MG-3636 (owner decision 125): profiles that belong to no catalogued preset. Kept apart so the 15 authored and the
+// per-preset profiles stay byte-identical. industrial: research proposal industrial-profile-proposal.md 1.4 (option A).
+// Zero weights are computed and reported but never enter the composite (compositeScore skips w <= 0). No syncopation
+// target band: the band is an open option, so syncopation stays report-only (lead decision, reported default).
+const std::vector<WeightProfile>& extraWeightProfiles() {
+    static const std::vector<WeightProfile> profiles = [] {
+        std::map<std::string, double> w = commonWeights();
+        for (auto& [k, x] : std::map<std::string, double>{{"harmony.scale_alignment", 1}, {"harmony.chord_tone_ratio", 1},
+                 {"harmony.cadence_strength", 0}, {"longform.final_resolution", 0}, {"expression.velocity_range", 0},
+                 {"arrangement.section_contrast", 1}, {"rhythm.accent_alignment", 0}, {"rhythm.groove_consistency", 0},
+                 {"rhythm.meter_coherence", 0}, {"rhythm.syncopation", 0}, {"expression.microtiming", 0},
+                 {"harmony.chromaticism", 0}, {"longform.repetition_balance", 0}})
+            w[k] = x;
+        double s = 0;
+        for (auto& [k, x] : w) s += x;
+        for (auto& [k, x] : w) x /= s;
+        return std::vector<WeightProfile>{{"industrial", std::move(w), {},
+            "authored:industrial-v1 (research proposal 2026-12-16; genre sources open)"}};
+    }();
+    return profiles;
+}
+
+bool unpitchedSoundLane(const std::string& weights, const std::string& trackName) {
+    // MG-3636: under the industrial profile the metal-hit and impact lanes select samples, not notes in the key. A
+    // fixed lane list (never data-driven), analysis only: channels and exported bytes are unchanged.
+    return weights == "industrial" && (trackName == "07 Metal hits" || trackName == "08 Big impacts");
+}
+
 Result<WeightProfile> weightProfileFor(const std::string& genre) {
     for (const auto& p : genreWeightProfiles()) if (p.name == genre) return p;
     for (const auto& p : presetWeightProfiles()) if (p.name == genre) return p;  // MG-634: every catalogued preset
+    for (const auto& p : extraWeightProfiles()) if (p.name == genre) return p;  // MG-3636: industrial
     return Result<WeightProfile>::fail("score.unknown_profile", "no weight profile for '" + genre + "'");
 }
 

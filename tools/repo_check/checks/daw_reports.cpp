@@ -613,7 +613,54 @@ std::int64_t manifestVersion(const V& manifest) {
     return manifest.has("smf_export_version") ? toInt(manifest.get("smf_export_version"), 1) : 1;
 }
 
-int reaperRun(const fs::path& runDir, bool write) {
+// MG-1091 (FR-001): the small tracked run summary mg.daw.summary/1 (no paths; inputs by file name and sha256).
+struct SummaryAsk {
+    fs::path out;
+    std::string date, edit = "not-run";
+};
+
+// MG-1156 load guard (lead, 2026-12-16: a run whose reports were all empty passed the sandbox check). The expected
+// tracks, notes and tempo map come from the fixture file through the independent SMF reader, never from the report: the
+// report must hold every MIDI track and note of the file and its first tempo, and must not say load_timeout. A fixture
+// with no notes is itself a finding, so no check passes on empty data. Returns the findings (empty = loaded).
+std::vector<std::string> loadGuard(const std::string& midBytes, const V& rep) {
+    std::vector<std::string> out;
+    ReaperExpected exp;
+    try {
+        exp = reaperExpected(midBytes);
+    } catch (const std::exception& ex) {
+        return {std::string("fixture unreadable: ") + ex.what()};
+    }
+    std::int64_t fileNotes = 0;
+    for (const auto& t : exp.tracks) fileNotes += t.notes;
+    if (fileNotes == 0) out.push_back("the fixture has no notes, so nothing can be checked");
+    if (truthy(rep.get("load_timeout"))) out.push_back("load_timeout: REAPER never finished loading the file");
+    std::int64_t midiTracks = 0, notes = 0;
+    for (const V& t : rep.get("tracks").items) {
+        bool midi = false;
+        for (const V& i : t.get("items").items)
+            if (truthy(i.get("is_midi"))) {
+                midi = true;
+                notes += toInt(i.get("midi").get("notes"), 0);
+            }
+        if (midi) ++midiTracks;
+    }
+    if (midiTracks == 0) out.push_back("the report holds no MIDI track (empty import)");
+    if (midiTracks != static_cast<std::int64_t>(exp.tracks.size()))
+        out.push_back("MIDI tracks: report " + std::to_string(midiTracks) + ", fixture " + std::to_string(exp.tracks.size()));
+    if (notes != fileNotes) out.push_back("notes: report " + std::to_string(notes) + ", fixture " + std::to_string(fileNotes));
+    const auto& markers = rep.get("tempo_timesig_markers").items;
+    if (!exp.tempos.empty()) {
+        if (markers.empty())
+            out.push_back("tempo map: the report has no tempo marker, the fixture " + std::to_string(exp.tempos.size()) + " tempo event(s)");
+        else if (std::fabs(markers[0].get("bpm").num() - exp.tempos[0].second) > kBpmTol)
+            out.push_back("tempo map: first tempo " + toStr(markers[0].get("bpm")) + " BPM in the report, " + fixed(exp.tempos[0].second, 6) +
+                          " in the fixture");
+    }
+    return out;
+}
+
+int reaperRun(const fs::path& runDir, bool write, const SummaryAsk* ask = nullptr) {
     const auto manifest = loadJson(runDir / "inputs" / "manifest.json");
     if (!manifest) {
         std::cout << nameOf(runDir) << ": cannot read inputs/manifest.json\n";
@@ -622,6 +669,8 @@ int reaperRun(const fs::path& runDir, bool write) {
     const std::int64_t version = manifestVersion(*manifest);
     V result = dict(), files = dict();
     int bad = 0, known = 0;
+    std::string hostVersion;
+    V inputs = list();
     std::vector<std::pair<std::string, V>> entries = manifest->get("files").dict;
     std::sort(entries.begin(), entries.end(), [](auto& a, auto& b) { return a.first < b.first; });
     for (const auto& [name, sha] : entries) {
@@ -644,6 +693,13 @@ int reaperRun(const fs::path& runDir, bool write) {
             ++bad;
             continue;
         }
+        if (hostVersion.empty() && rep->has("reaper_version")) hostVersion = toStr(rep->get("reaper_version"));
+        {
+            V in = dict();
+            in.set("name", str(name));
+            in.set("sha256", str(toStr(sha)));
+            inputs.items.push_back(in);
+        }
         // MG-1088: schema_version absent or 1 keeps the original checks and record bytes; 2 adds the exact checks.
         const std::int64_t schema = rep->has("schema_version") ? toInt(rep->get("schema_version"), -1) : 1;
         if (schema != 1 && schema != 2) {
@@ -663,6 +719,10 @@ int reaperRun(const fs::path& runDir, bool write) {
             std::cout << name << ": division " << exp.ppq << " too fine for the 1e-6 QN tolerance\n";
             ++bad;
             continue;
+        }
+        for (const auto& g : loadGuard(*bytes, *rep)) {
+            std::cout << name << ": load DIFFER - " << g << "\n";
+            ++bad;
         }
         Checks cmp = reaperCompare(exp, *rep);
         if (schema == 2) {
@@ -706,6 +766,27 @@ int reaperRun(const fs::path& runDir, bool write) {
     if (storeComparison(runDir, dumps(result) + "\n", write, false) != Stored::Ok) return 1;
     std::cout << "reaper reports: files=" << files.dict.size() << " smf_export_version=" << version
               << " unexplained_disagreements=" << bad << " recorded_findings=" << known << "\n";
+    if (ask) {
+        V sum = dict();
+        sum.set("schema", str("mg.daw.summary/1"));
+        sum.set("host", str("REAPER"));
+        sum.set("host_version", str(hostVersion.empty() ? "unknown" : hostVersion));
+        sum.set("method", str("scripted"));
+        sum.set("export_version", integer(version));
+        sum.set("date", str(ask->date));
+        sum.set("inputs", inputs);
+        sum.set("findings", integer(bad));
+        sum.set("edit_roundtrip", str(ask->edit));
+        sum.set("unreadable", list());
+        sum.set("raw_bundle_sha256", str(mg::sha256Hex(dumps(result) + "\n")));
+        std::ofstream o(ask->out, std::ios::binary);
+        o << dumps(sum) << "\n";
+        if (!o) {
+            std::cout << "cannot write the summary\n";
+            return kExitError;
+        }
+        std::cout << "summary written: " << utf8(ask->out.filename()) << "\n";
+    }
     return bad == 0 ? 0 : 1;
 }
 
@@ -715,11 +796,27 @@ constexpr int kExitNotRun = 77;
 
 int reaperMain(const Context& ctx) {
     if (ctx.args.empty()) {
-        std::cout << "usage: mg_repo_check daw-reaper-reports RUN_ROOT|RUN_DIR [--write]\n";
+        std::cout << "usage: mg_repo_check daw-reaper-reports RUN_ROOT|RUN_DIR [--write] [--summary FILE --date YYYY-MM-DD "
+                     "[--edit agree|differ|not-run]]\n";
         return kExitError;
     }
     const fs::path root = resolveArg(ctx, ctx.args[0]);
     const bool write = std::find(ctx.args.begin() + 1, ctx.args.end(), "--write") != ctx.args.end();
+    // MG-1091: --summary writes mg.daw.summary/1 for one run directory (tracked under tests/daw/evidence/).
+    SummaryAsk ask;
+    for (std::size_t i = 1; i + 1 < ctx.args.size(); ++i) {
+        if (ctx.args[i] == "--summary") ask.out = resolveArg(ctx, ctx.args[i + 1]);
+        if (ctx.args[i] == "--date") ask.date = ctx.args[i + 1];
+        if (ctx.args[i] == "--edit") ask.edit = ctx.args[i + 1];
+    }
+    if (!ask.out.empty()) {
+        const bool dateOk = ask.date.size() == 10 && ask.date[4] == '-' && ask.date[7] == '-';
+        if (!dateOk || (ask.edit != "agree" && ask.edit != "differ" && ask.edit != "not-run") || !isFile(root / "inputs" / "manifest.json")) {
+            std::cout << "--summary needs one run directory, --date YYYY-MM-DD and --edit agree|differ|not-run\n";
+            return kExitError;
+        }
+        return reaperRun(root, write, &ask);
+    }
     if (isFile(root / "inputs" / "manifest.json")) return reaperRun(root, write);
     std::error_code ec;
     if (!fs::exists(root, ec)) {
@@ -1119,6 +1216,23 @@ void reaperSelfTest(Cases& c, const Context&) {
         const auto s = runRoot(t);
         c.expect("stale-comparison", s.exit == 1 && s.contains("comparison.json differs from the recomputed comparison"), "stale record");
     }
+    {  // MG-1091: --summary writes mg.daw.summary/1 without paths
+        TempTree t("daw_reaper_summary");
+        writeReaperRun(t, "runs/reaper-1", 3, plantedReaperReport());
+        Context k;
+        k.root = t.root();
+        k.args = {"runs/reaper-1", "--write", "--summary", "sum.json", "--date", "2026-12-16", "--edit", "agree"};
+        const auto o = runCaptured(&reaperMain, k);
+        const auto sum = readJson(t.root() / "sum.json", nullptr);
+        c.expect("summary", o.exit == 0 && sum && (*sum)["schema"].asString() == "mg.daw.summary/1" && (*sum)["export_version"].asInt() == 3 &&
+                                (*sum)["findings"].asInt() == 0 && (*sum)["edit_roundtrip"].asString() == "agree" &&
+                                (*sum)["inputs"].asArray().size() == 1 && (*sum)["inputs"].asArray()[0]["name"].asString() == "song.mid" &&
+                                (*sum)["raw_bundle_sha256"].asString().size() == 64 &&
+                                readText(t.root() / "sum.json").value_or("").find(utf8(t.root())) == std::string::npos,
+                 "summary written with no paths");
+        k.args = {"runs/reaper-1", "--summary", "sum.json", "--date", "16-12-2026"};
+        c.expect("summary-usage", runCaptured(&reaperMain, k).exit == kExitError, "a bad date is refused");
+    }
     struct Plant {
         const char* name;
         std::string from, to, needle;
@@ -1137,6 +1251,17 @@ void reaperSelfTest(Cases& c, const Context&) {
         const auto o = runRoot(t);
         const bool info = std::string(p.name) == "item-end-info";
         c.expect(p.name, (info ? o.exit == 0 : o.exit == 1) && o.contains(p.needle), "expected: " + p.needle);
+    }
+    {  // MG-1156: an empty import (no tracks, no tempo map) never passes, whatever else agrees.
+        TempTree t("daw_reaper_empty");
+        writeReaperRun(t, "runs/reaper-1", 2, R"({"track_count": 0, "tracks": [], "tempo_timesig_markers": [], "project_markers": []})");
+        const auto o = runRoot(t);
+        c.expect("empty-import", o.exit == 1 && o.contains("song.mid: load DIFFER - the report holds no MIDI track (empty import)") &&
+                                     o.contains("notes: report 0, fixture 3") && o.contains("tempo map: the report has no tempo marker") &&
+                                     !o.contains("daw_reaper_reports: OK"),
+                 "a report with track_count 0 must fail");
+        writeReaperRun(t, "runs/reaper-1", 2, replaced(plantedReaperReport(), "\"track_count\": 2,", "\"load_timeout\": true, \"track_count\": 2,"));
+        c.expect("load-timeout", runRoot(t).contains("load_timeout: REAPER never finished loading the file"), "load_timeout fails");
     }
     {
         TempTree t("daw_reaper_sha");
@@ -1274,6 +1399,15 @@ void liveSelfTest(Cases& c, const Context&) {
 }
 
 }  // namespace
+
+// Shared with daw-sandbox-receipt (MG-1156).
+std::vector<std::string> reaperLoadGuard(const std::string& midBytes, const fs::path& reportPath) {
+    const auto rep = loadJson(reportPath);
+    if (!rep) return {"cannot read the report"};
+    return loadGuard(midBytes, *rep);
+}
+std::string reaperPlantedSmf() { return plantedSmf(); }
+std::string reaperPlantedReport() { return plantedReaperReport(); }
 
 MG_REPO_CHECK(daw_reaper_reports, "daw-reaper-reports",
               "stored REAPER import reports agree with the independent SMF reader (was scripts/daw/reaper_report_compare.py)",

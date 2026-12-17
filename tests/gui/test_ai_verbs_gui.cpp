@@ -7,6 +7,7 @@
 // notes as MGL with the out-of-date line while edit verbs are refused before sending; Create applies a new chart song.
 #include "mg_test_main.h"
 #include <QSignalSpy>
+#include <QFutureWatcher>
 #include <QtTest>
 
 #include <atomic>
@@ -74,12 +75,10 @@ public:
         r.callRecordId = "call-blocked";
         r.cancelled = stop.load();
         r.failureCode = r.cancelled ? "" : "test.timeout";
-        ++ended;
         return r;
     }
     void cancel() override { stop = true; }
     std::atomic<bool> started{false}, stop{false};
-    std::atomic<int> ended{0};
 };
 
 struct Song {
@@ -246,9 +245,9 @@ private slots:
         QVERIFY(panel.busy());
         panel.cancel();
         // The call has ended but its result is not handled yet (no event loop here): still busy, and Send cannot resend.
-        for (int i = 0; i < 500 && t->ended == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        QCOMPARE(t->ended.load(), 1);
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));  // the worker returns from send
+        auto* worker = panel.findChild<QFutureWatcherBase*>(QString(), Qt::FindDirectChildrenOnly);
+        QVERIFY(worker);
+        worker->waitForFinished();
         QVERIFY(panel.busy());
         QVERIFY(!panel.confirmSend());
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);

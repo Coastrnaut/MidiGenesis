@@ -1,0 +1,593 @@
+[
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "calibrate_queue",
+  "stdout": [
+   "usage: calibrate_queue.py [-h] --workspace WORKSPACE --references REFERENCES"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "calibrate_queue.py: error: the following arguments are required: --workspace, --references, --references-sha256",
+  "exit": 2,
+  "module": "calibrate_queue",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "calibration_status",
+  "stdout": [
+   "usage: calibration_status.py [-h] --sha256 SHA256 --setup-sha256 SETUP_SHA256"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "calibration_status.py: error: the following arguments are required: path, --sha256, --setup-sha256",
+  "exit": 2,
+  "module": "calibration_status",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "catalog_review",
+  "stdout": [
+   "usage: catalog_review.py [-h] --sha256 SHA256 --dialect DIALECT --lead LEAD"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "catalog_review.py: error: the following arguments are required: source, --sha256, --dialect, --lead, --scopes",
+  "exit": 2,
+  "module": "catalog_review",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "chart_review",
+  "stdout": [
+   "usage: chart_review.py [-h] [--diagnostics {primary,groups,full}]"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "chart_review.py: error: the following arguments are required: source, --sha256, --dialect, --weights, --lane, --section, --lead, --edits",
+  "exit": 2,
+  "module": "chart_review",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "deliver_review",
+  "stdout": [
+   "usage: deliver_review.py [-h] --reference-midi REFERENCE_MIDI --edits EDITS"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "deliver_review.py: error: the following arguments are required: source, --reference-midi, --edits, --deliver, --sha256, --midi-sha256, --lane, --lead, --weights, --dialect, --section",
+  "exit": 2,
+  "module": "deliver_review",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "experiment",
+  "stdout": [
+   "usage: experiment.py [-h] --workspace WORKSPACE [--workers WORKERS]"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "experiment.py: error: the following arguments are required: --workspace",
+  "exit": 2,
+  "module": "experiment",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "morph",
+  "stdout": [
+   "usage: morph.py [-h] --sha256 SHA256 --dialect DIALECT --weights WEIGHTS"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "morph.py: error: the following arguments are required: source, --sha256, --dialect, --weights, --lane, --lead, --section",
+  "exit": 2,
+  "module": "morph",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "recover_calibration",
+  "stdout": [
+   "usage: recover_calibration.py [-h] --renderer RENDERER --renderer-sha256"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "recover_calibration.py: error: the following arguments are required: path, --renderer, --renderer-sha256, --sha256, --first-marker-sha256, --count",
+  "exit": 2,
+  "module": "recover_calibration",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "register_queue",
+  "stdout": [
+   "usage: register_queue.py [-h] --baselines BASELINES --assignments ASSIGNMENTS"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "register_queue.py: error: the following arguments are required: --baselines, --assignments, --reaper, --workspace, --inventory, --inventory-sha256, --baselines-sha256, --ranges-sha256",
+  "exit": 2,
+  "module": "register_queue",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "review_evidence",
+  "stdout": [
+   "usage: review_evidence.py [-h] records [records ...]"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "review_evidence.py: error: the following arguments are required: records",
+  "exit": 2,
+  "module": "review_evidence",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--help"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "review_queue",
+  "stdout": [
+   "usage: review_queue.py [-h] --workspace WORKSPACE [--renderer RENDERER]"
+  ]
+ },
+ {
+  "argv": [],
+  "error": "review_queue.py: error: the following arguments are required: queue, --workspace",
+  "exit": 2,
+  "module": "review_queue",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--workspace",
+   "<TMP>\\ws",
+   "--references",
+   "<TMP>\\dup.json",
+   "--references-sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "error": "ValueError: wrong registration digest",
+  "exit": 1,
+  "module": "calibrate_queue",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--setup-sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "<TMP>\\missing.json"
+  ],
+  "error": "FileNotFoundError: [Errno 2] No such file or directory: '<TMP>\\\\missing.json'",
+  "exit": 1,
+  "module": "calibration_status",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--dialect",
+   "funk",
+   "--lead",
+   "EP",
+   "--scopes",
+   "<TMP>\\dup.json",
+   "--bin-dir",
+   "<TMP>\\bin",
+   "<TMP>\\missing.mgchart"
+  ],
+  "error": "{\"error\": \"duplicate JSON field\"}",
+  "exit": 2,
+  "module": "catalog_review",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--dialect",
+   "funk",
+   "--weights",
+   "funk",
+   "--lane",
+   "EP",
+   "--section",
+   "1",
+   "--lead",
+   "EP",
+   "--edits",
+   "<TMP>\\dup.json",
+   "--bin-dir",
+   "<TMP>\\bin",
+   "<TMP>\\missing.mgchart"
+  ],
+  "error": "{\"error\": \"[Errno 2] No such file or directory: '<TMP>\\\\\\\\missing.mgchart'\", \"recommendation\": null}",
+  "exit": 2,
+  "module": "chart_review",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--progress",
+   "<TMP>\\dup.json"
+  ],
+  "error": "{\"error\": \"duplicate JSON field\"}",
+  "exit": 2,
+  "module": "chart_review",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--reference-midi",
+   "<TMP>\\missing.json",
+   "--edits",
+   "<TMP>\\dup.json",
+   "--deliver",
+   "<TMP>\\out",
+   "--sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--midi-sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--lane",
+   "EP",
+   "--lead",
+   "EP",
+   "--weights",
+   "funk",
+   "--dialect",
+   "funk",
+   "--section",
+   "1",
+   "--bin-dir",
+   "<TMP>\\bin",
+   "<TMP>\\missing.mgchart"
+  ],
+  "error": "{\"error\": \"FileNotFoundError errno=2 winerror=None missing.mgchart No such file or directory\"}",
+  "exit": 2,
+  "module": "deliver_review",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--workspace",
+   "<TMP>\\ws",
+   "<TMP>\\dup.json"
+  ],
+  "error": "{\"error\": \"duplicate key: schema\"}",
+  "exit": 2,
+  "module": "experiment",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--workspace",
+   "<TMP>\\ws",
+   "<TMP>\\missing.json"
+  ],
+  "error": "{\"error\": \"missing or oversized JSON\"}",
+  "exit": 2,
+  "module": "experiment",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--workspace",
+   "<TMP>\\empty",
+   "--status"
+  ],
+  "error": "{\"error\": \"missing or oversized JSON\"}",
+  "exit": 2,
+  "module": "experiment",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--dialect",
+   "funk",
+   "--weights",
+   "funk",
+   "--lane",
+   "EP",
+   "--lead",
+   "EP",
+   "--section",
+   "1",
+   "--bin-dir",
+   "<TMP>\\bin",
+   "<TMP>\\missing.mgchart"
+  ],
+  "error": "{\"error\": \"[Errno 2] No such file or directory: '<TMP>\\\\\\\\missing.mgchart'\", \"recommendation\": null}",
+  "exit": 2,
+  "module": "morph",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--renderer",
+   "<TMP>\\missing.json",
+   "--renderer-sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--first-marker-sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--count",
+   "1",
+   "<TMP>\\dup.json"
+  ],
+  "error": "FileNotFoundError: [Errno 2] No such file or directory: '<TMP>\\\\missing.json'",
+  "exit": 1,
+  "module": "recover_calibration",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--baselines",
+   "<TMP>\\dup.json",
+   "--assignments",
+   "<TMP>\\missing.json",
+   "--reaper",
+   "<TMP>\\missing.json",
+   "--workspace",
+   "<TMP>\\ws",
+   "--inventory",
+   "<TMP>\\missing.json",
+   "--inventory-sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--baselines-sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--ranges-sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "error": "ValueError: missing midigenesis.exe",
+  "exit": 1,
+  "module": "register_queue",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "<TMP>\\missing.json"
+  ],
+  "error": "FileNotFoundError: [Errno 2] No such file or directory: '<TMP>\\\\missing.json'",
+  "exit": 1,
+  "module": "review_evidence",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "<TMP>\\dup.json"
+  ],
+  "error": "KeyError: 'record_sha256'",
+  "exit": 1,
+  "module": "review_evidence",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--workspace",
+   "<TMP>\\ws",
+   "<TMP>\\dup.json"
+  ],
+  "error": "{\"error\": \"duplicate key: schema\"}",
+  "exit": 2,
+  "module": "review_queue",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--workspace",
+   "<TMP>\\ws",
+   "<TMP>\\missing.json"
+  ],
+  "error": "{\"error\": \"missing or oversized JSON\"}",
+  "exit": 2,
+  "module": "review_queue",
+  "stdout": []
+ },
+ {
+  "argv": [
+   "--bin-dir",
+   "<TMP>\\bin"
+  ],
+  "error": "",
+  "exit": 0,
+  "module": "morph_stdio",
+  "stdout": [
+   {
+    "error": {
+     "code": -32600,
+     "message": "Invalid request"
+    },
+    "id": null,
+    "jsonrpc": "2.0"
+   },
+   {
+    "error": {
+     "code": -32600,
+     "message": "Invalid request"
+    },
+    "id": null,
+    "jsonrpc": "2.0"
+   },
+   {
+    "error": {
+     "code": -32601,
+     "message": "Unknown method or tool"
+    },
+    "id": 2,
+    "jsonrpc": "2.0"
+   }
+  ]
+ },
+ {
+  "argv": [
+   "--bin-dir",
+   "<TMP>\\bin",
+   "--handoff-root",
+   "<TMP>\\missing.json"
+  ],
+  "error": "FileNotFoundError: [WinError 2] The system cannot find the file specified: '<TMP>\\\\missing.json'",
+  "exit": 1,
+  "module": "morph_stdio",
+  "stdout": []
+ },
+ {
+  "module": "queue_evidence",
+  "names": [
+   "Budget",
+   "Path",
+   "atomic",
+   "check_probes",
+   "decide",
+   "digest",
+   "evaluate",
+   "judge",
+   "load",
+   "make_request",
+   "number",
+   "objective",
+   "paused",
+   "require",
+   "safe",
+   "validate_binding",
+   "value"
+  ]
+ },
+ {
+  "module": "queue_render",
+  "names": [
+   "Path",
+   "binding",
+   "bounded",
+   "cache_key",
+   "capacity",
+   "configuration",
+   "contextmanager",
+   "digest",
+   "dispatch",
+   "lease",
+   "load",
+   "paused",
+   "preflight",
+   "reference_cache",
+   "require",
+   "safe"
+  ]
+ },
+ {
+  "module": "queue_store",
+  "names": [
+   "Path",
+   "atomic",
+   "digest",
+   "fingerprint",
+   "load",
+   "location",
+   "publish",
+   "recover",
+   "require",
+   "safe",
+   "validate_files",
+   "verify_pointer"
+  ]
+ },
+ {
+  "module": "review_audio",
+  "names": [
+   "Path",
+   "array",
+   "assess",
+   "db",
+   "masking",
+   "require",
+   "safe",
+   "window"
+  ]
+ },
+ {
+  "module": "review_summary",
+  "names": [
+   "Counter",
+   "Phases",
+   "bind_indices",
+   "compact",
+   "conflict",
+   "contact_diff",
+   "contacts",
+   "defaultdict",
+   "explanation_lines",
+   "finish",
+   "inspect_row",
+   "lead_counts",
+   "lead_diff",
+   "lead_line",
+   "meter_evidence",
+   "original_context",
+   "progress"
+  ]
+ }
+]

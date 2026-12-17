@@ -123,9 +123,28 @@ foreach(_unit IN LISTS MG_CORE_UNIT_TARGETS)
     target_link_libraries(${_unit} PRIVATE mg_platform)
 endforeach()
 
-add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp cli/recipes_cli.cpp cli/lanes_cli.cpp cli/brief_options.cpp cli/param_parse.cpp)
+add_executable(midigenesis cli/main.cpp cli/suggest.cpp cli/suggest_explain.cpp cli/events_cli.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp cli/recipes_cli.cpp cli/lanes_cli.cpp cli/chart_identity_cli.cpp cli/memory_cli.cpp cli/lifecycle_cli.cpp cli/revision_cli.cpp cli/brief_options.cpp cli/param_parse.cpp)
 target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
+
+# Optional experiment package. Normal CLI and library builds do not need Python.
+find_program(MG_EXPERIMENT_PYTHON NAMES python3.12 python python3)
+if(MG_EXPERIMENT_PYTHON)
+    set(_experiment_files
+        experiment.py review_queue.py queue_store.py queue_render.py queue_evidence.py
+        deliver_review.py catalog_review.py chart_review.py review_audio.py
+        review_evidence.py review_summary.py morph_stdio.py morph.py score_audit.py card.py accept.py)
+    list(TRANSFORM _experiment_files PREPEND "${PROJECT_SOURCE_DIR}/scripts/experiments/review/")
+    file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/experiment-python.txt"
+        CONTENT "${MG_EXPERIMENT_PYTHON}\n")
+    # The review package also needs mg_evidence (MG-3618), which the default build places in the same folder; a product
+    # target never depends on a tools/ target (build.incremental_graph G1), so it is not listed here.
+    add_custom_target(mg_offline_experiment
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${_experiment_files}
+            "${CMAKE_CURRENT_BINARY_DIR}/experiment-python.txt" "$<TARGET_FILE_DIR:midigenesis>"
+        DEPENDS midigenesis midigenesis_mcp midigenesis_studio_core
+        VERBATIM)
+endif()
 
 # MG-182+: MCP tool service (toolservice layer, ADR 0005). Links the core only: no Qt, no sockets, no process launches
 # (`mg_repo_check threat-model` surface policy). The stdio executable midigenesis_mcp is src/mcp/main.cpp.
@@ -166,6 +185,12 @@ mg_apply_flags(mg_studio_cli)
 # MG-719: `studio bench run` names the build tree (the preset's folder name, never a path) in its report.
 get_filename_component(_mg_build_preset "${CMAKE_BINARY_DIR}" NAME)
 target_compile_definitions(mg_studio_cli PRIVATE "MG_BUILD_PRESET=\"${_mg_build_preset}\"")
+# MG-3608: the receipts pin the probe Lua's sha256; only this script's receipts count (lead, 2026-12-16).
+set(_mg_probe_lua "${PROJECT_SOURCE_DIR}/tools/daw/audibility_probe.lua")
+file(SHA256 "${_mg_probe_lua}" _mg_probe_lua_sha)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_mg_probe_lua}")
+set_property(SOURCE cli/studio/studio_audibility.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+             "MG_AUDIBILITY_PROBE_LUA_SHA256=\"${_mg_probe_lua_sha}\"")
 add_executable(midigenesis_studio_core cli/studio/studio_core_host_main.cpp)
 target_link_libraries(midigenesis_studio_core PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(midigenesis_studio_core)
