@@ -342,6 +342,9 @@ Result<Json> morphChart(const Json& request) {
         return R::fail("chart.morph.input_policy",
                        "--input-policy (input_policy) takes a strategy or nothing (policy only), without manual changes or an "
                        "output policy. Use --policy (policy) for standalone rules or manual changes.");
+    // Music P7: params name a strategy's parameters, so params without a strategy have their own refusal.
+    if (morph.isObject() && morph.contains("params") && !morph.contains("strategy"))
+        return R::fail("chart.morph.params_strategy", "params require a strategy");
     if (!morph.isObject() || (!morph.contains("strategy") && !morph.contains("changes") && !morph.contains("policy") && !native))
         return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
     for (const auto& entry : morph.asObject())

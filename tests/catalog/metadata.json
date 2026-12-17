@@ -8299,13 +8299,13 @@
    "params": [
     {
      "default": 0.0,
-     "integer": false,
+     "integer": true,
      "max": 2.0,
      "min": 0.0,
      "name": "variant",
      "opt_in": false,
      "truncated": false,
-     "unit": "variant index"
+     "unit": "variant index (whole number; Music P7: fractions gave no distinct output)"
     }
    ],
    "prefix": "rg",
