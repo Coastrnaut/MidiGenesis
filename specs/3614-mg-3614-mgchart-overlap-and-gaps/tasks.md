@@ -15,3 +15,33 @@ the F06 profile runs and the semantic-diversity pair report.
   `at_sparse_comping_response`, `at_stride`, `ax_phase_shift`, `bi_call_response`, `bi_chromatic_walk`, `clave_son`, `gv_ghost_variation`, `motif_metric_displacement`, `motif_rational_augmentation`, `ornamented_phrase`, `ot_octave_doubling`, `pc_call_response`, `rg_metric_displacement`.
   Each needs a supplied fixture with a matching event or pulse.
 - F07-2: 97 ids carry a claim that no test exercises (gap "untested claim" in the table, from the F05 review).
+
+## Spec Kit tasks added 2026-12-17 (after the gated T001-T003 and findings, which stay as gated)
+
+Design documents: spec.md, plan.md, research.md, data-model.md, quickstart.md. Retrospective: tasks are ticked only
+after verification against the table and its inputs.
+
+### Phase 1: Setup
+
+- [ ] T004 Join the F04 census, the F05 review slices, the F06 profile table and the MG-253 pair report (tests/resources/generated/catalog/semantic-diversity.md) in C:/GIT/MidiGenesis-tmp/f-programme/F07/overlap.py (outside git)
+
+### Phase 2: User Story 1 - One classified row per ID (Priority: P1)
+
+- [ ] T005 [US1] Write one row per census ID with the columns "id, class, primary_category, flags, shared_code_with, close_output_pairs(<0.75), same_profile_effect_on_4_lanes, gaps, recommendation" to tests/catalog/overlap.tsv (292 rows)
+- [ ] T006 [US1] Set independent flags (generator, direct-edit profile, direct-edit profile (attack motion), filter (policy selector), direct edit (policy action)) so all 47 attack-motion IDs are class profile, in tests/catalog/overlap.tsv
+
+### Phase 3: User Story 2 - No consolidation without proof (Priority: P1)
+
+- [ ] T007 [US2] Set recommendation "keep" or "consolidate: no (no differential proof)" for every row with close or identical-effect peers, in tests/catalog/overlap.tsv
+
+### Phase 4: User Story 3 - Every gap named (Priority: P1)
+
+- [ ] T008 [US3] Name "profile changes nothing on the four synthetic lanes" for every F06 profile with no changed run and "untested claim" for every ID whose F05 untested_claims value is not empty, "none" or "-", in tests/catalog/overlap.tsv
+
+### Phase 5: Polish
+
+- [ ] T009 Confirm the committed table equals the private twin C:/GIT/MidiGenesis-tmp/f-programme/F07/overlap.tsv and that no private input is tracked in git, per quickstart.md
+
+### Dependencies
+
+T004 → T005 → T006/T007/T008 → T009. T001-T003 (gated) describe the same table's classification results.
