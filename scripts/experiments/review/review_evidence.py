@@ -1517,7 +1517,8 @@ def term_explanations(before, after, before_raw=None, after_raw=None, floor=1e-9
                     terms=sorted(rows, key=lambda r: r["points"]), lost=lost, gained=gained,
                     lost_reasons={k: ua.get(k, "unknown") for k in lost}, comparable=not lost and not gained)
         moved = [r for r in rows if abs(r["points"]) > 100 * floor]
-        info["weakest"] = moved[0]["metric"] if moved and min(r["points"] for r in moved) < 0 else None
+        worst = min(moved, key=lambda r: r["points"], default=None)
+        info["weakest"] = worst["metric"] if worst and worst["points"] < 0 else None
         info["tie"] = abs(info["delta"]) <= floor
         out["sides"][side] = info
         for k in lost:
