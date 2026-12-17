@@ -80,8 +80,12 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
                 reference=dict(source=dict(path=src.name, sha256=ex.digest(src)), midi=dict(path=mid.name,
                                sha256=ex.digest(mid)), kit="KIT", mix="MIX", weights="funk", dialect="funk",
                                lead="CLAV", lead_section=2, lane="BASS", section=2, plan={}),
-                choices=[dict(id="soft", bundle=[dict(lane="BASS", section=2, index=1, velocity=40)])])
+                choices=[dict(id="soft", bundle=[dict(lane="BASS", section=2, index=1, velocity=40)]),
+                         dict(id="far", bundle=[dict(lane="BASS", section=2, index=9999, velocity=40)])])
 
+    # Three busy sibling processes started before the runner's first call: the runner's own job object must not
+    # count them (prototype 3 read 124.8 CPU seconds for 6.5 s elapsed from the containing job).
+    burners = [subprocess.Popen([sys.executable, "-I", "-c", "while True: pass"]) for _ in range(3)]
     # Pressure that never clears and max_wait 0: the run stops with the CPU reason and loses nothing.
     ex.q.Pressure = lambda: FakePressure([True])
     (tmp / "ws-cpu").mkdir()
@@ -93,7 +97,19 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
     result = ex.run(plan, inputs, tmp / "ws", 1, 600, max_wait=60)
     assert result["stop"] == "authorized choices exhausted", result["stop"]
     assert result["capacity_waits"] and result["capacity_waits"][0]["reason"] == "cleared", result["capacity_waits"]
+    for b in burners:
+        b.kill()
+        b.wait()
     print("run: CPU pressure stop at max_wait 0; wait then finish", result["capacity_waits"], flush=True)
+
+    # 3b. CPU time: this run's process tree, plus the runner process alone, never the containing job.
+    busy = result["elapsed"] - result["capacity_waits"][0]["seconds"]
+    assert 0 <= result["cpu_seconds_process"] <= result["cpu_seconds"], (result["cpu_seconds_process"], result["cpu_seconds"])
+    if os.name == "nt":
+        assert result["cpu_scope"] == "runner process tree (own job object)", result["cpu_scope"]
+        assert result["cpu_seconds"] < 2 * busy + 2, (result["cpu_seconds"], busy)   # burners would add about 3 x busy
+    print("cpu_seconds %.2f (process %.2f) for %.2f s busy, scope %s" % (result["cpu_seconds"],
+          result["cpu_seconds_process"], busy, result["cpu_scope"]), flush=True)
 
     # 3. The acceptance rules at the top level, whether or not acceptance ran on any row.
     expected = accept.run_rules()
@@ -104,4 +120,33 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
     saved = json.loads((tmp / "ws" / "result.json").read_text(encoding="utf-8"))
     assert saved["rules_stamp"] == result["rules_stamp"] and saved["rule_hashes"] == result["rule_hashes"]
     print("rules stamp and rule_hashes at the top of result.json OK", flush=True)
+    # 5. Ineligible rows keep their candidate pair (when one was built) and refusal record (MG-3647 follow-up).
+    rows = {r["id"]: r for r in result["decisions"]}
+    for r in rows.values():
+        if r["state"] == "completed" and not r.get("eligible"):
+            kept = r["kept"]
+            refusal = json.loads((tmp / "ws" / kept["refusal"]).read_text(encoding="utf-8"))
+            assert refusal["status"] == r["status"] and refusal.get("reason") == r.get("reason"), refusal
+            if "scores" in r:
+                assert ex.digest(tmp / "ws" / kept["chart"]) == r["source_sha256"]
+                assert ex.digest(tmp / "ws" / kept["midi"]) == r["scores"]["midi_sha256"] == refusal["scores"]["midi_sha256"]
+            else:
+                assert kept["chart"] is None and kept["midi"] is None
+    assert rows["soft"].get("kept", {}).get("chart") and rows["far"]["kept"]["refusal"], (rows["soft"], rows["far"])
+    print("ineligible rows: candidate pair and refusal record kept", flush=True)
+
+    # 4. accept.py --help describes the contract; MG_BIN_DIR stands in for --bin-dir.
+    acc = [sys.executable, "-I", "-B", str(pkg / "accept.py")]
+    usage = subprocess.run(acc + ["--help"], capture_output=True, text=True, timeout=60).stdout
+    assert all(t in usage for t in ('"schema": "mg.accept.contract/1"', '"final"', '"parent"', '"original"', "MG_BIN_DIR"))
+    bare = {k: v for k, v in os.environ.items() if k != "MG_BIN_DIR"}
+    p = subprocess.run(acc + [str(tmp / "c.json")], capture_output=True, text=True, timeout=60, env=bare)
+    assert p.returncode == 2 and "give --bin-dir or set MG_BIN_DIR" in p.stderr, p.stderr[-300:]
+    pair = dict(source=dict(path="parent.mgchart", sha256=ex.digest(src)), midi=dict(path="parent.mid", sha256=ex.digest(mid)))
+    (inputs / "c.json").write_text(json.dumps(dict(schema="mg.accept.contract/1", title="fixture", weights="funk",
+                                   dialect="funk", lead="CLAV", final=pair, parent=pair, original=pair)), encoding="utf-8")
+    p = subprocess.run(acc + [str(inputs / "c.json")], capture_output=True, text=True, timeout=300,
+                       env=dict(bare, MG_BIN_DIR=str(pkg)))
+    assert p.returncode == 3 and json.loads(p.stdout)["verdict"] == "retained reference", (p.returncode, p.stderr[-400:])
+    print("accept.py: contract in --help, MG_BIN_DIR default OK", flush=True)
 print("runner fixes: OK")

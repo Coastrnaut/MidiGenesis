@@ -239,6 +239,12 @@ if(NOT out MATCHES "fit track=[^\n]+ key=A:minor chords=Am,Dm,Em,Am")
 endif()
 check_rule("${DIR}/song.mid" "9-0-4;2-5-9;4-7-11;9-0-4" "${a_minor}" "generate A minor")
 
+run(0 generate --seed 4 --bars 8 --fit-parent "${DIR}/fit-v2.mgchart" --dialect funk --section 3 --out "${DIR}/song-parent.mid")
+if(NOT out MATCHES "fit track=[^\n]+ key=A:mixolydian chords=A7,A7,A7,A7,D7,D7,D7,D7 source=declared")
+    message(FATAL_ERROR "generate --fit-parent: ${out}")
+endif()
+check_rule("${DIR}/song-parent.mid" "9-1-4-7;9-1-4-7;9-1-4-7;9-1-4-7;2-6-9-0;2-6-9-0;2-6-9-0;2-6-9-0" "9;11;1;2;4;6;7" "generate fit-parent")
+
 # 9. Refusals: exit 5, a named code, nothing written.
 set(bad_cases
     "preview|af_arch|--chords|i,iv|--out|@|cli.fit"

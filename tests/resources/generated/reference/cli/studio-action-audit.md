@@ -9,8 +9,8 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 143 | none 97, planned 15, studio 31 |
-| legacy | 98 | legacy 73, planned 13, studio 12 |
-| mcp | 95 | mcp 73, planned 7, studio 15 |
+| legacy | 102 | legacy 77, planned 13, studio 12 |
+| mcp | 96 | mcp 73, planned 7, studio 16 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -185,6 +185,7 @@ None.
 | midigenesis | chart-extract | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-morph | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-patch-profile | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | chart-replace | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-write | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | events | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | experiment | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -192,6 +193,9 @@ None.
 | midigenesis | experiment resume | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | experiment status | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | export | planned | MG-691 |
+| midigenesis | factory brief | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | factory check-pool | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | factory pool | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | generate | studio | song create |
 | midigenesis | harmonize | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | judge flip | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
@@ -290,6 +294,7 @@ None.
 | chart.extract | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.format_preview | studio | chart format |
 | chart.from_score | studio | chart from-score |
+| chart.headroom | studio | chart headroom |
 | chart.identity_check | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.morph | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.patch | studio | chart patch |

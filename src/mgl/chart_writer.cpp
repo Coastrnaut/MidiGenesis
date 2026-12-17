@@ -321,7 +321,10 @@ Result<Json> morphChart(const Json& request) {
             JsonArray roles;
             for (const auto role : s.roles) roles.emplace_back(roleName(role));
             const auto* editor = gen::editorFor(s.id);
-            rows.emplace_back(JsonObject{{"id",s.id},{"name",s.name},{"description",s.description},
+            JsonArray params;  // MG-3645: the contract morph.params is checked against
+            for (const auto& p : s.params)
+                params.emplace_back(JsonObject{{"name",p.name},{"min",p.min},{"max",p.max},{"default",p.def},{"integer",p.integer}});
+            rows.emplace_back(JsonObject{{"id",s.id},{"params",std::move(params)},{"name",s.name},{"description",s.description},
                                          {"category",s.category},{"roles",std::move(roles)},
                                          {"enabled",registry.enabled(s.id)},{"accepts_shape_notes",editor != nullptr},
                                          {"edit_fields",editor ? editor->fields : ""},{"edit_effect",editor ? editor->effect : ""},
@@ -343,7 +346,8 @@ Result<Json> morphChart(const Json& request) {
         return R::fail("chart.morph.request", "Specify an existing-part strategy or explicit note changes");
     for (const auto& entry : morph.asObject())
         if (entry.first != "strategy" && entry.first != "seed" && entry.first != "indices" && entry.first != "changes" &&
-            entry.first != "input_policy" && entry.first != "strength" && entry.first != "policy" && entry.first != "grid_tolerance_ticks")
+            entry.first != "input_policy" && entry.first != "strength" && entry.first != "policy" && entry.first != "grid_tolerance_ticks" &&
+            entry.first != "params")
             return R::fail("chart.morph.request", "Unknown morph field");
     Json query = JsonObject{{"source",request["source"]},{"dialect",request["dialect"]},{"lane",request["lane"]},
                             {"section",request["section"]},{"source_sha256",request["source_sha256"]}};
@@ -374,12 +378,13 @@ Result<Json> morphChart(const Json& request) {
             if (!bounded(i, 1, size) || !selected.insert(static_cast<int>(i.asInt())).second)
                 return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
     }
-    JsonArray strategyAdded;      // MG-3644: generator output notes without a source identity
-    std::set<int> strategyRemoved;  // MG-3644: source notes the generator did not return
     Json repitchTrims = Json::array();  // MG-3645
+    Json repitchReverted = Json::array();  // MG-3645: re-pitches undone because they would overlap a locked note
     // MG-3645: why a morph left the part unchanged (reported as no_op instead of silently returning the parent).
     std::string noopCode = "op_output_equals_input", noopDetail;
     const bool repitch = morph.contains("strategy") && gen::repitchEditor(morph["strategy"].asString());
+    JsonArray strategyAdded;      // MG-3644: generator output notes without a source identity
+    std::set<int> strategyRemoved;  // MG-3644: source notes the generator did not return
     if (morph.contains("strategy") && !policyOnly) {
         const auto id = morph["strategy"].asString();
         if (!gen::performanceEditor(id) || !gen::GeneratorRegistry::builtin().enabled(id) ||
@@ -394,6 +399,25 @@ Result<Json> morphChart(const Json& request) {
             if (!bounded(morph["grid_tolerance_ticks"], 0, 30))
                 return R::fail("chart.morph.tolerance","Use 0..30 whole ticks");
             input.params["grid_tolerance_ticks"] = morph["grid_tolerance_ticks"].asDouble();
+        }
+        // MG-3645 (Codex R7-13): op parameters, validated against the catalogue contract (name, range, integer).
+        if (morph.contains("params")) {
+            if (!morph["params"].isObject())
+                return R::fail("chart.morph.params", "Use an object of op parameter names and numbers");
+            const auto info = gen::GeneratorRegistry::builtin().info(id);
+            if (!info) return info.error();
+            for (const auto& [name, value] : morph["params"].asObject()) {
+                const gen::ParamSpec* spec = nullptr;
+                for (const auto& p : info.value().params)
+                    if (p.name == name) spec = &p;
+                if (!spec)
+                    return R::fail("chart.morph.params_unknown", "Parameter " + name + " is not a parameter of " + id);
+                if (!value.isNumber())
+                    return R::fail("chart.morph.params", "Parameter " + name + " of " + id + " must be a number");
+                if (auto st = gen::checkParamValue(*spec, value.asDouble()); !st)
+                    return R::fail("chart.morph.params_range", "Parameter " + name + " of " + id + ": " + st.error().message);
+                input.params[name] = value.asDouble();
+            }
         }
         input.ctx.timeMap = score.timeMap;
         input.ctx.key = score.key;
@@ -451,12 +475,14 @@ Result<Json> morphChart(const Json& request) {
             // pitch and duration; every remaining duration change is a reported overlap trim.
             auto& out = shaped.value();
             for (auto& n : out) {
-                if (n.id < 1 || n.id > given.size()) continue;  // MG-3644 added notes keep their pitch
+                if (n.id < 1 || n.id > given.size()) continue;  // MG-3644: an added note has no source
                 const auto& before = given.at(static_cast<std::size_t>(n.id - 1));
                 if (request["locked_notes"].isArray())
                 for (const auto& l : request["locked_notes"].asArray())
                     if (n.pitch != before.pitch && l["pitch"].asInt() == n.pitch && l["start"].asInt() < n.end() &&
                         n.start < l["start"].asInt() + l["duration"].asInt()) {
+                        repitchReverted.push(JsonObject{{"index", static_cast<std::int64_t>(n.id)}, {"from", before.pitch},
+                                                        {"to", n.pitch}, {"reason", "locked_overlap"}});
                         n.pitch = before.pitch;
                         n.duration = before.duration;
                     }
@@ -494,7 +520,7 @@ Result<Json> morphChart(const Json& request) {
         else
             for (int index = 1; index <= size; ++index)
                 if (!accounted.contains(index)) strategyRemoved.insert(index);
-    } else if (!policyOnly && (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks"))) {
+    } else if (!policyOnly && (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks") || morph.contains("params"))) {
         return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
     }
     if (morph.contains("changes")) {
@@ -584,7 +610,7 @@ Result<Json> morphChart(const Json& request) {
         result.value()["policy_target_count"]=prepared.targetCount;
         result.value()["omissions"]=omissions;
     }
-    if (changed.empty() && omissions.size() == 0) {
+    if (changed.empty() && omissions.size() == 0 && strategyAdded.empty()) {
         std::string op = policyOnly ? "input_policy" : morph.contains("strategy") ? morph["strategy"].asString() : morph.contains("policy") ? "policy" : "changes";
         if (!morph.contains("strategy") && !policyOnly) {
             noopCode = morph.contains("changes") ? "already_at_target" : "no_matching_notes";
@@ -594,7 +620,10 @@ Result<Json> morphChart(const Json& request) {
                                              {"message", "no_op: " + op + " " + noopCode}};
     }
     result.value()["event_changes"] = std::move(changed);
-    if (repitch) result.value()["repitch_trims"] = std::move(repitchTrims);
+    if (repitch) {
+        result.value()["repitch_trims"] = std::move(repitchTrims);
+        result.value()["repitch_reverted"] = std::move(repitchReverted);
+    }
     return result;
 }
 
@@ -683,9 +712,20 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     const auto target = static_cast<std::size_t>(index);
     const bool revision = request.contains("source");
     const auto& notes = request["notes"];
-    if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
+    // MG-3673: an explicit empty take needs empty:true; an empty or missing list alone is still refused.
+    const bool emptyTake = request.contains("empty");
+    if (emptyTake) {
+        if (!request["empty"].isBool() || !request["empty"].asBool())
+            return R::fail("chart.write.empty", "empty must be true; leave it out for an ordinary write");
+        if (request.contains("notes") && (!notes.isArray() || notes.size() != 0))
+            return R::fail("chart.write.empty", "An empty take carries no notes");
+        if (!revision || !request.contains("boundary_policy"))
+            return R::fail("chart.write.empty", "An empty take needs an intact preserve extraction of a source");
+        for (const auto* key : {"transpose","transpose_degrees","pitch_range","note_indices"})
+            if (request.contains(key)) return R::fail("chart.write.empty", std::string("An empty take takes no ") + key);
+    } else if (!notes.isArray() || notes.size() == 0 || notes.size() > 4096)
         return R::fail("chart.write.notes", "Supply 1 to 4096 note records");
-    static const std::set<std::string> fields{"dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
+    static const std::set<std::string> fields{"empty","dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
                                                "boundary_policy","locked_notes","transpose","transpose_degrees","pitch_range","note_indices",
                                                "protection"};
     const bool preserve = request.contains("boundary_policy");
@@ -748,13 +788,15 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     if (!doc.finished || section >= doc.sections.size() ||
         std::any_of(doc.problems.begin(), doc.problems.end(), [](const auto& d) { return d.severity == Severity::Error; }))
         return R::fail("chart.write.base", "Check the source, section number and END OF SONG first");
+    if (emptyTake && doc.version < 3)
+        return R::fail("chart.write.version", "An empty take needs a CHART 3 (or later) source");
     const auto& sec = doc.sections[section];
     int begin = 0;
     for (std::size_t i = 0; i < section; ++i) begin += span(doc.sections[i]);
     const int length = span(sec);
     Rows wanted;
     static const std::set<std::string> noteFields{"start","duration","pitch","velocity","end","bar","tick_in_bar"};
-    for (const auto& n : notes.asArray()) {
+    for (const auto& n : emptyTake ? JsonArray{} : notes.asArray()) {
         if (!n.isObject() || !bounded(n["start"], 0, length - 1) || !bounded(n["duration"], 1, length) ||
             !bounded(n["pitch"], 0, 127) || !bounded(n["velocity"], 1, 127))
             return R::fail("chart.write.note", "Expected integer section-relative start, duration, pitch and velocity");
@@ -821,6 +863,7 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
         line+=" order "+std::to_string(order.size());
         for (int key:order) line+=" "+std::to_string(key);
     }
+    if (emptyTake) line += " empty";
     std::array<int, 128> release{};
     for (const auto& row : wanted) {
         auto& previous = release.at(static_cast<std::size_t>(row[2]));
@@ -970,6 +1013,15 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
         out["receipt"] = JsonObject{{"parent_sha256", guard->parent}, {"source_sha256", sha256Hex(text)}, {"midi_sha256", sha256Hex(built->smf)},
                                     {"protection_sha256", guard->sha}, {"section", guard->section}, {"lane", guard->lane},
                                     {"branch", guard->branch}};
+    if (emptyTake) {  // MG-3673: every removed note, with its 1-based index in the extraction
+        JsonArray emptied;
+        for (std::size_t i = 0; i < priorRows.size(); ++i) {
+            Json e = noteJson(priorRows[i], 0);
+            e["index"] = static_cast<int>(i + 1);
+            emptied.push_back(std::move(e));
+        }
+        out["emptied"] = std::move(emptied);
+    }
     return out;
 }
 Result<Json> writeChart(const Json& request) {

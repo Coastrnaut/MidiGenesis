@@ -27,6 +27,10 @@ def event(i, *fields):
     return dict(index=i, id="%064x" % i, changed_fields=list(fields))
 
 
+def note(start, pitch=60, velocity=80, duration=100):
+    return dict(start=start, duration=duration, pitch=pitch, velocity=velocity)
+
+
 def row(blocks, status="eligible"):
     return dict(scores=dict(chart=.9, midi=.9), status=status, evidence=blocks)
 
@@ -35,12 +39,38 @@ def row(blocks, status="eligible"):
 asked = cov.requested([dict(lane="CLAV", section=2, index=i, pitch=60) for i in (1, 2, 3)], "BASS", 2)
 assert asked == {("CLAV", 2, "pitch"): 3}, asked
 clav = dict(lane="CLAV", section=2, events=[event(1, "pitch"), event(2, "pitch")], omissions=[dict(index=3, id="c" * 64)],
-            added=[{}, {}], removed=[{}])
+            added=[note(0, 60, 81), note(500)], removed=[note(0, 60, 80)])   # one in-place velocity change, one added
 changed = cov.record("lead-changed", asked, cov.actual(row([clav]), "CLAV"), True, True)
 pitch = next(c for c in changed["counts"] if c["field"] == "pitch")
 assert (pitch["requested"], pitch["applicable"], pitch["changed"], pitch["scored"], pitch["accepted"]) == (3, 3, 2, 2, 2)
 assert changed["outcome"] == "tested" and changed["lead_changed"] and changed["lead_added"] == 1
+assert changed["lead_counts"] == dict(changed=3, added=1, removed=1), changed["lead_counts"]   # gross, never netted
 assert changed["lead_event_ids"] == sorted(["%064x" % 1, "%064x" % 2, "c" * 64]), changed["lead_event_ids"]
+
+# Fixture 1b (eng-r7-p1 row 13f): a lane replace that only re-pitches or re-voices notes in place is tested, never a
+# no-op. The replace reports the rewritten notes as one removed and one added (index None); an indexed event that
+# already explains a pair is not counted twice; notes far apart stay a gross add and remove.
+repitch = dict(lane="BASS", section=2, events=[dict(index=None, after=note(10, 62))], added=[note(10, 62)],
+               removed=[note(10, 60)])
+got = cov.record("replace-repitch", {}, cov.actual(row([repitch]), "CLAV"), True, False)
+assert got["outcome"] == "tested" and [(c["field"], c["changed"]) for c in got["counts"]] == [("pitch", 1)], got
+moved = dict(lane="BASS", section=2, events=[], added=[note(12, 60, 70, 90)], removed=[note(10, 60, 80, 100)])
+fields = {c[2]: c[3] for c in cov.actual(row([moved]), "CLAV")["counts"]}
+assert fields == dict(onset=1, duration=1, velocity=1), fields
+indexed = dict(lane="BASS", section=2, events=[dict(event(1, "pitch"), before=note(10, 60), after=note(10, 62))],
+               added=[note(10, 62)], removed=[note(10, 60)])
+assert cov.actual(row([indexed]), "CLAV")["counts"] == [["BASS", 2, "pitch", 1]]
+apart = dict(lane="BASS", section=2, events=[], added=[note(400)], removed=[note(10)])
+assert cov.actual(row([apart]), "CLAV")["counts"] == [["BASS", 2, "added", 1], ["BASS", 2, "removed", 1]]
+
+# Lead replace with the same note count (one lead note re-pitched, one moved far away) and a tied chord re-pitch
+# (two notes at one onset, both re-pitched to one pitch class each: pair_events leaves the tie unpaired): gross counts.
+same = dict(lane="CLAV", section=2, events=[], added=[note(10, 62), note(900)], removed=[note(10, 60), note(400)])
+lc = cov.record("lead-same-count", {}, cov.actual(row([same]), "CLAV"), True, False)
+assert lc["lead_changed"] and lc["lead_counts"] == dict(changed=1, added=1, removed=1), lc["lead_counts"]
+chord = dict(lane="CLAV", section=2, events=[], added=[note(10, 63), note(10, 66)], removed=[note(10, 60), note(10, 64)])
+lc = cov.record("lead-chord", {}, cov.actual(row([chord]), "CLAV"), True, False)
+assert lc["lead_changed"] and lc["outcome"] == "tested" and sum(lc["lead_counts"].values()) >= 2, lc["lead_counts"]
 
 # Fixture 2: lead untouched (BASS velocity only), scored but not accepted.
 bass_asked = cov.requested([dict(index=i, velocity=50) for i in (1, 2)], "BASS", 2)
@@ -74,7 +104,7 @@ assert "missing CLAV" in lone["summary"]
 
 # Arms: single-lane runs of one parent merge to COMPLETE; a lead test clears the flag; other parents are refused.
 lead_run = cov.receipt([changed], expect, "CLAV", "a" * 64)
-assert lead_run["lead_tested"] and "LEAD-NOT-TESTED" not in lead_run["summary"] and "lead CLAV tested (4 events)" in lead_run["summary"]
+assert lead_run["lead_tested"] and "LEAD-NOT-TESTED" not in lead_run["summary"] and "lead CLAV tested (5 events)" in lead_run["summary"]
 arm = cov.merge([lone, lead_run], ["bass", "clav"])
 assert arm["status"] == "COMPLETE" and arm["lead_tested"] and arm["tested_lanes"] == ["BASS", "CLAV"], arm["summary"]
 assert [r["id"] for r in arm["records"]] == ["bass/lead-untouched", "clav/lead-changed"]
@@ -169,7 +199,7 @@ with tempfile.TemporaryDirectory(prefix="mg-3647-") as tmp:
     receipt = json.loads((tmp / "ws" / "coverage.json").read_text(encoding="utf-8"))
     assert result["coverage"]["sha256"] == receipt["sha256"] and "LEAD-NOT-TESTED CLAV" in receipt["summary"], receipt["summary"]
     outcomes = {r["id"]: r["outcome"] for r in receipt["records"]}
-    assert outcomes["bad"] == "refused" and outcomes["soft"] in ("tested", "no-op"), outcomes
+    assert outcomes["bad"] == "refused" and outcomes["soft"] in ("tested", "no-op"), (outcomes, [r.get("reason") for r in result["decisions"]])
     assert receipt["requests"]["refused"] == 1 and "CLAV" not in receipt["tested_lanes"]
     print("experiment receipt OK:", receipt["summary"], flush=True)
 print("coverage: OK")

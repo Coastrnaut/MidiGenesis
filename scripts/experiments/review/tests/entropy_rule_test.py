@@ -194,4 +194,21 @@ assert far27["codes"] == [] and not far27["blocking"] and "27 Percussion pickup"
 far10 = ev.register_check(lanes27([60, 62, 64, 65], [92, 95, 97, 99]), o27)
 assert "register_out_of_range" in far10["codes"] and far10["blocking"] and far10["flagged"] == ["10 Scratch guitar"]
 assert "27" in ev.REGISTER_RULE["exempt_lane_codes"] and ev.HARMONY_RULE["exempt_lane_codes"] == ev.REGISTER_RULE["exempt_lane_codes"]
+# Decision 184: the F29 aggregate's E1 column on planted rows. The grandfathered strict passes stay counted and read
+# "grandfathered (E1 not applied)" even with a measured drop; new steps show pass, fail or unmeasured with the delta.
+rule = dict(ev.E1_RULE)
+planted = [("057-s005", dict(outcome="fail", delta=-0.318392857599, registration=dict(status="grandfathered"))),
+           ("900-s001", dict(outcome="fail", delta=-0.25, registration=dict(status="new"), rule=rule)),
+           ("901-s002", dict(outcome="pass", delta=-0.05, registration=dict(status="new"), rule=rule)),
+           ("902-s003", dict(outcome="unmeasured", delta=None, registration=dict(status="new"), rule=rule)),
+           ("903-s004", None),                                            # no E1 measurement on file
+           ("904-s005", dict(outcome="fail", delta=-0.4, registration=dict(status="grandfathered", source="grandfathered_file")))]
+cols = [accept.e1_column(step, e1) for step, e1 in planted]
+assert [c["e1"] for c in cols] == ["grandfathered (E1 not applied)", "E1 fail (delta -0.250000)", "E1 pass (delta -0.050000)",
+                                   "E1 unmeasured", "E1 unmeasured", "grandfathered (E1 not applied)"], cols
+assert cols[0]["e1_outcome"] == "fail" and cols[0]["e1_delta"] == -0.318392857599 and cols[3]["e1_delta"] is None
+assert accept.e1_column("169-s004")["e1"] == "grandfathered (E1 not applied)"   # built-in list, even unmeasured
+assert all(accept.e1_column(s)["e1_status"] == "grandfathered" for s in accept.GRANDFATHERED) and len(accept.GRANDFATHERED) == 8
+assert accept.e1_counts(cols) == dict(e1_grandfathered=2, e1_pass=1, e1_fail=1, e1_unmeasured=2), accept.e1_counts(cols)
+print("decision 184 E1 column: OK")
 print("entropy_rule_test: OK")

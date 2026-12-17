@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 163
+Catalog version: mg.studio.catalog/1 minor 164
 
-Commands: 163. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 164. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19546,6 +19546,252 @@ Output schema (`result`):
     "sections",
     "loop_bars",
     "patterns"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart headroom
+
+per-title headroom under the current guards: per weighted CHART term the current value, the best value of a passing witness and the points still needed for 90, the lanes, lane pairs and bars where the missing points sit, twelve guards with their numbers per witness, conditional ceilings, and passing_witness | no_passing_witness | no_witness (heuristic; triage only, F19 decides credit); read only; the same result as the MCP tool chart.headroom
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart headroom {outdir}/none.txt --json` -> exit 2: missing original, dialect and weights
+- `studio chart headroom {outdir}/none.txt --original {outdir}/none.txt --dialect funk --weights funk --json` -> exit 3: missing input
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the title's current MG Chart text file",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "dialect": {
+      "description": "required chart dialect",
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "lead_lane": {
+      "description": "use this sounding pitched lane alone for melody metrics, e.g. EP",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "original": {
+      "description": "required: the original (O) chart file",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "parent": {
+      "description": "optional parent chart file (gains and E1)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "verdict": {
+      "description": "accept.py mg.accept.verdict/1 files (repeat the option), matched to witnesses by hashes.final.source",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "weights": {
+      "description": "required explicit composite profile",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "witness": {
+      "description": "witness chart files (repeat the option); the id is the file name",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 32,
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "best_witness": {
+      "properties": {
+        "found": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "blocked_by": {
+      "type": "object"
+    },
+    "ceilings": {
+      "items": {
+        "properties": {
+          "bound_class": {
+            "enum": [
+              "conditional"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "chart_v2_assumptions": {
+      "type": "string"
+    },
+    "current": {
+      "type": "object"
+    },
+    "dialect": {
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "goal": {
+      "type": "object"
+    },
+    "guard_rules": {
+      "type": "object"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "lead_lane": {
+      "type": "string"
+    },
+    "original": {
+      "type": "object"
+    },
+    "parent": {
+      "properties": {
+        "given": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "proven_bound": {
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.headroom/1"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "passing_witness",
+        "no_passing_witness",
+        "no_witness"
+      ],
+      "type": "string"
+    },
+    "status_basis": {
+      "enum": [
+        "heuristic"
+      ],
+      "type": "string"
+    },
+    "terms": {
+      "items": {
+        "properties": {
+          "term": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "top_unresolved_guard": {
+      "type": "string"
+    },
+    "use": {
+      "type": "string"
+    },
+    "weights": {
+      "type": "string"
+    },
+    "witnesses": {
+      "items": {
+        "properties": {
+          "first_unresolved_guard": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "passing": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "use",
+    "dialect",
+    "weights",
+    "lead_lane",
+    "interpretation",
+    "chart_v2_assumptions",
+    "guard_rules",
+    "original",
+    "parent",
+    "current",
+    "goal",
+    "status",
+    "status_basis",
+    "proven_bound",
+    "blocked_by",
+    "top_unresolved_guard",
+    "best_witness",
+    "ceilings",
+    "terms",
+    "witnesses"
   ],
   "type": "object"
 }

@@ -127,14 +127,28 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_coverage
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/coverage_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(core.experiment_coverage PROPERTIES TIMEOUT 300
+    set_tests_properties(core.experiment_coverage PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 300
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3651: the arm driver (a two-item arm on the funk-002 dev fixture: cap stop, resume, rerun, planted interrupted
+    # item, arm.mixed on a changed declaration and on a merge, QUIET starts nothing).
+    add_test(NAME core.experiment_arm
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/arm_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_arm PROPERTIES TIMEOUT 900
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # Runner fixes (research's runner check of prototype 3): bounded wait under CPU, memory or disk pressure with a
     # split stop reason, the acceptance rules at the top of result.json, the run's own CPU time, kept ineligible rows.
     add_test(NAME core.experiment_runner_fixes
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/runner_fixes_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(core.experiment_runner_fixes PROPERTIES TIMEOUT 600
+    set_tests_properties(core.experiment_runner_fixes PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3648: experiment.py scaffold derives an indexed edit-list plan from a step and its parent; round trip on
+    # funk-002 (the plan reproduces the step's sha256), $fields, kit/mix refusal and step refusals.
+    add_test(NAME core.experiment_scaffold
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/scaffold_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_scaffold PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # F15 (MG-3622): the independent score calculation agrees with suggest; strict tests at the 0.90 and 1e-9 edges.
     add_test(NAME cli.score_audit
@@ -179,7 +193,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.experiment_atomic_bundles
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/atomic_bundles_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(cli.experiment_atomic_bundles PROPERTIES TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+    set_tests_properties(cli.experiment_atomic_bundles PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
     add_test(NAME cli.events
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"
@@ -206,6 +220,48 @@ add_test(NAME cli.chart_replace
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_replace"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
 set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
+# MG-3673: chart-write --empty writes an explicit empty TAKE (specs/3673-*).
+add_test(NAME cli.chart_empty_take
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_empty_take"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_empty_take.cmake")
+set_tests_properties(cli.chart_empty_take PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_empty_take: OK" TIMEOUT 300)
+# MG-3653: song factory briefs and pools (specs/3653-*).
+add_test(NAME cli.factory_pool
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pool"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pool.cmake")
+set_tests_properties(cli.factory_pool PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pool: OK" TIMEOUT 300)
+# MG-3654: song factory prompt sheets (specs/3654-*).
+add_test(NAME cli.factory_prompt
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_prompt"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_prompt.cmake")
+set_tests_properties(cli.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_prompt: OK" TIMEOUT 300)
+# MG-3659: song factory per-song records (specs/3659-*).
+add_test(NAME cli.factory_record
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_record"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_record.cmake")
+set_tests_properties(cli.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_record: OK" TIMEOUT 300)
+# MG-3663: per-song listening notes (specs/3663-*).
+add_test(NAME cli.factory_notes
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_notes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_notes.cmake")
+set_tests_properties(cli.factory_notes PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_notes: OK" TIMEOUT 300)
+# MG-3667: twists as sheet variants through factory prompt (specs/3667-*).
+add_test(NAME cli.factory_twists
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_twists"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_twists.cmake")
+set_tests_properties(cli.factory_twists PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_twists: OK" TIMEOUT 300)
+# MG-3672: factory rebuild and run decisions (specs/3672-*).
+add_test(NAME cli.factory_rebuild
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_rebuild"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_rebuild.cmake")
+set_tests_properties(cli.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_rebuild: OK" TIMEOUT 300)
 # MG-3646: preview and generate over a key and chord plan, fitted and reported (specs/3646-*).
 add_test(NAME cli.preview_fit
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

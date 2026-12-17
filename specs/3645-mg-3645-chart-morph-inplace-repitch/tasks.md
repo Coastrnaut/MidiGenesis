@@ -36,3 +36,16 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006; T007-T009 after T004; T010 last. T009 is independent of T005.
+
+## Phase 7: Convergence
+
+- [X] T012 Reconcile SC-001 with FR-005 in specs/3645-mg-3645-chart-morph-inplace-repitch/spec.md: vl_contrary_outer refuses the CLAV fixture section with edit.repitch and a named reason (57 of 58 runs accepted), so SC-001 must count accepted-or-named-refusal per op, with vl_register_aware and vl_spacing_targets always accepted, per SC-001 (partial)
+- [X] T013 Make case `clavinet_noops` in tests/core_standalone/inplace_repitch_check.cpp assert the measured cause (both editors change velocity on at least one note and change no pitch, onset or duration) so the resolution has a regression test, per SC-004 (partial)
+- [X] T014 Add a chart-morph case combining an in-place op with `indices` and with `input_policy` (transpose) in tests/core_standalone/inplace_repitch_check.cpp: unselected notes unchanged, and the policy applied before the re-pitch, per FR-012 (partial)
+
+## Phase 8: Prototype 6 follow-ups (lead, 2026-12-17)
+
+- [X] T015 [US2] `morph.params` checked against the catalogue contract with named refusals, passed to the op, listed in `--catalog`, CLI `--params`, MCP schema, in src/mgl/chart_writer.cpp, src/cli/main.cpp, src/mcp/tools/mgl_tools.cpp (FR-016)
+- [X] T016 [US1] `repitch_reverted` (index, from, to, reason locked_overlap) in src/mgl/chart_writer.cpp (FR-017)
+- [X] T017 [US2] Interior values in `effectTable` in tests/tools/catalog_verify_tool.cpp; regenerate tests/catalog/parameter-contracts.tsv (FR-018)
+- [X] T018 [US2] Case `params` (Music's T1-T4) in tests/core_standalone/inplace_repitch_check.cpp, CTest catalog.mg3645_params (FR-016)

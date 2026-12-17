@@ -1378,6 +1378,12 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "chart-replace",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "chart-write",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1418,6 +1424,24 @@
       "coverage": "planned",
       "program": "midigenesis",
       "value": "MG-691"
+    },
+    {
+      "command": "factory brief",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory check-pool",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory pool",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "generate",
@@ -1980,6 +2004,12 @@
       "value": "chart from-score"
     },
     {
+      "coverage": "studio",
+      "matched": "chart.headroom",
+      "tool": "chart.headroom",
+      "value": "chart headroom"
+    },
+    {
       "coverage": "mcp",
       "matched": "chart.identity_check",
       "tool": "chart.identity_check",
@@ -2467,20 +2497,20 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 73,
+        "legacy": 77,
         "planned": 13,
         "studio": 12
       },
       "mcp": {
         "mcp": 73,
         "planned": 7,
-        "studio": 15
+        "studio": 16
       }
     },
     "experiments": 18,
     "ia": 143,
-    "legacy": 98,
-    "mcp": 95,
+    "legacy": 102,
+    "mcp": 96,
     "unmapped": 0,
     "violations": 0
   }

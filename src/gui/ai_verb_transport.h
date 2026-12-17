@@ -112,5 +112,16 @@ inline void setVerbTransportProbe(std::function<void()> probe) { verbTransportPr
 inline void probeVerbTransport() {
     if (const auto& p = verbTransportProbeSlot()) p();
 }
+// Whether the person chose an AI verb backend (Claude Code), connected or not. Create uses it to refuse, with a named
+// reason, instead of making an offline song when the chosen backend is missing or not connected (no silent fallback).
+inline std::function<bool()>& verbBackendChosenSlot() {
+    static std::function<bool()> chosen;
+    return chosen;
+}
+inline void setVerbBackendChosen(std::function<bool()> chosen) { verbBackendChosenSlot() = std::move(chosen); }
+inline bool verbBackendChosen() {
+    const auto& c = verbBackendChosenSlot();
+    return c && c();
+}
 
 }  // namespace mg::gui
