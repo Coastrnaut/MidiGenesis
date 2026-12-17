@@ -21,7 +21,7 @@ git). Tasks are ticked only after verification against code, tests and records.
 **Independent Test**: the written table has 700 rows (175 x 4) with an outcome each.
 
 - [ ] T004 [US1] Run every profile on every lane with the fixture seed and write one row per run with the columns "id, adapter, declared_fields, attack_motion, lane, outcome, changed_events, changed_fields, events_changed_by_field, violations, output_sha256" in tests/tools/catalog_verify_tool.cpp
-- [ ] T005 [US1] Classify outcomes as changed, "no-op: no matching event or pulse", the two "role or instrument mismatch" kinds, or "refused: <code>", and print the counts, in tests/tools/catalog_verify_tool.cpp
+- [ ] T005 [US1] Classify outcomes as changed, "no-op: no matching event or pulse", the two "role or instrument mismatch" kinds, or "refused: <code>" (the two mismatch kinds are decided before the editor runs, mirroring the chart surface refusal in chart_writer.cpp; a thrown exception is reported as "threw" and counted as a violation), and print the counts, in tests/tools/catalog_verify_tool.cpp
 - [ ] T006 [US1] Write the table to C:/GIT/MidiGenesis-tmp/f-programme/F06/profiles.tsv (outside git)
 
 ## Phase 4: User Story 2 - Contract checks (Priority: P1)
