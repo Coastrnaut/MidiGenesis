@@ -45,9 +45,11 @@ of amendment 001 (A3).
 
 - [ ] T016 Build midigenesis and mg_core_tests (agent-ninja-release, build token, -j 8 below normal); run `ctest -R "^(catalog\.(f04_census|f10_metadata|f10_metadata_negative)|cli\.(catalog_metadata|catalog))$"`; record pass lines and times (SC-5)
 
+- [ ] T017 Existing readers unchanged (SC-3, Scenario 3): run `ctest -R "^(cli\.catalog|catalog\.(cli_reachability|integration)|mcp\.chart_cli_parity|core\.experiment_entry_points)$"` and confirm `git log 4e3baefae -- tests/catalog/fixtures.json` shows no change from the MG-3611/3617 commits
+
 ## Dependencies
 
-T001-T003 first; US1 before US2 (compare needs a snapshot); US3 after T004; T014-T015 then T016.
+T001-T003 first; US1 before US2 (compare needs a snapshot); US3 after T004; T014-T015 then T016 and T017.
 
 ## Parallel opportunities
 
