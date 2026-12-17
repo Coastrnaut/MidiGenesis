@@ -85,7 +85,7 @@ codes, reasons and the SHA-256.
 - **FR-005**: The entry-point pack MUST give the recorded 45 rows after the change.
 - **FR-006**: The two guides MUST carry the 17-module inventory and the corrected location rule (US3).
 - **FR-007**: Each extraction (C++ check, Python call, guides) MUST be a separate commit, revertable alone.
-- **FR-008**: The test `core.chart_patch_profile` MUST cover every FR-003 reason, a valid profile, the SHA-256 and the
+- **FR-008**: The test `cli.chart_patch_profile` MUST cover every FR-003 reason, a valid profile, the SHA-256 and the
   exit codes 2, 3 and 5.
 
 ### Key Entities

@@ -203,6 +203,7 @@
     "midigenesis mgl revision": "legacy:legacy_mgl",
     "midigenesis mgl validate": "studio:plan lint",
     "midigenesis chart-extract": "legacy:legacy_file",
+    "midigenesis chart-patch-profile": "legacy:legacy_file",
     "midigenesis experiment": "legacy:legacy_file",
     "midigenesis suggest": "legacy:legacy_file",
     "midigenesis chart-morph": "legacy:legacy_file",

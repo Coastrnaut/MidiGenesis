@@ -13,7 +13,7 @@ expose it through a legacy CLI command, make the Python call it, and document th
 **Language/Version**: C++20 (mg_core, midigenesis CLI); Python 3.12 for the review package (experiments exception)
 **Primary Dependencies**: `mg::Json` (core/json.h), `sha256Hex` (core/project.h); no new dependency
 **Storage**: none (reads one profile file, at most 16384 bytes)
-**Testing**: CTest `core.chart_patch_profile` (CMake script, synthetic profiles written by the test);
+**Testing**: CTest `cli.chart_patch_profile` (CMake script, synthetic profiles written by the test);
 `core.experiment_entry_points` (recorded 45 rows); chart_review_test patch cases run by the final gate
 **Target Platform**: Windows x64 of record; Linux and macOS build the same sources
 **Project Type**: native library plus command line plus experiment scripts
@@ -54,7 +54,7 @@ include/midigenesis/mgl/patch_profile.h   new
 src/mgl/patch_profile.cpp                 new
 src/cli/main.cpp                          command
 tests/cli/patch_profile.cmake             new test driver
-tests/cli/CMakeLists.txt                  registers core.chart_patch_profile
+tests/cli/CMakeLists.txt                  registers cli.chart_patch_profile
 tests/cli/studio/audit/coverage-map.json  legacy entry
 scripts/experiments/review/chart_review.py thin call
 scripts/experiments/README.md, scripts/README.md guides

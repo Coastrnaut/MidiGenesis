@@ -123,6 +123,10 @@ add_test(NAME cli.chart_write
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_write"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_write.cmake")
+# MG-3618 (F11): the patch-profile check shared by the CLI and the review package (contract in specs/3618-*).
+add_test(NAME cli.chart_patch_profile
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_patch_profile"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/patch_profile.cmake")
 add_test(NAME cli.chart_midi_analysis
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
