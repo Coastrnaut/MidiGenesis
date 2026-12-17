@@ -160,11 +160,17 @@ MG_TEST_MAIN(chart_empty_take_check) {
     // Protection (MG-3619): authorised spans must cover every removal; protected events elsewhere must stay
     auto guarded = [&](int spanEnd) {
         Json g = Json::parse(empty.dump()).value();
-        g["protection"] = sealed(JsonObject{{"parent_sha256", sha256Hex(base)}, {"section", 2}, {"lane", "BASS"},
-                                            {"spans", JsonArray{Json(JsonObject{{"start", 0}, {"end", spanEnd}})}},
-                                            {"protected", JsonArray{Json(JsonObject{{"lane", "KICK"},
-                                                {"note", JsonObject{{"start", 960}, {"duration", 120}, {"pitch", 36}, {"velocity", 100}}}}})}},
-                                            {"sha256", ""}});
+        const Json kick(JsonObject{{"start", 960}, {"duration", 120}, {"pitch", 36}, {"velocity", 100}});
+        const Json held(JsonObject{{"lane", "KICK"}, {"note", kick}});
+        const Json span(JsonObject{{"start", 0}, {"end", spanEnd}});
+        JsonObject p;
+        p["parent_sha256"] = sha256Hex(base);
+        p["section"] = 2;
+        p["lane"] = "BASS";
+        p["spans"] = JsonArray{span};
+        p["protected"] = JsonArray{held};
+        p["sha256"] = "";
+        g["protection"] = sealed(Json(std::move(p)));
         return g;
     };
     const auto ok = writeChart(guarded(1920));
