@@ -1218,3 +1218,17 @@ Research has asked the PM, the lead and Music for the full provenance: scripts, 
 Once the in-app path exists, research's generation studies (R2 onward) are designed around it.
 
 **Correction (2026-12-17, from Music's factory provenance).** research-r5-answers.md's "older PART form (industrial-001..014)" row is wrong: only industrial 009 is PART form, and the other 13 use the SOUND header. The factory's chart-to-MIDI and judging were ad-hoc Python, not the product's validate and export, so the 400's MIDI did not come from MidiGenesis's export path. Any paper statement about the 400 must say so.
+
+**Disclosure items for the 400 (PM provenance §8 and Music's provenance, 2026-12-17).** The paper must disclose these wherever it describes the 400:
+- **Operators:** industrial was run by the PM session. Funk was run by the lead's funk agent (12-13, 20:26-23:04 EST).
+- **Hand edits and repairs:**
+  - industrial 102: 2 lines hand-edited at 02:35, with no note or known author;
+  - industrial 148: hand-repaired by the PM on the owner's order;
+  - industrial 112: prompt re-worded after 3 refusals;
+  - industrial 009: delivered by hand.
+- **Joins and re-calls:** 18 industrial texts are automatic joins (035 and 129 among them), and 13 industrial songs were re-called by hand.
+- **Rebuilt MIDIs:** fix_bends.py rebuilt 92 industrial MIDIs, and their disclosure is not yet checked.
+- **Other interventions:** builder tweaks for funk 002/037 and industrial 019/054, and a likeness exemption for 128.
+- **Prompt variation:** 186 industrial pool prompts used FORMAT.2026-12-16-before-r4.md (393cf327), and the twist paragraph went to industrial 092-200 by song number mod 4. That is a within-genre prompt difference any industrial analysis must stratify or note.
+- **MIDI provenance:** chart → MIDI and judging used ad-hoc Python, not the product export.
+Research's earlier counts are scored on reply.txt first replies, so they are unaffected by repairs and joins, except for joined multi-turn texts. Check how those were counted before citing.
