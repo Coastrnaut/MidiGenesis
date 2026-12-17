@@ -178,6 +178,24 @@ MG_TEST_MAIN(chart_empty_take_check) {
     CK(ok.ok() && ok.value()["receipt"]["parent_sha256"].asString() == sha256Hex(base) && ok.value()["source"].asString() == text);
     CK(refuse("removal outside the authorised span", guarded(400), "chart.write.unauthorised"));
 
+    // An existing ordered preserve take is replaced in place, keeping its order clause (FR-005, edge case).
+    std::string ordered = base;
+    const std::string anchor = "SECTION \"B\" bars=1\n1 b\n";
+    ordered.insert(ordered.find(anchor) + anchor.size(), "TAKE BASS preserve order 2 31 33 128 240 31 90 512 240 33 90\n");
+    CK(readsClean(ordered));
+    auto exo = extract(ordered);
+    CK(exo.ok());
+    Json eo = exo.value()["request"];
+    eo["source"] = ordered;
+    eo["empty"] = true;
+    eo["notes"] = JsonArray{};
+    const auto wo = writeChart(eo);
+    if (!wo) std::fprintf(stderr, "%s: %s\n", wo.error().code.c_str(), wo.error().message.c_str());
+    CK(wo.ok());
+    const std::string ot = wo.value()["source"].asString();
+    CK(ot.find("\nTAKE BASS preserve order 2 31 33 empty\n") != std::string::npos && ot.find("128 240 31 90") == std::string::npos);
+    CK(wo.value()["emptied"].size() == 2 && laneRows(ot, "KICK") == laneRows(ordered, "KICK"));
+
     std::printf("chart_empty_take_check: OK\n");
     return 0;
 }

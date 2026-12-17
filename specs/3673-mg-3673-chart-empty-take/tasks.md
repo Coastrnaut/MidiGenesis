@@ -49,3 +49,7 @@ T007, T008 and T012 touch different files and can run together after T005.
 ## Implementation strategy
 
 The MVP is US3 plus US1 (reader and writer). US2 refusals land in the same writer edit.
+
+## Phase 7: Convergence
+
+- [ ] T014 Test that an empty write replaces a section's existing ordered preserve TAKE line and keeps its order clause (`TAKE BASS preserve order N ... empty`) in tests/mgl/chart_empty_take_check.cpp per FR-005 and Edge Cases (partial)
