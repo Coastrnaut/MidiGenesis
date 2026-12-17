@@ -180241,9 +180241,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3673",
+      "name": "Chart write: explicit empty TAKE (silence and hook-deletion edits)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3644"
+      ],
+      "slug": "mg-3673-chart-empty-take",
+      "spec_path": "specs/3673-mg-3673-chart-empty-take",
+      "scope": "src/mgl chart reader/writer, CLI, MCP",
+      "acceptance": "AC-1: an explicit empty TAKE in preserve mode empties a section's lane while keeping locked notes, reporting every removal (index, pitch, onset) and checking protected MIDI; AC-2: version-gated (charts without the new form behave as before; chart.write.notes still refuses an accidental empty section); AC-3: round trip and planted tests; MCP and CLI parity rows",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T21:19:57+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research R7 deviation 6 (chartwrite-r7.md, chart_writer.cpp:686-687, chart_reader.cpp:591-592); needed for silence/hook-deletion edits in the factory post-step and the no-LLM conformance companion."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T20:24:42+00:00",
+  "updated_utc": "2026-12-17T21:20:14+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -180441,7 +180469,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2386,
+    "count": 2387,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
