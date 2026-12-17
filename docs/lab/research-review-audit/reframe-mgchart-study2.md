@@ -1089,3 +1089,10 @@ id), not a wrong statistic; no claim depends on it (C18-R2's only member is the 
 dry run). Ruling: report the p in the registered E31:exploratory BH family (option A); engineering keys it as
 `E31.secondary.sensitivity_with_related`; the test stays and must still refuse a planted unregistered p; nothing frozen
 changes. The lead confirms whether the test still fails on current main.
+
+Review rounds B and C (codex-pdfs/research-B.md, research-C.md): research signed off consolidated.md on Revision C1. The
+PM applied research's three corrections: the historical "6 of 7 fail RG7" is now "uncredited, not re-proved under the
+current stamp (open)", on the evidence of Codex's per-event screen of the installed V3s; v2's 90 ceiling is stated for
+charts with no CHORDS block; and research owns scorer parity. Research will rerun the parity check (all 200 O and all
+registered steps, F19 copy against the gated build) once the build carrying P-3641/P-3645 passes its gate, and before
+any paper date.
