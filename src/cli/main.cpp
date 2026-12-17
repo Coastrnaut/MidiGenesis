@@ -130,7 +130,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
-        {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
+        {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty"}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"chart-replace", {{"base", "out"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
@@ -193,7 +193,7 @@ int usage() {
                  "  midigenesis suggest --batch TITLES.csv|TITLES.json --out REPORT.json [--require-above 0.9] [--dialect funk] [--weights funk] [--json]   (read-only fixed-timing ceilings per title)\n"
                  "  midigenesis suggest --score-batch BATCH.json --out REPORT.json [--midi-dir DIR] [--json]   (MG-3641: O and N candidate pairs in one start; per pair the suggest object, the chart analysis with O and the E1 delta)\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
-                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
+                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--out NEW.mgchart]\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
@@ -1979,6 +1979,12 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         request.value()["source"] = base.value();
     }
     if (a.has("track") && !a.has("notes-from-midi")) return fail(2, "--track requires --notes-from-midi");
+    if (a.has("empty")) {  // MG-3673: an explicit empty TAKE; it replaces the extraction's notes, never MIDI notes
+        if (a.has("notes-from-midi") || request.value().contains("empty"))
+            return fail(2, "--empty takes no --notes-from-midi and no empty field in the request");
+        request.value()["empty"] = true;
+        request.value()["notes"] = JsonArray{};
+    }
     if (a.has("notes-from-midi")) {
         if (request.value().contains("notes")) return fail(2, "choose either JSON notes or --notes-from-midi");
         const auto bytes = midi::readMidiFile(a.get("notes-from-midi"));
