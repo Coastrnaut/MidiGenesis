@@ -1,16 +1,29 @@
 """MG-3644: lane replace entries, generator steps that add or remove notes, auto-split bundles over 512 changes and
 final-state overlap checks, end to end on the funk-002 dev fixture (no private charts)."""
+import atexit
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 
-folder = Path(sys.argv[1]).resolve()
 here = Path(__file__).resolve().parents[1]
 root = here.parents[2]
-sys.path.insert(0, str(here))
+# A private package folder: this checkout's scripts beside copies of the binaries, as mg_offline_experiment installs
+# them. Nothing is written into the shared build folder (a parallel test or build could be reading it), and every
+# module, the runner's HERE and the mg_evidence lookup (MG_BIN_DIR) resolve to this one folder.
+bin_dir = Path(sys.argv[1]).resolve()
+folder = Path(tempfile.mkdtemp(prefix="mg-3644-pkg-"))
+atexit.register(shutil.rmtree, folder, True)
+for py in here.glob("*.py"):
+    shutil.copy2(py, folder/py.name)
+for name in ("midigenesis", "mg_evidence", "midigenesis_studio_core"):
+    exe = name + (".exe" if os.name == "nt" else "")
+    shutil.copy2(bin_dir/exe, folder/exe)
+os.environ["MG_BIN_DIR"] = str(folder)
+sys.path.insert(0, str(folder))
 import review_evidence as ev  # noqa: E402
 
 cli = folder/"midigenesis.exe"
@@ -26,11 +39,7 @@ def call(*args, ok=True):
 def experiment(plan, base, workspace):
     """Run the experiment runner from the binary folder in this process. The CPU-pressure pause is switched off here
     only, because the test suite itself loads the machine; QUIET and every other check stay."""
-    # The runner expects its scripts beside the binaries (as in a drop's bin/); stage them there.
-    for py in here.glob("*.py"):
-        shutil.copyfile(py, folder/py.name)
-    sys.path.insert(0, str(folder))
-    import experiment as ex
+    import experiment as ex   # from the private package folder staged above
     ex.q.Pressure.busy = lambda self: False
     workspace.mkdir()
     return ex.run(plan, base, workspace, 1, 900)
