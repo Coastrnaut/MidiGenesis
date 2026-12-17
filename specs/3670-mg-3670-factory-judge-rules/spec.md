@@ -108,12 +108,13 @@ another reports "deliberate double of X"; an empty lane reports "empty".
   rules). They differ only in the unreadable-line rule (FR-002); every other threshold is the same version-1 constant.
 - **FR-002** A guard `factory.judge.unreadable` counts the chart check errors. judge-400: more than 4 hold, 1-4 are a
   remark. judge-strict: any error holds. Under both sets, chart check warnings never hold; they become a remark "N checker
-  warnings (fed back to the writer)" naming at most four.
+  warnings (fed back to the writer)" naming at most four, in the guard `factory.judge.warnings` (pass or remark, never
+  hold).
 - **FR-003** Every harness hold rule is a guard with a named code (already ported in MG-3657 and kept unchanged):
   `no_end`, `track_layout`, `few_lanes` (funk 3, industrial 18), `length` (funk 90-300 s, industrial 90-270 s), `silence`
   (over 2 s; up to 4 s allowed when the plan words name it), `copied_bars` (funk hold over 60%, remark over 35%; industrial
   hold over 35%), `equal_chorus` (funk hold over 16, remark over 8; industrial hold over 8), `clashes` (over 40: funk remark,
-  industrial hold), `machine_off` (industrial), `own_parts` (industrial, fewer than 12), `flat_loudness`, `range`,
+  industrial hold), `warnings` (remark only, FR-002), `machine_off` (industrial), `own_parts` (industrial, fewer than 12), `flat_loudness`, `range`,
   `stuck_note` (funk), `three_hands` (remark only), plus `unreadable` (FR-002).
 - **FR-004** `factory post` takes `--rules judge-400|judge-strict` (default `judge-strict`); an unknown name is
   `factory.usage` (exit 2). Under judge-400 a chart with 1-4 errors is still compiled, and the song is built when the
