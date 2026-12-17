@@ -114,6 +114,7 @@ private slots:
 void TestFactoryPanel::briefsBuildCheckSave() {
     QTemporaryDir tmp;
     FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    panel.show();  // clicks reach only a shown widget
     QString target = tmp.filePath(QStringLiteral("pool.json"));
     panel.setFilePicker([&](const QString&, const QString&, bool save) { return save ? target : QString(); });
     auto* profile = child<QComboBox>(&panel, "factoryProfile");
@@ -157,6 +158,7 @@ void TestFactoryPanel::poolWithProblemsIsNotSaved() {
         f.write(QByteArray::fromStdString(doc.dump(1)));
     }
     FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    panel.show();
     const QString target = tmp.filePath(QStringLiteral("out.json"));
     panel.setFilePicker([&](const QString&, const QString&, bool save) { return save ? target : bad; });
     QTest::mouseClick(child<QPushButton>(&panel, "factoryOpenPool"), Qt::LeftButton);
@@ -224,6 +226,7 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
 
     const QString settings = tmp.filePath(QStringLiteral("settings.ini"));
     FactoryPanel panel(nullptr, settings);
+    panel.show();
     QString opened;
     panel.setFolderOpener([&](const QString& d) { opened = d; });
     panel.setRunDir(QString::fromStdString(tmp.filePath(QStringLiteral("empty")).toStdString()));

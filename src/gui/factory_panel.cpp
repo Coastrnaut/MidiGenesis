@@ -1,6 +1,7 @@
 // MG-3661 Song factory panel. See factory_panel.h and specs/3661-mg-3661-factory-panel/contracts/panel.md.
 #include "factory_panel.h"
 
+#include <QComboBox>
 #include <QDesktopServices>
 #include <QFile>
 #include <QFileDialog>
@@ -184,9 +185,9 @@ QWidget* FactoryPanel::makeBriefsPage() {
     count_->setRange(1, factory::kMaxPoolCount);
     count_->setValue(20);
     seed_ = named(new QLineEdit(QStringLiteral("1"), page), QStringLiteral("factorySeed"), tr("Seed"));
-    form->addRow(buddyLabel(page, tr("Pro&file:"), profile_), profile_);
-    form->addRow(buddyLabel(page, tr("Cou&nt:"), count_), count_);
-    form->addRow(buddyLabel(page, tr("S&eed:"), seed_), seed_);
+    form->addRow(buddyLabel(page, tr("&Profile:"), profile_), profile_);
+    form->addRow(buddyLabel(page, tr("Co&unt:"), count_), count_);
+    form->addRow(buddyLabel(page, tr("&Seed:"), seed_), seed_);
     v->addLayout(form);
 
     auto* buttons = new QHBoxLayout();
@@ -194,7 +195,7 @@ QWidget* FactoryPanel::makeBriefsPage() {
     import_ = makeButton(page, tr("&Import TSV pool..."), QStringLiteral("factoryImport"), tr("Import TSV pool"));
     open_ = makeButton(page, tr("&Open pool file..."), QStringLiteral("factoryOpenPool"), tr("Open pool file"));
     check_ = makeButton(page, tr("&Check pool"), QStringLiteral("factoryCheck"), tr("Check pool"));
-    save_ = makeButton(page, tr("&Save pool..."), QStringLiteral("factorySavePool"), tr("Save pool"));
+    save_ = makeButton(page, tr("S&ave pool..."), QStringLiteral("factorySavePool"), tr("Save pool"));
     save_->setEnabled(false);
     check_->setEnabled(false);
     for (auto* b : {build_, import_, open_, check_, save_}) buttons->addWidget(b);
@@ -327,11 +328,11 @@ QWidget* FactoryPanel::makeSheetsPage() {
     for (const auto& s : factory::builtinSheets()) sheets_->addItem(qs(s.name()));
     if (sheets_->count() > 0) sheets_->setCurrentRow(0);
     sheets_->setMaximumHeight(120);
-    v->addWidget(buddyLabel(page, tr("Prompt s&heets:"), sheets_));
+    v->addWidget(buddyLabel(page, tr("&Prompt sheets:"), sheets_));
     v->addWidget(sheets_);
     briefPick_ = named(new QComboBox(page), QStringLiteral("factoryBriefPick"), tr("Brief"));
     auto* row = new QHBoxLayout();
-    row->addWidget(buddyLabel(page, tr("B&rief:"), briefPick_));
+    row->addWidget(buddyLabel(page, tr("&Brief:"), briefPick_));
     row->addWidget(briefPick_, 1);
     v->addLayout(row);
     variant_ = named(new QLabel(page), QStringLiteral("factoryVariant"), tr("Twist variant"));
@@ -392,7 +393,7 @@ QWidget* FactoryPanel::makeSongsPage() {
     connect(author_, &QLineEdit::editingFinished, this, [this] { openSettings(settingsFile_)->setValue(QLatin1String(kAuthorKey), author()); });
     top->addWidget(buddyLabel(page, tr("Your na&me:"), author_));
     top->addWidget(author_, 1);
-    refresh_ = makeButton(page, tr("Re&fresh"), QStringLiteral("factoryRefreshSongs"), tr("Refresh the songs"));
+    refresh_ = makeButton(page, tr("&Refresh"), QStringLiteral("factoryRefreshSongs"), tr("Refresh the songs"));
     top->addWidget(refresh_);
     v->addLayout(top);
 
@@ -408,7 +409,7 @@ QWidget* FactoryPanel::makeSongsPage() {
     notes_ = named(new QPlainTextEdit(page), QStringLiteral("factoryNotes"), tr("Notes (read only)"));
     notes_->setReadOnly(true);
     notes_->setTabChangesFocus(true);
-    v->addWidget(buddyLabel(page, tr("&Notes (read only):"), notes_));
+    v->addWidget(buddyLabel(page, tr("Note&s (read only):"), notes_));
     v->addWidget(notes_, 2);
 
     auto* listenRow = new QFormLayout();
@@ -417,8 +418,8 @@ QWidget* FactoryPanel::makeSongsPage() {
     listen_->setMaximumHeight(70);
     listenWhere_ = named(new QLineEdit(page), QStringLiteral("factoryListenWhere"), tr("Where in the song (optional)"));
     addListen_ = makeButton(page, tr("Add &listening note"), QStringLiteral("factoryAddListen"), tr("Add listening note"));
-    listenRow->addRow(buddyLabel(page, tr("Listenin&g note:"), listen_), listen_);
-    listenRow->addRow(buddyLabel(page, tr("W&here:"), listenWhere_), listenWhere_);
+    listenRow->addRow(buddyLabel(page, tr("L&istening note:"), listen_), listen_);
+    listenRow->addRow(buddyLabel(page, tr("Where:"), listenWhere_), listenWhere_);
     listenRow->addRow(QString(), addListen_);
     v->addLayout(listenRow);
 
@@ -426,10 +427,10 @@ QWidget* FactoryPanel::makeSongsPage() {
     decisionRule_ = named(new QLineEdit(page), QStringLiteral("factoryDecisionRule"), tr("Decision rule"));
     decisionValue_ = named(new QLineEdit(page), QStringLiteral("factoryDecisionValue"), tr("Decision value"));
     decisionReason_ = named(new QLineEdit(page), QStringLiteral("factoryDecisionReason"), tr("Reason"));
-    addDecision_ = makeButton(page, tr("Record d&ecision"), QStringLiteral("factoryAddDecision"), tr("Record decision"));
+    addDecision_ = makeButton(page, tr("Record de&cision"), QStringLiteral("factoryAddDecision"), tr("Record decision"));
     decision->addRow(buddyLabel(page, tr("R&ule:"), decisionRule_), decisionRule_);
-    decision->addRow(buddyLabel(page, tr("&Value:"), decisionValue_), decisionValue_);
-    decision->addRow(buddyLabel(page, tr("Re&ason:"), decisionReason_), decisionReason_);
+    decision->addRow(buddyLabel(page, tr("V&alue:"), decisionValue_), decisionValue_);
+    decision->addRow(buddyLabel(page, tr("Reason:"), decisionReason_), decisionReason_);
     decision->addRow(QString(), addDecision_);
     v->addWidget(new QLabel(tr("A run decision (recorded in the run folder's decision log):"), page));
     v->addLayout(decision);
@@ -442,16 +443,16 @@ QWidget* FactoryPanel::makeSongsPage() {
     rebuildDialect_->addItems({QStringLiteral("funk"), QStringLiteral("industrial")});
     rebuildReason_ = named(new QLineEdit(page), QStringLiteral("factoryRebuildReason"), tr("Rebuild reason"));
     rebuild_ = makeButton(page, tr("Re&build MIDI"), QStringLiteral("factoryRebuild"), tr("Rebuild MIDI"));
-    rb->addRow(buddyLabel(page, tr("Char&t:"), rebuildChart_), rebuildChart_);
-    rb->addRow(buddyLabel(page, tr("M&IDI:"), rebuildMidi_), rebuildMidi_);
-    rb->addRow(buddyLabel(page, tr("Diale&ct:"), rebuildDialect_), rebuildDialect_);
-    rb->addRow(buddyLabel(page, tr("Rebuild rea&son:"), rebuildReason_), rebuildReason_);
+    rb->addRow(buddyLabel(page, tr("Chart:"), rebuildChart_), rebuildChart_);
+    rb->addRow(buddyLabel(page, tr("MIDI:"), rebuildMidi_), rebuildMidi_);
+    rb->addRow(buddyLabel(page, tr("Dialect:"), rebuildDialect_), rebuildDialect_);
+    rb->addRow(buddyLabel(page, tr("Rebuild reason:"), rebuildReason_), rebuildReason_);
     rb->addRow(QString(), rebuild_);
     v->addLayout(rb);
 
     picks_ = named(new QListWidget(page), QStringLiteral("factoryPicks"), tr("Play-first picks"));
     picks_->setMaximumHeight(110);
-    v->addWidget(buddyLabel(page, tr("&Play-first picks (read only):"), picks_));
+    v->addWidget(buddyLabel(page, tr("Pla&y-first picks (read only):"), picks_));
     v->addWidget(picks_);
 
     connect(refresh_, &QPushButton::clicked, this, &FactoryPanel::refreshSongs);
@@ -553,10 +554,10 @@ bool FactoryPanel::addListeningNote() {
     e.authorKind = "person";
     e.author = ss(author());
     e.reason = "listened";
-    Json data = Json::object();
-    data["text"] = text;
-    if (!listenWhere_->text().trimmed().isEmpty()) data["where"] = ss(listenWhere_->text().trimmed());
-    e.data = data;
+    Json payload = Json::object();
+    payload["text"] = text;
+    if (!listenWhere_->text().trimmed().isEmpty()) payload["where"] = ss(listenWhere_->text().trimmed());
+    e.data = payload;
     auto r = factory::appendEvent(dir, e);
     if (!r) return refuse(r.error().code, r.error().message);
     const QString rel = qs(songs_[std::size_t(i)].rel);
@@ -581,10 +582,10 @@ bool FactoryPanel::recordDecision() {
     e.authorKind = "person";
     e.author = ss(author());
     e.reason = reason;
-    Json data = Json::object();
-    data["rule"] = rule;
-    data["value"] = value;  // as text, the same as `factory decision add --value`
-    e.data = data;
+    Json payload = Json::object();
+    payload["rule"] = rule;
+    payload["value"] = value;  // as text, the same as `factory decision add --value`
+    e.data = payload;
     auto r = factory::appendDecision(ss(runDir_->text()), e);
     if (!r) return refuse(r.error().code, r.error().message);
     decisionRule_->clear();

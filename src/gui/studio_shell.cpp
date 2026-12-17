@@ -37,6 +37,7 @@
 #include "notification_area.h"
 #include "offline_fallback_panel.h"
 #include "cost_token_panel.h"
+#include "factory_panel.h"
 #include "accessible_alerts.h"
 #include "ai_connection_wiring.h"
 
@@ -1273,6 +1274,10 @@ void StudioShell::consolidateDocks() {
         };
         connect(fallback, &OfflineFallbackPanel::statusPosted, this, post);
         connect(costs, &CostTokenPanel::statusPosted, this, post);
+        // MG-3661: the song factory (pools, prompt sheets, songs; the batch runner's page when it is in the build).
+        auto* factoryPanel = new FactoryPanel(composer);
+        addTab(factoryPanel, "song_factory", tr("Song factory"));
+        connect(factoryPanel, &FactoryPanel::statusPosted, this, post);
     }
     // The four Models controls proven identical to Provider studio controls (parity tests) are hidden here only.
     // Look-alike pairs with different meaning stay visible; the Setup one says where it belongs.
