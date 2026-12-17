@@ -1046,7 +1046,7 @@ def read_keymap(data):
     {"shift": 0, "ranges": [[40, 72]], "keys": [60], "probed": [[12, 100]]}}}. trigger = written key + shift. A note
     sounds when its trigger lies in a range (inclusive) or in keys. A trigger outside 0..127 is silent. When "probed"
     is given, a trigger outside every probed range is unknown rather than silent. The review never reads DAW files."""
-    require(isinstance(data, dict) and data.get("schema") == KEYMAP_SCHEMA and set(data) <= {"schema", "lanes", "note"}
+    require(isinstance(data, dict) and data.get("schema") == KEYMAP_SCHEMA and set(data) <= {"schema", "lanes", "note", "sources"}
             and isinstance(data.get("lanes"), dict), "keymap: expected schema %s with lanes" % KEYMAP_SCHEMA)
     key = lambda k: type(k) is int and 0 <= k <= 127
     span = lambda r: isinstance(r, list) and len(r) == 2 and all(map(key, r)) and r[0] <= r[1]
@@ -1081,70 +1081,181 @@ SILENT_RULE = ("owner decision 140 (A, must sound): a note moved onto a key or r
                "MG-3608 audibility receipt for its cell, or the title is not strict")
 
 
-def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=False, pair_ticks=60, proven=()):
-    """Newly silent notes: a candidate note whose trigger the kit does not sound while its matching note in the parent
-    (or in O, when given) did sound or was unknown. Notes pair in (onset, key) order when a lane keeps its attack
-    count and every onset lies within pair_ticks (timing nudges allowed, decision 128); otherwise the lane is reported
-    unpaired. A key the map has not probed is unknown, not silent: outside a lane's probed ranges, or on a lane the map
-    does not list when the key is not one O's lane already plays (the parent's when O is not given). unknown_new counts candidate notes that
-    became unknown from a sounding note. Blocking by default (decision 140): silent_new above 0 refuses with code
-    "silent_new" and unknown_new above 0 with code "needs_probe", except notes whose cell an MG-3608 receipt proves
-    audible (`proven`: (track, written key, velocity) cells, as MG-3608 key receipts name them).
-    report_only (--silent-report-only) is for diagnostics only."""
+def note_events(raw):
+    """Python mirror of `midigenesis events` (src/midi/note_events.cpp): every note per track in note-on order, an
+    unterminated note ending at the track's last tick, and id = first 16 hex of sha256(name \x1f onset \x1f pitch
+    \x1f occurrence), occurrence counting the track's notes with the same onset and pitch."""
     import score_audit
+    import struct
+    if raw[:4] != b"MThd":
+        raise ValueError("not a Standard MIDI File")
+    length, _, count, _ = struct.unpack(">IHHH", raw[4:14])
+    pos, out = 8 + length, []
+    for ti in range(count):
+        require(raw[pos:pos + 4] == b"MTrk", "missing MTrk chunk")
+        size = struct.unpack(">I", raw[pos + 4:pos + 8])[0]
+        data, i, tick, status = raw[pos + 8:pos + 8 + size], 0, 0, 0
+        pos += 8 + size
+        name, notes, held = None, [], {}
+        while i < len(data):
+            delta, i = score_audit._vlq(data, i)
+            tick += delta
+            if data[i] & 0x80:
+                status = data[i]
+                i += 1
+            if status == 0xFF:
+                kind = data[i]
+                n, i = score_audit._vlq(data, i + 1)
+                if kind == 3 and name is None:
+                    name = bytes(data[i:i + n])
+                i += n
+                continue
+            if status in (0xF0, 0xF7):
+                n, i = score_audit._vlq(data, i)
+                i += n
+                continue
+            hi, ch = status & 0xF0, status & 0x0F
+            width = 1 if hi in (0xC0, 0xD0) else 2
+            key, vel = data[i], (data[i + 1] if width == 2 else 0)
+            i += width
+            if width == 2 and hi == 0x90 and vel > 0:
+                held.setdefault((ch, key), []).append(len(notes))
+                notes.append(dict(track=ti, onset=tick, end=None, pitch=key, velocity=vel, channel=ch + 1))
+            elif width == 2 and (hi == 0x80 or hi == 0x90 and vel == 0) and held.get((ch, key)):
+                notes[held[(ch, key)].pop(0)]["end"] = tick
+        name, seen = name or b"", {}
+        for n in notes:
+            n["end"] = tick if n["end"] is None else n["end"]
+            n["occurrence"] = seen[(n["onset"], n["pitch"])] = seen.get((n["onset"], n["pitch"]), -1) + 1
+            n["track_name"] = name.decode("latin-1")
+            n["id"] = hashlib.sha256(b"\x1f".join([name] + [str(n[k]).encode() for k in ("onset", "pitch", "occurrence")])
+                                     ).hexdigest()[:16]
+        out += notes
+    return out
+
+
+def pair_events(a, b, tolerance=2):
+    """Python mirror of `midigenesis events pair`: exact ids; then the one note left on each side with the same onset
+    and pitch class (a register move), then the one note left at an onset (a pitch change); then the same pitch with the onset moved 1..tolerance ticks, unique both ways. Returns
+    (pairs {b index: (a index, kind)}, unresolved a indices, unresolved b indices)."""
+    used_a, pairs = set(), {}
+    ids = {}
+    for i, n in enumerate(a):
+        ids.setdefault((n["track_name"], n["id"]), i)
+    for j, n in enumerate(b):
+        i = ids.get((n["track_name"], n["id"]))
+        if i is not None and i not in used_a:
+            pairs[j] = (i, "exact")
+            used_a.add(i)
+    for kind, key in (("register", lambda n: (n["track_name"], n["onset"], n["pitch"] % 12)),
+                      ("pitch", lambda n: (n["track_name"], n["onset"]))):
+        at_a, at_b = {}, {}
+        for i, n in enumerate(a):
+            if i not in used_a:
+                at_a.setdefault(key(n), []).append(i)
+        for j, n in enumerate(b):
+            if j not in pairs:
+                at_b.setdefault(key(n), []).append(j)
+        for k, js in at_b.items():
+            if len(js) == 1 and len(at_a.get(k, [])) == 1:
+                pairs[js[0]] = (at_a[k][0], kind)
+                used_a.add(at_a[k][0])
+    near = lambda x, y: (x["track_name"] == y["track_name"] and x["pitch"] == y["pitch"]
+                         and 0 < abs(x["onset"] - y["onset"]) <= tolerance)
+    for j, n in enumerate(b):
+        if j in pairs:
+            continue
+        cand = [i for i, m in enumerate(a) if i not in used_a and near(m, n)]
+        if len(cand) == 1 and sum(1 for k, m in enumerate(b) if k not in pairs and near(a[cand[0]], m)) == 1:
+            pairs[j] = (cand[0], "onset")
+            used_a.add(cand[0])
+    return pairs, [i for i in range(len(a)) if i not in used_a], [j for j in range(len(b)) if j not in pairs]
+
+
+def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=False, proven=(), chain=None,
+               tolerance=2):
+    """Newly silent notes: a candidate note whose trigger the kit does not sound while its counterpart in the real
+    parent (or in O, when given) did sound or was unknown. Counterparts come from stable event ids (pair_events,
+    the mirror of `midigenesis events pair`, tolerance ticks for an onset move),
+    each step against its real parent; with `chain` (the raw files from O to the parent, in parent-chain order) the
+    O counterpart is the identity carried step by step, otherwise the final file is paired with O directly. A
+    candidate note that is not sounding and has no clear counterpart is unresolved_new (needs review), never 0.
+    A key the map has not probed is unknown, not silent: outside a lane's probed ranges, or on a lane the map does not
+    list when the key is not one O's lane already plays (the parent's when O is not given). unknown_new counts
+    candidate notes that became unknown from a sounding note. Blocking by default (decision 140) with codes
+    "silent_new", "needs_probe" and "needs_review", except notes whose cell an MG-3608 receipt proves audible
+    (`proven`: (track, written key, velocity) cells). report_only (--silent-report-only) is for diagnostics only."""
     lanes = read_keymap(keymap)
     sha = hashlib.sha256(json.dumps(keymap, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     proven = {tuple(x) for x in proven}
 
-    def tracks(raw):
-        return {t["name"]: sorted(t["notes"], key=lambda n: (n[0], n[2])) for t in score_audit.read_smf(raw)[1]}
+    def link(ref_events, cand_events):
+        pairs = pair_events(ref_events, cand_events, tolerance)[0]
+        return {j: i for j, (i, _) in pairs.items()}
 
-    refs = {"parent": tracks(parent_raw)}
+    ev_final, ev_parent = note_events(child_raw), note_events(parent_raw)
+    links, refs = {"parent": link(ev_parent, ev_final)}, {"parent": ev_parent}
     if original_raw is not None:
-        refs["original"] = tracks(original_raw)
-    per_lane, unknown_lanes, by_ref, unpaired, first, cells = {}, {}, {r: 0 for r in refs}, [], [], set()
-    for name, notes in tracks(child_raw).items():
+        ev_o = note_events(original_raw)
+        refs["original"] = ev_o
+        if chain:
+            steps = [note_events(raw) for raw in chain] + [ev_parent, ev_final]
+            m = {i: i for i in range(len(steps[0]))}
+            for prev, cur in zip(steps, steps[1:]):
+                m = {c: m[r] for c, r in link(prev, cur).items() if r in m}
+            links["original"] = m
+        else:
+            links["original"] = link(ev_o, ev_final)
+    final = {}
+    for j, n in enumerate(ev_final):
+        final.setdefault(n["track_name"], []).append(j)
+    per_lane, unknown_lanes, review_lanes, by_ref, first, cells = {}, {}, {}, {r: 0 for r in refs}, [], set()
+    for name, idx in final.items():
         lane = name if name in lanes else next((k for k in lanes if k.lower() in name.lower().split()), None)
-        if not notes:
-            continue
         spec = lanes.get(lane)
-        if spec is None:   # unmapped lane: a key the reference lane already plays sounds; any other key is unknown
-            base = refs.get("original", refs["parent"])    # the keys O plays (the parent's when O is not given)
-            lane, played = name, {o[2] for o in base.get(name, [])}
-            state = lambda k: "ok" if k in played else "unknown"
+        if spec is None:   # unmapped lane: a key O's lane already plays sounds; any other key is unknown
+            base = refs.get("original", refs["parent"])
+            lane, played = name, {e["pitch"] for e in base if e["track_name"] == name}
+            state = lambda k, played=played: "ok" if k in played else "unknown"
         else:
             state = lambda k, spec=spec: key_state(spec, k)
-        mine = [state(n[2]) for n in notes]
-        hit, unk = set(), set()
-        for ref, data in refs.items():
-            other = data.get(name, [])
-            if len(other) != len(notes) or any(abs(a[0] - b[0]) > pair_ticks for a, b in zip(notes, other)):
-                unpaired.append(dict(lane=lane, track=name, reference=ref))
+        hit, unk, review = set(), set(), set()
+        for j in idx:
+            n = ev_final[j]
+            mine = state(n["pitch"])
+            if mine == "ok" or (name, n["pitch"], n["velocity"]) in proven:
                 continue
-            for i, (n, o) in enumerate(zip(notes, other)):
-                was = state(o[2])
-                if (name, n[2], n[3]) in proven:
+            for ref, data in refs.items():
+                i = links[ref].get(j)
+                if i is None:
+                    review.add(j)
                     continue
-                if mine[i] == "silent" and was != "silent":
-                    hit.add(i)
-                    cells.add((name, n[2], n[3]))
-                    by_ref[ref] += 1
+                was = state(data[i]["pitch"])
+                if mine == "silent" and was != "silent":
+                    if j not in hit:
+                        by_ref[ref] += 1
+                    hit.add(j)
                     if len(first) < 10:
-                        first.append(dict(lane=lane, track=name, reference=ref, tick=n[0], key=n[2],
-                                          trigger=n[2] + (spec["shift"] if spec else 0), was=o[2]))
-                if mine[i] == "unknown" and was == "ok":
-                    unk.add(i)
-                    cells.add((name, n[2], n[3]))
-        if hit:
-            per_lane[name] = len(hit)
-        if unk:
-            unknown_lanes[name] = len(unk)
-    total, unknown = sum(per_lane.values()), sum(unknown_lanes.values())
-    codes = [c for c, n in (("silent_new", total), ("needs_probe", unknown)) if n]
-    return dict(schema=KEYMAP_SCHEMA, keymap_sha256=sha, rule=SILENT_RULE, silent_new=total, lanes=per_lane,
-                by_reference=by_ref, unknown_new=unknown, unknown_lanes=unknown_lanes, unpaired=unpaired, first=first,
-                cells=[list(c) for c in sorted(cells)], receipts_cleared=len(proven), blocking=not report_only, codes=codes,
-                refused=not report_only and bool(codes))
+                        first.append(dict(lane=lane, track=name, reference=ref, tick=n["onset"], key=n["pitch"],
+                                          id=n["id"], trigger=n["pitch"] + (spec["shift"] if spec else 0),
+                                          was=data[i]["pitch"]))
+                elif mine == "unknown" and was == "ok":
+                    unk.add(j)
+        review -= hit | unk
+        for j in hit | unk | review:
+            cells.add((name, ev_final[j]["pitch"], ev_final[j]["velocity"]))
+        for bucket, found in ((per_lane, hit), (unknown_lanes, unk), (review_lanes, review)):
+            if found:
+                bucket[name] = len(found)
+    total, unknown, unresolved = (sum(d.values()) for d in (per_lane, unknown_lanes, review_lanes))
+    codes = [c for c, n in (("silent_new", total), ("needs_probe", unknown), ("needs_review", unresolved)) if n]
+    return dict(schema=KEYMAP_SCHEMA, keymap_sha256=sha, keymap_sources=keymap.get("sources", {}), rule=SILENT_RULE,
+                silent_new=total, lanes=per_lane, by_reference=by_ref, unknown_new=unknown,
+                unknown_lanes=unknown_lanes, unresolved_new=unresolved, unresolved_lanes=review_lanes,
+                pairing="event ids (midigenesis events pair, tolerance %d)" % tolerance
+                + (", O carried along the parent chain" if chain else ""), first=first,
+                cells=[list(c) for c in sorted(cells)], receipts_cleared=len(proven), blocking=not report_only,
+                codes=codes, refused=not report_only and bool(codes))
 
 
 def key_receipts(cells, title, receipts, studio, setup=None, runner=None):

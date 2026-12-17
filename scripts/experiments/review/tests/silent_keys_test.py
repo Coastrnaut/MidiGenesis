@@ -49,7 +49,10 @@ o = smf([(0, 60)], [(0, 62)])
 r = ev.silent_new(KEYMAP, smf([(0, 60)], [(0, 49)]), smf([(0, 60)], [(0, 50)]), o)
 assert r["silent_new"] == 1 and r["by_reference"] == {"parent": 0, "original": 1}
 assert ev.silent_new(KEYMAP, parent, parent)["silent_new"] == 0
-assert ev.silent_new(KEYMAP, smf([(0, 60)], [(0, 60)]), parent)["unpaired"][0]["reference"] == "parent"
+# A note with no clear counterpart (added, or an ambiguous chord) needs review; it is never counted as 0.
+added = ev.silent_new(KEYMAP, smf([(0, 60), (480, 60), (960, 28)], [(0, 60), (480, 50)]), parent)
+assert added["unresolved_new"] == 1 and added["unresolved_lanes"] == {"23 FX hits": 1} and "needs_review" in added["codes"]
+assert added["silent_new"] == 0
 # Decision 140: a count above 0 is a broken-output refusal; --silent-report-only is for diagnostics.
 report = {"chart": {"score": .9, "coverage": .65, "terms": {}, "known": {}}, "midi": {"score": .8, "coverage": .75,
           "terms": {}, "known": {}}}
@@ -59,6 +62,7 @@ e = ev.term_explanations(report, report, parent, child, keymap=KEYMAP)
 assert e["refusals"] == ["silent_new: broken output, 1 newly silent notes {'23 FX hits': 1}",
                          "needs_probe: 1 notes on keys the kit map has not probed {'09 Pad': 1}"]
 assert ev.silent_new(KEYMAP, child, parent)["codes"] == ["silent_new", "needs_probe"]
+assert ev.silent_new(KEYMAP, child, parent)["pairing"].startswith("event ids")
 # Unknown alone blocks under its own code; a lane the map does not list is unknown on a key the reference never plays.
 only = ev.silent_new({"schema": "mg.kit.keymap/1", "lanes": {"FX": {"keys": [60]}}}, smf([(0, 60)], [(0, 47)]),
                      smf([(0, 60)], [(0, 48)]))
@@ -101,4 +105,15 @@ assert asked[0]["cells"][0]["title"] == "T1"
 assert r["silent_new"] == 0 and r["unknown_new"] == 1 and r["codes"] == ["needs_probe"] and r["refused"]
 assert r["receipts"]["proven"] == 1 and r["receipts"]["refused"][0]["track"] == "09 Pad"
 assert ev.silent_with_receipts(KEYMAP, child, parent)["receipts"] == "none supplied"
+# Event ids and pairing (mirror of `midigenesis events pair`): an octave move, a +1-tick nudge, an ambiguous chord,
+# an added and a removed note.
+A = smf([(0, 60), (480, 62), (960, 64), (960, 67), (1440, 69)], [(0, 48)])
+B = smf([(0, 72), (481, 62), (960, 65), (960, 68), (1920, 71)], [(0, 48)])
+ea, eb = ev.note_events(A), ev.note_events(B)
+assert len({e["id"] for e in ea}) == len(ea) and ev.note_events(A) == ea                        # deterministic
+pairs, left_a, left_b = ev.pair_events(ea, eb)
+kinds = {(ea[i]["pitch"], eb[j]["pitch"]): k for j, (i, k) in pairs.items()}
+assert kinds == {(60, 72): "register", (62, 62): "onset", (48, 48): "exact"}, kinds
+assert sorted(ea[i]["pitch"] for i in left_a) == [64, 67, 69] and sorted(eb[j]["pitch"] for j in left_b) == [65, 68, 71]
+assert ev.pair_events(ea, eb, tolerance=0)[0].get(1) is None                                   # no nudge at tolerance 0
 print("silent_keys_test: OK")
