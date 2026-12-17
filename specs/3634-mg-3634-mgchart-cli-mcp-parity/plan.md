@@ -17,12 +17,12 @@ work folder, and an in-process program that runs the same requests through the t
 **Primary Dependencies**: mg_core (chart, MIDI, JSON, experiment controller), mg_mcp (tool registry); no Qt
 **Storage**: files only: the person's files on the CLI side; run workspaces (`experiment.json`/`result.json` or
 `plan.json`/`run.json`) and the MG-3632 revision store
-**Testing**: CTest `mcp.chart_cli_parity` (label: product), fixture `tests/fixtures/chart/funk-002.mgchart`
+**Testing**: CTest `mcp.chart_cli_parity` (runs in the gate's test-product step), fixture `tests/fixtures/chart/funk-002.mgchart`
 **Target Platform**: Windows x64 of record; Linux and macOS development platforms
 **Project Type**: native library + CLI + stdio MCP server
 **Performance Goals**: test under its 600 s timeout; each CLI step bounded at 120 s
 **Constraints**: offline; tools never accept a client path; chart text cap 262144 bytes; MIDI base64 cap 180000 bytes
-**Scale/Scope**: 19 map rows; 11 native tools compared or mapped; 5 review stdio tools checked by presence
+**Scale/Scope**: 19 map rows; 10 native tools mapped; 5 review stdio tools checked by presence
 
 ## Constitution Check
 
