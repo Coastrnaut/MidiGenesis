@@ -16,6 +16,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import review_queue as q
 import card
+import coverage as cov
 from review_queue import atomic,load,safe,require,digest,fingerprint,binding
 
 ID=re.compile("[a-zA-Z0-9_-]{1,48}")
@@ -366,7 +367,7 @@ def entry(c,base,inputs,remote):
     return key,write_once(inputs/(key+".json"),data)
 
 
-def readback(report,root):
+def readback(report,root,lead=None):
     folder=safe(root/report["comparison"])
     manifest=load(folder/"manifest.json",256<<20)
     require(digest(folder/"manifest.json")==report["manifest_sha256"],"primary changed")
@@ -375,7 +376,8 @@ def readback(report,root):
                 lead_track=manifest["lead_track"],terms=r.get("known_metrics"),
                 inspection=r.get("inspection",{}).get("failure"),
                 baseline=fingerprint(manifest["baseline"]),manifest=report["manifest_sha256"],
-                proof=report["comparison"],cached=report["reused"],bytes=report["peak_scratch_bytes"])
+                proof=report["comparison"],cached=report["reused"],bytes=report["peak_scratch_bytes"],
+                actual_changes=cov.actual(r,lead))
     if "scores" in r:
         s=r["scores"]
         detail.update(scores={k:s[k] for k in ("chart","midi","midi_sha256","hard_gate","chart_coverage","midi_coverage")},
@@ -437,7 +439,7 @@ def compare(edit,root,ref,build,seconds):
     # Keep the cache identity independent of worker number and wall budget.
     start=time.monotonic()
     report=q.prepare(job,root,root/"work",build,None,experiment=True,cap=seconds)
-    row,baseline,limit=readback(report,root/"work")
+    row,baseline,limit=readback(report,root/"work",ref["lead"])
     row["seconds"]=round(time.monotonic()-start,5)
     return row,baseline,limit
 
@@ -595,6 +597,25 @@ def conditional_limit(plan,ref):
     return result.get("fixed_timing")
 
 
+def coverage_records(rows,asked):
+    """MG-3647: one coverage record per request that ran or was refused; aliases are recorded under their source."""
+    records=[]
+    for name,row in rows.items():
+        state,why=row["state"],row.get("reason")
+        if row.get("alias"):
+            continue
+        if state=="completed" and "scores" in row:
+            records.append(cov.record(name,asked.get(name,{}),row.get("actual_changes"),True,bool(row.get("eligible"))))
+            continue
+        outcome={"pending":"pending","failed":"failed","skipped":"no-op"}.get(state,"refused")
+        why=why or row.get("status") or state
+        if outcome=="refused" and "section notes" in why:
+            outcome="empty-scope"
+        records.append(cov.record(name,asked.get(name,{}),outcome=outcome,
+                                  reason=("skipped: " if state=="skipped" else "")+why))
+    return records
+
+
 def action_result(root,action):
     require(load(root/"experiment.json")["run_id"],"unknown workspace")
     if action=="cancel":
@@ -625,6 +646,15 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         stop_at=deadline-reserve
         cpu_start,cpu_scope=cpu_seconds()
         ref,inputs=normalized(plan,base,root,remote)
+        asked={}
+        for c in ordered:
+            try:
+                asked[c["id"]]=(cov.requested_replace(c["replace"]["path"]) if "replace" in c else
+                                cov.requested(c.get("bundle",[]),ref["lane"],c.get("section",ref["section"])))
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                asked[c["id"]]={}
+        touched={k[1] for a in asked.values() for k in a if type(k[1]) is int and k[1]>0}|{ref["section"]}
+        expected=cov.expected(HERE,ref["source"]["path"],ref["dialect"],touched)
         original=original_scores(plan.get("original"),ref,base,root,remote)
         run_plan=root/"intent.json"
         if not run_plan.exists():
@@ -687,6 +717,10 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                           peak_scratch_estimate=sum(sizes[:workers]),
                           elapsed=round(time.monotonic()-start,4),
                           pending=[i for i,r in rows.items() if r["state"]=="pending"])
+            receipt=cov.receipt(coverage_records(rows,asked),expected,ref["lead"],ref["source"]["sha256"])
+            atomic(root/"coverage.json",receipt)
+            report["coverage"]=dict(summary=receipt["summary"],file="coverage.json",sha256=receipt["sha256"],
+                                    status=receipt["status"],lead_tested=receipt["lead_tested"])
             if reason!="running" and reason!="round complete":
                 report["time_to_stop_seconds"]=report["elapsed"]
             atomic(root/"result.json",report)
@@ -926,6 +960,8 @@ def main():
                                 sha256=digest(k))
         result=run(plan,path.parent,root,args.workers,args.seconds)
     print(json.dumps(result,allow_nan=False))
+    if "coverage" in result:
+        print(result["coverage"]["summary"],file=sys.stderr)
     return 0 if result["stop"] in ("authorized choices exhausted","conditional ceiling") or args.status or args.cancel else 3
 
 

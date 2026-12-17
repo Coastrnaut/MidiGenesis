@@ -13,8 +13,14 @@ import chart_review as cr
 import review_evidence as ev
 
 import catalog_review as registry
+import coverage as cov
 
 DYNAMICS = ("ex_accent_shaping", "ex_phrase_crescendo")
+
+
+def skip_outcome(reason):
+    """MG-3647: why a Morph strategy was not a test (the 'no ...' reasons mean it had nothing to change)."""
+    return "unsupported" if reason=="disabled or incompatible" else "no-op" if reason.startswith("no ") else "refused"
 COUNT = 50
 
 
@@ -149,6 +155,13 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         if policy is not None:
             cr.require(set(policy)-{"scope"} and set(policy)<=(set(registry_data["policy_editors"])|{"scope"}),"unknown or empty edit policy")
         enabled = {s["id"] for s in catalogue if s["enabled"] and s["accepts_shape_notes"]}
+        def covered(result, records):
+            """MG-3647: intended-versus-actual coverage of this run (evidence only)."""
+            receipt=cov.receipt(records,cov.expected(folder,src,dialect,[section]),lead,sha256.lower())
+            return dict(result,coverage=dict(summary=receipt["summary"],receipt=receipt))
+        def untested():
+            return [cov.record("strategy-"+name,{(lane,section,cov.field_of(f)):len(selected) for f in controls.get(name,["other"])},
+                               outcome=skip_outcome(why),reason=why) for name,why in sorted(audit["skipped"].items())]
         part = runner.extract(base,lane,section)
         notes = part["request"]["notes"]
         selected = set(range(1,len(notes)+1)) if indices is None else set(indices)
@@ -189,8 +202,10 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 None if strategy=="all" else {"ids":[strategy]})
             audit["observations"]={k:observation[k] for k in ("counts","distinct_reviews","reason_counts")}
             if strategy!="all":
-                return dict(catalogue=audit,inspection=observation,requested=COUNT,proposed=0,scored=0,eligible=0,
-                            distinct=0,complete=False,recommendation=None,decision="observation only: no verified performance adapter")
+                return covered(dict(catalogue=audit,inspection=observation,requested=COUNT,proposed=0,scored=0,eligible=0,
+                            distinct=0,complete=False,recommendation=None,decision="observation only: no verified performance adapter"),
+                    [cov.record("strategy-"+strategy,{(lane,section,"other"):len(selected)},outcome="unsupported",
+                                reason="observation only: no verified performance adapter")])
         profiles={}
         audit["alignment"]={}
         policy_indices={}
@@ -281,6 +296,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     reason="no exact half-beat grid matches"
                 audit["skipped"][name]=reason
         edits,knobs,trace=settings(notes,profiles,start+seconds,pins,max_strength)
+        asked=[cov.requested(e["morph"]["changes"],lane,section) for e in edits]
         if policy is not None:
             for edit,knob in zip(edits,knobs):
                 op=edit["morph"]
@@ -294,8 +310,8 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             if control["status"]=="skipped":
                 control["reason"]=audit["skipped"].get(control["strategy"],"unavailable")
         if not edits:
-            return dict(requested=COUNT,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
-                        catalogue=audit,pinned=trace,primary_complete=True,attribution_complete=True,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None)
+            return covered(dict(requested=COUNT,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
+                        catalogue=audit,pinned=trace,primary_complete=True,attribution_complete=True,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None),untested())
         path = work/"settings.json"
         path.write_text(json.dumps(edits,separators=(",",":")),encoding="utf-8")
         args = SimpleNamespace(source=src,sha256=sha256,edits=path,bin_dir=folder,plan=plan,
@@ -350,7 +366,12 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 decision["pitch_changes"]=sum("pitch" in e["changed_fields"] for c in evidence for e in c["events"])
         completion=("complete" if complete else "timeout" if report["timed_out"] else
                     "finite_settings" if len(edits)<COUNT else "insufficient_distinct_exports")
-        return dict(catalogue=audit,pinned=trace,completion_reason=completion,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
+        records=[cov.record("setting-%d"%r["index"],asked[r["index"]-1],cov.actual(r,lead),"scores" in r,
+                            r.get("status")=="eligible",reason=None if "scores" in r else r.get("reason") or r.get("status"))
+                 for r in rows]
+        records+=[cov.record("setting-%d"%i,asked[i-1],outcome="pending",reason="not evaluated before the deadline")
+                  for i in range(1,len(edits)+1) if i not in {r["index"] for r in rows}]
+        return covered(dict(catalogue=audit,pinned=trace,completion_reason=completion,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
                     distinct=distinct,complete=complete,distinct_eligible_midi=report["distinct_eligible_midi"],
                     distinct_shortlist=report["distinct_shortlist"],raw_dual_gains=report["raw_dual_gains"],
                     dual_gains_with_motion_flags=report["dual_gains_with_motion_flags"],
@@ -363,7 +384,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     unique_score_pairs=report["unique_score_pairs"], contrasting_ties=report["contrasting_ties"],
                     history_record=report.get("history_record"),replay=report.get("replay"),
                     elapsed_seconds=round(time.monotonic()-start,4),timed_out=report["timed_out"],
-                    warning=report["warning"],near_ties=report["near_ties"])
+                    warning=report["warning"],near_ties=report["near_ties"]),records+untested())
 
 
 def main():
@@ -395,8 +416,10 @@ def main():
     parser.add_argument("--reference-midi",type=Path)
     parser.add_argument("--midi-sha256")
     parser.add_argument("--require-above",type=float)
+    parser.add_argument("--coverage-out",type=Path,help="also write the MG-3647 coverage receipt to this file")
+    args=parser.parse_args()
+    coverage_out=vars(args).pop("coverage_out")
     try:
-        args=parser.parse_args()
         destination=vars(args).pop("deliver")
         cr.require(destination is None or args.edits,"--deliver requires --edits")
         compact=vars(args).pop("compact")
@@ -423,6 +446,15 @@ def main():
                 result=dict(summary=status,inspection=review_summary.compact(report))
             else:
                 result=dict(summary=status,comparison=report)
+            asked=[cov.requested(e["morph"]["changes"] if "morph" in e else e.get("bundle",[]),args.lane,args.section)
+                   if isinstance(e,dict) else {} for e in supplied]
+            records=[cov.record("edit-%d"%r["index"],asked[r["index"]-1] if r["index"]<=len(asked) else {},
+                                cov.actual(r,args.lead),"scores" in r,r.get("status")=="eligible",
+                                reason=None if "scores" in r else r.get("reason") or r.get("status"))
+                     for r in report.get("results",[]) if isinstance(r.get("index"),int)]
+            receipt=cov.receipt(records,cov.expected(args.bin_dir,args.source,args.dialect,[args.section]),
+                                args.lead,args.sha256.lower())
+            result["coverage"]=dict(summary=receipt["summary"],receipt=receipt)
         else:
             cr.require(args.reference_midi is None and args.midi_sha256 is None and args.require_above is None,
                        "use --edits to compare reference pairs")
@@ -430,12 +462,26 @@ def main():
             del args.diagnostics,args.diagnostic_rows
             del args.edits,args.reference_midi,args.midi_sha256,args.require_above
             result=morph(**vars(args))
+        if coverage_out and "coverage" in result:
+            cov.write(coverage_out,result["coverage"]["receipt"])
         print(json.dumps(result,allow_nan=False,separators=(",",":")))
+        if "coverage" in result:
+            print(result["coverage"]["summary"],file=sys.stderr)
     except cr.BudgetExpired:
         print(json.dumps({"timed_out":True,"completion_reason":"timeout","complete":False,"recommendation":None}))
         return 3
     except (ValueError,RuntimeError,KeyError,IndexError,OSError,TypeError,AttributeError) as exc:
-        print(json.dumps({"error":str(exc),"recommendation":None}),file=sys.stderr)
+        failure={"error":str(exc),"recommendation":None}
+        if "section notes" in str(exc) and not getattr(args,"edits",None):
+            # MG-3647: an empty edit scope is listed as such, never as a test.
+            receipt=cov.receipt([cov.record("scope",{(args.lane,args.section,"other"):0},outcome="empty-scope",reason=str(exc))],
+                                cov.expected(args.bin_dir or Path(__file__).resolve().parent,args.source,args.dialect,
+                                             [args.section]),args.lead,args.sha256.lower())
+            failure["coverage"]=dict(summary=receipt["summary"],receipt=receipt)
+            print(receipt["summary"],file=sys.stderr)
+            if coverage_out:
+                cov.write(coverage_out,receipt)
+        print(json.dumps(failure),file=sys.stderr)
         return 2
     return 0
 
