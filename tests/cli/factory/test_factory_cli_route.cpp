@@ -1,0 +1,130 @@
+// MG-3656 cli.factory_cli_route: `midigenesis_ws factory` over the Claude Code CLI route with the fake claude (given by
+// absolute path; every record is a mock; no model, no connection), and `midigenesis factory` refusing the cli route.
+// Cases: plan sends nothing; consent required; no reading and a stale reading pause before any start; one fresh
+// reading allows one send (the reading is not valid after a send); a usage-limit reply stops the run; a two-turn reply
+// is flagged and joined; the Qt-free program names the host of the cli route (exit 7).
+#include "mg_test_main.h"
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
+#include <QTemporaryDir>
+#include <QThread>
+#include <cstdio>
+#include <string>
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+struct Out {
+    int code = -1;
+    QString out, err;
+};
+
+Out run(const QString& exe, const QStringList& args, const QString& fixture = {}) {
+    QProcess p;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    if (!fixture.isEmpty()) env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/") + fixture);
+    p.setProcessEnvironment(env);
+    p.start(exe, args);
+    if (!p.waitForFinished(120000)) {
+        p.kill();
+        p.waitForFinished(5000);
+    }
+    Out o;
+    o.code = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -2;
+    o.out = QString::fromUtf8(p.readAllStandardOutput());
+    o.err = QString::fromUtf8(p.readAllStandardError());
+    return o;
+}
+
+void write(const QString& path, const QByteArray& bytes) {
+    QFile f(path);
+    f.open(QIODevice::WriteOnly);
+    f.write(bytes);
+}
+QByteArray read(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+QJsonObject record(const QString& run, int cell, int attempt) {
+    return QJsonDocument::fromJson(read(QStringLiteral("%1/cells/%2/attempt-%3/record.json")
+                                            .arg(run, QString::number(cell).rightJustified(3, '0'), QString::number(attempt))))
+        .object();
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
+    QCoreApplication app(argc, argv);
+    QTemporaryDir tmp;
+    const QString ws = QStringLiteral(MG_WS_EXE), cli = QStringLiteral(MG_CLI_EXE), fake = QStringLiteral(MG_FAKE_CLAUDE);
+    const QString d = tmp.path();
+    write(d + "/arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
+                           R"("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})");
+    write(d + "/pool.json", R"({"schema":"mg.factory.pool/1","cells":[)"
+                            R"({"number":1,"title":"One","brief":"a short funk song","seed":1},)"
+                            R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},)"
+                            R"({"number":3,"title":"Three","brief":"a third funk song","seed":3}]})");
+    const QString run1 = d + "/run1";
+    const QStringList base = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", run1,
+                              "--jobs", "2", "--fake-claude", fake};
+
+    // the Qt-free program names the host of the cli route
+    Out q = run(cli, {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", d + "/qtfree"});
+    check(q.code == 7 && q.err.contains("factory.route_unavailable") && q.err.contains("midigenesis_ws"), "midigenesis: cli route exit 7");
+
+    Out plan = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", run1});
+    check(plan.code == 0 && plan.out.contains("nothing was sent") && !QDir(run1 + "/cells/001/attempt-1").exists(), "plan sends nothing");
+    const QByteArray sha = QCryptographicHash::hash(read(run1 + "/cells/001/request.txt"), QCryptographicHash::Sha256).toHex();
+
+    Out noConsent = run(ws, base, "success.jsonl");
+    check(noConsent.code == 2 && noConsent.err.contains("consent.required"), "no consent: refused");
+    check(run(ws, {"factory", "consent", "--run", run1, "--outbound-sha256", QString::fromLatin1(sha)}).code == 0, "consent recorded");
+
+    Out unknown = run(ws, base, "success.jsonl");
+    check(unknown.code == 4 && unknown.out.contains("factory.usage_unknown") && !QDir(run1 + "/cells/001/attempt-1").exists(),
+          "no reading: paused before any start");
+
+    check(run(ws, {"factory", "usage", "--run", run1, "--five-hour", "10", "--weekly", "20"}).code == 0, "reading recorded");
+    Out one = run(ws, base, "success.jsonl");
+    const QJsonObject r1 = record(run1, 1, 1);
+    check(one.code == 4 && one.out.contains("factory.usage_stale"), "one reading, one send, then paused stale");
+    check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route").toString() == "cli",
+          "cell 1 replied through the cli route, recorded as a mock");
+    check(!QDir(run1 + "/cells/002/attempt-1").exists(), "cell 2 not started on the stale reading");
+    check(QFile::exists(run1 + "/cells/001/attempt-1/stream.jsonl"), "the stream is kept in the attempt folder");
+
+    QThread::msleep(1100);  // a reading must be newer than the last send's start (whole seconds)
+    check(run(ws, {"factory", "usage", "--run", run1, "--five-hour", "10", "--weekly", "20"}).code == 0, "second reading");
+    Out limit = run(ws, base, "usage_limit.jsonl");
+    check(limit.code == 5 && limit.out.contains("factory.spend_refusal"), "usage-limit reply stops the run");
+    check(record(run1, 2, 1).value("state").toString() == "refused" && !QDir(run1 + "/cells/003/attempt-1").exists(),
+          "cell 2 refused, cell 3 never started");
+
+    // a two-turn reply is flagged and joined
+    const QString run2 = d + "/run2";
+    write(d + "/pool1.json", R"({"schema":"mg.factory.pool/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
+    QStringList two = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2, "--fake-claude", fake};
+    (void)run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2});
+    (void)run(ws, {"factory", "consent", "--run", run2, "--outbound-sha256", QString::fromLatin1(sha)});
+    (void)run(ws, {"factory", "usage", "--run", run2, "--five-hour", "10", "--weekly", "20"});
+    Out joined = run(ws, two, "factory_two_turns.jsonl");
+    const QJsonObject r2 = record(run2, 1, 1);
+    check(joined.code == 0 && r2.value("turns").toInt() == 2 && r2.value("joined").toObject().value("resolved").toBool(),
+          "two-turn reply flagged and joined");
+    check(read(run2 + "/cells/001/attempt-1/joined.txt") == "SONG \"Two\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
+
+    if (failures == 0) std::printf("factory_cli_route: OK\n");
+    else std::printf("last stderr: %s\n", limit.err.toStdString().c_str());
+    return failures == 0 ? 0 : 1;
+}
