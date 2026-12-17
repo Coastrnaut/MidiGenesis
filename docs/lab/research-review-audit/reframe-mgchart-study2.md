@@ -1292,3 +1292,9 @@ Retries: 13 re-calls over 9 industrial songs. Joins: 25 two-turn deliveries, of 
 - The protected-MIDI mismatch comes from an incomplete `TAKE order` on witness charts. A routine fix ships in P9.
 
 Research's handling: R7's preregistered results stand on the frozen scorer 57375d3d and are not replaced. A rerun on P7 or later, and C5 once MG-3673 exists, would be a separate, dated amendment to the prereg, written before any scoring and reported as a sensitivity analysis. It must never be merged into the primary verdicts.
+
+**Owner decisions 203-205 (round 8 card, via the PM, 2026-12-17).**
+- **203:** the first gated E1 build is one gate after factory drop 2 (about Mon Dec 21 or later). The paper freeze (decision 180) and parity wait for it.
+- **204:** R2's size and cap are decided after the factory is research-ready and research's preregistration exists. Research drafts the R2 prereg with both designs: (i) per-dialect Holm at 175 per cell, and (ii) the standardized fallback at 74 per cell.
+- **205:** decision 170 is settled. CHART v1 counts toward attainment, and v2 is a diagnostic with no threshold.
+- N2 (legacy format guides as hashed product data) is with the owner.
