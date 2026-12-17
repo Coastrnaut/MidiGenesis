@@ -116,7 +116,9 @@ chart check over stdio (a modern client and a legacy client), and requires one i
 
 ### Functional Requirements
 
-- **FR-001**: The harness is deterministic for a given seed and count: the same mutations in the same order.
+- **FR-001**: The harness is deterministic for a given seed and count: the same mutations in the same order, the same
+  fault positions and the same verdicts. Only the moment at which an export is killed depends on timing; the
+  requirement there (previous bytes or the complete export) must hold at any moment.
 - **FR-002**: Mutations are non-musical byte and line operations: truncation, line truncation, bit flips, line delete,
   duplicate and swap, CRLF, NUL, token insertion, missing final newline, empty file, long line and bad UTF-8.
 - **FR-003**: Each case runs through the native check, the command-line check, and the MCP check over stdio as a modern
@@ -131,10 +133,14 @@ chart check over stdio (a modern client and a legacy client), and requires one i
 - **FR-007**: The queue store keeps a title's pointer on every injected write fault, access failure and cancellation,
   refuses truncated pointers, refuses stale or moved-parent writers, and never advances a failed title in a partial
   queue even when the caller exits zero.
-- **FR-008**: Damaged stored measurements are never trusted and are repaired in place; manifest drift is refused and
+- **FR-008**: Damaged stored measurements are never trusted and are repaired in place by writing a new file beside the
+  entry and replacing it in one step, so no reader sees a half-written entry; manifest drift is refused and
   quarantined once with the evidence kept; missing native context and unverified references refuse the ceiling.
 - **FR-009**: Old plan schemas and unsupported or missing protocol revisions are refused with a precise reason.
 - **FR-010**: The harness passes only when every check holds and there is no new mismatch.
+- **FR-011**: Failure records and every store the harness writes contain only bytes derived from the committed
+  fixtures and synthetic values; records are written under the test's build output, never into the repository, unless
+  an engineer commits one deliberately as a known failure.
 
 ### Key Entities
 

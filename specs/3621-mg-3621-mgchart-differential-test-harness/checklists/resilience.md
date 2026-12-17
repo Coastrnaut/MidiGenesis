@@ -10,34 +10,34 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all five acceptance cases of the ledger (006 memory, 058 native context, 147 manifest, partial queue, two writers) each mapped to a scenario? [Completeness, Spec §US3, §US4]
-- [ ] CHK002 Are all legs of the differential comparison named, including both client generations? [Completeness, Spec §FR-003]
-- [ ] CHK003 Are the fields of a failure record listed? [Completeness, Spec §FR-004, §Key Entities]
-- [ ] CHK004 Are the export failure modes (refusal, read-only, folder, missing parent, kill) enumerated? [Completeness, Spec §US2]
+- [x] CHK001 Are all five acceptance cases of the ledger (006 memory, 058 native context, 147 manifest, partial queue, two writers) each mapped to a scenario? [Completeness, Spec §US3, §US4]
+- [x] CHK002 Are all legs of the differential comparison named, including both client generations? [Completeness, Spec §FR-003]
+- [x] CHK003 Are the fields of a failure record listed? [Completeness, Spec §FR-004, §Key Entities]
+- [x] CHK004 Are the export failure modes (refusal, read-only, folder, missing parent, kill) enumerated? [Completeness, Spec §US2]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "agree" defined so that two identical error answers cannot count as agreement? [Clarity, Spec §FR-003]
-- [ ] CHK006 Is the determinism promise scoped (which parts are seeded and which depend on timing)? [Clarity, Spec §FR-001, Gap]
-- [ ] CHK007 Is "repaired in place" defined so a reader can never see a half-written entry? [Clarity, Spec §FR-008, Gap]
-- [ ] CHK008 Is "pin" defined? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is "agree" defined so that two identical error answers cannot count as agreement? [Clarity, Spec §FR-003]
+- [x] CHK006 Is the determinism promise scoped (which parts are seeded and which depend on timing)? [Clarity, Spec §FR-001, Gap]
+- [x] CHK007 Is "repaired in place" defined so a reader can never see a half-written entry? [Clarity, Spec §FR-008, Gap]
+- [x] CHK008 Is "pin" defined? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Are the counts in the success criteria (50 cases, 21 faults, 3 cancellations, 4 memory forms) consistent with the scenarios? [Consistency, Spec §SC-001..SC-003]
-- [ ] CHK010 Is the replay behaviour consistent between FR-005, the clarification and SC-004? [Consistency]
+- [x] CHK009 Are the counts in the success criteria (50 cases, 21 faults, 3 cancellations, 4 memory forms) consistent with the scenarios? [Consistency, Spec §SC-001..SC-003]
+- [x] CHK010 Is the replay behaviour consistent between FR-005, the clarification and SC-004? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Is the pass condition of the whole harness stated? [Measurability, Spec §FR-010]
-- [ ] CHK012 Is a time bound stated? [Measurability, Spec §SC-005]
+- [x] CHK011 Is the pass condition of the whole harness stated? [Measurability, Spec §FR-010]
+- [x] CHK012 Is a time bound stated? [Measurability, Spec §SC-005]
 
 ## Scenario, Edge Case and Privacy Coverage
 
-- [ ] CHK013 Are inputs the stdio legs cannot carry addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the rule that saved failure records may hold only committed-fixture-derived bytes stated as a requirement? [Privacy, Gap]
-- [ ] CHK015 Is platform scope (where the harness runs) documented? [Assumption, Spec §Assumptions]
-- [ ] CHK016 Is the exit-zero case (a caller that swallows the error) covered? [Exception Flow, Spec §US3-5]
+- [x] CHK013 Are inputs the stdio legs cannot carry addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Is the rule that saved failure records may hold only committed-fixture-derived bytes stated as a requirement? [Privacy, Gap]
+- [x] CHK015 Is platform scope (where the harness runs) documented? [Assumption, Spec §Assumptions]
+- [x] CHK016 Is the exit-zero case (a caller that swallows the error) covered? [Exception Flow, Spec §US3-5]
 
 ## Notes
 
