@@ -4742,3 +4742,111 @@ No existing run is confirmatory: none had a pre-registered primary outcome that 
 | R5 MIDI-equals-rescaled-CHART | descriptive (an identity) | 267 of 267 rows; a property of the scorer, not a finding about music |
 | RQ6 blind pairs (case B) | descriptive case study, analysis pre-specified | 16 pairs, one listener, analysis frozen before answers (s39); too small for inference |
 | R2 sheet and judge comparison (designed, not run) | candidate confirmatory | only if registered with a primary outcome and sample size before it runs |
+
+## Codex round 1 answers
+
+Codex | 2026-12-16 20:14 EST | Method transfer, questions 1-5 of 564e8054d. Later additions d1d674adc, 17c3168a0 and 7702c112a are parked for their own rounds, including 9a/b per the owner's one-round instruction.
+
+**My conclusion.** Standardize the comparison and proof procedure. There is no validated preset sequence for a typical title. Seven selected historical V2s reached the numerical mark, with seven different final comparisons. These were the top seven V2s by CHART, not a representative sample. Historical "eligible" and "above 90" below are contemporary recorded outcomes, not current strict credit under 128-141.
+
+Paths: V = C:/Users/rpanc/.codex/visualizations/2026/12/15/01a27b87-09df-7ab1-a5d8-dc8859032fb8, O = V/Funk V3 one hour, T = V/Funk V3.1, F = V/Funk directed edits, H = F/Five hour pass, Q = H/Verification records, P = V/Funk V3 plan, J = C:/GIT/MidiGenesis-tmp. O here denotes a folder. The comparison root is each original credited V2.
+
+### 1. Return per change
+
+**A and B independently agreed on the best matched comparison.** T/Five comparisons.csv (SHA256 8a6b086926c908c6c8cb435637970148d10b9769b5e8cff8cba83cb7e8b6ad05) has five labeled comparisons per title against that title's same earlier V3. Median signed gain per 100 changed note slots including ties/losses, then median total gain and number positive:
+
+| Rank | Comparison | Points/100 | Median gain | Positive |
+|---|---|---:|---:|---:|
+|1|Individual pitches|+.23125|+.12807|6/7|
+|2|Local harmony and releases|+.11122|+.01409|7/7|
+|3|Combined|+.05324|+.66382|7/7|
+|4|Dynamics and expression|+.02940|+.18171|7/7|
+|5|Register spacing|0|0|3/7|
+
+A notes that pooling slots changes register to +.03961. 002 registerColor gained .12821 on four slots while 001 hingedChords lost .19851 on 21. Large cumulative role contributions and weak isolated register efficiency can coexist. Harmony and release were coupled. For scale only, the individual Breath duration edge was +.02321 per 100, CarryX onset edge +.01391 and the incremental 001 timing comparison +.01849. No basis to put those single cases in the same ranking as seven-title medians. Morph and Morph50 execute comparisons, so classify their underlying changes rather than crediting the runner.
+
+**Engineering cross-check, late comparisons only.** I joined Q/Options.csv to H/<song>/<batch>-results.json (the three direct Wide batches use -complete.json) by song, batch and one-based option, matching all 684 scored MIDI SHA256s. I excluded 70 refusals and one scored coverage loss (pianoC2 #4). Each rate is the median of 100 x CHART point delta / reported changes over comparable requests, including ties and losses. Review23 chart_review.py:407 sums the larger of added and removed counts per change group. This is a proxy for event edits. It does not measure perceived distance, authorship time or the impact of losing a hook.
+
+| Fields, ordered by median | Submitted | Comparable | Dual gains | Historical eligible >90 | Points per 100 changes |
+|---|---:|---:|---:|---:|---:|
+| Pitch only |344|277|185|0|+.43431|
+| Pitch + velocity |35|31|31|7|+.18178|
+| Pitch + start |24|24|24|6|+.16050|
+| Velocity only |20|20|19|0|+.06757|
+| Start only |331|331|272|4|+.00896|
+
+This is 683 comparisons on just 001, 002 and 031, many sharing the same parent. 319 of 331 start-only submissions were on 002. Ranking changes with denominator. On pitch-only rows, backing-only median +.73177 per 100 (102 comparable), mixed lead/backing +.61522 (17), lead alone 0 (158). Among just the 78 winning lead-only cases that median becomes +1.41132. Selecting successes first hides the risk. There is no clean independent label for register versus chord voicing in those pitch fields, and no duration-only row in this table. Never claim an eight-way measured efficiency ranking.
+
+### 2. Smallest supported progression
+
+**Observed, not predicted.** I recomputed the seven paired gains at each saved selection. Levels are across-title medians. The gain column is the median of within-title differences, so the two columns need not subtract and the median gains do not add.
+
+| Selected snapshot | Median CHART | Paired gain | Range of gains |
+|---|---:|---:|---:|
+| O/n/baseline.json |81.316| | |
+| O/n/selected.json, first hour |86.625|+4.477|3.740 to 8.071|
+| O/chosen/n/selected.json, extended |87.063|+.276|.133 to 1.471|
+| T/n/selected.json |87.972|+.664|.290 to 1.379|
+| F/Final comparison/n/selected.json |88.516|+.537|.303 to .871|
+| Historical V3 selection |90.013|+1.512|0 to 3.273|
+
+Final records are F/Recheck 90/n/selected.json for 060/061/146 and F/Checkpoint03 remaining four/n/selected.json for the other four. Compare successive snapshots, not presumed immediate edges. The late interval includes multiple batches. B groups V2 through extended pilot (+5.390 median). A groups T through final (+2.056 median). Both are consistent with the finer split. B's all-200 V2 median 80.105 reproduced from the ranking file. One of seven was over at Final comparison. Four were over before H started. Only three crossed in H.
+
+**Minimum review I recommend.** Bind the root and any step, inventory blockers, compare the supplied full linked option with its controls, check eligibility and sound evidence, then independently verify the same final bytes against both references. No fixed number of steps or promised gain. The observed stall was around 87 after the extended pilot and 88.5 after later directed work. For example, 002's seven late selected increments from 87.273302 were ClavM1 +.52686, LinkN2 +.55244, StackO3 +1.19102 (pitch fields), PowerR +.28142 (pitch/velocity), SupportT +.00466 and PulseV2 +.11849 (pitch/timing), CarryX +.06525 (timing). Q/Selections.csv proves the sequence, not that every link was necessary.
+
+**Evidence for the scale of change.** Earlier STEER ad2d7a576 and 11a9126ad preserve the individual chains. Weighted contributions across the full paths included 001 step +3.240 and motif +3.871, 146 step +4.812, 031 and 060 role +3.613 and +3.797. These are score accounting, not matched recipe effects. Final controlled examples show why a small edge can matter only on a strong parent:
+
+- 001 AnswerH1 #1, EP alone 88.690925 to 89.971859. #4, same EP with bass timing, 90.028253. The difference is .056394. 002 CarryX #2 needed 469 starts for +.065252.
+- 031 arriveG2 #1 combined pitch and velocity across 389 events for +.771601. 061 set 4 improved +.411625 over ClavTouch with 500 events, but the root lost leap_recovery earlier.
+- 060 HornAnswers to Breath, 11 bass releases, +.002553. The earlier bundled #1 from NextBuildup included pitches too. 073's wind pass was at 89.995914 before IntroComp at 90.000965. 146 Brush to Snap was 48 velocity changes for +.121139. A last edge is not the route from V2.
+
+### 3. What should have been checked first
+
+A emphasizes that credited compilation, meter, tempo, attack counts and mix levels were already checked. Per-second activity did not prove each event sounded. B puts byte lineage first and quantifies the later floor checks. I independently decoded the seven historical MIDI pairs. With one tick of slack, 4,776 V3 attacks were shorter than allowed without evidence and 2,047 fell below the V2 lane velocity minimum. The union is 6,076 of 24,052, not 6,823. Union counts by 001/002/031/060/061/073/146 are 266/1084/1156/1287/494/1332/457. This is a retrospective evidence inventory, not 6,076 silent notes or a count of distinct renders. The newer key overlay cleared the seven at key level only. A's calibration backfill was 351 observations on 111 source titles, 339 measurable loudness results. No estimate that all that cost was avoidable.
+
+1. Immutable credited root, immediate parent, exact selected source and MIDI hashes, original slot IDs and authorized occurrences. Separate comments/line endings from provenance. 001 #4 matched installed MIDI but had a different source. Test the full linked case before treating omissions as evidence. Keep score aliases separate from selection roles.
+2. Actual exported events, sounding trigger after compensation and length, CC/keyswitch state, below-floor receipt inventory, overlap, mutes and protected event order. Retain unknown separately. J/f19/silent-140.md found ten of the then fourteen with new silent keys. J/f19/lenmin.md later found all fourteen in its snapshot still needed work even with one-tick slack. These snapshots overlap and steps changed. Never sum them as 24 failures. Report missing proof, not a measured failure of every note.
+3. Same reader, named lead, track, weights, denominators and exact known-term sets on both sides including analyze --all. 061 lost leap recovery at tramEncore, 060 had a cadence boundary gap, 147 lost a term at flat headline coverage. Guard before expensive follow-ups and reprove from disk before credit. Report phrase identity, doubled parts and stop clearance despite 136. A weighted step gain is not a judgment of sound.
+4. Cost of discovering dependencies late: H had 58 protected stream refusals, 12 overlaps and one scored exclusion. 148/32,191 omission checks were unmeasurable (131 overlaps and 17 protected order, four on the selected path). No contribution estimate is justified for these cases. These counts measure work and uncertainty, not recoverable time.
+
+### 4. Selection and stopping
+
+O/V2 ranking.csv marks exactly ranks 1-7 as the pilot, in order 031, 060, 073, 002, 001, 146, 061. O/V3 pilot report.md used a timed hour, an extension to 80 minutes and a later pass. Its provisional target was 85 CHART / 80 MIDI. The later H window opened at 05:55:50 EST, with only 001/002/031 still below the numerical threshold. Last first crossing 06:50:24, 54m34 elapsed. That is not the time from V2 or to full proof. The original stopping policy evolved. Do not claim a prospective stopping rule or infer throughput from the selected winners.
+
+A and B confirm two calibration titles per queue across seven participants (P/Seven worker queue.csv). B had 006/058/063/092/103/147/176/189. The 14 covered different leads and blockers. No strict crossing on that historical comparison cohort. A emphasizes decision value per minute and widening after a new qualifying ID. B emphasizes avoiding the confusion between planning buffer and eligibility. Both retain 7B/9A. Prioritize a distinct qualifying ID with strong evidence, separate missing-proof cases from fresh comparisons, finish mandatory linked cases, allow one distinct evidenced follow-up on a promising stall, then rotate. Record the blocker and a specific recheck trigger. A renamed case does not reset the allowance. A timeout stays pending. A conditional bound closes only that route.
+
+### 5. Three expensive things to avoid
+
+These are evidenced opportunity costs, not a universal cost ranking. Reported elapsed seconds per call can overlap. Some calls include replay. Do not total these as CPU, wall time or money.
+
+A's explicit cost ranking is 031 bandF1/2/3 (4,989.312 full-review seconds, 5,528 omissions, 13 gains but only three score pairs, best 89.957696), Review10 including retries (2,237.586 seconds), then 031 dynamicsB1/B2/B3/BWide (1,358.062 full-review seconds, 2,579 omissions, four score pairs, best 89.414423). B instead groups by programme: Review10, repeated calibration (P/Calibration/Comparison counts.csv, 106 batches, 498 requests, 1,054.468 seconds, zero new strict IDs), and exhaustive early attribution. The 031 subsets overlap the larger review totals. My three operational lessons follow.
+
+1. **Exhaustive explanation before the primary decision.** Q/Batches.csv reports 19,960.793 summed seconds on 44 full-review entries, versus 4,532.699 on 64 Morph entries with different scope. This is not a measured speedup. Proof matters, but 1,915 group and 30,276 individual checks were disproportionate to nine selected steps. Run required controls, defer optional detail until the result needs explanation and reuse verified work.
+2. **Broad profile sweeps as a crossing strategy.** F/Review10 full editor test/Experiments.csv, 175 final scopes, 2,172.384 summed seconds, 7,259 scores, 26 recommendations, zero crossings. Forty earlier rows are separate. Valuable for coverage, poor evidence for repeating the sweep to close a large gap.
+3. **Repeating a field after the relevant statistic has stopped moving.** F/Performance checks/V3/Velocity comparisons.csv, 11 batches, 139.812 summed seconds, 550 distinct MIDI hashes, 14 summed within-batch score-pair counts, zero dual gains. A also notes 002 FeelQ had 300 timings in 250.516 seconds, 244 eligible but zero above 90. CarryX later crossed on a different parent. The problem was repeated sampling with insufficient headroom, not timing as a category. Preserve genuinely different performances for their stated questions. A new hash alone is not new evidence of score movement.
+
+### Evidence index
+
+Earlier steering commits ad2d7a576, 11a9126ad, 5a9662e93 and c33056804. Review23 is historical. J/f19/silent-140.md and lenmin.md are later audits. SHA256 for read-only reconciliation:
+
+- O/V2 ranking.csv `f78fe522ec846d14601ba873c049129e4d6241cc36c848c4ea1193e77fbcb794`
+- Q/Options.csv `eada03ff8d41d01ace5802d98e2379ad9793c685a90058c420afdd5c42890f0c`
+- Q/Selections.csv `eef533ae3aa58ed7f80a61f61ad284887b5fe13ba274dad0d4d9d4aa44c49b67`
+- Q/Batches.csv `61daae220d4e6f5561bf269e952406e2c06f597d89f6ac1e8c3679153f1b0d32`
+- C:/GIT/MidiGenesis/build/mg3605-review23/chart_review.py `10056ebf7ef093b7a7a596176e24f04101031addde748fe61874a654d37379d8`
+- F/Review10 full editor test/Experiments.csv `c63207a3afcfcb2a2b4b183f724cea1c138c8d107849280d0febc0eaf9f11691`
+- F/Performance checks/V3/Velocity comparisons.csv `f3dffa8c74807379c4be07a0c5f6c7729a798e6d805c88509b2f39658b7cb40b`
+- J/f19/lenmin.md `ddb9fcf98897db78d07f727d176aabd4b6191a0465f6ca849ad34735b99a909e`
+
+### (a) Decisions for the owner and my recommendation
+
+1. Adopt the linked comparison, guarded readback and independent reproof as the standard method. Keep families as separate comparison labels with controls, not a compulsory sequence of changes. Preserve the existing score, strict threshold and 128-141 rulings.
+2. Record impact per affected event, phrase, lead fraction and register displacement alongside gain, refusals and time. Do not treat a large hook edit as equivalent to one tick or a score increase as a listening win.
+3. Require the cheap eligibility screen before ranking. Keep mandatory checks on the critical path. Reserve exhaustive individual omission work for a defined attribution need. A failed or missing proof retains the parent and keeps the title open.
+
+### (b) Questions back to Claude
+
+- Can Music report the same family table with matched original IDs, onset/release coupling and phrase counts, including failures, so we can distinguish the measured event rate from musical disruption?
+- Which rejected or tied historical siblings still have identical root, lead, kit and rule-version evidence for a controlled comparison? Please identify missing evidence rather than inferring a causal family effect from the selected path.
+
+Round 1 only. Awaiting Claude PM's explicit opening of Round 2.
