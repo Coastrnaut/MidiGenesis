@@ -184,6 +184,16 @@ def lanes(midi):
     return {t["name"]: t["notes"] for t in sa.read_smf(raw)[1]}, chunks
 
 
+def count_changed(final_notes, ref_notes):
+    """Lanes whose note count differs between two lanes() maps (decision 171)."""
+    return sorted(l for l in set(final_notes) | set(ref_notes) if len(final_notes.get(l, [])) != len(ref_notes.get(l, [])))
+
+
+def category(changed):
+    """Decision 181: a step with added or removed notes against its parent is its own category, pass or not."""
+    return "171-add-remove" if changed else "171-none"
+
+
 def source_bytes(final, parent, spans):
     a, b = parent.read_bytes(), final.read_bytes()
     shape = lambda x: dict(crlf=x.count(b"\r\n"), bom=x[:3] == b"\xef\xbb\xbf")
@@ -354,8 +364,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         terms = {side: sorted(set(s["final"][side]["known"]) ^ set(s[ref][side]["known"])) for side in ("chart", "midi")}
         full_diff = sorted(full["final"] ^ full[ref])
         n_final, n_ref = notes["final"], notes[ref]
-        counts = sorted(l for l in set(n_final[0]) | set(n_ref[0])
-                        if len(n_final[0].get(l, [])) != len(n_ref[0].get(l, [])))
+        counts = count_changed(n_final[0], n_ref[0])
         moved = sum(sum(a[0] != b[0] for a, b in zip(sorted(n_ref[0][l]), sorted(n_final[0][l])))
                     for l in n_final[0] if l in n_ref[0] and l not in counts)
         repitched = sum(sum(a[2] != b[2] for a, b in zip(sorted(n_ref[0][l]), sorted(n_final[0][l])))
@@ -375,6 +384,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         if not r["strict_gain"]:
             causes.append("gain against %s not above %g (chart %+.12f, midi %+.12f)" % (ref, FLOOR, d["chart"], d["midi"]))
     out["records"] = records
+    out["category"] = category(records[0]["attack_count_changed"])   # decision 181, against the parent
     # The real parent chain, O first: every step against its own parent (lead reproof method).
     walk = [("O", files["original"])] + list(zip(step_ids, steps))
     if out["hashes"]["parent"] != out["hashes"]["original"]:
@@ -578,6 +588,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
         ev.safe(part)
     o_raw = o["midi"].read_bytes()
     track = lead_track(o_raw, b["lead"])
+    o_notes = lanes(o["midi"])[0]
     # Receipts are looked up by title; the per-candidate contract needs one, so "batch" stands in when none is given.
     title = b["title"] if isinstance(b.get("title"), str) and b["title"] else "batch"
     starts = dict(probe=0)
@@ -588,12 +599,14 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
     records = []
     for cand_id, ref in zip(ids, cands):
         rec = dict(id=cand_id, status="error", reason=None, hashes=None, guards=None, refused_by=None, scores=None,
-                   v1_terms=None, chart_v2=None, e1=None, strict=None)
+                   v1_terms=None, chart_v2=None, e1=None, strict=None,
+                   category=None)
         try:
             files = pinned(folder, ref, "candidate " + cand_id)
             for part in files.values():
                 ev.safe(part)
             rec["hashes"] = {p: sha(v) for p, v in files.items()}
+            rec["category"] = category(count_changed(lanes(files["midi"])[0], o_notes))   # decision 181, parent = O
             sections, g = guard_sections(files["midi"].read_bytes(), o_raw, o_raw, [], track, title, bin_dir, keymap,
                                          silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
             rec.update(sections)
@@ -646,7 +659,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
                             edit_sizes, register, harmony, revoked, legato, e1, grandfathered, hookmap,
                             scored=dict(scored, **{(sha(files["source"]), sha(files["midi"])): sg}),
                             guards=rec["_guards"], cache=cache)
-                rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"],
+                rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"], category=v["category"],
                                      e1_flags=v["e1"]["flags"], e1_registration=v["e1"]["registration"]["status"])
             except (Error, ValueError, OSError, KeyError) as e:
                 rec["strict"] = dict(verdict="error", causes=[str(e)])
@@ -665,7 +678,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
 
 def rule_table():
     """Rule id -> the functions that implement it (128-142 and chain_revoked live in accept() and verdict())."""
-    return {"128-142": [accept, verdict, pinned, suggest, analyze_known, lanes, source_bytes], "chain_revoked": [accept, verdict],
+    return {"128-142": [accept, verdict, pinned, suggest, analyze_known, lanes, count_changed, source_bytes], "chain_revoked": [accept, verdict],
             "RG7": [ev.register_check, ev.pitched_lanes], "HD1": [ev.harmony_drift], "pcset30": [ev.harmony_drift],
             "bass_line": [ev.harmony_drift], "legato": [ev.legato_check], "held_ratio": [ev.legato_check],
             "E1": [ev.entropy_check, registration, suggest, analyze_known, moving_intervals],

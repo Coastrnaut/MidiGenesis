@@ -71,7 +71,8 @@ with tempfile.TemporaryDirectory() as tmp:
     base = (root/"tests/fixtures/chart/funk-002.mgchart").read_text(encoding="utf-8")
     o = make(tmp, "O", base)
     cands = {"same": o, "tempo": make(tmp, "tempo", base.replace("TEMPO 102", "TEMPO 104", 1)),
-             "bassup": make(tmp, "bassup", bass_up(base)), "flat": make(tmp, "flat", flat_lead(base))}
+             "bassup": make(tmp, "bassup", bass_up(base)), "flat": make(tmp, "flat", flat_lead(base)),
+             "drop": make(tmp, "drop", base.replace("-.gx : A3 C#4 D4 E4 E3 [G3 C#4 E4]", "-.g. : A3 C#4 D4 E4 E3", 1))}
     batch = dict(schema="mg.suggest.score_batch.input/1", dialect="funk", weights="funk", lead="CLAV", title="fixture",
                  original=o, candidates=[dict(id=k, **v) for k, v in cands.items()])
     (tmp/"b.json").write_text(json.dumps(batch), encoding="utf-8")
@@ -99,7 +100,7 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.check_call([cli, "suggest", "--score-batch", tmp/"b.json", "--out", tmp/"r.json", "--json"],
                           stdout=subprocess.DEVNULL)
     report = json.loads((tmp/"r.json").read_text(encoding="utf-8"))
-    assert report["schema"] == "mg.suggest.score_batch/1" and report["counts"] == dict(candidates=4, scored=4, error=0)
+    assert report["schema"] == "mg.suggest.score_batch/1" and report["counts"] == dict(candidates=5, scored=5, error=0)
     for row in report["candidates"]:
         pair = cands[row["id"]]
         src, mid = tmp/pair["source"]["path"], tmp/pair["midi"]["path"]
@@ -124,10 +125,14 @@ with tempfile.TemporaryDirectory() as tmp:
             assert canon(one[part]) == canon(rec[part]), (row["id"], part)
         assert rec["scores"] == one["scores"]["final"], row["id"]
         # Decision 146: the batch's strict verdict and causes are accept.py's for the same contract, exactly.
-        strict = dict(verdict=one["verdict"], causes=one["causes"], rules_stamp=one["rules_stamp"],
+        strict = dict(verdict=one["verdict"], causes=one["causes"], rules_stamp=one["rules_stamp"], category=one["category"],
                       e1_flags=one["e1"]["flags"], e1_registration=one["e1"]["registration"]["status"])
         assert canon(rec["strict"]) == canon(strict), (row["id"], rec["strict"], strict)
         print("score_batch_test: strict parity %s: %s %s" % (row["id"], one["verdict"], [x[:40] for x in one["causes"]]))
+    # Decision 181: added or removed notes against the parent (O here) are their own category, from lane counts.
+    cat = {r["id"]: r["category"] for r in v["candidates"]}
+    assert cat == dict(same="171-none", tempo="171-none", bassup="171-none", flat="171-none", drop="171-add-remove"), cat
+    assert all(r["strict"]["category"] == r["category"] for r in v["candidates"])
     flat = next(r for r in v["candidates"] if r["id"] == "flat")
     assert any(x.startswith("e1_entropy_drop") for x in flat["strict"]["causes"]), flat["strict"]
     assert any("(RG7)" in x for x in up["strict"]["causes"]), up["strict"]
@@ -161,6 +166,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert rc == 0 and g["mode"] == "guard-first" and g["scorer_starts"] == 1
     up = g["candidates"][2]
     assert up["status"] == "refused" and up["refused_by"] == "RG7" and up["scores"] is None and up["e1"] is None
+    assert up["strict"] is None and up["category"] == "171-none"
     assert [r["status"] for r in g["candidates"][:2]] == ["scored", "scored"]
     (tmp/"u.json").write_text(json.dumps(dict(batch, candidates=batch["candidates"][2:])), encoding="utf-8")
     rc, g = accept_batch(tmp/"u.json", "--guard-first")
