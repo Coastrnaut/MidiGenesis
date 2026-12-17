@@ -3,7 +3,8 @@
 # The script's exit code decides (FATAL_ERROR on any problem); no output pattern.
 set(_mg1201_args "-DGATE=${PROJECT_SOURCE_DIR}/cmake/gate.cmake"
     "-DLIST=${PROJECT_SOURCE_DIR}/tests/governance/gate_core_step/core-step-dropped-tests.tsv"
-    "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>")
+    "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+    "-DWINDOWS_ONLY=${CMAKE_BINARY_DIR}/windows_only/registry.tsv")
 set(_mg1201_script "${CMAKE_CURRENT_LIST_DIR}/dropped_list.cmake")
 if(MIDIGENESIS_BUILD_QT)
     # Full build: the list's format, no name matches the core filter, every name is in the Release suite.
