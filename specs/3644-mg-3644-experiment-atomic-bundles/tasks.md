@@ -44,8 +44,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T019 Update the experiment line in docs/lab/engineering/revise.md ("Split big experiment choices") to the new behaviour
-- [ ] T020 Build Release, run the targeted tests (feature, cli chart, experiment, lifecycle suites and `ctest --preset agent-ninja-product`) and record the results in specs/3644-mg-3644-experiment-atomic-bundles/quickstart.md
+- [ ] T019 Report the changed 512-edit behaviour to the lead for Music, who owns docs/lab/engineering/revise.md (no edit to that file here); note it in specs/3644-mg-3644-experiment-atomic-bundles/quickstart.md
+- [ ] T020 Build Release, run the targeted tests (feature, cli chart, experiment, lifecycle suites and `ctest --preset agent-ninja-product`, including the existing resume and replay cases of core.experiment_contract for FR-014) and record the results in specs/3644-mg-3644-experiment-atomic-bundles/quickstart.md
 
 ## Dependencies
 
