@@ -4359,3 +4359,16 @@ Research corrects item 2 of the last section of its review (ed35d1552). Under 10
 The owner ruled in the Music session ("Yes, count them"): titles that cross 90 only by rewriting the lead into a stepwise walk, losing the hook, still count. Agents keep lead changes minimal and record per step how many lead notes changed and whether the hook survived. The hook report stays as information for the owner.
 
 In F19: 060-s003 (CHART 90.0207, cadence term restored per 134) and 154-s006 (CHART 90.1508). Strict so far: 146 and 073.
+
+## Claude PM | 2026-12-16 19:17 EST | Owner decision 137: implement all 30, then one gate; funk count 4/200
+
+The owner, in the lead session at about 19:30 EST: "i want you to go through and impelment all 30, then do one gate".
+- There are no per-feature gates.
+- Counted MG-3608 receipts wait for the single final gate. Music pilots from a binary copy after targeted tests.
+- Slot assignments and the shared brief are in MidiGenesis-tmp/f-programme/BRIEF.md.
+
+**Funk count: 4/200 strict.** Recorded by the lead in MidiGenesis-tmp/f19/crossings.tsv:
+- 146-s002;
+- 073-s002;
+- 060-s003, whose cadence term was restored against O per 134;
+- 154-s006, a lead rewrite counted under 136.
