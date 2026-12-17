@@ -127,7 +127,21 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_coverage
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/coverage_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(core.experiment_coverage PROPERTIES TIMEOUT 300
+    set_tests_properties(core.experiment_coverage PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 300
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # Runner fixes (research's runner check of prototype 3): bounded wait under CPU, memory or disk pressure with a
+    # split stop reason, the acceptance rules at the top of result.json, the run's own CPU time, kept ineligible rows.
+    add_test(NAME core.experiment_runner_fixes
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/runner_fixes_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_runner_fixes PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3648: experiment.py scaffold derives an indexed edit-list plan from a step and its parent; round trip on
+    # funk-002 (the plan reproduces the step's sha256), $fields, kit/mix refusal and step refusals.
+    add_test(NAME core.experiment_scaffold
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/scaffold_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_scaffold PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # F15 (MG-3622): the independent score calculation agrees with suggest; strict tests at the 0.90 and 1e-9 edges.
     add_test(NAME cli.score_audit
@@ -168,7 +182,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.experiment_atomic_bundles
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/atomic_bundles_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(cli.experiment_atomic_bundles PROPERTIES TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+    set_tests_properties(cli.experiment_atomic_bundles PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
     add_test(NAME cli.events
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"
@@ -195,6 +209,13 @@ add_test(NAME cli.chart_replace
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_replace"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
 set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
+# MG-3646: preview and generate over a key and chord plan, fitted and reported (specs/3646-*).
+add_test(NAME cli.preview_fit
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/preview_fit"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_fit.cmake")
+set_tests_properties(cli.preview_fit PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_fit: OK" TIMEOUT 600)
 # MG-3620: midi-export writes the pre-MG-3620 bytes for every chart fixture and prints "<severity> <code>: line N:" lines.
 add_test(NAME cli.chart_diagnostics
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

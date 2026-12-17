@@ -470,6 +470,8 @@ def prepare(job,base,root,build,state,experiment=False,cap=None):
                  "--keep-comparisons","--require-above","0.90","--seconds",str(cap or job.get("seconds",90))]
         for field in ("weights","lead","dialect","section","lane","lead_section"):
             command.extend(["--"+field.replace("_","-"),str(job[field])])
+        if experiment:
+            command.append("--keep-ineligible")
         require(not paused(),"QUIET")
         with tempfile.TemporaryDirectory(dir=scratch,prefix="review-work-") as temp:
             with ScratchMeter(scratch) as meter:
