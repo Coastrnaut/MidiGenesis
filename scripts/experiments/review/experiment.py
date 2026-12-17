@@ -747,7 +747,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                 else:
                                     details["delta_from_original"]=None
                             if "scores" in details and (rows[name].get("kind")=="lane replace" or details.get("note_count_changed")):
-                                details["acceptance"]=acceptance(details,root,ref,plan,base)
+                                # Only an eligible row keeps its pair; a row that is not eligible stays so unchecked.
+                                details["acceptance"]=acceptance(details,root,ref,plan,base) if details.get("eligible") \
+                                    else dict(verdict="not run",causes=["not eligible before acceptance"])
                                 if details["acceptance"]["verdict"]!="strict pass":
                                     details["eligible"]=False
                             details["useful"]=bool(details.get("eligible") and min(details["delta"].values())>minimum)

@@ -44,7 +44,7 @@ endif()
 run(0 chart-extract "${out}" --dialect funk --section 3 --lane BASS --boundary-policy preserve)
 string(JSON back GET "${report}" request notes)
 string(JSON back_count LENGTH "${back}")
-if(NOT back_count EQUAL count OR NOT back MATCHES "\"pitch\": *100")
+if(NOT back_count EQUAL count OR NOT back MATCHES "\"pitch\" *: *100")
     message(FATAL_ERROR "Readback lost the replaced notes: ${back}")
 endif()
 # A same-pitch overlap in the final notes is refused and named; no output is written.
