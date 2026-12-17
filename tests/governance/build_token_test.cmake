@@ -92,6 +92,13 @@ _case(gate_released_token4 0 ${_w} ${_w} ${_w} ${_try} "${CMAKE_COMMAND}" -E tru
 # 15. MG_BUILD_TOKEN_GATE_SLOTS widens the gate share: with 4, the fourth wrapper runs under the gate.
 _case(gate_share_env 0 "${CMAKE_COMMAND}" -E env MG_BUILD_TOKEN_GATE_SLOTS=4 ${_hold} ${_w} ${_w} ${_w} ${_try}
       "${CMAKE_COMMAND}" -E true)
+# 15b. Lead fix 2026-12-16: the gate probe leaves no handle on gate.lock in a token holder. With SLOTS=2 and a gate
+# share of 1, a wrapper holding token 1 (after its probe) runs a stand-in gate, which must be able to take gate.lock,
+# and then a second wrapper in try mode, which must see no gate and get token 2.
+set(_w2 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DSLOTS=2 -DGATE_SLOTS=1 -P "${_wrap}" --)
+set(_try2 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DSLOTS=2 -DGATE_SLOTS=1 -DMODE=try -P "${_wrap}" --)
+_case(probe_leaves_gate_free 0 ${_w2} ${_hold} "${CMAKE_COMMAND}" -E true)
+_case(probe_no_phantom_gate 0 ${_w2} ${_try2} "${CMAKE_COMMAND}" -E true)
 # 16. Chore C17: on Windows a missing job runner is refused (exit 1), never run unwrapped, because unwrapped
 # children show a modal 0xC0000142 dialog on every failed start. JOB_RUNNER=OFF still runs the command on purpose.
 if(CMAKE_HOST_WIN32)
