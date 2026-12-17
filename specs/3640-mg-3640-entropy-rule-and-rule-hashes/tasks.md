@@ -5,12 +5,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Copy the bin folder (C:/GIT/MidiGenesis-tmp/funk-bin-d154, with mg_evidence review-serve) to a private scratch folder and run the unchanged scripts/experiments/review/tests/accept_test.py against it as the baseline
+- [X] T001 Copy the bin folder (C:/GIT/MidiGenesis-tmp/funk-bin-d154, with mg_evidence review-serve) to a private scratch folder and run the unchanged scripts/experiments/review/tests/accept_test.py against it as the baseline
 
 ## Phase 2: Foundational (E1 measure)
 
-- [ ] T002 Add E1_RULE (id "E1", definition "lead-interval-entropy/1", max_drop 0.2, log_base 2, report_only False), lead_intervals(raw, lead_track) (top note per onset, absolute semitones, rests ignored) and interval_entropy(intervals) (bits, None under one interval) to scripts/experiments/review/review_evidence.py
-- [ ] T003 Add entropy_check(child_raw, original_raw, lead_track, rule=None, new_step=True) to scripts/experiments/review/review_evidence.py returning rule, lead, final/o {entropy, intervals, onsets}, delta (rounded to 12 decimals), outcome pass|fail|unmeasured, codes e1_entropy_drop|e1_unmeasured, blocking_mode and blocking
+- [X] T002 Add E1_RULE (id "E1", definition "lead-interval-entropy/1", max_drop 0.2, log_base 2, report_only False), lead_intervals(raw, lead_track) (top note per onset, absolute semitones, rests ignored) and interval_entropy(intervals) (bits, None under one interval) to scripts/experiments/review/review_evidence.py
+- [X] T003 Add entropy_check(child_raw, original_raw, lead_track, rule=None, new_step=True) to scripts/experiments/review/review_evidence.py returning rule, lead, final/o {entropy, intervals, onsets}, delta (rounded to 12 decimals), outcome pass|fail|unmeasured, codes e1_entropy_drop|e1_unmeasured, blocking_mode and blocking
 
 ## Phase 3: User Story 1 - a new step with a lead entropy drop is refused (P1)
 
