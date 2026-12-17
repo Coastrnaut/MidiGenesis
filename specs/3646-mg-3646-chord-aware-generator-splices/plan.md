@@ -1,113 +1,87 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Chord-aware generator output for splices
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3644-atomic-bundles` (MG-3646 on its predecessor's branch) | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3646-mg-3646-chord-aware-generator-splices/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`preview` and `generate` gain opt-in options that set the key and a chord plan (given, diatonic or read from a parent chart
+section), run the strategy in that context, and fit the produced pitched notes: strong-beat notes onto chord tones, the
+rest onto scale tones. The fit is deterministic and reports every moved note. Without the new options nothing changes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang), CMake
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: existing mg_core modules: theory (roman numerals, chord symbols, scales), generators
+(`isStrongBeat`, `Context`, preview), mgl chart reader (`compileChart`, `toComposition`, `dialectInfo`), analysis
+(`estimateKey`) used from the CLI only
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files: MIDI out, optional JSON fit report (written atomically)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest CMake script test `cli.preview_fit` (runs `midigenesis` and checks with `string(JSON)`); dev fixtures
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (development)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI plus Qt-free core library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the fit is linear in notes times at most 13 candidates; well under a second for 64 bars
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; std::stable_sort only; byte-identical output without the new options
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 300 lines of core C++, 200 lines of CLI, one CMake test, one small synthetic v2 chart
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: C++/CMake only, no new language. PASS
+- II Local-first, deterministic core: no network, no randomness in the fit, same input same bytes. PASS
+- III Modular engines: the fit is a post-step module; strategies are unchanged. PASS
+- IV Verified MIDI correctness: notes keep timing, duration and velocity; pitches stay 0..127; no same-start duplicates. PASS
+- V Proportionate verification: one targeted CLI test plus byte-identity checks. PASS
+- VI Honest claims: the test proves the stated harmony rule only; no listening claim. PASS
+- VII Provenance/privacy: development fixtures only; no private chart committed. PASS
 
-[Gates determined based on constitution file]
+## Design
+
+1. `include/midigenesis/generators/chord_fit.h`, `src/generators/chord_fit.cpp` (namespace `mg::gen`):
+   - `parseChordPlan(text, key, timeMap, startBar, bars)`: comma-separated entries, each a roman numeral in the key
+     (`theory::romanToChord`) or a chord symbol (`theory::parseChordSymbol`); one per bar, cycled. Errors
+     `fit.plan_empty`, `fit.plan_chord`.
+   - `diatonicPlan(key, timeMap, startBar, bars)`: triads stacked in thirds on scale degrees 0, 5, 2, 6, cycled.
+   - `estimateBarChords(score, firstBar, bars, excludedTracks, key)`: per bar, duration-weighted pitch classes of the
+     pitched (channel != 9) tracks not excluded; best of 36 triads (12 roots x major, minor, diminished) by weight of
+     its tones; ties: all tones in the key first, then lower root, then major, minor, diminished. Empty bar: previous
+     chord, or the tonic triad.
+   - `fitNotes(notes, ctx)`: in start order (stable), target set = chord pitch classes (with slash bass) on a strong beat
+     when a chord is there, else the scale. Candidates at distance 1..6, lower first, inside 0..127, not equal to a
+     pitch already starting at the same tick. Returns the moves.
+   - `fitReportJson(...)`: `mg.fit.report/1`.
+2. `src/cli/main.cpp`:
+   - Option table: preview gains `key, chords, fit-parent, dialect, section, lane, fit-report`; generate gains `chords,
+     fit-parent, dialect, section, lane, fit-report`.
+   - `fitContext(...)`: builds the key, plan, tempo, metre and bar count from the options; for `--fit-parent` reads the
+     chart with `compileChart` + `toComposition`, takes `score.sections[N-1]`, declared chords inside it, else estimates.
+   - preview: when a fit option is given, the context is the fit context (time map at the section's tempo and metre,
+     start bar 0) instead of the fixture; after `previewStrategy`, `fitNotes` on pitched output; MIDI from the fitted notes.
+   - generate: after `composeSong`, set `chords` to the plan cycled per bar over the song, fit each pitched non-drum track.
+   - All new code runs only when a new option is present (FR-010).
+3. Tests: `tests/cli/preview_fit.cmake` + registration; `tests/fixtures/chart/fit-v2.mgchart` (synthetic, CHORDS);
+   golden SHA-256 of `preview` and `generate` without options captured from the build before this change.
+4. Docs: `docs/cli/README.md` (preview and generate options), CLI coverage map entries if the audit asks.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/chord_fit.h      new
+src/generators/chord_fit.cpp                    new
+src/cli/main.cpp                                options, fitContext, preview and generate hooks
+tests/cli/preview_fit.cmake                     new
+tests/cli/CMakeLists.txt                        register cli.preview_fit
+tests/fixtures/chart/fit-v2.mgchart             new synthetic fixture
+docs/cli/README.md                              options
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
