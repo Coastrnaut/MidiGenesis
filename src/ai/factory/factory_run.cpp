@@ -385,7 +385,6 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!sender) sender = rt.makeSender();
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number]), dir);
             const StructuredResponse& resp = out.response;
-            std::string state = "replied", code;
             if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
             const Outcome oc = classify(resp, cell->number);
             std::string state = oc.state, code;

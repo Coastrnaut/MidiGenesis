@@ -12,6 +12,21 @@ restart; `midigenesis factory watch` shows status.tsv; no progress for the stall
 person are listed, never decided silently. AC-2: tests with a fake claude. Builds on MG-3656 (run folder, plan, consent,
 pilot) and MG-3668 (attempt classes, next actions, wall limit).
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Where may the detached runner be started from? → A: Only `midigenesis_ws` starts it, and only its own executable
+  file (the path of the running program), with an argument list built from the user's own arguments; no shell.
+- Q: What decides that a lock holder is gone? → A: The holder's process is not alive on this host, or its heartbeat is
+  older than 120 s; a lock from another host is never taken over by the process test, only by the heartbeat age.
+- Q: Does watch count a needs-a-person cell as the end of the run? → A: Watch ends with exit 3 only when no cell is
+  waiting to be sent and at least one cell needs a person; while work is still being sent it keeps watching.
+- Q: Is a stall counted while the run waits for a fresh usage reading (CLI route)? → A: No. A run paused for usage, a
+  PAUSE/STOP file, the cap or the pilot release is not stalled; it is shown in the attention list instead.
+- Q: Which `events.log` time format? → A: UTC ISO-8601 to the second, then tab-separated fields: kind, cell, attempt,
+  state, code; the file is only appended to.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Start a batch and walk away (Priority: P1)
@@ -32,7 +47,7 @@ with all 3 cells replied, and nothing else was started.
 2. **Given** a runner is alive on a folder, **When** a second `factory run` starts there, **Then** it is refused with
    `factory.runner_busy` and sends nothing.
 3. **Given** the runner died (its process is gone, or its heartbeat is older than 120 s), **When** `factory run` starts
-   again, **Then** it takes the lock over, records the takeover, marks every attempt left `sending` as `uncertain`
+   again, **Then** it takes the lock over (a lock from another host only by heartbeat age), records the takeover, marks every attempt left `sending` as `uncertain`
    (class `uncertain`, next action `factory rerun --cell N`), never resends it, and sends only the cells with no attempt.
 4. **Given** `midigenesis` (the Qt-free program), **When** `--detach` is given, **Then** it is refused with exit 7 naming
    `midigenesis_ws`, and nothing is started.
@@ -59,7 +74,7 @@ once and exits 0; `status.tsv` has one header and one row per cell.
 
 **Acceptance Scenarios**:
 
-1. **Given** cells still waiting to be sent or answered, the run not paused, stopped or waiting for release, **When** no
+1. **Given** cells still waiting to be sent or answered, the run not paused (for any reason: usage, PAUSE, cap), stopped or waiting for release, **When** no
    attempt started or ended for the stall limit (`--stall-minutes`, default 10, 1..240), **Then** watch prints one
    `STALL` line with the minutes, appends a `stall` event and writes `stall.json` once per stall, and exits 6 under
    `--once`. Watch never ends, restarts or resends anything itself.
