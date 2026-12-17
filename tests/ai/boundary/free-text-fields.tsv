@@ -108,6 +108,7 @@ schema	mcp:chart.format_preview:in/text	data-only	mcp-args	-
 schema	mcp:chart.headroom:in/current	data-only	mcp-args	-
 schema	mcp:chart.headroom:in/lead_lane	data-only	mcp-args	-
 schema	mcp:chart.headroom:in/original	data-only	mcp-args	-
+schema	mcp:chart.headroom:in/parent	data-only	mcp-args	-
 schema	mcp:chart.headroom:in/weights	data-only	mcp-args	-
 schema	mcp:chart.headroom:in/witnesses/*/id	data-only	mcp-args	-
 schema	mcp:chart.headroom:in/witnesses/*/source	data-only	mcp-args	-
@@ -515,11 +516,15 @@ tool-result	mcp:chart.check:out/lane_manifest/version	data-only	mcp-results	-
 tool-result	mcp:chart.check:out/rules	data-only	mcp-results	-
 tool-result	mcp:chart.check:out/summary/lanes_used/*	data-only	mcp-results	-
 tool-result	mcp:chart.check:out/timing	data-only	mcp-results	-
-tool-result	mcp:chart.headroom:out/blocking_guard	data-only	mcp-results	-
+tool-result	mcp:chart.headroom:out/ceilings/*/id	data-only	mcp-results	-
+tool-result	mcp:chart.headroom:out/chart_v2_assumptions	data-only	mcp-results	-
 tool-result	mcp:chart.headroom:out/interpretation	data-only	mcp-results	-
 tool-result	mcp:chart.headroom:out/lead_lane	data-only	mcp-results	-
 tool-result	mcp:chart.headroom:out/terms/*/term	data-only	mcp-results	-
+tool-result	mcp:chart.headroom:out/top_unresolved_guard	data-only	mcp-results	-
+tool-result	mcp:chart.headroom:out/use	data-only	mcp-results	-
 tool-result	mcp:chart.headroom:out/weights	data-only	mcp-results	-
+tool-result	mcp:chart.headroom:out/witnesses/*/first_unresolved_guard	data-only	mcp-results	-
 tool-result	mcp:chart.headroom:out/witnesses/*/id	data-only	mcp-results	-
 tool-result	mcp:chart.format_preview:out/changes/*/effect	data-only	mcp-results	-
 tool-result	mcp:chart.format_preview:out/changes/*/new	data-only	mcp-results	-
