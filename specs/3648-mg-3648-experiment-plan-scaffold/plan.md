@@ -1,113 +1,91 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Experiment plan scaffold from a step and its parent
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/runner-fixes-1217` (spec folder `specs/3648-mg-3648-experiment-plan-scaffold`) | **Date**: 2026-12-17 |
+**Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3648-mg-3648-experiment-plan-scaffold/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a `scaffold` subcommand to the experiment runner script (scripts/experiments/review/experiment.py). It reads the
+parent and step charts lane by lane and section by section with `midigenesis chart-extract`, writes one indexed edit
+item per changed note into one choice, pins the reference, adds a `$fields` documentation block, refuses kit and mix
+values outside the allowed forms, and by default runs the plan through the runner in a scratch workspace to prove the
+candidate chart equals the step byte for byte. The runner accepts and ignores `$fields`. A round-trip test on the
+funk-002 dev fixture and a README section complete it.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3.12 (the experiment pipeline's interpreter; `python -I -B`)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: the package's own modules (review_queue helpers `atomic`, `digest`, `load`, `safe`,
+`binding`; review_evidence for hashing and canonical JSON; coverage.expected for the lane list) and the `midigenesis`
+CLI (`chart-extract`, `midi-export`). No new dependency.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files: the plan JSON (written atomically), an exported parent MIDI when none exists, and a temporary
+scratch workspace for verification.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: a plain Python test script run by CTest (`core.experiment_scaffold`) with the binary folder as argument
+and MG_BIN_DIR, like core.experiment_coverage.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (runs of record); the script stays portable where the runner is.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI tooling inside the experiment pipeline.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: scaffolding a funk-002-sized chart (10 sections, 7 lanes) in under a minute including
+verification on the dev machine; extraction is one `chart-extract` call per lane and section per chart.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Python only (no native build); hashing and canonical JSON through review_evidence helpers; the
+runner's 4096-edit cap; inputs stay outside the verification workspace; QUIET and the pressure wait apply to
+verification.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one step per call; up to 4096 changed notes.
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- I Native toolchains: no build change; Python is the allowed experiment-pipeline exception (CLAUDE.md). PASS.
+- II Offline, deterministic core: no network, no model; mg_core untouched. Same inputs give the same plan bytes
+  (canonical JSON, sorted edits). PASS.
+- III Modular, optional integrations: no new integration; uses the existing CLI. PASS.
+- IV Verified MIDI correctness: the parent and step files are never written; the exported parent MIDI goes beside the
+  plan, written once. Verification proves the result by sha256. PASS.
+- V Proportionate verification: one focused round-trip test plus refusal cases; the runner's existing tests cover the
+  `$fields` key being ignored. PASS.
+- VI Honest claims: the report says `reproduced` true only after a matching hash; null and false are reported as such.
+  PASS.
+- VII Provenance and privacy: the test uses the repository's dev fixture only; no private chart. PASS.
+
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3648-mg-3648-experiment-plan-scaffold/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/scaffold-cli.md
+├── checklists/
+└── tasks.md            (speckit-tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+scripts/experiments/review/experiment.py          # scaffold subcommand; runner accepts "$fields"
+scripts/experiments/review/tests/scaffold_test.py # round trip, refusals, $fields, kit/mix
+tests/cli/CMakeLists.txt                          # core.experiment_scaffold
+docs/cli/README.md                                # command, options, plan schema
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: everything lives in the existing experiment script (CLAUDE.md: add to an existing file unless a
+new one is clearly needed); the test is a new file beside the other review tests.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
