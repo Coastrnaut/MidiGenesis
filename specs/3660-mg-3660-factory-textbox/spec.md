@@ -121,6 +121,7 @@ one new song folder exists, the window shows the new song, and its score has the
 - The songs folder cannot be created (permissions, disk): the reply stays in the new-song window, nothing is lost, and
   the reason is shown.
 - A folder with the proposed name exists: a free name is chosen (the same rule as the quick start).
+- A second Create while the new-song window is open: the same window comes forward with the new text (FR-008).
 - Empty text: Create refuses `ai.verb.sentence` as today.
 
 ## Requirements *(mandatory)*
@@ -140,6 +141,10 @@ one new song folder exists, the window shows the new song, and its score has the
   song; a song folder is created only when a valid reply is applied, and the main window then opens that song.
 - **FR-006**: The route's call record MUST be written before the reply is shown (the MG-3659 record replaces it when it
   is built).
+- **FR-008**: While a new-song window is open, Create on the main text box MUST bring that window forward with the new
+  text prepared, not open a second window.
+- **FR-009**: The new-song window MUST give every control an accessible name and work by keyboard (the AI verbs panel's
+  own rules apply; Close is reachable with Escape).
 - **FR-007**: Tests MUST use only a fake claude or the scripted mock provider and make no outbound connection.
 
 ### Key Entities
