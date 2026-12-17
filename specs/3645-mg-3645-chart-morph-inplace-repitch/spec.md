@@ -175,6 +175,18 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 - **FR-015** (lead, 2026-12-17, Music run 163): policy-only mode. A request with `input_policy` and no strategy, or
   with `strength` 0, MUST apply only the input policy to the selected notes (all when no `indices`) and return the
   usual preview with `source_sha256` for approval; `strength` accepts [0, 1] with an input policy.
+- **FR-016** (lead, prototype 6; Codex R7-13; Music R7 part b §3): `morph.params` (an object of op parameter
+  names and numbers) MUST reach the op (in place and every other existing-part editor). Each name is checked against
+  the op's catalogue contract: an unknown name is refused `chart.morph.params_unknown`, a value outside the range or a
+  fraction of an integer parameter `chart.morph.params_range`, a non-number `chart.morph.params`; `params` without a
+  strategy is refused like `seed`. The default value reproduces the no-parameter answer byte for byte. The
+  `--catalog` listing carries each op's parameter contract (name, min, max, default, integer). Acceptance: Music's
+  T1-T4 on the synthetic fixture sections (catalog.mg3645_params).
+- **FR-017** (lead, eng-r7-p3): a re-pitch undone because it would overlap a locked note MUST be reported in
+  `repitch_reverted` (index, from, to, reason `locked_overlap`).
+- **FR-018** (lead; Music R7 part b §4): the parameter-contract effect verdict MUST also sample interior values
+  (quarter points, and each whole value of a range of at most 8), so an effect only between the bounds (rg_hemiola
+  `variant` at 1) is recorded as "changes output at an interior value".
 
 ## Success Criteria *(mandatory)*
 
