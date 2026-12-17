@@ -66,7 +66,7 @@
 
 ## Phase 8: Polish
 
-- [ ] T013 Build Release and run `cli.chart_score_batch`, `cli.chart_accept`, the CLI suite and `ctest --preset agent-ninja-product` (tests/ changed); record the timing line in the spec folder notes of the report
+- [x] T013 Build Release and run `cli.chart_score_batch`, `cli.chart_accept`, the CLI suite and `ctest --preset agent-ninja-product` (tests/ changed); record the timing line in the spec folder notes of the report
 - [x] T014 Update the accept.py docstring and the review tests' entry-point baseline if the module surface changed (scripts/experiments/review/tests/entry_points.expected.json)
 
 ## Dependencies
