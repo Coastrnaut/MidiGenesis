@@ -58,6 +58,9 @@ int usageFactory() {
                  "  midigenesis factory event DIR --kind join|repair|hand|rebuild|override|render|deliver --attempt N\n"
                  "      --author person:NAME|tool:NAME@VERSION|agent:SESSION --reason TEXT [--rule CODE] [--owner-order REF]\n"
                  "      [--from-version V --to-version V] [--file PATH]... [--json]\n"
+                 "  midigenesis factory deliver SONGDIR --album DIR [--idea TEXT] [--author AUTHOR] [--index FILE [--index-root DIR]\n"
+                 "      [--label TEXT] [--workflow TEXT] [--model TEXT] [--arm TEXT]] [--prints FILE] [--json]\n"
+                 "      (a ready song to its album folder, write-once; exit 5 held, mismatched, foreign folder or print duplicate)\n"
                  "  midigenesis factory check DIR [--json]   (exit 0 clean, 5 factory.record_mismatch or factory.event_chain_broken)\n";
     return 2;
 }
@@ -153,6 +156,43 @@ int cmdEvent(int argc, char** argv) {
     return 0;
 }
 
+int cmdDeliver(int argc, char** argv) {
+    const auto p = parse(argc, argv, 3, {"album", "idea", "author", "index", "index-root", "label", "workflow", "model", "arm", "prints"}, {}, {"json"});
+    if (!p.error.empty()) return usageError(p.error);
+    if (p.positional.size() != 1) return usageError("factory deliver takes one song folder");
+    if (p.one("album").empty()) return usageError("--album DIR is required");
+    fp::DeliverOptions o;
+    o.songDir = p.positional[0];
+    o.album = p.one("album");
+    o.idea = p.one("idea");
+    o.author = p.one("author");
+    o.index = p.one("index");
+    o.indexRoot = p.one("index-root");
+    o.label = p.one("label");
+    o.workflow = p.one("workflow");
+    o.model = p.one("model");
+    o.arm = p.one("arm");
+    o.prints = p.one("prints");
+    auto r = fp::deliverSong(o);
+    if (!r.ok()) {
+        const auto& c = r.error().code;
+        if (c == "factory.deliver.held" || c == "factory.folder_foreign" || c == "factory.prints.duplicate") {
+            std::cerr << "error: [" << c << "] " << r.error().message << "\n";
+            return 5;
+        }
+        return fail(r.error());
+    }
+    if (p.flags.count("json")) {
+        Json out = r.value().record;
+        out["state"] = r.value().state;
+        out["path"] = r.value().folder;
+        std::cout << out.dump(1) << "\n";
+    } else {
+        std::cout << "factory deliver " << r.value().state << " " << r.value().folder << "\n";
+    }
+    return 0;
+}
+
 int cmdCheck(int argc, char** argv) {
     const auto p = parse(argc, argv, 3, {}, {}, {"json"});
     if (!p.error.empty()) return usageError(p.error);
@@ -184,5 +224,6 @@ int runFactoryPostCommand(int argc, char** argv) {
     if (sub == "post") return cmdPost(argc, argv);
     if (sub == "event") return cmdEvent(argc, argv);
     if (sub == "check") return cmdCheck(argc, argv);
+    if (sub == "deliver") return cmdDeliver(argc, argv);
     return usageFactory();
 }

@@ -78,6 +78,30 @@ Result<Json> songState(const std::string& songDir);
 // change is about to be recorded.
 Result<Json> checkSong(const std::string& songDir, const std::vector<std::string>& ignore = {});
 
+// ---------------- MG-3658 delivery ----------------
+inline constexpr const char* kDeliverySchema = "mg.factory.delivery/1";
+// The harness file-name rule: < > : " / \ | ? * and control characters become spaces, whitespace collapsed, spaces and
+// dots stripped from both ends, cut at `limit` characters and stripped again.
+std::string cleanName(const std::string& text, std::size_t limit);
+
+struct DeliverOptions {
+    std::string songDir, album;
+    std::string idea;     // empty: the dialect name
+    std::string author;   // empty: toolAuthor()
+    std::string index;    // catalogue index.csv to append to (optional)
+    std::string indexRoot;  // empty: the index's folder
+    std::string label, workflow, model, arm;
+    std::string prints;   // print store (optional)
+};
+struct DeliverResult {
+    std::string state;   // delivered | unchanged
+    std::string folder;  // the album folder
+    Json record;         // mg.factory.delivery/1 (the existing one when unchanged)
+};
+// Errors: factory.deliver.held, factory.record_mismatch, factory.event_chain_broken, factory.folder_foreign,
+// factory.prints.duplicate, factory.index.bad, factory.io, factory.holdout_path, factory.usage, factory.busy.
+Result<DeliverResult> deliverSong(const DeliverOptions& options);
+
 // sha256 of a file as hex, or "" when the file does not exist. factory.io on a read failure.
 Result<std::string> fileSha256(const std::string& path);
 

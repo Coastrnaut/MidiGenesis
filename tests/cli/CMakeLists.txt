@@ -209,6 +209,13 @@ add_test(NAME cli.factory_post
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_post"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_post.cmake")
 set_tests_properties(cli.factory_post PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_post: OK" TIMEOUT 300)
+# MG-3658: song factory delivery (specs/3658-*).
+add_test(NAME cli.factory_deliver
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_deliver"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_deliver.cmake")
+set_tests_properties(cli.factory_deliver PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_deliver: OK" TIMEOUT 300)
 # MG-3646: preview and generate over a key and chord plan, fitted and reported (specs/3646-*).
 add_test(NAME cli.preview_fit
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

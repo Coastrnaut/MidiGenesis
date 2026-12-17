@@ -2,6 +2,8 @@
 #include "midigenesis/orchestration/factory_post.h"
 
 #include <algorithm>
+#include <cctype>
+#include <cmath>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -656,6 +658,7 @@ Result<PostResult> postReply(const PostOptions& o) {
                 outputs["midi"] = midiSha;
                 record["built"] = true;
                 record["title"] = out.doc.title;
+                record["tempo"] = out.doc.tempo;
                 record["timing_rules"] = out.song.timingRules;
                 if (tolerated) record["built_with_errors"] = static_cast<std::int64_t>(findings.errors.size());
                 const auto view = judge::songViewFromChart(out.song, out.doc);
@@ -784,6 +787,311 @@ Result<PostResult> postReply(const PostOptions& o) {
     r.attempt = attempt;
     r.ready = reasons.size() == 0;
     r.record = record;
+    return r;
+}
+
+}  // namespace mg::orch::factory
+
+// ---------------- MG-3658 delivery ----------------
+namespace mg::orch::factory {
+
+namespace {
+
+// Splits one CSV line (RFC 4180 quotes) into cells.
+std::vector<std::string> csvCells(const std::string& line) {
+    std::vector<std::string> out;
+    std::string cur;
+    bool q = false;
+    for (std::size_t i = 0; i < line.size(); ++i) {
+        const char c = line[i];
+        if (q) {
+            if (c == '"' && i + 1 < line.size() && line[i + 1] == '"') { cur += '"'; ++i; }
+            else if (c == '"') q = false;
+            else cur += c;
+        } else if (c == '"') q = true;
+        else if (c == ',') { out.push_back(cur); cur.clear(); }
+        else cur += c;
+    }
+    out.push_back(cur);
+    return out;
+}
+std::string csvCell(const std::string& v) {
+    if (v.find_first_of(",\"\r\n") == std::string::npos) return v;
+    std::string o = "\"";
+    for (char c : v) o += c == '"' ? std::string("\"\"") : std::string(1, c);
+    return o + "\"";
+}
+std::string lower(std::string s) {
+    for (auto& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return s;
+}
+std::string numberText(double v) {
+    char buf[64];
+    std::snprintf(buf, sizeof buf, "%g", v);
+    return buf;
+}
+
+}  // namespace
+
+std::string cleanName(const std::string& text, std::size_t limit) {
+    std::string s;
+    for (unsigned char c : text) s += (c < 0x20 || std::string("<>:\"/\\|?*").find(static_cast<char>(c)) != std::string::npos) ? ' ' : static_cast<char>(c);
+    std::string w;
+    bool space = false;
+    for (char c : s) {
+        const bool ws = c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
+        if (ws) { space = true; continue; }
+        if (space && !w.empty()) w += ' ';
+        space = false;
+        w += c;
+    }
+    auto trim = [](std::string x) {
+        const auto a = x.find_first_not_of(" .");
+        if (a == std::string::npos) return std::string();
+        const auto b = x.find_last_not_of(" .");
+        return x.substr(a, b - a + 1);
+    };
+    w = trim(w);
+    if (w.size() > limit) w = w.substr(0, limit);
+    return trim(w);
+}
+
+Result<DeliverResult> deliverSong(const DeliverOptions& o) {
+    using R = Result<DeliverResult>;
+    for (const auto& p : {o.songDir, o.album, o.index, o.indexRoot, o.prints})
+        if (auto g = guardPath(p); !g.ok()) return g.error();
+    if (o.songDir.empty() || o.album.empty()) return R::fail("factory.usage", "factory deliver needs SONGDIR and --album DIR");
+    const std::string author = o.author.empty() ? toolAuthor() : o.author;
+    if (!validAuthor(author)) return R::fail("factory.usage", "--author must be person:NAME, tool:NAME@VERSION or agent:SESSION");
+    auto check = checkSong(o.songDir);
+    if (!check.ok()) return check.error();
+    const Json& c = check.value();
+    if (!c["ok"].asBool()) {
+        const auto& p = c["problems"].asArray().front();
+        return R::fail(p["code"].asString(), "the song folder does not match its events: " + p["path"].asString());
+    }
+    const std::string state = c["state"].asString();
+    if (state == "held" || state == "empty") {
+        std::string why;
+        for (const auto& r : c["reasons"].asArray()) why += (why.empty() ? "" : ", ") + r["code"].asString();
+        return R::fail("factory.deliver.held", state == "empty" ? "the song has no attempt" : "the song is held: " + why);
+    }
+    const int attempt = static_cast<int>(c["attempt"].asInt());
+    const fs::path sdir = pathFromUtf8(o.songDir);
+    const fs::path adir = sdir / ("attempt-" + std::to_string(attempt));
+    auto postBytes = readFile(pathToUtf8(adir / "post.json"));
+    if (!postBytes.ok()) return postBytes.error();
+    auto post = Json::parse(postBytes.value());
+    if (!post.ok()) return R::fail("factory.record_mismatch", "post.json is not JSON");
+    const Json& rec = post.value();
+    const std::string number = rec["number"].asString();
+    const auto dialect = chart::dialectFromName(rec["dialect"].asString());
+    if (!dialect) return R::fail("factory.record_mismatch", "post.json names no dialect");
+    const std::string title = cleanName(rec["title"].asString(), 40);
+    const std::string idea = cleanName(o.idea.empty() ? rec["dialect"].asString() : o.idea, 34);
+    const long long bpm = std::llround(rec["tempo"].asDouble(120));
+    const std::string name = number + " " + title + " - " + std::to_string(bpm) + " bpm, " + idea;
+    const std::size_t tracks = chart::dialectInfo(*dialect).lanes.size();
+
+    // The files of this delivery, before anything is written.
+    std::vector<std::pair<std::string, std::string>> want;  // base name, bytes
+    auto add = [&](const std::string& n, const fs::path& from) -> Status {
+        auto b = readFile(pathToUtf8(from));
+        if (!b.ok()) return b.error();
+        want.emplace_back(n, b.value());
+        return okStatus();
+    };
+    std::error_code ec;
+    auto midi = readFile(pathToUtf8(adir / "song.mid"));
+    if (!midi.ok()) return midi.error();
+    auto chartText = readFile(pathToUtf8(adir / "chart.mgchart"));
+    if (!chartText.ok()) return chartText.error();
+    auto reply = readFile(pathToUtf8(adir / "reply.txt"));
+    if (!reply.ok()) return reply.error();
+
+    // Album folder: ours (delivery.json of this number), foreign, or new.
+    const fs::path albumDir = pathFromUtf8(o.album);
+    fs::create_directories(albumDir, ec);
+    fs::path folder;
+    for (const auto& e : fs::directory_iterator(albumDir, ec)) {
+        const std::string fn = pathToUtf8(e.path().filename());
+        if (!e.is_directory() || fn.rfind(number + " ", 0) != 0) continue;
+        auto d = readFile(pathToUtf8(e.path() / "delivery.json"));
+        bool ours = false;
+        if (d.ok()) {
+            auto j = Json::parse(d.value());
+            ours = j.ok() && j.value()["schema"].asString() == kDeliverySchema && j.value()["number"].asString() == number;
+        }
+        if (!ours) return R::fail("factory.folder_foreign", "the album folder " + fn + " was not delivered by the factory; it is left alone");
+        folder = e.path();
+    }
+    int version = 1;
+    std::string midiName = title + " - " + std::to_string(tracks) + " tracks.mid", sourceName = "source.txt", recName = "delivery.json";
+    const std::string midiSha = sha256Hex(midi.value());
+    if (!folder.empty()) {
+        // Unchanged when any delivered MIDI of this folder has the same bytes.
+        for (const auto& e : fs::directory_iterator(folder, ec)) {
+            if (e.path().extension() != ".mid") continue;
+            auto h = fileSha256(pathToUtf8(e.path()));
+            if (h.ok() && h.value() == midiSha) {
+                auto d = readFile(pathToUtf8(folder / "delivery.json"));
+                DeliverResult r;
+                r.state = "unchanged";
+                r.folder = pathToUtf8(folder);
+                if (d.ok()) {
+                    auto j = Json::parse(d.value());
+                    if (j.ok()) r.record = j.value();
+                }
+                return r;
+            }
+        }
+        version = 2;
+        while (fs::exists(folder / (title + " - version " + std::to_string(version) + ".mid"), ec)) ++version;
+        midiName = title + " - version " + std::to_string(version) + ".mid";
+        sourceName = "source - version " + std::to_string(version) + ".txt";
+        recName = "delivery - version " + std::to_string(version) + ".json";
+    } else {
+        folder = albumDir / name;
+    }
+    want.emplace_back(midiName, midi.value());
+    want.emplace_back(sourceName, chartText.value());
+    if (version == 1) {
+        if (reply.value() != chartText.value()) want.emplace_back("reply-original.txt", reply.value());
+        if (auto st = add("post.json", adir / "post.json"); !st.ok()) return st.error();
+        if (fs::exists(adir / "fingerprint.json", ec))
+            if (auto st = add("fingerprint.json", adir / "fingerprint.json"); !st.ok()) return st.error();
+    } else {
+        want.emplace_back("post - version " + std::to_string(version) + ".json", postBytes.value());
+    }
+
+    // The print store and the index are checked before the album is touched.
+    Json prints = Json::object();
+    bool addPrint = false;
+    std::string printsOld;
+    if (!o.prints.empty()) {
+        auto fpBytes = readFile(pathToUtf8(adir / "fingerprint.json"));
+        if (!fpBytes.ok()) return fpBytes.error();
+        auto fpj = Json::parse(fpBytes.value());
+        if (!fpj.ok()) return R::fail("factory.record_mismatch", "fingerprint.json is not JSON");
+        auto fpv = judge::fingerprintFromJson(fpj.value());
+        if (!fpv.ok()) return fpv.error();
+        const Json mine = judge::fingerprintJson(fpv.value());
+        if (fs::exists(pathFromUtf8(o.prints), ec)) {
+            auto pb = readFile(o.prints);
+            if (!pb.ok()) return pb.error();
+            printsOld = pb.value();
+            auto pj = Json::parse(printsOld);
+            if (!pj.ok() || !pj.value().isObject()) return R::fail("factory.catalogue.bad", o.prints + " is not a JSON object of prints");
+            prints = pj.value();
+        }
+        if (prints.contains(number)) {
+            auto theirs = judge::fingerprintFromJson(prints[number]);
+            if (!theirs.ok() || judge::fingerprintJson(theirs.value()).dump() != mine.dump())
+                return R::fail("factory.prints.duplicate", "the print store holds a different print under " + number);
+        } else {
+            prints[number] = mine;
+            addPrint = true;
+        }
+    }
+    std::string indexOld, indexAdd, indexPath;
+    if (!o.index.empty()) {
+        auto ib = readFile(o.index);
+        if (!ib.ok()) return R::fail("factory.index.bad", "cannot read the index " + o.index);
+        indexOld = ib.value();
+        std::string text = indexOld;
+        if (text.rfind("\xEF\xBB\xBF", 0) == 0) text = text.substr(3);
+        const std::string nl = indexOld.substr(0, 3000).find("\r\n") != std::string::npos ? "\r\n" : "\n";
+        const auto eol = text.find_first_of("\r\n");
+        const std::vector<std::string> head = csvCells(text.substr(0, eol));
+        if (text.empty() || head.empty() || std::find(head.begin(), head.end(), "path") == head.end())
+            return R::fail("factory.index.bad", o.index + " has no header with a path column");
+        const fs::path root = o.indexRoot.empty() ? pathFromUtf8(o.index).parent_path() : pathFromUtf8(o.indexRoot);
+        indexPath = pathToGenericUtf8(fs::absolute(folder / midiName, ec).lexically_normal().lexically_relative(
+            fs::absolute(root.empty() ? fs::path(".") : root, ec).lexically_normal()));
+        if (text.find(indexPath) == std::string::npos) {
+            // The note: "not listened to" plus every likeness exemption of the delivered attempt.
+            std::string note = "not listened to";
+            auto events = readEvents(o.songDir);
+            if (events.ok())
+                for (const auto& e : events.value())
+                    if (e["kind"].asString() == "override" && e["attempt"].asInt() == attempt && e["rule"].asString().rfind("factory.likeness.", 0) == 0)
+                        note += "; likeness exemption: " + e["reason"].asString();
+            const Json& facts = rec["judge"]["facts"];
+            std::map<std::string, std::string> cells = {
+                {"path", indexPath}, {"idea_in_words", (o.idea.empty() ? rec["dialect"].asString() : o.idea) + " - " + rec["title"].asString()},
+                {"idea", o.idea.empty() ? rec["dialect"].asString() : o.idea}, {"brief", number}, {"form", "full-song"}, {"label", o.label},
+                {"workflow", o.workflow}, {"model", o.model}, {"bars", facts.contains("bars") ? std::to_string(facts["bars"].asInt()) : ""},
+                {"seconds", facts.contains("seconds") ? numberText(facts["seconds"].asDouble()) : ""}, {"note", note}, {"sha256", midiSha},
+                {"arm", o.arm}};
+            std::string row;
+            for (std::size_t i = 0; i < head.size(); ++i) {
+                auto it = cells.find(head[i]);
+                row += (i ? "," : "") + csvCell(it == cells.end() ? "" : it->second);
+            }
+            indexAdd = (indexOld.empty() || indexOld.back() == '\n' ? "" : nl) + row + nl;
+        }
+    }
+
+    // Write: every file once.
+    fs::create_directories(folder, ec);
+    if (!fs::is_directory(folder, ec)) return R::fail("factory.io", "cannot create " + pathToUtf8(folder));
+    Json files = Json::object();
+    for (const auto& [n, bytes] : want) {
+        if (auto st = writeNew(folder / n, bytes); !st.ok())
+            return R::fail(st.error().code == "factory.attempt_exists" ? "factory.io" : st.error().code, st.error().message);
+        files[n] = sha256Hex(bytes);
+    }
+    // do-not-commit.txt: the audio files present (a new version when the list changes).
+    std::string audio;
+    for (const auto& e : fs::directory_iterator(folder, ec)) {
+        const std::string ext = lower(pathToUtf8(e.path().extension()));
+        if (ext == ".wav" || ext == ".flac" || ext == ".mp3" || ext == ".ogg" || ext == ".aif" || ext == ".aiff") audio += pathToUtf8(e.path().filename()) + "\n";
+    }
+    if (!audio.empty()) {
+        const std::string dn = version == 1 ? "do-not-commit.txt" : "do-not-commit - version " + std::to_string(version) + ".txt";
+        if (!fs::exists(folder / dn, ec) && writeNew(folder / dn, audio).ok()) files[dn] = sha256Hex(audio);
+    }
+    Json d = Json::object();
+    d["schema"] = kDeliverySchema;
+    d["number"] = number;
+    d["title"] = rec["title"];
+    d["attempt"] = attempt;
+    d["rule_set"] = rec["rule_set"];
+    d["credit"] = "none";
+    d["folder"] = pathToUtf8(folder.filename());
+    d["version"] = version;
+    d["files"] = files;
+    if (auto st = writeNew(folder / recName, d.dump(1) + "\n"); !st.ok()) return R::fail("factory.io", st.error().message);
+    if (addPrint) {
+        if (auto st = platform::saveAtomic(pathFromUtf8(o.prints), prints.dump(1) + "\n"); !st.ok() && st.error().code != "io.folder_flush")
+            return R::fail("factory.io", "cannot write the print store: " + st.error().message);
+    }
+    if (!indexAdd.empty()) {
+        if (auto st = platform::saveAtomic(pathFromUtf8(o.index), indexOld + indexAdd); !st.ok() && st.error().code != "io.folder_flush")
+            return R::fail("factory.io", "cannot append to the index: " + st.error().message);
+    }
+    EventOptions ev;
+    ev.songDir = o.songDir;
+    ev.kind = "deliver";
+    ev.attempt = attempt;
+    ev.author = author;
+    ev.reason = version == 1 ? "delivered to the album" : "delivered as version " + std::to_string(version);
+    Json delivered = Json::object();
+    delivered["folder"] = pathToUtf8(folder);
+    delivered["version"] = version;
+    Json all = files;
+    all[recName] = sha256Hex(d.dump(1) + "\n");
+    delivered["files"] = all;
+    delivered["index_row"] = indexAdd.empty() ? Json() : Json(indexPath);
+    delivered["prints"] = addPrint;
+    ev.extra = Json::object();
+    ev.extra["delivered"] = delivered;
+    auto appended = appendEvent(ev);
+    if (!appended.ok()) return appended.error();
+    DeliverResult r;
+    r.state = "delivered";
+    r.folder = pathToUtf8(folder);
+    r.record = d;
     return r;
 }
 

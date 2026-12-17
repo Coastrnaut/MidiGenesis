@@ -800,7 +800,7 @@ Json judgementJson(const Judgement& j) {
     f["own"] = j.own;
     f["doubles"] = j.doubles;
     Json roles = Json::object();
-    for (const auto& [c, r] : j.roles) roles[c] = r;
+    for (const auto& [lane, role] : j.roles) roles[lane] = role;
     f["roles"] = roles;
     if (!j.tuning.empty()) f["tuning"] = j.tuning;
     o["facts"] = f;
