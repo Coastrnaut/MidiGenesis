@@ -152,10 +152,15 @@ fail), I7 tuning (open until tuning is parsed), I9 section map (report-only), an
 - **FR-005**: protections MUST hold lead {track, optional hook_locks} matching the reference lead, frozen_fields ⊆ {pitch, start, release, velocity}, optional locked_lanes, keep_doublings, kick_bass, locks and stops ("plan" only).
 - **FR-006**: sound MUST state required (boolean); required needs the plan's objective and title; not required needs a non-empty reason.
 - **FR-007**: guards MUST be exactly {profile, sha256} and MUST be omitted from the editor's view of the plan.
-- **FR-008**: Before scoring, each named term MUST be known in the parent, not at its clamp and reachable by its minimum; industrial `scale_alignment` MUST also need a declared key. A failure MUST be recorded as `card_refused` and MUST empty the shortlist.
+- **FR-008**: Before scoring, each named term MUST be known in the parent (present among its CHART term values), not at its clamp (room = 1 - value for direction up, value for direction down; room > 0) and reachable (minimum <= room); industrial `scale_alignment` MUST also need a declared key. A failure MUST be recorded as `card_refused` and MUST empty the shortlist.
 - **FR-009**: Before scoring, a choice changing a frozen field or a locked lane (industrial default METAL, IMPACT), or changing attack times off the lead lane under industrial, MUST be invalid with the reason.
 - **FR-010**: Each scored row MUST carry `term_values`, `points` (CHART points per term), `edit_fields` and, with a card, `card_outcome` {card_sha256, guards_profile, guards_hidden, terms [metric, delta, minimum, met], edit_fields, labels, guards, sound, velocity_points, chart_points (points moved per term against the parent), better, register; industrial also midi_gate}.
-- **FR-011**: Labels MUST include velocity_only, level_changed, timing_only, length_only, timing_and_length, register, card_met or card_missed, gain_off_card, term_missing:<m>, guard_failed:<id>, guard_open:<id> as applicable, and MUST be report-only.
+- **FR-011**: Labels MUST be report-only and MUST be added as follows: `velocity_only` when velocity is the only changed field;
+  `level_changed` when velocity changed with other fields and the velocity range or accent alignment term moved;
+  `timing_only`, `length_only`, `timing_and_length` when the changed fields are exactly {start}, {release}, {start, release};
+  `register` when the caller states an octave move; `card_met` when every named term met its minimum, else `card_missed`;
+  `gain_off_card` when the card is missed and the CHART delta is above 0; `term_missing:<m>` when a named term is
+  missing on either side; `guard_failed:<id>` and `guard_open:<id>` for each failed or open guard.
 - **FR-012**: `better` MUST be true only when every named term met its minimum, the optional CHART floor is met (100 x unrounded CHART delta >= chart_minimum_points) and no blocking guard failed (open guards do not count as failed); with a required sound check it MUST be `pending_sound` instead of true.
 - **FR-013**: The card MUST NOT change `eligible`, the strict shortlist (except the FR-008 refusal) or the 0.90 gate.
 - **FR-014**: The result MUST record `card_sha256`, the digest of the card's canonical JSON.
