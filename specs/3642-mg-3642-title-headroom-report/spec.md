@@ -13,6 +13,28 @@ feedback on build 4cf5b6f99). Ledger acceptance AC-1..AC-4 (`.autonomy/ledger.js
 entropy) Music's agents cannot tell a title's real ceiling until hours are spent; research's role-witness and ceiling
 tables (private) showed many titles with no guard-passing step at all.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: Over which weight are a term's CHART points counted when some terms are unknown on the current chart? → A: Over the
+  current chart's known positive weight, exactly as the v1 composite divides; unknown terms carry no points and the
+  report names them in `excluded`.
+- Q: Which lanes and bars are slices, and how are they named? → A: Lanes are the dialect's lane codes that sound on the
+  current chart (drum lanes included, so rhythm terms can be located); pairs are two sounding pitched lanes; bars are
+  numbered from 1 over the chart's whole length. A slice kind is `not_applicable` for a term when the term is unknown on
+  every slice of that kind.
+- Q: What is a witness's id on the command line? → A: The witness file's name without its folder; two witnesses with the
+  same file name are refused. Over MCP the caller gives each id.
+- Q: Does a guard whose result is `unknown` count as blocking for the title? → A: Yes. A witness is guard-passing only
+  when every guard is `pass`; in the infeasible summary each guard counts the witnesses it failed or could not prove,
+  and the blocking guard is the one with the highest count, ties broken by the fixed order RG7, HD1, pcset30, bass_line,
+  legato, held_ratio, E1.
+- Q: Are the lead lane and weight profile of the witnesses and O the same as the current chart's? → A: Yes. One lead
+  lane option and one profile apply to O, the current chart and every witness, so term values compare like with like.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how far each CHART term can still move (Priority: P1)
