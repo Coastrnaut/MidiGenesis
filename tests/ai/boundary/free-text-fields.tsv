@@ -93,6 +93,7 @@ schema	mcp:candidate.discard:in/candidate_id	data-only	mcp-args	-
 schema	mcp:candidate.discard:in/session_id	data-only	mcp-args	-
 schema	mcp:candidate.list:in/session_id	data-only	mcp-args	-
 schema	mcp:chart.analyze:in/lead_lane	data-only	mcp-args	-
+schema	mcp:chart.analyze:in/original	data-only	mcp-args	-
 schema	mcp:chart.analyze:in/references/*/id	data-only	mcp-args	-
 schema	mcp:chart.analyze:in/references/*/provenance	data-only	mcp-args	-
 schema	mcp:chart.analyze:in/references/*/source	data-only	mcp-args	-
@@ -490,6 +491,7 @@ tool-result	mcp:candidate.list:out/candidates/*/base_revision	data-only	mcp-resu
 tool-result	mcp:candidate.list:out/candidates/*/candidate_id	data-only	mcp-results	-
 tool-result	mcp:candidate.list:out/candidates/*/project_id	data-only	mcp-results	-
 tool-result	mcp:candidate.list:out/candidates/*/revision	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/chart_v2/definition_sha256	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/composite/basis	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/composite/excluded/*	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/composite/weights	data-only	mcp-results	-
