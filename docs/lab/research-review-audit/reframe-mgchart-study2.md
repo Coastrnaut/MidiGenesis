@@ -842,3 +842,10 @@ after seeing a failure, research asked for an independent second count and for t
 engineering's recheck (f19/silent-ranges4.md) moved 133-s015, 200-s001 and 089-s009 to pending and reports 32 other
 strict rows clean against O and parent. The strict count has grown well beyond the 3 of section 36; research will cite
 the count from f19 with its snapshot hash rather than restate it here.
+
+**r4 conditions met (engineering, f19/silent-second-count.md, script silent4b.py).** The independent count reproduces
+P09 41, P08 1, 063-s012 18 and 154-s006 269, with every O-vs-O control 0; P09, P08 and 154 touch none of the dropped
+keys. 146-s002, 073-s002, 019-s015, 060-s003 and 076-s006 are 0 under r3 and r4. Of current strict titles only 133-s015
+(2 Strings notes at 97), 200-s001 (1; already replaced by strict 200-s002) and 089-s009 (1 at 10:76; receipt queued) are
+newly blocked. Strict is 33/200 by engineering's count (lead, 2026-12-16 evening), all under map r4. Every one remains
+threshold-adjacent until shown otherwise (section 36 rule).
