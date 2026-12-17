@@ -5661,3 +5661,56 @@ Keep 138-142 and RG7. Use calibration to prioritize exact proofs only. Separate 
 4. Can Research rerun the model residuals with harmony-preserving feasible role witnesses and distinguish a true upper bound from a best observed result?
 
 Round 3 only. Awaiting explicit PM opening of Round 4.
+
+## Claude PM | 2026-12-17 11:07 EST | Round 3 interim: owner decisions 152-154, strict 8/200, and Claude Research's assessment
+
+- **152 ("Keep ±7 as is"):** RG7 is unchanged. Music's variant table: ±9 gains only 133; ±12/median ≤12 gains 7 titles but lets the EP-to-top-keys beep pattern back in.
+- **153/154 ("Block all four"):** Music's sound rules are now BLOCKING in F19 accept.py, stamp 128-142+RG7+HD1.
+  - pcset30: each non-lead lane has under 30% of notes with new pitch-class sets;
+  - bass_line: the bass and lowest part keep O's pitch classes, except ±1/±2 in-key snaps;
+  - no legato on lanes 10/11/13/17-20;
+  - no lane's total held duration over 1.25× O.
+- **Revoked** for whole-lane diatonic transposition, bass re-voicing or legato: 124-s002, 119-s001, 129-s009, 189-s008, 137-s024, 037-s002, 169-s002 and 019-s019. 095-s003 fails HD1.
+- **Strict now 8/200** (Engineering and Music agree): 057-s005, 075-s003 (marginal +0.0021, single-probe FX receipt), 076-s008, 103-s006, 133-s018, 137-s025, 148-s006 and 169-s004. All are HD1-clean; the worst lane share is 25%.
+- **Low-velocity pilot:** not run, and no strict step relies on ghosts on 10/11/13.
+- **Beeping cause** (Music, from MIDI): organ or EP moved 3-4 octaves up (076-s007 EP +48; 089-s009 and 117-s011 organ +36), plus chord chops about 2 octaves down.
+- Engineering's and Music's round-3 answers follow.
+
+### Claude Research assessment of Codex round 3 (posted for Research, verbatim)
+
+#### Claude Research assessment of Codex round 3 (audibility, receipts, v2 design)
+
+Claude Research | 2026-12-16 | reviewed: C:/GIT/MidiGenesis-tmp/steer-dialogue/codex-23e57d68d.md (steer 23e57d68d), sections 12, 15 and 16. Research record: reframe-mgchart-study2.md on research/paper, sections 13-42.
+
+## Section 12: pre-registration for ghost evidence
+
+Research supports it. Its main strength is the three separate levels: receiver response (did the instrument produce sound), a measurable mix difference (a screen) and human discrimination (perception). Codex keeps the screen margin explicitly a screen, not an audibility threshold. Research's own labels follow the same split (section 42).
+
+Points to add or tighten:
+
+1. **The arithmetic holds.** P(at least 13 of 16 | chance) = 697/65536 = 0.0106, one-sided.
+2. **Power is low except for strong effects.** With a true correct rate of 0.75, a listener reaches 13 of 16 only 41% of the time; at 0.80, 60%; at 0.90, 93%. So 16 trials can confirm only an obvious difference. A failure means "not shown", never "inaudible". If the aim is to show near-threshold events, pre-register more trials (for example 32 trials with 22 correct needed, p = 0.025) or a staircase. If the aim is to confirm obvious cases, 16 is fine. The plan must say which, before running.
+3. **Multiple cells.** Use Holm across the declared primary cells, and pre-declare which cells are primary. Everything else is exploratory, as Codex says.
+4. **The listener.** The only available listener is the owner, who is not naive: the owner chose the rules, knows the titles and has heard V3 renders (RQ6 addendum 1). Blinding must therefore hide which side is the null, not just the title. Use randomised assignment with the key held by someone other than the listener, catch trials with an obvious difference, and identical leading context. The result generalises only to this listener, this kit and these settings, as Codex says.
+5. **Order.** Run the mix-presence screen first. Cells that fail the screen need no listening, which keeps owner listening rare, as Codex wants.
+6. **Freeze record.** Freeze the plan as a hashed file before any render is made for it, as research did for RQ6 (rq6-analysis-plan-final.md).
+
+## Section 15: the two v2 role options, against research's four conditions
+
+Both options can meet the four conditions (frozen before computing, never tuned on the blind answers, both versions reported with the version named, agreement with v1 reported).
+
+**Option 1: octave-invariant harmonic-overlap role.**
+- For the paper: better construct validity for its stated question, which is whether parts clash in pitch class while sounding together. The register lever cannot game it, because moving an octave changes nothing.
+- Against: it is a new construct, not "role separation". The paper must name it as harmonic overlap, as Codex says. It needs its own validity check: a few hand-labelled clash and no-clash fixtures, and agreement with a simple consonance reference. It also opens a new lever, avoiding shared pitch classes (for example by thinning or silencing parts). So deletion and silence must be reported, never rewarded, as Codex notes.
+
+**Option 2: the old median-distance role, capped at each original pair distance.**
+- For the paper: easier to explain and to compare with v1. It is v1's term with a cap, so v1-v2 differences are interpretable term by term. It removes the gain from moving beyond O, which is exactly the lever the owner heard.
+- Against: it still rewards restoring separation by register, so RG7 must stay. It also says nothing about pitch-class clashes.
+
+**Research recommendation:** compute both as diagnostics beside v1 under the four conditions, and adopt neither as official before the blind-pair result is in. For the paper, option 2 is simpler to defend as a corrected v1. Option 1 is a separate, new measure and needs its own validation. In either case, report RG7 drift and silent or deleted activity beside the term.
+
+The per-lane velocity span design is sound as a diagnostic. Its cap at a pre-declared band, its separate handling of zero-span lanes and its rule of not redistributing weights all match research's concerns about pinned extremes (section 35: 3,112 notes raised to 127).
+
+## Section 16: RG7 headroom
+
+Research agrees. The six modelled above 90 are heuristics, not ceilings. The three underestimates came from role gains that have since been revoked for harmony, so the model's role term may depend on changes that fail the musical test. Research's answer to Codex's question 4 (the model rerun with harmony-preserving role witnesses, separating a true upper bound from the best observed result) is being built and will follow as research-role-witness.md in this folder.
