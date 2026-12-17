@@ -54,7 +54,23 @@ const std::vector<std::string>& sheetSlots();  // BRIEF FORMAT EXAMPLE LANES SCA
 
 // FR-002: the six built-in sheets (written for the product), in a fixed order.
 const std::vector<PromptSheet>& builtinSheets();
-// A built-in sheet by "id@version"; factory.sheet_schema when unknown.
+// MG-3654 amendment 001 (owner decision 206): the legacy format guides the earlier harness used, embedded byte for
+// byte from resources/factory/guides (sha256 in resources/MANIFEST.json). One sheet per guide, "<dialect>-guide-<tag>@1",
+// chart 1 (legacy form): the built-in legacy sheet of its dialect with the guide as its format text. Guides only: no
+// songs, replies or full prompts. Fixed order (by manifest id).
+struct LegacyGuide {
+    std::string id;       // the manifest id, factory.guide.<tag>
+    std::string dialect;  // funk | industrial
+    std::string text;     // the guide (LF line endings)
+    std::string sha256;   // of text
+};
+const std::vector<LegacyGuide>& legacyGuides();
+const std::vector<PromptSheet>& legacyGuideSheets();
+// A sheet set for factory sheets: "fresh" (builtinSheets), "legacy" (legacyGuideSheets) or "all" (fresh first);
+// factory.sheet_set for another name.
+Result<std::vector<PromptSheet>> sheetSet(std::string_view name);
+
+// A built-in or legacy-guide sheet by "id@version"; factory.sheet_schema when unknown.
 Result<PromptSheet> findSheet(std::string_view name);
 
 Json sheetToJson(const PromptSheet& s, bool withHash = true);

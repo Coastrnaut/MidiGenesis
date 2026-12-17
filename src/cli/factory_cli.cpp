@@ -31,7 +31,7 @@ int factoryUsage() {
                  "  midigenesis factory pool --profile ID --count N --seed S --out POOL.json\n"
                  "  midigenesis factory check-pool POOL.json\n"
                  "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n"
-                 "  midigenesis factory sheets\n"
+                 "  midigenesis factory sheets [--set fresh|legacy|all]\n"
                  "  midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]\n"
                  "  midigenesis factory record init DIR --header FILE.json\n"
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
@@ -200,8 +200,10 @@ int cmdCheckPool(const cli::ParsedOptions& o) {
     return problems.empty() ? 0 : 5;
 }
 
-int cmdSheets() {
-    for (const auto& s : factory::builtinSheets())
+int cmdSheets(const cli::ParsedOptions& o) {
+    const auto set = factory::sheetSet(o.values.count("set") ? o.values.at("set") : std::string("fresh"));
+    if (!set) return factoryFail(2, set.error().code, set.error().message);
+    for (const auto& s : set.value())
         std::cout << s.name() << "  " << s.dialect << "  chart " << s.chartVersion << "  " << s.placement << "  "
                   << factory::sheetHash(s) << "\n";
     return 0;
@@ -406,7 +408,7 @@ int runFactoryCommand(int argc, char** argv) {
     else if (sub == "pool") t.valued = {"profile", "count", "seed", "out"};
     else if (sub == "check-pool") t.valued = {};
     else if (sub == "import") t.valued = {"profile", "out"};
-    else if (sub == "sheets") t.valued = {};
+    else if (sub == "sheets") t.valued = {"set"};
     else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir"};
     else return factoryUsage();
     const auto o = cli::parseOptions(args, 3, t, "factory " + sub);
@@ -415,7 +417,7 @@ int runFactoryCommand(int argc, char** argv) {
     if (sub == "brief") return o.positional.empty() ? cmdBrief(o) : factoryUsage();
     if (sub == "pool") return o.positional.empty() ? cmdPool(o) : factoryUsage();
     if (sub == "import") return cmdImport(o);
-    if (sub == "sheets") return o.positional.empty() ? cmdSheets() : factoryUsage();
+    if (sub == "sheets") return o.positional.empty() ? cmdSheets(o) : factoryUsage();
     if (sub == "prompt") return cmdPrompt(o);
     return cmdCheckPool(o);
 }
