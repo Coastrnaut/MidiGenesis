@@ -32,9 +32,10 @@ The expected outcomes are research's alone. If engineering wrote them, the produ
 - Q: How is full directive coverage guaranteed for small counts? → A: Each chart carries every directive type that is
   in place for its dialect and version, with seeded values. Each chart also carries 1 to 3 seeded out-of-place
   directives, marked `in_place: false`. Coverage does not depend on chance. (Lead decision, reversible.)
-- Q: What does the runner record for a chart the reader refuses? → A: The check's findings (the fatal code included),
-  and `no product report` for expansion, export and the edits, since the product produced none. (Lead decision,
-  reversible.)
+- Q: What does the runner record for a chart the reader refuses? → A: Every stage still runs on the chart, and the
+  runner records whatever the product returns at that stage. A refusal code is a product report. A stage is
+  `no product report` only when it could not start, because the stage it needs gave nothing: the write after a
+  refused extract. (Lead decision, reversible.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -98,7 +99,7 @@ test checks that their key sets have no key from a fixed list of forbidden names
 
 ## Edge Cases
 
-- A chart the reader refuses is still a fixture. Its row records the product's fatal code.
+- A chart the reader refuses is still a fixture. Its row records the product's codes at every stage.
 - An edit plan for a section or lane with no notes gets the product's extract refusal code as its result.
 - Count outside 1..5000 (the scale limit): refused with `nollm.count`.
 - An output path inside MidiGenesis-out: refused with `nollm.out_repo` (owner decision 208).

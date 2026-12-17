@@ -26,7 +26,8 @@
 
 - **Decision**: Each bounded value takes the minimum, the maximum or a seeded middle value, rotating by chart
   number. Every boundary therefore appears within the first three charts of each dialect and version pair. Same-pitch
-  overlaps are written in one TAKE (out of order) on every third chart. Order clauses use count 1 or 128.
+  overlaps are written in every chart, as their own catalogue type `take.overlap`. Order clauses use count 1, 128
+  or a seeded middle value.
 - **Rationale**: Deterministic, and small sets still reach every boundary.
 
 ## R5. The product report
