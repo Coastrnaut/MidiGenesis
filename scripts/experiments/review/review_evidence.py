@@ -1597,6 +1597,11 @@ HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5
                     exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",))
 
 
+BASS_LINE_PROVENANCE = ("aligned to Music's a31 lowpc.py rule after an independent first pass disagreed; not an "
+                        "independent check. Known difference: 137-s024 70 CLAV + 1 trombone here vs 71 CLAV in lowpc.py, "
+                        "suspected cause the inferred scale here vs the chart's KEY there (not chased)")
+
+
 def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
     rule = dict(HARMONY_RULE, **(rule or {}))
     drum = lambda e: e["channel"] == 10 or e["track_name"].split(" ")[0] in rule["exempt_lane_codes"]
@@ -1687,6 +1692,10 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
         if row["codes"]:
             flagged.append(lane)
         lanes[lane] = row
+    # Provenance: bass_line is NOT independent of Music's lowpc.py. A first independent pass (lowest note per onset,
+    # candidate-side) disagreed with it; this version was then aligned to lowpc.py's rule after reading it.
+    # Known difference: on 137-s024 this finds 70 CLAV changes plus 1 trombone where lowpc.py finds 71 CLAV; the
+    # suspected cause is the inferred scale here versus the chart's KEY there (not chased).
     # bass_line (a31's lowest-part rule, Music's lowpc.py): every O note that is the lowest sounding pitch at its onset
     # (non-drum lanes, lead lane skipped) must still be held as a pitch class by the same candidate lane at that onset
     # (-1..+2 ticks). A change of an O note outside the scale is an allowed snap; a change of an in-key O note flags
@@ -1722,4 +1731,5 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
     degree_codes = {"harmony_same_interval", "harmony_same_degree"} & set(codes)
     pcset_codes = {"harmony_pcset", "bass_snap", "bass_line_changed"} & set(codes)
     return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged, codes=codes, bass_line=bass_line,
+                bass_line_provenance=BASS_LINE_PROVENANCE,
                 blocking=bool(degree_codes) and not rule["report_only"] or bool(pcset_codes) and rule["pcset30"])

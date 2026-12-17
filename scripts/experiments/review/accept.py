@@ -256,7 +256,8 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
             reg["lanes"][k]["shift"], reg["lanes"][k]["out"], reg["lanes"][k]["total"]) for k in reg["flagged"]}))
     # Harmony drift: report only unless the rule says otherwise (a same-interval lane move changes O's harmony).
     hd = ev.harmony_drift(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), track, harmony)
-    out["harmony_drift"] = {k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "blocking")}
+    out["harmony_drift"] = {k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "blocking", "bass_line",
+                                                "bass_line_provenance")}
     if hd["blocking"]:
         causes.append("harmony drift (%s): %s" % (", ".join(hd["codes"]), {k: "codes %s, new pc %d/%d" % (
             hd["lanes"][k]["codes"], hd["lanes"][k]["new_pc"], hd["lanes"][k]["notes"]) for k in hd["flagged"]}))
