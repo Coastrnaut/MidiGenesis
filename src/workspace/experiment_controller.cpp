@@ -353,6 +353,8 @@ Result<RunSummary> Controller::run(const Plan& p) {
     // 9A: one route per run, read from and written to the title memory so it survives restarts.
     std::string route = runRec["route"].asString();
     if (!opt_.memoryRoot.empty()) {
+        std::error_code aec;
+        runRec["memory_root"] = pathToUtf8(fs::absolute(opt_.memoryRoot, aec));  // credit re-reads revocations here
         memory::Store store(opt_.memoryRoot);
         memory::CheckRequest req;
         req.title = p.title;
@@ -892,6 +894,19 @@ Result<Json> credit(const fs::path& ws, const Verdict& v) {
     const Json& pj = prop.value();
     if (v.verdict != "strict_pass") return Error{"experiment.no_credit", "verdict " + v.verdict + " earns no credit"};
     if (v.title != pj["title"].asString()) return Error{"experiment.no_credit", "verdict for another title"};
+    // A step revoked in the title memory is never credited. Music's revocations live only in ledger/revoked.tsv (its
+    // store step.json keeps valid=true); `memory import-steps` reads that file into the journal, so the journal is the
+    // record checked here. An unreadable memory refuses rather than credits.
+    if (auto run = readJson(ws / "run.json"); run.ok() && !run.value()["memory_root"].asString().empty()) {
+        memory::Store store(pathFromUtf8(run.value()["memory_root"].asString()));
+        auto st = store.load();
+        if (!st.ok()) return Error{"experiment.memory", "the title memory cannot be read: " + st.error().code};
+        auto t = st.value().titles.find(v.title);
+        if (t != st.value().titles.end())
+            for (const auto& s : t->second.steps)
+                if (s.revoked && s.digests.source == v.pair.source && s.digests.midi == v.pair.midi)
+                    return Error{"experiment.revoked", "the step was revoked: " + s.revokeReason};
+    }
     if (v.rulesStamp != kRulesStamp)
         return Error{"experiment.rules_stamp", "the verdict carries rules stamp '" + v.rulesStamp + "', not " + kRulesStamp};
     if (v.pair.source != pj["pair"]["source_sha256"].asString() || v.pair.midi != pj["pair"]["midi_sha256"].asString())

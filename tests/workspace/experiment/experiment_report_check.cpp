@@ -307,6 +307,33 @@ MG_TEST_MAIN_ARGS(experiment_report_check, int argc, char** argv) {
         auto rep2 = buildReport(in);
         CHECK(rep2.ok() && rep2.value()["charged_twice"].size() == 1);
     }
+    // ---- a step revoked in the title memory (Music's revoked.tsv, imported) is never credited
+    {
+        const fs::path mem = root / "memory-revoked";
+        memory::Store store(mem);
+        CHECK(store.setOriginal("146", memory::Pair{hx("ps146"), hx("pm146")}, "installed", "").ok());
+        memory::Step step;
+        step.digests = {hx("s-c3"), hx("m-c3")};
+        step.parent = {hx("ps146"), hx("pm146")};
+        step.status = "valid";
+        CHECK(store.addStep("146", step).ok());
+        CHECK(store.revokeStep("146", step.digests, "revoked.tsv: listening found a clash").ok());
+        Synthetic ex;
+        ex.strictStep = "c3";
+        RunOptions o;
+        o.memoryRoot = mem;
+        Controller c(root / "146-revoked", ex, o);
+        auto r = c.run(planOf("146", "revoked step", 4));
+        CHECK(r.ok() && r.value().decision == "propose");
+        Verdict v;
+        v.title = "146";
+        v.verdict = "strict_pass";
+        v.sound = "not_required";
+        v.rulesStamp = kRulesStamp;
+        v.pair = {hx("s-c3"), hx("m-c3")};
+        auto cr = credit(root / "146-revoked", v);
+        CHECK(!cr.ok() && cr.error().code == "experiment.revoked");
+    }
     std::printf("experiment_report_check: OK\n");
     return 0;
 }
