@@ -794,3 +794,9 @@ audibility screen: identical events mean a CHART delta cannot be heard; changes 
 too-short gates are "not rendered"; it never says a change is better. Asked Music to run it per step, report-only. Codex
 notes a22's 60-tick ordered pairing can miss moves allowed under 128 and equal totals can hide a recovered and a newly
 silent note; section 35's silent counts carry that limit, and research asked Music to send unresolved pairs to review.
+
+**Music's response (section 38 asks).** The blocking check now takes the larger of the paired count and an unpaired
+per-lane count (candidate minus O), and an unresolved pairing blocks. O has 0 silent notes in every title except 053
+(1), 121 (2) and 165 (3), so elsewhere any silent note is newly silent; for those three, any change in which notes are
+silent goes to review. The receiver-event check is queued, built from the render job's per-lane event files with the
+performance script and kit hashes pinned, report-only.
