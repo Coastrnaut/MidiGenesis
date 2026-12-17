@@ -355,6 +355,21 @@ add_test(NAME core.chart_check COMMAND mg_core_tests chart_check_check core "${M
 set_tests_properties(core.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check core: OK" TIMEOUT 300)
 add_test(NAME mcp.chart_check COMMAND mg_core_tests chart_check_check mcp "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(mcp.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check mcp: OK" TIMEOUT 300)
+# MG-3621 (F14): differential harness. The native leg (diff_native_check, in process), the CLI (`studio chart check`,
+# `midi-export`) and stdio (MCP chart.check, modern and legacy clients) on seeded byte mutations of the two archival
+# fixtures, plus the queue store, memory, manifest and ceiling fault cases. A mismatch is minimized and saved with its
+# seed and pin under the test's out folder; committed records under tests/fixtures/differential are replayed.
+mg_test_program(mg_core_tests diff_native_check mgl/diff_native_check.cpp)
+target_link_libraries(diff_native_check PRIVATE mg_core)
+mg_apply_flags(diff_native_check)
+if(MG_EXPERIMENT_PYTHON AND WIN32 AND TARGET midigenesis_mcp AND TARGET midigenesis_studio_core)
+    add_test(NAME core.differential_harness
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/differential_test.py"
+                --native "$<TARGET_FILE:mg_core_tests>" --cli "$<TARGET_FILE:midigenesis_studio_core>"
+                --export "$<TARGET_FILE:midigenesis>" --mcp "$<TARGET_FILE:midigenesis_mcp>"
+                --fixtures "${MG_FIXTURE_DIR}" --out "${CMAKE_CURRENT_BINARY_DIR}/differential" --seed 3621)
+    set_tests_properties(core.differential_harness PROPERTIES PASS_REGULAR_EXPRESSION "differential_test: OK" TIMEOUT 900)
+endif()
 
 # MG-3596 (design v2 F3 with F2): chart_patch and the two-attempt repair loop over captured replies (no provider).
 # MG-3599 (design v2 F4): declared chords in dialect version 2. reader: version-2 fixture copies keep notes and the

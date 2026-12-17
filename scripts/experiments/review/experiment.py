@@ -214,13 +214,29 @@ def compare(edit,root,ref,build,seconds):
     return row,baseline,limit
 
 
+def quarantine(root,row,reason):
+    """MG-3621: record drifted evidence so no later run trusts it; the files are kept, never deleted."""
+    path=safe(root/"quarantine.json")
+    items=load(path) if path.exists() else []
+    entry=dict(proof=row.get("proof"),manifest=row.get("manifest"),reason=reason)
+    if entry not in items:
+        atomic(path,items+[entry])
+    raise ValueError(reason)
+
+
+def proven(row,root,ok,reason):
+    if not ok:
+        quarantine(root,row,reason)
+
+
 def reprove(row,root,ref,build):
     folder=safe(root/"work"/row["proof"])
+    proven(row,root,(folder/"manifest.json").is_file() and digest(folder/"manifest.json")==row["manifest"],"manifest drift")
     manifest=load(folder/"manifest.json",256<<20)
-    require(digest(folder/"manifest.json")==row["manifest"],"manifest drift")
     pair=(manifest["handoff"]+manifest["comparisons"])[0]
     chart,midi=[safe(folder/pair[k]) for k in ("chart","midi")]
-    require(digest(chart)==row["source_sha256"] and digest(midi)==row["scores"]["midi_sha256"],"pair drift")
+    proven(row,root,chart.is_file() and midi.is_file() and digest(chart)==row["source_sha256"]
+           and digest(midi)==row["scores"]["midi_sha256"],"pair drift")
     proof=q.native_proof(chart,midi,ref,build,manifest["results"][0]["scores"],row["source_sha256"])
     require(proof["known_metrics"]==manifest["results"][0]["known_metrics"] and
             proof["track"]==manifest["lead_track"],"known metrics or track drift")
@@ -550,7 +566,8 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                         checked[row["key"]]=reprove(row,root,ref,build)
                     else:
                         folder=safe(root/"work"/row["proof"])
-                        require(digest(folder/"manifest.json")==row["manifest"],"control proof drift")
+                        proven(row,root,(folder/"manifest.json").is_file()
+                               and digest(folder/"manifest.json")==row["manifest"],"control proof drift")
                         checked[row["key"]]=dict(manifest=row["manifest"],status=row["status"])
                 bucket="verified_controls" if rows[name]["control"] else "verified"
                 report[bucket].append(dict(id=name,**checked[row["key"]]))
