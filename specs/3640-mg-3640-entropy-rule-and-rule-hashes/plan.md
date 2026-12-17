@@ -14,8 +14,8 @@ grandfathered otherwise) and a rule-hash block to the acceptance verdict. Measur
 **Primary Dependencies**: `mg_evidence review-serve` (hashing and canonical JSON, MG-3618), `midigenesis.exe` (scorer)
 **Storage**: files only (contract, MIDI, step.json, grandfathered list)
 **Testing**: `scripts/experiments/review/tests/accept_test.py` (CTest `cli.chart_accept`, already registered) and a
-new pure test `entropy_rule_test.py` run directly with `--bin-dir`; no CMake change, so the new test runs by hand and
-through accept_test (accept_test calls it in-process)
+new test `entropy_rule_test.py` (runs standalone with `--bin-dir`); no CMake change: accept_test runs it as a
+subprocess, so the registered `cli.chart_accept` covers it in CI
 **Target Platform**: Windows x64 of record; Linux/macOS unchanged (pure Python)
 **Project Type**: experiment tooling (CLI script)
 **Performance Goals**: E1 adds one pass over two MIDI files; rule hashes add about 12 review-serve requests

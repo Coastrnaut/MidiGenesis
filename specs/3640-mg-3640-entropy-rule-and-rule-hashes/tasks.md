@@ -33,7 +33,7 @@
 
 - [ ] T009 [US3] In scripts/experiments/review/accept.py build the stamp from 128-142+RG7 [+HD1 as before] [+E1 when e1 blocking_mode]
 - [ ] T010 [US3] Add RULES table and rule_hashes(enabled) to scripts/experiments/review/accept.py: files {accept.py, review_evidence.py} via ev.file_hash and per rule {id, functions, enabled, blocking_mode, code_sha256 = ev.bytes_hash of the functions' source joined by one newline}, ordered by id; present on error verdicts too
-- [ ] T011 [US3] Update scripts/experiments/review/tests/accept_test.py: stamp 128-142+RG7+HD1+E1 for the unregistered fixture, +E1 dropped by --e1-report-only and for a grandfathered id, e1 block present, rule_hashes equal independent hashes, error verdict carries rule_hashes, unreadable --grandfathered is an error
+- [ ] T011 [US3] Update scripts/experiments/review/tests/accept_test.py: stamp 128-142+RG7+HD1+E1 for the unregistered fixture, +E1 dropped by --e1-report-only and for a grandfathered id, e1 block present, rule_hashes equal independent hashes, error verdict carries rule_hashes, unreadable --grandfathered is an error, and run tests/entropy_rule_test.py as a subprocess (analyze I1: CTest coverage without a CMake change)
 - [ ] T012 [US3] Update the module docstring of scripts/experiments/review/accept.py (E1, grandfathering, stamp, rule hashes)
 
 ## Phase 6: User Story 4 - re-check without a record (P2)
