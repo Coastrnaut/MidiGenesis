@@ -674,58 +674,22 @@ def rank(row):
     return min(gains), sum(gains), -row["index"]
 
 
-def patch_profile(path, dialect, lane):
+def patch_profile(path, dialect, lane, cli):
+    """MG-3618 (F11): the native check (`midigenesis chart-patch-profile`) owns the rules and the refusal reasons;
+    this keeps only the profile echo for the report."""
     if path is None:
         return None
+    child = subprocess.run([str(cli), "chart-patch-profile", str(path), "--dialect", dialect, "--lane", lane],
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, timeout=30)
+    reason = child.stderr.decode("utf-8", "replace").strip().removeprefix("error: ")[:360]
+    if child.returncode == 5:
+        raise ValueError(reason)
+    if child.returncode:
+        raise RuntimeError(reason or f"chart-patch-profile failed ({child.returncode})")
+    sha = json.loads(child.stdout)["sha256"]
     raw = bounded_file(path, 16384)
-    profile = json.loads(raw, object_pairs_hook=unique)
-    require(isinstance(profile, dict) and set(profile) <=
-            {"dialect", "lane", "patch", "blocked_keys", "allowed_keys", "velocity_bands", "floor_db", "calibration", "responses", "zero_gain_mutes"}, "invalid patch profile")
-    require(profile.get("dialect") == dialect and profile.get("lane") == lane,
-            "patch profile does not match dialect and edited lane")
-    require(isinstance(profile.get("patch"), str) and profile["patch"].strip(), "missing patch name")
-    for field in ("blocked_keys", "allowed_keys"):
-        keys = profile.get(field, [])
-        require(isinstance(keys, list) and all(type(k) is int and 0 <= k <= 127 for k in keys)
-                and len(set(keys)) == len(keys), "invalid patch key list")
-    require("allowed_keys" not in profile or profile["allowed_keys"], "empty allowed_keys")
-    if "calibration" in profile:
-        cal = profile["calibration"]
-        require(isinstance(cal,dict) and all(isinstance(cal.get(k),str) and cal[k] for k in
-            ("kit","plugin_state","articulation","id","date")) and type(cal.get("offset")) is int
-            and abs(cal["offset"]) <= 127, "invalid patch calibration")
-        number(cal["gain_db"])
-    bands = profile.get("velocity_bands", [])
-    responses = profile.get("responses", [])
-    require(type(profile.get("zero_gain_mutes",False)) is bool and isinstance(responses,list), "invalid response profile")
-    require(isinstance(bands,list) and bool(bands or responses) == ("floor_db" in profile), "probes need floor_db")
-    if responses:
-        require("calibration" in profile and not bands, "use calibrated responses or velocity bands")
-        names = set()
-        for r in responses:
-            require(isinstance(r,dict) and set(r)=={"id","key","when","db"} and type(r["key"]) is int and
-                    0<=r["key"]<=127 and isinstance(r["id"],str) and r["id"] and r["id"] not in names, "invalid probe")
-            names.add(r["id"])
-            number(r["db"])
-            require(isinstance(r["when"],dict) and "velocity" in r["when"] and set(r["when"])<=
-                    {"velocity","duration","cc7","cc11","bend","release_ms"},"invalid probe fields")
-            for pair in r["when"].values():
-                require(isinstance(pair,list) and len(pair)==2 and number(pair[0])<=number(pair[1]),"invalid probe interval")
-    if bands or responses:
-        number(profile["floor_db"])
-    seen = {}
-    for band in bands:
-        require(isinstance(band, dict) and set(band) == {"key", "low", "high", "db"}, "invalid velocity band")
-        key, lo, hi = (band[k] for k in ("key", "low", "high"))
-        require(all(type(x) is int for x in (key, lo, hi)) and 0 <= key <= 127 and 1 <= lo <= hi <= 127,
-                "invalid key or velocity")
-        number(band["db"])
-        require(not any(lo <= b and hi >= a for a, b in seen.setdefault(key, [])), "overlapping velocity bands")
-        seen[key].append((lo, hi))
-    require(profile.get("blocked_keys") or profile.get("allowed_keys") or bands or responses, "empty patch profile")
-    require(not set(profile.get("blocked_keys", [])).intersection(profile.get("allowed_keys", [])),
-            "conflicting patch keys")
-    return {**profile, "sha256": digest(raw)}
+    require(digest(raw) == sha, "patch profile changed during validation")
+    return {**json.loads(raw, object_pairs_hook=unique), "sha256": sha}
 
 
 def check_patch(row, added, profile):
@@ -795,10 +759,11 @@ def review(args):
     requested = ev.plan_scopes(plan, [], args.lane, args.section)
     require(isinstance(plan.get("kit",{}),dict) and isinstance(plan.get("profiles",{}),dict), "invalid kit")
     require(all(k in ("chart","midi") and 0<=number(v)<=1 for k,v in plan.get("floors",{}).items()),"invalid floors")
-    profiles = {k:patch_profile(ev.safe(v),args.dialect,k) for k,v in plan.get("profiles",{}).items()}
+    cli = args.bin_dir.resolve() / "midigenesis.exe"
+    profiles = {k:patch_profile(ev.safe(v),args.dialect,k,cli) for k,v in plan.get("profiles",{}).items()}
     if args.patch_check:
         require(args.lane not in profiles, "duplicate patch profile")
-        profiles[args.lane] = patch_profile(args.patch_check,args.dialect,args.lane)
+        profiles[args.lane] = patch_profile(args.patch_check,args.dialect,args.lane,cli)
     profile = profiles.get(args.lane)
     args.source = args.source.resolve()
     original = bounded_file(args.source, 262144)
