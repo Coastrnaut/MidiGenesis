@@ -59,7 +59,7 @@
 - [x] T022 [US2] Decision 146: merge proto/1217 (MG-3640), split accept() into verdict(), give each batch candidate `strict` from verdict() and add the parity assertions to scripts/experiments/review/tests/score_batch_test.py
 - [x] T023 [US5] Add `--deep` (200 settings, 300 s) to scripts/experiments/review/morph.py and its test in scripts/experiments/review/tests/morph_score_batch_test.py
 - [x] T024 [US2] Decision 181: `category` from the lane counts in scripts/experiments/review/accept.py (verdict and batch rows) with a planted removed-note candidate in scripts/experiments/review/tests/score_batch_test.py
-- [ ] T018 [US5] Write scripts/experiments/review/tests/morph_score_batch_test.py and register `cli.morph_score_batch` in tests/cli/CMakeLists.txt
+- [x] T018 [US5] Write scripts/experiments/review/tests/morph_score_batch_test.py and register `cli.morph_score_batch` in tests/cli/CMakeLists.txt
 
 ## Phase 8: Polish
 
