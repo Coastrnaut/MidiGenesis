@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Product-facing names (op ids, error codes, chart-morph fields, committed table paths) are named on purpose: they are the public contract
-  implementation details). No internal function or class names appear.
+- Product-facing names (op ids, error codes, chart-morph fields, committed table paths) are named on purpose: they are the public contract (CLAUDE.md:
+  product-facing names are not implementation details). No internal function or class names appear.
