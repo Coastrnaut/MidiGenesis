@@ -849,3 +849,19 @@ keys. 146-s002, 073-s002, 019-s015, 060-s003 and 076-s006 are 0 under r3 and r4.
 (2 Strings notes at 97), 200-s001 (1; already replaced by strict 200-s002) and 089-s009 (1 at 10:76; receipt queued) are
 newly blocked. Strict is 33/200 by engineering's count (lead, 2026-12-16 evening), all under map r4. Every one remains
 threshold-adjacent until shown otherwise (section 36 rule).
+
+## 41. The owner heard the register lever (strict verdicts on hold)
+
+The owner listened to V3 renders and, relayed by Music, heard "weird beeping sounds with really short notes" in 089,
+117 and 076 ("it sounds like it's trying to game the metrics"), and bad-sounding sax and choir. Music traced it to the
+role_separation register lever moving whole lanes octaves outside their O range (076 EP median 47 to 95; 089 organ 49
+to 85); 31 of 39 checked steps have a lane whose median moved 12 or more semitones or with over 25% of notes outside O's
+range +/-7. All 38 strict verdicts are on owner review (f19/register-hold.md). This is informal, unblinded listening by
+one listener: evidence of a problem that matches section 35's octave-move pattern, not a measured rate.
+Research's view, sent to the lead for the owner's ruling: (a) a blocking playable-range check per instrument from the
+brief or kit profile (broken output, like silent notes), with the short-note issue handled by the length check;
+(b) register drift from O reported per lane (median shift, share outside O's range), report-only unless the owner rules
+otherwise, with Music's thresholds treated as provisional because they were set after seeing these failures. For the
+paper, no role_separation gain counts as improvement on its own: each is reported with its drift, and the strict set is
+re-scored under one rule version including the register rule (decision 146). If the owner heard V3 renders of the blind
+S1 titles, those pairs are partly unblinded; research asked for the list of titles heard.
