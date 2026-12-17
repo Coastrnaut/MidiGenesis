@@ -1586,7 +1586,9 @@ def playable_range(child_raw):
 # changes O's harmony (Music revoked 095-s003 for it). Per non-drum, non-lead lane, notes are paired with O's by onset
 # (exact or +/-1 tick, pitches sorted, onsets with equal counts only); a moved note changed pitch. Its chord is O's sounding pitch classes
 # at the onset on the other non-drum lanes (O's chart HARMONY is not read; an onset with nothing else sounding is
-# skipped). The scale is O's seven most used pitch classes (duration-weighted; the chart's KEY is not read here, so the
+# skipped). Only pitch-class changes count as moves; octave-only moves are reported as octave_moves. revoice_share:
+# the moved notes whose new pitch class already sounds in O at that onset (re-voicing rather than transposition).
+# The scale is O's seven most used pitch classes (duration-weighted; the chart's KEY is not read here, so the
 # key is always inferred). Flags: harmony_same_interval (one interval on > 50% of the lane's notes) and
 # harmony_same_degree (more than moved_share of the lane's notes moved, and one non-zero degree shift, folded degree
 # shift or interval mod 12 on > 50% of those moved notes; the moved_share floor keeps scattered one-note nudges out).
@@ -1625,7 +1627,11 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
                     used.add(u)
                     pairs += [(a, b, t) for a, b in zip(sorted(lo[t]), sorted(lc[u]))]
                     break
-        moved = [(a, b, t) for a, b, t in pairs if a != b]
+        # A harmony move changes the pitch class; an octave-only move keeps it (RG7 governs register) and is counted apart.
+        moved = [(a, b, t) for a, b, t in pairs if a % 12 != b % 12]
+        octave_moves = sum(a != b and a % 12 == b % 12 for a, b, _ in pairs)
+        sounding = lambda t: {e["pitch"] % 12 for e in o if e["onset"] <= t < e["end"]}
+        revoiced = sum(b % 12 in sounding(t) for a, b, t in moved)
         on_o = on_c = judged = 0
         for a, b, t in moved:
             chord = {e["pitch"] % 12 for e in o if e["track_name"] != lane and e["onset"] <= t < e["end"]}
@@ -1634,9 +1640,10 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
                 on_o += a % 12 in chord
                 on_c += b % 12 in chord
         total = sum(len(v) for v in lc.values())
-        steps = Counter(b - a for a, b, _ in pairs if b != a)
+        steps = Counter(b - a for a, b, _ in moved)
         interval, count = steps.most_common(1)[0] if steps else (0, 0)
-        row = dict(notes=total, moved=len(moved), judged=judged,
+        row = dict(notes=total, moved=len(moved), octave_moves=octave_moves, judged=judged,
+                   revoice_share=revoiced / len(moved) if moved else None,
                    chord_tone_share_o=on_o / judged if judged else None,
                    chord_tone_share_cand=on_c / judged if judged else None,
                    mean_degree_shift=sum(degree(b) - degree(a) for a, b, _ in moved) / len(moved) if moved else 0.0,
