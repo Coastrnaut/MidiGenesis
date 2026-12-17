@@ -53,8 +53,9 @@ Result<RevisionIndexCounts> RevisionIndex::rebuild(const rev::RevisionStore& sto
         } else {
             QSqlQuery query(db);
             const char* ddl[] = {
-                "CREATE TABLE revisions (id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, parent TEXT, "
-                "source_sha256 TEXT NOT NULL, midi_sha256 TEXT NOT NULL, alias TEXT)",
+                // One statement split over two lines; the parentheses mark the concatenation as intended.
+                ("CREATE TABLE revisions (id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, parent TEXT, "
+                 "source_sha256 TEXT NOT NULL, midi_sha256 TEXT NOT NULL, alias TEXT)"),
                 "CREATE TABLE failures (id TEXT PRIMARY KEY, reason TEXT NOT NULL)",
                 "CREATE INDEX revisions_parent ON revisions(parent)",
             };
