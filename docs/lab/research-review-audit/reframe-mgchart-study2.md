@@ -766,3 +766,21 @@ Open: f19 now marks 060 and 063 PENDING-PROBE-140, while section 33 counted them
 lead; 063-s012 has 10 newly silent string notes and stays pending. The PM's earlier 4/200 predates the unknown-key rule.
 best.tsv is regenerated from valid steps with 0 newly silent or unknown notes (old copy kept as
 best.2026-12-16-before-silent.tsv); 089 and 155 now show clean bests of 89.0 and 89.57.
+
+## 37. Literature on proxy gaming, metric validity and audibility (RP-662)
+
+Review of 20 sources at C:/GIT/MidiGenesis-tmp/research-r/lit-gaming/lit-gaming.md (ids checked by metadata query
+2026-12-16; most full texts not read; unverified items marked). Main points for this study:
+- Optimising a proxy first raises then lowers the true score (Gao, Schulman and Hilton, arXiv:2210.10760); the true
+  score fell in 19.3% of one large set of experiments (Karwowski et al., arXiv:2310.09144). So early CHART gains can be
+  partly real, and harm must be shown by listening, not assumed; research's patterns rest on mechanism, not gain size.
+- In music, tuning a MIDI model against an audio-based aesthetic score gave a listener gain (14 listeners, +1.22 on a
+  1-10 scale) with wider velocity range, and harder optimisation cut diversity (SMART, arXiv:2504.16839); optimising
+  coherence rewards collapsed accompaniment diversity (Wu et al., arXiv:2511.17879). This cuts against calling every
+  velocity widening gaming, and supports scoring on sound.
+- Audibility: the just-noticeable velocity difference on one piano was 2.71-4.48 MIDI velocity steps, 0.68-1.22 dB
+  (Slade et al., doi:10.1177/03057356221126203); timing thresholds are about 6 ms (Friberg and Sundberg,
+  doi:10.1121/1.413218), above a one-tick nudge of about 2.6 ms. CHART's velocity unit is one step of velocity span, so
+  the three crossings under one unit (section 36) rest on a change below the measured threshold for one instrument.
+- No literature was found on notes mapped to keys a sampled instrument does not sound; that pattern rests on Music's
+  probe alone. No primary loudness threshold in LU for full music was found.
