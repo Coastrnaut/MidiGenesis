@@ -1,0 +1,147 @@
+# Feature Specification: In-place re-pitch mode for voice-leading and search ops in chart-morph
+
+**Feature Branch**: `feat/mg-3643-seq-recurrence` (slot group branch)
+
+**Created**: 2026-12-17
+
+**Status**: Draft
+
+**Input**: User description: "MG-3645: chart-morph refuses the vl_* and search_* catalogue ops on existing notes; add an in-place mode that changes pitches only (onsets, durations, velocities and note count identical, result in key), with parameter-contract rows and replay tests; explain the ot_register_partition and comp_block no-ops on a clavinet part."
+
+## Context
+
+On build 4cf5b6f99, `midigenesis chart-morph` with `strategy` set to any of the 13 voice-leading and search ops
+(`vl_assignment_motion`, `vl_common_tone`, `vl_contrary_outer`, `vl_register_aware`, `vl_shortest_path`,
+`vl_spacing_targets`, `search_bidirectional_phrase`, `search_cadence_target`, `search_dp_smooth`,
+`search_exact_endpoint`, `search_forward_check`, `search_interval_budget`, `search_rhythm_conditioned`) refuses every
+section with `[chart.morph.strategy] Use an enabled existing-part performance strategy and a nonnegative seed`: these
+ops have no existing-part adapter and are usable only as policy match filters. Music cannot re-voice or re-pitch an
+existing part in place; about 40 titles sit just under the target and in-place voicing is their best lever (owner
+decision 173). Music also found that `ot_register_partition` and `comp_block` change nothing on a clavinet part.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Re-voice an existing part in place (Priority: P1)
+
+Music runs chart-morph on one lane and section of a chart with `strategy` `vl_register_aware` (or any of the 13 ops)
+and a seed. The section's existing notes keep their onsets, durations, velocities and count; only their pitches change,
+following the op's voicing or line, and every changed pitch is in the chart's key.
+
+**Why this priority**: it removes the refusal that blocks Music's best lever (AC-1, AC-2).
+
+**Independent Test**: on a synthetic chart with a CLAV or ORGAN lane, run chart-morph with each op and compare the
+morphed notes with the originals field by field.
+
+**Acceptance Scenarios**:
+
+1. **Given** a synthetic funk chart with a CLAV lane of short stabs and an ORGAN lane of held chords, **When**
+   chart-morph runs `vl_register_aware` or `vl_spacing_targets` on a section of either lane, **Then** it succeeds, the
+   note count, onsets, durations and velocities are identical, at least one pitch changes, and every pitch is in key.
+2. **Given** the same chart, **When** chart-morph runs each of the other 11 ops, **Then** each either succeeds under the
+   same field rule or refuses with an error that names the op and the reason.
+3. **Given** a section the op cannot re-pitch (for example the op produces no material in the section), **When**
+   chart-morph runs, **Then** it refuses with code `edit.repitch` and a message naming the op and the reason; the chart
+   is unchanged.
+
+---
+
+### User Story 2 - Contracts and replay (Priority: P2)
+
+A maintainer finds the in-place mode of each of the 13 ops in the parameter-contract table and a replay test that
+gives the same pitches for the same input and seed.
+
+**Why this priority**: catalogue governance (AC-3).
+
+**Independent Test**: the parameter-contract check passes with fresh committed files that carry in-place rows; the
+replay test runs each op twice per seed on a synthetic lane and compares pinned fingerprints.
+
+**Acceptance Scenarios**:
+
+1. **Given** the committed contract table, **When** the parameter check runs, **Then** each of the 13 ops has an
+   in-place row with fingerprints on a synthetic chord lane and a synthetic line lane and an effect verdict, and the
+   table is fresh.
+2. **Given** a seed, **When** the in-place mode runs twice on the same synthetic lane, **Then** both outputs are
+   identical and equal the pinned fingerprint.
+
+---
+
+### User Story 3 - Explain the reported no-ops (Priority: P2)
+
+Music learns why `ot_register_partition` and `comp_block` changed nothing on a clavinet part, and the contracts say so.
+
+**Why this priority**: AC-4; stops Music spending runs on edits that cannot move the score.
+
+**Independent Test**: reproduce both on a synthetic clavinet lane shaped like the report (short single-note stabs on
+sixteenth positions) and record the cause; a defect is fixed, an intended no-op is marked in the contracts.
+
+**Acceptance Scenarios**:
+
+1. **Given** a synthetic clavinet lane of short single-note stabs, **When** each op runs in chart-morph, **Then** the
+   observed change (fields changed, count) is recorded with its cause in the contract table and the feature notes.
+2. **Given** a cause that is a defect, **When** the fix lands, **Then** a regression test shows the change.
+
+### Edge Cases
+
+- Simultaneous notes (chords): voices are matched by pitch rank within each onset, so a chord stays a chord with the
+  same number of voices.
+- Two notes of the same pitch overlapping after re-pitching: the later note keeps its original pitch instead.
+- No op material sounding at or before a note: the nearest later material is used; none in the whole section: refusal.
+- Drum lanes (channel 10): refused, as for other pitched edits (`chart.morph.role`).
+- Locked notes and notes outside `indices` keep their pitch, as for every existing-part edit.
+- A lane whose notes span less than an octave: the op works in the lane's register widened to one octave around it.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: chart-morph MUST accept the 13 ops named in the Context as existing-part strategies (seed 0..2147483647)
+  instead of refusing them.
+- **FR-002**: The in-place mode MUST change pitches only: note count, order, onsets, durations and velocities of every
+  edited note MUST equal the input.
+- **FR-003**: The op's own material for the section MUST guide the new pitches: the op runs on the section (the
+  chart's tempo map, key and chords, the lane's register widened to at least one octave, the given seed and
+  parameters); each existing note takes a pitch from the op's notes sounding at its onset (else the last earlier
+  onset, else the first later onset), matched by pitch rank within simultaneous notes; a single note takes the op
+  pitch nearest its own pitch (ties lower).
+- **FR-004**: Every re-pitched note MUST be in the chart's key: a guide pitch outside the scale moves to the nearest
+  scale pitch (ties lower). Same-pitch overlaps are avoided by keeping the later note's original pitch.
+- **FR-005**: A refusal MUST use code `edit.repitch` and name the op and the reason (for example "vl_register_aware
+  produced no notes in the section").
+- **FR-006**: The op parameters MUST be validated as for every existing-part edit (unknown name, range and integer
+  checks), so the parameter check reports agreement for the in-place mode.
+- **FR-007**: The parameter-contract table MUST hold one in-place row per op with fingerprints on two synthetic lanes
+  (a four-voice chord lane and a single-note line lane) and an effect verdict; the table is regenerated by its tool.
+- **FR-008**: A replay test MUST run each op in place twice for seeds 1..3 on both synthetic lanes and match pinned
+  fingerprints; a chart-morph test MUST cover AC-2 on a synthetic funk chart with CLAV and ORGAN lanes.
+- **FR-009**: The causes of the `ot_register_partition` and `comp_block` no-ops on a clavinet lane MUST be reproduced
+  on a synthetic lane and recorded (fixed, or marked as no-op for that input in the contract table with the cause).
+- **FR-010**: Existing ops' outputs MUST stay byte-identical; the policy match filters that use these ops keep their
+  behaviour.
+- **FR-011**: Deterministic, Qt-free core, stable ordering only.
+
+### Key Entities
+
+- **Guide**: the notes the op generates for the section (never written to the chart).
+- **Onset group**: existing notes sharing one onset, ordered by pitch.
+- **In-place contract row**: op id with an in-place marker, fingerprints on the two synthetic lanes, effect verdict.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 13 of 13 ops are accepted by chart-morph on the synthetic chart; for each accepted run 100% of notes keep
+  onset, duration and velocity and the note count is unchanged.
+- **SC-002**: `vl_register_aware` and `vl_spacing_targets` change at least one pitch on both the CLAV and the ORGAN
+  fixture section, with 100% of pitches in key.
+- **SC-003**: 13 in-place contract rows, fresh; replay matches pinned fingerprints for 3 seeds on 2 lanes per op.
+- **SC-004**: Both reported no-ops have a recorded cause and a resolution (fix with a regression test, or a marked
+  contract row).
+- **SC-005**: No existing op's fixture fingerprint or contract row changes.
+
+## Assumptions
+
+- "In key" is the chart's key scale, as for the other catalogue edits.
+- Music's repros are private; only synthetic fixtures are committed. Their shape (short CLAV stabs at sixteenth
+  positions, ORGAN chords) informs the synthetic fixtures.
+- `strength` blending stays tied to input policies (unchanged); pitch changes are indivisible.
+- The ledger binding and recording are the lead's.
