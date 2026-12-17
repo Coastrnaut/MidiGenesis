@@ -250,19 +250,25 @@ def audibility_guard(parent,child,binding_,base,remote):
     result=json.loads(p.stdout)
     result=result.get("result",result)
     return dict(outcome=result["outcome"],new_low_notes=result["new_low_notes"],proven=result["proven"],
-                refused=result["refused"],notes=[n for n in result["notes"] if n["status"]!="proven"],
-                proven_cells=[[n["track"],n["key"],n["velocity"]] for n in result["notes"] if n["status"]=="proven"])
+                refused=result["refused"],notes=[n for n in result["notes"] if n["status"]!="proven"])
 
 
-def keymap_report(spec,parent,child,original,base,proven=()):
-    """Research 2026-12-16: newly silent notes against an mg.kit.keymap/1 map (report-only unless blocking)."""
+def keymap_report(spec,parent,child,original,base,title,audibility=None,remote=False):
+    """Decision 140: newly silent (silent_new) and unprobed (needs_probe) notes against an mg.kit.keymap/1 map.
+    Blocking unless report_only; MG-3608 key receipts from the plan's audibility receipts folder clear proven cells."""
     import review_evidence
     require(isinstance(spec,dict) and set(spec)<={"path","sha256","report_only"} and type(spec.get("report_only",False)) is bool,
             "keymap needs a pinned path and sha256 and an optional report_only flag")
     data=load(binding(base,{k:spec[k] for k in ("path","sha256")},1<<20))
     o=binding(base,original["midi"],32<<20).read_bytes() if original and isinstance(original.get("midi"),dict) else None
-    return review_evidence.silent_new(data,Path(child).read_bytes(),Path(parent).read_bytes(),o,
-                                          spec.get("report_only",False),proven=proven)
+    receipts=setup=None
+    if audibility and not remote:
+        require(isinstance(audibility,dict) and set(audibility)=={"setup","receipts"},"audibility needs setup and receipts")
+        setup=binding(base,audibility["setup"],1<<20)
+        receipts=safe(base/audibility["receipts"])
+    return review_evidence.silent_with_receipts(data,Path(child).read_bytes(),Path(parent).read_bytes(),o,
+                                                spec.get("report_only",False),title or "",receipts,
+                                                HERE/"midigenesis_studio_core.exe",setup)
 
 
 def write_once(path,data):
@@ -778,11 +784,11 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
             row["audibility"]=audibility_guard(ref["midi"]["path"],root/pair["midi"],plan.get("audibility"),base,remote)
             if plan.get("keymap"):
                 row["silent"]=keymap_report(plan["keymap"],ref["midi"]["path"],root/pair["midi"],plan.get("original"),base,
-                                            row["audibility"].get("proven_cells",()))
+                                            plan.get("title"),plan.get("audibility"),remote)
                 row["silent_new"]=row["silent"]["silent_new"]
                 if row["silent"]["refused"]:
-                    row["audibility"]=dict(row["audibility"],outcome="refused",
-                                           reason="broken output: %d newly silent notes"%row["silent_new"])
+                    row["audibility"]=dict(row["audibility"],outcome="refused",reason="decision 140: "+", ".join(
+                        "%s %d"%(c,row["silent"]["silent_new" if c=="silent_new" else "unknown_new"]) for c in row["silent"]["codes"]))
             if row["audibility"]["outcome"]=="ok":
                 guarded.append(name)
         report["shortlist"]=selected=guarded

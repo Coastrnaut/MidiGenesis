@@ -56,4 +56,16 @@ with tempfile.TemporaryDirectory() as tmp:
         except ValueError:
             continue
         raise AssertionError("bad audibility binding accepted")
+    # Decision 140 in the experiment: a pinned mg.kit.keymap/1 map; a note moved off the kit refuses the row
+    # unless the plan's receipts prove it (key receipts are asked through the studio CLI, stubbed here).
+    moved = smf([60, 70, 80]).replace(b"\x90\x2a", b"\x90\x1e").replace(b"\x80\x2a", b"\x80\x1e")
+    (t/"moved.mid").write_bytes(moved)
+    km = {"schema": "mg.kit.keymap/1", "lanes": {"Bass": {"keys": [40, 41, 42]}}}
+    (t/"kit.json").write_text(json.dumps(km), encoding="utf-8")
+    import hashlib
+    spec = {"path": "kit.json", "sha256": hashlib.sha256((t/"kit.json").read_bytes()).hexdigest()}
+    r = ex.keymap_report(spec, t/"parent.mid", t/"moved.mid", None, t, "T1")
+    assert r["silent_new"] == 1 and r["refused"] and r["codes"] == ["silent_new"] and r["receipts"] == "none supplied"
+    assert not ex.keymap_report(dict(spec, report_only=True), t/"parent.mid", t/"moved.mid", None, t, "T1")["refused"]
+    assert ex.keymap_report(spec, t/"parent.mid", t/"parent.mid", None, t, "T1")["silent_new"] == 0
 print("audibility_guard_test: OK")
