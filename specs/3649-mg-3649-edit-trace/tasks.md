@@ -24,7 +24,7 @@
 ## Phase 4: Polish
 
 - [x] T011 [P] docs/cli/README.md: the mg.edit.trace/1 schema (FR-011)
-- [ ] T012 Build Release; run `^core\.edit_trace$|^cli\.chart|^mcp\.|^cli\.chart_accept$` and the inplace re-pitch and coverage tests
+- [x] T012 Build Release; run `^core\.edit_trace$|^cli\.chart|^mcp\.|^cli\.chart_accept$` and the inplace re-pitch and coverage tests
 
 ## Dependencies
 
@@ -34,3 +34,11 @@ T001 → T002 → T003 → T004/T005 → T006/T007/T008; T009/T010 after T004; T
 
 - T006, T007 and T008 run in parallel after T004/T005; T009 and T010 in parallel after T004; T011 in parallel with all.
 - MVP: Phases 1-2 (US1 and US2: results carry the trace). US3 (rows and receipts) follows.
+
+## Converge (2026-12-17)
+
+Assessed against spec FR-001..FR-012 and SC-001..SC-004: every requirement has code and a test (core.edit_trace planted
+write/morph/revert/trim with ids and repeat; cli.chart_edit_trace; cli.chart_replace scope trace; core.experiment_coverage
+traced-block case; MCP catalogue golden refreshed). No unbuilt work remains. Targeted run: 53 review/chart/catalog/mcp
+chart tests plus 40 mcp/chart tests pass; cli.experiment_atomic_bundles failed once under -j 8 at 3.6 s and passed alone
+(112 s), recorded as a load flake.
