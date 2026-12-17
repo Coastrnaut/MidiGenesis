@@ -250,7 +250,7 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
     mergeReaderDiagnostics(readerDiagnostics(doc), out.findings);  // MG-3620: empty after a fatal reading
     if (song && (options.lanes || options.layout)) laneChecks(doc, *song, options, out);
     out.version = doc.version;
-    if (song && doc.version == 2) chordFit(doc, *song, out);
+    if (song && doc.version >= 2) chordFit(doc, *song, out);
     for (const auto& f : out.findings) {
         if (f.severity == Severity::Error) ++out.errors;
         else if (f.severity == Severity::Warning) ++out.warnings;
@@ -316,11 +316,12 @@ Json checkJson(const ChartCheck& c) {
     for (const auto& l : c.summary.lanesUsed) lanes.push(Json(l));
     s["lanes_used"] = std::move(lanes);
     s["finished"] = c.summary.finished;
-    if (c.version == 2) {
+    if (c.version >= 2) {
         s["sections_with_chords"] = c.summary.sectionsWithChords;
         s["chord_fit_observed"] = c.summary.chordFitObserved;
-        j["rules"] = kCheckRulesV2;
-        j["dialect_version"] = 2;
+        j["rules"] = c.version >= 3 ? kCheckRulesV3 : kCheckRulesV2;
+        j["timing"] = c.version >= 3 ? kTimingRulesV3 : kTimingRules;
+        j["dialect_version"] = c.version;
     }
     j["summary"] = std::move(s);
     return j;

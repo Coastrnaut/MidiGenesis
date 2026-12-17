@@ -281,7 +281,7 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         out["patterns"].push(JsonObject{{"pattern", pat.name}, {"bars", pat.bars}, {"loop_drift", drift}});
     }
     // MG-3599: a version-2 chart's chord metrics read its declared chords (never inferred); version 1 has no such field.
-    if (doc.version == 2) out["chords"] = JsonObject{{"source", "declared"}, {"count", static_cast<std::int64_t>(score.chords.size())}};
+    if (doc.version >= 2) out["chords"] = JsonObject{{"source", "declared"}, {"count", static_cast<std::int64_t>(score.chords.size())}};
     return out;
 }
 

@@ -159,7 +159,7 @@ void controls(const ChartDocument& doc, std::vector<Diagnostic>& out) {
                                        " before it and step " + num(stepIn) + " instead."));
                 continue;
             }
-            if (c.values.empty()) continue;
+            if (c.values.empty() || doc.version >= 3) continue;  // CHART 3 cuts ramps at the pattern end
             const double start = c.bar * size + c.step, end = start + c.values.back(), total = p.bars * size;
             if (end > total + 1e-6) {
                 const int need = static_cast<int>(std::ceil(end / size - 1e-9));
@@ -187,8 +187,23 @@ std::vector<Diagnostic> readerDiagnostics(const ChartDocument& doc) {
     };
     std::map<const Pattern*, Carry> carry;
     std::vector<const Pattern*> carryOrder;
+    const bool v3 = doc.version >= 3;  // MG-3620 step 2: CHART 3 gives these lines their written meaning
     for (const auto& v : walk(doc)) {
         const bool clean = !probs.errorLines.count(v.n);
+        if (v3) {
+            // FR-15: CLEAR a:s without an end step still clears to the end of the bar
+            if (clean && v.pattern && v.word == "CLEAR") {
+                const auto colon = v.rest.find(':');
+                if (colon != std::string::npos && v.rest.find('-', colon) == std::string::npos) {
+                    const std::string a = v.rest.substr(0, colon), st = py::strip(v.rest.substr(colon + 1));
+                    out.push_back(make(doc, v.n, Severity::Warning, Phase::Check, "chart.clear.open_end",
+                                       "CLEAR " + v.rest + " removes everything in pattern '" + v.pattern->name + "' from bar " + a + " step " + st +
+                                           " to the end of the bar. To clear one step write CLEAR " + a + ":" + st + "-" + st +
+                                           "; to clear to the bar end write CLEAR " + a + ":" + st + "-" + num(v.pattern->size() / v.pattern->unit) + "."));
+                }
+            }
+            continue;
+        }
         // FR-6: name=+N
         {
             const auto words = py::split(v.rest);

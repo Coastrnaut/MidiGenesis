@@ -174,8 +174,8 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::
     c.timeMap.setTempos(tempos);
     c.timeMap.setMeters(meters);
     // MG-3599: only version 2 has a declared chord list. Both versions support KEY.
-    if (doc.version == 2) {
-        c.metadata["mgchart.version"] = "2";
+    if (doc.version >= 2) {  // MG-3620: CHART 3 keeps everything version 2 has
+        c.metadata["mgchart.version"] = std::to_string(doc.version);
         for (std::size_t si = 0; si < doc.sections.size(); ++si)
             for (const auto& d : doc.sections[si].chords) {
                 ChordEvent ch;

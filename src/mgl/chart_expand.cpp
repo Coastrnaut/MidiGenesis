@@ -289,7 +289,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         }
         const int lo = S(u.a), hi = E(u.b);
         double sw = 50.0;
-        if (info_.funk()) {
+        if (info_.funk() || d_.version >= 3) {  // MG-3620 step 2: CHART 3 reads swing in both dialects
             sw = p.swing ? *p.swing : sec.swing ? *sec.swing : d_.swing;
             if ((p.unit != 0.5 && p.unit != 1 && p.unit != 2) || (p.metre.den == 8 && p.metre.num % 3 == 0)) sw = 50.0;
         }
@@ -306,7 +306,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 if (e.bar != sp.b) continue;
                 double at = sp.t + e.step * kStep;
                 if (at >= stop - 1 || !inside(at, u, starts, ends)) continue;
-                if (info_.funk()) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
+                if (info_.funk() || d_.version >= 3) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
                 const double f = (u.fade0 + (u.fade1 - u.fade0) * (at - lo) / std::max(1, hi - lo)) / 100;
                 std::vector<int> ps = e.pitches;
                 if (p.kind != "drums" && p.kind != "anvil")
@@ -342,8 +342,13 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 }
             }
             for (const auto& c : p.controls)
-                if (c.bar == sp.b && sp.t + c.step * kStep < stop)
-                    control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, c.values, u.id, sp.rep);
+                if (c.bar == sp.b && sp.t + c.step * kStep < stop) {
+                    std::vector<double> v = c.values;
+                    // MG-3620 step 2 (owner decision 126): in CHART 3 a ramp stops at the end of its pattern.
+                    const double room = static_cast<double>(p.bars) * size - (static_cast<double>(c.bar) * size + c.step);
+                    if (d_.version >= 3 && !v.empty() && v.back() > room) v.back() = room;
+                    control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, v, u.id, sp.rep);
+                }
             if (p.pump) {
                 const double pump = *p.pump;
                 const int beats = static_cast<int>(py::floorDivInt(stop - sp.t, kStep));
@@ -572,7 +577,9 @@ Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options) 
     if (!doc.fatal.empty()) return Error{"chart.expand.reader_stopped", "the builder stops while reading: " + doc.fatal};
     try {
         Builder b(doc, options);
-        return b.build();
+        auto built = b.build();
+        if (built.ok() && doc.version >= 3) built.value().timingRules = kTimingRulesV3;
+        return built;
     } catch (const py::PyError& e) {
         if (e.kind == "UnknownDrum") return Error{"chart.expand.unknown_drum_pitch", e.message};
         return Error{"chart.expand.builder_stopped", e.kind + ": " + e.message};
