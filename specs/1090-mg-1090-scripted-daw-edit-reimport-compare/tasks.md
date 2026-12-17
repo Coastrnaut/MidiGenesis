@@ -35,8 +35,16 @@ owner host step: it stays open until the owner's REAPER install (lead brief), an
 
 - [ ] T009 [US3] Edit mode in `tools/daw/reaper_import_check.lua`: with `MG_REAPER_EDIT`, write the before report, pick note 0 of the first track with notes (sorted as T005), `MIDI_SetNote` pitch +1 (−1 at 127) with noSort, `MIDI_Sort`, write the after report (owner step: needs REAPER to verify)
 - [ ] T010 [US3] Host Export Project MIDI from the scratch project if the installed host version supports it scripted, else stop and record the export `unavailable` (never a manual step; needs REAPER)
-- [ ] T011 [US3] `cmake/owner/reaper_roundtrip.cmake`: SKIPPED exit 4 without `-DREAPER`, DRY_RUN listing, scratch import+edit, reimport of the export through `reaper_import.cmake`, both `mg_oracle_daw_delta` runs, `roundtrip-record.json` (host version, edit, export method, SHA-256 of input, export and three reports); never touches a user project, never runs in a gate, CI or the paid window
+- [X] T011 [US3] `cmake/owner/reaper_roundtrip.cmake`: SKIPPED exit 4 without `-DREAPER`, DRY_RUN listing, scratch import+edit, reimport of the export through `reaper_import.cmake`, both `mg_oracle_daw_delta` runs, `roundtrip-record.json` (host version, edit, export method, SHA-256 of input, export and three reports); never touches a user project, never runs in a gate, CI or the paid window
 - [ ] T012 [US3] Owner run after the REAPER install; record the roundtrip evidence (not this feature's window)
+
+Implementation notes (F27, 2026-12-16): T009's edit mode is in `tools/daw/reaper_import_check.lua` (`MG_REAPER_EDIT`), and
+T011's runner is `cmake/owner/reaper_roundtrip.cmake` (self-tests only: SKIPPED without REAPER, DRY_RUN; no REAPER run here).
+For T010, REAPER's Export project MIDI shows its own dialog, so it is not used. The script writes the SMF itself from
+REAPER's take events (`MIDI_GetAllEvts`, format 1, 960 PPQ) and records the export method as
+`scripted: MIDI_GetAllEvts to SMF`. Every run starts a fresh REAPER instance with a seeded scratch reaper.ini
+(`midiimport` answers, see MG-1156), so no person answers a dialog. A run that blocks ends at its timeout as `not-run`.
+T009, T010 and T012 are verified only by the operator run (Music session).
 
 ## Dependencies
 

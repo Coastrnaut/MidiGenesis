@@ -9,10 +9,20 @@
 -- (File: Quit REAPER). If REAPER still does not exit, the runner's timeout stops it.
 --
 -- Inputs (environment variables, set by the runner):
---   MG_REAPER_JOBS    text file, one job per line: <input .mid path> TAB <output .json path>
+--   MG_REAPER_JOBS    text file, one job per line: <input .mid path> TAB <output .json path> [TAB <input sha256>]
+--                     (MG-1156: the optional sha256 is copied into the report as input_sha256 for the sandbox receipt)
 --   MG_REAPER_DONE    file written (with "done <n>") after the last report
 --   MG_REAPER_RENDER  optional: <input .mid path> TAB <output .wav path>; renders that file once through ReaSynth
 --   MG_REAPER_NO_QUIT optional: "1" keeps REAPER open after the run (manual inspection)
+--   MG_REAPER_STARTED optional: file written first thing ("started <REAPER version>"), the start heartbeat
+--   MG_REAPER_EDIT    optional (MG-1090 roundtrip): a folder. After the first job's report (the "before" report) the
+--                     script makes one deterministic edit in REAPER: note 0 of the first track with notes, notes sorted
+--                     by (start, pitch, end, velocity, channel), pitch +1 (-1 at 127), with MIDI_SetNote and MIDI_Sort.
+--                     It writes <folder>/edit.txt (the edit as TRACK:0:pitch:+1), <folder>/after.json (the report of
+--                     what REAPER holds after the edit) and <folder>/edited.mid: a Standard MIDI File (format 1, 960
+--                     ticks per quarter note) written by this script from REAPER's own take events (MIDI_GetAllEvts),
+--                     tempo/time signature markers and project markers, because REAPER's Export project MIDI needs its
+--                     dialog. Export method in the report: "scripted: MIDI_GetAllEvts to SMF".
 --
 -- Positions are reported in project quarter notes (QN) as REAPER computes them, plus seconds; the comparison script
 -- (`mg_repo_check daw-reaper-reports`, MG-862) converts the file's own ticks to QN with the independent SMF reader.
@@ -224,7 +234,7 @@ local function project_report(path)
   return rep
 end
 
-local function import_one(midi, out)
+local function import_one(midi, out, sha)
   clear_project()
   local t0 = reaper.time_precise()
   local rv = reaper.InsertMedia(midi, 1)  -- 1 = add new track (multi-track files expand per the import dialog)
@@ -232,7 +242,145 @@ local function import_one(midi, out)
   rep.insert_media_return = rv
   rep.import_seconds = r6(reaper.time_precise() - t0)
   rep.method = 'reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0'
+  if sha and sha ~= '' then rep.input_sha256 = sha end
+  if reaper.get_config_var_string then  -- MG-1156: the MIDI import answers REAPER used (seeded scratch settings)
+    local ok, v = reaper.get_config_var_string('midiimport')
+    if ok then rep.midiimport_config = v end
+  end
   write_file(out, encode(rep) .. '\n')
+  return rep
+end
+
+-- ---------- MG-1090: one scripted edit, the after report and an SMF of what REAPER holds ----------
+local function vlq(n)
+  local bytes = { n & 0x7F }
+  n = n >> 7
+  while n > 0 do table.insert(bytes, 1, (n & 0x7F) | 0x80); n = n >> 7 end
+  return string.char(table.unpack(bytes))
+end
+
+local function smf_track(events)  -- events: { tick, order, bytes }, written in (tick, order) order
+  table.sort(events, function(a, b) if a[1] ~= b[1] then return a[1] < b[1] end return a[2] < b[2] end)
+  local parts, last = {}, 0
+  for _, e in ipairs(events) do
+    parts[#parts + 1] = vlq(e[1] - last) .. e[3]
+    last = e[1]
+  end
+  parts[#parts + 1] = vlq(0) .. '\255\47\0'
+  local body = table.concat(parts)
+  return 'MTrk' .. string.pack('>I4', #body) .. body
+end
+
+local function meta(typ, data) return '\255' .. string.char(typ) .. vlq(#data) .. data end
+
+local function export_smf(path)
+  local PPQ = 960
+  local function tick(qn) return math.floor(qn * PPQ + 0.5) end
+  local chunks = {}
+  local cond, ord = {}, 0
+  for i = 0, reaper.CountTempoTimeSigMarkers(0) - 1 do
+    local ok, timepos, _, _, bpm, num, den = reaper.GetTempoTimeSigMarker(0, i)
+    if ok then
+      local t = tick(reaper.TimeMap2_timeToQN(0, timepos))
+      local us = math.floor(60000000 / bpm + 0.5)
+      ord = ord + 1
+      cond[#cond + 1] = { t, ord, meta(0x51, string.char((us >> 16) & 0xFF, (us >> 8) & 0xFF, us & 0xFF)) }
+      if num and num > 0 then
+        local pow = 0
+        while (1 << pow) < den do pow = pow + 1 end
+        ord = ord + 1
+        cond[#cond + 1] = { t, ord, meta(0x58, string.char(num, pow, 24, 8)) }
+      end
+    end
+  end
+  local _, nm, nr = reaper.CountProjectMarkers(0)
+  for i = 0, nm + nr - 1 do
+    local ok, isrgn, pos, _, name = reaper.EnumProjectMarkers3(0, i)
+    if ok and ok > 0 and not isrgn then
+      ord = ord + 1
+      cond[#cond + 1] = { tick(reaper.TimeMap2_timeToQN(0, pos)), ord, meta(0x06, name) }
+    end
+  end
+  chunks[#chunks + 1] = smf_track(cond)
+  for t = 0, reaper.CountTracks(0) - 1 do
+    local tr = reaper.GetTrack(0, t)
+    local _, name = reaper.GetSetMediaTrackInfo_String(tr, 'P_NAME', '', false)
+    local evs, o = { { 0, 0, meta(0x03, name) } }, 0
+    for it = 0, reaper.CountTrackMediaItems(tr) - 1 do
+      local take = reaper.GetActiveTake(reaper.GetTrackMediaItem(tr, it))
+      if take and reaper.TakeIsMIDI(take) then
+        local ok, buf = reaper.MIDI_GetAllEvts(take, '')
+        local pos, ppq = 1, 0
+        local raw = {}
+        while ok and pos + 8 <= #buf do
+          local offs, flags, len = string.unpack('<i4Bi4', buf, pos)
+          pos = pos + 9
+          local msg = buf:sub(pos, pos + len - 1)
+          pos = pos + len
+          ppq = ppq + offs
+          raw[#raw + 1] = { ppq, flags, msg }
+        end
+        for i, r in ipairs(raw) do
+          local msg, st = r[3], r[3]:byte(1) or 0
+          local t = tick(reaper.MIDI_GetProjQNFromPPQPos(take, r[1]))
+          local last = i == #raw
+          if last and #msg == 3 and (st & 0xF0) == 0xB0 and msg:byte(2) == 123 then
+            -- REAPER's end-of-item all-notes-off marker: not a recorded event
+          elseif st == 0xFF then
+            local typ = msg:byte(2) or 0
+            if typ ~= 0x0F then o = o + 1; evs[#evs + 1] = { t, o, meta(typ, msg:sub(3)) } end  -- 0x0F: REAPER notation
+          elseif st == 0xF0 then
+            o = o + 1; evs[#evs + 1] = { t, o, '\240' .. vlq(#msg - 1) .. msg:sub(2) }
+          elseif st >= 0x80 and (r[2] & 2) == 0 then  -- flags & 2: muted event, left out as REAPER plays it
+            o = o + 1; evs[#evs + 1] = { t, o, msg }
+          end
+        end
+      end
+    end
+    chunks[#chunks + 1] = smf_track(evs)
+  end
+  write_file(path, 'MThd' .. string.pack('>I4I2I2I2', 6, 1, #chunks, PPQ) .. table.concat(chunks))
+end
+
+local function edit_and_export(dir, midi, sha)
+  for t = 0, reaper.CountTracks(0) - 1 do
+    local tr = reaper.GetTrack(0, t)
+    local _, name = reaper.GetSetMediaTrackInfo_String(tr, 'P_NAME', '', false)
+    for it = 0, reaper.CountTrackMediaItems(tr) - 1 do
+      local take = reaper.GetActiveTake(reaper.GetTrackMediaItem(tr, it))
+      if take and reaper.TakeIsMIDI(take) then
+        local _, notecnt = reaper.MIDI_CountEvts(take)
+        local list = {}
+        for i = 0, notecnt - 1 do
+          local ok, _, _, sp, ep, ch, pitch, vel = reaper.MIDI_GetNote(take, i)
+          if ok then list[#list + 1] = { i = i, sp = sp, ep = ep, ch = ch, pitch = pitch, vel = vel } end
+        end
+        if #list > 0 then
+          table.sort(list, function(a, b)
+            if a.sp ~= b.sp then return a.sp < b.sp end
+            if a.pitch ~= b.pitch then return a.pitch < b.pitch end
+            if a.ep ~= b.ep then return a.ep < b.ep end
+            if a.vel ~= b.vel then return a.vel < b.vel end
+            return a.ch < b.ch
+          end)
+          local n = list[1]
+          local delta = n.pitch < 127 and 1 or -1
+          reaper.MIDI_SetNote(take, n.i, nil, nil, nil, nil, nil, n.pitch + delta, nil, true)
+          reaper.MIDI_Sort(take)
+          local edit = name .. ':0:pitch:' .. (delta > 0 and '+1' or '-1')
+          write_file(dir .. '/edit.txt', edit .. '\n')
+          local after = project_report(midi)
+          after.method = 'scripted edit ' .. edit .. ' after reaper.InsertMedia(file, 1)'
+          after.export_method = 'scripted: MIDI_GetAllEvts to SMF'
+          if sha and sha ~= '' then after.input_sha256 = sha end
+          write_file(dir .. '/after.json', encode(after) .. '\n')
+          export_smf(dir .. '/edited.mid')
+          return
+        end
+      end
+    end
+  end
+  error('no track with notes to edit')
 end
 
 local function render_one(midi, wav)
@@ -255,15 +403,26 @@ local function render_one(midi, wav)
                                        tracks = reaper.CountTracks(0), reaper_version = reaper.GetAppVersion() }) .. '\n')
 end
 
+-- Start heartbeat (MG-1156): written before anything else, so a failed run shows whether the script ran at all.
+local started = os.getenv('MG_REAPER_STARTED')
+if started and started ~= '' then write_file(started, 'started ' .. reaper.GetAppVersion() .. '\n') end
+
 local jobs = os.getenv('MG_REAPER_JOBS')
 local done = os.getenv('MG_REAPER_DONE')
 local count, errors = 0, {}
+local edit_dir = os.getenv('MG_REAPER_EDIT')
 if jobs then
   for line in io.lines(jobs) do
     local midi, out = line:match('^([^\t]+)\t([^\t\r]+)')
+    local sha = line:match('^[^\t]+\t[^\t\r]+\t(%x+)')
     if midi then
-      local ok, err = pcall(import_one, midi, out)
+      local ok, err = pcall(import_one, midi, out, sha)
       if ok then count = count + 1 else errors[#errors + 1] = midi .. ': ' .. tostring(err) end
+      if ok and edit_dir and edit_dir ~= '' then
+        local eok, eerr = pcall(edit_and_export, edit_dir, midi, sha)
+        if not eok then errors[#errors + 1] = 'edit ' .. midi .. ': ' .. tostring(eerr) end
+        edit_dir = nil  -- one edit per run, on the first job
+      end
     end
   end
 end

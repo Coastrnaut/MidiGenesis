@@ -284,6 +284,7 @@ void addStatsMultiverseCommand(Registry& r); // MG-904: stats multiverse (studio
 void addListenCommands(Registry& r);         // MG-1140: listen packet|unblind (studio_listen.cpp)
 void addStatsValidateCommand(Registry& r);   // MG-905: stats validate (studio_stats_validate.cpp)
 void addProofDCommands(Registry& r);         // MG-3592: proof-d record (studio_proof_d.cpp)
+void addAudibilityCommands(Registry& r);     // MG-3608: audibility plan|receipt|check (studio_audibility.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
