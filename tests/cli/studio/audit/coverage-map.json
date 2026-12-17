@@ -279,6 +279,7 @@
     "chart.check": "studio:chart check",
     "chart.export_midi": "mcp:mcp_musical",
     "chart.extract": "mcp:mcp_musical",
+    "chart.identity_check": "mcp:mcp_musical",
     "chart.format_preview": "studio:chart format",
     "chart.from_score": "studio:chart from-score",
     "chart.morph": "mcp:mcp_musical",
