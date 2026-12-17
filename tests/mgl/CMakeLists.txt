@@ -367,6 +367,11 @@ target_link_libraries(chart_format3_check PRIVATE mg_core)
 mg_apply_flags(chart_format3_check)
 add_test(NAME core.chart_format3 COMMAND mg_core_tests chart_format3_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.chart_format3 PROPERTIES PASS_REGULAR_EXPRESSION "chart_format3_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_lossless_check mgl/chart_lossless_check.cpp)
+target_link_libraries(chart_lossless_check PRIVATE mg_core)
+mg_apply_flags(chart_lossless_check)
+add_test(NAME core.chart_lossless COMMAND mg_core_tests chart_lossless_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.chart_lossless PROPERTIES PASS_REGULAR_EXPRESSION "chart_lossless_check: OK" TIMEOUT 300)
 
 # MG-3596 (design v2 F3 with F2): chart_patch and the two-attempt repair loop over captured replies (no provider).
 # MG-3599 (design v2 F4): declared chords in dialect version 2. reader: version-2 fixture copies keep notes and the
