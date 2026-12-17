@@ -1413,7 +1413,7 @@ refuse a candidate whose new low velocities lack a passing receipt on the same t
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `cells`, `invalid_receipts`, `new_low_notes`, `notes`, `outcome`, `proven`, `refused`, `written`
+- Answer fields: `cells`, `invalid_receipts`, `keys`, `new_low_notes`, `notes`, `outcome`, `proven`, `refused`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio stats describe

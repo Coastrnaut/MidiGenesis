@@ -20321,7 +20321,13 @@ Parameter schema:
       "type": "string"
     },
     "rule": {
-      "description": "a mg.audibility.rule/1 file replacing the default pass rule (owner decision 110)",
+      "description": "a mg.audibility.rule/2 file replacing the default pass rule (owner decision 110)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "script": {
+      "description": "the probe Lua that rendered, for measurements naming no render.script_path; the tool hashes it into pins.probe_script_sha256 and a script other than this build's audibility_probe.lua makes the cell unavailable",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -20398,18 +20404,24 @@ Parameter schema:
   "additionalProperties": false,
   "properties": {
     "args": {
-      "description": "the candidate MIDI file",
+      "description": "the candidate MIDI file (not with --keys)",
       "items": {
         "maxLength": 4096,
         "minLength": 1,
         "type": "string"
       },
       "maxItems": 1,
-      "minItems": 1,
+      "minItems": 0,
       "type": "array"
     },
     "cells": {
       "description": "write the cell list of every new low velocity here",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "keys": {
+      "description": "mg.audibility.keys/1 key cells (title, track, key, velocity and their context: mix_sha256, shift, cc7, cc11, keyswitch, optional gate_ticks within +-1 tick): is there a passing receipt for exactly each key cell in that context (owner decisions 140 and 141)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -20453,6 +20465,9 @@ Output schema (`result`):
     "invalid_receipts": {
       "minimum": 0,
       "type": "integer"
+    },
+    "keys": {
+      "type": "array"
     },
     "new_low_notes": {
       "minimum": 0,

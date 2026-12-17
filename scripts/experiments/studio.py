@@ -815,8 +815,8 @@ class api:
         return client.call("analyze seeds", *words, **given(locals()))
 
     @staticmethod
-    def audibility_check(client, *words, cells: str = None, overwrite: bool = None, parent: str = None,
-                         receipts: str = None, setup: str = None, **host) -> Result:
+    def audibility_check(client, *words, cells: str = None, keys: str = None, overwrite: bool = None,
+                         parent: str = None, receipts: str = None, setup: str = None, **host) -> Result:
         return client.call("audibility check", *words, **given(locals()))
 
     @staticmethod
@@ -829,7 +829,8 @@ class api:
         return client.call("audibility probe-cells", *words, **given(locals()))
 
     @staticmethod
-    def audibility_receipt(client, *words, receipts: str = None, root: str = None, rule: str = None, **host) -> Result:
+    def audibility_receipt(client, *words, receipts: str = None, root: str = None, rule: str = None, script: str = None,
+                           **host) -> Result:
         return client.call("audibility receipt", *words, **given(locals()))
 
     @staticmethod
