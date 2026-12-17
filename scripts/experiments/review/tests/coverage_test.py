@@ -120,6 +120,22 @@ with tempfile.TemporaryDirectory(prefix="mg-3647-") as tmp:
     p = morph("TPT", 1, tmp / "empty.json")
     assert p.returncode == 2 and "LEAD-NOT-TESTED CLAV" in p.stderr, p.stderr[-500:]
     assert json.loads((tmp / "empty.json").read_text(encoding="utf-8"))["requests"]["empty-scope"] == 1
+    # Supplied bundles (--edits): a BASS morph change and a CLAV bundle; the CLAV one is the lead test.
+    mid = tmp / "parent.mid"
+    subprocess.run([str(BIN / ("midigenesis" + EXE)), "midi-export", str(FIXTURE), "--dialect", "funk", "--out", str(mid)],
+                   capture_output=True, check=True)
+    edits = tmp / "edits.json"
+    edits.write_text(json.dumps([dict(morph=dict(changes=[dict(index=1, velocity=40)])),
+                                 dict(bundle=[dict(lane="CLAV", section=2, index=1, velocity=41)])]), encoding="utf-8")
+    p = subprocess.run([sys.executable, "-I", "-B", str(HERE / "morph.py"), str(FIXTURE), "--sha256", sha, "--dialect",
+                        "funk", "--weights", "funk", "--lane", "BASS", "--section", "2", "--lead", "CLAV", "--bin-dir",
+                        str(BIN), "--edits", str(edits), "--reference-midi", str(mid), "--midi-sha256", ev.file_hash(mid),
+                        "--compact", "--coverage-out", str(tmp / "edits-cov.json")], capture_output=True, text=True, timeout=300)
+    assert p.returncode == 0, p.stderr[-500:]
+    supplied = json.loads((tmp / "edits-cov.json").read_text(encoding="utf-8"))
+    assert [(r["id"], r["outcome"], r["lead_changed"]) for r in supplied["records"]] == [
+        ("edit-1", "tested", False), ("edit-2", "tested", True)], supplied["records"]
+    assert supplied["lead_tested"] and supplied["tested_lanes"] == ["BASS", "CLAV"], supplied["summary"]
     m = subprocess.run([sys.executable, "-I", "-B", str(HERE / "coverage.py"), "merge", str(tmp / "bass.json"),
                         str(tmp / "clav.json"), "--out", str(tmp / "arm.json")], capture_output=True, text=True, timeout=120)
     assert m.returncode == 0 and "lead CLAV tested" in m.stdout, (m.stdout, m.stderr)

@@ -52,4 +52,4 @@ Ship the branch to the lead as soon as T011 passes; finish converge afterwards.
 
 ## Phase 6: Convergence
 
-- [ ] T013 Add a Morph `--edits` (supplied bundles) case to `scripts/experiments/review/tests/coverage_test.py`: one BASS morph change and one CLAV bundle with lead CLAV give two tested records and a tested lead, per FR-001 and FR-009 (partial)
+- [x] T013 Add a Morph `--edits` (supplied bundles) case to `scripts/experiments/review/tests/coverage_test.py`: one BASS morph change and one CLAV bundle with lead CLAV give two tested records and a tested lead, per FR-001 and FR-009 (partial)
