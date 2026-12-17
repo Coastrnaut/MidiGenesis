@@ -240,6 +240,12 @@ add_test(NAME cli.factory_twists
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_twists"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_twists.cmake")
 set_tests_properties(cli.factory_twists PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_twists: OK" TIMEOUT 300)
+# MG-3672: factory rebuild and run decisions (specs/3672-*).
+add_test(NAME cli.factory_rebuild
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_rebuild"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_rebuild.cmake")
+set_tests_properties(cli.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_rebuild: OK" TIMEOUT 300)
 # MG-3646: preview and generate over a key and chord plan, fitted and reported (specs/3646-*).
 add_test(NAME cli.preview_fit
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

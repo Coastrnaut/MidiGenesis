@@ -1611,6 +1611,11 @@ target_link_libraries(factory_twists_check PRIVATE mg_core)
 mg_apply_flags(factory_twists_check)
 add_test(NAME core.factory_twists COMMAND mg_core_tests factory_twists_check)
 set_tests_properties(core.factory_twists PROPERTIES PASS_REGULAR_EXPRESSION "factory_twists_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_rebuild_check core/test_factory_rebuild.cpp)
+target_link_libraries(factory_rebuild_check PRIVATE mg_core)
+mg_apply_flags(factory_rebuild_check)
+add_test(NAME core.factory_rebuild COMMAND mg_core_tests factory_rebuild_check)
+set_tests_properties(core.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "factory_rebuild_check: OK" TIMEOUT 300)
 
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).

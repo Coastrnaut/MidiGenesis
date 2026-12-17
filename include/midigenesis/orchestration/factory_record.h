@@ -21,6 +21,7 @@ inline constexpr const char* kEventSchema = "mg.factory.event/1";
 inline constexpr const char* kRecordFile = "record.json";
 inline constexpr const char* kEventsFile = "events.jsonl";
 inline constexpr const char* kAbsent = "absent";
+inline constexpr const char* kDecisionsFile = "decisions.jsonl";  // MG-3672: a run folder's decision log
 
 // FR-002 / clarified required fields; factory.record_schema or factory.record_secret.
 Status validateHeader(const Json& header);
@@ -56,6 +57,31 @@ struct RecordCheck {
 };
 // FR-006/FR-007. study: also refuse purpose other than study and mock true (factory.record_not_study).
 RecordCheck checkRecord(const std::string& dir, bool study = false);
+
+// MG-3672: run decisions. RUN/decisions.jsonl holds `decision` events chained from sha256("mg.factory.decisions/1").
+// data {rule, value, ref?}; files empty; a reason is required. Errors as appendEvent.
+Result<Json> appendDecision(const std::string& runDir, const EventInput& in);
+RecordCheck checkDecisions(const std::string& runDir);
+
+// MG-3672: regenerate a song's MIDI from its recorded chart with the product's chart builder, and append a `rebuild`
+// event. builder must equal chart::kTimingRules (factory.rebuild_builder). The record must check clean for chain and
+// schema, the chart must be recorded and unchanged, and the MIDI unchanged since its last event (or absent and never
+// recorded); else factory.record_*. A chart error is factory.rebuild_chart. Nothing is written on any refusal; the MIDI
+// is rewritten only when its bytes change.
+struct RebuildInput {
+    std::string chart;    // relative path
+    std::string midi;     // relative path
+    std::string dialect;  // funk | industrial
+    std::string builder;
+    std::string credit = "MG Chart";
+    EventInput event;     // author and reason; kind, files and data are set here
+};
+struct RebuildResult {
+    bool changed = false;
+    std::string after;  // sha256 of the MIDI
+    Json event;
+};
+Result<RebuildResult> rebuildMidi(const std::string& dir, const RebuildInput& in);
 
 // FR-008: the first secret-looking string in a JSON value ("" when none); sha256 fields are exempt.
 std::string findSecret(const Json& value);

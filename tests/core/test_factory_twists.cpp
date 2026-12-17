@@ -159,6 +159,17 @@ int run(bool print) {
     x.templ += "<<TWIST>>\n";
     CHECK(refused(x, "factory.sheet_variant"));  // the slot twice
     x = s;
+    x.variants[0].text = "Test twist A.\r\n";
+    CHECK(refused(x, "factory.sheet_variant"));
+    x = s;
+    x.variants[0].text = std::string(4001, 'x');
+    CHECK(refused(x, "factory.sheet_variant"));
+    x = s;
+    x.assign = {};
+    x.assign.rule = "seeded";
+    x.assign.noneWeight = 65;
+    CHECK(refused(x, "factory.sheet_variant"));
+    x = s;
     x.assign.rule = "random";
     CHECK(refused(x, "factory.sheet_variant"));
     x = s;

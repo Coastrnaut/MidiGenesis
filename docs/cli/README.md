@@ -2007,6 +2007,20 @@ A song folder holds `record.json` (`mg.factory.song/1`), written once before the
 
 A send with no result reads as state `uncertain`, never as a failure, and is not resent. `init` refuses an existing record with `factory.record_exists`. `show` lists the events and the chain head. No secret is ever written.
 
+### Song factory rebuilds and run decisions (MG-3672)
+
+```text
+midigenesis factory rebuild DIR --chart REL --midi REL --dialect funk|industrial --builder ID
+        --author-kind person|tool|agent --author NAME [--author-version V] [--session S] --reason TEXT [--credit TEXT]
+midigenesis factory decision add RUN --rule R --value V --author-kind K --author NAME [--author-version V]
+        [--session S] --reason TEXT [--ref TEXT]
+midigenesis factory decision check|show RUN
+```
+
+`rebuild` regenerates a song's MIDI from its recorded chart with the product's chart builder. `--builder` must name that builder (`mgchart-timing/1` today), so a record never claims a builder that did not run. The song's record must check clean for the chart and the MIDI: a file changed since its last event is refused with `factory.record_mismatch`, a broken log with `factory.record_chain`, and a chart that does not build with `factory.rebuild_chart`. Nothing is written when a rebuild is refused. The MIDI is rewritten only when its bytes change. Either way a `rebuild` event records the author, the reason, the builder, the chart hash and the MIDI hash before and after, and the command prints `rebuild: <midi> changed|unchanged <sha256> event <n>`. Delivery copies and indexes are left to the delivery step.
+
+`decision add` appends a run decision (a guard threshold, an exemption, a builder tolerance change) to `RUN/decisions.jsonl`. Each decision is a hash-chained `decision` event with a rule, a value, an optional reference to an owner decision, an author and a reason. `decision check` verifies the chain (exit 5 on any problem) and `decision show` lists the decisions.
+
 ### Production MIDI export
 
 ```text

@@ -26,6 +26,9 @@ def call(*args, ok=True):
 def experiment(plan, base, workspace):
     """Run the experiment runner from the binary folder in this process. The CPU-pressure pause is switched off here
     only, because the test suite itself loads the machine; QUIET and every other check stay."""
+    # The runner expects its scripts beside the binaries (as in a drop's bin/); stage them there.
+    for py in here.glob("*.py"):
+        shutil.copyfile(py, folder/py.name)
     sys.path.insert(0, str(folder))
     import experiment as ex
     ex.q.Pressure.busy = lambda self: False
