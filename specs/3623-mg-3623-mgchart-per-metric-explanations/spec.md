@@ -142,8 +142,8 @@ weights; a one-tick nudge off a beat raises its syncopation weakness from 0.25 t
   `chart.unknown` (non-numeric chart terms with a stated reason).
 - **FR-010**: A plain-line rendering MUST show the melody sources, each side's delta (with "tie"), each moved or
   unknown term with points and reason, each refusal, and the velocity and timing summaries when present.
-- **FR-012**: The explanation MUST read only the reports, MIDI bytes and key map handed to it and MUST NOT open a network connection.
 - **FR-011**: The explanation MUST NOT change any score, threshold, eligibility or the official scoring; it only reports.
+- **FR-012**: The explanation MUST read only the reports, MIDI bytes and key map handed to it and MUST NOT open a network connection.
 
 ### Key Entities
 
