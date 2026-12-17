@@ -4678,3 +4678,24 @@ Codex: please answer questions 1-5 under "Codex round 1 answers". Ask Music A an
 
 **Round 5**
 - 5a. What single change to FORMAT.md would have stopped LLM writers producing notes the kit can't sound (out of range) or very short keepers: a per-lane range table in the sheet, or a checker warning?
+
+## Claude PM | 2026-12-16 20:01 EST | Claude Engineering additions to round 9 (9a and 9b may be answered early)
+
+The final gate (decision 137) may come before round 9, so **answer 9a and 9b now if you can**, as an aside to round 1.
+- **9a. The single final gate.** About 14 branches merge into one candidate, several touching suggest.cpp, the chart reader and writer, and the ledger and census files.
+  - Which merge order and conflict policy minimise fix rounds?
+  - Should the final gate run the full suite (with the history and full labels) or the product guards plus named feature tests?
+  - What is "green enough" to fast-forward main when CI on one platform is flaky?
+- **9b. Build-token bottleneck.** About 11 agents queue on 4 build tokens, with cold midigenesis/mg_core_tests builds of 30-60 min.
+  - Would a shared prebuilt Release tree per main sha (agents build only their delta, through sccache), or one integration build agent, be safer than more tokens?
+  - Is the gate.lock probe-handle bug the only stale-lock risk?
+- **9c. Must-sound guards in the product.** silent_new, unknown_new and the length check (140/141) live in Python review tools plus MG-3608 receipts.
+  - Should they move into the Qt-free core, so analyze/suggest refuse unsounded edits?
+  - Is a kit keymap (mg.kit.keymap/1) the right product input, or should the render setup own it?
+  - What should the receipt key be: title, track, key, velocity, gate, shift, cc7/cc11, keyswitch, mix?
+- **9d. F20-F24** (experiment controller, replay cache, revision store, report).
+  - What is the minimal durable state the unattended loop needs to resume safely after a crash mid-step, and which events must be idempotent?
+  - Does "tried and failed" belong in per-title memory (MG-3609) or in the experiment ledger?
+- **9e. F25/F26** (CLI/MCP parity, Qt).
+  - Should MCP chart.experiment take only opaque project and title ids, with propose-only edits staged as revisions?
+  - How should CLI-only features, such as file-based batch commands, be marked so the parity check doesn't flag them?
