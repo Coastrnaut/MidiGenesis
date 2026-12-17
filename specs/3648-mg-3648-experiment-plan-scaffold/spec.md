@@ -124,7 +124,8 @@ indexed edit list. The scaffold refuses it and says which lane and section, and 
 - **FR-001**: `experiment.py scaffold` (also reachable as `midigenesis experiment scaffold`) MUST take `--parent`
   (chart), `--step` (chart), `--lead` (lane code), `--kit`, `--mix` and `--out` (plan file), with optional
   `--parent-midi`, `--dialect` (default `funk`), `--weights` (default the dialect), `--lead-section`, `--id` (choice
-  id, default `step`), `--question` and `--no-verify`.
+  id, default `step`), `--question`, `--no-verify` and `--max-wait` (passed to the verification run, default the
+  runner's 600 s). `--out` MUST NOT already exist; its folder MUST exist.
 - **FR-002**: For every section of the parent and every lane of the parent's exported tracks for the dialect, the
   command MUST extract the notes of P and S in the same order the runner uses for 1-based indices (section-relative
   ticks) and compare them note by note; a lane and section with no notes on both sides is skipped.
@@ -152,9 +153,12 @@ indexed edit list. The scaffold refuses it and says which lane and section, and 
   file name> reproduce from its parent?".
 - **FR-010**: The command MUST print one JSON report (plan path, plan sha256, edit count, lanes and sections changed,
   reproduced, step and candidate sha256) and exit 0 when reproduced is true or verification was skipped, 3 otherwise,
-  and 2 on a usage error or refusal.
+  and 2 on a usage error or refusal. A refusal prints `{"error": "scaffold: ..."}` on stderr naming the lane and
+  section (or the reason) and writes no file.
 - **FR-011**: The command MUST NOT modify P, S or their MIDI files, and MUST NOT write inside any workspace other than
   its own scratch workspace.
+- **FR-013**: The plan MUST be written once as canonical JSON (through the package's canonical JSON helper), so the
+  same parent, step and options give the same plan bytes and sha256.
 - **FR-012**: docs/cli/README.md MUST describe the command, its options, the plan schema with the edit-item fields and
   the allowed kit and mix values.
 
