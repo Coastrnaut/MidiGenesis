@@ -23,8 +23,10 @@ shorter than O's lane minimum by more than 1 tick under decision 141),
 not comparable: lost or gained terms, a different lead, a failed hard gate, changed attacks or chunks, bytes outside
 the recorded spans), "retained reference" (comparable but a threshold or a gain fails, or the RG7 register guard:
 a non-drum lane, codes 01-07 exempt, with a note outside O's lane [min-7, max+7] or a median shift above 7
-semitones; codes register_out_of_range, register_median_shift) and
-"strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
+semitones; codes register_out_of_range, register_median_shift; and decision 154's sound rules against O, each
+blocking unless its --<rule>-report-only switch is given: HD1 harmony_same_interval, pcset30 harmony_pcset,
+bass_line bass_snap/bass_line_changed, legato legato_stretch on lanes 10, 11, 13 and 17-20, held_ratio legato_ratio
+over 1.25x O's held duration) and "strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
 O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks are not judged (decision 136).
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
 """
@@ -41,7 +43,7 @@ import review_evidence as ev   # noqa: E402
 import score_audit as sa       # noqa: E402
 
 GOAL, FLOOR = 0.90, 1e-9
-RULES_STAMP = "128-142+RG7"   # F20-F24 credit refuses a verdict whose rules_stamp is missing or different
+RULES_STAMP = "128-142+RG7+HD1"   # decision 154; F20-F24 credit refuses a verdict whose rules_stamp is missing or different
 
 
 class Error(Exception):
@@ -128,7 +130,7 @@ def source_bytes(final, parent, spans):
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
-           runner=None, edit_sizes=True, register=None, harmony=None, revoked=None):
+           runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None):
     contract_path = Path(contract_path).resolve()
     c = json.loads(contract_path.read_text(encoding="utf-8"))
     if c.get("schema") != "mg.accept.contract/1":
@@ -249,27 +251,36 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         out["recorded_match"] = {k: abs(c["recorded"][k] - s["final"][k]["score"]) <= 1e-12 for k in c["recorded"]}
     # RG7 register guard (owner ruling "Guard, accept <90"): blocking unless the rule says report_only.
     reg = ev.register_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), register)
-    out["register"] = {k: reg[k] for k in ("rule", "lanes", "codes", "flagged", "blocking")}
+    out["register"] = {k: reg[k] for k in ("rule", "lanes", "codes", "flagged", "missing_lanes", "blocking")}
     if reg["blocking"]:
         causes.append("%s (RG7): %s" % (", ".join(reg["codes"]), {k: "shift %+g, out %d/%d" % (
             reg["lanes"][k]["shift"], reg["lanes"][k]["out"], reg["lanes"][k]["total"]) for k in reg["flagged"]}))
-    # Harmony drift: report only unless the rule says otherwise (a same-interval lane move changes O's harmony).
+    # Decision 154: HD1, pcset30 and bass_line (harmony drift) and legato and held_ratio block unless report only.
     hd = ev.harmony_drift(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), track, harmony)
-    out["harmony_drift"] = {k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "blocking", "bass_line",
-                                                "bass_line_provenance")}
-    if hd["blocking"]:
-        causes.append("harmony drift (%s): %s" % (", ".join(hd["codes"]), {k: "codes %s, new pc %d/%d" % (
-            hd["lanes"][k]["codes"], hd["lanes"][k]["new_pc"], hd["lanes"][k]["notes"]) for k in hd["flagged"]}))
-    # Legato (Music's AGENT-RULES legato rule): blocking only under --harmony-rule pcset30.
-    lg = ev.legato_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
-                         dict(blocking=bool(harmony and harmony.get("pcset30"))))
-    out["legato"] = {k: lg[k] for k in ("rule", "lanes", "flagged", "codes", "blocking")}
-    if lg["blocking"]:
-        causes.append("legato (%s): %s" % (", ".join(lg["codes"]), {k: "held x%.2f%s" % (lg["lanes"][k]["ratio"] or 0, (
-            ", %d longer, max +%d ticks" % (lg["lanes"][k]["longer_than_o"], lg["lanes"][k]["largest_stretch"])
-            if lg["lanes"][k].get("longer_than_o") else "")) for k in lg["flagged"]}))
+    out["harmony_drift"] = {k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "rules", "blocking",
+                                                "bass_line", "bass_line_provenance", "missing_lanes")}
+    show = lambda k: ("codes %s, new pc %d/%d, same interval %+d on %d%%" % (
+        hd["lanes"][k]["codes"], hd["lanes"][k]["new_pc"], hd["lanes"][k]["notes"], hd["lanes"][k]["same_interval"],
+        round(100 * hd["lanes"][k]["same_interval_share"])) if k in hd["lanes"] else "") + (
+        " bass_line changed %d of %d lowest" % (hd["bass_line"][k]["changed"], hd["bass_line"][k]["lowest"])
+        if hd["bass_line"].get(k, {}).get("changed") else "")
+    for name, r in hd["rules"].items():
+        if r["blocking"]:
+            causes.append("%s (%s): %s" % (name, ", ".join(r["codes"]), {k: show(k) for k in r["lanes"]}))
+    lg = ev.legato_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), legato)
+    out["legato"] = {k: lg[k] for k in ("rule", "lanes", "flagged", "codes", "rules", "missing_lanes",
+                                        "blocking")}
+    for name, r in lg["rules"].items():
+        if r["blocking"]:
+            causes.append("%s (%s): %s" % (name, ", ".join(r["codes"]), {k: "held x%.2f%s" % (
+                lg["lanes"][k]["ratio"] or 0, ", %d longer, max +%d ticks" % (
+                    lg["lanes"][k]["longer_than_o"], lg["lanes"][k]["largest_stretch"])
+                if lg["lanes"][k].get("longer_than_o") else "") for k in r["lanes"]}))
     out["playable_range"] = ev.playable_range(files["final"]["midi"].read_bytes())
-    out["rules_stamp"] = RULES_STAMP
+    # HD1 in the stamp only while every decision-154 sound rule blocks; any report-only switch drops it.
+    out["rules_stamp"] = RULES_STAMP if all(r["rule"].get(k) is False for r, ks in (
+        (hd, ("report_only", "pcset30_report_only", "bass_line_report_only")),
+        (lg, ("stretch_report_only", "ratio_report_only"))) for k in ks) else RULES_STAMP.replace("+HD1", "")
     low = []
     for lane, final_notes in notes["final"][0].items():
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
@@ -322,9 +333,19 @@ def main():
     p.add_argument("--setup", type=Path, help="MG-3608 setup JSON for the key check")
     p.add_argument("--studio", type=Path, help="midigenesis_studio_core.exe (default: MG_STUDIO, then --bin-dir)")
     p.add_argument("--register-report-only", action="store_true", help="RG7 as a report only (default: blocking)")
-    p.add_argument("--harmony-blocking", action="store_true", help="harmony drift blocks (default: report only)")
-    p.add_argument("--harmony-rule", choices=["pcset30"], help="enforce Music's credit rule: each non-lead lane under "
-                   "30%% new pitch classes, bass changes only +-1/+-2 in-key snaps (default: report only)")
+    # Decision 154: the sound rules block by default; each has a report-only switch (like RG7's).
+    p.add_argument("--harmony-report-only", action="store_true", help="HD1 (one raw interval on >50%% of a lane's "
+                   "notes) as a report only")
+    p.add_argument("--pcset30-report-only", action="store_true", help="pcset30 (a non-lead lane with >=30%% new "
+                   "pitch classes) as a report only")
+    p.add_argument("--bass-line-report-only", action="store_true", help="bass_line (bass and lowest part keep O's "
+                   "pitch classes apart from +-1/+-2 in-key snaps) as a report only")
+    p.add_argument("--legato-report-only", action="store_true", help="legato (a note longer than O's on lanes 10, 11, "
+                   "13, 17-20) as a report only")
+    p.add_argument("--held-ratio-report-only", action="store_true", help="held_ratio (a lane held over 1.25x O) as "
+                   "a report only")
+    p.add_argument("--harmony-blocking", action="store_true", help="no-op (kept for old commands; HD1 blocks)")
+    p.add_argument("--harmony-rule", choices=["pcset30"], help="no-op (kept for old commands; pcset30 blocks)")
     p.add_argument("--revoked", type=Path, help="revoked.tsv (first column: step id); a listed step is chain_revoked")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
     a = p.parse_args()
@@ -338,8 +359,10 @@ def main():
         result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio,
                         edit_sizes=not a.no_edit_size,
                         register=dict(report_only=True) if a.register_report_only else None,
-                        harmony=dict(report_only=not a.harmony_blocking, pcset30=a.harmony_rule == "pcset30"),
-                        revoked=rv)
+                        harmony=dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
+                                     bass_line_report_only=a.bass_line_report_only),
+                        revoked=rv, legato=dict(stretch_report_only=a.legato_report_only,
+                                                ratio_report_only=a.held_ratio_report_only))
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP)
     print(ev.canonical(result, "indent1"))

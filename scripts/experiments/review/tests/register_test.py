@@ -57,13 +57,33 @@ assert ev.register_check(song([45, 47, 49, 60], [48, 50, 52], [36]), O, dict(mar
 p = ev.playable_range(smf(track("14 Electric piano", [(0, 110)]), track("22 Zither", [(0, 60)])))
 assert p["lanes"]["14 Electric piano"]["outside"] == 1 and p["lanes"]["22 Zither"] == "unknown"
 
-# Harmony drift: a backing lane moved by one interval on most notes is flagged, report only unless switched.
+# Missing lanes are named, never skipped silently (report only): O's organ gone, a new zither in the candidate.
+r = ev.register_check(smf(track("14 Electric piano", [(0, 45)]), track("22 Zither", [(0, 60)])), O)
+assert r["missing_lanes"] == dict(o_only=["15 Organ"], cand_only=["22 Zither"]) and "01 Kick" not in str(r["missing_lanes"])
+# Decision 154: the harmony rules (HD1, pcset30, bass_line) block by default; each has its own report_only switch.
+OFF = dict(report_only=True, pcset30_report_only=True, bass_line_report_only=True)
 O2 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 52, 55, 60])]),
          track("21 Strings", [(i * 480, k) for i, k in enumerate([60, 64, 67, 72])]))
 C2 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([45, 48, 52, 57])]),
          track("21 Strings", [(i * 480, k) for i, k in enumerate([60, 64, 67, 72])]))
 h = ev.harmony_drift(C2, O2)
-assert h["flagged"] == ["13 Clavinet"] and not h["blocking"] and h["lanes"]["13 Clavinet"]["moved"] == 4
+assert h["flagged"] == ["13 Clavinet"] and h["blocking"] and h["lanes"]["13 Clavinet"]["moved"] == 4
+assert h["rules"]["HD1"] == dict(codes=["harmony_same_interval"], lanes=["13 Clavinet"], blocking=True)   # HD1 fails
+assert not ev.harmony_drift(C2, O2, rule=OFF)["blocking"] and ev.harmony_drift(O2, O2)["rules"]["HD1"]["lanes"] == []
+assert not ev.harmony_drift(C2, O2, rule=dict(OFF, report_only=True))["rules"]["HD1"]["blocking"]
+# HD1 passes when moves are mixed: strings up 2, 1, 4, 4 (50%, not over half) though every pitch class is new, so
+# pcset30 fails there (4/4 new) and passes on one new class of four (25%).
+C6 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 52, 55, 60])]),
+         track("21 Strings", [(i * 480, k) for i, k in enumerate([62, 65, 71, 76])]))
+C7 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 52, 55, 60])]),
+         track("21 Strings", [(i * 480, k) for i, k in enumerate([60, 64, 67, 74])]))
+h6, h7 = ev.harmony_drift(C6, O2), ev.harmony_drift(C7, O2)
+assert h6["rules"]["HD1"]["lanes"] == [] and h6["rules"]["pcset30"] == dict(codes=["harmony_pcset"], lanes=["21 Strings"],
+                                                                            blocking=True) and h6["blocking"], h6["rules"]
+assert not ev.harmony_drift(C6, O2, rule=dict(pcset30_report_only=True))["blocking"]
+assert h7["lanes"]["21 Strings"]["new_pc_share"] == 0.25 and not h7["blocking"] and h7["codes"] == [], h7["rules"]
+assert h6["missing_lanes"] == dict(o_only=[], cand_only=[])
+assert ev.harmony_drift(smf(track("21 Strings", [(0, 60)])), O2)["missing_lanes"]["o_only"] == ["13 Clavinet"]
 assert h["lanes"]["13 Clavinet"]["chord_tone_share_o"] == 1.0 and h["lanes"]["21 Strings"]["codes"] == []
 assert ev.harmony_drift(C2, O2, rule=dict(report_only=False))["blocking"]
 # Harmcheck v2 view: at each onset the clavinet's pitch class is not in O's set for the lane there (A vs C, C vs E,
@@ -77,6 +97,10 @@ assert ev.harmony_drift(smf(track("09 Synth bass", [(0, 48), (480, 43)]), track(
 bl = ev.harmony_drift(smf(track("09 Synth bass", [(0, 38), (480, 43)]), track("21 Strings", [(0, 60), (480, 64)])),
                       O5)["bass_line"]["09 Synth bass"]
 assert bl["changed"] == 1 and bl["codes"] == ["bass_line_changed"]
+assert ev.harmony_drift(smf(track("09 Synth bass", [(0, 38), (480, 43)]), track("21 Strings", [(0, 60), (480, 64)])),
+                        O5)["rules"]["bass_line"]["blocking"]                               # bass_line fails (C to D, off key)
+assert not ev.harmony_drift(smf(track("09 Synth bass", [(0, 38), (480, 43)]), track("21 Strings", [(0, 60), (480, 64)])),
+                            O5, rule=dict(bass_line_report_only=True))["rules"]["bass_line"]["blocking"]
 # bass_snap uses the pitch-class distance: -11 (E to F) and -13 (F to E), an octave plus a 1-semitone in-key snap,
 # pass; +-3 fails. The strings spell C major so the inferred scale is complete.
 scale_run = [(i * 480, k) for i, k in enumerate([60, 62, 64, 65, 67, 69, 71])]
@@ -85,8 +109,11 @@ for start, move, ok in ((40, -11, True), (41, -13, True), (40, 3, False), (40, -
     cb = smf(track("09 Synth bass", [(0, start + move), (480, 43)]), track("21 Strings", scale_run))
     row = ev.harmony_drift(cb, ob)["lanes"]["09 Synth bass"]
     assert (row["bass_bad_moves"] == 0) == ok, (move, row)
-# Legato: a chop lane (13) note held longer than O's flags legato_stretch; a pad held 1.5x flags legato_ratio; report
-# only unless blocking is set (accept.py sets it under --harmony-rule pcset30).
+    # The lowest part (bass_line) allows the same +-1/+-2 in-key snap and nothing else (decision 154).
+    r = ev.harmony_drift(cb, ob)
+    assert r["rules"]["bass_line"]["blocking"] != ok and (r["bass_line"]["09 Synth bass"]["snaps"] == 1) == ok, (move, r)
+# Legato (decision 154, both blocking by default): a chop lane (13) note held longer than O's flags legato_stretch
+# (rule legato); a lane held over 1.25x O's flags legato_ratio (rule held_ratio).
 def held(name, notes):
     events = [(0, b"\xff\x03" + bytes([len(name)]) + name.encode())]
     for tick, key, length in notes:
@@ -106,8 +133,22 @@ OL = smf(held("13 Clavinet", [(0, 60, 60), (480, 62, 60)]), held("21 Strings", [
 CL = smf(held("13 Clavinet", [(1, 60, 200), (480, 62, 60)]), held("21 Strings", [(0, 64, 600)]))
 lg = ev.legato_check(CL, OL)
 assert lg["lanes"]["13 Clavinet"]["longer_than_o"] == 1 and lg["lanes"]["13 Clavinet"]["largest_stretch"] == 140
-assert lg["lanes"]["21 Strings"]["codes"] == ["legato_ratio"] and not lg["blocking"]
-assert ev.legato_check(CL, OL, dict(blocking=True))["blocking"] and ev.legato_check(OL, OL)["codes"] == []
+assert lg["lanes"]["21 Strings"]["codes"] == ["legato_ratio"] and lg["blocking"] and ev.legato_check(OL, OL)["codes"] == []
+assert not ev.legato_check(CL, OL, dict(stretch_report_only=True, ratio_report_only=True))["blocking"]
+# legato fails alone: one clav note 10 ticks longer (lane held x1.08); passes when the clav notes are not longer.
+r = ev.legato_check(smf(held("13 Clavinet", [(0, 60, 70), (480, 62, 60)]), held("21 Strings", [(0, 64, 400)])), OL)
+assert r["rules"]["legato"] == dict(codes=["legato_stretch"], lanes=["13 Clavinet"], blocking=True), r["rules"]
+assert r["rules"]["held_ratio"]["lanes"] == [] and r["blocking"]
+assert not ev.legato_check(smf(held("13 Clavinet", [(0, 60, 70), (480, 62, 60)]), held("21 Strings", [(0, 64, 400)])),
+                           OL, dict(stretch_report_only=True))["blocking"]
+# held_ratio fails at 1.5x (strings 600 vs 400) and passes at 1.2x (480); the shorter clav note passes legato.
+r = ev.legato_check(smf(held("13 Clavinet", [(0, 60, 60), (480, 62, 50)]), held("21 Strings", [(0, 64, 600)])), OL)
+assert r["rules"]["held_ratio"] == dict(codes=["legato_ratio"], lanes=["21 Strings"], blocking=True), r["rules"]
+assert r["rules"]["legato"]["lanes"] == [] and not ev.legato_check(smf(held("13 Clavinet", [(0, 60, 60), (480, 62, 50)]),
+    held("21 Strings", [(0, 64, 600)])), OL, dict(ratio_report_only=True))["blocking"]
+r = ev.legato_check(smf(held("13 Clavinet", [(0, 60, 60), (480, 62, 50)]), held("21 Strings", [(0, 64, 480)])), OL)
+assert r["codes"] == [] and not r["blocking"] and r["missing_lanes"] == dict(o_only=[], cand_only=[])
+assert ev.legato_check(smf(held("13 Clavinet", [(0, 60, 60)])), OL)["missing_lanes"]["o_only"] == ["21 Strings"]
 # A diatonic move (C major: every note up two degrees, mixed semitone steps) flags harmony_same_degree.
 O3 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 50, 52, 53, 55, 57, 59])]),
          track("21 Strings", [(i * 480, 60) for i in range(7)]))
