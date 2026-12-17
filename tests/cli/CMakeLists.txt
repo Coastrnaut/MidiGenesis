@@ -117,6 +117,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/entry_points_test.py"
                 "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
     set_tests_properties(core.experiment_entry_points PROPERTIES TIMEOUT 300)  # exit status decides
+    # The review queue unit tests (18 unittest cases; cited by the takeover PDF as package 58a4fd84b's regression tests).
+    add_test(NAME core.review_queue_unit
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/test_queue.py")
+    set_tests_properties(core.review_queue_unit PROPERTIES TIMEOUT 300
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # F15 (MG-3622): the independent score calculation agrees with suggest; strict tests at the 0.90 and 1e-9 edges.
     add_test(NAME cli.score_audit
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_audit_test.py"
