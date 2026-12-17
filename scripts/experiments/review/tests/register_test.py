@@ -70,6 +70,13 @@ assert ev.harmony_drift(C2, O2, rule=dict(report_only=False))["blocking"]
 # E vs G, A vs C): 4 of 4 new; pcset30 makes harmony_pcset blocking, report only otherwise.
 assert h["lanes"]["13 Clavinet"]["new_pc"] == 4 and "harmony_pcset" in h["lanes"]["13 Clavinet"]["codes"]
 assert ev.harmony_drift(C2, O2, rule=dict(pcset30=True))["blocking"]
+# bass_line: O's lowest notes (the bass) must keep their pitch class in the same lane; the strings above may change.
+O5 = smf(track("09 Synth bass", [(0, 36), (480, 43)]), track("21 Strings", [(0, 60), (480, 64)]))
+assert ev.harmony_drift(smf(track("09 Synth bass", [(0, 48), (480, 43)]), track("21 Strings", [(0, 62), (480, 65)])),
+                        O5)["bass_line"]["09 Synth bass"]["codes"] == []                  # an octave keeps the class
+bl = ev.harmony_drift(smf(track("09 Synth bass", [(0, 38), (480, 43)]), track("21 Strings", [(0, 60), (480, 64)])),
+                      O5)["bass_line"]["09 Synth bass"]
+assert bl["changed"] == 1 and bl["codes"] == ["bass_line_changed"]
 # A diatonic move (C major: every note up two degrees, mixed semitone steps) flags harmony_same_degree.
 O3 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 50, 52, 53, 55, 57, 59])]),
          track("21 Strings", [(i * 480, 60) for i in range(7)]))
@@ -80,7 +87,7 @@ assert "harmony_same_degree" in d["codes"] and d["moved_views"]["degree"] == dic
 # One moved note in a long lane is a nudge, not a transposition.
 C4 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 50, 52, 53, 55, 57, 60])]),
          track("21 Strings", [(i * 480, 60) for i in range(7)]))
-assert ev.harmony_drift(C4, O3)["flagged"] == []
+assert "harmony_same_degree" not in ev.harmony_drift(C4, O3)["codes"]   # (its one lowest-part change is bass_line's)
 assert ev.harmony_drift(C2, O2, "13 Clavinet")["flagged"] == [] and ev.harmony_drift(O2, O2)["flagged"] == []
 
 MW = Path("C:/GIT/MidiGenesis-tmp/funk/music-work")
@@ -104,14 +111,25 @@ if (MW / "ledger/store").is_dir():
     for step, want in (("124-s002", {"08 Electric bass, finger and slap"}), ("119-s001", {"13 Clavinet", "17 Trumpet"}),
                        ("129-s009", {"17 Trumpet"}), ("189-s008", {"13 Clavinet", "19 Trombone"})):
         assert want <= set(ev.harmony_drift(raw(step), o(step))["flagged"]), step
-    # 037-s002's clavinet moves are exact octaves (pitch class kept): octave_moves, not a harmony flag.
+    # 037-s002's clavinet moves are mostly exact octaves (pitch class kept): octave_moves, no degree flag; its 8
+    # re-voiced lowest-part notes are bass_line's (Music revoked 037-s002 for them).
     cl = ev.harmony_drift(raw("037-s002"), o("037-s002"))["lanes"]["13 Clavinet"]
-    assert cl["codes"] == [] and cl["octave_moves"] > cl["moved"] and cl["revoice_share"] is not None, cl
+    assert cl["codes"] == ["bass_line_changed"] and cl["octave_moves"] > cl["moved"] and cl["revoice_share"] is not None, cl
     # Music's harmcheck v2 numbers (ledger/harmcheck.py) are reproduced.
     assert ev.harmony_drift(raw("124-s002"), o("124-s002"))["lanes"]["08 Electric bass, finger and slap"]["new_pc"] == 405
     assert ev.harmony_drift(raw("129-s009"), o("129-s009"))["lanes"]["17 Trumpet"]["new_pc"] == 196
     assert ev.harmony_drift(raw("037-s002"), o("037-s002"))["lanes"]["09 Synth bass"]["new_pc"] == 62
-    for step, lead in (("057-s005", "15 Organ"), ("169-s002", "22 Mono synth lead"), ("137-s024", "20 Tenor sax")):
+    for step, lead in (("057-s005", "15 Organ"), ("169-s002", "22 Mono synth lead")):
         assert ev.harmony_drift(raw(step), o(step), lead)["flagged"] == [], step   # the lead lane is skipped
+    # bass_line (a31's lowpc.py counts: 057 591 lowest, 0 changed, 4 snaps; 169 675, 0, 60): 137-s024's clavinet
+    # (keys 34/36 from tick 22803) and 037-s002's clavinet (8 notes from tick 95902) flag.
+    bl = ev.harmony_drift(raw("057-s005"), o("057-s005"), "15 Organ")["bass_line"]
+    assert [sum(v[k] for v in bl.values()) for k in ("lowest", "changed", "snaps")] == [591, 0, 4]
+    bl = ev.harmony_drift(raw("169-s002"), o("169-s002"), "22 Mono synth lead")["bass_line"]
+    assert [sum(v[k] for v in bl.values()) for k in ("lowest", "changed", "snaps")] == [675, 0, 60]
+    bl = ev.harmony_drift(raw("137-s024"), o("137-s024"), "20 Tenor sax")["bass_line"]["13 Clavinet"]
+    assert bl["codes"] == ["bass_line_changed"] and bl["first_tick"] == 22803 and set(bl["keys"]) == {34, 36}
+    bl = ev.harmony_drift(raw("037-s002"), o("037-s002"), "25 Talking synth")["bass_line"]["13 Clavinet"]
+    assert (bl["changed"], bl["first_tick"]) == (8, 95902)
     print("register_test: private fixtures checked (%d O)" % len(P))
 print("register_test: OK")

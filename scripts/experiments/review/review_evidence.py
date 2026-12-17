@@ -1687,8 +1687,39 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
         if row["codes"]:
             flagged.append(lane)
         lanes[lane] = row
-    codes = sorted({x for v in lanes.values() for x in v["codes"]})
+    # bass_line (a31's lowest-part rule, Music's lowpc.py): every O note that is the lowest sounding pitch at its onset
+    # (non-drum lanes, lead lane skipped) must still be held as a pitch class by the same candidate lane at that onset
+    # (-1..+2 ticks). A change of an O note outside the scale is an allowed snap; a change of an in-key O note flags
+    # bass_line_changed. The scale is the inferred one above (the chart's KEY is not read on this MIDI-only path).
+    spans = [(e["onset"], e["end"], e["pitch"]) for e in o]
+    held = defaultdict(lambda: defaultdict(set))
+    for e in c:
+        held[e["track_name"]][e["onset"]].add(e["pitch"] % 12)
+    bass_lanes = defaultdict(lambda: dict(lowest=0, changed=0, snaps=0, first_tick=None, keys=Counter()))
+    for e in o:
+        if e["track_name"] == lead_track:
+            continue
+        if e["pitch"] != min(p for s0, e0, p in spans if s0 <= e["onset"] < e0):
+            continue
+        row = bass_lanes[e["track_name"]]
+        row["lowest"] += 1
+        h = held[e["track_name"]]
+        if e["pitch"] % 12 in h[e["onset"]] | h[e["onset"] + 1] | h[e["onset"] + 2] | h[e["onset"] - 1]:
+            continue
+        if e["pitch"] % 12 not in scale:
+            row["snaps"] += 1
+            continue
+        row["changed"] += 1
+        row["first_tick"] = e["onset"] if row["first_tick"] is None else min(row["first_tick"], e["onset"])
+        row["keys"][e["pitch"]] += 1
+    bass_line = {k: dict(v, keys=dict(v["keys"].most_common(4)), codes=["bass_line_changed"] if v["changed"] else [])
+                 for k, v in sorted(bass_lanes.items())}
+    for k, v in bass_line.items():
+        if v["codes"] and k in lanes:
+            lanes[k]["codes"].append("bass_line_changed")
+            flagged += [k] if k not in flagged else []
+    codes = sorted({x for v in lanes.values() for x in v["codes"]} | {x for v in bass_line.values() for x in v["codes"]})
     degree_codes = {"harmony_same_interval", "harmony_same_degree"} & set(codes)
-    pcset_codes = {"harmony_pcset", "bass_snap"} & set(codes)
-    return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged, codes=codes,
+    pcset_codes = {"harmony_pcset", "bass_snap", "bass_line_changed"} & set(codes)
+    return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged, codes=codes, bass_line=bass_line,
                 blocking=bool(degree_codes) and not rule["report_only"] or bool(pcset_codes) and rule["pcset30"])
