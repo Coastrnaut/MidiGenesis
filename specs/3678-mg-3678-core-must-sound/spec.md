@@ -161,8 +161,13 @@ with `factory.sound_pending`.
   Python mirror does, without changing the existing `events` command output.
 - **FR-006**: `studio sound check CANDIDATE --parent FILE [--original FILE] [--chain FILE ...] --keymap FILE
   [--proven FILE] [--report-only] [--enforce] --json` MUST report `mg.sound.check/1` {status, keymap_sha256, silent,
-  lengths}, where status is `pass`, `fail` or `pending`; a missing `--keymap` reports status `pending` with the reason
-  `no keymap` and never `pass`. It reads only and writes nothing.
+  lengths}, where status is `fail` when any `silent_new` note is counted, else `pending` when a keymap is missing (reason
+  `no keymap`) or any of `needs_probe`, `needs_review` or `needs_length_probe` is present, else `pass`; a missing
+  `--keymap` is never `pass`. `--report-only` marks the sections non-blocking (as `--silent-report-only` does in
+  accept.py) without changing the counts or the status. Output keys are sorted and lists ordered as the Python oracle
+  orders them, so the same inputs give the same bytes. It reads only and writes nothing; exits: 0 reported, 2 usage
+  (including an invalid keymap), 3 unreadable or non-MIDI input, 7 refused (only with `--enforce` and status `fail` or
+  `pending`).
 - **FR-007**: Without `--parent`, the command MUST run the absolute check (each note's own key state; silent and unknown
   notes counted) used by the factory.
 - **FR-008**: accept.py MUST call the product command for its silent and length sections and the Python guards on the
