@@ -28,9 +28,10 @@ blocking unless its --<rule>-report-only switch is given: HD1 harmony_same_inter
 bass_line bass_snap/bass_line_changed, legato legato_stretch on lanes 10, 11, 13 and 17-20, held_ratio legato_ratio
 over 1.25x O's held duration) and "strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
 O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks are not judged (decision 136).
-E1 (owner decision 160, MG-3640): the lead's interval entropy in bits (top note per onset, absolute semitones, rests
-ignored) is reported against O on every verdict. It blocks (retained reference, e1_entropy_drop) when it falls more than
-0.2 below O's, only for a NEW step: one not in the built-in list of the eight strict steps of decision 154 or in
+E1 (owner decision 160, MG-3640): the scorer's CHART term melody.interval_entropy (the normalised lead interval
+entropy: top note per onset, rests skipped, unsigned semitones in 13 bins 0..11 and 12+, bits / log2 13), read from the
+suggest output, is reported against O on every verdict with its bits beside it. It blocks (retained reference, e1_entropy_drop) when the
+normalised value falls more than 0.2 below O's, only for a NEW step: one not in the built-in list of the eight strict steps of decision 154 or in
 --grandfathered FILE (one step id per line, # comments), and not registered at or before E1_SINCE by Music's step.json
 beside the final MIDI (matched by MIDI hash and step id). With no usable record the step counts as new.
 --e1-report-only keeps it a report. The stamp gains +E1 when E1 is in blocking mode.
@@ -340,12 +341,14 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     out["playable_range"] = ev.playable_range(files["final"]["midi"].read_bytes())
     # E1 (decision 160): lead interval entropy against O; blocks only for a new step (registration) and not report-only.
     reg_e1 = registration(c["final"], files["final"]["midi"], grandfathered)
-    e = ev.entropy_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), track, e1,
+    term = ev.E1_RULE["term"]   # the scorer's CHART term, as Music's ent160.py reads it; never recomputed here
+    e = ev.entropy_check(s["final"]["chart"]["known"].get(term), s["original"]["chart"]["known"].get(term), e1,
                          reg_e1["status"] == "new")
-    out["e1"] = dict(e, registration=reg_e1)
+    out["e1"] = dict(e, lead=track, registration=reg_e1)
     if e["blocking"]:
-        causes.append("e1_entropy_drop (E1): lead %s %.6f bits vs O %.6f bits, delta %+.6f (limit -%g)" % (
-            track, e["final"]["entropy"], e["o"]["entropy"], e["delta"], e["rule"]["max_drop"]))
+        causes.append("e1_entropy_drop (E1): lead %s normalised interval entropy %.6f vs O %.6f, delta %+.6f (limit -%g; "
+                      "bits %.6f vs %.6f)" % (track, e["final"]["norm"], e["o"]["norm"], e["delta"], e["rule"]["max_drop"],
+                                              e["final"]["bits"], e["o"]["bits"]))
     # HD1 in the stamp only while every decision-154 sound rule blocks; any report-only switch drops it. +E1 when E1
     # is in blocking mode for this step.
     out["rules_stamp"] = (RULES_STAMP if all(r["rule"].get(k) is False for r, ks in (
@@ -405,7 +408,7 @@ def rule_table():
     return {"128-142": [accept, pinned, suggest, analyze_known, lanes, source_bytes], "chain_revoked": [accept],
             "RG7": [ev.register_check, ev.pitched_lanes], "HD1": [ev.harmony_drift], "pcset30": [ev.harmony_drift],
             "bass_line": [ev.harmony_drift], "legato": [ev.legato_check], "held_ratio": [ev.legato_check],
-            "E1": [ev.lead_intervals, ev.interval_entropy, ev.entropy_check, registration],
+            "E1": [ev.entropy_check, registration, suggest],
             "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check],
             "hook_161": [ev.lead_top_line, ev.hook_survival]}
 

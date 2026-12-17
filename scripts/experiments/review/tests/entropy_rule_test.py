@@ -1,5 +1,5 @@
-"""MG-3640 (owner decision 160): E1 lead interval entropy on synthetic MIDI, its fail and pass fixtures, and the
-registration order that decides whether it blocks (built-in list, --grandfathered file, step.json, default new).
+"""MG-3640 (owner decision 160): the E1 decision on the scorer's melody.interval_entropy values, its fail and pass
+cases, hook survival (decisions 161 and 163) on synthetic MIDI, and the registration order that decides whether it blocks (built-in list, --grandfathered file, step.json, default new).
 
   python -I -B entropy_rule_test.py --bin-dir DIR   (DIR holds mg_evidence with review-serve)
 """
@@ -45,37 +45,26 @@ def song(lead, bass=(40, 40, 40)):
     return smf(track("08 Bass", [(i * 480, k) for i, k in enumerate(bass)]), track(LEAD, notes))
 
 
-O = song([60, 62, 65, 60, 67, 64, 72, 60])           # intervals 2 3 5 7 3 8 12: six sizes
-FLAT = song([60, 62, 60, 62, 60, 62, 60, 62])        # every interval 2: entropy 0
-NEAR = song([60, 62, 65, 60, 67, 64, 72, 60, 62])    # one more 2: 2.5 bits against O's 2.52
+FLAT = song([60, 62, 60, 62, 60, 62, 60, 62])        # a lead stuck on one interval (used by the hook tests)
 
-# The measure: top note per onset, rests ignored, absolute semitones, bits.
-iv, onsets = ev.lead_intervals(O, LEAD)
-assert (iv, onsets) == ([2, 3, 5, 7, 3, 8, 12], 8), iv
-assert ev.interval_entropy([0, 0, 2, 2]) == 1.0 and ev.interval_entropy([5]) == 0.0 and ev.interval_entropy([]) is None
-chord = song([(0, 60), (0, 64), (0, 67), (480, 62), (5000, 59), (5000, 55)])    # chords keep the top; a long rest
-assert ev.lead_intervals(chord, LEAD) == ([5, 3], 3)
-assert ev.lead_intervals(O, "08 Bass") == ([0, 0], 3) and ev.lead_intervals(O, "no such lane") == ([], 0)
-
-# Fail fixture: the lead collapses to one interval, far more than 0.2 bits below O.
-r = ev.entropy_check(FLAT, O, LEAD)
+# E1 is the scorer's CHART term melody.interval_entropy (normalised, 0..1); the decision reads the two values.
+import math   # noqa: E402
+r = ev.entropy_check(0.2742488341, 0.8079991080)     # 148-s006 against O (Music's ent160: -0.5338)
 assert r["outcome"] == "fail" and r["codes"] == ["e1_entropy_drop"] and r["blocking"] and r["blocking_mode"]
-assert r["final"]["entropy"] == 0.0 and r["delta"] < -0.2 and r["rule"]["log_base"] == 2
+assert r["delta"] == round(0.2742488341 - 0.8079991080, 12) and r["rule"]["term"] == "melody.interval_entropy"
+assert abs(r["final"]["bits"] - 0.2742488341 * math.log2(13)) < 1e-12 and r["delta_bits"] < r["delta"]
 # Grandfathered (not a new step) or report-only: the same failure is reported and never blocks.
-assert not ev.entropy_check(FLAT, O, LEAD, new_step=False)["blocking"]
-ro = ev.entropy_check(FLAT, O, LEAD, dict(report_only=True))
+assert not ev.entropy_check(0.27, 0.81, new_step=False)["blocking"]
+ro = ev.entropy_check(0.27, 0.81, dict(report_only=True))
 assert ro["outcome"] == "fail" and not ro["blocking"] and not ro["blocking_mode"]
-# Pass fixtures: the same lead, and a small change.
-assert ev.entropy_check(O, O, LEAD)["outcome"] == "pass" and ev.entropy_check(O, O, LEAD)["delta"] == 0.0
-near = ev.entropy_check(NEAR, O, LEAD)
-assert near["outcome"] == "pass" and -0.2 <= near["delta"] < 0 and near["codes"] == [], near
-# A drop of exactly the limit passes (the delta is rounded to 12 decimals before the comparison).
-drop = -ev.entropy_check(FLAT, O, LEAD)["delta"]
-assert ev.entropy_check(FLAT, O, LEAD, dict(max_drop=drop))["outcome"] == "pass"
-assert ev.entropy_check(FLAT, O, LEAD, dict(max_drop=drop - 1e-9))["outcome"] == "fail"
-# Fewer than two onsets on a side: unmeasured, never blocking.
-um = ev.entropy_check(song([60]), O, LEAD)
-assert um["outcome"] == "unmeasured" and um["codes"] == ["e1_unmeasured"] and not um["blocking"] and um["delta"] is None
+# Pass fixtures: equal, a rise, a small drop; a drop of exactly the limit passes (rounded to 12 decimals first).
+assert ev.entropy_check(0.6, 0.6)["outcome"] == "pass" and ev.entropy_check(0.9, 0.6)["outcome"] == "pass"
+assert ev.entropy_check(0.45, 0.6)["outcome"] == "pass" and ev.entropy_check(0.4, 0.6)["outcome"] == "pass"
+assert ev.entropy_check(0.4, 0.6)["delta"] == -0.2 and ev.entropy_check(0.4 - 1e-9, 0.6)["outcome"] == "fail"
+# The scorer reports the term unknown (a melody under five notes): unmeasured, never blocking.
+for a, b in ((None, 0.6), (0.6, None), (None, None)):
+    um = ev.entropy_check(a, b)
+    assert um["outcome"] == "unmeasured" and um["codes"] == ["e1_unmeasured"] and not um["blocking"] and um["delta"] is None
 
 # Registration order (FR-3): built-in list, then --grandfathered, then step.json beside the final MIDI, else new.
 with tempfile.TemporaryDirectory() as tmp:
@@ -123,11 +112,9 @@ h = accept.rule_hashes(accept.rule_modes(e1_blocking=True))
 assert [r["id"] for r in h["rules"]] == sorted(accept.rule_table()) and h["files"]["accept.py"] == ev.file_hash(
     here / "accept.py") and h["files"]["review_evidence.py"] == ev.file_hash(here / "review_evidence.py")
 e1 = next(r for r in h["rules"] if r["id"] == "E1")
-assert e1["functions"] == ["review_evidence.lead_intervals", "review_evidence.interval_entropy",
-                           "review_evidence.entropy_check", "accept.registration"] and e1["blocking_mode"] is True
+assert e1["functions"] == ["review_evidence.entropy_check", "accept.registration", "accept.suggest"] and e1["blocking_mode"] is True
 import inspect   # noqa: E402
-text = "\n".join(inspect.getsource(f) for f in (ev.lead_intervals, ev.interval_entropy, ev.entropy_check,
-                                                accept.registration))
+text = "\n".join(inspect.getsource(f) for f in (ev.entropy_check, accept.registration, accept.suggest))
 assert e1["code_sha256"] == ev.bytes_hash(text.encode("utf-8")) and len(e1["code_sha256"]) == 64
 silent = next(r for r in h["rules"] if r["id"] == "silent_140")
 assert not silent["enabled"] and not silent["blocking_mode"]

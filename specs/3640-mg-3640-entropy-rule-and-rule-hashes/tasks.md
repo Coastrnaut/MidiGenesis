@@ -61,3 +61,9 @@ Parallel: T007 beside T004-T006 (different file).
 ## Strategy
 
 MVP = US1 (E1 blocking for new steps); US2 and US3 complete the owner's scope; all ship in one branch.
+
+## Phase 8: Amendment (decision 160 as corrected by the lead, 2026-12-17)
+
+- [X] T021 Take E1 from the scorer's CHART term melody.interval_entropy (suggest output) in scripts/experiments/review/accept.py, with the decision in scripts/experiments/review/review_evidence.py entropy_check(final_norm, o_norm); report norm and bits, limit 0.2 on the normalised delta; no Python reimplementation
+- [X] T022 Update scripts/experiments/review/tests/entropy_rule_test.py and accept_test.py for the scorer-term E1 (fail, pass, limit, unknown term); both OK
+- [ ] T023 Re-measure the 8 strict steps in C:/GIT/MidiGenesis-tmp/f19/e1/ and compare each delta with Music's ledger/ent160.py to 1e-9

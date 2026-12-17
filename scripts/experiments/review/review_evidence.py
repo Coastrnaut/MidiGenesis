@@ -1863,45 +1863,27 @@ def legato_check(child_raw, original_raw, rule=None):
                 blocking=any(v["blocking"] for v in rules.values()))
 
 
-# E1 (owner decision 160, MG-3640): lead interval entropy against O. The lead lane's notes are grouped by onset and the
-# highest pitch of each onset is kept (a chord counts as its top note); rests are ignored, so an interval joins
-# consecutive kept onsets however far apart. An interval is the absolute semitone difference (a repeat is 0, no cap).
-# E1 is the Shannon entropy in bits (log base 2) of the interval frequencies; it needs at least one interval.
-# A step fails when E1(final) - E1(O), rounded to 12 decimals, is below -max_drop. accept.py decides whether it blocks.
-E1_RULE = dict(id="E1", definition="lead-interval-entropy/1", max_drop=0.2, log_base=2, report_only=False)
+# E1 (owner decision 160, MG-3640): the scorer's own CHART term melody.interval_entropy (midigenesis suggest, the same
+# term Music's ledger/ent160.py reads from chart_term_values), never recomputed here. The analyzer defines it as the
+# whole-song melody line (Lead-role tracks merged, top note per onset, rests skipped), unsigned semitone intervals in 13
+# bins (0..11 and 12+, repeats included), Shannon bits / log2(13), unknown under 4 intervals. A step fails when
+# E1(final) - E1(O), rounded to 12 decimals, is below -max_drop (0.2 on the normalised value); bits = E1 * log2(13) are
+# reported beside it. accept.py decides whether a failure blocks.
+E1_RULE = dict(id="E1", term="melody.interval_entropy", side="chart", source="midigenesis suggest (scorer CHART term)",
+               max_drop=0.2, bins=13, normaliser="log2(13)", report_only=False)
 
 
-def lead_intervals(raw, lead_track):
-    """Absolute semitone intervals between the top notes of consecutive onsets on the lead track, and the onset count."""
-    top = {}
-    for e in note_events(raw):
-        if e["track_name"] == lead_track:
-            top[e["onset"]] = max(top.get(e["onset"], -1), e["pitch"])
-    line = [top[t] for t in sorted(top)]
-    return [abs(b - a) for a, b in zip(line, line[1:])], len(line)
-
-
-def interval_entropy(intervals):
-    """Shannon entropy in bits of the interval frequencies; None for no interval."""
-    if not intervals:
-        return None
-    n = len(intervals)
-    return -sum(k / n * math.log2(k / n) for k in Counter(intervals).values()) + 0.0
-
-
-def entropy_check(child_raw, original_raw, lead_track, rule=None, new_step=True):
+def entropy_check(final_norm, o_norm, rule=None, new_step=True):
+    """E1 decision from the scorer's term values (None when the scorer reports the term unknown)."""
     rule = dict(E1_RULE, **(rule or {}))
-    side = {}
-    for k, raw in (("final", child_raw), ("o", original_raw)):
-        iv, onsets = lead_intervals(raw, lead_track)
-        side[k] = dict(entropy=interval_entropy(iv), intervals=len(iv), onsets=onsets)
-    a, b = side["final"]["entropy"], side["o"]["entropy"]
-    delta = None if a is None or b is None else round(a - b, 12)
+    bits = lambda x: None if x is None else x * math.log2(rule["bins"])
+    delta = None if final_norm is None or o_norm is None else round(final_norm - o_norm, 12)
     outcome = "unmeasured" if delta is None else "fail" if delta < -rule["max_drop"] else "pass"
     codes = {"unmeasured": ["e1_unmeasured"], "fail": ["e1_entropy_drop"]}.get(outcome, [])
     mode = bool(new_step) and not rule["report_only"]
-    return dict(rule=rule, lead=lead_track, final=side["final"], o=side["o"], delta=delta, outcome=outcome,
-                codes=codes, blocking_mode=mode, blocking=mode and outcome == "fail")
+    return dict(rule=rule, final=dict(norm=final_norm, bits=bits(final_norm)), o=dict(norm=o_norm, bits=bits(o_norm)),
+                delta=delta, delta_bits=None if delta is None else round(bits(final_norm) - bits(o_norm), 12),
+                outcome=outcome, codes=codes, blocking_mode=mode, blocking=mode and outcome == "fail")
 
 
 # Hook survival (owner decisions 161 and 163, MG-3640): report only, never a cause. Music's frozen hook map

@@ -7,6 +7,11 @@ sound rules. Scope: the acceptance tool and its evidence library under scripts/e
 
 ### Session 2026-12-17
 
+- Amendment (lead, 2026-12-17, decision 160): E1 is the scorer's own CHART term `melody.interval_entropy` (normalised,
+  13 bins with 12+ shared, bits / log2 13, unknown under 4 intervals), read from the scorer output as accept.py already
+  reads terms, never reimplemented; 0.2 applies to the normalised value; normalised and bits are both reported. This
+  replaces the first draft's raw uncapped bits on the MIDI lead track.
+
 Autonomous run (lead decision under the standing authorization; each answer is the recommended option, reversible).
 
 - Q: What exact instant is the rule start? → A: A fixed UTC instant written into the tool by the implementing commit
@@ -25,7 +30,7 @@ Autonomous run (lead decision under the standing authorization; each answer is t
 
 1. (P1) Music proposes a new strict step whose lead line has collapsed to a few repeated intervals. The acceptance verdict
    reports the lead interval entropy (E1) of the final and of O, and refuses the step (retained reference, code
-   `e1_entropy_drop`) because E1 fell more than 0.2 bits below O's.
+   `e1_entropy_drop`) because its normalised E1 fell more than 0.2 below O's.
    Given a step registered after the rule took effect, When its E1 is more than 0.2 below O's, Then the verdict is not a
    strict pass and the cause names E1, both values and the delta.
 2. (P1) One of the eight strict steps recorded before the rule (057-s005, 075-s003, 076-s008, 103-s006, 133-s018,
@@ -44,23 +49,25 @@ Autonomous run (lead decision under the standing authorization; each answer is t
 5. (P2) An operator re-checks a step with no step record on disk. A grandfathered-list file decides; with neither, the
    step is treated as new (the rule blocks), which is the conservative choice.
 
-Edge cases: a lead with fewer than two onsets on either side has no E1 (reported `e1_unmeasured`, never blocking); a
+Edge cases: a lead with fewer than 4 intervals on either side has no E1 (reported `e1_unmeasured`, never blocking); a
 drop of exactly 0.2 passes; a step record that names a different step or MIDI hash than the final pair is ignored and
 reported, never trusted; the report-only switch keeps the rule out of the stamp; an error verdict carries the base
 stamp and the rule-hash block; an unreadable `--grandfathered` file gives an error verdict.
 
 ## Definitions
 
-- **Lead lane**: the track the scorer resolves for the contract's lead on the final pair (the same track the term-set
-  and harmony checks use), measured by that name on both the final and O, all its notes on every channel. A lead that
-  resolves differently on O is already inconclusive (MG-3628); E1 is still reported.
-- **Melodic line**: the lead's notes grouped by onset tick; at an onset with several notes (a chord) only the highest
-  pitch is kept. Rests are ignored: the interval is taken between consecutive kept onsets however far apart.
+- **Melody line** (the analyzer's, src/analysis/metric_interval.cpp `melodyNotes`): every Lead-role track merged
+  (the contract's lead), at each onset only the highest pitch kept; rests skipped: an interval joins consecutive onsets
+  however far apart.
 - **Interval**: the absolute difference in semitones between consecutive kept pitches (unsigned; a repeated pitch is
-  interval 0; no cap).
-- **E1**: the Shannon entropy, log base 2 (bits), of the relative frequencies of those intervals. E1 needs at least two
-  kept onsets (one interval); otherwise it is undefined.
-- **Delta**: E1(final) minus E1(O), rounded to 12 decimals. The rule fails when delta < -0.2.
+  interval 0), counted in one of 13 bins: 0..11, and one bin for 12 or more.
+- **E1** (decision 160): the scorer's CHART term `melody.interval_entropy` for the final and for O, taken from the
+  scorer's suggest output (the term set accept.py already reads; the same value Music's `ledger/ent160.py` reads from
+  `chart_term_values`). The analyzer defines it as the Shannon entropy in bits (log base 2) of the 13-bin histogram,
+  divided by log2(13), so 0..1. Bits = E1 x log2(13) are reported beside it. When the scorer reports the term unknown
+  (under 4 intervals) E1 is undefined.
+- **Delta**: normalised E1(final) minus E1(O), rounded to 12 decimals. The rule fails when delta < -0.2 (the limit
+  applies to the normalised value, not to bits); the bits delta is reported only.
 - **Rule start (E1_SINCE)**: 2026-12-17T17:00:00Z, a fixed UTC instant recorded in the tool (the rule's commit time).
 - **Registration time**: the `utc` of the final step's record (Music's step registry, `step.json` in the folder of the
   final pair's MIDI) when that record carries the final MIDI's hash and, if the contract names a step id, the same
@@ -109,7 +116,7 @@ stamp and the rule-hash block; an unreadable `--grandfathered` file gives an err
 
 ## Success criteria
 
-- SC-1. A fixture whose lead loses interval variety by more than 0.2 bits is refused with `e1_entropy_drop` when new,
+- SC-1. A fixture whose lead loses more than 0.2 of normalised interval entropy is refused with `e1_entropy_drop` when new,
   and passes the E1 check (no E1 cause) when its drop is 0.2 or less.
 - SC-2. The same failing fixture, grandfathered by the built-in list, by a `--grandfathered` file or by a step record
   dated before E1_SINCE, keeps a verdict free of any E1 cause; a record dated after E1_SINCE blocks.
@@ -123,8 +130,9 @@ stamp and the rule-hash block; an unreadable `--grandfathered` file gives an err
 
 ## Assumptions
 
-- The 0.2 threshold is in bits, as decided; E1 is an independent raw measure, not the analyzer's normalized
-  `melody.interval_entropy` (that one caps intervals at 12 and divides by log2 13).
+- The 0.2 threshold applies to the normalised value (decision 160 as relayed by the lead, 2026-12-17, replacing the
+  first draft's raw bits). Because E1 is the scorer's own term, accept.py and Music's ent160.py agree exactly on the
+  same inputs and the same scorer build (checked on the 8 strict steps to 1e-9).
 - The credit side accepts a verdict whose stamp contains every `+` part of its required stamp (MG-3628 credit), so
   `128-142+RG7+HD1+E1` still credits where `128-142+RG7+HD1` is required; no C++ change is needed.
 - E1_SINCE is the rule's commit time; Music's step records carry `utc` in ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`), compared

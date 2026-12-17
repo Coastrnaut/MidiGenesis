@@ -1,12 +1,12 @@
 # Research: MG-3640
 
-## R1 Interval definition
-- Decision: top note per onset, absolute semitone differences, uncapped, rests ignored, base-2 Shannon entropy.
-- Rationale: the simplest reasonable choice the owner asked for; unsigned sizes match the analyzer's notion of interval
-  size; base 2 gives bits so "0.2" has a fixed meaning.
-- Alternatives: signed intervals (doubles the alphabet, penalizes contour symmetry changes, rejected); capping at 12 and
-  normalizing like `melody.interval_entropy` (rejected: a normalized value would change the meaning of 0.2, and an
-  independent raw measure is easier to audit).
+## R1 Interval definition (amended 2026-12-17, decision 160)
+- Decision: E1 is the scorer's CHART term `melody.interval_entropy` (13 bins with 12+ shared, bits / log2 13, unknown
+  under 4 intervals) read from the suggest output; bits = E1 x log2(13) reported beside it.
+- Rationale: decision 160 names the analyzer's term, and Music's ent160.py reads that same term; one implementation
+  means no drift (148-s006: -0.5337502738907679 from both).
+- Alternatives: raw uncapped bits on the MIDI lead track (first draft; rejected by the lead's correction); a Python
+  mirror of the analyzer (rejected: a second implementation of a scorer term).
 
 ## R2 Registration time
 - Decision: built-in/`--grandfathered` list first, then step.json in the final MIDI's folder (matched by MIDI hash and

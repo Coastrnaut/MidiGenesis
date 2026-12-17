@@ -4,7 +4,7 @@ Additive fields; existing fields and meanings unchanged.
 
 - `rules_stamp`: `128-142+RG7` [+`HD1` when every decision-154 sound rule blocks] [+`E1` when `e1.blocking_mode`].
 - `e1`: see data-model.md. A blocking failure adds the cause
-  `e1_entropy_drop (E1): lead <track> <final> bits vs O <o> bits, delta <d> (limit -0.2)` to the retained-reference causes.
+  `e1_entropy_drop (E1): lead <track> normalised interval entropy <final> vs O <o>, delta <d> (limit -0.2; bits <f> vs <o>)` to the retained-reference causes.
 - `rule_hashes`: see data-model.md; present on every verdict, including `error`.
 
 - `hook`: hook survival and label (data-model.md); never a cause, never in the stamp.

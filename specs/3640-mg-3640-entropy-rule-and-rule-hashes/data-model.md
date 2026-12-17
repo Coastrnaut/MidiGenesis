@@ -5,9 +5,9 @@
   `step_record` | `default_new`; utc: record time or null; since: E1_SINCE; note: why a record was ignored (optional).
 
 ## E1 report (verdict field `e1`)
-- rule: {id "E1", definition "lead-interval-entropy/1", max_drop 0.2, report_only, log_base 2}
-- lead: track name; final / o: {entropy (bits or null), intervals (count), onsets (count)}
-- delta: final - O rounded to 12 decimals, or null; outcome: `pass` | `fail` | `unmeasured`
+- rule: {id "E1", term "melody.interval_entropy", side "chart", source (scorer CHART term), max_drop 0.2, bins 13, normaliser log2(13), report_only}
+- lead: track name; final / o: {norm (0..1 or null), bits (or null)}
+- delta: normalised final - O rounded to 12 decimals, or null; delta_bits: the same in bits (report only); outcome: `pass` | `fail` | `unmeasured`
 - codes: [] | ["e1_entropy_drop"] | ["e1_unmeasured"]; blocking_mode: bool (new step and not report-only);
   blocking: bool (blocking_mode and outcome fail); registration: as above.
 
