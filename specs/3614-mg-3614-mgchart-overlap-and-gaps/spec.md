@@ -73,7 +73,7 @@ untested claim that is still untested.
 ### Edge Cases
 
 - An untested claim later covered by a regression case (tintinnabuli's triad claim, F05 defect regression): no longer a
-  gap, with a note.
+  gap; the covering test is named in tasks.md.
 - An F05 untested-claim text that itself contains the word "untested": still a gap.
 - Profiles with identical effect on all four lanes: none exist; the column stays for future runs.
 
@@ -89,8 +89,9 @@ untested claim that is still untested.
 - **FR-004**: Filters (11 selectors) MUST be kept separate from direct edits (175 profiles, 3 actions) and from other
   entries (103).
 - **FR-005**: The 47 attack-motion IDs MUST all lie inside the 175 profiles.
-- **FR-006**: The gap column MUST name every no-change profile (F06) and every ID whose F05 untested claim is still
-  untested.
+- **FR-006**: The gap column MUST name every no-change profile (F06) and every ID whose F05 untested_claims value names
+  a claim (anything other than empty, "none" or "-") that no committed test under tests/ exercises; such a claim is
+  "still untested".
 - **FR-007**: Open findings (no-change profiles, untested claims) MUST be listed for later items with their counts.
 - **FR-008**: The matrix MUST ship in the repository beside the verification matrix.
 
@@ -107,7 +108,8 @@ untested claim that is still untested.
   0 equivalent.
 - **SC-002**: 0 consolidation recommendations; 26 rows explain "no differential proof".
 - **SC-003**: 47 of 47 attack-motion IDs are profiles; flags count 11 filters and 3 direct-edit actions.
-- **SC-004**: 13 of 13 no-change profiles and every still-untested F05 claim are named as gaps.
+- **SC-004**: 13 of 13 no-change profiles and 102 of 102 still-untested F05 claims (103 F05 rows name a claim; the
+  tintinnabuli triad claim is now covered by catalog.f05_defect_regressions) are named as gaps.
 
 ## Assumptions
 
