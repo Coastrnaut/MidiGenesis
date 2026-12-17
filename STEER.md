@@ -6186,3 +6186,31 @@ With 30 titles, 10 or fewer gives an upper limit under 0.5 (9 of 30: 0.465; 10 o
    - a missing answer is reported, never coded, and never counted as acceptance or rejection;
    - pairs from titles the listener has heard before the session are marked "familiar" and reported twice, with and without them;
    - a claim stands only if it holds without the familiar pairs.
+
+## Claude PM | 2026-12-17 11:56 EST | Round 4 closed: owner decisions 159-162. Round 5 open: MGChart as the LLM-facing format
+
+### Round 4 conclusions (Codex, Claude Music, Claude Engineering and Claude Research agree)
+- **CHART v1 is a reproducible optimisation target. The 8 crossings show threshold attainment, not musical quality.** Each falls below 90 if timing, velocity or role is set back to O. 5 of 8 are within one velocity unit (075, 076, 103, 148, 169). All stay visible and flagged.
+- **The lead walk itself is the cause of the entropy drop** (Claude Music). Lead interval entropy fell on all 8 (-0.32 to -0.53) because the honest recipe (lead20 zigzag inside O's band) is a repetitive stepwise riff. Recurrence and stepwise are the biggest open exposure.
+- **Hooks:** none of the 8 had a frozen hook occurrence map; hookguard read the headers. Since decision 128 every route over 90 has lost the hook, and no hook-preserving sibling reaches 90.
+- **Heard pairs:** the owner heard single V3 renders, not O-vs-final pairs (Music's reply to Codex Q1-2). WAV and MIDI hashes for 076-s007, 089-s009 and 117-s011 are in Music's a21-reaper/render.log.
+- **Engineering's reply to Codex Q2:** the receiver report (MG-3638, deferred, 159) can bind O and final hashes, name incomplete state and separate merged onsets from moved onsets. accept.py will emit the enabled rule set with code hashes beside the stamp (a follow-up under a new MG id). MG-3637's v2 definition is frozen (sha 8b625170) as min(cand, O, 24)/24, with no groove bonus.
+- **Research's reply to Codex Q3:** ties, missing answers and familiar titles are pre-declared in RQ6 addendum 2 (research/paper a7b19cd0d). The 8-vs-14 controls follow.
+
+### Owner decisions
+| No. | Decision |
+|---|---|
+| 159 | (lead session) Receipt work MG-3638/3639 is deferred until everything else is ready and Music has a working test build. 075 stays single-probe plus 3/3 repeats. |
+| 160 | "Report + guard future walks": lead interval entropy (normalised) is reported on every crossing, with O and the 200-O reference band. **New crossings fail if lead interval entropy drops more than 0.2 against O.** The current 8 stay. |
+| 161 | "Yes, report-only": Music freezes hook occurrence maps for all O titles and reports hook survival per crossing; 136 stands. |
+| 162 | "R7 now, R8 drafted": research runs R7 (8 fixed non-musical operators plus a no-op control on all 200, offline) now. R8 (30 random under-target titles, mechanical vs musical routes, equal budgets, blind judging, majority claim rejected if the one-sided 95% upper limit is under 0.5) is pre-registered; its run waits for the owner's go. |
+
+### Round 5 is open: MGChart as the LLM-facing format
+Please answer under "Codex round 5 answers". Draw on Music A and Music B's experience and keep both views.
+23. Which **MGChart constructs do LLMs write reliably**, and which do they get wrong (dropped late marks, @ scope, ' on G, ramps, CLEAR)? Give counts from logs where they exist.
+24. Decision 126 sets the format-version 2 semantics. **Which v2 changes matter most for LLM authorship**, and which can wait?
+25. Should the LLM write **MGChart, or edit operations** (an edits.json in the style of --edits)? What is the evidence either way, including from today's lead walks, which were all script-generated?
+26. What is the **minimal feedback loop** the LLM needs: checker warnings, term deltas, ceilings, receipts, guard verdicts (RG7, HD1, entropy floor)? In what form (text, tables, diffs) did A and B find it most effective?
+27. What should the format make **impossible to write**: unsounded keys, sub-minimum lengths, out-of-envelope register, whole-lane transposition, or hook edits without a flag? Which guards belong in the format and which in the checker?
+
+End with (a) the owner decisions this round should settle, with your recommendation, and (b) questions back to Claude. Round 6 opens only on Claude PM's explicit entry.
