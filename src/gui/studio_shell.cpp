@@ -43,6 +43,7 @@
 #include "ai_song_flow.h"
 #include "composer_session.h"
 #include <QDir>
+#include <QStandardPaths>
 #include "approval_inbox_panel.h"
 #include "compare_dock.h"
 #include "quick_start_wizard.h"
@@ -116,6 +117,7 @@
 #include "pianoroll_raster.h"
 #include "roll_audition_bridge.h"
 #include "simple_compose_page.h"
+#include "ai_new_song_window.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
 
@@ -1121,7 +1123,17 @@ void StudioShell::consolidateDocks() {
         // MG-3589 T010: with Claude Code as the chosen AI, Create on the simple page goes to the AI verbs panel (Create
         // verb, the typed description as the sentence, prepared for its preview); the local path is unchanged.
         if (composePage_) {
-            composePage_->setAiCreateHandler([composer, verbsHost](const QString& sentence) -> QString {
+            composePage_->setAiCreateHandler([this, composer, verbsHost](const QString& sentence) -> QString {
+                // MG-3660: no song open -> the new-song window (an in-memory song until the AI's reply is applied).
+                if (!w_->document()->workspaceService()) {
+                    if (!newSong_) {
+                        newSong_ = new AiNewSongWindow(w_->document(), newSongFolder(), w_);
+                        newSong_->setAttribute(Qt::WA_DeleteOnClose);
+                        connect(newSong_, &AiNewSongWindow::songStored, this, [this](const QString&) { followStoredSong(); });
+                    }
+                    newSong_->prepareCreate(sentence);
+                    return QString();
+                }
                 QWidget* host = verbsHost->ensurePanel();
                 auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
                 if (!verbs) return tr("Open or start a song first: the AI verbs need a song workspace.");
@@ -1131,6 +1143,16 @@ void StudioShell::consolidateDocks() {
                 verbs->setSentence(sentence);
                 (void)verbs->prepare();
                 return QString();
+            });
+            // MG-3660: the named reason a chosen AI cannot be used now (shown with ai.backend.unavailable).
+            composePage_->setAiUnavailableReason([this](const std::string& route) -> QString {
+                if (route == "api") {
+                    if (StudioAiConnection* c = findStudioAiConnection(w_)) {
+                        if (!c->verbApiUnavailable().isEmpty()) return c->verbApiUnavailable();
+                    }
+                    return tr("no Claude API key or spending cap is set up");
+                }
+                return tr("its program was not found or it is not connected");
             });
             // MG-3603 (proof E): Brief and Write show the brief editor in the AI verbs panel; Write prepares its preview
             // (or, with no AI connected, the announced offline song). Nothing is sent from here.
@@ -1686,6 +1708,13 @@ void StudioShell::setConnectionFlow(std::unique_ptr<AiConnectionFlow> flow) {
 }
 
 StudioAiConnection* StudioShell::aiConnection() const { return findStudioAiConnection(w_); }
+
+AiNewSongWindow* StudioShell::newSongWindow() const { return newSong_; }
+
+QString StudioShell::newSongFolder() const {
+    if (!newSongFolder_.isEmpty()) return newSongFolder_;
+    return QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QStringLiteral("MidiGenesis"));
+}
 
 bool StudioShell::connectAi() {
     if (!flow_) return false;

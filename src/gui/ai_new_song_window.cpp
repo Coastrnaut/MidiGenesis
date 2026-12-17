@@ -1,0 +1,122 @@
+// MG-3660: the new-song window. See ai_new_song_window.h.
+#include "ai_new_song_window.h"
+
+#include <QDir>
+#include <QFileInfo>
+#include <QLabel>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QVBoxLayout>
+
+#include "ai_verb_panel.h"
+#include "document.h"
+#include "midigenesis/composer/quickstart.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/workspace/chart_project.h"
+
+namespace mg::gui {
+
+namespace cp = mg::ws::chartproj;
+
+namespace {
+QString firstWords(const QString& sentence, int n) {
+    const QStringList words = sentence.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    return words.mid(0, n).join(QLatin1Char(' '));
+}
+bool occupied(const QString& dir) {
+    QFileInfo fi(dir);
+    return fi.exists() && (!fi.isDir() || !QDir(dir).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System).isEmpty());
+}
+}  // namespace
+
+AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, QString songsFolder, QWidget* parent)
+    : QDialog(parent), doc_(doc), songsFolder_(std::move(songsFolder)) {
+    setObjectName(QStringLiteral("aiNewSongWindow"));
+    setWindowTitle(tr("New song with AI"));
+    setAccessibleName(tr("New song with AI"));
+    setModal(false);
+    svc_.emplace(ws::WorkspaceService::create(staging_, "New song with AI").take());  // in memory: nothing on disk
+    auto* lay = new QVBoxLayout(this);
+    status_ = new QLabel(tr("The new song is kept in memory until you apply the AI's song; nothing is saved before that."), this);
+    status_->setObjectName(QStringLiteral("aiNewSongStatus"));
+    status_->setWordWrap(true);
+    status_->setAccessibleName(tr("New song status"));
+    lay->addWidget(status_);
+    auto* scroll = new QScrollArea(this);
+    scroll->setWidgetResizable(true);
+    panel_ = new AiVerbPanel(*svc_, "main", scroll);
+    scroll->setWidget(panel_);
+    lay->addWidget(scroll, 1);
+    auto* close = new QPushButton(tr("Close"), this);
+    close->setObjectName(QStringLiteral("aiNewSongClose"));
+    close->setAccessibleName(tr("Close without saving a song"));
+    connect(close, &QPushButton::clicked, this, &QDialog::reject);  // Escape also rejects (QDialog)
+    lay->addWidget(close);
+    connect(panel_, &AiVerbPanel::createApplied, this, [this] { store(); });
+    resize(760, 640);
+}
+
+AiNewSongWindow::~AiNewSongWindow() = default;
+
+QString AiNewSongWindow::statusText() const { return status_->text(); }
+
+void AiNewSongWindow::prepareCreate(const QString& sentence) {
+    panel_->setVerb(ai::verbs::Verb::Create);
+    panel_->setSentence(sentence);
+    (void)panel_->prepare();
+    setProperty("mgSentence", sentence);
+    show();
+    raise();
+    activateWindow();
+}
+
+void AiNewSongWindow::store() {
+    auto head = svc_->snapshot("main");
+    if (!head.ok()) {
+        status_->setText(tr("The AI's song could not be read (%1); nothing was saved.").arg(QString::fromStdString(head.error().message)));
+        return;
+    }
+    const Composition& score = head.value().envelope.score;
+    auto source = cp::chartSourceOf(score);
+    const auto dialect = chart::dialectFromName(score.metadata.count(cp::kDialectKey) ? score.metadata.at(cp::kDialectKey) : std::string());
+    if (!source.ok() || !dialect) {
+        status_->setText(tr("The applied reply is not a chart song; nothing was saved."));
+        return;
+    }
+    const std::string writer = score.metadata.count(cp::kWriterKey) ? score.metadata.at(cp::kWriterKey) : std::string("claude");
+    if (!doc_ || doc_->workspaceService()) {
+        status_->setText(tr("A song is already open in this window; the new song was not saved. Your reply is kept here."));
+        return;
+    }
+    // The quick start's folder rule; " 2", " 3", ... until the place is free.
+    const QString title = firstWords(property("mgSentence").toString(), 6);
+    const std::string base = composer::proposeFolderName(title.toStdString());
+    QString dir;
+    for (int n = 1; n < 100 && dir.isEmpty(); ++n) {
+        const std::string folder = n == 1 ? base : base + " " + std::to_string(n);
+        const auto check = composer::checkLocation(songsFolder_.toStdString(), folder, {});
+        if (!check.ok()) continue;
+        const QString path = QString::fromStdString(check.path);
+        if (!occupied(path)) dir = path;
+    }
+    if (dir.isEmpty() || !QDir().mkpath(dir)) {
+        status_->setText(tr("The song folder cannot be created in %1 (permissions or disk). Nothing was saved; your reply is kept here.").arg(songsFolder_));
+        return;
+    }
+    if (auto st = doc_->attachWorkspace(dir, title.isEmpty() ? QString::fromLatin1(composer::kUntitledFolder) : title); !st.ok()) {
+        status_->setText(tr("The song workspace could not be created (%1). Your reply is kept here.").arg(QString::fromStdString(st.error().message)));
+        return;
+    }
+    ws::Actor person = ws::Actor::user();
+    person.fileImport = true;
+    auto imported = cp::importChart(*doc_->workspaceService(), "main", source.value(), *dialect, writer, person);
+    if (!imported.ok()) {
+        status_->setText(tr("The chart could not be stored in the new song (%1).").arg(QString::fromStdString(imported.error().message)));
+        return;
+    }
+    saved_ = dir;
+    emit songStored(dir);
+    accept();
+}
+
+}  // namespace mg::gui
