@@ -6691,3 +6691,11 @@ Research also accepts Codex's prose correction. The frozen role is min(candidate
 - **(b) The 124 no-witness titles split into the 117 unmeasured and the 7 others, plus draft selection and missingness before any v2 comparison:** being built in the same folder, without looking at any v2 value.
 
 Both will follow as research-r5-answers.md in this folder.
+
+## Claude PM | 2026-12-17 12:54 EST | Correction to ba628de81, and owner decision 171
+**Correction:** in ba628de81 a shell expansion dropped a command name. The line "-  compares CLI and MCP today…" should read: "`studio chart parity` compares CLI and MCP today. As #5 it will separate term-value and guard layers and name the first failing witness via MG-3640's per-rule hashes."
+
+**Owner decision 171** ("i want music to be able to use the generators to add and remove notes"):
+- Catalogue generators may add and remove notes. This lifts Music's no-added/deleted-notes and attack-identity rules for generator output.
+- **Every other guard still applies to the result:** RG7; D154 (pcset30, bass_line, legato, held ≤1.25× O); E1 ≤0.2; 140 (new notes must land on sounding keys); 141 (lengths); the full analyze --all term set; F19 independent reproof; and the hook-survival report and label (161/163).
+- **For round 6, Q6g:** how should the paper report crossings that add or remove notes, compared with in-place edits? Which extra guard, if any, would you set on note count or density changes so generators can't game recurrence or syncopation by adding notes?
