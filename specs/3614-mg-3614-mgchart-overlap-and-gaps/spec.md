@@ -12,6 +12,20 @@ profiles. Ledger acceptance: a matrix names every overlap and gap with evidence 
 feat/f04-f09-catalogue (table at 3dfe8f526, committed in 40cb389c5), gated in batch gate 20261217T051341Z (source
 4e3baefae).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously (no owner available; documented defaults).
+
+- Q: What counts as "every gap" for the matrix? → A: The two gap kinds the inputs can show: a profile that changes
+  nothing on the four synthetic lanes (F06), and a claim the F05 reviewer recorded as untested and that no later test
+  covers. Missing capabilities outside the census are out of scope (the census defines the catalogue).
+- Q: Must the gated tasks.md be rewritten to the new spec? → A: No. T001-T003 and the findings section stay as gated;
+  new work is appended after them.
+- Q: Which "proposed disposition" values are allowed? → A: "keep" or "consolidate: no (no differential proof)"; a
+  consolidation needs source and differential proof, of which there is none.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One classified row per catalogue ID (Priority: P1)
@@ -68,9 +82,10 @@ untested claim that is still untested.
 ### Functional Requirements
 
 - **FR-001**: The matrix MUST hold exactly one row per census ID (292).
-- **FR-002**: Each row MUST carry a primary category from FR list in US1/AC1, the independent flags, shared-code
+- **FR-002**: Each row MUST carry one primary category (the five listed in US1 scenario 1), the independent flags, shared-code
   peers, close-output pairs (distance below 0.75), same-profile-effect peers, gaps and a recommendation.
-- **FR-003**: Consolidation MUST NOT be recommended without source and differential proof; legacy names MUST be kept.
+- **FR-003**: Consolidation MUST NOT be recommended without source and differential proof; legacy names MUST be kept;
+  each row's recommendation is "keep" or "consolidate: no (no differential proof)".
 - **FR-004**: Filters (11 selectors) MUST be kept separate from direct edits (175 profiles, 3 actions) and from other
   entries (103).
 - **FR-005**: The 47 attack-motion IDs MUST all lie inside the 175 profiles.
