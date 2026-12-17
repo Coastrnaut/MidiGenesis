@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 143 | none 97, planned 15, studio 31 |
-| legacy | 98 | legacy 73, planned 13, studio 12 |
+| legacy | 99 | legacy 74, planned 13, studio 12 |
 | mcp | 95 | mcp 73, planned 7, studio 15 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -185,6 +185,7 @@ None.
 | midigenesis | chart-extract | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-morph | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-patch-profile | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | chart-replace | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-write | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | events | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | experiment | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |

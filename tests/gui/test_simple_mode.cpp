@@ -62,6 +62,7 @@ private slots:
     void cancelLeavesSongUnchanged();
     void legacySaveText();
     void aiCreateGoesToVerbPanel();
+    void aiChosenButMissingRefusesNoOfflineSong();
 };
 
 void TestSimpleMode::pageIsTheComposeWorkspace() {
@@ -204,6 +205,28 @@ void TestSimpleMode::aiCreateGoesToVerbPanel() {
     // an empty description is refused before anything opens
     p->promptEdit()->setPlainText(QString());
     QVERIFY(!p->create());
+    setVerbTransportSource({});
+}
+
+// Owner decision 194 / PM gap 2: Claude Code chosen but missing or not connected -> Create refuses with a named reason;
+// no offline song is made in its place (no silent fallback) and nothing is sent.
+void TestSimpleMode::aiChosenButMissingRefusesNoOfflineSong() {
+    QTemporaryDir d, ws;
+    MainWindow w(opts(d, ws.path()));
+    QVERIFY(w.document()->attached());
+    setVerbTransportSource([]() -> std::shared_ptr<VerbTransport> { return nullptr; });  // chosen, not connected
+    setVerbBackendChosen([] { return true; });
+    SimpleComposePage* p = w.studioShell()->composePage();
+    const std::string before = toJson(w.document()->comp()).dump();
+    p->promptEdit()->setPlainText(QStringLiteral("an industrial metal song at 140 BPM"));
+    QVERIFY(!p->create());
+    QCOMPARE(p->flow().jobId(), -1);  // no offline job
+    QCOMPARE(toJson(w.document()->comp()).dump(), before);
+    // Not chosen: the offline path is unchanged (an announced offline song).
+    setVerbBackendChosen([] { return false; });
+    QVERIFY(p->create());
+    QVERIFY(p->flow().jobId() != -1);
+    setVerbBackendChosen({});
     setVerbTransportSource({});
 }
 

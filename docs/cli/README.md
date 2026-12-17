@@ -314,6 +314,12 @@ low disk space make the runner wait instead: it polls with back-off (1, 2, 4 ...
 budget. If the pressure does not clear, `stop` names it: `CPU pressure`, `memory pressure` or `low disk space`.
 Every `result.json` carries `rules_stamp` and `rule_hashes` at its top level: the stamp and rule hashes accept.py
 records for a default acceptance of a new step (with the plan's keymap), whether or not any row ran acceptance.
+`cpu_seconds` is the CPU time of this run's process tree: on Windows the runner puts itself in its own job
+object, so its native children count and other work in the containing job does not (`cpu_scope` says which);
+`cpu_seconds_process` is the runner's Python process alone.
+A completed row that is not eligible carries `kept`: the workspace paths of its candidate pair (`chart`, `midi`;
+null when no candidate was built, for example a refusal before scoring) and `refusal`, its refusal record (status,
+reason, edit, scores and deltas), so the refusal can be checked independently, for example with accept.py.
 
 Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
 
@@ -347,6 +353,58 @@ Direct `choices` each have an `id` and a `bundle` of 1–4096 supplied edits; mo
 Inspect `result.json`. The score ranking prioritizes the smaller gain and then the sum of gains, with stable IDs for ties. `best_comparisons` includes verified gains below target. The strict shortlist requires both gains, unchanged coverage and known terms, protection checks and a chart score strictly above 0.90. Different MIDI hashes can tie. No automatic adoption occurs. An optional local `title` and `objective` stage a separate private audio request. Sound stays unknown without evidence.
 
 For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
+
+#### Experiment arms (MG-3651)
+
+An arm runs one plan template over a list of titles or steps and reads the results together:
+
+```text
+midigenesis experiment arm ARM.json --workspace ARM_DIR [--rerun ITEM] [--max-wait SECONDS]
+midigenesis experiment arm --status --workspace ARM_DIR
+midigenesis experiment arm merge A/arm-receipt.json B/arm-receipt.json --out MERGED.json
+```
+
+`ARM.json` (`mg.experiment.arm/1`) holds `identity` (`route` offline, cli or api: where the songs came from; `sheet`, the
+prompt-sheet version; `prototype`; and the call settings the songs were made with: `model`, `effort`,
+`output_ceiling`, `wall_limit_s`, copied into every attempt record), `template` (one `mg.experiment/1` plan), `items` (1-256; each an `id`, an optional
+`title`, and overrides of the reference keys `source`, `midi`, `lane`, `section`, `lead`, `lead_section` or of
+`choices`), `lanes` (the eligible lanes) and `settings` (`workers`, `seconds`, `max_wait`, `cap`). Each item is an
+ordinary experiment in `items/<id>/run-<attempt>`; its record `items/<id>/item.json` is written before its line is
+printed. `arm-receipt.json` (`mg.experiment.arm_receipt/1`) merges the items' coverage receipts per parent chart and lead
+and reads COMPLETE only when every item is finished, every merged receipt is COMPLETE and every declared lane is
+accounted for. The workspace pins the declaration: any other declaration is refused `arm.mixed`, and receipts of two
+arms (other identity) never merge. A second run skips finished items and continues an interrupted one in its own
+folder; `--rerun ITEM` makes a new attempt and keeps the old one. QUIET stops the arm before the next item, pressure
+waits up to `max_wait`, and `cap` stops it after that many items. Arms are offline: nothing is sent to a model. Exit 0
+when every item is finished, 3 when the arm stopped early, 2 on a refusal.
+
+##### Plan scaffold from a registered step (MG-3648)
+
+```text
+midigenesis experiment scaffold --parent parent.mgchart --step step.mgchart --lead CLAV --kit symbolic --mix symbolic --out plan.json
+```
+
+The command compares the parent and the step lane by lane and section by section, as
+`midigenesis chart-extract CHART --lane LANE --section N --boundary-policy preserve` lists the notes, and writes a new
+plan (`--out` must not exist) with one choice (`--id`, default `step`) whose `bundle` holds one item per changed note:
+`lane` (lane code), `section` (1-based, in the order of the chart's `SECTION` lines), `index` (1-based position in that
+extract) and only the fields that changed among `pitch` (0..127), `start` (ticks from the section start), `duration`
+(ticks) and `velocity` (1..127). The reference pins the parent chart and MIDI by path (relative to the plan) and
+sha256; the MIDI is `--parent-midi`, else `parent.mid` beside the chart, else exported beside the plan. `lead` is the
+lead lane code, `lead_section` defaults to the first changed section, and `lane` and `section` are the first changed
+lane and section (defaults for edits that name none). `weights` defaults to `--dialect` (default `funk`); the plan's
+budget is one worker and 300 s. `kit` and `mix` must each be a 64-hex lowercase sha256 of a registered kit or mix, or
+`symbolic` (no audio staged); anything else, for example `none`, is refused with the allowed forms and nothing is
+written. The plan carries a `$fields` block with these descriptions; the runner accepts and ignores it.
+
+A step that adds or removes notes in any lane and section, changes locked notes, has another number of sections,
+equals its parent, differs from it only outside note values (nothing to write as an indexed edit), or changes more
+than 4096 notes is refused (exit 2) with the lane and section named; use a lane
+replace for added or removed notes. Unless `--no-verify` is given, the command runs the plan in a scratch workspace
+(`--max-wait` bounds the pressure wait) and prints a `mg.experiment.scaffold/1` report: `reproduced` is true only when
+the candidate chart's sha256 equals the step's, false with both hashes otherwise, and null with the runner's `stop`
+when the run did not finish. Exit 0 when reproduced (or with `--no-verify`), 3 otherwise. The plan file is kept either
+way.
 
 #### Experiment lifecycle, replay cache and report
 

@@ -142,6 +142,10 @@ void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString 
     setVerbTransportProbe([weak] {
         if (auto r = weak.lock(); r && r->state().chosen && !r->program()) (void)r->ensureProgram();
     });
+    setVerbBackendChosen([weak] {
+        auto r = weak.lock();
+        return r && r->state().chosen;
+    });
 }
 
 }  // namespace mg::gui

@@ -10031,3 +10031,103 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3647 — Automatic intended-versus-actual coverage receipts for morph and experiment runs
 
 **Dependency:** MG-3644. **Spec slug:** mg-3647-morph-experiment-coverage-receipts. **Scope:** experiment pipeline Python (scripts/experiments/review), read-only use of chart and accept outputs. **Acceptance:** AC-1: every morph.py and experiment.py request records requested, applicable, changed, scored and accepted counts by actual lane, section and field. AC-2: each record states whether the scored lead was actually changed, with the changed lead event ids. AC-3: no-op, refused, empty-scope and unsupported outcomes are listed separately with reasons and never counted as tested. AC-4: a coverage receipt lists expected playable lanes against tested lanes; a single-lane arm reads INCOMPLETE until every eligible lane is accounted for, and an all-part arm lists its actual changed lanes. AC-5: a run whose scored lead was never changed is flagged LEAD-NOT-TESTED in its summary. AC-6: fixtures cover lead changed, lead untouched, empty scope, no-op and refused.
+
+#### MG-3648 — experiment scaffold: derive an indexed edit-list plan from a step and its parent
+
+**Dependency:** MG-3644. **Spec slug:** mg-3648-experiment-plan-scaffold. **Scope:** experiment pipeline Python (scripts/experiments/review). **Acceptance:** AC-1: `experiment.py scaffold --parent P --step S` writes a valid plan whose edit list reproduces S from P exactly (indexed edits per lane and section, with lane, section and lead_section filled), validated by the runner. AC-2: the plan documents every edit-item field, lane/section/lead_section meaning and the allowed kit and mix values; unknown values such as "none" are refused with the allowed list. AC-3: round-trip test: scaffold, run, compare source sha256 with the step. AC-4: docs/cli/README.md describes the command and the plan schema.
+
+#### MG-3649 — Directive-to-occurrence edit trace (mg.edit.trace/1)
+
+**Dependency:** MG-3645, MG-3647. **Spec slug:** mg-3649-edit-trace. **Scope:** chart-morph, chart-write, chart-replace, experiment runner, accept.py. **Acceptance:** AC-1: every chart-morph, chart-write and chart-replace result carries mg.edit.trace/1 linking each directive (op, request index, lane, section) to the concrete note occurrences it changed, with before/after pitch, onset, duration and velocity, and one stable occurrence id joining the scope index, review_evidence event_id, the MG-3595 note trace and the events MIDI id. AC-2: reverted or trimmed occurrences (locked overlap, same-pitch trim) appear with a reason; nothing is undone silently. AC-3: experiment and morph rows embed the trace, and coverage receipts count changed occurrences from it (gross). AC-4: a planted fixture proves add, remove, repitch, move, revert and trim are each traced; deterministic bytes. AC-5: docs/cli/README.md documents the schema.
+
+#### MG-3650 — Immutable cold and cached run receipts
+
+**Dependency:** MG-3647. **Spec slug:** mg-3650-cold-cached-receipts. **Scope:** experiment runner, morph, scoring cache. **Acceptance:** AC-1: every run writes an immutable receipt (write-once, refusing overwrite) recording cache state (cold, warm, mixed with reuse counts), wall time, per-run CPU time measured in the run's own job object, worker count, binary and script hashes. AC-2: a speed comparison command pairs at least 3 cold runs per arm in alternating order and refuses claims from fewer or from warm-only runs. AC-3: a rerun never overwrites an earlier report or receipt (new numbered file). AC-4: tests plant a warm rerun and a CPU scope error and show both refused.
+
+#### MG-3651 — Arm driver for experiment arms
+
+**Dependency:** MG-3647, MG-3641. **Spec slug:** mg-3651-arm-driver. **Scope:** experiment pipeline (scripts/experiments/review). **Acceptance:** AC-1: one command runs a declared arm (a list of titles or steps with one plan template, lane set and settings) end to end, resumable, with per-item records written before display. AC-2: it merges per-run coverage receipts into the arm receipt and reads INCOMPLETE until every eligible lane and item is accounted for. AC-3: arms never pool (CLI vs API, sheet versions, prototypes are separate arms with their identity recorded). AC-4: QUIET and pressure waits, budgets and no automatic resend hold. AC-5: tests on dev fixtures with a two-item arm and an interrupted resume.
+
+#### MG-3652 — Binding record for credited results
+
+**Dependency:** MG-3640, MG-3647. **Spec slug:** mg-3652-binding-record. **Scope:** accept.py, experiment runner, F29 aggregate. **Acceptance:** AC-1: a credited result is bound by one mg.binding/1 record naming the chart and MIDI hashes, the accept.py verdict, rules_stamp, rule_hashes with constants_sha256, the prototype or build identity, the coverage receipt and the edit trace hash. AC-2: accept.py --out writes the verdict and binding atomically. AC-3: the F29 aggregate and re-proof reports refuse credit without a matching binding. AC-4: tests plant a mismatched stamp, a changed constant and a missing receipt, each refused.
+
+#### MG-3653 — Song factory: brief builder and brief pool
+
+**Dependency:** MG-3589. **Spec slug:** mg-3653-factory-brief. **Scope:** src/orchestration (Qt-free), CLI. **Acceptance:** AC-1: a typed request becomes a full mg.factory.brief/1 (tempo, metre, swing, scale, groove family, front lanes, riff grid, hook seed, form, surprise, ending; unspecified fields filled by a seeded deterministic rule and marked derived). AC-2: `midigenesis factory pool --count N --seed S` writes a brief pool and `factory check-pool` refuses duplicates, out-of-range values and missing fields. AC-3: same request and seed give byte-identical briefs; every brief carries its sha256. AC-4: Qt-free core tests with planted bad pools.
+
+#### MG-3654 — Song factory: prompt assembly with pinned format per arm
+
+**Dependency:** MG-3589, MG-3653. **Spec slug:** mg-3654-factory-prompt. **Scope:** src/orchestration (Qt-free). **Acceptance:** AC-1: the Create request is assembled from a template, the format guide of the arm's pinned dialect (legacy, CHART 2 or CHART 3), the brief, and the generated lane, scale and metre text; each part and the whole are hashed and recorded. AC-2: an unknown dialect or a template without the brief slot is refused before any send. AC-3: MG-3589's existing Create bytes are unchanged when no brief or arm is given. AC-4: golden tests per dialect.
+
+#### MG-3655 — Song factory: Claude API route for Create beside the CLI route
+
+**Dependency:** MG-3588, MG-3589, MG-3654. **Spec slug:** mg-3655-factory-api-route. **Scope:** src/ai provider factory, studio Create. **Acceptance:** AC-1: Create can send through the configured Claude API provider with the same exact preview, consent, budget, TLS/host allowlist, redaction and per-call record (model, usage, tokens, cost) as other API calls. AC-2: the provider path is part of the arm label; CLI and API results are never pooled and never switched silently; no automatic resend. AC-3: a spend refusal stops the route and is recorded. AC-4: tests with a mock provider only (mocks never count as real models); zero outbound connections in tests.
+
+#### MG-3656 — Song factory: batch runner over Create (N songs per arm)
+
+**Dependency:** MG-3651, MG-3654, MG-3655. **Spec slug:** mg-3656-factory-batch. **Scope:** CLI `midigenesis factory run`, studio. **Acceptance:** AC-1: `midigenesis factory run --arm ARM --pool POOL` runs N Create calls with bounded concurrency, PAUSE/STOP files, the 12-13 usage guard (5-hour pause, 79% weekly stop) and stop on a spend refusal. AC-2: a cell (brief, seed, arm) re-runs only as the same cell with an attempt number, never a silent resend; prior attempts are kept. AC-3: multi-turn replies are joined (join_turns) and flagged. AC-4: resumable after interruption; dry-run plan mode makes no call. AC-5: tests with a fake claude and a mock provider.
+
+#### MG-3657 — Song factory: post-step (export, checks, accept, coverage, likeness, hold or deliver)
+
+**Dependency:** MG-3656, MG-3647, MG-3652. **Spec slug:** mg-3657-factory-post. **Scope:** CLI, scripts/experiments/review where Python. **Acceptance:** AC-1: each reply is checked, written as MGChart and exported to MIDI with all lanes. AC-2: the judge's number checks run as metrics and guards with named codes; accept.py and the MG-3647 coverage receipt run per song; likeness fingerprints are compared against the existing catalogue. AC-3: each song ends delivered or held with a named reason; the first attempt is kept apart from any repair. AC-4: tests on dev fixtures with planted failures for each guard.
+
+#### MG-3658 — Song factory: delivery, song folders, index and optional preview render
+
+**Dependency:** MG-3657. **Spec slug:** mg-3658-factory-deliver. **Scope:** CLI, tools/daw (optional). **Acceptance:** AC-1: delivered songs land in per-song folders with chart, MIDI, records and an index row (sha256 of every file). AC-2: a preview render is optional, off by default, never required by the build, tests or gates, and uses the REAPER Lua host or another installed renderer only when the person enables it. AC-3: nothing is overwritten; a re-run writes a new attempt folder. AC-4: tests without any DAW.
+
+#### MG-3659 — Song factory: per-song record and pins (mg.factory.song/1)
+
+**Dependency:** MG-3654, MG-3649. **Spec slug:** mg-3659-factory-record. **Scope:** src/orchestration (Qt-free). **Acceptance:** AC-1: every song writes mg.factory.song/1 before display: prompt, format and brief hashes; model; CLI version and flags or API model id; usage, cost, tokens, turns, rc; first attempt vs repair; the MG-3649 directive trace hash; the arm label (format version x provider path). AC-2: records are write-once and refuse overwrite. AC-3: a record checker refuses a song whose files do not match the record. AC-4: Qt-free tests.
+
+#### MG-3660 — Main text box creates a song through Create on every provider, with no silent fallback
+
+**Dependency:** MG-3589, MG-3655. **Spec slug:** mg-3660-factory-textbox. **Scope:** src/gui simple compose page, studio shell. **Acceptance:** AC-1: with Claude Code or the Claude API chosen, the main text box sends the typed request to Create (exact preview, consent, guards, records); today the API choice makes an offline song (simple_compose_page.cpp:269-298). AC-2: when the chosen AI backend is missing or not connected, Create refuses with a named, announced reason and offers offline as an explicit choice; it never makes an offline song silently. AC-3: with no song open (start screen), Create makes a new project from the reply. AC-4: offscreen GUI tests for each case with a fake claude and a mock provider; nothing sent before consent.
+
+#### MG-3661 — Song factory panel in the studio
+
+**Dependency:** MG-3656, MG-3659. **Spec slug:** mg-3661-factory-panel. **Scope:** src/gui. **Acceptance:** AC-1: a studio panel starts, pauses and stops a factory arm, shows per-song state (pending, sent, delivered, held with reason), usage and cost, and opens each song's record. AC-2: it uses the same batch runner and records as `midigenesis factory run`; no second path. AC-3: accessible keyboard equivalents; offscreen tests.
+
+#### MG-3662 — Automatic usage reader for the Claude Code usage guard
+
+**Dependency:** MG-3588, MG-3656. **Spec slug:** mg-3662-factory-usage. **Scope:** src/ai CLI backend. **Acceptance:** AC-1: the 5-hour and weekly usage figures the guard needs are read automatically from Claude Code's own usage report command, never from stored credentials or private files; a reading failure pauses sends with a named reason. AC-2: each reading is recorded with time and source. AC-3: tests with a fake claude that prints planted usage, including the 79% weekly stop and a malformed reply.
+
+#### MG-3663 — Song factory: per-song listening notes (notes.txt parity)
+
+**Dependency:** MG-3657, MG-3658. **Spec slug:** mg-3663-factory-notes. **Scope:** CLI, delivery. **Acceptance:** AC-1: each delivered song gets notes.txt as the harness wrote it: "not listened to" until a person records listening, where to listen, the read-back of the brief, and likeness remarks. AC-2: notes are generated from the record, never hand-edited; a person's listening note is a recorded event. AC-3: tests on dev fixtures.
+
+#### MG-3664 — Song factory: listen-first picks (play-first folder and playlist)
+
+**Dependency:** MG-3657, MG-3658. **Spec slug:** mg-3664-factory-play-first. **Scope:** CLI, delivery. **Acceptance:** AC-1: after a batch, the top songs by the recorded judge numbers go to a "0 Play first" folder and playlist as the harness did (play_first.py), with the rule and its inputs recorded. AC-2: metrics are labelled as guards, never as quality claims. AC-3: tests on dev fixtures.
+
+#### MG-3665 — Song factory: "ask for N songs" from the main text box and the panel, pilot then release
+
+**Dependency:** MG-3660, MG-3661, MG-3656. **Spec slug:** mg-3665-factory-ask-n. **Scope:** src/gui. **Acceptance:** AC-1: the person types the kind of song and N in the main text box or the factory panel; the app builds the brief pool and plan, shows it for one approval (decision 201), runs a small pilot first, and releases the rest on an explicit Release click. AC-2: consent, usage guard and no silent fallback hold; offscreen tests with a fake claude.
+
+#### MG-3666 — Song factory: parity proof against the 400
+
+**Dependency:** MG-3657, MG-3656. **Spec slug:** mg-3666-factory-parity-proof. **Scope:** tests, CLI. **Acceptance:** AC-1: the in-app post-step re-judges the delivered 400 under the judge-400 rule set and reproduces their recorded hold/deliver outcomes (differences listed with reasons). AC-2: 200 cells run end to end against the fake claude with the same counts, joins and refusals as the harness records. AC-3: no real calls.
+
+#### MG-3667 — Song factory: twists as recorded prompt variants
+
+**Dependency:** MG-3654. **Spec slug:** mg-3667-factory-twists. **Scope:** src/orchestration. **Acceptance:** AC-1: the harness twists become named, hashed prompt variants recorded per cell; a twist is never applied by hand. AC-2: golden tests.
+
+#### MG-3668 — Song factory: concurrency 8-16, per-call timeout and refusal classes
+
+**Dependency:** MG-3656. **Spec slug:** mg-3668-factory-concurrency. **Scope:** CLI batch runner. **Acceptance:** AC-1: concurrency up to 16 (default 8) within the usage guard; AC-2: a per-call timeout ends the whole process tree and records the cell as uncertain, never resent automatically; AC-3: refusals are classed (model refusal, spend, rate limit, malformed, timeout) with the next action per class. AC-4: tests with a fake claude.
+
+#### MG-3669 — Song factory: detach, restart, watch, stall alarm and the needs-a-person list
+
+**Dependency:** MG-3656. **Spec slug:** mg-3669-factory-watch. **Scope:** CLI batch runner. **Acceptance:** AC-1: a batch runs detached and resumes after restart; `midigenesis factory watch` shows status.tsv; no progress for the stall limit raises an alarm; items needing a person are listed, never decided silently. AC-2: tests with a fake claude.
+
+#### MG-3670 — Song factory: judge hold rules, judge-400 and strict rule sets
+
+**Dependency:** MG-3657. **Spec slug:** mg-3670-factory-judge-rules. **Scope:** C++ metrics/guards. **Acceptance:** AC-1: every judge.py hold rule is a product guard with a named code; two rule sets: judge-400 (as the 400 were delivered) and the 12-16 strict set; the set is recorded per song. AC-2: planted fixtures per rule.
+
+#### MG-3671 — Song factory: unisons, answers and pitch-bend reset checks
+
+**Dependency:** MG-3657. **Spec slug:** mg-3671-factory-extra-checks. **Scope:** C++ metrics/guards. **Acceptance:** AC-1: unisons.py, answers.py and the pitch-bend reset check (fix_bends) become product checks with named codes and recorded results. AC-2: planted fixtures.
+
+#### MG-3672 — Song factory: recorded rebuild and run decisions
+
+**Dependency:** MG-3659. **Spec slug:** mg-3672-factory-rebuild. **Scope:** CLI. **Acceptance:** AC-1: `midigenesis factory rebuild` regenerates MIDI from the recorded chart under a named builder version (the fix_bends case), writing a rebuild event with author, reason and before/after hashes; AC-2: run decisions (guard thresholds, exemptions) are recorded events. AC-3: tests.

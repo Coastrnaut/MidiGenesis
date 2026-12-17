@@ -268,6 +268,14 @@ bool SimpleComposePage::create() {
         }
         return true;
     }
+    if (aiCreate_ && verbBackendChosen()) {
+        // Claude Code is chosen but its program is missing or not connected: refuse with a named reason; an offline song
+        // is made only when the person chooses Offline, never silently in place of the chosen backend.
+        showRefusal(mg::shell::RecoveryMessage{"ai.verb.not_connected", "Claude Code is chosen but not found or not connected; nothing was sent and no offline song was made.",
+                                               "Connect Claude Code in AI settings, or choose Offline there to make an offline song."},
+                    QString());
+        return false;
+    }
     auto s = settings();
     mg::gen::PresetResolution resolution;
     auto req = mg::shell::simpleRequest(prompt_->toPlainText().toStdString(), s, &resolution);

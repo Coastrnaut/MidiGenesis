@@ -10,8 +10,14 @@
 // records from the recorded envelopes as `arm_a`/`arm_bc`/`links` did, writes albums.json, conformance.json,
 // orders.json and (when a link value was measured) the C13 raw table, and returns the result the old script returned:
 // A minus B held-out link rate over chance (album seed mean, related-by-construction albums left out), exact Wilcoxon
-// (sign test under the fallback), Hodges-Lehmann shift, MDE; secondaries B-C, A-C, A-B.contour. Every constant below
-// is the one source (B1); the deviations keep the old text.
+// (sign test under the fallback), Hodges-Lehmann shift, MDE; secondaries B-C, A-C, A-B.contour and the sensitivity
+// analysis with the related albums. Every constant below is the one source (B1); the deviations keep the old text.
+//
+// E31 result-key contract (research ruling on E31-216, option A, 2026-12-17): the sensitivity analysis with the related
+// albums is the exploratory secondary `E31.secondary.sensitivity_with_related` of the registered E31:exploratory family
+// (BH, member prefix `E31.secondary.`), so it is a `secondaries[]` row with that id. Its raw p sat at
+// `secondary.sensitivity_with_related.p_raw` before, which the result check (freeze.cpp resultPProblems) refuses as a
+// p-value without a registry key. It never backs C18-R2 and is never pooled with the primary.
 //
 // MG-1136 (research rulings section 46): a summary mean over an arm with no values is written as null, never 0, and
 // listed in secondary.no_source with n 0 (e31_summary.h); a non-empty mean keeps its old bytes.
@@ -538,7 +544,6 @@ EntryOutput analyze(const EntryInput& in) {
     }
     const auto p = paired(fallback, cells, "A", "B", linkValue, unrelated);
     const auto sens = paired(fallback, cells, "A", "B", linkValue, all);
-    secondary["sensitivity_with_related"] = sens ? *sens : Json();
     Json secondaries = Json::array();
     const Value contour = [](const Json& t) { return get(get(t, "links"), "contour_over_chance"); };
     for (const auto& [sid, a, b, value] : {std::tuple<const char*, const char*, const char*, Value>{"B-C", "B", "C", linkValue},
@@ -546,6 +551,11 @@ EntryOutput analyze(const EntryInput& in) {
         const auto r = paired(fallback, cells, a, b, value, unrelated);
         Json row = r ? *r : obj({{"p_raw", Json()}, {"n_units", Json(std::int64_t{0})}});
         row["id"] = Json(sid);
+        secondaries.push(row);
+    }
+    {
+        Json row = sens ? *sens : obj({{"p_raw", Json()}, {"n_units", Json(std::int64_t{0})}});
+        row["id"] = Json("E31.secondary.sensitivity_with_related");
         secondaries.push(row);
     }
     std::int64_t unrelatedBriefs = 0;

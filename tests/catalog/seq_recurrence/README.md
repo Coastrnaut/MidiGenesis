@@ -25,4 +25,12 @@ reported to the lead.
 
 ## Measured results (dev fixtures)
 
-Filled from the CTest output; see the feature report.
+Defaults, bars 5-8 replaced, seeds 1..5 (catalog.mg3643_seq_recurrence_fixtures):
+
+| fixture | recurrence before | after (min..max over seeds) | entropy before | entropy drop (max) |
+|---|---|---|---|---|
+| stepwise | 0.0000 | 0.0556..0.3333 | 0.5391 | -0.0115 (entropy rose on every seed) |
+| arch_leaps | 0.0000 | 0.0645..0.3871 | 0.8087 | +0.0855 |
+| wide | 0.0000 | 0.0606..0.3636 | 0.7778 | +0.0393 |
+
+All 15 cases raise recurrence; the largest entropy drop is 0.0855, inside the 0.2 limit.
