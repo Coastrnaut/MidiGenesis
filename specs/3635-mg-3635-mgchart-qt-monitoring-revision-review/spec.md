@@ -10,7 +10,9 @@
 details, revision tree, protected diffs, score explanations, evidence links and safe status controls using shared
 services." Acceptance (ledger): offscreen GUI tests cover monitoring, review and cancel. F26 text: offscreen tests
 exercise keyboard navigation, stale data, reconnect, cancellation and rollback; long reads never block the UI; keep the
-core build Qt-free. Predecessor: MG-3634 (F25). Ledger note: the monitor panel lists only review-runner workspaces
+core build Qt-free. Predecessor: MG-3634 (F25). Contracts read: MG-3629 lifecycle controller workspaces
+(`plan.json`, `run.json`, `result.json`, `cancel`), the review runner's `experiment-<id>` workspaces, and the revision and
+pointer records (pre-MG-3632 folder form, see Assumptions). Ledger note: the monitor panel lists only review-runner workspaces
 (`experiment-<id>`), not lifecycle controller workspaces (`run.json`).
 
 ## Clarifications
@@ -69,6 +71,9 @@ failed run.
 
 ### User Story 3 - Stay responsive and honest when the folder is slow, changes or disappears (Priority: P1)
 
+**Independent Test**: the same test with a delayed read model (1.5 s and 1.2 s delays), a removed run and a renamed
+folder.
+
 **Acceptance Scenarios**:
 
 1. **Given** a read that takes 1.5 s, **When** the reviewer refreshes, **Then** the call returns at once, the status
@@ -84,6 +89,8 @@ failed run.
 
 ### User Story 4 - Cancel a run and roll back a selection safely (Priority: P2)
 
+**Independent Test**: the same test with confirmations replaced by fixed answers, and direct calls to the shared service.
+
 **Acceptance Scenarios**:
 
 1. **Given** a finished run, **Then** Cancel is disabled; **Given** a running run, **When** the reviewer declines the
@@ -94,7 +101,9 @@ failed run.
    refused as stale ("changed since it was read"); after a fresh read it applies: the prior verified revision is
    selected, the generation increases by one, and the journal records the prior and proposed pointer.
 4. **Given** no earlier selection, **Then** rollback is disabled and refused with `monitor.rollback.no_prior`; a title
-   with a path separator is refused.
+   with a path separator is refused (`monitor.rollback.title`).
+5. **Given** an earlier selection without a verified revision record, **When** rollback is asked, **Then** it is refused
+   with `monitor.rollback.unverified` and nothing changes.
 
 ### Edge Cases
 
@@ -122,6 +131,8 @@ failed run.
 - **FR-009**: Only two writes exist, each after confirmation: Cancel (queued or running runs only) and Roll back
   (generation-checked, to a verified prior revision, journaled, atomic).
 - **FR-010**: Keyboard: Ctrl+F filter, Escape clears it, Up/Down move in the queue, Return opens details, F5 refreshes.
+- **FR-012**: The panel opens no network connection and reads and writes only inside the experiment folder the person
+  named at start-up; record paths that are absolute, rooted or contain `..` are ignored.
 - **FR-011**: The read model behind the panel is shared with the CLI (`midigenesis experiment status|cancel`) and is
   Qt-free.
 
