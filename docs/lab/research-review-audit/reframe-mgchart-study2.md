@@ -742,3 +742,21 @@ distinct-key count; notes at 127 and at the lane's O minimum; and a single-token
 so it misses unstated keepers). Example: strict 146-s002 went from 0 to 68 notes at 127 and from 16 to 83 at the O
 minimum. 155-s002's kind is corrected by annotation (38 lead notes down a semitone). Fixes now build only from ancestors
 with 0 silent notes, and stepreg blocks strict on any newly silent or newly unknown note (decision 140).
+
+## 36. Every crossing is threshold-adjacent (RP-709)
+
+Analysis at C:/GIT/MidiGenesis-tmp/research-r/threshold/ (steps.tsv sha 604b3795, f19/crossings.tsv sha bf3a4cea,
+19:47 EST; decomposition from each crossing's own step.json, not an ablation). All 15 rows in f19/crossings.tsv clear 90
+by 0.23 to 3.46 velocity units (one unit = 0.0606 CHART points). Three are under one unit: 019 (0.014, both rows), 060
+(0.021) and 155 (0.059); 073 is 0.001 over one unit. Removing the timing family alone drops 12 of 14 titles below 90
+(060: motif; 076: velocity), and every row rests on 5 or 6 families. Of the suspended rows, 076's one silent note came
+from a step that gained less than its margin, so 076 does not depend on it; the other 9 may, which needs a rescore
+without the silent notes.
+Reporting rule adopted by research: a crossing with margin under 0.40 CHART points (the largest valid timing-only step,
+0.386, rounded up; about 6.6 velocity units) is labelled "threshold-adjacent: +m (k velocity units)", and under one
+velocity unit "at threshold". Each value is cited from its own step.json by step id and sha prefix; values are rounded
+only for display and never compared rounded; every count states its ledger hash and time.
+Correction to section 35: 060 was already above 90 two steps earlier; its one-tick nudge carried validity (a lost term
+restored), not the crossing. Its value rests on 060-s002's 48 one-tick nudges (89.9415 without them, per its step note).
+Open: f19 now marks 060 and 063 PENDING-PROBE-140, while section 33 counted them strict, and best.tsv is stale (010 and
+019 missing; 089 and 155 point to rows below 90).
