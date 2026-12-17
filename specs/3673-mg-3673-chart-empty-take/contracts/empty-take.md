@@ -30,4 +30,4 @@ All existing codes (`chart.write.locked`, `chart.write.protected`, `chart.write.
 
 ## CLI
 
-`midigenesis chart-write REQUEST.json --empty [--base OLD.mgchart] [--out NEW.mgchart]` sets `empty: true` and `notes: []`; it is refused with exit code 2 together with `--notes-from-midi` or inline notes.
+`midigenesis chart-write REQUEST.json --empty [--base OLD.mgchart] [--out NEW.mgchart]` sets `empty: true` and replaces the request's notes (for example those of a `chart-extract --out` request) with `[]`; it is refused with exit code 2 together with `--notes-from-midi` or an `empty` field already in the request.

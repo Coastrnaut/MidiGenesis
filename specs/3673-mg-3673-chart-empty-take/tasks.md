@@ -25,7 +25,7 @@
 - [ ] T005 [US1] Accept `empty` in the chart-write request in src/mgl/chart_writer.cpp: skip the 1..4096 note check only when `empty` is true; write `TAKE LANE preserve [order ...] empty`; return `emptied` (`{index (from 1), start, duration, pitch, velocity}` in extraction order) and `note_count` 0
 - [ ] T006 [US1] Round trip in tests/mgl/chart_empty_take_check.cpp: a synthetic CHART 3 chart with a note crossing into the emptied section; written line, removal report, locked note kept, other lanes and sections unchanged, rebuild identical, re-extraction refused with `chart.extract.notes`, and a protection record (MG-3619) whose spans cover the removed notes
 - [ ] T007 [US1] Accept `empty` and an empty `notes` list in the MCP `chart.write` schema and return `emptied`; remove `empty` from `chart.morph` in src/mcp/tools/mgl_tools.cpp
-- [ ] T008 [US1] Add `--empty` to `chart-write` (sets `empty: true` and `notes: []`; exit 2 together with `--notes-from-midi` or inline notes) in src/cli/main.cpp
+- [ ] T008 [US1] Add `--empty` to `chart-write` (sets `empty: true` and replaces the request's notes with `[]`; exit 2 together with `--notes-from-midi` or an `empty` field in the request) in src/cli/main.cpp
 - [ ] T009 [US1] CLI parity script tests/cli/chart_empty_take.cmake, registered in tests/cli/CMakeLists.txt as `cli.chart_empty_take`
 
 ## Phase 5: User Story 2 - Accidental empty writes are still refused (P1)

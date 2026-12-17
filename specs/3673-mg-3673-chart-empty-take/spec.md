@@ -76,7 +76,7 @@ A post-step or a person removes every note a lane starts in one section (a silen
 - An empty take on a lane with a pinned order keeps the order clause, so other sections' same-tick order is unchanged.
 - Emptying a section whose lane already has no editable notes: the extraction itself already refuses (`chart.extract.notes`), so there is nothing to empty.
 - The section table lists every lane that has a take in the section, so an emptied lane is still listed for that section; this table is a read-out only and does not change the MIDI.
-- MCP `chart.write` and CLI `chart-write` take the same request. The CLI also has `--empty`, which sets `empty: true` and an empty note list.
+- MCP `chart.write` and CLI `chart-write` take the same request. The CLI also has `--empty`, which sets `empty: true` and replaces the request's notes with an empty list (refused with `--notes-from-midi`).
 
 ## Requirements *(mandatory)*
 

@@ -1979,10 +1979,9 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         request.value()["source"] = base.value();
     }
     if (a.has("track") && !a.has("notes-from-midi")) return fail(2, "--track requires --notes-from-midi");
-    if (a.has("empty")) {  // MG-3673: an explicit empty TAKE; never mixed with supplied notes
-        if (a.has("notes-from-midi") || (request.value().contains("notes") && request.value()["notes"].size() != 0) ||
-            request.value().contains("empty"))
-            return fail(2, "--empty takes no notes and no empty field in the request");
+    if (a.has("empty")) {  // MG-3673: an explicit empty TAKE; it replaces the extraction's notes, never MIDI notes
+        if (a.has("notes-from-midi") || request.value().contains("empty"))
+            return fail(2, "--empty takes no --notes-from-midi and no empty field in the request");
         request.value()["empty"] = true;
         request.value()["notes"] = JsonArray{};
     }
