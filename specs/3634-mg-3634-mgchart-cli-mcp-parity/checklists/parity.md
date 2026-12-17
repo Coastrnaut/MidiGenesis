@@ -10,40 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all command pairs in scope enumerated, including CLI-only and adapter-only rows? [Completeness, Spec §FR-001, contracts/parity-map.md]
-- [ ] CHK002 Is the meaning of each map field and each status value defined? [Completeness, Spec §FR-001, data-model.md]
-- [ ] CHK003 Are the refusal codes or texts expected for each refused request named? [Completeness, Spec §US1, §US3]
-- [ ] CHK004 Are the tool inventory documents that must list a new tool named? [Completeness, Spec §FR-011]
+- [x] CHK001 Are all command pairs in scope enumerated, including CLI-only and adapter-only rows? [Completeness, Spec §FR-001, contracts/parity-map.md]
+- [x] CHK002 Is the meaning of each map field and each status value defined? [Completeness, Spec §FR-001, data-model.md]
+- [x] CHK003 Are the refusal codes or texts expected for each refused request named? [Completeness, Spec §US1, §US3]
+- [x] CHK004 Are the tool inventory documents that must list a new tool named? [Completeness, Spec §FR-011]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "normalized outcome" defined precisely enough to decide equality? [Clarity, Spec §Clarifications, §FR-005]
-- [ ] CHK006 Is "client path" defined by the field names and positions that count as one? [Clarity, Spec §US2, §Clarifications]
-- [ ] CHK007 Are the size limits quantified in bytes, with the at-cap and over-cap behaviour stated? [Clarity, Spec §FR-006, §Edge Cases]
+- [x] CHK005 Is "normalized outcome" defined precisely enough to decide equality? [Clarity, Spec §Clarifications, §FR-005]
+- [x] CHK006 Is "client path" defined by the field names and positions that count as one? [Clarity, Spec §US2, §Clarifications]
+- [x] CHK007 Are the size limits quantified in bytes, with the at-cap and over-cap behaviour stated? [Clarity, Spec §FR-006, §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the scope of the path-injection requirement the same in the user story, the clarification and SC-003? [Consistency, Spec §US2, SC-003]
-- [ ] CHK009 Do the CLI-only rows agree between FR-010, the user story and the contract? [Consistency, Spec §FR-010, §US4]
+- [x] CHK008 Is the scope of the path-injection requirement the same in the user story, the clarification and SC-003? [Consistency, Spec §US2, SC-003]
+- [x] CHK009 Do the CLI-only rows agree between FR-010, the user story and the contract? [Consistency, Spec §FR-010, §US4]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can each success criterion be counted (rows mapped, comparisons equal, path fields refused)? [Measurability, Spec §SC-001..SC-004]
-- [ ] CHK011 Does every user story have Given/When/Then scenarios and an independent test? [Acceptance Criteria, Spec §US1-US4]
+- [x] CHK010 Can each success criterion be counted (rows mapped, comparisons equal, path fields refused)? [Measurability, Spec §SC-001..SC-004]
+- [x] CHK011 Does every user story have Given/When/Then scenarios and an independent test? [Acceptance Criteria, Spec §US1-US4]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Are cancellation requirements defined for both synchronous tools and long experiment runs? [Coverage, Spec §FR-007]
-- [ ] CHK013 Are refusal requirements defined for a finished run, an unknown folder and nothing to resume? [Coverage, Spec §US3]
-- [ ] CHK014 Is the behaviour defined when the optional Python adapter is not available? [Edge Case, Spec §Clarifications]
-- [ ] CHK015 Are both run workspace kinds (review runner and lifecycle controller) covered by the status and cancel requirements? [Coverage, Spec §FR-008]
+- [x] CHK012 Are cancellation requirements defined for both synchronous tools and long experiment runs? [Coverage, Spec §FR-007]
+- [x] CHK013 Are refusal requirements defined for a finished run, an unknown folder and nothing to resume? [Coverage, Spec §US3]
+- [x] CHK014 Is the behaviour defined when the optional Python adapter is not available? [Edge Case, Spec §Clarifications]
+- [x] CHK015 Are both run workspace kinds (review runner and lifecycle controller) covered by the status and cancel requirements? [Coverage, Spec §FR-008]
 
 ## Non-Functional, Versioning and Dependencies
 
-- [ ] CHK016 Is the versioning rule for breaking changes of the map stated? [Completeness, Spec §FR-002]
-- [ ] CHK017 Is the offline / no-provider requirement stated for the parity test? [Non-Functional, Spec §FR-012]
-- [ ] CHK018 Are the predecessor features and the assumptions about out-of-scope surfaces documented? [Dependencies, Spec §Input, §Assumptions]
-- [ ] CHK019 Is the security requirement that a model can never cause a file read or write stated without exceptions? [Security, Spec §FR-003]
+- [x] CHK016 Is the versioning rule for breaking changes of the map stated? [Completeness, Spec §FR-002]
+- [x] CHK017 Is the offline / no-provider requirement stated for the parity test? [Non-Functional, Spec §FR-012]
+- [x] CHK018 Are the predecessor features and the assumptions about out-of-scope surfaces documented? [Dependencies, Spec §Input, §Assumptions]
+- [x] CHK019 Is the security requirement that a model can never cause a file read or write stated without exceptions? [Security, Spec §FR-003]
 
 ## Notes
 

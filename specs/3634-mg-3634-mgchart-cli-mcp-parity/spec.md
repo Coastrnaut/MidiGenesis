@@ -19,7 +19,7 @@ Studio audit tests. Predecessors: MG-3618 (F11), MG-3632 (F23), MG-3633 (F24).
 Resolved autonomously with documented defaults (the feature is built and gated; CLAUDE.md autonomy rule).
 
 - Q: What does "normalized outcome" mean when comparing the CLI with a tool? → A: JSON results compared after parsing (a JSON round trip, key order and whitespace ignored); MIDI compared by SHA-256 of the bytes; refusals compared by code, or by text where the CLI prints no code.
-- Q: Which tools must the client path injection check cover? → A: every chart tool that takes chart text inline (`chart.extract`, `chart.export_midi`, `chart.check`, `chart.analyze`, `chart.format_preview`, `chart.morph`), with eight path-like field names at the top level, one nested field and one reference; `chart.identity_check`, `chart.from_score` and `chart.patch` take inline MIDI or an opaque project id and rely on their strict argument schemas.
+- Q: Which tools must the client path injection check cover? → A: every chart tool that takes chart text inline (`chart.extract`, `chart.export_midi`, `chart.check`, `chart.analyze`, `chart.format_preview`, `chart.morph`), with eight path-like field names (`path`, `file`, `out`, `base`, `dir`, `workspace`, `handoff_root`, `bin_dir`) at the top level, one nested field and one reference; `chart.identity_check`, `chart.from_score` and `chart.patch` take inline MIDI or an opaque project id and rely on their strict argument schemas.
 - Q: What happens to the review stdio adapter row when Python is not available? → A: that one comparison is skipped and the native rows still run; the adapter's tool names are still checked against the map from the script text.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -41,8 +41,12 @@ native tool registry in process and compares the normalized outcomes.
 1. **Given** the funk-002 fixture, **When** `chart-extract`, `chart-write`, `chart-morph` (catalogue and one change)
    and `midi-export` (with and without a credit) run on the CLI and `chart.extract`, `chart.write`, `chart.morph` and
    `chart.export_midi` run with the same data inline, **Then** the normalized results are equal (parsed JSON equal; MIDI SHA-256 equal).
-2. **Given** an unknown section, a request that names a file path, or broken chart text, **When** both sides run it,
-   **Then** both refuse with the same refusal code, or the same refusal text where the CLI prints no code.
+2. **Given** an unknown section, **When** both sides run it, **Then** both refuse with the same refusal code (CLI exit 5).
+3. **Given** broken chart text, **When** both sides export it, **Then** both refuse with the same text (CLI exit 4;
+   tool `chart.export.invalid: <the CLI's message>`).
+4. **Given** a write request that carries a field outside the contract (a file path), **When** both sides run it,
+   **Then** both refuse it: the CLI with `chart.write.request` (exit 5), the tool at its argument schema with
+   `mcp.tool.invalid_arguments` (a documented difference of refusal layer, not of outcome).
 
 ---
 
@@ -56,8 +60,8 @@ chart tool.
 
 **Acceptance Scenarios**:
 
-1. **Given** any chart tool, **When** a request carries a path field (`path`, `file`, `out`, `base` and similar, at the
-   top level or nested), **Then** the tool refuses it with `mcp.tool.invalid_arguments` and touches no file.
+1. **Given** any chart tool that takes chart text inline, **When** a request carries a path field (the eight names of the clarification, at the top
+   level, nested in a morph policy or inside a reference), **Then** the tool refuses it with `mcp.tool.invalid_arguments` and touches no file.
 2. **Given** a path string where chart text belongs, **When** a tool reads it, **Then** it is parsed as chart text and
    refused as such; no file is opened.
 
@@ -119,18 +123,24 @@ stdio adapter's tool list.
 - **FR-002**: A row whose status leaves `parity`, a removed row or a changed refusal family is a breaking change: it
   needs a new schema version and an MG id.
 - **FR-003**: The CLI reads and writes only files the person names; every MCP tool takes chart text, notes and
-  reference MIDI inline, or an opaque server-owned id, and refuses any client path.
+  reference MIDI inline, or an opaque server-owned id, and refuses any client path. Server-owned folders (the review
+  adapter's `--handoff-root`, its `--bin-dir`) are set by the person who starts the server, never by a request; no
+  request can name, widen or replace them.
 - **FR-004**: `chart.export_midi` returns the same MIDI bytes as `midigenesis midi-export FILE.mgchart` (base64, at most
   180000 bytes), with the same credit handling.
 - **FR-005**: Accepted requests give equal normalized results on both sides; refused requests give the same refusal
-  code, or the same text where the CLI prints none.
+  code, or the same text where the CLI prints none. Where a tool refuses earlier at its argument schema
+  (`mcp.tool.invalid_arguments`: unknown fields, path fields, over-size text) the difference is the refusal layer only:
+  both sides refuse and neither produces a result.
 - **FR-006**: Both sides enforce the 262144-byte chart text limit.
 - **FR-007**: Native chart tools are synchronous and bounded by the tool time budget; experiment work is cancelled by
   status/cancel/resume actions over the run record.
 - **FR-008**: `midigenesis experiment status|cancel|resume` reads the same run record as `chart.experiment`, through one
   shared Qt-free run monitor, for review-runner and lifecycle-controller workspaces; a finished run is never cancelled.
 - **FR-009**: An `mg.experiment.controller/1` plan given to `midigenesis experiment` runs as `midigenesis lifecycle run`.
-- **FR-010**: `midigenesis revisions` (MG-3632 store) is CLI-only: no MCP tool; pointer moves need the title lease.
+- **FR-010**: Two commands are CLI-only by design and their rows say why: `midigenesis revisions` (MG-3632 store; no
+  MCP tool; pointer moves need the title lease) and `midigenesis chart-patch-profile` (MG-3618; prints a profile digest
+  for the review package).
 - **FR-011**: The tool inventory (generated tool catalogue, interop catalogue, MCP README), the free-text boundary list
   and the Studio audit coverage map list the new tool.
 - **FR-012**: The parity test runs offline: no provider, no network.
