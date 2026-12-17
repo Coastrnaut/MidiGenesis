@@ -99,6 +99,18 @@ def observed(row):
     return flags
 
 
+def conditions(choice,rows):
+    """F18: a verified false condition skips; an unknown one (pending, failed or invalid prior) stays unresolved."""
+    why,unresolved=[],[]
+    for dependency,predicate in choice.get("when",{}).items():
+        prior=rows[rows[dependency].get("alias",dependency)]
+        if prior["state"] in ("pending","failed","invalid"):
+            unresolved.append(dependency+" is "+prior["state"])
+        elif predicate not in observed(prior):
+            why.append(dependency+" did not satisfy "+predicate)
+    return why,unresolved
+
+
 def choose(rows,top=2):
     pool=[r for r in rows if r.get("eligible") and not r["control"]]
     pool.sort(key=lambda r:(-min(r["delta"].values()),-sum(r["delta"].values()),r["id"]))
@@ -138,6 +150,67 @@ def account(rows):
         values[key]=sum(bool(r.get(key)) for r in scored)
     require(sum(values[k] for k in KINDS)==len(unique),"inconsistent progress")
     return values
+
+
+def check_groups(groups,ids):
+    """F18: declared linked groups. The primary is the combined choice; members are its single arms."""
+    require(isinstance(groups,list) and len(groups)<=64,"groups must be a list of at most 64")
+    seen=set()
+    for g in groups:
+        require(isinstance(g,dict) and set(g)<={"id","primary","members","required"} and ID.fullmatch(str(g.get("id")))
+                and g["id"] not in seen,"each group needs a unique id, a primary and members")
+        seen.add(g["id"])
+        members,required=g.get("members",[]),g.get("required",[])
+        require(g.get("primary") in ids and isinstance(members,list) and isinstance(required,list)
+                and all(m in ids for m in members) and set(required)<=set(members) and g["primary"] not in members,
+                "group members must be supplied choices other than the primary")
+
+
+def group_results(groups,rows):
+    """Test each declared primary intact, whatever its members did; a required member left open blocks the group."""
+    out=[]
+    for g in groups:
+        p=rows[rows[g["primary"]].get("alias",g["primary"])]
+        state=lambda m:rows[rows[m].get("alias",m)]["state"]
+        open_required=[m for m in g.get("required",[]) if state(m) not in ("completed","skipped")]
+        open_optional=[m for m in g.get("members",[]) if m not in g.get("required",[]) and state(m)!="completed"]
+        out.append(dict(id=g["id"],primary=g["primary"],state=p["state"],strict=bool(p.get("strict")),
+                        delta=p.get("delta"),members={m:dict(state=state(m),delta=rows[rows[m].get("alias",m)].get("delta"))
+                                                      for m in g.get("members",[])},
+                        qualified=not open_required and p["state"]=="completed",
+                        unresolved_required=open_required,
+                        attribution="complete" if not open_required and not open_optional else
+                                    "unknown" if not open_required else "unresolved"))
+    return out
+
+
+def record(row,base,floor):
+    """One comparison record of the final pair against one parent (base None = the row's own parent)."""
+    final=dict(source_sha256=row["source_sha256"],midi_sha256=row["scores"]["midi_sha256"])
+    if base is None:
+        delta=dict(row["delta"])
+        ok=dict(terms=True,lead=True)
+        parent="parent"
+    else:
+        delta={s:row["scores"][s]-base["scores"][s] for s in ("chart","midi")}
+        ok=dict(terms=base["terms"]==row["terms"],lead=base["track"]==row["lead_track"])
+        parent=base.get("role","original")
+    strict=row["scores"]["chart"]>.90 and all(v>floor for v in delta.values()) and all(ok.values()) \
+        and row.get("comparable") is True and row["scores"].get("hard_gate") is True
+    if base is None:
+        strict=strict and bool(row.get("strict"))
+    return dict(parent=parent,final=final,delta=delta,checks=ok,strict=strict)
+
+
+def link_records(vs_original,vs_step):
+    """10A: the same exact final pair must pass against the step and against the original. Deltas are never added."""
+    reasons=[]
+    if vs_original["final"]!=vs_step["final"]:
+        reasons.append("the two records name different final pairs")
+    for r in (vs_step,vs_original):
+        if not r["strict"]:
+            reasons.append("fails against "+r["parent"])
+    return {"records":[vs_step,vs_original],"reasons":reasons,"pass":not reasons}
 
 
 def write_once(path,data):
@@ -228,7 +301,7 @@ def reprove(row,root,ref,build):
                 source_sha256=digest(chart),midi_sha256=digest(midi),reader=pair["minimum_reader"])
 
 def normalized(plan,base,root,remote):
-    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain"}
+    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups"}
     require(isinstance(plan,dict) and set(plan)<=allowed and plan["schema"]=="mg.experiment/1",
             "expected mg.experiment/1")
     require(isinstance(plan["question"],str) and 0<len(plan["question"])<=512,"supply a question")
@@ -364,6 +437,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
     require(type(minimum) in (float,int) and 1e-9<=minimum<1,
             "minimum_gain is a strict floor on both 0..1 deltas, at least 1e-9")
     ordered=expand(plan,base,remote)
+    check_groups(plan.get("groups",[]),{c["id"] for c in ordered})
     if not root.exists():
         root.mkdir()
     require(root.is_dir(),"expected directory")
@@ -459,12 +533,10 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                 row=rows[name]
                 if row["round"]!=phase or row["state"]!="pending":
                     continue
-                why=[]
-                for dependency,predicate in c.get("when",{}).items():
-                    prior=rows[dependency]
-                    if predicate not in observed(rows[prior.get("alias",dependency)]):
-                        why.append(dependency+" did not satisfy "+predicate)
-                if why:
+                why,unresolved=conditions(c,rows)
+                if unresolved:
+                    row.update(reason="unresolved: "+", ".join(unresolved))
+                elif why:
                     row.update(state="skipped",reason=", ".join(why))
                 elif row["key"] in cache:
                     row.update(state="alias",alias=cache[row["key"]])
@@ -533,11 +605,22 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                 alias.setdefault(field,value)
             report["rounds"][-1]["complete"]=True
             save("round complete")
+        if original is not None:
+            for row in rows.values():
+                if row.get("eligible"):
+                    row["ten_a"]=link_records(record(row,dict(original,role="original"),minimum),
+                                              record(row,None,minimum))
+                    row["useful"]=row["useful"] and row["ten_a"]["pass"]
         ranking,selected=choose(report["decisions"],top)
+        report["groups"]=group_results(plan.get("groups",[]),rows)
+        blocked={g["primary"] for g in report["groups"] if not g["qualified"]}
+        selected=[i for i in selected if i not in blocked]
         report.update(primary_complete=True,ranking=ranking,shortlist=selected,
-                      best_verified_gain=None)
+                      best_verified_gain=None,outstanding=[i for i,r in rows.items() if r["state"]=="pending"])
         if not all(r["state"]!="invalid" for r in rows.values() if r["control"]):
             return save("invalid required control")
+        if any(r["state"]=="pending" for r in rows.values() if r["control"]):
+            return save("required control unresolved")
         checked={}
         for name in dict.fromkeys(ranking[:top]+selected+report["control_ids"]):
             stop=interruption(deadline)

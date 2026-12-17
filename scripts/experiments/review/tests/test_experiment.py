@@ -77,6 +77,62 @@ def contract(folder):
     assert not ex.q.eligible(row,baseline)
     row["scores"]["chart"]+=1e-12
     assert ex.q.eligible(row,baseline)
+    f18(ex)
+
+
+def f18(ex):
+    """F18 (MG-3625): unresolved conditions, linked groups and the two 10A records."""
+    done=dict(state="completed",scores={},dual=True,strict=False,delta=dict(chart=.01,midi=.01),status="eligible",
+              eligible=True,coverage={})
+    rows=dict(A=dict(done),B=dict(state="invalid"),C=dict(state="pending"),D=dict(state="skipped"),E=dict(state="alias",alias="A"))
+    assert ex.conditions(dict(when=dict(A="dual")),rows)==([],[])
+    assert ex.conditions(dict(when=dict(A="loss")),rows)==(["A did not satisfy loss"],[])
+    assert ex.conditions(dict(when=dict(B="refused")),rows)==([],["B is invalid"])   # never a silent skip
+    assert ex.conditions(dict(when=dict(C="dual")),rows)==([],["C is pending"])
+    assert ex.conditions(dict(when=dict(D="dual")),rows)[0]==["D did not satisfy dual"]
+    assert ex.conditions(dict(when=dict(E="dual")),rows)==([],[])
+    ids={"P","S1","S2"}
+    ex.check_groups([dict(id="g",primary="P",members=["S1","S2"],required=["S1"])],ids)
+    for bad in ([dict(id="g",primary="X",members=[])],[dict(id="g",primary="P",members=["P"])],
+                [dict(id="g",primary="P",members=["S1"],required=["S2"])],[dict(id="g",primary="P",extra=1)]):
+        try:
+            ex.check_groups(bad,ids)
+        except ValueError:
+            continue
+        raise AssertionError("bad group accepted")
+    loss=dict(done,delta=dict(chart=-.01,midi=-.01))
+    g=[dict(id="g",primary="P",members=["S1","S2"],required=["S1"])]
+    res=ex.group_results(g,dict(P=dict(done,strict=True),S1=loss,S2=dict(state="failed")))[0]
+    assert res["qualified"] and res["attribution"]=="unknown"          # losing arm never vetoes; optional open
+    res=ex.group_results(g,dict(P=dict(done),S1=dict(state="pending"),S2=dict(done)))[0]
+    assert not res["qualified"] and res["unresolved_required"]==["S1"] and res["attribution"]=="unresolved"
+    # 10A synthetic numbers: O=(0.890,0.840), S=(0.899,0.845).
+    def final(chart,midi,src="f"):
+        return dict(source_sha256=src,scores=dict(chart=chart,midi=midi,midi_sha256="m",hard_gate=True),
+                    terms=["t"],lead_track="L",comparable=True,strict=True,
+                    delta=dict(chart=chart-.899,midi=midi-.845))
+    O=dict(scores=dict(chart=.890,midi=.840),terms=["t"],track="L",role="original")
+    def ten_a(row,floor=1e-9):
+        rec_s=ex.record(row,None,floor)
+        rec_s["strict"]=rec_s["strict"] and all(v>floor for v in row["delta"].values())
+        return ex.link_records(ex.record(row,O,floor),rec_s)
+    assert not ten_a(final(.901,.843))["pass"]                            # beats O, loses MIDI against S
+    assert ten_a(final(.901,.846))["pass"]
+    assert not ex.link_records(ex.record(final(.901,.846),O,1e-9),ex.record(final(.901,.846,"g"),None,1e-9))["pass"]
+    assert not ex.record(final(.901,.846),dict(O,track="X"),1e-9)["strict"]   # mismatched lead
+    assert not ex.record(final(.90,.846),O,1e-9)["strict"]                     # equal threshold fails
+    # Refusals: a lost known metric (coverage unchanged) and a source that does not match its pinned hash.
+    lost=dict(status="eligible",comparable=True,coverage_changes=dict(chart=dict(lost=["melody.leap_recovery"],gained=[])),
+              scores=dict(chart=.95,midi=.95,midi_sha256="after",hard_gate=True))
+    assert not ex.q.eligible(lost,dict(chart=.70,midi=.70,midi_sha256="before"))
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp)/"a.mgchart").write_bytes(b"x")
+        try:
+            ex.binding(Path(tmp),dict(path="a.mgchart",sha256="0"*64),10)
+        except ValueError as error:
+            assert "stale" in str(error)
+        else:
+            raise AssertionError("source mismatch accepted")
 
 
 def exercise(b,p,out):
