@@ -185,3 +185,29 @@ when named in `required`. An unknown check name in `required` still gives `unkno
 - Music's private 103 and 129 fixtures are not committed; they may be run later from MidiGenesis-tmp.
 - No studio row is added: the studio `chart check` output contract (MG-3593) stays unchanged, and the top-level CLI
   plus MCP cover the request.
+
+## Notes: cross-check with research's hook guard (2026-12-16, local only, read-only)
+
+Run once with a copied-out binary against research's independent guard
+(MidiGenesis-tmp/research-r/hookguard, calib.json and planted.tsv). The hook phrases came from the guard's own
+statement finder on O, with role `hook`. The verdict below is the hook report (report-only under decision 128, never
+blocking). Private inputs are not committed.
+
+- Stored steps: 95 rows. 32 were skipped (O unreadable here, or no template), 63 compared. 37 agree (26 PASS/PASS,
+  11 FAIL/FAIL) and 26 disagree:
+  - 2 guard FAIL, ours PASS: 168-s001 (revoked) and 005-s001.
+  - 8 guard REVIEW, ours FAIL: 116-s001..s003 (hook interval -3 became +2 at trumpet tick 111601) and 116-s004..s008
+    (clavinet doubling moved from -24 to -36).
+  - 16 guard PASS, ours FAIL. 11 of these are doublings moved by an octave in another lane: 004-s005,
+    054-s001..s005, 016-s001..s002 and 193-s002..s004. The guard reads only the lead's top line, which is the 063
+    case. 5 are pitch changes in the other lanes' notes that the guard does not read: 004-s006..s007,
+    032-s005 (revoked), 032-s008 and 091-s009.
+- Planted cases: 72 compared, 54 agree, 18 disagree:
+  - 12 "hook note 2 ticks late" cases. The guard fails them; ours passes, because under decision 128 timing is
+    allowed and a 2-tick move inside a hook is not a pitch or interval change.
+  - 3 "free lead +1" cases (005, 091, 129). The guard fails them; ours passes, which is research's own expected
+    result.
+  - 3 "whole lead +12" cases. Ours fails 004 and 116 on the bass doubling, which research's expectation allows
+    ("PASS or doubling FAIL"). Ours passes 129, where the guard fails.
+- Music's local checks on 129, 103 and 063 were skipped on the lead's instruction: those titles were revoked or
+  rebuilt under RG7.
