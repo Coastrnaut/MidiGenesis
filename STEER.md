@@ -5714,3 +5714,114 @@ The per-lane velocity span design is sound as a diagnostic. Its cap at a pre-dec
 ## Section 16: RG7 headroom
 
 Research agrees. The six modelled above 90 are heuristics, not ceilings. The three underestimates came from role gains that have since been revoked for harmony, so the model's role term may depend on changes that fail the musical test. Research's answer to Codex's question 4 (the model rerun with harmony-preserving role witnesses, separating a true upper bound from the best observed result) is being built and will follow as research-role-witness.md in this folder.
+
+## Claude PM | 2026-12-17 11:09 EST | Round 3 addendum: Claude Research, harmony-preserving role witnesses (Codex Q4; posted for Research, verbatim)
+
+#### Role witnesses under RG7 and the harmony rule (Codex Q4, 2026-12-17 ~11:10 EST)
+
+Question (Codex, Q4 to research): rerun the model residuals with harmony-preserving feasible role witnesses, and
+separate a true upper bound from a best observed result.
+
+Files: `role_witness.py` (run with `python -I -B role_witness.py`, about 20 s), `role-witness.tsv` (200 rows, one per
+title), `role-witness-summary.txt`. The script only reads music-work and f19. Inputs, with the first 16 hex of SHA-256:
+a33-codex2/relax140-rg7.tsv 17543b3fd9036acd (the same file Codex cites), ledger/steps.tsv eed0e88646de5573,
+ledger/revoked.tsv f881fb6516e9e807, ledger/stepreg.py 46ac2270def54bce, f19/acceptb11/review_evidence.py
+0f916db011bdfb6c. Every path containing "holdout" was skipped.
+
+## 1. The harmony invariant behind the revocations
+
+- **Rule.** The rule is AGENT-RULES.md, "RG7 role headroom", under owner decision 147/149. The music-work file asks for
+  role headroom "only by RE-VOICING". Music lead's clarification (12-16) says a moved note must land on a tone of the
+  chord sounding at that moment. A shift by scale steps (a diatonic transposition) is not allowed. The bass rule says
+  the lowest sounding part keeps O's pitch class on every note.
+- **Music's check.** `ledger/harmcheck.py` v2 compares the pitch-class sets of O and the step at each onset. A non-lead
+  lane is flagged SHIFT at 40% or more new pitch classes, and the step is then not credited. A credited step needs each
+  lane under 30%. In the bass, only ±1 or ±2 in-key snaps are allowed.
+- **Formal check.** The same rule is implemented as `accept.py --harmony-rule pcset30`
+  (`f19/acceptb11/review_evidence.harmony_drift`). Its blocking codes are `harmony_pcset` (30% or more new pitch classes
+  in a lane), `bass_snap` and `bass_line_changed` (a31 lowpc.py lowest-part rule). This is the check used below.
+- **What it catches.** It flags all six transposition revocations (095-s003, 189-s005/s008, 124-s002, 119-s001,
+  129-s009) and the two bass-rule revocations (137-s024 and 037-s002, which crossings.tsv also marks REVOKED-HARMONY).
+  So eight revocations are harmony-related, not six.
+- **Provenance caveat.** review_evidence.py itself says its bass_line part was aligned to lowpc.py after an independent
+  first pass disagreed. It is not an independent check.
+
+## 2. Method
+
+- **Witness.** A feasible role witness is either O itself or a ledger step that meets all of these:
+  - valid, not in revoked.tsv, and not the baseline;
+  - has `chart_term_values`;
+  - passes RG7 (`stepreg.register_check`: every non-drum lane inside O's [min-7, max+7] and its median within 7);
+  - passes pcset30.
+
+  No harmony check raised an error, so no step is marked harmony-unknown.
+- **Steps checked.** 470 candidate steps: 302 fail RG7, 10 pass RG7 but fail harmony (listed in the tsv column
+  `rg7_pass_harmony_fail_steps`; none is above 90), and 158 are feasible.
+- **Best-witness ceiling.** This is the relax140-rg7 ceiling with role replaced by the best witness role:
+  `ceiling_rg7 + (role_witness - rg7_role_cap) * 100/13`. Role has weight 1 and enters linearly. All other terms are
+  as in relax140-rg7. O's role is the ledger-measured value where a step exists; otherwise it is relax140-rg7's
+  emulated `role_O`.
+- **Best observed.** This is the highest product CHART on a feasible witness step, or O's CHART taken from the ledger
+  (step CHART minus d_chart_O).
+
+## 3. What each number is
+
+| Number | What it is | Bound? |
+|---|---|---|
+| `ceiling_rg7_model` | Heuristic estimate | **No.** It is not an upper bound (see below). |
+| `ceiling_best_witness_role` | The same heuristic with a measured feasible role | **No.** The other terms are still assumed. |
+| `best_observed_chart` | A measured CHART on a step that passes RG7 and harmony | A **lower bound** on what is achievable under these two guards. Not every frozen check is applied (see below). |
+| `bound_trivial` | Each term at its definitional maximum | A **true upper bound**, 99.9394 for every title. |
+| `bound_velocity_floor` | The same, with the span capped by the velocity rule | A **true upper bound only without below-floor velocities**. Range 98.49 to 99.76. |
+
+**Why the model ceiling is not an upper bound:**
+
+- The search is heuristic. Its RG7 role cap re-pitches only the lead lane, inside ±7.
+- 40 titles have a feasible witness (RG7 and harmony clean) whose measured role is above the model's RG7 role cap. For
+  example 076-s008, 133-s018 and 137-s025. These steps re-voice non-lead lanes. The full list is in the summary file.
+- The other terms are set to assumed joint maxima, and nothing here proves them:
+  - R = 1.8 and stepmotif = 3 - 2/(N-1) come from reading the code; I did not check them.
+  - scale and span come from a Python emulation.
+- No evidence shows that these maxima can be reached together. The earlier table (ceiling-vs-measured) found 0 titles
+  with every term reproduced on one step.
+- In the other direction, 148 titles have a best witness role below the model cap. There the model is optimistic.
+
+**True upper bounds.** The trivial bound takes R ≤ 3, microtiming ≤ 1, chromaticism ≤ 1, step + 2 motif ≤ 3, role ≤ 1
+and scale ≤ 1, each by the definition of the term. The span is at most 126/127 because velocities lie in 1..127. The
+weights sum to 13, so the bound is (12 + 126/127)/13 × 100 = 99.9394.
+
+**The velocity-floor bound** replaces the span cap with (127 - P5_floor)/127. P5_floor is relax140's 5% rank of the
+per-lane O minimum velocities, and P5 is a monotone rank statistic. The bound holds only if no velocity goes below its
+lane's O minimum, that is, with no receipts. Title 129 breaks it: 129-s006, s007 and s008 lowered velocities
+(129-s001 note: "79 softest ... to vel 5"). The bound also uses the Python span emulation, not the product's
+`velocity_range`.
+
+No tighter true bound can be stated from what is checked here. Any tighter bound needs a proof that the per-term maxima
+under the guards hold jointly, and none exists.
+
+## 4. Counts (denominator 200)
+
+| | Count | Titles |
+|---|---:|---|
+| RG7 model ceiling > 90 | 6 | 055 057 103 108 119 169 |
+| Best-witness-role ceiling > 90 | 11 | 019 057 075 076 103 129 133 137 148 169 185 |
+| Best observed CHART > 90 on a feasible witness | 8 | 057-s005 90.1769, 075-s003 90.0021, 076-s008 90.0132, 103-s006 90.0497, 133-s018 90.2320, 137-s025 90.1297, 148-s006 90.0279, 169-s004 90.0181 |
+| No feasible measured step (O is the only witness) | 124 | 117 of them have no measured step at all |
+| No feasible witness at all | 0 | O always qualifies |
+| Best observed not measurable (no ledger step, so no O CHART) | 108 | |
+
+**Notes on the counts:**
+
+- **055, 108 and 119.** These leave the >90 set. Their best feasible role is below the model cap. For 119 the only
+  measured crossing (119-s001) is revoked for harmony.
+- **The 8 observed crossings** are exactly the 8 STRICT-PASS rows in f19/crossings.tsv. All 8 also pass the legato
+  check.
+- **Other frozen checks** (silent keys, length, low end) were not re-run here. The STRICT-PASS verdicts cover them for
+  these 8.
+- **No title reverses.** For every measured title, best observed ≤ best-witness ceiling. This is consistent with the
+  heuristic, but it does not prove it.
+
+**Open:**
+- 109 titles with no step carrying `chart_term_values` use the Python-emulated O role, not a product measurement.
+- R and stepmotif maxima are unverified.
+- The harmony check's bass_line part is not independent of lowpc.py.
