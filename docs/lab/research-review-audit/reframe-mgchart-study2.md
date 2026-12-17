@@ -1031,3 +1031,17 @@ what-works table: the title is the unit; per arm, the share of titles whose best
 with candidates per arm per title reported because best-of-many inflates arms that try more; per-term gains and the costs
 in E1 entropy, hook survival and note count reported beside them. This is exploratory and owner-directed, not a
 pre-registered test.
+
+**Codex round 5 asks answered (C:/GIT/MidiGenesis-tmp/research-r/r5codex/answers.md).** (a) Every chart on disk is
+CHART 1; CHART 2 and CHART 3 strata are "no data". No LLM-repaired stratum exists (the factory never returns checker
+errors to the model). LLM first replies: funk 150 of 402 control lines dropped, industrial 1,616 of 2,974; scripted
+ledger steps (786, tool/codex/unrecorded writers) dropped 0 of 2,184. Delivery errors (4 funk, 12 industrial of 386)
+give no model repair rate. "Placed" is a bar-pointer simulation, not matched to emitted MIDI. (b) The 124 no-witness
+titles are 117 with no measured step (108 no ledger row; 9 all excluded) and 7 whose measured steps fail RG7 (016, 054,
+116, 168), the bass rule (055, 157) or both (089); the RG7 check counts the "Percussion pickup" lane as pitched in 4 of
+the 7, which engineering should check.
+**v1-v2 draft selection frozen (before any v2 value is seen): variant C.** The latest valid, unrevoked, non-baseline
+step with term values passing the silent check, RG7, harmony and legato, with hookguard treated as report-only
+(decision 136, label per 163); otherwise O. That selects a step for 141 titles (131 of them hook FAIL, labelled) and O
+for 59. E1 is reported, not applied, since decision 160 governs new crossings, not draft selection. Selection table
+b-draft-selection.tsv sha256 prefix 8d8a7ae5beb6e570, ledger snapshot steps.tsv f1ecb3c2.
