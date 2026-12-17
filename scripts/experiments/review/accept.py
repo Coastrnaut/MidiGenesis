@@ -207,10 +207,9 @@ def count_changed(final_notes, ref_notes):
 
 def category(final_raw, parent_raw):
     """Decision 181 through the single definition (review_evidence.category_181_record): notes added and removed
-    against the parent, counted gross by event pairing, so one addition and one removal never cancel."""
-    a, b = ev.note_events(parent_raw), ev.note_events(final_raw)
-    _, removed, added = ev.pair_events(a, b)
-    return ev.category_181_record(len(added), len(removed))
+    against the parent, counted gross by event pairing, so one addition and one removal never cancel; ties that
+    pair_events leaves unpaired are "171-ambiguous" (R8-9, the same rule the review runner uses)."""
+    return ev.category_181_events(ev.note_events(parent_raw), ev.note_events(final_raw))
 
 
 def source_bytes(final, parent, spans):
