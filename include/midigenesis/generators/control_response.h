@@ -34,7 +34,8 @@ struct ControlResponseReport {
 
 // Runs `id` on `input` at the parameter's default and at each value (empty: min, default, max), same seed, other
 // parameters at their defaults. `declared` lists the dimensions the control states it changes (empty: invariant).
-// Errors: control.unknown_engine, control.unknown_param, control.default_failed.
+// Errors: control.unknown_engine, control.default_failed, and the shared op-parameter refusals of checkStrategyParam
+// (params.unknown, params.range, params.integer) for the control name and every requested value.
 Result<ControlResponseReport> controlResponse(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input,
                                               const std::string& param, std::vector<double> values = {},
                                               const std::set<std::string>& declared = {}, std::uint64_t seed = 1);

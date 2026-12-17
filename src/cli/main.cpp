@@ -1303,7 +1303,8 @@ int cmdCatalog(const Args& a) {
                 values.push_back(*v);
             }
         }
-        std::set<std::string> declared;
+        // No --declares: the contract's declared control effects (empty when it declares none).
+        std::set<std::string> declared = a.has("declares") ? std::set<std::string>{} : gen::declaredControlEffects(s.id, a.get("control"));
         if (a.has("declares")) {
             std::stringstream ss(a.get("declares"));
             std::string item;
