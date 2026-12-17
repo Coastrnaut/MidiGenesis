@@ -349,3 +349,20 @@ target_link_libraries(title_memory_check PRIVATE mg_mcp)
 mg_apply_flags(title_memory_check)
 add_test(NAME workspace.title_memory COMMAND mg_core_tests title_memory_check "${CMAKE_CURRENT_BINARY_DIR}/title_memory_work")
 set_tests_properties(workspace.title_memory PROPERTIES PASS_REGULAR_EXPRESSION "title_memory_check: OK" TIMEOUT 120)
+
+# MG-3629 (F20) and MG-3630 (F21): the experiment lifecycle controller on synthetic fixtures (plan validation, 124 linked
+# drill serial = parallel = interrupted and resumed, roles-124, cancel, stale plan and parent, unknown predicates, required
+# controls, limits, proposal and credit, title lease; 9A through MG-3609 title memory; admission, QUIET, disk pressure,
+# the exclusive audio lease, 30/90/300 s budgets and the 001 interruption after 53 of 54). Qt-free, offline.
+mg_test_program(mg_core_tests experiment_controller_check workspace/experiment/experiment_controller_check.cpp)
+target_link_libraries(experiment_controller_check PRIVATE mg_core)
+mg_apply_flags(experiment_controller_check)
+foreach(_mg_section controller rotation_9a limits)
+    string(REPLACE "_9a" "" _mg_arg "${_mg_section}")
+    if(_mg_arg STREQUAL "rotation")
+        set(_mg_arg rotation)
+    endif()
+    add_test(NAME core.experiment_${_mg_section}
+        COMMAND mg_core_tests experiment_controller_check ${_mg_arg} "${CMAKE_CURRENT_BINARY_DIR}/experiment_controller_work")
+    set_tests_properties(core.experiment_${_mg_section} PROPERTIES PASS_REGULAR_EXPRESSION "experiment_controller_check: OK" TIMEOUT 300)
+endforeach()
