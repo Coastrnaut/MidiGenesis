@@ -179,7 +179,8 @@ print the exact bytes of cell 1.
   resent automatically.
 - **FR-007**: `midigenesis factory rerun --run DIR --cell N` makes attempt K+1 of cell N with the same request (its hash
   must match) beside attempt K, which is kept. It passes the same guards.
-- **FR-008**: Before each cell starts: a `STOP` file in the run folder stops the run; a `PAUSE` file pauses it.
+- **FR-008**: Before each cell starts: a `STOP` file in the run folder stops the run (`factory.stop_file`); a `PAUSE`
+  file pauses it (`factory.pause_file`).
   `factory pause|resume|stop --run DIR` create or remove these files. Pause and stop are durable run states in
   `status.json`.
 - **FR-009**: Before every CLI send the runner re-reads `DIR/usage.json` (written by `factory usage --run DIR
