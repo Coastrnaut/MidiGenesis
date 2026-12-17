@@ -6,8 +6,8 @@
 
 ## Phase 1: Foundational
 
-- [ ] T001 Batch request parser: `parseBatchRequest(sentence, knownKinds)` -> BatchRequest {count 1..1000, kind, note, sentence} | not a batch | `factory.ask.count`; counts as digits or one..twenty, the first count before the kind word; `pilotSize(n)` = min(4, n); `runFolderName(time, kind, n)` in include/midigenesis/ai/factory_ask.h and src/ai/factory_ask.cpp
-- [ ] T002 [P] Core check `factory_ask_check` for every row of contracts/ask-for-n-contract.md's sentence table, registered as `core.factory_ask` in tests/ai/factory_ask_check.cpp and tests/core/CMakeLists.txt
+- [x] T001 Batch request parser: `parseBatchRequest(sentence, knownKinds)` -> BatchRequest {count 1..1000, kind, note, sentence} | not a batch | `factory.ask.count`; counts as digits or one..twenty, the first count before the kind word; `pilotSize(n)` = min(4, n); `runFolderName(time, kind, n)` in include/midigenesis/ai/factory_ask.h and src/ai/factory_ask.cpp
+- [x] T002 [P] Core check `factory_ask_check` for every row of contracts/ask-for-n-contract.md's sentence table, registered as `core.factory_ask` in tests/ai/factory_ask_check.cpp and tests/core/CMakeLists.txt
 
 ## Phase 2: User Story 1 - Plan for one approval (P1)
 
