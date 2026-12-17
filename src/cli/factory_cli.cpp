@@ -10,6 +10,7 @@
 
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_notes.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
 #include "option_table.h"
@@ -35,7 +36,8 @@ int factoryUsage() {
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
                  "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]\n"
                  "  midigenesis factory record check DIR [--study]\n"
-                 "  midigenesis factory record show DIR\n";
+                 "  midigenesis factory record show DIR\n"
+                 "  midigenesis factory notes write|check|show DIR\n";
     return 2;
 }
 
@@ -332,6 +334,33 @@ int cmdRecord(const std::vector<std::string>& args) {
     return c.problems.empty() ? 0 : 5;
 }
 
+// MG-3663: notes.txt from the record (write), its staleness check (check) and a preview (show).
+int cmdNotes(const std::vector<std::string>& args) {
+    if (args.size() != 5) return factoryUsage();
+    const std::string action = args[3], dir = args[4];
+    if (dir.rfind("--", 0) == 0) return factoryUsage();
+    auto exitOf = [](const std::string& code) { return code.rfind("io.", 0) == 0 ? 3 : 5; };
+    if (action == "write") {
+        auto r = factory::writeNotes(dir);
+        if (!r) return factoryFail(exitOf(r.error().code), r.error().code, r.error().message);
+        std::cout << "notes: " << r.value() << "\n";
+        return 0;
+    }
+    if (action == "check") {
+        auto s = factory::checkNotes(dir);
+        if (!s) return factoryFail(exitOf(s.error().code), s.error().code, s.error().message);
+        std::cout << "notes: current\n";
+        return 0;
+    }
+    if (action == "show") {
+        auto r = factory::renderNotes(dir);
+        if (!r) return factoryFail(exitOf(r.error().code), r.error().code, r.error().message);
+        std::cout << r.value();
+        return 0;
+    }
+    return factoryUsage();
+}
+
 }  // namespace
 
 int runFactoryCommand(int argc, char** argv) {
@@ -339,6 +368,7 @@ int runFactoryCommand(int argc, char** argv) {
     const std::string sub = argv[2];
     std::vector<std::string> args(argv, argv + argc);
     if (sub == "record") return cmdRecord(args);
+    if (sub == "notes") return cmdNotes(args);
     cli::OptionTable t;
     if (sub == "brief")
         t.valued = {"profile", "seed", "title", "tempo", "metre", "swing", "scale", "family", "front", "grid", "hook", "form",

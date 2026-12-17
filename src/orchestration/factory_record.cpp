@@ -467,7 +467,8 @@ RecordCheck checkRecord(const std::string& dir, bool study) {
     for (fs::recursive_directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec)) {
         if (!it->is_regular_file(ec)) continue;
         const std::string rel = fs::relative(it->path(), d, ec).generic_string();
-        if (rel == kRecordFile || rel == kEventsFile) continue;
+        // MG-3663: notes.txt is derived from the record and checked by factory notes check, not logged.
+        if (rel == kRecordFile || rel == kEventsFile || rel == "notes.txt") continue;
         if (!l.after.count(rel)) unnamed.push_back(rel);
     }
     std::stable_sort(unnamed.begin(), unnamed.end());

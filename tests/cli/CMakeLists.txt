@@ -240,6 +240,12 @@ add_test(NAME cli.factory_record
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_record"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_record.cmake")
 set_tests_properties(cli.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_record: OK" TIMEOUT 300)
+# MG-3663: per-song listening notes (specs/3663-*).
+add_test(NAME cli.factory_notes
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_notes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_notes.cmake")
+set_tests_properties(cli.factory_notes PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_notes: OK" TIMEOUT 300)
 # MG-3667: twists as sheet variants through factory prompt (specs/3667-*).
 add_test(NAME cli.factory_twists
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"

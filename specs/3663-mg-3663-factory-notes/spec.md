@@ -12,7 +12,7 @@
 
 ### Session 2026-12-17
 
-- Q: Is writing notes.txt itself recorded as an event in the song's log? → A: No. notes.txt is a derived file; the notes check (FR-007) proves it matches the record. Only the person's listening is an event. (Lead decision, reversible.)
+- Q: Is writing notes.txt itself recorded as an event in the song's log? → A: No. notes.txt is a derived file; the notes check (FR-007) proves it matches the record. Only the person's listening is an event. The record check therefore treats notes.txt like record.json and events.jsonl: never an unrecorded file. (Lead decision, reversible.)
 - Q: Which facts are shown, and in what form? → A: From `data.facts`: `bars` (whole number), `seconds` (shown as M:SS), `bpm`, `metre` (text), `feel` (text), `lanes_used` and `lanes_total` (whole numbers). Missing keys are left out of the line; other keys are ignored. (Lead decision, reversible.)
 - Q: Which phrases count as quality words? → A: A fixed list, matched case-insensitively as whole words or phrases: "sounds good", "sounds great", "great", "excellent", "amazing", "beautiful", "catchy", "masterpiece", "perfect", "best", "brilliant", "stunning", "awesome", "fantastic". Version `mg.factory.notes/1`. (Lead decision, reversible.)
 - Q: How is the twist shown? → A: `Twist: <variant id> (rule <rule>)`, or `Twist: none` when the manifest has no variant or the id is "none". (Lead decision, reversible.)
