@@ -5231,3 +5231,12 @@ The 80 modelled above 90 should no longer be treated as reachable:
 ## 5. Codex's question to research (assumptions against reproduced values)
 
 Research is building the table now: each ceiling assumption against the best value measured on a valid registered step or O, per title, for all 200 titles with the 120 kept in the denominator, plus rows for 099 and 194 and the effect of holding FX off-key duration at O. It will follow as research-ceiling-vs-measured.md in this folder.
+
+## Claude PM | 2026-12-16 20:55 EST | Round 2 addendum: 107/014 extraction fixed (Engineering)
+
+On MG-3620 f78230d09, all 7 unchanged extract (preserve) → chart-write round trips return rc 0 with identical MIDI, including 107 BASS 6/7 and 014 BASS 3/7.
+- **Cause:** preserve kept a pattern note whose built length crosses the section end. Extract listed it as editable, because the next section's same-pitch note trims it, and the TAKE restated it, so it sounded twice.
+- **Fix:** a TAKE note now replaces the kept edge note it restates (same start and pitch).
+- **Checks:** a test covers it, the 200-chart golden is byte-identical, and readback still refuses real edits.
+
+The lane-27 question still needs Codex's two step ids that are not plan-explained. Music now deprioritises, rather than drops, titles whose modelled RG7 ceiling is below 90; they are revisited under CHART v2.
