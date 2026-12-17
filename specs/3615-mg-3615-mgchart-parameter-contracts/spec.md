@@ -107,8 +107,8 @@ the chart morph surface discards that working copy with the refusal, so no revis
 ### Functional Requirements
 
 - **FR-001**: One audited unit table gives the unit of every parameter name, plus per-strategy overrides where one
-  strategy uses a name with another unit. The unit is looked up by strategy and parameter, never inferred from the
-  label alone.
+  strategy uses a name with another unit. The unit is looked up by strategy and parameter: the override wins when one
+  exists, otherwise the per-name unit applies; it is never inferred from the label alone.
 - **FR-002**: A parameter with no entry in the table reads "unspecified", and the catalogue metadata check
   (catalog.f10_metadata) fails on it.
 - **FR-003**: The parameter contract check runs every enabled strategy and, for every parameter, the cases minimum,
@@ -130,7 +130,13 @@ the chart morph surface discards that working copy with the refusal, so no revis
   output", "no observable effect on the fixture" or "refused"). catalog.f08_params fails when the file is stale; it is
   regenerated only by the check's explicit write mode.
 - **FR-008**: The check prints the counts of cases, disagreements, documented divergences, policy cases, semantic
-  refusals and working copies touched before a refusal, and passes only with 0 disagreements.
+  refusals and working copies touched before a refusal, and passes only with 0 disagreements. The two illegal pairs
+  are schema-valid requests: the native apply may accept them or refuse them as a semantic refusal (both recorded);
+  only a schema-refused request that the native apply accepts is a disagreement.
+- **FR-010**: Every refused case (strategy run, parameter check, editor or policy apply) returns no output notes, and
+  the check reports how many refused policy requests touched their working copy before refusing.
+- **FR-011**: The contract check is deterministic: on the same source it writes byte-identical contract and effect
+  files in every run.
 - **FR-009**: Official generator output, fixture hashes and all existing catalogue tests stay unchanged; the check only
   reads the registry and runs strategies on synthetic fixtures (no chart, private song or MIDI file).
 
@@ -152,6 +158,9 @@ the chart morph surface discards that working copy with the refusal, so no revis
   effect observation at minimum and maximum, and the file is fresh.
 - **SC-004**: Fraction divergences are counted and labelled MG-621; none is counted as agreement.
 - **SC-005**: tests/catalog/fixtures.json and the existing catalogue tests are unchanged.
+- **SC-006**: 0 refused cases return output notes; the count of working copies touched before a refusal is printed,
+  and the chart morph surface writes no revision for any refused request.
+- **SC-007**: catalog.f08_params completes within its 10-minute limit on the Windows machine of record.
 
 ## Assumptions
 
@@ -160,5 +169,7 @@ the chart morph surface discards that working copy with the refusal, so no revis
   string, a fraction or a non-array value.
 - The chart morph surface discards the scratch copy on refusal (chart_writer morphChart); this check counts the touched
   scratch copies instead of writing charts.
-- Effect is measured on the single catalogue fixture (seed 2026, default context); "no observable effect" on that
+- Effect is measured on the single catalogue fixture input of each strategy (the catalogue fixture: D minor,
+  128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 2026, the strategy's own role and register, other parameters
+  at their defaults); "no observable effect" on that
   fixture is reported, not treated as a failure, because some parameters only act in other contexts.

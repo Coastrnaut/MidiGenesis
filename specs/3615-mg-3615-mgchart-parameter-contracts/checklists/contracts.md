@@ -10,36 +10,36 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all interfaces whose verdicts are compared enumerated? [Completeness, Spec §FR-004, §FR-006]
-- [ ] CHK002 Are all probe cases for strategy parameters enumerated, including missing and unknown names? [Completeness, Spec §FR-003]
-- [ ] CHK003 Are rows for disabled strategies defined in the effect file? [Completeness, Spec §FR-007a]
-- [ ] CHK004 Is the process for regenerating the committed effect file after a deliberate change specified? [Completeness, Spec §FR-007a]
-- [ ] CHK005 Are the predecessor features and their contribution documented? [Dependency, Spec Input]
+- [x] CHK001 Are all interfaces whose verdicts are compared enumerated? [Completeness, Spec §FR-004, §FR-006]
+- [x] CHK002 Are all probe cases for strategy parameters enumerated, including missing and unknown names? [Completeness, Spec §FR-003]
+- [x] CHK003 Are rows for disabled strategies defined in the effect file? [Completeness, Spec §FR-007a]
+- [x] CHK004 Is the process for regenerating the committed effect file after a deliberate change specified? [Completeness, Spec §FR-007a]
+- [x] CHK005 Are the predecessor features and their contribution documented? [Dependency, Spec Input]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "agreement" defined separately for inside-bound, outside-bound, fraction and unknown-name cases? [Clarity, Spec §FR-004, §FR-005]
-- [ ] CHK007 Is a parameter's "effect" defined with a closed set of verdicts? [Clarity, Spec §Clarifications, §FR-007a]
-- [ ] CHK008 Is the fixture input used for the effect observation specified exactly enough to reproduce? [Clarity, Spec §Assumptions]
-- [ ] CHK009 Is "wrong type" defined for both numeric parameters and policy keys? [Clarity, Spec §Clarifications]
-- [ ] CHK010 Is the precedence between a per-strategy unit override and the per-name unit stated? [Clarity, Spec §FR-001]
+- [x] CHK006 Is "agreement" defined separately for inside-bound, outside-bound, fraction and unknown-name cases? [Clarity, Spec §FR-004, §FR-005]
+- [x] CHK007 Is a parameter's "effect" defined with a closed set of verdicts? [Clarity, Spec §Clarifications, §FR-007a]
+- [x] CHK008 Is the fixture input used for the effect observation specified exactly enough to reproduce? [Clarity, Spec §Assumptions]
+- [x] CHK009 Is "wrong type" defined for both numeric parameters and policy keys? [Clarity, Spec §Clarifications]
+- [x] CHK010 Is the precedence between a per-strategy unit override and the per-name unit stated? [Clarity, Spec §FR-001]
 
 ## Requirement Consistency
 
-- [ ] CHK011 Is the MG-621 fraction divergence described the same way in FR-005, Edge Cases and SC-004? [Consistency]
-- [ ] CHK012 Do the counts in the success criteria (292 strategies, 177 parameters) match the Independent Test text? [Consistency, Spec §SC-002, §US1]
+- [x] CHK011 Is the MG-621 fraction divergence described the same way in FR-005, Edge Cases and SC-004? [Consistency]
+- [x] CHK012 Do the counts in the success criteria (292 strategies, 177 parameters) match the Independent Test text? [Consistency, Spec §SC-002, §US1]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Is "a refused request leaves no partial revision" expressed as a measurable outcome? [Measurability, Spec §US3]
-- [ ] CHK014 Is the effect file's determinism (same source, same bytes) stated as a requirement? [Gap, Determinism]
-- [ ] CHK015 Is a time bound stated for the contract check? [Gap, Non-Functional]
+- [x] CHK013 Is "a refused request leaves no partial revision" expressed as a measurable outcome? [Measurability, Spec §US3]
+- [x] CHK014 Is the effect file's determinism (same source, same bytes) stated as a requirement? [Gap, Determinism]
+- [x] CHK015 Is a time bound stated for the contract check? [Gap, Non-Functional]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 Are illegal-pair outcomes given a defined pass/fail rule? [Coverage, Spec §FR-006, §US2-6]
-- [ ] CHK017 Are integer-limit overflow and sub-unit-width parameters addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Are scope exclusions (no chart, private song or MIDI files; no output change) stated? [Scope, Spec §FR-009]
+- [x] CHK016 Are illegal-pair outcomes given a defined pass/fail rule? [Coverage, Spec §FR-006, §US2-6]
+- [x] CHK017 Are integer-limit overflow and sub-unit-width parameters addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK018 Are scope exclusions (no chart, private song or MIDI files; no output change) stated? [Scope, Spec §FR-009]
 
 ## Notes
 
