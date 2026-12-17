@@ -2,6 +2,7 @@
 // Stable note event identities on exported MIDI bytes and their pairing (F15/F16 follow-up for MG-3622/MG-3623;
 // Codex review point 2, requested by Music through the PM). Qt-free.
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -17,6 +18,9 @@ struct NoteEvent {
     int pitch = 0, velocity = 0, channel = 0;
     int occurrence = 0;       // index among the track's notes with the same name, onset and pitch, in file order
     std::string id;           // first 16 hex of sha256(name \x1f onset \x1f pitch \x1f occurrence)
+    // MG-3678: the track's controller 7 and 11 values on the note's channel in effect at its attack (unset when never
+    // set before it), as the review scripts' mirror reads them. Not part of the `events` output.
+    std::optional<int> cc7, cc11;
 };
 
 // Every note of the file, per track in file order. Deterministic: the same bytes give the same records.
