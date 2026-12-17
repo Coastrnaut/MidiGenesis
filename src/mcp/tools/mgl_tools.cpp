@@ -14,6 +14,8 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/chart_identity.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/analysis/chart_analysis.h"
@@ -409,6 +411,97 @@ ToolOutcome runChartCheck(const Json& args, ToolContext&) {
     return o;
 }
 
+// MG-3607: chart.identity_check returns chart::checkIdentity of two chart texts, the same object as
+// `midigenesis chart check --identity` for the same chart files. MIDI inputs are CLI only: MCP tools read no files.
+Json chartIdentityInputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,"required":["parent","candidate","dialect","anchors"],"properties":{
+        "parent":{"type":"string","minLength":1,"maxLength":262144,"description":"the parent MG Chart text"},
+        "candidate":{"type":"string","minLength":1,"maxLength":262144,"description":"the edited MG Chart text"},
+        "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"the chart dialect"},
+        "anchors":{"type":"object","additionalProperties":false,"required":["schema","phrases"],
+            "description":"the anchors object, as in an anchors file (schema mg.chart.identity-anchors/1)","properties":{
+            "schema":{"type":"string","enum":["mg.chart.identity-anchors/1"],"maxLength":64},
+            "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10},
+            "lead":{"type":"string","minLength":1,"maxLength":128,"description":"the lead lane (lane code or exact track name)"},
+            "riffs":{"type":"array","maxItems":256,"description":"backing riffs and their repeats; required with backing_repitch","items":{"type":"object","additionalProperties":false,"required":["id","lane","occurrences"],"properties":{
+                "id":{"type":"string","minLength":1,"maxLength":128},
+                "lane":{"type":"string","minLength":1,"maxLength":128},
+                "occurrences":{"type":"array","minItems":1,"maxItems":512,"items":{"type":"object","additionalProperties":false,"required":["start","end"],"properties":{
+                    "start":{"type":"integer","minimum":0,"maximum":2147483647},
+                    "end":{"type":"integer","minimum":1,"maximum":2147483647}}}}}}},
+            "onset_nudge":{"type":"boolean","description":"onsets outside hook and answer phrases may move up to 15.0 ms within their beat slot"},
+            "backing_repitch":{"type":"boolean","description":"backing notes may move a half step when the new pitch is in the scale and a chord tone"},
+            "harmony":{"type":"object","additionalProperties":false,"required":["scale","chords"],"properties":{
+                "scale":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":0,"maximum":11},"description":"pitch classes, C = 0"},
+                "chords":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,"required":["start","end","tones"],"properties":{
+                    "name":{"type":"string","maxLength":64},
+                    "start":{"type":"integer","minimum":0,"maximum":2147483647},
+                    "end":{"type":"integer","minimum":1,"maximum":2147483647},
+                    "tones":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"integer","minimum":0,"maximum":11}}}}}}},
+            "required":{"type":"array","maxItems":16,"description":"checks that decide the verdict (default all seven); an unknown name is judged unknown",
+                "items":{"type":"string","minLength":1,"maxLength":64}},
+            "phrases":{"type":"array","maxItems":256,"items":{"type":"object","additionalProperties":false,"required":["id","lane","start","end"],"properties":{
+                "id":{"type":"string","minLength":1,"maxLength":128},
+                "lane":{"type":"string","minLength":1,"maxLength":128,"description":"lane code or exact track name"},
+                "start":{"type":"integer","minimum":0,"maximum":2147483647},
+                "end":{"type":"integer","minimum":1,"maximum":2147483647,"description":"exclusive end tick"},
+                "fields":{"type":"array","maxItems":2,"items":{"type":"string","enum":["pitch","velocity"],"maxLength":8}},
+                "link":{"type":"string","minLength":1,"maxLength":128,"description":"a group of returns judged together"},
+                "role":{"type":"string","enum":["hook","answer","quote","doubling"],"maxLength":8,"description":"keeps its exact interval sequence and doublings"},
+                "doubles":{"type":"string","minLength":1,"maxLength":128,"description":"role doubling: the lane this layer doubles"},
+                "anchors":{"type":"array","maxItems":64,"items":{"type":"object","additionalProperties":false,"required":["kind","tick"],"properties":{
+                    "kind":{"type":"string","minLength":1,"maxLength":32,"description":"motif_head, entry, exit, unison, kick_bass or handoff; another kind is judged unknown"},
+                    "lane":{"type":"string","minLength":1,"maxLength":128},
+                    "tick":{"type":"integer","minimum":0,"maximum":2147483647},
+                    "pitch":{"type":"integer","minimum":0,"maximum":127},
+                    "with_lane":{"type":"string","minLength":1,"maxLength":128},
+                    "with_tick":{"type":"integer","minimum":0,"maximum":2147483647},
+                    "with_pitch":{"type":"integer","minimum":0,"maximum":127}}}}}}}}}}})js").value();
+}
+
+Json chartIdentityOutputSchema() {
+    return Json::parse(R"js({"type":"object","additionalProperties":false,
+        "required":["schema","rules","timing","status","first_failure","checks","lanes","phrases","links","riffs","report_only","denominators","unknown","parent","candidate","anchors_sha256","text"],"properties":{
+        "schema":{"type":"string","enum":["mg.chart.identity/1"]},
+        "rules":{"type":"string","description":"identity rules version"},
+        "timing":{"type":"string","description":"expansion timing rules version"},
+        "status":{"type":"string","enum":["pass","fail","unknown"],"description":"unknown blocks the candidate like fail"},
+        "first_failure":{"type":"object","description":"empty when nothing blocks; else check, lane, phrase, absolute tick, kind, before and after"},
+        "checks":{"type":"array","items":{"type":"object"}},
+        "lanes":{"type":"array","items":{"type":"object"}},
+        "phrases":{"type":"array","items":{"type":"object"}},
+        "links":{"type":"array","items":{"type":"object"}},
+        "riffs":{"type":"array","items":{"type":"object"},"description":"backing riff checks (decision 127)"},
+        "report_only":{"type":"object","description":"owner decision 128: hook, riff, timing and other non-blocking findings"},
+        "denominators":{"type":"object","description":"the scored metric set on both sides"},
+        "unknown":{"type":"array","items":{"type":"string"}},
+        "parent":{"type":"object"},"candidate":{"type":"object"},
+        "anchors_sha256":{"type":"string"},
+        "text":{"type":"string","description":"the text summary the CLI prints"}}})js").value();
+}
+
+ToolOutcome runChartIdentity(const Json& args, ToolContext&) {
+    const auto dialect = chart::dialectFromName(args["dialect"].asString());
+    if (!dialect) return errorOutcome("chart.identity.dialect: the dialect is industrial or funk", "/dialect");
+    auto anchors = chart::identityAnchorsFromJson(args["anchors"]);
+    if (!anchors.ok()) return errorOutcome(anchors.error().code + ": " + anchors.error().message, "/anchors");
+    if (anchors.value().dialect && *anchors.value().dialect != *dialect)
+        return errorOutcome("chart.identity.dialect: the anchors' dialect differs from dialect", "/anchors/dialect");
+    chart::IdentityInput in[2];
+    const char* keys[2] = {"parent", "candidate"};
+    for (int i = 0; i < 2; ++i) {
+        const std::string text = args[keys[i]].asString();
+        auto smf = chart::identityMidiOfChart(text, *dialect);
+        if (!smf.ok()) return errorOutcome(smf.error().code + ": " + smf.error().message, std::string("/") + keys[i]);
+        in[i].kind = "chart";
+        in[i].sourceSha256 = sha256Hex(text);
+        in[i].smf = std::move(smf).take();
+    }
+    ToolOutcome o;
+    o.structured = chart::checkIdentity(in[0], in[1], anchors.value(), dialect);
+    return o;
+}
+
 Json chartCheckInputSchema() {
     Json s = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["source","dialect"],"properties":{
         "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
@@ -681,6 +774,23 @@ void registerMglTools(ToolRegistry& r) {
     ch.sideEffect = SideEffect::ReadOnly;
     ch.handler = runChartCheck;
     addBuiltin(r, std::move(ch));
+
+    ToolSpec ident;  // MG-3607 (owner decision 108, rule 8C)
+    ident.name = "chart.identity_check";
+    ident.title = "Prove a chart edit keeps its parent's identity";
+    ident.description = "Compares an edited MG Chart text with its parent through their exported MIDI and an anchors object "
+                        "(mg.chart.identity-anchors/1): per lane and per phrase attack counts and one-to-one identity, onsets "
+                        "and releases unchanged, the named anchors (motif heads, entries, exits, unisons, kick-bass, handoff) "
+                        "kept, only authorised fields changed inside declared phrases and nothing outside them. Returns pass, "
+                        "fail (naming the first changed protected event by lane, absolute tick, before and after) or unknown, "
+                        "which blocks like fail. The same object as `midigenesis chart check --identity`; reads no files and "
+                        "changes nothing.";
+    ident.inputSchema = chartIdentityInputSchema();
+    ident.outputSchema = chartIdentityOutputSchema();
+    ident.capabilities = {"mgl.read"};
+    ident.sideEffect = SideEffect::ReadOnly;
+    ident.handler = runChartIdentity;
+    addBuiltin(r, std::move(ident));
 
     ToolSpec fp;  // MG-3594 (design v2 F5)
     fp.name = "chart.format_preview";

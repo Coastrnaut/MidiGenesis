@@ -408,3 +408,20 @@ add_test(NAME mcp.chart_from_score COMMAND mg_core_tests chart_refresh_check mcp
 set_tests_properties(mcp.chart_from_score PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check mcp: OK" TIMEOUT 300)
 add_test(NAME cli.studio.chart_from_score COMMAND mg_core_tests chart_refresh_check cli "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(cli.studio.chart_from_score PROPERTIES PASS_REGULAR_EXPRESSION "chart_refresh_check cli: OK" TIMEOUT 300)
+
+# MG-3607 (owner decision 108, rule 8C): the chart identity check. core: synthetic MIDI written in the test, acceptance
+# (a)-(e), overlaps, controls, conductor, unknown and determinism; mcp: chart.identity_check equals the core object on the
+# committed chart fixtures. Reads only; no provider, no network.
+mg_test_program(mg_core_tests chart_identity_check mgl/chart_identity_check.cpp)
+target_link_libraries(chart_identity_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(chart_identity_check)
+add_test(NAME core.chart_identity COMMAND mg_core_tests chart_identity_check core)
+set_tests_properties(core.chart_identity PROPERTIES PASS_REGULAR_EXPRESSION "chart_identity_check core: OK" TIMEOUT 300)
+add_test(NAME mcp.chart_identity COMMAND mg_core_tests chart_identity_check mcp "${MG_FIXTURE_DIR}/chart/identity")
+set_tests_properties(mcp.chart_identity PROPERTIES PASS_REGULAR_EXPRESSION "chart_identity_check mcp: OK" TIMEOUT 300)
+# MG-3619 (F12): protected source identity of chart_writer requests.
+mg_test_program(mg_core_tests chart_protection_check mgl/chart_protection_check.cpp)
+target_link_libraries(chart_protection_check PRIVATE mg_core)
+mg_apply_flags(chart_protection_check)
+add_test(NAME core.chart_protection COMMAND mg_core_tests chart_protection_check)
+set_tests_properties(core.chart_protection PROPERTIES PASS_REGULAR_EXPRESSION "chart_protection_check: OK" TIMEOUT 300)
