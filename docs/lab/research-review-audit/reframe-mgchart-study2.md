@@ -1257,3 +1257,9 @@ Rule: every paper count of strict candidates comes from verdicts.tsv.
 "398/400" is retired: the PM confirmed it had no predicate.
 
 Retries: 13 re-calls over 9 industrial songs. Joins: 25 two-turn deliveries, of which 18 were joined. Interventions: 106 industrial ids (29 without the 92 bend rebuilds); funk has none.
+
+**Prototype 6 pins (2026-12-17).**
+- Path: build-proto-2aebf11c3. bin/accept.py sha256 is 52e5262d4f8a175841f8e278da1f81c130fb6c1a5f5f91a1a1434acc7f0eb97e, LF, and it matches git.
+- E1 is now version "E1/2 (unrounded, 1e-12)". Its tolerance and the RG7, HD1, legato, silent and length rule constants are all in constants_sha256.
+- E1/1 vs E1/2 replay: 0 flips over the 89 persisted E1 deltas. This covers persisted deltas only; computed-but-unsaved comparisons are not covered. The "801" was a synthetic probe, never verdicts.
+- Research's reprover must replay E1 from the delivered bytes, not rely on persisted deltas.
