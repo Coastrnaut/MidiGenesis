@@ -193,7 +193,15 @@ class Review:
         require(after["request"]["locked_notes"] == before["locked_notes"], "crossing note changed")
         def performance(notes):
             return sorted((n["start"], n["duration"], n["velocity"]) for n in notes)
-        if policy is not None:
+        generated = morph and "strategy" in edit["morph"] and (proposal.get("strategy_added") or any(
+            o.get("reason") == "strategy" for o in proposal.get("omissions", [])))
+        if generated:
+            # MG-3644 (decision 171): a generator added or removed notes. The written lane must equal the parent's
+            # notes minus the writer's removed list plus its added list; counts and pitches may change.
+            require(Counter(map(ev.tuple4, before["notes"])) - Counter(map(ev.tuple4, proposal["removed"])) +
+                    Counter(map(ev.tuple4, proposal["added"])) == Counter(map(ev.tuple4, after["request"]["notes"])),
+                    "generator readback mismatch")
+        elif policy is not None:
             # Check indexed readback against all four fields. Structural edits can reorder chords.
             expected = [dict(n) for n in before["notes"]]
             allowed = set(edit["morph"].get("indices",range(1,len(expected)+1)))

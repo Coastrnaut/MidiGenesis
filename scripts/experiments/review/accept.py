@@ -20,8 +20,8 @@ Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "
 an MG-3608 receipt or probe is missing: a newly silent, unprobed or unresolved note under decision 140, or a note
 shorter than O's lane minimum by more than 1 tick under decision 141),
 "inconclusive" (verified inputs but
-not comparable: lost or gained terms, a different lead, a failed hard gate, changed attacks or chunks, bytes outside
-the recorded spans), "retained reference" (comparable but a threshold or a gain fails, or the RG7 register guard:
+not comparable: lost or gained terms, a different lead, a failed hard gate, changed MIDI chunks, bytes outside
+the recorded spans; a changed attack count is reported only, decision 171), "retained reference" (comparable but a threshold or a gain fails, or the RG7 register guard:
 a non-drum lane, codes 01-07 exempt, with a note outside O's lane [min-7, max+7] or a median shift above 7
 semitones; codes register_out_of_range, register_median_shift; and decision 154's sound rules against O, each
 blocking unless its --<rule>-report-only switch is given: HD1 harmony_same_interval, pcset30 harmony_pcset,
@@ -177,8 +177,8 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
                 inconclusive.append("%s known terms differ from %s: %s" % (side, ref, ", ".join(diff)))
         if full_diff and ref == "original":
             inconclusive.append("analyze --all known set differs from O (ruling 134): %s" % ", ".join(full_diff[:5]))
-        if counts:
-            inconclusive.append("attack count changed against %s on %s" % (ref, ", ".join(counts)))
+        # MG-3644 (owner decision 171): generators may add and remove notes; a changed attack count is reported in
+        # the record (attack_count_changed) and no longer makes the verdict inconclusive.
         if not r["chunks_equal"]:
             inconclusive.append("MIDI chunk layout differs from " + ref)
         if not r["strict_gain"]:

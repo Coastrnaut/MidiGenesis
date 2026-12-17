@@ -146,6 +146,8 @@ def execute(args):
                     allowed.add("pitch")
                 for scope in row["evidence"]:
                     for event in scope["events"]:
+                        if event.get("index") is None:   # MG-3644: a note the generator added inside its scope
+                            continue
                         require(event["index"] in op["indices"] and set(event["changed_fields"])<=allowed,
                                 "performance control exceeded requested fields or scope")
             matched.update(row["overlapping_observations"])

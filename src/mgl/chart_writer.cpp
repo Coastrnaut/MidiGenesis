@@ -371,6 +371,8 @@ Result<Json> morphChart(const Json& request) {
             if (!bounded(i, 1, size) || !selected.insert(static_cast<int>(i.asInt())).second)
                 return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
     }
+    JsonArray strategyAdded;      // MG-3644: generator output notes without a source identity
+    std::set<int> strategyRemoved;  // MG-3644: source notes the generator did not return
     if (morph.contains("strategy")) {
         const auto id = morph["strategy"].asString();
         if (!gen::performanceEditor(id) || !gen::GeneratorRegistry::builtin().enabled(id) ||
@@ -414,12 +416,16 @@ Result<Json> morphChart(const Json& request) {
         const auto shaped=gen::editPerformance(gen::GeneratorRegistry::builtin(),id,subset ? figure : given,input,rng,
                                                                 native ? &prepared : nullptr);
         if (!shaped) return shaped.error();
-        // A deleted attack must not cause later notes to inherit its index.
+        // A deleted attack must not cause later notes to inherit its index. MG-3644 (owner decision 171): a generator
+        // may add and remove notes. An output note without a free source identity is an added note; an input note the
+        // strategy did not return is an omission with reason "strategy". Both are reported, never refused.
         std::set<int> accounted;
         for (const auto& item:prepared.omissions) accounted.insert(static_cast<int>(item["index"].asInt()));
         for (const auto& n:shaped.value()) {
-            if (n.id<1 || n.id>notes.size() || !accounted.insert(static_cast<int>(n.id)).second)
-                return R::fail("chart.morph.identity","Missing or duplicate source identity");
+            if (n.id<1 || n.id>notes.size() || !accounted.insert(static_cast<int>(n.id)).second) {
+                strategyAdded.push_back(JsonObject{{"start",n.start-begin},{"duration",n.duration},{"pitch",n.pitch},{"velocity",n.velocity}});
+                continue;
+            }
             if (!selected.empty() && !selected.contains(static_cast<int>(n.id))) continue;
             auto& note=notes.at(static_cast<std::size_t>(n.id-1));
             note["pitch"]=n.pitch;
@@ -432,8 +438,13 @@ Result<Json> morphChart(const Json& request) {
             note["duration"]=blend("duration",n.duration);
             note["velocity"]=blend("velocity",n.velocity);
         }
-        if (accounted.size()!=(subset ? figure.size() : given.size()))
-            return R::fail("chart.morph.identity","Unaccounted input events");
+        if (subset)
+            for (int index : selected) {
+                if (!accounted.contains(index)) strategyRemoved.insert(index);
+            }
+        else
+            for (int index = 1; index <= size; ++index)
+                if (!accounted.contains(index)) strategyRemoved.insert(index);
     } else if (morph.contains("seed") || (morph.contains("indices") && !morph.contains("policy")) || morph.contains("grid_tolerance_ticks")) {
         return R::fail("chart.morph.strategy", "Seed and indices require a strategy");
     }
@@ -478,6 +489,7 @@ Result<Json> morphChart(const Json& request) {
         if (!applied) return applied.error();
         policy=std::move(applied).take();
     }
+    for (int index : strategyRemoved) policy.removed.emplace(index, "strategy");  // MG-3644
     // Keep the input index even if a changed attack sorts ahead of its neighbours.
     JsonArray changed;
     const auto& prior = request["notes"].asArray();
@@ -492,8 +504,13 @@ Result<Json> morphChart(const Json& request) {
         omissions.push(JsonObject{{"index",idx},{"reason",reason},{"before",prior.at(idx-1)},{"matched",notes.at(idx-1)}});
     for (auto it=policy.removed.rbegin();it!=policy.removed.rend();++it)
         notes.erase(notes.begin()+(it->first-1));
+    for (auto& added : strategyAdded) notes.push_back(std::move(added));
     auto result=writeChart(proposal);
     if (!result) return result.error();
+    if (!strategyRemoved.empty() || !strategyAdded.empty()) {
+        result.value()["omissions"]=omissions;
+        result.value()["strategy_added"]=static_cast<std::int64_t>(strategyAdded.size());
+    }
     if (morph.contains("policy")) {
         result.value()["omissions"]=omissions;
         result.value()["policy"]=morph["policy"];
