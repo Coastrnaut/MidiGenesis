@@ -263,7 +263,7 @@ int controllerSection(const fs::path& root) {
         CHECK(cancel(ws).ok());
         auto r = c0.run(p124);
         CHECK(r.ok() && r.value().state == "paused" && r.value().stop == "cancelled" && r.value().evaluated == 0);
-        auto st = status(ws);
+        auto st = exper::status(ws);
         CHECK(st.ok() && st.value()["state"].asString() == "paused");
         Controller c1(ws, f, RunOptions{});
         auto r2 = c1.run(p124);
@@ -446,7 +446,7 @@ int rotationSection(const fs::path& root) {
         Controller c(root / "w1", f, opt);
         auto r = c.run(p);
         CHECK(r.ok() && r.value().state == "retained");
-        auto st = status(root / "w1");
+        auto st = exper::status(root / "w1");
         CHECK(st.value()["memory_as"].asString() == "resume");
     }
     auto state = store.load();
@@ -468,7 +468,7 @@ int rotationSection(const fs::path& root) {
         Controller c(root / "w3", f, opt);
         auto r = c.run(p2);
         CHECK(r.ok() && r.value().state == "retained");
-        CHECK(status(root / "w3").value()["memory_as"].asString() == "reopen");
+        CHECK(exper::status(root / "w3").value()["memory_as"].asString() == "reopen");
     }
     return 0;
 }

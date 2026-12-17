@@ -124,7 +124,7 @@ int runLifecycleCommand(int argc, char** argv) {
             j["cancel_requested"] = true;
             return print(j);
         }
-        auto r = sub == "status" ? status(ws) : inspect(ws);
+        auto r = sub == "status" ? exper::status(ws) : inspect(ws);
         if (!r.ok()) return fail(r.error());
         return print(r.value());
     }
@@ -209,7 +209,7 @@ int runLifecycleCommand(int argc, char** argv) {
         const std::string st = r.value().state;
         const int code = st == "completed" || st == "retained" ? exitcode::kOk : exitcode::kRefused;
         if (r.value().result.isNull()) {
-            auto rec = status(ws);  // refused before running (9A): the run record says why
+            auto rec = exper::status(ws);  // refused before running (9A): the run record says why
             return rec.ok() ? print(rec.value(), code) : fail(rec.error());
         }
         return print(r.value().result, code);
