@@ -62,7 +62,7 @@ duplicate.
 ### User Story 2 - One census row per ID with its native status (Priority: P1)
 
 The reviewer needs a working table with one row per registered or historical ID: status (registered, disabled, added or
-removed), class, family, version against the fixture version, roles, seed policy, parameters and the existing-part
+missing, where missing is a historical ID the check reports as removed), class, family, version against the fixture version, roles, seed policy, parameters and the existing-part
 surfaces that reach it.
 
 **Why this priority**: the ledger acceptance asks for a census row with native status for every registration; F05 and
@@ -109,7 +109,8 @@ exists.
 - **FR-003**: The census check MUST fail on any removed or duplicated ID and pass with additions and disabled rows listed.
 - **FR-004**: The census MUST report each registration's class (profile, action, selector, other) with the class counts.
 - **FR-005**: The census MUST fail when a policy selector or action names an ID with no registration.
-- **FR-006**: A census report MUST write one row per registered or historical ID with status, class, family (category,
+- **FR-006**: A census report MUST write one row per registered or historical ID with status (registered, disabled,
+  added or missing), class, family (category,
   prefix), version and fixture version, enabled, roles, seed policy, parameters, profile surface fields, policy
   selector and action flags and fixture fingerprint; it is a working table written outside the repository. The
   persistent per-ID row is the committed snapshot entry in tests/catalog/metadata.json.

@@ -13,43 +13,46 @@ completeness.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the source of the historical ID list named and its size stated? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are all four outcome lists (added, removed, duplicate, disabled) required? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the columns of a census row enumerated? [Completeness, Spec §FR-006, data-model.md]
-- [ ] CHK004 Is a check on policy selector and action names required? [Completeness, Spec §FR-005]
+- [x] CHK001 Is the source of the historical ID list named and its size stated? [Completeness, Spec §FR-001]
+- [x] CHK002 Are all four outcome lists (added, removed, duplicate, disabled) required? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the columns of a census row enumerated? [Completeness, Spec §FR-006, data-model.md]
+- [x] CHK004 Is a check on policy selector and action names required? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is it unambiguous which outcomes fail the check and which are only listed? [Clarity, Spec §FR-003]
-- [ ] CHK006 Is "aliased registration" defined? [Clarity, Spec §Clarifications, §Edge Cases]
-- [ ] CHK007 Is the class rule (one primary class, other surfaces as flags) defined? [Clarity, Spec §FR-004, data-model.md]
+- [x] CHK005 Is it unambiguous which outcomes fail the check and which are only listed? [Clarity, Spec §FR-003]
+- [x] CHK006 Is "aliased registration" defined? [Clarity, Spec §Clarifications, §Edge Cases]
+- [x] CHK007 Is the class rule (one primary class, other surfaces as flags) defined? [Clarity, Spec §FR-004, data-model.md]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the status vocabulary of a census row the same in the spec, the data model and the contract? [Consistency, Spec §FR-006, §US2]
-- [ ] CHK009 Do the class counts in the success criteria sum to the registered count? [Consistency, Spec §SC-002]
-- [ ] CHK010 Is the persistent row location consistent between the clarifications and FR-006? [Consistency]
+- [x] CHK008 Is the status vocabulary of a census row the same in the spec, the data model and the contract? [Consistency, Spec §FR-006, §US2]
+- [x] CHK009 Do the class counts in the success criteria sum to the registered count? [Consistency, Spec §SC-002]
+- [x] CHK010 Is the persistent row location consistent between the clarifications and FR-006? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Are the pass conditions stated as exact, checkable output? [Measurability, Spec §US1 scenario 1, contracts/census-commands.md]
-- [ ] CHK012 Is every planted defect class named in SC-003 also named as a scenario or requirement? [Measurability, Spec §SC-003, §FR-009]
+- [x] CHK011 Are the pass conditions stated as exact, checkable output? [Measurability, Spec §US1 scenario 1, contracts/census-commands.md]
+- [x] CHK012 Is every planted defect class named in SC-003 also named as a scenario or requirement? [Measurability, Spec §SC-003, §FR-009]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are exception flows covered (unreadable list, removed ID, duplicate in either list)? [Coverage, Spec §US1, §Edge Cases]
-- [ ] CHK014 Is the disabled-registration case covered as a non-failure? [Edge Case, Spec §US1 scenario 4]
+- [x] CHK013 Are exception flows covered (unreadable list, removed ID, duplicate in either list)? [Coverage, Spec §US1, §Edge Cases]
+- [x] CHK014 Is the disabled-registration case covered as a non-failure? [Edge Case, Spec §US1 scenario 4]
 
 ## Non-Functional
 
-- [ ] CHK015 Are the Qt-free and read-only constraints stated? [Constraint, Spec §FR-007, §FR-008]
+- [x] CHK015 Are the Qt-free and read-only constraints stated? [Constraint, Spec §FR-007, §FR-008]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK016 Are the predecessor (MG-3610) and consumers (MG-3612, MG-3613, MG-3614, MG-3617) named? [Dependency, Spec §Assumptions]
-- [ ] CHK017 Is it stated which parts of the takeover's F04 text are outside the ledger acceptance and where they live? [Assumption, Spec §Assumptions]
+- [x] CHK016 Are the predecessor (MG-3610) and consumers (MG-3612, MG-3613, MG-3614, MG-3617) named? [Dependency, Spec §Assumptions]
+- [x] CHK017 Is it stated which parts of the takeover's F04 text are outside the ledger acceptance and where they live? [Assumption, Spec §Assumptions]
 
 ## Notes
+
+- Review 2026-12-17: 17/17 met. CHK008 failed first: the spec called the status of an unregistered historical ID
+  "removed" while the report writes "missing"; the spec now uses "missing" in the row and "removed" for the check's list.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
