@@ -196,7 +196,8 @@ exports and scores equal the full review's for the same settings; the emitted fi
   candidate is not scored (status `refused`, scorer parts null); without it every valid candidate is scored.
 - **FR-008**: Each batch record MUST carry `scores` (`{chart, midi}` from `suggest`), `v1_terms` (`{chart, midi}`, the
   known terms), `chart_v2` (from `analysis`) and `e1` copied from the scorer report without recomputation.
-- **FR-009**: The batch MUST NOT change any single-candidate command's output, verdict or exit code, and MUST NOT write
+- **FR-009**: The batch MUST NOT change any single-candidate command's verdict, causes or exit code; single outputs gain only
+  the additive report-only fields FR-020 and FR-022 name (category, witness, RG7 cand_min/cand_max). It MUST NOT write
   any file but its own report; hashing and canonical JSON in the script go through the existing review helpers
   (mg_evidence review-serve).
 - **FR-010**: The scoring stays in the Qt-free scorer program; guards keep their single implementation in the review
@@ -264,8 +265,9 @@ exports and scores equal the full review's for the same settings; the emitted fi
 - **SC-002**: On dev fixture candidates, every batch part equals the single-candidate output byte for byte (apart from
   `elapsed_seconds`) in 100% of compared parts.
 - **SC-003**: A planted register-breaking candidate is refused by RG7 in guard-first mode and is not scored.
-- **SC-004**: The test log records the wall time for 50 dev candidates; the batch takes less time than 50 single scorer
-  runs, projected from 5 single runs timed in the same test (50 times their mean).
+- **SC-004**: The test log records the wall time for 50 dev candidates with their strict verdicts (decision 146); the batch
+  takes less time than 50 single accept.py runs, projected from 3 single runs timed in the same test (50 times their
+  mean). The single scorer time is printed beside it.
 - **SC-005**: Existing acceptance and scorer tests still pass unchanged.
 - **SC-006**: Morph50 on the dev fixture with `--batch-score` scores 50 of 50 settings from one scorer start, with the
   same MIDI sha256 and scores (within 1e-12) as the full review, and the emitted file expands to 50 experiment choices.

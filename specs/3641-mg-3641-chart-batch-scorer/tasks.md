@@ -85,6 +85,6 @@ MVP is US1 (one scorer start, all parts present). US2 proves identity, US3 adds 
 
 ## Phase 9: Convergence
 
-- [ ] T028 Reword FR-009 in spec.md so additive report-only fields (category, witness, RG7 cand_min/cand_max) are allowed while verdicts, causes and exit codes stay unchanged per FR-009 (contradicts)
-- [ ] T029 Restate SC-004 in spec.md: the 50-candidate batch with strict verdicts is timed against single accept.py runs, as scripts/experiments/review/tests/score_batch_test.py does, per SC-004 (contradicts)
-- [ ] T030 Document `witness` and batch-path `coverage` in contracts/score-batch.md and data-model.md per FR-021/FR-022 (partial)
+- [x] T028 Reword FR-009 in spec.md so additive report-only fields (category, witness, RG7 cand_min/cand_max) are allowed while verdicts, causes and exit codes stay unchanged per FR-009 (contradicts)
+- [x] T029 Restate SC-004 in spec.md: the 50-candidate batch with strict verdicts is timed against single accept.py runs, as scripts/experiments/review/tests/score_batch_test.py does, per SC-004 (contradicts)
+- [x] T030 Document `witness` and batch-path `coverage` in contracts/score-batch.md and data-model.md per FR-021/FR-022 (partial)
