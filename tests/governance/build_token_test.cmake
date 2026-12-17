@@ -99,6 +99,21 @@ set(_w2 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DSLOTS=2 -DGATE_SLOTS=1 -P "${_w
 set(_try2 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DSLOTS=2 -DGATE_SLOTS=1 -DMODE=try -P "${_wrap}" --)
 _case(probe_leaves_gate_free 0 ${_w2} ${_hold} "${CMAKE_COMMAND}" -E true)
 _case(probe_no_phantom_gate 0 ${_w2} ${_try2} "${CMAKE_COMMAND}" -E true)
+# 15c. The same from two separate processes at once: a wrapper that probed holds token 1 while it sleeps 4 s, and a
+# second process probes 1 s later; it must see no gate and get token 2 (a leaked gate.lock handle would cap it at 1).
+file(WRITE "${WORK}/late_try.cmake" [=[
+execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 1)
+execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${TOKEN_DIR} -DSLOTS=2 -DGATE_SLOTS=1 -DMODE=try -P "${WRAP}" --
+                        "${CMAKE_COMMAND}" -E true RESULT_VARIABLE rc)
+cmake_language(EXIT ${rc})
+]=])
+execute_process(COMMAND ${_w2} "${CMAKE_COMMAND}" -E sleep 4
+                COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} "-DWRAP=${_wrap}" -P "${WORK}/late_try.cmake"
+                RESULTS_VARIABLE _rcs OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(NOT _rcs STREQUAL "0;0")
+    message(FATAL_ERROR "build_token case 'probe_concurrent_no_gate': expected exits 0;0, got ${_rcs}\n${_out}\n${_err}")
+endif()
+message(STATUS "build_token case 'probe_concurrent_no_gate': exits 0;0 as expected")
 # 16. Chore C17: on Windows a missing job runner is refused (exit 1), never run unwrapped, because unwrapped
 # children show a modal 0xC0000142 dialog on every failed start. JOB_RUNNER=OFF still runs the command on purpose.
 if(CMAKE_HOST_WIN32)
