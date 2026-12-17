@@ -935,7 +935,9 @@ std::vector<BatchItem> readBatch(const std::string& path) {
     } else {
         // CSV: id and lead, a source (or reference) path; optional midi, credit,
         // version, source_sha256 and midi_sha256.
-        const auto table=analysis::listen::parseCsv(text,{"id","lead"});
+        // The reader returns the required columns only, so require the whole header.
+        auto table=analysis::listen::parseCsv(text,{"id","lead"});
+        if (table) table=analysis::listen::parseCsv(text,table->header);
         if (!table) throw std::runtime_error(table.error().message);
         std::map<std::string,std::size_t> col;
         for (std::size_t i=0;i<table->header.size();++i) col.emplace(table->header[i],i);

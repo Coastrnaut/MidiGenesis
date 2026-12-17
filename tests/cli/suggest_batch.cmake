@@ -29,7 +29,7 @@ set(single "${report}")
 file(WRITE "${DIR}/pin.json" "{\"all_lanes\":[\"start\",\"pitch\"]}")
 run(0 suggest "${source}" --reference-midi "${midi}" --dialect funk --weights funk --lead CLAV --plan "${DIR}/pin.json" --json)
 string(JSON pinned GET "${report}" protected_timing)
-string(JSON forcedCount GET "${pinned}" forced_non_steps)
+string(JSON forcedCount GET "${pinned}" forced_nonsteps)
 
 set(zero "0000000000000000000000000000000000000000000000000000000000000000")
 file(WRITE "${DIR}/lists/titles.csv"
@@ -134,7 +134,7 @@ expect("${kind}" NULL "stale ceiling")
 # its unforced fields equal b's, and rows without the column carry no "forced" object.
 foreach(pair "ceiling_at_current_span;at_observed_span" "ceiling_at_span_119;at_span_119"
              "ceiling_at_span_126;at_max_span" "minimum_span_for_strict;minimum_span_for_strict_gain"
-             "forced_non_steps;forced_non_steps" "minimum_joint_loss;minimum_joint_loss")
+             "forced_non_steps;forced_nonsteps" "minimum_joint_loss;minimum_joint_loss")
     list(GET pair 0 mine)
     list(GET pair 1 theirs)
     string(JSON got GET "${batch}" rows 4 forced ${mine})
