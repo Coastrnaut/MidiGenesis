@@ -54,9 +54,30 @@ def requested_replace(path):
     return {(lane["lane"], lane.get("section", 0), "replace"): len(lane.get("notes", [])) for lane in doc["lanes"]}
 
 
+def replaced(block, changed):
+    """A block's added and removed notes that no indexed event explains (a lane replace or a generator splice that
+    rewrote notes in place), paired by review_evidence.pair_events (the mirror of `midigenesis events pair`: same
+    onset and pitch class, then the one note at an onset, then a unique onset move of 1-2 ticks; ties stay unpaired).
+    Every differing field of a pair (onset, duration, pitch, velocity) counts as changed; unpaired notes are gross
+    additions and removals. Returns (changed field names, changed pairs, added, removed)."""
+    key = lambda n: (n["start"], n["duration"], n["pitch"], n["velocity"])
+    added = [key(n) for n in block.get("added", [])]
+    removed = [key(n) for n in block.get("removed", [])]
+    for event in changed:
+        for side, notes in (("after", added), ("before", removed)):
+            if isinstance(event.get(side), dict) and key(event[side]) in notes:
+                notes.remove(key(event[side]))
+    form = lambda notes, side: [dict(track_name="", id=(side, i), onset=n[0], pitch=n[2]) for i, n in enumerate(notes)]
+    pairs, gone, new = ev.pair_events(form(removed, "a"), form(added, "b"))
+    diffs = [[name for name, a, b in zip(("onset", "duration", "pitch", "velocity"), removed[i], added[j]) if a != b]
+             for j, (i, _) in sorted(pairs.items())]
+    return [f for d in diffs for f in d], sum(1 for d in diffs if d), len(new), len(gone)
+
+
 def actual(row, lead):
     """What the applied edit really did, from the review row's evidence blocks (empty for an unscored row)."""
-    counts, ids, added, sections = {}, set(), 0, set()
+    counts, ids, sections = {}, set(), set()
+    lead_counts = dict(changed=0, added=0, removed=0)
 
     def bump(key, n=1):
         if n:
@@ -68,16 +89,20 @@ def actual(row, lead):
             for f in event["changed_fields"]:
                 bump((lane, section, NAMES.get(f, f)))
         omitted = block.get("omissions", [])
-        new = max(0, len(block.get("added", [])) - len(block.get("removed", [])))
-        gone = max(len(omitted), len(block.get("removed", [])) - len(block.get("added", [])))
+        fields, paired, new, gone = replaced(block, changed)
+        for f in fields:
+            bump((lane, section, f))
+        gone = max(len(omitted), gone)
         bump((lane, section, "added"), new)
         bump((lane, section, "removed"), gone)
-        if lane == lead and (changed or omitted or new or gone):
+        # The lead is counted gross: changed, added and removed events separately, never netted.
+        if lane == lead and (changed or paired or new or gone):
             ids.update(e["id"] for e in changed + omitted if e.get("id"))
-            added += new
+            for k, n in (("changed", len(changed) + paired), ("added", new), ("removed", gone)):
+                lead_counts[k] += n
             sections.add(section)
-    return dict(counts=sorted([*k, n] for k, n in counts.items()), lead_event_ids=sorted(ids), lead_added=added,
-                lead_sections=sorted(sections))
+    return dict(counts=sorted([*k, n] for k, n in counts.items()), lead_event_ids=sorted(ids),
+                lead_added=lead_counts["added"], lead_counts=lead_counts, lead_sections=sorted(sections))
 
 
 def record(rid, asked, done=None, scored=False, accepted=False, outcome=None, reason=None):
@@ -96,10 +121,12 @@ def record(rid, asked, done=None, scored=False, accepted=False, outcome=None, re
         rows.append(dict(lane=key[0], section=key[1], field=key[2], requested=asked.get(key, 0),
                          applicable=asked.get(key, 0) if scored else 0, changed=n, scored=n,
                          accepted=n if accepted else 0))
-    lead = tested and bool(done["lead_event_ids"] or done["lead_added"])
+    lead_counts = done.get("lead_counts", dict(changed=0, added=done["lead_added"], removed=0))
+    lead = tested and bool(done["lead_event_ids"] or any(lead_counts.values()))
     return dict(id=rid, outcome=outcome, reason=None if tested else reason,
                 lanes=sorted({str(k[0]) for k in asked}), counts=rows, lead_changed=lead,
                 lead_event_ids=done["lead_event_ids"] if lead else [], lead_added=done["lead_added"] if lead else 0,
+                lead_counts=lead_counts if lead else dict(changed=0, added=0, removed=0),
                 lead_sections=done["lead_sections"] if lead else [])
 
 
@@ -168,7 +195,8 @@ def receipt(records, expect, lead, parent_sha256):
             for k in ("requested", "applicable", "changed", "scored", "accepted"):
                 t[k] += c[k]
     lead_ids = sorted({i for r in tested for i in r["lead_event_ids"]})
-    lead_events = len(lead_ids) + sum(r["lead_added"] for r in tested)
+    lead_gross = {k: sum(r.get("lead_counts", {}).get(k, 0) for r in tested) for k in ("changed", "added", "removed")}
+    lead_events = max(len(lead_ids), sum(lead_gross.values()))
     status = "COMPLETE" if complete else "INCOMPLETE"
     untested = [dict(id=r["id"], outcome=r["outcome"], reason=r["reason"]) for r in records if r["outcome"] != "tested"]
     summary = "COVERAGE %s %s: tested %d/%d eligible lanes (%s); untested %d; missing %s" % (
@@ -180,7 +208,8 @@ def receipt(records, expect, lead, parent_sha256):
                 changed_lanes=changed, accounting=accounting, untested=untested, open=open_,
                 requests={o: sum(r["outcome"] == o for r in records) for o in OUTCOMES},
                 totals=[totals[k] for k in sorted(totals, key=lambda k: (str(k[0]), k[1], k[2]))],
-                lead_tested=bool(lead_events), lead_event_ids=lead_ids, status=status, summary=summary,
+                lead_tested=bool(lead_events), lead_event_ids=lead_ids, lead_counts=lead_gross, status=status,
+                summary=summary,
                 records=records)
     return dict(body, sha256=ev.fingerprint(body))
 
