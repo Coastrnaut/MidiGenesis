@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/factory_parity.h"
 #include "midigenesis/orchestration/factory_post.h"
 
 using namespace mg;
@@ -63,6 +64,11 @@ int usageFactory() {
                  "      (a ready song to its album folder, write-once, inside the arm's run folder only; exit 5 held, outside the run folder, mismatched, foreign folder or print duplicate)\n"
                  "  midigenesis factory binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX]\n"
                  "      [--coverage RECEIPT] [--require-coverage] [--verdict FILE] [--json]   (mg.binding/1; exit 0 bound, 5 refused)\n"
+                 "  midigenesis factory parity --catalogue DIR --status FILE --profile funk|industrial [--overrides FILE]\n"
+                 "      [--reason-map FILE] [--prints FILE] [--catalogue ...]... [--rules judge-400|judge-strict]\n"
+                 "      [--fake-run RUNDIR --expected FILE] --out REPORT.json [--json]\n"
+                 "      (MG-3666 parity proof: re-judge a delivered catalogue against its status table, and count a batch run\n"
+                 "       against an expected record; no model call; exit 0 clean, 5 a difference or missing song)\n"
                  "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n";
     return 2;
 }
@@ -248,6 +254,50 @@ int cmdState(int argc, char** argv) {
 }  // namespace
 
 // Dispatched from main.cpp for `factory post|state|deliver|binding-check`.
+// MG-3666: factory parity. Each --catalogue starts a group; --status, --profile, --overrides, --reason-map and --prints
+// that follow it belong to that group.
+int cmdParity(int argc, char** argv) {
+    fp::ParityOptions o;
+    bool json = false;
+    for (int i = 3; i < argc; ++i) {
+        const std::string a = argv[i];
+        if (a == "--json") { json = true; continue; }
+        if (i + 1 >= argc) { std::cerr << "error: [factory.usage] " << a << " needs a value\n"; return usageFactory(); }
+        const std::string v = argv[++i];
+        if (a == "--catalogue") { o.catalogues.push_back({}); o.catalogues.back().catalogue = v; continue; }
+        if (a == "--out") { o.out = v; continue; }
+        if (a == "--rules") { o.rules = v; continue; }
+        if (a == "--fake-run") { o.fakeRun = v; continue; }
+        if (a == "--expected") { o.expected = v; continue; }
+        if (o.catalogues.empty()) { std::cerr << "error: [factory.usage] " << a << " must follow a --catalogue\n"; return usageFactory(); }
+        auto& c = o.catalogues.back();
+        if (a == "--status") c.status = v;
+        else if (a == "--profile") c.profile = v;
+        else if (a == "--overrides") c.overrides = v;
+        else if (a == "--reason-map") c.reasonMap = v;
+        else if (a == "--prints") c.prints = v;
+        else { std::cerr << "error: [factory.usage] unknown option " << a << "\n"; return usageFactory(); }
+    }
+    auto r = fp::parity(o);
+    if (!r.ok()) {
+        std::cerr << "error: [" << r.error().code << "] " << r.error().message << "\n";
+        return r.error().code == "factory.usage" ? 2 : r.error().code == "factory.io" ? 3 : 5;
+    }
+    const Json& rep = r.value().report;
+    if (json) std::cout << rep.dump() << "\n";
+    else {
+        for (const auto& [profile, t] : rep["totals"].asObject())
+            std::cout << profile << ": " << t["songs"].asInt() << " songs, " << t["agree"].asInt() << " agree, " << t["differ"].asInt()
+                      << " differ, " << t["override"].asInt() << " override, " << t["import"].asInt() << " import, " << t["missing"].asInt()
+                      << " missing, MIDI equal " << t["midi_equal"].asInt() << ", MIDI differ " << t["midi_differ"].asInt() << "\n";
+        if (rep["fake_run"].isObject())
+            std::cout << "fake run: " << rep["fake_run"]["counts"]["cells"].asInt() << " cells, "
+                      << rep["fake_run"]["differences"].size() << " differences, real calls " << rep["real_calls"].asInt() << "\n";
+        std::cout << "report " << o.out << " sha256 " << rep["sha256"].asString() << (r.value().clean ? " (clean)" : " (differences)") << "\n";
+    }
+    return r.value().clean ? 0 : 5;
+}
+
 int runFactoryPostCommand(int argc, char** argv) {
     if (argc < 3) return usageFactory();
     const std::string sub = argv[2];
@@ -255,5 +305,6 @@ int runFactoryPostCommand(int argc, char** argv) {
     if (sub == "state") return cmdState(argc, argv);
     if (sub == "deliver") return cmdDeliver(argc, argv);
     if (sub == "binding-check") return cmdBindingCheck(argc, argv);
+    if (sub == "parity") return cmdParity(argc, argv);
     return usageFactory();
 }

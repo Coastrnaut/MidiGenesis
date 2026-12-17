@@ -206,7 +206,7 @@ int usage() {
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis lifecycle run|status|cancel|inspect|credit|report ...   (experiment lifecycle, replay cache and report; run: midigenesis lifecycle)\n"
                  "  midigenesis revisions STORE scan|show|pointer|trusted|journal|recover|lease|release|promote|rollback ...   (the revision store; run: midigenesis revisions)\n"
-                 "  midigenesis factory post|state|deliver|binding-check ...   (song factory post-step, state, delivery, binding check; run: midigenesis factory)\n"
+                 "  midigenesis factory post|state|deliver|binding-check|parity ...   (song factory post-step, state, delivery, binding check; run: midigenesis factory)\n"
                  "  midigenesis memory check|open|complete|close|original|step|revoke|show|rebuild|import-steps ...   (per-title controller memory and 9A rotation; run: midigenesis memory)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
@@ -2562,7 +2562,7 @@ int main(int argc, char** argv) {
     if (cmd == "factory") {  // MG-3653: factory brief | pool | check-pool | record ...; MG-3657: post | state | deliver | binding-check
         try {
             const std::string sub = argc > 2 ? argv[2] : "";
-            if (sub == "post" || sub == "state" || sub == "deliver" || sub == "binding-check") return runFactoryPostCommand(argc, argv);
+            if (sub == "post" || sub == "state" || sub == "deliver" || sub == "binding-check" || sub == "parity") return runFactoryPostCommand(argc, argv);
             return runFactoryCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
