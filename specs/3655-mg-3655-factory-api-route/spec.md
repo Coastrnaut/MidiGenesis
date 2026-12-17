@@ -25,6 +25,26 @@ Divergence (predecessor not built): MG-3654 (the versioned prompt sheet) is not 
 text that MG-3589 Create already builds and records the sheet as `create-v1`. When MG-3654 lands, its sheet id replaces
 `create-v1` in the same record field.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each question was resolved with the recommended default (reversible lead decision under the standing
+overnight and autonomy rules).
+
+- Q: Does a stopped route stay stopped after the studio restarts? → A: No; the stop holds for the route session (until
+  the person chooses the Claude API again or the studio restarts). The refusal stays in the call record and the journal,
+  and the next session uses the same single key, never another one.
+- Q: What label names the pinned key of the studio's Claude API connection? → A: `studio`, the name of its one stored
+  credential; a chain with a multi-key ring is refused rather than pinned.
+- Q: How is the worst-case cost estimated before the send? → A: input tokens counted as the request's UTF-8 bytes
+  divided by 2, rounded up (a safe over-count), plus the answer limit as output tokens, priced from the studio's price
+  table; a model without a complete price is refused `route.api.unpriced`.
+- Q: What happens to the reservation of a cancelled or unanswered call? → A: It stays held as uncertain in the journal
+  (settled `uncertain`); it is never released automatically and the call is never resent.
+- Q: Which cap does the per-song consent name? → A: The Provider Studio's per-session cost limit in USD; when no limit
+  is set the route is not available (`route.api.no_cap`), because a send with no cap is not allowed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Create a song through the Claude API (Priority: P1)
@@ -121,6 +141,7 @@ API records with the same arm label: accepted.
 - No Claude key is stored, or the person has not connected the Claude API: the route is not available and names the
   reason; Create never falls back to another backend (MG-3660 shows the refusal).
 - The model has no complete price: the worst case cannot be reserved, so nothing is sent (`route.api.unpriced`).
+- No cost limit is set in the Provider Studio: the route is not available (`route.api.no_cap`).
 - The record folder cannot be written: nothing is sent (`route.api.record_unwritable`); a send never happens without its
   open record.
 - The reply is not usable (empty, cut off): the record closes as `ok` with the reply's usage; applying the reply is
@@ -143,8 +164,8 @@ API records with the same arm label: accepted.
 - **FR-005**: The route MUST pin one key for its session and record the key's label on every call record; it MUST refuse
   a provider chain that holds a multi-key ring (`route.api.key_ring`). The key itself is never written anywhere.
 - **FR-006**: A spend or credit refusal MUST stop the route: the call record closes as `spend_refused`, the journal
-  settles it as spend refused, and every later send in the session is refused `route.api.stopped` without contacting
-  anything. No other key, provider, the CLI or offline is used in its place.
+  settles it as spend refused, and every later send in the route session is refused `route.api.stopped` without contacting
+  anything; the session ends when the person chooses the Claude API again or the studio restarts. No other key, provider, the CLI or offline is used in its place.
 - **FR-007**: The route MUST send each request once. An uncertain request (cancelled, timed out, or with no answer) is
   never resent by the route; its reservation stays held until it is settled.
 - **FR-008**: Each call MUST leave one record with: schema, call number, the route (`api`), the arm label, the sheet id
@@ -191,6 +212,6 @@ API records with the same arm label: accepted.
   provider; the route adds the per-song consent, the journal reservation, the call record, the pin and the stop.
 - The studio's Claude API connection uses one stored key; its label is the credential's name (`studio`). A chain built
   with a key ring (the `studio` CLI host) is refused rather than pinned, until MG-3656 needs a factory arm over a ring.
-- The cap is the Provider Studio's per-session cost limit; the worst case is the request's input estimate plus the
-  answer limit, priced from the studio's price table.
+- The cap is the Provider Studio's per-session cost limit; the worst case is the request's UTF-8 bytes / 2 (rounded up)
+  as input tokens plus the answer limit as output tokens, priced from the studio's price table.
 - MG-3660 wires Create on the main text box to this route and shows its refusals; this feature provides the route.
