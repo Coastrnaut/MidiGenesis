@@ -10,6 +10,20 @@ values match the product on the selected fixtures or each difference is explaine
 owner decision 115): show intermediate values and the tolerated numeric error; test equality at 0.90 and a delta of
 1e-9, just above and just below; neither equality passes; official scoring is preserved. Predecessor: MG-3610 (F03).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously with documented defaults (CLAUDE.md autonomy rule; reversible lead decisions).
+
+- Q: Which fixtures are "the selected fixtures"? → A: funk-002 end to end (chart, exported MIDI, suggest report). The
+  industrial weight table is also written out, so its unit total (11) and its zero-weight exclusions are checked by a
+  unit check even though no industrial report is audited end to end.
+- Q: What numeric error is tolerated? → A: 1e-12 absolute on every weight share, contribution, score and coverage, and
+  on recomputed term values; anything larger is a listed difference, never absorbed.
+- Q: Is a difference "explained" by the audit itself? → A: The audit lists each difference with both values and the
+  side, metric and field; explaining it is the reviewer's job. On the selected fixture there must be none.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A second calculation agrees with the product score (Priority: P1)
@@ -56,6 +70,7 @@ every intermediate value and reports agreement or each difference.
 1. **Given** the report with a changed CHART weight, a MIDI score moved by 1e-10, or a changed MIDI term value,
    **When** it is audited, **Then** each is reported as a disagreement.
 2. **Given** a profile with no documented weight table, **Then** the audit refuses it.
+3. **Given** the industrial profile, **Then** its weight table has 11 units and contains no zero-weight term.
 
 ### Edge Cases
 
@@ -95,7 +110,8 @@ every intermediate value and reports agreement or each difference.
 
 - **SC-001**: cli.score_audit passes with "score_audit_test: OK".
 - **SC-002**: On funk-002 the audit agrees with absolute score errors at most 1e-12 and a relation error below 1e-12.
-- **SC-003**: All 3 planted disagreements and the unknown profile are reported; all 7 edge checks hold.
+- **SC-003**: All 3 planted disagreements and the unknown profile are reported; all 7 edge checks hold; the funk
+  (20 units) and industrial (11 units) tables hold.
 
 ## Assumptions
 

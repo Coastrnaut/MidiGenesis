@@ -33,6 +33,8 @@ assert "%.2f" % (100*hidden) == "90.00" and not sa.above_goal(hidden)
 # The documented funk table: 20 units; the 13 known on a funk chart give the CHART denominator.
 units = sa.weight_units("funk")
 assert sum(units.values()) == 20 and units["rhythm.syncopation"] == 2 and units["longform.energy_arc_fit"] == 2
+industrial = sa.weight_units("industrial")  # MG-3636: 11 units, zero-weight terms reported but never scored
+assert sum(industrial.values()) == 11 and min(industrial.values()) > 0 and "harmony.cadence_strength" not in industrial
 try:
     sa.weight_units("no-such-profile")
 except ValueError:
