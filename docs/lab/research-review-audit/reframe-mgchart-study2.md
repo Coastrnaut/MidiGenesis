@@ -1232,3 +1232,6 @@ Once the in-app path exists, research's generation studies (R2 onward) are desig
 - **Prompt variation:** 186 industrial pool prompts used FORMAT.2026-12-16-before-r4.md (393cf327), and the twist paragraph went to industrial 092-200 by song number mod 4. That is a within-genre prompt difference any industrial analysis must stratify or note.
 - **MIDI provenance:** chart → MIDI and judging used ad-hoc Python, not the product export.
 Research's earlier counts are scored on reply.txt first replies, so they are unaffected by repairs and joins, except for joined multi-turn texts. Check how those were counted before citing.
+
+**Refinement (lead, via PM, 2026-12-17).** The 400 were built by the harness's own Python builder (funk/tools/build_song.py). It was later ported to C++ by MG-3571 and checked against the delivered songs by MG-3572. No MidiGenesis binary ran at generation time. The paper's wording should say: "built by the harness builder at generation time; the product port (MG-3571) was checked against the delivered songs (MG-3572)". Before citing MG-3572's agreement, research should verify its scope.
+Owner decisions 197 (2 extra build agents for the factory until Sat 06:00) and 198 (real CLI test calls on the subscription under the 12-13 guards; real API test calls capped at 5 USD) were given in the PM session.
