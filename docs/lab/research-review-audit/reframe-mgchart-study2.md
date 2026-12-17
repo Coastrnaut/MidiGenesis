@@ -806,3 +806,16 @@ ranges-2 ed445888, merged 5975e4d1) and an independent second count (f19/silent-
 totals (silent plus unresolved) are P09 (004-s005) 41 (40 organ notes newly probed silent plus 1 on lane 27), P08 1,
 063-s012 10, 154-s006 269 (19 more than a22's 250: organ notes unknown under the first map and silent under the
 second), every O 0, and 060, 019, 076 0. The silent/unresolved split is reported as information.
+
+## 39. RQ6 analysis frozen before any answers (RP-377)
+
+The analysis for the 16 blind pairs is fixed in rq6-analysis-plan-final.md (this folder; sha256 ad370e0bef6ac326...),
+committed before the owner hands in any answers. Controls are read first: if 3 or more of the 6 same-file controls pick
+a side the report opens with a render-noise warning; if 5 or 6 carry the same letter it flags a position lean (21.9% by
+chance, a warning only). S1 and S2 are never pooled; exact sign-test values are precomputed and labelled as coin-toss
+rarity, not a test of the metric (S2 cannot go below 0.125, S1 reaches 0.031 only at 6 of 6). The wording for each
+outcome is written now. Confidence is reported in its own table and weights nothing. The listening credits nothing.
+The scorer was checked on synthetic sheets; ten reporting gaps (dropped pairs not listed, no position-lean rule, no
+per-pair rows, no key hash check, and others) are filled by hand per the plan. Note: the six S1 pairs compare the
+historical installed V3 with V2; those installs cleared 90 by 0.001 to 0.028 points, under one velocity unit, which
+differs from section 36's margins because section 36 covers the later f19 crossing rows.
