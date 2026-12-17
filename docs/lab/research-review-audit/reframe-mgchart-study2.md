@@ -990,3 +990,8 @@ was improved; the paper's tables carry the label in the row, not only in a footn
 40 scored candidates or 30 minutes per title per route, MECH search procedure, guards) and the seeded draw of 30 titles
 from 167 eligible are in r8-amendment-1.md and r8-draw.txt (e097dfe63). MUSIC route briefed to Music (no R8 render or
 result shared with the owner before blind judging); MECH route run by research on the scorer copy after R7 finishes.
+**R8 paused.** Music reports the owner said "Don't run R8 now" when Music asked about the blinding rule, which conflicts
+with the owner's standing wish to hear of every crossing. Music did not start the MUSIC route; research paused the MECH
+route before any scoring. The draw is kept but no longer clean: Music's title agents are now working several drawn
+titles (for example 015 017 037 055 059 108 114 153 155 175), so a restart needs a fresh draw excluding titles Music has
+touched, under a dated amendment.
