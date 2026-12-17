@@ -180409,9 +180409,219 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3675",
+      "name": "Song factory: unattended-readiness safeguards and fault drills",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3662",
+        "MG-3669"
+      ],
+      "slug": "mg-3675-factory-unattended-drills",
+      "spec_path": "specs/3675-mg-3675-factory-unattended-drills",
+      "scope": "factory runner (src/ai/factory), tests",
+      "acceptance": "Planted tests on dev fixtures with the fake claude: two runners racing for a stale claim leave exactly one owner, and the loser sends nothing; each lock take raises an ownership epoch, and a runner whose epoch is superseded refuses its next send, heartbeat and cleanup; consent whose plan, CLI version or age limit no longer matches is refused (consent.stale); a missing or failed after-send usage reading marks the cell's budget receipt unsettled and pauses the run; any changed arm, pool, sheet, guide or binary hash after consent is refused; a restart after a kill during send leaves the cell uncertain, never resent, listed for a person, and the attempt file is not rewritten (recovery is a new event); QUIET present or gate.lock held means no send starts and the wait is logged in EST; drills for kill during post, disk full, malformed reply, fake limit and fake refusal pass",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T22:53:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex R9-13, 9d; facts 4-8 of eng-r9-p1; required before any unattended N>1 run; does not unpark decision 183; drop 3"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3676",
+      "name": "Versioned event matcher mg.match/1 (identity, edit-2tick, hook-legacy-ppq8)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3649",
+        "MG-3644"
+      ],
+      "slug": "mg-3676-match-modes",
+      "spec_path": "specs/3676-mg-3676-match-modes",
+      "scope": "analysis (Qt-free core), review tools",
+      "acceptance": "Every label, coverage receipt and trace names its matcher mode and version; hook-legacy-ppq8 reproduces 0/97 on the eight hook maps (hookmaps/index.tsv sha256 723135700c2e...) byte for byte; a three-note chord re-pitched in place leaves the ambiguous pairs explicit in identity and edit-2tick modes; the old and new matchers run side by side on the registered steps and every changed verdict is listed before any replacement",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T22:53:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex R9-19, 44; eng-r8 \u00a72.4 fix 4 (was planned inside MG-3649 but is not in its spec); drop 2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3677",
+      "name": "Export occurrence sidecar with lineage-stable logical ids",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3649",
+        "MG-3645"
+      ],
+      "slug": "mg-3677-export-occurrence-sidecar",
+      "spec_path": "specs/3677-mg-3677-export-occurrence-sidecar",
+      "scope": "export (Qt-free core), chart tools",
+      "acceptance": "midi-export writes a sidecar keyed to the MIDI sha256: ordered stream position, source span, expanded occurrence, lane, note-on and note-off ids and a logical id; the logical id survives a re-pitch, move and trim along a recorded lineage and is never derived from pitch or time alone; MG-3649 traces, the research oracle and the conformance companion join on it; a planted lineage fixture and two runs give byte-identical sidecars",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T22:53:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex R9-19, 44; exporter owns identity, scorer consumes, store preserves; drop 2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3678",
+      "name": "Must-sound guards in the Qt-free core with a versioned kit keymap",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3608",
+        "MG-3657"
+      ],
+      "slug": "mg-3678-core-must-sound",
+      "spec_path": "specs/3678-mg-3678-core-must-sound",
+      "scope": "analysis (Qt-free core), accept, factory post-step",
+      "acceptance": "silent_new, unknown_new and the 140/141 length check run in C++ and give the same verdicts as the Python guards on planted fixtures and on the 8 credited steps; mg.kit.keymap/1 comes from the render setup with its hash in every verdict; analyze reports, accept enforces; a missing keymap gives sound: pending, never a pass; the factory record carries sound with the keymap hash",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T22:53:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex 9c, R9-39; occurrence receipt key stays with MG-3639; drop 3"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3679",
+      "name": "Common arm evidence envelope, noise controls and study-status refusal",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3651",
+        "MG-3656",
+        "MG-3659"
+      ],
+      "slug": "mg-3679-arm-evidence-envelope",
+      "spec_path": "specs/3679-mg-3679-arm-evidence-envelope",
+      "scope": "arm drivers, records",
+      "acceptance": "MG-3651 and MG-3656 write one envelope per arm: research's nine label fields, intended-cell manifest, O or parent and output hashes, scope, parameters, builds made and scored, controls, coverage, verdict and reasons, treatment type gen, morph or conformance; arms of two treatment types are never pooled; a study purpose without protocol_sha256 and a pin-lock record hash is refused; declared controls (3 unchanged and 3 same-seed per deterministic fixture and build; optional descriptive repeats for generation) are recorded as controls, never as attempts, and any disagreement is flagged; refusals, aliases and omissions reconcile to the intended cells",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T22:53:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex R9-10, R9-11, R9-12; replaces engineering's one-driver default; drop 2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3680",
+      "name": "Re-proof of prototype factory songs and title steps on the gated build",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3657",
+        "MG-3659",
+        "MG-3652"
+      ],
+      "slug": "mg-3680-gated-reproof",
+      "spec_path": "specs/3680-mg-3680-gated-reproof",
+      "scope": "factory post-step, accept, records",
+      "acceptance": "factory reprove re-runs the post-step on the archived reply bytes with no model call; each re-proof records both build ids and binary hashes; scores match at 1e-12 and decisions exactly, or the item is quarantined with the difference; prototype records keep purpose dev; steps made on one build and scored on another are listed and bound per build",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T22:53:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex R9-15, R9-28; built in drop 2, run on the drop-2 gated build"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3681",
+      "name": "Regression suite of the week's failures as product guards",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3640",
+        "MG-3644",
+        "MG-3652",
+        "MG-3656",
+        "MG-3657",
+        "MG-3660"
+      ],
+      "slug": "mg-3681-product-regression-suite",
+      "spec_path": "specs/3681-mg-3681-product-regression-suite",
+      "scope": "tests",
+      "acceptance": "Each case is a ctest without the history or full label, so test-product runs it: silent_140, 141, term set, CRLF lineage, mixed add/remove (net zero), R8-5 boundary list with exact thresholds, warm-cache overwrite and overwritten cold receipt, credit hash and 134 credit-only, 102-style hand edit, unrecorded override, silent fallback, 006 ties, 058 order, 124 linked controls, 147 lost term, 511/512/513 and 4096/4097 bundles, interrupted writes, stale parent and pointer races, missing or short evidence, alias migration, route fallback, join counted as first pass, 112 title refusal, 148 repair, timeout, rebuild provenance, mixed arm, uncertain retry; historical and private replays stay separate",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T22:53:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex R9-20, 45; eng-r8 \u00a76 item 13; H21; drop 2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T22:46:34+00:00",
+  "updated_utc": "2026-12-17T22:53:27+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -180609,7 +180819,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2388,
+    "count": 2395,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
