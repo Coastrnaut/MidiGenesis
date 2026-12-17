@@ -138,7 +138,7 @@ code and no MG id.
 
 ### Functional Requirements
 
-- **FR-001 (RP-723, RP-591)**: A research ledger schema document MUST exist at `docs/lab/paper/rules/RP-723-ledger-schema.md`,
+- **FR-001 (RP-723, RP-591)**: A research ledger schema document MUST exist at `docs/lab/paper/rules/RP-723-rules.md#rp-723`,
   describing every top-level key and every feature key now present, the allowed status words, the finding triple
   format and its locator legend, and the record shapes in use.
 - **FR-002 (RP-723)**: The schema document MUST describe the proposed next version (fixed status words, spec commit,
@@ -209,5 +209,5 @@ code and no MG id.
 - The owner has not ruled on RP-723 (decide card 5 "Owner ruled? No"); this lane keeps the ledger where it is.
 - Research may write plain documents in `docs/lab/paper/` and `docs/lab/paper/rules/`; the docs cap question is the
   owner's and the doc cut's, and this feature adds two files (schema and conventions) plus one rules file.
-- The register conventions go in one file, `docs/lab/paper/rules/RP-388-register-conventions.md`, beside the schema.
+- The register conventions go in one file, `docs/lab/paper/rules/RP-723-rules.md#rp-388`, beside the schema.
 - The paper tools are not edited (they sit under a tools folder on the do-not-edit list); tool changes are asks.

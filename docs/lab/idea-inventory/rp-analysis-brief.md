@@ -24,7 +24,7 @@ Every row in `docs/lab/paper/findings/RP-NNN.tsv` reaches one outcome, with evid
    - `reopened`: a recorded result contradicts the current text or claim.
    - `owner`: needs an owner ruling or a paid run. The note gives the exact question. Never resolved by research.
    Commit after every 25 rows or fewer.
-3. Distil the rows into the reusable rules file `docs/lab/paper/rules/RP-NNN-<slug>.md` (this one goes to main).
+3. Distil the rows into a new section of the merged rules file `docs/lab/paper/rules/RP-723-rules.md` (this one goes to main).
    Owner 2026-12-12: main gets a short instruction set, not raw tables. Format:
    - a title and one line saying what kind of feature, experiment or prompt the rules apply to;
    - numbered rules, each one imperative line, then `Why:` (one line) and `From:` (the row_keys or RP ids it
@@ -49,7 +49,7 @@ Every row in `docs/lab/paper/findings/RP-NNN.tsv` reaches one outcome, with evid
   search, and pipe `git grep` and `git ls-files` through `grep -v -i holdout`.
 - **Never open:** steer.md, codex-wave-*.tsv, codex-exchange-*.tsv, docs/lab/owner/** or `.specify/feature.json`.
 - **What you may edit:** only your own `specs/rp-NNN-*/` folder, `docs/lab/paper/findings/RP-NNN-outcomes.tsv` and
-  `docs/lab/paper/rules/RP-NNN-*.md`. Never edit src/, tests/, tools/, scripts/, CMake
+  your own section of `docs/lab/paper/rules/RP-723-rules.md`. Never edit src/, tests/, tools/, scripts/, CMake
   files, CLAUDE.md, ledger.json, findings tables, deviations.md or frozen files.
 - **No builds or tests:** no builds, no ctest and no product binaries. No paid API calls and no network
   downloads.

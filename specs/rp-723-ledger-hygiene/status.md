@@ -17,9 +17,9 @@ statuses and applies the text fixes below.
 
 | FR | Evidence |
 |---|---|
-| FR-001, FR-002, FR-003, FR-004, FR-005, FR-017 | `docs/lab/paper/rules/RP-723-ledger-schema.md` sections 2-4, 7, 8, 9, 10 |
-| FR-006, FR-007 | `docs/lab/paper/rules/RP-388-register-conventions.md` sections 1-9 |
-| FR-008, FR-010 | `docs/lab/paper/rules/RP-485-record-correction.md` rules 1-10, "Dated corrections" |
+| FR-001, FR-002, FR-003, FR-004, FR-005, FR-017 | `docs/lab/paper/rules/RP-723-rules.md#rp-723` sections 2-4, 7, 8, 9, 10 |
+| FR-006, FR-007 | `docs/lab/paper/rules/RP-723-rules.md#rp-388` sections 1-9 |
+| FR-008, FR-010 | `docs/lab/paper/rules/RP-723-rules.md#rp-485` rules 1-10, "Dated corrections" |
 | FR-009 | Spot check below |
 | FR-011 | Ledger text fixes below |
 | FR-012 | Engineering asks below |
@@ -71,7 +71,7 @@ Rows that share one ledger finding are counted once: 7 + 8 + 6 + 1 + 10 = 32 fin
 ## Engineering asks (no MG id written by research)
 
 - **E1 (RP-723), read-only research-ledger check.** What: a read-only command (for example a `mg_evidence` or
-  `mg_ledger` subcommand) that runs checks C1-C8 of `docs/lab/paper/rules/RP-723-ledger-schema.md` section 8 now and C9 once v2 is
+  `mg_ledger` subcommand) that runs checks C1-C8 of `docs/lab/paper/rules/RP-723-rules.md#rp-723` section 8 now and C9 once v2 is
   in force; it prints every failure and exits non-zero on any. Where: the existing C++ evidence or ledger tool, with a
   governance CTest. Acceptance: each of the ten planted bad copies in section 8 fails with its named check; on the
   ledger at 130dbf97c it reports exactly the known items (RP-094 title, RP-164 scratchpad evidence) and nothing it

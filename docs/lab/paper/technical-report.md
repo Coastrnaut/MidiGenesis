@@ -182,7 +182,7 @@ for it is partial. People traced errors to a step in chained or part-by-part too
 al. 2020). But automated attribution found the decisive step in 14.2% of failure logs (Zhang et al. 2025). So we
 conceded this reason. Our own records show failures by cause, not by role: 334 failed tool-loop cells were coded, and a
 second coder agreed on the cause in 22 of 22 codable sample cells and on the causing step in 16 of 22
-(`rules/RP-242-tool-grounding.md`, rule 16). MidiGenesis has 20 role profiles, but only 9 run in its AI song flow. We did not test roles
+(`rules/RP-723-rules.md#rp-242`, rule 16). MidiGenesis has 20 role profiles, but only 9 run in its AI song flow. We did not test roles
 against a single agent (manuscript Section 10.1). We claim role partitioning only as an organisational device.
 
 ### 1.3 Edits, transactions, safety and co-creation

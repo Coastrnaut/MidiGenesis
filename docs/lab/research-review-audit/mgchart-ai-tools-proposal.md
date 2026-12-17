@@ -23,7 +23,7 @@ research. All experiment results are exploratory (one model, development prompts
 | E11 | Melody craft (offline trial): first AI drafts were arpeggios; THEMEs loop blindly over the harmony; registers must be planned across the whole mix. | songwriter-guide.md:287-300 |
 | E12 | Metric guards: the key check reads a song with no notes as C major; melody metrics read only the first LEAD track; composites are gameable; analyze without --weights uses the wrong preset. | songwriter-guide.md:109-127 |
 | E13 | Not measured at all: CLI arm against API arm (no CLI cell ran in RC1; the 400 chart songs have no API twin), and located critique against a bare verdict. | closing records §1d; RP-241 rule 9 |
-| E14 | Rules for designing any such study: roles (RP-239), plan versus direct notes (RP-240), repair (RP-241), tool grounding (RP-242). | docs/lab/paper/rules/ |
+| E14 | Rules for designing any such study: roles (RP-239), plan versus direct notes (RP-240), repair (RP-241), tool grounding (RP-242). | docs/lab/paper/rules/RP-723-rules.md#rp-239 (sections 2.1 to 2.4) |
 
 ### From the MG Chart album pipeline (Claude Code CLI, 400 songs, no API spend)
 

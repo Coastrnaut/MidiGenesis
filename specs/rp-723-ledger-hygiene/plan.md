@@ -4,10 +4,10 @@
 
 ## Summary
 
-Write three research documents and one status file. `docs/lab/paper/rules/RP-723-ledger-schema.md` describes the research ledger
-as it is, the proposed next version and the read-only checks (RP-723, RP-591). `docs/lab/paper/rules/RP-388-register-conventions.md`
+Write three research documents and one status file. `docs/lab/paper/rules/RP-723-rules.md#rp-723` describes the research ledger
+as it is, the proposed next version and the read-only checks (RP-723, RP-591). `docs/lab/paper/rules/RP-723-rules.md#rp-388`
 fixes the conventions for sources, screening, contrary and red-team records (RP-388, RP-591, RP-385). A rules file
-`docs/lab/paper/rules/RP-485-record-correction.md` holds the correction practice and a "Dated corrections" section
+`docs/lab/paper/rules/RP-723-rules.md#rp-485` holds the correction practice and a "Dated corrections" section
 (RP-485). `specs/rp-723-ledger-hygiene/status.md` maps all 32 findings, proposes a status per item, lists engineering
 asks, proposed ledger text fixes and owner questions.
 
@@ -64,9 +64,9 @@ specs/rp-723-ledger-hygiene/
 └── checklists/requirements.md, checklists/records.md
 
 docs/lab/paper/
-├── rules/RP-723-ledger-schema.md        (new; RP-723, RP-591)
-├── rules/RP-388-register-conventions.md (new; RP-388, RP-591, RP-385)
-└── rules/RP-485-record-correction.md     (new; RP-485)
+├── rules/RP-723-rules.md#rp-723        (new; RP-723, RP-591)
+├── rules/RP-723-rules.md#rp-388 (new; RP-388, RP-591, RP-385)
+└── rules/RP-723-rules.md#rp-485     (new; RP-485)
 ```
 
 **Structure Decision**: two plain documents beside the ledger and registers they describe, one rules file in the

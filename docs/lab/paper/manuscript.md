@@ -527,7 +527,7 @@ The brief is the unit; seeds 1-3 are nested within it. Paired tests are exact Wi
 r, single constraints use exact McNemar, and Holm-Bonferroni applies within each experiment family (α = 0.05).
 Wilson intervals are given only where units are sampled (briefs, seeds, strategies). Outcomes of deterministic checks
 over enumerated cases (X1 repetition, X4 faults and all X8 measures 1-4) are reported as counts with the cases they
-cover. Technical report Section 5.1 gives the full rules. Rule for text written from 2026-12-12 on (earlier tables were not re-rounded): a reported value is rounded once, from the stored value, with exact halves going to the even digit. A value that would look equal to a threshold is shown with enough digits to tell them apart (`paper/rules/RP-492-claim-and-coverage-wording.md`, rules 8 to 10).
+cover. Technical report Section 5.1 gives the full rules. Rule for text written from 2026-12-12 on (earlier tables were not re-rounded): a reported value is rounded once, from the stored value, with exact halves going to the even digit. A value that would look equal to a threshold is shown with enough digits to tell them apart (`paper/rules/RP-723-rules.md#rp-492`, rules 8 to 10).
 
 **Figure 2.** Units at each boundary of the pipeline at the pinned build. Each arrow names the unit that crosses it
 and what happens on failure. The bracket gives the counting unit our statistics use.
