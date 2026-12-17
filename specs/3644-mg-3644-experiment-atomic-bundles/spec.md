@@ -151,8 +151,11 @@ carries an acceptance verdict.
 
 - A bundle of exactly 512 edits stays one part; 513 makes two.
 - A lane replace that leaves a lane identical to the parent produces the parent's bytes (identical MIDI, no gain).
-- A lane replace naming an unknown lane, the conductor or a drum lane with changed pitches is refused (drum pitches are
-  fixed, as for index edits).
+- A lane replace naming an unknown lane code is refused. Drum lanes may be replaced (adding or removing hits); the
+  index-edit rule that keeps a drum note's pitch fixed applies to index edits only, and added drum keys are judged by
+  the acceptance silent-key guard (decision 140).
+- A lane replace that leaves a section of the lane with no notes is refused for that section, named (a written section
+  holds 1..4096 notes).
 - A lane replace with zero notes for a lane is refused ("a lane replace keeps at least one note"); removing a whole lane
   is out of scope.
 - A strategy that returns a note with an identity that is duplicated is treated as an added note, never as two copies
@@ -206,7 +209,7 @@ carries an acceptance verdict.
 
 - **FR-013**: These checks MUST stay unchanged: locked and crossing notes, protection records and authorised spans,
   plan-declared locks and timing links, scope isolation ("prior edit changed another section"), parent and scope
-  digests (stale refusals), drum pitch fixity, lane routing and MIDI layout readback, revocation, the E1 chain and every
+  digests (stale refusals), drum pitch fixity for index edits, lane routing and MIDI layout readback, revocation, the E1 chain and every
   accept.py guard other than the attack-count line.
 - **FR-014**: Credit, revocation and replay semantics MUST be unchanged; a replayed split choice MUST reproduce the same
   parts, bytes and scores.
