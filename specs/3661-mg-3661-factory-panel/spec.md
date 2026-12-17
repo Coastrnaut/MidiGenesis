@@ -147,6 +147,11 @@ for Plan, Start, Pause, Resume and Stop trigger the same actions as the buttons.
 - A spend refusal or a weekly stop ends the run with its code; the panel does not switch route or key.
 - A song record that does not check clean is shown with its problem and its actions are disabled except Open folder.
 - The pool or arm file is unreadable: the code is shown and nothing is planned.
+- A run folder with no song records: the Songs view says "no song records in this folder" and its song actions are
+  disabled.
+- The same run folder is being run by the command line too: the panel adds no lock of its own; whatever the runner
+  refuses is shown with its code, and the table keeps showing the folder's state.
+- A cell whose record has no usage or cost: the columns stay blank (never zero).
 
 ## Requirements *(mandatory)*
 
@@ -159,7 +164,8 @@ for Plan, Start, Pause, Resume and Stop trigger the same actions as the buttons.
 - **FR-003**: Sheets MUST list the built-in prompt sheets and show, read-only, the exact outbound prompt for a chosen
   sheet and brief, with the chosen twist variant id and text hash, byte-identical to `midigenesis factory prompt`.
 - **FR-004**: Run MUST plan with the same runner as `midigenesis factory plan` and show the arm label, cell count, each
-  cell's title, brief and request hash, the pilot, the caps and the plan sha256.
+  cell's title, brief and request hash, the pilot, the caps and the plan sha256; the person MUST be able to open any
+  cell's exact outbound request text (read only) before approving.
 - **FR-005**: Run MUST record the person's approval of the exact plan sha256 (owner decision 201) only after showing the
   plan, and MUST NOT start any send without a matching approval; the runner's refusal is shown as it is.
 - **FR-006**: Run MUST start, pause, resume and stop through the same runner, run folder and pause/stop flags as the
