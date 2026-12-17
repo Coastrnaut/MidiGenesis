@@ -1360,3 +1360,10 @@ Research commitments that follow:
 - Engineering's 215 re-proof dispositions: 210 bound, 2 unbound, 3 pending, 0 strict (eng-r9-215.tsv). None of the 8 credited steps used MG-3644 behaviour.
 - New ids: MG-3675..3681, among them MG-3676 (mg.match/1) and MG-3677 (the export occurrence sidecar).
 - Funk V2 was not made by the lead session or its agents; its provenance must come from Codex's 12-15 executor log.
+
+**MG-3674 built (2e5f3225b, P14), with no fixtures or exports released yet.** Research's plan:
+1. Build an independent stdlib expander and SMF decoder on a DEV set only (seed 1, count 120). Dev runs are for debugging after the oracle freeze, and are never reported.
+2. Commit to the study seed (post its sha256), freeze the oracle and post its hash, then reveal the seed.
+3. Generate the study set, derive and freeze the expected outcomes, post the outcomes sha256, and only then does the operator run it.
+
+Ruling: a separate single-directive fixture class covers TAKE ticks outside their section and the 0..1e8 tick bounds; "refused with a named code" counts as reported.
