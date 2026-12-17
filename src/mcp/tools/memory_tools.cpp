@@ -45,16 +45,16 @@ void registerMemoryTools(ToolRegistry& r) {
             parse(R"J({"type":"object","additionalProperties":false,"required":["question","parent_source_sha256","parent_midi_sha256"],"properties":{
               "title":{"type":"string","maxLength":128,"description":"title id; optional, the parent digests decide"},
               "question":{"type":"string","minLength":1,"maxLength":4096,"description":"the declared question"},
-              "parent_source_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$","description":"parent chart source SHA-256"},
-              "parent_midi_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$","description":"parent credited MIDI SHA-256"},
-              "evidence_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$","description":"a declared new input digest (reopens)"},
+              "parent_source_sha256":{"type":"string","maxLength":64,"pattern":"^[0-9a-f]{64}$","description":"parent chart source SHA-256"},
+              "parent_midi_sha256":{"type":"string","maxLength":64,"pattern":"^[0-9a-f]{64}$","description":"parent credited MIDI SHA-256"},
+              "evidence_sha256":{"type":"string","maxLength":64,"pattern":"^[0-9a-f]{64}$","description":"a declared new input digest (reopens)"},
               "follow_up":{"type":"boolean","description":"this is the one follow-up after zero gain"},
               "observation":{"type":"string","maxLength":4096,"description":"the observation from the first result the follow-up tests"},
               "attempt":{"type":"string","maxLength":128,"description":"attempt name (never identity)"}}})J"),
             parse(R"J({"type":"object","required":["schema","decision","code","message","title","as","route","epoch"],"properties":{
               "schema":{"type":"string"},"decision":{"type":"string","enum":["allowed","resume","refused"]},"code":{"type":"string"},
               "message":{"type":"string"},"title":{"type":"string"},"resolved_by":{"type":"string"},"renamed_from":{"type":"string"},
-              "as":{"type":"string"},"route":{"type":"string"},"epoch":{"type":"integer"},"prior":{}}})J"),
+              "as":{"type":"string"},"route":{"type":"string"},"epoch":{"type":"integer"},"prior":{"type":"object","description":"the prior route named by the decision (empty when none)"}}})J"),
             {"catalog.read"}, SideEffect::ReadOnly, memoryCheck);
 }
 

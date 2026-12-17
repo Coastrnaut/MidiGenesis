@@ -369,7 +369,7 @@ Json decisionJson(const Decision& d) {
     j["as"] = d.as;
     j["route"] = d.route;
     j["epoch"] = d.epoch;
-    j["prior"] = d.prior;
+    j["prior"] = d.prior.isObject() ? d.prior : Json::object();  // always an object (empty when no route is named)
     return j;
 }
 
