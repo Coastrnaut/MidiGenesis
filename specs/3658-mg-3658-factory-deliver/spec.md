@@ -18,6 +18,20 @@ harness then copied a ready song into the album folder under a fixed naming rule
 added the song's riff and hook print to the print store, and never overwrote a file (a changed MIDI became "version N").
 Delivery is the step that makes a ready song public in the album; it must refuse anything the record does not vouch for.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Which attempt is delivered? → A: the latest attempt, only when the song's state is ready; an older ready attempt is not
+  delivered over a newer held one.
+- Q: How does the deliver event name files outside the song folder? → A: under `delivered` {album folder, files {name:
+  sha256}}; its `files` list stays empty so the song folder's checker is unaffected.
+- Q: What is the index path relative to? → A: `--index-root DIR`, default the index file's folder; forward slashes.
+- Q: What happens to a song delivered once and then posted again but held? → A: the album keeps the delivered files; the
+  new attempt is refused for delivery; nothing is removed.
+- Q: Which likeness remarks go into the note? → A: the reason text of every override event of the delivered attempt whose
+  rule is a likeness code, as "likeness exemption: <reason>".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Deliver a ready song to the album (Priority: P1)
