@@ -119,4 +119,18 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
     saved = json.loads((tmp / "ws" / "result.json").read_text(encoding="utf-8"))
     assert saved["rules_stamp"] == result["rules_stamp"] and saved["rule_hashes"] == result["rule_hashes"]
     print("rules stamp and rule_hashes at the top of result.json OK", flush=True)
+    # 4. accept.py --help describes the contract; MG_BIN_DIR stands in for --bin-dir.
+    acc = [sys.executable, "-I", "-B", str(pkg / "accept.py")]
+    usage = subprocess.run(acc + ["--help"], capture_output=True, text=True, timeout=60).stdout
+    assert all(t in usage for t in ('"schema": "mg.accept.contract/1"', '"final"', '"parent"', '"original"', "MG_BIN_DIR"))
+    bare = {k: v for k, v in os.environ.items() if k != "MG_BIN_DIR"}
+    p = subprocess.run(acc + [str(tmp / "c.json")], capture_output=True, text=True, timeout=60, env=bare)
+    assert p.returncode == 2 and "give --bin-dir or set MG_BIN_DIR" in p.stderr, p.stderr[-300:]
+    pair = dict(source=dict(path="parent.mgchart", sha256=ex.digest(src)), midi=dict(path="parent.mid", sha256=ex.digest(mid)))
+    (inputs / "c.json").write_text(json.dumps(dict(schema="mg.accept.contract/1", title="fixture", weights="funk",
+                                   dialect="funk", lead="CLAV", final=pair, parent=pair, original=pair)), encoding="utf-8")
+    p = subprocess.run(acc + [str(inputs / "c.json")], capture_output=True, text=True, timeout=300,
+                       env=dict(bare, MG_BIN_DIR=str(pkg)))
+    assert p.returncode == 3 and json.loads(p.stdout)["verdict"] == "retained reference", (p.returncode, p.stderr[-400:])
+    print("accept.py: contract in --help, MG_BIN_DIR default OK", flush=True)
 print("runner fixes: OK")
