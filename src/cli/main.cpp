@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cstdio>
 #include <fstream>
+#include <iterator>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -96,6 +97,7 @@ int runRecipesCommand(int argc, char** argv);  // src/cli/recipes_cli.cpp (MG-10
 int runLanesCommand(int argc, char** argv);  // src/cli/lanes_cli.cpp (MG-3539, MG-3540)
 int runMemoryCommand(int argc, char** argv);  // src/cli/memory_cli.cpp (MG-3609)
 int runLifecycleCommand(int argc, char** argv);  // src/cli/lifecycle_cli.cpp (MG-3629..3633)
+int runRevisionsCommand(int argc, char** argv);  // src/cli/revision_cli.cpp (MG-3632 store, MG-3634 CLI)
 
 namespace {
 struct Args {
@@ -170,7 +172,7 @@ int usage() {
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
-                 "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2]\n"
+                 "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2] [--observations DIR]   (an mg.experiment.controller/1 plan runs as `lifecycle run`)\n"
                  "  midigenesis experiment resume PLAN.json --workspace DIR [--workers 1..2]   (continue an interrupted run; finished steps are reused)\n"
                  "  midigenesis experiment status|cancel WORKSPACE   (the run record as JSON; cancel asks a queued or running run to stop at its next step)\n"
                  "  midigenesis suggest FILE.mgchart --reference-midi FILE.mid --dialect ID --weights PROFILE --lead CODE [--require-above 0.9] [--limit 3] [--json]\n"
@@ -182,6 +184,7 @@ int usage() {
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis lifecycle run|status|cancel|inspect|credit|report ...   (experiment lifecycle, replay cache and report; run: midigenesis lifecycle)\n"
+                 "  midigenesis revisions STORE scan|show|pointer|trusted|journal|recover|lease|release|promote|rollback ...   (the revision store; run: midigenesis revisions)\n"
                  "  midigenesis memory check|open|complete|close|original|step|revoke|show|rebuild|import-steps ...   (per-title controller memory and 9A rotation; run: midigenesis memory)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
@@ -2201,6 +2204,18 @@ static int runExperiment(int argc, char** argv) {
         if (workspace.empty() || !fs::is_regular_file(fs::path(workspace) / "experiment.json"))
             return fail(5, "[experiment.resume.nothing] resume needs PLAN.json --workspace DIR of an earlier run");
     }
+    // MG-3629: a lifecycle plan (mg.experiment.controller/1) runs in the C++ controller: `lifecycle run` with the same
+    // arguments (it needs --observations DIR); review plans (mg.experiment/1) keep the offline review runner below.
+    if (first < argc) {
+        std::ifstream planFile(fs::path(argv[first]), std::ios::binary);
+        const std::string planText((std::istreambuf_iterator<char>(planFile)), std::istreambuf_iterator<char>());
+        const auto plan = Json::parse(planText);
+        if (plan && plan.value().isObject() && plan.value()["schema"].asString() == "mg.experiment.controller/1") {
+            std::vector<char*> forwarded{argv[0], const_cast<char*>("lifecycle"), const_cast<char*>("run")};
+            for (int i = first; i < argc; ++i) forwarded.push_back(argv[i]);
+            return runLifecycleCommand(static_cast<int>(forwarded.size()), forwarded.data());
+        }
+    }
     try {
 #ifdef _WIN32
         std::wstring image(32768, L'\0');
@@ -2302,6 +2317,13 @@ int main(int argc, char** argv) {
     if (cmd == "lifecycle") {
         try {
             return runLifecycleCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "revisions") {
+        try {
+            return runRevisionsCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }

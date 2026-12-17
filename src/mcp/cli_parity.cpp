@@ -31,6 +31,12 @@ const std::vector<CliParityRow>& chartCliParity() {
          "experiment_monitor.h); the tool names the run by its opaque run_id under the server's --handoff-root, the CLI by "
          "the folder the person names; the CLI refuses to cancel a finished run. A lifecycle controller workspace (run.json, "
          "MG-3629) gets the answers of `midigenesis lifecycle status|cancel`, and resume forwards to `lifecycle run`"},
+        {"midigenesis lifecycle", "chart.experiment", "review-stdio", "files", "opaque-id", "experiment.*", "action", "parity",
+         "an mg.experiment.controller/1 plan given to chart.experiment runs `midigenesis lifecycle run` over the inline "
+         "observations written into the run's own folder; status and cancel are `midigenesis experiment status|cancel`"},
+        {"midigenesis revisions", "", "cli-only", "store", "none", "revision.*", "none", "cli-only",
+         "MG-3632 revision store: no MCP tool by design; pointer moves need the title lease and are never offered to a "
+         "model; the studio monitor reads the same records"},
         {"scripts/experiments/review/chart_review.py", "chart.review", "review-stdio", "files", "inline", "review.*", "budget", "parity",
          "no files retained"},
         {"scripts/experiments/review/deliver_review.py", "chart.deliver", "review-stdio", "files", "inline", "review.*", "budget", "parity",

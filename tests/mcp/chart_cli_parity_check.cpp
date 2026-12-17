@@ -81,12 +81,19 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
         const auto& rows = mcp::chartCliParity();
         std::set<std::string> mapped;
         for (const auto& r : rows) {
-            expect(mapped.insert(r.tool).second, "duplicate map row for " + r.tool);
-            expect(r.toolInputs == "inline" || r.toolInputs == "opaque-id", r.tool + ": tool inputs must be inline or an opaque id");
+            expect(mapped.insert(r.cli + "|" + r.tool).second, "duplicate map row for " + r.cli + " " + r.tool);
+            if (r.status == "cli-only")
+                expect(r.tool.empty() && r.toolInputs == "none" && !r.note.empty(), r.cli + ": a CLI-only row says why and names no tool");
+            else
+                expect(r.toolInputs == "inline" || r.toolInputs == "opaque-id", r.tool + ": tool inputs must be inline or an opaque id");
             if (r.server == "native") expect(reg.find(r.tool) != nullptr, "mapped native tool missing from the registry: " + r.tool);
         }
         for (const auto* t : reg.tools())
-            if (t->name.rfind("chart.", 0) == 0) expect(mapped.count(t->name) == 1, "chart tool without a parity row: " + t->name);
+            if (t->name.rfind("chart.", 0) == 0) {
+                bool rowed = false;
+                for (const auto& r : rows) rowed = rowed || r.tool == t->name;
+                expect(rowed, "chart tool without a parity row: " + t->name);
+            }
         const std::string usage = slurp(work / "usage.txt");
         for (const auto& r : rows) {
             if (r.cli.rfind("midigenesis ", 0) != 0) continue;
@@ -98,14 +105,16 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
             const auto at = line.find("midigenesis ");
             if (at == std::string::npos) continue;
             const auto word = line.substr(at + 12, line.find(' ', at + 12) - (at + 12));
-            if (word.find("chart") == std::string::npos && word != "suggest" && word != "experiment") continue;
+            if (word.find("chart") == std::string::npos && word != "suggest" && word != "experiment" && word != "lifecycle" &&
+                word != "revisions")
+                continue;
             bool found = false;
             for (const auto& r : rows) found = found || r.cli.rfind("midigenesis " + word, 0) == 0;
             expect(found, "CLI chart command without a parity row: " + word);
         }
         const std::string adapter = slurp(root / "scripts/experiments/review/morph_stdio.py");
         for (const auto& r : rows)
-            if (r.server == "review-stdio")
+            if (r.server == "review-stdio" && !r.tool.empty())
                 expect(adapter.find("\"" + r.tool + "\"") != std::string::npos, "review stdio tool not in morph_stdio.py: " + r.tool);
         const Json doc = mcp::chartCliParityJson();
         expect(doc["schema"].asString() == mcp::kCliParitySchema && doc["rows"].size() == rows.size(), "parity map JSON");
@@ -256,6 +265,38 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
         expect(rcOf(work, "life-cancel-done") == 5 && cliCode(slurp(work / "life-cancel-done.err")) == "monitor.cancel.not_running" &&
                    !fs::exists(work / "life-retained/cancel"),
                "experiment cancel refuses a finished controller run");
+    }
+    // 12. A lifecycle plan given to `experiment` runs as `lifecycle run`; the review stdio adapter runs it too.
+    {
+        expect(rcOf(work, "life-run-experiment") == 0 && rcOf(work, "life-run-lifecycle") == 0 &&
+                   slurp(work / "lw1/result.json") == slurp(work / "lw2/result.json") && !slurp(work / "lw1/result.json").empty(),
+               "experiment PLAN equals lifecycle run for a controller plan");
+        if (fs::exists(work / "adapter-run.jsonl")) {
+            const auto reply = Json::parse(slurp(work / "adapter-run.out"));
+            expect(reply && reply.value()["result"]["structuredContent"].isObject() && fs::exists(work / "adapter-result.json"),
+                   "chart.experiment runs a controller plan (see adapter-run.out/.err)");
+            if (fs::exists(work / "adapter-result.json")) {
+                Json a = jsonOf(work / "adapter-result.json"), c = jsonOf(work / "lw2/result.json");
+                expect(a["decision"] == c["decision"] && a["state"] == c["state"] && a["stop"] == c["stop"],
+                       "chart.experiment and lifecycle run reach the same decision");
+                expect(rcOf(work, "adapter-status") == 0 && jsonOf(work / "adapter-status.out") == jsonOf(work / "adapter-runrec.json"),
+                       "experiment status of the adapter's run is the controller's run record");
+            }
+        }
+    }
+    // 13. The revision store commands: reads, the lease, and refusals without the lease or a pointer.
+    {
+        expect(rcOf(work, "rev-usage") == 2, "revisions usage");
+        expect(rcOf(work, "rev-scan") == 0 && jsonOf(work / "rev-scan.out")["revisions"].size() == 0, "revisions scan of an empty store");
+        expect(rcOf(work, "rev-show-missing") == 7, "revisions show of an unknown id is refused");
+        expect(rcOf(work, "rev-pointer") == 0 && jsonOf(work / "rev-pointer.out").isNull(), "no pointer before the first selection");
+        expect(rcOf(work, "rev-promote-nolease") == 7 && cliCode(slurp(work / "rev-promote-nolease.err")) == "revision.lease",
+               "promote without the title lease is refused");
+        expect(rcOf(work, "rev-lease") == 0 && jsonOf(work / "rev-lease.out")["holder"].asString() == "me", "the lease is taken");
+        expect(rcOf(work, "rev-lease-other") == 7 && cliCode(slurp(work / "rev-lease-other.err")) == "experiment.lease_held",
+               "a second holder is refused while the lease is live");
+        expect(rcOf(work, "rev-rollback-none") == 7, "rollback with no pointer is refused");
+        expect(rcOf(work, "rev-release") == 0, "the lease is released");
     }
     // 9. Cancellation: native chart tools are synchronous and bounded by the tool time budget; an expired budget
     // returns the typed timeout and no result.

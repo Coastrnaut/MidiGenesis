@@ -196,5 +196,6 @@ mg_apply_flags(chart_cli_parity_check)
 add_test(NAME mcp.chart_cli_parity
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DRUNNER=$<TARGET_FILE:mg_core_tests>"
             "-DROOT=${PROJECT_SOURCE_DIR}" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
-            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_cli_parity" -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_cli_parity.cmake")
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_cli_parity" "-DPYTHON=${MG_EXPERIMENT_PYTHON}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_cli_parity.cmake")
 set_tests_properties(mcp.chart_cli_parity PROPERTIES PASS_REGULAR_EXPRESSION "chart_cli_parity_check: OK" TIMEOUT 600)
