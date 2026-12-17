@@ -33,8 +33,9 @@ E1 (owner decision 160, MG-3640): the scorer's CHART term melody.interval_entrop
 entropy: top note per onset, rests skipped, unsigned semitones in 13 bins 0..11 and 12+, bits / log2 13), read from the
 suggest output, is reported against O on every verdict with its bits beside it. It blocks (retained reference, e1_entropy_drop) when the
 normalised value falls more than 0.2 below O's, only for a NEW step: one not in the built-in list of the eight strict steps of decision 154 or in
---grandfathered FILE (one step id per line, # comments), and not registered at or before E1_SINCE by Music's step.json
-beside the final MIDI (matched by MIDI hash and step id). With no usable record the step counts as new.
+--grandfathered FILE (one step id per line, # comments). Decision 184 grandfathers only those eight credited crossings:
+Music's step.json beside the final MIDI (matched by MIDI hash and step id) supplies the step id and its registration time,
+which is reported (registered_before_since) but never grandfathers a step. Every other step counts as new.
 --e1-report-only keeps it a report. The stamp gains +E1 when E1 is in blocking mode.
 Every verdict carries rule_hashes beside the stamp: the sha256 of accept.py and review_evidence.py and, per rule, its
 functions, whether it ran and blocked, and the sha256 of its functions' source, so a replay shows which rules ran.
@@ -59,7 +60,7 @@ import score_audit as sa       # noqa: E402
 
 GOAL, FLOOR = 0.90, 1e-9
 RULES_STAMP = "128-142+RG7+HD1"   # decision 154; F20-F24 credit refuses a verdict whose rules_stamp is missing or different
-# E1 (decision 160): steps registered after this instant are new; the eight strict steps below are grandfathered.
+# E1 (decisions 160, 184): only the eight strict steps below (or --grandfathered) are grandfathered; E1_SINCE is reported only.
 E1_SINCE = "2026-12-17T17:00:00Z"
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 SHORT_LEAD = 24   # decision 168: fewer moving (non-zero) lead intervals than this on either side flags e1_short_lead
@@ -232,8 +233,9 @@ def registration(final, midi_path, listed=()):
         when = datetime.strptime(record.get("utc"), UTC_FORMAT)
     except (TypeError, ValueError):
         return dict(row, note="step.json utc missing or malformed")
-    old = when <= datetime.strptime(E1_SINCE, UTC_FORMAT)
-    return dict(row, utc=record["utc"], status="grandfathered" if old else "new", source="step_record")
+    # Decision 184: registration time no longer grandfathers; it is reported beside the step for audit.
+    return dict(row, utc=record["utc"], source="step_record",
+                registered_before_since=when <= datetime.strptime(E1_SINCE, UTC_FORMAT))
 
 
 def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=None, harmony=None, legato=None,
