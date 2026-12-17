@@ -10,3 +10,11 @@ Prerequisites: a Release build (`build/windows-msvc-ninja/Release`) and the expe
    section with one added and one removed row per change. Add a same-pitch overlap: exit 5,
    `chart.replace.overlap` naming lane, pitch and ticks, and `new.mgchart` absent.
 3. Existing suites: `ctest -R "^(cli\.chart_write|core\.experiment_|cli\.lifecycle)"` still pass.
+
+## Note for Music (revise.md is Music's file)
+
+Reported to the lead for Music: choices may now hold up to 4096 edits (recorded as parts of 512, one step); overlaps are
+checked on each scope's final notes and a refusal names the bundle positions; `{"replace":{path,sha256}}` entries carry
+generator or chart-morph output as whole lanes (`mg.lane.replace/1`), may add, remove and repitch notes, and pass
+accept.py before they can be eligible; every row carries `category` ("171-add-remove" or "171-none", decision 181).
+Music folds this into docs/lab/engineering/revise.md.

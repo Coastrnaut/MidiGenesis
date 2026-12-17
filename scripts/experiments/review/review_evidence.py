@@ -1139,7 +1139,21 @@ SILENT_RULE = ("owner decision 140 (A, must sound): a note moved onto a key or r
                "MG-3608 audibility receipt for its cell, or the title is not strict")
 
 
+_EVENTS = {}   # MG-3641: note_events by file bytes (a batch reads O once per rule and candidate); at most 64 files
+
+
 def note_events(raw):
+    """Every note per track (see _note_events); memoised by the file bytes, each caller gets its own copy (the events
+    are flat dicts of ints, strings and None)."""
+    key = bytes(raw)
+    if key not in _EVENTS:
+        if len(_EVENTS) >= 64:
+            _EVENTS.pop(next(iter(_EVENTS)))
+        _EVENTS[key] = _note_events(key)
+    return [dict(e) for e in _EVENTS[key]]
+
+
+def _note_events(raw):
     """Python mirror of `midigenesis events` (src/midi/note_events.cpp): every note per track in note-on order, an
     unterminated note ending at the track's last tick, and id = first 16 hex of the SHA-256 of (name \x1f onset \x1f pitch
     \x1f occurrence), occurrence counting the track's notes with the same onset and pitch. cc7 and cc11 are the
@@ -1399,6 +1413,18 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
     out = silent_new(keymap, child_raw, parent_raw, original_raw, report_only, proven=proven, chain=chain)
     return dict(out, receipts=dict(asked=len(first["cells"]), proven=len(proven), mix_sha256=setup_mix(setup),
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
+
+
+CATEGORY_ADD_REMOVE, CATEGORY_NONE = "171-add-remove", "171-none"
+
+
+def category_181(before_counts, after_counts):
+    """Owner decision 181, the single definition (MG-3644): a choice is "171-add-remove" when the note count of any
+    scope differs between the parent and the final state, otherwise "171-none". The counts map a scope key to its
+    note count; the review runner keys by (lane, section) of every written scope, and a caller that only has whole
+    lanes may key by lane. Such a choice counts when every rule passes; the label is never dropped."""
+    keys = set(before_counts) | set(after_counts)
+    return CATEGORY_ADD_REMOVE if any(before_counts.get(k, 0) != after_counts.get(k, 0) for k in keys) else CATEGORY_NONE
 
 
 def edit_size(before_raw, after_raw, tolerance=2):

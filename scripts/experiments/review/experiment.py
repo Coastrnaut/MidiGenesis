@@ -16,6 +16,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import review_queue as q
 import card
+import coverage as cov
 from review_queue import atomic,load,safe,require,digest,fingerprint,binding
 
 ID=re.compile("[a-zA-Z0-9_-]{1,48}")
@@ -283,6 +284,12 @@ def keymap_report(spec,parent,child,original,base,title,audibility=None,remote=F
                                                 HERE/"midigenesis_studio_core.exe",setup)
 
 
+def category(row):
+    """Owner decision 181: the review row's category, from review_evidence.category_181 (the single definition)."""
+    import review_evidence
+    return row.get("category") or review_evidence.CATEGORY_NONE
+
+
 def acceptance(row,root,ref,plan,base):
     """MG-3644 (decisions 171-173): a lane replace, or a step that added or removed notes, also runs the independent
     acceptance (accept.py: RG7, decision 154, E1 chain, 140, 141) against the parent and the original (or the parent).
@@ -360,7 +367,7 @@ def entry(c,base,inputs,remote):
     return key,write_once(inputs/(key+".json"),data)
 
 
-def readback(report,root):
+def readback(report,root,lead=None):
     folder=safe(root/report["comparison"])
     manifest=load(folder/"manifest.json",256<<20)
     require(digest(folder/"manifest.json")==report["manifest_sha256"],"primary changed")
@@ -369,7 +376,8 @@ def readback(report,root):
                 lead_track=manifest["lead_track"],terms=r.get("known_metrics"),
                 inspection=r.get("inspection",{}).get("failure"),
                 baseline=fingerprint(manifest["baseline"]),manifest=report["manifest_sha256"],
-                proof=report["comparison"],cached=report["reused"],bytes=report["peak_scratch_bytes"])
+                proof=report["comparison"],cached=report["reused"],bytes=report["peak_scratch_bytes"],
+                actual_changes=cov.actual(r,lead))
     if "scores" in r:
         s=r["scores"]
         detail.update(scores={k:s[k] for k in ("chart","midi","midi_sha256","hard_gate","chart_coverage","midi_coverage")},
@@ -381,7 +389,8 @@ def readback(report,root):
                       metrics=fingerprint([s["bounds"],r["known_metrics"]]),
                       term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
-        for key in ("parts","replaced_lanes","notes_added","notes_removed","note_count_changed"):
+        for key in ("parts","cost","mutation_cost","gross_added","gross_removed","replaced_lanes","notes_added",
+                    "notes_removed","note_count_changed","category"):
             if key in r:
                 detail[key]=r[key]
     return detail,manifest["baseline"],report.get("fixed_timing")
@@ -430,7 +439,7 @@ def compare(edit,root,ref,build,seconds):
     # Keep the cache identity independent of worker number and wall budget.
     start=time.monotonic()
     report=q.prepare(job,root,root/"work",build,None,experiment=True,cap=seconds)
-    row,baseline,limit=readback(report,root/"work")
+    row,baseline,limit=readback(report,root/"work",ref["lead"])
     row["seconds"]=round(time.monotonic()-start,5)
     return row,baseline,limit
 
@@ -588,6 +597,25 @@ def conditional_limit(plan,ref):
     return result.get("fixed_timing")
 
 
+def coverage_records(rows,asked):
+    """MG-3647: one coverage record per request that ran or was refused; aliases are recorded under their source."""
+    records=[]
+    for name,row in rows.items():
+        state,why=row["state"],row.get("reason")
+        if row.get("alias"):
+            continue
+        if state=="completed" and "scores" in row:
+            records.append(cov.record(name,asked.get(name,{}),row.get("actual_changes"),True,bool(row.get("eligible"))))
+            continue
+        outcome={"pending":"pending","failed":"failed","skipped":"no-op"}.get(state,"refused")
+        why=why or row.get("status") or state
+        if outcome=="refused" and "section notes" in why:
+            outcome="empty-scope"
+        records.append(cov.record(name,asked.get(name,{}),outcome=outcome,
+                                  reason=("skipped: " if state=="skipped" else "")+why))
+    return records
+
+
 def action_result(root,action):
     require(load(root/"experiment.json")["run_id"],"unknown workspace")
     if action=="cancel":
@@ -618,6 +646,15 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         stop_at=deadline-reserve
         cpu_start,cpu_scope=cpu_seconds()
         ref,inputs=normalized(plan,base,root,remote)
+        asked={}
+        for c in ordered:
+            try:
+                asked[c["id"]]=(cov.requested_replace(c["replace"]["path"]) if "replace" in c else
+                                cov.requested(c.get("bundle",[]),ref["lane"],c.get("section",ref["section"])))
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                asked[c["id"]]={}
+        touched={k[1] for a in asked.values() for k in a if type(k[1]) is int and k[1]>0}|{ref["section"]}
+        expected=cov.expected(HERE,ref["source"]["path"],ref["dialect"],touched)
         original=original_scores(plan.get("original"),ref,base,root,remote)
         run_plan=root/"intent.json"
         if not run_plan.exists():
@@ -636,7 +673,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         cache={}
         for c in ordered:
             name=c["id"]
-            row=rows[name]=dict(id=name,state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
+            row=rows[name]=dict(id=name,category="171-none",state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
             try:
                 if "card" in plan:
                     frozen=card.frozen_breach(plan["card"],bundle_fields(c.get("bundle",[])))
@@ -680,6 +717,10 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                           peak_scratch_estimate=sum(sizes[:workers]),
                           elapsed=round(time.monotonic()-start,4),
                           pending=[i for i,r in rows.items() if r["state"]=="pending"])
+            receipt=cov.receipt(coverage_records(rows,asked),expected,ref["lead"],ref["source"]["sha256"])
+            atomic(root/"coverage.json",receipt)
+            report["coverage"]=dict(summary=receipt["summary"],file="coverage.json",sha256=receipt["sha256"],
+                                    status=receipt["status"],lead_tested=receipt["lead_tested"])
             if reason!="running" and reason!="round complete":
                 report["time_to_stop_seconds"]=report["elapsed"]
             atomic(root/"result.json",report)
@@ -752,6 +793,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                     else dict(verdict="not run",causes=["not eligible before acceptance"])
                                 if details["acceptance"]["verdict"]!="strict pass":
                                     details["eligible"]=False
+                            # Owner decision 181: a choice that changes a lane's note count counts when every rule
+                            # passes, but is always labelled as its own category, next to its verdict.
+                            details["category"]=category(details)
                             details["useful"]=bool(details.get("eligible") and min(details["delta"].values())>minimum)
                             if "card" in plan and "scores" in details:
                                 parent=term_values(baseline)
@@ -802,6 +846,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                     row["ten_a"]=link_records(record(row,dict(original,role="original"),minimum),
                                               record(row,None,minimum))
                     row["useful"]=row["useful"] and row["ten_a"]["pass"]
+        for row in rows.values():   # an alias shares its source's edit, so it shares its category
+            if row.get("alias"):
+                row["category"]=rows[row["alias"]].get("category","171-none")
         ranking,selected=choose(report["decisions"],top)
         if "card" in plan:
             report["card_sha256"]=card.digest(plan["card"])
@@ -832,7 +879,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                and digest(folder/"manifest.json")==row["manifest"],"control proof drift")
                         checked[row["key"]]=dict(manifest=row["manifest"],status=row["status"])
                 bucket="verified_controls" if rows[name]["control"] else "verified"
-                report[bucket].append(dict(id=name,**checked[row["key"]]))
+                report[bucket].append(dict(id=name,category=rows[name]["category"],**checked[row["key"]]))
             except Exception as error:
                 return save("reproof failed: "+str(error)[:300])
         if interruption(deadline):
@@ -850,9 +897,12 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         report["best_verified_gain"]=ranking[0] if ranking else None
         report["best_comparisons"]=ranking[:top]
         report["finalists"]=[{k:rows[name][k] for k in
-            ("id","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
+            ("id","category","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
         report["batches"]={b["id"]:account([r for r in rows.values() if r["batch"]==b["id"]])
                            for b in plan.get("morph_batches",[])}
+        # Round 6: the expanded per-note mutations per entry (row "cost") and per batch (summed over scored rows).
+        report["batch_costs"]={b["id"]:{k:sum(r.get("cost",{}).get(k,0) for r in rows.values() if r["batch"]==b["id"])
+                                         for k in ("changed","added","removed","total")} for b in plan.get("morph_batches",[])}
         guarded=[]
         for name in selected:
             row=rows[rows[name].get("alias",name)]
@@ -910,6 +960,8 @@ def main():
                                 sha256=digest(k))
         result=run(plan,path.parent,root,args.workers,args.seconds)
     print(json.dumps(result,allow_nan=False))
+    if "coverage" in result:
+        print(result["coverage"]["summary"],file=sys.stderr)
     return 0 if result["stop"] in ("authorized choices exhausted","conditional ceiling") or args.status or args.cancel else 3
 
 
