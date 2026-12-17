@@ -39,3 +39,8 @@
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T005 → T006-T008 → T009 → T010 → T012. T011 can be done at any time.
+
+## Phase 8: Convergence
+
+- [ ] T013 Plant a secret into a written events.jsonl line and assert checkRecord reports factory.record_secret in tests/core/test_factory_record.cpp per SC-001 (partial)
+- [ ] T014 Add pilot and dev records to the study-rule cases (refused with factory.record_not_study) in tests/core/test_factory_record.cpp per SC-004 (partial)

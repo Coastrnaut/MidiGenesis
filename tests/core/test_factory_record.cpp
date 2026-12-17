@@ -254,11 +254,25 @@ int run() {
     put(cut / kEventsFile, t.substr(0, t.size() - 10));
     CHECK(has(checkRecord(cut.string()), "factory.record_chain"));
 
+    // A secret planted into the log after writing is reported by the check (SC-001).
+    const fs::path sp = goodSong(root, "planted-secret");
+    ls = lines(sp / kEventsFile);
+    const auto r0 = ls[0].find("\"reason\":\"test\"");
+    CHECK(r0 != std::string::npos);
+    ls[0].replace(r0, 15, "\"reason\":\"sk-ant-planted\"");
+    writeLines(sp / kEventsFile, ls);
+    CHECK(has(checkRecord(sp.string()), "factory.record_secret"));
+
     // The study rule.
     CHECK(checkRecord(g.string(), true).problems.empty());
     const fs::path sm = root / "smoke";
     CHECK(writeHeader(sm.string(), header("smoke", false)));
     CHECK(checkRecord(sm.string()).problems.empty() && has(checkRecord(sm.string(), true), "factory.record_not_study"));
+    for (const char* purpose : {"pilot", "dev"}) {
+        const fs::path pd = root / purpose;
+        CHECK(writeHeader(pd.string(), header(purpose, false)));
+        CHECK(has(checkRecord(pd.string(), true), "factory.record_not_study"));
+    }
     const fs::path mk = root / "mock";
     CHECK(writeHeader(mk.string(), header("study", true)));
     CHECK(has(checkRecord(mk.string(), true), "factory.record_not_study"));
