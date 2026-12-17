@@ -8,4 +8,4 @@
 - [x] T006 Step 2: CHART 3 in the reader and expansion (FR-11..FR-19).
 - [x] T007 Step 2: version-3 fixtures with version-1 twins; MIDI golden and the 200-chart local golden unchanged.
 - [x] T008 F13: core.chart_lossless (FR-20..FR-23), the edge-note fix, the incompatible-reader refusal; local sweep over the 200 installed charts.
-- [ ] T009 F13 parked: 001 parent chains and linked returns wait on F12 (divergence note in spec.md).
+- [ ] T009 F13 parked: 001 parent chains and linked returns wait on F12 (divergence note in spec.md). Still parked on cand/f-programme (2026-12-16): F12 (MG-3619) supplies the parent-digest receipts, but the proposal selector is not part of it and the 001 chains are private installed charts, so this is not a small change.
