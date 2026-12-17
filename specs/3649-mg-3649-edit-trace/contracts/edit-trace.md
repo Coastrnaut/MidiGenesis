@@ -8,5 +8,5 @@
   chart-write: `write`; chart-replace: `replace`.
 - Review rows (chart_review.py) carry `edit_trace` per block, and `occurrence_id` on indexed events and omissions.
 - Coverage (coverage.py `actual`): a block with `edit_trace` is counted from it: changed fields, added, removed and the
-  lead's counts and ids, all gross. Reverted and trimmed occurrences are not counted as changed fields beyond the trim
-  itself. A trim counts duration only.
+  lead's counts and ids, all gross. A reverted occurrence is not counted. A trimmed occurrence counts as changed with
+  its changed fields.

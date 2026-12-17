@@ -96,13 +96,14 @@ one. A block without one is counted as before.
 
 **Independent Test**: A review block with a trace of 2 changed, 1 added and 1 removed occurrence on the lead gives lead
 counts changed 2, added 1, removed 1 and lists the 4 occurrence ids. A reverted occurrence is not counted as changed.
+A trimmed occurrence counts as changed with its real changed fields (the note did change and was then cut).
 
 **Acceptance Scenarios**:
 
 1. **Given** a morph proposal with `edit_trace`, **When** the review row is built, **Then** the block holds the
    trace and every indexed event has `occurrence_id`.
 2. **Given** a block with a trace, **When** coverage counts it, **Then** counts come from the trace occurrences (gross).
-   `reverted` and `trimmed` occurrences are listed as not changed.
+   `reverted` occurrences are not counted as changed. A `trimmed` occurrence counts as changed with its changed fields.
 
 ### Edge Cases
 
@@ -127,7 +128,7 @@ counts changed 2, added 1, removed 1 and lists the 4 occurrence ids. A reverted 
     request_index the position in `changes`);
   - for chart-write, `write`;
   - for chart-replace, `replace`, one per scope with request_index the scope's position.
-- **FR-003** An occurrence is {occurrence_id, kind, directive, before, after, changed_fields, reason, ids}. kind is one
+- **FR-003** An occurrence is {occurrence_id, kind, directive, before, after, changed_fields, paired, reason, ids}. kind is one
   of `added`, `removed`, `changed`, `reverted` or `trimmed`. before/after are {onset (absolute tick), duration, pitch,
   velocity} or null; changed_fields is ordered onset, duration, pitch, velocity. Unchanged notes are counted
   (`unchanged`), not listed.
@@ -144,14 +145,17 @@ counts changed 2, added 1, removed 1 and lists the 4 occurrence ids. A reverted 
   move). Unresolved notes are listed as removed and added with `paired: false`.
 - **FR-006** Reverted re-pitches (`repitch_reverted`), same-pitch trims (`repitch_trims`), policy omissions and
   strategy removals MUST be listed with their reason. A reverted occurrence's after is the attempted value.
+- **FR-007a** Each trace carries `counts` {unchanged, added, removed, changed, reverted, trimmed}. A note is counted
+  once, in the first applicable kind in the order reverted, trimmed, changed, added, removed.
 - **FR-007** The trace MUST be deterministic: the same request gives byte-identical trace JSON. Directives and
   occurrences are ordered by directive, then onset, pitch and occurrence id.
 - **FR-008** The review rows (each evidence block of a morph, bundle or replace step) MUST embed the result's
   `edit_trace` and add `occurrence_id` to each indexed event and omission (joined by scope_index). review_evidence.py
   itself is unchanged, so accept.py's rule hashes (which hash review_evidence.py) stay the same.
 - **FR-009** Coverage MUST count a block with a trace from its occurrences: per changed field, added and removed,
-  gross; the lead's changed, added and removed counts and occurrence ids. `reverted` and `trimmed` occurrences are
-  never counted as changed.
+  gross; the lead's changed, added and removed counts and occurrence ids. A `reverted` occurrence is never counted
+  as changed (its note ended as it was). A `trimmed` occurrence is a changed one whose duration the same-pitch trim
+  cut, and counts with its changed fields.
 - **FR-010** A planted fixture test MUST trace add, remove, repitch, move, revert and trim, each at least once, and
   check deterministic bytes over two runs.
 - **FR-011** docs/cli/README.md MUST document the schema.
@@ -172,8 +176,8 @@ counts changed 2, added 1, removed 1 and lists the 4 occurrence ids. A reverted 
 - **SC-002** For every listed occurrence, its ids resolve: scope_index to the extraction note, trace_key to the MG-3595
   trace and midi ids to the `events` listing of the before/after MIDI. Checked on the fixture.
 - **SC-003** Two runs of the same request give byte-identical traces.
-- **SC-004** A coverage receipt over a traced block counts exactly the trace's changed, added and removed occurrences,
-  and no reverted one.
+- **SC-004** A coverage receipt over a traced block counts exactly the trace's changed (including trimmed), added and
+  removed occurrences, and no reverted one.
 
 ## Assumptions
 
