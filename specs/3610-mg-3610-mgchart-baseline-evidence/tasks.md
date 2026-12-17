@@ -16,47 +16,62 @@ Paths: `P/` = `C:/GIT/MidiGenesis-tmp` (private, outside git).
 
 ## Phase 1: Setup
 
-- [ ] T001 Hash every private input and compare it with the handoff and F01 digests; record mismatches and missing files in P/f03/checks.json (`mismatches`, `missing_files`)
+- [X] T001 Hash every private input and compare it with the handoff and F01 digests; record mismatches and missing files in P/f03/checks.json (`mismatches`, `missing_files`)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the read-only join and checkpoint comparison scripts beside their outputs: P/f03/cohort.py and P/f03/rpp31.py (no write to any input)
+- [X] T002 Write the read-only join and checkpoint comparison scripts beside their outputs: P/f03/cohort.py and P/f03/rpp31.py (no write to any input)
 
 ## Phase 3: User Story 1 - One fixed inventory of the 200 titles (P1)
 
 **Independent Test**: checks.json shows rows 200, duplicates [], id_sets_equal true; a replay gives byte-identical outputs.
 
-- [ ] T003 [US1] Join installed200, installed baselines and assignments by ID and installed version into P/f03/cohort.csv, one row per ID ("id unique; id sets of installed200, baselines and assignments equal")
-- [ ] T004 [US1] Add study (latest14 = goldlatest = title scores), overlay, control and timing-group columns to P/f03/cohort.csv ("study ⊂ V2; overlay ⊂ study; controls are the V3 titles and never a study parent")
-- [ ] T005 [US1] Record counts 7 + 14 + 179 = 200, study_inside_v2 and the field issues in P/f03/checks.json
+- [X] T003 [US1] Join installed200, installed baselines and assignments by ID and installed version into P/f03/cohort.csv, one row per ID ("id unique; id sets of installed200, baselines and assignments equal")
+- [X] T004 [US1] Add study (latest14 = goldlatest = title scores), overlay, control and timing-group columns to P/f03/cohort.csv ("study ⊂ V2; overlay ⊂ study; controls are the V3 titles and never a study parent")
+- [X] T005 [US1] Record counts 7 + 14 + 179 = 200, study_inside_v2 and the field issues in P/f03/checks.json
 - [ ] T006 [US1] Replay the join on a scratch copy and compare cohort.csv and checks.json byte for byte with P/f03 (zero additions)
 
 ## Phase 4: User Story 2 - Checkpoint 03.1 and other unknowns (P1)
 
 **Independent Test**: every row's unknowns include "sound evidence unknown"; all 7 checkpoint 03.1 rows say never a parent.
 
-- [ ] T007 [P] [US2] Compare checkpoint 03 and 03.1 projects per track into P/f03/rpp31.json and set ck03_1_status per title in P/f03/cohort.csv ("ck03_1_status never names a parent or install")
-- [ ] T008 [P] [US2] Write the unknowns column in P/f03/cohort.csv and the unknowns section in P/f03/predeclare.md (sound evidence, study-start lineage, Latest pairs vs goldlatest, the 061 render link)
+- [X] T007 [P] [US2] Compare checkpoint 03 and 03.1 projects per track into P/f03/rpp31.json and set ck03_1_status per title in P/f03/cohort.csv ("ck03_1_status never names a parent or install")
+- [X] T008 [P] [US2] Write the unknowns column in P/f03/cohort.csv and the unknowns section in P/f03/predeclare.md (sound evidence, study-start lineage, Latest pairs vs goldlatest, the 061 render link)
 
 ## Phase 5: User Story 3 - Earlier receipts and the strict starting count (P2)
 
 **Independent Test**: v3-check.md has one row per V3 (7) and a stated strict starting count; installed digests unchanged.
 
-- [ ] T009 [US3] Copy the Release scorer to P/f03b/bin and run it on each V3 against its V2 parent; raw output in P/f03b/suggest-raw.json and P/f03b/score-out.txt
-- [ ] T010 [US3] Parse both MIDI files per pair for onset, chunk and attack checks into P/f03b/midicmp.json
-- [ ] T011 [US3] Write the strict recheck table and the starting count with failing checks in P/f03b/v3-check.md, and the decision-128 verdicts in P/f03b/v3-check-128.md; the reported 7 stays as an earlier receipt
+- [X] T009 [US3] Copy the Release scorer to P/f03b/bin and run it on each V3 against its V2 parent; raw output in P/f03b/suggest-raw.json and P/f03b/score-out.txt
+- [X] T010 [US3] Parse both MIDI files per pair for onset, chunk and attack checks into P/f03b/midicmp.json
+- [X] T011 [US3] Write the strict recheck table and the starting count with failing checks in P/f03b/v3-check.md, and the decision-128 verdicts in P/f03b/v3-check-128.md; the reported 7 stays as an earlier receipt
 
 ## Phase 6: User Story 4 - Fault cases listed before F11 (P2)
 
 **Independent Test**: predeclare.md section 5 lists 18 cases with source and expected result; no original changed.
 
-- [ ] T012 [US4] List the 18 fault cases with source to copy and expected result in P/f03/predeclare.md section 5
-- [ ] T013 [US4] Predeclare the expected graph and decisions (replay adds 0, outside-study title may lead, closed route cannot lead on score) in P/f03/predeclare.md sections 3-4
+- [X] T012 [US4] List the 18 fault cases with source to copy and expected result in P/f03/predeclare.md section 5
+- [X] T013 [US4] Predeclare the expected graph and decisions (replay adds 0, outside-study title may lead, closed route cannot lead on score) in P/f03/predeclare.md sections 3-4
 
 ## Phase 7: Polish and cross-cutting
 
-- [ ] T014 Confirm no private record is tracked in git, that no input was written (input digests unchanged) and no provider or network was contacted, and that this spec folder cites the records by path and SHA-256 only (specs/3610-mg-3610-mgchart-baseline-evidence/quickstart.md)
-- [ ] T015 Keep the 292 registration IDs out of the title table; they live in MG-3611's census (tests/catalog/metadata.json)
+- [X] T014 Confirm no private record is tracked in git, that no input was written (input digests unchanged) and no provider or network was contacted, and that this spec folder cites the records by path and SHA-256 only (specs/3610-mg-3610-mgchart-baseline-evidence/quickstart.md)
+- [X] T015 Keep the 292 registration IDs out of the title table; they live in MG-3611's census (tests/catalog/metadata.json)
+
+## Verification notes (2026-12-17, read only)
+
+- T001/T014: a replay of the join on a scratch copy reports `mismatches: []` and `missing_files: []`, so the handoff
+  inputs are unchanged; no private record is tracked in git (`git ls-files` finds none); the scripts write only beside
+  themselves.
+- T003-T005: cohort.csv has 200 rows and 200 distinct IDs; checks.json as in quickstart.md step 2.
+- T007-T008: all 7 checkpoint 03.1 rows say not installed, no trust receipt, never a parent; all 200 rows carry
+  "sound evidence unknown".
+- T009-T011: f03b/bin holds the copied scorer; v3-check.md has 7 rows; v3-check-128.md has 7 verdicts.
+- T012-T013: predeclare.md section 5 has 18 cases; sections 3-4 predeclare the graph and decisions.
+- T006 NOT ticked: the replay is byte-identical except the checkpoint 03 columns (cohort.csv ck03_*, checks.json
+  `ck03_render` 7 -> 3, rpp31.json "0 projects"). The private checkpoint 03 render and project folders were reorganized
+  after F03 (they now hold other titles), so the 2026-12-16 state cannot be replayed. The F03 records stand as captured
+  (digests in quickstart.md); the replay of the handoff inputs themselves is unchanged.
 
 ## Dependencies
 
