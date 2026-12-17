@@ -374,3 +374,27 @@ target_link_libraries(replay_cache_check PRIVATE mg_core)
 mg_apply_flags(replay_cache_check)
 add_test(NAME core.replay_cache COMMAND mg_core_tests replay_cache_check "${CMAKE_CURRENT_BINARY_DIR}/replay_cache_work")
 set_tests_properties(core.replay_cache PROPERTIES PASS_REGULAR_EXPRESSION "replay_cache_check: OK" TIMEOUT 120)
+
+# MG-3632 (F23): the revision store and private pointer (crash drills at every durable boundary, corrupt child receipt,
+# revalidation, retry, sibling race, stale promotion after rollback, the O-S-F lineage with the trusted pointer and the 9A
+# allowance unchanged, the 001 wrong source), each hashing the installed reference before and after. Qt-free, offline.
+mg_test_program(mg_core_tests revision_store_check workspace/experiment/revision_store_check.cpp)
+target_link_libraries(revision_store_check PRIVATE mg_core)
+mg_apply_flags(revision_store_check)
+foreach(_mg_section recovery lease)
+    add_test(NAME core.revision_store_${_mg_section}
+        COMMAND mg_core_tests revision_store_check ${_mg_section} "${CMAKE_CURRENT_BINARY_DIR}/revision_store_work")
+    set_tests_properties(core.revision_store_${_mg_section} PROPERTIES PASS_REGULAR_EXPRESSION "revision_store_check: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME core.revision_lineage_osf
+    COMMAND mg_core_tests revision_store_check osf "${CMAKE_CURRENT_BINARY_DIR}/revision_store_work")
+set_tests_properties(core.revision_lineage_osf PROPERTIES PASS_REGULAR_EXPRESSION "revision_store_check: OK" TIMEOUT 300)
+# The rebuildable SQLite index (mg_workspace_qt): delete and rebuild, siblings, aliases, failure reasons.
+if(TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests revision_index_check workspace/experiment/revision_index_check.cpp)
+    target_link_libraries(revision_index_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(revision_index_check)
+    add_test(NAME workspace_qt.revision_index_rebuild
+        COMMAND mg_qt_tests revision_index_check "${CMAKE_CURRENT_BINARY_DIR}/revision_index_work")
+    set_tests_properties(workspace_qt.revision_index_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "revision_index_check: OK" TIMEOUT 120)
+endif()
