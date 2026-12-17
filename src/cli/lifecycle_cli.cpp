@@ -14,6 +14,7 @@
 
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace/experiment_controller.h"
 #include "midigenesis/workspace/experiment_io.h"
 #include "midigenesis/workspace/experiment_report.h"
@@ -195,7 +196,7 @@ int runLifecycleCommand(int argc, char** argv) {
                 k.planSha = p.digest;
                 k.settingsSha = n.inputDigest;
                 k.protectionSha = p.digest;
-                k.toolchainSha = std::string(MIDIGENESIS_VERSION);
+                k.toolchainSha = sha256Hex(std::string("midigenesis ") + MIDIGENESIS_VERSION);
                 k.reader = "supplied-observation/1";
                 k.parentSha = p.parent.source;
                 return k;
