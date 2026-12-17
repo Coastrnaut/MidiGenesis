@@ -2420,6 +2420,12 @@ midigenesis factory check DIR [--json]
   checker remarks, the groove read-back with "<- listen here", tracks by role, sections with times and track counts and
   likeness remarks. A held song's notes start with "HELD BACK:". Deliver writes the same text as notes.txt; `--out`
   writes once, outside the song folder. The text never uses quality words.
+- `pick ALBUM [--count N] [--m3u] [--milestones]` (MG-3664) copies the delivered songs that differ most into
+  "0 Play first" with READ ME.txt, picks.json (`mg.factory.picks/1`: the rule, its weights and every song's inputs) and,
+  with `--m3u`, a playlist. It starts from the lowest number and always takes the song farthest from those chosen in
+  tempo, family, metre and tuning; the numbers are inputs of the pick, never a judgement of the songs, and nobody has
+  listened. Copies no longer chosen and the previous READ ME, record and playlist move to "earlier picks"; nothing is
+  deleted. `--milestones` remakes the pick only at 20, 40, 80, 120, 160 and 200 delivered songs.
 - `binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX] [--coverage RECEIPT]
   [--require-coverage] [--verdict FILE]` (MG-3652) checks an `mg.binding/1` record, written with the verdict by
   `scripts/experiments/review/accept.py --out DIR` (verdict.json and binding.json together, binding last; credit label

@@ -68,6 +68,8 @@ int usageFactory() {
                  "  midigenesis factory binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX]\n"
                  "      [--coverage RECEIPT] [--require-coverage] [--verdict FILE] [--json]   (mg.binding/1; exit 0 bound, 5 refused)\n"
                  "  midigenesis factory notes SONGDIR [--out FILE]   (listening notes from the record; FILE outside the song folder)\n"
+                 "  midigenesis factory pick ALBUM [--count N] [--m3u] [--milestones] [--json]   (\"0 Play first\": songs that differ most;\n"
+                 "      picked by tempo, family, metre and tuning, never by quality; earlier picks are moved, never deleted)\n"
                  "  midigenesis factory check DIR [--json]   (exit 0 clean, 5 factory.record_mismatch or factory.event_chain_broken)\n";
     return 2;
 }
@@ -279,6 +281,33 @@ int cmdNotes(int argc, char** argv) {
     return 0;
 }
 
+int cmdPick(int argc, char** argv) {
+    const auto p = parse(argc, argv, 3, {"count"}, {}, {"m3u", "milestones", "json"});
+    if (!p.error.empty()) return usageError(p.error);
+    if (p.positional.size() != 1) return usageError("factory pick takes one album folder");
+    fp::PickOptions o;
+    o.album = p.positional[0];
+    if (!p.one("count").empty()) {
+        try {
+            o.count = std::stoi(p.one("count"));
+        } catch (...) {
+            return usageError("--count must be a whole number");
+        }
+    }
+    o.m3u = p.flags.count("m3u") > 0;
+    o.milestones = p.flags.count("milestones") > 0;
+    auto r = fp::pickFirst(o);
+    if (!r.ok()) return fail(r.error());
+    if (!r.value().due) {
+        std::cout << "not due\n";
+        return 0;
+    }
+    if (p.flags.count("json")) std::cout << r.value().record.dump(1) << "\n";
+    else
+        for (const auto& s : r.value().record["songs"].asArray()) std::cout << s["copy"].asString() << "\n";
+    return 0;
+}
+
 int cmdCheck(int argc, char** argv) {
     const auto p = parse(argc, argv, 3, {}, {}, {"json"});
     if (!p.error.empty()) return usageError(p.error);
@@ -313,5 +342,6 @@ int runFactoryPostCommand(int argc, char** argv) {
     if (sub == "deliver") return cmdDeliver(argc, argv);
     if (sub == "binding-check") return cmdBindingCheck(argc, argv);
     if (sub == "notes") return cmdNotes(argc, argv);
+    if (sub == "pick") return cmdPick(argc, argv);
     return usageFactory();
 }

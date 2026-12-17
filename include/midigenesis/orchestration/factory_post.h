@@ -115,6 +115,22 @@ std::vector<std::string> bannedWordsIn(const std::string& text);
 // Writes a new file once; never replaces one (factory.attempt_exists when the name is taken, factory.io).
 Status writeNewFile(const std::string& path, const std::string& bytes);
 
+// ---------------- MG-3664 listen-first picks ----------------
+inline constexpr const char* kPicksSchema = "mg.factory.picks/1";
+inline constexpr const char* kPicksFolder = "0 Play first";
+struct PickOptions {
+    std::string album;
+    int count = 20;
+    bool m3u = false;
+    bool milestones = false;  // run only at 20, 40, 80, 120, 160, 200 delivered songs, above the last pick
+};
+struct PickResult {
+    bool due = true;  // false: --milestones and not due (nothing written)
+    Json record;      // mg.factory.picks/1
+};
+// Errors: factory.pick.empty, factory.io, factory.holdout_path, factory.usage.
+Result<PickResult> pickFirst(const PickOptions& options);
+
 // ---------------- MG-3652 binding record ----------------
 inline constexpr const char* kBindingSchema = "mg.binding/1";
 struct BindingCheckOptions {
