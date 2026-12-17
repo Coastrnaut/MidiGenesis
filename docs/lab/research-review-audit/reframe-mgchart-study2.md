@@ -1002,3 +1002,17 @@ check (likely f19/hd153/hd153.py).
 14 title agents under the owner's "get a best version draft saved for each and every song"; no title is below 90,
 unstarted and unassigned. R8 stays on hold with nothing drawn or scored. It can start only if the owner releases titles
 from Music's queue to R8 (Music will skip released titles).
+
+## 46. Steering round 5 assessed (MGChart for LLMs); what CHART v2 is
+
+Research's assessment (C:/GIT/MidiGenesis-tmp/steer-dialogue/research-assessment-round5.md). The decision-126 dialect is
+CHART 3 (not CHART 2, which is the CHORDS-capable format, and not scoring v2). Research has no CHART 3 first-reply data,
+so the paper can present CHART 3 only as a design answer to measured legacy failures. Codex showed that frozen CHART v2
+(8b625170: role = mean over O pairs of min(candidate, O distance), then /24; velocity intersected with O's bands) can
+never exceed O on role or velocity: on those terms v2 is a "do no damage" measure, and any v2 crossing must come from
+other terms. Research changed the v1-v2 design accordingly: each version is compared against its own O (O-vs-O first,
+since O sits at v2's ceiling on those terms), then the same draft selected by a rule frozen before any v2 value is
+seen, then missingness; the informative tests are R7 under v2 and how many titles can reach 90 under v2 from the other
+terms. Research accepts flagging short leads under E1 rather than exempting them. Round 6 agenda additions sent to the
+PM: whether the paper may say the loop improves songs given decision 163 and E1, and how the thesis reads if R7 finds
+CHART gameable.
