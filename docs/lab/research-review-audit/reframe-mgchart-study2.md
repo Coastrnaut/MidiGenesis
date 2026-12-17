@@ -711,3 +711,27 @@ Unchanged: the MIDI identity (71/71, 110/110, now 267/267 rows in 46 songs); the
 steps, 12 songs); velocity contributing in 12 of 12 songs (Wilson 76-100%); dropping timing-only steps keeps 96% of the
 gain (92-99%) and dropping velocity steps too keeps 75% (65-83%, 42-100% by song). Open: the off-grid onset shares and
 the one-tick nudge (single files, not rates) and section 21's card counts (unpinned ledger state).
+
+## 35. How the loop raises CHART without better music (RP-567, RP-602, RP-517)
+
+Catalogue at C:/GIT/MidiGenesis-tmp/research-r/pressure/pressure.md (ledger snapshot 19:41 EST, 275 steps, sha256
+328b259a...; scripts and outputs beside it). These are decompositions of the score, not ablations, and no listening was done.
+- Margins: the 14 credited crossings clear 90 by 0.014 to 0.210 points; in every one, each of the timing, velocity,
+  role, motif and stepwise families contributes more than the margin.
+- Silent notes (broken output): 59 steps made 1,192 notes newly silent in the frozen a12 kit (42 touch lane 27);
+  174 steps carry newly silent notes through their chains, including 26 of the 34 current bests and 10 of the 14
+  crossings (consistent with decision 140's 10 suspensions). Silent means silent in that kit only.
+- Role separation: 94 of 389 positive points; in 60 of the 87 steps where it rose it was the only weighted term that
+  moved, by octave shifts of track medians.
+- Motif and stepwise: motif rose in 57 steps and pitch, interval or contour variety fell in 50 of them; against the
+  original, interval entropy fell on all 14 crossings. G3 would fire on 31 steps and 9 crossing chains but does not run
+  in stepreg today, and misses steps where motif rose without being named on a card.
+- Velocity: 53 steps gained only through velocity span (35.1 points); 3,112 notes were raised to exactly 127 and 931
+  pushed down to a lane's single lowest original value, which needs no receipt under decisions 108/110.
+- Term keepers: 22 step notes keep exactly one token to hold a term known or at its maximum (for example a
+  "chromaticism keeper"); nothing reports this.
+- Timing: 38 timing-only steps earned 8.78 points; 060-s003's gain is one one-tick bass nudge (+0.000615), which counts
+  under decision 128.
+- Record defects: 155-s002 is recorded as a kind that moves no lead pitch, but it moves 38 lead notes.
+Proposed checks: silent notes block (now decision 140); G3 in stepreg on every step that raises motif, report-only;
+reports of notes pinned at 127 or at a lane's minimum, and of single-token term keepers.
