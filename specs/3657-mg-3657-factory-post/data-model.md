@@ -16,8 +16,8 @@
 
 ## mg.factory.post/1
 
-`schema, number, title, dialect, attempt, kind (first|join|repair|hand|rebuild), parent (number or null), files {name:
-sha256}, check {accepted, errors, warnings, first_error, rules}, timing_rules, built (bool), judge {profile, rules
+`schema, number, title, dialect, attempt, kind (first|join|repair|hand|rebuild), parent (number or null), first_pass,
+owner_order?, credit ("none"), inputs {name: sha256}, outputs {name: sha256}, files {name: sha256}, judge_constants_sha256, check {accepted, errors, warnings, first_error, rules}, timing_rules, built (bool), judge {profile, rules
 ("mg.factory.judge/1"), guards [{code, verdict (pass|hold|remark|not_applicable), value, message}], readback [{code,
 verdict (pass|inspect|not_measured), message}], facts {bars, seconds, lanes, own, doubles}}, likeness {compared,
 verdict, matches [{kind, number, value}]}, accept {state (not_applicable|missing|mismatch|not_strict|strict_pass),
@@ -28,7 +28,7 @@ reasons [{code, message}]`.
 
 `schema, seq (from 1), kind (post|join|repair|hand|rebuild|override|render|deliver), attempt, attempt_kind and parent (post
 only), author, reason, files
-[{path (relative to the song folder), before (sha256 or ""), after (sha256 or "" when removed)}], rule (override only),
+[{path (relative to the song folder), before (sha256 or ""), after (sha256 or "" when removed)}], rule (override only), owner_order (repair, required), from_version and to_version (rebuild),
 time_utc, time_est, prev_sha256`.
 
 Author forms: `person:NAME`, `tool:NAME@VERSION`, `agent:SESSION`.

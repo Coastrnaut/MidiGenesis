@@ -56,6 +56,15 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 - [x] CHK027 - Is the dependency on MG-3652's binding format and MG-3659's record stated, with the divergence? [Dependency, Spec Assumptions, research R5, R7]
 - [x] CHK028 - Is the assumption that the judge reads the product score (not a re-read MIDI) stated? [Assumption, Spec Assumptions, research R1]
 
+## Lead message 15:5x (Music F-1..F-10, safety review)
+
+- [x] CHK029 - Is the Python/C++ scope split explicit (heavy checks C++, accept.py and coverage.py stay the independent tools, read not started)? [Consistency, Spec §FR-013]
+- [x] CHK030 - Is every input and output of the post-step named by sha256, including caller pins? [Completeness, Spec §FR-014]
+- [x] CHK031 - Is the hand-repair rule with an owner-order reference stated, with what happens without one? [Completeness, Spec §FR-015]
+- [x] CHK032 - Is the credit flag stated as none until the binding? [Clarity, Spec §FR-016]
+- [x] CHK033 - Is the holdout guard stated for every path including the catalogue? [Coverage, Spec §FR-017]
+- [x] CHK034 - Do the guards and receipts name the delivered MIDI bytes they were measured on? [Consistency, Spec §FR-014]
+
 ## Notes
 
 - Review 2026-12-17: CHK013 failed first (join/repair were event kinds in FR-005 but attempts are made by the post-step);

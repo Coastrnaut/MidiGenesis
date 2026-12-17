@@ -33,6 +33,12 @@ Goal: every judge check as a named guard or read-back metric. Independent test: 
 - [ ] T012 [US1] Implement `midigenesis factory post|event|check` (options per contracts/factory-cli.md, exit 0/2/3/5) in src/cli/factory_post_cli.cpp and the dispatch and usage lines in src/cli/main.cpp
 - [ ] T013 [US1] Write tests/cli/factory_post.cmake (MIDI equals midi-export; planted chart error held with its line; no-chart reply; near-duplicate catalogue held naming its number; scratch accept not_applicable; binding missing, mismatch, not strict, strict pass with a receipt; attempt 2 repair kept apart; override event makes ready; hand edit refused; broken chain refused) and register `cli.factory_post` in tests/cli/CMakeLists.txt
 
+## Phase 5b: Lead message 15:5x (Music F-1..F-10, safety review A3/AC-5)
+
+- [ ] T016 [US5] Record `inputs`/`outputs` hashes, `--pin NAME=FILE`, `first_pass`, `credit: none` and the judge constants sha256 in `post.json`; holdout guard on every path (`factory.holdout_path`) in src/orchestration/factory_post.cpp and src/cli/factory_post_cli.cpp
+- [ ] T017 [US5] Hold repair/hand attempts without `--owner-order` (`factory.repair.no_owner_order`, never overridable); require `--owner-order` on repair events and `--from-version/--to-version` on rebuild events in src/orchestration/factory_post.cpp
+- [ ] T018 [US5] Cover T016-T017 in tests/cli/factory_post.cmake (repair without order held, with order ready; pin hash recorded; changed input file refused by the checker)
+
 ## Phase 6: Polish
 
 - [ ] T014 [P] Document the command family in docs/cli/README.md

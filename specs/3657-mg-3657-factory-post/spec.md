@@ -238,6 +238,28 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
   likeness, events and checker MUST live in the Qt-free core. Exit codes: 0 ready, 5 held, 2 usage, 3 input or output
   failure.
 
+- **FR-013** (Music F-1; safety review A3) Scope split: every heavy check of the post-step (chart check, MIDI build,
+  judge guards and read-back, fingerprints, likeness, events, checker) is C++ product code. Python stays only where it
+  already is the independent tool: `accept.py` (MG-3628, with Music's silent-key, RG7, HD1, E1, legato, low-end and bass
+  rules) and `coverage.py` (MG-3647). The post-step never starts them; it reads their outputs (the `mg.binding/1` record of
+  MG-3652 and the coverage receipt) and checks that they name this attempt's bytes. No other Python is used.
+- **FR-014** (Music F-2, F-8; safety review AC-5) Every output names the sha256 of the input it consumed: `post.json`
+  records `inputs` (reply, chart, and each catalogue file, binding, coverage receipt and parent chart given, plus any
+  `--pin NAME=FILE` the caller adds, such as the prompt sheet or brief), and `outputs` (MIDI, fingerprint). The judge,
+  likeness, accept and coverage results name the MIDI sha256 they were measured on, which is the delivered MIDI's.
+  `factory check` refuses a song whose chain does not match (`factory.record_mismatch`). The judge rule version and the
+  sha256 of its constants (thresholds and likeness constants) are recorded, so a change is a new rule version.
+- **FR-015** (Music F-6) A `repair` or `hand` attempt (an edit to model text) needs `--owner-order REF` (a decision number
+  or a verbatim quote with its time) besides author and reason; without it the attempt is recorded but held with
+  `factory.repair.no_owner_order`, which no override clears. A `rebuild` event names the old and new versions
+  (`--from-version`, `--to-version`). A `join` attempt records its seam rule in its reason. Only a verbatim `first`
+  attempt is first-pass; join, repair, hand and rebuild attempts are never reported as first-pass (`first_pass` false).
+- **FR-016** (Music F-7) The post record says `credit: none`; credit is set only by the binding record (MG-3652) after
+  accept.py.
+- **FR-017** (safety review item 12) Every path the post-step reads or writes (reply, song folder, catalogue, binding,
+  receipt, parent, pins) passes the product holdout guard (`factory.holdout_path`, exit 3), so no holdout material
+  enters a catalogue or a song.
+
 ### Key Entities
 
 - **Song folder**: one song number's folder (`--song DIR`, number from `--number` or the folder name): `events.jsonl`
@@ -258,6 +280,8 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
 - **SC-003** A planted hand edit of any song file with no event is refused by the checker in 100% of tested cases.
 - **SC-004** A planted near-duplicate is held and names its match; a scratch song never shows accept as a pass.
 - **SC-005** Re-posting a song never changes a byte of an earlier attempt.
+- **SC-006** A repair attempt without an owner-order reference is held in 100% of tested cases; a song whose recorded
+  input or output hash differs from the file is refused by the checker.
 
 ## Assumptions
 
