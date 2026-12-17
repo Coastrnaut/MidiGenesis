@@ -47,6 +47,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert v["rules_stamp"] == accept.RULES_STAMP == "128-142+RG7" and v["register"]["codes"] == [] and not v["register"]["rule"]["report_only"]
     assert v["chain"]["steps"][0]["register_drift"] == {} and "role_separation_gain" in v["chain"]["steps"][0]
     assert all(x == "unknown" or isinstance(x, dict) for x in v["playable_range"]["lanes"].values())
+    assert v["harmony_drift"]["flagged"] == [] and not v["harmony_drift"]["rule"]["report_only"] is False
+    rc3, hb = run(tmp/"c.json", "--harmony-blocking")
+    assert not hb["harmony_drift"]["rule"]["report_only"] and (rc3, hb["verdict"], hb["causes"]) == (rc, v["verdict"], v["causes"])
     rc2, rep = run(tmp/"c.json", "--register-report-only")
     assert rep["register"]["rule"]["report_only"] and (rc2, rep["verdict"], rep["causes"]) == (rc, v["verdict"], v["causes"])
     # A pinned chain step is part of the walk; a stale chain hash is an error.

@@ -1580,3 +1580,61 @@ def playable_range(child_raw):
         out[name] = "unknown" if hit is None else dict(low=hit[1], high=hit[2], source=hit[3],
                                                        outside=sum(not hit[1] <= p <= hit[2] for p in ps), total=len(ps))
     return dict(lanes=out, note="report only (blocking only on an owner ruling)")
+
+
+# Harmony drift (report only; switchable to blocking): RG7 cannot see a backing lane transposed along the scale, which
+# changes O's harmony (Music revoked 095-s003 for it). Per non-drum, non-lead lane, notes are paired with O's by onset
+# (pitches sorted, onsets with equal counts only); a moved note changed pitch. Its chord is O's sounding pitch classes
+# at the onset on the other non-drum lanes (O's chart HARMONY is not read; an onset with nothing else sounding is
+# skipped). The scale is O's seven most used pitch classes (duration-weighted).
+HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, report_only=True,
+                    exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"])
+
+
+def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
+    rule = dict(HARMONY_RULE, **(rule or {}))
+    drum = lambda e: e["channel"] == 10 or e["track_name"].split(" ")[0] in rule["exempt_lane_codes"]
+    o = [e for e in note_events(original_raw) if not drum(e)]
+    c = [e for e in note_events(child_raw) if not drum(e)]
+    weight = Counter()
+    for e in o:
+        weight[e["pitch"] % 12] += e["end"] - e["onset"]
+    scale = sorted(pc for pc, _ in weight.most_common(7))
+
+    def degree(p):
+        below = [i for i, pc in enumerate(scale) if pc <= p % 12]
+        return 7 * (p // 12) + (below[-1] if below else -1)
+
+    starts = sorted({e["onset"] for e in o})
+    by_lane = defaultdict(lambda: (defaultdict(list), defaultdict(list)))
+    for side, notes in ((0, o), (1, c)):
+        for e in notes:
+            by_lane[e["track_name"]][side][e["onset"]].append(e["pitch"])
+    lanes, flagged = {}, []
+    for lane, (lo, lc) in sorted(by_lane.items()):
+        if lane == lead_track or not lc:
+            continue
+        pairs = [(a, b, t) for t in lo if len(lo[t]) == len(lc.get(t, []))
+                 for a, b in zip(sorted(lo[t]), sorted(lc[t]))]
+        moved = [(a, b, t) for a, b, t in pairs if a != b]
+        on_o = on_c = judged = 0
+        for a, b, t in moved:
+            chord = {e["pitch"] % 12 for e in o if e["track_name"] != lane and e["onset"] <= t < e["end"]}
+            if chord:
+                judged += 1
+                on_o += a % 12 in chord
+                on_c += b % 12 in chord
+        total = sum(len(v) for v in lc.values())
+        steps = Counter(b - a for a, b, _ in pairs if b != a)
+        interval, count = steps.most_common(1)[0] if steps else (0, 0)
+        row = dict(notes=total, moved=len(moved), judged=judged,
+                   chord_tone_share_o=on_o / judged if judged else None,
+                   chord_tone_share_cand=on_c / judged if judged else None,
+                   mean_degree_shift=sum(degree(b) - degree(a) for a, b, _ in moved) / len(moved) if moved else 0.0,
+                   same_interval=interval, same_interval_share=count / total if total else 0.0, codes=[])
+        if row["same_interval_share"] > rule["same_interval_share"]:
+            row["codes"].append("harmony_same_interval")
+            flagged.append(lane)
+        lanes[lane] = row
+    return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged,
+                codes=["harmony_same_interval"] if flagged else [], blocking=bool(flagged) and not rule["report_only"])

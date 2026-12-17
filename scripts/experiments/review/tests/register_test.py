@@ -57,6 +57,17 @@ assert ev.register_check(song([45, 47, 49, 60], [48, 50, 52], [36]), O, dict(mar
 p = ev.playable_range(smf(track("14 Electric piano", [(0, 110)]), track("22 Zither", [(0, 60)])))
 assert p["lanes"]["14 Electric piano"]["outside"] == 1 and p["lanes"]["22 Zither"] == "unknown"
 
+# Harmony drift: a backing lane moved by one interval on most notes is flagged, report only unless switched.
+O2 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 52, 55, 60])]),
+         track("21 Strings", [(i * 480, k) for i, k in enumerate([60, 64, 67, 72])]))
+C2 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([45, 48, 52, 57])]),
+         track("21 Strings", [(i * 480, k) for i, k in enumerate([60, 64, 67, 72])]))
+h = ev.harmony_drift(C2, O2)
+assert h["flagged"] == ["13 Clavinet"] and not h["blocking"] and h["lanes"]["13 Clavinet"]["moved"] == 4
+assert h["lanes"]["13 Clavinet"]["chord_tone_share_o"] == 1.0 and h["lanes"]["21 Strings"]["codes"] == []
+assert ev.harmony_drift(C2, O2, rule=dict(report_only=False))["blocking"]
+assert ev.harmony_drift(C2, O2, "13 Clavinet")["flagged"] == [] and ev.harmony_drift(O2, O2)["flagged"] == []
+
 MW = Path("C:/GIT/MidiGenesis-tmp/funk/music-work")
 if (MW / "ledger/store").is_dir():
     P = {d["id"]: d for d in json.loads((MW / "a8-hookcap/parents.json").read_text())}
@@ -72,5 +83,6 @@ if (MW / "ledger/store").is_dir():
     for step in ("057-s005", "124-s002", "119-s001", "129-s009", "189-s008"):
         assert ev.register_check(raw(step), o(step))["codes"] == [], step
     assert not [t for t in P if ev.register_check(Path(P[t]["midi"]).read_bytes(), Path(P[t]["midi"]).read_bytes())["codes"]]
+    assert "18 Alto sax" in ev.harmony_drift(raw("095-s003"), o("095-s003"))["flagged"]
     print("register_test: private fixtures checked (%d O)" % len(P))
 print("register_test: OK")

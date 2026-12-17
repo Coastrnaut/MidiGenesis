@@ -127,7 +127,7 @@ def source_bytes(final, parent, spans):
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
-           runner=None, edit_sizes=True, register=None):
+           runner=None, edit_sizes=True, register=None, harmony=None):
     contract_path = Path(contract_path).resolve()
     c = json.loads(contract_path.read_text(encoding="utf-8"))
     if c.get("schema") != "mg.accept.contract/1":
@@ -247,6 +247,12 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     if reg["blocking"]:
         causes.append("%s (RG7): %s" % (", ".join(reg["codes"]), {k: "shift %+g, out %d/%d" % (
             reg["lanes"][k]["shift"], reg["lanes"][k]["out"], reg["lanes"][k]["total"]) for k in reg["flagged"]}))
+    # Harmony drift: report only unless the rule says otherwise (a same-interval lane move changes O's harmony).
+    hd = ev.harmony_drift(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), track, harmony)
+    out["harmony_drift"] = {k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "blocking")}
+    if hd["blocking"]:
+        causes.append("harmony_same_interval: %s" % {k: "%+d on %.0f%%" % (
+            hd["lanes"][k]["same_interval"], 100 * hd["lanes"][k]["same_interval_share"]) for k in hd["flagged"]})
     out["playable_range"] = ev.playable_range(files["final"]["midi"].read_bytes())
     out["rules_stamp"] = RULES_STAMP
     low = []
@@ -301,13 +307,15 @@ def main():
     p.add_argument("--setup", type=Path, help="MG-3608 setup JSON for the key check")
     p.add_argument("--studio", type=Path, help="midigenesis_studio_core.exe (default: MG_STUDIO, then --bin-dir)")
     p.add_argument("--register-report-only", action="store_true", help="RG7 as a report only (default: blocking)")
+    p.add_argument("--harmony-blocking", action="store_true", help="harmony drift blocks (default: report only)")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
     a = p.parse_args()
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
         result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio,
                         edit_sizes=not a.no_edit_size,
-                        register=dict(report_only=True) if a.register_report_only else None)
+                        register=dict(report_only=True) if a.register_report_only else None,
+                        harmony=dict(report_only=False) if a.harmony_blocking else None)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP)
     print(json.dumps(result, indent=1, sort_keys=True))
