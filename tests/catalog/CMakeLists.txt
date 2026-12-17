@@ -137,3 +137,14 @@ add_test(NAME catalog.f09_matrix COMMAND mg_core_tests catalog_verify_tool matri
 set_tests_properties(catalog.f09_matrix PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "0 failures, matrix fresh")
 add_test(NAME catalog.f05_defect_regressions COMMAND mg_core_tests catalog_verify_tool defects)
 set_tests_properties(catalog.f05_defect_regressions PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "defect regressions: [0-9]+ checks, 0 failures")
+# MG-3643: recurrence by transposed sequence (engine seq_recurrence): AC-1 in key, AC-3 deterministic replay and AC-2 on
+# the dev fixtures in tests/catalog/seq_recurrence (research's fixtures go to its research/ slot, used as given).
+mg_test_program(mg_core_tests seq_recurrence_check core_standalone/seq_recurrence_check.cpp)
+target_link_libraries(seq_recurrence_check PRIVATE mg_core)
+mg_apply_flags(seq_recurrence_check)
+add_test(NAME catalog.mg3643_seq_recurrence_in_key COMMAND mg_core_tests seq_recurrence_check in_key)
+set_tests_properties(catalog.mg3643_seq_recurrence_in_key PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "seq_recurrence_check in_key: OK")
+add_test(NAME catalog.mg3643_seq_recurrence_replay COMMAND mg_core_tests seq_recurrence_check replay)
+set_tests_properties(catalog.mg3643_seq_recurrence_replay PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "seq_recurrence_check replay: OK")
+add_test(NAME catalog.mg3643_seq_recurrence_fixtures COMMAND mg_core_tests seq_recurrence_check fixtures "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.mg3643_seq_recurrence_fixtures PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "seq_recurrence_check fixtures: OK")
