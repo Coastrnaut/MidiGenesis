@@ -227,6 +227,9 @@ exports and scores equal the full review's for the same settings; the emitted fi
   flag and registration of MG-3640) and RG7 (lane 27 exempt). The analyze --all starts this needs are reported as
   `analyze_starts` (O once, shared). A guard-first refusal or an error leaves `strict` null. The switches
   `--revoked`, `--grandfathered`, `--e1-report-only` and `--hookmap` pass through.
+- **FR-020** (decision 181): Every pinned batch row and every single verdict MUST carry `category`: "171-add-remove"
+  when any lane's note count differs from the parent (O in a batch; accept.py's decision-171 lane count comparison),
+  else "171-none". The category never changes a verdict.
 - **FR-019**: `morph.py --deep` (local CLI only) MUST allow up to 200 settings and default the budget to 300 s,
   matching experiment.py's deep budget (4 x 50); the first 50 settings are those of the normal run, `requested`
   reports 200 and `--emit-edits` writes up to 200 items. It is refused with `--edits` and on the MCP path.

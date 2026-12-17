@@ -24,6 +24,7 @@
 - stdout: `mg.accept.batch/1` in canonical indent1 JSON. Exit 0 when the batch ran (whatever the per-candidate verdicts),
   2 for usage, 3 for an error that stopped the whole batch (verdict `error` with causes).
 - Guard order for `refused_by`: RG7, HD1, pcset30, bass_line, legato, held_ratio, length, silent.
+- Decision 181: each pinned row carries `category` ("171-add-remove" or "171-none", lane note counts against O).
 - Decision 146: each scored candidate carries `strict` {verdict, causes, rules_stamp, e1_flags, e1_registration},
   produced by accept.py's `verdict()` on {final: candidate, parent: O, original: O, no chain}; equal to single
   acceptance of that contract. Report field `analyze_starts`. Extra switches: `--revoked`, `--grandfathered`,
