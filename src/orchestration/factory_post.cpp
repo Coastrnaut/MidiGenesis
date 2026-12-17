@@ -12,6 +12,7 @@
 #include <sstream>
 
 #include "midigenesis/analysis/corpus.h"
+#include "midigenesis/analysis/factory_extra.h"
 #include "midigenesis/analysis/factory_judge.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -663,6 +664,26 @@ Result<PostResult> postReply(const PostOptions& o) {
                 jj["midi_sha256"] = midiSha;
                 record["judge"] = jj;
                 for (const auto* g : jd.holds()) reasons.push(reason(g->code, g->message));
+                // MG-3671: unisons (written grid against the delivered build), answers, bend reset on the delivered bytes.
+                Json extras = Json::object();
+                extras["midi_sha256"] = midiSha;
+                {
+                    chart::ExpandOptions go = eo;
+                    go.writtenGrid = true;
+                    auto gridBuilt = chart::compileChart(chartText, o.dialect, go);
+                    if (gridBuilt.ok()) extras["unisons"] = judge::unisonsJson(judge::unisonsOf(out.song, gridBuilt.value().song));
+                }
+                extras["answers"] = judge::answersJson(judge::answersOf(out.doc));
+                auto bend = judge::bendResetOf(out.smf);
+                if (bend.ok()) {
+                    extras["bend_reset"] = judge::bendJson(bend.value());
+                    if (bend.value().holds())
+                        reasons.push(reason("factory.bend_reset", std::to_string(bend.value().lateReset) + " late bend resets and " +
+                                                                      std::to_string(bend.value().leftBent) + " notes left bent"));
+                } else {
+                    reasons.push(reason(bend.error().code, bend.error().message));
+                }
+                record["extras"] = extras;
                 const auto fp = judge::fingerprintOf(view, profile);
                 Json fj = judge::fingerprintJson(fp);
                 fj["number"] = number;

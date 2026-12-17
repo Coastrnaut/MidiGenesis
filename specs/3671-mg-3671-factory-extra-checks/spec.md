@@ -17,6 +17,16 @@ The harness measured three things outside its judge: whether the kick and bass m
 left set so that notes sounded bent (bendcheck.py; the cause of the silent fix_bends rebuild of 92 MIDIs). The factory needs
 the same results as product facts and one guard, recorded with each attempt.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Does the bend guard apply under both judge rule sets? → A: yes; it is not a judge.py rule and has no 400 variant.
+- Q: Which lanes count for unisons in the industrial dialect? → A: the harness measured funk only (KICK with BASS or SYNB);
+  the same lanes are used for both dialects, so an industrial song (no SYNB, bass on BASS) is measured on KICK and BASS.
+- Q: What if the written-grid build fails? → A: the unisons fact is left out; nothing holds.
+- Q: Are bend examples capped? → A: at five per song, late resets and left-bent notes in file order.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song with a late bend reset is held (Priority: P1)
