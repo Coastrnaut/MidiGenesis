@@ -133,7 +133,11 @@ status is COMPLETE.
 
 - **FR-001**: Every Morph setting and every experiment choice MUST produce one request record with requested,
   applicable, changed, scored and accepted counts per actual lane, section and field, where field is one of pitch, onset,
-  duration, velocity, added, removed (and `replace` for whole-lane replace requests, requested count only). (AC-1)
+  duration, velocity, added, removed (and `replace` for whole-lane replace requests and `other` for policy or selector
+  settings whose fields are known only after applying, requested count only). Changed counts come from what the applied
+  edit actually did to the parent; scored counts are the changed counts of a request that received scores; accepted
+  counts are the changed counts of a request that the tool itself marks eligible after all its own guards (in the
+  experiment runner, including the acceptance verdict where acceptance ran). (AC-1)
 - **FR-002**: Each request record MUST state `lead_changed` (true only when an event of the scored lead lane was changed,
   added or removed in a request that was scored) and list the changed lead event ids. (AC-2)
 - **FR-003**: Each request record MUST carry one outcome: `tested`, `no-op`, `refused`, `empty-scope`, `unsupported`,
@@ -160,6 +164,9 @@ status is COMPLETE.
   server); the feature adds no new hashing code.
 - **FR-011**: The feature MUST NOT change scores, rankings, eligibility, acceptance verdicts or the existing result fields
   of either tool; it only adds the coverage records, the receipt and the summary.
+- **FR-012**: Receipts MUST hold only counts, lane codes, track names, section numbers, event ids, hashes and reasons; no
+  chart text or note data. Lanes, ids and records MUST be in a stable sorted order so the same run gives the same receipt
+  hash.
 
 ### Key Entities
 
