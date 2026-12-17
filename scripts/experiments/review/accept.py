@@ -10,7 +10,9 @@ parent "spans" (1-based [first, last] source lines the step was allowed to chang
 the parent in real parent-chain order, so the silent-key check carries note identities step by step. Paths are
 relative to the contract file.
 
-Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "inconclusive" (verified inputs but
+Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "pending" (everything passes but a
+note is shorter than O's lane minimum by more than 1 tick without an MG-3608 gate receipt, decision 141),
+"inconclusive" (verified inputs but
 not comparable: lost or gained terms, a different lead, a failed hard gate, changed attacks or chunks, bytes outside
 the recorded spans), "retained reference" (comparable but a threshold, a gain, or the silent-key rule fails) and
 "strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
@@ -206,8 +208,20 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
             causes += ["%s (decision 140): %s" % (code, where[code]) for code in u["codes"]]
     else:
         out["silent"] = "not measured (no keymap supplied)"
-    out["causes"] = inconclusive + causes
-    out["verdict"] = "inconclusive" if inconclusive else "retained reference" if causes else "strict pass"
+    # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
+    lengths = ev.length_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
+                              silent_report_only)
+    if lengths["cells"] and receipts is not None:
+        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
+        proven = ev.gate_receipts([tuple(x) for x in lengths["cells"]], c["title"], receipts, studio, setup, runner)
+        lengths = ev.length_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
+                                  silent_report_only, proven)
+    out["lengths"] = {k: lengths[k] for k in ("rule", "below", "exempt_one_tick", "lanes", "codes", "blocking")}
+    pending = ["needs_length_probe (decision 141): %s" % {k: "O min %d cand min %d below %d" % (v["o_min"], v["cand_min"],
+               v["below"]) for k, v in lengths["lanes"].items() if v["below"]}] if lengths["refused"] else []
+    out["causes"] = inconclusive + causes + pending
+    out["verdict"] = ("inconclusive" if inconclusive else "retained reference" if causes else
+                      "pending" if pending else "strict pass")
     out["states"] = dict(strict=out["verdict"], installed="unchanged (never written here)")
     return out
 

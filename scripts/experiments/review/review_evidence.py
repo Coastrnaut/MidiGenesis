@@ -1315,6 +1315,63 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
 
+LENGTH_RULE = ("owner decision 141: a candidate note may be at most 1 tick shorter than the shortest note on its lane "
+               "in O; a shorter note needs an MG-3608 gate receipt, or the title is pending")
+
+
+def length_check(child_raw, original_raw, report_only=False, proven=()):
+    """Decision 141 per lane (track name): O's shortest note, the candidate's shortest, the notes shorter than O's
+    minimum by more than 1 tick (blocking, code needs_length_probe) and the notes exactly 1 tick short (exempt: the
+    +1-tick timing nudge). proven: (track, key, velocity, gate_ticks) cells an MG-3608 gate receipt proves."""
+    proven = {tuple(x) for x in proven}
+    o_min = {}
+    for e in note_events(original_raw):
+        o_min[e["track_name"]] = min(o_min.get(e["track_name"], e["end"] - e["onset"]), e["end"] - e["onset"])
+    lanes, cells = {}, set()
+    for e in note_events(child_raw):
+        name, gate = e["track_name"], e["end"] - e["onset"]
+        if name not in o_min:
+            continue
+        row = lanes.setdefault(name, dict(o_min=o_min[name], cand_min=gate, below=0, exempt_one_tick=0, cleared=0))
+        row["cand_min"] = min(row["cand_min"], gate)
+        if gate == o_min[name] - 1:
+            row["exempt_one_tick"] += 1
+        elif gate < o_min[name] - 1:
+            cell = (name, e["pitch"], e["velocity"], gate)
+            if cell in proven:
+                row["cleared"] += 1
+            else:
+                row["below"] += 1
+                cells.add(cell)
+    lanes = {k: v for k, v in lanes.items() if v["below"] or v["exempt_one_tick"] or v["cleared"]}
+    below = sum(v["below"] for v in lanes.values())
+    return dict(rule=LENGTH_RULE, below=below, exempt_one_tick=sum(v["exempt_one_tick"] for v in lanes.values()),
+                lanes=lanes, cells=[list(c) for c in sorted(cells)], blocking=not report_only,
+                codes=["needs_length_probe"] if below else [], refused=not report_only and below > 0)
+
+
+def gate_receipts(cells, title, receipts, studio, setup=None, runner=None):
+    """MG-3608 gate receipts through the same `studio audibility check --keys` path: each cell carries gate_ticks
+    (the note length in ticks). Only status "proven" clears. Returns the proven (track, key, velocity, gate) cells."""
+    import subprocess
+    import tempfile
+    if not cells:
+        return set()
+    runner = runner or subprocess.run
+    keys = dict(schema="mg.audibility.keys/1",
+                cells=[dict(title=title, track=t, key=k, velocity=v, gate_ticks=g) for t, k, v, g in cells])
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "keys.json"
+        path.write_text(json.dumps(keys), encoding="utf-8")
+        args = [str(studio), "studio", "audibility", "check", "--keys", str(path), "--receipts", str(receipts)]
+        args += ["--setup", str(setup)] if setup else []
+        p = runner(args + ["--json"], capture_output=True, timeout=120, stdin=subprocess.DEVNULL)
+    require(p.returncode in (0, 3), "audibility gate check failed: " + (p.stderr or b"").decode(errors="replace")[:300])
+    doc = json.loads(p.stdout)
+    rows = doc.get("result", doc).get("keys", [])
+    return {(r["track"], r["key"], r["velocity"], r.get("gate_ticks")) for r in rows if r.get("status") == "proven"}
+
+
 def step_chain(records, final):
     """The real parent chain from `final` back to O, from step records {step: {"parent": id-or-None, ...}}; never
     by step-number order. Returns [O-side first ... final]; refuses a missing parent or a cycle."""

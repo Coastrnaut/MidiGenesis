@@ -128,4 +128,33 @@ assert h["silent_new"] == 1 and h["unresolved_new"] == 2 and h["blocking_total"]
 assert h["split"] == {"09 Pad": {"silent": 1, "unresolved": 2, "unknown": 0}}
 moved = ev.silent_new(CH, smf([(0, 60)], [(1, 85), (1, 88), (1, 90)]), before)   # the chord also moved by 1 tick
 assert moved["silent_new"] == 3 and moved["unresolved_new"] == 0
+# Decision 141: lengths against O's shortest note per lane (smf notes last 1 tick; build longer ones by hand).
+def lens(lead):
+    events = [(0, b"\xff\x03\x04Lead")]
+    for tick, key, length in lead:
+        events += [(tick, bytes([0x90, key, 90])), (tick + length, bytes([0x80, key, 0]))]
+    data, now = b"", 0
+    for tick, body in sorted(events, key=lambda e: e[0]):
+        d, out = tick - now, [(tick - now) & 0x7F]
+        d >>= 7
+        while d:
+            out.insert(0, 0x80 | d & 0x7F)
+            d >>= 7
+        data += bytes(out) + body
+        now = tick
+    data += b"\x00\xff\x2f\x00"
+    return b"MThd" + struct.pack(">IHHH", 6, 1, 1, 480) + b"MTrk" + struct.pack(">I", len(data)) + data
+O = lens([(0, 60, 48), (480, 62, 96)])
+L = ev.length_check(lens([(0, 60, 48), (481, 62, 47), (960, 64, 30)]), O)
+assert L["lanes"]["Lead"] == {"o_min": 48, "cand_min": 30, "below": 1, "exempt_one_tick": 1, "cleared": 0}
+assert L["codes"] == ["needs_length_probe"] and L["refused"] and L["cells"] == [["Lead", 64, 90, 30]]
+assert not ev.length_check(lens([(0, 60, 48), (960, 64, 30)]), O, proven=[("Lead", 64, 90, 30)])["refused"]
+assert ev.length_check(O, O)["below"] == 0 and not ev.length_check(L and lens([(0, 60, 20)]), O, True)["refused"]
+cells = []
+def gate_stub(args, **_):
+    doc = json.loads(Path(args[args.index("--keys") + 1]).read_text(encoding="utf-8"))
+    cells.extend(doc["cells"])
+    return Done({"outcome": "ok", "keys": [dict(c, status="proven") for c in doc["cells"]]})
+assert ev.gate_receipts([("Lead", 64, 90, 30)], "T1", "r", "s.exe", runner=gate_stub) == {("Lead", 64, 90, 30)}
+assert cells[0]["gate_ticks"] == 30
 print("silent_keys_test: OK")
