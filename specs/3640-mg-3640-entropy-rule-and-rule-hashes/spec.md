@@ -45,8 +45,9 @@ stamp and the rule-hash block; an unreadable `--grandfathered` file gives an err
 
 ## Definitions
 
-- **Lead lane**: the track the scorer resolves for the contract's lead (the same track the term-set and harmony checks
-  use), all its notes on every channel.
+- **Lead lane**: the track the scorer resolves for the contract's lead on the final pair (the same track the term-set
+  and harmony checks use), measured by that name on both the final and O, all its notes on every channel. A lead that
+  resolves differently on O is already inconclusive (MG-3628); E1 is still reported.
 - **Melodic line**: the lead's notes grouped by onset tick; at an onset with several notes (a chord) only the highest
   pitch is kept. Rests are ignored: the interval is taken between consecutive kept onsets however far apart.
 - **Interval**: the absolute difference in semitones between consecutive kept pitches (unsigned; a repeated pitch is
@@ -63,23 +64,29 @@ stamp and the rule-hash block; an unreadable `--grandfathered` file gives an err
 
 - FR-1. Every verdict that compares pairs reports E1 for the final and for O, the delta, the definition id and the
   outcome (pass, fail, unmeasured) together with whether it blocked.
+- FR-1a. E1 judges the final pair against O only; intermediate chain steps are not measured.
 - FR-2. Blocking scope: E1 blocks (a failure adds a retained-reference cause) only for a NEW step and only when the
   report-only switch is not given. A grandfathered step is reported only.
 - FR-3. Grandfathering, decided in this order and reported with its source:
   (a) the final step id is one of the eight built-in strict ids above, or is listed in the `--grandfathered` file
   (one step id per line; blank lines and lines starting with `#` ignored) → grandfathered;
   (b) otherwise a matching step record exists → grandfathered when its `utc` is at or before E1_SINCE, new when after;
-  (c) otherwise (no id, no record, or a record that does not match the final pair) → new.
+  (c) otherwise (no id, no record, a record that does not match the final pair, or a record whose `utc` is missing or
+  not of the form `YYYY-MM-DDTHH:MM:SSZ`) → new, with the reason reported.
 - FR-4. Stamp: `128-142+RG7`, plus `+HD1` exactly as before (all decision-154 sound rules blocking), plus `+E1` when E1 is
   in blocking mode for this verdict (a new step and no report-only switch). A grandfathered step keeps
   `128-142+RG7+HD1`.
 - FR-5. Rule hashes: beside the stamp the verdict carries the two tool file hashes (accept.py, review_evidence.py) and the
-  enabled rule set: per rule its id, its functions, whether it was enabled, whether it was in blocking mode, and the
-  SHA-256 of the source text of its functions. All hashing uses the project's evidence tool (the same path as the
-  existing file hashes).
+  rule set, ordered by id: per rule its id, its functions, whether it was enabled, whether it was in blocking mode, and
+  the SHA-256 of the source text of its functions (each function's exact source lines, joined in the listed order with
+  one newline, UTF-8). The rules: `128-142` (gains, terms, identity, bytes; always enabled and blocking), `RG7`, `HD1`,
+  `pcset30`, `bass_line`, `legato`, `held_ratio`, `E1` (always enabled; blocking unless report-only, E1 also needs a
+  new step), `silent_140` (enabled with a keymap), `lengths_141` (always enabled) and `chain_revoked` (enabled with a
+  revocation list). All hashing uses the project's evidence tool (the same path as the existing file hashes).
 - FR-6. The rule changes no other check, threshold or verdict path; offline only; no new language or tool.
 - FR-7. Measurement (report only): E1 against O for the eight strict steps on their last inputs, written outside the
-  repository (C:/GIT/MidiGenesis-tmp/f19/e1/); their recorded status is not changed.
+  repository (C:/GIT/MidiGenesis-tmp/f19/e1/); their recorded status is not changed. The repository cites those results
+  only by path or hash; no private MIDI, source or score is committed.
 
 ## Success criteria
 
@@ -96,6 +103,8 @@ stamp and the rule-hash block; an unreadable `--grandfathered` file gives an err
 
 - The 0.2 threshold is in bits, as decided; E1 is an independent raw measure, not the analyzer's normalized
   `melody.interval_entropy` (that one caps intervals at 12 and divides by log2 13).
+- The credit side accepts a verdict whose stamp contains every `+` part of its required stamp (MG-3628 credit), so
+  `128-142+RG7+HD1+E1` still credits where `128-142+RG7+HD1` is required; no C++ change is needed.
 - E1_SINCE is the rule's commit time; Music's step records carry `utc` in ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`), compared
   as instants.
 - Dependencies: MG-3628 (accept.py), decision 154 (HD1 stamp), MG-3618 (hashing through the evidence tool).
