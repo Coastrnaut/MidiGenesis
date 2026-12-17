@@ -628,6 +628,7 @@ int matrix(const std::string& root, bool write) {
     }
     int failures = 0, gaps = 0, edgeRuns = 0, edgeRefused = 0, throwsSeen = 0, skipped = 0, violations = 0;
     std::set<std::string> matched;
+    std::map<std::string, int> statusCount;
     JsonArray rows;
     for (const auto& s : list) {
         JsonObject checks;
@@ -721,7 +722,10 @@ int matrix(const std::string& root, bool write) {
         const auto klass = catalogClass(s.id);
         if (klass == "profile") tests.emplace_back("catalog.f06_profiles");
         if (klass == "selector" || klass == "action") tests.emplace_back("catalog.f08_params (policy)");
-        rows.emplace_back(JsonObject{{"id", s.id}, {"class", klass}, {"enabled", enabled}, {"checks", std::move(checks)},
+        // MG-3616: one explicit status per entry (failures fail the check and are never committed).
+        const std::string status = !enabled ? "not executed" : rowGaps.empty() ? "verified" : "verified with gaps";
+        ++statusCount[status];
+        rows.emplace_back(JsonObject{{"id", s.id}, {"class", klass}, {"enabled", enabled}, {"status", status}, {"checks", std::move(checks)},
                                      {"tests", std::move(tests)}, {"gaps", std::move(rowGaps)}});
     }
     for (const auto& [key, e] : expected)
@@ -730,6 +734,7 @@ int matrix(const std::string& root, bool write) {
             std::printf("matrix: declared exception %s did not occur\n", key.c_str());
         }
     const Json doc = JsonObject{{"schema", "midigenesis.catalog-verification-matrix"}, {"schema_version", 1},
+                                {"scope", "Catalogue behaviour only: no music quality judgement and no music selection authority."},
                                 {"denominator", static_cast<std::int64_t>(list.size())},
                                 {"edge_contexts", [] {
                                      JsonArray a;
@@ -745,6 +750,8 @@ int matrix(const std::string& root, bool write) {
         ++failures;
         std::printf("matrix: tests/catalog/verification-matrix.json is stale (run catalog_verify_tool matrix ROOT --write)\n");
     }
+    std::printf("matrix status: verified %d, verified with gaps %d, not executed %d\n", statusCount["verified"],
+                statusCount["verified with gaps"], statusCount["not executed"]);
     std::printf("matrix: %zu ids, %d edge runs (%d refused, %d threw, %d skipped as declared), %d gaps, %d failures%s\n", list.size(),
                 edgeRuns, edgeRefused, throwsSeen, skipped, gaps, failures, failures ? "" : ", matrix fresh");
     return failures ? 1 : 0;
