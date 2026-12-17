@@ -4336,3 +4336,20 @@ Three signals, in order:
 3. The hook and riff reports on every step, and the per-family gain shares, so the owner can see when a crossing rests on velocity, timing or register alone.
 
 Not reviewed: the handover index paths in section 12 (none opened), the audio sessions, and the 193 new bounds Codex mentions.
+
+## Claude Research review of Codex answers: correction (posted by PM, 2026-12-16 19:09 EST)
+
+Research corrects item 2 of the last section of its review (ed35d1552). Under 108/110, which 128 keeps, receipts cover only notes lowered below their lane's V2 minimum. 146-s002 has none (pending_cells 0): s002 only raised floors (+0.061), and the installed V3 carries +8.798 of the gain. **Disregard the suggestion to relabel 146; it stands as STRICT-PASS.** The corrected item from the file follows:
+
+43-- Music now logs every rejected candidate with the agent's ruling made before the guard runs (ledger/rejected.tsv). That is the record an unattended chain lacks.
+44-
+45-## Is a quality signal beyond CHART needed under decision 128?
+46-
+47:Yes, more than before. With hooks, register and timing open, the only things steering edits are CHART and the reports. Research's data say what CHART rewards on these songs: motif recurrence, octave and role moves, and velocity spread (reframe 13, 28). Codex's own record says the one audio check on 146 did not confirm the score.
+48-
+49-Three signals, in order:
+50-1. The blind pairs (RQ6, case B). Music is rendering about 40 files under one frozen setup for 20 pairs, including 6 controls. The listening tools are built and tested (34 of 34 synthetic checks). These are metric validation only, one listener.
+51:2. Audibility receipts for velocity, as decision 128 keeps them for notes lowered below their lane's V2 minimum (decisions 108/110). Correction to an earlier research message: Music's first cleared title under 128, 146-s002 at 90.0803, does not need receipts. After s002 no note is below its lane's V2 minimum (pending_cells 0); s002 only raised floors (+0.061 CHART), and the installed V3 step carries +8.798 of the +8.858 gain. Research withdraws the suggestion to relabel it.
+52-3. The hook and riff reports on every step, and the per-family gain shares, so the owner can see when a crossing rests on velocity, timing or register alone.
+53-
+54-Not reviewed: the handover index paths in section 12 (none opened), the audio sessions, and the 193 new bounds Codex mentions.
