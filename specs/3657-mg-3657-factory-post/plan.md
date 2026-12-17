@@ -1,113 +1,98 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Song factory post-step (MG-3657)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3657-factory-post` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3657-mg-3657-factory-post/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Port the old factory's after-the-call work into the product. A Qt-free judge (`analysis/factory_judge`) measures the
+product's own score of a chart with the old judge's numeric checks as named guards and read-back metrics, and makes and
+compares riff and hook fingerprints. A Qt-free post-step (`orchestration/factory_post`) extracts the chart from a reply,
+runs the MG-3593 chart check, builds the MIDI with the MG-3571 expansion and writer (the same bytes as `midi-export
+--dialect`), runs the judge, likeness and the accept/coverage binding check, writes a never-overwritten attempt folder
+with `mg.factory.post/1`, and appends a hash-chained `mg.factory.event/1` line. The same module records later events
+(join, repair, hand, rebuild, override, render, deliver), derives the song state and checks a song folder against its
+events. A thin CLI file adds `midigenesis factory post|event|check`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC of record; GCC/Clang presets build it unchanged).
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only: `mgl/chart.h` (readChart, expandChart, writeSmf, toComposition, compileChart),
+`mgl/chart_check.h` (checkChart), `core/json.h`, `core/project.h` (sha256Hex, sha256File), `core/platform.h`
+(placeNewFile for write-once files), `analysis/corpus.h` (holdout guard).
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files in the song folder: `events.jsonl`, `attempt-N/{reply.txt, chart.mgchart, song.mid, post.json,
+fingerprint.json}`.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `analysis.factory_judge_*` (mg_core_tests program `factory_judge_check`, synthetic songs, one planted fail and
+one planted pass per guard and read-back metric, fingerprint and likeness cases); `cli.factory_post` (CMake script on the
+funk-002 dev fixture: MIDI equal to midi-export, planted chart error held with its line, near-duplicate held naming its
+match, scratch accept not_applicable, binding missing/mismatch/not strict, attempt 2 kept apart, override event, hand edit
+refused, broken chain refused).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux/macOS dev platforms.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI plus Qt-free library.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one song (about 100 bars, 27 lanes) posted in under 2 s; the judge is linear or near-linear in notes
+except the clash scan (bounded by notes alive at once).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: no network, no provider, no child process; mg_core stays Qt-free; no existing output changes (new command
+family only); write-once files only.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: songs up to a few thousand notes; catalogues up to 400 songs.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check |
+|-----------|-------|
+| I Native toolchains | Pass: C++/CMake only; no new Python. |
+| II Offline, deterministic core | Pass: no network or model call; same inputs give the same post record except the event times; Qt-free core. |
+| III Modular, optional integrations | Pass: new command family; nothing else changes. |
+| IV Verified MIDI correctness | Pass: MIDI comes from the existing MG-3571 writer; equality with midi-export is tested. |
+| V Proportionate verification | Pass: one unit program with planted cases per guard plus one CLI test; targeted tests only. |
+| VI Honest claims | Pass: guards are numbers only, read-back never holds, a scratch song never shows accept as a pass, an override is never a pass. |
+| VII Provenance, privacy | Pass: every change is an authored event with hashes; dev and synthetic fixtures only; holdout guard on paths. |
+| Workflow | Pass: full Spec Kit workflow. |
 
-[Gates determined based on constitution file]
+No violations; Complexity Tracking is empty.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3657-mg-3657-factory-post/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/factory-cli.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/factory_judge.h     # SongView, guards, read-back, fingerprint, likeness (Qt-free)
+src/analysis/factory_judge.cpp
+include/midigenesis/orchestration/factory_post.h # post-step, events, state, checker (Qt-free)
+src/orchestration/factory_post.cpp
+src/cli/factory_post_cli.cpp                     # midigenesis factory post|event|check
+src/cli/main.cpp                                 # dispatch + usage lines
+src/CMakeLists.txt                               # add the CLI file to the midigenesis target
+tests/analysis/factory_judge_check.cpp, tests/analysis/CMakeLists.txt
+tests/cli/factory_post.cmake, tests/cli/CMakeLists.txt
+docs/cli/README.md                               # one section for the command family
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: judge in analysis (it measures a score); the post-step and events in orchestration (they
+sequence product steps and write records). The CLI file is separate from the brief/pool CLI that MG-3653 adds in another
+slot, so the two meet only at the `factory` dispatch in main.cpp.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
