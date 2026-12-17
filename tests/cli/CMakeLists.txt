@@ -237,6 +237,36 @@ add_test(NAME cli.factory_binding
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_binding"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_binding.cmake")
 set_tests_properties(cli.factory_binding PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_binding: OK" TIMEOUT 300)
+# MG-3653: song factory briefs and pools (specs/3653-*).
+add_test(NAME cli.factory_pool
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pool"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pool.cmake")
+set_tests_properties(cli.factory_pool PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pool: OK" TIMEOUT 300)
+# MG-3654: song factory prompt sheets (specs/3654-*).
+add_test(NAME cli.factory_prompt
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_prompt"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_prompt.cmake")
+set_tests_properties(cli.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_prompt: OK" TIMEOUT 300)
+# MG-3659: song factory per-song records (specs/3659-*).
+add_test(NAME cli.factory_record
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_record"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_record.cmake")
+set_tests_properties(cli.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_record: OK" TIMEOUT 300)
+# MG-3667: twists as sheet variants through factory prompt (specs/3667-*).
+add_test(NAME cli.factory_twists
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_twists"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_twists.cmake")
+set_tests_properties(cli.factory_twists PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_twists: OK" TIMEOUT 300)
+# MG-3672: factory rebuild and run decisions (specs/3672-*).
+add_test(NAME cli.factory_rebuild
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_rebuild"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_rebuild.cmake")
+set_tests_properties(cli.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_rebuild: OK" TIMEOUT 300)
 # MG-3646: preview and generate over a key and chord plan, fitted and reported (specs/3646-*).
 add_test(NAME cli.preview_fit
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
