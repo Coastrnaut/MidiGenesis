@@ -1,7 +1,7 @@
 # MG-3629..3633 cli.experiment_lifecycle: `midigenesis lifecycle` end to end on synthetic observations.
 #   1. run a three-step plan (two singles, a joint choice when both lose) with one worker: exit 0, retained;
 #   2. the same plan with two workers in a fresh workspace gives a byte-identical result.json;
-#   3. cancel before running: exit 7, paused; status says paused; inspect says incomplete; resume completes;
+#   3. cancel after a partial run: exit 7, paused; status says paused; inspect says incomplete; resume completes;
 #   4. a missing observation leaves the joint unresolved: exit 7, inspect lists it; a changed plan in the same
 #      workspace is refused as stale (exit 7);
 #   5. report over the runs: one title, zero first-time strict titles, forecast withheld;
@@ -68,8 +68,10 @@ file(READ "${WORK}/w2/result.json" r2)
 if(NOT rc EQUAL 0 OR NOT r1 STREQUAL r2)
     fail("two workers differ from serial: rc=${rc}")
 endif()
-# 3
-file(MAKE_DIRECTORY "${WORK}/w3")
+# 3 (a first run with one observation missing gives the workspace a record to cancel)
+file(MAKE_DIRECTORY "${WORK}/obs-partial")
+file(COPY "${WORK}/obs/${IA}.json" DESTINATION "${WORK}/obs-partial")
+lc(rc out run "${WORK}/plan.json" --workspace "${WORK}/w3" --observations "${WORK}/obs-partial")
 lc(rc out cancel "${WORK}/w3")
 lc(rc out run "${WORK}/plan.json" --workspace "${WORK}/w3" --observations "${WORK}/obs")
 if(NOT rc EQUAL 7)
@@ -89,8 +91,6 @@ if(NOT rc EQUAL 0 OR NOT out2 MATCHES "\"complete\": true")
     fail("resume after cancel: rc=${rc} ${out2}")
 endif()
 # 4
-file(MAKE_DIRECTORY "${WORK}/obs-partial")
-file(COPY "${WORK}/obs/${IA}.json" DESTINATION "${WORK}/obs-partial")
 lc(rc out run "${WORK}/plan.json" --workspace "${WORK}/w4" --observations "${WORK}/obs-partial")
 lc(rc2 out2 inspect "${WORK}/w4")
 if(NOT rc EQUAL 7 OR NOT out2 MATCHES "\"complete\": false" OR NOT out2 MATCHES "joint")
