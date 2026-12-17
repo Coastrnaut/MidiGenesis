@@ -283,6 +283,12 @@ def keymap_report(spec,parent,child,original,base,title,audibility=None,remote=F
                                                 HERE/"midigenesis_studio_core.exe",setup)
 
 
+def category(row):
+    """Owner decision 181: the review row's category, from review_evidence.category_181 (the single definition)."""
+    import review_evidence
+    return row.get("category") or review_evidence.CATEGORY_NONE
+
+
 def acceptance(row,root,ref,plan,base):
     """MG-3644 (decisions 171-173): a lane replace, or a step that added or removed notes, also runs the independent
     acceptance (accept.py: RG7, decision 154, E1 chain, 140, 141) against the parent and the original (or the parent).
@@ -381,7 +387,8 @@ def readback(report,root):
                       metrics=fingerprint([s["bounds"],r["known_metrics"]]),
                       term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
-        for key in ("parts","replaced_lanes","notes_added","notes_removed","note_count_changed"):
+        for key in ("parts","cost","mutation_cost","gross_added","gross_removed","replaced_lanes","notes_added",
+                    "notes_removed","note_count_changed","category"):
             if key in r:
                 detail[key]=r[key]
     return detail,manifest["baseline"],report.get("fixed_timing")
@@ -636,7 +643,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         cache={}
         for c in ordered:
             name=c["id"]
-            row=rows[name]=dict(id=name,state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
+            row=rows[name]=dict(id=name,category="171-none",state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
             try:
                 if "card" in plan:
                     frozen=card.frozen_breach(plan["card"],bundle_fields(c.get("bundle",[])))
@@ -752,6 +759,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                     else dict(verdict="not run",causes=["not eligible before acceptance"])
                                 if details["acceptance"]["verdict"]!="strict pass":
                                     details["eligible"]=False
+                            # Owner decision 181: a choice that changes a lane's note count counts when every rule
+                            # passes, but is always labelled as its own category, next to its verdict.
+                            details["category"]=category(details)
                             details["useful"]=bool(details.get("eligible") and min(details["delta"].values())>minimum)
                             if "card" in plan and "scores" in details:
                                 parent=term_values(baseline)
@@ -802,6 +812,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                     row["ten_a"]=link_records(record(row,dict(original,role="original"),minimum),
                                               record(row,None,minimum))
                     row["useful"]=row["useful"] and row["ten_a"]["pass"]
+        for row in rows.values():   # an alias shares its source's edit, so it shares its category
+            if row.get("alias"):
+                row["category"]=rows[row["alias"]].get("category","171-none")
         ranking,selected=choose(report["decisions"],top)
         if "card" in plan:
             report["card_sha256"]=card.digest(plan["card"])
@@ -832,7 +845,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                and digest(folder/"manifest.json")==row["manifest"],"control proof drift")
                         checked[row["key"]]=dict(manifest=row["manifest"],status=row["status"])
                 bucket="verified_controls" if rows[name]["control"] else "verified"
-                report[bucket].append(dict(id=name,**checked[row["key"]]))
+                report[bucket].append(dict(id=name,category=rows[name]["category"],**checked[row["key"]]))
             except Exception as error:
                 return save("reproof failed: "+str(error)[:300])
         if interruption(deadline):
@@ -850,9 +863,12 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         report["best_verified_gain"]=ranking[0] if ranking else None
         report["best_comparisons"]=ranking[:top]
         report["finalists"]=[{k:rows[name][k] for k in
-            ("id","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
+            ("id","category","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
         report["batches"]={b["id"]:account([r for r in rows.values() if r["batch"]==b["id"]])
                            for b in plan.get("morph_batches",[])}
+        # Round 6: the expanded per-note mutations per entry (row "cost") and per batch (summed over scored rows).
+        report["batch_costs"]={b["id"]:{k:sum(r.get("cost",{}).get(k,0) for r in rows.values() if r["batch"]==b["id"])
+                                         for k in ("changed","added","removed","total")} for b in plan.get("morph_batches",[])}
         guarded=[]
         for name in selected:
             row=rows[rows[name].get("alias",name)]

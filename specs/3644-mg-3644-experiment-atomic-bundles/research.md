@@ -41,3 +41,12 @@ bundle that names the same lane and section into one writer call, so a scope is 
 Parts of 512 are therefore the recording and naming unit (`parts` on the row, positions with part numbers in an overlap
 refusal); writing part by part would only reintroduce intermediate states (the title-148 class of false refusal) and
 index drift after onset changes. One choice is still one row, one score and at most one credit.
+
+## Which generators add or remove notes today (probe, 2026-12-17)
+
+All 175 enabled shape-notes catalogue entries were run through `chart-morph` (seed 7) on funk-002 BASS, CLAV, KICK and
+SNARE in section 3. None returned an added note or dropped an input identity; the refusals seen were role, motif and
+scope refusals unrelated to note counts. So generator output that adds or removes notes reaches the runner as a lane
+replace (US4); the chart-morph change (FR-010) makes the strategy path accept such output when an editor produces it,
+instead of refusing it with `chart.morph.identity`. The added-only and removed-only tests therefore use lane replace
+entries (R-04, R-05 in `atomic_bundles_test.py`).
