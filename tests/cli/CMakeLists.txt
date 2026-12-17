@@ -129,6 +129,13 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
                 "$<TARGET_FILE_DIR:midigenesis>")
     set_tests_properties(core.experiment_coverage PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 300
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3651: the arm driver (a two-item arm on the funk-002 dev fixture: cap stop, resume, rerun, planted interrupted
+    # item, arm.mixed on a changed declaration and on a merge, QUIET starts nothing).
+    add_test(NAME core.experiment_arm
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/arm_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_arm PROPERTIES TIMEOUT 900
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # Runner fixes (research's runner check of prototype 3): bounded wait under CPU, memory or disk pressure with a
     # split stop reason, the acceptance rules at the top of result.json, the run's own CPU time, kept ineligible rows.
     add_test(NAME core.experiment_runner_fixes

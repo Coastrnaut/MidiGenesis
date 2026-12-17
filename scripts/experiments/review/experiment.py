@@ -1165,6 +1165,9 @@ def scaffold_main(argv):
 
 
 def main():
+    if sys.argv[1:2]==["arm"]:   # MG-3651: `midigenesis experiment arm ...` runs a declared arm (arm.py)
+        import arm
+        return arm.main(sys.argv[2:])
     if sys.argv[1:2]==["scaffold"]:
         return scaffold_main(sys.argv[2:])
     parser=argparse.ArgumentParser(description=__doc__)
