@@ -131,10 +131,10 @@ folder.
 - **FR-009**: Only two writes exist, each after confirmation: Cancel (queued or running runs only) and Roll back
   (generation-checked, to a verified prior revision, journaled, atomic).
 - **FR-010**: Keyboard: Ctrl+F filter, Escape clears it, Up/Down move in the queue, Return opens details, F5 refreshes.
-- **FR-012**: The panel opens no network connection and reads and writes only inside the experiment folder the person
-  named at start-up; record paths that are absolute, rooted or contain `..` are ignored.
 - **FR-011**: The read model behind the panel is shared with the CLI (`midigenesis experiment status|cancel`) and is
   Qt-free.
+- **FR-012**: The panel opens no network connection and reads and writes only inside the experiment folder the person
+  named at start-up; record paths that are absolute, rooted or contain `..` are ignored.
 
 ### Key Entities
 
