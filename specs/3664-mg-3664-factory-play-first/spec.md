@@ -17,6 +17,20 @@ listening with a varied set. It never ranked by quality: it started from the fir
 song farthest from all chosen ones in tempo, family, metre and tuning. Earlier picks moved to "earlier picks"; nothing was
 deleted. It was remade at 20, 40, 80, 120, 160 and 200 delivered songs.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Which delivered version counts for a song? → A: the highest version in its folder (delivery - version N.json, else
+  delivery.json), with that version's MIDI and post record.
+- Q: Which "Listen at" times are given? → A: the times of the barest place and the highest-note place from that version's
+  notes; when absent, the first "Listen for" time.
+- Q: Is the READ ME replaced in place? → A: no; the previous one moves to "earlier picks" first (FR-004), then the new one
+  is written.
+- Q: Does the pick need a renderer or WAV? → A: no; the harness required a WAV, the product picks from MIDI and copies a
+  WAV only when one lies beside the MIDI.
+- Q: What does "delivered count" count? → A: album folders holding a factory delivery record.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A varied first set to play (Priority: P1)
