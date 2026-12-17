@@ -1,113 +1,51 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Song factory detach, restart, watch, stall alarm, needs-a-person list (MG-3669)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3651-factory-batch` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The MG-3656/3668 runner gains a single-runner lock with a heartbeat, start-time recovery of attempts left `sending`, an
+append-only `events.log` and a `status.tsv` table. New read-only commands `factory watch` (counts, new events once, stall
+alarm) and `factory status --attention` (needs-a-person list) read the run folder. `--detach` in `midigenesis_ws` starts
+the program's own executable once more without the flag (one allow-listed launch).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC/Clang), CMake presets. **Dependencies**: mg_core (Qt-free) for everything except
+the detach launch, which lives in `midigenesis_ws` (Qt Core: `QProcess::startDetached`). **Storage**: files in the run
+folder (`runner.lock`, `events.log`, `status.tsv`, `stall.json`). **Testing**: `core.factory_watch` (Qt-free, planted
+clock and liveness), `cli.factory_cli_route` extended (fake claude by absolute path). **Platform**: Windows primary,
+Linux/macOS through `platform::processStartTime` and `currentProcessId`. **Constraints**: no shell, no network, no real
+model; zero automatic decisions on needs-a-person items.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: lock, events, status table, watch and attention are in `src/ai/factory/factory_watch.cpp` (mg_core);
+  only the detach start is in `src/cli_ws/factory_detach.cpp`. PASS.
+- Offline default / no silent resend: recovery marks `uncertain`, never resends; watch never acts. PASS.
+- Process launches only where the threat register allows: one new `surface_allowlist` entry (file
+  `src/cli_ws/factory_detach.cpp`, call `QProcess`, justification: starts only this program's own executable with the
+  person's own factory arguments, no shell). PASS with the entry.
+- Tests use the fake claude and the mock route only. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/ai/factory.h          lock, events, status table, watch, attention declarations
+src/ai/factory/factory_watch.cpp          new (mg_core via the src/ai/** glob)
+src/ai/factory/factory_run.cpp            lock + heartbeat + recovery + events in runFactory
+src/cli/factory_cli.cpp                   watch, status --attention, --detach refused (exit 7) without a host detacher
+src/cli/factory_cli.h                     HostRoutes gains an optional detacher
+src/cli_ws/factory_detach.cpp/.h          QProcess::startDetached of applicationFilePath()
+src/cli_ws/factory_host.cpp, CMakeLists   wire the detacher
+docs/architecture/threat-register.json    allowlist entry
+tests/core_standalone/factory_watch_check.cpp, tests/core/CMakeLists.txt   core.factory_watch
+tests/cli/factory/test_factory_cli_route.cpp   detach, watch --once, stall
+docs/cli/README.md                        watch, attention, detach
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Item | Why needed | Simpler alternative rejected because |
+|---|---|---|
+| New process launch (detach) | AC-1 "runs detached" (parity G-8 guard script) | Asking the person to use `start /b` or `nohup` is a shell step the parity row removes |
