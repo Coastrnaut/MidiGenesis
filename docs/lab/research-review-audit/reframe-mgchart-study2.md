@@ -639,3 +639,14 @@ audibility receipts stay. This replaces decision 123's timing rule and the hook-
 hook and riff guards become reports, not gates; every analysis reports the share of gain from timing, velocity, octave
 moves and motif recurrence separately; and an independent quality signal beyond CHART (the RQ6 blind pairs first)
 carries more weight, because nothing musical now constrains what the edits optimise.
+
+## 31. MG-3626 card schema reviewed (b960f0b50, feat/f15-f19-scoring)
+
+Research reviewed card.py: it matches target-card-schema rules 1-12 and the funk menu, and the card never changes
+eligibility, the shortlist or the 0.90 gate. G2/G3 failures blocking the `better` label is right; G1 (hook) is open and
+report-only, recorded here as "per decision 136, relayed by the lead" (not yet seen from the owner in this session).
+Requested: `better` pending (not false) when a sound check is required; a "not_measured" G3 row when a term is
+missing; optional splits timing_only / length_only / timing_and_length, a G1 verdict passed in from hookguard, a
+register label for octave moves, and `term_missing` labels. Industrial card fields for MG-3636 sent from
+industrial-profile-proposal.md section 4, with identity guards (I4, I9) report-only under decision 128 and broken-output
+checks (I1 undeclared key, I2 locked lanes, I7 tuning) kept as refusals.
