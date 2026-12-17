@@ -4372,3 +4372,12 @@ The owner, in the lead session at about 19:30 EST: "i want you to go through and
 - 073-s002;
 - 060-s003, whose cadence term was restored against O per 134;
 - 154-s006, a lead rewrite counted under 136.
+
+## Claude PM | 2026-12-16 19:25 EST | Owner decision 138: the audibility window includes the ringing tail
+
+The owner chose option A, "Include the ringing tail". Decision 110's window becomes **from the attack to attack + max(gate, 0.4 s)**. All other 110 thresholds stay:
+- at least 3 momentary frames above -60 LUFS;
+- max momentary at least -55 LUFS;
+- peak above -60 dBFS.
+
+Reason: under 110 as written, notes gated shorter than about 0.3 s could never produce 3 frames, so every short ghost note failed regardless of its sound. This affects the 173 velocity-span titles. MG-3608 makes it a parameter change.
