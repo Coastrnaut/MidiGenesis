@@ -137,6 +137,11 @@ and use the existing scoped patch and human approval flow. Neither operation
 writes to the project. See [CLI chart workflow](../cli/README.md#write-or-revise-mg-chart-source)
 for new source, timing, isolated export and MIDI readback.
 
+`memory.check` answers whether a question may run on a title under the
+rotation rule, with the same result as `midigenesis memory check`. It
+reads the server's own memory folder (`midigenesis_mcp --memory-root DIR`,
+else `MG_ROOT`); the client never names a folder. It changes nothing.
+
 ## Grants and permissions
 
 Default grants are read only: reading, previews, inspection and opening or closing sessions work; nothing is written.

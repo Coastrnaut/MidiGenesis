@@ -33,6 +33,7 @@
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/mcp/workspace.h"
 
 namespace {
@@ -54,7 +55,7 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
 
 void usage() {
     std::fprintf(stderr,
-                 "usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]\n"
+                 "usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]\n"
                  "       midigenesis_mcp --print-config claude-code|mcp-json|claude-desktop|all [--name NAME] [--exe PATH]\n"
                  "                       [--scope local|project|user] [--root DIR]... [--grant CAP]...\n"
                  "       midigenesis_mcp --print-catalog\n"
@@ -116,6 +117,7 @@ int main(int argc, char** argv) {
     std::optional<std::string> printConfig;
     mcp::HostConfigRequest hostRequest;
     bool hostOnlyOption = false;
+    std::string memoryRoot;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--version") {
@@ -135,6 +137,8 @@ int main(int argc, char** argv) {
         } else if (a == "--root" && i + 1 < argc) {
             hostRequest.roots.emplace_back(argv[i + 1]);
             workspaceConfig.roots.emplace_back(std::filesystem::path(argv[++i]));
+        } else if (a == "--memory-root" && i + 1 < argc) {  // MG-3609: the title memory memory.check reads (else MG_ROOT)
+            memoryRoot = argv[++i];
         } else if (a == "--print-config" && i + 1 < argc) {
             printConfig = argv[++i];
         } else if ((a == "--name" || a == "--exe" || a == "--scope") && i + 1 < argc) {
@@ -202,6 +206,11 @@ int main(int argc, char** argv) {
     auto say = [&](mcp::LogLevel level, const std::string& text) {
         if (static_cast<int>(level) <= static_cast<int>(options.logLevel)) logLine(level, text);
     };
+    // MG-3609: memory.check reads the server's own title-memory root from MG_ROOT; --memory-root sets it for this process.
+    if (!memoryRoot.empty() && !mg::platform::setEnv("MG_ROOT", memoryRoot)) {
+        std::fprintf(stderr, "midigenesis_mcp: cannot set the memory root\n");
+        return 2;
+    }
     mcp::McpServer server(mcp::builtinRegistry(), options);
     say(mcp::LogLevel::Info, "ready (stdio; " + std::to_string(server.registry().size()) + " tools, " + std::to_string(sessions->roots().size()) + " workspace roots)");
     std::string granted;

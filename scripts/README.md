@@ -22,7 +22,7 @@ on any guide that names a deleted script. What is still here, and why:
 
 | Path | Why it is here |
 |---|---|
-| `scripts/experiments/` | Round 6 experiment and paper-evidence pipeline (owner's experiments exception); stays Python, in five flat modules (renamed from `scripts/r6/` on 2026-12-05). |
+| `scripts/experiments/` | Round 6 experiment and paper-evidence pipeline (owner's experiments exception); stays Python, in five flat modules (renamed from `scripts/r6/` on 2026-12-05); `review/` holds the MG-3605 offline review package (moved from `scripts/` by owner decision 109). |
 
 Removed by MG-869 (2026-12-05): the PowerShell gate runner and its preflight and reproducibility helpers (successor
 `cmake/gate.cmake`), the PowerShell slot script (successor `cmake/agent_slot.cmake`), the workspace ADR check

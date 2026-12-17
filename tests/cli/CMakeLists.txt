@@ -110,8 +110,8 @@ set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.s
 # MG-617: analyze reports which tracks formed the melody line.
 if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_contract
-        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/tests/cli/test_experiment.py"
-                "${PROJECT_SOURCE_DIR}/scripts")
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/test_experiment.py"
+                "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -1294,3 +1294,11 @@ endif()
 add_test(NAME cli.export_ports COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DDUMP=$<TARGET_FILE:mg_core_tests>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_ports" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_ports.cmake")
 set_tests_properties(cli.export_ports PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "export_ports: OK")
+# MG-3609: `midigenesis memory` (title memory and 9A rotation) end to end on synthetic digests.
+add_test(NAME cli.memory COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/memory_cli"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/memory_cli.cmake")
+set_tests_properties(cli.memory PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "memory_cli: OK")
+# MG-3629..3633: `midigenesis lifecycle` (run, status, cancel, inspect, report, credit) on synthetic observations.
+add_test(NAME cli.experiment_lifecycle COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lifecycle_cli"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/lifecycle_cli.cmake")
+set_tests_properties(cli.experiment_lifecycle PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lifecycle_cli: OK")

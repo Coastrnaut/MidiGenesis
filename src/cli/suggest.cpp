@@ -248,7 +248,7 @@ Json summarize(const std::string& path,const Json& current) {
             groups.push(JsonObject{{"by",item["by"]},{"indices",item["indices"]},{"effect",item["gain_with_change"]}});
         }
         observations.push(JsonObject{{"groups",groups},{"index",r["index"]},{"coverage_changes",change},{"net",r["delta"]},
-            {"interaction",r["interaction"]},{"groups_checked",r["remove_group"].size()}});
+            {"interaction",r["interaction"]},{"groups_checked",static_cast<std::int64_t>(r["remove_group"].size())}});
     }
     for (const auto& a:h["audio"].asArray()) {
         if (audio.size()>=3) break;
@@ -257,7 +257,7 @@ Json summarize(const std::string& path,const Json& current) {
     }
     return JsonObject{{"record_sha256",sha256Hex(bytes.value())},{"same_pair_and_profile",same},
         {"status","Historical only. Neither audio nor analyzer dependencies reverified."},{"scored",processed},
-        {"distinct_midi",hashes.size()},{"score_pairs",scores.size()},{"observations",observations},
+        {"distinct_midi",static_cast<std::int64_t>(hashes.size())},{"score_pairs",static_cast<std::int64_t>(scores.size())},{"observations",observations},
         {"omitted",findings-static_cast<int>(observations.size())},{"prior_audio",audio}};
 }
 
@@ -447,7 +447,7 @@ Json medianReach(const Composition& c,Tick begin,Tick end) {
         std::stable_sort(all.begin(),all.end());
         const int lo=k<count ? 0 : outside.at(k-count);
         const int hi=k>=outside.size() ? 127 : outside.at(k);
-        tracks.push(JsonObject{{"track",t.name},{"onsets",count},{"total",all.size()},{"median",all[k]},
+        tracks.push(JsonObject{{"track",t.name},{"onsets",static_cast<std::int64_t>(count)},{"total",static_cast<std::int64_t>(all.size())},{"median",all[k]},
              {"lower_bound",lo},{"upper_bound",hi},{"fixed_even_if_unlocked",lo==hi}});
     }
     return JsonObject{{"tracks",tracks},{"assumption","Out-of-bar onsets fixed. Optimistic before locks and patch limits. A movable median need not improve separation."}};
@@ -478,7 +478,7 @@ Json local(Composition score, const Track& track, bool chartView, const std::str
         if (metric=="arrangement.role_separation") row["global_median_reach"]=medianReach(score,s.startTick,s.endTick);
         rows.push(row);
     }
-    return JsonObject{{"metric",metric},{"slices",rows},{"bars_examined",result->slices.size()},
+    return JsonObject{{"metric",metric},{"slices",rows},{"bars_examined",static_cast<std::int64_t>(result->slices.size())},
                       {"interpretation","Slice deviation only. Not a causal attribution."}};
 }
 
@@ -556,7 +556,7 @@ Json suggest(const std::string& path, const Options& o) {
     const auto chartBounds=bounds(cv,profile.value(),cc["value"].asDouble(),cc["coverage"].asDouble(),goal);
     const auto midiBounds=bounds(mv,profile.value(),mc.score,mc.coverage,goal);
     Json out=JsonObject{{"schema","mg.chart.suggest/1"},{"verified",true},{"source_sha256",chartHash},
-        {"midi_sha256",midiHash},{"credit",options.credit},{"tracks",smf->tracks.size()},{"lead",lead},{"track",name},
+        {"midi_sha256",midiHash},{"credit",options.credit},{"tracks",static_cast<std::int64_t>(smf->tracks.size())},{"lead",lead},{"track",name},
         {"weights",weights},{"dialect",dialect},{"protections",plan},{"require_above",goal},{"chart",chartBounds},
         {"midi",midiBounds},{"hard_gate",true},{"assumptions","Fixed known terms, coverage, lead and profile. Conditional ceilings are not predictions."}};
     out["reader"]=reviewReader(built->doc);
@@ -710,7 +710,7 @@ Json suggest(const std::string& path, const Options& o) {
         for (const auto& n:t.notes) ++keyCounts[n.pitch];
         Json written=Json::array();
         for (const auto& [key,num]:keyCounts) written.push(JsonArray{key,num});
-        coverage[code]=JsonObject{{"attacks",t.notes.size()},{"measured_above_floor",0},
+        coverage[code]=JsonObject{{"attacks",static_cast<std::int64_t>(t.notes.size())},{"measured_above_floor",0},
             {"unmeasured_written_keys",written},{"trigger_offset",Json()},{"audibility","unknown"}};
     }
     out["patch_coverage"]=std::move(coverage);
@@ -726,14 +726,14 @@ Json suggest(const std::string& path, const Options& o) {
         const auto first=score.sections.at(s).startBar;
         Json takes=Json::array(),mutes=Json::array();
         for (const auto& [lane,take]:sec.takes)
-            takes.push(JsonObject{{"lane",lane},{"events",take.notes.size()},{"preserve_edges",take.preserveEdges}});
+            takes.push(JsonObject{{"lane",lane},{"events",static_cast<std::int64_t>(take.notes.size())},{"preserve_edges",take.preserveEdges}});
         for (const auto& mute:sec.mutes) {
             Json who=Json::array();
             for (const auto& target:mute.who) who.push(target);
             mutes.push(JsonObject{{"from_bar",first+mute.a+1},{"through_bar",first+mute.b+1},
                 {"start_step",mute.st},{"end_step",mute.en},{"targets",who}});
         }
-        form.push(JsonObject{{"section",s+1},{"name",sec.name},{"first_bar",first+1},{"bars",sec.bars},
+        form.push(JsonObject{{"section",static_cast<std::int64_t>(s+1)},{"name",sec.name},{"first_bar",first+1},{"bars",sec.bars},
             {"start_tick",tm.barToTick(first)},{"end_tick",tm.barToTick(first+sec.bars)},
             {"takes",takes},{"mutes",mutes}});
     }
@@ -831,13 +831,13 @@ Json suggest(const std::string& path, const Options& o) {
             q["section_sustained_overlap"]=it->second.value;
         questions.push(q);
     }
-    out["scope"]=JsonObject{{"attacks",hits.size()},{"active",active.size()},
-        {"silent",score.sections.size()*score.tracks.size()-active.size()},{"sections",score.sections.size()},
-        {"pair_checks",comparisons},{"eligible_groups",choices.size()},{"suppressed",choices.size()-kinds.size()},
+    out["scope"]=JsonObject{{"attacks",static_cast<std::int64_t>(hits.size())},{"active",static_cast<std::int64_t>(active.size())},
+        {"silent",static_cast<std::int64_t>(score.sections.size()*score.tracks.size()-active.size())},{"sections",static_cast<std::int64_t>(score.sections.size())},
+        {"pair_checks",static_cast<std::int64_t>(comparisons)},{"eligible_groups",static_cast<std::int64_t>(choices.size())},{"suppressed",static_cast<std::int64_t>(choices.size()-kinds.size())},
         {"listening_scope","Pitched lanes. Note gates only."}};
     out["questions"]=questions;
     out["abstain"]=questions.size()==0;
-    out["scope_reads"]=JsonObject{{"extracted",scopes.entries.size()},{"reused",scopes.hits}};
+    out["scope_reads"]=JsonObject{{"extracted",static_cast<std::int64_t>(scopes.entries.size())},{"reused",scopes.hits}};
     out["elapsed_seconds"]=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
     return out;
 }

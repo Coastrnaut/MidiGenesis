@@ -7,8 +7,8 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / "scripts/experiments/review"))
 import chart_review as review
 
 
@@ -147,7 +147,7 @@ def smoke(folder, seconds):
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "edits.json"
         cmd = [sys.executable, "-I", str(folder / "chart_review.py" if (folder / "chart_review.py").is_file()
-                                      else ROOT / "scripts/chart_review.py"),
+                                      else ROOT / "scripts/experiments/review/chart_review.py"),
                str(src), "--dialect", "funk", "--weights", "funk", "--section", "3", "--lane", "BASS",
                "--lead", "GTL", "--bin-dir", str(folder), "--edits", str(path), "--sha256"]
 
