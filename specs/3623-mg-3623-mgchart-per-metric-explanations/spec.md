@@ -17,6 +17,16 @@ counted in both scores. F16 (takeover plan section "F16 · Per-metric explanatio
 `MidiGenesis-tmp/f01/takeover.md`, cited by path only) asks for an explanation of every comparison term by term.
 Predecessor: MG-3622 (F15, independent score audit).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Questions resolved autonomously by the agent with documented defaults that follow the built code (owner standing rule: no blocking questions).
+
+- Q: Does "every comparison" mean the explanation must be wired into every existing report, or that any parent-child pair can be explained? → A: Any pair of score reports handed to the explanation is explained in full; experiment rows already carry per-term values and points (MG-3626). No further wiring is in scope.
+- Q: What is reported as the weakest change when no term lost points? → A: Nothing (null); the weakest change is named only when at least one moved term has a negative point change.
+- Q: Does the explanation read any private song data or contact any service? → A: No. It reads only the two score reports and optional local MIDI bytes and key map passed by the caller; it makes no network connection and tests use synthetic data and one public fixture.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which terms moved and by how much (Priority: P1)
@@ -115,7 +125,7 @@ weights; a one-tick nudge off a beat raises its syncopation weakness from 0.25 t
 - **FR-001**: The comparison explanation MUST list, per side (CHART, MIDI), every term known on either side with its
   before value, after value, share on each side, delta when known on both, and points moved (100 x contribution change).
 - **FR-002**: Terms MUST be ordered by points moved, ascending (largest loss first), and the weakest local change MUST
-  be named whenever any term moved more than the floor (default 1e-9) with a negative change, even if the headline improved.
+  be named whenever any term moved more than the floor (default 1e-9) with a negative change, even if the headline improved; otherwise the weakest change is null.
 - **FR-003**: A side MUST be marked a tie when its absolute score delta is at most the floor.
 - **FR-004**: A known term lost in the child MUST produce a refusal naming the side, the term and its unknown reason,
   and the side MUST be marked not comparable, independent of coverage.
@@ -132,6 +142,7 @@ weights; a one-tick nudge off a beat raises its syncopation weakness from 0.25 t
   `chart.unknown` (non-numeric chart terms with a stated reason).
 - **FR-010**: A plain-line rendering MUST show the melody sources, each side's delta (with "tie"), each moved or
   unknown term with points and reason, each refusal, and the velocity and timing summaries when present.
+- **FR-012**: The explanation MUST read only the reports, MIDI bytes and key map handed to it and MUST NOT open a network connection.
 - **FR-011**: The explanation MUST NOT change any score, threshold, eligibility or the official scoring; it only reports.
 
 ### Key Entities
