@@ -179550,9 +179550,124 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3649",
+      "name": "Directive-to-occurrence edit trace (mg.edit.trace/1)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3645",
+        "MG-3647"
+      ],
+      "slug": "mg-3649-edit-trace",
+      "spec_path": "specs/3649-mg-3649-edit-trace",
+      "scope": "chart-morph, chart-write, chart-replace, experiment runner, accept.py",
+      "acceptance": "AC-1: every chart-morph, chart-write and chart-replace result carries mg.edit.trace/1 linking each directive (op, request index, lane, section) to the concrete note occurrences it changed, with before/after pitch, onset, duration and velocity, and one stable occurrence id joining the scope index, review_evidence event_id, the MG-3595 note trace and the events MIDI id. AC-2: reverted or trimmed occurrences (locked overlap, same-pitch trim) appear with a reason; nothing is undone silently. AC-3: experiment and morph rows embed the trace, and coverage receipts count changed occurrences from it (gross). AC-4: a planted fixture proves add, remove, repitch, move, revert and trim are each traced; deterministic bytes. AC-5: docs/cli/README.md documents the schema",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T19:53:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 193 (2026-12-17), eng-r7 assessment p3: four unlinked id schemes; needed before R2."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3650",
+      "name": "Immutable cold and cached run receipts",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3647"
+      ],
+      "slug": "mg-3650-cold-cached-receipts",
+      "spec_path": "specs/3650-mg-3650-cold-cached-receipts",
+      "scope": "experiment runner, morph, scoring cache",
+      "acceptance": "AC-1: every run writes an immutable receipt (write-once, refusing overwrite) recording cache state (cold, warm, mixed with reuse counts), wall time, per-run CPU time measured in the run's own job object, worker count, binary and script hashes. AC-2: a speed comparison command pairs at least 3 cold runs per arm in alternating order and refuses claims from fewer or from warm-only runs. AC-3: a rerun never overwrites an earlier report or receipt (new numbered file). AC-4: tests plant a warm rerun and a CPU scope error and show both refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T19:53:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 193 (2026-12-17), eng-r7 assessment p3: the 41.14% cold figure was lost to a warm overwrite; cpu_seconds counts the containing job."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3651",
+      "name": "Arm driver for experiment arms",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3647",
+        "MG-3641"
+      ],
+      "slug": "mg-3651-arm-driver",
+      "spec_path": "specs/3651-mg-3651-arm-driver",
+      "scope": "experiment pipeline (scripts/experiments/review)",
+      "acceptance": "AC-1: one command runs a declared arm (a list of titles or steps with one plan template, lane set and settings) end to end, resumable, with per-item records written before display. AC-2: it merges per-run coverage receipts into the arm receipt and reads INCOMPLETE until every eligible lane and item is accounted for. AC-3: arms never pool (CLI vs API, sheet versions, prototypes are separate arms with their identity recorded). AC-4: QUIET and pressure waits, budgets and no automatic resend hold. AC-5: tests on dev fixtures with a two-item arm and an interrupted resume",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T19:53:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 193 (2026-12-17), eng-r7 assessment p5: Music drives arms with private scripts."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3652",
+      "name": "Binding record for credited results",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3640",
+        "MG-3647"
+      ],
+      "slug": "mg-3652-binding-record",
+      "spec_path": "specs/3652-mg-3652-binding-record",
+      "scope": "accept.py, experiment runner, F29 aggregate",
+      "acceptance": "AC-1: a credited result is bound by one mg.binding/1 record naming the chart and MIDI hashes, the accept.py verdict, rules_stamp, rule_hashes with constants_sha256, the prototype or build identity, the coverage receipt and the edit trace hash. AC-2: accept.py --out writes the verdict and binding atomically. AC-3: the F29 aggregate and re-proof reports refuse credit without a matching binding. AC-4: tests plant a mismatched stamp, a changed constant and a missing receipt, each refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T19:53:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 193 (2026-12-17), eng-r7 assessment p5: accept.py --out does not exist; credit is bound by hand."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T19:26:41+00:00",
+  "updated_utc": "2026-12-17T19:54:14+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -179750,7 +179865,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2362,
+    "count": 2366,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
