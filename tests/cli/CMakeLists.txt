@@ -117,6 +117,38 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/entry_points_test.py"
                 "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
     set_tests_properties(core.experiment_entry_points PROPERTIES TIMEOUT 300)  # exit status decides
+    # F15 (MG-3622): the independent score calculation agrees with suggest; strict tests at the 0.90 and 1e-9 edges.
+    add_test(NAME cli.score_audit
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_audit_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # F16 (MG-3623): per-metric explanations (lost terms, ties, velocity units, one-tick nudges, melody source).
+    add_test(NAME cli.term_explanation
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/term_explanation_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3626: experiment target card (schema refusals, report-only labels under decisions 128 and 136, pinned card).
+    add_test(NAME core.experiment_card
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/card_test.py")
+    # MG-3627: a velocity below the parent lane minimum needs a passing MG-3608 receipt (decisions 108 and 110).
+    add_test(NAME core.experiment_audibility_guard
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/audibility_guard_test.py")
+    # Decision 140: newly silent notes against a kit key map (mg.kit.keymap/1), blocking unless a receipt clears them.
+    add_test(NAME core.experiment_silent_keys
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/silent_keys_test.py")
+    # RG7 register guard and the report-only playable ranges (owner ruling "Guard, accept <90").
+    add_test(NAME core.experiment_register
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/register_test.py")
+    # MG-3628 (F19): independent acceptance in a separate process (verdicts, 10A records, hashes, silent keys).
+    add_test(NAME cli.chart_accept
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/accept_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
+    add_test(NAME cli.events
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3636: industrial weight profile, its fixed sound lanes (analysis only) and the independent audit.
+    add_test(NAME cli.industrial_profile
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_profile_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

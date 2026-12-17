@@ -15,6 +15,7 @@ import subprocess
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import review_queue as q
+import card
 from review_queue import atomic,load,safe,require,digest,fingerprint,binding
 
 ID=re.compile("[a-zA-Z0-9_-]{1,48}")
@@ -99,6 +100,18 @@ def observed(row):
     return flags
 
 
+def conditions(choice,rows):
+    """F18: a verified false condition skips; an unknown one (pending, failed or invalid prior) stays unresolved."""
+    why,unresolved=[],[]
+    for dependency,predicate in choice.get("when",{}).items():
+        prior=rows[rows[dependency].get("alias",dependency)]
+        if prior["state"] in ("pending","failed","invalid"):
+            unresolved.append(dependency+" is "+prior["state"])
+        elif predicate not in observed(prior):
+            why.append(dependency+" did not satisfy "+predicate)
+    return why,unresolved
+
+
 def choose(rows,top=2):
     pool=[r for r in rows if r.get("eligible") and not r["control"]]
     pool.sort(key=lambda r:(-min(r["delta"].values()),-sum(r["delta"].values()),r["id"]))
@@ -138,6 +151,124 @@ def account(rows):
         values[key]=sum(bool(r.get(key)) for r in scored)
     require(sum(values[k] for k in KINDS)==len(unique),"inconsistent progress")
     return values
+
+
+def check_groups(groups,ids):
+    """F18: declared linked groups. The primary is the combined choice; members are its single arms."""
+    require(isinstance(groups,list) and len(groups)<=64,"groups must be a list of at most 64")
+    seen=set()
+    for g in groups:
+        require(isinstance(g,dict) and set(g)<={"id","primary","members","required"} and ID.fullmatch(str(g.get("id")))
+                and g["id"] not in seen,"each group needs a unique id, a primary and members")
+        seen.add(g["id"])
+        members,required=g.get("members",[]),g.get("required",[])
+        require(g.get("primary") in ids and isinstance(members,list) and isinstance(required,list)
+                and all(m in ids for m in members) and set(required)<=set(members) and g["primary"] not in members,
+                "group members must be supplied choices other than the primary")
+
+
+def group_results(groups,rows):
+    """Test each declared primary intact, whatever its members did; a required member left open blocks the group."""
+    out=[]
+    for g in groups:
+        p=rows[rows[g["primary"]].get("alias",g["primary"])]
+        state=lambda m:rows[rows[m].get("alias",m)]["state"]
+        open_required=[m for m in g.get("required",[]) if state(m) not in ("completed","skipped")]
+        open_optional=[m for m in g.get("members",[]) if m not in g.get("required",[]) and state(m)!="completed"]
+        out.append(dict(id=g["id"],primary=g["primary"],state=p["state"],strict=bool(p.get("strict")),
+                        delta=p.get("delta"),members={m:dict(state=state(m),delta=rows[rows[m].get("alias",m)].get("delta"))
+                                                      for m in g.get("members",[])},
+                        qualified=not open_required and p["state"]=="completed",
+                        unresolved_required=open_required,
+                        attribution="complete" if not open_required and not open_optional else
+                                    "unknown" if not open_required else "unresolved"))
+    return out
+
+
+def record(row,base,floor):
+    """One comparison record of the final pair against one parent (base None = the row's own parent)."""
+    final=dict(source_sha256=row["source_sha256"],midi_sha256=row["scores"]["midi_sha256"])
+    if base is None:
+        delta=dict(row["delta"])
+        ok=dict(terms=True,lead=True)
+        parent="parent"
+    else:
+        delta={s:row["scores"][s]-base["scores"][s] for s in ("chart","midi")}
+        ok=dict(terms=base["terms"]==row["terms"],lead=base["track"]==row["lead_track"])
+        parent=base.get("role","original")
+    strict=row["scores"]["chart"]>.90 and all(v>floor for v in delta.values()) and all(ok.values()) \
+        and row.get("comparable") is True and row["scores"].get("hard_gate") is True
+    if base is None:
+        strict=strict and bool(row.get("strict"))
+    return dict(parent=parent,final=final,delta=delta,checks=ok,strict=strict)
+
+
+def link_records(vs_original,vs_step):
+    """10A: the same exact final pair must pass against the step and against the original. Deltas are never added."""
+    reasons=[]
+    if vs_original["final"]!=vs_step["final"]:
+        reasons.append("the two records name different final pairs")
+    for r in (vs_step,vs_original):
+        if not r["strict"]:
+            reasons.append("fails against "+r["parent"])
+    return {"records":[vs_step,vs_original],"reasons":reasons,"pass":not reasons}
+
+
+def low_notes(parent_raw,child_raw):
+    """Notes of the child softer than the parent's quietest note on the same track (decisions 108 and 110)."""
+    import score_audit
+    floor={}
+    for t in score_audit.read_smf(parent_raw)[1]:
+        if t["notes"]:
+            floor[t["name"]]=min(n[3] for n in t["notes"])
+    lows=[]
+    for t in score_audit.read_smf(child_raw)[1]:
+        for start,_,key,vel,_ in t["notes"]:
+            if t["name"] in floor and vel<floor[t["name"]]:
+                lows.append(dict(track=t["name"],tick=start,key=key,velocity=vel,parent_min=floor[t["name"]]))
+    return lows
+
+
+def audibility_guard(parent,child,binding_,base,remote):
+    """MG-3627: refuse a velocity below the parent lane minimum unless an MG-3608 receipt proves the cell audible.
+    The receipts are checked by `studio audibility check`; every refusal names its cell (or its note, with no setup)."""
+    lows=low_notes(Path(parent).read_bytes(),Path(child).read_bytes())
+    if not lows:
+        return dict(outcome="ok",new_low_notes=0,receipts_needed=0)
+    if not binding_:
+        return dict(outcome="refused",new_low_notes=len(lows),reason="no audibility receipts bound",
+                    notes=[dict(n,status="refused",reason="no receipt for this cell") for n in lows])
+    require(not remote and isinstance(binding_,dict) and set(binding_)=={"setup","receipts"},
+            "audibility needs a pinned setup and a receipts folder (local only)")
+    setup=binding(base,binding_["setup"],1<<20)
+    receipts=safe(base/binding_["receipts"])
+    p=subprocess.run([str(HERE/"midigenesis_studio_core.exe"),"studio","audibility","check",str(child),"--parent",str(parent),
+                      "--setup",str(setup),"--receipts",str(receipts),"--json"],capture_output=True,timeout=120,
+                     stdin=subprocess.DEVNULL)
+    if p.returncode not in (0,):
+        return dict(outcome="refused",new_low_notes=len(lows),reason="audibility check failed: "+p.stderr.decode(errors="replace")[:300])
+    result=json.loads(p.stdout)
+    result=result.get("result",result)
+    return dict(outcome=result["outcome"],new_low_notes=result["new_low_notes"],proven=result["proven"],
+                refused=result["refused"],notes=[n for n in result["notes"] if n["status"]!="proven"])
+
+
+def keymap_report(spec,parent,child,original,base,title,audibility=None,remote=False):
+    """Decision 140: newly silent (silent_new) and unprobed (needs_probe) notes against an mg.kit.keymap/1 map.
+    Blocking unless report_only; MG-3608 key receipts from the plan's audibility receipts folder clear proven cells."""
+    import review_evidence
+    require(isinstance(spec,dict) and set(spec)<={"path","sha256","report_only"} and type(spec.get("report_only",False)) is bool,
+            "keymap needs a pinned path and sha256 and an optional report_only flag")
+    data=load(binding(base,{k:spec[k] for k in ("path","sha256")},1<<20))
+    o=binding(base,original["midi"],32<<20).read_bytes() if original and isinstance(original.get("midi"),dict) else None
+    receipts=setup=None
+    if audibility and not remote:
+        require(isinstance(audibility,dict) and set(audibility)=={"setup","receipts"},"audibility needs setup and receipts")
+        setup=binding(base,audibility["setup"],1<<20)
+        receipts=safe(base/audibility["receipts"])
+    return review_evidence.silent_with_receipts(data,Path(child).read_bytes(),Path(parent).read_bytes(),o,
+                                                spec.get("report_only",False),title or "",receipts,
+                                                HERE/"midigenesis_studio_core.exe",setup)
 
 
 def write_once(path,data):
@@ -200,8 +331,47 @@ def readback(report,root):
                       contacts=r.get("semitones",{}).get("introduced",0),
                       effects=sorted(json.dumps(v) for v in q.signature(r)),
                       metrics=fingerprint([s["bounds"],r["known_metrics"]]),
+                      term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
     return detail,manifest["baseline"],report.get("fixed_timing")
+
+
+def key_status(scores):
+    """declared, estimated or unknown, as the chart analysis reports the key (industrial guard I1)."""
+    k=scores.get("key_estimate")
+    return k.get("status","unknown") if isinstance(k,dict) else "unknown"
+
+
+def term_values(scores):
+    return {t["metric"]:t["value"] for t in scores.get("bounds",{}).get("chart",{}).get("bottlenecks",[])}
+
+
+def term_points(scores):
+    return {t["metric"]:100*t["contribution"] for t in scores.get("bounds",{}).get("chart",{}).get("bottlenecks",[])}
+
+
+def edit_fields(result):
+    """The event fields a choice actually changed (start, release, pitch, velocity), from its review evidence."""
+    names={"duration":"release","end":"release","release":"release","start":"start","pitch":"pitch","velocity":"velocity"}
+    if "evidence" not in result:
+        return []
+    return sorted({names.get(f,f) for lane,section,f,_ in q.signature(result) if f not in ("removed","contact")})
+
+
+def bundle_fields(bundle):
+    """Fields a supplied bundle asks to change, for the card's frozen-field check before scoring."""
+    found=set()
+    for e in bundle:
+        for k in e:
+            if k in ("pitch","octaves"):
+                found.add("pitch")
+            elif k.startswith("start"):
+                found.add("start")
+            elif k.startswith("release") or k=="duration":
+                found.add("release")
+            elif k.startswith("velocity") or k=="accent_from":
+                found.add("velocity")
+    return found
 
 
 def compare(edit,root,ref,build,seconds):
@@ -228,7 +398,7 @@ def reprove(row,root,ref,build):
                 source_sha256=digest(chart),midi_sha256=digest(midi),reader=pair["minimum_reader"])
 
 def normalized(plan,base,root,remote):
-    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain"}
+    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups","card","guards","audibility","keymap"}
     require(isinstance(plan,dict) and set(plan)<=allowed and plan["schema"]=="mg.experiment/1",
             "expected mg.experiment/1")
     require(isinstance(plan["question"],str) and 0<len(plan["question"])<=512,"supply a question")
@@ -257,6 +427,7 @@ def normalized(plan,base,root,remote):
                 "supply a stable title ID for optional audio")
         import queue_evidence
         queue_evidence.objective(plan["objective"])
+    card.validate(plan,ref["weights"],plan.get("track"))
     return ref,inputs
 
 
@@ -364,6 +535,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
     require(type(minimum) in (float,int) and 1e-9<=minimum<1,
             "minimum_gain is a strict floor on both 0..1 deltas, at least 1e-9")
     ordered=expand(plan,base,remote)
+    check_groups(plan.get("groups",[]),{c["id"] for c in ordered})
     if not root.exists():
         root.mkdir()
     require(root.is_dir(),"expected directory")
@@ -399,6 +571,11 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
             name=c["id"]
             row=rows[name]=dict(id=name,state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
             try:
+                if "card" in plan:
+                    frozen=card.frozen_breach(plan["card"],bundle_fields(c.get("bundle",[])))
+                    require(not frozen,"changes card-frozen fields: "+", ".join(frozen))
+                    lanes=card.lane_breach(plan["card"],ref["weights"],c.get("bundle",[]),ref["lead"])
+                    require(not lanes,"refused before scoring: "+"; ".join(lanes))
                 key,edit=entry(c,base,inputs,remote)
                 row["key"]=fingerprint([key,row["section"]])
                 edits[name]=edit
@@ -459,12 +636,10 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                 row=rows[name]
                 if row["round"]!=phase or row["state"]!="pending":
                     continue
-                why=[]
-                for dependency,predicate in c.get("when",{}).items():
-                    prior=rows[dependency]
-                    if predicate not in observed(rows[prior.get("alias",dependency)]):
-                        why.append(dependency+" did not satisfy "+predicate)
-                if why:
+                why,unresolved=conditions(c,rows)
+                if unresolved:
+                    row.update(reason="unresolved: "+", ".join(unresolved))
+                elif why:
                     row.update(state="skipped",reason=", ".join(why))
                 elif row["key"] in cache:
                     row.update(state="alias",alias=cache[row["key"]])
@@ -503,6 +678,19 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                 else:
                                     details["delta_from_original"]=None
                             details["useful"]=bool(details.get("eligible") and min(details["delta"].values())>minimum)
+                            if "card" in plan and "scores" in details:
+                                parent=term_values(baseline)
+                                if "card_refused" not in report:
+                                    try:
+                                        card.check_terms(plan["card"],parent,ref["weights"],key_status(baseline))
+                                        report["card_refused"]=None
+                                    except ValueError as error:
+                                        report["card_refused"]=str(error)
+                                before=term_points(baseline)
+                                details["card_outcome"]=card.outcome(plan["card"],plan,parent,details["term_values"],
+                                    details["edit_fields"],{k:v-before.get(k,0) for k,v in details["points"].items()},
+                                    details["delta"]["chart"],weights=ref["weights"],
+                                    key_status=[key_status(baseline),details.get("key_status")])
                             rows[name].update(details)
                             if details.get("eligible") and report["first_gain_seconds"] is None:
                                 report["first_gain_seconds"]=round(time.monotonic()-start,4)
@@ -533,11 +721,26 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                 alias.setdefault(field,value)
             report["rounds"][-1]["complete"]=True
             save("round complete")
+        if original is not None:
+            for row in rows.values():
+                if row.get("eligible"):
+                    row["ten_a"]=link_records(record(row,dict(original,role="original"),minimum),
+                                              record(row,None,minimum))
+                    row["useful"]=row["useful"] and row["ten_a"]["pass"]
         ranking,selected=choose(report["decisions"],top)
+        if "card" in plan:
+            report["card_sha256"]=card.digest(plan["card"])
+            if report.get("card_refused"):
+                selected=[]
+        report["groups"]=group_results(plan.get("groups",[]),rows)
+        blocked={g["primary"] for g in report["groups"] if not g["qualified"]}
+        selected=[i for i in selected if i not in blocked]
         report.update(primary_complete=True,ranking=ranking,shortlist=selected,
-                      best_verified_gain=None)
+                      best_verified_gain=None,outstanding=[i for i,r in rows.items() if r["state"]=="pending"])
         if not all(r["state"]!="invalid" for r in rows.values() if r["control"]):
             return save("invalid required control")
+        if any(r["state"]=="pending" for r in rows.values() if r["control"]):
+            return save("required control unresolved")
         checked={}
         for name in dict.fromkeys(ranking[:top]+selected+report["control_ids"]):
             stop=interruption(deadline)
@@ -574,6 +777,21 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
             ("id","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
         report["batches"]={b["id"]:account([r for r in rows.values() if r["batch"]==b["id"]])
                            for b in plan.get("morph_batches",[])}
+        guarded=[]
+        for name in selected:
+            row=rows[rows[name].get("alias",name)]
+            pair=next(v for v in report["verified"] if v["id"]==name)
+            row["audibility"]=audibility_guard(ref["midi"]["path"],root/pair["midi"],plan.get("audibility"),base,remote)
+            if plan.get("keymap"):
+                row["silent"]=keymap_report(plan["keymap"],ref["midi"]["path"],root/pair["midi"],plan.get("original"),base,
+                                            plan.get("title"),plan.get("audibility"),remote)
+                row["silent_new"]=row["silent"]["silent_new"]
+                if row["silent"]["refused"]:
+                    row["audibility"]=dict(row["audibility"],outcome="refused",reason="decision 140: "+", ".join(
+                        "%s %d"%(c,row["silent"]["silent_new" if c=="silent_new" else "unknown_new"]) for c in row["silent"]["codes"]))
+            if row["audibility"]["outcome"]=="ok":
+                guarded.append(name)
+        report["shortlist"]=selected=guarded
         if selected:
             report.update(recommendation=selected[0],decision="verified symbolic comparison")
         report["qualified_titles_per_minute"]=60*int(bool(selected))/max(report["verified_seconds"],.001)
@@ -589,6 +807,9 @@ def main():
     parser.add_argument("--seconds",type=int)
     parser.add_argument("--deep",action="store_true")
     parser.add_argument("--top",type=int,choices=(1,2,3))
+    parser.add_argument("--keymap",type=Path,help="mg.kit.keymap/1 JSON; adds silent_new per row (report-only)")
+    parser.add_argument("--silent-report-only",action="store_true",
+                        help="diagnostics only: report newly silent notes without refusing (decision 140 blocks)")
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--status",action="store_true")
     mode.add_argument("--cancel",action="store_true")
@@ -607,6 +828,10 @@ def main():
             plan.setdefault("budget",{}).update(deep=True)
         if args.top:
             plan.setdefault("budget",{})["top"]=args.top
+        if args.keymap:
+            k=safe(args.keymap)
+            plan["keymap"]=dict(plan.get("keymap",{}),report_only=args.silent_report_only,path=os.path.relpath(k,path.parent).replace("\\","/"),
+                                sha256=digest(k))
         result=run(plan,path.parent,root,args.workers,args.seconds)
     print(json.dumps(result,allow_nan=False))
     return 0 if result["stop"] in ("authorized choices exhausted","conditional ceiling") or args.status or args.cancel else 3

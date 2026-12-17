@@ -11,6 +11,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/theory/opened_song.h"
+#include "suggest_explain.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -651,6 +652,7 @@ Json suggest(const std::string& path, const Options& o) {
         selected->role!=TrackRole::Percussion,"Missing pitched reference lead");
     const auto gate=analysis::hardGate(imported,{});
     if (!gate.passed) throw std::runtime_error("Reference hard gate failed: "+analysis::gateReasonsJson(imported,gate).dump());
+    cli::classSoundLanes(imported,weights);  // MG-3636: analysis only, after the gate judged the MIDI as written
     Composition isolated=imported;
     isolated.tracks={*selected};
     isolated.tracks.front().role=TrackRole::Lead;
@@ -680,6 +682,7 @@ Json suggest(const std::string& path, const Options& o) {
     out["meter_bar_num_den"]=meters;
     for (const auto& [id,v]:cv) out["chart"]["known"][id]=v;
     for (const auto& [id,v]:mv) out["midi"]["known"][id]=v;
+    cli::addTermExplanations(out,imported,name,measured,chartReport.value());  // F16 (MG-3623)
     bool shared=true;
     for (const auto& [id,v]:chartBounds["terms"].asObject())
         if (!mv.contains(id) || std::abs(v["value"].asDouble()-mv.at(id))>1e-9) shared=false;

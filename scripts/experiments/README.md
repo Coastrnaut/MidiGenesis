@@ -32,7 +32,12 @@ decision 109): `experiment.py` (the entry `midigenesis experiment` starts), the 
 `queue_store.py`, `queue_render.py`, `queue_evidence.py`, `register_queue.py`), calibration (`calibrate_queue.py`,
 `calibration_status.py`, `recover_calibration.py`), chart and catalog review (`chart_review.py`, `catalog_review.py`,
 `deliver_review.py`, `review_evidence.py`, `review_summary.py`, `review_audio.py`) and the Morph comparison
-(`morph.py`, `morph_stdio.py`). The build target `mg_offline_experiment` copies them beside the CLI. Their tests are
+(`morph.py`, `morph_stdio.py`). `score_audit.py` (F15, MG-3622) recalculates the CHART and MIDI scores independently
+of the product scorer and reports every disagreement. `card.py` (MG-3626, MG-3636) checks experiment target cards.
+`accept.py` (F19, MG-3628) reproves one proposed pair in its own process from a contract file and gives strict pass,
+retained reference, inconclusive or error; with `--keymap` (schema `mg.kit.keymap/1`) it applies owner decision 140:
+notes moved onto keys the kit does not sound (`silent_new`) or has not probed (`needs_probe`) refuse unless an MG-3608
+key receipt proves the cell. The build target `mg_offline_experiment` copies them beside the CLI. Their tests are
 in `review/tests/`; `core.experiment_contract` runs `test_experiment.py`, and the other test files take the Release
 binary folder as their first argument.
 
