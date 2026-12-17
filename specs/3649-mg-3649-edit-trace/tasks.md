@@ -4,26 +4,26 @@
 
 ## Phase 1: Foundational (blocks all stories)
 
-- [ ] T001 Declare `TraceRequest` and `editTrace` in include/midigenesis/mgl/edit_trace.h (FR-001..FR-004)
-- [ ] T002 Implement the section notes in extraction order, MG-3595 trace keys and `events` MIDI ids for before and after in src/mgl/edit_trace.cpp (FR-004, research R3/R4)
-- [ ] T003 Implement pairing (index map, else `midi::pairEvents`), occurrence kinds, reasons, counts and the deterministic order in src/mgl/edit_trace.cpp (FR-003, FR-005..FR-007a)
+- [x] T001 Declare `TraceRequest` and `editTrace` in include/midigenesis/mgl/edit_trace.h (FR-001..FR-004)
+- [x] T002 Implement the section notes in extraction order, MG-3595 trace keys and `events` MIDI ids for before and after in src/mgl/edit_trace.cpp (FR-004, research R3/R4)
+- [x] T003 Implement pairing (index map, else `midi::pairEvents`), occurrence kinds, reasons, counts and the deterministic order in src/mgl/edit_trace.cpp (FR-003, FR-005..FR-007a)
 
 ## Phase 2: User Story 1 and 2 - results carry the trace (P1)
 
-- [ ] T004 [US1] morphChart: index map from the input notes, directives (op or one per change, then policy), removals with reasons, repitch_reverted and repitch_trims as reverted/trimmed; attach `edit_trace` in src/mgl/chart_writer.cpp (FR-002, FR-006)
-- [ ] T005 [US1] writeChartImpl: `write` directive, events pairing; replaceChart: per-scope trace with op `replace` and request_index in src/mgl/chart_writer.cpp (FR-001, FR-002)
-- [ ] T006 [US1] MCP chart.write/chart.morph output schema: optional `edit_trace` object in src/mcp/tools/mgl_tools.cpp; refresh goldens if listed
-- [ ] T007 [US2] tests/core_standalone/edit_trace_check.cpp: planted add, remove, repitch, move, revert, trim, each traced with kind and directive; ids resolve; two runs byte-identical (FR-010, SC-001..SC-003); register `core.edit_trace`
-- [ ] T008 [US1] tests/cli/chart_edit_trace.cmake: chart-morph with explicit changes and chart-write results carry `edit_trace`; register `cli.chart_edit_trace`
+- [x] T004 [US1] morphChart: index map from the input notes, directives (op or one per change, then policy), removals with reasons, repitch_reverted and repitch_trims as reverted/trimmed; attach `edit_trace` in src/mgl/chart_writer.cpp (FR-002, FR-006)
+- [x] T005 [US1] writeChartImpl: `write` directive, events pairing; replaceChart: per-scope trace with op `replace` and request_index in src/mgl/chart_writer.cpp (FR-001, FR-002)
+- [x] T006 [US1] MCP chart.write/chart.morph output schema: optional `edit_trace` object in src/mcp/tools/mgl_tools.cpp; refresh goldens if listed
+- [x] T007 [US2] tests/core_standalone/edit_trace_check.cpp: planted add, remove, repitch, move, revert, trim, each traced with kind and directive; ids resolve; two runs byte-identical (FR-010, SC-001..SC-003); register `core.edit_trace`
+- [x] T008 [US1] tests/cli/chart_edit_trace.cmake: chart-morph with explicit changes and chart-write results carry `edit_trace`; register `cli.chart_edit_trace`
 
 ## Phase 3: User Story 3 - rows and receipts (P2)
 
-- [ ] T009 [US3] chart_review.py: embed `edit_trace` in each block (morph, bundle, replace) and `occurrence_id` on indexed events and omissions (FR-008)
-- [ ] T010 [US3] coverage.py `actual`: count a traced block from its occurrences, gross; reverted never; lead ids are occurrence ids (FR-009, SC-004); case in scripts/experiments/review/tests/coverage_test.py
+- [x] T009 [US3] chart_review.py: embed `edit_trace` in each block (morph, bundle, replace) and `occurrence_id` on indexed events and omissions (FR-008)
+- [x] T010 [US3] coverage.py `actual`: count a traced block from its occurrences, gross; reverted never; lead ids are occurrence ids (FR-009, SC-004); case in scripts/experiments/review/tests/coverage_test.py
 
 ## Phase 4: Polish
 
-- [ ] T011 [P] docs/cli/README.md: the mg.edit.trace/1 schema (FR-011)
+- [x] T011 [P] docs/cli/README.md: the mg.edit.trace/1 schema (FR-011)
 - [ ] T012 Build Release; run `^core\.edit_trace$|^cli\.chart|^mcp\.|^cli\.chart_accept$` and the inplace re-pitch and coverage tests
 
 ## Dependencies
