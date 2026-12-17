@@ -2,8 +2,9 @@
 // MG-3657 (owner decision 195): the song factory post-step. One model reply becomes a numbered attempt folder of a song
 // folder: the product chart check (MG-3593), the MIDI from the MG-3571 expansion and writer (the bytes of `midigenesis
 // midi-export --dialect`), the factory judge and likeness (analysis/factory_judge.h), and the accept/coverage binding read
-// from MG-3652/MG-3647 outputs. Every change after the reply is a line of the song's hash-chained events.jsonl
-// (mg.factory.event/1), and checkSong refuses a song whose files differ from their last recorded hashes. No model call,
+// from MG-3652/MG-3647 outputs. The song folder is an MG-3659 record (record.json, events.jsonl; orchestration/
+// factory_record.h): the post-step appends its step, join/repair/hand_edit/rebuild and held-state events through that API,
+// and deliver appends the delivered state; MG-3659 checkRecord refuses a song whose files differ from the log. No model call,
 // network or child process. Qt-free. Spec: specs/3657-mg-3657-factory-post/.
 #include <optional>
 #include <string>
@@ -17,9 +18,7 @@
 namespace mg::orch::factory {
 
 inline constexpr const char* kPostSchema = "mg.factory.post/1";
-inline constexpr const char* kEventSchema = "mg.factory.event/1";
 inline constexpr const char* kCheckSchema = "mg.factory.check/1";
-inline constexpr const char* kEventsFile = "events.jsonl";
 // A likeness exemption (override of factory.likeness.riff) applies only up to this riff likeness (owner decision 200).
 inline constexpr double kOverrideRiffCap = 0.90;
 
@@ -49,34 +48,17 @@ struct PostResult {
     bool ready = false;
     Json record;  // mg.factory.post/1
 };
-// Errors: factory.usage, factory.io, factory.holdout_path, factory.attempt_exists, factory.busy,
-// factory.record_mismatch / factory.event_chain_broken (the song folder was already inconsistent).
+// Errors: factory.usage, factory.io, factory.holdout_path, factory.attempt_exists, factory.record_missing, and the MG-3659
+// record codes (factory.record_mismatch, factory.record_unrecorded, factory.record_chain, ...) when the folder is inconsistent.
 Result<PostResult> postReply(const PostOptions& options);
 
-struct EventOptions {
-    std::string songDir;
-    std::string kind;  // join | repair | hand | rebuild | override | render | deliver
-    int attempt = 0;
-    std::string author, reason;
-    std::string rule;                    // override: the code it waives
-    std::string ownerOrder;              // repair: required
-    std::string fromVersion, toVersion;  // rebuild: required
-    std::vector<std::string> files;      // paths relative to the song folder
-    Json extra;                          // optional object merged into the event (MG-3658 delivery fields)
-};
-// Appends one event. before = the file's last recorded hash ("" when new), after = its sha256 on disk ("" when gone).
-// The song folder must check clean apart from the named files. Errors as postReply.
-Result<Json> appendEvent(const EventOptions& options);
-
-Result<std::vector<Json>> readEvents(const std::string& songDir);  // factory.event_chain_broken, factory.io
-
-// The song's state from its events: {state ready|held|delivered|empty, attempt, reasons, overrides}.
+// The song's state: {state ready|held|delivered|empty, attempt, reasons, overrides}, from the newest attempt's post.json and
+// the MG-3659 record's override and state events (data.attempt names the attempt they apply to).
 Result<Json> songState(const std::string& songDir);
 
-// mg.factory.check/1: {schema, ok, state, attempt, reasons, overrides, problems [{code, path, recorded, actual}]}.
-// ok false with code factory.record_mismatch or factory.event_chain_broken in problems. `ignore` lists paths whose
-// change is about to be recorded.
-Result<Json> checkSong(const std::string& songDir, const std::vector<std::string>& ignore = {});
+// mg.factory.check/1: {schema, ok, record_state, events, problems [{code, detail}], state, attempt, reasons, overrides};
+// the problems are MG-3659 checkRecord's (factory.record_mismatch, factory.record_unrecorded, factory.record_chain, ...).
+Result<Json> checkSong(const std::string& songDir);
 
 // ---------------- MG-3658 delivery ----------------
 inline constexpr const char* kDeliverySchema = "mg.factory.delivery/1";
@@ -86,12 +68,14 @@ std::string cleanName(const std::string& text, std::size_t limit);
 
 struct DeliverOptions {
     std::string songDir, album;
+    std::string run;      // the arm's run folder: song, album, index and prints must lie inside it (owner decision 208)
     std::string idea;     // empty: the dialect name
     std::string author;   // empty: toolAuthor()
     std::string index;    // catalogue index.csv to append to (optional)
     std::string indexRoot;  // empty: the index's folder
     std::string label, workflow, model, arm;
     std::string prints;   // print store (optional)
+    std::string prompt;   // the prompt file; its sha256 must equal the post's "pin:prompt" (copied as prompt.txt)
 };
 struct DeliverResult {
     std::string state;   // delivered | unchanged

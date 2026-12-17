@@ -22,8 +22,15 @@ Delivery is the step that makes a ready song public in the album; it must refuse
 
 ### Session 2026-12-17
 
+- Q: Where may delivery write? → A: Owner decision 208 ("Run folder per arm", relayed by the lead 2026-12-17): only inside
+  the arm's run folder (`--run DIR`, required). The song folder, album, index and print store must lie inside it; a path
+  outside is `factory.deliver.outside_run` and any path in a `MidiGenesis-out` folder is `factory.deliver.out_repo`
+  (exit 5, nothing written). The index.csv is the run folder's own catalogue; copying or pushing to the out repository
+  stays outside the app (decision 202).
+
 - Q: Which attempt is delivered? → A: the latest attempt, only when the song's state is ready; an older ready attempt is not
   delivered over a newer held one.
+- Q: Own deliver event or the MG-3659 record? → A: the MG-3659 record API (lead, 2026-12-17): a `state` event `delivered`.
 - Q: How does the deliver event name files outside the song folder? → A: under `delivered` {album folder, files {name:
   sha256}}; its `files` list stays empty so the song folder's checker is unaffected.
 - Q: What is the index path relative to? → A: `--index-root DIR`, default the index file's folder; forward slashes.
@@ -37,7 +44,7 @@ Delivery is the step that makes a ready song public in the album; it must refuse
 ### User Story 1 - Deliver a ready song to the album (Priority: P1)
 
 A person delivers a ready song. The album gets a folder named "NNN Title - BPM bpm, IDEA" holding the MIDI, the built
-chart, the records and `delivery.json` with the sha256 of every file. The song's event log gets a `deliver` event.
+chart, the records and `delivery.json` with the sha256 of every file. The song's MG-3659 record gets a `state` event `delivered`.
 
 **Why this priority**: Delivery is the factory's output; without it nothing reaches the album.
 
@@ -113,8 +120,8 @@ second delivery adds none; a print store holding a different print for the numbe
 ### Functional Requirements
 
 - **FR-001** `factory deliver SONGDIR --album DIR` delivers the latest attempt only when the song checks clean and its state
-  is ready; otherwise `factory.record_mismatch`, `factory.event_chain_broken` or `factory.deliver.held` (exit 5), with
-  nothing written.
+  is ready; otherwise the MG-3659 record code (`factory.record_mismatch`, `factory.record_unrecorded`,
+  `factory.record_chain`) or `factory.deliver.held` (exit 5), with nothing written.
 - **FR-002** Folder name "NNN Title - BPM bpm, IDEA" (BPM from the chart tempo, rounded; IDEA from `--idea`, default the
   dialect); files as US1 scenario 1. The clean rule is the edge case above.
 - **FR-003** Every file is written once and never replaced. Same MIDI again: nothing written (`unchanged`). Different MIDI:
@@ -122,8 +129,11 @@ second delivery adds none; a print store holding a different print for the numbe
 - **FR-004** A folder of the same number without this song's delivery.json is refused (`factory.folder_foreign`).
 - **FR-005** delivery.json (`mg.factory.delivery/1`): number, title, attempt, rule set, credit `none`, album folder name, and
   `files` {name: sha256} of every file written with it.
-- **FR-006** A `deliver` event is appended to the song's events naming the album folder and the delivered files with their
-  hashes; the delivered copies are outside the song folder, so the song folder checks clean afterwards.
+- **FR-006** (amended 2026-12-17, lead: use the MG-3659 record API) A `state` event with value `delivered` is appended
+  through the MG-3659 record API, its data naming the attempt and `delivered` {album folder, version, files with their
+  hashes, index row, prints}; its `files` list is empty because the delivered copies are outside the song folder, so the
+  song folder checks clean afterwards. `--prompt FILE` copies the prompt as `prompt.txt` on the first version, only when
+  its sha256 equals the post's `pin:prompt` (else `factory.record_mismatch`).
 - **FR-007** `--index FILE` appends one row (FR text of US3), with `--idea`, `--label`, `--workflow`, `--model`, `--arm`
   filling their columns, `brief` the number, `form` "full-song", bars and seconds from the judge facts, sha256 the MIDI's,
   path the MIDI's path relative to `--index-root` (default the index's folder), using forward slashes. A path already in the
@@ -132,6 +142,10 @@ second delivery adds none; a print store holding a different print for the numbe
   `factory.prints.duplicate`. Missing file: created.
 - **FR-009** Every path passes the holdout guard. No model call, no network, no other program; preview render is not part of
   this drop (off; a later drop), and no DAW is needed by build, tests or gates.
+- **FR-011** (owner decision 208) `--run DIR` names the arm's run folder and is required. Delivery refuses a song folder,
+  album, index or print store outside it (`factory.deliver.outside_run`) or inside any `MidiGenesis-out` folder
+  (`factory.deliver.out_repo`), exit 5 with nothing written; the app never writes to or pushes the out repository
+  (decision 202).
 - **FR-010** Exit codes: 0 delivered or unchanged, 5 refused by the record or state, 2 usage, 3 file problem.
 
 ### Key Entities
@@ -151,7 +165,7 @@ second delivery adds none; a print store holding a different print for the numbe
 
 ## Assumptions
 
-- The album folder is a plain folder; the out repository's commits stay the person's act (parity row 152: the product never
-  runs git).
+- The album folder is a plain folder inside the arm's run folder (owner decision 208); copying to the out repository and
+  its commits stay the person's act outside the app (decision 202; parity row 152: the product never runs git).
 - MG-3663 writes notes.txt into the delivered folder later; this drop leaves room for it.
 - The tempo for the name is the chart header tempo.

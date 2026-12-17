@@ -26,17 +26,17 @@ Goal: every judge check as a named guard or read-back metric. Independent test: 
 
 ## Phase 5: User Story 1 and 5 - post-step, attempts and events (P1)
 
-- [ ] T008 [US1] Declare PostOptions, PostResult, EventInput, SongCheck and `postReply`, `appendEvent`, `readEvents`, `songState`, `checkSong` in include/midigenesis/orchestration/factory_post.h
+- [ ] T008 [US1] Declare PostOptions, PostResult and `postReply`, `songState`, `checkSong` (over the MG-3659 record API) in include/midigenesis/orchestration/factory_post.h
 - [ ] T009 [US1] Implement chart extraction (BEGIN/END CHART), chart check, compile (MIDI bytes as midi-export), attempt folder created exclusively (`factory.attempt_exists`), write-once files, `post.json` (`mg.factory.post/1`) and `fingerprint.json` in src/orchestration/factory_post.cpp
 - [ ] T010 [US4] Implement accept and coverage reading (`mg.binding/1` chart_sha256, midi_sha256, verdict; coverage receipt sha256 and summary; codes `factory.accept.missing|mismatch|not_strict`) in src/orchestration/factory_post.cpp
-- [ ] T011 [US5] Implement the hash-chained `events.jsonl` (`mg.factory.event/1`, UTC and EST times, `prev_sha256`), `songState` (overrides per attempt, `ready|held|delivered`) and `checkSong` (`factory.record_mismatch`, `factory.event_chain_broken`) in src/orchestration/factory_post.cpp
-- [ ] T012 [US1] Implement `midigenesis factory post|event|check` (options per contracts/factory-cli.md, exit 0/2/3/5) in src/cli/factory_post_cli.cpp and the dispatch and usage lines in src/cli/main.cpp
+- [ ] T011 [US5] Append the post-step's events through the MG-3659 record API (`step` chart/midi/scores, attempt-kind events, `state held`), `songState` (override events per attempt, `ready|held|delivered`) and `checkSong` over MG-3659 `checkRecord` (`factory.record_mismatch|unrecorded|chain`, `factory.record_missing`) in src/orchestration/factory_post.cpp
+- [ ] T012 [US1] Implement `midigenesis factory post|state` (options per contracts/factory-cli.md, exit 0/2/3/5) in src/cli/factory_post_cli.cpp and the dispatch and usage lines in src/cli/main.cpp
 - [ ] T013 [US1] Write tests/cli/factory_post.cmake (MIDI equals midi-export; planted chart error held with its line; no-chart reply; near-duplicate catalogue held naming its number; scratch accept not_applicable; binding missing, mismatch, not strict, strict pass with a receipt; attempt 2 repair kept apart; override event makes ready; hand edit refused; broken chain refused) and register `cli.factory_post` in tests/cli/CMakeLists.txt
 
 ## Phase 5b: Lead message 15:5x (Music F-1..F-10, safety review A3/AC-5)
 
 - [ ] T016 [US5] Record `inputs`/`outputs` hashes, `--pin NAME=FILE`, `first_pass`, `credit: none` and the judge constants sha256 in `post.json`; holdout guard on every path (`factory.holdout_path`) in src/orchestration/factory_post.cpp and src/cli/factory_post_cli.cpp
-- [ ] T017 [US5] Hold repair/hand attempts without `--owner-order` (`factory.repair.no_owner_order`, never overridable); require `--owner-order` on repair events and `--from-version/--to-version` on rebuild events in src/orchestration/factory_post.cpp
+- [ ] T017 [US5] Hold repair/hand attempts without `--owner-order` (`factory.repair.no_owner_order`, never overridable); record the owner order in the attempt's events in src/orchestration/factory_post.cpp
 - [ ] T018 [US5] Cover T016-T017 in tests/cli/factory_post.cmake (repair without order held, with order ready; pin hash recorded; changed input file refused by the checker)
 
 - [ ] T019 [US3] Cap a riff likeness exemption at 0.90 (FR-018) in src/orchestration/factory_post.cpp; cover the cap in tests/cli/factory_post.cmake

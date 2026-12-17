@@ -2528,7 +2528,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio stats multiverse` | specification curve and SVG of a frozen primary from its raw table, equal to stats.py (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-multiverse) |
 | `studio stats validate` | validates every stats method id against its reference file with the C++ functions; writes validated_methods.json only with --out | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-validate) |
 
-## Song factory post-step (`factory post|event|check`, MG-3657)
+## Song factory post-step (`factory post|state|deliver|binding-check`, MG-3657)
 
 One model reply becomes a numbered attempt folder of a song folder. The post-step makes no model call, opens no network
 connection and starts no other program.
@@ -2537,11 +2537,11 @@ connection and starts no other program.
 midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN] [--kind first|join|repair|hand|rebuild]
     [--parent-attempt N] [--author AUTHOR] [--reason TEXT] [--owner-order REF] [--catalogue FILE_OR_DIR]...
     [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--json]
-midigenesis factory event DIR --kind join|repair|hand|rebuild|override|render|deliver --attempt N --author AUTHOR --reason TEXT
-    [--rule CODE] [--owner-order REF] [--from-version V --to-version V] [--file PATH]...
-midigenesis factory check DIR [--json]
+midigenesis factory state DIR [--json]
 ```
 
+- DIR is a song record made first with `factory record init DIR --header FILE` (above); `post` refuses a folder without
+  one (`factory.record_missing`), a record that does not check clean, or one with an open send.
 - `post` takes the chart between `BEGIN CHART` and `END CHART` (or the whole reply), runs the product chart check, writes
   the MIDI with every named lane (the bytes of `midi-export`), runs the factory judge (`mg.factory.judge/1`: guards that
   hold, read-back metrics that never hold) and compares riff and hook fingerprints with the catalogue (riff 0.85, hook 8).
@@ -2557,18 +2557,23 @@ midigenesis factory check DIR [--json]
 - A song made from a parent needs its binding (`factory.accept.missing`, `.mismatch`, `.not_strict`); the coverage
   receipt is recorded by hash. `accept.py` and `coverage.py` stay the independent acceptance tools; the post-step reads
   their outputs and never runs them.
-- Every change after the reply is an `event` line in `events.jsonl` (hash-chained, with before and after sha256 of each
-  file, author, reason and UTC and EST times). An override names the rule it waives and is shown as an override, never as a
-  pass; a riff likeness above 0.90 stays held.
-- `deliver SONGDIR --album DIR [--idea TEXT] [--index FILE [--index-root DIR] [--label] [--workflow] [--model] [--arm]]
-  [--prints FILE]` (MG-3658) copies the latest ready attempt into "NNN Title - BPM bpm, IDEA" (title cut at 40, idea at
+- Every change after the reply is a record event: `post` appends `step` events (chart, midi, scores; or the `join`,
+  `repair`, `hand_edit` or `rebuild` event of the attempt) and a `state held` event with the reason codes. Overrides and
+  hand edits are recorded with `factory record event DIR --kind override|hand_edit ...`; an override's data names `rule`
+  and `attempt`, is shown as an override, never as a pass, and a riff likeness above 0.90 stays held.
+- `deliver SONGDIR --album DIR --run RUNDIR [--idea TEXT] [--index FILE [--index-root DIR] [--label] [--workflow] [--model] [--arm]]
+  [--prints FILE] [--prompt FILE]` (MG-3658) copies the latest ready attempt into "NNN Title - BPM bpm, IDEA" (title cut at 40, idea at
   34, illegal file-name characters removed): "Title - 27 tracks.mid" (26 for industrial), source.txt, post.json,
   fingerprint.json, reply-original.txt when the reply held more than the chart, and delivery.json (`mg.factory.delivery/1`,
   sha256 of every file, `credit: none`). Files are written once: the same MIDI again changes nothing, a different one adds
   "Title - version N.mid" beside it. A held or hand-changed song, a folder of the same number the factory did not create
   (`factory.folder_foreign`) and a different print under the same number (`factory.prints.duplicate`) are refused. The
   index row uses the index's own header, line endings and BOM, never twice for one path, with the note "not listened to"
-  plus every likeness exemption. No preview is rendered; no DAW is needed.
+  plus every likeness exemption. `--prompt` adds prompt.txt when its hash is the post's `pin:prompt`. The delivery is a
+  record `state` event `delivered`. Delivery writes only inside the arm's run folder `--run` (owner decision 208): a song,
+  album, index or print store outside it is refused (`factory.deliver.outside_run`), and nothing is ever written into
+  `MidiGenesis-out` (`factory.deliver.out_repo`); copying and pushing there stays outside the app. No preview is rendered;
+  no DAW is needed.
 - `binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX] [--coverage RECEIPT]
   [--require-coverage] [--verdict FILE]` (MG-3652) checks an `mg.binding/1` record, written with the verdict by
   `scripts/experiments/review/accept.py --out DIR` (verdict.json and binding.json together, binding last; credit label
@@ -2577,8 +2582,9 @@ midigenesis factory check DIR [--json]
   `binding.stamp_mismatch`, `binding.constants_changed`, `binding.receipt_missing` or `binding.receipt_mismatch` (exit 5).
   Any credit step (the F29 aggregate, re-proof reports) gives credit only when this command exits 0 with the rules stamp
   and constants hash in force; the factory post-step's `--binding` runs the same check.
-- `check` refuses a song whose files differ from their last recorded hashes (`factory.record_mismatch`) or whose event
-  chain was changed (`factory.event_chain_broken`). Every path passes the holdout guard.
+- `state` prints the song's state (ready, held, delivered) with the record check: exit 5 for a held song or a record
+  problem (`factory.record_mismatch`, `factory.record_unrecorded`, `factory.record_chain`). Every path passes the holdout
+  guard.
 
 ## Campaigns
 

@@ -24,21 +24,25 @@ verdict, matches [{kind, number, value}]}, accept {state (not_applicable|missing
 binding_sha256?}, coverage {state (not_applicable|missing|recorded), receipt_sha256?, summary?}, state (ready|held),
 reasons [{code, message}]`.
 
-## mg.factory.event/1 (one line of events.jsonl)
+## Record events (MG-3659 `mg.factory.event/1`, through its API)
 
-`schema, seq (from 1), kind (post|join|repair|hand|rebuild|override|render|deliver), attempt, attempt_kind and parent (post
-only), author, reason, files
-[{path (relative to the song folder), before (sha256 or ""), after (sha256 or "" when removed)}], rule (override only), owner_order (repair, required), from_version and to_version (rebuild),
-time_utc, time_est, prev_sha256`.
+The song folder holds the MG-3659 record (`record.json`, `events.jsonl`); its event shape (seq, kind, author {kind, name,
+version?, session?}, reason, time {utc, est}, files [{path, before, after}], data, prev, sha256) is MG-3659's. The
+post-step appends per attempt: `step` (data.name chart, input reply sha256, output chart sha256; files reply.txt,
+chart.mgchart) or the `join`/`repair`/`hand_edit`/`rebuild` event of the attempt kind; `step` midi (files song.mid);
+`step` scores (files post.json, fingerprint.json and the rest); `state` held (data.reasons codes) when held. Every one of
+these carries data.attempt, data.attempt_kind, data.parent_attempt and data.owner_order when given. Overrides are
+`override` events with data.rule and data.attempt.
 
-Author forms: `person:NAME`, `tool:NAME@VERSION`, `agent:SESSION`.
+Author forms on the CLI: `person:NAME`, `tool:NAME@VERSION`, `agent:SESSION` (mapped to MG-3659 author kinds).
 
 ## Song state
 
-Last `post` event's attempt → its `post.json` reasons minus the rules named by `override` events on that attempt; empty →
-`ready`; a later `deliver` event on that attempt → `delivered` (MG-3658).
+Newest attempt with a `post.json` → its reasons minus the rules named by `override` events on that attempt (never
+`factory.repair.no_owner_order`, never a riff likeness above 0.90); empty → `ready`; a `state delivered` event on that
+attempt → `delivered` (MG-3658).
 
 ## Validation
 
-- Checker: chain intact; each event file's after-hash equals the current file hash for the last event naming it; every
-  file under the song folder (except events.jsonl) is named by an event.
+- Checker: MG-3659 `checkRecord` (chain intact; each event file's after-hash equals the current file hash for the last
+  event naming it; every file under the song folder except record.json and events.jsonl is named by an event).

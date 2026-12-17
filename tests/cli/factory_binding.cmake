@@ -49,7 +49,7 @@ function(refused code)
     endif()
 endfunction()
 # Planted refusals (AC-4 and the rest of the codes).
-refused(binding.stamp_mismatch "${DIR}/b.json" ${all} --rules-stamp "128-142+RG7")
+refused(binding.stamp_mismatch "${DIR}/b.json" --chart "${C}" --midi "${DIR}/song.mid" --rules-stamp "128-142+RG7")
 refused(binding.constants_changed "${DIR}/b.json" --chart "${C}" --midi "${DIR}/song.mid" --constants-sha256 "2222222222222222222222222222222222222222222222222222222222222222")
 string(JSON nocov SET "${base}" coverage null)
 file(WRITE "${DIR}/nocov.json" "${nocov}")

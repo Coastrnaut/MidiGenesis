@@ -1,4 +1,4 @@
-// MG-3657: `midigenesis factory post|event|check` (specs/3657-mg-3657-factory-post/contracts/factory-cli.md). The song
+// MG-3657: `midigenesis factory post|state|deliver|binding-check` (specs/3657-mg-3657-factory-post/contracts/factory-cli.md). The song
 // factory post-step over one model reply, the song's append-only change events and the record checker. Offline: no
 // provider, network or child process. Exit codes: 0 ready (or clean), 5 held (or a record mismatch), 2 usage, 3 input or
 // output problem. The brief and pool commands of the factory (MG-3653) live in their own file.
@@ -56,22 +56,21 @@ int usageFactory() {
                  "      [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--credit TEXT] [--rules judge-400|judge-strict] [--json]\n"
                  "      (check, MIDI with every lane, judge guards, likeness, accept/coverage binding; a new attempt folder;\n"
                  "       exit 0 ready, 5 held)\n"
-                 "  midigenesis factory event DIR --kind join|repair|hand|rebuild|override|render|deliver --attempt N\n"
-                 "      --author person:NAME|tool:NAME@VERSION|agent:SESSION --reason TEXT [--rule CODE] [--owner-order REF]\n"
-                 "      [--from-version V --to-version V] [--file PATH]... [--json]\n"
-                 "  midigenesis factory deliver SONGDIR --album DIR [--idea TEXT] [--author AUTHOR] [--index FILE [--index-root DIR]\n"
-                 "      [--label TEXT] [--workflow TEXT] [--model TEXT] [--arm TEXT]] [--prints FILE] [--json]\n"
-                 "      (a ready song to its album folder, write-once; exit 5 held, mismatched, foreign folder or print duplicate)\n"
+                 "      (DIR is an MG-3659 song record: midigenesis factory record init; overrides and hand edits are record\n"
+                 "       events: midigenesis factory record event DIR --kind override|hand_edit ... --data {\"rule\",\"attempt\"})\n"
+                 "  midigenesis factory deliver SONGDIR --album DIR --run RUNDIR [--idea TEXT] [--author AUTHOR] [--index FILE [--index-root DIR]\n"
+                 "      [--label TEXT] [--workflow TEXT] [--model TEXT] [--arm TEXT]] [--prints FILE] [--prompt FILE] [--json]\n"
+                 "      (a ready song to its album folder, write-once, inside the arm's run folder only; exit 5 held, outside the run folder, mismatched, foreign folder or print duplicate)\n"
                  "  midigenesis factory binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX]\n"
                  "      [--coverage RECEIPT] [--require-coverage] [--verdict FILE] [--json]   (mg.binding/1; exit 0 bound, 5 refused)\n"
-                 "  midigenesis factory check DIR [--json]   (exit 0 clean, 5 factory.record_mismatch or factory.event_chain_broken)\n";
+                 "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n";
     return 2;
 }
 
 int fail(const Error& e) {
     std::cerr << "error: [" << e.code << "] " << e.message << "\n";
     if (e.code == "factory.usage") return 2;
-    if (e.code == "factory.record_mismatch" || e.code == "factory.event_chain_broken") return 5;
+    if (e.code.rfind("factory.record_", 0) == 0) return 5;
     return 3;
 }
 int usageError(const std::string& m) {
@@ -133,40 +132,15 @@ int cmdPost(int argc, char** argv) {
     return r.value().ready ? 0 : 5;
 }
 
-int cmdEvent(int argc, char** argv) {
-    const auto p = parse(argc, argv, 3, {"kind", "attempt", "author", "reason", "rule", "owner-order", "from-version", "to-version"}, {"file"},
-                         {"json"});
-    if (!p.error.empty()) return usageError(p.error);
-    if (p.positional.size() != 1) return usageError("factory event takes one song folder");
-    fp::EventOptions o;
-    o.songDir = p.positional[0];
-    o.kind = p.one("kind");
-    try {
-        o.attempt = std::stoi(p.one("attempt"));
-    } catch (...) {
-        return usageError("--attempt N is required");
-    }
-    o.author = p.one("author");
-    o.reason = p.one("reason");
-    o.rule = p.one("rule");
-    o.ownerOrder = p.one("owner-order");
-    o.fromVersion = p.one("from-version");
-    o.toVersion = p.one("to-version");
-    if (auto it = p.values.find("file"); it != p.values.end()) o.files = it->second;
-    auto r = fp::appendEvent(o);
-    if (!r.ok()) return fail(r.error());
-    std::cout << (p.flags.count("json") ? r.value().dump(1) : "factory event " + std::to_string(r.value()["seq"].asInt()) + " " + o.kind) << "\n";
-    return 0;
-}
-
 int cmdDeliver(int argc, char** argv) {
-    const auto p = parse(argc, argv, 3, {"album", "idea", "author", "index", "index-root", "label", "workflow", "model", "arm", "prints"}, {}, {"json"});
+    const auto p = parse(argc, argv, 3, {"album", "run", "idea", "author", "index", "index-root", "label", "workflow", "model", "arm", "prints", "prompt"}, {}, {"json"});
     if (!p.error.empty()) return usageError(p.error);
     if (p.positional.size() != 1) return usageError("factory deliver takes one song folder");
-    if (p.one("album").empty()) return usageError("--album DIR is required");
+    if (p.one("album").empty() || p.one("run").empty()) return usageError("--album DIR and --run DIR are required");
     fp::DeliverOptions o;
     o.songDir = p.positional[0];
     o.album = p.one("album");
+    o.run = p.one("run");
     o.idea = p.one("idea");
     o.author = p.one("author");
     o.index = p.one("index");
@@ -176,10 +150,12 @@ int cmdDeliver(int argc, char** argv) {
     o.model = p.one("model");
     o.arm = p.one("arm");
     o.prints = p.one("prints");
+    o.prompt = p.one("prompt");
     auto r = fp::deliverSong(o);
     if (!r.ok()) {
         const auto& c = r.error().code;
-        if (c == "factory.deliver.held" || c == "factory.folder_foreign" || c == "factory.prints.duplicate") {
+        if (c == "factory.deliver.held" || c == "factory.folder_foreign" || c == "factory.prints.duplicate" ||
+            c == "factory.deliver.outside_run" || c == "factory.deliver.out_repo") {
             std::cerr << "error: [" << c << "] " << r.error().message << "\n";
             return 5;
         }
@@ -217,8 +193,14 @@ int cmdBindingCheck(int argc, char** argv) {
     o.requireCoverage = p.flags.count("require-coverage") > 0;
     if (int rc = hash(p.one("chart"), o.chartSha256) | hash(p.one("midi"), o.midiSha256) | hash(p.one("verdict"), o.verdictSha256); rc) return 3;
     // A named receipt that is missing on disk is binding.receipt_missing, not a file error.
-    if (!p.one("coverage").empty() && fp::fileSha256(p.one("coverage")).ok()) hash(p.one("coverage"), o.coverageSha256);
-    else if (!p.one("coverage").empty()) o.requireCoverage = true;
+    if (!p.one("coverage").empty()) {
+        auto h = fp::fileSha256(p.one("coverage"));
+        if (!h.ok() || h.value().empty()) {
+            std::cerr << "error: [binding.receipt_missing] the coverage receipt " << p.one("coverage") << " is missing\n";
+            return 5;
+        }
+        o.coverageSha256 = h.value();
+    }
     auto text = readText(p.positional[0]);
     if (!text.ok()) {
         std::cerr << "error: [factory.io] cannot read " << p.positional[0] << "\n";
@@ -243,37 +225,34 @@ int cmdBindingCheck(int argc, char** argv) {
     return 0;
 }
 
-int cmdCheck(int argc, char** argv) {
+int cmdState(int argc, char** argv) {
     const auto p = parse(argc, argv, 3, {}, {}, {"json"});
     if (!p.error.empty()) return usageError(p.error);
-    if (p.positional.size() != 1) return usageError("factory check takes one song folder");
+    if (p.positional.size() != 1) return usageError("factory state takes one song folder");
     auto r = fp::checkSong(p.positional[0]);
     if (!r.ok()) return fail(r.error());
     const Json& c = r.value();
     if (p.flags.count("json")) std::cout << c.dump(1) << "\n";
     else {
-        std::cout << "factory check " << (c["ok"].asBool() ? "clean" : "MISMATCH") << " state " << c["state"].asString() << "\n";
-        for (const auto& x : c["problems"].asArray())
-            std::cout << x["code"].asString() << " " << x["path"].asString() << " recorded " << x["recorded"].asString() << " actual "
-                      << x["actual"].asString() << "\n";
+        std::cout << "factory state " << c["state"].asString() << (c["ok"].asBool() ? "" : " (record problems)") << " " << codes(c["reasons"]) << "\n";
+        for (const auto& x : c["problems"].asArray()) std::cout << x["code"].asString() << ": " << x["detail"].asString() << "\n";
     }
     if (!c["ok"].asBool()) {
-        std::cerr << "error: [" << c["problems"].asArray().front()["code"].asString() << "] " << c["problems"].asArray().front()["path"].asString()
+        std::cerr << "error: [" << c["problems"].asArray().front()["code"].asString() << "] " << c["problems"].asArray().front()["detail"].asString()
                   << "\n";
         return 5;
     }
-    return 0;
+    return c["state"].asString() == "held" ? 5 : 0;
 }
 
 }  // namespace
 
-// Dispatched from main.cpp for `factory post|event|check`.
+// Dispatched from main.cpp for `factory post|state|deliver|binding-check`.
 int runFactoryPostCommand(int argc, char** argv) {
     if (argc < 3) return usageFactory();
     const std::string sub = argv[2];
     if (sub == "post") return cmdPost(argc, argv);
-    if (sub == "event") return cmdEvent(argc, argv);
-    if (sub == "check") return cmdCheck(argc, argv);
+    if (sub == "state") return cmdState(argc, argv);
     if (sub == "deliver") return cmdDeliver(argc, argv);
     if (sub == "binding-check") return cmdBindingCheck(argc, argv);
     return usageFactory();

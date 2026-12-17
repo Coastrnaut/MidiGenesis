@@ -3,6 +3,7 @@
 #include "mg_test_main.h"
 
 #include <cmath>
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>

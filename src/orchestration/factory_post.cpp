@@ -20,11 +20,13 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/orchestration/factory_record.h"
 
 namespace mg::orch::factory {
 
 namespace fs = std::filesystem;
 namespace judge = mg::analysis::factory;
+namespace frec = mg::factory;
 
 namespace {
 
@@ -74,32 +76,6 @@ Status writeNew(const fs::path& target, const std::string& bytes) {
     return okStatus();
 }
 
-// Civil date from days since 1970-01-01 (Howard Hinnant's algorithm), so no time-zone library is needed.
-std::string isoTime(long long secs, int offsetHours) {
-    secs += static_cast<long long>(offsetHours) * 3600;
-    long long days = secs >= 0 ? secs / 86400 : -((-secs + 86399) / 86400);
-    long long rem = secs - days * 86400;
-    days += 719468;
-    const long long era = (days >= 0 ? days : days - 146096) / 146097;
-    const long long doe = days - era * 146097;
-    const long long yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-    long long y = yoe + era * 400;
-    const long long doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    const long long mp = (5 * doy + 2) / 153;
-    const long long d = doy - (153 * mp + 2) / 5 + 1;
-    const long long m = mp < 10 ? mp + 3 : mp - 9;
-    if (m <= 2) ++y;
-    char buf[48];
-    std::snprintf(buf, sizeof buf, "%04lld-%02lld-%02lldT%02lld:%02lld:%02lld%s", y, m, d, rem / 3600, rem % 3600 / 60, rem % 60,
-                  offsetHours == 0 ? "Z" : "-05:00");
-    return buf;
-}
-
-std::pair<std::string, std::string> nowTimes() {
-    const long long secs = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    return {isoTime(secs, 0), isoTime(secs, -5)};
-}
-
 // The attempt numbers present in the song folder.
 std::vector<int> attempts(const fs::path& dir) {
     std::vector<int> out;
@@ -117,76 +93,6 @@ std::vector<int> attempts(const fs::path& dir) {
     }
     std::sort(out.begin(), out.end());
     return out;
-}
-
-// A lock folder around event appends, so two writers never lose a line.
-struct Lock {
-    fs::path path;
-    bool held = false;
-    explicit Lock(const fs::path& dir) : path(dir / "events.lock") {
-        std::error_code ec;
-        held = fs::create_directory(path, ec);
-    }
-    ~Lock() {
-        if (!held) return;
-        std::error_code ec;
-        fs::remove(path, ec);
-    }
-};
-
-// Appends one canonical line to events.jsonl (atomic replace with the old bytes as an exact prefix). Caller holds the lock.
-Result<Json> appendLine(const fs::path& dir, Json event) {
-    auto events = readEvents(pathToUtf8(dir));
-    if (!events.ok()) return events.error();
-    const fs::path file = dir / kEventsFile;
-    std::string old;
-    std::error_code ec;
-    if (fs::exists(file, ec)) {
-        auto r = readFile(pathToUtf8(file));
-        if (!r.ok()) return r.error();
-        old = r.value();
-    }
-    std::string prev;
-    if (!events.value().empty()) prev = sha256Hex(events.value().back().dump());
-    const auto [utc, est] = nowTimes();
-    event["schema"] = kEventSchema;
-    event["seq"] = static_cast<std::int64_t>(events.value().size() + 1);
-    event["prev_sha256"] = prev;
-    event["time_utc"] = utc;
-    event["time_est"] = est;
-    const std::string line = event.dump();
-    if (old.empty()) {
-        if (auto st = writeNew(file, line + "\n"); !st.ok()) return st.error();
-    } else {
-        if (auto st = platform::saveAtomic(file, old + line + "\n"); !st.ok() && st.error().code != "io.folder_flush")
-            return failR<Json>("factory.io", "cannot append to " + pathToUtf8(file) + ": " + st.error().message);
-    }
-    return event;
-}
-
-Json fileEntry(const std::string& rel, const std::string& before, const std::string& after) {
-    Json f = Json::object();
-    f["path"] = rel;
-    f["before"] = before;
-    f["after"] = after;
-    return f;
-}
-
-// The last recorded after-hash of every path named by an event.
-std::map<std::string, std::string> recorded(const std::vector<Json>& events) {
-    std::map<std::string, std::string> out;
-    for (const auto& e : events)
-        for (const auto& f : e["files"].asArray()) out[f["path"].asString()] = f["after"].asString();
-    return out;
-}
-
-bool safeRelative(const std::string& rel) {
-    if (rel.empty()) return false;
-    const fs::path p = pathFromUtf8(rel);
-    if (p.is_absolute() || p.has_root_name() || p.has_root_directory()) return false;
-    for (const auto& part : p)
-        if (part == "..") return false;
-    return true;
 }
 
 std::string genericRel(const fs::path& base, const fs::path& p) { return pathToGenericUtf8(fs::relative(p, base)); }
@@ -278,11 +184,6 @@ Status loadCatalogue(const std::string& path, std::vector<std::pair<std::string,
     return okStatus();
 }
 
-const std::set<std::string>& eventKinds() {
-    static const std::set<std::string> k = {"join", "repair", "hand", "rebuild", "override", "render", "deliver"};
-    return k;
-}
-
 }  // namespace
 
 std::string toolAuthor() { return std::string("tool:midigenesis@") + MIDIGENESIS_VERSION; }
@@ -305,46 +206,67 @@ Result<std::string> fileSha256(const std::string& path) {
     return h.value().first;
 }
 
-Result<std::vector<Json>> readEvents(const std::string& songDir) {
-    const fs::path file = pathFromUtf8(songDir) / kEventsFile;
-    std::vector<Json> out;
-    std::error_code ec;
-    if (!fs::exists(file, ec)) return out;
-    auto bytes = readFile(pathToUtf8(file));
-    if (!bytes.ok()) return bytes.error();
-    std::istringstream in(bytes.value());
-    std::string line, prev;
-    std::int64_t seq = 0;
-    while (std::getline(in, line)) {
-        if (line.empty()) return failR<std::vector<Json>>("factory.event_chain_broken", "an empty line in events.jsonl after event " + std::to_string(seq));
-        auto j = Json::parse(line);
-        if (!j.ok() || !j.value().isObject())
-            return failR<std::vector<Json>>("factory.event_chain_broken", "event " + std::to_string(seq + 1) + " is not a JSON object");
-        const Json& e = j.value();
-        if (e.dump() != line || e["schema"].asString() != kEventSchema || e["seq"].asInt(-1) != seq + 1 || e["prev_sha256"].asString() != prev ||
-            !e["files"].isArray())
-            return failR<std::vector<Json>>("factory.event_chain_broken", "event " + std::to_string(seq + 1) + " does not follow event " + std::to_string(seq) +
-                                                                              " (changed, reordered or not canonical)");
-        prev = sha256Hex(line);
-        ++seq;
-        out.push_back(e);
+
+namespace {
+
+// "person:NAME" | "tool:NAME@VERSION" | "agent:SESSION" as an MG-3659 event author.
+frec::EventInput authorInput(const std::string& author) {
+    frec::EventInput in;
+    const auto c = author.find(':');
+    in.authorKind = author.substr(0, c);
+    const std::string rest = author.substr(c + 1);
+    if (in.authorKind == "tool") {
+        const auto at = rest.find('@');
+        in.author = rest.substr(0, at);
+        in.authorVersion = rest.substr(at + 1);
+    } else if (in.authorKind == "agent") {
+        in.author = "agent";
+        in.session = rest;
+    } else {
+        in.author = rest;
     }
-    if (!bytes.value().empty() && bytes.value().back() != '\n')
-        return failR<std::vector<Json>>("factory.event_chain_broken", "events.jsonl does not end with a whole line");
+    return in;
+}
+
+// The record must exist, check clean and have no open send before the factory writes into the song folder.
+Status recordReady(const std::string& songDir) {
+    const auto c = frec::checkRecord(songDir);
+    if (c.state == "unreadable")
+        return Status::fail("factory.record_missing", "the song folder has no readable record.json (midigenesis factory record init)");
+    if (!c.problems.empty()) return Status::fail(c.problems.front().code, "the song record does not check clean: " + c.problems.front().detail);
+    if (c.state == "uncertain") return Status::fail("factory.record_chain", "a send is open; record its result first");
+    return okStatus();
+}
+
+// The events of a record that checks clean (MG-3659 events.jsonl), parsed read-only.
+std::vector<Json> recordEvents(const std::string& songDir) {
+    std::vector<Json> out;
+    auto text = readText(pathToUtf8(pathFromUtf8(songDir) / frec::kEventsFile));
+    if (!text.ok()) return out;
+    std::istringstream in(text.value());
+    for (std::string line; std::getline(in, line);) {
+        auto j = Json::parse(line);
+        if (j.ok()) out.push_back(j.value());
+    }
     return out;
 }
 
+int newestAttempt(const fs::path& dir) {
+    int n = 0;
+    for (int a : attempts(dir))
+        if (fs::exists(dir / ("attempt-" + std::to_string(a)) / "post.json")) n = a;
+    return n;
+}
+
+}  // namespace
+
 Result<Json> songState(const std::string& songDir) {
-    auto events = readEvents(songDir);
-    if (!events.ok()) return events.error();
     Json s = Json::object();
     s["state"] = "empty";
     s["attempt"] = Json();
     s["reasons"] = Json::array();
     s["overrides"] = Json::array();
-    int attempt = 0;
-    for (const auto& e : events.value())
-        if (e["kind"].asString() == "post") attempt = static_cast<int>(e["attempt"].asInt());
+    const int attempt = newestAttempt(pathFromUtf8(songDir));
     if (!attempt) return s;
     s["attempt"] = attempt;
     auto bytes = readFile(pathToUtf8(pathFromUtf8(songDir) / ("attempt-" + std::to_string(attempt)) / "post.json"));
@@ -354,18 +276,19 @@ Result<Json> songState(const std::string& songDir) {
     std::set<std::string> waived;
     bool delivered = false;
     Json overrides = Json::array();
-    for (const auto& e : events.value()) {
-        if (e["attempt"].asInt() != attempt) continue;
+    for (const auto& e : recordEvents(songDir)) {
+        const Json& d = e["data"];
+        if (d["attempt"].asInt(-1) != attempt) continue;
         if (e["kind"].asString() == "override") {
-            waived.insert(e["rule"].asString());
+            waived.insert(d["rule"].asString());
             Json o = Json::object();
-            o["rule"] = e["rule"];
+            o["rule"] = d["rule"];
             o["author"] = e["author"];
             o["reason"] = e["reason"];
             o["seq"] = e["seq"];
             overrides.push(o);
         }
-        if (e["kind"].asString() == "deliver") delivered = true;
+        if (e["kind"].asString() == "state" && d["value"].asString() == "delivered") delivered = true;
     }
     Json reasons = Json::array();
     for (const auto& r : post.value()["reasons"].asArray()) {
@@ -381,117 +304,34 @@ Result<Json> songState(const std::string& songDir) {
     return s;
 }
 
-Result<Json> checkSong(const std::string& songDir, const std::vector<std::string>& ignore) {
+Result<Json> checkSong(const std::string& songDir) {
     Json out = Json::object();
     out["schema"] = kCheckSchema;
+    const auto c = frec::checkRecord(songDir);
     Json problems = Json::array();
-    auto problem = [&](const std::string& code, const std::string& path, const std::string& rec, const std::string& act) {
-        Json p = Json::object();
-        p["code"] = code;
-        p["path"] = path;
-        p["recorded"] = rec;
-        p["actual"] = act;
-        problems.push(p);
-    };
-    const fs::path dir = pathFromUtf8(songDir);
-    auto events = readEvents(songDir);
-    if (!events.ok()) {
-        if (events.error().code != "factory.event_chain_broken") return events.error();
-        problem("factory.event_chain_broken", kEventsFile, "", events.error().message);
-        out["ok"] = false;
-        out["problems"] = problems;
-        return out;
+    for (const auto& p : c.problems) {
+        Json x = Json::object();
+        x["code"] = p.code;
+        x["detail"] = p.detail;
+        problems.push(x);
     }
-    const std::set<std::string> skip(ignore.begin(), ignore.end());
-    const auto rec = recorded(events.value());
-    for (const auto& [path, after] : rec) {
-        if (skip.count(path)) continue;
-        auto now = fileSha256(pathToUtf8(dir / pathFromUtf8(path)));
-        if (!now.ok()) return now.error();
-        if (now.value() != after) problem("factory.record_mismatch", path, after, now.value());
-    }
-    std::error_code ec;
-    if (fs::is_directory(dir, ec)) {
-        for (auto it = fs::recursive_directory_iterator(dir, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-            const std::string rel = genericRel(dir, it->path());
-            if (it->is_directory()) {
-                if (rel == "events.lock") it.disable_recursion_pending();
-                continue;
-            }
-            if (rel == kEventsFile || skip.count(rel)) continue;
-            if (!rec.count(rel)) {
-                auto now = fileSha256(pathToUtf8(it->path()));
-                problem("factory.record_mismatch", rel, "", now.ok() ? now.value() : "");
-            }
-        }
+    if (c.state == "unreadable" && c.problems.empty()) {
+        Json x = Json::object();
+        x["code"] = "factory.record_missing";
+        x["detail"] = "no readable record.json";
+        problems.push(x);
     }
     out["ok"] = problems.size() == 0;
+    out["record_state"] = c.state;
+    out["events"] = c.events;
     out["problems"] = problems;
     auto st = songState(songDir);
-    if (st.ok()) {
-        out["state"] = st.value()["state"];
-        out["attempt"] = st.value()["attempt"];
-        out["reasons"] = st.value()["reasons"];
-        out["overrides"] = st.value()["overrides"];
-    } else {
-        problem(st.error().code, "", "", st.error().message);
-        out["ok"] = false;
-        out["problems"] = problems;
-    }
+    if (!st.ok()) return st.error();
+    out["state"] = st.value()["state"];
+    out["attempt"] = st.value()["attempt"];
+    out["reasons"] = st.value()["reasons"];
+    out["overrides"] = st.value()["overrides"];
     return out;
-}
-
-Result<Json> appendEvent(const EventOptions& o) {
-    using R = Result<Json>;
-    if (auto g = guardPath(o.songDir); !g.ok()) return g.error();
-    if (!eventKinds().count(o.kind)) return R::fail("factory.usage", "--kind must be join, repair, hand, rebuild, override, render or deliver");
-    if (!validAuthor(o.author)) return R::fail("factory.usage", "--author must be person:NAME, tool:NAME@VERSION or agent:SESSION");
-    if (o.reason.empty()) return R::fail("factory.usage", "--reason is required");
-    if (o.kind == "override" && o.rule.empty()) return R::fail("factory.usage", "an override names the rule it waives (--rule CODE)");
-    if (o.kind == "repair" && o.ownerOrder.empty())
-        return R::fail("factory.usage", "a repair names the owner's order (--owner-order: a decision number or a quote with its time)");
-    if (o.kind == "rebuild" && (o.fromVersion.empty() || o.toVersion.empty()))
-        return R::fail("factory.usage", "a rebuild names the old and new versions (--from-version, --to-version)");
-    const fs::path dir = pathFromUtf8(o.songDir);
-    const auto have = attempts(dir);
-    if (std::find(have.begin(), have.end(), o.attempt) == have.end())
-        return R::fail("factory.usage", "attempt " + std::to_string(o.attempt) + " does not exist in " + o.songDir);
-    std::vector<std::string> rels;
-    for (const auto& f : o.files) {
-        const std::string rel = pathToGenericUtf8(pathFromUtf8(f).lexically_normal());
-        if (!safeRelative(rel) || rel == kEventsFile) return R::fail("factory.usage", "--file must be a path inside the song folder: " + f);
-        rels.push_back(rel);
-    }
-    Lock lock(dir);
-    if (!lock.held) return R::fail("factory.busy", "another writer holds " + pathToUtf8(lock.path));
-    auto check = checkSong(o.songDir, rels);
-    if (!check.ok()) return check.error();
-    if (!check.value()["ok"].asBool()) {
-        const auto& p = check.value()["problems"].asArray().front();
-        return R::fail(p["code"].asString(), "the song folder does not match its events: " + p["path"].asString() + " recorded " +
-                                                 p["recorded"].asString() + ", actual " + p["actual"].asString());
-    }
-    auto events = readEvents(o.songDir);
-    if (!events.ok()) return events.error();
-    const auto rec = recorded(events.value());
-    Json files = Json::array();
-    for (const auto& rel : rels) {
-        auto now = fileSha256(pathToUtf8(dir / pathFromUtf8(rel)));
-        if (!now.ok()) return now.error();
-        auto it = rec.find(rel);
-        files.push(fileEntry(rel, it == rec.end() ? "" : it->second, now.value()));
-    }
-    Json e = o.extra.isObject() ? o.extra : Json::object();
-    e["kind"] = o.kind;
-    e["attempt"] = o.attempt;
-    e["author"] = o.author;
-    e["reason"] = o.reason;
-    e["files"] = files;
-    if (!o.rule.empty()) e["rule"] = o.rule;
-    if (!o.ownerOrder.empty()) e["owner_order"] = o.ownerOrder;
-    if (!o.fromVersion.empty()) e["from_version"] = o.fromVersion;
-    if (!o.toVersion.empty()) e["to_version"] = o.toVersion;
-    return appendLine(dir, e);
 }
 
 Result<PostResult> postReply(const PostOptions& o) {
@@ -556,21 +396,10 @@ Result<PostResult> postReply(const PostOptions& o) {
 
     const fs::path dir = pathFromUtf8(o.songDir);
     std::error_code ec;
-    fs::create_directories(dir, ec);
-    if (!fs::is_directory(dir, ec)) return R::fail("factory.io", "cannot create the song folder " + o.songDir);
+    if (!fs::is_directory(dir, ec)) return R::fail("factory.record_missing", "the song folder " + o.songDir + " does not exist (midigenesis factory record init)");
     const std::string number = o.number.empty() ? pathToUtf8(dir.filename().empty() ? dir.parent_path().filename() : dir.filename()) : o.number;
 
-    Lock lock(dir);
-    if (!lock.held) return R::fail("factory.busy", "another writer holds " + pathToUtf8(lock.path));
-    {
-        auto check = checkSong(o.songDir);
-        if (!check.ok()) return check.error();
-        if (!check.value()["ok"].asBool()) {
-            const auto& p = check.value()["problems"].asArray().front();
-            return R::fail(p["code"].asString(), "the song folder does not match its events: " + p["path"].asString() + " recorded " +
-                                                     p["recorded"].asString() + ", actual " + p["actual"].asString());
-        }
-    }
+    if (auto st = recordReady(o.songDir); !st.ok()) return st.error();
     const auto have = attempts(dir);
     const int attempt = have.empty() ? 1 : have.back() + 1;
     std::optional<int> parent;
@@ -779,19 +608,61 @@ Result<PostResult> postReply(const PostOptions& o) {
     record["state"] = reasons.size() ? "held" : "ready";
     if (auto st = put("post.json", record.dump(1) + "\n"); !st.ok()) return st.error();
 
-    Json e = Json::object();
-    e["kind"] = "post";
-    e["attempt"] = attempt;
-    e["attempt_kind"] = o.kind;
-    e["parent"] = parent ? Json(*parent) : Json();
-    e["author"] = author;
-    e["reason"] = o.reason.empty() ? "post-step of the first reply" : o.reason;
-    if (!o.ownerOrder.empty()) e["owner_order"] = o.ownerOrder;
-    Json fl = Json::array();
-    for (const auto& [rel, h] : written) fl.push(fileEntry(rel, "", h));
-    e["files"] = fl;
-    auto appended = appendLine(dir, e);
-    if (!appended.ok()) return appended.error();
+    // MG-3659 record events: the attempt's chart (as a step, or as the join, repair, hand edit or rebuild it is), its MIDI,
+    // its scores, and a held state with the reasons.
+    const std::map<std::string, std::string> firstKind = {{"first", "step"}, {"join", "join"}, {"repair", "repair"}, {"hand", "hand_edit"}, {"rebuild", "rebuild"}};
+    auto event = [&](const std::string& kind, const std::string& step, const std::vector<std::string>& names, const std::string& in,
+                     const std::string& out, const std::string& why) -> Status {
+        frec::EventInput ev = authorInput(author);
+        ev.kind = kind;
+        ev.reason = why;
+        for (const auto& n : names) ev.files.push_back(arel + n);
+        Json d = Json::object();
+        d["attempt"] = attempt;
+        d["attempt_kind"] = o.kind;
+        if (parent) d["parent_attempt"] = *parent;
+        if (!o.ownerOrder.empty()) d["owner_order"] = o.ownerOrder;
+        if (!step.empty()) {
+            d["name"] = step;
+            d["input_sha256"] = in;
+            d["output_sha256"] = out;
+        }
+        ev.data = d;
+        auto r = frec::appendEvent(o.songDir, ev);
+        if (!r.ok()) return r.error();
+        return okStatus();
+    };
+    const std::string why = o.reason.empty() ? "post-step of the first reply" : o.reason;
+    const std::string k0 = firstKind.at(o.kind);
+    if (auto st = event(k0, k0 == "step" ? "chart" : "", {"reply.txt", "chart.mgchart"}, inputs["reply"].asString(), inputs["chart"].asString(), why); !st.ok())
+        return st.error();
+    std::vector<std::string> rest;
+    for (const auto& [rel, h] : written) {
+        const std::string n = rel.substr(arel.size());
+        if (n != "reply.txt" && n != "chart.mgchart" && n != "song.mid") rest.push_back(n);
+    }
+    std::string scoredFrom = inputs["chart"].asString();
+    if (!midiSha.empty()) {
+        if (auto st = event("step", "midi", {"song.mid"}, inputs["chart"].asString(), midiSha, "the product chart builder (midi-export bytes)"); !st.ok())
+            return st.error();
+        scoredFrom = midiSha;
+    }
+    if (auto st = event("step", "scores", rest, scoredFrom, files["post.json"].asString(), "factory judge, likeness and checks"); !st.ok())
+        return st.error();
+    if (reasons.size()) {
+        frec::EventInput ev = authorInput(author);
+        ev.kind = "state";
+        ev.reason = "held by the post-step";
+        Json d = Json::object();
+        d["value"] = "held";
+        Json codes = Json::array();
+        for (const auto& x : reasons.asArray()) codes.push(x["code"]);
+        d["reasons"] = codes;
+        d["attempt"] = attempt;
+        ev.data = d;
+        auto r = frec::appendEvent(o.songDir, ev);
+        if (!r.ok()) return r.error();
+    }
     PostResult r;
     r.attempt = attempt;
     r.ready = reasons.size() == 0;
@@ -867,9 +738,29 @@ std::string cleanName(const std::string& text, std::size_t limit) {
 
 Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     using R = Result<DeliverResult>;
-    for (const auto& p : {o.songDir, o.album, o.index, o.indexRoot, o.prints})
+    for (const auto& p : {o.songDir, o.album, o.index, o.indexRoot, o.prints, o.prompt, o.run})
         if (auto g = guardPath(p); !g.ok()) return g.error();
     if (o.songDir.empty() || o.album.empty()) return R::fail("factory.usage", "factory deliver needs SONGDIR and --album DIR");
+    if (o.run.empty()) return R::fail("factory.usage", "factory deliver needs --run DIR (the arm's run folder)");
+    // Owner decision 208: delivery writes inside the arm's run folder only, never into the MidiGenesis-out repository
+    // (pushing to it stays outside the app, decision 202).
+    {
+        std::error_code rec_;
+        const fs::path run = fs::weakly_canonical(fs::absolute(pathFromUtf8(o.run), rec_), rec_);
+        for (const auto& p : {o.songDir, o.album, o.index, o.prints}) {
+            if (p.empty()) continue;
+            const fs::path q = fs::weakly_canonical(fs::absolute(pathFromUtf8(p), rec_), rec_);
+            for (const auto& part : q)
+                if (lower(pathToUtf8(part)) == "midigenesis-out")
+                    return R::fail("factory.deliver.out_repo", "delivery never writes into MidiGenesis-out: " + p);
+            const auto rel = q.lexically_relative(run);
+            if (rel.empty() || *rel.begin() == "..")
+                return R::fail("factory.deliver.outside_run", p + " is outside the run folder " + o.run);
+        }
+        for (const auto& part : run)
+            if (lower(pathToUtf8(part)) == "midigenesis-out")
+                return R::fail("factory.deliver.out_repo", "the run folder may not be inside MidiGenesis-out: " + o.run);
+    }
     const std::string author = o.author.empty() ? toolAuthor() : o.author;
     if (!validAuthor(author)) return R::fail("factory.usage", "--author must be person:NAME, tool:NAME@VERSION or agent:SESSION");
     auto check = checkSong(o.songDir);
@@ -877,7 +768,7 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     const Json& c = check.value();
     if (!c["ok"].asBool()) {
         const auto& p = c["problems"].asArray().front();
-        return R::fail(p["code"].asString(), "the song folder does not match its events: " + p["path"].asString());
+        return R::fail(p["code"].asString(), "the song record does not check clean: " + p["detail"].asString());
     }
     const std::string state = c["state"].asString();
     if (state == "held" || state == "empty") {
@@ -964,6 +855,13 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     }
     want.emplace_back(midiName, midi.value());
     want.emplace_back(sourceName, chartText.value());
+    if (!o.prompt.empty() && version == 1) {
+        auto pr = readFile(o.prompt);
+        if (!pr.ok()) return pr.error();
+        if (sha256Hex(pr.value()) != rec["inputs"]["pin:prompt"].asString())
+            return R::fail("factory.record_mismatch", "--prompt is not the file pinned as prompt when the reply was posted");
+        want.emplace_back("prompt.txt", pr.value());
+    }
     if (version == 1) {
         if (reply.value() != chartText.value()) want.emplace_back("reply-original.txt", reply.value());
         if (auto st = add("post.json", adir / "post.json"); !st.ok()) return st.error();
@@ -1020,11 +918,9 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
         if (text.find(indexPath) == std::string::npos) {
             // The note: "not listened to" plus every likeness exemption of the delivered attempt.
             std::string note = "not listened to";
-            auto events = readEvents(o.songDir);
-            if (events.ok())
-                for (const auto& e : events.value())
-                    if (e["kind"].asString() == "override" && e["attempt"].asInt() == attempt && e["rule"].asString().rfind("factory.likeness.", 0) == 0)
-                        note += "; likeness exemption: " + e["reason"].asString();
+            for (const auto& e : recordEvents(o.songDir))
+                if (e["kind"].asString() == "override" && e["data"]["attempt"].asInt(-1) == attempt && e["data"]["rule"].asString().rfind("factory.likeness.", 0) == 0)
+                    note += "; likeness exemption: " + e["reason"].asString();
             const Json& facts = rec["judge"]["facts"];
             std::map<std::string, std::string> cells = {
                 {"path", indexPath}, {"idea_in_words", (o.idea.empty() ? rec["dialect"].asString() : o.idea) + " - " + rec["title"].asString()},
@@ -1079,11 +975,8 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
         if (auto st = platform::saveAtomic(pathFromUtf8(o.index), indexOld + indexAdd); !st.ok() && st.error().code != "io.folder_flush")
             return R::fail("factory.io", "cannot append to the index: " + st.error().message);
     }
-    EventOptions ev;
-    ev.songDir = o.songDir;
-    ev.kind = "deliver";
-    ev.attempt = attempt;
-    ev.author = author;
+    frec::EventInput ev = authorInput(author);
+    ev.kind = "state";
     ev.reason = version == 1 ? "delivered to the album" : "delivered as version " + std::to_string(version);
     Json delivered = Json::object();
     delivered["folder"] = pathToUtf8(folder);
@@ -1093,9 +986,13 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     delivered["files"] = all;
     delivered["index_row"] = indexAdd.empty() ? Json() : Json(indexPath);
     delivered["prints"] = addPrint;
-    ev.extra = Json::object();
-    ev.extra["delivered"] = delivered;
-    auto appended = appendEvent(ev);
+    Json data = Json::object();
+    data["value"] = "delivered";
+    data["reasons"] = Json::array();
+    data["attempt"] = attempt;
+    data["delivered"] = delivered;
+    ev.data = data;
+    auto appended = frec::appendEvent(o.songDir, ev);
     if (!appended.ok()) return appended.error();
     DeliverResult r;
     r.state = "delivered";

@@ -2,6 +2,7 @@
 // (synthetic, made up for this test), then fingerprints and likeness. Cases: guards, readback, likeness.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>

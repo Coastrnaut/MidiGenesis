@@ -29,6 +29,10 @@ change after the reply is an event in the song's own log.
 
 ### Session 2026-12-17
 
+- Q: Own event log or the MG-3659 record? → A: The MG-3659 record API only (lead, 2026-12-17): the post-step's own
+  `events.jsonl` interface and the `factory event` / `factory check` commands are withdrawn; `factory record event|check`
+  and `factory state` replace them.
+
 Autonomous run: each question was resolved with the recommended default (reversible lead decision under the standing
 rule) and recorded here.
 
@@ -140,18 +144,18 @@ of the last event that touched them.
 results.
 
 **Independent Test**: Post attempt 1, post a repaired reply as attempt 2 (kind repair, parent 1): both attempt folders stay
-readable with linked hashes; edit attempt 1's chart by hand: `factory check` refuses with `factory.record_mismatch` naming
-the file; a rebuild recorded with `factory event --kind rebuild` passes the check.
+readable with linked hashes; edit attempt 1's chart by hand: `factory state` (and `factory record check`) refuse with
+`factory.record_mismatch` naming the file; the change recorded with `factory record event --kind hand_edit` passes the check.
 
 **Acceptance Scenarios**:
 
 1. **Given** an existing attempt-1, **When** the post-step runs again on the same song, **Then** it writes attempt-2 and
    leaves attempt-1's bytes unchanged.
-2. **Given** a hand edit of a song file with no event, **When** `factory check` runs, **Then** exit 5 with
-   `factory.record_mismatch` naming the file and both hashes.
-3. **Given** an event log line changed after it was written, **When** checked, **Then** `factory.event_chain_broken`.
-4. **Given** an override event without a rule, author or reason, **When** recorded, **Then** refused with
-   `factory.usage` and nothing appended.
+2. **Given** a hand edit of a song file with no event, **When** `factory state` runs, **Then** exit 5 with
+   `factory.record_mismatch` naming the file and both hashes (MG-3659 checkRecord).
+3. **Given** an event log line changed after it was written, **When** checked, **Then** `factory.record_chain`.
+4. **Given** an override event without a rule, **When** recorded with `factory record event`, **Then** refused
+   (`factory.record_schema`) and nothing appended.
 
 ### Edge Cases
 
@@ -184,15 +188,17 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
   `song.mid` when built, and `post.json` (`mg.factory.post/1`): song number, title, dialect, attempt number, kind, parent,
   the sha256 of each file, the chart check summary, the timing rules, every judge metric and guard, likeness, accept,
   coverage, the state (`ready` or `held`) and the hold reasons as codes with messages.
-- **FR-005** Every change after the reply MUST be an event appended to the song's `events.jsonl` (`mg.factory.event/1`):
-  kind (`post`, `join`, `repair`, `hand`, `rebuild`, `override`, `render`, `deliver`), attempt, author (`person:NAME`,
-  `tool:NAME@VERSION` or `agent:SESSION`), reason, the files touched with before and after sha256 (before empty for a new
-  file), the time in UTC and EST, the previous line's sha256, and for an override the rule code it waives. The post-step
-  writes one `post` event per attempt carrying the attempt kind (`first`, `join`, `repair`, `hand`, `rebuild`) and its
-  parent (author `tool:midigenesis@VERSION` unless `--author` names the person or agent who made the new reply).
-  `factory event` records changes made outside the post-step (a tool rebuild, an override, a render, a delivery); each
-  named file's before hash is its last recorded hash (empty when new) and its after hash is read from disk. An override
-  needs a rule, an author and a reason.
+- **FR-005** (amended 2026-12-17, lead: use the MG-3659 record API) The song folder MUST be an MG-3659 record
+  (`record.json` written by `factory record init` before the first post; the post-step refuses a folder without one with
+  `factory.record_missing`, a record that does not check clean with its MG-3659 code, and a record with an open send).
+  Every change after the reply MUST be an MG-3659 event (`mg.factory.event/1`) appended through that record API, never a
+  second log: per attempt the post-step appends a `step` event `chart` (or the `join`, `repair`, `hand_edit` or `rebuild`
+  event the attempt kind names) with `reply.txt` and `chart.mgchart`, a `step` event `midi` with `song.mid` (input the
+  chart sha256, output the MIDI sha256) when built, a `step` event `scores` with `post.json`, `fingerprint.json` and the
+  other attempt files, and when held a `state` event `held` with the reason codes. Each event's data names the attempt,
+  its kind, the parent and any owner order. The author is `tool:midigenesis@VERSION` unless `--author` names the person
+  (`person:NAME`), tool or agent (`agent:SESSION`). Changes outside the post-step (an override with data.rule and
+  data.attempt, a hand edit, a rerender) are recorded with `factory record event`.
 - **FR-006** The judge MUST run these guards with named codes and per-profile thresholds (funk; industrial), each also
   reported as a metric with its value: `factory.judge.no_end` (no END OF SONG, hold), `factory.judge.track_layout`
   (names or order differ from the dialect, hold), `factory.judge.few_lanes` (lanes with notes under 3; 18, hold),
@@ -227,13 +233,12 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
   other than strict pass holds `factory.accept.not_strict`. A coverage receipt given with `--coverage` is recorded by sha256
   and summary line, evidence only (MG-3647: it never changes a verdict); with a parent and no receipt, coverage reads
   `missing` (recorded, not a hold).
-- **FR-010** A song's state MUST be derived from its last post event and later override events: `held` with the remaining
-  reasons, or `ready`; an override clears only the rule it names and is listed under `overrides`. `delivered` is set only
-  by MG-3658's deliver event.
-- **FR-011** `factory check SONG_DIR` MUST verify the event chain and that every file named by an event still has the
-  after-hash of the last event that touched it, and that every file in the song folder is named by some event: a
-  difference gives `factory.record_mismatch` (exit 5) naming the file and both hashes; a broken chain
-  `factory.event_chain_broken` (exit 5); a clean song exit 0 with its state.
+- **FR-010** A song's state MUST be derived from its newest attempt's `post.json` and the record's later `override`
+  events for that attempt: `held` with the remaining reasons, or `ready`; an override clears only the rule it names and
+  is listed under `overrides`. `delivered` is set only by MG-3658's `state` event `delivered` for that attempt.
+- **FR-011** `factory state SONG_DIR` MUST report the MG-3659 record check (chain, a file differing from its last
+  recorded hash `factory.record_mismatch`, a file no event names `factory.record_unrecorded`, a changed or broken line
+  `factory.record_chain`) and the state: exit 5 for a record problem or a held song, exit 0 for ready or delivered.
 - **FR-012** The post-step MUST make no model call, open no network connection, start no other program, and the judge,
   likeness, events and checker MUST live in the Qt-free core. Exit codes: 0 ready, 5 held, 2 usage, 3 input or output
   failure.
@@ -247,7 +252,7 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
   records `inputs` (reply, chart, and each catalogue file, binding, coverage receipt and parent chart given, plus any
   `--pin NAME=FILE` the caller adds, such as the prompt sheet or brief), and `outputs` (MIDI, fingerprint). The judge,
   likeness, accept and coverage results name the MIDI sha256 they were measured on, which is the delivered MIDI's.
-  `factory check` refuses a song whose chain does not match (`factory.record_mismatch`). The judge rule version and the
+  `factory state` and the next post refuse a song whose record does not match (`factory.record_mismatch`). The judge rule version and the
   sha256 of its constants (thresholds and likeness constants) are recorded, so a change is a new rule version.
 - **FR-015** (Music F-6) A `repair` or `hand` attempt (an edit to model text) needs `--owner-order REF` (a decision number
   or a verbatim quote with its time) besides author and reason; without it the attempt is recorded but held with
@@ -265,11 +270,11 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
 
 ### Key Entities
 
-- **Song folder**: one song number's folder (`--song DIR`, number from `--number` or the folder name): `events.jsonl`
-  and `attempt-N` folders.
+- **Song folder**: one song number's folder (`--song DIR`, number from `--number` or the folder name): the MG-3659
+  record (`record.json`, `events.jsonl`) and `attempt-N` folders.
 - **Attempt**: one reply with its kind, parent, files and post record.
 - **Post record** (`mg.factory.post/1`): what the post-step measured and decided for one attempt.
-- **Event** (`mg.factory.event/1`): one change after the reply, hash-chained.
+- **Event** (`mg.factory.event/1`, MG-3659): one change after the reply, hash-chained, appended through the record API.
 - **Fingerprint / catalogue**: riffs and hook per song number.
 - **Binding** (`mg.binding/1`, MG-3652): the accept verdict bound to chart and MIDI hashes.
 
@@ -288,9 +293,8 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
 
 ## Assumptions
 
-- The per-song generation record `mg.factory.song/1` (MG-3659, another slot) is not on this branch. This feature's post
-  record and event log are the minimal interface; MG-3659 references `post.json` and `events.jsonl` by hash when it lands
-  (divergence noted in the ledger).
+- The per-song record `mg.factory.song/1` with its event chain (MG-3659, origin/feat/mg-3653-factory-core 224da5cfd) is
+  merged into this branch ahead of P8; the post-step writes only through its API (lead message 2026-12-17).
 - The old builder's list of written stops is not part of the product reader; a deliberate stop is read from the chart's
   comment lines (divergence from judge.py noted in research.md).
 - The judge measures the product's own score of the chart (the same notes the exporter writes), not a re-read MIDI file.

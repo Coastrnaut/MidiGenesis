@@ -6,7 +6,7 @@
 
 A `deliverSong` step in the MG-3657 orchestration module and `factory deliver` in the factory CLI: checks the song record,
 names and writes the album folder write-once, records delivery.json, appends the catalogue index row and the print store
-entry, and appends a `deliver` event.
+entry, and appends a `state delivered` event through the MG-3659 record API.
 
 ## Technical Context
 
