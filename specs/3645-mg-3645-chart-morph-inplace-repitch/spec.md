@@ -180,7 +180,9 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 
 ### Measurable Outcomes
 
-- **SC-001**: 29 of 29 ops are accepted by chart-morph on the synthetic chart; for each accepted run 100% of notes keep
+- **SC-001**: chart-morph no longer refuses any of the 29 ops as unsupported: on the synthetic chart each run is
+  accepted or refused with `edit.repitch` naming the op and the reason (FR-005), and `vl_register_aware` and
+  `vl_spacing_targets` are always accepted; for each accepted run 100% of notes keep
   onset and velocity, durations change only by reported trims, and the note count is unchanged.
 - **SC-002**: `vl_register_aware` and `vl_spacing_targets` change at least one pitch on both the CLAV and the ORGAN
   fixture section, with 100% of pitches in key.

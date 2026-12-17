@@ -263,6 +263,27 @@ int caseChartMorph(const std::string& dir) {
             if (mustChange(id)) std::printf("%s: %d pitches changed, %d trims\n", tag.c_str(), changed, trims);
         }
     }
+    // FR-012: indices keep every other note unchanged; an input policy combines with the re-pitch.
+    {
+        Json q = JsonObject{{"source", source.value()}, {"dialect", "funk"}, {"lane", "CLAV"}, {"section", 2}, {"boundary_policy", "preserve"}};
+        auto part = chart::extractChart(q);
+        if (!part) fail("indices: extract");
+        else {
+            auto m = part.value()["request"];
+            m["source"] = source.value();
+            m["morph"] = JsonObject{{"strategy", "vl_register_aware"}, {"seed", 1}, {"indices", Json::parse("[1,2,3]").value()}};
+            auto r = chart::morphChart(m);
+            if (!r) fail("indices: refused " + r.error().message);
+            else
+                for (const auto& c : r.value()["event_changes"].asArray())
+                    if (c["index"].asInt() > 3) fail("indices: note " + std::to_string(c["index"].asInt()) + " outside the selection changed");
+            m["morph"] = JsonObject{{"strategy", "vl_register_aware"}, {"seed", 1}, {"input_policy", JsonObject{{"transpose", 2}}}};
+            auto p2 = chart::morphChart(m);
+            if (!p2) fail("input_policy: refused " + p2.error().message);
+            else if (p2.value()["event_changes"].size() == 0) fail("input_policy: nothing changed");
+            else std::printf("chart_morph: indices and input_policy combine (%zu changes)\n", p2.value()["event_changes"].size());
+        }
+    }
     std::printf("chart_morph: %d accepted, %d refused, %d failures\n", accepted, refused, failures);
     if (!failures) std::printf("inplace_repitch_check chart_morph: OK\n");
     return failures ? 1 : 0;
@@ -355,9 +376,11 @@ int caseClavinet() {
             on += r.value()[i].start != clav[i].start;
         }
         std::printf("clavinet %s: %zu notes, changed duration %d, velocity %d, pitch %d, onset %d\n", op, clav.size(), dur, vel, pit, on);
+        // The measured cause (research.md R4): velocity only, so a pitch- and timing-based score cannot move.
+        if (vel == 0 || dur != 0 || pit != 0 || on != 0) fail(std::string("clavinet ") + op + ": expected velocity-only edits");
     }
-    std::printf("inplace_repitch_check clavinet_noops: OK\n");
-    return 0;
+    if (!failures) std::printf("inplace_repitch_check clavinet_noops: OK\n");
+    return failures ? 1 : 0;
 }
 
 int usage() {
