@@ -632,3 +632,10 @@ on 032-s006: research's checker passes it, Music's ruling fails it. Condition 1 
 the charts, which hold no chord lines. Music's ruling agent read riff-guard.md's step verdicts first, so the a17
 rulings are not blind to the earlier riff guard and no out-of-sample test of it is possible from them. Music reports
 that under decision 128 (relayed, not yet confirmed here) riff changes no longer affect credit.
+
+**Decision 128 confirmed by the owner in the research session (2026-12-16 evening, "Yes, I did").** Hook and lead
+re-pitching, wide register moves and timing and note-length changes are allowed, and timing-only gains count;
+audibility receipts stay. This replaces decision 123's timing rule and the hook-first rule. Research consequences: the
+hook and riff guards become reports, not gates; every analysis reports the share of gain from timing, velocity, octave
+moves and motif recurrence separately; and an independent quality signal beyond CHART (the RQ6 blind pairs first)
+carries more weight, because nothing musical now constrains what the edits optimise.
