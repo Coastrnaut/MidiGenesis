@@ -6,10 +6,13 @@
 // ModelProviderVerbTransport adapts any ai::ModelProvider (tests: the scripted mock, never a real model).
 #include <QString>
 
+#include <algorithm>
 #include <atomic>
 #include <functional>
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
@@ -98,9 +101,44 @@ inline VerbTransportSource& verbTransportSourceSlot() {
     return source;
 }
 inline void setVerbTransportSource(VerbTransportSource source) { verbTransportSourceSlot() = std::move(source); }
+// MG-3655: named verb routes beside the test override above. "cli" (MG-3588, Claude Code) comes before "api" (the
+// Claude API): the first chosen route decides, and when it is chosen but not available there is no transport, so a chosen
+// Claude Code that is missing never falls to the API (no silent switch).
+struct VerbRoute {
+    std::function<bool()> chosen;                                // the person chose this backend for the verbs
+    std::function<std::shared_ptr<VerbTransport>()> transport;  // cached state only; null when not available
+    std::function<void()> probe;                                 // run only on the person's click; may be empty
+};
+inline std::vector<std::pair<std::string, VerbRoute>>& verbRoutesSlot() {
+    static std::vector<std::pair<std::string, VerbRoute>> routes;
+    return routes;
+}
+inline int verbRouteRank(const std::string& name) { return name == "cli" ? 0 : name == "api" ? 1 : 2; }
+inline void setVerbRoute(const std::string& name, VerbRoute route) {
+    auto& rs = verbRoutesSlot();
+    for (auto& [n, r] : rs)
+        if (n == name) {
+            r = std::move(route);
+            return;
+        }
+    rs.emplace_back(name, std::move(route));
+    std::stable_sort(rs.begin(), rs.end(), [](const auto& a, const auto& b) { return verbRouteRank(a.first) < verbRouteRank(b.first); });
+}
+inline void clearVerbRoute(const std::string& name) {
+    auto& rs = verbRoutesSlot();
+    rs.erase(std::remove_if(rs.begin(), rs.end(), [&](const auto& e) { return e.first == name; }), rs.end());
+}
+// The name of the first chosen route ("cli", "api"), or "" when none is chosen.
+inline std::string chosenVerbRoute() {
+    for (const auto& [n, r] : verbRoutesSlot())
+        if (r.chosen && r.chosen()) return n;
+    return {};
+}
 inline std::shared_ptr<VerbTransport> currentVerbTransport() {
-    const auto& s = verbTransportSourceSlot();
-    return s ? s() : nullptr;
+    if (const auto& s = verbTransportSourceSlot()) return s();
+    for (const auto& [n, r] : verbRoutesSlot())
+        if (r.chosen && r.chosen()) return r.transport ? r.transport() : nullptr;
+    return nullptr;
 }
 // MG-3588 (reader L6): looking for the backend's program (a CLI probe) happens only on an explicit action of the person
 // (Prepare send, Create); currentVerbTransport() and the panel's header use the cached state only. Empty: no probe.
@@ -111,6 +149,11 @@ inline std::function<void()>& verbTransportProbeSlot() {
 inline void setVerbTransportProbe(std::function<void()> probe) { verbTransportProbeSlot() = std::move(probe); }
 inline void probeVerbTransport() {
     if (const auto& p = verbTransportProbeSlot()) p();
+    for (const auto& [n, r] : verbRoutesSlot())
+        if (r.chosen && r.chosen()) {
+            if (r.probe) r.probe();
+            break;
+        }
 }
 // Whether the person chose an AI verb backend (Claude Code), connected or not. Create uses it to refuse, with a named
 // reason, instead of making an offline song when the chosen backend is missing or not connected (no silent fallback).
@@ -121,7 +164,7 @@ inline std::function<bool()>& verbBackendChosenSlot() {
 inline void setVerbBackendChosen(std::function<bool()> chosen) { verbBackendChosenSlot() = std::move(chosen); }
 inline bool verbBackendChosen() {
     const auto& c = verbBackendChosenSlot();
-    return c && c();
+    return (c && c()) || !chosenVerbRoute().empty();
 }
 
 }  // namespace mg::gui

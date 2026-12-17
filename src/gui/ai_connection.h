@@ -16,6 +16,7 @@
 // the online-offer policy first, look for a loopback LM Studio model (MG-589, only after acceptance) and offer it, else
 // open the Claude connect dialog; Connected, Cancelled or Failed is reported exactly once.
 // Test seams (labelled mock by the tests): the models port factory, the local detection runner and its ports.
+#include "midigenesis/ai/api_verb_route.h"
 #include <QDialog>
 #include <QObject>
 #include <QPointer>
@@ -120,6 +121,21 @@ public:
 
     int chainsBuilt() const { return built_; }
 
+    // ---- MG-3655 Claude API verb route ----
+    // Whether the person chose the Claude API as the AI (the "api" verb route is chosen).
+    bool claudeApiChosen() const;
+    // The current API route session (cached; null until built on a click, or when not available).
+    std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> verbApiRoute() const;
+    // Builds the route session on the person's click: the configured provider through route(studio_verb_api) (online
+    // offer and provider consent as today), one pinned key (`studio`), the Provider Studio cost limit as the cap. Returns
+    // the reason when it is not available (also kept in verbApiUnavailable()).
+    QString buildVerbApiRoute();
+    QString verbApiUnavailable() const { return verbApiProblem_; }
+    // Test seam: the consent asked before the first API send of a song (empty: a question box).
+    void setVerbApiConsentRunner(std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> r) { verbApiConsent_ = std::move(r); }
+    // Installs the "api" verb route bound to this connection (the studio calls it once per window).
+    void installVerbApiRoute();
+
 public slots:
     // Provider settings changed (connect, local offer, AI settings page): drop the cached chain, reload the Models
     // panel and re-bind the consumers.
@@ -143,6 +159,13 @@ private:
     std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (one budget ledger per session)
     QString chainKey_;
     Route chainRoute_;
+    // MG-3655: the verb chain (entry studio_verb_api) is cached apart from the compose chain.
+    std::shared_ptr<mg::ai::ModelProvider> verbChain_;
+    QString verbChainKey_;
+    Route verbChainRoute_;
+    std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> verbApiRoute_;
+    QString verbApiProblem_;
+    std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;
     int built_ = 0;
     QPointer<ContextAiActions> actions_;
 };

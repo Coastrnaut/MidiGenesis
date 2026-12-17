@@ -1,0 +1,122 @@
+// MG-3655: the Claude API verb transport. See api_verb_transport.h.
+#include "api_verb_transport.h"
+
+#include <QApplication>
+#include <QMessageBox>
+#include <QMetaObject>
+#include <QThread>
+
+#include <filesystem>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
+
+namespace mg::gui {
+
+namespace {
+QString usd(std::int64_t micros) { return QString::number(static_cast<double>(micros) / 1e6, 'f', 4) + QStringLiteral(" USD"); }
+}  // namespace
+
+ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner)
+    : route_(std::move(route)), runner_(std::move(runner)) {}
+
+QString ApiRouteVerbTransport::label() const {
+    const auto& o = route_->options();
+    QString l = QStringLiteral("Claude API %1 (key %2)").arg(QString::fromStdString(o.model), QString::fromStdString(o.keyLabel));
+    if (route_->isMock()) l += QStringLiteral(" mock");
+    return l;
+}
+
+bool ApiRouteVerbTransport::isMock() const { return route_->isMock(); }
+
+void ApiRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {
+    (void)projectDir;  // the route keeps its records in its own data folder, per project
+    std::lock_guard<std::mutex> l(m_);
+    projectId_ = projectId;
+}
+
+std::string ApiRouteVerbTransport::projectId() const {
+    std::lock_guard<std::mutex> l(m_);
+    return projectId_.empty() ? std::string("studio-song") : projectId_;
+}
+
+bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
+    const QString text = QObject::tr("Allow the Claude API for the song \"%5\"?\n\nModel: %1\nKey: %2\nCost limit: %3\nWorst case of this request: %4\n\n"
+                                     "Each request is shown before it is sent. Nothing is sent again by itself.")
+                             .arg(QString::fromStdString(p.model), QString::fromStdString(p.keyLabel), usd(p.capMicros), usd(p.worstMicros), songName);
+    return QMessageBox::question(nullptr, QObject::tr("Claude API for this song"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) ==
+           QMessageBox::Yes;
+}
+
+bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
+    const QString song = QString::fromStdString(projectId());
+    return runner_ ? runner_(p, song) : askApiConsentBox(p, song);
+}
+
+VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request) {
+    VerbSendResult out;
+    const std::string project = projectId();
+    if (!route_->stopped() && !route_->consentCovers(project)) {
+        auto pv = route_->preview(request.text);
+        if (!pv.ok()) {
+            out.failureCode = pv.error().code;
+            out.failureText = pv.error().message;
+            return out;
+        }
+        bool allowed = false;
+        if (!qApp || QThread::currentThread() == qApp->thread()) allowed = askConsent(pv.value());
+        else QMetaObject::invokeMethod(qApp, [this, &allowed, &pv] { allowed = askConsent(pv.value()); }, Qt::BlockingQueuedConnection);
+        if (!allowed) {
+            out.failureCode = "route.api.consent_declined";
+            out.failureText = "the Claude API was not allowed for this song; nothing was sent";
+            return out;
+        }
+        if (auto s = route_->grantConsent(project); !s.ok()) {
+            out.failureCode = s.error().code;
+            out.failureText = "the consent could not be saved; nothing was sent";
+            return out;
+        }
+    }
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text);
+    out.callRecordId = o.callRecordId;
+    out.cancelled = o.cancelled;
+    out.ok = o.ok;
+    out.reply = o.reply;
+    if (!o.ok && !o.cancelled) {
+        out.failureCode = o.failureCode;
+        out.failureText = o.failureText;
+    }
+    return out;
+}
+
+void ApiRouteVerbTransport::cancel() { route_->cancel(); }
+
+void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
+    // Beside the call records (FR-014 of MG-3589): one line per verb outcome, names and codes only.
+    Json j = Json::object();
+    j["schema"] = "mg.studio_api_outcome/1";
+    j["call_record_id"] = o.callRecordId;
+    j["outcome"] = o.kind;
+    j["code"] = o.code;
+    j["version_id"] = o.versionId;
+    j["arm"] = route_->armLabel();
+    const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(projectId());
+    std::error_code ec;
+    std::filesystem::create_directories(dir, ec);
+    (void)platform::appendDurable(dir / "outcomes.jsonl", j.dump() + "\n");
+}
+
+void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
+                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner) {
+    VerbRoute r;
+    r.chosen = std::move(chosen);
+    r.transport = [route, runner]() -> std::shared_ptr<VerbTransport> {
+        auto rt = route ? route() : nullptr;
+        if (!rt) return nullptr;
+        return std::make_shared<ApiRouteVerbTransport>(rt, runner);
+    };
+    r.probe = std::move(probe);
+    setVerbRoute("api", std::move(r));
+}
+
+}  // namespace mg::gui
