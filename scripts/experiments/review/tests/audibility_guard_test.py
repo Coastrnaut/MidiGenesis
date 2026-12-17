@@ -50,6 +50,17 @@ with tempfile.TemporaryDirectory() as tmp:
         assert r["outcome"] == outcome
         if outcome == "refused":
             assert r["notes"][0]["cell_id"] == "c"*64 and r["notes"][0]["reason"] == reason
+    failed = SimpleNamespace(returncode=5, stdout=b"", stderr=b"bad setup")
+    with patch.object(ex.subprocess, "run", return_value=failed):
+        r = ex.audibility_guard(t/"parent.mid", t/"low.mid", dict(setup=setup, receipts="receipts"), t, False)
+    assert r["outcome"] == "refused" and r["reason"].startswith("audibility check failed")
+    assert r["notes"] == [dict(track="Bass", tick=0, key=40, velocity=50, parent_min=60, status="refused",
+                               reason="audibility check failed")]
+    # Two parent tracks with the same name: the lane minimum is the lower of the two.
+    quiet, loud = smf([45, 70, 80]), smf([60, 70, 80])  # the quieter track first, so "last one wins" would miss it
+    two = quiet[:10] + b"\x00\x02" + quiet[12:] + loud[14:]   # header with 2 tracks, then both track chunks
+    (t/"two.mid").write_bytes(two)
+    assert ex.low_notes((t/"two.mid").read_bytes(), (t/"low.mid").read_bytes()) == []
     for bad in (dict(setup=setup), dict(setup=dict(setup, sha256="0"*64), receipts="receipts")):
         try:
             ex.audibility_guard(t/"parent.mid", t/"low.mid", bad, t, False)

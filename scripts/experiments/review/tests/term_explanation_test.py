@@ -57,6 +57,16 @@ assert moved == {"melody.stepwise_ratio", "arrangement.role_separation"}
 assert e["sides"]["chart"]["weakest"] == "arrangement.role_separation"
 assert set(e["shared_sources"]["terms"]) >= moved and e["shared_sources"]["independent_votes"] is False
 
+# The weakest change is the term with the lowest points, not the first moved term by name: here the alphabetically
+# first moved term (arrangement.role_separation) gains and melody.stepwise_ratio loses.
+mixed = dict(base)
+mixed["arrangement.role_separation"] += 0.04
+mixed["melody.stepwise_ratio"] -= 0.02
+e = ev.term_explanations(parent, report(mixed, extra_known=["melody.leap_recovery"]))
+assert e["sides"]["chart"]["weakest"] == "melody.stepwise_ratio", e["sides"]["chart"]["weakest"]
+assert ev.term_explanations(parent, report(dict(base, **{"melody.stepwise_ratio": 0.6}),
+                                           extra_known=["melody.leap_recovery"]))["sides"]["chart"]["weakest"] is None
+
 # The four private gains: one velocity percentile unit is +0.06056935 CHART and +0.05249344 MIDI points.
 up = dict(base, **{"expression.velocity_range": 64/127})
 low = dict(base, **{"expression.velocity_range": 63/127})
