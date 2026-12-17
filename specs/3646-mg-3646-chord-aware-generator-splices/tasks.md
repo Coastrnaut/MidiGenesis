@@ -54,3 +54,7 @@ T001-T005 before every story. US1 before US2 (same CLI path), US3 and US5 test t
 ## Implementation strategy
 
 MVP: US1 + US5 (preview over a key and plan, unchanged output). Then US2 (the splice Music needs), US3, US4.
+
+## Phase 9: Convergence
+
+- [x] T016 [US4] Cover generate --fit-parent in tests/cli/preview_fit.cmake (declared v2 plan cycled over the song, parent key) per FR-004 (partial)
