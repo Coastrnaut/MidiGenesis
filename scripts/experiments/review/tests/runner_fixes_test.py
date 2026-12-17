@@ -1,0 +1,107 @@
+"""Experiment runner fixes from research's runner check (prototype 3): a bounded wait under CPU, memory or disk
+pressure with a split stop reason; the acceptance rules stamp and rule_hashes at the top of every result.json;
+the run's own CPU time; and the kept files of ineligible rows. Synthetic cases first, then runs on the funk-002 dev
+fixture (no private charts).
+
+    python -I -B runner_fixes_test.py [BIN_DIR]      (BIN_DIR or MG_BIN_DIR holds midigenesis and mg_evidence)
+"""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = HERE.parents[2]
+BIN = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ["MG_BIN_DIR"]).resolve()
+os.environ["MG_BIN_DIR"] = str(BIN)
+EXE = ".exe" if os.name == "nt" else ""
+FIXTURE = ROOT / "tests/fixtures/chart/funk-002.mgchart"
+
+
+class FakePressure:
+    """busy() answers from a list, then stays at its last answer."""
+    def __init__(self, answers):
+        self.answers, self.calls, self.unknown = list(answers), 0, False
+
+    def busy(self):
+        self.calls += 1
+        return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+
+
+with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
+    tmp = Path(tmp)
+    # The package folder: this checkout's scripts beside the binaries, as mg_offline_experiment installs them.
+    pkg = tmp / "package"
+    pkg.mkdir()
+    for f in HERE.glob("*.py"):
+        shutil.copy2(f, pkg / f.name)
+    for name in ("midigenesis", "mg_evidence", "midigenesis_studio_core"):
+        shutil.copy2(BIN / (name + EXE), pkg / (name + EXE))
+    sys.path.insert(0, str(pkg))
+    import experiment as ex  # noqa: E402
+    import accept  # noqa: E402
+    import queue_render  # noqa: E402
+
+    # 1. Bounded wait. QUIET stops at once; CPU, memory and disk wait with back-off and give up after max_wait.
+    slept = []
+    capacity = queue_render.capacity
+    for message, block in (("QUIET", "QUIET"), ("memory pressure", "memory"), ("low disk space", "disk")):
+        queue_render.capacity = lambda path, m=message: ex.require(False, m)
+        assert ex.capacity_block(tmp, FakePressure([False])) == block
+    queue_render.capacity = lambda path: ex.require(False, "QUIET")
+    assert ex.wait_for_capacity(tmp, FakePressure([True]), 600, sleep=slept.append) == ("QUIET", 0) and not slept
+    queue_render.capacity = lambda path: None
+    assert ex.wait_for_capacity(tmp, FakePressure([False]), 600, sleep=slept.append) == (None, 0) and not slept
+    why, waited = ex.wait_for_capacity(tmp, FakePressure([True, True, True, False]), 600, sleep=slept.append)
+    assert why is None and slept == [1, 2, 4], slept           # cleared after three polls, doubling back-off
+    slept.clear()
+    why, waited = ex.wait_for_capacity(tmp, FakePressure([True]), 0.3)   # real sleep: gives up after the bound
+    assert why == "CPU" and 0.3 <= waited < 5, (why, waited)
+    why, waited = ex.wait_for_capacity(tmp, FakePressure([True]), 0)     # 0 stops at once
+    assert why == "CPU" and waited < 1
+    why, _ = ex.wait_for_capacity(tmp, FakePressure([True]), 600, cancelled=lambda: True, sleep=slept.append)
+    assert why == "CPU" and not slept                          # a cancel never waits
+    queue_render.capacity = capacity
+    assert ex.STOPS == {"QUIET": "QUIET", "CPU": "CPU pressure", "memory": "memory pressure", "disk": "low disk space"}
+    print("bounded wait: QUIET at once, back-off 1/2/4, bound, cancel, split reasons OK", flush=True)
+
+    # 2. End to end on funk-002: one BASS velocity choice.
+    inputs = tmp / "inputs"
+    inputs.mkdir()
+    src = inputs / "parent.mgchart"
+    shutil.copyfile(FIXTURE, src)
+    mid = inputs / "parent.mid"
+    subprocess.run([str(BIN / ("midigenesis" + EXE)), "midi-export", str(src), "--dialect", "funk", "--out", str(mid)],
+                   capture_output=True, check=True)
+    plan = dict(schema="mg.experiment/1", budget=dict(seconds=600, workers=1), question="Does a softer note help?",
+                reference=dict(source=dict(path=src.name, sha256=ex.digest(src)), midi=dict(path=mid.name,
+                               sha256=ex.digest(mid)), kit="KIT", mix="MIX", weights="funk", dialect="funk",
+                               lead="CLAV", lead_section=2, lane="BASS", section=2, plan={}),
+                choices=[dict(id="soft", bundle=[dict(lane="BASS", section=2, index=1, velocity=40)])])
+
+    # Pressure that never clears and max_wait 0: the run stops with the CPU reason and loses nothing.
+    ex.q.Pressure = lambda: FakePressure([True])
+    (tmp / "ws-cpu").mkdir()
+    stopped = ex.run(plan, inputs, tmp / "ws-cpu", 1, 600, max_wait=0)
+    assert stopped["stop"] == "CPU pressure", stopped["stop"]
+    # Pressure that clears after two polls: the run waits, records the wait, and finishes.
+    ex.q.Pressure = lambda: FakePressure([True, True, False])
+    (tmp / "ws").mkdir()
+    result = ex.run(plan, inputs, tmp / "ws", 1, 600, max_wait=60)
+    assert result["stop"] == "authorized choices exhausted", result["stop"]
+    assert result["capacity_waits"] and result["capacity_waits"][0]["reason"] == "cleared", result["capacity_waits"]
+    print("run: CPU pressure stop at max_wait 0; wait then finish", result["capacity_waits"], flush=True)
+
+    # 3. The acceptance rules at the top level, whether or not acceptance ran on any row.
+    expected = accept.run_rules()
+    assert result["rules_stamp"] == expected["rules_stamp"] == "128-142+RG7+HD1+E1", result.get("rules_stamp")
+    assert result["rule_hashes"] == expected["rule_hashes"] and stopped["rule_hashes"] == expected["rule_hashes"]
+    assert result["rule_hashes"]["files"]["accept.py"] == ex.digest(pkg / "accept.py")
+    assert all("acceptance" not in r for r in result["decisions"])   # a velocity choice never runs acceptance
+    saved = json.loads((tmp / "ws" / "result.json").read_text(encoding="utf-8"))
+    assert saved["rules_stamp"] == result["rules_stamp"] and saved["rule_hashes"] == result["rule_hashes"]
+    print("rules stamp and rule_hashes at the top of result.json OK", flush=True)
+print("runner fixes: OK")

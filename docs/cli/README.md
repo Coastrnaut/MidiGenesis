@@ -308,6 +308,13 @@ midigenesis experiment --workspace private-run --cancel
 
 Repeat the first command to resume. Keep the same inputs, plan, deep flag, shortlist size and build. Worker and wall limits may change. Dispatch stops before the deadline to leave time for verification. A running subprocess can take longer to return. Check `stop`, `primary_complete` and `pending`. Exit 3 means interrupted or incomplete. An incomplete run keeps the reference.
 
+A `QUIET` file stops dispatch at once (`stop` is `QUIET`). Whole-machine CPU above 80% for two samples, low memory or
+low disk space make the runner wait instead: it polls with back-off (1, 2, 4 ... 30 s) for at most `--max-wait SECONDS`
+(default 600; `0` stops at once), records each wait in `capacity_waits` and does not count the wait against the time
+budget. If the pressure does not clear, `stop` names it: `CPU pressure`, `memory pressure` or `low disk space`.
+Every `result.json` carries `rules_stamp` and `rule_hashes` at its top level: the stamp and rule hashes accept.py
+records for a default acceptance of a new step (with the plan's keymap), whether or not any row ran acceptance.
+
 Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
 
 ```json

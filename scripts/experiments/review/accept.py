@@ -508,10 +508,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
                                               e["final"]["bits"], e["o"]["bits"]))
     # HD1 in the stamp only while every decision-154 sound rule blocks; any report-only switch drops it. +E1 when E1
     # is in blocking mode for this step.
-    out["rules_stamp"] = (RULES_STAMP if all(r["rule"].get(k) is False for r, ks in (
-        (hd, ("report_only", "pcset30_report_only", "bass_line_report_only")),
-        (lg, ("stretch_report_only", "ratio_report_only"))) for k in ks) else RULES_STAMP.replace("+HD1", "")) + (
-        "+E1" if e["blocking_mode"] else "")
+    out["rules_stamp"] = stamp(hd["rule"], lg["rule"], e["blocking_mode"])
     # Hook survival (decisions 161 and 163): report only; never a cause and never part of the stamp.
     out["hook_survival"] = "not measured (no hook map supplied)" if hookmap is None else dict(
         ev.hook_survival(hookmap["map"], files["final"]["midi"].read_bytes(), out["hashes"]["original"]["midi"]),
@@ -539,6 +536,20 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
                       "pending" if pending else "strict pass")
     out["states"] = dict(strict=out["verdict"], installed="unchanged (never written here)")
     return out
+
+
+def stamp(harmony_rule, legato_rule, e1_blocking):
+    """The rules stamp: HD1 only while every decision-154 sound rule blocks; +E1 when E1 is in blocking mode."""
+    full = all(harmony_rule.get(k) is False for k in ("report_only", "pcset30_report_only", "bass_line_report_only")) \
+        and all(legato_rule.get(k) is False for k in ("stretch_report_only", "ratio_report_only"))
+    return (RULES_STAMP if full else RULES_STAMP.replace("+HD1", "")) + ("+E1" if e1_blocking else "")
+
+
+def run_rules(keymap=None):
+    """The stamp and rule_hashes of a default acceptance (no report-only switch; a new step, so E1 blocks), as the
+    experiment runner calls it. Every result.json carries these at its top level."""
+    return dict(rules_stamp=stamp(ev.HARMONY_RULE, ev.LEGATO_RULE, not ev.E1_RULE["report_only"]),
+                rule_hashes=rule_hashes(rule_modes(keymap, e1_blocking=not ev.E1_RULE["report_only"])))
 
 
 GUARD_ORDER = ("RG7", "HD1", "pcset30", "bass_line", "legato", "held_ratio", "length", "silent")

@@ -320,6 +320,16 @@ def acceptance(row,root,ref,plan,base):
         return dict(verdict="error",causes=[str(error)[:300]],contract=path.name)
 
 
+def rules(plan,base):
+    """The acceptance rules every row of this run is held to: accept.py's stamp and rule_hashes, computed the same way
+    accept.py computes them (with the plan's keymap when there is one), whether or not acceptance runs on a row."""
+    import accept
+    keymap=None
+    if isinstance(plan.get("keymap"),dict):
+        keymap=load(binding(base,{k:plan["keymap"][k] for k in ("path","sha256")},1<<20))
+    return accept.run_rules(keymap)
+
+
 def write_once(path,data):
     if not path.exists():
         with safe(path).open("xb") as f:
@@ -574,6 +584,39 @@ def cpu_seconds():
     return sum(usage[:4]),"scheduler only" if os.name=="nt" else "process and OS-reported children"
 
 
+MAX_WAIT=600   # default bound (seconds) on waiting for CPU, memory or disk to clear; QUIET never waits
+STOPS={"QUIET":"QUIET","CPU":"CPU pressure","memory":"memory pressure","disk":"low disk space"}
+
+
+def capacity_block(root,pressure):
+    """Why dispatch must not start now: "QUIET", "memory", "disk", "CPU" or None (whole-machine CPU above 80%
+    for two samples)."""
+    import queue_render
+    try:
+        queue_render.capacity(root)
+    except ValueError as error:
+        return {"QUIET":"QUIET","memory pressure":"memory"}.get(str(error),"disk")
+    return "CPU" if pressure.busy() else None
+
+
+def wait_for_capacity(root,pressure,max_wait,cancelled=lambda:False,sleep=time.sleep):
+    """Poll CPU, memory and disk with back-off (1, 2, 4 ... 30 s) until they clear, for at most max_wait seconds.
+    QUIET and a cancel stop at once. Returns (block or None, seconds waited; 0 when it did not wait)."""
+    why=capacity_block(root,pressure)
+    if why in (None,"QUIET"):
+        return why,0
+    began=time.monotonic()
+    pause=1
+    while why not in (None,"QUIET") and not cancelled():
+        left=max_wait-(time.monotonic()-began)
+        if left<=0:
+            break
+        sleep(min(pause,left))
+        pause=min(2*pause,30)
+        why=capacity_block(root,pressure)
+    return why,round(time.monotonic()-began,3)
+
+
 def conditional_limit(plan,ref):
     """A timing ceiling cannot prune choices that might move or remove an onset."""
     if not plan.get("goal_only",False):
@@ -623,8 +666,9 @@ def action_result(root,action):
     return load(root/"result.json",64<<20)
 
 
-def run(plan,base,root,workers=None,seconds=None,remote=False):
+def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT):
     root=safe(root)
+    require(type(max_wait) in (int,float) and 0<=max_wait<=86400,"max_wait is 0..86400 seconds")
     workers,seconds,reserve,limit,top=budget_for(plan,workers,seconds)
     minimum=plan.get("minimum_gain",1e-9)
     require(type(minimum) in (float,int) and 1e-9<=minimum<1,
@@ -693,15 +737,27 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                     workers=workers,seconds=seconds,reserve=reserve,limit=limit,top=top,rounds=[],recommendation=None,
                     decision="retain",sound="unknown",primary_complete=False,verified=[],
                     promoted=False,owner_actions=0,baseline=None,original=original,
-                    checkpoint_seconds=30,cpu_scope=cpu_scope,first_gain_seconds=None)
+                    checkpoint_seconds=30,cpu_scope=cpu_scope,first_gain_seconds=None,**rules(plan,base))
         old=root/"cancel"
         stamp=old.stat().st_mtime_ns if old.exists() and (root/"result.json").exists() else None
         pressure=q.Pressure()
+        report["capacity_waits"]=[]
+        cancelled=lambda:old.exists() and old.stat().st_mtime_ns!=stamp
         def interruption(end):
-            if old.exists() and old.stat().st_mtime_ns!=stamp:
+            # CPU, memory and disk pressure wait (bounded by max_wait); the wait does not use up the time budget.
+            nonlocal deadline,stop_at
+            if cancelled():
                 return "cancelled"
-            if not q.dispatchable(root) or pressure.busy():
-                return "pressure or QUIET"
+            why,waited=wait_for_capacity(root,pressure,max_wait,cancelled)
+            if waited:
+                deadline+=waited
+                stop_at+=waited
+                end+=waited
+                report["capacity_waits"].append(dict(reason=STOPS[why] if why else "cleared",seconds=waited))
+            if cancelled():
+                return "cancelled"
+            if why:
+                return STOPS[why]
             if time.monotonic()>=end:
                 return "budget"
             return None
@@ -936,6 +992,9 @@ def main():
     parser.add_argument("--seconds",type=int)
     parser.add_argument("--deep",action="store_true")
     parser.add_argument("--top",type=int,choices=(1,2,3))
+    parser.add_argument("--max-wait",type=float,default=MAX_WAIT,metavar="SECONDS",
+                        help="wait at most this long (default 600) for CPU, memory or disk pressure to clear before "
+                             "stopping; 0 stops at once. QUIET always stops at once")
     parser.add_argument("--keymap",type=Path,help="mg.kit.keymap/1 JSON; adds silent_new per row (report-only)")
     parser.add_argument("--silent-report-only",action="store_true",
                         help="diagnostics only: report newly silent notes without refusing (decision 140 blocks)")
@@ -961,7 +1020,7 @@ def main():
             k=safe(args.keymap)
             plan["keymap"]=dict(plan.get("keymap",{}),report_only=args.silent_report_only,path=os.path.relpath(k,path.parent).replace("\\","/"),
                                 sha256=digest(k))
-        result=run(plan,path.parent,root,args.workers,args.seconds)
+        result=run(plan,path.parent,root,args.workers,args.seconds,max_wait=args.max_wait)
     print(json.dumps(result,allow_nan=False))
     if "coverage" in result:
         print(result["coverage"]["summary"],file=sys.stderr)
