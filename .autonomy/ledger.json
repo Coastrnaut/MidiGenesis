@@ -180269,9 +180269,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3674",
+      "name": "No-LLM conformance companion: generator and fixtures",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3644"
+      ],
+      "slug": "mg-3674-nollm-companion",
+      "spec_path": "specs/3674-mg-3674-nollm-companion",
+      "scope": "scripts/experiments/review, tests/catalog fixtures, CLI",
+      "acceptance": "AC-1: a seeded no-LLM generator makes edit plans and charts covering every factory/experiment edit class (repitch, add/remove, replace, empty TAKE once MG-3673 lands) on dev fixtures only; AC-2: fixtures are fingerprinted (sha256 manifest) and byte-reproducible from the seed; AC-3: no expected outcomes or adjudication in engineering code (research owns the frozen outcomes and the adjudicator, decision 209)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T21:57:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 209 (OD-7 + D-1 \"Approve both\"): engineering builds the generator and fixtures, research owns frozen expected outcomes and the adjudicator."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T21:20:14+00:00",
+  "updated_utc": "2026-12-17T21:57:34+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -180469,7 +180497,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2387,
+    "count": 2388,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
