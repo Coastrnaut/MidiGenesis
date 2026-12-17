@@ -1285,3 +1285,10 @@ Retries: 13 re-calls over 9 industrial songs. Joins: 25 two-turn deliveries, of 
   5. Plumbing only.
   6. The silent-check marker.
 - **Result:** CHART v1 rewards two of the four mechanical changes, the octave move and velocity pinning. For the paper, this supports decision 185's metric-audit claim.
+
+**R7 chart-write diagnosis (lead, f-programme/chartwrite-r7.md).**
+- The C0 overlap refusals were already fixed by cddb8ef8a (MG-3620), after scorer 57375d3d was built. On P7, all 5 C0 rows round-trip exactly, and 23 of the 29 refused rows run; the other 6 are real edit conflicts.
+- Empty sections stay refused under the current contract. MG-3673 will add a version-gated empty TAKE.
+- The protected-MIDI mismatch comes from an incomplete `TAKE order` on witness charts. A routine fix ships in P9.
+
+Research's handling: R7's preregistered results stand on the frozen scorer 57375d3d and are not replaced. A rerun on P7 or later, and C5 once MG-3673 exists, would be a separate, dated amendment to the prereg, written before any scoring and reported as a sensitivity analysis. It must never be merged into the primary verdicts.
