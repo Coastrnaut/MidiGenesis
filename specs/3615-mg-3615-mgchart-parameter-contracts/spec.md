@@ -10,6 +10,16 @@ fixture showing its effect. Programme row F08 (takeover plan, owner decision 115
 wrong-type and illegal pair cases agree across the exposed interfaces, and a refused request leaves no partial revision.
 Predecessors: MG-3612 (F05 source review), MG-3613 (F06 profile revalidation).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously with documented defaults (CLAUDE.md autonomy rule; reversible lead decisions).
+
+- Q: Where does the per-parameter contract row with its effect fixture live: only in an on-demand output, or in a committed file that the test keeps fresh? → A: A committed file, tests/catalog/parameter-contracts.tsv, one row per parameter, checked fresh by catalog.f08_params (the same pattern as the F09 matrix); the full per-case table stays an on-demand output.
+- Q: What counts as a parameter's effect on the fixture? → A: The output fingerprints at minimum, default and maximum on the catalogue fixture; "changes output" when the minimum or maximum fingerprint differs from the default one, otherwise "no observable effect on the fixture" (reported, not a failure); "refused" when a bound itself is refused.
+- Q: What is the wrong-type case for numeric strategy parameters? → A: NaN (the only non-number a numeric parameter can carry); policy keys use strings, fractions and non-arrays.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read one audited contract per parameter (Priority: P1)
@@ -113,8 +123,12 @@ the chart morph surface discards that working copy with the refusal, so no revis
   cases listed in User Story 2 scenario 5, plus the unknown key, empty policy and the two illegal pairs. A
   schema-refused value that the native apply accepts is a disagreement.
 - **FR-007**: The check writes, on request, a contract table with one row per case: strategy, parameter, unit, case,
-  value, the verdict of each interface, the agreement and the effect on the fixture (output fingerprint, and whether
-  it differs from the default output).
+  value, the verdict of each interface and the agreement.
+- **FR-007a**: The committed file tests/catalog/parameter-contracts.tsv has one row per parameter of every registered
+  strategy (disabled ones marked and not run): strategy, parameter, unit, minimum, maximum, default, integer flag and
+  the effect on the catalogue fixture (output fingerprints at minimum, default and maximum and the verdict "changes
+  output", "no observable effect on the fixture" or "refused"). catalog.f08_params fails when the file is stale; it is
+  regenerated only by the check's explicit write mode.
 - **FR-008**: The check prints the counts of cases, disagreements, documented divergences, policy cases, semantic
   refusals and working copies touched before a refusal, and passes only with 0 disagreements.
 - **FR-009**: Official generator output, fixture hashes and all existing catalogue tests stay unchanged; the check only
@@ -134,8 +148,8 @@ the chart morph surface discards that working copy with the refusal, so no revis
 - **SC-001**: catalog.f08_params passes with "params: contracts agree across interfaces": 0 strategy disagreements and
   0 policy disagreements.
 - **SC-002**: 177 of 177 parameters have an audited unit; catalog.f10_metadata reports 0 unspecified units.
-- **SC-003**: Every parameter appears in the contract table with its bounds, its default and an effect observation at
-  minimum and maximum.
+- **SC-003**: 177 of 177 parameters have a row in tests/catalog/parameter-contracts.tsv with bounds, default and an
+  effect observation at minimum and maximum, and the file is fresh.
 - **SC-004**: Fraction divergences are counted and labelled MG-621; none is counted as agreement.
 - **SC-005**: tests/catalog/fixtures.json and the existing catalogue tests are unchanged.
 
