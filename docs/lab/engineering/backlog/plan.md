@@ -10135,3 +10135,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3673 — Chart write: explicit empty TAKE (silence and hook-deletion edits)
 
 **Dependency:** MG-3644. **Spec slug:** mg-3673-chart-empty-take. **Scope:** src/mgl chart reader/writer, CLI, MCP. **Acceptance:** AC-1: an explicit empty TAKE in preserve mode empties a section's lane while keeping locked notes, reporting every removal (index, pitch, onset) and checking protected MIDI; AC-2: version-gated (charts without the new form behave as before; chart.write.notes still refuses an accidental empty section); AC-3: round trip and planted tests; MCP and CLI parity rows.
+
+#### MG-3674 — No-LLM conformance companion: generator and fixtures
+
+**Dependency:** MG-3644. **Spec slug:** mg-3674-nollm-companion. **Scope:** scripts/experiments/review, tests/catalog fixtures, CLI. **Acceptance:** AC-1: a seeded no-LLM generator makes edit plans and charts covering every factory/experiment edit class (repitch, add/remove, replace, empty TAKE once MG-3673 lands) on dev fixtures only; AC-2: fixtures are fingerprinted (sha256 manifest) and byte-reproducible from the seed; AC-3: no expected outcomes or adjudication in engineering code (research owns the frozen outcomes and the adjudicator, decision 209).
