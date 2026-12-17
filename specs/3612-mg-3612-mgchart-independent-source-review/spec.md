@@ -13,6 +13,22 @@ a disposition and flags from a reviewer independent of the author; source-only c
 feat/f04-f09-catalogue (review at audit SHA 99b4c9240; fixes 6dd9bbc20 and 512ba8ba5), gated in batch gate
 20261217T051341Z (source 4e3baefae).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously (no owner available; documented defaults).
+
+- Q: Which fields are the "capability flags" the ledger asks for? → A: The five per-row capability fields: state,
+  seed policy (declared and observed), complexity, thread assumptions and existing-part adapter. F07 later derives its
+  independent flags (generator, direct-edit profile, attack motion, filter, direct edit) from these and the census.
+- Q: Which rows count as "disputed" for the second reviewer? → A: Every row whose first disposition is defect or
+  claim-overstated (14 + 10 = 24).
+- Q: The review summary says no generator code was changed, but fixes landed later under the same ID; which state does
+  this feature describe? → A: Both, in order. The review (source-only, audit SHA 99b4c9240) records the dispositions
+  as found; the fixes (6dd9bbc20) and text corrections (512ba8ba5) came after, under the owner's 2026-12-16
+  instruction to implement all 30 items, and emptied the declared-exception list. Dispositions stay as recorded.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reviewed row for every census ID (Priority: P1)
