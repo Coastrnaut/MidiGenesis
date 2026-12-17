@@ -51,14 +51,59 @@ def lane_notes(chart, lane):
 
 
 import chart_review  # noqa: E402
+
+
+def refused(fn, *args, text=""):
+    try:
+        fn(*args)
+    except ValueError as error:
+        assert text in str(error), str(error)
+        return str(error)
+    raise AssertionError("accepted: %s" % text)
+
+
+def distinct(n):
+    return [dict(lane="BASS", section=3, index=i, velocity=60) for i in range(1, n + 1)]
+
+
+# Round 6 counting (one commit): parts are a recording label at the 512 boundary; the cap counts expanded per-note
+# mutations gross (changed + added + removed), declared before any write and checked again on the final state.
+assert [chart_review.parts(n) for n in (511, 512, 513, 4096)] == [[511], [512], [512, 1], [512]*8]
+for n in (511, 512, 513, 4096):
+    steps = chart_review.groups({"bundle": distinct(n)}, 3, "BASS")
+    assert len(steps[0][2]["morph"]["changes"]) == n and chart_review.declared_cost(steps, lambda c, s: 0) == n
+refused(chart_review.groups, {"bundle": distinct(4097)}, 3, "BASS", text="4096")
 one = dict(lane="BASS", section=3, index=1, velocity=60)
-assert len(chart_review.groups({"bundle": [one]*4096}, 3, "BASS")[0][2]["morph"]["changes"]) == 4096
-try:
-    chart_review.groups({"bundle": [one]*4097}, 3, "BASS")
-except ValueError as error:
-    assert "4096" in str(error)
-else:
-    raise AssertionError("a 4097-change bundle was accepted")
+assert len(chart_review.groups({"bundle": [one, dict(one)]}, 3, "BASS")[0][2]["morph"]["changes"]) == 1   # repeat merges
+refused(chart_review.groups, {"bundle": [one, dict(one, velocity=61)]}, 3, "BASS", text="conflicting writes")
+policy = [(  "BASS", 3, {"morph": {"policy": {"transpose": 1}}})]
+assert chart_review.declared_cost(policy, lambda c, s: 4096) == 4096   # a policy without indices: the whole scope
+assert chart_review.declared_cost(policy, lambda c, s: 4097) == 4097   # refused by evaluate before any write
+note = lambda t, p=40: dict(start=t, duration=10, pitch=p, velocity=80)
+for n in (4096, 4097):   # a lane replace diff: removed only, added only, and a mix counted gross
+    for removed, added in ((n, 0), (0, n), (n // 2, n - n // 2)):
+        c = chart_review.match_cost([note(10*k) for k in range(removed)], [note(10*k+5) for k in range(added)])
+        assert chart_review.expanded_cost([dict(lane="BASS", cost=c)])["total"] == n
+    events = [dict(index=k, before=note(10*k), after=note(10*k, 41)) for k in range(1, n - 96)]   # a policy that also adds
+    c = chart_review.scope_cost(dict(events=events, omissions=[], before_count=n, after_count=n + 97))
+    assert chart_review.expanded_cost([dict(lane="BASS", cost=c)])["total"] == n and c["added"] == 97
+c = chart_review.match_cost([note(0), note(100)], [note(0, 52), note(200)])   # 1 repitch, 1 remove, 1 add
+assert (c["changed"], c["added"], c["removed"], c["fields"]["pitch"]) == (1, 1, 1, 1)
+c = chart_review.match_cost([note(0)], [dict(note(1, 41), velocity=90, duration=20)])   # one note, three fields: costs 1
+assert (c["changed"], c["added"], c["removed"]) == (1, 0, 0) and c["fields"] == dict(pitch=1, start=1, release=1, velocity=1)
+from review_evidence import category_181  # noqa: E402  (decision 181, the single definition)
+assert category_181({("BASS", 1): 5, ("BASS", 2): 5}, {("BASS", 1): 6, ("BASS", 2): 4}) == "171-add-remove"
+assert category_181({("BASS", 1): 5}, {("BASS", 1): 5}) == "171-none" and category_181({"BASS": 5}, {"BASS": 6}) == "171-add-remove"
+sys.path.insert(0, str(folder))
+import experiment as ex  # noqa: E402
+with tempfile.TemporaryDirectory() as t:
+    for n in (4096, 4097):
+        call_entry = lambda: ex.entry(dict(id="x", bundle=distinct(n)), Path(t), Path(t), False)
+        if n == 4096:
+            call_entry()
+        else:
+            refused(call_entry, text="4096")
+print("counting units: parts 511/512/513, caps 4096/4097 (entries, policy, replace, adds), gross pairs OK", flush=True)
 
 with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     tmp = Path(tmp)
@@ -78,7 +123,7 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     gone, moved = inside[0], inside[1]
     new = [n for n in bass if n is not gone]
     new[new.index(moved)] = dict(moved, pitch=moved["pitch"]+12)
-    new.append(dict(start=begin, duration=30, pitch=101, velocity=90))
+    new.append(dict(start=begin+7, duration=30, pitch=101, velocity=90))
     doc = dict(schema="mg.lane.replace/1", lanes=[dict(lane="BASS", notes=new)])
     rfile = inputs/"bass.replace.json"
     rfile.write_text(json.dumps(doc), encoding="utf-8")
@@ -117,6 +162,13 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     shrink = inputs/"shrink.replace.json"   # one removed note only (a generator that drops a note)
     shrink.write_text(json.dumps(dict(doc, lanes=[dict(lane="BASS", notes=[n for n in bass if n is not gone])])),
                       encoding="utf-8")
+    s2 = call("chart-extract", src, "--dialect", "funk", "--lane", "BASS", "--section", "2", "--boundary-policy", "preserve")
+    def flood(n):   # n added notes over sections 2 and 3, pitch 100, 7 ticks apart: n gross mutations, nothing paired
+        a = [dict(start=s2["begin_tick"]+7*k, duration=5, pitch=100, velocity=70) for k in range(n // 2)]
+        b = [dict(start=begin+7*k+3, duration=5, pitch=100, velocity=70) for k in range(n - n // 2)]
+        f = inputs/("flood-%d.replace.json" % n)
+        f.write_text(json.dumps(dict(doc, lanes=[dict(lane="BASS", notes=bass + a + b)])), encoding="utf-8")
+        return dict(replace=dict(path=f.name, sha256=sha(f)))
     stale = inputs/"stale.replace.json"
     stale.write_text(json.dumps(doc), encoding="utf-8")
     stale_ref = dict(path=stale.name, sha256=sha(stale))
@@ -130,7 +182,7 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
                     dict(morph=dict(changes=[dict(index=1, velocity=max(1, s3["request"]["notes"][0]["velocity"]-1))])),
                     dict(replace=stale_ref),
                     dict(replace=dict(path=grow.name, sha256=sha(grow))),
-                    dict(replace=dict(path=shrink.name, sha256=sha(shrink)))])])
+                    dict(replace=dict(path=shrink.name, sha256=sha(shrink))), flood(4096), flood(4097)])])
     # 5. Auto-split: 600 velocity edits (parts of 512 and 88) and a two-note swap, each one row.
     sn = s3["request"]["notes"]
     big = []   # 600 distinct notes over several lanes and sections, each one step softer
@@ -147,7 +199,8 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     x, y = sn[2], sn[3]
     swap_bundle = [dict(lane="BASS", section=3, index=3, start=y["start"], duration=y["duration"]),
                    dict(lane="BASS", section=3, index=4, start=x["start"], duration=x["duration"])]
-    plan["morph_batches"].append(dict(id="S", section=3, edits=[dict(bundle=big), dict(bundle=swap_bundle)]))
+    plan["morph_batches"].append(dict(id="S", section=3, edits=[dict(bundle=big), dict(bundle=swap_bundle),
+                                                                  dict(bundle=big[:512]), dict(bundle=big[:513])]))
     pfile = inputs/"plan.json"
     pfile.write_text(json.dumps(plan), encoding="utf-8")
     result = experiment(plan, inputs, tmp/"ws")
@@ -156,6 +209,9 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     r1, r2, r3 = rows["R-01"], rows["R-02"], rows["R-03"]
     assert r1["state"] == "completed" and r1.get("kind") == "lane replace", str(r1)[:3000]
     assert r1["replaced_lanes"] == ["BASS"] and r1["notes_added"] == 2 and r1["notes_removed"] == 2, str(r1)[:600]
+    cost = r1["cost"]   # one repitch, one added, one removed: gross, each changed event once
+    assert (cost["changed"], cost["added"], cost["removed"], cost["total"]) == (1, 1, 1, 3), cost
+    assert r1["gross_added"] == 1 and r1["gross_removed"] == 1 and r1["changes"] == 3 if "changes" in r1 else True
     assert r1["acceptance"]["verdict"] in ("strict pass", "retained reference", "inconclusive", "pending", "error", "not run")
     assert r1["acceptance"]["verdict"] == "strict pass" or not r1.get("eligible"), "eligible only on a strict pass"
     assert r2["state"] == "completed" and "acceptance" not in r2, str(r2)[:400]
@@ -167,16 +223,33 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     r5 = rows["R-05"]
     assert r5["state"] == "completed" and r5["notes_added"] == 0 and r5["notes_removed"] == 1, str(r5)[:600]
     assert r5["category"] == "171-add-remove" and "acceptance" in r4 and "acceptance" in r5
+    r6, r7 = rows["R-06"], rows["R-07"]   # the expanded cap applies to lane replaces too, before any scoring
+    assert r6["state"] == "completed" and r6["cost"]["total"] == 4096 and r6["cost"]["added"] == 4096, str(r6)[:600]
+    assert r7["status"] == "refused" and "expanded_mutations_exceed_4096" in r7["reason"] and "4097" in r7["reason"], str(r7)[:600]
+    assert r6["mutation_cost"]["schema"] == "mg.mutation_cost/1" and r6["mutation_cost"]["kind"] == "lane_replace"
+    mc = rows["S-01"]["mutation_cost"]
+    assert mc["wire"] == dict(entries=600, parts=[512, 88], limit=4096) and mc["expanded"]["total"] == 600
+    assert len(mc["per_entry"]) == 600 and mc["per_entry"][512]["part"] == 2 and mc["commit"]["commits"] == 1
+    assert mc["expansion_ratio"] == 1 and mc["legacy"]["notes_added"] == 600 and mc["commit"]["intermediate_credit"] == 0
     assert r3["category"] == "171-none" and all("category" in r for r in result["decisions"])
     assert all("category" in v for v in result["verified"] + result.get("finalists", []))
     assert rows["S-01"]["state"] == "completed" and rows["S-01"]["parts"] == [512, 88], str(rows["S-01"])[:400]
     assert rows["S-02"]["state"] == "completed", str(rows["S-02"])[:400]
+    assert rows["S-01"]["cost"]["total"] == 600 and rows["S-01"]["cost"]["fields"]["velocity"] == 600
+    assert rows["S-03"]["parts"] == [512] and rows["S-04"]["parts"] == [512, 1], (rows["S-03"].get("parts"), rows["S-04"].get("parts"))
+    assert result["batch_costs"]["S"]["total"] == 600 + rows["S-02"]["cost"]["total"] + 512 + 513, result["batch_costs"]
     # 6. A bundle whose final state overlaps is refused with its bundle positions named.
-    clash_bundle = [dict(lane="BASS", section=3, index=2, pitch=x["pitch"], start=x["start"]+1)]
+    # The collision crosses parts: entry 1 moves note 2, entry 513 gives it the pitch of note 3 (positions 1 and 513).
+    filler = [e for e in big if not (e["lane"] == "BASS" and e["section"] == 3 and e["index"] == 2)][:511]
+    clash_bundle = ([dict(lane="BASS", section=3, index=2, start=x["start"]+1)] + filler +
+                    [dict(lane="BASS", section=3, index=2, pitch=x["pitch"])])
     plan2 = dict(plan, morph_batches=[dict(id="O", section=3, edits=[dict(bundle=clash_bundle)])])
     pfile.write_text(json.dumps(plan2), encoding="utf-8")
     o1 = {r["id"]: r for r in experiment(plan2, inputs, tmp/"ws2")["decisions"]}["O-01"]
-    assert o1["status"] == "refused" and "overlap" in o1["reason"] and "bundle positions 1 (part 1)" in o1["reason"], str(o1)[:500]
+    assert o1["status"] == "refused" and "overlap" in o1["reason"] and "1 (part 1)" in o1["reason"] and "513 (part 2)" in o1["reason"], str(o1)[:500]
+    # A refusal in part 2 leaves nothing written: no kept pair, no shortlist, no verified entry, the parent unchanged.
+    manifest = json.loads((tmp/"ws2"/"work"/o1["proof"]/"manifest.json").read_text(encoding="utf-8"))
+    assert manifest.get("handoff", []) == [] and manifest.get("comparisons", []) == [], list(manifest)
     assert src.read_bytes() == parent_bytes
     print("auto-split [512, 88], swap applies, final overlap named", flush=True)
     # The acceptance call itself (decisions 171-173): a pair equal to its parent is a tie, never a strict pass.

@@ -1401,6 +1401,18 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
 
+CATEGORY_ADD_REMOVE, CATEGORY_NONE = "171-add-remove", "171-none"
+
+
+def category_181(before_counts, after_counts):
+    """Owner decision 181, the single definition (MG-3644): a choice is "171-add-remove" when the note count of any
+    scope differs between the parent and the final state, otherwise "171-none". The counts map a scope key to its
+    note count; the review runner keys by (lane, section) of every written scope, and a caller that only has whole
+    lanes may key by lane. Such a choice counts when every rule passes; the label is never dropped."""
+    keys = set(before_counts) | set(after_counts)
+    return CATEGORY_ADD_REMOVE if any(before_counts.get(k, 0) != after_counts.get(k, 0) for k in keys) else CATEGORY_NONE
+
+
 def edit_size(before_raw, after_raw, tolerance=2):
     """Owner decision 144 (reporting only): the size of one edit by event-id pairing. Paired notes count once per
     changed field (pitch, onset, length, velocity) and once as a changed note; unpaired notes count as the larger of

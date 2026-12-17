@@ -284,8 +284,9 @@ def keymap_report(spec,parent,child,original,base,title,audibility=None,remote=F
 
 
 def category(row):
-    """Owner decision 181: "171-add-remove" when the choice changes a lane's note count, otherwise "171-none"."""
-    return "171-add-remove" if row.get("note_count_changed") else "171-none"
+    """Owner decision 181: the review row's category, from review_evidence.category_181 (the single definition)."""
+    import review_evidence
+    return row.get("category") or review_evidence.CATEGORY_NONE
 
 
 def acceptance(row,root,ref,plan,base):
@@ -386,7 +387,8 @@ def readback(report,root):
                       metrics=fingerprint([s["bounds"],r["known_metrics"]]),
                       term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
-        for key in ("parts","replaced_lanes","notes_added","notes_removed","note_count_changed"):
+        for key in ("parts","cost","mutation_cost","gross_added","gross_removed","replaced_lanes","notes_added",
+                    "notes_removed","note_count_changed","category"):
             if key in r:
                 detail[key]=r[key]
     return detail,manifest["baseline"],report.get("fixed_timing")
@@ -864,6 +866,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
             ("id","category","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
         report["batches"]={b["id"]:account([r for r in rows.values() if r["batch"]==b["id"]])
                            for b in plan.get("morph_batches",[])}
+        # Round 6: the expanded per-note mutations per entry (row "cost") and per batch (summed over scored rows).
+        report["batch_costs"]={b["id"]:{k:sum(r.get("cost",{}).get(k,0) for r in rows.values() if r["batch"]==b["id"])
+                                         for k in ("changed","added","removed","total")} for b in plan.get("morph_batches",[])}
         guarded=[]
         for name in selected:
             row=rows[rows[name].get("alias",name)]

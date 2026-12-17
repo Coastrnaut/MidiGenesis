@@ -46,6 +46,7 @@
 
 - [x] T021 [US3] Label every row, verified entry and finalist with `category` (decision 181, FR-016) in scripts/experiments/review/experiment.py and test it in scripts/experiments/review/tests/atomic_bundles_test.py
 - [x] T019 Report the changed 512-edit behaviour to the lead for Music, who owns docs/lab/engineering/revise.md (no edit to that file here); note it in specs/3644-mg-3644-experiment-atomic-bundles/quickstart.md
+- [x] T022 [US1] Round 6 counting fix (FR-017): gross expanded cap for every kind before writes and scoring, conflicting-write refusal, mg.mutation_cost/1 record, 511/512/513, 4096/4097 and mid-bundle refusal tests in scripts/experiments/review/chart_review.py, experiment.py, review_evidence.py and tests/atomic_bundles_test.py
 - [ ] T020 Build Release, run the targeted tests (feature, cli chart, experiment, lifecycle suites and `ctest --preset agent-ninja-product`, including the existing resume and replay cases of core.experiment_contract for FR-014) and record the results in specs/3644-mg-3644-experiment-atomic-bundles/quickstart.md
 
 ## Dependencies
