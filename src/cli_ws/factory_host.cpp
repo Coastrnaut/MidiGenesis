@@ -8,6 +8,8 @@
 
 #include <QString>
 
+#include <algorithm>
+
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/qt/claude_cli.h"
@@ -41,6 +43,8 @@ public:
         cfg.run.programPrefixArgs = f_.program.prefixArgs;
         cfg.run.cliVersion = f_.program.cliVersion;
         cfg.run.timeoutMs = f_.timeoutMs;
+        cfg.run.idleTimeoutMs = f_.timeoutMs;  // MG-3668: the arm's wall limit is the only limit of a factory call
+        cfg.run.endProcessTree = true;        // MG-3668: the call and everything it started end at the limit
         cfg.run.extraEnv = f_.program.extraEnv;
         cfg.run.transcriptDir = QString::fromStdString(pathToUtf8(attemptDir));
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
@@ -115,14 +119,23 @@ mg::cli::HostRoutes factoryHostRoutes() {
         f.model = arm.model;
         f.effort = arm.effort;
         f.maxTokens = arm.maxTokens;
+        f.timeoutMs = arm.wallLimitS * 1000;
         auto fake = opt.find("--fake-claude");
         if (fake != opt.end()) {
             f.program.program = QString::fromStdString(fake->second);
             f.program.prefixArgs = {QStringLiteral("fake_claude_cli")};
             f.program.fake = true;
             f.program.cliVersion = arm.cliVersion;  // the fake has no version of its own
-            for (const char* name : {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD"})
+            for (const char* name : {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID"})
                 if (const auto v = platform::getEnv(name)) f.program.extraEnv[name] = *v;
+            // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
+            if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
+                try {
+                    f.timeoutMs = std::clamp(std::stoi(t->second), 100, 600000);
+                } catch (...) {
+                    return R::fail("cli.usage", "--fake-wall-limit-ms is a number of milliseconds");
+                }
+            }
         } else {
             auto given = opt.find("--claude");
             auto prog = CliStudioRoute::findProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));

@@ -39,7 +39,7 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     auto fail = [](const std::string& m) { return bad<Arm>("factory.arm", m); };
     if (!j.isObject() || j["schema"].asString() != kArmSchema) return fail(std::string("expected schema ") + kArmSchema);
     std::string unknown;
-    if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock"}, unknown))
+    if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock", "wall_limit_s"}, unknown))
         return fail("unknown field " + unknown);
     Arm a;
     a.route = j["route"].asString();
@@ -62,9 +62,15 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
             return fail("pause_limit is 1..95");
         a.pauseLimit = j["pause_limit"].asDouble();
     }
+    if (j.contains("wall_limit_s")) {  // MG-3668
+        if (!j["wall_limit_s"].isInt() || j["wall_limit_s"].asInt() < 60 || j["wall_limit_s"].asInt() > 14400)
+            return fail("wall_limit_s is 60..14400 seconds");
+        a.wallLimitS = static_cast<int>(j["wall_limit_s"].asInt());
+    }
     a.cliVersion = j["cli_version"].asString();
     if (a.route == "cli" && a.cliVersion.empty()) return fail("a cli arm names its cli_version");
     Json pinned = j;
+    pinned["wall_limit_s"] = Json(a.wallLimitS);  // always in the label (MG-3668)
     if (a.route == "mock") {
         a.mockPath = j["mock"].asString();
         if (a.mockPath.empty()) return fail("a mock arm names its mock script");

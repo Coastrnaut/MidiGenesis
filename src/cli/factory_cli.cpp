@@ -65,7 +65,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--pilot", "--author"};
+                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--author"};
     static const std::set<std::string> flags = {"--dry-run", "--json"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -116,7 +116,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         } else {
             for (const auto& c : st.value()["cells"].asArray())
                 out << c["number"].asInt() << " " << c["state"].asString() << " attempt " << c["attempt"].asInt()
-                    << (c["code"].asString().empty() ? "" : " " + c["code"].asString()) << "  " << c["title"].asString() << "\n";
+                    << (c["code"].asString().empty() ? "" : " " + c["code"].asString()) << "  " << c["title"].asString()
+                    << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString()) << "\n";
             out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
         }
         return 0;

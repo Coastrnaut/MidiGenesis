@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -41,6 +42,7 @@ struct Arm {
     int maxTokens = 8192;         // 1..128000
     double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
     std::string cliVersion;       // cli: `claude --version` text, recorded per cell
+    int wallLimitS = 3600;        // MG-3668: per-call wall limit, 60..14400 s; the call and all it started are ended
     std::string mockPath;         // mock: the mg.factory.mock/1 file (relative to the arm file)
     std::string mockSha256;       // filled by readArm
     Json json;                    // the canonical arm as pinned (mock path replaced by its sha256)
@@ -123,6 +125,9 @@ struct RunOptions {
     int pilot = 0;                        // plan: the first N cells are the pilot
     std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
     std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
+    // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
+    // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
+    std::function<std::optional<UsageReading>()> usage;
 };
 
 struct RunResult {
@@ -154,6 +159,15 @@ Status writeConsent(const std::filesystem::path& runDir, const std::string& plan
 // PAUSE / STOP files.
 Status setFlag(const std::filesystem::path& runDir, const std::string& name, bool on);
 
+// MG-3668: the class of an attempt's outcome and its next action (contracts/classes.md of spec 3668).
+struct Outcome {
+    std::string cls;         // ok | refused_by_model | spend | rate_limit | malformed | timeout | other
+    std::string state;       // replied | held | refused | failed | uncertain
+    std::string runEffect;   // "" | stop | pause
+    std::string nextAction;  // one line for the person
+};
+Outcome classify(const StructuredResponse& r, int cell);
+
 // Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed.
 struct CellState {
     int number = 0;
@@ -161,6 +175,8 @@ struct CellState {
     int attempt = 0;
     std::string state;
     std::string code;
+    std::string cls;         // MG-3668
+    std::string nextAction;
 };
 Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir);
 Result<Json> runStatus(const std::filesystem::path& runDir);

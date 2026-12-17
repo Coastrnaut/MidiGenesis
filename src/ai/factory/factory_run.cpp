@@ -63,7 +63,7 @@ StructuredRequest requestFor(const Arm& arm, const std::string& text) {
 }
 
 // Refusals that stop the run (FR-010): spend, credit, login or usage limits.
-bool stopsRun(const ProviderFailure& f) {
+bool spendLike(const ProviderFailure& f) {
     if (f.kind == FailureKind::SpendLimit || f.kind == FailureKind::Authentication) return true;
     std::string t = f.message + " " + f.code;
     std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
@@ -84,15 +84,19 @@ struct UsageCheck {
     std::string code, message;
 };
 
-UsageCheck checkUsage(const fs::path& run, const Arm& arm, std::int64_t now, std::optional<std::int64_t> lastSend) {
+std::optional<UsageReading> typedInReading(const fs::path& run) {
     auto j = loadJson(run / "usage.json");
+    if (!j) return std::nullopt;
     UsageReading r;
-    if (j) {
-        r.fiveHourPercent = (*j)["five_hour_percent"].asDouble(-1);
-        r.weeklyPercent = (*j)["weekly_percent"].asDouble(-1);
-        r.readAt = (*j)["read_at"].asInt(0);
-        r.source = (*j)["source"].asString();
-    }
+    r.fiveHourPercent = (*j)["five_hour_percent"].asDouble(-1);
+    r.weeklyPercent = (*j)["weekly_percent"].asDouble(-1);
+    r.readAt = (*j)["read_at"].asInt(0);
+    r.source = (*j)["source"].asString();
+    return r;
+}
+
+UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std::int64_t now, std::optional<std::int64_t> lastSend) {
+    UsageReading r = j.value_or(UsageReading{});
     if (!j || !validateUsageReading(r).ok())
         return {"paused", "factory.usage_unknown",
                 "no valid usage reading: enter one with `factory usage --run DIR --five-hour P --weekly P`; nothing was sent"};
@@ -119,6 +123,21 @@ std::optional<std::int64_t> lastSendStart(const fs::path& run) {
 }
 
 }  // namespace
+
+Outcome classify(const StructuredResponse& r, int cell) {
+    const std::string rerun = "factory rerun --cell " + std::to_string(cell);
+    if (r.ok && r.stopReason == StopReason::Refusal)
+        return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
+    if (r.ok && !r.text.empty()) return {"ok", "replied", "", ""};
+    if (r.ok) return {"malformed", "failed", "", rerun};
+    const ProviderFailure& f = r.failure;
+    if (f.kind == FailureKind::Refusal) return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
+    if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, then run again"};
+    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "run again later"};
+    if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
+    if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
+    return {"other", "failed", "", "read the record, then " + rerun};
+}
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot) {
@@ -211,6 +230,12 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir) {
             auto r = loadJson(attemptDir(runDir, s.number, s.attempt) / "record.json");
             s.state = r ? (*r)["state"].asString() : "sending";
             s.code = r ? (*r)["code"].asString() : "";
+            s.cls = r ? (*r)["class"].asString() : "";
+            s.nextAction = r ? (*r)["next_action"].asString() : "";
+            if (s.state == "sending") {
+                s.cls = "uncertain";
+                s.nextAction = "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number);
+            }
             if (s.state == "sending") s.state = "uncertain";
         }
         out.push_back(s);
@@ -227,7 +252,8 @@ Result<Json> runStatus(const fs::path& runDir) {
     for (const auto& s : states.value()) {
         ++counts[s.state];
         cells.push_back(Json(JsonObject{{"number", Json(s.number)}, {"title", Json(s.title)}, {"attempt", Json(s.attempt)},
-                                        {"state", Json(s.state)}, {"code", Json(s.code)}}));
+                                        {"state", Json(s.state)}, {"code", Json(s.code)}, {"class", Json(s.cls)},
+                                        {"next_action", Json(s.nextAction)}}));
     }
     JsonObject c;
     for (const auto& [k, v] : counts) c[k] = Json(v);
@@ -298,7 +324,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (fs::exists(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return false; }
         if (opt.capCells && res.sends >= *opt.capCells) { halt = "paused"; haltCode = "factory.cap"; haltMessage = "the cell cap is reached"; return false; }
         if (rt.usesSubscriptionGuard()) {  // FR-009: re-read before every send
-            auto u = checkUsage(run, arm, now(), lastSend);
+            auto u = checkUsage(opt.usage ? opt.usage() : typedInReading(run), arm, now(), lastSend);
             if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return false; }
         }
         return true;
@@ -336,14 +362,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const StructuredResponse& resp = out.response;
             std::string state = "replied", code;
             if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
-            if (!resp.ok) {
-                state = resp.failure.kind == FailureKind::RateLimited || stopsRun(resp.failure) ? "refused" : "failed";
-                code = resp.failure.code.empty() ? failureKindName(resp.failure.kind) : resp.failure.code;
+            const Outcome oc = classify(resp, cell->number);
+            std::string state = oc.state, code;
+            if (oc.cls != "ok") {
+                code = resp.failure.code.empty() ? (oc.cls == "malformed" ? std::string("factory.empty_reply") : oc.cls) : resp.failure.code;
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
                                                  {"message", Json(resp.failure.message)}});
-            } else if (resp.text.empty()) {
-                state = "failed";
-                code = "factory.empty_reply";
             } else {
                 (void)saveText(dir / "reply.txt", resp.text);
                 const std::string replySha = sha256Hex(resp.text);
@@ -365,6 +389,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     }
                 }
             }
+            rec["class"] = Json(oc.cls);
+            rec["next_action"] = Json(state == "held" && oc.cls == "ok"
+                                          ? "read joined turns by hand or factory rerun --cell " + std::to_string(cell->number)
+                                          : oc.nextAction);
             const std::int64_t ended = now();
             rec["state"] = Json(state);
             rec["code"] = Json(code);
@@ -382,8 +410,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (opt.print)
                 opt.print(Json(JsonObject{{"cell", Json(cell->number)}, {"attempt", Json(attempt)}, {"state", Json(state)},
                                           {"code", Json(code)}}).dump());
-            if (state == "refused" && halt.empty()) {
-                if (resp.failure.kind == FailureKind::RateLimited) {
+            if (!oc.runEffect.empty() && halt.empty()) {
+                if (oc.runEffect == "pause") {
                     halt = "paused"; haltCode = "factory.rate_limited";
                     haltMessage = "cell " + std::to_string(cell->number) + " was rate limited; the run pauses (no switch)";
                 } else {
