@@ -832,3 +832,13 @@ a median of 0 (3/7 positive) while role carried 22-30% of cumulative gain (secti
 Owner decisions from round 1, relayed by the PM: 146 "Yes, one frozen rule version" (every result cited in the paper is
 re-scored and labelled under one named rule version, with exploratory or descriptive labels); 143 standard method plus
 the default recipe; 144 edit size recorded beside every gain; 145 the three dead-end methods retired.
+
+**Kit map version r4 (engineering, agreed by research with conditions).** Music tightened the map after roll-off tails
+passed the -50 dB cutoff (lane 12 keys 93/94 silent in 155-s019): a key now sounds only if above -50 dB, no more than
+18 dB under its lane median and at or above -45 dB (ranges-4, file sha ebbd95d9..., canonical 2694f7b2...; frozen as r4
+in f19/map-versions.md with r1-r3 history; every crossings row cites its map version). Pinned blocking totals: P09 41,
+P08 1, 154 269, every O 0, 060/019/076 0, 063-s012 18 (8 more Strings notes at trigger 97). Because the criterion was set
+after seeing a failure, research asked for an independent second count and for the effect on every credited title;
+engineering's recheck (f19/silent-ranges4.md) moved 133-s015, 200-s001 and 089-s009 to pending and reports 32 other
+strict rows clean against O and parent. The strict count has grown well beyond the 3 of section 36; research will cite
+the count from f19 with its snapshot hash rather than restate it here.
