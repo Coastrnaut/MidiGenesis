@@ -907,3 +907,16 @@ role search's assumption for 180 of 200 titles (it moves some lane more than 7 s
 194 (ORGAN +43, GTL -24), neither of which has any measurement. Holding FX off-key duration at O lowers 52 ceilings by a
 median 0.052 points and moves 017, 019, 075 and 118 to 90 or below. Lead onset count N did not change on any valid step
 of the 67 titles with step MIDIs (observed, not proved invariant).
+
+## 43. Steering round 3 assessed (audibility, v2 role options)
+
+Research's assessment (C:/GIT/MidiGenesis-tmp/steer-dialogue/research-assessment-round3.md). Codex's ghost-evidence
+pre-registration keeps receiver response, a mix-difference screen and human discrimination apart; research supports it
+and adds that a 16-trial two-choice test needing 13 correct (p = 0.0106) passes a listener with a true 75% correct rate
+only 41% of the time (80%: 60%, 90%: 93%), so a fail means "not shown", never "inaudible"; Holm across declared primary
+cells; the key held by someone other than the owner, with catch trials; the screen first; the plan frozen as a hashed
+file before any render. On the v2 role options, research recommends computing both beside v1 as diagnostics, adopting
+neither before the blind-pair result: the capped median distance is the simpler corrected v1 for the paper (RG7 must
+stay); octave-invariant harmonic overlap is a new construct needing its own fixture validation and must never reward
+thinning or silencing. Codex's later snapshot lists three strict (057-s005, 169-s002, 076-s008); 124-s002, 129-s009 and
+189-s008 are REVOKED-HARMONY.
