@@ -9,6 +9,7 @@
 // Every writer output is printed as export_not_host: it is never a host result. This check never starts REAPER.
 // Exit 0 valid; 1 findings; 2 usage; 77 NOT RUN (MG-1142) when the root is missing or holds no receipt.
 #include <iostream>
+#include <map>
 #include <set>
 
 #include "midigenesis/core/project.h"
@@ -18,6 +19,13 @@ namespace mg::repo_check {
 namespace {
 
 constexpr int kNotRun = 77;
+
+}  // namespace
+// daw_reports.cpp (MG-1156): the report must hold the fixture's tracks, notes and tempo map (from the file, never the report).
+std::vector<std::string> reaperLoadGuard(const std::string& midBytes, const fs::path& reportPath);
+std::string reaperPlantedSmf();
+std::string reaperPlantedReport();
+namespace {
 
 bool isHex64(const std::string& s) {
     return s.size() == 64 && s.find_first_not_of("0123456789abcdef") == std::string::npos;
@@ -66,16 +74,17 @@ int sandboxMain(const Context& ctx) {
     need(!j["time_est"].asString().empty(), "time_est");
     const std::string status = j["status"].asString();
     need(status == "ok" || status == "timeout" || status == "error", "status");
-    std::set<std::string> inputShas;
+    std::map<std::string, std::string> inputShas;  // sha256 -> input name
     if (need(j["inputs"].isArray() && j["inputs"].size() > 0, "inputs"))
         for (const auto& in : j["inputs"].asArray()) {
             const std::string name = in["name"].asString(), sha = in["sha256"].asString();
             if (!need(!name.empty() && isHex64(sha), "inputs[].name/sha256")) continue;
-            inputShas.insert(sha);
+            inputShas[sha] = name;
             const auto text = readText(*run / pathFromUtf8(name));
             if (!text || sha256Hex(*text) != sha) findings.push_back("hash mismatch " + name);
         }
     int hosts = 0, writers = 0;
+    std::set<std::string> reported;
     if (need(j["outputs"].isArray(), "outputs"))
         for (const auto& out : j["outputs"].asArray()) {
             const std::string name = out["name"].asString(), sha = out["sha256"].asString(), role = out["role"].asString();
@@ -96,7 +105,15 @@ int sandboxMain(const Context& ctx) {
                 continue;
             }
             ++hosts;
+            // The content guard: an empty or partial import never counts (lead, 2026-12-16).
+            const std::string inName = inputShas[rep.value()["input_sha256"].asString()];
+            reported.insert(inName);
+            if (const auto mid = readText(*run / pathFromUtf8(inName)))
+                for (const auto& g : reaperLoadGuard(*mid, *run / pathFromUtf8(name))) findings.push_back("report " + name + ": " + g);
         }
+    if (status == "ok")
+        for (const auto& [sha, inName] : inputShas)
+            if (!reported.count(inName)) findings.push_back("no host report for " + inName);
     if (status == "ok" && hosts == 0) findings.push_back("receipt incomplete host outputs");
     // A run that timed out (for example REAPER waiting on a dialog) or failed is a valid record but never a pass.
     if (status != "ok") findings.push_back("run not ok (status " + status + ")");
@@ -112,7 +129,7 @@ int sandboxMain(const Context& ctx) {
 }
 
 void sandboxSelfTest(Cases& c, const Context& base) {
-    const std::string mid = "MThd-fixture", other = "other";
+    const std::string mid = reaperPlantedSmf(), other = "other";
     const std::string sha = sha256Hex(mid), hex(64, 'a');
     auto plant = [&](const TempTree& t, const std::string& run, const std::string& report, const std::string& role,
                      const std::string& extraHost = "", bool dropSchema = false, const std::string& status = "ok",
@@ -127,7 +144,10 @@ void sandboxSelfTest(Cases& c, const Context& base) {
                                  R"(", "role": "writer"}], "lua_started": )" + started + R"(, "time_est": "2026-12-16 21:00:00 EST", "status": ")" + status + R"("})";
         t.write(run + "/receipt.json", body);
     };
-    const std::string hostReport = R"({"reaper_version": "7.22/win64", "input_sha256": ")" + sha + R"("})";
+    const std::string body = reaperPlantedReport();  // agrees with reaperPlantedSmf(): 2 MIDI tracks, 3 notes, 100 BPM
+    const std::string hostReport = R"({"reaper_version": "7.22/win64", "input_sha256": ")" + sha + R"(", )" + body.substr(1);
+    const std::string emptyReport = R"({"reaper_version": "7.22/win64", "input_sha256": ")" + sha +
+                                    R"(", "track_count": 0, "tracks": [], "tempo_timesig_markers": []})";
     auto run = [&](const fs::path& p) {
         Context ctx = base;
         ctx.args = {utf8(p)};
@@ -141,6 +161,14 @@ void sandboxSelfTest(Cases& c, const Context& base) {
         c.expect("complete", o.exit == 0 && o.contains("daw_sandbox_receipt: OK") && o.contains("run 20261216-210000-bbbbbbbb") &&
                                  o.contains("export_not_host out/reaper-run.log"),
                  "newest complete receipt passes; writer outputs labelled export_not_host");
+    }
+    {  // MG-1156 (run 4 false pass): status ok, host role, but nothing imported: must FAIL.
+        TempTree t("daw_sandbox_empty");
+        plant(t, "run", emptyReport, "host");
+        const auto o = run(t.root() / "run");
+        c.expect("empty-import", o.exit == kExitDefects && o.contains("the report holds no MIDI track (empty import)") &&
+                                     o.contains("notes: report 0, fixture 3") && !o.contains("daw_sandbox_receipt: OK"),
+                 "a host report with track_count 0 fails");
     }
     {
         TempTree t("daw_sandbox_missing");
