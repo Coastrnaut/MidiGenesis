@@ -73,7 +73,7 @@ Result<std::vector<ProvenCell>> readProven(const Json& value);
 Json silentNew(const Keymap& keymap, const std::vector<midi::NoteEvent>& finalEvents,
                const std::vector<midi::NoteEvent>& parentEvents, const std::vector<midi::NoteEvent>* originalEvents,
                const std::vector<std::vector<midi::NoteEvent>>& chain, bool reportOnly,
-               const std::vector<ProvenCell>& proven, midi::Tick tolerance = 2);
+               const std::vector<ProvenCell>& proven, Tick tolerance = 2);
 
 // Decision 141 against O: {rule, below, exempt_one_tick, lanes, cells, blocking, codes, refused}.
 Json lengthCheck(const std::vector<midi::NoteEvent>& finalEvents, const std::vector<midi::NoteEvent>& originalEvents,

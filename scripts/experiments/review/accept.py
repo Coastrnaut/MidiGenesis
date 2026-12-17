@@ -242,11 +242,72 @@ def source_bytes(final, parent, spans):
     return out
 
 
+def studio_path(studio, bin_dir):
+    """midigenesis_studio_core: --studio, then MG_STUDIO, then --bin-dir (with .exe when that file exists)."""
+    found = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
+    return found if Path(found).exists() or Path(found).suffix != ".exe" else Path(found).with_suffix("")
+
+
+def proven_of(completed):
+    """The key cells an MG-3608 `studio audibility check --keys` run proved (as review_evidence.audibility_cells reads them)."""
+    try:
+        doc = json.loads(completed.stdout)
+    except (TypeError, ValueError):
+        return set()
+    return {ev.cell_key(r) for r in doc.get("result", doc).get("keys", []) if r.get("status") == "proven"}
+
+
+def sound_product(final_raw, parent_raw, o_raw, chain_raws, keymap, proven, report_only, studio):
+    """MG-3678: `studio sound check` (the product's decisions 140 and 141) on the same inputs and proven cells. Returns
+    the mg.sound.check/1 result, or None when the program is missing or fails."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        files = []
+        for i, raw in enumerate([final_raw, parent_raw, o_raw, o_raw] + list(chain_raws)):
+            files.append(tmp / ("%d.mid" % i))
+            files[-1].write_bytes(raw)
+        # chain: O first, then the steps up to (not including) the parent, as silent_new's chain
+        args = [str(studio), "studio", "sound", "check", str(files[0])] + [str(f) for f in files[3:]]
+        args += ["--parent", str(files[1]), "--original", str(files[2])]
+        if keymap is not None:
+            (tmp / "keymap.json").write_text(json.dumps(keymap), encoding="utf-8")
+            args += ["--keymap", str(tmp / "keymap.json")]
+        (tmp / "proven.json").write_text(json.dumps([dict(zip(("track", "key", "velocity", "cc7", "cc11", "gate_ticks"), c))
+                                                     for c in sorted(proven, key=str)]), encoding="utf-8")
+        args += ["--proven", str(tmp / "proven.json")] + (["--report-only"] if report_only else [])
+        try:
+            p = subprocess.run(args + ["--json"], capture_output=True, timeout=300, stdin=subprocess.DEVNULL)
+            doc = json.loads(p.stdout) if p.returncode == 0 else None
+        except (OSError, ValueError, subprocess.SubprocessError):
+            doc = None
+    return None if doc is None else doc.get("result", doc)
+
+
+def sound_parity(u, lengths, product):
+    """MG-3678: the fields where the product and the review scripts (the parity oracle) differ; [] when they agree.
+    Every field of both sections is compared, except the receipt summary only silent_with_receipts adds."""
+    if product is None:
+        return ["program missing or failed"]
+    norm = lambda x: json.loads(json.dumps(x))
+    diff = []
+    if u is not None:
+        mine = product.get("silent") or {}
+        diff += ["silent." + k for k in sorted((set(u) | set(mine)) - {"receipts"}) if norm(u.get(k)) != mine.get(k)]
+    elif product.get("silent") is not None:
+        diff.append("silent (measured without a keymap)")
+    mine = product.get("lengths") or {}
+    diff += ["lengths." + k for k in sorted(set(lengths) | set(mine)) if norm(lengths.get(k)) != mine.get(k)]
+    return diff
+
+
 def guard_sections(final_raw, parent_raw, o_raw, chain_raws, track, title, bin_dir, keymap=None, silent_report_only=False,
                    receipts=None, setup=None, studio=None, runner=None, register=None, harmony=None, legato=None):
     """The decision-154 guard sections of one final pair against O, shared by single acceptance and the MG-3641 batch
     (one implementation, so both write the same bytes). Returns (sections as the verdict writes them, raw results).
-    chain_raws: the MIDI bytes of the steps between O and the parent, in real parent-chain order."""
+    chain_raws: the MIDI bytes of the steps between O and the parent, in real parent-chain order.
+    MG-3678: the silent and length sections also run in the product (`studio sound check`); the review scripts stay the
+    parity oracle, and a disagreement or a missing program makes the verdict inconclusive (sound parity mismatch)."""
     reg = ev.register_check(final_raw, o_raw, register)
     hd = ev.harmony_drift(final_raw, o_raw, track, harmony)
     lg = ev.legato_check(final_raw, o_raw, legato)
@@ -254,11 +315,18 @@ def guard_sections(final_raw, parent_raw, o_raw, chain_raws, track, title, bin_d
                harmony_drift={k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "rules", "blocking",
                                                  "bass_line", "bass_line_provenance", "missing_lanes")},
                legato={k: lg[k] for k in ("rule", "lanes", "flagged", "codes", "rules", "missing_lanes", "blocking")})
-    u = None
+    studio = studio_path(studio, bin_dir)
+    u, proven, asked = None, set(), []
+
+    def capture(*a, **k):   # the key receipts silent_with_receipts asks for, so the product gets the same proven cells
+        done = (runner or subprocess.run)(*a, **k)
+        asked.append(done)
+        return done
     if keymap is not None:
-        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
         u = ev.silent_with_receipts(keymap, final_raw, parent_raw, o_raw, silent_report_only, title, receipts, studio,
-                                    setup, runner, [o_raw] + list(chain_raws))
+                                    setup, capture, [o_raw] + list(chain_raws))
+        for done in asked:
+            proven |= proven_of(done)
         out["silent"] = {k: u[k] for k in ("blocking_total", "split", "silent_new", "unknown_new", "unresolved_new",
                                            "resolved_by_group_bound", "lanes", "unknown_lanes",
                                            "unresolved_lanes", "codes", "rule", "keymap_sha256", "keymap_sources",
@@ -268,11 +336,22 @@ def guard_sections(final_raw, parent_raw, o_raw, chain_raws, track, title, bin_d
     # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
     lengths = ev.length_check(final_raw, o_raw, silent_report_only, keymap=keymap)
     if lengths["cells"] and receipts is not None:
-        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
-        proven, _ = ev.audibility_cells(lengths["cells"], title, receipts, studio, setup, runner)
-        lengths = ev.length_check(final_raw, o_raw, silent_report_only, proven, keymap)
+        gates, _ = ev.audibility_cells(lengths["cells"], title, receipts, studio, setup, runner)
+        proven |= gates
+        lengths = ev.length_check(final_raw, o_raw, silent_report_only, gates, keymap)
     out["lengths"] = {k: lengths[k] for k in ("rule", "below", "exempt_one_tick", "lanes", "codes", "blocking")}
-    return out, dict(register=reg, harmony_drift=hd, legato=lg, silent=u, lengths=lengths)
+    product = sound_product(final_raw, parent_raw, o_raw, chain_raws, keymap, proven, silent_report_only, studio)
+    diff = sound_parity(u, lengths, product)
+    check = dict(source="product", command="studio sound check", parity="match" if not diff else "mismatch",
+                 mismatched=diff, status=(product or {}).get("status", "unknown"),
+                 keymap_sha256=None if keymap is None else (product or {}).get("keymap_sha256"))
+    if keymap is None:
+        check["reason"] = "no keymap: sound pending, never a pass"
+    if isinstance(out["silent"], dict):
+        out["silent"].update(source="product", parity=check["parity"])
+    out["lengths"].update(source="product", parity=check["parity"], keymap_sha256=check["keymap_sha256"])
+    out["sound_check"] = check
+    return out, dict(register=reg, harmony_drift=hd, legato=lg, silent=u, lengths=lengths, sound_check=check)
 
 
 def registration(final, midi_path, listed=()):
@@ -477,6 +556,11 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         bin_dir, keymap, silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
     reg, hd, lg, u, lengths = g["register"], g["harmony_drift"], g["legato"], g["silent"], g["lengths"]
     out["register"] = sections["register"]
+    # MG-3678: the product's sound check must agree with the review scripts (parity oracle) on every field.
+    sc = g.get("sound_check")
+    if sc is not None and sc["parity"] != "match":
+        inconclusive.append("sound parity mismatch (MG-3678): %s" % ", ".join(sc["mismatched"][:8]))
+    out["sound_check"] = sections.get("sound_check")
     if reg["blocking"]:
         causes.append("%s (RG7): %s" % (", ".join(reg["codes"]), {k: "shift %+g, out %d/%d" % (
             reg["lanes"][k]["shift"], reg["lanes"][k]["out"], reg["lanes"][k]["total"]) for k in reg["flagged"]}))

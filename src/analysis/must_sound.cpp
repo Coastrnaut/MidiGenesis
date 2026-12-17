@@ -19,7 +19,7 @@ namespace mg::analysis::sound {
 namespace {
 
 using midi::NoteEvent;
-using midi::Tick;
+using mg::Tick;
 using Events = std::vector<NoteEvent>;
 
 Error keymapError(const std::string& message) { return Error{"sound.keymap", message}; }
@@ -265,7 +265,6 @@ std::string pyRepr(const std::string& latin1) {
     out += q;
     return out;
 }
-std::string pyOpt(const std::optional<std::int64_t>& v) { return v ? std::to_string(*v) : "None"; }
 std::string pyOpt(const std::optional<int>& v) { return v ? std::to_string(*v) : "None"; }
 
 Json opt(const std::optional<int>& v) { return v ? Json(static_cast<std::int64_t>(*v)) : Json(); }
@@ -640,7 +639,8 @@ Json silentNew(const Keymap& keymap, const Events& finalEvents, const Events& pa
                      (chain.empty() ? "" : ", O carried along the parent chain");
     out["first"] = Json(first);
     out["cells"] = Json(cellList);
-    out["receipts_cleared"] = static_cast<std::int64_t>(proven.size());
+    // Key receipts only (cells without a gate); gate cells belong to decision 141.
+    out["receipts_cleared"] = static_cast<std::int64_t>(std::count_if(proven.begin(), proven.end(), [](const ProvenCell& c) { return !c.gate; }));
     out["blocking"] = !reportOnly;
     out["codes"] = Json(codes);
     out["refused"] = !reportOnly && !codes.empty();

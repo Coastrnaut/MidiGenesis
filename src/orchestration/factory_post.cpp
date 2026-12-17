@@ -16,9 +16,11 @@
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/analysis/factory_extra.h"
 #include "midigenesis/analysis/factory_judge.h"
+#include "midigenesis/analysis/must_sound.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/midi/note_events.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_record.h"
 
@@ -345,7 +347,7 @@ Result<PostResult> postReply(const PostOptions& o) {
     if (o.kind != "first" && o.reason.empty()) return R::fail("factory.usage", "a " + o.kind + " attempt needs --reason");
     if (!o.binding.empty() && o.parentChart.empty()) return R::fail("factory.usage", "--binding belongs to a song with --parent");
     if (!o.coverage.empty() && o.parentChart.empty()) return R::fail("factory.usage", "--coverage belongs to a song with --parent");
-    for (const auto& p : {o.reply, o.songDir, o.parentChart, o.binding, o.coverage})
+    for (const auto& p : {o.reply, o.songDir, o.parentChart, o.binding, o.coverage, o.keymap})
         if (auto g = guardPath(p); !g.ok()) return g.error();
     for (const auto& [n, p] : o.pins) {
         if (n.empty()) return R::fail("factory.usage", "--pin needs NAME=FILE");
@@ -362,6 +364,15 @@ Result<PostResult> postReply(const PostOptions& o) {
         if (!h.ok()) return h.error();
         if (h.value().empty()) return R::fail("factory.io", "pinned file not found: " + p);
         inputs["pin:" + n] = h.value();
+    }
+    std::optional<analysis::sound::Keymap> keymap;  // MG-3678
+    if (!o.keymap.empty()) {
+        auto k = readFile(o.keymap);
+        if (!k.ok()) return k.error();
+        auto km = analysis::sound::readKeymap(k.value());
+        if (!km.ok()) return R::fail("factory.usage", "--keymap: " + km.error().message);
+        inputs["keymap"] = sha256Hex(k.value());
+        keymap = std::move(km.value());
     }
     std::vector<std::pair<std::string, judge::Fingerprint>> catalogue;
     for (const auto& c : o.catalogues)
@@ -447,6 +458,7 @@ Result<PostResult> postReply(const PostOptions& o) {
     record["built_with_errors"] = 0;
 
     std::string midiSha;
+    Json soundAbs;  // MG-3678: the absolute sound check of the built MIDI (null when not built or no key map)
     if (!hasChartStatement(chartText)) {
         reasons.push(reason("factory.reply.no_chart", "the reply holds no chart (no SONG or PAT line)"));
     } else {
@@ -498,6 +510,10 @@ Result<PostResult> postReply(const PostOptions& o) {
                 jj["midi_sha256"] = midiSha;
                 record["judge"] = jj;
                 for (const auto* g : jd.holds()) reasons.push(reason(g->code, g->message));
+                if (keymap) {  // MG-3678: each note's own key state under the render setup's kit (no parent: absolute)
+                    auto ev = midi::noteEvents(out.smf);
+                    if (ev.ok()) soundAbs = analysis::sound::absoluteSound(*keymap, ev.value());
+                }
                 // MG-3671: unisons (written grid against the delivered build), answers, bend reset on the delivered bytes.
                 Json extras = Json::object();
                 extras["midi_sha256"] = midiSha;
@@ -599,6 +615,29 @@ Result<PostResult> postReply(const PostOptions& o) {
     }
     record["accept"] = acc;
     record["coverage"] = cov;
+    // MG-3678: sound with the key map's hash; pending (never pass) without a key map, a built MIDI or with unknown notes.
+    Json sound = Json::object();
+    sound["keymap_sha256"] = keymap ? Json(keymap->sha256) : Json();
+    if (!keymap || soundAbs.isNull()) {
+        sound["status"] = "pending";
+        sound["reason"] = !keymap ? "no keymap" : "no MIDI built";
+    } else {
+        Json check = Json::object();
+        check["keymap_sha256"] = keymap->sha256;
+        check["absolute"] = soundAbs;
+        sound["status"] = analysis::sound::soundStatus(check);
+        sound["silent"] = soundAbs["silent"];
+        sound["unknown"] = soundAbs["unknown"];
+        sound["lanes"] = soundAbs["lanes"];
+        sound["first"] = soundAbs["first"];
+    }
+    record["sound"] = sound;
+    if (sound["status"].asString() == "fail")
+        reasons.push(reason("factory.sound_silent", std::to_string(sound["silent"].asInt()) + " notes the kit does not sound (decision 140, key map " +
+                                                        keymap->sha256.substr(0, 12) + ")"));
+    else if (sound["status"].asString() == "pending" && o.requireSound)
+        reasons.push(reason("factory.sound_pending", "sound is pending: " + (sound.contains("reason") ? sound["reason"].asString()
+                                                                                                       : std::to_string(sound["unknown"].asInt()) + " notes on keys the map has not probed")));
     if ((o.kind == "repair" || o.kind == "hand") && o.ownerOrder.empty())
         reasons.push(reason("factory.repair.no_owner_order", "an edit to model text needs a logged owner order (--owner-order); it cannot be delivered"));
     record["inputs"] = inputs;
@@ -622,6 +661,7 @@ Result<PostResult> postReply(const PostOptions& o) {
         d["attempt_kind"] = o.kind;
         if (parent) d["parent_attempt"] = *parent;
         if (!o.ownerOrder.empty()) d["owner_order"] = o.ownerOrder;
+        if (step == "scores") d["sound"] = sound;  // MG-3678
         if (!step.empty()) {
             d["name"] = step;
             d["input_sha256"] = in;

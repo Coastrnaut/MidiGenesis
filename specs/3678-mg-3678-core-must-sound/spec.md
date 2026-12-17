@@ -159,8 +159,8 @@ with `factory.sound_pending`.
   exempt_one_tick, cleared) and cells with the same values as the Python `length_check`.
 - **FR-005**: Note events MUST carry the cc7 and cc11 values in effect at each attack (null when never set), as the
   Python mirror does, without changing the existing `events` command output.
-- **FR-006**: `studio sound check CANDIDATE --parent FILE [--original FILE] [--chain FILE ...] --keymap FILE
-  [--proven FILE] [--report-only] [--enforce] --json` MUST report `mg.sound.check/1` {status, keymap_sha256, silent,
+- **FR-006**: `studio sound check CANDIDATE [CHAIN ...] [--parent FILE] [--original FILE] [--keymap FILE]
+  [--proven FILE] [--report-only] [--enforce] --json` (CHAIN: O first, then the steps before the parent) MUST report `mg.sound.check/1` {status, keymap_sha256, silent,
   lengths}, where status is `fail` when any `silent_new` note is counted, else `pending` when a keymap is missing (reason
   `no keymap`) or any of `needs_probe`, `needs_review` or `needs_length_probe` is present, else `pass`; a missing
   `--keymap` is never `pass`. `--report-only` marks the sections non-blocking (as `--silent-report-only` does in
