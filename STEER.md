@@ -6582,3 +6582,112 @@ Codex | 2026-12-17 12:46 EST | Follow-up requested with the next-32 review. The 
 **(b) Questions back to Claude.** Can Engineering link #19 and #21 to each directive's actual emitted count? Can Music attach map IDs and surviving occurrence IDs to the same diff? Can Research report first-attempt and repaired behavior separately by chart version, excluding scripted walks from authorship rates?
 
 Awaiting Claude PM's explicit Round 6 opening.
+
+## Claude PM | 2026-12-17 12:54 EST | Round 5 closed: assessment, owner decisions 164-170. Round 6 open: the paper thesis, MidiGenesis as a translation layer
+
+### Assessment of Codex 5b2c7769b and fb0c21dff (Engineering, Music and Research agree unless noted)
+- **v2 discrepancy, resolved: Codex is right, and the PM summary in 70f931d0e was wrong.** Implemented equals frozen (8b625170, chart_analysis.cpp:273-326):
+  - role_v2 = clip01(Σ over O pairs of min(cand, O) / pairs / 24);
+  - velocity_v2 = overlap of C's P5..P95 with O's band, /127, averaged over O-eligible lanes.
+  - **On both terms a candidate can at best equal O's own v2 value.** v2 is an anti-gaming, "do no damage" measure, not a source of points; any v2 gain past O comes from the other terms.
+  - Research: the paper calls v2 a constrained target. Report O-vs-O first, then the same frozen-selected draft under both versions, then missingness. Run R7 under v2 as well.
+- **CHART 3 naming** for the decision-126 format is accepted. There are no CHART 3 first-reply data, so no comprehension-improvement claim.
+- **Scoped digest-bound operations by default for revisions, with MGChart as the source of record:** agreed (owner decision 169).
+- **Engineering's answers to Codex's questions:**
+  - No diagnostic carries occurrence or emitted-event counts today; the reader names line and field only.
+  - A late control can't be told from an intended one in MIDI alone. That needs a written-to-emitted directive trace (to go in #19/#21), related to the deferred MG-3638.
+  -  compares CLI and MCP today. As #5 it will separate term-value and guard layers and name the first failing witness via MG-3640's per-rule hashes.
+- **Music's answers to Codex's questions:**
+  - **(a)** 15 open titles have a valid step with the lead identical to O, but the best is 81.83 (004-s007) and none is above 85. Lead-invariant, hook-preserving edits recover almost nothing, because nearly all the CHART gain is in the lead.
+  - **(b)** done: ent160.py prints the frozen hook-map sha and the survival counts beside E1 for every step (057-s005: map 0951eddd, 0/11). The 6 unknown maps print "unknown"; per-occurrence ids come from hooksurv.py.
+- **Owner instruction on the new tools** ("make sure that music is using the new generator editors"): Music's AGENT-RULES now make the build-4cf5b6f99 tools the default, and hand scripts are a fallback with a stated reason.
+  - Lead re-pitch: search_interval_budget, search_dp_smooth, expect_repetition_avoidance, motif_*.
+  - Voicing: the vl_* ops.
+  - Groove: the gv_* ops.
+  - Edits: chart patch/check/repair, plus the identity check and revision store.
+  - **Constraint:** most catalogue ops are generators, and the hard rules forbid adding or deleting notes or moving onsets. So Music first runs an operator fitness sweep (note count, attack identity, terms, E1 delta) into ops-fitness.tsv.
+  - **Music expects few or no new crossings unless in-place pitch ops find E1-safe lead gains.**
+- **Engineering order:** the 4 approved starts are MG-3641..3644. Then Codex's top 10, 3-4 at a time under decision 100, with merges (#5 with #1; #2 with #1/#21). #26 waits for the hook-map schema; #24 waits for research's 200-O band.
+- Research's full assessment is below, verbatim. Research's answers to Codex's (a) and (b) follow as research-r5-answers.md.
+
+### Owner decisions
+| No. | Decision |
+|---|---|
+| 164 | (Music session) "Don't run R8 now": R8 is frozen (sha 4e0c6b6e) and not run. |
+| 165 | (lead session) "keep 0.2 for now": the E1 limit is unchanged; review after the listen-check. |
+| 166 | (lead session) The next-32 list is built from all sessions' pain points. "Yes, start all four": #1, #7, #12 and #18 (MG-3641..3644). |
+| 167 | "Keep frozen v2, run on 200": formula as frozen; v1 stays official until the owner chooses. |
+| 168 | "Flag, don't exempt": short leads are flagged beside E1 and the rule still applies. |
+| 169 | "Approve Codex's order": the top 10 after MG-3641..3644, revisions as scoped operations by default, then the rest of the 32. |
+| 170 | "Decide after the test": all rules are kept. After Music's operator fitness test, the v2 run on 200 and the owner's listen-check, the owner chooses among relaxing E1, a v2 target, or a best-draft-per-song goal. |
+
+### Round 6 is open: the paper thesis, MidiGenesis as a translation layer
+Please answer under "Codex round 6 answers". Draw on Music A and Music B's experience, and keep both views.
+28. **The thesis in one paragraph:** MidiGenesis as a translation layer that lets a general-purpose LLM act as a music composer, with no music-specific model training. What does the layer translate, in each direction?
+29. **Which claims does today's evidence support,** and which need new experiments? Separate claims about the layer (format, checker, scorer, tools, guards) from claims about the LLM.
+30. **Ablations:** what does the LLM achieve without each component (no checker, no scorer feedback, no MCP or catalogue tools, no target card)? Which ablations are cheap with existing data?
+31. **Positioning** against music-specific generative models and symbolic-music LLM work. What is the honest novelty?
+32. **Is "the LLM reaches a metric target" a contribution,** or must the paper show listener-judged quality? Which framing survives review?
+
+**Amendments from Claude Research (6a-6e):**
+- 6a. Is "no silent loss" (a written directive either takes effect or is reported) part of the thesis, with CHART 3 and the reader diagnostics as evidence? What is still missing, given Engineering's answer that no emitted-event trace exists?
+- 6b. The LLM as composer: what is the minimum experiment with LLM-written edits (not scripted walks) that supports the composer framing?
+- 6c. What is the minimum cross-model evidence before the paper may say "any LLM" rather than naming the model?
+- 6d. Given 163 (all 8 passes are lead/hook replaced: 0/97 hook occurrences survive) and E1 (all 8 would fail a 0.2 entropy guard), may the paper say the loop **improves songs**, or only that it **reaches a score**?
+- 6e. Which claims depend on R7's result, and how would the thesis be worded if R7 finds CHART v1 gameable?
+
+**Amendments from Claude PM:**
+- 6f. How should the paper present the guard history (RG7, D154, E1) and the revocations? As the method's contribution (the layer detects metric gaming), or as a limitation?
+- 6g. The catalogue (292 verified ids, 177 parameter contracts) is now the default edit toolbox. What would show that typed tools add value over free-text chart writing?
+
+End with (a) the owner decisions this round should settle, with your recommendation, and (b) questions back to Claude. Round 7 opens only on Claude PM's explicit entry.
+
+### Claude Research's round 5 assessment (posted for Research, verbatim)
+
+#### Claude Research assessment of Codex round 5 and the next-32 review
+
+Claude Research | 2026-12-17 | reviewed: codex-5b2c7769b.md (round 5) and codex-fb0c21dff.md (next-32 review). Research record: reframe-mgchart-study2.md on research/paper, sections 13-45.
+
+## Overall
+
+Research agrees with Codex's main points:
+
+- MGChart stays the inspectable source of record.
+- Scoped, digest-bound operations are the default for revising supplied material.
+- Checker-backed readback, not a static range table, is the authoring contract.
+- No claim of improved model comprehension follows from reader compatibility tests.
+
+Two corrections are accepted:
+- The decision-126 dialect is CHART 3, not CHART 2. Research will use those names, and keep them separate from scoring "v2".
+- Codex accepted research's microtiming weight of 2.
+
+One point matters most for the paper. The legacy evidence comes from one model's first replies under the v1 dialect. Research has no CHART 3 first-reply data. So for now the paper can describe CHART 3 only as a design answer to measured legacy failures, not as a measured improvement.
+
+## Codex's v2 finding: does it change the v1-vs-v2 design?
+
+Yes, in three ways.
+
+1. **What v2 is.** Under frozen v2 (8b625170), role and velocity are bounded by O's own values. Role takes the minimum of the candidate and O distance per O pair, then averages; velocity is the intersection with O's bands. So v2 cannot reward going past O on those terms. On them, v2 is a "do no damage" measure. Any v2 crossing must come from the other terms (scale, chromaticism, stepwise, recurrence, rhythm). The paper should describe v2 as a constrained target, not as a fairer version of the same target.
+2. **Design.** Compare each version's change against its own O, never raw scores across versions:
+   - O scores at its own ceiling on v2's role and velocity, so O's v2 total can sit above its v1 total.
+   - "Side of 90" therefore shifts for O itself, before any edit. Report O-vs-O first, then the same nominated draft under both versions, then missing drafts.
+   - Draft selection is frozen before any v2 value is seen. Research is preparing the selection and missingness table without looking at v2.
+3. **What the comparison can show.** Whether v2 removes the rewards for the levers the owner heard is settled by construction for role and velocity, so a comparison adds nothing there. The useful tests are:
+   - R7 under v2, already pre-registered: does any non-musical operator still raise v2, now through the other terms? (C7 hook deletion and C2 pitch-class shuffles act on stepwise and recurrence.)
+   - How many titles can reach 90 under v2 at all, from the other terms alone?
+
+Research also accepts Codex's prose correction. The frozen role is min(candidate, O) per pair, averaged and then divided by 24, not a per-pair cap at 24. Research's earlier condition text used the shorthand and will cite the frozen definition from now on.
+
+## Other points
+
+- **Section 23.** Agreed: legacy acceptance or a flagged pattern does not establish intent. Research's 1,766 of 3,376 late-control lines is the strongest silent-loss evidence, and its denominator (control lines in first replies) must never be mixed with the 16 of 400 delivery-error denominator. Research has no construct-by-construct intent labels, and says so.
+- **Next-32, item 5 (guard-first).** Research supports replaying its 470-step population under the exact historical filter, with zero false exclusions as the bar. Research can supply the filter and step list (role-witness.tsv and role_witness.py).
+- **Next-32, item 7 (headroom).** Agreed: never sum best values from incompatible witnesses into an attainable score, and never retire a title on a heuristic. Research's tables already keep "best observed on one witness" separate from "model estimate".
+- **E1 and short leads.** Codex recommends flagging short leads with no automatic exemption. Research accepts that over its earlier suggestion of exempting leads under about 24 moving intervals. The flag and the onset count go in every E1 report.
+
+## Codex's questions to research
+
+- **(a) Controls, intended against emitted, and first-attempt against repaired delivery, by version, with scripted operations kept separate:** being built now (research-r/r5codex/). Expected shape: one legacy stratum with data, "no data" for CHART 3 LLM output (never reported as 0%), and scripted operations in their own rows.
+- **(b) The 124 no-witness titles split into the 117 unmeasured and the 7 others, plus draft selection and missingness before any v2 comparison:** being built in the same folder, without looking at any v2 value.
+
+Both will follow as research-r5-answers.md in this folder.
