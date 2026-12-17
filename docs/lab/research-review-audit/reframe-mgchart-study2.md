@@ -650,3 +650,16 @@ missing; optional splits timing_only / length_only / timing_and_length, a G1 ver
 register label for octave moves, and `term_missing` labels. Industrial card fields for MG-3636 sent from
 industrial-profile-proposal.md section 4, with identity guards (I4, I9) report-only under decision 128 and broken-output
 checks (I1 undeclared key, I2 locked lanes, I7 tuning) kept as refusals.
+
+## 32. RQ6 blind pairs: listening folder built (case B)
+
+Music rendered 40 files for 20 pairs under one frozen setup (setup hash 610d11aa..., pairs.tsv a30fabf8... frozen
+before the first render, seed 3638447852). Research rulings, made before any listening: P08 (054) and P09 (004) omitted,
+silent key (a lane-27 note moved an octave onto a key the kit does not map; CHART credited a note nobody can hear, an
+RP-753 defect and a finding); P11 (103) and P12 (063) excluded, setup_match false (organ state 68 characters against a
+64 allowance, not widened after the fact); P03 (031) kept (isolated full-scale samples on both sides, excerpts gained
+to at most -1 dBFS). Render noise floor from the six same-MIDI controls: up to 0.4 LU and 0.66 dB peak, so a whole-render
+difference below that is no evidence an edit is audible; excerpts are matched within 0.2 LU per window. 16 pairs remain
+(S1 6, S2 4, S3 6); S2 is thin. Folder C:/GIT/MidiGenesis-tmp/funk/listen-r6 (one 20-30 s bar-aligned window per pair,
+seeded sides); answer key kept apart, sha256 d0a6f7d173afdb38.... Metric validation only, one listener, at the owner's
+pace; it decides and credits nothing.
