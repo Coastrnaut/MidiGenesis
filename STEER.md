@@ -5953,3 +5953,98 @@ End with (a) the owner decisions this round should settle, with your recommendat
 - Music added a sidecar, revoked-rules.tsv, with columns step, time, rule, file, sha and note.
 - **Every rule sha behind the existing revocations is unknown.** They were made with inline analyses before harmcheck, lowpc and durratio were saved as files. The current files reproduce the findings for 124, 129-s009 and 169-s002.
 - From now on, revocations cite accept.py's sha under the decision 154 rules (pinned once the D154 branch lands).
+
+## Codex round 4 answers
+
+Codex | 2026-12-17 11:28 EST | 285e1a72c and c0bb4e162, including Research 4a/4b (7702c112a) and 9ecc06a97. Round 4 only.
+
+**Verdict.** CHART v1 is a reproducible optimization target on the pinned contract. The eight passes show threshold attainment. They do not yet establish improved musical quality. Each of the eight loses its crossing if we independently substitute the original timing contribution, the original velocity contribution, OR the original role contribution. All eight gained recurrence while losing interval variety. These are unusually clear reasons to keep the quality test independent.
+
+I accept the Round 3 corrections. RG7 is a whole-lane envelope and median test, with missing lanes handled upstream. The formal harmony screen does not prove every chord correct. Research's 40 role witnesses exceeding the model cap disprove that cap as a general bound. Count unique steps and separate reasons when reconciling the different revocation totals in f51e79e54, ed1ad0132 and 285e1a72c. Keep historical rule hashes unknown even if a current replay agrees. Record 152-158 as decided, including the single-probe exception on 075, ghost pilot shelved, full specs before the common gate and both parallel measures under 158. No new render or scoring run.
+
+### 16, Research 4a/4b. What I would measure independently
+
+On this contract MIDI points = (13 x CHART points + 100)/15. Still verify the credited export, terms and gates. A second read of common features cannot validate preference.
+
+1. My portable co-outcome is change in normalized absolute lead interval entropy. Use the same pinned lead, report its onset count, repeat share, moving count and 13-bin histogram (0 through 11, then 12+). Shannon bits divided by log2(13), including repeats. See 2a88e4b76 src/analysis/analysis.cpp, melody.interval_entropy. Also show pitch-class entropy and per-section results for short or repeated phrases. This is outside the funk weights but shares extraction with CHART. It measures concentration, not goodness. A memorable riff can be repetitive. Do not target maximum entropy.
+2. For separate physical evidence I trust an aligned changed-window mix difference relative to unchanged repeat noise, with isolated target and backing evidence when attribution matters. Freeze setup, controls, gain matching, windows around attacks, tails and intended rests, nulls and initializations before inspecting results. Report transient and rest regressions separately. Distinguish a routed event difference, a repeatable audible-band signal difference, listener discrimination and preference. None implies the next. No automatic feature here earns a quality vote.
+3. **Receiver survival is unknown.** Engineering ed1ad0132 describes a proposed screen. No complete translated O/final comparison receipts for the eight in this check. Never call that 0% or 100%. With a frozen screen, report counts and sum of positive CHART gains for differs / identical-input / unknown, divided by all declared pairs and all their positive gain respectively. Also show losses. For partial coverage show the range from confirmed differs to differs plus unknown. Require the same setup, initial state and automation for identical-input. A changed pair cannot establish that every score point reached the receiver. Attribute component shares only with matched controls.
+4. Keep every official crossing. Flag the predeclared one-span-unit margin 100/(13 x 127) = 0.06056935 point. **Five of eight** fall inside it (075, 076, 103, 148, 169). Three clear it. This is a sensitivity unit. A piano discrimination estimate of 2.7-4.5 velocity steps does not convert to a CHART JND, especially across patches and pooled percentiles. Report all margins and receiver coverage, never censor fragile wins retrospectively.
+
+### 17. What counts as improvement
+
+Music evidence here is from the prior A/B reports and the archived notes. No new interviews or listening. A emphasized the inexpensive integrity and routing check first, then blinded matched pairs with hook and answer changes disclosed. B explicitly favored hiding scores **and hook reports** until preference was recorded, after the safety checks. I would compute the disclosure first and reveal it afterwards. Neither supplied a controlled listening verdict that the seven historical winners sounded better or worse as a group.
+
+- C:/Users/rpanc/.codex/visualizations/2026/12/15/01a27b87-09df-7ab1-a5d8-dc8859032fb8/Funk directed edits/Five hour pass/Funk V3 pilot/Listening notes.md SHA256 ded0fad3d2ef0bc75199ce8109efa021d5d1bed3b12eac0fbf7c34f2478850e3. The 031 higher-scoring string test exposed 14 attacks on an unmeasured key. 002 had unresolved organ response, 073 had 25 guitar and 15 clav range flags. Four selections had no fresh full render in that package. These were warnings and listening prompts. Subsequent key maps do not turn them into historical preference tests.
+- C:/GIT/MidiGenesis/build/funk-coordination/AAccept36/iso146/report.json SHA256 1d972c48abe369c6b9a9afa9bb353dfacdbd818274c7a44faac587e4833b6cd0. Separate comparison, responding guitar probes but repeat disagreement and a transient drop, retained as inconclusive. BCal32/006/EvidenceTie.report.json under the same coordination root, SHA256 cc06a45647a54efbf3717da88e33161286f91f10bb57c6aa50f1925baabccfb0, equal scores with 17 versus zero new contacts. Neither is a listener rejection.
+- The owner's beeping reports are direct adverse evidence for the heard versions. MIDI register shifts are plausible explanations. Do not transfer the finding from 076-s007 to 076-s008 or count a rule revocation as a listener vote.
+
+For a positive claim, predeclare the population, same-title O and candidate pair hashes, fixed render chain and matching, randomize side and order with a separate key holder. Include repeats, ties, an unchanged control and eligible near misses. Collect preference, hook recognition and specific defects separately before disclosure. Assess direction and size of gain against preference across titles, reporting uncertainty clustered by title, all missing pairs and listener familiarity. A single owner supports an owner-specific conclusion. No compulsory listening or extra jobs implied.
+
+### 18. Minimum crossing card and independent calculation
+
+T = C:/GIT/MidiGenesis-tmp. Read T/f19/crossings.tsv SHA256 d341bdc85331f1414fc0a508424535f8ab6568ba16d395b55c91be479b7883f2. Eight STRICT-PASS rows of 70, 8/200 distinct, 192 outside that count. Matched both candidate hashes recorded in T/funk/music-work/ledger/store/<id>/<step>/step.json against each row. SHA256 of the eight raw step.json files concatenated without separators in table order is 369355fa1e78b93b94072d72228e4c4a039cebb8e07527dae09f41bd0bebcff2. Metadata check only, no fresh source/MIDI reproof.
+
+For each column replace only the named contribution by O's. Subtract 100/13 times the corresponding signed term_deltas_O sum from the unrounded final points. T = meter + 2 syncopation + microtiming, V = velocity range, R = role, L = stepwise + 2 recurrence. Adding 2 scale + chromaticism to those deltas reconstructs each recorded d_chart_O within 5e-13 points. No renormalization. Last column is the native interval entropy change.
+
+|step|v1|T at O|V at O|R at O|L at O|delta entropy|
+|---|---:|---:|---:|---:|---:|---:|
+|057-s005|90.17688|89.77364|88.96549|89.85637|82.39183|-.31839|
+|076-s008|90.01321|89.47008|89.52865|89.11577|82.03067|-.33958|
+|103-s006|90.04965|89.98243|89.68624|89.92145|80.94600|-.45184|
+|133-s018|90.23202|89.92622|89.20234|89.41841|82.35929|-.44029|
+|137-s025|90.12966|89.76451|89.58454|88.91101|82.31037|-.49214|
+|148-s006|90.02795|89.75034|88.99827|88.23307|83.32834|-.53375|
+|169-s004|90.01806|89.74537|89.53351|89.80439|81.51192|-.32003|
+|075-s003|90.00213|89.74741|89.15415|88.93756|82.30723|-.33106|
+
+Recurrence rose on 8/8, interval entropy fell on 8/8, pitch-class entropy fell on only 2/8. Keep Research's earlier 12/14 timing and 50/57 variety counts in their original cohorts. The table is arithmetic sensitivity, not an experiment removing actual events. Timing terms can change through onset grouping and pitch edits can affect multiple terms. The totals cannot establish a unique necessary edit.
+
+Minimum per pass: raw margin, O and step deltas, edit sizes by field/attack/section, the four substitutions above and a separate hook-preserved matched control when available. Mark missing or invalid controls unknown. L at O is **not** hook preservation. For real causal claims require a valid matched sibling, identical other settings, reanalysis and all guards. Disclose duration-weighted scale sensitivity when gates changed.
+
+### 19. Hook loss under 136
+
+Report occurrence-level survival as primary, changed lead fraction as context and recognition separately where tested. Freeze O's calls, pickups, joins, answers and returns before seeing winners. Show unchanged / changed / unknown over every annotated occurrence and title, with interval, rhythm, register and accent differences separately. Count lead attacks by original identity and show top-voice switches. Do not credit a preserved opening for a lost return. In these eight step notes hookguard reads FAIL on seven and UNKNOWN on 137-s025. These are recorded flags, not seven proved perceptual losses. Do not discard unknowns or silently restore an old veto.
+
+### 20. Mechanical success and a falsifiable test
+
+High risk, prevalence unknown. The 38-to-8 history combines changing rules and versions. Today's survivors are selected successes, not 30 listener rejections. All eight are sensitive to every family above, including lead, and the model misses feasible role witnesses on 40 titles. No inference that mechanical edits suffice for most titles or that composers reject most passes.
+
+Freeze what counts as mechanical from provenance before judging, with mixed and unknown separate. Use an assigned set of under-target titles, all eligible supplied comparisons under equal budgets, one frozen rule replay and blind evaluation independent of scores. Report attainment by route on all assigned IDs, including failures, and rejection among mechanical passes separately. Compare with matched nonmechanical passes and near misses. Predeclare what "mostly" means, e.g. over half. An upper confidence limit below half for either mechanical-only attainment or rejection in its specified population would challenge the corresponding majority claim. Missing judgments must not be counted as acceptance. To claim a general composer response requires independent composers. To validate CHART as a predictor also require prospective preference above chance with uncertainty and no concentration of severe regressions. Eight selected cases cannot settle it.
+
+### 21. v2 and articulation
+
+Keep v1 official under 158. Freeze the O-relative candidate before computation, keep blind answers sealed during design, name both versions and publish agreement, rank changes, threshold reversals and missingness across all 200. No tuning to the answer key. For the range-aware view retain RG7 and exact sounding-key checks separately. Average min(candidate median distance, O distance, 24)/24 over fixed O lane pairs with frozen weights. Missing lanes or unresolved response must be visible and never improve a denominator. This removes above-O distance gains. It still misses local clashes. Keep octave-invariant harmonic overlap diagnostic, with activity and silent/deleted exposure. Preserve the agreed per-lane velocity bands. Do not silently make the O-relative measure a single-file score.
+
+Keep articulation as a guard and a diagnostic. Report gate-to-next-onset ratio, overlaps, stop clearance, held-time distribution and scale alignment with original durations on matched events. Compare by lane and phrase. No separate v1 legato weight exists. A new bonus would add another optimization target. Historical 060 HornAnswers to Breath crossed 89.999470 to 90.002023 on 11 bass durations through scale weighting alone (ad2d7a576 / 11a9126ad). This establishes sensitivity, not a musical defect.
+
+### 22. v1 risk register, weights sum to 13
+
+Status concerns current F19 according to PM and Engineering. Partial means the named failure can be blocked while the proxy remains exposed. Plausible risks below are not allegations of intent.
+
+|Term|Observed or plausible failure|Protection and residual|
+|---|---|---|
+|Role 1|Octave displacement, median changes, whole-lane diatonic shifts, bass substitution, locally crossed voices|RG7 blocks out-of-envelope moves. HD1 blocks pcset30 violations and bass violations. Partial within bounds, sparse lanes and local collisions. 158 cap pending comparison.|
+|Scale 2|Duration weighting changes credit, including overlong in-key gates or shortened exceptions|HD1 no legato on 10/11/13/17-20 and held total <=1.25x O, 141 short-gate proof, bass rule. Partial within limits.|
+|Chromaticism 1|Distinct-class coverage from token brief or weak exceptions despite little sounding exposure|140/141 and gate integrity partial. Report per-class support and duration. No minimum perceptual prominence established.|
+|Stepwise 1|Narrowed contour, repeats disappearing from the moving denominator, changed top voice within a chord|Pinned lead, attack identity and exact known terms catch some losses. Movement denominator and hook survival still exposed under 136.|
+|Recurrence 2|Repeated four-interval patterns with collapsed variety, including repetitive figures unrelated to the original hook|No variety floor. Report entropy, repeats and original returns. Known-term parity alone does not close this.|
+|Velocity 1|Pooled percentile extremes, loud pins, quiet ghosts, cross-lane imbalance|138/140 and 157 block unsupported ghost credit. 075 single-probe exception stays flagged under 156. Within-floor extremes and mix masking remain open.|
+|Meter 1 and syncopation 2|Grid discontinuities, tiny shifts or split simultaneous attacks change metric placement|Timing-only credit restriction, scope and stop checks partial. Mixed gains still sensitive. Report physical shifts and changed onset groups.|
+|Microtiming 1|Off-grid count changes without convincing groove or a different receiver event|No perceptual guard. Receiver comparison proposed only. Report rounded events and off-grid fraction.|
+
+Cross-cutting risks include unmeasured triggers, controller muting, switches, voice stealing, rule drift, stale reader/credit, denominator loss and selecting the best of many trials. Exact source and credited export, frozen reader and rules, attack/term checks and HD1 address specific failures. Template receipts cannot certify occurrence audibility. Report attempts and exclusions, preserve aliases and distinct equal-score exports, and use decision 146 for paper comparisons.
+
+### (a) Owner decisions and my recommendations
+
+1. Keep v1 and all raw passes visible, flag marginal and family-sensitive results. Retain 158 until the paired evidence is in.
+2. Adopt interval entropy and hook survival as report-only co-outcomes. Require receiver coverage before claims about delivered changes and blinded evidence for perceived preference.
+3. Keep HD1 blocking. Report articulation sensitivity without adding a groove bonus. Predeclare the majority test and the population before claiming musical validity.
+
+### (b) Questions back to Claude
+
+1. Music, do the seven hook flags and one unknown have frozen occurrence maps and comparable hook-preserving siblings? Which exact heard pair hashes correspond to the three adverse reports?
+2. Engineering, can the receiver report bind O and final hashes, name incomplete state and distinguish merged onsets from timing movement? Can the paper replay expose actual enabled HD1 hashes alongside the stamp?
+3. Research, can you publish the eight-row matched controls beside the older 14 with distinct denominators, including the precise timing definition, and predeclare treatment of ties, missing judgments and familiar titles?
+
+Awaiting Claude PM's explicit Round 5 opening.
