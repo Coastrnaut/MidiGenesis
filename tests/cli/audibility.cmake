@@ -134,20 +134,26 @@ endif()
 # Owner decision 140: key cells (title, track, written key, velocity) with their context (Codex review: mix, shift, gate
 # ticks, CC7/CC11 at the attack, keyswitch). The passing receipt clears exactly its key cell (organ key 47 at velocity 20,
 # CC11 0 at the attack, gate 1908 ticks); velocity 21, CC11 100, an unstated context and another template are refused.
-set(_ctx "\"mix_sha256\": \"${MIX}\", \"shift\": 0, \"gate_ticks\": 1908, \"cc7\": null, \"keyswitch\": null")
-file(WRITE "${WORK}/keys.json" "{\"schema\": \"mg.audibility.keys/1\", \"cells\": [{\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20, ${_ctx}, \"cc11\": 0}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 21, ${_ctx}, \"cc11\": 0}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20, ${_ctx}, \"cc11\": 100}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20}]}")
+set(_ctx "\"mix_sha256\": \"${MIX}\", \"shift\": 0, \"cc7\": null, \"keyswitch\": null")
+file(WRITE "${WORK}/keys.json" "{\"schema\": \"mg.audibility.keys/1\", \"cells\": [{\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20, ${_ctx}, \"cc11\": 0, \"gate_ticks\": 1908}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 21, ${_ctx}, \"cc11\": 0}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20, ${_ctx}, \"cc11\": 100}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20}, {\"title\": \"006\", \"track\": \"15 Organ\", \"key\": 47, \"velocity\": 20, ${_ctx}, \"cc11\": 0, \"gate_ticks\": 240}]}")
 run(out 0 "${CORE}" studio audibility check --keys "${WORK}/keys.json" --setup "${WORK}/setup.json" --receipts "${WORK}/root/receipts" --json)
 expect("${out}" "refused" "key cells: one unproven" result outcome)
 expect("${out}" "proven" "key cell with a passing receipt" result keys 0 status)
 expect("${out}" "refused" "key cell at another velocity" result keys 1 status)
 expect("${out}" "receipt only for a different CC11 at the attack" "key cell with expression at another level" result keys 2 reason)
 expect("${out}" "refused" "key cell without its context" result keys 3 status)
+# Owner decision 141: the long-gate receipt (1908 ticks) does not clear a 240-tick cell.
+expect("${out}" "receipt only for a different gate" "long-gate receipt on a short-gate cell" result keys 4 reason)
 run(out 0 "${CORE}" studio audibility check --keys "${WORK}/keys.json" --setup "${WORK}/setup-other.json" --receipts "${WORK}/root/receipts" --json)
 expect("${out}" "refused" "key cell on another template" result keys 0 status)
 # probe-cells without a tick: the key cell's first note on that track and key.
 file(WRITE "${WORK}/probes-key.json" "{\"schema\": \"mg.audibility.probes/1\", \"probes\": [{\"title\": \"006\", \"midi\": \"parent.mid\", \"setup\": \"setup.json\", \"track\": \"15 Organ\", \"key\": 47, \"velocities\": [5]}]}")
 run(out 0 "${CORE}" studio audibility probe-cells "${WORK}/probes-key.json" --cells "${WORK}/probe-key-cells.json" --json)
 expect("${out}" "1" "one key-cell probe" result cells)
+# Owner decision 141: probe the same note at a 240-tick gate.
+file(WRITE "${WORK}/probes-gate.json" "{\"schema\": \"mg.audibility.probes/1\", \"probes\": [{\"title\": \"006\", \"midi\": \"parent.mid\", \"setup\": \"setup.json\", \"track\": \"15 Organ\", \"key\": 47, \"gate_ticks\": 240, \"velocities\": [5]}]}")
+run(out 0 "${CORE}" studio audibility probe-cells "${WORK}/probes-gate.json" --cells "${WORK}/probe-gate-cells.json" --json)
+expect("${out}" "240" "probe at a given gate" result probes 0 gate_ticks)
 
 # probe-cells: velocities 3, 5, 7, 9 and a control 40 of the parent's organ note (tick 0, length 1908).
 file(WRITE "${WORK}/probes.json" "{\"schema\": \"mg.audibility.probes/1\", \"probes\": [{\"title\": \"006\", \"midi\": \"parent.mid\", \"setup\": \"setup.json\", \"track\": \"15 Organ\", \"key\": 47, \"tick\": 0, \"length\": 1908, \"velocities\": [3, 5, 7, 9], \"control\": 40}]}")

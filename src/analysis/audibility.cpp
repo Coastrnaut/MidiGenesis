@@ -478,7 +478,8 @@ Status checkSetup(const Json& setup) {
 
 // The cell of note `n` of C played at velocity `vel`: the note's own gate and controller context under `setup`.
 Result<Cell> noteCell(const midi::doc::Doc& C, const std::vector<std::array<std::int64_t, 2>>& tempo, const std::vector<std::vector<Ctl>>& ctls,
-                      const midi::doc::Note& n, int vel, const Json& setup) {
+                      const midi::doc::Note& n, int vel, const Json& setup, std::optional<std::int64_t> gateTicks = std::nullopt) {
+    const std::int64_t len = gateTicks ? *gateTicks : n[3];
     const auto ti = static_cast<std::size_t>(n[0]);
     const std::string& track = C.tracks[ti].name;
     const int key = static_cast<int>(n[2]), ch = static_cast<int>(n[5]);
@@ -486,7 +487,7 @@ Result<Cell> noteCell(const midi::doc::Doc& C, const std::vector<std::array<std:
     if (!lane.isObject()) return err("audibility.track", "setup lanes has no entry for track '" + track + "'");
     const int shift = static_cast<int>(lane["shift"].asInt(0));
     const double attack = secondsAt(tempo, C.ppq, n[1]);
-    const double gate = secondsAt(tempo, C.ppq, n[1] + n[3]) - attack;
+    const double gate = secondsAt(tempo, C.ppq, n[1] + len) - attack;
     std::optional<int> cc7, cc11, bend;
     JsonArray curve;
     double plateau = 0;
@@ -494,7 +495,7 @@ Result<Cell> noteCell(const midi::doc::Doc& C, const std::vector<std::array<std:
         if (c.channel != ch) continue;
         if (c.tick <= n[1]) {
             (c.kind == 7 ? cc7 : c.kind == 11 ? cc11 : bend) = c.value;
-        } else if (c.kind == 11 && c.tick < n[1] + n[3]) {
+        } else if (c.kind == 11 && c.tick < n[1] + len) {
             const double at = round4(secondsAt(tempo, C.ppq, c.tick) - attack);
             curve.push_back(Json(JsonArray{Json(at), Json(c.value)}));
             plateau = at;
@@ -527,7 +528,7 @@ Result<Cell> noteCell(const midi::doc::Doc& C, const std::vector<std::array<std:
     cell["trigger"] = key + shift;
     cell["velocity"] = vel;
     cell["gate_s"] = round4(gate);
-    cell["gate_ticks"] = n[3];
+    cell["gate_ticks"] = len;
     cell["cc"] = Json(cc);
     cell["keyswitch"] = keyswitch ? Json(*keyswitch) : Json();
     auto c = cellFromJson(Json(cell));
@@ -575,8 +576,10 @@ Result<std::vector<NewLow>> newLows(const std::vector<std::uint8_t>& candidateBy
 }
 
 Result<std::vector<Cell>> probeCells(const std::vector<std::uint8_t>& midiBytes, const Json& setup, const std::string& track, int key,
-                                     std::optional<std::int64_t> tick, std::optional<std::int64_t> length, const std::vector<int>& velocities) {
+                                     std::optional<std::int64_t> tick, std::optional<std::int64_t> length, const std::vector<int>& velocities,
+                                     std::optional<std::int64_t> gateTicks) {
     if (auto st = checkSetup(setup); !st) return st.error();
+    if (gateTicks && *gateTicks < 1) return err("audibility.probe", "gate_ticks must be at least 1");
     auto doc = midi::doc::read(midiBytes);
     if (!doc) return err("audibility.midi", doc.error().message);
     const auto& C = doc.value();
@@ -590,7 +593,7 @@ Result<std::vector<Cell>> probeCells(const std::vector<std::uint8_t>& midiBytes,
         std::vector<Cell> out;
         for (int v : velocities) {
             if (v < 1 || v > 127) return err("audibility.probe", "velocities must be 1..127");
-            auto c = noteCell(C, tempo, ctls, n, v, setup);
+            auto c = noteCell(C, tempo, ctls, n, v, setup, gateTicks);
             if (!c) return c.error();
             out.push_back(c.value());
         }
@@ -637,8 +640,8 @@ KeyProof KeyReceipts::proof(const KeyCell& cell, const Json& templ) const {
         return p;
     }
     const auto ccOk = [](const Json& v) { return v.isNull() || (v.isInt() && v.asInt() >= 0 && v.asInt() <= 127); };
-    if (!isSha256(cell.mixSha) || !cell.shift || !cell.gateTicks || !ccOk(cell.cc7) || !ccOk(cell.cc11) || !ccOk(cell.keyswitch)) {
-        p.reason = "the key cell does not state its context (mix_sha256, shift, gate_ticks, cc7, cc11, keyswitch)";
+    if (!isSha256(cell.mixSha) || !cell.shift || !ccOk(cell.cc7) || !ccOk(cell.cc11) || !ccOk(cell.keyswitch)) {
+        p.reason = "the key cell does not state its context (mix_sha256, shift, cc7, cc11, keyswitch)";
         return p;
     }
     const auto sameInt = [](const Json& a, const Json& b) { return a.isNull() ? b.isNull() : (!b.isNull() && a.asInt() == b.asInt()); };
@@ -646,8 +649,11 @@ KeyProof KeyReceipts::proof(const KeyCell& cell, const Json& templ) const {
     const auto differs = [&](const Json& c) -> std::string {
         if (c["mix_sha256"].asString() != cell.mixSha) return "mix";
         if (c["trigger"].asInt() - c["key"].asInt() != *cell.shift) return "trigger shift";
-        if (!c["gate_ticks"].isInt()) return "gate (the receipt does not record gate ticks)";
-        if (c["gate_ticks"].asInt() != *cell.gateTicks) return "gate";
+        if (cell.gateTicks) {  // owner decision 141: the receipt's gate within +-1 tick
+            if (!c["gate_ticks"].isInt()) return "gate (the receipt does not record gate ticks)";
+            const std::int64_t d = c["gate_ticks"].asInt() - *cell.gateTicks;
+            if (d > 1 || d < -1) return "gate";
+        }
         if (!sameInt(c["cc"]["cc7"], cell.cc7)) return "CC7 at the attack";
         if (!sameInt(c["cc"]["cc11"], cell.cc11)) return "CC11 at the attack";
         if (!sameInt(c["keyswitch"], cell.keyswitch)) return "keyswitch (articulation)";

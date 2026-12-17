@@ -115,7 +115,8 @@ receipts.
 - **FR-008**: `studio audibility check CANDIDATE --parent --setup --receipts [--cells]` reports every new low velocity,
   accepts only passing `wav` receipts of the exact cell with no contrary receipt, names a receipt on a different
   template, and optionally writes the cell list. With `--keys` (owner decision 140) it answers per key cell (title,
-  track, written key, velocity) with its stated context (mix sha, trigger shift, gate ticks, CC7/CC11 at the attack,
+  track, written key, velocity) with its stated context (mix sha, trigger shift, CC7/CC11 at the attack, optional gate
+  ticks within +-1 tick per owner decision 141,
   keyswitch); a receipt proves a key cell only in exactly that context and only when it pins the probe binary sha, rule
   version, kit sha, REAPER version and mix sha (Codex review: a key receipt never establishes another gate, shift, CC
   state, articulation or mix).

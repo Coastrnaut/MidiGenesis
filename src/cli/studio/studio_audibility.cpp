@@ -426,8 +426,9 @@ void indexReceipts(const fs::path& dir, std::map<std::string, std::vector<Indexe
 
 // Owner decision 140: `check --keys KEYS.json --receipts DIR [--setup SETUP.json]` answers, per key cell (title, track,
 // written key, velocity), whether a passing receipt exists for exactly that key cell (on the setup's template when given).
-// Codex review: each key cell also states its context (mix_sha256, shift, gate_ticks, cc7, cc11, keyswitch; the last
-// three may be null), and a receipt counts only when it matches all of it.
+// Codex review: each key cell also states its context (mix_sha256, shift, cc7, cc11, keyswitch; the last three may be
+// null), and a receipt counts only when it matches all of it. Owner decision 141: an optional gate_ticks asks for a
+// receipt measured at that gate within +-1 tick (a longer-gate receipt does not prove a shorter note).
 R cmdCheckKeys(Invocation& inv) {
     if (inv.params["receipts"].asString().empty())
         return R::fail("studio.usage.audibility", "usage: studio audibility check --keys KEYS.json --receipts DIR [--setup SETUP.json]");
@@ -451,6 +452,8 @@ R cmdCheckKeys(Invocation& inv) {
         au::KeyCell cell{k["title"].asString(), k["track"].asString(), static_cast<int>(k["key"].asInt()), static_cast<int>(k["velocity"].asInt())};
         cell.mixSha = k["mix_sha256"].asString();
         if (k["shift"].isInt()) cell.shift = static_cast<int>(k["shift"].asInt());
+        if (!k["gate_ticks"].isNull() && !k["gate_ticks"].isInt())
+            return R::fail("studio.validation.audibility", "a key cell's gate_ticks must be an integer or absent");
         if (k["gate_ticks"].isInt()) cell.gateTicks = k["gate_ticks"].asInt();
         // A missing cc7/cc11/keyswitch is not the same as null: it leaves the context unstated (refused).
         cell.cc7 = k.contains("cc7") ? k["cc7"] : Json("unstated");
@@ -463,6 +466,7 @@ R cmdCheckKeys(Invocation& inv) {
         row["track"] = cell.track;
         row["key"] = cell.key;
         row["velocity"] = cell.velocity;
+        row["gate_ticks"] = cell.gateTicks ? Json(*cell.gateTicks) : Json();
         row["status"] = pr.status;
         row["receipts"] = pr.receipts;
         if (!pr.reason.empty()) row["reason"] = pr.reason;
@@ -595,8 +599,13 @@ R cmdProbeCells(Invocation& inv) {
         if (p["length"].isInt()) length = p["length"].asInt();
         std::optional<std::int64_t> tick;
         if (p["tick"].isInt()) tick = p["tick"].asInt();
+        std::optional<std::int64_t> gateTicks;  // owner decision 141: probe at this gate instead of the note's length
+        if (!p["gate_ticks"].isNull()) {
+            if (!p["gate_ticks"].isInt()) return R::fail("studio.validation.audibility", where + ": gate_ticks must be an integer");
+            gateTicks = p["gate_ticks"].asInt();
+        }
         auto cells = au::probeCells(midiBytes.value(), setup.value(), p["track"].asString(), static_cast<int>(p["key"].asInt()), tick,
-                                    length, vels);
+                                    length, vels, gateTicks);
         if (!cells) return R::fail("studio.validation.audibility", where + ": " + cells.error().message);
         for (std::size_t i = 0; i < cells.value().size(); ++i) {
             const auto& c = cells.value()[i];
@@ -609,6 +618,7 @@ R cmdProbeCells(Invocation& inv) {
             row["velocity"] = c.velocity;
             row["role"] = roles[i];
             row["gate_s"] = c.gateS;
+            row["gate_ticks"] = c.json["gate_ticks"];
             row["cell_id"] = c.id;
             rows.push_back(Json(row));
             if (listed.insert(c.id).second) cellList.push_back(c.json);
@@ -682,7 +692,7 @@ CatalogInfo checkCatalog() {
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
         "args": {"type": "array", "minItems": 0, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "the candidate MIDI file (not with --keys)"},
         "parent": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the parent MIDI whose per-key minimum velocities are the old floor"},
-        "keys": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.audibility.keys/1 key cells (title, track, key, velocity and their context: mix_sha256, shift, gate_ticks, cc7, cc11, keyswitch): is there a passing receipt for exactly each key cell in that context (owner decision 140)"},
+        "keys": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.audibility.keys/1 key cells (title, track, key, velocity and their context: mix_sha256, shift, cc7, cc11, keyswitch, optional gate_ticks within +-1 tick): is there a passing receipt for exactly each key cell in that context (owner decisions 140 and 141)"},
         "setup": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: mg.audibility.setup/1 (template, title, mix_sha256, lanes)"},
         "receipts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the receipt folder"},
         "cells": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the cell list of every new low velocity here"},

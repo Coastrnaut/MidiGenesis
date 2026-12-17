@@ -52,11 +52,13 @@ fields (later stages add fields under a new schema_version).
   parent_min, cell_id, status, reason?}]}`. Reasons: no receipt for this cell | receipt only on a different template |
   receipt only on a different kit/FX state | receipt only on a different REAPER version | no passing receipt | receipts disagree.
 - `studio audibility check --keys KEYS --receipts DIR [--setup SETUP]` (owner decision 140, key cells; scope from the Codex
-  review): KEYS `{schema: mg.audibility.keys/1, cells: [{title, track, key, velocity, mix_sha256, shift, gate_ticks, cc7,
-  cc11, keyswitch}]}` (cc7, cc11 and keyswitch may be null = no controller event before the attack / no keyswitch, but must
-  be present). A key cell is proven only by a receipt of the same title, track, written key and velocity (on the setup's
+  review): KEYS `{schema: mg.audibility.keys/1, cells: [{title, track, key, velocity, mix_sha256, shift, cc7, cc11,
+  keyswitch, gate_ticks?}]}` (cc7, cc11 and keyswitch may be null = no controller event before the attack / no keyswitch, but
+  must be present; `gate_ticks` is optional, owner decision 141: given, the receipt's cell must have been measured at that
+  gate within +-1 tick, so a longer-gate receipt never clears a shorter note; absent, the gate is not asked about).
+  Probe entries of `probe-cells` take an optional `gate_ticks` (>= 1) to probe the note held for that many ticks. A key cell is proven only by a receipt of the same title, track, written key and velocity (on the setup's
   template when given) that pins the probe binary, rule version, kit, REAPER version and mix, and matches the stated
-  context exactly: mix sha, trigger shift, gate in ticks, CC7 and CC11 at the attack, keyswitch. A receipt does not
+  context exactly: mix sha, trigger shift, CC7 and CC11 at the attack, keyswitch, and the gate when asked. A receipt does not
   establish any other gate, shift, controller state, articulation or mix. Result rows `{title, track, key, velocity,
   status: proven|refused, receipts, reason?}`. Reasons: no receipt for this key cell | the key cell does not state its
   context | receipt only on a different template, kit/FX state or REAPER version | no receipt pins ... | receipt only for a

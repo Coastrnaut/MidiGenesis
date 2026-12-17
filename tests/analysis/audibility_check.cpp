@@ -327,6 +327,25 @@ int keyCells() {
     q = ask(20);
     q.gateTicks = 120;
     AU_CHECK(k.proof(q, tpl).reason == "receipt only for a different gate");
+    // Owner decision 141: gate_ticks is optional; given, the receipt's gate must be within +-1 tick. The long-gate receipt
+    // (1908 ticks) does not clear a short-gate cell (240 ticks); a short-gate receipt does.
+    q = ask(20);
+    q.gateTicks = 1909;
+    AU_CHECK(k.proof(q, tpl).status == "proven");
+    q.gateTicks = std::nullopt;
+    AU_CHECK(k.proof(q, tpl).status == "proven");
+    q.gateTicks = 240;
+    AU_CHECK(k.proof(q, tpl).reason == "receipt only for a different gate");
+    {
+        Json j = cellJson(0.25, Json(0.0));
+        j["gate_ticks"] = 240;
+        j["cc"]["cc11"] = 100;
+        au::KeyReceipts shortGate;
+        shortGate.add(bodyOf(au::cellFromJson(j).value(), swell(-30.0, 0.0, 0.25, 2.0)));
+        AU_CHECK(shortGate.proof(q, tpl).status == "proven");
+        q.gateTicks = 1908;
+        AU_CHECK(shortGate.proof(q, tpl).reason == "receipt only for a different gate");
+    }
     // A receipt actually rendered with expression muted renders nothing: refused in that context.
     au::KeyReceipts muted;
     muted.add(bodyOf(cellCtx(0, 0), swell(-300.0, 0.0, 1.0, 2.5)));
@@ -355,6 +374,10 @@ int keyCells() {
                                    R"(", "lanes": {"15 Organ": {"shift": 0}}})").value();
     const auto probes = au::probeCells(organMidi(40, 80), setup, "15 Organ", 55, std::nullopt, std::nullopt, {5});
     AU_CHECK(probes && probes.value().size() == 1 && probes.value()[0].key == 55 && probes.value()[0].json["gate_ticks"].asInt() == 480);
+    // Decision 141: probe the organ note (1908 ticks) at a 240-tick gate; the CC11 rise at tick 139 stays inside it.
+    const auto shortProbe = au::probeCells(organMidi(40, 80), setup, "15 Organ", 47, std::nullopt, std::nullopt, {5}, 240);
+    AU_CHECK(shortProbe && shortProbe.value()[0].json["gate_ticks"].asInt() == 240 && std::fabs(shortProbe.value()[0].gateS - 0.25) < 1e-4);
+    AU_CHECK(!au::probeCells(organMidi(40, 80), setup, "15 Organ", 47, std::nullopt, std::nullopt, {5}, 0));
     return 0;
 }
 

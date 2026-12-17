@@ -130,8 +130,10 @@ Result<std::vector<NewLow>> newLows(const std::vector<std::uint8_t>& candidate, 
 // Probe cells (any velocity 1..127) of one existing note, found by track name, written key and onset tick (and its
 // length in ticks when given), keeping the note's gate and controller context. Errors: audibility.probe, .midi, .setup.
 // tick nullopt (owner decision 140, key cells): the first note on that track and written key.
+// gateTicks (owner decision 141): probe the note held for this many ticks instead of its own length (>= 1).
 Result<std::vector<Cell>> probeCells(const std::vector<std::uint8_t>& midi, const Json& setup, const std::string& track, int key,
-                                     std::optional<std::int64_t> tick, std::optional<std::int64_t> length, const std::vector<int>& velocities);
+                                     std::optional<std::int64_t> tick, std::optional<std::int64_t> length, const std::vector<int>& velocities,
+                                     std::optional<std::int64_t> gateTicks = std::nullopt);
 
 // A receipt file as stored under receipts/<first 16 hex of the cell id>/<sha256>.json: the body (without created_utc)
 // when the file name is the sha256 of that body, the schema is kReceiptSchema, the folder matches the cell id and the
@@ -142,8 +144,8 @@ std::optional<Json> validReceipt(const std::vector<std::uint8_t>& bytes, const s
 // track, written key, velocity); any receipt for exactly that key cell counts, under the same pass rule as `check`:
 // proven needs at least one passing receipt measured from a WAV and no other verdict for that key cell on the template.
 // Scope (Codex review of MG-3608): a receipt proves only the context it was rendered in, so the asked-for key cell also
-// states that context and proof() refuses on any difference: mix sha, trigger shift, gate in ticks, CC7 and CC11 at the
-// attack (null = no controller event before the attack) and the keyswitch (articulation; null = none).
+// states that context and proof() refuses on any difference: mix sha, trigger shift, CC7 and CC11 at the attack (null = no
+// controller event before the attack), the keyswitch (articulation; null = none) and, when asked, the gate in ticks.
 struct KeyCell {
     std::string title;
     std::string track;
@@ -151,7 +153,10 @@ struct KeyCell {
     int velocity = 0;
     std::string mixSha;                     // required
     std::optional<int> shift;               // required
-    std::optional<std::int64_t> gateTicks;  // required
+    // Owner decision 141: optional. Given, a receipt proves the cell only when measured at this gate within +-1 tick (a
+    // note more than 1 tick shorter than its lane's shortest note needs a gate receipt; a longer gate never proves it).
+    // Absent, the gate is not asked about.
+    std::optional<std::int64_t> gateTicks;
     Json cc7, cc11, keyswitch;              // null or 0..127
 };
 struct KeyProof {
