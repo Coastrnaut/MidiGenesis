@@ -946,3 +946,16 @@ experiment R7; hook contour retention reported for every credited step; and an e
 "CHART gains are mechanical".
 
 **R7 frozen.** r7-counterfactual-prereg.md, sha256 bf8aac3c4289fb1a9e07c60dfdca1ec4cb8fbab9fc8a901ee6b761cc565855b7 (computed on the committed file), after the PM added a no-op re-export control (C0) for the noise floor. Scorer: the pinned v1 copy the lead names. Use of the operator script as research measurement under python -I was agreed by the PM.
+
+## 45. Steering round 4 assessed (is CHART a valid target?)
+
+Research's assessment against its prior file (C:/GIT/MidiGenesis-tmp/steer-dialogue/research-assessment-round4.md):
+Codex and research agree that CHART v1 passes show threshold attainment, not musical improvement. Codex's substitution
+table (codex-round4.md section 18) shows each of the 8 current passes falls below 90 if timing, velocity or role alone is
+set back to O; recurrence rose and lead interval entropy fell on 8/8; 5 of 8 clear 90 by under one span unit.
+Research accepts normalised lead interval entropy (product melody.interval_entropy) as the single report-only
+co-outcome, reported with O and step values and the spread over the 200 O titles; the other checks stay as guards. R7
+covers the measure side of Codex's falsification design (frozen mechanical provenance, full denominator); Codex's
+attainment-and-rejection design is proposed as R8 (30 randomly assigned under-target titles, equal budgets, blind
+evaluation, a majority claim rejected only if the one-sided 95% upper limit is under 0.5, that is 10 or fewer of 30).
+Ties, missing judgments and familiar titles are pre-declared in rq6-analysis-plan-addendum-2.md.
