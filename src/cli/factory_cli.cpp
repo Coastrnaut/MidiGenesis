@@ -2,9 +2,11 @@
 // cell pending, uncertain or failed, 4 paused, 5 stopped, 2 refused or usage error, 7 route not in this host.
 #include "factory_cli.h"
 
+#include <chrono>
 #include <ctime>
 #include <map>
 #include <set>
+#include <thread>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -29,7 +31,10 @@ const char* kUsage =
     "       factory release --run DIR --author NAME\n"
     "       factory usage --run DIR --five-hour P --weekly P\n"
     "       factory consent --run DIR --plan-sha256 SHA\n"
-    "       factory status|pause|resume|stop --run DIR [--json]\n";
+    "       factory status --run DIR [--attention] [--json]\n"
+    "       factory pause|resume|stop --run DIR\n"
+    "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
+    "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n";
 
 std::optional<long long> number(const std::string& s) {
     if (s.empty() || s.size() > 12) return std::nullopt;
@@ -58,15 +63,17 @@ HostRoutes mockOnlyRoutes() {
     };
 }
 
-int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, const HostRoutes& routes) {
+int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, const HostRoutes& routes,
+                      const Detacher& detach) {
     if (args.empty() || args[0] == "--help" || args[0] == "-h") {
         (args.empty() ? err : out) << kUsage;
         return args.empty() ? 2 : 0;
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author"};
-    static const std::set<std::string> flags = {"--dry-run", "--json"};
+                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
+                                                 "--stall-minutes", "--stall-seconds"};
+    static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
         if (flags.count(args[i])) { opt[args[i]] = "1"; continue; }
@@ -107,6 +114,42 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
         out << "factory " << sub << ": done\n";
         return 0;
+    }
+    if (sub == "status" && has("--attention")) {  // MG-3669: the needs-a-person list; decides nothing
+        auto a = fac::attention(run, now);
+        if (!a.ok()) return refuse(err, a.error().code, a.error().message);
+        if (has("--json")) {
+            out << a.value().dump() << "\n";
+        } else if (a.value()["items"].size() == 0) {
+            out << "nothing needs a person\n";
+        } else {
+            for (const auto& i : a.value()["items"].asArray()) out << i["what"].asString() << "  next: " << i["next"].asString() << "\n";
+        }
+        return 0;
+    }
+    if (sub == "watch") {  // MG-3669: counts, new events once, the stall alarm; never acts on the run
+        std::int64_t stall = fac::kDefaultStallSeconds;
+        if (has("--stall-minutes")) {
+            auto m = number(opt["--stall-minutes"]);
+            if (!m || *m < 1 || *m > 240) return refuse(err, "cli.usage", "--stall-minutes is 1..240");
+            stall = *m * 60;
+        }
+        if (has("--stall-seconds")) {  // test seam
+            auto sec = number(opt["--stall-seconds"]);
+            if (!sec || *sec < 1) return refuse(err, "cli.usage", "--stall-seconds is at least 1");
+            stall = *sec;
+        }
+        std::size_t offset = 0;
+        bool stallPrinted = false;
+        while (true) {
+            auto w = fac::watchOnce(run, static_cast<std::int64_t>(std::time(nullptr)), stall, offset, stallPrinted);
+            if (!w.ok()) return refuse(err, w.error().code, w.error().message);
+            out << w.value().text << std::flush;
+            offset = w.value().offset;
+            stallPrinted = stallPrinted || w.value().stalled;
+            if (has("--once") || w.value().ended) return w.value().exitCode;
+            std::this_thread::sleep_for(std::chrono::seconds(5));
+        }
     }
     if (sub == "status") {
         auto st = fac::runStatus(run);
@@ -155,6 +198,17 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         auto c = number(opt["--cell"]);
         if (!c) return refuse(err, "cli.usage", "rerun needs --cell N");
         ro.rerunCell = static_cast<int>(*c);
+    }
+    if (has("--detach") && !ro.dryRun) {  // MG-3669: the runner continues on its own; this command returns at once
+        if (!detach)
+            return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
+        std::vector<std::string> again{"factory"};
+        for (const auto& a : args)
+            if (a != "--detach") again.push_back(a);
+        auto pid = detach(again);
+        if (!pid.ok()) return refuse(err, "factory.detach_failed", pid.error().message + "; nothing was sent");
+        out << "runner pid " << pid.value() << "\nwatch: midigenesis_ws factory watch --run " << opt["--run"] << "\n";
+        return 0;
     }
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };

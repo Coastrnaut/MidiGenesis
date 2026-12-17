@@ -29,6 +29,14 @@ inline constexpr const char* kArmSchema = "mg.factory.arm/1";
 inline constexpr const char* kPoolSchema = "mg.factory.pool/1";
 inline constexpr const char* kMockSchema = "mg.factory.mock/1";
 inline constexpr const char* kRunSchema = "mg.factory.run/1";
+inline constexpr std::int64_t kHeartbeatSeconds = 30;   // MG-3669: the runner refreshes runner.lock and status.tsv
+inline constexpr std::int64_t kTakeoverSeconds = 120;   // MG-3669: a heartbeat older than this frees the lock
+inline constexpr std::int64_t kDefaultStallSeconds = 600;
+// MG-3669: liveness of a lock holder on this host (test seam; default: platform::processStartTime(pid) == startTime).
+struct Liveness {
+    std::function<bool(long long pid, const std::string& startTime)> alive;
+    std::string host;  // default: this host's name
+};
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
 inline constexpr int kMaxJobs = 16;      // owner decision 200 parity (MG-3668): funk ran 12, industrial peaked at 25
@@ -129,6 +137,9 @@ struct RunOptions {
     // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
     // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
     std::function<std::optional<UsageReading>()> usage;
+    // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
+    int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);
+    Liveness liveness;
 };
 
 struct RunResult {
@@ -181,5 +192,34 @@ struct CellState {
 };
 Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir);
 Result<Json> runStatus(const std::filesystem::path& runDir);
+
+// ---- MG-3669: single runner, restart, events, status table, watch, stall alarm, needs-a-person list -------------------
+// Takes runner.lock (FR-002). Returns the takeover note ({old_pid, reason not_alive|heartbeat_old}) or null.
+// Errors: factory.runner_busy (a live runner holds it, or the lock cannot be read).
+Result<Json> takeRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
+Status heartbeatRunnerLock(const std::filesystem::path& runDir, std::int64_t now);
+void releaseRunnerLock(const std::filesystem::path& runDir);
+// Is runner.lock held by a live runner (this host: process and heartbeat; another host: heartbeat)? nullopt: no lock.
+std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
+// FR-003: every last attempt left `sending` becomes uncertain (never resent). Returns the cells marked.
+std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
+// FR-004: one line UTC<TAB>kind<TAB>cell<TAB>attempt<TAB>state<TAB>code; thread safe.
+void appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
+                 int attempt = 0, const std::string& state = "", const std::string& code = "");
+Status writeStatusTsv(const std::filesystem::path& runDir);
+
+struct WatchResult {
+    std::string text;        // counts line, new event lines, STALL line
+    bool ended = false;      // the watch ends (exit code below)
+    int exitCode = 0;        // 0 done, 3 needs a person, 4 paused or waiting for release, 5 stopped, 6 stalled
+    bool stalled = false;
+    std::size_t offset = 0;  // events.log bytes printed so far
+};
+// One look at the run (FR-005, FR-006). Records a stall once (stall.json, a `stall` event); never acts on the run.
+Result<WatchResult> watchOnce(const std::filesystem::path& runDir, std::int64_t now, std::int64_t stallSeconds,
+                              std::size_t offset, bool stallPrinted = false, const Liveness& live = {});
+// FR-007: the needs-a-person list: [{kind, cell, what, next}]. Decides nothing.
+Result<Json> attention(const std::filesystem::path& runDir, std::int64_t now, std::int64_t stallSeconds = kDefaultStallSeconds,
+                       const Liveness& live = {});
 
 }  // namespace mg::ai::factory

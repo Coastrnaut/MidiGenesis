@@ -50,6 +50,7 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "option_table.h"
 #include "studio_host.h"
+#include "factory_detach.h"
 #include "factory_host.h"
 
 namespace mg::wscli {
@@ -1929,7 +1930,8 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
     }
     if (sub == "studio") return studio::run(args, studioHost(), out, err, in);  // MG-662: Qt-free command family
     if (sub == "factory")  // MG-3656: the song factory batch runner (mock and Claude Code CLI routes)
-        return mg::cli::runFactoryCommand(std::vector<std::string>(args.begin() + 1, args.end()), out, err, factoryHostRoutes());
+        return mg::cli::runFactoryCommand(std::vector<std::string>(args.begin() + 1, args.end()), out, err, factoryHostRoutes(),
+                                         factoryDetacher());
     Ctx c{out, err, false};
     if (sub == "library" || sub == "album") {
         try {

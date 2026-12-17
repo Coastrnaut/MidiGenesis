@@ -8,6 +8,8 @@
 #include <set>
 #include <mutex>
 #include <thread>
+#include <chrono>
+#include <condition_variable>
 
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
@@ -311,6 +313,42 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                            "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
     }
     // The work: one rerun cell, or every cell with no attempt yet (FR-003, FR-006, FR-007).
+    // MG-3669: one runner per folder; a dead runner's unanswered send becomes uncertain (never resent).
+    auto taken = takeRunnerLock(run, now(), opt.liveness);
+    if (!taken.ok()) return R(taken.error());
+    struct Unlock {
+        const fs::path& run;
+        ~Unlock() { releaseRunnerLock(run); }
+    } unlock{run};
+    appendEvent(run, now(), "runner_start");
+    if (!taken.value().isNull())
+        appendEvent(run, now(), "takeover", 0, 0, taken.value()["reason"].asString(),
+                    "old pid " + std::to_string(taken.value()["old_pid"].asInt()));
+    (void)recoverSending(run, now());
+    (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}}));
+    (void)writeStatusTsv(run);
+    std::mutex beatMutex;
+    std::condition_variable beatCv;
+    bool beatStop = false;
+    std::thread beat([&] {
+        std::unique_lock<std::mutex> lk(beatMutex);
+        while (!beatCv.wait_for(lk, std::chrono::seconds(std::max(1, opt.heartbeatSeconds)), [&] { return beatStop; })) {
+            (void)heartbeatRunnerLock(run, now());
+            (void)writeStatusTsv(run);
+        }
+    });
+    struct StopBeat {
+        std::mutex& m;
+        std::condition_variable& cv;
+        bool& stop;
+        std::thread& t;
+        ~StopBeat() {
+            { std::lock_guard<std::mutex> g(m); stop = true; }
+            cv.notify_all();
+            if (t.joinable()) t.join();
+        }
+    } stopBeat{beatMutex, beatCv, beatStop, beat};
+
     std::vector<const Cell*> work;
     if (opt.rerunCell) {
         auto it = std::find_if(cells.begin(), cells.end(), [&](const Cell& c) { return c.number == *opt.rerunCell; });
@@ -380,6 +418,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     return;
                 }
                 lastSend = started;
+                appendEvent(run, started, "start", cell->number, attempt, "sending");
                 ++res.sends;
             }
             if (!sender) sender = rt.makeSender();
@@ -432,6 +471,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const Status saved = saveJson(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
+            appendEvent(run, ended, "end", cell->number, attempt, state, code);
+            (void)writeStatusTsv(run);
             if (opt.print)
                 opt.print(Json(JsonObject{{"cell", Json(cell->number)}, {"attempt", Json(attempt)}, {"state", Json(state)},
                                           {"code", Json(code)}}).dump());
@@ -485,8 +526,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         res.message = std::to_string(open) + " cells are pending, uncertain or failed; rerun them only with `factory rerun`";
         res.exitCode = 3;
     }
+    if (res.state == "paused" || res.state == "stopped" || res.state == "waiting_for_release")
+        appendEvent(run, now(), res.state == "waiting_for_release" ? "release_wait" : res.state == "paused" ? "pause" : "stop", 0, 0,
+                    res.state, res.code);
+    appendEvent(run, now(), "runner_end", 0, 0, res.state, res.code);
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json(res.state)}, {"code", Json(res.code)},
                                                         {"message", Json(res.message)}, {"updated_at", Json(now())}}));
+    (void)writeStatusTsv(run);
     return res;
 }
 
