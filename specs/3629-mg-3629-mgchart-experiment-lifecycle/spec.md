@@ -30,6 +30,8 @@ Edge cases: a request without a target card under mg.experiment/1 keeps today's 
 - FR-16. The 9A allowance is read from and written to MG-3609 title memory, so it survives restarts: a renamed follow-up on another worker is the same spent route, a resumed interrupted proof does not spend it again, and only a documented new input reopens it.
 - FR-9. Offline only: no provider call, no DAW start, no automatic resend. The core stays Qt-free. The 0.90 gate and the scoring rule are unchanged.
 
+- FR-17. Owner decision 147 (relayed by the lead 2026-12-16): every verdict record (result, proposal and credit) carries its rules stamp, currently `128-142+RG7`; credit refuses a verdict with another or no stamp (`experiment.rules_stamp`).
+
 ## Success criteria
 
 - SC-1. The same plan run serially and with 4 workers yields byte-identical result records on the fixtures.

@@ -380,10 +380,13 @@ int controllerSection(const fs::path& root) {
         v.pair.midi = hx("mid-tie");
         CHECK(credit(ws, v).error().code == "experiment.no_credit");
         v.pair.midi = hx("mid-win");
+        CHECK(credit(ws, v).error().code == "experiment.rules_stamp");  // decision 147: no stamp, no credit
+        v.rulesStamp = kRulesStamp;
+        CHECK(r.value().result["rules_stamp"].asString() == kRulesStamp);
         auto c1 = credit(ws, v);
         CHECK(c1.ok() && !c1.value()["already"].asBool());
         auto c2 = credit(ws, v);
-        CHECK(c2.ok() && c2.value()["already"].asBool());
+        CHECK(c2.ok() && c2.value()["already"].asBool() && c2.value()["rules_stamp"].asString() == kRulesStamp);
         Json vj = Json::object();
         vj["schema"] = "mg.chart.accept/1";
         vj["title"] = "146";

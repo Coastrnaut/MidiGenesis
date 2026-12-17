@@ -706,6 +706,7 @@ Result<RunSummary> Controller::run(const Plan& p) {
     result["schema"] = "mg.experiment.controller.result/1";
     result["title"] = p.title;
     result["plan_sha256"] = p.digest;
+    result["rules_stamp"] = kRulesStamp;
     result["question"] = p.question;
     result["parent"] = pairJson(p.parent);
     if (p.original) result["original"] = pairJson(*p.original);
@@ -759,6 +760,7 @@ Result<RunSummary> Controller::run(const Plan& p) {
         prop["pair"] = pairJson(DigestPair{o.sourceSha, o.midiSha});
         prop["parent"] = pairJson(p.parent);
         if (p.original) prop["original"] = pairJson(*p.original);
+        prop["rules_stamp"] = kRulesStamp;
         prop["acceptance"] = "pending";  // F19 decides; the controller never changes a pointer
         auto w = writeJson(ws_ / "proposal.json", prop);
         if (!w.ok()) return w.error();
@@ -858,6 +860,7 @@ Result<Verdict> parseVerdict(const Json& j) {
     static const std::set<std::string> kinds{"strict_pass", "retained_reference", "inconclusive", "error"};
     if (!kinds.count(v.verdict)) return Error{"experiment.verdict", "unknown verdict " + v.verdict};
     v.sound = j["sound"].asString("pending");
+    v.rulesStamp = j["rules_stamp"].asString();
     for (const auto& c : j["causes"].isArray() ? j["causes"].asArray() : JsonArray{}) v.causes.push_back(c.asString());
     v.pair.source = j["source_sha256"].asString();
     v.pair.midi = j["midi_sha256"].asString();
@@ -879,6 +882,8 @@ Result<Json> credit(const fs::path& ws, const Verdict& v) {
     const Json& pj = prop.value();
     if (v.verdict != "strict_pass") return Error{"experiment.no_credit", "verdict " + v.verdict + " earns no credit"};
     if (v.title != pj["title"].asString()) return Error{"experiment.no_credit", "verdict for another title"};
+    if (v.rulesStamp != kRulesStamp)
+        return Error{"experiment.rules_stamp", "the verdict carries rules stamp '" + v.rulesStamp + "', not " + kRulesStamp};
     if (v.pair.source != pj["pair"]["source_sha256"].asString() || v.pair.midi != pj["pair"]["midi_sha256"].asString())
         return Error{"experiment.no_credit", "the verdict's pair differs from the proposal"};
     Json c = Json::object();
@@ -887,6 +892,7 @@ Result<Json> credit(const fs::path& ws, const Verdict& v) {
     c["key"] = v.title + ":" + pj["plan_sha256"].asString() + ":" + pj["step"].asString();
     c["pair"] = pj["pair"];
     c["sound"] = v.sound;
+    c["rules_stamp"] = v.rulesStamp;
     if (fs::exists(ws / "credit.json", ec)) {
         auto have = readJson(ws / "credit.json");
         if (!have.ok()) return have.error();

@@ -129,6 +129,7 @@ int editSizeNeutral(const fs::path& root) {
     v.title = "146";
     v.verdict = "strict_pass";
     v.sound = "pending";
+    v.rulesStamp = kRulesStamp;
     v.pair = {hx("s-c3"), hx("m-c3")};
     auto ca = credit(root / "plain", v);
     auto cb = credit(root / "edited", v);
@@ -257,6 +258,7 @@ MG_TEST_MAIN_ARGS(experiment_report_check, int argc, char** argv) {
         v.title = "146";
         v.verdict = "strict_pass";
         v.sound = "pending";
+        v.rulesStamp = kRulesStamp;
         v.pair = {hx("s-c3"), hx("m-c3")};
         CHECK(credit(root / "146-ok", v).ok());
         ReportInput in;
