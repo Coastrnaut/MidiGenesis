@@ -318,7 +318,7 @@ raw reports stay local. The 2026-12-01 REAPER run (SMF export version 2) is reco
    [the command line guide](../cli/README.md#from-the-daw-back-into-the-song)).
 
 Not tested in a DAW: steps 2 and 3 with a folder written by the current `midi-export`. The automatic test
-(`daw.reaper_schema2_exact`) uses reports written by hand, and step 4 is tested with files edited by the test itself.
+(`daw.reaper_schema2_exact`) uses reports written by hand, and step 4 is checked with files edited by the test itself.
 
 #### Re-running the Ableton Live check
 1. Stage the Remote Script and a scratch project with the inputs (`<run>/inputs/manifest.json` lists the MIDI files
@@ -1229,7 +1229,7 @@ give the muted ones keys of their own (below).
   repeat, which is harmless where every track has its own instrument. One synthesizer playing the whole file would mix
   lanes; the report says so, and `--keep-sounds` refuses such a file.
 
-A MIDI file holds no track colour; `color` in a layout is for you. No DAW is started or tested by MidiGenesis. Where Ableton
+A MIDI file holds no track colour; `color` in a layout is for you. No DAW is started or checked by MidiGenesis. Where Ableton
 Live takes its tempo from, and whether every tempo change survives the import, is untested: compare the last tempo of the
 checklist with your set.
 

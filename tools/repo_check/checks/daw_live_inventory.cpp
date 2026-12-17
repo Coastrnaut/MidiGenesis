@@ -472,9 +472,9 @@ std::string setXml(const std::string& creator, const std::string& plugin, bool w
 }
 
 void inventorySelfTest(Cases& c, const Context& base) {
-    // The fixed-Huffman block of "hello hello hello" (zlib level 9, raw deflate) inflates exactly.
+    // The fixed-Huffman block of "hello hello hello" (zlib level 9, raw deflate: cb48cdc9c957c8409000) inflates exactly.
     {
-        const unsigned char raw[] = {0xcb, 0x48, 0xcd, 0xc9, 0xc9, 0x57, 0xc8, 0x40, 0x27, 0x00};
+        const unsigned char raw[] = {0xcb, 0x48, 0xcd, 0xc9, 0xc9, 0x57, 0xc8, 0x40, 0x90, 0x00};
         std::string out;
         c.expect("inflate-fixed", inflateRaw(std::string(reinterpret_cast<const char*>(raw), sizeof raw), 0, out) && out == "hello hello hello",
                  "fixed Huffman block");
