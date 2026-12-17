@@ -1,6 +1,7 @@
 // midigenesis memory: the persistent per-title controller memory and 9A rotation (MG-3609). Offline, Qt-free. The
 // root is --root DIR, else MG_ROOT. Spec: specs/3609-mg-3609-title-memory/spec.md. Exit codes (core/exit_codes.h):
 // 0 ok (check: allowed or resume), 2 usage, 3 file problem, 5 invalid input, 7 refused.
+#include <initializer_list>
 #include <iostream>
 #include <map>
 #include <set>
