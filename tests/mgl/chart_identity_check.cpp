@@ -17,6 +17,7 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -160,7 +161,7 @@ Json run(const SongT& parent, const SongT& candidate, const Json& anchors, std::
     view["status"] = status;
     const Json& adv = real["report_only"]["first"];
     if (adv.isObject() && names.count(adv["check"].asString()) &&
-        (!real["first_failure"].isObject() || adv["tick"].asInt() < real["first_failure"]["tick"].asInt()))
+        (real["first_failure"].size() == 0 || adv["tick"].asInt() < real["first_failure"]["tick"].asInt()))
         view["first_failure"] = adv;
     if (real["status"].asString() == "fail" && !identityCheckBlocks(real["first_failure"]["check"].asString())) {
         std::printf("chart_identity_check: a report-only check blocked\n");
@@ -207,7 +208,7 @@ int caseCore() {
         const Json r = run(parentSong(), parentSong(), anchorsJson());
         if (r["status"].asString() != "pass") std::printf("%s\n", r["text"].asString().c_str());
         CK(r["status"].asString() == "pass");
-        CK(r["first_failure"].isNull());
+        CK(r["first_failure"].isObject() && r["first_failure"].size() == 0);
         CK(r.dump() == run(parentSong(), parentSong(), anchorsJson()).dump());
         CK(r["phrases"].size() == 2 && r["links"].size() == 1);
         for (const auto& p : r["phrases"].asArray()) CK(p["anchors"].size() == 6);
@@ -641,7 +642,14 @@ int caseMcp(const fs::path& dir) {
 MG_TEST_MAIN_ARGS(chart_identity_check, int argc, char** argv) {
     const std::string c = argc > 1 ? argv[1] : "";
     if (c == "core") return caseCore();
-    if (c == "mcp" && argc > 2) return caseMcp(pathFromUtf8(argv[2]));
+    if (c == "mcp" && argc > 2) {
+        try {
+            return caseMcp(pathFromUtf8(argv[2]));
+        } catch (const std::exception& e) {
+            std::printf("chart_identity_check: FAIL mcp threw: %s\n", e.what());
+            return 1;
+        }
+    }
     std::printf("chart_identity_check: FAIL usage: chart_identity_check core | mcp <fixture-dir>\n");
     return 1;
 }

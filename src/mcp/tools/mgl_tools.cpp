@@ -464,7 +464,7 @@ Json chartIdentityOutputSchema() {
         "rules":{"type":"string","description":"identity rules version"},
         "timing":{"type":"string","description":"expansion timing rules version"},
         "status":{"type":"string","enum":["pass","fail","unknown"],"description":"unknown blocks the candidate like fail"},
-        "first_failure":{"description":"check, lane, phrase, absolute tick, kind, before and after"},
+        "first_failure":{"type":"object","description":"empty when nothing blocks; else check, lane, phrase, absolute tick, kind, before and after"},
         "checks":{"type":"array","items":{"type":"object"}},
         "lanes":{"type":"array","items":{"type":"object"}},
         "phrases":{"type":"array","items":{"type":"object"}},

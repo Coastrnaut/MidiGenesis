@@ -634,7 +634,7 @@ std::string textSummary(const Json& r) {
     std::string up = r["status"].asString();
     std::transform(up.begin(), up.end(), up.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
     o << "chart identity: " << up << "\n";
-    if (r["first_failure"].isObject()) {
+    if (r["first_failure"].isObject() && r["first_failure"].size() > 0) {
         const Json& f = r["first_failure"];
         o << "first failure: " << f["check"].asString() << ", lane \"" << f["lane"].asString() << "\"";
         if (f.contains("phrase")) o << ", phrase " << f["phrase"].asString();
@@ -1357,7 +1357,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
     report["report_only"] = JsonObject{{"failures", static_cast<int>(reported.size())}, {"first", advisory ? advisory->json() : Json()}};
     report["denominators"] = denominators;
     report["status"] = status;
-    report["first_failure"] = first && status == "fail" ? first->json() : Json();
+    report["first_failure"] = first && status == "fail" ? first->json() : Json(JsonObject{});  // {} when nothing blocks (MCP schema types)
     report["checks"] = checks;
     report["lanes"] = lanesJson;
     report["phrases"] = phrasesJson;

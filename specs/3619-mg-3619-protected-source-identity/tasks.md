@@ -5,4 +5,4 @@
 - [x] T003 [US1] Post-build checks: protected events, edits outside spans, 8C substitution in src/mgl/chart_writer.cpp.
 - [x] T004 [US2] Receipt on success in src/mgl/chart_writer.cpp.
 - [x] T005 [P] Synthetic tests in tests/mgl/chart_protection_check.cpp, registered in tests/mgl/CMakeLists.txt.
-- [ ] T006 Build and run core.chart_protection once.
+- [x] T006 Build and run core.chart_protection once.
