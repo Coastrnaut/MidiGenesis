@@ -9,6 +9,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/theory/opened_song.h"
+#include "suggest_explain.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -568,23 +569,7 @@ Json suggest(const std::string& path, const Options& o) {
     out["meter_bar_num_den"]=meters;
     for (const auto& [id,v]:cv) out["chart"]["known"][id]=v;
     for (const auto& [id,v]:mv) out["midi"]["known"][id]=v;
-    // F16 (MG-3623): say which track the MIDI-side melody terms read and why a term is unknown. The melody.* terms
-    // come from the pinned lead track; every other melody-line metric (development.*, phrase and interval families in
-    // analyze --all) uses the whole-song melody source, whose fallback is the pitched track with the highest mean pitch.
-    const auto msrc=analysis::melodySource(imported);
-    Json melodyTracks=Json::array();
-    for (const auto& t:msrc.tracks) melodyTracks.push(t);
-    out["midi"]["melody"]=JsonObject{{"weighted_terms_track",name},{"melody_source",analysis::melodySourceKindName(msrc.kind)},
-        {"melody_source_tracks",melodyTracks},{"note",msrc.note}};
-    out["midi"]["unknown"]=Json::object();
-    out["midi"]["explanations"]=Json::object();
-    for (const auto& m:measured) {
-        if (m.unknown) out["midi"]["unknown"][m.id]=m.explanation;
-        else out["midi"]["explanations"][m.id]=m.explanation;
-    }
-    out["chart"]["unknown"]=Json::object();
-    for (const auto& [id,v]:chartReport.value()["metrics"].asObject())
-        if (!v.isNumber()) out["chart"]["unknown"][id]=std::string("unknown in the chart analysis (no reason recorded there)");
+    cli::addTermExplanations(out,imported,name,measured,chartReport.value());  // F16 (MG-3623)
     bool shared=true;
     for (const auto& [id,v]:chartBounds["terms"].asObject())
         if (!mv.contains(id) || std::abs(v["value"].asDouble()-mv.at(id))>1e-9) shared=false;
