@@ -1,113 +1,76 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Directive-to-occurrence edit trace (mg.edit.trace/1)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3649-factory-next` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new Qt-free core unit builds `mg.edit.trace/1` for one lane and section from the before and after chart text.
+
+1. It compiles both texts, with MG-3595 traces.
+2. It takes the lane's section notes in extraction order, giving the scope index.
+3. It reads the `events` MIDI ids from both SMF byte strings.
+4. It pairs the notes: by the caller's index map (chart-morph), else by `midi::pairEvents` (chart-write, chart-replace).
+5. It lists every added, removed, changed, reverted and trimmed occurrence under its directive.
+
+morphChart, writeChart and replaceChart attach the trace. MCP widens the output schema by one optional field.
+chart_review.py embeds the trace in each review block and adds `occurrence_id` to the events. coverage.py counts a
+traced block from the trace. review_evidence.py and accept.py are unchanged.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets); Python 3 for the two experiment scripts (thin)
+**Primary Dependencies**: mg_core (`mgl/chart`, `midi/note_events`), nothing new
+**Storage**: none (result JSON only)
+**Testing**: core_standalone check program (planted kinds, determinism), CLI CMake test (chart-morph and chart-write
+`edit_trace`), coverage_test.py case
+**Target Platform**: Windows x64 of record; Linux and macOS dev
+**Project Type**: library and CLI
+**Performance Goals**: the trace adds two compiles per write (before and after). At most 4096 notes per scope, so this
+is well under the existing write cost.
+**Constraints**: Qt-free, offline, deterministic bytes. No new id scheme: the occurrence id is the `events` id.
+**Scale/Scope**: one lane and section per trace; a replace has one trace per scope
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: C++/CMake only; Python only in scripts/experiments (thin, two small edits). PASS
+- II Local-first, offline, deterministic core: no I/O beyond the request; byte-identical output tested. PASS
+- III Modular engines: new mgl unit `edit_trace`, no Qt, no new dependency. PASS
+- IV Verified MIDI correctness: ids read from the SMF bytes the write produced, never synthesised. PASS
+- V Proportionate verification: planted fixture per kind plus targeted CLI and coverage tests. PASS
+- VI Honest measurable quality: reverted and trimmed occurrences are listed, never counted as changes. PASS
+- VII Provenance: dev fixture only. PASS
 
-[Gates determined based on constitution file]
+Re-check after design: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3649-mg-3649-edit-trace/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/edit-trace.md
+└── checklists/
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/mgl/edit_trace.h      # TraceRequest, editTrace
+src/mgl/edit_trace.cpp                     # the trace
+src/mgl/chart_writer.cpp                   # morphChart / writeChartImpl / replaceChart attach edit_trace
+src/mcp/tools/mgl_tools.cpp                # output schema: optional edit_trace object
+tests/core_standalone/edit_trace_check.cpp # planted add, remove, repitch, move, revert, trim; determinism; ids resolve
+tests/cli/chart_edit_trace.cmake           # chart-morph and chart-write CLI results carry the trace
+scripts/experiments/review/chart_review.py # embed the trace, occurrence_id on events
+scripts/experiments/review/coverage.py     # count from the trace when present
+scripts/experiments/review/tests/coverage_test.py
+docs/cli/README.md                         # schema section
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one new core unit next to chart_writer; the hooks are small additions at the three result
+points.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
