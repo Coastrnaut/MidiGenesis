@@ -682,7 +682,7 @@ Json suggest(const std::string& path, const Options& o) {
     out["meter_bar_num_den"]=meters;
     for (const auto& [id,v]:cv) out["chart"]["known"][id]=v;
     for (const auto& [id,v]:mv) out["midi"]["known"][id]=v;
-    cli::addTermExplanations(out,imported,name,measured,chartReport.value());  // F16 (MG-3623)
+    cli::addTermExplanations(out,imported,name,measured,*chartReport);  // F16 (MG-3623)
     bool shared=true;
     for (const auto& [id,v]:chartBounds["terms"].asObject())
         if (!mv.contains(id) || std::abs(v["value"].asDouble()-mv.at(id))>1e-9) shared=false;
