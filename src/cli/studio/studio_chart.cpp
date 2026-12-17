@@ -17,7 +17,14 @@
 // `studio chart repair --replies FILE --project DIR` runs the two-attempt repair loop over captured replies only (no
 // provider, no network) and returns mg.chart.repair/1. Neither applies: only the person applies a kept candidate
 // (specs/3596-mg-3596-chart-patch/).
+// MG-3642: `studio chart headroom <current.mgchart> --original O --dialect D --weights W [--lead-lane L] [--parent P] [--witness
+// FILE]... [--verdict FILE]...` returns chart::headroomReport, the same object as the MCP tool chart.headroom: per weighted CHART term
+// the current value, the best passing witness value and the points still needed for 90, where the missing points sit,
+// twelve guards with their numbers per witness and passing_witness | no_passing_witness | no_witness (heuristic; triage
+// only, F19 decides credit). Read only (specs/3642-mg-3642-title-headroom-report/).
 // Registered by addChartCommands (studio_core.h, studio_commands.cpp).
+#include <filesystem>
+#include <map>
 #include <optional>
 #include <string>
 
@@ -30,6 +37,7 @@
 #include "midigenesis/midi/smf_canon.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/analysis/chart_analysis.h"
+#include "midigenesis/analysis/chart_headroom.h"
 #include "midigenesis/mgl/chart_corpus.h"
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/mgl/chart_parity.h"
@@ -284,6 +292,72 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
     return chart::analyzeChart(source.value(), *dialect, options);
 }
 
+// MG-3642: files in, the core report out. Witness ids are the file names; each verdict file is attached to the witness whose
+// text SHA-256 is its hashes.final.source (a verdict matching no witness or a witness already matched is refused).
+Result<Json> cmdHeadroom(Invocation& inv) {
+    using R = Result<Json>;
+    const char* usage = "studio chart headroom <current.mgchart> --original O.mgchart --dialect industrial|funk --weights PROFILE "
+                        "[--lead-lane CODE] [--parent FILE] [--witness FILE]... [--verdict FILE]...";
+    const Json& args = inv.params["args"];
+    if (!args.isArray() || args.size() != 1 || !chart::dialectFromName(inv.params["dialect"].asString()) ||
+        inv.params["weights"].asString().empty() || !inv.params["original"].isString())
+        return R::fail("studio.usage.chart", std::string("give the current chart, --original, --dialect and --weights: ") + usage);
+    const auto read = [&](const std::string& file, std::size_t cap) -> Result<std::string> {
+        if (auto e = holdout(file)) return *e;
+        auto text = readText(file, cap);
+        if (!text.ok()) return Error{"studio.io.chart", text.error().message};
+        return text.value();
+    };
+    const auto list = [&](const char* key) {
+        std::vector<std::string> out;
+        const Json& v = inv.params[key];
+        if (v.isString()) out.push_back(v.asString());
+        if (v.isArray()) for (const auto& x : v.asArray()) out.push_back(x.asString());
+        return out;
+    };
+    Json input = Json::object();
+    input["dialect"] = inv.params["dialect"];
+    input["weights"] = inv.params["weights"];
+    if (inv.params.contains("lead_lane")) input["lead_lane"] = inv.params["lead_lane"];
+    auto current = read(args.asArray().front().asString(), 262144);
+    if (!current.ok()) return R(current.error());
+    input["current"] = current.value();
+    auto original = read(inv.params["original"].asString(), 262144);
+    if (!original.ok()) return R(original.error());
+    input["original"] = original.value();
+    if (inv.params.contains("parent")) {
+        auto parent = read(inv.params["parent"].asString(), 262144);
+        if (!parent.ok()) return R(parent.error());
+        input["parent"] = parent.value();
+    }
+    Json witnesses = Json::array();
+    std::map<std::string, std::size_t> bySha;
+    for (const auto& file : list("witness")) {
+        auto text = read(file, 262144);
+        if (!text.ok()) return R(text.error());
+        const auto id = std::filesystem::path(file).filename().string();
+        for (const auto& w : witnesses.asArray())
+            if (w["id"].asString() == id) return R::fail("studio.usage.chart", "two witnesses have the file name " + id);
+        bySha.emplace(sha256Hex(text.value()), witnesses.size());
+        witnesses.push(JsonObject{{"id", id}, {"source", text.value()}});
+    }
+    if (witnesses.size() > 32) return R::fail("studio.usage.chart", "at most 32 witnesses");
+    for (const auto& file : list("verdict")) {
+        auto text = read(file, 3u << 20);
+        if (!text.ok()) return R(text.error());
+        auto verdict = Json::parse(text.value());
+        if (!verdict.ok() || !verdict.value().isObject())
+            return R::fail("studio.usage.chart", "verdict " + file + " is not a JSON object (mg.accept.verdict/1)");
+        const auto it = bySha.find(verdict.value()["hashes"]["final"]["source"].asString());
+        if (it == bySha.end()) return R::fail("studio.usage.chart", "verdict " + file + " matches no witness (hashes.final.source)");
+        Json& w = witnesses.mutArray()[it->second];
+        if (w.contains("verdict")) return R::fail("studio.usage.chart", "two verdicts match witness " + w["id"].asString());
+        w["verdict"] = verdict.value();
+    }
+    input["witnesses"] = std::move(witnesses);
+    return chart::headroomReport(input);
+}
+
 // MG-3595 (design v2 F8 minimum): the addressed version's kept chart text, unchanged or with an exact event delta, or a
 // refusal naming the first mismatch. Every verdict exits 0; nothing is written.
 Result<Json> cmdFromScore(Invocation& inv) {
@@ -490,6 +564,25 @@ CatalogInfo analysisCatalog() {
     return c;
 }
 
+CatalogInfo headroomCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type":"object","additionalProperties":false,"properties":{
+        "args":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"the title's current MG Chart text file"},
+        "original":{"type":"string","minLength":1,"maxLength":4096,"description":"required: the original (O) chart file"},
+        "dialect":{"type":"string","enum":["industrial","funk"],"description":"required chart dialect"},
+        "weights":{"type":"string","minLength":1,"maxLength":128,"description":"required explicit composite profile"},
+        "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
+        "parent":{"type":"string","minLength":1,"maxLength":4096,"description":"optional parent chart file (gains and E1)"},
+        "witness":{"type":"array","maxItems":32,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"witness chart files (repeat the option); the id is the file name"},
+        "verdict":{"type":"array","maxItems":32,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"accept.py mg.accept.verdict/1 files (repeat the option), matched to witnesses by hashes.final.source"}}})json");
+    c.output = chart::headroomOutputSchema();
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "chart", "headroom", "{outdir}/none.txt", "--json"}, 2, "missing original, dialect and weights"},
+                  {{"studio", "chart", "headroom", "{outdir}/none.txt", "--original", "{outdir}/none.txt", "--dialect", "funk", "--weights", "funk", "--json"}, 3, "missing input"}};
+    return c;
+}
+
 CatalogInfo fromScoreCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
@@ -664,6 +757,12 @@ void addChartCommands(Registry& r) {
     analyze.catalog = analysisCatalog();
     analyze.songOptional = true;
     r.add(std::move(analyze));
+    CommandRow headroom{"chart headroom",
+                        "per-title headroom under the current guards: per weighted CHART term the current value, the best value of a passing witness and the points still needed for 90, the lanes, lane pairs and bars where the missing points sit, twelve guards with their numbers per witness, conditional ceilings, and passing_witness | no_passing_witness | no_witness (heuristic; triage only, F19 decides credit); read only; the same result as the MCP tool chart.headroom",
+                        nullptr, false, {0, 1, 2, 3, 7}, cmdHeadroom};
+    headroom.catalog = headroomCatalog();
+    headroom.songOptional = true;
+    r.add(std::move(headroom));
     CommandRow fromScore{"chart from-score",
                          "the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score",
                          nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdFromScore};

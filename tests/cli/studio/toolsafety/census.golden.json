@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 103,
+  "registry_tools": 104,
   "roles": 20,
   "song_tools": 11,
-  "tools": 114
+  "tools": 115
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -878,6 +878,30 @@
    ],
    "class": "read_only",
    "closed": true,
+   "description_sha256": "58ffc5b7c53193c9ca61303feeed833c71370b6f86c12522878b2dca266939ca",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.headroom",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "e15fd8ce7094cc04859b0e8ee5ade5bd78a6982151c4304e34a4ca1aa58b48f7",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
    "description_sha256": "35d4e646cbb825f66f4d17d677c016e84d3c5a856697b936a155eb658104beda",
    "grant": "",
    "hosts": [
@@ -1728,7 +1752,7 @@
    "roles": [
     "melody_specialist"
    ],
-   "schema_sha256": "49857fff4553a91d07ae8a9239bc50499c1798ad06e3eab61b9c04b61493b102",
+   "schema_sha256": "f55e04f6b4aab93d38a9588b4bf0ba35195cf39939eaf01c61be4637937bcf07",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,

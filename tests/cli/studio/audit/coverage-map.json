@@ -278,6 +278,7 @@
     "candidate.*": "studio:proposals list",
     "chart.analyze": "studio:chart analyze",
     "chart.check": "studio:chart check",
+    "chart.headroom": "studio:chart headroom",
     "chart.export_midi": "mcp:mcp_musical",
     "chart.extract": "mcp:mcp_musical",
     "chart.identity_check": "mcp:mcp_musical",
