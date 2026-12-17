@@ -1,131 +1,246 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Song factory post-step (MG-3657)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3657-factory-post`
 
-**Created**: [DATE]
+**Created**: 2026-12-17
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-3657 Song factory post-step. Owner decision 195: 'make create fully implement the song
+factory'. Each reply is checked, written as MG Chart and exported to MIDI with all lanes; the judge's number checks run as
+metrics and guards with named codes; accept and the MG-3647 coverage receipt run per song; likeness fingerprints are
+compared against the existing catalogue; each song ends delivered or held with a named reason; the first attempt is kept
+apart from any repair; every post-reply change is an explicit append-only event with author, reason, before and after
+hashes and time; tests on dev fixtures with planted failures for each guard." Sources (read only): the engineering
+factory proposal (MidiGenesis-tmp steer-dialogue eng-song-factory-proposal.md, §3.0a and §3.7), Music's factory
+provenance, research's how-it-works note, the PM provenance record, and the old judge, likeness and build scripts of the
+funk and industrial factories.
+
+## Background
+
+The 400 factory songs (200 funk, 200 industrial) were built after the model call by ad-hoc Python: a 598-line builder
+turned the chart into MIDI, a Python judge measured it and a Python likeness check compared riffs and hooks. No MidiGenesis
+program was used after the call. Hand steps left no record: industrial song 102 was changed by hand with no note, a
+"fix bends" script rebuilt 92 MIDI files silently, and a likeness exemption lived in a side table. This feature makes the
+post-step part of the product: only product code checks the chart, builds the MIDI, measures it and decides, and every
+change after the reply is an event in the song's own log.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Turn one reply into a checked song or a held song with reasons (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person (or the batch runner) has one model reply for song NNN. They run the post-step on it. The product checks the
+chart, builds the MIDI with every named lane of the dialect, measures it, and ends with the state `ready` (deliverable) or
+`held` with every reason named by code. Nothing is sent to any model.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: This is the core of the post-step; delivery (MG-3658) and every later step read its result.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Run the post-step on the funk dev fixture chart: the attempt folder holds the reply, the chart, the
+MIDI and the post record; the MIDI bytes equal `midi-export --dialect funk` of the same chart; the record lists every
+check with its verdict.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a valid funk chart reply, **When** the post-step runs, **Then** attempt-1 holds `reply.txt`, `chart.mgchart`,
+   `song.mid` (27 named tracks in dialect order, empty lanes included) and `post.json`, and the MIDI equals the bytes of
+   `midigenesis midi-export FILE --dialect funk` byte for byte.
+2. **Given** a reply whose chart has an unreadable line, **When** the post-step runs, **Then** the song is `held` with
+   `factory.check.error` naming the first error's code and line, and no MIDI is reported as kept.
+3. **Given** a reply with no chart at all (no SONG or PAT line), **When** the post-step runs, **Then** the attempt is held
+   with `factory.reply.no_chart` and nothing is built.
+4. **Given** an industrial chart, **When** the post-step runs, **Then** the MIDI has the 26 industrial named tracks and
+   the industrial thresholds are used.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The judge's number checks as named product guards (Priority: P1)
 
-[Describe this user journey in plain language]
+Each numeric check of the old judge runs as a product metric with a versioned rule id and a guard with a named code and a
+named threshold per profile (funk, industrial). A failing hold guard holds the song; a remark guard is listed but does not
+hold; the read-back metrics report `pass`, `inspect` or `not_measured` and never hold (except a stuck note longer than 8
+bars).
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: Without the guards the post-step cannot tell a broken song from a good one, and the old judge was
+outside the product.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Run the judge unit test: for every guard, a planted failing song gives that guard's code and a
+planted passing song does not.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song whose snare, hat, bass or rhythm-guitar loudness is flat (P90-P10 under 10 over at least 16 notes),
+   **When** judged with the funk profile, **Then** it is held with `factory.judge.flat_loudness` naming the lane.
+2. **Given** a song 60 seconds long, **When** judged, **Then** it is held with `factory.judge.length`.
+3. **Given** a song with fewer ghost-to-backbeat gap than 32, **When** judged, **Then** the read-back metric
+   `readback.ghost_gap` reads `inspect` and the song is not held for it.
+4. Each guard listed in FR-006 has one planted fail and one planted pass case.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Likeness against the catalogue (Priority: P2)
 
-[Describe this user journey in plain language]
+Each song gets a riff and hook fingerprint. The post-step compares it with a catalogue (an old fingerprints file, or the
+fingerprints of delivered song folders). A song at or over the threshold is held and the nearest match is named.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: Near-duplicates of existing songs must not be delivered as new songs.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Post the dev chart with a catalogue that holds the dev chart's own fingerprint under another
+number: the song is held with `factory.likeness.riff` or `factory.likeness.hook` naming that number.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a catalogue holding a fingerprint equal to this song's, **When** posted, **Then** held with the likeness code,
+   the matched number and the value.
+2. **Given** an empty catalogue, **When** posted, **Then** likeness reads `pass` with 0 songs compared.
+3. **Given** a held likeness and an `override` event that names `factory.likeness.riff` with an author and reason, **When**
+   the song's state is read, **Then** it is `ready` with the override listed as an override, never as a pass.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - Accept and coverage per song (Priority: P2)
+
+A song made from a parent (a morph or edit follow-up) needs the independent acceptance (MG-3628) bound to the exact chart
+and MIDI of this attempt (an `mg.binding/1` record, MG-3652) and its MG-3647 coverage receipt. A scratch song records both
+as `not_applicable`, never as a pass.
+
+**Independent Test**: Post a scratch song: accept and coverage read `not_applicable`. Post with a parent and no binding:
+held `factory.accept.missing`. Post with a binding whose MIDI hash differs: held `factory.accept.mismatch`. Post with a
+matching binding whose verdict is not a strict pass: held `factory.accept.not_strict`. A matching strict pass with its
+receipt: accept `strict_pass` and the receipt's hash and summary recorded.
+
+---
+
+### User Story 5 - First attempt kept apart, every change an event (Priority: P1)
+
+Attempt 1 (the raw reply) is never edited. A join, repair, hand edit or rebuild is a new numbered attempt with its kind and
+parent attempt. Every change after the reply (post, join, repair, hand, rebuild, override, render, deliver) is one line in
+the song's append-only event log with kind, author, reason, before and after sha256 of each file it touches, and the time
+in UTC and EST, each line chained to the previous one by hash. A checker refuses a song whose files differ from the hashes
+of the last event that touched them.
+
+**Why this priority**: The lessons of song 102 and the 92 silent rebuilds; scores must never mix first-pass and repaired
+results.
+
+**Independent Test**: Post attempt 1, post a repaired reply as attempt 2 (kind repair, parent 1): both attempt folders stay
+readable with linked hashes; edit attempt 1's chart by hand: `factory check` refuses with `factory.record_mismatch` naming
+the file; a rebuild recorded with `factory event --kind rebuild` passes the check.
+
+**Acceptance Scenarios**:
+
+1. **Given** an existing attempt-1, **When** the post-step runs again on the same song, **Then** it writes attempt-2 and
+   leaves attempt-1's bytes unchanged.
+2. **Given** a hand edit of a song file with no event, **When** `factory check` runs, **Then** exit 5 with
+   `factory.record_mismatch` naming the file and both hashes.
+3. **Given** an event log line changed after it was written, **When** checked, **Then** `factory.event_chain_broken`.
+4. **Given** an override event without a rule, author or reason, **When** recorded, **Then** refused with
+   `factory.usage` and nothing appended.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A reply that is empty or holds only prose: `factory.reply.no_chart`, attempt kept, nothing built.
+- A reply wrapped in `BEGIN CHART` / `END CHART` lines with prose around it: only the lines between are the chart; the
+  reply bytes are kept unchanged beside it.
+- A chart that builds no notes at all: held `factory.build.nothing_written`.
+- A song folder whose event log is missing while attempt folders exist: the checker refuses (`factory.record_mismatch`).
+- A catalogue file that cannot be read: refused before anything is written (`factory.io`), never treated as empty.
+- A song with too few notes for a read-back metric: that metric is `not_measured`, never `pass`.
+- The song folder path given under the holdout folder: refused by the product's holdout guard.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001** The post-step MUST read one reply file and a dialect (funk or industrial), take the chart text (the whole
+  reply, or the lines between `BEGIN CHART` and `END CHART` when both are present), and run the product chart check
+  (MG-3593). Any check error holds the attempt with `factory.check.error` naming the first error's code and line.
+- **FR-002** The post-step MUST build the MIDI with the product chart expansion and writer (MG-3571, timing rules of the
+  chart's version), giving the same bytes as `midigenesis midi-export FILE --dialect D`, with every named lane of the
+  dialect in dialect order (27 funk, 26 industrial), empty lanes kept.
+- **FR-003** Each run of the post-step MUST write a new attempt folder `attempt-N` (N one higher than the highest existing)
+  under the song folder, never overwriting a file; attempt 1 is the first attempt; later attempts carry a kind (`join`,
+  `repair`, `hand`, `rebuild`) and their parent attempt number. A first attempt when attempt folders exist, or a later
+  kind without an existing parent, is refused (`factory.usage`).
+- **FR-004** Each attempt MUST hold `reply.txt` (the input bytes unchanged), `chart.mgchart` (the chart text checked),
+  `song.mid` when built, and `post.json` (`mg.factory.post/1`): song number, title, dialect, attempt number, kind, parent,
+  the sha256 of each file, the chart check summary, the timing rules, every judge metric and guard, likeness, accept,
+  coverage, the state (`ready` or `held`) and the hold reasons as codes with messages.
+- **FR-005** Every change after the reply MUST be an event appended to the song's `events.jsonl` (`mg.factory.event/1`):
+  kind (`post`, `join`, `repair`, `hand`, `rebuild`, `override`, `render`, `deliver`), attempt, author (`person:NAME`,
+  `tool:NAME@VERSION` or `agent:SESSION`), reason, the files touched with before and after sha256 (before empty for a new
+  file), the time in UTC and EST, the previous line's sha256, and for an override the rule code it waives. The post-step
+  writes its own `post` event (author `tool:midigenesis@VERSION`). `factory event` records the other kinds; an override
+  needs a rule, an author and a reason.
+- **FR-006** The judge MUST run these guards with named codes and per-profile thresholds (funk; industrial), each also
+  reported as a metric with its value: `factory.judge.no_end` (no END OF SONG, hold), `factory.judge.track_layout`
+  (names or order differ from the dialect, hold), `factory.judge.few_lanes` (lanes with notes under 3; 18, hold),
+  `factory.judge.length` (outside 90-300 s; 90-270 s, hold), `factory.judge.silence` (a gap over 2 s, hold unless 4 s or
+  less and the chart's comments name a stop, silence, gap, hole, rest or break, then a remark), `factory.judge.copied_bars`
+  (share of bars repeating an earlier bar: hold over 0.60, remark over 0.35; hold over 0.35, remark over 0.15),
+  `factory.judge.equal_chorus` (longest run of chorus bars with the same bass, rhythm-guitar and kick rhythm: hold over 16,
+  remark over 8; hold over 8, remark over 4), `factory.judge.clashes` (half steps held half a bar or more between pitched
+  parts: remark over 40; hold over 40, remark over 8), `factory.judge.machine_off` (industrial only: sequencer or
+  arpeggio off the chord in more than 12% of half bars hold, more than 3 remark), `factory.judge.own_parts` (industrial
+  only: fewer than 12 own parts besides the drum kit, or 18 lanes reached mainly by more than 4 doubles, hold),
+  `factory.judge.flat_loudness` (funk: SNARE, HATS, BASS, GTL, GTR hold and KICK remark when P90-P10 is under 10 over at
+  least 16 notes), `factory.judge.range` (funk playable ranges per lane: hold when more than 8 notes and more than 10% of
+  the lane are outside, else a remark), `factory.judge.stuck_note` (a non-pad, non-drum note longer than 8 bars, hold).
+- **FR-007** The read-back metrics MUST report `pass`, `inspect` or `not_measured` with their numbers and never hold:
+  `readback.ghost_gap` (median firm backbeat minus median ghost at least 32, needs 8 of each), `readback.hat_spread`
+  (P90-P10 at least 18 over 16 hits), `readback.chop_lengths` (75% of short GTL/GTR/CLAV notes 0.25-0.65 sixteenths, 16
+  notes), `readback.horn_stabs` (75% of short horn notes 0.5-1.5 sixteenths, 8 notes), `readback.swing` (median offbeat
+  sixteenth within 3 points of the header swing and 80% within 5, 8 offbeats), `readback.kick_bass_lock` (90% of written
+  kick/bass unisons within 15 ms, 8 pairs), `readback.stuck_notes` (no non-pad note over 4 bars), `readback.keyswitches`
+  (no note an octave or more under its lane's range). Industrial runs the same metrics; lanes it does not have read
+  `not_measured`.
+- **FR-008** Each song MUST get a fingerprint (the three most common two-bar riffs of the bass lane, else synth bass, as
+  step and pitch-step pairs; the hook as pitch and time steps of the first lead lane with at least 6 onsets in the first
+  chorus) in the old fingerprints shape. Likeness MUST compare it with every catalogue song: riff likeness at or over
+  0.85 holds with `factory.likeness.riff`, a hook run of 8 or more equal steps holds with `factory.likeness.hook`; the
+  reason names the nearest number and the value.
+- **FR-009** Accept and coverage: without a parent the record MUST say `accept: not_applicable` and `coverage:
+  not_applicable`. With `--parent` the post-step MUST read an `mg.binding/1` record: missing holds
+  `factory.accept.missing`; a chart or MIDI sha256 different from this attempt's holds `factory.accept.mismatch`; a verdict
+  other than strict pass holds `factory.accept.not_strict`. A coverage receipt given with `--coverage` is recorded by sha256
+  and summary line, evidence only (MG-3647: it never changes a verdict); with a parent and no receipt, coverage reads
+  `missing` (recorded, not a hold).
+- **FR-010** A song's state MUST be derived from its last post event and later override events: `held` with the remaining
+  reasons, or `ready`; an override clears only the rule it names and is listed under `overrides`. `delivered` is set only
+  by MG-3658's deliver event.
+- **FR-011** `factory check SONG_DIR` MUST verify the event chain and that every file named by an event still has the
+  after-hash of the last event that touched it, and that every file in the song folder is named by some event: a
+  difference gives `factory.record_mismatch` (exit 5) naming the file and both hashes; a broken chain
+  `factory.event_chain_broken` (exit 5); a clean song exit 0 with its state.
+- **FR-012** The post-step MUST make no model call, open no network connection, start no other program, and the judge,
+  likeness, events and checker MUST live in the Qt-free core. Exit codes: 0 ready, 5 held, 2 usage, 3 input or output
+  failure.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Song folder**: one song number's folder: `events.jsonl` and `attempt-N` folders.
+- **Attempt**: one reply with its kind, parent, files and post record.
+- **Post record** (`mg.factory.post/1`): what the post-step measured and decided for one attempt.
+- **Event** (`mg.factory.event/1`): one change after the reply, hash-chained.
+- **Fingerprint / catalogue**: riffs and hook per song number.
+- **Binding** (`mg.binding/1`, MG-3652): the accept verdict bound to chart and MIDI hashes.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001** The dev funk chart posted through the factory gives MIDI equal byte for byte to `midi-export --dialect funk`.
+- **SC-002** 100% of the guards in FR-006 and read-back metrics in FR-007 have a planted fail and a planted pass case that
+  give the expected code or verdict.
+- **SC-003** A planted hand edit of any song file with no event is refused by the checker in 100% of tested cases.
+- **SC-004** A planted near-duplicate is held and names its match; a scratch song never shows accept as a pass.
+- **SC-005** Re-posting a song never changes a byte of an earlier attempt.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The per-song generation record `mg.factory.song/1` (MG-3659, another slot) is not on this branch. This feature's post
+  record and event log are the minimal interface; MG-3659 references `post.json` and `events.jsonl` by hash when it lands
+  (divergence noted in the ledger).
+- The old builder's list of written stops is not part of the product reader; a deliberate stop is read from the chart's
+  comment lines (divergence from judge.py noted in research.md).
+- The judge measures the product's own score of the chart (the same notes the exporter writes), not a re-read MIDI file.
+- Industrial playable ranges were not part of the industrial judge; only funk has the range guard.
+- Delivery folders, the index and the preview render are MG-3658; the binding writer in accept.py is MG-3652.
