@@ -426,6 +426,9 @@ add_test(NAME cli.studio.chart_analyze COMMAND mg_core_tests chart_analysis_chec
 set_tests_properties(cli.studio.chart_analyze PROPERTIES PASS_REGULAR_EXPRESSION "chart_analysis_check cli: OK" TIMEOUT 180)
 add_test(NAME mgl.chart_analysis_planted_corpus COMMAND mg_core_tests chart_analysis_check planted "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(mgl.chart_analysis_planted_corpus PROPERTIES PASS_REGULAR_EXPRESSION "chart_analysis_check planted: OK" TIMEOUT 180)
+# MG-3637: CHART v2 beside v1 (v1 golden, frozen definition, role cap, velocity bands, sparse lanes, diagnostic, MCP)
+add_test(NAME mgl.chart_analysis_v2 COMMAND mg_core_tests chart_analysis_check v2 "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(mgl.chart_analysis_v2 PROPERTIES PASS_REGULAR_EXPRESSION "chart_analysis_check v2: OK" TIMEOUT 180)
 # MG-3595 (design v2 F8 minimum): trace - every chart note has a unique trace and the score is unchanged; core - the
 # source-preserving refresh (unchanged, exact delta proved by re-application, refusals naming the first mismatch);
 # mcp: chart.from_score equals the core object; cli: `studio chart from-score` (in process) equals the core and MCP

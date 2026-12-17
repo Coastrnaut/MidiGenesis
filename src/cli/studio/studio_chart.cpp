@@ -265,6 +265,13 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
     options["weights"] = inv.params["weights"];
     if (inv.params.contains("lead_lane")) options["lead_lane"] = inv.params["lead_lane"];
     if (inv.params.contains("loop_bars")) options["loop_bars"] = inv.params["loop_bars"];
+    if (inv.params.contains("original")) {  // MG-3637: the original (O) chart for CHART v2, read like the chart
+        const auto originalFile = inv.params["original"].asString();
+        if (auto e = holdout(originalFile)) return R(*e);
+        auto originalText = readText(originalFile, 262144);
+        if (!originalText.ok()) return R::fail("studio.io.chart", originalText.error().message);
+        options["original"] = originalText.value();
+    }
     if (inv.params.contains("references")) {
         const auto refs = inv.params["references"].asString();
         if (auto e = holdout(refs)) return R(*e);
@@ -473,7 +480,8 @@ CatalogInfo analysisCatalog() {
         "weights":{"type":"string","minLength":1,"maxLength":128,"description":"required explicit composite profile"},
         "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
         "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
-        "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"}}})json");
+        "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"},
+        "original":{"type":"string","minLength":1,"maxLength":4096,"description":"original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)"}}})json");
     c.output = chart::analysisOutputSchema();
     c.sideEffect = "read";
     c.baseRevision = "none";

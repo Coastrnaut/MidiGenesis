@@ -3,10 +3,13 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <optional>
 #include <set>
+#include <string>
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/section_trajectory.h"
+#include "midigenesis/core/project.h"
 
 namespace mg::chart {
 namespace {
@@ -202,6 +205,216 @@ Json leadObservation(const std::vector<Note>& line) {
     return row;
 }
 
+// ---------------- MG-3637: CHART v2 beside v1 ----------------
+namespace {
+struct LaneStats {
+    const Track* track = nullptr;  // null when the lane is absent, unpitched or silent
+    int notes = 0, median = 0, p5 = 0, p95 = 0;
+};
+
+LaneStats laneStats(const Composition& s, std::size_t i) {
+    LaneStats l;
+    if (i >= s.tracks.size() || !pitched(s.tracks[i]) || s.tracks[i].notes.empty()) return l;
+    const Track& t = s.tracks[i];
+    std::vector<int> p, v;
+    for (const Note& n : t.notes) { p.push_back(n.pitch); v.push_back(n.velocity); }
+    std::sort(p.begin(), p.end());
+    std::sort(v.begin(), v.end());
+    l.track = &t;
+    l.notes = static_cast<int>(t.notes.size());
+    l.median = p[p.size() / 2];  // v1's median: nth_element at n/2
+    l.p5 = v[v.size() * 5 / 100];
+    l.p95 = v[std::min(v.size() - 1, v.size() * 95 / 100)];
+    return l;
+}
+
+// Share of jointly sounding time with no pitch-class interval of 1 or 11 between the two lanes; nullopt without joint time.
+std::optional<double> clashFreeShare(const Track& a, const Track& b) {
+    struct Ev { Tick at; int delta; int pc; int side; };
+    std::vector<Ev> evs;
+    for (int side = 0; side < 2; ++side)
+        for (const Note& n : (side ? b : a).notes) {
+            if (n.duration <= 0) continue;
+            evs.push_back({n.start, +1, n.pitch % 12, side});
+            evs.push_back({n.end(), -1, n.pitch % 12, side});
+        }
+    std::sort(evs.begin(), evs.end(), [](const Ev& x, const Ev& y) { return x.at < y.at; });
+    int count[2][12] = {};
+    int active[2] = {0, 0};
+    double joint = 0, clash = 0;
+    for (std::size_t i = 0; i < evs.size();) {
+        const Tick at = evs[i].at;
+        for (; i < evs.size() && evs[i].at == at; ++i) {
+            count[evs[i].side][evs[i].pc] += evs[i].delta;
+            active[evs[i].side] += evs[i].delta;
+        }
+        if (i == evs.size() || !active[0] || !active[1]) continue;
+        const double len = double(evs[i].at - at);
+        joint += len;
+        bool hit = false;
+        for (int x = 0; x < 12 && !hit; ++x)
+            if (count[0][x]) hit = count[1][(x + 1) % 12] || count[1][(x + 11) % 12];
+        if (hit) clash += len;
+    }
+    if (joint <= 0) return std::nullopt;
+    return (joint - clash) / joint;
+}
+
+Json numberOr(std::optional<double> v) { return v ? Json(*v) : Json("unknown"); }
+}  // namespace
+
+const std::string& chartV2Definition() {
+    static const std::string text = R"mgdef(mg.chart.v2/1
+Frozen definition of CHART v2 (MG-3637, owner decisions 150 and 158). v1 is unchanged and stays official.
+Inputs: candidate chart C and original chart O, same dialect, same weight profile. Lanes are matched by dialect lane code.
+Pitched lanes: as v1 after the weight profile's analysis-only lane class; drum, percussion and unpitched-sound lanes are excluded.
+Median: the v1 median, the element at index floor(n/2) of the lane's sorted pitches.
+P5/P95: the v1 rule, sorted velocities at floor(0.05n) and min(n-1, floor(0.95n)).
+role_v2: pairs = all unordered pairs of O's sounding pitched lanes, equal weight 1.
+  pair credit = min(|med_C(a)-med_C(b)|, |med_O(a)-med_O(b)|); 0 when C does not sound a or b (missing).
+  value = clip01(sum(credit) / (number of pairs) / 24). unknown when O has fewer than 2 sounding pitched lanes.
+  C lanes O does not sound are extra and are not scored.
+velocity_v2: band(l) = [P5_O(l), P95_O(l)]. eligible(l) when O has at least 4 notes in l and P95_O(l) > P5_O(l).
+  lane credit = max(0, min(P95_C(l), P95_O(l)) - max(P5_C(l), P5_O(l))) / 127; 0 when C has fewer than 4 notes in l.
+  value = sum(lane credit) / (number of eligible lanes). unknown when no lane is eligible. Band margin 0.
+  Lanes sparse (fewer than 4 notes) or zero-span in O or in C are reported separately; no weight is redistributed.
+composite_v2: the v1 composite with the same profile, every term from the v1 report, except
+  arrangement.role_separation = role_v2 and expression.velocity_range = velocity_v2.
+harmonic_overlap (diagnostic, never scored): per O pair with jointly sounding time T > 0,
+  share of T with no pitch-class interval in {1, 11} between a sounding note of a and one of b. No exemptions.
+)mgdef";
+    return text;
+}
+
+std::string chartV2DefinitionSha256() { return sha256Hex(chartV2Definition()); }
+
+Json chartV2(const Composition& candidate, const Composition& original, const std::vector<std::string>& codes,
+             const std::vector<analysis::MetricResult>& v1, const analysis::WeightProfile& profile) {
+    const std::size_t lanes = std::max({candidate.tracks.size(), original.tracks.size(), codes.size()});
+    const auto code = [&](std::size_t i) { return i < codes.size() ? codes[i] : "track" + std::to_string(i + 1); };
+    std::vector<LaneStats> o, c;
+    for (std::size_t i = 0; i < lanes; ++i) { o.push_back(laneStats(original, i)); c.push_back(laneStats(candidate, i)); }
+
+    // role: O's pair set, equal weights, each pair capped at O's distance; missing lanes credit 0 and keep their weight
+    Json role = Json::object(), pairs = Json::array(), missing = Json::array(), extra = Json::array();
+    Json overlapPairs = Json::array();
+    double credit = 0, overlapO = 0, overlapC = 0;
+    int pairCount = 0, knownO = 0, knownC = 0;
+    for (std::size_t i = 0; i < lanes; ++i) {
+        if (o[i].track && !c[i].track) missing.push(code(i));
+        if (!o[i].track && c[i].track) extra.push(code(i));
+        for (std::size_t j = i + 1; j < lanes; ++j) {
+            if (!o[i].track || !o[j].track) continue;
+            ++pairCount;
+            const int od = std::abs(o[i].median - o[j].median);
+            Json row = JsonObject{{"a", code(i)}, {"b", code(j)}, {"o_distance", od}};
+            const bool both = c[i].track && c[j].track;
+            const int cd = both ? std::abs(c[i].median - c[j].median) : 0;
+            row["c_distance"] = both ? Json(cd) : Json("missing");
+            row["credit"] = both ? std::min(cd, od) : 0;
+            credit += both ? std::min(cd, od) : 0;
+            pairs.push(std::move(row));
+            // diagnostic only: never enters a score
+            const auto so = clashFreeShare(*o[i].track, *o[j].track);
+            const auto sc = both ? clashFreeShare(*c[i].track, *c[j].track) : std::nullopt;
+            if (so) { overlapO += *so; ++knownO; }
+            if (sc) { overlapC += *sc; ++knownC; }
+            overlapPairs.push(JsonObject{{"a", code(i)}, {"b", code(j)}, {"original", numberOr(so)}, {"candidate", numberOr(sc)}});
+        }
+    }
+    std::optional<double> roleValue;
+    if (pairCount) roleValue = std::clamp(credit / pairCount / 24.0, 0.0, 1.0);
+    role["value"] = numberOr(roleValue);
+    role["pairs"] = std::move(pairs);
+    role["missing_lanes"] = std::move(missing);
+    role["extra_lanes"] = std::move(extra);
+
+    // velocity: per-lane O band, eligibility frozen from O, credit = overlap with the band / 127, no redistribution
+    Json velocity = Json::object(), laneRows = Json::array(), separate = Json::array();
+    double vsum = 0;
+    int eligible = 0;
+    for (std::size_t i = 0; i < lanes; ++i) {
+        if (!o[i].track) continue;  // candidate-only lanes are extra (role) and never scored
+        const bool oSparse = o[i].notes < 4, oZero = !oSparse && o[i].p95 == o[i].p5;
+        if (oSparse || oZero) {
+            separate.push(JsonObject{{"lane", code(i)}, {"side", "original"}, {"reason", oSparse ? "sparse" : "zero_span"}, {"notes", o[i].notes}});
+            continue;
+        }
+        ++eligible;
+        Json row = JsonObject{{"lane", code(i)}, {"o_p5", o[i].p5}, {"o_p95", o[i].p95}, {"c_notes", c[i].notes}};
+        int pinned = 0, below = 0, above = 0;
+        if (c[i].track)
+            for (const Note& n : c[i].track->notes) {
+                if (n.velocity >= 127) ++pinned;
+                if (n.velocity < o[i].p5) ++below;
+                if (n.velocity > o[i].p95) ++above;
+            }
+        double laneCredit = 0;
+        if (c[i].notes < 4) {
+            row["c_p5"] = "unknown";
+            row["c_p95"] = "unknown";
+            separate.push(JsonObject{{"lane", code(i)}, {"side", "candidate"}, {"reason", c[i].notes ? "sparse" : "missing"}, {"notes", c[i].notes}});
+        } else {
+            row["c_p5"] = c[i].p5;
+            row["c_p95"] = c[i].p95;
+            laneCredit = std::max(0, std::min(c[i].p95, o[i].p95) - std::max(c[i].p5, o[i].p5)) / 127.0;
+            if (c[i].p95 == c[i].p5)
+                separate.push(JsonObject{{"lane", code(i)}, {"side", "candidate"}, {"reason", "zero_span"}, {"notes", c[i].notes}});
+        }
+        row["credit"] = laneCredit;
+        row["pinned_127"] = pinned;
+        row["below_band"] = below;
+        row["above_band"] = above;
+        vsum += laneCredit;
+        laneRows.push(std::move(row));
+    }
+    std::optional<double> velocityValue;
+    if (eligible) velocityValue = vsum / eligible;
+    velocity["value"] = numberOr(velocityValue);
+    velocity["eligible"] = eligible;
+    velocity["lanes"] = std::move(laneRows);
+    velocity["separate"] = std::move(separate);
+
+    // composite: the v1 metric list with the two terms replaced, same profile and unknown rules
+    auto metrics = v1;
+    const auto v1Value = [&](const std::string& id) -> std::optional<double> {
+        for (const auto& m : v1) if (m.id == id && !m.unknown) return m.value;
+        return std::nullopt;
+    };
+    for (auto& m : metrics) {
+        const std::optional<double>* v = m.id == "arrangement.role_separation" ? &roleValue
+                                       : m.id == "expression.velocity_range" ? &velocityValue : nullptr;
+        if (!v) continue;
+        m.unknown = !v->has_value();
+        if (*v) m.value = **v;
+    }
+    const auto composite = analysis::compositeScore(metrics, profile);
+    const auto v1Composite = analysis::compositeScore(v1, profile);
+    Json excluded = Json::array();
+    for (const auto& id : composite.excluded) excluded.push(id);
+    std::optional<double> v2c, v1c;
+    if (composite.coverage > 0) v2c = composite.score;
+    if (v1Composite.coverage > 0) v1c = v1Composite.score;
+    const auto versus = [](std::optional<double> a, std::optional<double> b) {
+        return Json(JsonObject{{"v1", numberOr(a)}, {"v2", numberOr(b)}, {"delta", a && b ? Json(*b - *a) : Json("unknown")}});
+    };
+    Json out = Json::object();
+    out["version"] = "mg.chart.v2/1";
+    out["definition_sha256"] = chartV2DefinitionSha256();
+    out["status"] = "candidate";
+    out["interpretation"] = "CHART v1 stays official. v2 is computed beside it from the original (O); the owner picks later.";
+    out["role"] = std::move(role);
+    out["velocity"] = std::move(velocity);
+    out["harmonic_overlap"] = JsonObject{{"diagnostic", true}, {"scored", false}, {"pairs", std::move(overlapPairs)},
+        {"original", knownO ? Json(overlapO / knownO) : Json("unknown")}, {"candidate", knownC ? Json(overlapC / knownC) : Json("unknown")}};
+    out["composite"] = JsonObject{{"name", "C_W v2"}, {"weights", profile.name}, {"coverage", composite.coverage},
+        {"excluded", excluded}, {"value", numberOr(v2c)}};
+    out["versus_v1"] = JsonObject{{"arrangement.role_separation", versus(v1Value("arrangement.role_separation"), roleValue)},
+        {"expression.velocity_range", versus(v1Value("expression.velocity_range"), velocityValue)},
+        {"composite", versus(v1c, v2c)}};
+    return out;
+}
+
 Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& options) {
     const auto weights = options["weights"].asString();
     if (weights.empty()) return Report::fail("chart.analysis.weights", "name a weight profile explicitly");
@@ -225,6 +438,17 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         if (leadLane.empty() || i == lanes.size() || i >= score.tracks.size() ||
             !pitched(score.tracks[i]) || score.tracks[i].notes.empty())
             return Report::fail("chart.analysis.lead", "lead_lane must name a sounding pitched lane in this chart");
+    }
+    std::optional<Composition> original;  // MG-3637: the O input for CHART v2; absent keeps the report byte for byte
+    if (options.contains("original")) {
+        if (!options["original"].isString() || options["original"].asString().empty())
+            return Report::fail("chart.analysis.original", "original must be MG Chart text in the same dialect");
+        ChartDocument originalDoc;
+        auto read = scratch(options["original"].asString(), dialect, originalDoc);
+        if (!read.ok()) return read.error();
+        original = std::move(read).take();
+        for (auto& t : original->tracks)
+            if (analysis::unpitchedSoundLane(weights, t.name)) t.role = TrackRole::Percussion;
     }
     auto comparison = likeness(score, options["references"]);
     if (!comparison.ok()) return comparison.error();
@@ -282,6 +506,11 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         if (loop && pat.bars > 0) drift = Json(loop % pat.bars != 0 && pat.bars % loop != 0);
         out["patterns"].push(JsonObject{{"pattern", pat.name}, {"bars", pat.bars}, {"loop_drift", drift}});
     }
+    if (original) {
+        std::vector<std::string> codes;
+        for (const auto& lane : dialectInfo(dialect).lanes) codes.push_back(lane.code);
+        out["chart_v2"] = chartV2(score, *original, codes, metrics, profile.value());
+    }
     // MG-3599: a version-2 chart's chord metrics read its declared chords (never inferred); version 1 has no such field.
     if (doc.version >= 2) out["chords"] = JsonObject{{"source", "declared"}, {"count", static_cast<std::int64_t>(score.chords.size())}};
     return out;
@@ -296,6 +525,7 @@ Json analysisOutputSchema() {
       "leads":{"type":"array","items":{"type":"object","properties":{"lane":{"type":"string"}}}},"metrics":{"type":"object"},"composite":{"type":"object","properties":{"name":{"type":"string","enum":["C_W"]},"weights":{"type":"string"},"basis":{"type":"string"},"excluded":{"type":"array","items":{"type":"string"}}}},
       "sections":{"type":"array","items":{"type":"object","properties":{"section":{"type":"string"}}}},"loop_bars":{"type":"object"},
       "patterns":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"}}}},
+      "chart_v2":{"type":"object","description":"MG-3637: present only with original; the CHART v2 candidate beside the official v1","properties":{"version":{"type":"string","enum":["mg.chart.v2/1"]},"definition_sha256":{"type":"string"},"status":{"type":"string","enum":["candidate"]}}},
       "chords":{"type":"object","description":"version 2 only: the declared chord list the chord metrics read","properties":{"source":{"type":"string","enum":["declared"]},"count":{"type":"integer"}}}}})js").value();
 }
 }  // namespace mg::chart
