@@ -202,6 +202,12 @@ add_test(NAME cli.chart_replace
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_replace"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
 set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
+# MG-3653: song factory briefs and pools (specs/3653-*).
+add_test(NAME cli.factory_pool
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pool"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pool.cmake")
+set_tests_properties(cli.factory_pool PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pool: OK" TIMEOUT 300)
 # MG-3646: preview and generate over a key and chord plan, fitted and reported (specs/3646-*).
 add_test(NAME cli.preview_fit
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
