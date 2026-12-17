@@ -45,6 +45,16 @@ def lane_notes(chart, lane):
     return sorted(notes, key=lambda n: (n["start"], n["pitch"], n["duration"], n["velocity"])), part
 
 
+import chart_review  # noqa: E402
+one = dict(lane="BASS", section=3, index=1, velocity=60)
+assert len(chart_review.groups({"bundle": [one]*4096}, 3, "BASS")[0][2]["morph"]["changes"]) == 4096
+try:
+    chart_review.groups({"bundle": [one]*4097}, 3, "BASS")
+except ValueError as error:
+    assert "4096" in str(error)
+else:
+    raise AssertionError("a 4097-change bundle was accepted")
+
 with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     tmp = Path(tmp)
     inputs = tmp/"inputs"
