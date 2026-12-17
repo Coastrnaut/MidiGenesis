@@ -114,6 +114,9 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     grow = inputs/"grow.replace.json"   # one added note only: the lane's note count changes (decision 181)
     grow.write_text(json.dumps(dict(doc, lanes=[dict(lane="BASS", notes=bass + [dict(start=begin, duration=30, pitch=101,
                                                                                     velocity=90)])])), encoding="utf-8")
+    shrink = inputs/"shrink.replace.json"   # one removed note only (a generator that drops a note)
+    shrink.write_text(json.dumps(dict(doc, lanes=[dict(lane="BASS", notes=[n for n in bass if n is not gone])])),
+                      encoding="utf-8")
     stale = inputs/"stale.replace.json"
     stale.write_text(json.dumps(doc), encoding="utf-8")
     stale_ref = dict(path=stale.name, sha256=sha(stale))
@@ -126,7 +129,8 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
                     dict(replace=dict(path=rfile.name, sha256=sha(rfile))),
                     dict(morph=dict(changes=[dict(index=1, velocity=max(1, s3["request"]["notes"][0]["velocity"]-1))])),
                     dict(replace=stale_ref),
-                    dict(replace=dict(path=grow.name, sha256=sha(grow)))])])
+                    dict(replace=dict(path=grow.name, sha256=sha(grow))),
+                    dict(replace=dict(path=shrink.name, sha256=sha(shrink)))])])
     # 5. Auto-split: 600 velocity edits (parts of 512 and 88) and a two-note swap, each one row.
     sn = s3["request"]["notes"]
     big = []   # 600 distinct notes over several lanes and sections, each one step softer
@@ -160,6 +164,9 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     assert r4["state"] == "completed" and r4["notes_added"] == 1 and r4["notes_removed"] == 0, str(r4)[:600]
     # Decision 181: every row carries its category next to its verdict.
     assert r4["category"] == "171-add-remove" and r1["category"] == r2["category"] == "171-none", (r4["category"], r1["category"])
+    r5 = rows["R-05"]
+    assert r5["state"] == "completed" and r5["notes_added"] == 0 and r5["notes_removed"] == 1, str(r5)[:600]
+    assert r5["category"] == "171-add-remove" and "acceptance" in r4 and "acceptance" in r5
     assert r3["category"] == "171-none" and all("category" in r for r in result["decisions"])
     assert all("category" in v for v in result["verified"] + result.get("finalists", []))
     assert rows["S-01"]["state"] == "completed" and rows["S-01"]["parts"] == [512, 88], str(rows["S-01"])[:400]
@@ -172,5 +179,16 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     assert o1["status"] == "refused" and "overlap" in o1["reason"] and "bundle positions 1 (part 1)" in o1["reason"], str(o1)[:500]
     assert src.read_bytes() == parent_bytes
     print("auto-split [512, 88], swap applies, final overlap named", flush=True)
+    # The acceptance call itself (decisions 171-173): a pair equal to its parent is a tie, never a strict pass.
+    import experiment as ex
+    proof = tmp/"acc"/"work"/"p1"
+    proof.mkdir(parents=True)
+    shutil.copyfile(src, proof/"take.mgchart")
+    shutil.copyfile(mid, proof/"take.mid")
+    (proof/"manifest.json").write_text(json.dumps(dict(handoff=[dict(chart="take.mgchart", midi="take.mid")],
+                                                       comparisons=[])), encoding="utf-8")
+    ref = dict(source=dict(path=str(src)), midi=dict(path=str(mid)), weights="funk", dialect="funk", lead="GTL")
+    verdict = ex.acceptance(dict(proof="p1"), tmp/"acc", ref, dict(title="fixture"), inputs)
+    assert verdict["verdict"] == "retained reference" and verdict["rules_stamp"], verdict
     print("experiment: lane replace scored with acceptance", r1["acceptance"]["verdict"], "; stale refused", flush=True)
 print("cli.experiment_atomic_bundles: OK")
