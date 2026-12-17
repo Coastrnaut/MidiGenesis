@@ -1,113 +1,62 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Song factory per-song record (MG-3659)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3653-factory-core` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+This feature adds a Qt-free record module in the core (`mg::factory`):
+
+- a write-once header (`mg.factory.song/1`, written atomically);
+- an append-only event log (`mg.factory.event/1`, one JSON line per event, hash-chained and flushed on append);
+- state derivation;
+- a checker, which reports chain, mismatch, unrecorded, secret and study problems with codes.
+
+The `midigenesis factory record init|event|check|show` commands expose the module.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
+**Primary Dependencies**:
+- `core/json.h`;
+- `core/project.h` (sha256Hex);
+- `midi/smf.h` (writeFileAtomic);
+- std::filesystem.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Storage**: one folder per song: record.json, events.jsonl and the song's files
+**Testing**: `core.factory_record`, `cli.factory_record`
+**Target Platform**: Windows x64 (record), Linux and macOS (development)
+**Constraints**:
+- Qt-free;
+- no network;
+- appends go through std::ofstream in append mode with flush;
+- folder paths are relative only;
+- std::stable_sort.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 600 lines in the core, 150 in the CLI, 2 tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status |
+|-----------|--------|
+| Qt-free core | Pass |
+| Offline default; no credentials | Pass: key by label only; secret scan on write and check |
+| Persist before send; no auto-resend (Round 3) | Pass: the header and send event come before the call; an open send derives `uncertain` |
+| Raw transcripts out of the portable archive | Pass: only hashes are in the record; raw files stay in the song folder |
+| Spec Kit | Pass |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/factory_record.h  # new
+src/orchestration/factory_record.cpp                # new
+src/cli/factory_cli.cpp                             # record init|event|check|show
+tests/core/test_factory_record.cpp                  # new: core.factory_record
+tests/core/CMakeLists.txt                           # register
+tests/cli/factory_record.cmake                      # new: cli.factory_record
+tests/cli/CMakeLists.txt                            # register
+docs/cli/README.md                                  # record paragraph
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
