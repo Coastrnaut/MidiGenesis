@@ -1,0 +1,187 @@
+// MG-3657: `midigenesis factory post|event|check` (specs/3657-mg-3657-factory-post/contracts/factory-cli.md). The song
+// factory post-step over one model reply, the song's append-only change events and the record checker. Offline: no
+// provider, network or child process. Exit codes: 0 ready (or clean), 5 held (or a record mismatch), 2 usage, 3 input or
+// output problem. The brief and pool commands of the factory (MG-3653) live in their own file.
+#include <iostream>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/factory_post.h"
+
+using namespace mg;
+namespace fp = mg::orch::factory;
+
+namespace {
+
+struct Parsed {
+    std::vector<std::string> positional;
+    std::map<std::string, std::vector<std::string>> values;
+    std::set<std::string> flags;
+    std::string error;
+    std::string one(const std::string& k) const {
+        auto it = values.find(k);
+        return it == values.end() || it->second.empty() ? std::string() : it->second.back();
+    }
+    bool has(const std::string& k) const { return values.count(k) > 0; }
+};
+
+Parsed parse(int argc, char** argv, int from, const std::set<std::string>& valueOpts, const std::set<std::string>& multi,
+             const std::set<std::string>& flagOpts) {
+    Parsed p;
+    for (int i = from; i < argc; ++i) {
+        const std::string a = argv[i];
+        if (a.rfind("--", 0) == 0) {
+            const std::string k = a.substr(2);
+            if (flagOpts.count(k)) { p.flags.insert(k); continue; }
+            if (!valueOpts.count(k) && !multi.count(k)) { p.error = "unknown option " + a; return p; }
+            if (i + 1 >= argc) { p.error = a + " needs a value"; return p; }
+            if (!multi.count(k) && p.values.count(k)) { p.error = a + " given twice"; return p; }
+            p.values[k].push_back(argv[++i]);
+        } else {
+            p.positional.push_back(a);
+        }
+    }
+    return p;
+}
+
+int usageFactory() {
+    std::cout << "usage:\n"
+                 "  midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN]\n"
+                 "      [--kind first|join|repair|hand|rebuild] [--parent-attempt N] [--author AUTHOR] [--reason TEXT]\n"
+                 "      [--owner-order REF] [--catalogue FILE_OR_DIR]... [--parent PARENT.mgchart --binding BINDING.json\n"
+                 "      [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--credit TEXT] [--json]\n"
+                 "      (check, MIDI with every lane, judge guards, likeness, accept/coverage binding; a new attempt folder;\n"
+                 "       exit 0 ready, 5 held)\n"
+                 "  midigenesis factory event DIR --kind join|repair|hand|rebuild|override|render|deliver --attempt N\n"
+                 "      --author person:NAME|tool:NAME@VERSION|agent:SESSION --reason TEXT [--rule CODE] [--owner-order REF]\n"
+                 "      [--from-version V --to-version V] [--file PATH]... [--json]\n"
+                 "  midigenesis factory check DIR [--json]   (exit 0 clean, 5 factory.record_mismatch or factory.event_chain_broken)\n";
+    return 2;
+}
+
+int fail(const Error& e) {
+    std::cerr << "error: [" << e.code << "] " << e.message << "\n";
+    if (e.code == "factory.usage") return 2;
+    if (e.code == "factory.record_mismatch" || e.code == "factory.event_chain_broken") return 5;
+    return 3;
+}
+int usageError(const std::string& m) {
+    std::cerr << "error: [factory.usage] " << m << " (run midigenesis factory for the usage)\n";
+    return 2;
+}
+
+std::string codes(const Json& reasons) {
+    std::string out;
+    for (const auto& r : reasons.asArray()) out += (out.empty() ? "" : " ") + r["code"].asString();
+    return out;
+}
+
+int cmdPost(int argc, char** argv) {
+    const auto p = parse(argc, argv, 3,
+                         {"dialect", "song", "number", "kind", "parent-attempt", "author", "reason", "owner-order", "parent", "binding",
+                          "coverage", "credit"},
+                         {"catalogue", "pin"}, {"json"});
+    if (!p.error.empty()) return usageError(p.error);
+    if (p.positional.size() != 1) return usageError("factory post takes one reply file");
+    const auto dialect = chart::dialectFromName(p.one("dialect"));
+    if (!dialect) return usageError("--dialect funk|industrial is required");
+    if (p.one("song").empty()) return usageError("--song DIR is required");
+    fp::PostOptions o;
+    o.reply = p.positional[0];
+    o.songDir = p.one("song");
+    o.number = p.one("number");
+    o.dialect = *dialect;
+    if (p.has("kind")) o.kind = p.one("kind");
+    if (p.has("parent-attempt")) {
+        try {
+            o.parentAttempt = std::stoi(p.one("parent-attempt"));
+        } catch (...) {
+            return usageError("--parent-attempt takes a number");
+        }
+    }
+    o.author = p.one("author");
+    o.reason = p.one("reason");
+    o.ownerOrder = p.one("owner-order");
+    if (p.has("credit")) o.credit = p.one("credit");
+    if (auto it = p.values.find("catalogue"); it != p.values.end()) o.catalogues = it->second;
+    o.parentChart = p.one("parent");
+    o.binding = p.one("binding");
+    o.coverage = p.one("coverage");
+    if (auto it = p.values.find("pin"); it != p.values.end())
+        for (const auto& pin : it->second) {
+            const auto eq = pin.find('=');
+            if (eq == std::string::npos || eq == 0 || eq + 1 == pin.size()) return usageError("--pin takes NAME=FILE");
+            o.pins.emplace_back(pin.substr(0, eq), pin.substr(eq + 1));
+        }
+    auto r = fp::postReply(o);
+    if (!r.ok()) return fail(r.error());
+    const auto& rec = r.value().record;
+    if (p.flags.count("json")) std::cout << rec.dump(1) << "\n";
+    else
+        std::cout << "factory post " << rec["number"].asString() << " attempt " << r.value().attempt << " " << rec["state"].asString()
+                  << (r.value().ready ? "" : " " + codes(rec["reasons"])) << "\n";
+    return r.value().ready ? 0 : 5;
+}
+
+int cmdEvent(int argc, char** argv) {
+    const auto p = parse(argc, argv, 3, {"kind", "attempt", "author", "reason", "rule", "owner-order", "from-version", "to-version"}, {"file"},
+                         {"json"});
+    if (!p.error.empty()) return usageError(p.error);
+    if (p.positional.size() != 1) return usageError("factory event takes one song folder");
+    fp::EventOptions o;
+    o.songDir = p.positional[0];
+    o.kind = p.one("kind");
+    try {
+        o.attempt = std::stoi(p.one("attempt"));
+    } catch (...) {
+        return usageError("--attempt N is required");
+    }
+    o.author = p.one("author");
+    o.reason = p.one("reason");
+    o.rule = p.one("rule");
+    o.ownerOrder = p.one("owner-order");
+    o.fromVersion = p.one("from-version");
+    o.toVersion = p.one("to-version");
+    if (auto it = p.values.find("file"); it != p.values.end()) o.files = it->second;
+    auto r = fp::appendEvent(o);
+    if (!r.ok()) return fail(r.error());
+    std::cout << (p.flags.count("json") ? r.value().dump(1) : "factory event " + std::to_string(r.value()["seq"].asInt()) + " " + o.kind) << "\n";
+    return 0;
+}
+
+int cmdCheck(int argc, char** argv) {
+    const auto p = parse(argc, argv, 3, {}, {}, {"json"});
+    if (!p.error.empty()) return usageError(p.error);
+    if (p.positional.size() != 1) return usageError("factory check takes one song folder");
+    auto r = fp::checkSong(p.positional[0]);
+    if (!r.ok()) return fail(r.error());
+    const Json& c = r.value();
+    if (p.flags.count("json")) std::cout << c.dump(1) << "\n";
+    else {
+        std::cout << "factory check " << (c["ok"].asBool() ? "clean" : "MISMATCH") << " state " << c["state"].asString() << "\n";
+        for (const auto& x : c["problems"].asArray())
+            std::cout << x["code"].asString() << " " << x["path"].asString() << " recorded " << x["recorded"].asString() << " actual "
+                      << x["actual"].asString() << "\n";
+    }
+    if (!c["ok"].asBool()) {
+        std::cerr << "error: [" << c["problems"].asArray().front()["code"].asString() << "] " << c["problems"].asArray().front()["path"].asString()
+                  << "\n";
+        return 5;
+    }
+    return 0;
+}
+
+}  // namespace
+
+// Dispatched from main.cpp for `factory post|event|check`.
+int runFactoryPostCommand(int argc, char** argv) {
+    if (argc < 3) return usageFactory();
+    const std::string sub = argv[2];
+    if (sub == "post") return cmdPost(argc, argv);
+    if (sub == "event") return cmdEvent(argc, argv);
+    if (sub == "check") return cmdCheck(argc, argv);
+    return usageFactory();
+}

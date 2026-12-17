@@ -16,3 +16,11 @@ foreach(_au_case organ_plateau plateau_after_window recorded_floor receipt_stabl
     add_test(NAME analysis.audibility_${_au_case} COMMAND mg_core_tests audibility_check ${_au_case})
     set_tests_properties(analysis.audibility_${_au_case} PROPERTIES PASS_REGULAR_EXPRESSION "audibility_check ${_au_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-3657: the song factory judge, read-back metrics and likeness (synthetic songs, planted failures per guard).
+mg_test_program(mg_core_tests factory_judge_check "${CMAKE_CURRENT_LIST_DIR}/factory_judge_check.cpp")
+target_link_libraries(factory_judge_check PRIVATE mg_core)
+mg_apply_flags(factory_judge_check)
+foreach(_fj_case guards readback likeness)
+    add_test(NAME analysis.factory_judge_${_fj_case} COMMAND mg_core_tests factory_judge_check ${_fj_case})
+    set_tests_properties(analysis.factory_judge_${_fj_case} PROPERTIES PASS_REGULAR_EXPRESSION "factory_judge_check ${_fj_case}: OK" TIMEOUT 300)
+endforeach()

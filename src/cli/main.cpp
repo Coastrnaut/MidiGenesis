@@ -104,6 +104,7 @@ int runLanesCommand(int argc, char** argv);  // src/cli/lanes_cli.cpp (MG-3539, 
 int runMemoryCommand(int argc, char** argv);  // src/cli/memory_cli.cpp (MG-3609)
 int runLifecycleCommand(int argc, char** argv);  // src/cli/lifecycle_cli.cpp (MG-3629..3633)
 int runRevisionsCommand(int argc, char** argv);  // src/cli/revision_cli.cpp (MG-3632 store, MG-3634 CLI)
+int runFactoryPostCommand(int argc, char** argv);  // src/cli/factory_post_cli.cpp (MG-3657 post-step, events, checker)
 
 namespace {
 struct Args {
@@ -203,6 +204,7 @@ int usage() {
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis lifecycle run|status|cancel|inspect|credit|report ...   (experiment lifecycle, replay cache and report; run: midigenesis lifecycle)\n"
                  "  midigenesis revisions STORE scan|show|pointer|trusted|journal|recover|lease|release|promote|rollback ...   (the revision store; run: midigenesis revisions)\n"
+                 "  midigenesis factory post|event|check ...   (song factory post-step, change events and record check; run: midigenesis factory)\n"
                  "  midigenesis memory check|open|complete|close|original|step|revoke|show|rebuild|import-steps ...   (per-title controller memory and 9A rotation; run: midigenesis memory)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
@@ -2580,6 +2582,13 @@ int main(int argc, char** argv) {
     if (cmd == "revisions") {
         try {
             return runRevisionsCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "factory") {  // MG-3657: post, event, check
+        try {
+            return runFactoryPostCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }

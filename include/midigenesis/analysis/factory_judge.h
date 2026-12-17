@@ -73,6 +73,8 @@ struct JudgeProfile {
     std::vector<std::string> hookLanes;  // first with 6 onsets in the first chorus gives the hook
 };
 const JudgeProfile& profileFor(chart::Dialect d);
+// Every threshold of the profile and the likeness constants as canonical JSON; its sha256 is the judge constants hash.
+Json profileConstantsJson(const JudgeProfile& p);
 
 // One guard: verdict pass | hold | remark | not_applicable; value is the measured number.
 struct GuardResult {

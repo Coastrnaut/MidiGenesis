@@ -509,6 +509,42 @@ const JudgeProfile& profileFor(chart::Dialect d) {
     return d == chart::Dialect::Funk ? funk : industrial;
 }
 
+Json profileConstantsJson(const JudgeProfile& p) {
+    auto list = [](const std::vector<std::string>& v) {
+        Json a = Json::array();
+        for (const auto& x : v) a.push(x);
+        return a;
+    };
+    Json o = Json::object();
+    o["rules"] = kJudgeRules;
+    o["profile"] = p.name;
+    o["min_lanes"] = p.minLanes;
+    o["seconds"] = Json(JsonArray{Json(p.minSeconds), Json(p.maxSeconds)});
+    o["copied"] = Json(JsonArray{Json(p.copiedHold), Json(p.copiedRemark)});
+    o["equal_chorus"] = Json(JsonArray{Json(p.chorusHold), Json(p.chorusRemark)});
+    o["equal_chorus_lanes"] = list(p.chorusLanes);
+    o["clash_hold"] = p.clashHold ? Json(*p.clashHold) : Json();
+    o["clash_remark"] = p.clashRemark;
+    o["clash_lanes"] = list(p.clashLanes);
+    o["machine_off"] = p.machineOff;
+    o["own_parts"] = p.ownParts;
+    o["role_first"] = list(p.roleFirst);
+    o["role_skip"] = list(p.roleSkip);
+    o["flat_hold"] = list(p.flatHold);
+    o["flat_remark"] = list(p.flatRemark);
+    Json r = Json::object();
+    for (const auto& [c, lh] : p.ranges) r[c] = Json(JsonArray{Json(lh.first), Json(lh.second)});
+    o["ranges"] = r;
+    o["stuck_guard"] = p.stuckGuard;
+    o["pads"] = list(p.pads);
+    o["drum_lanes"] = list(p.drumLanes);
+    o["riff_lanes"] = list(p.riffLanes);
+    o["hook_lanes"] = list(p.hookLanes);
+    o["riff_hold"] = kRiffHold;
+    o["hook_hold"] = kHookHold;
+    return o;
+}
+
 std::vector<const GuardResult*> Judgement::holds() const {
     std::vector<const GuardResult*> out;
     for (const auto& g : guards)
@@ -626,26 +662,11 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p) {
             if (v.size() < 16) continue;
             const int sp = pct(v, 0.9) - pct(v, 0.1);
             if (sp >= 10) continue;
-            const bool hold = in(p.flatHold, c);
-            msg += (msg.empty() ? "" : "; ") + fmt("flat loudness on %s (P90-P10 = %.0f)", 0, sp);
-            msg.replace(msg.rfind("flat loudness on ") + 17, 0, c);
-            msg.erase(msg.find(" (P90", msg.rfind(c)) - 0, 0);
-            if (hold) { verdict = "hold"; worst = sp; }
+            msg += (msg.empty() ? "" : "; ") + std::string("flat loudness on ") + c + " (P90-P10 = " + std::to_string(sp) + ")";
+            if (in(p.flatHold, c)) { verdict = "hold"; worst = sp; }
             else if (verdict == "pass") { verdict = "remark"; worst = sp; }
         }
-        // fmt with %s and a number is not portable through doubles: rebuild the message plainly.
-        if (verdict != "pass") {
-            msg.clear();
-            for (const auto& c : lanes) {
-                std::vector<int> v;
-                for (const auto& n : k.by(c)) v.push_back(n.vel);
-                if (v.size() < 16) continue;
-                const int sp = pct(v, 0.9) - pct(v, 0.1);
-                if (sp < 10) msg += (msg.empty() ? "" : "; ") + std::string("flat loudness on ") + c + " (P90-P10 = " + std::to_string(sp) + ")";
-            }
-        } else {
-            msg = "loudness varies on every measured lane (P90-P10 >= 10)";
-        }
+        if (msg.empty()) msg = "loudness varies on every measured lane (P90-P10 >= 10)";
         guard(j, "factory.judge.flat_loudness", verdict, worst, msg);
     }
     // playable ranges
