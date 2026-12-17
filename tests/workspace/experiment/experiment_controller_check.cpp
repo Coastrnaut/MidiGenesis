@@ -388,12 +388,12 @@ int controllerSection(const fs::path& root) {
         auto c2 = credit(ws, v);
         CHECK(c2.ok() && c2.value()["already"].asBool() && c2.value()["rules_stamp"].asString() == kRulesStamp);
         // The record as accept.py (scoring tip 5f65af654) writes it, reduced to the fields the controller reads.
-        const std::string real = std::string(R"({"schema":"mg.accept.verdict/1","title":"146","reader_sha256":")") +
-            hx("reader") + R"(","hashes":{"final":{"source":")" + hx("src-win") + R"(","midi":")" + hx("mid-win") +
-            R"("}},"records":[{"reference":"parent","delta":{"chart":0.002,"midi":0.001},"strict_gain":true},)"
-            R"({"reference":"original","delta":{"chart":0.004,"midi":0.003},"strict_gain":true}],"causes":[],)"
-            R"("verdict":"strict pass","states":{"strict":"strict pass","installed":"unchanged (never written here)"},)"
-            R"("sound":{"decision":"not_required","notes_below_lane_minimum":0},"rules_stamp":"128-142+RG7"})";
+        const std::string real = std::string(R"j({"schema":"mg.accept.verdict/1","title":"146","reader_sha256":")j") +
+            hx("reader") + R"j(","hashes":{"final":{"source":")j" + hx("src-win") + R"j(","midi":")j" + hx("mid-win") +
+            R"j("}},"records":[{"reference":"parent","delta":{"chart":0.002,"midi":0.001},"strict_gain":true},)j"
+            R"j({"reference":"original","delta":{"chart":0.004,"midi":0.003},"strict_gain":true}],"causes":[],)j"
+            R"j("verdict":"strict pass","states":{"strict":"strict pass","installed":"unchanged (never written here)"},)j"
+            R"j("sound":{"decision":"not_required","notes_below_lane_minimum":0},"rules_stamp":"128-142+RG7"})j";
         auto pv = parseVerdict(Json::parse(real).value());
         CHECK(pv.ok() && pv.value().verdict == "strict_pass" && pv.value().sound == "not_required" &&
               pv.value().rulesStamp == kRulesStamp && pv.value().pair == v.pair);
