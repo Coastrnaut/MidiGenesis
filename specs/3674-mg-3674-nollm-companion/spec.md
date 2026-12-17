@@ -100,7 +100,7 @@ test checks that their key sets have no key from a fixed list of forbidden names
 
 - A chart the reader refuses is still a fixture. Its row records the product's fatal code.
 - An edit plan for a section or lane with no notes gets the product's extract refusal code as its result.
-- Count outside 1..5000: refused with `nollm.count`.
+- Count outside 1..5000 (the scale limit): refused with `nollm.count`.
 - An output path inside MidiGenesis-out: refused with `nollm.out_repo` (owner decision 208).
 
 ## Requirements *(mandatory)*
@@ -156,8 +156,7 @@ test checks that their key sets have no key from a fixed list of forbidden names
   chart.
 - **SC-002**: A 12-chart set covers 100% of the catalogue's directive types and all six dialect and version pairs.
 - **SC-003**: Run rows exist for 100% of the charts. Every row holds product codes or `no product report`.
-- **SC-004**: The manifest and run.json contain none of the forbidden keys (expected, expect, verdict, pass, fail,
-  outcome_expected, should).
+- **SC-004**: The manifest and run.json contain none of the forbidden keys listed in data-model.md, at any depth.
 
 ## Assumptions
 
