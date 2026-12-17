@@ -1,0 +1,67 @@
+"""Research 2026-12-16: silent_new counts candidate notes the kit cannot sound whose matching parent (or O) note
+sounded (schema mg.kit.keymap/1). Blocking by default (owner decision 140); a receipt clears its cell."""
+from pathlib import Path
+import struct
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import review_evidence as ev
+
+
+def track(name, notes):
+    """One MTrk chunk: a track-name meta event, then each (tick, key) as a 1-tick note on channel 1."""
+    events = [(0, b"\xff\x03" + bytes([len(name)]) + name.encode())]
+    for tick, key in notes:
+        events += [(tick, bytes([0x90, key, 100])), (tick + 1, bytes([0x80, key, 0]))]
+    data, now = b"", 0
+    for tick, body in sorted(events, key=lambda e: e[0]):
+        d, out = tick - now, [(tick - now) & 0x7F]
+        d >>= 7
+        while d:
+            out.insert(0, 0x80 | d & 0x7F)
+            d >>= 7
+        data += bytes(out) + body
+        now = tick
+    data += b"\x00\xff\x2f\x00"
+    return b"MTrk" + struct.pack(">I", len(data)) + data
+
+
+def smf(fx, pad):
+    return b"MThd" + struct.pack(">IHHH", 6, 1, 2, 480) + track("23 FX hits", fx) + track("09 Pad", pad)
+
+
+KEYMAP = {"schema": "mg.kit.keymap/1", "note": "synthetic two-lane map, no kit data",
+          "lanes": {"FX": {"keys": [60]}, "09 Pad": {"shift": -12, "ranges": [[40, 72]], "probed": [[30, 90]]}}}
+parent = smf([(0, 60), (480, 60)], [(0, 60), (480, 50)])          # pad triggers 48 and 38 (38 already silent)
+child = smf([(0, 28), (481, 60)], [(0, 104), (480, 49)])         # FX 60 -> 28; pad 60 -> 104 (trigger 92, unknown)
+u = ev.silent_new(KEYMAP, child, parent)
+assert u["silent_new"] == 1 and u["lanes"] == {"23 FX hits": 1} and u["first"][0]["trigger"] == 28
+assert u["unknown_new"] == 1 and u["by_reference"] == {"parent": 1} and u["blocking"] and u["refused"]
+assert u["rule"].startswith("owner decision 140") and len(u["keymap_sha256"]) == 64
+# An MG-3608 receipt proving the moved cell audible clears it.
+assert ev.silent_new(KEYMAP, child, parent, proven=[("23 FX hits", 0, 28)])["refused"] is False
+assert ev.silent_new(KEYMAP, child, parent, report_only=True)["refused"] is False
+# A note that was already silent in the parent (pad 50 -> 49, trigger 38 -> 37) is not newly silent.
+assert ev.silent_new(KEYMAP, smf([(0, 60)], [(0, 49)]), smf([(0, 60)], [(0, 50)]))["silent_new"] == 0
+# ...unless it sounded in O; the count is a union, each reference counted separately too.
+o = smf([(0, 60)], [(0, 62)])
+r = ev.silent_new(KEYMAP, smf([(0, 60)], [(0, 49)]), smf([(0, 60)], [(0, 50)]), o)
+assert r["silent_new"] == 1 and r["by_reference"] == {"parent": 0, "original": 1}
+assert ev.silent_new(KEYMAP, parent, parent)["silent_new"] == 0
+assert ev.silent_new(KEYMAP, smf([(0, 60)], [(0, 60)]), parent)["unpaired"][0]["reference"] == "parent"
+# Decision 140: a count above 0 is a broken-output refusal; --silent-report-only is for diagnostics.
+report = {"chart": {"score": .9, "coverage": .65, "terms": {}, "known": {}}, "midi": {"score": .8, "coverage": .75,
+          "terms": {}, "known": {}}}
+e = ev.term_explanations(report, report, parent, child, keymap=KEYMAP, silent_report_only=True)
+assert e["silent_new"] == 1 and not e["refusals"]
+e = ev.term_explanations(report, report, parent, child, keymap=KEYMAP)
+assert e["refusals"] == ["broken output: 1 newly silent notes {'23 FX hits': 1}"]
+for bad in ({"lanes": {"FX": {"keys": [60]}}}, dict(KEYMAP, lanes={"FX": {"keys": [128]}}),
+            dict(KEYMAP, lanes={"Pad": {"ranges": [[72, 40]]}}), dict(KEYMAP, lanes={"Pad": {"range": [[1, 2]]}})):
+    try:
+        ev.silent_new(bad, child, parent)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad keymap accepted: %r" % bad)
+print("silent_keys_test: OK")

@@ -1038,7 +1038,101 @@ def onset_shifts(before_raw, after_raw):
     return dict(ppq=ppq, moved=moved)
 
 
-def term_explanations(before, after, before_raw=None, after_raw=None, floor=1e-9):
+KEYMAP_SCHEMA = "mg.kit.keymap/1"
+
+
+def read_keymap(data):
+    """A versioned kit key map (schema mg.kit.keymap/1): {"schema": ..., "lanes": {"<lane code or track name>":
+    {"shift": 0, "ranges": [[40, 72]], "keys": [60], "probed": [[12, 100]]}}}. trigger = written key + shift. A note
+    sounds when its trigger lies in a range (inclusive) or in keys. A trigger outside 0..127 is silent. When "probed"
+    is given, a trigger outside every probed range is unknown rather than silent. The review never reads DAW files."""
+    require(isinstance(data, dict) and data.get("schema") == KEYMAP_SCHEMA and set(data) <= {"schema", "lanes", "note"}
+            and isinstance(data.get("lanes"), dict), "keymap: expected schema %s with lanes" % KEYMAP_SCHEMA)
+    key = lambda k: type(k) is int and 0 <= k <= 127
+    span = lambda r: isinstance(r, list) and len(r) == 2 and all(map(key, r)) and r[0] <= r[1]
+    lanes = {}
+    for lane, spec in data["lanes"].items():
+        require(isinstance(lane, str) and lane and isinstance(spec, dict)
+                and set(spec) <= {"shift", "ranges", "keys", "probed"}, "keymap: lane %r: unknown fields" % lane)
+        shift, keys = spec.get("shift", 0), spec.get("keys", [])
+        ranges, probed = spec.get("ranges", []), spec.get("probed")
+        require(type(shift) is int and -127 <= shift <= 127 and isinstance(keys, list) and all(map(key, keys))
+                and isinstance(ranges, list) and all(map(span, ranges))
+                and (probed is None or isinstance(probed, list) and all(map(span, probed))),
+                "keymap: lane %r: shift -127..127, ranges [[low, high]], keys and probed 0..127" % lane)
+        lanes[lane] = dict(shift=shift, ranges=[tuple(r) for r in ranges], keys=set(keys),
+                           probed=None if probed is None else [tuple(r) for r in probed])
+    return lanes
+
+
+def key_state(spec, written):
+    """'ok', 'silent' or 'unknown' for one written key on one lane."""
+    t = written + spec["shift"]
+    if not 0 <= t <= 127:
+        return "silent"
+    if t in spec["keys"] or any(lo <= t <= hi for lo, hi in spec["ranges"]):
+        return "ok"
+    if spec["probed"] is not None and not any(lo <= t <= hi for lo, hi in spec["probed"]):
+        return "unknown"
+    return "silent"
+
+
+SILENT_RULE = ("owner decision 140 (A, must sound): a note moved onto a key or range the kit does not sound needs an "
+               "MG-3608 audibility receipt for its cell, or the title is not strict")
+
+
+def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=False, pair_ticks=60, proven=()):
+    """Newly silent notes: a candidate note whose trigger the kit does not sound while its matching note in the parent
+    (or in O, when given) did sound or was unknown. Notes pair in (onset, key) order when a lane keeps its attack
+    count and every onset lies within pair_ticks (timing nudges allowed, decision 128); otherwise the lane is reported
+    unpaired. Lanes absent from the map are not judged. Blocking by default (decision 140): a count above 0 refuses,
+    except notes whose cell an MG-3608 receipt proves audible (`proven`: (track, tick, key) triples).
+    report_only (--silent-report-only) is for diagnostics only."""
+    import score_audit
+    lanes = read_keymap(keymap)
+    sha = hashlib.sha256(json.dumps(keymap, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    proven = {tuple(x) for x in proven}
+
+    def tracks(raw):
+        return {t["name"]: sorted(t["notes"], key=lambda n: (n[0], n[2])) for t in score_audit.read_smf(raw)[1]}
+
+    refs = {"parent": tracks(parent_raw)}
+    if original_raw is not None:
+        refs["original"] = tracks(original_raw)
+    per_lane, by_ref, unknown, unpaired, first = {}, {r: 0 for r in refs}, 0, [], []
+    for name, notes in tracks(child_raw).items():
+        lane = name if name in lanes else next((k for k in lanes if k.lower() in name.lower().split()), None)
+        if lane is None or not notes:
+            continue
+        spec = lanes[lane]
+        mine = [key_state(spec, n[2]) for n in notes]
+        hit, unk = set(), set()
+        for ref, data in refs.items():
+            other = data.get(name, [])
+            if len(other) != len(notes) or any(abs(a[0] - b[0]) > pair_ticks for a, b in zip(notes, other)):
+                unpaired.append(dict(lane=lane, track=name, reference=ref))
+                continue
+            for i, (n, o) in enumerate(zip(notes, other)):
+                was = key_state(spec, o[2])
+                if mine[i] == "silent" and was != "silent" and (name, n[0], n[2]) not in proven:
+                    hit.add(i)
+                    by_ref[ref] += 1
+                    if len(first) < 10:
+                        first.append(dict(lane=lane, track=name, reference=ref, tick=n[0], key=n[2],
+                                          trigger=n[2] + spec["shift"], was=o[2]))
+                if mine[i] == "unknown" and was == "ok":
+                    unk.add(i)
+        if hit:
+            per_lane[name] = len(hit)
+        unknown += len(unk)
+    total = sum(per_lane.values())
+    return dict(schema=KEYMAP_SCHEMA, keymap_sha256=sha, rule=SILENT_RULE, silent_new=total, lanes=per_lane,
+                by_reference=by_ref, unknown_new=unknown, unpaired=unpaired, first=first, receipts_cleared=len(proven),
+                blocking=not report_only, refused=not report_only and total > 0)
+
+
+def term_explanations(before, after, before_raw=None, after_raw=None, floor=1e-9, keymap=None, original_raw=None,
+                      silent_report_only=False, proven=()):
     """Explain every weighted term of both scores: value, share, contribution and points moved, the known and unknown
     sets with reasons, the weakest local change, the velocity percentile units and the size of any timing nudges.
     A lost known term refuses the comparison even when the coverage figure is unchanged."""
@@ -1102,6 +1196,11 @@ def term_explanations(before, after, before_raw=None, after_raw=None, floor=1e-9
                                  timing_chart_points=points,
                                  one_tick_only=bool(m) and len(tiny) == len(m),
                                  first=m[:5])
+    if keymap is not None and after_raw is not None:
+        out["silent"] = silent_new(keymap, after_raw, before_raw, original_raw, silent_report_only, proven=proven)
+        out["silent_new"] = out["silent"]["silent_new"]
+        if out["silent"]["refused"]:
+            out["refusals"].append("broken output: %d newly silent notes %s" % (out["silent_new"], out["silent"]["lanes"]))
     return out
 
 if __name__ == "__main__":

@@ -250,7 +250,19 @@ def audibility_guard(parent,child,binding_,base,remote):
     result=json.loads(p.stdout)
     result=result.get("result",result)
     return dict(outcome=result["outcome"],new_low_notes=result["new_low_notes"],proven=result["proven"],
-                refused=result["refused"],notes=[n for n in result["notes"] if n["status"]!="proven"])
+                refused=result["refused"],notes=[n for n in result["notes"] if n["status"]!="proven"],
+                proven_cells=[[n["track"],n["tick"],n["key"]] for n in result["notes"] if n["status"]=="proven"])
+
+
+def keymap_report(spec,parent,child,original,base,proven=()):
+    """Research 2026-12-16: newly silent notes against an mg.kit.keymap/1 map (report-only unless blocking)."""
+    import review_evidence
+    require(isinstance(spec,dict) and set(spec)<={"path","sha256","report_only"} and type(spec.get("report_only",False)) is bool,
+            "keymap needs a pinned path and sha256 and an optional report_only flag")
+    data=load(binding(base,{k:spec[k] for k in ("path","sha256")},1<<20))
+    o=binding(base,original["midi"],32<<20).read_bytes() if original and isinstance(original.get("midi"),dict) else None
+    return review_evidence.silent_new(data,Path(child).read_bytes(),Path(parent).read_bytes(),o,
+                                          spec.get("report_only",False),proven=proven)
 
 
 def write_once(path,data):
@@ -380,7 +392,7 @@ def reprove(row,root,ref,build):
                 source_sha256=digest(chart),midi_sha256=digest(midi),reader=pair["minimum_reader"])
 
 def normalized(plan,base,root,remote):
-    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups","card","guards","audibility"}
+    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups","card","guards","audibility","keymap"}
     require(isinstance(plan,dict) and set(plan)<=allowed and plan["schema"]=="mg.experiment/1",
             "expected mg.experiment/1")
     require(isinstance(plan["question"],str) and 0<len(plan["question"])<=512,"supply a question")
@@ -764,6 +776,13 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
             row=rows[rows[name].get("alias",name)]
             pair=next(v for v in report["verified"] if v["id"]==name)
             row["audibility"]=audibility_guard(ref["midi"]["path"],root/pair["midi"],plan.get("audibility"),base,remote)
+            if plan.get("keymap"):
+                row["silent"]=keymap_report(plan["keymap"],ref["midi"]["path"],root/pair["midi"],plan.get("original"),base,
+                                            row["audibility"].get("proven_cells",()))
+                row["silent_new"]=row["silent"]["silent_new"]
+                if row["silent"]["refused"]:
+                    row["audibility"]=dict(row["audibility"],outcome="refused",
+                                           reason="broken output: %d newly silent notes"%row["silent_new"])
             if row["audibility"]["outcome"]=="ok":
                 guarded.append(name)
         report["shortlist"]=selected=guarded
@@ -782,6 +801,9 @@ def main():
     parser.add_argument("--seconds",type=int)
     parser.add_argument("--deep",action="store_true")
     parser.add_argument("--top",type=int,choices=(1,2,3))
+    parser.add_argument("--keymap",type=Path,help="mg.kit.keymap/1 JSON; adds silent_new per row (report-only)")
+    parser.add_argument("--silent-report-only",action="store_true",
+                        help="diagnostics only: report newly silent notes without refusing (decision 140 blocks)")
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--status",action="store_true")
     mode.add_argument("--cancel",action="store_true")
@@ -800,6 +822,10 @@ def main():
             plan.setdefault("budget",{}).update(deep=True)
         if args.top:
             plan.setdefault("budget",{})["top"]=args.top
+        if args.keymap:
+            k=safe(args.keymap)
+            plan["keymap"]=dict(plan.get("keymap",{}),report_only=args.silent_report_only,path=os.path.relpath(k,path.parent).replace("\\","/"),
+                                sha256=digest(k))
         result=run(plan,path.parent,root,args.workers,args.seconds)
     print(json.dumps(result,allow_nan=False))
     return 0 if result["stop"] in ("authorized choices exhausted","conditional ceiling") or args.status or args.cancel else 3
