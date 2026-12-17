@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 import json
 import math
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -281,8 +282,10 @@ def groups(edit, section, lane):
     if not isinstance(edit, dict) or "bundle" not in edit:
         return [(lane, section, edit)]
     items = edit["bundle"]
-    require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= 512,
-            "bundle needs 1..512 explicit changes")
+    # MG-3644: up to 4096 changes (parts of 512 in bundle order); each scope is written once, so the writer's checks
+    # run on the bundle's final notes of that scope, never on a state between two edits or parts.
+    require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= 4096,
+            "bundle needs 1..4096 explicit changes")
     by_section = {}
     for item in items:
         require(isinstance(item, dict) and type(item.get("section")) is int and item["section"] > 0,
@@ -302,6 +305,28 @@ def groups(edit, section, lane):
             require("changes" in op,"use one policy or indexed changes per scope")
             op["changes"].append({k:v for k,v in item.items() if k not in ("lane","section","group")})
     return [(code,s,{"morph":op}) for (code,s),op in sorted(by_section.items())]
+
+
+def name_overlap(message, edit, lane, section, scope):
+    """MG-3644 (FR-004): add the bundle positions (1-based, with parts) of the edits behind a writer overlap refusal."""
+    found = re.search(r"chart\.write\.overlap.*?pitch (\d+) at absolute tick (\d+)", message)
+    if not found or not isinstance(edit, dict) or "bundle" not in edit:
+        return message
+    pitch, tick = int(found.group(1)), int(found.group(2))
+    notes, begin = scope["request"]["notes"], scope["begin_tick"]
+    named = []
+    for i, item in enumerate(edit["bundle"], 1):
+        if item.get("lane", lane) != lane or item.get("section") != section or type(item.get("index")) is not int:
+            continue
+        if not 1 <= item["index"] <= len(notes):
+            continue
+        note = dict(notes[item["index"]-1], **{k: v for k, v in item.items() if k in ("start", "duration", "pitch")})
+        if note["pitch"] == pitch:
+            named.append((abs(begin + note["start"] - tick), i))
+    named = [i for _, i in sorted(named)[:4]]
+    if not named:
+        return message
+    return message + "; bundle positions " + ", ".join("%d (part %d)" % (i, (i - 1)//512 + 1) for i in sorted(named))
 
 
 def lead_selection(op, scope, line, lead):
@@ -469,7 +494,10 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         scope = original if not i else runner.extract(current, code, number_)
         for field in ("notes", "locked_notes"):
             require(scope["request"][field] == original["request"][field], "prior edit changed another section")
-        data, proposal, after = runner.apply(current, scope, step, baseline["midi_tracks"], out)
+        try:
+            data, proposal, after = runner.apply(current, scope, step, baseline["midi_tracks"], out)
+        except ValueError as error:
+            raise ValueError(name_overlap(str(error), edit, code, number_, original)) from error
         current = out
         changes.append(dict(section=number_, lane=code, added=proposal["added"], removed=proposal["removed"],
                             locked_count=len(scope["request"]["locked_notes"]),
@@ -483,8 +511,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         if cacheable and runner.record_prefix and len(prefix)<128:
             prefix[key]=(data,copy.deepcopy(changes[-1]))
     if "bundle" in edit and any("policy" in item for item in edit["bundle"]):
-        require(sum(len(c["events"])+len(c["omissions"]) for c in changes)<=512,
-                "expanded bundle exceeds 512 changed or removed events")
+        require(sum(len(c["events"])+len(c["omissions"]) for c in changes)<=4096,
+                "expanded bundle exceeds 4096 changed or removed events")
     if alt is not None:
         require(alt==data, "supplied TAKE differs from verified edits or original source")
     ev.timing_guards(runner.plan,runner.scopes,changes,runner.original_tracks)
@@ -534,6 +562,9 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     row.update(source_sha256=digest(data), changes=sum(max(len(c["added"]),len(c["removed"])) for c in changes),
                sections=[c["section"] for c in changes])
     # MG-3644: note counts are reported, never refused here; experiment.py runs the acceptance guards on these rows.
+    if "bundle" in edit:
+        n = len(edit["bundle"])
+        row["parts"] = [min(512, n - k) for k in range(0, n, 512)]
     row.update(notes_added=sum(len(c["added"]) for c in changes), notes_removed=sum(len(c["removed"]) for c in changes),
                note_count_changed=any(len(c["added"])!=len(c["removed"]) for c in changes) or bool(replaced))
     if replaced is not None:

@@ -108,6 +108,14 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
                     dict(replace=dict(path=rfile.name, sha256=sha(rfile))),
                     dict(morph=dict(changes=[dict(index=1, velocity=max(1, s3["request"]["notes"][0]["velocity"]-1))])),
                     dict(replace=stale_ref)])])
+    # 5. Auto-split: 600 velocity edits (parts of 512 and 88) and a two-note swap, each one row.
+    sn = s3["request"]["notes"]
+    big = [dict(lane="BASS", section=3, index=1 + k % len(sn), velocity=max(1, sn[k % len(sn)]["velocity"]-1))
+           for k in range(600)]
+    x, y = sn[2], sn[3]
+    swap_bundle = [dict(lane="BASS", section=3, index=3, start=y["start"], duration=y["duration"]),
+                   dict(lane="BASS", section=3, index=4, start=x["start"], duration=x["duration"])]
+    plan["morph_batches"].append(dict(id="S", section=3, edits=[dict(bundle=big), dict(bundle=swap_bundle)]))
     pfile = inputs/"plan.json"
     pfile.write_text(json.dumps(plan), encoding="utf-8")
     p = subprocess.run([str(cli), "experiment", str(pfile), "--workspace", str(tmp/"ws"), "--workers", "1"],
@@ -122,6 +130,17 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     assert r1["acceptance"]["verdict"] == "strict pass" or not r1.get("eligible"), "eligible only on a strict pass"
     assert r2["state"] == "completed" and "acceptance" not in r2, str(r2)[:400]
     assert r3["state"] == "invalid" and "stale" in r3["reason"], str(r3)[:400]
+    assert rows["S-01"]["state"] == "completed" and rows["S-01"]["parts"] == [512, 88], str(rows["S-01"])[:400]
+    assert rows["S-02"]["state"] == "completed", str(rows["S-02"])[:400]
+    # 6. A bundle whose final state overlaps is refused with its bundle positions named.
+    clash_bundle = [dict(lane="BASS", section=3, index=2, pitch=x["pitch"], start=x["start"]+1)]
+    plan2 = dict(plan, morph_batches=[dict(id="O", section=3, edits=[dict(bundle=clash_bundle)])])
+    pfile.write_text(json.dumps(plan2), encoding="utf-8")
+    p = subprocess.run([str(cli), "experiment", str(pfile), "--workspace", str(tmp/"ws2"), "--workers", "1"],
+                       capture_output=True, timeout=600)
+    o1 = {r["id"]: r for r in json.loads(p.stdout)["decisions"]}["O-01"]
+    assert o1["state"] == "failed" and "overlap" in o1["reason"] and "bundle positions 1 (part 1)" in o1["reason"], str(o1)[:500]
     assert src.read_bytes() == parent_bytes
+    print("auto-split [512, 88], swap applies, final overlap named", flush=True)
     print("experiment: lane replace scored with acceptance", r1["acceptance"]["verdict"], "; stale refused", flush=True)
 print("cli.experiment_atomic_bundles: OK")
