@@ -214,6 +214,12 @@ add_test(NAME cli.factory_prompt
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_prompt"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_prompt.cmake")
 set_tests_properties(cli.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_prompt: OK" TIMEOUT 300)
+# MG-3659: song factory per-song records (specs/3659-*).
+add_test(NAME cli.factory_record
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_record"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_record.cmake")
+set_tests_properties(cli.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_record: OK" TIMEOUT 300)
 # MG-3646: preview and generate over a key and chord plan, fitted and reported (specs/3646-*).
 add_test(NAME cli.preview_fit
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

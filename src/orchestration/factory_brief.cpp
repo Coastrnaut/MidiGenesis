@@ -583,7 +583,16 @@ Result<FactoryBrief> buildBrief(const BriefRequest& q) {
     if (q.form) b.form = *q.form;
     else b.form = deriveForm(r), derived("form");
     if (q.title) b.title = *q.title;
-    else b.title = r.pick(t.adjectives) + " " + r.pick(t.nouns), derived("title");
+    else {  // three title shapes, so a 1000-brief pool has enough distinct titles
+        const int shape = r.below(3);
+        const std::string adj = r.pick(t.adjectives), noun = r.pick(t.nouns);
+        std::string other = r.pick(t.nouns);
+        if (other == noun) other = t.nouns[(static_cast<std::size_t>(r.below(static_cast<int>(t.nouns.size()) - 1)) +
+                                            static_cast<std::size_t>(std::find(t.nouns.begin(), t.nouns.end(), noun) - t.nouns.begin()) + 1) %
+                                           t.nouns.size()];
+        b.title = shape == 0 ? adj + " " + noun : shape == 1 ? noun + " and " + other : adj + " " + noun + " in the " + other;
+        derived("title");
+    }
     const std::string lane = b.frontLanes.empty() ? b.hook.lane : r.pick(b.frontLanes);
     static const std::vector<int> barsChoice = {2, 4, 8};
     if (q.surprise) b.surprise = *q.surprise;

@@ -11,6 +11,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_prompt.h"
+#include "midigenesis/orchestration/factory_record.h"
 #include "option_table.h"
 
 using namespace mg;
@@ -29,7 +30,12 @@ int factoryUsage() {
                  "  midigenesis factory check-pool POOL.json\n"
                  "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n"
                  "  midigenesis factory sheets\n"
-                 "  midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]\n";
+                 "  midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]\n"
+                 "  midigenesis factory record init DIR --header FILE.json\n"
+                 "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
+                 "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]\n"
+                 "  midigenesis factory record check DIR [--study]\n"
+                 "  midigenesis factory record show DIR\n";
     return 2;
 }
 
@@ -258,12 +264,81 @@ int cmdPrompt(const cli::ParsedOptions& o) {
     return 0;
 }
 
+int cmdRecord(const std::vector<std::string>& args) {
+    if (args.size() < 5) return factoryUsage();
+    const std::string action = args[3];
+    cli::OptionTable t;
+    if (action == "init") t.valued = {"header"};
+    else if (action == "event")
+        t.valued = {"kind", "author-kind", "author", "author-version", "session", "reason", "file", "data"};
+    else if (action == "check") t.flags = {"study"};
+    else if (action == "show") t.valued = {};
+    else return factoryUsage();
+    // --file may repeat: collect every occurrence before the table parse keeps the last.
+    std::vector<std::string> files;
+    for (std::size_t i = 4; i + 1 < args.size(); ++i)
+        if (args[i] == "--file") files.push_back(args[i + 1]);
+    const auto o = cli::parseOptions(args, 4, t, "factory record " + action);
+    if (o.help) return factoryUsage();
+    if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
+    if (o.positional.size() != 1) return factoryUsage();
+    const std::string dir = o.positional[0];
+    if (action == "init") {
+        if (!o.values.count("header")) return factoryUsage();
+        Json h;
+        if (int rc = readJson(o.values.at("header"), h)) return rc;
+        auto r = factory::writeHeader(dir, h);
+        if (!r) return factoryFail(r.error().code.rfind("io.", 0) == 0 ? 3 : 5, r.error().code, r.error().message);
+        std::cout << "record: " << r.value() << "\n";
+        return 0;
+    }
+    if (action == "event") {
+        for (const char* k : {"kind", "author-kind", "author"})
+            if (!o.values.count(k)) return factoryUsage();
+        factory::EventInput in;
+        in.kind = o.values.at("kind");
+        in.authorKind = o.values.at("author-kind");
+        in.author = o.values.at("author");
+        if (o.values.count("author-version")) in.authorVersion = o.values.at("author-version");
+        if (o.values.count("session")) in.session = o.values.at("session");
+        if (o.values.count("reason")) in.reason = o.values.at("reason");
+        in.files = files;
+        if (o.values.count("data")) {
+            if (int rc = readJson(o.values.at("data"), in.data)) return rc;
+        }
+        auto e = factory::appendEvent(dir, in);
+        if (!e) return factoryFail(e.error().code.rfind("io.", 0) == 0 ? 3 : 5, e.error().code, e.error().message);
+        std::cout << "event " << e.value()["seq"].asInt() << ": " << in.kind << " " << e.value()["sha256"].asString() << "\n";
+        return 0;
+    }
+    const auto c = factory::checkRecord(dir, o.flags.count("study") > 0);
+    if (action == "check") {
+        for (const auto& p : c.problems) std::cout << "record " << p.code << ": " << p.detail << "\n";
+        std::cout << "check: " << c.events << " events, " << c.problems.size() << " problems, state " << c.state << "\n";
+        return c.problems.empty() ? 0 : 5;
+    }
+    std::cout << "state " << c.state << "\n";
+    std::ifstream in(std::filesystem::path(dir) / factory::kEventsFile, std::ios::binary);
+    for (std::string line; std::getline(in, line);) {
+        auto e = Json::parse(line);
+        if (!e) continue;
+        const Json& v = e.value();
+        std::cout << v["seq"].asInt() << " " << v["kind"].asString() << " " << v["author"]["kind"].asString() << ":"
+                  << v["author"]["name"].asString();
+        for (const auto& f : v["files"].asArray()) std::cout << " " << f["path"].asString();
+        std::cout << "\n";
+    }
+    std::cout << "head " << c.head << "\n";
+    return c.problems.empty() ? 0 : 5;
+}
+
 }  // namespace
 
 int runFactoryCommand(int argc, char** argv) {
     if (argc < 3) return factoryUsage();
     const std::string sub = argv[2];
     std::vector<std::string> args(argv, argv + argc);
+    if (sub == "record") return cmdRecord(args);
     cli::OptionTable t;
     if (sub == "brief")
         t.valued = {"profile", "seed", "title", "tempo", "metre", "swing", "scale", "family", "front", "grid", "hook", "form",
