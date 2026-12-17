@@ -36,6 +36,40 @@ decision 109): `experiment.py` (the entry `midigenesis experiment` starts), the 
 in `review/tests/`; `core.experiment_contract` runs `test_experiment.py`, and the other test files take the Release
 binary folder as their first argument.
 
+### The 17 review modules (MG-3618, F11)
+
+Every module is standard-library Python 3.12; none needs a third-party package. "Copied" means the optional build
+target `mg_offline_experiment` (src/CMakeLists.txt) copies the file beside the CLI; it is not installed by default, and
+the four operator utilities it does not copy run from `scripts/experiments/review/` in a checkout. Run a command with
+`python -I scripts/experiments/review/<module>.py --help`. `core.experiment_entry_points` runs every entry point from a
+clean copy of this folder (help, no arguments, planted faults) and compares exit status, JSON and the last error line
+with `review/tests/entry_points.expected.json`, recorded before any F11 extraction.
+
+| Module | Entry | Copied | Imports from the package | Needs at run time |
+|---|---|---|---|---|
+| `experiment.py` | command; `midigenesis experiment` starts it | yes | review_queue | midigenesis.exe beside it |
+| `review_queue.py` | command (queue runner) | yes | review_evidence; queue_store, queue_evidence, queue_render when used | midigenesis.exe, midigenesis_studio_core.exe; a renderer and ffmpeg only for audio checks |
+| `queue_store.py` | library | yes | review_queue | none |
+| `queue_render.py` | library | yes | review_queue, queue_evidence | a supplied renderer, only when rendering |
+| `queue_evidence.py` | library | yes | review_audio, review_queue | none |
+| `register_queue.py` | operator command | no | review_queue, queue_render, review_evidence, deliver_review | midigenesis.exe; the REAPER path is an argument and is never started by tests |
+| `calibrate_queue.py` | operator command | no | review_queue, register_queue, queue_render, review_evidence, queue_evidence, review_audio | a supplied renderer |
+| `calibration_status.py` | operator command | no | review_queue, review_evidence | none |
+| `recover_calibration.py` | operator command | no | review_queue, queue_render, calibrate_queue | a supplied renderer |
+| `chart_review.py` | command | yes | review_evidence, review_audio, review_summary | midigenesis.exe (including `chart-patch-profile`), midigenesis_studio_core.exe |
+| `catalog_review.py` | command | yes | chart_review, review_evidence | midigenesis.exe |
+| `deliver_review.py` | command | yes | catalog_review, chart_review, review_evidence | midigenesis.exe |
+| `review_evidence.py` | command (evidence check) and the package's shared checks (`require`, `fingerprint`, `safe`) | yes | none | none |
+| `review_summary.py` | library | yes | none | none |
+| `review_audio.py` | library (reads supplied PCM windows) | yes | review_evidence | none (no rendering) |
+| `morph.py` | command | yes | chart_review, review_evidence, catalog_review | midigenesis.exe |
+| `morph_stdio.py` | stdio JSON-RPC server | yes | deliver_review, morph, catalog_review, chart_review; experiment when asked | midigenesis.exe, midigenesis_mcp.exe |
+
+Shared validation moves into the Qt-free core one rule set at a time, each in its own commit so it can be reverted
+alone. Moved so far: the patch-profile check (`midigenesis chart-patch-profile`, test `cli.chart_patch_profile`),
+which `chart_review.py` now calls; contract in specs/3618-mg-3618-mgchart-consolidate-core-and-python/. The old
+`scripts/*.py` paths have no shims: `governance.r6_no_python_tooling` allows Python only under `scripts/experiments/`.
+
 ## Layout after Round 7 (MG-963..965)
 
 The rows above describe the command forms; since Round 7 most of them are thin wrappers and the work is done by C++:
