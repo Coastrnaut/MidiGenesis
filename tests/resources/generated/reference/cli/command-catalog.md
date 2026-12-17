@@ -20274,6 +20274,9 @@ Output schema (`result`):
       "type": "string"
     },
     "probes": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "written": {
@@ -20361,6 +20364,9 @@ Output schema (`result`):
       "type": "integer"
     },
     "receipts": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "rule": {
@@ -20467,6 +20473,9 @@ Output schema (`result`):
       "type": "integer"
     },
     "keys": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "new_low_notes": {
@@ -20474,6 +20483,9 @@ Output schema (`result`):
       "type": "integer"
     },
     "notes": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "outcome": {
