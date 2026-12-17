@@ -8,7 +8,7 @@ public contracts need an MG id. Every feature with an MG id gets a spec folder t
 without an MG id need a focused diff and relevant checks, without the skills, a new id or a separate gate. Group related changes behind one product gate. Update readers with every move. Keep at most 40 tracked docs files
 including paper and contracts. History lives in Git. Historical freezes govern reproduction at the cited revision only. No
 tags, bundles, history rewrites or force pushes.
-Constitution: `.specify/memory/constitution.md` (3.0.0). Phase 2 of the slim-down (the approved STEER.md proposal on
+Constitution: `.specify/memory/constitution.md` (3.1.0). Phase 2 of the slim-down (the approved STEER.md proposal on
 steer/codex, waves 0-4) carries this out; until a wave removes a check, CI may still run it.
 Execution ledger: `.autonomy/ledger.json` (validate with `mg_ledger validate`; mg_ledger is built by the Release build or
 `cmake --build --preset windows-msvc-release --target mg_ledger`). The generated ledger views (`mg_ledger evidence`,

@@ -75,8 +75,10 @@ items are held from release. Personal preference data stays local. Logs MUST NOT
 
 ## Development Workflow and Quality Gates
 
-- Specify substantial or risky work (Spec Kit, one `specs/NNN-mg-XXX-slug/` folder) and check such plans against this
-  constitution. Routine fixes, refactors and documentation need a focused diff and relevant checks.
+- Every feature with an MG id MUST be specified through the full Spec Kit workflow (one `specs/NNN-mg-XXX-slug/`
+  folder: specify, clarify, plan, reviewed checklists, tasks, analyze, implement, converge) before merge, and its plan
+  checked against this constitution. Routine fixes, refactors and documentation that carry no MG id need a focused diff
+  and relevant checks.
 - Reversible ambiguities are resolved with documented defaults and recorded assumptions; rights,
   permission and destructive-operation questions block the affected action only.
 - Preserve privacy, rights, provenance and honest claims.
@@ -109,4 +111,10 @@ replaced, and the Constitution Check applies only to specified work. Rationale: 
 (eight Spec Kit skills, a gate and evidence record per change, byte locks from historical evidence) while keeping the
 product guarantees; the owner asked to be able to edit and clean up any file, with history living in Git.
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-14
+Amendment 3.1.0 (2026-12-17): owner, lead session: "in the future, all features need spec files, remember this", then
+"Yes, amend it". The workflow section now requires the full Spec Kit workflow and a spec folder for every feature with
+an MG id, narrowing amendment 3.0.0, which required a spec only for substantial or risky work. Rationale: 16 gated
+F-programme features had no or partial spec folders and could not be recorded in the ledger; the owner rejected a
+ledger bypass and had the specs written instead.
+
+**Version**: 3.1.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-17
