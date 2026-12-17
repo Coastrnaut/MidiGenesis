@@ -289,7 +289,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         }
         const int lo = S(u.a), hi = E(u.b);
         double sw = 50.0;
-        if (info_.funk()) {
+        if (info_.funk() || d_.version >= 3) {  // MG-3620 step 2: CHART 3 reads swing in both dialects
             sw = p.swing ? *p.swing : sec.swing ? *sec.swing : d_.swing;
             if ((p.unit != 0.5 && p.unit != 1 && p.unit != 2) || (p.metre.den == 8 && p.metre.num % 3 == 0)) sw = 50.0;
         }
@@ -306,7 +306,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 if (e.bar != sp.b) continue;
                 double at = sp.t + e.step * kStep;
                 if (at >= stop - 1 || !inside(at, u, starts, ends)) continue;
-                if (info_.funk()) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
+                if (info_.funk() || d_.version >= 3) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
                 const double f = (u.fade0 + (u.fade1 - u.fade0) * (at - lo) / std::max(1, hi - lo)) / 100;
                 std::vector<int> ps = e.pitches;
                 if (p.kind != "drums" && p.kind != "anvil")
@@ -342,8 +342,13 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 }
             }
             for (const auto& c : p.controls)
-                if (c.bar == sp.b && sp.t + c.step * kStep < stop)
-                    control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, c.values, u.id, sp.rep);
+                if (c.bar == sp.b && sp.t + c.step * kStep < stop) {
+                    std::vector<double> v = c.values;
+                    // MG-3620 step 2 (owner decision 126): in CHART 3 a ramp stops at the end of its pattern.
+                    const double room = static_cast<double>(p.bars) * size - (static_cast<double>(c.bar) * size + c.step);
+                    if (d_.version >= 3 && !v.empty() && v.back() > room) v.back() = room;
+                    control(coverLanes(p.part), sp.t + c.step * kStep, c.kind, v, u.id, sp.rep);
+                }
             if (p.pump) {
                 const double pump = *p.pump;
                 const int beats = static_cast<int>(py::floorDivInt(stop - sp.t, kStep));
@@ -464,6 +469,18 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
             barsUsed.insert(static_cast<int>(std::upper_bound(starts.begin(), starts.end(), at) - starts.begin()) - 1);
             ++literalCount;
         }
+        // MG-3620: a kept edge note that a TAKE note restates (same start and pitch) is replaced by it. chart-extract
+        // lists such a note as editable when the next section's same-pitch note trims it inside this section, so an
+        // unchanged extract and write must not sound it twice.
+        if (take.preserveEdges) {
+            const auto from = notes.begin() + static_cast<std::ptrdiff_t>(beforeTake.at(code));
+            std::set<std::pair<int, int>> restated;
+            for (auto it = from; it != notes.end(); ++it)
+                if (it->literal) restated.insert({it->start, it->pitch});
+            notes.erase(std::remove_if(from, notes.end(), [&](const BuiltNote& n) {
+                return !n.literal && restated.count({n.start, n.pitch}) != 0;
+            }), notes.end());
+        }
     }
     std::erase_if(placed, [&](const Placed& x) { return sec.takes.count(x.lane) != 0; });
     for (const auto& x : placed) {
@@ -553,11 +570,14 @@ BuiltSong Builder::build() {
         std::vector<const BuiltNote*> ordered;
         for (const auto& n : l.notes) ordered.push_back(&n);
         std::stable_sort(ordered.begin(), ordered.end(), [](const auto* a, const auto* b) { return a->start < b->start; });
-        std::map<int, int> ends, literalEnds;
+        std::map<int, int> literalEnds;
         for (const auto* n : ordered) {
-            if ((n->literal && ends[n->pitch] > n->start) || literalEnds[n->pitch] > n->start)
+            // A TAKE note must not be cut: no same-pitch note may start inside it, and it may not start inside an earlier
+            // TAKE note. An earlier non-literal neighbour that still rings is cut at the TAKE note by the SMF writer's
+            // same-pitch trim, exactly as the pattern note it replaces cut it (MG-3620: a no-op extract and write of
+            // 107 BASS 6 was refused here); chart-write's readback refuses an edit that changes such a neighbour.
+            if (literalEnds[n->pitch] > n->start)
                 py::raise("ValueError", "TAKE overlaps a same-pitch note in a neighbouring section");
-            ends[n->pitch] = std::max(ends[n->pitch], n->start + n->length);
             if (n->literal) literalEnds[n->pitch] = n->start + n->length;
         }
     }
@@ -570,9 +590,15 @@ BuiltSong Builder::build() {
 
 Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options) {
     if (!doc.fatal.empty()) return Error{"chart.expand.reader_stopped", "the builder stops while reading: " + doc.fatal};
+    // MG-3620 (F13): a chart for a newer reader (an unknown CHART version) is never built, so nothing is delivered.
+    for (const auto& p : doc.problems)
+        if (p.code == "chart.version.unknown")
+            return Error{"chart.expand.incompatible_reader", "line " + std::to_string(p.span.line) + ": " + p.message};
     try {
         Builder b(doc, options);
-        return b.build();
+        BuiltSong built = b.build();
+        if (doc.version >= 3) built.timingRules = kTimingRulesV3;
+        return built;
     } catch (const py::PyError& e) {
         if (e.kind == "UnknownDrum") return Error{"chart.expand.unknown_drum_pitch", e.message};
         return Error{"chart.expand.builder_stopped", e.kind + ": " + e.message};

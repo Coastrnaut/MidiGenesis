@@ -18,8 +18,10 @@
 namespace mg::chart {
 
 // The check's codes and severities (chart_codes.cpp) and the finding list; a change gets a new version.
-inline constexpr const char* kCheckRules = "mgchart-check/1";
-inline constexpr const char* kCheckRulesV2 = "mgchart-check/2";  // MG-3599: version-2 charts (CHORDS codes, chord fit)
+// mgchart-check/1 (MG-3593) and /2 (MG-3599, version-2 charts) became /3 and /4 with the MG-3620 reader diagnostics.
+inline constexpr const char* kCheckRules = "mgchart-check/3";
+inline constexpr const char* kCheckRulesV2 = "mgchart-check/4";  // MG-3599: version-2 charts (CHORDS codes, chord fit)
+inline constexpr const char* kCheckRulesV3 = "mgchart-check/5";  // MG-3620 step 2: CHART 3 charts (owner decision 126)
 // MG-3599: the lanes the chord-fit observation reads (industrial BASS SUB SEQ, funk BASS SYNB).
 std::vector<std::string> bassLanes(Dialect d);
 inline constexpr const char* kCheckSchema = "mg.chart.check/1";
@@ -76,6 +78,19 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
 // The result object both surfaces return (schema mg.chart.check/1).
 Json checkJson(const ChartCheck& check);
 std::string firstErrorText(const ChartCheck& check);  // "<code>@<line>" of the first error, "" when accepted
+
+// ---------------- reader diagnostics (MG-3620 step 1, specs/3620-mg-3620-reader-diagnostics) ----------------
+// Lines the reader silently drops or reads differently from the format sheets. Codes: chart.control.outside,
+// chart.control.ramp_past_end, chart.velocity.not_carried, chart.velocity.rest_only, chart.mark.short_ignored,
+// chart.number.plus_sign (warning where accepted, error where the reader already refuses it) and chart.dialect.funk_only
+// (error, industrial, only on lines the reader already refuses). CHART 3 charts (step 2) get chart.control.outside and
+// chart.clear.open_end only; the other codes describe meanings CHART 3 changed. Every message starts with "line N: ". Reads the
+// finished document (after expansion, so doc.problems holds the reading errors); changes nothing.
+std::vector<Diagnostic> readerDiagnostics(const ChartDocument& doc);
+// Appends the warnings to `findings` and puts each error in place of the generic reading error(s) on its line.
+void mergeReaderDiagnostics(const std::vector<Diagnostic>& diags, std::vector<Diagnostic>& findings);
+// The text form judges route on: "<severity> <code>: <message>", e.g. "warning chart.control.outside: line 8: ...".
+std::string diagnosticLine(const Diagnostic& d);
 
 // ---------------- corpus (FR-007) ----------------
 struct CheckSide {

@@ -155,6 +155,12 @@ add_test(NAME cli.chart_write
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_write"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_write.cmake")
+# MG-3620: midi-export writes the pre-MG-3620 bytes for every chart fixture and prints "<severity> <code>: line N:" lines.
+add_test(NAME cli.chart_diagnostics
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_diagnostics"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_diagnostics.cmake")
 add_test(NAME cli.chart_midi_analysis
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

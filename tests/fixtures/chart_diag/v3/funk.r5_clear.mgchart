@@ -1,0 +1,14 @@
+SONG "t"
+TEMPO 100
+METRE 4/4
+SWING 50
+KEY C D E F G A B
+CHART 3
+PAT b KIT
+kick X...X...X...X...
+hat x.x.x.x.x.x.x.x.
+PAT c KIT = b
+CLEAR 1:7
+SECTION "A" bars=1
+1-1 c
+END OF SONG

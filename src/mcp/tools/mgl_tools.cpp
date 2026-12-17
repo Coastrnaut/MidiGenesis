@@ -370,7 +370,7 @@ Json chartCheckOutputSchema() {
         "rules":{"type":"string","description":"check rules version (codes and severities)"},
         "timing":{"type":"string","description":"expansion timing rules version"},
         "dialect":{"type":"string","enum":["industrial","funk"]},
-        "dialect_version":{"type":"integer","enum":[2],"description":"present for a version-2 chart (CHART 2 line)"},
+        "dialect_version":{"type":"integer","enum":[2,3],"description":"present for a version-2 or version-3 chart (CHART 2 or CHART 3 line)"},
         "accepted":{"type":"boolean","description":"true when there is no error finding"},
         "counts":{"type":"object","additionalProperties":false,"required":["error","warning","note"],"properties":{
             "error":{"type":"integer","minimum":0},"warning":{"type":"integer","minimum":0},"note":{"type":"integer","minimum":0}}},

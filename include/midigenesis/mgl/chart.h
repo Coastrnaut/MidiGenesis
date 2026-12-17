@@ -222,7 +222,7 @@ struct Layer {
 
 struct ChartDocument {
     Dialect dialect = Dialect::Industrial;
-    int version = 1;  // MG-3599: 2 when a `CHART 2` line comes before the first PAT or SECTION
+    int version = 1;  // MG-3599: 2 when a `CHART 2` line comes before the first PAT or SECTION; MG-3620: 3 for `CHART 3`
     std::vector<std::string> lines;  // decoded lines (str.splitlines)
     std::string title = "Untitled";
     double tempo = 120.0;
@@ -255,6 +255,8 @@ Span statementSpan(const ChartDocument& doc, int line);
 // patterns only, triplet units and compound metres left straight, CPython random.Random(seed) for looseness and
 // loudness spread, bend gestures resolved after all notes). A later change of the rules gets a new version string.
 inline constexpr const char* kTimingRules = "mgchart-timing/1";
+// MG-3620 step 2: CHART 3 songs (swing read in both dialects, ramps cut at the pattern end).
+inline constexpr const char* kTimingRulesV3 = "mgchart-timing/2";
 
 // MG-3595 (design v2 F8): where one built note came from. Kept beside the score, never in it: the score, its motif
 // labels and the SMF bytes are the same with or without traces. Key forms:

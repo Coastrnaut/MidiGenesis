@@ -154,7 +154,7 @@ std::vector<FormatChange> findChanges(const ChartDocument& doc, const std::vecto
         const std::size_t base = static_cast<std::size_t>(span.col - 1);
         if (body.compare(base, code.size(), code) != 0) continue;  // defensive: the span must hold the code
         const std::string word = py::partition(code, " ").head;
-        if (doc.version == 2 && (word == "CHART" || word == "CHORDS")) continue;  // MG-3599: no rule touches these lines
+        if (doc.version >= 2 && (word == "CHART" || word == "CHORDS")) continue;  // MG-3599: no rule touches these lines
         if (word == "PAT") {
             pat = nullptr;
             for (const auto& p : doc.patterns)
@@ -333,7 +333,7 @@ Expansion expansionOf(std::string_view text, Dialect dialect) {
             e.notes += std::to_string(n.id) + " " + std::to_string(n.start) + " " + std::to_string(n.duration) + " " + std::to_string(n.pitch) +
                        " " + std::to_string(n.velocity) + " " + std::to_string(static_cast<int>(n.articulation)) + " " + n.motifId + "\n";
     }
-    if (doc.version == 2) {  // MG-3599: the declared chords are part of the score under the equality
+    if (doc.version >= 2) {  // MG-3599: the declared chords are part of the score under the equality
         e.notes += "chords\n";
         for (const auto& ch : score.chords)
             e.notes += std::to_string(ch.start) + " " + std::to_string(ch.duration) + " " + ch.symbol + "\n";

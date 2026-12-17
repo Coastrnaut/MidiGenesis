@@ -1,0 +1,10 @@
+SONG "t"
+TEMPO 100
+METRE 4/4
+SEED 1
+KEY C D E F G A B
+PAT a KIT
+kick X...X...x...x...
+SECTION "A" bars=1
+1-1 a
+END OF SONG

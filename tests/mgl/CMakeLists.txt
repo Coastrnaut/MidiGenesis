@@ -355,6 +355,23 @@ add_test(NAME core.chart_check COMMAND mg_core_tests chart_check_check core "${M
 set_tests_properties(core.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check core: OK" TIMEOUT 300)
 add_test(NAME mcp.chart_check COMMAND mg_core_tests chart_check_check mcp "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(mcp.chart_check PROPERTIES PASS_REGULAR_EXPRESSION "chart_check_check mcp: OK" TIMEOUT 300)
+# MG-3620 step 1: reader diagnostics, fire and no-fire fixtures and the MIDI golden of every chart fixture.
+mg_test_program(mg_core_tests chart_diagnose_check mgl/chart_diagnose_check.cpp)
+target_link_libraries(chart_diagnose_check PRIVATE mg_core)
+mg_apply_flags(chart_diagnose_check)
+add_test(NAME core.chart_diagnose COMMAND mg_core_tests chart_diagnose_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.chart_diagnose PROPERTIES PASS_REGULAR_EXPRESSION "chart_diagnose_check: OK" TIMEOUT 300)
+# MG-3620 step 2: CHART 3 (owner decision 126), one case per answer with its version-1 twin; lane-27 FX round trip.
+mg_test_program(mg_core_tests chart_format3_check mgl/chart_format3_check.cpp)
+target_link_libraries(chart_format3_check PRIVATE mg_core)
+mg_apply_flags(chart_format3_check)
+add_test(NAME core.chart_format3 COMMAND mg_core_tests chart_format3_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.chart_format3 PROPERTIES PASS_REGULAR_EXPRESSION "chart_format3_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests chart_lossless_check mgl/chart_lossless_check.cpp)
+target_link_libraries(chart_lossless_check PRIVATE mg_core)
+mg_apply_flags(chart_lossless_check)
+add_test(NAME core.chart_lossless COMMAND mg_core_tests chart_lossless_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.chart_lossless PROPERTIES PASS_REGULAR_EXPRESSION "chart_lossless_check: OK" TIMEOUT 300)
 
 # MG-3596 (design v2 F3 with F2): chart_patch and the two-attempt repair loop over captured replies (no provider).
 # MG-3599 (design v2 F4): declared chords in dialect version 2. reader: version-2 fixture copies keep notes and the
