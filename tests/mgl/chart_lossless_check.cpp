@@ -7,6 +7,7 @@
 // over private charts; it is never used in CI. Reads only.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -72,16 +73,45 @@ std::string untouched(const std::string& base, const std::string& written) {
     return {};
 }
 
+std::string eventText(const midi::RawEvent& e) {
+    std::string row = "tick " + std::to_string(e.tick) + " status " + std::to_string(e.status);
+    if (e.isMeta()) row += " meta " + std::to_string(e.metaType);
+    for (auto b : e.data) row += " " + std::to_string(b);
+    return row;
+}
+
+// Ordered events of every track (pitch, onset, release, velocity, channel, controllers, meta, order): "" when the
+// two files carry the same events in the same order and the same bytes.
+std::string eventDiff(const std::vector<std::uint8_t>& a, const std::vector<std::uint8_t>& b) {
+    const auto x = midi::readSmf(a), y = midi::readSmf(b);
+    if (!x.ok() || !y.ok()) return "a MIDI file is unreadable";
+    if (x.value().tracks.size() != y.value().tracks.size()) return "the track count changed";
+    for (std::size_t t = 0; t < x.value().tracks.size(); ++t) {
+        const auto& p = x.value().tracks[t].events;
+        const auto& q = y.value().tracks[t].events;
+        for (std::size_t i = 0; i < std::max(p.size(), q.size()); ++i) {
+            const bool same = i < p.size() && i < q.size() && p[i].tick == q[i].tick && p[i].status == q[i].status &&
+                              p[i].metaType == q[i].metaType && p[i].data == q[i].data;
+            if (!same)
+                return "track " + std::to_string(t) + " event " + std::to_string(i) + " before: " +
+                       (i < p.size() ? eventText(p[i]) : "end") + ", after: " + (i < q.size() ? eventText(q[i]) : "end");
+        }
+    }
+    return a == b ? "" : "same events, different MIDI bytes";
+}
+
 struct Sweep {
-    int trips = 0;
+    int charts = 0, ineligible = 0;  // ineligible: the chart does not compile or chart check refuses it
+    int trips = 0, identical = 0, differing = 0, refused = 0;
     std::vector<std::string> failures;
 };
 
 // Unchanged extract (preserve) and write of every section and lane of one chart.
 void sweepChart(const std::string& name, const std::string& source, Dialect dialect, Sweep& out) {
+    ++out.charts;
     const auto orig = compileChart(source, dialect);
-    if (!orig.ok()) {
-        out.failures.push_back(name + ": does not compile: " + orig.error().message);
+    if (!orig.ok() || !orig.value().doc.finished || !checkChart(source, dialect).accepted) {
+        ++out.ineligible;  // extract refuses the whole chart; nothing to read back
         return;
     }
     const auto& info = dialectInfo(dialect);
@@ -91,30 +121,39 @@ void sweepChart(const std::string& name, const std::string& source, Dialect dial
             const Json ask(JsonObject{{"dialect", dname}, {"lane", lane.code}, {"source", source},
                                       {"section", static_cast<std::int64_t>(s)}, {"boundary_policy", "preserve"}});
             const auto extracted = extractChart(ask);
-            if (!extracted.ok()) continue;  // no notes in this section and lane
+            if (!extracted.ok() && extracted.error().code == "chart.extract.notes") continue;  // no notes here
+            const std::string where = name + " " + lane.code + " section " + std::to_string(s) + ": ";
+            ++out.trips;
+            if (!extracted.ok()) {
+                ++out.refused;
+                out.failures.push_back(where + "extract " + extracted.error().code + " " + extracted.error().message);
+                continue;
+            }
             Json request = extracted.value()["request"];
             request["source"] = source;
             const auto written = writeChart(request);
-            const std::string where = name + " " + lane.code + " section " + std::to_string(s) + ": ";
-            ++out.trips;
             if (!written.ok()) {
+                ++out.refused;
                 out.failures.push_back(where + written.error().code + " " + written.error().message);
                 continue;
             }
             const std::string text = written.value()["source"].asString();
             const std::string bytes = untouched(source, text);
-            if (!bytes.empty()) {
-                out.failures.push_back(where + bytes);
+            const auto again = compileChart(text, dialect);
+            std::string events = !again.ok() ? "the written chart does not compile" : eventDiff(orig.value().smf, again.value().smf);
+            if (bytes.empty() && events.empty()) {
+                ++out.identical;
                 continue;
             }
-            const auto again = compileChart(text, dialect);
-            if (!again.ok() || again.value().smf != orig.value().smf) out.failures.push_back(where + "MIDI changed");
+            ++out.differing;
+            out.failures.push_back(where + (events.empty() ? bytes : events + (bytes.empty() ? "" : "; " + bytes)));
         }
 }
 
-int report(const char* what, const Sweep& s) {
-    std::printf("chart_lossless_check: %s: %d round trips, %zu failures\n", what, s.trips, s.failures.size());
-    for (std::size_t i = 0; i < s.failures.size() && i < 20; ++i) std::printf("  %s\n", s.failures[i].c_str());
+int report(const char* what, const Sweep& s, std::size_t shown = 20) {
+    std::printf("chart_lossless_check: %s: %d charts (%d not eligible), %d scopes tried, %d identical, %d differing, "
+                "%d refused\n", what, s.charts, s.ineligible, s.trips, s.identical, s.differing, s.refused);
+    for (std::size_t i = 0; i < s.failures.size() && i < shown; ++i) std::printf("  %s\n", s.failures[i].c_str());
     return s.failures.empty() ? 0 : 1;
 }
 
@@ -153,19 +192,20 @@ MG_TEST_MAIN_ARGS(chart_lossless_check, int argc, char** argv) {
     // 1. Every repo chart fixture, both dialects, CHART 1 and CHART 3, as written and with CRLF line endings.
     {
         Sweep sweep;
-        struct F { const char* path; Dialect d; };
-        const F files[] = {{"chart/funk-002.mgchart", Dialect::Funk}, {"chart/industrial-035.mgchart", Dialect::Industrial},
-                           {"ai_verbs/funk-small.mgchart", Dialect::Funk}, {"ai_verbs/industrial-small.mgchart", Dialect::Industrial},
-                           {"chart_diag/v3/funk.r2_velocity.mgchart", Dialect::Funk},
-                           {"chart_diag/v3/funk.r3_short_g.mgchart", Dialect::Funk},
-                           {"chart_diag/v3/industrial.r6_n.mgchart", Dialect::Industrial}};
+        std::vector<fs::path> files;  // every *.mgchart under the fixture root, in a stable order
+        for (const auto& e : fs::recursive_directory_iterator(root))
+            if (e.is_regular_file() && e.path().extension() == ".mgchart") files.push_back(e.path());
+        std::sort(files.begin(), files.end());
         for (const auto& f : files) {
-            const std::string text = slurp(root / f.path);
+            const std::string text = slurp(f);
             CK(!text.empty());
-            sweepChart(f.path, text, f.d, sweep);
-            sweepChart(std::string(f.path) + " (CRLF)", toCrlf(text), f.d, sweep);
+            const std::string name = fs::relative(f, root).generic_string();
+            const Dialect d = f.filename().string().rfind("industrial", 0) == 0 ? Dialect::Industrial : Dialect::Funk;
+            sweepChart(name, text, d, sweep);
+            sweepChart(name + " (CRLF)", toCrlf(text), d, sweep);
         }
-        CK(sweep.trips > 40);
+        CK(files.size() >= 40);
+        CK(sweep.trips > 100);
         CK(report("fixtures", sweep) == 0);
     }
 
@@ -266,7 +306,7 @@ MG_TEST_MAIN_ARGS(chart_lossless_check, int argc, char** argv) {
             sweepChart(fs::path(path).parent_path().filename().string(), slurp(path), d, sweep);
         }
         std::printf("chart_lossless_check: local sweep over %d charts\n", charts);
-        if (report("local", sweep) != 0) return 1;
+        if (report("local", sweep, 1000) != 0) return 1;
     }
     std::printf("chart_lossless_check: OK\n");
     return 0;
