@@ -172,6 +172,8 @@ file was modified.
 
 ## Assumptions
 
+- Depends on MG-3605 (the MGChart product baseline named by the takeover programme); its gated product is the
+  reference the inventory describes. Consumers: F04 (MG-3611), F14 (MG-3621), F15-F19, F24 and F29.
 - The private inputs are the ones named and hashed in the 15:29 handoff and the F01 report; F03 uses them in place.
 - "Serial CLI baseline" is the per-title scorer run on the seven V3s from one copied Release binary; the catalogue's
   shareable fixtures are the committed synthetic ones under tests/catalog (F04-F09).
