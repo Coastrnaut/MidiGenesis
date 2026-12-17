@@ -6,7 +6,8 @@
 //                            (min, max, outside, NaN, fraction, unknown, missing = default); every morph policy key in
 //                            the MCP schema agrees with applyPolicy (schema-invalid requests are refused)
 //   matrix ROOT [--write]    per-id matrix: fixture hash, replay, state isolation, serial vs 4 threads, edge sweep;
-//                            observed throws equal tests/catalog/verification-exceptions.json; the committed
+//                            observed throws equal tests/catalog/verification-exceptions.json (kinds: throws,
+//                            output, skipped, source-only); the committed
 //                            tests/catalog/verification-matrix.json is fresh
 #include "mg_test_main.h"
 
@@ -491,6 +492,12 @@ int matrix(const std::string& root, bool write) {
             ++failures;
             std::printf("matrix %s: %s\n", s.id.c_str(), why.c_str());
         };
+        // Source-only defects (undefined behaviour no test may execute) stay visible as gaps with their reproducer.
+        for (const auto& [key, e] : expected)
+            if (e["id"].asString() == s.id && e["kind"].asString() == "source-only") {
+                rowGaps.emplace_back("source-only defect: " + e["reason"].asString());
+                ++gaps;
+            }
         if (!enabled) {
             rowGaps.emplace_back("disabled: not executed");
             ++gaps;
@@ -573,7 +580,7 @@ int matrix(const std::string& root, bool write) {
                                      {"tests", std::move(tests)}, {"gaps", std::move(rowGaps)}});
     }
     for (const auto& [key, e] : expected)
-        if (!matched.contains(key)) {
+        if (!matched.contains(key) && e["kind"].asString() != "source-only") {
             ++failures;
             std::printf("matrix: declared exception %s did not occur\n", key.c_str());
         }
