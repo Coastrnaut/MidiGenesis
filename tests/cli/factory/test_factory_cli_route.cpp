@@ -7,6 +7,7 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -186,6 +187,48 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     fresh();
     (void)run(ws, three, "success.jsonl");
     check(!QDir(run3 + "/cells/003/attempt-2").exists(), "the timed-out cell is not resent without factory rerun");
+
+    // MG-3669: --detach (mock route): the command returns at once and the runner finishes the run on its own.
+    write(d + "/mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"m\"\nEND OF SONG\n"}})");
+    write(d + "/mockarm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"m","mock":"mock.json"})");
+    const QString run4 = d + "/run4";
+    const QStringList four = {"factory", "run", "--arm", d + "/mockarm.json", "--pool", d + "/pool.json", "--run", run4, "--detach"};
+    QElapsedTimer started;
+    started.start();
+    Out det = run(ws, four);
+    check(det.code == 0 && det.out.contains("runner pid ") && det.out.contains("factory watch --run") && started.elapsed() < 5000,
+          "--detach returns at once with the runner's process number and the watch command");
+    auto stateOf = [&](const QString& r) {
+        return QJsonDocument::fromJson(read(r + "/status.json").toUtf8()).object().value("state").toString();
+    };
+    for (int i = 0; i < 600 && stateOf(run4) != "done"; ++i) QThread::msleep(100);
+    check(stateOf(run4) == "done" && record(run4, 3, 1).value("state").toString() == "replied", "the detached runner finished the run");
+    Out w4 = run(ws, {"factory", "watch", "--run", run4, "--once"});
+    check(w4.code == 0 && w4.out.contains("counts: replied 3") && w4.out.contains("\trunner_end\t"), "watch --once: done (exit 0)");
+    Out nodetach = run(cli, {"factory", "run", "--arm", d + "/mockarm.json", "--pool", d + "/pool.json", "--run", d + "/run5", "--detach"});
+    check(nodetach.code == 7 && nodetach.err.contains("midigenesis_ws"), "the Qt-free program refuses --detach (exit 7)");
+    Out att = run(ws, {"factory", "status", "--run", run4, "--attention"});
+    check(att.code == 0 && att.out.contains("nothing needs a person"), "a finished run: nothing needs a person");
+
+    // MG-3669: a hung call (silent) in a detached runner: watch reports one stall (exit 6) and changes nothing.
+    const QString run6 = d + "/run6";
+    Out plan6 = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run6});
+    (void)run(ws, {"factory", "consent", "--run", run6, "--plan-sha256", planSha(plan6.out)});
+    QThread::msleep(1100);
+    (void)run(ws, {"factory", "usage", "--run", run6, "--five-hour", "10", "--weekly", "20"});
+    Out det6 = run(ws, {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run6, "--fake-claude", fake,
+                        "--fake-wall-limit-ms", "9000", "--detach"},
+                   {}, "silent_hang");
+    check(det6.code == 0, "the hung run is detached");
+    for (int i = 0; i < 100 && !QDir(run6 + "/cells/001/attempt-1").exists(); ++i) QThread::msleep(100);
+    QThread::msleep(4000);
+    Out w6 = run(ws, {"factory", "watch", "--run", run6, "--once", "--stall-seconds", "3"});
+    check(w6.code == 6 && w6.out.count("STALL ") == 1, "watch: one STALL line, exit 6");
+    Out a6 = run(ws, {"factory", "status", "--run", run6, "--attention"});
+    check(a6.out.contains("no attempt started or ended"), "attention lists the stall");
+    for (int i = 0; i < 300 && stateOf(run6) == "running"; ++i) QThread::msleep(100);  // the wall limit ends the call
+    check(record(run6, 1, 1).value("class").toString() == "timeout" && !QDir(run6 + "/cells/001/attempt-2").exists(),
+          "the hung call ended at its wall limit as uncertain; nothing resent");
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");
     else std::printf("last stderr: %s\n", limit.err.toStdString().c_str());
