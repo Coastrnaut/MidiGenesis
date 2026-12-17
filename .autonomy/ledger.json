@@ -179494,9 +179494,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3647",
+      "name": "Automatic intended-versus-actual coverage receipts for morph and experiment runs",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3644"
+      ],
+      "slug": "mg-3647-morph-experiment-coverage-receipts",
+      "spec_path": "specs/3647-mg-3647-morph-experiment-coverage-receipts",
+      "scope": "experiment pipeline Python (scripts/experiments/review), read-only use of chart and accept outputs",
+      "acceptance": "AC-1: every morph.py and experiment.py request records requested, applicable, changed, scored and accepted counts by actual lane, section and field. AC-2: each record states whether the scored lead was actually changed, with the changed lead event ids. AC-3: no-op, refused, empty-scope and unsupported outcomes are listed separately with reasons and never counted as tested. AC-4: a coverage receipt lists expected playable lanes against tested lanes; a single-lane arm reads INCOMPLETE until every eligible lane is accounted for, and an all-part arm lists its actual changed lanes. AC-5: a run whose scored lead was never changed is flagged LEAD-NOT-TESTED in its summary. AC-6: fixtures cover lead changed, lead untouched, empty scope, no-op and refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T19:02:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex steer 2a6dbd689 (Music A MG-3645 comparison): 3 of 4 measured leads (134 SYNPAD, 163 EP, 051 SOLO) were never pitch-tested and nothing flagged it; owner asks for automatic coverage reporting so it cannot recur."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T18:59:01+00:00",
+  "updated_utc": "2026-12-17T19:02:56+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -179694,7 +179722,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2360,
+    "count": 2361,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
