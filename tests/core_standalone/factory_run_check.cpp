@@ -51,6 +51,7 @@ std::vector<Cell> pool(int n) {
 // A planted route: counts senders and sends, tracks in-flight sends, answers from a function of the cell number.
 struct Planted {
     std::atomic<int> senders{0}, sends{0}, inFlight{0}, peak{0};
+    int delayMs = 20;
     bool subscription = false;
     std::function<SendOutcome(int cell)> answer;
     std::map<std::string, int> numberByText;
@@ -63,7 +64,7 @@ public:
         const int now = ++p_.inFlight;
         int old = p_.peak.load();
         while (now > old && !p_.peak.compare_exchange_weak(old, now)) {}
-        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        std::this_thread::sleep_for(std::chrono::milliseconds(p_.delayMs));
         SendOutcome o = p_.answer(p_.numberByText.at(req.turns.front().text));
         --p_.inFlight;
         return o;
@@ -116,7 +117,7 @@ struct Runner {
     Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, RunOptions o = {}) {
         for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
         o.runDir = run;
-        o.clock = [this] { return clock; };
+        if (!o.clock) o.clock = [this] { return clock; };
         o.print = [this](const std::string& l) {
             std::lock_guard<std::mutex> lock(m);
             lines.push_back(l);
@@ -317,6 +318,87 @@ MG_TEST_MAIN(factory_run_check) {
         check(rec["mock"].asBool() && rec["turns"].asInt() == 2 && rec["joined"]["seams"].asArray()[0]["kind"].asString() == "line_end",
               "two-turn mock reply flagged and joined at a line end");
         check(readFile(o.runDir / "cells" / "001" / "attempt-1" / "joined.txt") == "SONG \"a\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
+    }
+
+    // --- MG-3668: jobs 12 with a usage source giving a fresh reading per start; a 96% plant after 4 starts
+    {
+        Runner r;
+        r.run = root / "jobs12";
+        r.planted.subscription = true;
+        r.planted.delayMs = 300;
+        r.planted.answer = [](int) { return ok("x"); };
+        std::atomic<std::int64_t> t{1800000000};
+        std::atomic<int> readings{0};
+        int plantAfter = 1000;
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(12), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock);
+        RunOptions o;
+        o.jobs = 12;
+        o.clock = [&t] { return ++t; };
+        o.usage = [&]() -> std::optional<UsageReading> {
+            const int n = ++readings;
+            return UsageReading{n > plantAfter ? 96.0 : 10.0, 20.0, ++t, "planted"};
+        };
+        auto res = r.go(arm, pool(12), o);
+        check(res.ok() && res.value().state == "done" && r.planted.peak == 12, "jobs 12 with a fresh reading per start: 12 in flight");
+        Runner q;
+        q.run = root / "plant96";
+        q.planted.subscription = true;
+        q.planted.answer = [](int) { return ok("x"); };
+        auto planned2 = q.go(arm, pool(12), plan);
+        (void)writeConsent(q.run, planned2.value().planSha256, q.clock);
+        readings = 0;
+        plantAfter = 4;
+        auto paused = q.go(arm, pool(12), o);
+        check(paused.ok() && paused.value().code == "cli.usage.five_hour_pause" && q.planted.sends == 4, "96% after 4 starts: 0 further starts");
+        RunOptions bad;
+        bad.jobs = 17;
+        check(!q.go(arm, pool(12), bad).ok(), "jobs 17 refused");
+    }
+
+    // --- MG-3668: classes, run effects and next actions
+    {
+        Runner r;
+        r.run = root / "classes";
+        r.planted.answer = [](int n) {
+            if (n == 1) {
+                SendOutcome o = ok("I can't help with that.");
+                o.response.stopReason = StopReason::Refusal;
+                return o;
+            }
+            if (n == 2) return failed(FailureKind::MalformedResponse, "cli.malformed", "no result event");
+            if (n == 3) return failed(FailureKind::Timeout, "cli.timeout", "the CLI run passed its wall-clock limit");
+            if (n == 4) return ok("");
+            if (n == 5) return failed(FailureKind::ServerError, "cli.error_result", "error");
+            return ok("x");
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto res = r.go(arm, pool(6), o);
+        auto rec = [&](int n) { return readJson(r.run / "cells" / ("00" + std::to_string(n)) / "attempt-1" / "record.json"); };
+        check(res.ok() && r.planted.sends == 6, "no class stops the run except spend and rate limit");
+        check(rec(1)["class"].asString() == "refused_by_model" && rec(1)["state"].asString() == "held" &&
+                  rec(1)["next_action"].asString().find("reword the brief") != std::string::npos,
+              "model refusal: held, reword the brief");
+        check(rec(2)["class"].asString() == "malformed" && rec(2)["state"].asString() == "failed", "malformed: failed");
+        check(rec(3)["class"].asString() == "timeout" && rec(3)["state"].asString() == "uncertain", "timeout: uncertain");
+        check(rec(4)["class"].asString() == "malformed", "empty reply: malformed");
+        check(rec(5)["class"].asString() == "other" && rec(6)["class"].asString() == "ok", "other and ok");
+        r.planted.sends = 0;
+        (void)r.go(arm, pool(6), o);
+        check(r.planted.sends == 0, "a timed-out or failed cell is not resent without factory rerun");
+        auto st = runStatus(r.run).value();
+        check(st["cells"].asArray()[2]["class"].asString() == "timeout" &&
+                  st["cells"].asArray()[2]["next_action"].asString().find("factory rerun --cell 3") != std::string::npos,
+              "status shows class and next action");
+        Json w(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")},
+                          {"wall_limit_s", Json(59)}});
+        check(!parseArm(w, root).ok(), "wall limit 59 refused");
+        w["wall_limit_s"] = Json(120);
+        check(parseArm(w, root).ok() && parseArm(w, root).value().wallLimitS == 120 && parseArm(w, root).value().label != arm.label,
+              "wall limit in the label");
     }
 
     // --- join_turns

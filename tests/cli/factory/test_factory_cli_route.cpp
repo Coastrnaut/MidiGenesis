@@ -15,6 +15,15 @@
 #include <QThread>
 #include <cstdio>
 #include <string>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <csignal>
+#include <sys/types.h>
+#endif
 
 namespace {
 int failures = 0;
@@ -30,10 +39,13 @@ struct Out {
     QString out, err;
 };
 
-Out run(const QString& exe, const QStringList& args, const QString& fixture = {}) {
+Out run(const QString& exe, const QStringList& args, const QString& fixture = {}, const QString& mode = {},
+        const QString& childPidFile = {}) {
     QProcess p;
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     if (!fixture.isEmpty()) env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/") + fixture);
+    if (!mode.isEmpty()) env.insert("FAKE_CLAUDE_MODE", mode);
+    if (!childPidFile.isEmpty()) env.insert("FAKE_CLAUDE_CHILD_PID", childPidFile);
     p.setProcessEnvironment(env);
     p.start(exe, args);
     if (!p.waitForFinished(120000)) {
@@ -60,6 +72,19 @@ QJsonObject record(const QString& run, int cell, int attempt) {
     return QJsonDocument::fromJson(read(QStringLiteral("%1/cells/%2/attempt-%3/record.json")
                                             .arg(run, QString::number(cell).rightJustified(3, '0'), QString::number(attempt))))
         .object();
+}
+
+bool alive(long long pid) {
+#ifdef _WIN32
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
+    if (!h) return false;
+    DWORD code = 0;
+    const bool running = GetExitCodeProcess(h, &code) && code == STILL_ACTIVE;
+    CloseHandle(h);
+    return running;
+#else
+    return ::kill(static_cast<pid_t>(pid), 0) == 0;
+#endif
 }
 
 }  // namespace
@@ -128,6 +153,39 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(joined.code == 0 && r2.value("turns").toInt() == 2 && r2.value("joined").toObject().value("resolved").toBool(),
           "two-turn reply flagged and joined");
     check(read(run2 + "/cells/001/attempt-1/joined.txt") == "SONG \"Two\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
+
+    // MG-3668: one run folder, three cells: a model refusal (held, run goes on), a malformed stream (failed, run goes on)
+    // and a hung call that starts a child of its own, ended at a 2 s wall limit with that child (uncertain, timeout).
+    const QString run3 = d + "/run3";
+    const QStringList three = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", run3, "--jobs", "1",
+                               "--fake-claude", fake, "--fake-wall-limit-ms", "2000"};
+    Out plan3 = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", run3});
+    (void)run(ws, {"factory", "consent", "--run", run3, "--plan-sha256", planSha(plan3.out)});
+    auto fresh = [&] {
+        QThread::msleep(1100);
+        (void)run(ws, {"factory", "usage", "--run", run3, "--five-hour", "10", "--weekly", "20"});
+    };
+    fresh();
+    (void)run(ws, three, "factory_refusal.jsonl");
+    check(record(run3, 1, 1).value("class").toString() == "refused_by_model" && record(run3, 1, 1).value("state").toString() == "held",
+          "model refusal: class refused_by_model, cell held");
+    fresh();
+    (void)run(ws, three, "malformed.jsonl");
+    check(record(run3, 2, 1).value("class").toString() == "malformed" && record(run3, 2, 1).value("state").toString() == "failed",
+          "malformed stream: class malformed, cell failed");
+    fresh();
+    const QString pidFile = d + "/child.pid";
+    (void)run(ws, three, {}, "hang_tree", pidFile);
+    const QJsonObject r3 = record(run3, 3, 1);
+    check(r3.value("class").toString() == "timeout" && r3.value("state").toString() == "uncertain", "hung call: class timeout, uncertain");
+    const long long child = read(pidFile).trimmed().toLongLong();
+    for (int i = 0; i < 100 && child > 0 && alive(child); ++i) QThread::msleep(100);
+    check(child > 0 && !alive(child), "the hung call's own child was ended with it");
+    Out status = run(ws, {"factory", "status", "--run", run3});
+    check(status.out.contains("next: reword the brief") && status.out.contains("factory rerun --cell 3"), "status prints the next actions");
+    fresh();
+    (void)run(ws, three, "success.jsonl");
+    check(!QDir(run3 + "/cells/003/attempt-2").exists(), "the timed-out cell is not resent without factory rerun");
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");
     else std::printf("last stderr: %s\n", limit.err.toStdString().c_str());
