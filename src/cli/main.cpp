@@ -124,7 +124,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief", "melody-track"}, {"all", "weight-details"}}},
-        {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","out","proof"}, {"json"}}},
+        {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
@@ -187,6 +187,7 @@ int usage() {
                  "  midigenesis events FILE.mid [--json] | events pair A.mid B.mid [--tolerance 2] [--json]   (note ids: sha256 of track name, onset, pitch, occurrence; pairs exact, pitch-change and onset-move matches, the rest unresolved)\n"
                  "  midigenesis suggest FILE.mgchart --reference-midi FILE.mid --dialect ID --weights PROFILE --lead CODE [--require-above 0.9] [--limit 3] [--json]\n"
                  "  midigenesis suggest --batch TITLES.csv|TITLES.json --out REPORT.json [--require-above 0.9] [--dialect funk] [--weights funk] [--json]   (read-only fixed-timing ceilings per title)\n"
+                 "  midigenesis suggest --score-batch BATCH.json --out REPORT.json [--midi-dir DIR] [--json]   (MG-3641: O and N candidate pairs in one start; per pair the suggest object, the chart analysis with O and the E1 delta)\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
@@ -2431,6 +2432,7 @@ int main(int argc, char** argv) {
         if (cmd == "midi-export") return cmdMidiExport(a);
         if (cmd == "suggest") {
             if (a.has("batch")) return a.positional.empty() ? runSuggest("", a.opts) : usage();
+            if (a.has("score-batch")) return runSuggest(a.positional.empty() ? "" : a.positional[0], a.opts);  // MG-3641
             return a.positional.size() == 1 ? runSuggest(a.positional[0], a.opts) : usage();
         }
         if (cmd == "events") return mg::cli::runEvents(a.positional, a.opts);  // stable note ids (F15/F16 follow-up)

@@ -996,7 +996,9 @@ def diagnostic_options(parser):
 
 def review(args):
     start = time.monotonic()
-    require(math.isfinite(args.seconds) and 0 < args.seconds <= 90, "budget must be in (0,90] seconds")
+    cap = getattr(args, "max_seconds", 90)  # MG-3641: 900 only for local morph.py CLI runs
+    require(cap in (90, 900) and math.isfinite(args.seconds) and 0 < args.seconds <= cap,
+            "budget must be in (0,%d] seconds" % cap)
     phases=summary.Phases(start)
     full=getattr(args,"until_complete",False)
     if full:

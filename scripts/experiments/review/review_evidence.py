@@ -1139,7 +1139,21 @@ SILENT_RULE = ("owner decision 140 (A, must sound): a note moved onto a key or r
                "MG-3608 audibility receipt for its cell, or the title is not strict")
 
 
+_EVENTS = {}   # MG-3641: note_events by file bytes (a batch reads O once per rule and candidate); at most 64 files
+
+
 def note_events(raw):
+    """Every note per track (see _note_events); memoised by the file bytes, each caller gets its own copy (the events
+    are flat dicts of ints, strings and None)."""
+    key = bytes(raw)
+    if key not in _EVENTS:
+        if len(_EVENTS) >= 64:
+            _EVENTS.pop(next(iter(_EVENTS)))
+        _EVENTS[key] = _note_events(key)
+    return [dict(e) for e in _EVENTS[key]]
+
+
+def _note_events(raw):
     """Python mirror of `midigenesis events` (src/midi/note_events.cpp): every note per track in note-on order, an
     unterminated note ending at the track's last tick, and id = first 16 hex of the SHA-256 of (name \x1f onset \x1f pitch
     \x1f occurrence), occurrence counting the track's notes with the same onset and pitch. cc7 and cc11 are the
