@@ -11,6 +11,30 @@ research and PM feedback on build 4cf5b6f99). Music's agents spend most of their
 program starts (the chart reader and the paired scorer) plus the decision-154 guard checks of the acceptance script, run
 one candidate at a time.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: Which program hosts the batch scorer, the studio chart command family or the paired scorer `midigenesis suggest`?
+  → A: `midigenesis suggest --score-batch`. The single-candidate scorer reports its own executable's sha256 (`reader`)
+  and single acceptance pins `reader_sha256` to that program, so only the same program can give byte-identical
+  per-candidate results (AC-2). The chart analysis it adds is the same Qt-free core call `studio chart analyze` makes.
+  Lead decision against the ledger scope line "studio chart CLI and MCP": no new studio chart command and no MCP tool
+  (MCP tools never take file paths, and the batch is a path-based local workflow), so MG-3634 parity has nothing to
+  mirror. Reversible: a later id can add a studio wrapper.
+- Q: Do the decision-154 guards move into C++ in this feature? → A: No. They keep their single implementation in the
+  review helpers that single acceptance uses, so guard results are identical by construction; the batch runs them
+  in-process for every candidate. A port is a later id with its own equivalence proof.
+- Q: What parent does the batch assume for a candidate? → A: O. The silent guard's parent and chain are O, which equals
+  single acceptance with parent = original = O; chain, span and parent-gain checks stay in single acceptance only.
+- Q: What does `scorer_starts` count when receipts make the silent or length guard start the studio probe reader? →
+  A: Only paired-scorer starts (always 1 when any candidate is scored, 0 when guard-first refuses them all); studio
+  probe starts are counted apart in `probe_starts`, and the default batch (no `--receipts`) starts none.
+- Q: Which field may differ between a batch scorer object and the single one? → A: Only `elapsed_seconds` (wall clock);
+  it is left out of the batch object, and every other byte is compared.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Score many candidates against one original in one call (Priority: P1)
@@ -121,8 +145,9 @@ The engineer records how long 50 dev candidates take in one batch and in total, 
   otherwise, as `suggest` uses) and writes no report.
 - **FR-005**: The acceptance script MUST offer a batch mode, `accept.py --batch BATCH.json --bin-dir DIR`, with the
   same report-only switches and `--keymap`, `--receipts`, `--setup`, `--studio` options as single acceptance, and
-  `--guard-first`. It verifies every pinned sha256, starts the paired scorer exactly once for all scored candidates and
-  writes `mg.accept.batch/1` with `scorer_starts`.
+  `--guard-first`. It verifies every pinned sha256, starts the paired scorer exactly once for all scored candidates (0
+  times when guard-first refuses every candidate) and writes `mg.accept.batch/1` with `scorer_starts` and
+  `probe_starts` (studio probe reader starts caused by `--receipts`; 0 without it).
 - **FR-006**: Each candidate record in `mg.accept.batch/1` MUST hold `guards` with exactly the eight entries RG7, HD1,
   pcset30, bass_line, legato, held_ratio, length and silent, each `{verdict, codes}` with verdict `pass`, `fail`,
   `report_only`, `pending` or `not_measured`, and the full sections `register`, `harmony_drift`, `legato`, `lengths`
