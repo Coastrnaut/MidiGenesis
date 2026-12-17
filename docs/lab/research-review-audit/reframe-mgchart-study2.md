@@ -1324,3 +1324,7 @@ Research's handling: R7's preregistered results stand on the frozen scorer 57375
 - S85: S84 ∪ {075-s003}. That gives 85.
 - E1-fail: step.json term_deltas_O["melody.interval_entropy"] < −0.2. That gives 77 in S84 and 78 in S85; 19 of the 70 non-8 are revoked.
 Cite both, with their predicates.
+
+**Prototype 9 (build-proto-0ce9d6ba8)** has both R7 chart-write fixes: order completion, reported as order_completed and byte-identical, and the MG-3673 explicit empty TAKE (CHART 3 only, version-gated).
+- R7's titles are legacy-dialect charts, so C5 (silence) still can't be expressed on them without a dialect change. A C5 run would need its own dated amendment that fixes the conversion before scoring.
+- A sensitivity rerun of R7's refused rows on P9 is optional, under a dated amendment, and never merged into the preregistered verdicts.
