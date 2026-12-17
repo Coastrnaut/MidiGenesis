@@ -9,6 +9,26 @@
 **Input**: Owner decisions 150 ("Build a fairer v2 beside v1") and 158 ("Compute both, decide later"). Background:
 engineering's round-3 answer §15, research's round-3 assessment §15 and Codex round 3 §15 (steer dialogue, private).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: Which lanes count as pitched lanes for v2 role and velocity? → A: The same lanes v1 treats as pitched after the
+  weight profile's analysis-only lane class (MG-3636): drum, percussion and unpitched-sound lanes are excluded, in O and
+  in the candidate alike.
+- Q: Where do the v2 composite's other terms come from? → A: From the v1 report of the same run, after v1's own unknown
+  rules (lead-lane melody averaging, unsupported metrics, unknown key); only the two v2 terms differ.
+- Q: Is v1-v2 agreement across the 200 titles part of this feature? → A: No. Each report gives per-title differences
+  (v2 minus v1); corpus agreement (for example rank agreement and the list of titles crossing 0.90 under one version
+  only) is computed in the later run after the gate.
+- Q: What happens when the candidate has fewer than two pitched lanes but O has two or more? → A: v2 role is still
+  computed: the candidate's silent lanes are missing and their pairs credit 0, so v2 role is a number even where v1 role
+  is unknown.
+- Q: Which percentile and median rules does v2 use? → A: Exactly v1's: the median is the upper middle pitch of the
+  lane's notes and P5/P95 are the sorted velocities at floor(0.05n) and min(n-1, floor(0.95n)).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Score a title under v1 and v2 side by side (Priority: P1)
@@ -98,6 +118,8 @@ the v2 composite is identical with and without it.
 - A pair with no jointly sounding time: its harmonic overlap is `unknown` and is left out of the diagnostic mean.
 - A pair whose O distance is 0: its cap is 0 and it credits 0.
 - Unknown v2 terms are excluded from the v2 composite and counted in its coverage, exactly as v1 handles unknown terms.
+- The candidate has fewer than two pitched lanes while O has two or more: v2 role is computed with the silent lanes
+  missing (credit 0), even though v1 role is unknown.
 - O exceeds the input cap (262,144 bytes) or the note limit: refused, as for the candidate.
 
 ## Requirements *(mandatory)*
@@ -112,7 +134,7 @@ the v2 composite is identical with and without it.
 - **FR-003**: The `chart_v2` block MUST name the version `mg.chart.v2/1` and carry `definition_sha256`, the SHA-256 of
   the canonical v2 definition text, and that text's identity MUST be fixed by a test (frozen).
 - **FR-004 (role)**: Lanes are matched between O and the candidate by dialect lane code. The pair set and equal pair
-  weights come from O's sounding pitched lanes. Each pair credits min(candidate distance, O distance) between lane median
+  weights come from O's sounding pitched lanes (pitched as in v1 after the profile's lane class). Each pair credits min(candidate distance, O distance) between lane median
   pitches (the v1 median). The term is the weighted mean credit divided by 24, clipped to 0..1.
 - **FR-005 (role, missing and extra)**: A lane sounding in O but silent or absent in the candidate MUST be listed as
   missing; its pairs credit 0 and keep their weight. A candidate lane O does not sound MUST be listed as extra and not
@@ -125,14 +147,16 @@ the v2 composite is identical with and without it.
   be listed in a separate report with their counts. Per lane the report MUST show O's band, the candidate's P5 and P95,
   the credit, the number of notes at velocity 127 and the numbers of notes below and above O's band.
 - **FR-008 (composite)**: The v2 composite MUST use the same weight profile and v1 values for every other term, with
-  `arrangement.role_separation` and `expression.velocity_range` replaced by the v2 terms. It MUST report value, coverage,
+  `arrangement.role_separation` and `expression.velocity_range` replaced by the v2 terms; the other terms are the v1
+  report's values after v1's unknown rules. It MUST report value, coverage,
   excluded terms and, for the two replaced terms and the composite, the v1 value, the v2 value and v2 minus v1.
 - **FR-009 (diagnostic)**: The block MUST report harmonic overlap per O lane pair for O and the candidate: the share of
   jointly sounding time with no pitch-class interval of 1 or 11 between the two lanes' sounding notes. It MUST be labelled
   diagnostic and MUST NOT enter any score.
 - **FR-010**: The core v2 computation MUST stay free of Qt, network and file access; the CLI reads the O file through the
   same holdout refusal and size limit as the candidate.
-- **FR-011**: v2 MUST NOT be computed on the 200 private titles as part of this feature; that run follows the gate.
+- **FR-011**: v2 MUST NOT be computed on the 200 private titles as part of this feature; that run follows the gate and also computes
+  corpus-level agreement with v1.
 
 ### Key Entities
 
