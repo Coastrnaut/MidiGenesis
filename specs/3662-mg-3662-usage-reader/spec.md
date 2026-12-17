@@ -81,6 +81,8 @@ code and reason), the source and, when a run gives it, the number of songs deliv
 - Only one of the two lines is present: fails (both are needed by the guard).
 - The log cannot be written: the reading still goes to the guard and the failure to record is shown; the run pauses
   (a run must not continue without its record).
+- The person closes the send preview while a reading is running: the reading finishes or reaches its 90-second limit
+  (it is never left running), its line is logged, and nothing is sent.
 - The studio is reopened: no reading is taken until the person clicks Send or starts a run.
 
 ## Requirements *(mandatory)*
@@ -103,6 +105,8 @@ code and reason), the source and, when a run gives it, the number of songs deliv
   seconds, and every 5 minutes while a run the person started is going. Never on reopen or at start-up.
 - **FR-009**: Only the figures, or the failure code and reason, MUST be kept; the report text itself MUST NOT be
   stored or logged.
+- **FR-011**: A reading in progress MUST end within its 90-second limit (the program is stopped at the limit); it is
+  never left running, and closing the window never sends.
 - **FR-010**: A reading entered by hand MUST stay allowed; the guard MUST use the newest valid reading of either source.
 - **FR-008**: Tests MUST use a fake Claude Code program that prints planted reports; no real program runs in tests.
 
