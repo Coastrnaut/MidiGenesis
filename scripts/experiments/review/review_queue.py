@@ -21,14 +21,8 @@ if __name__ in ("__main__","__mp_main__"):
     sys.modules["review_queue"]=sys.modules[__name__]
 
 
-def require(value, reason):
-    if not value:
-        raise ValueError(reason)
-
-
-def fingerprint(value):
-    data = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-    return hashlib.sha256(data).hexdigest()
+# MG-3618 (F11): the shared checks live once, in review_evidence.
+from review_evidence import fingerprint, require  # noqa: E402
 
 
 def digest(path):
