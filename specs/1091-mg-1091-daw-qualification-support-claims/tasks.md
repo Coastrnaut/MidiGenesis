@@ -72,4 +72,4 @@ MVP: Phase 2 and US1 (no host needed). US2 and the optional Ableton run follow w
   The private reconciliation of EngineeringCalibration351 ran once locally: references 200, attacks 712084, probes 351,
   titles 111, batches 44, 9 low peaks all joined by id to the 12 unavailable-loudness events (3 unavailable only), 0
   findings; the report stays private. Under the speed rule the broader `governance|docs|export` sweep was not run here.
-- Open: T009 and T012 are owner/operator steps on the measurement host (REAPER v3 roundtrip, optional Ableton manual run).
+- Open: T009 (REAPER v3 roundtrip) goes to the Music session. T012 is not run: the owner rule against manual Ableton steps (2026-12-09) applies; it is never ticked.
