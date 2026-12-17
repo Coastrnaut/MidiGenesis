@@ -23,7 +23,7 @@ the clarified effect file (FR-007a, FR-011).
 
 - [ ] T005 [US1] Every one of the 177 parameters resolves to a unit other than "unspecified" (snapshot tests/catalog/metadata.json)
 - [ ] T013 [US1] Add the effect pass to `params` in tests/tools/catalog_verify_tool.cpp: per parameter of every registered strategy, fingerprints at min, default and max on `catalogFixtureInput`, verdict `changes output` / `no observable effect on the fixture` / `refused` / `disabled: not run`
-- [ ] T014 [US1] Render rows with header `id	param	unit	min	max	default	integer	enabled	fp_min	fp_default	fp_max	effect` (12-hex fingerprint prefixes or refusal code), sorted by id, parameters in registration order, in tests/tools/catalog_verify_tool.cpp
+- [ ] T014 [US1] Render rows with header `id	param	unit	min	max	default	integer	enabled	fp_min	fp_default	fp_max	effect` (12-hex fingerprint prefixes or refusal code), sorted by id, parameters in registration order; render twice and fail when the two renders differ (FR-011), in tests/tools/catalog_verify_tool.cpp
 - [ ] T015 [US1] Extend the command line to `params [OUT.tsv|-] [ROOT [--write]]`: with ROOT compare against tests/catalog/parameter-contracts.tsv (stale = failure), `--write` regenerates it, in tests/tools/catalog_verify_tool.cpp
 - [ ] T016 [US1] Pass `${PROJECT_SOURCE_DIR}` to catalog.f08_params in tests/catalog/CMakeLists.txt
 - [ ] T017 [US1] Generate and commit tests/catalog/parameter-contracts.tsv with `--write`; confirm 177 rows
@@ -33,7 +33,7 @@ the clarified effect file (FR-007a, FR-011).
 **Goal**: the same value gets the same verdict on every interface.
 **Independent Test**: catalog.f08_params prints 0 disagreements and 0 policy disagreements.
 
-- [ ] T006 [US2] Strategy cases min, max, default, below_min, above_max, nan, fraction (integer, width >= 1), missing_equals_default, unknown_name across registry run, checkParamValue and editPerformance in tests/tools/catalog_verify_tool.cpp
+- [ ] T006 [US2] Strategy cases min, max, default, below_min, above_max, nan, fraction (integer, width >= 1), missing_equals_default, unknown_name across registry run, checkParamValue and editPerformance; refused cases carry no notes (FR-010) in tests/tools/catalog_verify_tool.cpp
 - [ ] T007 [US2] Fraction verdict: agree when all refuse, "documented divergence (MG-621 run truncates)" when only the run truncates, else DISAGREE, in tests/tools/catalog_verify_tool.cpp
 - [ ] T008 [US2] Policy probes over every MCP schema key (src/mcp/tools/performance_policy_schema.h) against applyPolicy: bounds, one past bounds (overflow-guarded), fraction, string, item counts, unknown key, empty policy, two illegal pairs, in tests/tools/catalog_verify_tool.cpp
 - [ ] T009 [US2] Optional per-case TSV output (one row per case and probe) in tests/tools/catalog_verify_tool.cpp
