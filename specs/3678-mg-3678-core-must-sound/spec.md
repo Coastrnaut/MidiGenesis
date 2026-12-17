@@ -53,6 +53,12 @@ rule) and recorded here.
 - Q: What are the 8 credited steps? → A: accept.py's GRANDFATHERED list (057-s005, 075-s003, 076-s008, 103-s006,
   133-s018, 137-s025, 148-s006, 169-s004). Their files are Music's private data: the parity run on them is a local check
   whose summary (counts and hashes only) is recorded in this spec folder; the committed tests use dev fixtures only.
+- Q: In the absolute check (no parent, used by the factory), how is a lane the keymap does not list treated? → A: Its
+  notes are unknown (there is no O to say which keys the lane already plays), so the status is `pending` with the code
+  `needs_probe`, never `pass`; a listed lane is matched by exact track name, else by a lane name that is a whole word of
+  the track name (case ignored), as in the Python guard.
+- Q: Does accept.py stop calling the Python once parity holds? → A: No, not in this feature: both run on every call
+  until a later change removes the Python; the cost is one extra parse of the files (well under a second on a song).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -129,7 +135,8 @@ with `factory.sound_pending`.
 - A keymap with a wrong schema, unknown fields, a shift outside -127..127 or a key outside 0..127 is refused (usage error,
   nothing measured), with the same refusals as the Python reader.
 - A trigger (key plus shift) outside 0..127 is silent.
-- A lane the keymap does not list: a key O's lane already plays sounds, any other key is unknown.
+- A lane the keymap does not list: a key O's lane already plays sounds, any other key is unknown; in the absolute
+  check every note on such a lane is unknown.
 - A candidate note with no clear counterpart and no group bound is unresolved (needs review), never 0.
 - A whole group moved by 1..2 ticks is bounded by the one reference onset within tolerance, as in the Python guard.
 - A lane that is not in O is not length-checked.
