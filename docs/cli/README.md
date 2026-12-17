@@ -237,7 +237,7 @@ Older reports may lack the individual metric IDs.
 The review stdio server exposes chart.suggest. Send source, sha256,
 reference_base64, midi_sha256, dialect, weights and lead. Optional limit,
 require_above, bar, lane, plan and prior use inline values only. The server
-does not accept file paths. Run tests/cli/suggest_test.py with the Release
+does not accept file paths. Run scripts/experiments/review/tests/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
 #### Offline experiments with saved Morph50 choices
@@ -271,6 +271,11 @@ Replace the paths and SHA-256 placeholders below. Keep the credited reference MI
   ]
 }
 ```
+
+`reference` needs exactly these eleven fields, and the command refuses a plan that leaves any out or adds another
+(`check reference fields`): `source`, `midi`, `kit`, `mix`, `weights`, `dialect`, `lead`, `lead_section`, `lane`,
+`section` and `plan` (an empty `{}` when there are no guards). `kit` and `mix` are required even when no audio is
+staged.
 
 Each of up to four files is a JSON array of 1–50 saved `{"bundle":[...]}` or `{"morph":{"changes":[...]}}` objects. The latter use the reference lane and batch section. Bundles preserve explicit linked scopes. IDs start at `A-01`. Supply the same array as `edits` instead of `file` for inline data. The program never invents missing alternatives. The default is 50 unique comparisons in 90 seconds. Deep mode allows 200 in 300 seconds. Use one worker when another session is busy.
 

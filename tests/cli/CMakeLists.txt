@@ -110,8 +110,13 @@ set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.s
 # MG-617: analyze reports which tracks formed the melody line.
 if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_contract
-        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/tests/cli/test_experiment.py"
-                "${PROJECT_SOURCE_DIR}/scripts")
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/test_experiment.py"
+                "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
+    # MG-3618 (F11): the 17 review modules through their entry points from a clean copy, against the recorded baseline.
+    add_test(NAME core.experiment_entry_points
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/entry_points_test.py"
+                "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
+    set_tests_properties(core.experiment_entry_points PROPERTIES TIMEOUT 300)  # exit status decides
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

@@ -23,9 +23,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def require(ok, message):
-    if not ok:
-        raise ValueError(message)
+require = ev.require  # MG-3618 (F11): one shared check, in review_evidence
 
 
 def number(value):

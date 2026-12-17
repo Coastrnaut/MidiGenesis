@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 folder=Path(sys.argv[1]).resolve()
-sys.path.insert(0,str(folder if (folder/"morph_stdio.py").is_file() else Path("scripts").resolve()))
+sys.path.insert(0,str(folder if (folder/"morph_stdio.py").is_file() else Path(__file__).resolve().parents[1]))
 import morph_stdio as mcp
 mcp.BIN_DIR=folder
 src=Path("tests/fixtures/chart/funk-002.mgchart")
