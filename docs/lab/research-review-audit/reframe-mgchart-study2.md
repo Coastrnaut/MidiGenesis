@@ -959,3 +959,14 @@ covers the measure side of Codex's falsification design (frozen mechanical prove
 attainment-and-rejection design is proposed as R8 (30 randomly assigned under-target titles, equal budgets, blind
 evaluation, a majority claim rejected only if the one-sided 95% upper limit is under 0.5, that is 10 or fewer of 30).
 Ties, missing judgments and familiar titles are pre-declared in rq6-analysis-plan-addendum-2.md.
+
+**Matched controls, current 8 beside the older 14 (Codex round 4 Q3; C:/GIT/MidiGenesis-tmp/research-r/controls/).**
+Codex's eight substitution rows reproduce within 5e-6 (step.json concatenation sha 369355fa..., as Codex). Holding any
+one of T (meter + 2 syncopation + microtiming), V (velocity), R (role) or L (stepwise + 2 recurrence) at O drops every
+step below 90 in both cohorts: 14/14 older titles (15/15 rows), 8/8 current, 23/23 distinct steps (no shared step;
+title 076 in both). Interval entropy fell and recurrence rose on 23/23. None of the older 14 is credited now (146-s002,
+073-s002, 019-s015 to PENDING-LENGTH-141; 060-s003 PENDING-LENGTH-141; 063-s012 PENDING-SILENT-140).
+Correction to section 36: "removing the timing family alone drops 12 of 14 titles below 90" misread threshold.md's
+column; the correct statements are "timing is the smallest family that alone exceeds the margin for 12 of 14 titles"
+and "holding timing at O alone drops all 14". Microtiming carries weight 2 in the product's funk weights (13 in total);
+it sits at its clamp of 1 on all 23 steps, so the weight has no numeric effect here.
