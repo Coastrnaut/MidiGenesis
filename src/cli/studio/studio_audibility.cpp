@@ -500,6 +500,86 @@ R cmdCheck(Invocation& inv) {
     return Json(out);
 }
 
+// ---------------- probe-cells ----------------
+// Probe cells of existing notes at any velocity 1..127 (Music's low-velocity pilot): one cell per target velocity and
+// one for the control velocity, each keeping the note's gate and controller context on the frozen setup.
+R cmdProbeCells(Invocation& inv) {
+    const std::string probesPath = argOf(inv, 0);
+    if (probesPath.empty() || inv.params["cells"].asString().empty())
+        return R::fail("studio.usage.audibility", "usage: studio audibility probe-cells PROBES.json --cells OUT");
+    auto pj = jsonOf(probesPath, "the probe list");
+    if (!pj) return R(pj.error());
+    const Json& probes = pj.value();
+    if (probes["schema"].asString() != "mg.audibility.probes/1" || !probes["probes"].isArray() || probes["probes"].size() == 0)
+        return R::fail("studio.validation.audibility", "the probe list must be {\"schema\": \"mg.audibility.probes/1\", \"probes\": [...]}");
+    const fs::path base = fs::absolute(pathFromUtf8(probesPath)).parent_path();
+    auto rel = [&](const std::string& f) { const fs::path p = pathFromUtf8(f); return pathToUtf8(p.is_absolute() ? p : base / p); };
+    JsonArray rows, cellList;
+    std::set<std::string> listed;
+    for (const auto& p : probes["probes"].asArray()) {
+        const std::string where = "probe " + p["title"].asString() + " " + p["track"].asString() + " key " + std::to_string(p["key"].asInt()) +
+                                  " tick " + std::to_string(p["tick"].asInt());
+        if (!p["track"].isString() || !p["key"].isInt() || !p["tick"].isInt() || !p["velocities"].isArray() || !p["midi"].isString() || !p["setup"].isString())
+            return R::fail("studio.validation.audibility", where + ": needs title, midi, setup, track, key, tick and velocities");
+        auto midiBytes = bytesOf(rel(p["midi"].asString()), "the probe MIDI");
+        if (!midiBytes) return R(midiBytes.error());
+        auto setup = jsonOf(rel(p["setup"].asString()), "the setup");
+        if (!setup) return R(setup.error());
+        if (setup.value()["title"].asString() != p["title"].asString())
+            return R::fail("studio.validation.audibility", where + ": the setup is for title " + setup.value()["title"].asString());
+        std::vector<int> vels;
+        std::vector<std::string> roles;
+        for (const auto& v : p["velocities"].asArray()) vels.push_back(static_cast<int>(v.asInt(0))), roles.push_back("target");
+        if (p["control"].isInt()) vels.push_back(static_cast<int>(p["control"].asInt())), roles.push_back("control");
+        std::optional<std::int64_t> length;
+        if (p["length"].isInt()) length = p["length"].asInt();
+        auto cells = au::probeCells(midiBytes.value(), setup.value(), p["track"].asString(), static_cast<int>(p["key"].asInt()), p["tick"].asInt(),
+                                    length, vels);
+        if (!cells) return R::fail("studio.validation.audibility", where + ": " + cells.error().message);
+        for (std::size_t i = 0; i < cells.value().size(); ++i) {
+            const auto& c = cells.value()[i];
+            JsonObject row;
+            row["title"] = p["title"];
+            row["track"] = c.track;
+            row["key"] = c.key;
+            row["trigger"] = c.trigger;
+            row["tick"] = p["tick"];
+            row["velocity"] = c.velocity;
+            row["role"] = roles[i];
+            row["gate_s"] = c.gateS;
+            row["cell_id"] = c.id;
+            rows.push_back(Json(row));
+            if (listed.insert(c.id).second) cellList.push_back(c.json);
+        }
+    }
+    JsonObject list;
+    list["schema"] = au::kCellsSchema;
+    list["cells"] = Json(cellList);
+    auto w = inv.writeOutput(inv.params["cells"].asString(), Json(list).dump(2) + "\n", "json");
+    if (!w) return R(w.error());
+    JsonObject out;
+    out["outcome"] = "listed";
+    out["cells"] = static_cast<std::int64_t>(cellList.size());
+    out["probes"] = Json(rows);
+    out["written"] = w.value();
+    return Json(out);
+}
+
+CatalogInfo probeCellsCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
+        "args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 4096}, "description": "the probe list (mg.audibility.probes/1)"},
+        "cells": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: where the cell list is written"},
+        "overwrite": {"type": "boolean", "description": "replace an existing --cells file"}}})json");
+    c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "cells", "probes"], "properties": {
+        "outcome": {"type": "string", "enum": ["listed"]}, "cells": {"type": "integer", "minimum": 1}, "probes": {"type": "array"}, "written": {"type": "object"}}})json");
+    c.outcomes = {"listed"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "audibility", "probe-cells", "{outdir}/probes.json", "--json"}, 2, "without --cells is studio.usage.audibility"}};
+    return c;
+}
+
 CatalogInfo planCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
@@ -563,6 +643,11 @@ void addAudibilityCommands(Registry& r) {
     plan.catalog = planCatalog();
     plan.songOptional = true;
     r.add(std::move(plan));
+    CommandRow probe{"audibility probe-cells", "list probe cells of existing notes at any velocity 1..127, with a control velocity (MG-3608)",
+                     nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdProbeCells};
+    probe.catalog = probeCellsCatalog();
+    probe.songOptional = true;
+    r.add(std::move(probe));
     CommandRow receipt{"audibility receipt", "turn each rendered probe measurement into one immutable receipt: pass, fail or unavailable (MG-3608)",
                        nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdReceipt};
     receipt.catalog = receiptCatalog();

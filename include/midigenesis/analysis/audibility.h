@@ -114,6 +114,11 @@ struct NewLow {
 Result<std::vector<NewLow>> newLows(const std::vector<std::uint8_t>& candidate, const std::vector<std::uint8_t>& parent,
                                     const Json& setup);
 
+// Probe cells (any velocity 1..127) of one existing note, found by track name, written key and onset tick (and its
+// length in ticks when given), keeping the note's gate and controller context. Errors: audibility.probe, .midi, .setup.
+Result<std::vector<Cell>> probeCells(const std::vector<std::uint8_t>& midi, const Json& setup, const std::string& track, int key,
+                                     std::int64_t tick, std::optional<std::int64_t> length, const std::vector<int>& velocities);
+
 bool isSha256(const std::string& s);
 
 }  // namespace mg::analysis::audibility
