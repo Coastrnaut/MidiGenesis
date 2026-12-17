@@ -58,3 +58,9 @@ Verification of T007-T011 can run in parallel with writing T013-T015 (read-only 
 ## Implementation strategy
 
 Verify the gated matrix, add status/scope/counts, regenerate once, run the three catalogue tests.
+
+## Phase 7: Convergence
+Converge 2026-12-17 (time-boxed: the lead ordered the gate started; no further builds). Open items:
+- [ ] T018 Build mg_core_tests with the new status/scope/count code in tests/tools/catalog_verify_tool.cpp (unbuilt) per FR status and scope requirements (missing)
+- [ ] T019 Regenerate tests/catalog/verification-matrix.json with `mg_core_tests catalog_verify_tool matrix <repo> --write` and commit it; until then catalog.f09_matrix reports the committed matrix stale per SC freshness (missing)
+- [ ] T020 Verify T001-T017 against the built code and tick them (implement pass not run) per tasks T001-T017 (partial)

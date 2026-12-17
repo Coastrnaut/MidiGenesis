@@ -63,3 +63,9 @@ T005, T006-T011 are read-only verifications and can be checked in parallel; T016
 ## Implementation strategy
 
 MVP: verify the gated agreement check (US2), then add the effect file (US1 completion), then the refusal checks.
+
+## Phase 7: Convergence
+Converge 2026-12-17 (time-boxed: the lead ordered the gate started; no further builds). Open items:
+- [ ] T019 Build mg_core_tests with the new effectTable code in tests/tools/catalog_verify_tool.cpp (unbuilt: build stopped at step ~822/3996 on the lead's gate-now order) per FR-001..FR-004 (missing)
+- [ ] T020 Generate tests/catalog/parameter-contracts.tsv with `mg_core_tests catalog_verify_tool params - <repo> --write` and commit it; until then catalog.f08_params fails because the effect table file is absent, so this branch's C++ change must not reach a gate without it per SC-001 (missing)
+- [ ] T021 Verify T001-T018 against the built code and tick them (implement pass not run: no binary) per tasks T001-T018 (partial)

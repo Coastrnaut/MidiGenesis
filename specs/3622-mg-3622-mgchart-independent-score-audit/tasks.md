@@ -50,3 +50,7 @@ US2 (T010) and the table checks (T012, T013) need no binary and can be verified 
 ## Implementation strategy
 
 Verify the gated code, add the industrial table check, build the CLI and run the test once.
+
+## Phase 7: Convergence
+Converge 2026-12-17 (time-boxed: the lead ordered the gate started; no further builds). Open items:
+- [ ] T016 Build midigenesis and run cli.score_audit with the added industrial table check per SC-001, SC-003 (partial)

@@ -57,3 +57,7 @@ T013 and T014 (different modules) can be verified in parallel with the US1 tasks
 ## Implementation strategy
 
 Verify the gated harness, add the round trip, build the four executables and run the harness once.
+
+## Phase 8: Convergence
+Converge 2026-12-17 (time-boxed: the lead ordered the gate started; no further builds). Open items:
+- [ ] T019 Run core.differential_harness once with the record round trip added (T017 written, unrun) and record the log lines and run time per FR-005, SC-001, SC-005 (partial)

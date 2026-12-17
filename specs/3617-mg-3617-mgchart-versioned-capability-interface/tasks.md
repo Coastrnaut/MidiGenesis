@@ -58,3 +58,8 @@ T013 and T014 touch different files and can be written in parallel.
 ## Implementation strategy
 
 Verify the gated authority and checks, add the CLI view test, run the four tests.
+
+## Phase 7: Convergence
+Converge 2026-12-17 (time-boxed: the lead ordered the gate started; no further builds). Open items:
+- [ ] T018 Build midigenesis and run cli.catalog_metadata (new, unbuilt and unrun) plus catalog.f04_census, f10_metadata, f10_metadata_negative, cli.catalog, catalog.cli_reachability, catalog.integration, mcp.chart_cli_parity, core.experiment_entry_points per FR-6 and amendment 001 (missing)
+- [ ] T019 Verify T001-T017 against the code and tick them (implement pass not run) per tasks T001-T017 (partial)
