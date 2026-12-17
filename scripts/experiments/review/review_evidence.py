@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 import bisect
+import errno
 import json
 import math
 import os
@@ -38,7 +39,7 @@ def _server():
     return _SERVER
 
 
-def _ask(request):
+def _ask(request, path=None):
     line = json.dumps(request, allow_nan=False).encode() + b"\n"
     with _LOCK:
         server = _server()
@@ -48,6 +49,8 @@ def _ask(request):
     if not reply:
         raise RuntimeError("mg_evidence review-serve stopped")
     reply = json.loads(reply)
+    if "error" in reply and reply["kind"] == "missing":
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), str(path))
     if "error" in reply:
         raise (OSError if reply["kind"] == "io" else ValueError)(reply["error"])
     return reply
@@ -63,7 +66,7 @@ def fingerprint(obj):
 
 
 def file_hash(path):
-    return _ask(dict(op="sha256", path=str(Path(path).absolute())))["sha256"]
+    return _ask(dict(op="sha256", path=str(Path(path).absolute())), path)["sha256"]
 
 
 def bytes_hash(data):

@@ -9,13 +9,15 @@
 //   {"op":"canon","form":F,"value":V}   -> {"text":T,"sha256":H}  V in the canonical form F, H the sha256 of T's bytes
 // Forms (canonjson.h): pretty, compact, compact-ascii, pretty-unicode, indent1, spaced, and indent2 (pretty without the
 // trailing LF, as json.dumps(v, indent=2, sort_keys=True) writes it).
-// A request that cannot be served gets {"error":REASON,"kind":"io"|"value"}; the process keeps serving.
+// A request that cannot be served gets {"error":REASON,"kind":"missing"|"io"|"value"}; the process keeps serving.
 #include "canonjson.h"
 #include "cli.h"
 #include "commands.h"
 #include "files.h"
 
 #include <cstdio>
+#include <filesystem>
+#include <system_error>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -78,8 +80,10 @@ Json answer(const std::string& line) {
         if ((path == r.end()) == (hex == r.end())) return fault("value", "sha256 needs path or hex");
         if (path != r.end()) {
             if (!path->second.isString()) return fault("value", "invalid path");
-            const auto bytes = readBytes(pathFromUtf8(path->second.asString()));
-            if (!bytes) return fault("io", "cannot read " + path->second.asString());
+            const fs::path file = pathFromUtf8(path->second.asString());
+            const auto bytes = readBytes(file);
+            std::error_code ec;
+            if (!bytes) return fault(fs::exists(file, ec) ? "io" : "missing", "cannot read " + path->second.asString());
             return Json(JsonObject{{"sha256", sha256(*bytes)}});
         }
         const auto bytes = hex->second.isString() ? fromHex(hex->second.asString()) : std::nullopt;
