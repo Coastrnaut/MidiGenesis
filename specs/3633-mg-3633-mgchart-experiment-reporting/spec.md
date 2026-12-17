@@ -19,6 +19,7 @@ Edge cases: a missing denominator (reported unknown); a zero rate (said, forecas
 - FR-4. Report first-time strict titles per engineer hour and per elapsed hour, titles entering and leaving qualification, verified private selections, audio-qualified titles and installations, and the rotation, unresolved and reopened counts with their evidence.
 - FR-5. A missing denominator is "unknown"; a zero rate is reported as zero; either withholds the forecast; a forecast also needs a separate QA estimate. Nothing is extrapolated from evaluations per second.
 - FR-6. Flag a question charged twice (two routes for one title and question without a documented reopening).
+- FR-8. Owner decision 144 (reporting only, relayed by the lead 2026-12-16): show the edit size next to every gain: notes changed per step, split by pitch, onset, length and velocity, the lanes touched, a per-chain total (one chain per workspace run) and chart points per 100 changes, with the field names of the scoring group's accept.py (`edit_size` {notes_changed, pitch, onset, length, velocity, lanes_touched}; `edit_size_total` adds chart_points, points_per_100_changes, null when nothing changed). These fields never feed admission, a ranking, a proposal or a verdict.
 - FR-7. No combined score. Offline; the core stays Qt-free.
 
 ## Success criteria
@@ -26,6 +27,7 @@ Edge cases: a missing denominator (reported unknown); a zero rate (said, forecas
 - SC-1. The six 124 runs report 1 title, 48 raw results, 8 distinct requests, 0 new strict titles and a withheld forecast.
 - SC-2. The 001 recovery reports 54 computed, 1 excluded, 53 comparable, 53 cache hits and 54 fresh evaluations.
 - SC-3. Every report's partitions add up; a credited title counts once and not at all when it is in the starting set.
+- SC-5. Rankings, proposals, states and credit verdicts are identical with and without the edit-size fields; the report differs only in its edit_size section.
 - SC-4. A copied branch with its own route is flagged; a reopening by new evidence is not.
 
 ## Assumptions

@@ -406,3 +406,6 @@ target_link_libraries(experiment_report_check PRIVATE mg_core)
 mg_apply_flags(experiment_report_check)
 add_test(NAME core.experiment_report COMMAND mg_core_tests experiment_report_check "${CMAKE_CURRENT_BINARY_DIR}/experiment_report_work")
 set_tests_properties(core.experiment_report PROPERTIES PASS_REGULAR_EXPRESSION "experiment_report_check: OK" TIMEOUT 300)
+# Owner decision 144 (reporting only): rankings, proposals, states and verdicts are identical with and without edit sizes.
+add_test(NAME core.experiment_edit_size_neutral COMMAND mg_core_tests experiment_report_check "${CMAKE_CURRENT_BINARY_DIR}/experiment_edit_size_work" edit_size)
+set_tests_properties(core.experiment_edit_size_neutral PROPERTIES PASS_REGULAR_EXPRESSION "experiment_report_check: OK" TIMEOUT 300)

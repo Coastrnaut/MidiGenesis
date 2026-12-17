@@ -165,6 +165,7 @@ Json observationJson(const Observation& o) {
     j["strict"] = o.strict;
     j["cause"] = o.cause;
     j["measurement_excluded"] = o.measurementExcluded;
+    if (o.editSize.isObject()) j["edit_size"] = o.editSize;  // decision 144: reporting only
     j["detail"] = o.detail;
     return j;
 }
@@ -184,6 +185,7 @@ Observation observationFrom(const Json& j) {
     o.strict = j["strict"].asBool();
     o.cause = j["cause"].asString();
     o.measurementExcluded = j["measurement_excluded"].asBool();
+    if (j["edit_size"].isObject()) o.editSize = j["edit_size"];
     o.detail = j["detail"];
     return o;
 }

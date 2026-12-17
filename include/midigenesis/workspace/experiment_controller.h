@@ -93,6 +93,10 @@ struct Observation {
     std::int64_t scratchBytes = 0;
     bool cached = false;
     bool measurementExcluded = false;  // a completed comparison the measurement contract excludes (not comparable)
+    // Owner decision 144 (reporting only): the edit size of this step against its parent, with the field names of
+    // accept.py's edit_size (notes_changed, pitch, onset, length, velocity, lanes_touched). Kept in the receipt and
+    // result for the report; never read by admission, ranking, the proposal or a verdict. Null when not supplied.
+    Json editSize;
     Json detail;  // executor detail kept in the receipt
 };
 

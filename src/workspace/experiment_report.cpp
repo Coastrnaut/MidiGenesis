@@ -36,7 +36,47 @@ Json rate(double count, const std::optional<double>& hours) {
 }
 }  // namespace
 
+namespace {
+// Owner decision 144 (reporting only): accept.py's field names. Never read by a ranking or a verdict.
+const char* const kEditKinds[] = {"pitch", "onset", "length", "velocity"};
+
+Json editRow(const std::string& title, const std::string& step, const Json& o) {
+    Json row = Json::object();
+    row["title"] = title;
+    row["step"] = step;
+    row["chart_points"] = 100.0 * o["chart_delta"].asDouble();
+    row["edit_size"] = o["edit_size"];
+    return row;
+}
+
+Json editTotal(const std::vector<Json>& rows) {
+    Json t = Json::object();
+    std::int64_t total = 0;
+    double points = 0;
+    std::set<std::string> lanes;
+    std::map<std::string, std::int64_t> byKind;
+    for (const auto& r : rows) {
+        const Json& e = r["edit_size"];
+        total += e["notes_changed"].asInt();
+        points += r["chart_points"].asDouble();
+        for (const char* k : kEditKinds) byKind[k] += e[k].asInt();
+        if (e["lanes_touched"].isArray())
+            for (const auto& l : e["lanes_touched"].asArray()) lanes.insert(l.isString() ? l.asString() : l.dump());
+    }
+    t["notes_changed"] = total;
+    for (const char* k : kEditKinds) t[k] = byKind[k];
+    Json lt = Json::array();
+    for (const auto& l : lanes) lt.push(l);
+    t["lanes_touched"] = lt;
+    t["chart_points"] = points;
+    t["points_per_100_changes"] = total > 0 ? Json(100.0 * points / static_cast<double>(total)) : Json();
+    t["note"] = "decision 144: reporting only; never affects a verdict";
+    return t;
+}
+}  // namespace
+
 Result<Json> buildReport(const ReportInput& in) {
+    Json editSteps = Json::array(), editChains = Json::array();
     struct Step {
         std::string state, title;
         bool control = false, cached = false, excluded = false, eligible = false, strict = false, scored = false;
@@ -81,7 +121,12 @@ Result<Json> buildReport(const ReportInput& in) {
                 peakScratch = std::max<std::int64_t>(peakScratch, sm["scratch_bytes"].asInt());
             }
         }
+        std::vector<Json> chainRows;
         for (const auto& s : r["steps"].asArray()) {
+            if (s["state"].asString() == "completed" && s["observation"]["edit_size"].isObject()) {
+                chainRows.push_back(editRow(title, s["id"].asString(), s["observation"]));
+                editSteps.push(chainRows.back());
+            }
             ++rawRequests;
             Step st;
             st.title = title;
@@ -115,6 +160,14 @@ Result<Json> buildReport(const ReportInput& in) {
             } else if (st.cached) {
                 it->second.cached = true;
             }
+        }
+        if (!chainRows.empty()) {
+            Json chain = Json::object();
+            chain["title"] = title;
+            chain["plan_sha256"] = plan;
+            chain["workspace"] = pathToUtf8(ws.filename());
+            chain["edit_size_total"] = editTotal(chainRows);
+            editChains.push(chain);
         }
         if (fs::exists(ws / "proposal.json", ec)) proposals.insert(title);
         if (fs::exists(ws / "credit.json", ec)) {
@@ -258,6 +311,11 @@ Result<Json> buildReport(const ReportInput& in) {
     for (const auto& [q, routes] : routesByQuestion)
         if (static_cast<int>(routes.size()) > 1 + reopenByQuestion[q]) twice.push(q);
     out["charged_twice"] = twice;
+    Json edit = Json::object();
+    edit["steps"] = editSteps;
+    edit["chains"] = editChains;
+    edit["note"] = "decision 144: reporting only; never read by a ranking, a proposal or a verdict";
+    out["edit_size"] = edit;
     Json stopJ = Json::object();
     for (const auto& [k, v] : stops) stopJ[k] = v;
     out["stops"] = stopJ;

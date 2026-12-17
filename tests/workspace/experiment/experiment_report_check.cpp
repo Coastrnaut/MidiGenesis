@@ -2,9 +2,11 @@
 // zero new strict titles with the forecast withheld; the 001 recovery reports 54 computed choices, one measurement
 // exclusion, 53 comparable and 53 cache hits as reuse (54 fresh evaluations, not 107); partitions add up; unknown
 // denominators stay unknown; a credited title counts once; a question charged twice is flagged; transitions without
-// evidence are listed. Synthetic, offline, Qt-free.
+// evidence are listed. With the argument edit_size: owner decision 144, the edit-size fields never change a ranking,
+// a proposal, a state or a verdict (core.experiment_edit_size_neutral). Synthetic, offline, Qt-free.
 #include "mg_test_main.h"
 
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <functional>
@@ -29,6 +31,7 @@ std::string hx(const std::string& s) { return sha256Hex(s); }
 class Synthetic final : public Executor {
 public:
     std::string excluded, invalid, strictStep;
+    bool withEdit = false;  // decision 144: attach an edit size to every scored step
     Observation evaluate(const Plan&, const Node& n) override {
         Observation o;
         if (n.id == invalid) {
@@ -48,6 +51,20 @@ public:
         o.seconds = 0.5;
         o.scratchBytes = 1000 + static_cast<std::int64_t>(n.id.size());
         if (n.id == excluded) o.measurementExcluded = true;
+        if (withEdit) {
+            Json e = Json::object();
+            const std::int64_t k5 = static_cast<std::int64_t>(n.id.size());
+            e["notes_changed"] = 4 + k5;
+            e["pitch"] = 1;
+            e["onset"] = 2;
+            e["length"] = 0;
+            e["velocity"] = 1 + k5;
+            Json lanes = Json::array();
+            lanes.push("bass");
+            lanes.push(n.id == strictStep ? "keys" : "bass");
+            e["lanes_touched"] = lanes;
+            o.editSize = e;
+        }
         if (n.id == strictStep) {
             o.chart = 0.901;
             o.chartDelta = 0.002;
@@ -81,6 +98,61 @@ Plan planOf(const std::string& title, const std::string& question, int steps, co
 }
 
 std::int64_t num(const Json& j, const char* a, const char* b) { return j[a][b].asInt(-1); }
+
+Json stripEdit(Json result) {
+    for (auto& s : result.mutObject()["steps"].mutArray())
+        if (s["observation"].isObject()) s.mutObject()["observation"].mutObject().erase("edit_size");
+    return result;
+}
+
+// Owner decision 144: the edit-size fields are reporting only. Rankings, proposals, states and verdicts are identical
+// with and without them; the report differs only in its edit_size section.
+int editSizeNeutral(const fs::path& root) {
+    const Plan p = planOf("146", "edit size neutral", 5);
+    Synthetic plain, edited;
+    plain.strictStep = edited.strictStep = "c3";
+    edited.withEdit = true;
+    Controller a(root / "plain", plain, RunOptions{});
+    Controller b(root / "edited", edited, RunOptions{});
+    auto ra = a.run(p);
+    auto rb = b.run(p);
+    if (!ra.ok() || !rb.ok()) return 1;
+    const Json& ja = ra.value().result;
+    const Json& jb = rb.value().result;
+    if (!(ja["ranking"] == jb["ranking"]) || ra.value().decision != rb.value().decision || ra.value().state != rb.value().state)
+        return 2;
+    if (!(stripEdit(jb) == ja) || jb == ja) return 3;  // the edit size is present and is the only difference
+    auto pa = readJson(root / "plain" / "proposal.json");
+    auto pb = readJson(root / "edited" / "proposal.json");
+    if (!pa.ok() || !pb.ok() || !(pa.value() == pb.value())) return 4;
+    Verdict v;
+    v.title = "146";
+    v.verdict = "strict_pass";
+    v.sound = "pending";
+    v.pair = {hx("s-c3"), hx("m-c3")};
+    auto ca = credit(root / "plain", v);
+    auto cb = credit(root / "edited", v);
+    if (!ca.ok() || !cb.ok() || !(ca.value() == cb.value())) return 5;
+    ReportInput ia, ib;
+    ia.workspaces = {root / "plain"};
+    ib.workspaces = {root / "edited"};
+    auto repA = buildReport(ia);
+    auto repB = buildReport(ib);
+    if (!repA.ok() || !repB.ok()) return 6;
+    Json xa = repA.value(), xb = repB.value();
+    if (xa["edit_size"]["steps"].size() != 0 || xb["edit_size"]["steps"].size() != 5) return 7;
+    const Json& tot = xb["edit_size"]["chains"].asArray().at(0)["edit_size_total"];
+    // notes_changed = 5 steps x (4 + 2); points = 100 x the sum of chart deltas
+    if (tot["notes_changed"].asInt() != 30 || tot["pitch"].asInt() != 5 || tot["onset"].asInt() != 10 ||
+        tot["length"].asInt() != 0 || tot["velocity"].asInt() != 15 || tot["lanes_touched"].size() != 2)
+        return 8;
+    const double ppc = tot["points_per_100_changes"].asDouble();
+    if (std::abs(ppc - 100.0 * tot["chart_points"].asDouble() / 30.0) > 1e-9) return 9;
+    xa.mutObject().erase("edit_size");
+    xb.mutObject().erase("edit_size");
+    if (!(xa == xb)) return 10;
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(experiment_report_check, int argc, char** argv) {
@@ -88,6 +160,15 @@ MG_TEST_MAIN_ARGS(experiment_report_check, int argc, char** argv) {
     const fs::path root = fs::path(argv[1]) / "report";
     std::error_code ec;
     fs::remove_all(root, ec);
+    if (argc > 2 && std::string(argv[2]) == "edit_size") {
+        const int rc = editSizeNeutral(root);
+        if (rc != 0) {
+            std::printf("experiment_report_check: FAIL edit_size step %d\n", rc);
+            return 1;
+        }
+        std::printf("experiment_report_check: OK\n");
+        return 0;
+    }
 
     // ---- six 124 runs: one title, 48 results, zero new strict titles
     {

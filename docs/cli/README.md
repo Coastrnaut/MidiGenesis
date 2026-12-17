@@ -311,7 +311,9 @@ starts serial and admits a second worker only with measured headroom (run it thr
 `--token-held`); QUIET or low scratch pauses it. The run only proposes (`proposal.json`); `credit` needs an
 `mg.chart.accept/1` `strict_pass` verdict for the same pair and never moves a pointer. `--cache` reuses complete results
 whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
-withholds any forecast while a rate is zero or unknown.
+withholds any forecast while a rate is zero or unknown. A supplied observation may carry `edit_size` (accept.py's
+fields); the report then lists it beside each gain with a per-chain total and points per 100 changes. It is reporting
+only (owner decision 144) and never changes a ranking, proposal or verdict.
 
 The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
 SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
