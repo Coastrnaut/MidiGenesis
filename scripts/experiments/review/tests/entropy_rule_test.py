@@ -66,7 +66,8 @@ for a, b in ((None, 0.6), (0.6, None), (None, None)):
     um = ev.entropy_check(a, b)
     assert um["outcome"] == "unmeasured" and um["codes"] == ["e1_unmeasured"] and not um["blocking"] and um["delta"] is None
 
-# Registration order (FR-3): built-in list, then --grandfathered, then step.json beside the final MIDI, else new.
+# Registration order (FR-3, narrowed by decision 184): built-in list, then --grandfathered; everything else is new.
+# step.json beside the final MIDI supplies the id and time (reported as registered_before_since), never grandfathering.
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
     mid = folder / "song.mid"
@@ -86,11 +87,13 @@ with tempfile.TemporaryDirectory() as tmp:
                                                                utc="2026-12-17T03:00:00Z"), **kw)), encoding="utf-8")
     record()
     old = reg({"id": "200-s001"})
-    assert (old["status"], old["source"], old["utc"]) == ("grandfathered", "step_record", "2026-12-17T03:00:00Z")
-    record(utc=accept.E1_SINCE)                                                       # at the instant: grandfathered
-    assert reg({"id": "200-s001"})["status"] == "grandfathered"
-    record(utc="2026-12-17T17:00:01Z")                                                # after: new
-    assert (reg({"id": "200-s001"})["status"], reg({"id": "200-s001"})["source"]) == ("new", "step_record")
+    assert (old["status"], old["source"], old["utc"], old["registered_before_since"]) == (
+        "new", "step_record", "2026-12-17T03:00:00Z", True)                           # decision 184: early is still new
+    record(utc=accept.E1_SINCE)                                                       # at the instant: still new
+    assert reg({"id": "200-s001"})["status"] == "new" and reg({"id": "200-s001"})["registered_before_since"]
+    record(utc="2026-12-17T17:00:01Z")                                                # after: new, reported late
+    late = reg({"id": "200-s001"})
+    assert (late["status"], late["source"], late["registered_before_since"]) == ("new", "step_record", False)
     assert reg({})["step"] == "200-s001" and reg({})["status"] == "new"               # the id comes from the record
     assert reg({"id": "200-s001"}, ("200-s001",))["source"] == "grandfathered_file"   # the list wins over the record
     record(midi_sha256="0" * 64)                                                      # another MIDI: ignored
@@ -118,6 +121,14 @@ import inspect   # noqa: E402
 text = "\n".join(inspect.getsource(f) for f in (ev.entropy_check, accept.registration, accept.suggest,
                                                 accept.analyze_known, accept.moving_intervals))
 assert e1["code_sha256"] == ev.bytes_hash(text.encode("utf-8")) and len(e1["code_sha256"]) == 64
+# Research r7 M3: the constants the rules read are hashed too; the list, a --grandfathered id or the cut-off change it.
+assert h["constants"]["GRANDFATHERED"] == list(accept.GRANDFATHERED) and len(h["constants_sha256"]) == 64
+assert h["constants_sha256"] == ev.fingerprint(accept.rule_constants())
+assert accept.rule_hashes(accept.rule_modes(e1_blocking=True), ("200-s001",))["constants_sha256"] != h["constants_sha256"]
+saved = accept.E1_SINCE
+accept.E1_SINCE = "2026-12-17T18:00:00Z"
+assert accept.rule_hashes(accept.rule_modes(e1_blocking=True))["constants_sha256"] != h["constants_sha256"]
+accept.E1_SINCE = saved
 silent = next(r for r in h["rules"] if r["id"] == "silent_140")
 assert not silent["enabled"] and not silent["blocking_mode"]
 assert next(r for r in accept.rule_hashes(accept.rule_modes(keymap={}))["rules"] if r["id"] == "silent_140")["enabled"]

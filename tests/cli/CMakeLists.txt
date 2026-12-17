@@ -160,6 +160,17 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.chart_accept
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/accept_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3641: N candidates against one O with the decision-154 guards and one scorer start; byte identity with the
+    # single commands, guard-first refusal and the 50-candidate timing (printed).
+    add_test(NAME cli.chart_score_batch
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_batch_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(cli.chart_score_batch PROPERTIES TIMEOUT 900)  # exit status decides
+    # MG-3641 (lead scope, owner decision 175): morph.py --batch-score and --emit-edits; 900 s local cap, 90 s over MCP.
+    add_test(NAME cli.morph_score_batch
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/morph_score_batch_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(cli.morph_score_batch PROPERTIES TIMEOUT 1500 RUN_SERIAL TRUE)  # exit status decides
     # MG-3644: lane replace entries, generator add/remove, auto-split and final-state overlap, end to end on funk-002.
     add_test(NAME cli.experiment_atomic_bundles
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/atomic_bundles_test.py"
@@ -176,7 +187,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
     set_tests_properties(core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
-        cli.chart_accept cli.events cli.industrial_profile PROPERTIES
+        cli.chart_accept cli.chart_score_batch cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 add_test(NAME cli.chart_write

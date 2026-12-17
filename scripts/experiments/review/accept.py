@@ -33,14 +33,25 @@ E1 (owner decision 160, MG-3640): the scorer's CHART term melody.interval_entrop
 entropy: top note per onset, rests skipped, unsigned semitones in 13 bins 0..11 and 12+, bits / log2 13), read from the
 suggest output, is reported against O on every verdict with its bits beside it. It blocks (retained reference, e1_entropy_drop) when the
 normalised value falls more than 0.2 below O's, only for a NEW step: one not in the built-in list of the eight strict steps of decision 154 or in
---grandfathered FILE (one step id per line, # comments), and not registered at or before E1_SINCE by Music's step.json
-beside the final MIDI (matched by MIDI hash and step id). With no usable record the step counts as new.
+--grandfathered FILE (one step id per line, # comments). Decision 184 grandfathers only those eight credited crossings:
+Music's step.json beside the final MIDI (matched by MIDI hash and step id) supplies the step id and its registration time,
+which is reported (registered_before_since) but never grandfathers a step. Every other step counts as new.
 --e1-report-only keeps it a report. The stamp gains +E1 when E1 is in blocking mode.
 Every verdict carries rule_hashes beside the stamp: the sha256 of accept.py and review_evidence.py and, per rule, its
 functions, whether it ran and blocked, and the sha256 of its functions' source, so a replay shows which rules ran.
 With --hookmap (Music's frozen hookmaps/maps/<id>.json, decision 161) the verdict reports hook survival 0..1 of O's
 hook occurrences in the final lead, labelled "lead/hook replaced" at 0 (decision 163); report only, never a cause.
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
+
+MG-3641 batch mode: python -I accept.py --batch BATCH.json --bin-dir DIR [--guard-first] [the switches above]
+BATCH (mg.suggest.score_batch.input/1) names dialect, weights, lead, optional title, the pinned original and the pinned
+candidates. Every candidate gets the guard sections above against O (parent = O, no chain), one verdict per guard
+(pass, fail, report_only, pending, not_measured) and refused_by (the first "fail" in GUARD_ORDER); the candidates to
+score go to one `midigenesis suggest --score-batch` start, which gives scores, v1 terms, chart_v2 and the E1 delta.
+With --guard-first a refused candidate is not scored. Prints mg.accept.batch/1; exit 0 when the batch ran, 3 when it
+stopped (verdict error), 2 for a usage error. Each scored candidate also carries `strict` (decision 146): the verdict
+and causes this script gives the contract {final: the candidate, parent: O, original: O, no chain} with the same
+switches, from the same verdict() code. Every pinned row carries `category` (decision 181).
 """
 import argparse
 from datetime import datetime
@@ -59,7 +70,7 @@ import score_audit as sa       # noqa: E402
 
 GOAL, FLOOR = 0.90, 1e-9
 RULES_STAMP = "128-142+RG7+HD1"   # decision 154; F20-F24 credit refuses a verdict whose rules_stamp is missing or different
-# E1 (decision 160): steps registered after this instant are new; the eight strict steps below are grandfathered.
+# E1 (decisions 160, 184): only the eight strict steps below (or --grandfathered) are grandfathered; E1_SINCE is reported only.
 E1_SINCE = "2026-12-17T17:00:00Z"
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 SHORT_LEAD = 24   # decision 168: fewer moving (non-zero) lead intervals than this on either side flags e1_short_lead
@@ -89,8 +100,8 @@ def pinned(folder, pair, name):
     return out
 
 
-def run(exe, args):
-    p = subprocess.run([str(exe)] + [str(a) for a in args], capture_output=True, timeout=300, stdin=subprocess.DEVNULL)
+def run(exe, args, timeout=300):
+    p = subprocess.run([str(exe)] + [str(a) for a in args], capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL)
     if p.returncode != 0:
         raise Error("reader failed: " + (p.stdout + p.stderr).decode(errors="replace")[:300])
     return p.stdout.decode()
@@ -176,6 +187,16 @@ def lanes(midi):
     return {t["name"]: t["notes"] for t in sa.read_smf(raw)[1]}, chunks
 
 
+def count_changed(final_notes, ref_notes):
+    """Lanes whose note count differs between two lanes() maps (decision 171)."""
+    return sorted(l for l in set(final_notes) | set(ref_notes) if len(final_notes.get(l, [])) != len(ref_notes.get(l, [])))
+
+
+def category(changed):
+    """Decision 181: a step with added or removed notes against its parent is its own category, pass or not."""
+    return "171-add-remove" if changed else "171-none"
+
+
 def source_bytes(final, parent, spans):
     a, b = parent.read_bytes(), final.read_bytes()
     shape = lambda x: dict(crlf=x.count(b"\r\n"), bom=x[:3] == b"\xef\xbb\xbf")
@@ -206,6 +227,39 @@ def source_bytes(final, parent, spans):
     return out
 
 
+def guard_sections(final_raw, parent_raw, o_raw, chain_raws, track, title, bin_dir, keymap=None, silent_report_only=False,
+                   receipts=None, setup=None, studio=None, runner=None, register=None, harmony=None, legato=None):
+    """The decision-154 guard sections of one final pair against O, shared by single acceptance and the MG-3641 batch
+    (one implementation, so both write the same bytes). Returns (sections as the verdict writes them, raw results).
+    chain_raws: the MIDI bytes of the steps between O and the parent, in real parent-chain order."""
+    reg = ev.register_check(final_raw, o_raw, register)
+    hd = ev.harmony_drift(final_raw, o_raw, track, harmony)
+    lg = ev.legato_check(final_raw, o_raw, legato)
+    out = dict(register={k: reg[k] for k in ("rule", "lanes", "codes", "flagged", "missing_lanes", "blocking")},
+               harmony_drift={k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "rules", "blocking",
+                                                 "bass_line", "bass_line_provenance", "missing_lanes")},
+               legato={k: lg[k] for k in ("rule", "lanes", "flagged", "codes", "rules", "missing_lanes", "blocking")})
+    u = None
+    if keymap is not None:
+        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
+        u = ev.silent_with_receipts(keymap, final_raw, parent_raw, o_raw, silent_report_only, title, receipts, studio,
+                                    setup, runner, [o_raw] + list(chain_raws))
+        out["silent"] = {k: u[k] for k in ("blocking_total", "split", "silent_new", "unknown_new", "unresolved_new",
+                                           "resolved_by_group_bound", "lanes", "unknown_lanes",
+                                           "unresolved_lanes", "codes", "rule", "keymap_sha256", "keymap_sources",
+                                           "pairing", "blocking", "receipts")}
+    else:
+        out["silent"] = "not measured (no keymap supplied)"
+    # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
+    lengths = ev.length_check(final_raw, o_raw, silent_report_only, keymap=keymap)
+    if lengths["cells"] and receipts is not None:
+        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
+        proven, _ = ev.audibility_cells(lengths["cells"], title, receipts, studio, setup, runner)
+        lengths = ev.length_check(final_raw, o_raw, silent_report_only, proven, keymap)
+    out["lengths"] = {k: lengths[k] for k in ("rule", "below", "exempt_one_tick", "lanes", "codes", "blocking")}
+    return out, dict(register=reg, harmony_drift=hd, legato=lg, silent=u, lengths=lengths)
+
+
 def registration(final, midi_path, listed=()):
     """E1 scope of the final step (MG-3640 FR-3): the built-in list or --grandfathered first, then Music's step.json
     beside the final MIDI (same MIDI hash and, when the contract names one, the same step id), else new."""
@@ -232,8 +286,9 @@ def registration(final, midi_path, listed=()):
         when = datetime.strptime(record.get("utc"), UTC_FORMAT)
     except (TypeError, ValueError):
         return dict(row, note="step.json utc missing or malformed")
-    old = when <= datetime.strptime(E1_SINCE, UTC_FORMAT)
-    return dict(row, utc=record["utc"], status="grandfathered" if old else "new", source="step_record")
+    # Decision 184: registration time no longer grandfathers; it is reported beside the step for audit.
+    return dict(row, utc=record["utc"], source="step_record",
+                registered_before_since=when <= datetime.strptime(E1_SINCE, UTC_FORMAT))
 
 
 def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=None, harmony=None, legato=None,
@@ -254,17 +309,45 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
            runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
            grandfathered=(), hookmap=None):
     contract_path = Path(contract_path).resolve()
-    c = json.loads(contract_path.read_text(encoding="utf-8"))
+    return verdict(json.loads(contract_path.read_text(encoding="utf-8")), contract_path.parent, bin_dir, keymap,
+                   silent_report_only, receipts, setup, studio, runner, edit_sizes, register, harmony, revoked, legato,
+                   e1, grandfathered, hookmap)
+
+
+def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
+            runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
+            grandfathered=(), hookmap=None, scored=None, guards=None, cache=None):
+    """The strict verdict of one contract (folder: where its paths resolve). The MG-3641 batch calls this same code
+    per candidate (decision 146), passing what it already has: scored ((source sha, midi sha) -> the scorer's suggest
+    document from its one score-batch start), guards (the guard_sections result for these bytes) and cache (analyze
+    --all results by MIDI sha, shared across candidates, with a start count)."""
     if c.get("schema") != "mg.accept.contract/1":
         raise Error("contract schema must be mg.accept.contract/1")
     for k in ("title", "weights", "dialect", "lead"):
         if not isinstance(c.get(k), str) or not c[k]:
             raise Error("contract needs " + k)
     exe = Path(bin_dir) / "midigenesis.exe"
-    files = {k: pinned(contract_path.parent, c.get(k), k) for k in ("final", "parent", "original")}
-    steps = [pinned(contract_path.parent, ref, "chain step %d" % k) for k, ref in enumerate(c.get("chain", []))]
+    files = {k: pinned(folder, c.get(k), k) for k in ("final", "parent", "original")}
+    steps = [pinned(folder, ref, "chain step %d" % k) for k, ref in enumerate(c.get("chain", []))]
+
+    def score(pair):
+        key = (sha(pair["source"]), sha(pair["midi"]))
+        return (scored or {}).get(key) or suggest(exe, c, pair)
+
+    def known_set(midi, track, moves=None):
+        if cache is None:
+            return analyze_known(exe, c, midi, track, moves)
+        key = (sha(midi), track)
+        if key not in cache["analyze"]:
+            m = {}
+            cache["analyze"][key] = (analyze_known(exe, c, midi, track, m), m.get("scorer"))
+            cache["starts"] += 1
+        found, n = cache["analyze"][key]
+        if moves is not None and n is not None:
+            moves["scorer"] = n
+        return set(found)
     step_ids = [ref.get("id", "chain step %d" % k) for k, ref in enumerate(c.get("chain", []))]
-    s = {k: suggest(exe, c, v) for k, v in files.items()}
+    s = {k: score(v) for k, v in files.items()}
     out = dict(schema="mg.accept.verdict/1", title=c["title"], reader_sha256=sha(exe),
                hashes={k: {p: sha(v[p]) for p in v} for k, v in files.items()},
                scores={k: dict(chart=v["chart"]["score"], midi=v["midi"]["score"]) for k, v in s.items()},
@@ -277,7 +360,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         inconclusive.append("lead track differs: %s" % sorted({v["track"] for v in s.values()}))
     track = s["final"]["track"]
     moves = {k: {} for k in files}
-    full = {k: analyze_known(exe, c, files[k]["midi"], track, moves[k]) for k in files}
+    full = {k: known_set(files[k]["midi"], track, moves[k]) for k in files}
     notes = {k: lanes(files[k]["midi"]) for k in files}
     records = []
     for ref in ("parent", "original"):                       # 10A: two records, never a sum of step deltas
@@ -285,8 +368,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         terms = {side: sorted(set(s["final"][side]["known"]) ^ set(s[ref][side]["known"])) for side in ("chart", "midi")}
         full_diff = sorted(full["final"] ^ full[ref])
         n_final, n_ref = notes["final"], notes[ref]
-        counts = sorted(l for l in set(n_final[0]) | set(n_ref[0])
-                        if len(n_final[0].get(l, [])) != len(n_ref[0].get(l, [])))
+        counts = count_changed(n_final[0], n_ref[0])
         moved = sum(sum(a[0] != b[0] for a, b in zip(sorted(n_ref[0][l]), sorted(n_final[0][l])))
                     for l in n_final[0] if l in n_ref[0] and l not in counts)
         repitched = sum(sum(a[2] != b[2] for a, b in zip(sorted(n_ref[0][l]), sorted(n_final[0][l])))
@@ -306,20 +388,21 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         if not r["strict_gain"]:
             causes.append("gain against %s not above %g (chart %+.12f, midi %+.12f)" % (ref, FLOOR, d["chart"], d["midi"]))
     out["records"] = records
+    out["category"] = category(records[0]["attack_count_changed"])   # decision 181, against the parent
     # The real parent chain, O first: every step against its own parent (lead reproof method).
     walk = [("O", files["original"])] + list(zip(step_ids, steps))
     if out["hashes"]["parent"] != out["hashes"]["original"]:
         walk.append(("parent", files["parent"]))
     walk.append(("final", files["final"]))
-    cache = {"O": s["original"], "parent": s["parent"], "final": s["final"]}
+    walked = {"O": s["original"], "parent": s["parent"], "final": s["final"]}
     walk_files = dict(walk)
     chain_rows, first_fail = [], None
     for (prev_id, _), (cur_id, cur) in zip(walk, walk[1:]):
-        sc = cache.get(cur_id) or suggest(exe, c, cur)
-        cache[cur_id] = sc
-        prev = cache[prev_id]
+        sc = walked.get(cur_id) or score(cur)
+        walked[cur_id] = sc
+        prev = walked[prev_id]
         d = {side: sc[side]["score"] - prev[side]["score"] for side in ("chart", "midi")}
-        known = full.get(cur_id) if cur_id in ("parent", "final") else analyze_known(exe, c, cur["midi"], track)
+        known = full.get(cur_id) if cur_id in ("parent", "final") else known_set(cur["midi"], track)
         real_id = c[cur_id].get("id", cur_id) if cur_id in ("parent", "final") else cur_id
         row = dict(step=cur_id, parent=prev_id, delta=d, hard_gate=bool(sc.get("hard_gate")),
                    terms_equal_O=known == full["original"], codes=[])
@@ -372,15 +455,17 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     if c.get("recorded"):
         out["recorded_match"] = {k: abs(c["recorded"][k] - s["final"][k]["score"]) <= 1e-12 for k in c["recorded"]}
     # RG7 register guard (owner ruling "Guard, accept <90"): blocking unless the rule says report_only.
-    reg = ev.register_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), register)
-    out["register"] = {k: reg[k] for k in ("rule", "lanes", "codes", "flagged", "missing_lanes", "blocking")}
+    raw = {k: files[k]["midi"].read_bytes() for k in files}
+    sections, g = guards or guard_sections(
+        raw["final"], raw["parent"], raw["original"], [step["midi"].read_bytes() for step in steps], track, c["title"],
+        bin_dir, keymap, silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
+    reg, hd, lg, u, lengths = g["register"], g["harmony_drift"], g["legato"], g["silent"], g["lengths"]
+    out["register"] = sections["register"]
     if reg["blocking"]:
         causes.append("%s (RG7): %s" % (", ".join(reg["codes"]), {k: "shift %+g, out %d/%d" % (
             reg["lanes"][k]["shift"], reg["lanes"][k]["out"], reg["lanes"][k]["total"]) for k in reg["flagged"]}))
     # Decision 154: HD1, pcset30 and bass_line (harmony drift) and legato and held_ratio block unless report only.
-    hd = ev.harmony_drift(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), track, harmony)
-    out["harmony_drift"] = {k: hd[k] for k in ("rule", "scale", "lanes", "flagged", "codes", "rules", "blocking",
-                                                "bass_line", "bass_line_provenance", "missing_lanes")}
+    out["harmony_drift"] = sections["harmony_drift"]
     show = lambda k: ("codes %s, new pc %d/%d, same interval %+d on %d%%" % (
         hd["lanes"][k]["codes"], hd["lanes"][k]["new_pc"], hd["lanes"][k]["notes"], hd["lanes"][k]["same_interval"],
         round(100 * hd["lanes"][k]["same_interval_share"])) if k in hd["lanes"] else "") + (
@@ -389,9 +474,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     for name, r in hd["rules"].items():
         if r["blocking"]:
             causes.append("%s (%s): %s" % (name, ", ".join(r["codes"]), {k: show(k) for k in r["lanes"]}))
-    lg = ev.legato_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), legato)
-    out["legato"] = {k: lg[k] for k in ("rule", "lanes", "flagged", "codes", "rules", "missing_lanes",
-                                        "blocking")}
+    out["legato"] = sections["legato"]
     for name, r in lg["rules"].items():
         if r["blocking"]:
             causes.append("%s (%s): %s" % (name, ", ".join(r["codes"]), {k: "held x%.2f%s" % (
@@ -427,7 +510,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         ev.hook_survival(hookmap["map"], files["final"]["midi"].read_bytes(), out["hashes"]["original"]["midi"]),
         map=dict(name=hookmap["name"], sha256=hookmap["sha256"]))
     out["rule_hashes"] = rule_hashes(rule_modes(keymap, silent_report_only, revoked, register, harmony, legato,
-                                                e["blocking_mode"], hookmap))
+                                                e["blocking_mode"], hookmap), grandfathered)
     low = []
     for lane, final_notes in notes["final"][0].items():
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
@@ -436,30 +519,11 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     out["sound"] = dict(decision="pending" if low else "not_required", notes_below_lane_minimum=len(low),
                         first=low[:5], why="needs MG-3608 receipts" if low else "no note below the parent or O lane minimum")
     receipt_pending = []
-    if keymap is not None:
-        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
-        chain = [step["midi"].read_bytes() for step in steps]
-        u = ev.silent_with_receipts(keymap, files["final"]["midi"].read_bytes(), files["parent"]["midi"].read_bytes(),
-                                    files["original"]["midi"].read_bytes(), silent_report_only, c["title"],
-                                    receipts, studio, setup, runner, [files["original"]["midi"].read_bytes()] + chain)
-        out["silent"] = {k: u[k] for k in ("blocking_total", "split", "silent_new", "unknown_new", "unresolved_new",
-                                           "resolved_by_group_bound", "lanes", "unknown_lanes",
-                                           "unresolved_lanes", "codes", "rule", "keymap_sha256", "keymap_sources",
-                                           "pairing", "blocking", "receipts")}
-        if u["refused"]:
-            where = dict(silent_new=u["lanes"], needs_probe=u["unknown_lanes"], needs_review=u["unresolved_lanes"])
-            receipt_pending = ["%s (decision 140): %s" % (code, where[code]) for code in u["codes"]]
-    else:
-        out["silent"] = "not measured (no keymap supplied)"
-    # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
-    lengths = ev.length_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
-                              silent_report_only, keymap=keymap)
-    if lengths["cells"] and receipts is not None:
-        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
-        proven, _ = ev.audibility_cells(lengths["cells"], c["title"], receipts, studio, setup, runner)
-        lengths = ev.length_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
-                                  silent_report_only, proven, keymap)
-    out["lengths"] = {k: lengths[k] for k in ("rule", "below", "exempt_one_tick", "lanes", "codes", "blocking")}
+    out["silent"] = sections["silent"]
+    if u is not None and u["refused"]:
+        where = dict(silent_new=u["lanes"], needs_probe=u["unknown_lanes"], needs_review=u["unresolved_lanes"])
+        receipt_pending = ["%s (decision 140): %s" % (code, where[code]) for code in u["codes"]]
+    out["lengths"] = sections["lengths"]
     pending = receipt_pending + (["needs_length_probe (decision 141): %s" % {k: "O min %d cand min %d below %d" % (
         v["o_min"], v["cand_min"], v["below"]) for k, v in lengths["lanes"].items() if v["below"]}]
         if lengths["refused"] else [])
@@ -484,9 +548,162 @@ def run_rules(keymap=None):
                 rule_hashes=rule_hashes(rule_modes(keymap, e1_blocking=not ev.E1_RULE["report_only"])))
 
 
+GUARD_ORDER = ("RG7", "HD1", "pcset30", "bass_line", "legato", "held_ratio", "length", "silent")
+
+
+def guard_verdicts(g):
+    """MG-3641: one {verdict, codes} per decision-154 guard (research R3). Only "fail" refuses; "pending" needs a receipt."""
+    def rule(r):
+        return dict(verdict="fail" if r["blocking"] else "report_only" if r["codes"] else "pass", codes=r["codes"])
+    out = dict(RG7=rule(g["register"]))
+    out.update({k: rule(g["harmony_drift"]["rules"][k]) for k in ("HD1", "pcset30", "bass_line")})
+    out.update({k: rule(g["legato"]["rules"][k]) for k in ("legato", "held_ratio")})
+    n = g["lengths"]
+    out["length"] = dict(verdict="pending" if n["refused"] else "report_only" if n["codes"] else "pass", codes=n["codes"])
+    u = g["silent"]
+    out["silent"] = dict(verdict="not_measured", codes=[]) if u is None else dict(
+        verdict="pending" if u["refused"] else "report_only" if u["codes"] else "pass", codes=u["codes"])
+    return out
+
+
+def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_only=False, receipts=None, setup=None,
+          studio=None, register=None, harmony=None, legato=None, revoked=None, e1=None, grandfathered=(), hookmap=None,
+          edit_sizes=True):
+    """MG-3641: N candidates against one O; the guards in-process, the scorer started once (contract in
+    specs/3641-mg-3641-chart-batch-scorer/contracts/score-batch.md). Each scored candidate's strict verdict is
+    verdict() on the contract {final: the candidate, parent: O, original: O, no chain} (decision 146), so it equals
+    accept.py's verdict and causes for that contract exactly."""
+    import tempfile
+    import time
+    start = time.perf_counter()
+    batch_path = ev.safe(Path(batch_path).resolve())
+    b = json.loads(batch_path.read_text(encoding="utf-8"))
+    if b.get("schema") != "mg.suggest.score_batch.input/1":
+        raise Error("batch schema must be mg.suggest.score_batch.input/1")
+    for k in ("dialect", "weights", "lead"):
+        if not isinstance(b.get(k), str) or not b[k]:
+            raise Error("batch needs " + k)
+    cands = b.get("candidates")
+    if not isinstance(cands, list) or not 1 <= len(cands) <= 4096:
+        raise Error("batch needs 1 to 4096 candidates")
+    ids = [x.get("id") if isinstance(x, dict) else None for x in cands]
+    if not all(isinstance(i, str) and i for i in ids) or len(set(ids)) != len(ids):
+        raise Error("every candidate needs a unique non-empty id")
+    folder = batch_path.parent
+    o = pinned(folder, b.get("original"), "original")
+    for part in o.values():
+        ev.safe(part)
+    o_raw = o["midi"].read_bytes()
+    # O's lead track as single acceptance takes it: from the scorer's suggest of O (one start, before the guards).
+    exe = Path(bin_dir) / "midigenesis.exe"
+    so_single = suggest(exe, b, o)
+    track = so_single["track"]
+    o_notes = lanes(o["midi"])[0]
+    # Receipts are looked up by title; the per-candidate contract needs one, so "batch" stands in when none is given.
+    title = b["title"] if isinstance(b.get("title"), str) and b["title"] else "batch"
+    starts = dict(probe=0)
+
+    def runner(*a, **k):   # counts the studio probe-reader starts that --receipts causes
+        starts["probe"] += 1
+        return subprocess.run(*a, **k)
+    records = []
+    for cand_id, ref in zip(ids, cands):
+        rec = dict(id=cand_id, status="error", reason=None, hashes=None, guards=None, refused_by=None, scores=None,
+                   v1_terms=None, chart_v2=None, e1=None, strict=None,
+                   category=None)
+        try:
+            files = pinned(folder, ref, "candidate " + cand_id)
+            for part in files.values():
+                ev.safe(part)
+            rec["hashes"] = {p: sha(v) for p, v in files.items()}
+            rec["category"] = category(count_changed(lanes(files["midi"])[0], o_notes))   # decision 181, parent = O
+            sections, g = guard_sections(files["midi"].read_bytes(), o_raw, o_raw, [], track, title, bin_dir, keymap,
+                                         silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
+            rec.update(sections)
+            rec["guards"] = guard_verdicts(g)
+            rec["refused_by"] = next((k for k in GUARD_ORDER if rec["guards"][k]["verdict"] == "fail"), None)
+            rec["status"] = "refused" if guard_first and rec["refused_by"] else "to_score"
+            rec["_files"], rec["_guards"], rec["_ref"] = files, (sections, g), ref
+        except (Error, ValueError, OSError, KeyError) as e:
+            rec["reason"] = str(e)
+        records.append(rec)
+    todo = [r for r in records if r["status"] == "to_score"]
+    out = dict(schema="mg.accept.batch/1", mode="guard-first" if guard_first else "score-all", reader_sha256=sha(exe),
+               lead=b["lead"], lead_track=track, dialect=b["dialect"], weights=b["weights"],
+               original=dict(hashes={p: sha(v) for p, v in o.items()}, scores=None), scorer_starts=0,
+               analyze_starts=0, original_starts=1)
+    if todo:
+        with tempfile.TemporaryDirectory() as tmp:
+            pair = lambda f: {p: dict(path=str(f[p]), sha256=sha(f[p])) for p in ("source", "midi")}
+            doc = dict(schema="mg.suggest.score_batch.input/1", dialect=b["dialect"], weights=b["weights"], lead=b["lead"],
+                       original=pair(o), candidates=[dict(id=r["id"], **pair(r["_files"])) for r in todo])
+            (Path(tmp) / "in.json").write_text(json.dumps(doc), encoding="utf-8")
+            out["scorer_starts"] = 1
+            run(exe, ["suggest", "--score-batch", Path(tmp) / "in.json", "--out", Path(tmp) / "out.json", "--json"],
+                timeout=300 + 30 * len(todo))
+            report = json.loads((Path(tmp) / "out.json").read_text(encoding="utf-8"))
+        so = report["original"]["suggest"]
+        if so["track"] != track:
+            raise Error("scorer lead track %s differs from %s" % (so["track"], track))
+        out["original"]["scores"] = dict(chart=so["chart"]["score"], midi=so["midi"]["score"])
+        rows = {r["id"]: r for r in report["candidates"]}
+        so_single.pop("elapsed_seconds", None)
+        if ev.canonical(so_single) != ev.canonical(so):
+            raise Error("the batch scorer's O differs from the single suggest of O")
+        scored = {(sha(o["source"]), sha(o["midi"])): so}
+        cache = dict(analyze={}, starts=0)
+        # The analyze --all runs verdict() needs (O and each candidate), at most 4 at once, before the verdicts.
+        from concurrent.futures import ThreadPoolExecutor
+        need = {}
+        for f in [o] + [r["_files"] for r in todo if rows.get(r["id"], {}).get("status") == "scored"]:
+            need.setdefault(sha(f["midi"]), f["midi"])
+
+        def analyze_one(midi):
+            m = {}
+            return analyze_known(exe, b, midi, track, m), m.get("scorer")
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for key, found in zip(need, pool.map(analyze_one, need.values())):
+                cache["analyze"][(key, track)] = found
+        cache["starts"] = len(need)
+        for rec in todo:
+            row = rows[rec["id"]]
+            if row["status"] != "scored":
+                rec.update(status="error", reason=row["reason"])
+                continue
+            sg = row["suggest"]
+            rec.update(status="scored", scores=dict(chart=sg["chart"]["score"], midi=sg["midi"]["score"]),
+                       v1_terms=dict(chart=sg["chart"]["known"], midi=sg["midi"]["known"]),
+                       chart_v2=row["analysis"].get("chart_v2"), e1=row["e1"])
+            # Decision 146: the strict verdict through accept.py's own code on {final: candidate, parent = original = O}.
+            files, ref = rec["_files"], rec["_ref"]
+            contract = dict(schema="mg.accept.contract/1", title=title, weights=b["weights"], dialect=b["dialect"],
+                            lead=b["lead"], final=ref, original=b["original"],
+                            parent=dict(b["original"], **({"spans": ref["spans"]} if "spans" in ref else {})))
+            try:
+                v = verdict(contract, folder, bin_dir, keymap, silent_report_only, receipts, setup, studio, runner,
+                            edit_sizes, register, harmony, revoked, legato, e1, grandfathered, hookmap,
+                            scored={**scored, (sha(files["source"]), sha(files["midi"])): sg},
+                            guards=rec["_guards"], cache=cache)
+                rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"], category=v["category"],
+                                     e1_flags=v["e1"]["flags"], e1_registration=v["e1"]["registration"]["status"])
+            except (Error, ValueError, OSError, KeyError) as e:
+                rec["strict"] = dict(verdict="error", causes=[str(e)])
+        out["analyze_starts"] = cache["starts"]
+    for rec in records:
+        for k in ("_files", "_guards", "_ref"):
+            rec.pop(k, None)
+    flags = [(harmony or {}).get(k) for k in ("report_only", "pcset30_report_only", "bass_line_report_only")] + [
+        (legato or {}).get(k) for k in ("stretch_report_only", "ratio_report_only")]
+    out.update(rules_stamp=RULES_STAMP if not any(flags) else RULES_STAMP.replace("+HD1", ""),
+               probe_starts=starts["probe"], candidates=records,
+               counts={k: sum(r["status"] == k for r in records) for k in ("scored", "refused", "error")},
+               elapsed_seconds=round(time.perf_counter() - start, 3))
+    return out
+
+
 def rule_table():
-    """Rule id -> the functions that implement it (128-142 and chain_revoked live in accept() itself)."""
-    return {"128-142": [accept, pinned, suggest, analyze_known, lanes, source_bytes], "chain_revoked": [accept],
+    """Rule id -> the functions that implement it (128-142 and chain_revoked live in accept() and verdict())."""
+    return {"128-142": [accept, verdict, pinned, suggest, analyze_known, lanes, count_changed, source_bytes], "chain_revoked": [accept, verdict],
             "RG7": [ev.register_check, ev.pitched_lanes], "HD1": [ev.harmony_drift], "pcset30": [ev.harmony_drift],
             "bass_line": [ev.harmony_drift], "legato": [ev.legato_check], "held_ratio": [ev.legato_check],
             "E1": [ev.entropy_check, registration, suggest, analyze_known, moving_intervals],
@@ -494,21 +711,35 @@ def rule_table():
             "hook_161": [ev.lead_top_line, ev.hook_survival]}
 
 
-def rule_hashes(modes):
+def rule_constants(grandfathered=()):
+    """The module values the rules read besides their functions' source (research r7 M3): the stamp, the E1 cut-off and
+    built-in grandfather list, the run's --grandfathered ids, the goal and floors, the guard order and the E1 rule."""
+    return dict(RULES_STAMP=RULES_STAMP, E1_SINCE=E1_SINCE, GRANDFATHERED=list(GRANDFATHERED),
+                grandfathered_file_ids=sorted(set(grandfathered)), GOAL=GOAL, FLOOR=FLOOR, SHORT_LEAD=SHORT_LEAD,
+                GUARD_ORDER=list(GUARD_ORDER), E1_RULE=ev.E1_RULE)
+
+
+def rule_hashes(modes, grandfathered=()):
     """The two tool files' sha256 and, per rule (ordered by id), the sha256 of its functions' source joined by one
-    newline (UTF-8), with whether it was enabled and in blocking mode. Hashing goes through review-serve."""
+    newline (UTF-8), with whether it was enabled and in blocking mode, plus constants_sha256: the canonical JSON of
+    rule_constants(), so a changed list, cut-off or floor changes the record. Hashing goes through review-serve."""
     rules = []
     for rid, fns in sorted(rule_table().items()):
         text = "\n".join(inspect.getsource(f) for f in fns)
         rules.append(dict(id=rid, functions=["%s.%s" % (Path(inspect.getsourcefile(f)).stem, f.__name__) for f in fns],
                           enabled=modes[rid][0], blocking_mode=modes[rid][1], code_sha256=ev.bytes_hash(text.encode("utf-8"))))
+    constants = rule_constants(grandfathered)
     return dict(files={"accept.py": sha(HERE / "accept.py"), "review_evidence.py": sha(HERE / "review_evidence.py")},
-                rules=rules)
+                rules=rules, constants=constants,
+                constants_sha256=ev.fingerprint(constants))
 
 
 def main():
     p = argparse.ArgumentParser(description="MG-3628 independent acceptance of one chart pair")
-    p.add_argument("contract", type=Path)
+    p.add_argument("contract", type=Path, nargs="?", help="mg.accept.contract/1 (omit with --batch)")
+    p.add_argument("--batch", type=Path, help="MG-3641: mg.suggest.score_batch.input/1; N candidates against one O, "
+                   "the scorer started once")
+    p.add_argument("--guard-first", action="store_true", help="with --batch: guards first, refused candidates unscored")
     p.add_argument("--bin-dir", type=Path, required=True)
     p.add_argument("--keymap", type=Path, help="mg.kit.keymap/1 JSON (decision 140 silent-key rule)")
     p.add_argument("--silent-report-only", action="store_true", help="diagnostics only: report silent keys")
@@ -537,11 +768,14 @@ def main():
     p.add_argument("--e1-report-only", action="store_true", help="E1 (lead interval entropy drop over 0.2 bits) as a "
                    "report only")
     a = p.parse_args()
+    if (a.contract is None) == (a.batch is None) or (a.guard_first and a.batch is None):
+        p.error("give a contract, or --batch (with optional --guard-first)")
     register = dict(report_only=True) if a.register_report_only else None
     harmony = dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
                    bass_line_report_only=a.bass_line_report_only)
     legato = dict(stretch_report_only=a.legato_report_only, ratio_report_only=a.held_ratio_report_only)
     km = rv = hm = None
+    listed = ()
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
         if a.hookmap:
@@ -556,16 +790,22 @@ def main():
             rows = a.revoked.read_text(encoding="utf-8").splitlines()
             rv = {line.split("\t")[0].strip(): True for line in rows[1:] if line.strip()}
             rv["sha256"] = sha(a.revoked)
-        result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio,
-                        edit_sizes=not a.no_edit_size, register=register, harmony=harmony, revoked=rv, legato=legato,
-                        e1=dict(report_only=a.e1_report_only), grandfathered=listed, hookmap=hm)
+        common = dict(keymap=km, silent_report_only=a.silent_report_only, receipts=a.receipts, setup=a.setup,
+                      studio=a.studio, register=register, harmony=harmony, revoked=rv, legato=legato,
+                      e1=dict(report_only=a.e1_report_only), grandfathered=listed, hookmap=hm)
+        if a.batch is not None:
+            result = batch(a.batch, a.bin_dir, a.guard_first, edit_sizes=not a.no_edit_size, **common)
+        else:
+            result = accept(a.contract, a.bin_dir, edit_sizes=not a.no_edit_size, **common)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
-        result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP,
+        result = dict(schema="mg.accept.batch/1" if a.batch is not None else "mg.accept.verdict/1", verdict="error",
+                      causes=[str(e)], rules_stamp=RULES_STAMP,
                       rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato,
-                                                         hookmap=hm or a.hookmap)))
+                                                         hookmap=hm or a.hookmap), listed))
     print(ev.canonical(result, "indent1"))
+    if a.batch is not None:
+        return 3 if result.get("verdict") == "error" else 0
     return 0 if result["verdict"] == "strict pass" else 3
-
 
 if __name__ == "__main__":
     sys.exit(main())
