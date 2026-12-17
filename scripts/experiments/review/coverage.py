@@ -74,6 +74,33 @@ def replaced(block, changed):
     return [f for d in diffs for f in d], sum(1 for d in diffs if d), len(new), len(gone)
 
 
+def traced(block, is_lead, bump, ids, lead_counts):
+    """MG-3649: a block with an mg.edit.trace/1 counts from its occurrences, gross: each changed field of a changed or
+    trimmed occurrence, added and removed; a reverted occurrence ended as it was and is never counted. The lead's ids
+    are the occurrence ids. Returns whether the lead changed, or None for a block without a trace (the older evidence
+    path counts it)."""
+    trace = block.get("edit_trace")
+    if not isinstance(trace, dict) or trace.get("schema") != "mg.edit.trace/1":
+        return None
+    hit = False
+    key = (block["lane"], block["section"])
+    for o in trace["occurrences"]:
+        kind = o["kind"]
+        if kind == "reverted":
+            continue
+        if kind in ("changed", "trimmed"):
+            for f in o["changed_fields"]:
+                bump((*key, f))
+        else:
+            bump((*key, kind))
+        if is_lead:
+            lead_counts["changed" if kind in ("changed", "trimmed") else kind] += 1
+            if o.get("occurrence_id"):
+                ids.add(o["occurrence_id"])
+            hit = True
+    return hit
+
+
 def actual(row, lead):
     """What the applied edit really did, from the review row's evidence blocks (empty for an unscored row)."""
     counts, ids, sections = {}, set(), set()
@@ -84,6 +111,11 @@ def actual(row, lead):
             counts[key] = counts.get(key, 0) + n
     for block in row.get("evidence") or []:
         lane, section = block["lane"], block["section"]
+        hit = traced(block, lane == lead, bump, ids, lead_counts)
+        if hit is not None:
+            if hit:
+                sections.add(section)
+            continue
         changed = [e for e in block.get("events", []) if e.get("index") is not None and e.get("changed_fields")]
         for event in changed:
             for f in event["changed_fields"]:

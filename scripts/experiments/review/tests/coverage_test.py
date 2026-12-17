@@ -72,6 +72,19 @@ chord = dict(lane="CLAV", section=2, events=[], added=[note(10, 63), note(10, 66
 lc = cov.record("lead-chord", {}, cov.actual(row([chord]), "CLAV"), True, False)
 assert lc["lead_changed"] and lc["outcome"] == "tested" and sum(lc["lead_counts"].values()) >= 2, lc["lead_counts"]
 
+# MG-3649: a traced block counts from its occurrences (gross); a reverted occurrence is never counted, a trimmed one
+# counts with its changed fields; the lead ids are the occurrence ids.
+occ = lambda oid, kind, *fields: dict(occurrence_id=oid, kind=kind, changed_fields=list(fields), ids=dict(scope_index=1))
+trace = dict(schema="mg.edit.trace/1", occurrences=[occ("a", "changed", "pitch"), occ("b", "trimmed", "pitch", "duration"),
+             occ("c", "reverted", "pitch"), occ("d", "added"), occ("e", "removed")])
+got = cov.actual(row([dict(lane="CLAV", section=2, events=[event(9, "velocity")], edit_trace=trace)]), "CLAV")
+assert got["counts"] == [["CLAV", 2, "added", 1], ["CLAV", 2, "duration", 1], ["CLAV", 2, "pitch", 2],
+                         ["CLAV", 2, "removed", 1]], got["counts"]
+assert got["lead_counts"] == dict(changed=2, added=1, removed=1) and got["lead_event_ids"] == ["a", "b", "d", "e"], got
+reverted_only = cov.actual(row([dict(lane="CLAV", section=2, events=[], edit_trace=dict(trace, occurrences=[
+    occ("c", "reverted", "pitch")]))]), "CLAV")
+assert reverted_only["counts"] == [] and reverted_only["lead_sections"] == [], reverted_only
+
 # Fixture 2: lead untouched (BASS velocity only), scored but not accepted.
 bass_asked = cov.requested([dict(index=i, velocity=50) for i in (1, 2)], "BASS", 2)
 untouched = cov.record("lead-untouched", bass_asked,
