@@ -136,7 +136,8 @@ V registerExchange(const Grid& g, RandomStream& rng) {
         Tick t = g.at(k);
         auto pcs = chordPcs(g.in, t);
         std::size_t a = static_cast<std::size_t>(pick(rng, pcs.size()));
-        std::size_t b = (a + 1 + static_cast<std::size_t>(pick(rng, pcs.size() - 1))) % pcs.size();
+        // MG-3612: a one-pitch-class chord exchanges the pitch with its own octave (pick(rng, 0) threw).
+        std::size_t b = pcs.size() < 2 ? a : (a + 1 + static_cast<std::size_t>(pick(rng, pcs.size() - 1))) % pcs.size();
         int pa = pcs[a], pb = pcs[b];
         auto lowOf = [&](int p) { return g.in.low + pc(p - g.in.low); };
         const int seq[4] = {lowOf(pa), lowOf(pb) + 12, lowOf(pb), lowOf(pa) + 12};

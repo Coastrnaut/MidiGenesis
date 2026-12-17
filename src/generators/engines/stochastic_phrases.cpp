@@ -169,6 +169,9 @@ RV weightedGrammar(const Grid& g, RandomStream& rng) {
         int i = anchor;
         for (std::size_t k = 0; k < tokens.size(); ++k) {
             i += tokens[k] == 'u' ? 1 : (tokens[k] == 'd' ? -1 : 0);
+            // MG-3612: unbalanced S cells (uu+rd, ur+dd) drift one step each; long bars (12/8, 9/8) left the scale
+            // range. Holding the edge only changes lines that read past the array before.
+            i = std::clamp(i, 0, P(g) - 1);
             out.push_back(mk(g.at(b * g.N + static_cast<int>(k)), g.h, pitch(g, i), k % 4 == 0 ? 90 : 78));
         }
     }

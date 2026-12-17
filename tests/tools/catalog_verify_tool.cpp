@@ -5,6 +5,7 @@
 //   params [OUT.tsv]         strategy parameters agree across registry.run, checkParamValue and editPerformance
 //                            (min, max, outside, NaN, fraction, unknown, missing = default); every morph policy key in
 //                            the MCP schema agrees with applyPolicy (schema-invalid requests are refused)
+//   defects                  regressions for the F05 (MG-3612) defects: each reproducer refuses or runs cleanly
 //   matrix ROOT [--write]    per-id matrix: fixture hash, replay, state isolation, serial vs 4 threads, edge sweep;
 //                            observed throws equal tests/catalog/verification-exceptions.json (kinds: throws,
 //                            output, skipped, source-only); the committed
@@ -451,6 +452,80 @@ int params(const std::string& outPath) {
     return ok ? 0 : 1;
 }
 
+
+// ---------------- F05 defect regressions (MG-3612) ----------------
+int defects() {
+    const auto& reg = GeneratorRegistry::builtin();
+    int failures = 0, checks = 0;
+    auto expect = [&](const std::string& what, bool ok, const Outcome& o) {
+        ++checks;
+        if (!ok) {
+            ++failures;
+            std::printf("defect regression FAILED: %s (%s %s)\n", what.c_str(),
+                        o.kind == Outcome::Ok ? "ok" : o.kind == Outcome::Refused ? "refused" : "threw", o.code.c_str());
+        }
+    };
+    auto input = [&](const std::string& id) { return catalogFixtureInput(reg.info(id).value()); };
+    // Empty registers refuse instead of reading past an empty vector.
+    for (const char* id : {"ca_rule90_texture", "life_texture", "tent_map_rhythm", "chord_tone_weighted"}) {
+        auto in = input(id);
+        in.ctx = makeContext(0, "major_pentatonic", 4, 4, 8);
+        in.low = 65;
+        in.high = 66;  // F and F sharp: no C major pentatonic pitch
+        const auto o = runOnce(reg, id, in);
+        expect(std::string(id) + " refuses a register without scale pitches", o.kind == Outcome::Refused && o.code == "generator.register", o);
+    }
+    {
+        auto in = input("xenakis_sieve");
+        in.low = 68;
+        in.high = 69;  // no pitch in 3n+1 | 4n+2 | 5n
+        const auto o = runOnce(reg, "xenakis_sieve", in);
+        expect("xenakis_sieve refuses an empty sieve", o.kind == Outcome::Refused && o.code == "generator.register", o);
+    }
+    {
+        auto in = input("tintinnabuli");
+        in.ctx = makeContext(0, "major", 4, 4, 8);
+        const auto o = runOnce(reg, "tintinnabuli", in);
+        bool major = o.kind == Outcome::Ok && !o.notes.empty();
+        for (const auto& n : o.notes)
+            if (n.velocity == 65 && n.pitch % 12 != 0 && n.pitch % 12 != 4 && n.pitch % 12 != 7) major = false;
+        expect("tintinnabuli T-voice sounds the C major triad in C major", major, o);
+    }
+    for (const char* id : {"at_ragtime_alternating", "at_sparse_comping_response", "at_stride", "at_waltz", "ax_register_exchange"})
+        for (const auto* edge : {"power_chords", "single_pc_chords"}) {
+            auto in = input(id);
+            for (const auto& e : edgeCases())
+                if (e.name == edge) e.apply(in);
+            const auto o = runOnce(reg, id, in);
+            expect(std::string(id) + " on " + edge + " does not throw", o.kind != Outcome::Threw && outputViolation(o, in).empty(), o);
+        }
+    for (int num : {1, 2})
+        for (int variant : {0, 1, 2}) {
+            for (const char* id : {"rg_additive_grouping", "rg_metric_displacement"}) {
+                auto in = input(id);
+                in.ctx = makeContext(2, "minor", num, 4, 8);
+                in.params["variant"] = variant;
+                const auto o = runOnce(reg, id, in);
+                const bool refuse = std::string(id) == "rg_additive_grouping" || variant == 0 || num == 1;
+                expect(std::string(id) + " in " + std::to_string(num) + "/4 variant " + std::to_string(variant),
+                       refuse ? (o.kind == Outcome::Refused && o.code == "rhythm.infeasible")
+                              : (o.kind == Outcome::Ok && outputViolation(o, in).empty() && !o.notes.empty()), o);
+            }
+        }
+    for (int num : {9, 12}) {
+        auto in = input("sp_weighted_grammar");
+        in.ctx = makeContext(2, "minor", num, 8, 8);
+        in.low = 60;
+        in.high = 76;  // ten D minor pitches: the shortest register the engine accepts drifts the most
+        const auto o = runOnce(reg, "sp_weighted_grammar", in);
+        bool inside = o.kind == Outcome::Ok;
+        for (const auto& n : o.notes) inside = inside && n.pitch >= in.low && n.pitch <= in.high;
+        expect("sp_weighted_grammar stays inside the scale range in " + std::to_string(num) + "/8", inside, o);
+    }
+    std::printf("defect regressions: %d checks, %d failures\n", checks, failures);
+    return failures ? 1 : 0;
+}
+
 // ---------------- F09 matrix ----------------
 int matrix(const std::string& root, bool write) {
     const auto& reg = GeneratorRegistry::builtin();
@@ -606,7 +681,7 @@ int matrix(const std::string& root, bool write) {
 }
 
 int usage() {
-    std::fprintf(stderr, "usage: catalog_verify_tool profiles [OUT.tsv] | params [OUT.tsv] | matrix ROOT [--write]\n");
+    std::fprintf(stderr, "usage: catalog_verify_tool profiles [OUT.tsv] | params [OUT.tsv] | defects | matrix ROOT [--write]\n");
     return 2;
 }
 
@@ -617,6 +692,7 @@ MG_TEST_MAIN_ARGS(catalog_verify_tool, int argc, char** argv) {
     const std::string cmd = argv[1];
     try {
         if (cmd == "profiles" && argc <= 3) return profiles(argc == 3 ? argv[2] : "");
+        if (cmd == "defects" && argc == 2) return defects();
         if (cmd == "params" && argc <= 3) return params(argc == 3 ? argv[2] : "");
         if (cmd == "matrix" && (argc == 3 || (argc == 4 && std::string(argv[3]) == "--write"))) return matrix(argv[2], argc == 4);
     } catch (const std::exception& e) {

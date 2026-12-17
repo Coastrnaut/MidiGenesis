@@ -152,6 +152,9 @@ std::vector<int> scaleInRange(const StrategyInput& in) {
     for (int p = in.low; p <= in.high; ++p) if (theory::inScale(p, in.ctx.key.tonic, s)) v.push_back(p);
     return v;
 }
+// MG-3612 (F05 defects): engines that index the in-range scale pitches refuse a register holding none, instead of
+// reading past an empty vector. Registers that hold at least one scale pitch keep their output.
+R noScalePitch() { return R::fail("generator.register", "no scale pitch lies inside the requested register"); }
 
 std::vector<double> logValues(const std::vector<std::int64_t>& v) {
     std::vector<double> out;
@@ -578,6 +581,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     add(r, S("ca_rule90_texture", "Rule 90 texture", "automata", kPad, "Rule 90 (Sierpinski) generations as polyphonic eighth-note chords: live cells sound scale pitches.", "Wolfram rule 90 / Sierpinski triangle"),
         [](const StrategyInput& in, RandomStream&) -> R {
             auto sc = scaleInRange(in); int w = std::min<int>(15, static_cast<int>(sc.size()));
+            if (sc.empty()) return noScalePitch();
             int steps = static_cast<int>((t1(in) - t0(in)) / 240);
             auto g = elementaryCA(90, w, 15);
             V out;
@@ -611,8 +615,9 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         [](const StrategyInput& in, RandomStream& rng) -> R {
             std::vector<std::vector<int>> g(8, std::vector<int>(8));
             auto seed = [&] { for (auto& row : g) for (auto& c : row) c = rng.chance(0.35) ? 1 : 0; };
-            seed();
             auto sc = scaleInRange(in);
+            if (sc.empty()) return noScalePitch();  // before the first draw, so seeded boards are unchanged
+            seed();
             V out; int k = 0;
             for (Tick t = t0(in); t < t1(in); t += beatOf(in), ++k) {
                 g = lifeSteps(g, 1);
@@ -658,6 +663,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             auto v = discreteMap("tent", 1.97, 0.123, 512); if (!v) return v.error();
             std::vector<bool> pat; for (double x : v.value()) pat.push_back(x > 0.5);
             auto sc = scaleInRange(in);
+            if (sc.empty()) return noScalePitch();
             return fromPattern(in, pat, 120, [&](int k, Tick) { return sc[static_cast<std::size_t>(std::min<double>(v.value()[static_cast<std::size_t>(k) % v.value().size()], 0.999) * double(sc.size()))]; }, [](int) { return 85; });
         });
     chaosMelody("henon_melody", "Henon melody", "x iterates of the Henon map (a=1.4, b=0.3) normalized onto scale pitches.", "Henon (1976) map",
@@ -740,7 +746,9 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                "chord-tone weight against other scale pitches: 1 = no preference, 4 = the default (4:1), 16 = nearly only chord tones; "
                "higher settings give more chord tones on the same seed", false, true}}),
         [](const StrategyInput& in, RandomStream& rng) -> R {
-            auto sc = scaleInRange(in); V out; int prev = sc[sc.size() / 2];
+            auto sc = scaleInRange(in);
+            if (sc.empty()) return noScalePitch();
+            V out; int prev = sc[sc.size() / 2];
             const auto hp = in.params.find("harmonicity");
             const double chordWeight = hp == in.params.end() ? 4.0 : std::clamp(hp->second, 1.0, 16.0);
             for (Tick t = t0(in); t < t1(in); t += 240) {
@@ -806,7 +814,11 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     add(r, S("tintinnabuli", "Tintinnabuli", "technique", kLead, "Stepwise melodic M-voice paired with a T-voice sounding the nearest tonic-triad pitch above.", "Arvo Pärt's tintinnabuli technique (1976); original implementation, no imitation of specific works"),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             V out; int deg = 0; int tonic = tonicIn(in) - 12;
-            std::vector<int> triad = {pc(in.ctx.key.tonic), pc(in.ctx.key.tonic + 3), pc(in.ctx.key.tonic + 7)};
+            // MG-3612: the T-voice sounds the key's own tonic triad (scale degrees 1, 3, 5). It used tonic, +3, +7 in
+            // every key, a minor triad against a major-key M-voice; minor keys (the catalogue fixture) are unchanged.
+            std::vector<int> triad = {pc(theory::degreeToPitch(0, 60, in.ctx.scale()) - 60 + in.ctx.key.tonic),
+                                      pc(theory::degreeToPitch(2, 60, in.ctx.scale()) - 60 + in.ctx.key.tonic),
+                                      pc(theory::degreeToPitch(4, 60, in.ctx.scale()) - 60 + in.ctx.key.tonic)};
             for (Tick t = t0(in); t < t1(in); t += beatOf(in)) {
                 deg = std::clamp(deg + (rng.chance(0.5) ? 1 : -1), -2, 7);
                 int m = theory::degreeToPitch(deg, tonic + 12, in.ctx.scale());
@@ -848,6 +860,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     add(r, S("xenakis_sieve", "Pitch sieve", "serial", kLead, "Pitch set from a union of residue classes (3n+1 | 4n+2 | 5n) walked stepwise up and down.", "Xenakis sieve theory (1965); original implementation"),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             std::vector<int> set; for (int p = in.low; p <= in.high; ++p) if (p % 3 == 1 || p % 4 == 2 || p % 5 == 0) set.push_back(p);
+            if (set.empty()) return R::fail("generator.register", "no sieve pitch lies inside the requested register");  // MG-3612
             std::vector<int> p; int idx = static_cast<int>(set.size()) / 2;
             // Sign drawn before the step size, as MSVC evaluated it (C53: two draws in one expression are unsequenced).
             for (int i = 0; i < 64; ++i) { const int sign = rng.chance(0.5) ? 1 : -1; idx = std::clamp(idx + sign * rng.range(1, 2), 0, static_cast<int>(set.size()) - 1); p.push_back(set[static_cast<std::size_t>(idx)]); }

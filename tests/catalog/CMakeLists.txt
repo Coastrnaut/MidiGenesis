@@ -135,3 +135,5 @@ add_test(NAME catalog.f08_params COMMAND mg_core_tests catalog_verify_tool param
 set_tests_properties(catalog.f08_params PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "params: contracts agree across interfaces")
 add_test(NAME catalog.f09_matrix COMMAND mg_core_tests catalog_verify_tool matrix "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.f09_matrix PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "0 failures, matrix fresh")
+add_test(NAME catalog.f05_defect_regressions COMMAND mg_core_tests catalog_verify_tool defects)
+set_tests_properties(catalog.f05_defect_regressions PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "defect regressions: [0-9]+ checks, 0 failures")
