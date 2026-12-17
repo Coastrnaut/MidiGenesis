@@ -3,6 +3,8 @@
 // proposal with measured collisions; propose only); MG-670 adds plan.replay (re-realise a recorded plan with its seed and
 // hash the SMF per track); MG-751 adds mgl.grammar (the committed grammar bundle and diagnostic registry entries). They take
 // MGL source text (or a diagnostic code) as an argument and never read or write files.
+#include "midigenesis/generators/math.h"
+#include <set>
 #include <algorithm>
 #include <optional>
 #include <string>
@@ -912,6 +914,18 @@ void registerMglTools(ToolRegistry& r) {
     props["morph"]["properties"]["policy"]=performancePolicySchema(false);
     props["morph"]["properties"]["input_policy"]=performancePolicySchema(true);
     props["morph"]["properties"]["strength"]=Json::parse(R"({"type":"number","minimum":0,"maximum":1})").value();
+    // MG-3645: op parameters for the strategy, checked against its catalogue contract (name, range, integer).
+    {
+        // A closed object (input schemas are closed): every parameter name of the catalogue; chart.morph checks the
+        // name against the chosen op and the value against its range.
+        std::set<std::string> names;
+        for (const auto& st : gen::GeneratorRegistry::builtin().list(true))
+            for (const auto& spec : st.params) names.insert(spec.name);
+        JsonObject fields;
+        for (const auto& n : names) fields.emplace(n, JsonObject{{"type","number"}});
+        props["morph"]["properties"]["params"]=JsonObject{{"type","object"},{"additionalProperties",false},{"properties",std::move(fields)},
+            {"description","Op parameters by catalogue name. A name the op does not have, an out-of-range value or a fraction of an integer parameter is refused."}};
+    }
     morph.outputSchema["properties"]["input_policy"]=performancePolicySchema(true);
     morph.outputSchema["properties"]["policy_target_count"] = JsonObject{{"type","integer"}};
     morph.outputSchema["properties"]["policy"] = props["morph"]["properties"]["policy"];

@@ -326,6 +326,22 @@ std::string effectTable(const GeneratorRegistry& reg) {
                     effect = "refused";
                 else if (lo.fp != def.fp || hi.fp != def.fp)
                     effect = "changes output";
+                else if ([&] {
+                             // MG-3645 (Music R7 §4): interior values too, not only the bounds (rg_hemiola variant
+                             // changes output at 1 only): quarter points, and every whole value of a narrow integer range.
+                             std::vector<double> inner;
+                             for (int k = 1; k <= 3; ++k) inner.push_back(p.min + (p.max - p.min) * k / 4.0);
+                             if (p.integer || p.max - p.min <= 8)
+                                 for (double v = std::ceil(p.min); v <= p.max && v - p.min <= 8; v += 1) inner.push_back(v);
+                             for (double v : inner) {
+                                 if (p.integer) v = std::round(v);
+                                 if (v <= p.min || v >= p.max || v == p.def) continue;
+                                 const auto o = at(v);
+                                 if (o.kind == Outcome::Ok && o.fp != def.fp) return true;
+                             }
+                             return false;
+                         }())
+                    effect = "changes output at an interior value";
                 else
                     effect = "no observable effect on the fixture";
             }
