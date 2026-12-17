@@ -30,8 +30,9 @@ The expected outcomes are research's alone. If engineering wrote them, the produ
 - Q: How are dialect and version chosen? → A: Chart k (from 1) takes pair (k-1) mod 6 in the order funk 1, funk 2,
   funk 3, industrial 1, industrial 2, industrial 3. Six charts therefore cover every pair. (Lead decision, reversible.)
 - Q: How is full directive coverage guaranteed for small counts? → A: Each chart carries every directive type that is
-  in place for its dialect and version, with seeded values. Each chart also carries 1 to 3 seeded out-of-place
-  directives, marked `in_place: false`. Coverage does not depend on chance. (Lead decision, reversible.)
+  in place for its dialect and version, with seeded values. Charts of alternate rounds also carry every
+  out-of-place type, marked `in_place: false`. Coverage does not depend on chance. (Lead decision, reversible;
+  revised at implement time, because any error in a chart makes extract refuse it, so edits need clean charts.)
 - Q: What does the runner record for a chart the reader refuses? → A: Every stage still runs on the chart, and the
   runner records whatever the product returns at that stage. A refusal code is a product report. A stage is
   `no product report` only when it could not start, because the stage it needs gave nothing: the write after a
@@ -116,12 +117,16 @@ test checks that their key sets have no key from a fixed list of forbidden names
     PUMP, PROGRAM;
   - section: SECTION with metre, use with each option, mute, derived use, TEMPO, TEMPO ramp, METRE, SWING, CHORDS;
   - take: TAKE, TAKE preserve, TAKE order, TAKE empty.
-  Each chart MUST use the directives that its dialect and version can carry, plus deliberate out-of-place uses that are
-  marked as such in the manifest.
+  Each chart MUST use every directive that the catalogue lists for its dialect and version. Charts of alternate
+  rounds (((k-1) div 6) odd) MUST also use every type the catalogue does not list for their pair. These deliberate
+  out-of-place uses are marked as such in the manifest. Charts of the other rounds read cleanly, so edit plans reach
+  the writer.
 - **FR-003**: The boundary cases MUST include empty TAKE, same-pitch overlaps (in TAKE lines and in grids), order
   clauses, preserve edges (locked crossing notes), and the minimum and maximum of each bounded value (tempo 20 and 400,
   swing 45 and 75, late -50 and 50, PUMP 0 and 127, bars 1 and 64 in patterns and 200 in sections, velocity 1 and 127,
-  order count 1 and 128).
+  order count 1 and 128). TAKE ticks stay inside the section: a take that runs past it stops the build of the
+  whole chart, which would hide every other directive. The reader's 0..1e8 tick bounds are left to research's
+  own fixtures.
 - **FR-004**: Each chart MUST carry 0 to 5 seeded edit plans, each of class repitch, add, remove, replace or empty.
   A plan names its section, its lane and its parameters. It MUST NOT state what the edit should do.
 - **FR-005**: The manifest (`mg.nollm.fixtures/1`) MUST hold:

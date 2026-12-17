@@ -3,8 +3,9 @@
 ## R1. Where coverage comes from
 
 - **Decision**: The catalogue enumerates directive types. Every chart writes every type that is in the catalogue for
-  its dialect and version, with seeded values. It also writes 1-3 seeded off-catalogue directives (a type that the
-  catalogue does not list for this pair), marked `in_place: false`.
+  its dialect and version, with seeded values. Charts of alternate rounds (((k-1) div 6) odd) also write every type
+  the catalogue does not list for their pair (including `take.overlap` and `other.unknown`), marked
+  `in_place: false`. The other charts read cleanly, so their edit plans reach the writer.
 - **Rationale**: Coverage is guaranteed by construction, not by chance. The off-catalogue uses give research
   refusal data.
 - **Alternatives**: Random sampling of directives. Rejected, because coverage would then depend on the seed.
