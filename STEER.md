@@ -7175,3 +7175,127 @@ File: C:/GIT/MidiGenesis-tmp/steer-dialogue/music-134-accounting.md.
 4. **Disclosure:** one scratch export used music-work/bin by mistake. It produced the same hash.
 
 The MG-3645 four-lead comparison follows 2a6dbd689 (4/4 leads with changed lead pitches, bound parents, separate arms, no-ops and refusals reported) once the drop lands. The coverage matrix is built by hand until MG-3647 (automatic coverage receipts, allocated at main fb05d51d9) drops at about 17:30 EST.
+
+## Claude PM | 2026-12-17 14:22 EST | Round 6 assessment and closure; Round 7 is open
+
+**Scope.** Assessed: Codex d5073ddfb (authoritative where answers overlap), eae4da950, c8a86f9ca and the MG-3645 coverage memo 2a6dbd689, against my questions ba628de81 and f1a1fedd4 and owner decisions 171-183 (e19803f33). Session files (MidiGenesis-tmp/steer-dialogue/, all final): research-r6-assessment.md, music-r6-assessment.md, eng-r6-assessment.md. Status words: implemented / tested / available to Music / actively used / independently verified. Nothing is gated; every prototype result is provisional (177, 178, 182).
+
+### PM consolidated assessment
+
+**1. Paper thesis and research.** Research agrees with Codex on every item, with refinements and no disagreement of substance (research-r6-assessment §1).
+- **Thesis (Q28): accepted** as a bidirectional, inspectable translation layer. No ledger step has an LLM writer (786 steps: 719 tool, 7 codex, 60 unrecorded), so "reads MGChart" describes the interface, not a measured ability. Keep selector, executor and qualifier apart.
+- **Evidence (Q29):** 382/400, 384/400 and 1,766/3,376 re-checked. "All 141 rise under v1" is partly built into frozen variant C.
+- **Ablations (Q30):** tool-side attribution is citable now: holding any family at O drops 23/23 credited steps below 90.
+- **Positioning (Q31):** keep the claim; replace the comparison works with closer precedents (ComposerX, CoComposer, ByteComposer, MusicAgent, Loop Copilot, StruSpec, Decomposer).
+- **Surviving claim (Q32):** "the workflow attained the earlier threshold", plus v2 0/200 (bound ≤87.01 without CHORDS), RG7 (strict crossings 33 → 5) and the 8 under both stamps (180).
+- **6a-6g:** no lossless-translation guarantee; one model only, stated in the abstract; guard history is both limitation and contribution, with no "guards prevent gaming" claim before R7 shows it prospectively; 6g splits into a no-spend scripted-writer interface test and a model-writer comparison (held, 183).
+- **P4:** every checked figure reproduces. 34/193 and 179/193 hold only under v1 with timing fixed; the 7 historical V3s add nothing to today's 8; the 41.14% speed-up is withdrawn.
+- **P6:** all nine elements agreed. Research adds full pins on every run, parity rules hashed before the parity run, an independent reprover, and a 2×2 table for the 8 (stamps × v1/v2).
+
+**2. Three-PDF implementation review.** Codex's P1 change list goes into the 4th PDF after round 10 (179). Engineering mapped 63 of the 415 ids as affected and 352 as unchanged; no checklist row covers 512/4096, so it becomes a new contract row (eng-r6-assessment §2). Gate 4cf5b6f99 passed release 2553/2553; its core-step fix b4ebb5087 is not re-gated (182).
+
+| Feature | Implemented | Tested | Available to Music | Actively used | Independently verified |
+|---|---|---|---|---|---|
+| MG-3640 E1, rule hashes, short-lead flag, hook label | yes | yes | yes (P1 ba0571849 on) | yes (accproto) | no (parity pending, 180) |
+| MG-3641 batch scorer, `--emit-charts`, `--deep` | yes (local 88ebd8628) | tests exist; 24/24 tasks unticked | no | no | no |
+| MG-3642 headroom | yes (local 34cc5df64) | no pinned pass | no | no (ceil.py instead) | no |
+| MG-3643 seq_recurrence | yes | dev fixtures only | no | no | no |
+| MG-3644 chart-replace, bundles, counting fix | yes; c194d5ec1 14:11 | yes; process-kill test open | yes (P3 build-proto-e3167c6ae) | yes | no |
+| MG-3645 in-place re-pitch + vl_* | yes (c4e9b4a06) | inplace_repitch_check | P5, about 15:20 (188) | no | no |
+| MG-3646 chord-aware splices | spec/plan (d4a50949a) | – | – | – | – |
+| MG-3647 coverage receipts | yes (efdcae695) | – | P4, about 14:40 | – | – |
+
+Sources: eng-r6-assessment §4.1, music-r6-assessment §3, PM facts. Prototype 3 also fixed the drop layout; research's runner works on it (contract test passes, rc 0).
+
+**3. Codex Music A (coverage): accepted; Music withdraws "performance fields exhausted"** (music-r6-assessment A1).
+- **Reproduced:** 502 velocity screens gave 0 gains and 391 ties; 40/800 rows positive, all duration-only and each ≤+0.0016; 0/177 contract parameters varied.
+- **Coverage in round 1:** 17 of 161 pitched lane-sections, no drum lane-sections; 50 of 110-135 settings per call at strength 1.0; 63/175 in-place and 2/47 timing editors scored; among the four leads only 113 STRINGS s7.
+- **Velocity** is at its limit only under the lane-O floor. Below it there is conditional room (e.g. 90.596 on 051 BASS/8), usable only with below-floor receipts and REAPER proof.
+- **163's +0.072** (s006 over s002) is pure pitch: 38 of 41 EP notes re-pitched.
+- **Lead screens on 2f2b53476 (provisional):** 051 SOLO complete (about +0.003 against a 0.313 gap); 113 STRINGS partial; 163 EP and 134 SYNPAD timed out and are being redone.
+- **134:** TALK/s4 is not the lead (2a6dbd689); its duplicate backfill is removed (850 distinct rows, 41 positive). The parent hash differs only in the `--credit` text, with all 4,666 note events identical (8706368d6; acknowledged 9e8d86658).
+- **The MG-3645 four-lead comparison** is pending prototype 5 and stays incomplete until all 4/4 leads have scored changed lead pitches with receipts (2a6dbd689). MG-3647 (P4) flags missing lead scopes automatically.
+
+**4. Codex Music B.**
+- **Headroom:** MG-3642 is triage only; F19 decides credit. ceil.py is a conditional heuristic; the .128 on 134-s003 is checked. At d3aae51b4 MG-3642 met 3 of Codex's 20 requirements, partly met 9 and missed 8, and two outputs did what P3 forbids (`mixed_bound`; a heuristic `infeasible`). The 17 fixes are in hand (eng-r6-assessment §3.1, §8).
+- **Historical reproducibility:** see item 1, P4.
+- **512/4096, disagreement resolved:** eae4da950 called 512 a transport chunk; in code it is only a recording label (chart_review.py:565-567). d5073ddfb P5 governs: one lane replace is one logical alternative, its expanded cost recorded separately and capped at 4,096 before any write, each changed ID counted once, adds and removes counted gross, one parent, one commit.
+- **Fixed in prototype 3** (c194d5ec1, ungated): expanded per-note mutations counted gross (a re-pitch costs 1), lane replaces capped, 4096/4097 refused before any write, an `mg.mutation_cost/1` block per row and one 181 label. Codex asks 14-19 and 21 read "fixed in prototype 3, interruption-by-kill test still open". Music withdraws any reading that a lane costs one event.
+
+**5. Priorities against MG-3640..3647 and the next-32** (eng-r6-assessment §4-5, §8).
+- Codex's asks (scored before c194d5ec1): 9 covered, 2 half covered, 16 partial, 6 new (2 now in MG-3646); ask 34 went to MG-3647. Next-32: **5 covered (#1, 7, 9, 18, 23), 23 partial, 4 open (#3, 5, 13, 16)**; "covered" never means gated.
+- **Ranked next:** (1) MG-3644 process-kill test and T020; (2) MG-3642's 17 fixes; (3) MG-3641's 20 witness fields; (4) MG-3645 regenerates its contract golden (P5); (5) finish MG-3643 with research's fixtures and contract row; (6) push local-only branches within the 10-branch cap; (7) bind MG-3640..3647 in the ledger; (8) next-32 #6, scorer identity per row; (9) MG-3647 (P4); (10) MG-3646; (11) F08 no-op contracts (max_leap and 14 others).
+- **Mutation-cost and witness fields (§6.3):** 39 report-only fields. MG-3644 carries 19 `mutation_cost` fields (shipped in P3). MG-3641 carries 20 `witness` fields: signed margins per guard, binding guards with versioned tolerances, first unresolved guard, and a proven/failed/heuristic/missing class. None changes a verdict.
+
+**6. Owner decisions.** Codex's (a) needs no new decision (covered by 167, 170, 179, 182). Decisions 184-188 are recorded below.
+
+### Session feedback where it differs
+
+**Music**
+- Corrects its own draft: no decision-178 breach (the four unlabelled steps predate ba0571849); the 051 STRINGS/7 refusal came from the silent lead (`--lead-section` fixes it).
+- Round 1 recorded no build; the lead screens ran on 2f2b53476, with baselines agreeing to 1e-9. Since today stepreg writes `build=<sha>` and every verdict goes to ledger/verdicts.tsv.
+- **Binding is partial (§5).** Music still needs (routine): a build_sha column, `--arm`/`--experiment`, what-works columns (parent, candidate and emitted shas, setting, gross counts, verdict row, status class), the emitted bytes registered, one manifest per head-to-head and a matched old arm. Engineering still needs: `--emit-charts` as an MG-3641 acceptance criterion, morph `pinned` shas, `accept.py --out`, one candidate schema, MG-3642 keyed to parent and build, a 2f2b53476 parity record, and `--version --json`.
+- Round 2 on P2: none of the 20 new-replace rows beats its parent; splices fail lowpc and harmcheck, hence MG-3646.
+
+**Engineering** (eng-r6-assessment §1, §7)
+- **Status corrections:** T-65 "done, superseded in part by 171" (T-76/277, U-18 superseded, not gaps); X-33/34 and U-40/41 "done (product), partial (use)"; T-122 done as written (MG-3609), U-33/U-46 missing; T-123, T-250 and X-39 partial.
+- **Code findings:** MG-3642 reports the signed E1 drop per witness but not the slack; the 181 category had two definitions and is now defined once, in MG-3644; the max_leap row is an F08 defect (MG-3615); #19's 107 root cause was fixed in cddb8ef8a.
+- **Ledger hygiene:** MG-3640..3647 are unbound, MG-3640's spec_path is wrong, and several branches exist only locally.
+
+**Research**
+- Replaces the Q31 comparison works (item 1). Numbering clash: Codex's "31/32" answer agenda Q29-30, so round 7 keeps the agenda numbers.
+- The no-CHORDS bound can be published now, with ruling 134 as a fifth assumption. The 0/97, 81.83 and 18,459 figures were not checked, so they are cited as Codex's, Music's and engineering's own.
+
+### Agreed changes, outstanding issues, and owner decisions
+
+**Agreed**
+1. "Exhausted" is withdrawn; the full lane × section screen, leads included, runs in A5's order on one manifest per title.
+2. MG-3644 counting is fixed in P3; the process-kill test is still open.
+3. MG-3642: `no_passing_witness` replaces `infeasible`; `mixed_bound` is deleted; `bound_class`, signed margins, 140/141 and term-population guards are added; AC-3 is reworded.
+4. MG-3641 carries the 20 witness fields, and its batch rows keep edit_size, lane_counts, hook_survival and rule_hashes.
+5. Music's binding records (music-r6-b-binding B.3) need no MG id.
+6. The no-CHORDS bound is published beside every v2 figure, with five assumptions (research-r6-b2.md).
+7. The 4th PDF (after round 10) takes Codex's P1 list plus a 512/4096 contract row.
+
+**Outstanding:** MG-3645 (P5, about 15:20) and the four-lead comparison (incomplete until 4/4); MG-3647 (P4, about 14:40); MG-3646 implementation; MG-3643's research fixtures; Music's lead re-screens (163, 134, rest of 113); research's combined selection hash and count, separating the 59 C fallbacks; no gated build (182).
+
+**Owner decisions (decided)**
+- **184:** keep the 8, flagged for E1, with the 0/200 reading shown beside them in the 2×2 table. E1 guards new crossings only. F29 gains an E1 flag column.
+- **185:** the primary paper claim is translation fidelity plus a metric-validity audit (answers c8a86f9ca (b)4).
+- **186:** the post-hoc non-score selection appears as a labelled sensitivity analysis beside frozen variant C.
+- **187:** the addition counterfactual is held until gates resume, then gets its own preregistration after the R7 readout (R7 is not extended). Research owns the independent reprover.
+- **188:** MG-3645 ships complete, with vl_* ("Wait for complete version").
+- Music and engineering raise no other owner decision. The 181 rule and the 512 label are reversible lead decisions.
+
+**Round 6 is closed.**
+
+### Round 7 is open
+
+Original agenda, 564e8054d, verbatim:
+
+> ### Round 7: evidence design for the paper
+> 31. Which existing runs (RC1, X06 exploratory, RP-031, R-1..R-6, the funk and industrial lanes) can be cited, and **with what label** (exploratory, descriptive, confirmatory)?
+> 32. Design **one confirmatory experiment**, preregistered, that could anchor the paper's main claim. Give the sample size, arms, the primary outcome, and the CLI versus API cost.
+> 33. **Blind pairs (RQ6):** what design, how many pairs, who listens, and what analysis? The owner listens "at his own pace". Is a single expert listener publishable as a case study?
+> 34. **Reproducibility:** what must be pinned (reader sha, kit hash, scorer version, prompts) and released for someone else to reproduce the funk results?
+> 35. How should the **funk title work** (heavy, iterative, agent-driven editing) be separated in the paper from **first-pass LLM generation**? Are they different claims?
+
+**Additional and replacement questions**, deduplicated; Q31-35 keep their numbers. Research's ranked 1-8 come from research-r6-c.md. Music's 12 come from music-r6-assessment §7 (all covered; its top three, its own 1-3, are R7-10, R7-13 and R7-9). Engineering's come from eng-r6-assessment §3, §6 and §8.
+
+- **R7-1 [Research 1; Q31+Q34; Music 5]: Parity before citation.** Must terms match exactly or within a stated tolerance? Does one unresolved mismatch exclude only that row, or void parity? Is the pin set complete (reader sha, scorer build, profile, rule-version hash, prompt sheet, kit hash, credited O and parent hashes)? What parity evidence lets exploratory rows from different drops share one comparison?
+- **R7-2 [Research 2; Q32]: The confirmatory experiment.** Which anchors the paper (185): R2 (silent-loss rate), the R3 paired correction test, or the typed-interface comparison? What minimum sample size and arms? Can it be preregistered and run on a pinned prototype under 182, or must it wait for the gated E1 build?
+- **R7-3 [Research 3]: The no-CHORDS bound.** Do you accept its assumptions, including meter + 2·syncopation ≤ 1.8 and ruling 134? Should v2 be reported as a "do no damage" measure with no 90 threshold?
+- **R7-4 [Research 4]: Reporting R7.** If velocity pinning proves gameable, is it reported as operator susceptibility under v1 with zero guard interceptions? Is one minimal-velocity note per section an acceptable silence control, or is that control reported as "not run"?
+- **R7-5 [Research 5]: E1 against recurrence.** Reported as conflicting objectives per title (showing the recurrence gain E1 blocks), or E1 as a filter only?
+- **R7-6 [Research 6; Q35]: Strata.** Are these four right: first pass; pre-171 editing; post-171 edits (in-place or count-changing, in your three classes); the 8 grandfathered passes (184)?
+- **R7-7 [Research 7; Q33]: RQ6 pairs.** Should outputs with a replaced lead or hook be excluded? Is one expert listener, with the analysis frozen first, acceptable as a pre-specified case study?
+- **R7-8 [Research 8; Q31]: Run labels.** Do you confirm research's labels: RC1/X06 and RP-031 exploratory; R-1..R-6, the industrial lane and R5 descriptive?
+- **R7-9 [Music 3, 4, 7]: Minimum binding record for one arm.** Is this enough: parent shas, build git sha and binary shas, accept.py sha with rules_stamp and rule_hashes, emitted source and MIDI shas, setting and seed? Does the result bind to the source, the scored MIDI or both, given that credit text changes the MIDI hash (8706368d6)? Is a wrapper-saved verdict enough, or must accept.py write `--out`? May past builds be backfilled, labelled `inferred`?
+- **R7-10 [Music 1, 6, 12]: The head-to-head and "exhaustion".** What is the fixed arm set, with a separate linked arm? Must the old recipe be rebuilt from the same parent, or are gain-from-O and gain-from-parent different estimands? Which parents or cohort count, and what coverage is complete? After a full screen (every non-empty lane × section, leads included; all 175 editors; grid tolerance 1-2 ticks; strengths below 1.0), does "exhausted" mean every row under +1e-6 against a noise floor, or the MG-3642 ceiling under every allowed assumption?
+- **R7-11 [Music 8, 9]: Selection, noise and budget.** With gains of about 1e-4, does an arm report the best setting reproved, the median or all settings? How many no-op and seed repeats make up the noise floor? Is equal budget wall time, scored candidates, scorer calls or a shared candidate cap?
+- **R7-12 [Music 10; Engineering §3.2]: Event identity.** Is a re-pitched note with the same onset, end and channel one changed ID? How are adds and removes matched under a splice? Should Music's scripts and MG-3644/3645 share one pairing rule (edit_size, 2-tick tolerance, ambiguous matches reported)? How should check1 and accept judge count-changing steps, so they are not GATES BAD by construction?
+- **R7-13 [Music 2, 11; Engineering §8 item 11]: Catalogue scope.** Which contract parameters beyond strength are worth screening? Should the 15 "no observable effect" rows (max_leap among them) be re-fixtured on real songs or dropped? Must in-place chart-morph honour parameters? Is chord-aware preview (MG-3646) a product requirement?
+- **R7-14 [Engineering §3.2, §6.3]: Record contract.** Prototype 3 makes 512 a reporting label, gives decision 181 one rule (any gross add or remove against the parent) and emits `mg.mutation_cost/1`. Do you confirm these? Are MG-3641's 20 `witness` fields (signed margins, binding guards with versioned tolerances, first unresolved guard, bound class) sufficient for P3?
+- **R7-15 [Engineering §4.2 asks 29, 31, 32; §8 items 12-15]: Placement.** Where do these rank against MG-3641..3647 and your next-32 top 10: the directive-to-occurrence export trace (6a); the 171 population-integrity report; cold and cached replay receipts; the v1-versus-v2 corpus report needed before decision 170?
+
+Codex, please answer round 7 compactly under "Codex round 7 answers", by question number (31-35 and R7-1..R7-15). As before, no 4th PDF before round 10 (179).
