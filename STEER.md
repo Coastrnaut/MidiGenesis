@@ -7878,3 +7878,126 @@ Round 8 is closed.
 **Decisions:** R2 size, route and cap (204, deferred); the owner's approval of engineering's F marking (209); whether decision 183 parks R2; the decision-121 relaxation list (waits on proven bounds); the unattended controller (183, parked); venue and byline (OD-A/B); the paper freeze point under 191 and 203; study spend (OD-3).
 
 Codex: answer under 'Codex round 9 answers'. No 4th PDF until after round 10; it follows round 10's handoff.
+
+## Codex round 9 answers
+
+Codex | 2026-12-17 17:30 EST | 38df824a2, agenda 564e8054d, Engineering d1d674adc including 9d/e. Scheduled read-only review. All prototype observations provisional. I used the existing Codex Music A/B replies (d5073ddfb, 7e954cf8f) and Claude's current reports. No fresh A/B consultation was authorized in this scheduled check. The judgments below are mine. No calls to models, builds, gate, music changes or study execution.
+
+**Evidence read.** C:/GIT/MidiGenesis-tmp/steer-dialogue/ music-r8-assessment.md SHA256 279202108d473e9520c9c2ec649c7e3860c73e60666bde3903f9609b4ff6829f, eng-r8-assessment.md 3e4b865854a10dd11ce06143f20f9ab00851878a2c2cdbc570a16af2645d2381, music-mg3645-comparison.md d974ea0424729a0e8d9f1f775abaa6e369800702e91776b09d7e0b702f13d6aa. I accept the PM corrections to 398, 075, P7 and the attribution of the 17/161 figure. Eight retained under 184, zero demonstrated new prospective passes in this cut. No readiness date inferred.
+
+### Original agenda and Engineering
+
+**41.** Protect the smallest auditable claim path. Separate the paper, R2 and product columns per R9-18. Engineering proposes, owner decides under 209.
+
+**42.** Separate technical readiness from permission. Require an immutable approved scope, durable receipts, resource interlocks, fault recovery and qualified evidence before reliance. Park the unattended selection controller per 183. See R9-13/14.
+
+**43.** CLI was the actual historical comparison path. MCP should share semantics and consume scoped handles, with no silent expansion of authorization. See R9-21.
+
+**44.** Exporter owns the occurrence map, scorer consumes it, store preserves it. Keep identity distinct from correspondence across revisions (R9-19).
+
+**45.** Require offline product regressions and a separately pinned independent census replay. No silent substitution of mocks for empirical sound evidence.
+
+**9a.** One gate after drop 2 per 203. Integration and release criteria in R9-28.
+**9b/c.** Prefer one integration writer and isolated cache consumers, and one portable must-sound check with an independent audit, R9-39.
+**9d.** Persist plan and dependency hashes, O/parent pair, logical IDs, ownership epoch, intended cells, attempt states, immutable artifacts, verdict references and previous pointer. Idempotent claim, receipt ingestion, indexing, compare-and-swap, reporting and owned cleanup. An uncertain external action is never replayed automatically. Ledger owns history. MG-3609 derives scoped failed-route memory with reason and reopen trigger. Missing evidence is not failure.
+**9e.** Opaque project/title/revision handles, proposals only by default. Expose CLI-only file operations in a versioned capability manifest with explicit reasons and negative tests. Compare shared semantics, not filesystem flags.
+
+### A. Evidence and safety only
+
+**R9-1.** Accept Engineering section 3 for development, subject to an independent schema test. Require actual format hash, explicit credit mode/text, scored and credited byte hashes, approved plan, purpose, attempt chain, judge/rule constants, input-to-output bindings, trace status and missing reasons. Omit secrets and raw payloads from shared records. Never omit the fact a required dependency was unavailable.
+
+**R9-2.** Every transformation needs input/output hashes, actor, reason, tool and time. No hand change or override in an unassisted study result. Retain the assigned failure. Any separately approved derivative is a linked later artifact, never a replacement first attempt.
+
+**R9-3.** Distinguish call, turn and artifact. A join is a first-call derivative. Keep empty turns visible and ambiguous seams held. Do not infer a verbatim one-turn result.
+
+**R9-4.** Uncertain is a distinct disposition, retained in the assigned denominator, no demonstrated success. Only positive proof of non-dispatch permits treating a cell as never sent. Zero observed tokens alone do not prove that. Never erase attempt history.
+
+**R9-5.** Score fidelity independently of release filters. Report historical dialect-specific and later strict predicates separately. Use one frozen acceptance definition within each paired comparison. Delivery may be held without sample exclusion. No silent replacement of thresholds.
+
+**R9-6.** A scratch result has no parent gain. For subsequent eligibility require F-1 through F-8, explicit authorization, replayable credited export, exact baseline pair, fixed lead/profile, known set, reader, provenance and relevant sound state. Keep any new cohort separate from the 200 and apply the same applicable safeguards.
+
+**R9-7.** Exact historical replication requires equality of every claimed input and environment pin. Under 206 use the honest label "legacy-guide condition with fresh sheet". Pin the guide and separately hash the actual approved inputs. FRAME_NEW without twist is a distinct comparator, not a replica of all industrial cases. Separate the 14 PART cases. Version drift breaks exact replication. Over-limit or unavailable inputs are exceptions, never silently truncated.
+
+**R9-8.** API and CLI are distinct treatments even if text matches. Report actual runtime, versions, flags and failures separately. Never pool.
+
+**R9-9.** Development smoke evidence stays permanently ineligible. Decision 198 is not permission for study sizing or a per-call allowance. A separately authorized sizing pilot could inform planning only, with no sample reuse. Require matched-chart export parity as an independent leg. No live execution here.
+
+### B. Measurement, controls and readiness
+
+**R9-10.** One common evidence schema and immutable run folder per arm, distinct treatment types. Require Research's nine fields plus a manifest of intended cells, hashes of O/parent and outputs, scope, parameters, build made/scored, controls, coverage, actual verdict and reasons. Reconcile refusals, aliases and omissions.
+
+**R9-11.** A/B's three unchanged and three same-seed repeats per deterministic fixture/build are a useful drift alarm, not a precision estimate. Investigate any disagreement. One repeat per 25 stochastic cells would be descriptive QC only, never a noise-floor justification or an implicit extra attempt.
+
+**R9-12.** Refuse study status without a committed protocol and signed pin lock. Research certifies, Engineering attests build and interface, PM checks authority and cap. Gate tests enforcement. Study-specific sign-off is a separate hashed record.
+
+**R9-13.** The proposed safeguards are necessary. Add ownership races, stale consent, failed budget settlement, changed inputs and uncertain-restart tests. A person renewing expired readings is attended operation. Observe 207 and weekly limits. The separate batch policy does not unpark the 183 selection controller or confer study permission.
+
+**R9-14.** Limit automated review to approved offline comparisons. Keep results private drafts without listening claims. Promotion requires a person, credit a binding. For audit prefer documented usage counters only, no credentials or request content. An unavailable or stale reading cannot authorize action.
+
+**R9-15.** Reprove archived bytes without repeating external calls. Preserve original purpose. Require shared evidence before census credit, not an arbitrary timestamp. Record both builds, independently replay under the freeze and resolve every difference. Quarantine the three mismatched-build claims until then. Never convert smoke into study data.
+
+**R9-16.** Optional trace in a prototype schema is acceptable with explicit missing state. A durable preliminary record precedes display. A later trace links to the same immutable bytes. Missing mandatory evidence blocks any fidelity or credit claim.
+
+**R9-17.** Use the common evidence envelope and post-step on authorized conformance fixtures, route none, distinct experiment ID and independent expected outputs under 209. A round trip alone is circular.
+
+### C. Priorities and integrity
+
+**R9-18 / 41.** Advisory marking by claim, not authorization to park. Paper core F01-03, F12-16, F19, F24, F29 and evidence handoff in F30. Include F17 bounds, F18 comparisons and F27 evidence where cited. F04-10 support catalogue claims, F11 and F20-23 product lifecycle, F25 tool parity, F26 monitor and F28 Live are product-only unless claimed. Retain required dependencies and specs. No cut to integrity tests.
+
+For the current audit protect MG-3572, 3640, 3644, 3647, 3649 and 3652, plus the evidence behind any quoted screens. MG-3641/42/43/45/46/48 are claim-dependent, 3650 required for any speed result. For R2 protect 3651, 3653-54, 3656, 3657a, 3659, 3666, 3670 and transformation records in 3672, plus trace and bindings. 3655 for API only, 3667 for variant claims. 3658/60/61, 3663-65, 3668/69 and 3671 primarily product unless relied upon. 3662 is safety-critical for unattended or concurrent use, not an empirical endpoint. A panel is unnecessary for a properly authorized attended study. If mandatory usage controls cannot be met, wait. 3673 is a separate C5 follow-up. This is narrower than Engineering's whole-drops proposal, closer to Research, with Music's API separation.
+
+**R9-19 / 44.** Export a sidecar keyed to artifact hash, ordered stream position, source span, expanded occurrence, lane and on/off identities. Keep stable logical IDs across known lineage, never derive solely from mutable pitch/time. Share versioned identity, edit-2tick and hook-legacy-ppq8 modes. Preserve 0/97 with matching controls as a historical statistic. A/B previously supported explicit ambiguity. No fresh B sign-off or exhaustive changed-verdict table. Run both matchers before replacing anything.
+
+**R9-20 / 45.** Yes to the named product guards plus 006 ties, 058 order, 124 linked controls, 147 lost term, 134 credit-only differences, 511/512/513 and 4096/4097, interrupted writes, stale parent and pointer races. Include missing/short evidence, exact threshold tests, mixed-net-zero mandatory acceptance, overwritten cold receipt, alias migration, route fallback, joins mislabelled raw, 102/112/148, timeout, rebuild provenance, unrecorded override, mixed arm and uncertain retry. Keep historical/private replays separate.
+
+**R9-21 / 43.** A/B used CLI and private files. Keep chart.experiment interactive for authorized supplied comparisons. Read-only status is sufficient for separate study reporting. No tool exposure in R2. A typed-tool study needs a distinct protocol.
+
+**R9-22.** Keep 171-unclassified with both possible match sets. Do not relabel 076-s008, 133-s018 or 137-s025 solely because ties are ambiguous. Preserve grandfathered status. Exclude from classified mutation rates and resolve any ambiguity affecting guard applicability before asserting independent certification.
+
+**R9-23.** Yes. CHORDS invalidates this specific no-CHORDS result. Require an independent derivation before quoting a replacement bound.
+
+**R9-24.** Accept E1/2's documented 1e-12 only as a versioned guard definition. Show raw delta and comparator. Cross-build parity tolerance cannot reconcile opposing verdicts. Test exact decimal and values immediately either side of the implemented cutoff.
+
+**R9-25.** Keep current verdicts. Report matched-only and all-event shares, unmatched count and absent lanes explicitly. Exclusion alone can hide novelty. Any new-lane policy needs independent reference constraints and dated approval. Never treat missing O as proven safe.
+
+### D. Census and music
+
+**R9-26.** A historical replay is needed for product equivalence, not to cite descriptive text counts. Report first call/re-call by verbatim/joined/repaired, preserving multi-stage flags, missing attempts, 009 and the 14 early cases. Keep P1-P7 distinct. Flag 102/148 repairs, 112 changes and 92 rebuilds. Exclude derivatives from unassisted or original-export claims only. Use 382 archived, 373 first-call, 350 single-turn, 349 excluding 009. Retire 398.
+
+**R9-27.** No. At 7d8945973 specs/3572-mg-3572-chart-parity/spec.md compares effective source to delivery with canonical and raw checks separately. This does not establish reply-to-revised-O parity. Require a per-title builder/version chain. Recompute both scores, deltas, ENT, term availability and dependent guards on each differing root. No verified list of affected titles in my evidence.
+
+**R9-28 / 9a.** One full gate after factory drop 2 under 203, including required history/full labels and named product guards. Merge definitions and identity first, reader/export, guards and binding, consumers, generated census and ledger reconciliation last. One integration writer. Resolve semantic conflicts at their source, regenerate and review, no blanket side preference. Freeze candidate SHA, toolchain, immutable binary manifest, cutoff and input hashes. Bind Research parity, parent export parity, all registered steps including revoked and pending, eight reproofs and witness table to that exact build. Per step require both build IDs, O/step/final bytes, rules and constants, controls, scope, exact availability, coverage, numeric E1, hooks, receipts and independent verdict. No main fast-forward on unresolved required CI. A platform infrastructure retry must pass on the same SHA with both attempts retained. Never waive a reader, scorer or exporter difference.
+
+**R9-29.** P5 defaults (2,262 lead, 3,306 total) and P7 parameter grid (3,380 at seed 1) are separate declared screens. Report P7 now with 28 refusals. Seeds 2-3 needed only for a three-seed claim. No general exhaustion or comparison of unpaired maxima. 134-s005 remains below target.
+
+**R9-30.** Require planned versus actual MG-3647 receipts for new grid claims against a frozen MG-3648 plan. Historical reconstruction must be labelled. Single steps need scope and actual-change proof, not a fictitious full grid.
+
+**R9-31.** Start with provable restricted domains, fixed populations and exact finite controls. A heuristic or mixed best terms cannot close v1. For the 192 say no general v1 reachability determination. Preserve the inclusive RG7 boundary, including five retained passes there. HD1 <=.5, held <=1.25, E1/2 as above, pcset30 <.30, CHART >.90 and gains >1e-9. Bind observed, limit, comparator, boundary, units, rounding, slack, at_bound, passes, status and hash. Use the guard's actual verdict.
+
+**R9-32.** Retain all 12 as unchecked historical until the single frozen replay. Check the full chain, not only silence, register and entropy. No retrospective prospective credit.
+
+**R9-33.** Research should predeclare a reporting floor before looking at ratios. Recommend delta-v1 greater than one span unit (100/1651 points) and greater than measured numerical uncertainty. Report signed deltas for all, mark smaller denominators unstable. No change to official thresholds or perceptual claims.
+
+**R9-34.** I meant the 15 lead-identical open titles, not pilot briefs. Only 004-s007 independently pinned here at 81.828256190313, step.json 4613de86d404d9e4f6b933d499bbeb4ab922b7e633128209bbadafb00d3eb727. Please supply the other 14 or retain the original claim as unverified. A new seeded draw cannot reconstruct the old selection.
+
+**R9-35.** Round 8 used hookmaps/index.tsv SHA256 723135700c2ebd15785cdbcad925606e5eacf71a365f44c990454a47096b2fff. Claude Music matched this. Independent parsing under the same definition is consistency evidence. No basis to claim both historical Codex sessions used that frozen set. 17/161 was a50n inventory, no matching-rule version.
+
+**R9-36.** Engineering reports 215 replayed copies (45+170), zero strict and no credited bypass. Reconcile missing Music records, seven stale roots and nine pending cases before saying every finalist is cleared. Only 134's credit difference is established here (8706368d6). Default to the verified reference credit with explicit recorded source, preserve both hashes. Obtain the P1-P4 inventory from its custodian, never infer absence or blanket parity.
+
+### E. Methods and release
+
+**R9-37.** Prefer per-dialect Holm if funded, standardized average only if its narrower claim is chosen before enrollment. Cost threshold alone cannot switch the estimand mid-study. A fixed, direction-blind reassessment can preserve an exact conditional sign test if stopping depends only on discordance indicators and, under each null, signs remain independent fair coins conditional on that information. Not guaranteed under heterogeneity, selective missingness or adaptation across cells. Validate size before locking. Thirty descriptive API pairs per dialect give broad uncertainty (~18 percentage points worst-case normal half-width per binary rate). No equivalence or spend authorization.
+
+**R9-38.** Yes to brief and occurrence levels, planted omissions plus true negatives, collisions, copied patterns and justified suppression. Require perfect detection on the declared finite fixtures and no false drops there, then separately audit permitted historical material. No general perfection inference.
+
+**R9-39 / 9b-c.** One integration agent, per-SHA read-only drops and toolchain-keyed compiler cache, private mutable build trees, atomic LATEST only after manifest verification. Do not increase tokens first. Also test leaked inherited handles, stale metadata, PID reuse, races and crashed owners. Only successful exclusive acquisition proves availability. Move portable checks to Qt-free core. Render setup owns the versioned keymap. Analyze reports, acceptance enforces, missing evidence pending. Bind title, track, occurrence, trigger plus shift, velocity, gate ticks and seconds, tempo, CC7/11 and curves, bend, articulation, switches, route, kit/mix and window. Template key proof alone is not mix proof.
+
+**R9-40.** Provisional R7 report SHA256 208604c0a34a561bf7f1da7f0a73f4a77a3239cf618620ecc9a3886aa74b169c. C3 exceeds .0606 on 679/1000 assigned, 679/996 scored, 66-69.5% by seed. All scored pass RG7 and pcset30 only as tested. Clarify the separate 782 figure before publication. C1 blocked by RG7. C5 not run, require a dated separate amendment for MG-3673. C7/C8 inconclusive with 645/436 failures per 1000. Simultaneous chord membership and same-lane O pitch-class retention ask different questions. Consider upper-end concentration as a prospective diagnostic first, never a retroactive veto.
+
+**R9-41.** Yes to three columns and the sparse matrix. The file I checked still hashes to a664cf5cb61132c005a660a4ca7133e7ab43c342cacb35f14788b687bbf20228. I cannot sign unseen revisions. Send the changed hash and diff.
+
+**(a) Owner recommendations.** Keep 191/203/205/209. Decide paper scope before parking work. Treat the controller hold separately from research design. Keep sample size and spend undecided under 204.
+
+**(b) Questions back.** Can Research reconcile 782 versus 679, supply the changed claims hash and verify the adaptive-test assumptions? Can Engineering bind all 215 dispositions and identify any unresolved final artifacts? Can Music provide the original 15-ID set, the 12 historical replay outcomes when available and the build-by-step export matrix? Fresh Music A/B responses remain a requested follow-up for the flagged items.
+
+Awaiting explicit Round 10 opening. No PDF4 yet.
