@@ -10091,3 +10091,43 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3662 — Automatic usage reader for the Claude Code usage guard
 
 **Dependency:** MG-3588, MG-3656. **Spec slug:** mg-3662-factory-usage. **Scope:** src/ai CLI backend. **Acceptance:** AC-1: the 5-hour and weekly usage figures the guard needs are read automatically from Claude Code's own usage report command, never from stored credentials or private files; a reading failure pauses sends with a named reason. AC-2: each reading is recorded with time and source. AC-3: tests with a fake claude that prints planted usage, including the 79% weekly stop and a malformed reply.
+
+#### MG-3663 — Song factory: per-song listening notes (notes.txt parity)
+
+**Dependency:** MG-3657, MG-3658. **Spec slug:** mg-3663-factory-notes. **Scope:** CLI, delivery. **Acceptance:** AC-1: each delivered song gets notes.txt as the harness wrote it: "not listened to" until a person records listening, where to listen, the read-back of the brief, and likeness remarks. AC-2: notes are generated from the record, never hand-edited; a person's listening note is a recorded event. AC-3: tests on dev fixtures.
+
+#### MG-3664 — Song factory: listen-first picks (play-first folder and playlist)
+
+**Dependency:** MG-3657, MG-3658. **Spec slug:** mg-3664-factory-play-first. **Scope:** CLI, delivery. **Acceptance:** AC-1: after a batch, the top songs by the recorded judge numbers go to a "0 Play first" folder and playlist as the harness did (play_first.py), with the rule and its inputs recorded. AC-2: metrics are labelled as guards, never as quality claims. AC-3: tests on dev fixtures.
+
+#### MG-3665 — Song factory: "ask for N songs" from the main text box and the panel, pilot then release
+
+**Dependency:** MG-3660, MG-3661, MG-3656. **Spec slug:** mg-3665-factory-ask-n. **Scope:** src/gui. **Acceptance:** AC-1: the person types the kind of song and N in the main text box or the factory panel; the app builds the brief pool and plan, shows it for one approval (decision 201), runs a small pilot first, and releases the rest on an explicit Release click. AC-2: consent, usage guard and no silent fallback hold; offscreen tests with a fake claude.
+
+#### MG-3666 — Song factory: parity proof against the 400
+
+**Dependency:** MG-3657, MG-3656. **Spec slug:** mg-3666-factory-parity-proof. **Scope:** tests, CLI. **Acceptance:** AC-1: the in-app post-step re-judges the delivered 400 under the judge-400 rule set and reproduces their recorded hold/deliver outcomes (differences listed with reasons). AC-2: 200 cells run end to end against the fake claude with the same counts, joins and refusals as the harness records. AC-3: no real calls.
+
+#### MG-3667 — Song factory: twists as recorded prompt variants
+
+**Dependency:** MG-3654. **Spec slug:** mg-3667-factory-twists. **Scope:** src/orchestration. **Acceptance:** AC-1: the harness twists become named, hashed prompt variants recorded per cell; a twist is never applied by hand. AC-2: golden tests.
+
+#### MG-3668 — Song factory: concurrency 8-16, per-call timeout and refusal classes
+
+**Dependency:** MG-3656. **Spec slug:** mg-3668-factory-concurrency. **Scope:** CLI batch runner. **Acceptance:** AC-1: concurrency up to 16 (default 8) within the usage guard; AC-2: a per-call timeout ends the whole process tree and records the cell as uncertain, never resent automatically; AC-3: refusals are classed (model refusal, spend, rate limit, malformed, timeout) with the next action per class. AC-4: tests with a fake claude.
+
+#### MG-3669 — Song factory: detach, restart, watch, stall alarm and the needs-a-person list
+
+**Dependency:** MG-3656. **Spec slug:** mg-3669-factory-watch. **Scope:** CLI batch runner. **Acceptance:** AC-1: a batch runs detached and resumes after restart; `midigenesis factory watch` shows status.tsv; no progress for the stall limit raises an alarm; items needing a person are listed, never decided silently. AC-2: tests with a fake claude.
+
+#### MG-3670 — Song factory: judge hold rules, judge-400 and strict rule sets
+
+**Dependency:** MG-3657. **Spec slug:** mg-3670-factory-judge-rules. **Scope:** C++ metrics/guards. **Acceptance:** AC-1: every judge.py hold rule is a product guard with a named code; two rule sets: judge-400 (as the 400 were delivered) and the 12-16 strict set; the set is recorded per song. AC-2: planted fixtures per rule.
+
+#### MG-3671 — Song factory: unisons, answers and pitch-bend reset checks
+
+**Dependency:** MG-3657. **Spec slug:** mg-3671-factory-extra-checks. **Scope:** C++ metrics/guards. **Acceptance:** AC-1: unisons.py, answers.py and the pitch-bend reset check (fix_bends) become product checks with named codes and recorded results. AC-2: planted fixtures.
+
+#### MG-3672 — Song factory: recorded rebuild and run decisions
+
+**Dependency:** MG-3659. **Spec slug:** mg-3672-factory-rebuild. **Scope:** CLI. **Acceptance:** AC-1: `midigenesis factory rebuild` regenerates MIDI from the recorded chart under a named builder version (the fix_bends case), writing a rebuild event with author, reason and before/after hashes; AC-2: run decisions (guard thresholds, exemptions) are recorded events. AC-3: tests.
