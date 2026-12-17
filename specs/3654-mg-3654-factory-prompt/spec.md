@@ -26,6 +26,18 @@ A template change meant a new set of files on disk, not a run-time text replace.
 
 Qt-free code then assembles the request for one brief, and hashes every part and the whole, so a run can state exactly what each song was asked. MG-3589 Create stays unchanged for people who do not use the factory.
 
+## Clarifications
+
+### Session 2026-12-17
+
+These are reversible lead decisions, taken during an autonomous run.
+
+- Q: Which bytes are hashed, and what line endings do they use? → A: UTF-8 text with no byte-order mark and LF line endings. A sheet file's CR LF pairs are refused with `factory.sheet_schema`, never rewritten. Each generated part ends with one LF.
+- Q: Does `--brief` take only a single brief? → A: `--brief` takes either a brief file (`mg.factory.brief/1`) or a pool file (`mg.factory.pool/1`) with `--number N`. A pool without `--number` is a usage error (exit 2). A brief read from a file is checked with the MG-3653 rules first; a failing brief is refused with `factory.brief_range`.
+- Q: How is a slot filled? → A: The slot token is replaced by the part's text exactly, and the template's own text around it is never changed.
+- Q: How is the sheet's own hash computed? → A: It is the sha256 of the sheet's canonical JSON, with sorted keys and no `sha256` field. A sheet file may carry `sha256`; when it does not match, the sheet is refused with `factory.sheet_schema`.
+- Q: What does the metre rule use for the bar length of a compound metre? → A: Steps per bar = numerator × 16 / denominator, the same rule as the MG-3653 riff grid. Compound metres (6/8, 9/8, 12/8) count dotted-quarter beats of 6 steps. The rule states the written chart tempo as the felt bpm × 1.5, rounded to the nearest whole number.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Assemble one song's request from a brief and a pinned sheet (Priority: P1)
@@ -140,7 +152,7 @@ A person lists the built-in sheets with their part hashes. They then write one s
   - a system text over 24,000 bytes, or an assembled user text that is empty or over 400,000 bytes: `factory.sheet_too_long`;
   - a sheet file missing a field, or with a wrong field type or schema: `factory.sheet_schema`.
 - **FR-008**: `midigenesis factory sheets` lists the built-in sheets: id@version, dialect, chart version, placement and the sheet sha256, one per line.
-- **FR-009**: `midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json [--out-dir DIR]` assembles the request and prints the manifest JSON.
+- **FR-009**: `midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]` assembles the request and prints the manifest JSON.
   - With `--out-dir`, it writes system.txt, user.txt and prompt.json into a new or empty folder.
   - A non-empty folder is refused with `factory.exists`, exit 5.
   - Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. Input files are at most 16 MiB and are read only.
