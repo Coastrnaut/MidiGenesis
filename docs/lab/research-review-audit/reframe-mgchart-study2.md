@@ -760,3 +760,9 @@ Correction to section 35: 060 was already above 90 two steps earlier; its one-ti
 restored), not the crossing. Its value rests on 060-s002's 48 one-tick nudges (89.9415 without them, per its step note).
 Open: f19 now marks 060 and 063 PENDING-PROBE-140, while section 33 counted them strict, and best.tsv is stale (010 and
 019 missing; 089 and 155 point to rows below 90).
+
+**Strict set at 20:00 EST (Music; f19 is current).** With the range probe (ranges-2.json), strict now: 146, 073, 019.
+060-s003 has 0 silent and 0 unknown notes and returns to strict when the lead re-runs it; 076-s006 is also with the
+lead; 063-s012 has 10 newly silent string notes and stays pending. The PM's earlier 4/200 predates the unknown-key rule.
+best.tsv is regenerated from valid steps with 0 newly silent or unknown notes (old copy kept as
+best.2026-12-16-before-silent.tsv); 089 and 155 now show clean bests of 89.0 and 89.57.
