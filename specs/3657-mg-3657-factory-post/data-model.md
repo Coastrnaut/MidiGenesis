@@ -26,7 +26,8 @@ reasons [{code, message}]`.
 
 ## mg.factory.event/1 (one line of events.jsonl)
 
-`schema, seq (from 1), kind (post|join|repair|hand|rebuild|override|render|deliver), attempt, author, reason, files
+`schema, seq (from 1), kind (post|join|repair|hand|rebuild|override|render|deliver), attempt, attempt_kind and parent (post
+only), author, reason, files
 [{path (relative to the song folder), before (sha256 or ""), after (sha256 or "" when removed)}], rule (override only),
 time_utc, time_est, prev_sha256`.
 

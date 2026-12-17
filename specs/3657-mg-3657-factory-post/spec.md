@@ -188,7 +188,10 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
   kind (`post`, `join`, `repair`, `hand`, `rebuild`, `override`, `render`, `deliver`), attempt, author (`person:NAME`,
   `tool:NAME@VERSION` or `agent:SESSION`), reason, the files touched with before and after sha256 (before empty for a new
   file), the time in UTC and EST, the previous line's sha256, and for an override the rule code it waives. The post-step
-  writes its own `post` event (author `tool:midigenesis@VERSION`). `factory event` records the other kinds; an override
+  writes one `post` event per attempt carrying the attempt kind (`first`, `join`, `repair`, `hand`, `rebuild`) and its
+  parent (author `tool:midigenesis@VERSION` unless `--author` names the person or agent who made the new reply).
+  `factory event` records changes made outside the post-step (a tool rebuild, an override, a render, a delivery); each
+  named file's before hash is its last recorded hash (empty when new) and its after hash is read from disk. An override
   needs a rule, an author and a reason.
 - **FR-006** The judge MUST run these guards with named codes and per-profile thresholds (funk; industrial), each also
   reported as a metric with its value: `factory.judge.no_end` (no END OF SONG, hold), `factory.judge.track_layout`
@@ -203,7 +206,8 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
   only: fewer than 12 own parts besides the drum kit, or 18 lanes reached mainly by more than 4 doubles, hold),
   `factory.judge.flat_loudness` (funk: SNARE, HATS, BASS, GTL, GTR hold and KICK remark when P90-P10 is under 10 over at
   least 16 notes), `factory.judge.range` (funk playable ranges per lane: hold when more than 8 notes and more than 10% of
-  the lane are outside, else a remark), `factory.judge.stuck_note` (a non-pad, non-drum note longer than 8 bars, hold).
+  the lane are outside, else a remark), `factory.judge.stuck_note` (a non-pad, non-drum note longer than 8 bars, hold),
+  `factory.judge.three_hands` (more than 4 moments where SNARE, HATS, CYM and TOMS hits need three hands, remark).
 - **FR-007** The read-back metrics MUST report `pass`, `inspect` or `not_measured` with their numbers and never hold:
   `readback.ghost_gap` (median firm backbeat minus median ghost at least 32, needs 8 of each), `readback.hat_spread`
   (P90-P10 at least 18 over 16 hits), `readback.chop_lengths` (75% of short GTL/GTR/CLAV notes 0.25-0.65 sixteenths, 16
