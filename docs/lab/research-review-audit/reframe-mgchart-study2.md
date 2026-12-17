@@ -1024,3 +1024,10 @@ notes"): generators may add and remove notes under every guard; note-count and d
 per step; in the paper, crossings that add or remove notes are a separate category from in-place edits. Research note:
 added notes change CHART's denominators (moving intervals, recurrence windows, velocity percentiles), so that category
 is reported with its note-count change beside every gain, and R7's in-place operators are not a control for it.
+**Decision 173 (relayed by the PM):** "change all parts and individual parts too, see what works, experiment with the
+tools and have music work with research and engineering to get what it needs to make the songs better". Music runs morph
+and morph50 with an all-parts arm and single-part arms using the catalogue generators. Research's analysis plan for the
+what-works table: the title is the unit; per arm, the share of titles whose best guard-passing candidate beats its parent,
+with candidates per arm per title reported because best-of-many inflates arms that try more; per-term gains and the costs
+in E1 entropy, hook survival and note count reported beside them. This is exploratory and owner-directed, not a
+pre-registered test.
