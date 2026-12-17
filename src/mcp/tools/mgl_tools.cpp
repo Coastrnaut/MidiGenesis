@@ -871,21 +871,21 @@ void registerMglTools(ToolRegistry& r) {
     ex.sideEffect = SideEffect::ReadOnly;
     ex.handler = [](const Json& args, ToolContext&) {
         const auto dialect = chart::dialectFromName(args["dialect"].asString());
-        if (!dialect) return fail("chart.export.dialect", "unknown dialect", "/dialect");
+        if (!dialect) return support::fail("chart.export.dialect", "unknown dialect", "/dialect");
         const std::string text = args["source"].asString();
         chart::ExpandOptions options;
         options.credit = args.contains("credit") ? args["credit"].asString() : std::string("MG Chart");
         auto result = chart::compileChart(text, *dialect, options);
-        if (!result) return fail("chart.export.invalid", result.error().message, "/source");
+        if (!result) return support::fail("chart.export.invalid", result.error().message, "/source");
         Json warnings = Json::array();
         for (const auto& problem : result.value().doc.problems) {
-            if (problem.severity == chart::Severity::Error) return fail("chart.export.invalid", problem.text(), "/source");
-            if (warnings.size() < 256) warnings.push(Json(clip(problem.text())));
+            if (problem.severity == chart::Severity::Error) return support::fail("chart.export.invalid", problem.text(), "/source");
+            if (warnings.size() < 256) warnings.push(Json(support::clip(problem.text())));
         }
         const auto& smf = result.value().smf;
-        if (smf.empty()) return fail("chart.export.empty", "chart contains no sounding notes", "/source");
+        if (smf.empty()) return support::fail("chart.export.empty", "chart contains no sounding notes", "/source");
         if (smf.size() > kMaxExportBytes)
-            return fail("chart.export.too_large", "the Standard MIDI File exceeds " + std::to_string(kMaxExportBytes) +
+            return support::fail("chart.export.too_large", "the Standard MIDI File exceeds " + std::to_string(kMaxExportBytes) +
                         " bytes; use midigenesis midi-export");
         ToolOutcome out;
         out.structured = JsonObject{{"format", "smf"}, {"mime_type", "audio/midi"},
