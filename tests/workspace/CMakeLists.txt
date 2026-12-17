@@ -398,3 +398,11 @@ if(TARGET mg_workspace_qt)
         COMMAND mg_qt_tests revision_index_check "${CMAKE_CURRENT_BINARY_DIR}/revision_index_work")
     set_tests_properties(workspace_qt.revision_index_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "revision_index_check: OK" TIMEOUT 120)
 endif()
+
+# MG-3633 (F24): experiment reporting (six 124 runs, the 001 recovery with cache reuse, partitions, denominators, rates
+# and the withheld forecast, a question charged twice, transitions without evidence). Qt-free, offline.
+mg_test_program(mg_core_tests experiment_report_check workspace/experiment/experiment_report_check.cpp)
+target_link_libraries(experiment_report_check PRIVATE mg_core)
+mg_apply_flags(experiment_report_check)
+add_test(NAME core.experiment_report COMMAND mg_core_tests experiment_report_check "${CMAKE_CURRENT_BINARY_DIR}/experiment_report_work")
+set_tests_properties(core.experiment_report PROPERTIES PASS_REGULAR_EXPRESSION "experiment_report_check: OK" TIMEOUT 300)

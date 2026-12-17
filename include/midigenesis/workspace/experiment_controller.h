@@ -17,6 +17,7 @@
 //                   parallel runs of one plan give byte-identical files
 //   proposal.json   only when a candidate is proposed; never a pointer change
 //   credit.json     written once, only from a strict_pass verdict of the independent acceptance (F19)
+//   metrics-<n>.json  one per process: wall and CPU seconds, per-step seconds, cache use, scratch, first eligible time
 //
 // Predicates follow the Decision trace table of MGCHART-TAKEOVER.md: verified true activates a child, verified false
 // skips it with the supporting result, unknown (a parent that is pending, failed, timed out, cancelled or malformed)

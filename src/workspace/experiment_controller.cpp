@@ -447,6 +447,9 @@ Result<RunSummary> Controller::run(const Plan& p) {
     plenty.value.scratchFreeBytes = 1ll << 40;
     plenty.value.tokenFree = true;
     ResourceProbe& probe = opt_.probe ? *opt_.probe : static_cast<ResourceProbe&>(plenty);
+    Json stepMetrics = Json::object();
+    double firstEligible = -1;
+    const auto cpuStart = platform::processCpuTimes();
     std::mutex audioMu;
     AudioLease audioLease;
     std::string stop;
@@ -582,6 +585,15 @@ Result<RunSummary> Controller::run(const Plan& p) {
                 }
                 c.st[id].state = o.state;
                 c.st[id].reason = o.cause;
+                {
+                    Json m = Json::object();
+                    m["seconds"] = o.seconds;
+                    m["cached"] = o.cached;
+                    m["scratch_bytes"] = o.scratchBytes;
+                    m["peak_bytes"] = o.peakBytes;
+                    stepMetrics[id] = m;
+                    if (o.eligible && firstEligible < 0) firstEligible = clock() - start;
+                }
                 if (terminalOk(o.state)) {
                     c.obs[id] = o;
                     ++completedHere;
@@ -748,6 +760,27 @@ Result<RunSummary> Controller::run(const Plan& p) {
         prop["acceptance"] = "pending";  // F19 decides; the controller never changes a pointer
         auto w = writeJson(ws_ / "proposal.json", prop);
         if (!w.ok()) return w.error();
+    }
+    // Measurements of this process (never part of result.json, which stays byte-identical across runs).
+    {
+        const auto cpuEnd = platform::processCpuTimes();
+        Json m = Json::object();
+        m["schema"] = "mg.experiment.metrics/1";
+        m["title"] = p.title;
+        m["plan_sha256"] = p.digest;
+        m["wall_seconds"] = clock() - start;
+        m["cpu_seconds"] = (cpuEnd.userSeconds + cpuEnd.kernelSeconds) - (cpuStart.userSeconds + cpuStart.kernelSeconds);
+        m["cpu_scope"] = "this process";
+        m["evaluated"] = sum.evaluated;
+        m["reused_receipts"] = sum.reused;
+        m["max_concurrent"] = sum.maxConcurrent;
+        m["first_eligible_seconds"] = firstEligible < 0 ? Json() : Json(firstEligible);
+        m["steps"] = stepMetrics;
+        m["stop"] = stop;
+        // One file per process, so a resumed run keeps the earlier segment's measurements.
+        int n = 1;
+        while (fs::exists(ws_ / ("metrics-" + std::to_string(n) + ".json"), ec)) ++n;
+        (void)writeJson(ws_ / ("metrics-" + std::to_string(n) + ".json"), m);
     }
     runRec["decision"] = decision;
     {
