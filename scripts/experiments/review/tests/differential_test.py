@@ -230,7 +230,7 @@ def minimize(tools, work, case, budget=60):
 
 def pin(tools):
     def h(path):
-        return sha(Path(path).read_bytes())
+        return ev.file_hash(path)  # tool binaries exceed the review-serve request limit; hash the file by path
     git = subprocess.run(["git", "-C", str(HERE), "rev-parse", "HEAD"], capture_output=True, text=True)
     return dict(git=git.stdout.strip() or None, tools={Path(t).name: h(t) for t in (tools.native, tools.cli, tools.mcp, tools.export)},
                 harness=h(Path(__file__)))

@@ -367,8 +367,8 @@ int caseCorpus(const fs::path& outDir, const std::vector<std::string>& manifests
 
 // ---------------- MG-3637: CHART v2 beside v1 ----------------
 // v1 golden: SHA-256 of the report without O on the two fixtures, computed from the source before MG-3637.
-constexpr const char* kV1GoldenFunk = "@@FUNK@@";
-constexpr const char* kV1GoldenIndustrial = "@@IND@@";
+constexpr const char* kV1GoldenFunk = "c039c317d60f1999a9ff53de63bc1726b3a6815527a59f4c9f6fc3af6fd831b3";
+constexpr const char* kV1GoldenIndustrial = "14bc0f42fca15fbfb3231c311c7bc40e709c9604013d020daf76e4eb76fec3b5";
 constexpr const char* kV2DefinitionSha = "8b6251709f7712c2b5b0f1b419d854a4df7d82fe63391768b85e2323adb88fa7";
 
 Track lane(std::initializer_list<std::array<int, 4>> notes) {  // start, duration, pitch, velocity
