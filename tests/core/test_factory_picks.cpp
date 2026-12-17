@@ -80,11 +80,16 @@ void song(const fs::path& run, int cell, const std::string& kind, const std::str
     auto s = ev("send");
     s.data = JsonObject{{"attempt", "first"}, {"user_sha256", kHash}, {"system_sha256", kHash}};
     appendEvent(d.string(), s);
+    if (kind == "failed") {
+        auto f = ev("result");
+        f.data = JsonObject{{"outcome", "failed"}};
+        appendEvent(d.string(), f);
+        return;
+    }
     put(d / "reply.txt", "BEGIN CHART\nEND CHART\n");
     auto r = ev("result", {"reply.txt"});
-    r.data = JsonObject{{"outcome", kind == "failed" ? "failed" : "ok"}, {"reply_sha256", sha256Hex(std::string("BEGIN CHART\nEND CHART\n"))}};
+    r.data = JsonObject{{"outcome", "ok"}, {"reply_sha256", sha256Hex(std::string("BEGIN CHART\nEND CHART\n"))}};
     appendEvent(d.string(), r);
-    if (kind == "failed") return;
     if (kind != "nomidi") {
         put(d / "song.mid", "MThd planted " + std::to_string(cell));
         auto m = ev("step", {"song.mid"});
@@ -143,6 +148,7 @@ int run() {
     // SC-003: every planted bad song is skipped with its reason.
     std::string skips;
     for (const auto& s : doc["skipped"].asArray()) skips += s["dir"].asString() + "=" + s["reason"].asString() + ";";
+    if (skips != "song-0031=state;song-0032=state;song-0033=record;song-0034=midi;") std::printf("skips: %s\n", skips.c_str());
     CHECK(skips == "song-0031=state;song-0032=state;song-0033=record;song-0034=midi;");
 
     // SC-004 and the playlist.

@@ -383,7 +383,7 @@ int cmdPick(const std::vector<std::string>& args) {
     if (!r) return factoryFail(r.error().code.rfind("io.", 0) == 0 ? 3 : 5, r.error().code, r.error().message);
     const Json& doc = r.value();
     for (const auto& p : doc["picks"].asArray()) {
-        const int n = p["order"].asInt();
+        const auto n = p["order"].asInt();
         std::cout << (n < 10 ? "0" : "") << n << " cell " << p["cell"].asInt() << " dir " << p["dir"].asString() << "\n";
     }
     std::cout << "picked " << doc["picked"].asInt() << " of " << doc["candidates"].size() << " delivered\n";

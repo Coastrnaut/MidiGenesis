@@ -77,7 +77,7 @@ std::string gather(const fs::path& d, Candidate& c) {
     auto parsed = Json::parse(text);
     if (!parsed) return "record";
     const Json h = parsed.value();
-    c.cell = h["cell"].isInt() ? h["cell"].asInt() : 0;
+    c.cell = h["cell"].isInt() ? static_cast<int>(h["cell"].asInt()) : 0;
     c.dir = d.filename().generic_string();
     c.title = h["brief"]["title"].isString() ? h["brief"]["title"].asString() : std::string();
     Json scores;
