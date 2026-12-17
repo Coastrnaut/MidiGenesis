@@ -173,13 +173,17 @@ public:
     // templ: the setup's {"rpp_sha256", "fx_state_sha256", "reaper_version"}; null Json = any template.
     KeyProof proof(const KeyCell& cell, const Json& templ) const;
     std::size_t size() const { return count_; }
+    // The probe Lua every counted receipt must pin (pins.probe_script_sha256): a receipt with no script hash or another
+    // one never counts. Empty = only require that some script hash is pinned.
+    void requireScript(std::string sha256) { script_ = std::move(sha256); }
 
 private:
     std::map<std::string, std::vector<Json>> byKey_;
     std::size_t count_ = 0;
+    std::string script_;
 };
 // Every valid receipt below `dirUtf8` (the receipt folder of `studio audibility receipt`); `invalid` counts the others.
-KeyReceipts loadKeyReceipts(const std::string& dirUtf8, int* invalid);
+KeyReceipts loadKeyReceipts(const std::string& dirUtf8, int* invalid, const std::string& requiredScriptSha = "");
 
 bool isSha256(const std::string& s);
 

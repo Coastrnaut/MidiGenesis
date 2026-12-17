@@ -1,13 +1,20 @@
 # MG-1156: one isolated, scripted REAPER import run with a writer receipt (programme item F27, owner decision 115).
 #
-#   cmake -DREAPER=<reaper.exe> -DINPUTS=<folder of .mid files> -DSANDBOX_ROOT=<dir> [-DTIMEOUT=300] -P cmake/owner/reaper_sandbox.cmake
+#   cmake -DREAPER=<reaper.exe> -DINPUTS=<folder of .mid files> -DSANDBOX_ROOT=<dir> [-DTIMEOUT=300]
+#         [-DMIDIIMPORT=<value or ;-list>] [-DPROBE_TIMEOUT=60] -P cmake/owner/reaper_sandbox.cmake
+#
+# No person is ever asked anything: the scratch reaper.ini is seeded (owner_reaper_scratch_ini) with the MIDI File Import
+# answers. MIDIIMPORT defaults to the candidate list OWNER_MIDIIMPORT_CANDIDATES; with more than one value, each candidate
+# gets its own run folder (suffix -m<value>) and PROBE_TIMEOUT, and the first run whose status is ok ends the search (its
+# receipt records the value; pass it as -DMIDIIMPORT next time). A run that still blocks on a dialog ends at its timeout
+# with status timeout, which `daw-sandbox-receipt` reports as a finding.
 #
 # REAPER is taken only from -DREAPER (never searched for, installed or downloaded); without it: SKIPPED, exit 4, nothing
 # written. Each run makes a new folder <SANDBOX_ROOT>/<YYYYMMDD-HHMMSS local time of the host of record (EST)>-<first 8
 # hex of the first input's sha256> (an existing folder is refused) holding:
 #   inputs/        copies of the .mid files (only read afterwards)
-#   config/        reaper.ini, an empty scratch settings file passed as -cfgfile, so the user's REAPER settings are
-#                  neither read nor written
+#   config/        reaper.ini, a seeded scratch settings file passed as -cfgfile (with -newinst), so the user's REAPER
+#                  settings are neither read nor written
 #   out/           the host reports (reaper_import.cmake with CFGFILE; each job carries the input sha256, which the
 #                  import script copies into its report) plus the runner's own files
 #   receipt.json   mg.daw.sandbox-receipt/1: host {version, exe_sha256}, script_sha256, inputs [{name, sha256}],
@@ -40,20 +47,29 @@ if(n EQUAL 0)
     owner_exit(1)
     return()
 endif()
+if(NOT DEFINED MIDIIMPORT OR MIDIIMPORT STREQUAL "")
+    set(MIDIIMPORT "${OWNER_MIDIIMPORT_CANDIDATES}")
+endif()
+if(NOT DEFINED PROBE_TIMEOUT OR PROBE_TIMEOUT STREQUAL "")
+    set(PROBE_TIMEOUT 60)
+endif()
+list(LENGTH MIDIIMPORT ncand)
+
+function(sandbox_run mi suffix run_timeout)
 list(GET mids 0 first)
 file(SHA256 "${first}" first_sha)
 string(SUBSTRING "${first_sha}" 0 8 sha8)
 string(TIMESTAMP stamp "%Y%m%d-%H%M%S")
 string(TIMESTAMP time_est "%Y-%m-%d %H:%M:%S EST")
 get_filename_component(root_abs "${SANDBOX_ROOT}" ABSOLUTE)
-set(run "${root_abs}/${stamp}-${sha8}")
+set(run "${root_abs}/${stamp}-${sha8}${suffix}")
 if(EXISTS "${run}")
     owner_say("reaper_sandbox: run folder exists already; nothing overwritten")
-    owner_exit(1)
+    set(status "error" PARENT_SCOPE)
     return()
 endif()
 file(MAKE_DIRECTORY "${run}/inputs" "${run}/config" "${run}/out/reports")
-file(WRITE "${run}/config/reaper.ini" "")
+owner_reaper_scratch_ini("${run}/config/reaper.ini" "${mi}")
 
 set(jobs "")
 set(inputs_json "")
@@ -72,15 +88,23 @@ endforeach()
 file(WRITE "${run}/out/jobs.tsv" "${jobs}")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DREAPER=${REAPER}" "-DJOBS=${run}/out/jobs.tsv" "-DOUT_DIR=${run}/out"
-                        "-DCFGFILE=${run}/config/reaper.ini" "-DTIMEOUT=${TIMEOUT}"
+                        "-DCFGFILE=${run}/config/reaper.ini" "-DTIMEOUT=${run_timeout}"
                         -P "${CMAKE_CURRENT_LIST_DIR}/reaper_import.cmake"
                 RESULT_VARIABLE import_rc OUTPUT_VARIABLE import_out ERROR_VARIABLE import_err)
 if(import_rc EQUAL 0)
     set(status "ok")
-elseif("${import_out}${import_err}" MATCHES "timeout")
-    set(status "timeout")
 else()
-    set(status "error")
+    file(GLOB run_logs "${run}/out/*.log")
+    set(log_text "")
+    foreach(l IN LISTS run_logs)
+        file(READ "${l}" lt)
+        string(APPEND log_text "${lt}")
+    endforeach()
+    if("${import_out}${import_err}${log_text}" MATCHES "outcome timeout")
+        set(status "timeout")
+    else()
+        set(status "error")
+    endif()
 endif()
 
 # Outputs and roles.
@@ -114,9 +138,24 @@ owner_json_string(vj "${version}")
 file(WRITE "${run}/receipt.json"
      "{\"schema\": \"mg.daw.sandbox-receipt/1\", \"host\": {\"version\": ${vj}, \"exe_sha256\": \"${exe_sha}\"}, "
      "\"script_sha256\": \"${script_sha}\", \"inputs\": [${inputs_json}], \"outputs\": [${outputs_json}], "
-     "\"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
-owner_redact(shown "${run}")
-owner_say("reaper_sandbox: ${status}; receipt ${shown}/receipt.json")
+     "\"config\": {\"midiimport\": \"${mi}\"}, \"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
+    owner_redact(shown "${run}")
+    owner_say("reaper_sandbox: midiimport=${mi}: ${status}; receipt ${shown}/receipt.json")
+    set(status "${status}" PARENT_SCOPE)
+endfunction()
+
+set(status "error")
+foreach(mi IN LISTS MIDIIMPORT)
+    if(ncand GREATER 1)
+        sandbox_run("${mi}" "-m${mi}" "${PROBE_TIMEOUT}")
+    else()
+        sandbox_run("${mi}" "" "${TIMEOUT}")
+    endif()
+    if(status STREQUAL "ok")
+        break()
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 1)  # distinct run folder names
+endforeach()
 if(NOT status STREQUAL "ok")
     owner_exit(1)
 endif()

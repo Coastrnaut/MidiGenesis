@@ -221,7 +221,7 @@ string(TIMESTAMP t0 "%s" UTC)
 set(cfg_args "")
 if(DEFINED CFGFILE AND NOT CFGFILE STREQUAL "")
     get_filename_component(cfg_abs "${CFGFILE}" ABSOLUTE)
-    set(cfg_args -cfgfile "${cfg_abs}")
+    set(cfg_args -cfgfile "${cfg_abs}" -newinst)  # MG-1156: own instance with the scratch settings, never a running one
 endif()
 execute_process(COMMAND "${REAPER}" ${cfg_args} -nosplash -new "${script}"
     WORKING_DIRECTORY "${out_abs}" RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET TIMEOUT ${TIMEOUT})

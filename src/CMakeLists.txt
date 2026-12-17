@@ -183,6 +183,12 @@ mg_apply_flags(mg_studio_cli)
 # MG-719: `studio bench run` names the build tree (the preset's folder name, never a path) in its report.
 get_filename_component(_mg_build_preset "${CMAKE_BINARY_DIR}" NAME)
 target_compile_definitions(mg_studio_cli PRIVATE "MG_BUILD_PRESET=\"${_mg_build_preset}\"")
+# MG-3608: the receipts pin the probe Lua's sha256; only this script's receipts count (lead, 2026-12-16).
+set(_mg_probe_lua "${PROJECT_SOURCE_DIR}/tools/daw/audibility_probe.lua")
+file(SHA256 "${_mg_probe_lua}" _mg_probe_lua_sha)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_mg_probe_lua}")
+set_property(SOURCE cli/studio/studio_audibility.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+             "MG_AUDIBILITY_PROBE_LUA_SHA256=\"${_mg_probe_lua_sha}\"")
 add_executable(midigenesis_studio_core cli/studio/studio_core_host_main.cpp)
 target_link_libraries(midigenesis_studio_core PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(midigenesis_studio_core)

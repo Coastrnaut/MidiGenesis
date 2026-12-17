@@ -277,7 +277,8 @@ int newLowNotes() {
 // ticks, CC7/CC11 at the attack, keyswitch) and pin the binary, rule, kit, REAPER version and mix; negative controls below.
 int keyCells() {
     au::Rule r;
-    const Json render = Json::parse(R"({"origin_s": 0, "attack_s": 1.0})").value();
+    // script_sha256: the probe Lua's hash, which `studio audibility receipt` computes and pins (lead, 2026-12-16).
+    const Json render = Json::parse(R"({"origin_s": 0, "attack_s": 1.0, "script_sha256": ")" + kA + R"("})").value();
     auto cellCtx = [](int cc11, int shift) {
         Json j = cellJson(1.0, Json(0.0));
         j["gate_ticks"] = 1908;
@@ -285,16 +286,18 @@ int keyCells() {
         j["trigger"] = 47 + shift;
         return au::cellFromJson(j).value();
     };
-    auto bodyOf = [&](const au::Cell& c, const au::Pcm& pcm, const std::string& bin = kD) {
+    auto bodyOf = [&](const au::Cell& c, const au::Pcm& pcm, const std::string& bin = kD, const Json& rnd = Json()) {
         const auto l = au::measure(pcm, 1.0, au::windowFor(c.gateS, r), r);
-        return au::makeReceipt(c, l, au::judge(c, l, r, {}), r, render, "wav", kD, bin).body;
+        return au::makeReceipt(c, l, au::judge(c, l, r, {}), r, rnd.isNull() ? render : rnd, "wav", kD, bin).body;
     };
     const au::Cell base = cellCtx(100, 0);
     const Json good = bodyOf(base, swell(-30.0, 0.0, 1.0, 2.5));
     AU_CHECK(good["verdict"].asString() == "pass" && good["pins"]["probe_binary_sha256"].asString() == kD &&
              good["pins"]["rule"].asString() == "mg.audibility.rule/2" && good["pins"]["kit_sha256"].asString() == kB &&
-             good["pins"]["reaper_version"].asString() == "7.22/win64" && good["pins"]["mix_sha256"].asString() == kC);
+             good["pins"]["reaper_version"].asString() == "7.22/win64" && good["pins"]["mix_sha256"].asString() == kC &&
+             good["pins"]["probe_script_sha256"].asString() == kA);
     au::KeyReceipts k;
+    k.requireScript(kA);
     k.add(good);
     AU_CHECK(k.size() == 1);
     const Json tpl = cellJson(1.0, Json(0.0))["template"];
@@ -360,6 +363,23 @@ int keyCells() {
     au::KeyReceipts unpinned;
     unpinned.add(bodyOf(base, swell(-30.0, 0.0, 1.0, 2.5), ""));
     AU_CHECK(unpinned.proof(ask(20), tpl).reason.find("no receipt pins") == 0);
+    // Negative controls (lead, 2026-12-16): a receipt whose probe script hash is null, or is another script's, never
+    // proves a key; with no required script any pinned hash counts, a null one still does not.
+    {
+        au::KeyReceipts nullScript;
+        nullScript.requireScript(kA);
+        nullScript.add(bodyOf(base, swell(-30.0, 0.0, 1.0, 2.5), kD, Json::parse(R"({"origin_s": 0, "attack_s": 1.0})").value()));
+        AU_CHECK(nullScript.proof(ask(20), tpl).reason == "receipt does not pin the probe script (probe_script_sha256 null)");
+        nullScript.requireScript("");
+        AU_CHECK(nullScript.proof(ask(20), tpl).status == "refused");
+        au::KeyReceipts otherScript;
+        otherScript.requireScript(kA);
+        otherScript.add(bodyOf(base, swell(-30.0, 0.0, 1.0, 2.5), kD,
+                               Json::parse(R"({"origin_s": 0, "attack_s": 1.0, "script_sha256": ")" + kB + R"("})").value()));
+        AU_CHECK(otherScript.proof(ask(20), tpl).reason.find("receipt pins another probe script") == 0);
+        otherScript.requireScript("");
+        AU_CHECK(otherScript.proof(ask(20), tpl).status == "proven");
+    }
     // Contradictory repeats: repeat renders more than 1 dB apart, or a second receipt of the same cell that fails.
     au::KeyReceipts spread;
     Json rep = good;

@@ -17,6 +17,8 @@
 -- Lease: <root>/lease.lock while running (refused when present). Journal: <root>/journal.jsonl.
 
 local R = (os.getenv("MG_ROOT") or ""):gsub("\\", "/"):gsub("/$", "")
+-- This script's own path: `studio audibility receipt` hashes the file and pins it (probe_script_sha256).
+local SCRIPT_PATH = ((debug.getinfo(1, "S").source or ""):gsub("^@", ""):gsub("\\", "/"))
 local ATTACK, KS_AT, KS_LEN, TAIL, WMIN, MAXLEN = 1.0, 0.75, 0.05, 0.3, 0.4, 12.0
 
 local function esc(s) s = tostring(s) return (s:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('[%c]', function(c) return string.format('\\u%04x', c:byte()) end)) end
@@ -171,7 +173,7 @@ nextjob = function()
     local rest = arr() for i = 2, #names do rest[#rest + 1] = names[i] end
     local m = {schema = "mg.audibility.measurement/1", cell_id = j.id, wav = names[1], repeats = rest,
       render = {origin_s = 0, attack_s = ATTACK, end_s = stop, sample_rate = 44100, channels = 2, reaper_version = reaper.GetAppVersion(),
-                permit_sha256 = permit, keyswitch_at_s = j.keyswitch and KS_AT or nil},
+                permit_sha256 = permit, script_path = SCRIPT_PATH, keyswitch_at_s = j.keyswitch and KS_AT or nil},
       readback = {emitted_key = emitted and emitted[1] or nil, emitted_velocity = emitted and emitted[2] or nil,
                   time_error_s = timeError, problems = arr(problems)}}
     local f = io.open(j.dir .. "/measurement.json", "w") f:write(enc(m), "\n") f:close()

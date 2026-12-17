@@ -171,3 +171,15 @@ function(owner_run rc_out text_out timeout)
     set(${rc_out} "${rc}" PARENT_SCOPE)
     set(${text_out} "${o}${e}" PARENT_SCOPE)
 endfunction()
+
+# MG-1156 / MG-1090: a scratch REAPER settings file for -cfgfile, seeded so REAPER asks nothing a person would have to
+# answer: no splash, no start-up window, no version check (no network), no autosave, and the MIDI File Import answers
+# (`midiimport`, the key REAPER stores the dialog's expand-tracks / tempo-map / markers choices and "don't ask again"
+# under). The bit layout of `midiimport` is not published; callers pass candidate values and a run that still shows the
+# dialog stops at its timeout (status timeout, never a pass). The user's own REAPER settings are never read.
+function(owner_reaper_scratch_ini path midiimport)
+    file(WRITE "${path}" "[REAPER]\nverchk=0\nsplash=0\nshowonstart=0\nautosavemode=0\nautosaveint=0\nundomaxmem=0\nmidiimport=${midiimport}\n")
+endfunction()
+
+# Default candidates for `midiimport` (expand tracks, tempo map, markers and "don't ask again"; tried in order).
+set(OWNER_MIDIIMPORT_CANDIDATES "15;7;23;39;71;135;263;519;1031;2055;4103")

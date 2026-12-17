@@ -660,7 +660,7 @@ KeyProof KeyReceipts::proof(const KeyCell& cell, const Json& templ) const {
         return {};
     };
     bool pass = false, contrary = false, onTemplate = false, pinned = false;
-    std::string other, firstDiff;
+    std::string other, firstDiff, scriptProblem;
     for (const auto& b : it->second) {
         const Json& t = b["cell"]["template"];
         if (!templ.isNull() && (t["rpp_sha256"].asString() != templ["rpp_sha256"].asString() ||
@@ -673,6 +673,16 @@ KeyProof KeyReceipts::proof(const KeyCell& cell, const Json& templ) const {
             pin["kit_sha256"].asString() != t["fx_state_sha256"].asString() || pin["reaper_version"].asString() != t["reaper_version"].asString() ||
             pin["mix_sha256"].asString() != b["cell"]["mix_sha256"].asString())
             continue;
+        // The probe script that rendered it (lead, 2026-12-16): null or another script never counts.
+        const std::string ss = pin["probe_script_sha256"].isString() ? pin["probe_script_sha256"].asString() : std::string();
+        if (!isSha256(ss)) {
+            if (scriptProblem.empty()) scriptProblem = "receipt does not pin the probe script (probe_script_sha256 null)";
+            continue;
+        }
+        if (!script_.empty() && ss != script_) {
+            if (scriptProblem.empty()) scriptProblem = "receipt pins another probe script (" + ss.substr(0, 12) + ", expected " + script_.substr(0, 12) + ")";
+            continue;
+        }
         pinned = true;
         if (const std::string d = differs(b["cell"]); !d.empty()) {
             if (firstDiff.empty()) firstDiff = d;
@@ -685,7 +695,7 @@ KeyProof KeyReceipts::proof(const KeyCell& cell, const Json& templ) const {
         else contrary = true, other = repeatsAgree ? b["verdict"].asString() : "repeat renders more than 1 dB apart";
     }
     if (!onTemplate) p.reason = "receipt only on a different template, kit/FX state or REAPER version";
-    else if (!pinned) p.reason = "no receipt pins the probe binary, rule version, kit, REAPER version and mix";
+    else if (!pinned) p.reason = scriptProblem.empty() ? "no receipt pins the probe binary, rule version, kit, REAPER version and mix" : scriptProblem;
     else if (p.receipts == 0) p.reason = "receipt only for a different " + firstDiff;
     else if (!pass) p.reason = "no passing receipt (" + other + ")";
     else if (contrary) p.reason = "receipts disagree for this key cell";
@@ -693,8 +703,9 @@ KeyProof KeyReceipts::proof(const KeyCell& cell, const Json& templ) const {
     return p;
 }
 
-KeyReceipts loadKeyReceipts(const std::string& dirUtf8, int* invalid) {
+KeyReceipts loadKeyReceipts(const std::string& dirUtf8, int* invalid, const std::string& requiredScriptSha) {
     KeyReceipts out;
+    out.requireScript(requiredScriptSha);
     std::error_code ec;
     for (const auto& cdir : std::filesystem::directory_iterator(pathFromUtf8(dirUtf8), ec)) {
         if (!cdir.is_directory()) continue;

@@ -35,6 +35,18 @@ using R = Result<Json>;
 constexpr const char* kPlanSchema = "mg.audibility.plan/1";
 constexpr const char* kPermitSchema = "mg.audibility.permit/1";
 constexpr std::int64_t kPermitMaxMs = 2LL * 3600 * 1000;
+// sha256 of tools/daw/audibility_probe.lua at configure time (src/CMakeLists.txt): the only probe script whose receipts
+// count. A receipt pins the hash of the script that actually rendered (lead, 2026-12-16).
+#ifndef MG_AUDIBILITY_PROBE_LUA_SHA256
+#error "MG_AUDIBILITY_PROBE_LUA_SHA256 must be defined by the build"
+#endif
+constexpr const char* kProbeLuaSha = MG_AUDIBILITY_PROBE_LUA_SHA256;
+
+// sha256 of a file, or "" when it cannot be read.
+std::string fileSha(const fs::path& p) {
+    auto b = midi::readFileBytes(pathToUtf8(p));
+    return b ? sha256Hex(b.value()) : std::string();
+}
 
 Json schemaOf(const char* text) {
     auto j = Json::parse(text);
@@ -279,6 +291,9 @@ R cmdReceipt(Invocation& inv) {
     std::map<std::string, int> counts{{"pass", 0}, {"fail", 0}, {"unavailable", 0}};
     int createdCount = 0;
     const std::string binarySha = executableSha256();  // pinned in every receipt (Codex review)
+    // The probe script (lead, 2026-12-16): the tool hashes the script itself. The path the Lua reports in
+    // render.script_path comes first; --script FILE serves measurements from an older probe that named no path.
+    const std::string scriptOpt = inv.params["script"].asString();
     for (const auto& dir : jobs) {
         auto cj = jsonOf(pathToUtf8(dir / "cell.json"), "cell.json");
         if (!cj) return R(cj.error());
@@ -357,6 +372,14 @@ R cmdReceipt(Invocation& inv) {
                 repeat = Json(rep);
             }
         }
+        if (from == "wav") {
+            std::string sp = render["script_path"].asString();
+            if (sp.empty() || !fs::exists(pathFromUtf8(sp), ec)) sp = scriptOpt;
+            const std::string ss = sp.empty() ? std::string() : fileSha(fs::absolute(pathFromUtf8(sp)));
+            if (ss.empty()) problems.push_back("probe script not found to hash (render.script_path or --script)");
+            else if (ss != kProbeLuaSha) problems.push_back("probe script differs from this build's audibility_probe.lua");
+            render["script_sha256"] = ss.empty() ? Json() : Json(ss);
+        }
         const au::Verdict v = au::judge(cell.value(), levels, rule, problems);
         au::Receipt r = au::makeReceipt(cell.value(), levels, v, rule, render, from, wavSha, binarySha);
         if (!repeat.isNull()) {
@@ -395,6 +418,7 @@ R cmdReceipt(Invocation& inv) {
 struct Indexed {
     std::string verdict;
     std::string measuredFrom;
+    std::string scriptSha;  // pins.probe_script_sha256, "" when null
 };
 
 // Every receipt whose file name is the sha256 of its body without created_utc; others are counted as invalid.
@@ -416,7 +440,9 @@ void indexReceipts(const fs::path& dir, std::map<std::string, std::vector<Indexe
                 ++invalid;
                 continue;
             }
-            byCell[body["cell_id"].asString()].push_back({body["verdict"].asString(), body["measured_from"].asString()});
+            const Json& ps = body["pins"]["probe_script_sha256"];
+            byCell[body["cell_id"].asString()].push_back({body["verdict"].asString(), body["measured_from"].asString(),
+                                                          ps.isString() ? ps.asString() : std::string()});
             Json loose = body["cell"];
             loose.mutObject().erase("template");
             byLoose[sha256Hex(loose.dump())] = body["cell"]["template"];
@@ -443,7 +469,7 @@ R cmdCheckKeys(Invocation& inv) {
         templ = setup.value()["template"];
     }
     int invalid = 0;
-    const auto index = au::loadKeyReceipts(pathToUtf8(fs::absolute(pathFromUtf8(inv.params["receipts"].asString()))), &invalid);
+    const auto index = au::loadKeyReceipts(pathToUtf8(fs::absolute(pathFromUtf8(inv.params["receipts"].asString()))), &invalid, kProbeLuaSha);
     JsonArray rows;
     int proven = 0, refused = 0;
     for (const auto& k : keys.value()["cells"].asArray()) {
@@ -523,11 +549,22 @@ R cmdCheck(Invocation& inv) {
             else reason = "receipt only on a different REAPER version (" + other->second["reaper_version"].asString() + ")";
         } else {
             bool pass = false, contrary = false;
+            int counted = 0;
+            std::string scriptProblem;
             for (const auto& r : it->second) {
+                // Only receipts of this build's probe script count (lead, 2026-12-16).
+                if (r.scriptSha != kProbeLuaSha) {
+                    if (scriptProblem.empty())
+                        scriptProblem = r.scriptSha.empty() ? "receipt does not pin the probe script (probe_script_sha256 null)"
+                                                            : "receipt pins another probe script (" + r.scriptSha.substr(0, 12) + ")";
+                    continue;
+                }
+                ++counted;
                 if (r.verdict == "pass" && r.measuredFrom == "wav") pass = true;
                 else contrary = true;
             }
-            if (!pass) status = "refused", reason = "no passing receipt (" + it->second.front().verdict + ")";
+            if (counted == 0) status = "refused", reason = scriptProblem;
+            else if (!pass) status = "refused", reason = "no passing receipt (" + it->second.front().verdict + ")";
             else if (contrary) status = "refused", reason = "receipts disagree for this cell";
         }
         (status == "proven" ? proven : refused)++;
@@ -676,7 +713,8 @@ CatalogInfo receiptCatalog() {
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
         "root": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the working root holding jobs/<cell>/cell.json and measurement.json"},
         "receipts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "receipt folder (default <root>/receipts)"},
-        "rule": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a mg.audibility.rule/2 file replacing the default pass rule (owner decision 110)"}}})json");
+        "rule": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a mg.audibility.rule/2 file replacing the default pass rule (owner decision 110)"},
+        "script": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the probe Lua that rendered, for measurements naming no render.script_path; the tool hashes it into pins.probe_script_sha256 and a script other than this build's audibility_probe.lua makes the cell unavailable"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "pass", "fail", "unavailable", "created", "rule", "receipts"], "properties": {
         "outcome": {"type": "string", "enum": ["receipted"]}, "pass": {"type": "integer", "minimum": 0}, "fail": {"type": "integer", "minimum": 0},
         "unavailable": {"type": "integer", "minimum": 0}, "created": {"type": "integer", "minimum": 0}, "rule": {"type": "object"}, "receipts": {"type": "array"}}})json");
