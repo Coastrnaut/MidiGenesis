@@ -200,6 +200,22 @@ MG_TEST_MAIN_ARGS(chart_format3_check, int argc, char** argv) {
         Json edit = request;
         edit["notes"] = shifted;
         CK(!writeChart(edit).ok());
+        // The same chart from section A's side (014 BASS 3/7, 107 BASS 6): A's E1 is built past the boundary, so
+        // preserve keeps it, but B's E1 trims it inside A, so extract lists it as editable. Unchanged extract and
+        // write must not sound it twice.
+        const Json ask(JsonObject{{"dialect", "funk"}, {"lane", "BASS"}, {"source", base}, {"section", 1},
+                                  {"boundary_policy", "preserve"}});
+        auto extracted = extractChart(ask);
+        if (!extracted.ok()) std::printf("chart_format3_check: extract %s\n", extracted.error().message.c_str());
+        CK(extracted.ok());
+        Json edge = extracted.value()["request"];
+        CK(edge["locked_notes"].asArray().empty() && edge["notes"].asArray().size() == 1);
+        edge["source"] = base;
+        auto edgeWritten = writeChart(edge);
+        if (!edgeWritten.ok()) std::printf("chart_format3_check: edge round trip %s\n", edgeWritten.error().message.c_str());
+        CK(edgeWritten.ok());
+        auto edgeAgain = compileChart(edgeWritten.value()["source"].asString(), Dialect::Funk);
+        CK(edgeAgain.ok() && edgeAgain.value().smf == orig.value().smf);
     }
     std::printf("chart_format3_check: OK\n");
     return 0;

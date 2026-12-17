@@ -469,6 +469,18 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
             barsUsed.insert(static_cast<int>(std::upper_bound(starts.begin(), starts.end(), at) - starts.begin()) - 1);
             ++literalCount;
         }
+        // MG-3620: a kept edge note that a TAKE note restates (same start and pitch) is replaced by it. chart-extract
+        // lists such a note as editable when the next section's same-pitch note trims it inside this section, so an
+        // unchanged extract and write must not sound it twice.
+        if (take.preserveEdges) {
+            const auto from = notes.begin() + static_cast<std::ptrdiff_t>(beforeTake.at(code));
+            std::set<std::pair<int, int>> restated;
+            for (auto it = from; it != notes.end(); ++it)
+                if (it->literal) restated.insert({it->start, it->pitch});
+            notes.erase(std::remove_if(from, notes.end(), [&](const BuiltNote& n) {
+                return !n.literal && restated.count({n.start, n.pitch}) != 0;
+            }), notes.end());
+        }
     }
     std::erase_if(placed, [&](const Placed& x) { return sec.takes.count(x.lane) != 0; });
     for (const auto& x : placed) {
