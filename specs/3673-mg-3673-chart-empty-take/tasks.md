@@ -36,7 +36,7 @@
 ## Phase 6: Polish
 
 - [X] T012 [P] Document `--empty` and the grammar line in docs/cli/README.md
-- [ ] T013 Build and run the targeted tests (`core.chart_empty_take`, `mcp.chart_write`, `core.chart_protection`, `core.chart_format3`, `core.chart_lossless`, `cli.chart_empty_take`, `cli.usage_exit_code`, `cli.help`) and record the results
+- [X] T013 Build and run the targeted tests (`core.chart_empty_take`, `mcp.chart_write`, `core.chart_protection`, `core.chart_format3`, `core.chart_lossless`, `cli.chart_empty_take`, `cli.usage_exit_code`, `cli.help`) and record the results
 
 ## Dependencies
 
