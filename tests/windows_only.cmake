@@ -39,3 +39,14 @@ mg_windows_only_tests(REASON "Windows agent slot workflow of the lead (slot tree
 mg_windows_only_tests(REASON "Windows TCP/UDP owner-table endpoint poller (GetExtendedTcpTable and the Bound sweep) of the E15 canary egress runs, mg_evidence_poll is not_supported off Windows"
     TESTS research.r6_e15_entry_1 research.r6_e15_entry_2 research.r6_e15_entry_3 research.r6_e15_entry_4
           research.r7_equiv_e15)
+# The experiment review package (scripts/experiments/review) starts the Windows binaries by their .exe names
+# (midigenesis.exe, midigenesis_studio_core.exe, midigenesis_mcp.exe), so tests/cli/CMakeLists.txt registers its tests
+# on Windows only. Listed here so off Windows they appear in the registry with present 0 and checks that read the
+# registry (governance.gate_core_step_dropped_list) know they are Windows-only, not missing. On Windows they exist only
+# with MG_EXPERIMENT_PYTHON, so a Windows configuration without it lists none (no stale registry name).
+if(NOT WIN32 OR MG_EXPERIMENT_PYTHON)
+    mg_windows_only_tests(REASON "experiment review package (scripts/experiments/review) starts the Windows .exe binaries by name, registered on Windows only"
+        TESTS core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation core.experiment_card
+              core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register cli.chart_accept cli.events
+              cli.industrial_profile)
+endif()

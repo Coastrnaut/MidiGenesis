@@ -8,6 +8,8 @@ cmake_minimum_required(VERSION 3.25)
 #   cmake -DMODE=core ... (same inputs)
 #     Qt-free build (core.gate_core_step_dropped_list): the list's format, and the build's core inventory (the core test
 #     preset's exclusions: no governance./docs. names, no tier_extended label) less the filter equals the list exactly.
+#   Both modes take an optional -DWINDOWS_ONLY=<build>/windows_only/registry.tsv (tests/windows_only.cmake): a listed name
+#   that this configuration does not register (registry present 0, only off Windows) is skipped, not a problem.
 #   cmake -DMODE=selftest -DPLANTED=<dir> -DGATE=<gate.cmake> -P dropped_list.cmake
 #     runs the planted cases of <dir>/README.md (governance.gate_core_step_dropped_list_selftest).
 # Prints `gate_core_step: FAIL <reason>` per problem and `gate_core_step: OK (<n> dropped)` when there is none.
@@ -51,11 +53,15 @@ if(MODE STREQUAL "selftest")
         string(STRIP "${CMAKE_MATCH_3}" want)
         math(EXPR count "${count} + 1")
         set(case_gate "${GATE}")
+        set(case_wo "")
+        if(EXISTS "${PLANTED}/${case}/windows_only.tsv")
+            set(case_wo "-DWINDOWS_ONLY=${PLANTED}/${case}/windows_only.tsv")
+        endif()
         if(EXISTS "${PLANTED}/${case}/gate.cmake")
             set(case_gate "${PLANTED}/${case}/gate.cmake")
         endif()
         execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=${mode} "-DGATE=${case_gate}" "-DLIST=${PLANTED}/${case}/list.tsv"
-                                "-DINVENTORY_FILE=${PLANTED}/${case}/inventory.txt" -P "${CMAKE_CURRENT_LIST_FILE}"
+                                "-DINVENTORY_FILE=${PLANTED}/${case}/inventory.txt" ${case_wo} -P "${CMAKE_CURRENT_LIST_FILE}"
                         OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE rc)
         set(all "${out}${err}")
         if(want STREQUAL "OK")
@@ -75,7 +81,7 @@ if(MODE STREQUAL "selftest")
             endif()
         endif()
     endforeach()
-    if(count LESS 9)
+    if(count LESS 10)
         message(FATAL_ERROR "gate_core_step selftest: only ${count} planted cases read")
     endif()
     if(failures GREATER 0)
@@ -184,6 +190,28 @@ foreach(k IN LISTS KEEPS)
     endif()
 endforeach()
 
+# Windows-only tests this configuration does not register (registry rows `<name>\t<reason>\t0`): left out of the
+# inventory checks below, so a list written on Windows holds off Windows too.
+set(absent_windows_only "")
+if(DEFINED WINDOWS_ONLY AND EXISTS "${WINDOWS_ONLY}")
+    file(STRINGS "${WINDOWS_ONLY}" wo_rows)
+    foreach(row IN LISTS wo_rows)
+        string(REPLACE "\r" "" row "${row}")
+        if(row MATCHES "^([^\t]+)\t[^\t]+\t0$" AND NOT CMAKE_MATCH_1 IN_LIST inventory)
+            list(APPEND absent_windows_only "${CMAKE_MATCH_1}")
+        endif()
+    endforeach()
+endif()
+set(skipped 0)
+foreach(name IN LISTS names)
+    if(name IN_LIST absent_windows_only)
+        math(EXPR skipped "${skipped} + 1")
+    endif()
+endforeach()
+if(absent_windows_only)
+    list(REMOVE_ITEM names ${absent_windows_only})
+endif()
+
 if(MODE STREQUAL "release")
     foreach(name IN LISTS names)
         if(NOT name IN_LIST inventory)
@@ -217,4 +245,8 @@ if(problems)
     list(LENGTH problems np)
     message(FATAL_ERROR "gate_core_step: ${np} problems (${LIST}, filter ${filter}, ${ninv} tests in the inventory)")
 endif()
+if(skipped GREATER 0)
+    message("gate_core_step: ${skipped} listed Windows-only tests are not registered in this configuration (skipped)")
+endif()
+math(EXPR nnames "${nnames} + ${skipped}")
 message("gate_core_step: OK (${nnames} dropped, filter ${filter}, ${ninv} tests in the ${MODE} inventory)")
