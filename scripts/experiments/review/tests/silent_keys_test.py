@@ -116,4 +116,16 @@ kinds = {(ea[i]["pitch"], eb[j]["pitch"]): k for j, (i, k) in pairs.items()}
 assert kinds == {(60, 72): "register", (62, 62): "onset", (48, 48): "exact"}, kinds
 assert sorted(ea[i]["pitch"] for i in left_a) == [64, 67, 69] and sorted(eb[j]["pitch"] for j in left_b) == [65, 68, 71]
 assert ev.pair_events(ea, eb, tolerance=0)[0].get(1) is None                                   # no nudge at tolerance 0
+# Group bound: a chord moved off the kit with no unique counterparts is newly silent when the parent's chord at that
+# onset had no silent note and the same size; otherwise it needs review.
+CH = {"schema": "mg.kit.keymap/1", "lanes": {"Pad": {"ranges": [[40, 80]]}}}
+before = smf([(0, 60)], [(0, 60), (0, 64), (0, 67)])
+after = smf([(0, 60)], [(0, 85), (0, 88), (0, 90)])               # 64 -> 88 pairs by pitch class; 2 have no pair
+g = ev.silent_new(CH, after, before)
+assert g["silent_new"] == 3 and g["unresolved_new"] == 0 and g["resolved_by_group_bound"] == 2
+h = ev.silent_new(CH, after, smf([(0, 60)], [(0, 60), (0, 64)]))  # the parent chord is smaller: needs review
+assert h["silent_new"] == 1 and h["unresolved_new"] == 2 and h["blocking_total"] == 3
+assert h["split"] == {"09 Pad": {"silent": 1, "unresolved": 2, "unknown": 0}}
+moved = ev.silent_new(CH, smf([(0, 60)], [(1, 85), (1, 88), (1, 90)]), before)   # the chord also moved by 1 tick
+assert moved["silent_new"] == 3 and moved["unresolved_new"] == 0
 print("silent_keys_test: OK")

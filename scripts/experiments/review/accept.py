@@ -6,7 +6,9 @@
 CONTRACT (mg.accept.contract/1) names the title, profile, dialect, lead lane, and three pinned pairs: final, parent
 (the immediate step) and original (the trusted O), each {"source": {path, sha256}, "midi": {path, sha256}}. Optional:
 parent "spans" (1-based [first, last] source lines the step was allowed to change) and "recorded" {chart, midi}
-(the proposing run's scores, compared, never used). Paths are relative to the contract file.
+(the proposing run's scores, compared, never used), and "chain": the pinned MIDI files of the steps between O and
+the parent in real parent-chain order, so the silent-key check carries note identities step by step. Paths are
+relative to the contract file.
 
 Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "inconclusive" (verified inputs but
 not comparable: lost or gained terms, a different lead, a failed hard gate, changed attacks or chunks, bytes outside
@@ -186,14 +188,22 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
                         first=low[:5], why="needs MG-3608 receipts" if low else "no note below the parent or O lane minimum")
     if keymap is not None:
         studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
+        chain = []
+        for k, ref in enumerate(c.get("chain", [])):
+            path = (contract_path.parent / ref["path"]).resolve()
+            if not path.is_file() or sha(path) != ref.get("sha256"):
+                raise Error("chain step %d missing or stale" % k)
+            chain.append(path.read_bytes())
         u = ev.silent_with_receipts(keymap, files["final"]["midi"].read_bytes(), files["parent"]["midi"].read_bytes(),
                                     files["original"]["midi"].read_bytes(), silent_report_only, c["title"],
-                                    receipts, studio, setup, runner)
-        out["silent"] = {k: u[k] for k in ("silent_new", "unknown_new", "lanes", "unknown_lanes", "codes", "rule",
-                                           "keymap_sha256", "blocking", "receipts")}
+                                    receipts, studio, setup, runner, [files["original"]["midi"].read_bytes()] + chain)
+        out["silent"] = {k: u[k] for k in ("blocking_total", "split", "silent_new", "unknown_new", "unresolved_new",
+                                           "resolved_by_group_bound", "lanes", "unknown_lanes",
+                                           "unresolved_lanes", "codes", "rule", "keymap_sha256", "keymap_sources",
+                                           "pairing", "blocking", "receipts")}
         if u["refused"]:
-            causes += ["%s (decision 140): %s" % (code, u["lanes"] if code == "silent_new" else u["unknown_lanes"])
-                       for code in u["codes"]]
+            where = dict(silent_new=u["lanes"], needs_probe=u["unknown_lanes"], needs_review=u["unresolved_lanes"])
+            causes += ["%s (decision 140): %s" % (code, where[code]) for code in u["codes"]]
     else:
         out["silent"] = "not measured (no keymap supplied)"
     out["causes"] = inconclusive + causes

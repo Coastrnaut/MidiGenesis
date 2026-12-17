@@ -1210,6 +1210,7 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     for j, n in enumerate(ev_final):
         final.setdefault(n["track_name"], []).append(j)
     per_lane, unknown_lanes, review_lanes, by_ref, first, cells = {}, {}, {}, {r: 0 for r in refs}, [], set()
+    resolved_by_group = 0
     for name, idx in final.items():
         lane = name if name in lanes else next((k for k in lanes if k.lower() in name.lower().split()), None)
         spec = lanes.get(lane)
@@ -1219,7 +1220,7 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
             state = lambda k, played=played: "ok" if k in played else "unknown"
         else:
             state = lambda k, spec=spec: key_state(spec, k)
-        hit, unk, review = set(), set(), set()
+        hit, unk, review, group_bound = set(), set(), set(), set()
         for j in idx:
             n = ev_final[j]
             mine = state(n["pitch"])
@@ -1228,9 +1229,24 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
             for ref, data in refs.items():
                 i = links[ref].get(j)
                 if i is None:
-                    review.add(j)
-                    continue
-                was = state(data[i]["pitch"])
+                    # Group bound: the reference has as many notes at this onset as the candidate and none of them is
+                    # silent (or, for an unknown note, all sound), so whichever is the counterpart did not share the
+                    # candidate's state: the note is newly silent (unknown) without naming its counterpart. A group
+                    # moved as a whole is found at the one reference onset within tolerance ticks.
+                    lane_ref = [e for e in data if e["track_name"] == name]
+                    group = [e for e in lane_ref if e["onset"] == n["onset"]]
+                    if not group:   # the whole group moved: the one reference onset within tolerance ticks, if unique
+                        near = {e["onset"] for e in lane_ref if abs(e["onset"] - n["onset"]) <= tolerance}
+                        group = [e for e in lane_ref if len(near) == 1 and e["onset"] in near]
+                    size = sum(1 for k in idx if ev_final[k]["onset"] == n["onset"])
+                    states = {state(e["pitch"]) for e in group}
+                    if len(group) != size or not group or "silent" in states or (mine == "unknown" and states != {"ok"}):
+                        review.add(j)
+                        continue
+                    group_bound.add(j)
+                    was = "ok"
+                else:
+                    was = state(data[i]["pitch"])
                 if mine == "silent" and was != "silent":
                     if j not in hit:
                         by_ref[ref] += 1
@@ -1238,10 +1254,11 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
                     if len(first) < 10:
                         first.append(dict(lane=lane, track=name, reference=ref, tick=n["onset"], key=n["pitch"],
                                           id=n["id"], trigger=n["pitch"] + (spec["shift"] if spec else 0),
-                                          was=data[i]["pitch"]))
+                                          was=None if i is None else data[i]["pitch"]))
                 elif mine == "unknown" and was == "ok":
                     unk.add(j)
         review -= hit | unk
+        resolved_by_group += len(group_bound & (hit | unk))
         for j in hit | unk | review:
             cells.add((name, ev_final[j]["pitch"], ev_final[j]["velocity"]))
         for bucket, found in ((per_lane, hit), (unknown_lanes, unk), (review_lanes, review)):
@@ -1250,7 +1267,11 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     total, unknown, unresolved = (sum(d.values()) for d in (per_lane, unknown_lanes, review_lanes))
     codes = [c for c, n in (("silent_new", total), ("needs_probe", unknown), ("needs_review", unresolved)) if n]
     return dict(schema=KEYMAP_SCHEMA, keymap_sha256=sha, keymap_sources=keymap.get("sources", {}), rule=SILENT_RULE,
-                silent_new=total, lanes=per_lane, by_reference=by_ref, unknown_new=unknown,
+                silent_new=total, blocking_total=total + unresolved, resolved_by_group_bound=resolved_by_group,
+                split={lane: dict(silent=per_lane.get(lane, 0), unresolved=review_lanes.get(lane, 0),
+                                  unknown=unknown_lanes.get(lane, 0))
+                       for lane in sorted(set(per_lane) | set(review_lanes) | set(unknown_lanes))},
+                lanes=per_lane, by_reference=by_ref, unknown_new=unknown,
                 unknown_lanes=unknown_lanes, unresolved_new=unresolved, unresolved_lanes=review_lanes,
                 pairing="event ids (midigenesis events pair, tolerance %d)" % tolerance
                 + (", O carried along the parent chain" if chain else ""), first=first,
@@ -1282,13 +1303,14 @@ def key_receipts(cells, title, receipts, studio, setup=None, runner=None):
 
 
 def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, report_only=False, title="",
-                         receipts=None, studio=None, setup=None, runner=None):
-    """silent_new, then clear every counted cell an MG-3608 key receipt proves audible (none without receipts)."""
-    first = silent_new(keymap, child_raw, parent_raw, original_raw, report_only)
+                         receipts=None, studio=None, setup=None, runner=None, chain=None):
+    """silent_new, then clear every counted cell an MG-3608 key receipt proves audible (none without receipts).
+    chain: raw files from O up to (not including) the parent, in real parent-chain order."""
+    first = silent_new(keymap, child_raw, parent_raw, original_raw, report_only, chain=chain)
     if receipts is None or not first["cells"]:
         return dict(first, receipts="none supplied" if receipts is None else "none needed")
     proven, rows = key_receipts([tuple(c) for c in first["cells"]], title, receipts, studio, setup, runner)
-    out = silent_new(keymap, child_raw, parent_raw, original_raw, report_only, proven=proven)
+    out = silent_new(keymap, child_raw, parent_raw, original_raw, report_only, proven=proven, chain=chain)
     return dict(out, receipts=dict(asked=len(first["cells"]), proven=len(proven),
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
