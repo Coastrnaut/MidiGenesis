@@ -23,6 +23,26 @@ for the pair route x prompt sheet of generated songs; that pair is the **factory
 two meet in one place only: an experiment arm's identity names where its material came from (route, sheet version,
 prototype), so songs from two factory arm labels are always two experiment arms here.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each question was resolved with the recommended default (reversible lead decision under the standing
+rule) and recorded here.
+
+- Q: Does a `started` item continue on its own when the arm is run again, or only with `--rerun`? → A: It continues in
+  its own workspace through the experiment's own resume; that is safe because experiment arms are offline and send
+  nothing (FR-008, FR-011). `--rerun` is only for a finished or failed item and always makes a new attempt (FR-009).
+- Q: What counts as a declared lane being "accounted for"? → A: The lane appears in some group's MG-3647 accounting as
+  `tested`, `untested: <outcome>: <reason>` or `not eligible`; `missing` or absent from every group is not accounted
+  (FR-006).
+- Q: Does the item cap count items already finished by an earlier run? → A: No: it counts items started in this
+  invocation, so a resumed arm with cap 1 runs one more item (FR-010).
+- Q: Which receipt does a `--rerun` item contribute? → A: Its latest finished attempt only; earlier attempts stay on disk
+  and are listed in the item record (FR-009).
+- Q: Does an INCOMPLETE arm receipt change any score or verdict? → A: No; like MG-3647 it is evidence only, and it sets
+  only the exit code of the arm command (FR-013).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run a declared arm end to end with one command (Priority: P1)
