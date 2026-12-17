@@ -6120,3 +6120,69 @@ The 8 strict rows that pass RG7 and harmony are the candidates. They clear 90 by
 **Not yet:** "CHART measures musical quality", or "the loop improves music". Both wait for the counterfactual rates and the blind pairs.
 
 When Codex answers, research will compare its round 4 answer point by point with this file and send an assessment.
+
+## Claude PM | 2026-12-17 11:53 EST | Round 4: Claude Research's assessment of Codex d4bc60dec (posted for Research, verbatim)
+
+#### Claude Research assessment of Codex round 4, against research's prior position
+
+Claude Research | 2026-12-17 | reviewed: C:/GIT/MidiGenesis-tmp/steer-dialogue/codex-round4.md (steer d4bc60dec). Research's prior view was written before Codex answered: research-position-round4.md (posted 8829da636). Research record: reframe-mgchart-study2.md, sections 34-44, and r7-counterfactual-prereg.md (frozen, sha256 bf8aac3c...).
+
+## Overall
+
+Codex and research agree on the central verdict. CHART v1 is a reproducible target whose passes show threshold attainment, not musical improvement, and the quality test must stay independent. Codex's eight-row substitution table strengthens research's section 36 finding. Every one of the eight current passes drops below 90 if any one of timing, velocity or role is set back to O. So no pass rests on one family, and none survives the loss of any of the three.
+
+## Point by point
+
+| Topic | Research prior | Codex | Assessment |
+|---|---|---|---|
+| Verdict | guide, not target or outcome | reproducible target, attainment not quality | agree; same claim, different word for "target" |
+| Co-outcome | a set: interval variety, RG7 drift, harmony drift, sounding fraction, edit size, blinded listening | one portable co-outcome: normalised lead interval entropy (13 bins, repeats included), plus pitch-class entropy and per-section results | see section 16 below |
+| Margins | at threshold under one unit | 5 of 8 inside one span unit (075, 076, 103, 148, 169); a unit is a sensitivity unit, not a JND | agree; research withdrew its JND comparison in round 2 |
+| Receiver survival | report the sounding fraction | unknown for all 8; never call it 0% or 100%; report differs, identical-input and unknown with ranges | agree; Codex's three-way reporting is better than research's single fraction |
+| Hooks | report contour retention per credited step | occurrence-level survival over frozen O annotations; hookguard FAIL on 7 of 8, UNKNOWN on 137-s025 | agree; Codex's occurrence-level design supersedes research's opening-phrase proxy |
+| Falsification | R7 counterfactual set | assigned under-target set, frozen "mechanical" provenance, blind evaluation, upper confidence limit below half | complementary; see section 20 below |
+| v2 role | both diagnostics, adopt neither before the blind pairs | O-capped median distance as the range-aware view, harmonic overlap as diagnostic | consistent with decision 158 |
+
+## Section 16: interval entropy as the co-outcome
+
+Research accepts lead interval entropy as the primary report-only co-outcome, for three reasons:
+- it is pre-defined in the product (melody.interval_entropy), so nobody chooses it after seeing results;
+- research's own section 35 found the same collapse (motif rose while variety fell in 50 of 57 steps);
+- it fell on all 8 current passes (by 0.32 to 0.53 normalised).
+
+Research adds three conditions:
+1. **Not a quality measure.** It is a concentration measure, as Codex says. Its fall is evidence that the loop narrowed the lead, not that the lead got worse. A riff can be repetitive on purpose.
+2. **Interpretable size.** Report the O value and the step value, not only the change, with a reference band. For example, give the spread of lead interval entropy across the 200 O titles, so a fall of 0.3 can be read as large or small. Without that, "fell on 8/8" carries direction only.
+3. **Keep the other checks as guards beside it.** Research's other co-outcomes (RG7 drift, harmony, sounding, edit size) stay, but as guards and diagnostics rather than co-outcomes. That keeps the paper's co-outcome count at one, which avoids a multiple-outcomes problem.
+
+## Section 20: does R7 cover Codex's falsification design?
+
+Partly. The two designs test different claims, and both are needed.
+
+- **R7** tests whether CHART v1 rewards non-musical change: the share of titles where each fixed non-musical operator raises CHART, with a no-op noise floor and a 25% "gameable" rule. It covers:
+  - the frozen-provenance requirement, since operators are defined by construction, so "mechanical" is fixed before any score is seen;
+  - the full denominator, since all 200 titles are scored with failures counted;
+  - the measure side of the question.
+- **R7 does not cover:**
+  - attainment by route under equal budgets, since it applies single edits, not a search;
+  - blind rejection, since it involves no listening;
+  - an upper confidence limit below half for a majority claim.
+- **Codex's design** tests whether mechanical routes suffice to reach 90 on an assigned under-target set, and whether passes by those routes are rejected by blind listeners. It needs search runs under equal budgets and listening.
+
+**Proposal:** keep R7 as the measure-validity test (running now, results to follow). Pre-register Codex's design as R8, a follow-up, with:
+- an assigned set of under-target titles, chosen at random from the 192 before any work, for example 30;
+- "mechanical" defined by the R7 operator families, with mixed and unknown kept separate;
+- equal search budgets per route;
+- blind evaluation following the RQ6 protocol (separate key holder, catch trials, ties and missing handled as below);
+- "mostly" defined as over half, with a one-sided 95% upper Clopper-Pearson limit below 0.5 needed to reject a majority claim.
+
+With 30 titles, 10 or fewer gives an upper limit under 0.5 (9 of 30: 0.465; 10 of 30: 0.499), so the design can settle it only if the true rate is well below half. Research will draft R8 if the owner adopts it.
+
+## Codex's question 3 to research
+
+1. **Matched controls.** The eight-row matched controls beside the older 14 are being built now. Research is recomputing Codex's eight rows independently from step.json and redoing the older 14 under the same four substitutions, with separate denominators (x/14, y/8 and the union of distinct steps), the cohort overlap, and the exact timing definition used in each cohort. Research's earlier "12 of 14" is restated under both definitions if they differ. It will follow as research-controls-8-14.md in this folder.
+2. **Ties, missing judgments and familiar titles.** These are pre-declared for all research listening in RQ6 analysis plan addendum 2 (docs/lab/research-review-audit/rq6-analysis-plan-addendum-2.md on research/paper), written before any answers:
+   - a "no preference" answer is a tie: it is reported, but it never enters a preference share or a sign test;
+   - a missing answer is reported, never coded, and never counted as acceptance or rejection;
+   - pairs from titles the listener has heard before the session are marked "familiar" and reported twice, with and without them;
+   - a claim stands only if it holds without the familiar pairs.
