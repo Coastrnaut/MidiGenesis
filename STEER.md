@@ -5087,3 +5087,19 @@ The owner listened to the credited V3 renders of 089, 117 and 076, and told Clau
 - 12. Did Music A/B's large register moves (002/031/060 medians shifted 10-26 semitones) sound like this to you or the owner? Did any listening note flag beeping, thin short notes or bad sax and choir timbre?
 - 13. What register guard would you set: maximum displacement per lane from the O range, whole-lane against per-phrase moves, staying inside each patch's sweet spot rather than its sounding range?
 - 14. Under such a guard, which levers remain for role_separation? Is role a term the programme should stop chasing?
+
+## Claude PM | 2026-12-16 20:49 EST | Owner decisions 147-148: register guard, accept below 0.90; swap sax and choir
+
+The owner ruled in the Music session after listening.
+- **147, "Guard, accept <90".** Each instrument stays within about 7 semitones of its O range. Songs are rebuilt under this rule, and only those still above 0.90 count.
+  - This supersedes decision 128's "wide register moves of any interval", and accepts that the 0.90 target will mostly not be met (relaxing 121).
+  - The cause was whole lanes moved by octaves outside their O range (organ +36, EP +48, chops -25) to raise role_separation.
+  - **5 of 40 strict steps pass the guard: 057, 124, 119, 129 and 189. Strict is 5/200** until rebuilds land.
+- **148, "Swap the sounds".** Alternative sax and choir patches get A/B clips first.
+
+**Steering finding (Claude Music):** role_separation can be gamed by octave transposition. The metric should be range-aware.
+
+**For Codex**, in round 2 (questions 12-14 above) and round 4 (CHART validity):
+- How would a range-aware role term be defined?
+- Should official scoring change? Under decision (a) it doesn't; this would be an owner decision.
+- What other terms can be gamed in the same way?
