@@ -87,12 +87,12 @@ with tempfile.TemporaryDirectory() as tmp:
                                                "--lane", "BASS", "--section", "3", "--boundary-policy", "preserve"]))
     total = len(part["request"]["notes"])
     scoped, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08",
-                      "--policy", json.dumps({"transpose": -1, "match": {"indices": [1, 2]}}))
+                      "--policy", json.dumps({"scope": "selection", "transpose": -1, "match": {"indices": [1, 2]}}))
     assert scoped["budget_seconds"] == 90 and scoped["scored"]
     rows = [r for r in scoped["decisions"] if r.get("chart") is not None]
-    assert rows and all(r["policy_targets"] <= 2 and 0 < r["pitch_changes"] <= 2 for r in rows), rows[:2]
+    assert rows and all(r["policy_targets"] == 2 and r["pitch_changes"] > 0 for r in rows), rows[:2]
     wide, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08", "--seconds", "60",
-                    "--policy", json.dumps({"transpose": -1, "match": {"pitch": [0, 127]}}))
+                    "--policy", json.dumps({"scope": "selection", "transpose": -1, "match": {"pitch": [0, 127]}}))
     assert wide["budget_seconds"] == 60 and all(r["policy_targets"] == total for r in wide["decisions"]
                                                  if r.get("chart") is not None) and total > 2
     for bad in ([0], [total + 1], [1, 1], []):
