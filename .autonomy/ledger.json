@@ -179440,9 +179440,35 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3645",
+      "name": "In-place re-pitch mode for voice-leading and search ops in chart-morph",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3645-chart-morph-inplace-repitch",
+      "spec_path": "specs/3645-mg-3645-chart-morph-inplace-repitch",
+      "scope": "generator catalogue and chart-morph (Qt-free core)",
+      "acceptance": "AC-1: chart-morph applies the vl_* and search_* ops to existing notes of a lane and section in place: pitches change, onsets, durations, velocities and note count stay identical. | AC-2: the ops vl_register_aware and vl_spacing_targets re-voice a fixture CLAV or ORGAN part in place and the result is in key; a refusal names the op and reason. | AC-3: each such op has a parameter-contract row for the in-place mode and a deterministic replay test. | AC-4: the reported no-ops (ot_register_partition, comp_block on a clavinet part) are explained: either fixed or marked no-op for that input in the contracts with the cause",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T18:10:11+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 173 (Music requests are top priority); Music 2026-12-17: agents a42, a49 refused with \"Use an enabled existing-part performance strategy\"; about 40 titles at 88.6-89.96 under RG7 and E1. Built with MG-3643 in the same slot."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T17:44:12+00:00",
+  "updated_utc": "2026-12-17T18:10:32+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -179640,7 +179666,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2358,
+    "count": 2359,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

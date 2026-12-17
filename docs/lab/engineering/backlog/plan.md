@@ -10019,3 +10019,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3644 — Experiment controller atomic bundles and auto-split
 
 **Dependency:** none. **Spec slug:** mg-3644-experiment-atomic-bundles. **Scope:** midigenesis experiment controller. **Acceptance:** AC-1: a choice over 512 edits is split automatically into ordered parts that apply as one credited step. | AC-2: a bundle is checked for overlaps on its final state, not edit by edit; the title-148 case that was falsely refused now applies. | AC-3: a real overlap is still refused, with the edits named. | AC-4: a partial failure leaves no partial state.
+
+#### MG-3645 — In-place re-pitch mode for voice-leading and search ops in chart-morph
+
+**Dependency:** none. **Spec slug:** mg-3645-chart-morph-inplace-repitch. **Scope:** generator catalogue and chart-morph (Qt-free core). **Acceptance:** AC-1: chart-morph applies the vl_* and search_* ops to existing notes of a lane and section in place: pitches change, onsets, durations, velocities and note count stay identical. | AC-2: the ops vl_register_aware and vl_spacing_targets re-voice a fixture CLAV or ORGAN part in place and the result is in key; a refusal names the op and reason. | AC-3: each such op has a parameter-contract row for the in-place mode and a deterministic replay test. | AC-4: the reported no-ops (ot_register_partition, comp_block on a clavinet part) are explained: either fixed or marked no-op for that input in the contracts with the cause.
