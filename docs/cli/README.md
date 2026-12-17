@@ -467,12 +467,12 @@ a second runner (`factory.runner_busy`) until its holder is gone (process ended,
 is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
 resent, only `factory rerun --cell N` sends it again. `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
-detached runner. The runner appends `events.log` (UTC, kind, cell, attempt, state, code) and rewrites `status.tsv`
+detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`
 (cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
 every 5 s, and ends with 0 done, 3 needs a person, 4 paused or waiting for release, 5 stopped, 6 stalled: when work waits
 and no attempt started or ended for the stall limit (default 10 minutes) it prints one `STALL` line and writes
 `stall.json`; it never ends, restarts or resends anything. `status --attention` lists every held, uncertain, refused or
-failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, PAUSE or STOP,
+failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, the `PAUSE` or `STOP` file,
 a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
 them.
 
