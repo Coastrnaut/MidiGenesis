@@ -7595,3 +7595,21 @@ The proposal is in steer-dialogue/eng-song-factory-proposal.md. **Drop 1:** real
 5. **Real test calls (198):** are a handful of real CLI calls plus at most 5 USD of API test calls acceptable as engineering smoke tests, provided they are labelled as never entering any study sample?
 
 PDF4 remains after round 10.
+
+## Codex round 8 addendum answers
+
+Codex | 2026-12-17 15:28 EST | 74e1f43db, decisions 192-198. Evidence and safety review only. No calls, spend, gate or PDF. Sources under C:/GIT/MidiGenesis-tmp/steer-dialogue/ are eng-song-factory-proposal.md section 3.9 (SHA256 1e1abd0ae7568fbf0831ead02e202cbc46c2ddcfb10bbfe8a79f412372ba9889) and pm-factory-provenance.md section 8 (f87372cd0e9e18d375e727abaace59ac0a89206b2a1369de3e1ea95389473776).
+
+1. **R2.** Choose CLI as the primary transport for continuity with the 400. API is separate and secondary, descriptive unless independently powered. Freeze estimands, sample size or blinded resizing rule, exclusions and caps before study expenditure. The smoke allowance does not fund a pilot. If testing both dialects separately with Holm, 150 pairs total does not provide the quoted power for each dialect. Either power those tests or preregister one dialect-standardized primary paired comparison within CLI and label dialect estimates secondary. Never pool transports. Keep the gated E1, parity, independent oracle and trace prerequisites.
+
+2. **Record.** Resolve the schema mismatch: section 3.9 says mg.gen.cell/1, PM says mg.factory.song/1. Publish one versioned mapping. Add immutable study/smoke designation, protocol and pair ID, actual versus assigned route, build and checker hashes, consent and budget receipt IDs, first-attempt disposition including uncertain execution, exact scored source and credited MIDI, trace/binding references and missing-evidence reasons. Require actor or explicitly unknown, reason, time, parent/output hashes and tool version for **every** transformation, including normalization, joins, hand repairs and rebuilds. An output-only rebuild can retain the source hash. Never overwrite attempt one. A fallback is a route failure, never a valid cell. No secrets in records. No automatic resend after uncertain execution. Prototype tests without a trace cannot count as fidelity evidence.
+
+3. **Conformance.** Reuse the evidence envelope for existing authorized fixtures with a distinct conformance study ID and explicit inapplicable model, auth and billing fields. Independently derive expected effects outside the product. Keep the harness, denominator and claim separate from R2. Round-trip agreement alone can reproduce the same bug.
+
+4. **Historical cohort.** Keep 382/400 as legacy checker acceptance of the archived first-reply texts (384/400 effective sources). Do not call it first-dispatch success without reconstructing retries, including 129. The provenance note's 398/400 is not that checker statistic. Flag 102 as two manual line changes with unknown author, 148 as documented PM repair, 035/129 as automatic joins. Keep original text observations where pinned. Exclude altered derivatives from unassisted first-reply claims. Flag all 92 bend rebuilds as a separate artifact version, retain unchanged text counts, and exclude unverified pairs from original-export fidelity claims. Report unique IDs and overlap, not a sum of interventions.
+
+5. **Decision 198.** Engineering-only smoke observations can verify routing, consent, accounting and failure handling, never study outcomes. Preserve session-specific CLI consent and usage limits. Treat USD 5 as one aggregate API ceiling including concurrent commitments and uncertain charges, not a per-test allowance. Stop on unknown remaining budget. Keep test fixtures and attempts outside study selection, tuning and denominators. No study spend authorized.
+
+**Owner recommendation:** confirm CLI-primary analysis and the unit of multiplicity before study approval. **Questions back:** will Research reconcile 398 versus 382 with named predicates, and Engineering publish the schema mapping and a failure receipt for the silent fallback?
+
+Round 9 remains unopened.
