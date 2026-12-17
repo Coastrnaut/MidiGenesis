@@ -234,12 +234,13 @@ def evidence_of(part, proposal):
     """The evidence block coverage.actual reads, from chart-morph's own event_changes (no extra extract): changed
     fields per index against the extracted notes, ids as the full review names them."""
     notes=part["request"]["notes"]
-    events=[]
+    keys=("start","duration","pitch","velocity")
+    after={}
     for change in proposal.get("event_changes",[]):
-        old=notes[change["index"]-1]
-        fields=[k for k in ("start","duration","pitch","velocity") if k in change and change[k]!=old[k]]
-        if fields:
-            events.append(dict(index=change["index"],id=ev.event_id(part,change["index"]),changed_fields=fields))
+        after.setdefault(change["index"],{k:notes[change["index"]-1][k] for k in keys}).update({k:change[k] for k in keys if k in change})
+    # before/after let coverage.replaced take a changed note out of the added and removed lists, as the full review does.
+    events=[dict(index=i,id=ev.event_id(part,i),changed_fields=f,before={k:notes[i-1][k] for k in keys},after=a)
+            for i,a in sorted(after.items()) for f in [[k for k in keys if a[k]!=notes[i-1][k]]] if f]
     return dict(lane=part["request"]["lane"],section=part["request"]["section"],events=events,
                 added=proposal.get("added",[]),removed=proposal.get("removed",[]),omissions=[])
 
