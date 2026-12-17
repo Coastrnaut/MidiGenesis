@@ -80,3 +80,13 @@ every stored step status as advisory: it records history and parent links only, 
 re-decided under the current rules (F19 reproof). The follow-up adds a `rules` field to step events and the index under a
 new schema version (`mg.memory.event/2`), with a reader that refuses to reuse a verdict whose stamp differs from the
 current rules; it does not edit `/1` records in place.
+
+**Implemented (same branch, follow-up).** New events are `mg.memory.event/2`; a step event carries `rules` (for
+example `128-142+RG7`, empty when unstamped) and the index is `mg.memory.index/2`, listing each step's `verdicts`
+(rules, status, utc). The same step digests recorded again under a stamp it does not yet have add a verdict to the same
+step (same parent required); the same stamp twice is refused (`memory.step_exists`). Credit under the current rules
+(`creditFor`, `memory show --rules STAMP`) comes only from a verdict stamped exactly STAMP; verdicts under other stamps
+are refused for credit and kept as history, and unstamped verdicts (every `/1` line, which the reader keeps as written)
+are advisory only. `memory step --rules STAMP` stamps a verdict. `memory import-steps` maps a row to a stamped verdict
+only when the row's own `step.json` carries `rules`; otherwise the verdict is unstamped, and the counts report
+`stamped`, `unstamped` and `reverdicts`. Test: workspace.title_memory section (g).

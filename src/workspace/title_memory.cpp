@@ -191,6 +191,8 @@ Status apply(State& s, const Json& e) {
         st.kind = e["step_kind"].asString();
         st.note = e["note"].asString();
         st.utc = utc;
+        // Decision 146: only /2 events carry a rules stamp; a /1 record is read as unstamped and never rewritten.
+        st.rules = e["schema"].asString() == "mg.memory.event/1" ? std::string() : e["rules"].asString();
         if (!isDigest(st.digests.source) || !isDigest(st.digests.midi) || !isDigest(st.parent.source) || !isDigest(st.parent.midi))
             return err("memory.bad_digest", "a step needs four SHA-256 digests");
         if (!kStepStatus.count(st.status))
@@ -198,8 +200,22 @@ Status apply(State& s, const Json& e) {
                        "step status is candidate, valid, strict_candidate or invalid; a private step never becomes the trusted original");
         if (*t.original == st.digests) return err("memory.step_is_original", "these digests are the trusted original itself, not a step");
         const std::string owner = ownerOf(s, st.digests);
-        if (!owner.empty()) return err(owner == title ? "memory.step_exists" : "memory.digest_owned", "these digests are already recorded under title " + owner);
+        if (owner == title) {
+            // The same step judged again under another rules version: a new verdict, kept beside the old one.
+            Step* known = nullptr;
+            for (auto& x : t.steps)
+                if (x.digests == st.digests) known = &x;
+            const bool newStamp = known && !st.rules.empty() &&
+                                  std::none_of(known->verdicts.begin(), known->verdicts.end(), [&](const Verdict& v) { return v.rules == st.rules; });
+            if (!newStamp) return err("memory.step_exists", "these digests are already recorded under title " + owner + (st.rules.empty() ? "" : " with rules " + st.rules));
+            if (!(known->parent == st.parent)) return err("memory.parent_mismatch", "a new verdict must name the step's recorded parent");
+            known->verdicts.push_back(Verdict{st.rules, st.status, utc});
+            known->status = st.status;
+            return okStatus();
+        }
+        if (!owner.empty()) return err("memory.digest_owned", "these digests are already recorded under title " + owner);
         if (!inLineage(t, st.parent)) return err("memory.unknown_parent", "the parent digests are neither O nor a recorded step of title " + title);
+        st.verdicts.push_back(Verdict{st.rules, st.status, utc});
         t.steps.push_back(std::move(st));
         return okStatus();
     }
@@ -373,7 +389,22 @@ Json decisionJson(const Decision& d) {
     return j;
 }
 
-Json titleJson(const Title& t) {
+Credit creditFor(const Step& step, const std::string& currentRules) {
+    Credit c;
+    if (currentRules.empty()) { c.reason = "no current rules given"; return c; }
+    if (step.revoked) { c.reason = "revoked: " + step.revokeReason; return c; }
+    std::string other;
+    for (const auto& v : step.verdicts) {
+        if (v.rules == currentRules) { c.creditable = true; c.status = v.status; c.reason.clear(); }
+        else if (!v.rules.empty() && other.empty()) other = v.rules;
+    }
+    if (!c.creditable)
+        c.reason = other.empty() ? "unstamped verdict: advisory only (decision 146)"
+                                 : "stamped " + other + ", current rules " + currentRules + ": refused for credit, kept as history";
+    return c;
+}
+
+Json titleJson(const Title& t, const std::string& currentRules) {
     Json j = Json::object();
     j["id"] = t.id;
     j["original"] = t.original ? pairJson(*t.original) : Json();
@@ -393,6 +424,20 @@ Json titleJson(const Title& t) {
         x["note"] = s.note;
         x["revoked"] = s.revoked;
         x["revoke_reason"] = s.revokeReason;
+        Json vs = Json::array();
+        for (const auto& v : s.verdicts) {
+            Json o = Json::object();
+            o["rules"] = v.rules;
+            o["status"] = v.status;
+            o["utc"] = v.utc;
+            vs.push(o);
+        }
+        x["verdicts"] = vs;
+        if (!currentRules.empty()) {
+            const Credit c = creditFor(s, currentRules);
+            x["credit"] = c.creditable ? c.status : std::string("none");
+            x["credit_reason"] = c.reason;
+        }
         x["utc"] = s.utc;
         steps.push(x);
     }
@@ -424,15 +469,15 @@ Json titleJson(const Title& t) {
     return j;
 }
 
-Json indexJson(const State& s) {
+Json indexJson(const State& s, const std::string& currentRules) {
     Json j = Json::object();
-    j["schema"] = "mg.memory.index/1";
+    j["schema"] = "mg.memory.index/2";
     j["events"] = static_cast<std::uint64_t>(s.events);
     j["torn"] = static_cast<std::uint64_t>(s.torn);
     j["rejected"] = static_cast<std::uint64_t>(s.rejected);
     j["journal_sha256"] = s.journalSha256;
     Json titles = Json::object();
-    for (const auto& [id, t] : s.titles) titles[id] = titleJson(t);
+    for (const auto& [id, t] : s.titles) titles[id] = titleJson(t, currentRules);
     j["titles"] = titles;
     return j;
 }
@@ -488,7 +533,7 @@ Status appendLine(const fs::path& journal, const std::string& line) {
 }  // namespace
 
 Result<Json> Store::commit(State& s, Json event) {
-    event["schema"] = "mg.memory.event/1";
+    event["schema"] = "mg.memory.event/2";
     event["seq"] = static_cast<std::uint64_t>(s.events + s.rejected + s.torn + 1);
     if (!event.contains("utc")) event["utc"] = now();
     if (auto st = apply(s, event); !st.ok()) return st.error();
@@ -565,6 +610,7 @@ Json stepEvent(const std::string& title, const Step& st) {
     e["status"] = st.status;
     e["step_kind"] = st.kind;
     e["note"] = st.note;
+    e["rules"] = st.rules;
     return e;
 }
 Json revokeEvent(const std::string& title, const Pair& p, const std::string& reason) {
@@ -646,6 +692,9 @@ Json Store::ImportCounts::json() const {
     j["store_mismatched"] = static_cast<std::uint64_t>(storeMismatched);
     j["store_missing"] = static_cast<std::uint64_t>(storeMissing);
     j["conflicts"] = static_cast<std::uint64_t>(conflicts);
+    j["stamped"] = static_cast<std::uint64_t>(stamped);
+    j["unstamped"] = static_cast<std::uint64_t>(unstamped);
+    j["reverdicts"] = static_cast<std::uint64_t>(reverdicts);
     Json notes = Json::array();
     for (const auto& n : conflictNotes) notes.push(n);
     j["conflict_notes"] = notes;
@@ -733,11 +782,21 @@ Result<Store::ImportCounts> Store::importSteps(const fs::path& dir) {
         st.status = r.at("strict_candidate") == "True" ? "strict_candidate" : r.at("valid") == "True" ? "valid" : "invalid";
         st.kind = r.count("kind") ? r.at("kind") : "";
         st.note = r.count("note") ? r.at("note") : "";
+        // The rules stamp comes only from the row's own step.json (read only); without one the row stays unstamped.
+        if (auto sj = platform::readLimited(dir / pathFromUtf8(r.count("store") ? r.at("store") : std::string()) / "step.json", kMaxTsvBytes); sj.ok())
+            if (auto j = Json::parse(sj.value()); j.ok() && j.value()["rules"].isString()) st.rules = j.value()["rules"].asString();
         byStep[st.attempt] = {id, st.digests};
         if (skipTitles.count(id)) continue;
         auto t = s.titles.find(id);
         if (t != s.titles.end() && t->second.original && *t->second.original == st.digests) { ++c.baselineAliases; continue; }
-        if (ownerOf(s, st.digests) == id) { ++c.alreadyPresent; continue; }
+        bool reverdict = false;
+        if (ownerOf(s, st.digests) == id) {
+            const Step* known = findStep(t->second, st.digests);
+            reverdict = known && !st.rules.empty() &&
+                        std::none_of(known->verdicts.begin(), known->verdicts.end(), [&](const Verdict& v) { return v.rules == st.rules; });
+            if (!reverdict) { ++c.alreadyPresent; continue; }
+        }
+        (st.rules.empty() ? c.unstamped : c.stamped) += 1;
         Json e = stepEvent(id, st);
         if (r.count("utc") && !r.at("utc").empty()) e["utc"] = r.at("utc");
         auto res = commit(s, e);
@@ -745,7 +804,7 @@ Result<Store::ImportCounts> Store::importSteps(const fs::path& dir) {
             ++c.conflicts;
             c.conflictNotes.push_back(st.attempt + ": " + res.error().message);
         } else {
-            ++c.stepsAdded;
+            ++(reverdict ? c.reverdicts : c.stepsAdded);
         }
     }
     for (const auto& r : readTable(revokedText)) {

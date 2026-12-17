@@ -213,6 +213,7 @@ MG_TEST_MAIN_ARGS(title_memory_check, int argc, char** argv) {
         file("store/010/010-s002", "a");
         file("store/010/010-s003", "b");
         file("store/010/010-s004", "zzz");
+        spit(reg / "store/010/010-s002/step.json", "{\"rules\": \"128-142+RG7\"}");
         spit(reg / "revoked.tsv", "step\tutc\treason\n010-s003\t2026-12-16T22:10:00Z\tbreaks hook rule\n");
         const std::string before = slurp(reg / "steps.tsv");
         memory::Store im(work / "import", fixed);
@@ -222,7 +223,7 @@ MG_TEST_MAIN_ARGS(title_memory_check, int argc, char** argv) {
             const auto& n = c1.value();
             std::cout << "import: " << n.json().dump() << "\n";
             expect(n.rows == 4 && n.titles == 1 && n.originals == 1 && n.stepsAdded == 3 && n.baselineAliases == 1 && n.revoked == 1 &&
-                   n.storeVerified == 3 && n.storeMismatched == 1 && n.conflicts == 0, "(f) counts");
+                   n.storeVerified == 3 && n.storeMismatched == 1 && n.conflicts == 0 && n.stamped == 1 && n.unstamped == 2, "(f) counts");
         }
         auto c2 = im.importSteps(reg);
         expect(c2.ok() && c2.value().stepsAdded == 0 && c2.value().originals == 0 && c2.value().alreadyPresent == 3 &&
@@ -231,8 +232,59 @@ MG_TEST_MAIN_ARGS(title_memory_check, int argc, char** argv) {
         const memory::State loaded = im.load().value();
         const auto& t = loaded.titles.at("010");
         expect(t.steps.size() == 3 && t.steps[0].note == "\"quoted\" note" && t.steps[1].revoked, "(f) note unquoted, revocation kept");
+        expect(t.steps[0].verdicts.at(0).rules == "128-142+RG7" && t.steps[2].verdicts.at(0).rules.empty(), "(f) /2 stamp only from a stamped row");
         auto d = memory::check(im.load().value(), ask("", "Is the backing too long?", memory::Pair{b.first, b.second}));
         expect(d.title == "010" && d.decision == "allowed", "(f) imported steps resolve their title");
+    }
+
+    // ---- (g) decisions 146/147: rules stamps; the same step under two stamps, the old one never credited ----------
+    {
+        const std::string OLD = "128-141", NEW = "128-142+RG7";
+        memory::Store rs(work / "rules", fixed);
+        const auto O = pr("RO"), S = pr("RS");
+        expect(rs.setOriginal("020", O, "installed", "").ok(), "(g) O");
+        memory::Step x;
+        x.digests = S;
+        x.parent = O;
+        x.attempt = "020-s001";
+        x.status = "strict_candidate";
+        x.rules = OLD;
+        expect(rs.addStep("020", x).ok(), "(g) verdict under the old rules");
+        expect(!rs.addStep("020", x).ok(), "(g) the same stamp twice is refused");
+        x.status = "invalid";  // RG7 changes the strict status of this step
+        x.rules = NEW;
+        x.attempt = "renamed";
+        expect(rs.addStep("020", x).ok(), "(g) the same step under the new rules adds a verdict");
+        const memory::State st2 = rs.load().value();
+        const auto& step = st2.titles.at("020").steps.at(0);
+        expect(st2.titles.at("020").steps.size() == 1 && step.verdicts.size() == 2, "(g) one step, two verdicts kept as history");
+        auto cNew = memory::creditFor(step, NEW);
+        auto cOld = memory::creditFor(step, OLD);
+        expect(cNew.creditable && cNew.status == "invalid", "(g) credit under the current rules is the RG7 verdict");
+        expect(cOld.creditable && cOld.status == "strict_candidate", "(g) the old verdict matches only its own stamp");
+        auto cOther = memory::creditFor(step, "128-143");
+        expect(!cOther.creditable && cOther.status.empty(), "(g) a third rules version credits neither verdict");
+        const Json shown = memory::titleJson(st2.titles.at("020"), NEW);
+        expect(shown["steps"].asArray()[0]["credit"].asString() == "invalid", "(g) show --rules NEW never credits the old strict verdict");
+        const std::string journal = slurp(rs.journalPath());
+        expect(journal.find("\"schema\":\"mg.memory.event/2\"") != std::string::npos && journal.find("\"rules\":\"" + NEW + "\"") != std::string::npos,
+               "(g) step events are /2 with a rules stamp");
+        expect(slurp(rs.indexPath()).find("mg.memory.index/2") != std::string::npos, "(g) index /2");
+        // A /1 journal is read as unstamped (advisory only) and never edited in place.
+        std::string v1 = journal;
+        for (std::size_t at; (at = v1.find("mg.memory.event/2")) != std::string::npos;) v1.replace(at, 17, "mg.memory.event/1");
+        spit(work / "rules-v1" / "journal.jsonl", v1);
+        memory::Store old1(work / "rules-v1", fixed);
+        auto l1 = old1.load();
+        expect(l1.ok() && l1.value().titles.at("020").steps.at(0).verdicts.at(0).rules.empty(), "(g) /1 verdicts are unstamped");
+        expect(l1.ok() && !memory::creditFor(l1.value().titles.at("020").steps.at(0), OLD).creditable, "(g) unstamped is advisory, never credit");
+        memory::Step y;
+        y.digests = pr("RS2");
+        y.parent = O;
+        y.status = "valid";
+        y.rules = NEW;
+        expect(old1.addStep("020", y).ok(), "(g) append to a /1 journal");
+        expect(slurp(work / "rules-v1" / "journal.jsonl").rfind(v1, 0) == 0, "(g) /1 lines never edited in place");
     }
 
     // ---- MCP memory.check: same decision, server-owned root, no root = unavailable -------------------------------
