@@ -216,6 +216,27 @@ add_test(NAME cli.chart_replace
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_replace"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
 set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
+# MG-3657: the song factory post-step on MG-3659 records (specs/3657-*).
+add_test(NAME cli.factory_post
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_post"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_post.cmake")
+set_tests_properties(cli.factory_post PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_post: OK" TIMEOUT 300)
+# MG-3658: song factory delivery (specs/3658-*).
+add_test(NAME cli.factory_deliver
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_deliver"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_deliver.cmake")
+set_tests_properties(cli.factory_deliver PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_deliver: OK" TIMEOUT 300)
+# MG-3652: binding record check (specs/3652-*).
+add_test(NAME cli.factory_binding
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_binding"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_binding.cmake")
+set_tests_properties(cli.factory_binding PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_binding: OK" TIMEOUT 300)
 # MG-3673: chart-write --empty writes an explicit empty TAKE (specs/3673-*).
 add_test(NAME cli.chart_empty_take
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
