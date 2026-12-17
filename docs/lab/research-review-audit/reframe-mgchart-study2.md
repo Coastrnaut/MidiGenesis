@@ -944,3 +944,5 @@ counterfactual set of non-musical edits on the same parents (octave moves, pitch
 silencing, one-tick jitter, hook deletion) reporting the share that raise CHART, offered as an offline pre-registered
 experiment R7; hook contour retention reported for every credited step; and an explicit statement of what would falsify
 "CHART gains are mechanical".
+
+**R7 frozen.** r7-counterfactual-prereg.md, sha256 bf8aac3c4289fb1a9e07c60dfdca1ec4cb8fbab9fc8a901ee6b761cc565855b7 (computed on the committed file), after the PM added a no-op re-export control (C0) for the noise floor. Scorer: the pinned v1 copy the lead names. Use of the operator script as research measurement under python -I was agreed by the PM.

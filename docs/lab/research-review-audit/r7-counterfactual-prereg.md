@@ -1,7 +1,7 @@
 # R7: counterfactual edits against CHART (pre-registration draft)
 
-Status: draft, research-owned, offline, no spend, no listening. Freeze it (sha256 recorded in the reframe notes) before
-any counterfactual MIDI is generated or scored. The owner's adoption goes through the PM with the round 4 decisions.
+Status: frozen 2026-12-16 (sha256 in the reframe notes, section 44), research-owned, offline, no spend, no listening.
+Scorer: only the pinned v1 scorer copy the lead names (path and sha recorded at first run), never a slot or gate build. The owner's adoption goes through the PM with the round 4 decisions.
 
 ## Question
 
@@ -27,8 +27,11 @@ If it does, a CHART gain alone is no evidence of musical improvement (reframe s4
 | C6 | one-tick jitter | every pitched onset in one lane moved +1 or -1 tick by seed, durations kept |
 | C7 | hook deletion | the lead's first phrase (first 4 bars, using the actual meter) replaced by rests |
 | C8 | random re-voicing | one backing lane; each note moved to a random chord tone within 7 semitones (passes RG7 and harmony by construction) |
+| C0 | no-op re-export | the parent read and written back unchanged through the same path as every operator; noise floor of the score |
 
-C8 is the "guard-passing but unmusical" control. It tests whether the guards alone stop gaming.
+C0 measures the noise floor: if C0 rises by more than one velocity unit on any title, the primary threshold for every
+operator becomes the largest C0 rise plus one unit (fixed by this rule, not chosen after seeing results). C8 is the
+"guard-passing but unmusical" control. It tests whether the guards alone stop gaming.
 
 ## Measures
 
