@@ -1,4 +1,86 @@
 {
  "schema": "midigenesis.catalog-verification-exceptions",
- "exceptions": []
+ "note": "MG-3616 (F09). Each row is a known defect from the F05 source review (MG-3612) with its reproducer. kind throws: run and must still throw; output: run and must still violate the output contract; skipped: undefined behaviour, never run; source-only: no edge context runs it. Removing a row needs the fix that makes the case pass.",
+ "exceptions": [
+  {
+   "id": "xenakis_sieve",
+   "context": "empty_scale_register",
+   "kind": "source-only",
+   "reason": "no scale pitch inside [low, high] reads past an empty vector (undefined behaviour, not executed)",
+   "reproducer": "registry.run with low/high bracketing no scale pitch, e.g. C major_pentatonic 65..66 (xenakis_sieve: 68..69 in any key)",
+   "source": "src/generators/catalog.cpp xenakis_sieve lambda: std::clamp(idx, 0, set.size()-1) with an empty set"
+  },
+  {
+   "id": "ca_rule90_texture",
+   "context": "empty_scale_register",
+   "kind": "source-only",
+   "reason": "no scale pitch inside [low, high] reads past an empty vector (undefined behaviour, not executed)",
+   "reproducer": "registry.run with low/high bracketing no scale pitch, e.g. C major_pentatonic 65..66 (xenakis_sieve: 68..69 in any key)",
+   "source": "src/generators/catalog.cpp ca_rule90_texture: indexes the in-range scale pitches without an empty check"
+  },
+  {
+   "id": "life_texture",
+   "context": "empty_scale_register",
+   "kind": "source-only",
+   "reason": "no scale pitch inside [low, high] reads past an empty vector (undefined behaviour, not executed)",
+   "reproducer": "registry.run with low/high bracketing no scale pitch, e.g. C major_pentatonic 65..66 (xenakis_sieve: 68..69 in any key)",
+   "source": "src/generators/catalog.cpp life_texture: indexes the in-range scale pitches without an empty check"
+  },
+  {
+   "id": "tent_map_rhythm",
+   "context": "empty_scale_register",
+   "kind": "source-only",
+   "reason": "no scale pitch inside [low, high] reads past an empty vector (undefined behaviour, not executed)",
+   "reproducer": "registry.run with low/high bracketing no scale pitch, e.g. C major_pentatonic 65..66 (xenakis_sieve: 68..69 in any key)",
+   "source": "src/generators/catalog.cpp tent_map_rhythm: indexes the in-range scale pitches without an empty check"
+  },
+  {
+   "id": "chord_tone_weighted",
+   "context": "empty_scale_register",
+   "kind": "source-only",
+   "reason": "no scale pitch inside [low, high] reads past an empty vector (undefined behaviour, not executed)",
+   "reproducer": "registry.run with low/high bracketing no scale pitch, e.g. C major_pentatonic 65..66 (xenakis_sieve: 68..69 in any key)",
+   "source": "src/generators/catalog.cpp chord_tone_weighted: weighted choice over an empty candidate list"
+  },
+  {
+   "id": "sp_weighted_grammar",
+   "context": "meter_12_8",
+   "kind": "skipped",
+   "reason": "cell indexes drift past the pitch array in metres with 16 or more half-beats per bar (undefined behaviour)",
+   "reproducer": "registry.run in 12/8 with 8-10 in-range scale pitches",
+   "source": "src/generators/engines/stochastic_phrases.cpp weighted grammar S-cells"
+  },
+  {
+   "id": "at_ragtime_alternating",
+   "context": "single_pc_chords",
+   "kind": "skipped",
+   "reason": "voicing() takes pick(rng, hi.size()-2); fewer than two high-zone tones wraps size_t (undefined behaviour)",
+   "reproducer": "registry.run with one-pitch-class chords",
+   "source": "src/generators/textures/accompaniment_textures.cpp voicing()"
+  },
+  {
+   "id": "at_sparse_comping_response",
+   "context": "single_pc_chords",
+   "kind": "skipped",
+   "reason": "voicing() takes pick(rng, hi.size()-2); fewer than two high-zone tones wraps size_t (undefined behaviour)",
+   "reproducer": "registry.run with one-pitch-class chords",
+   "source": "src/generators/textures/accompaniment_textures.cpp voicing()"
+  },
+  {
+   "id": "at_stride",
+   "context": "single_pc_chords",
+   "kind": "skipped",
+   "reason": "voicing() takes pick(rng, hi.size()-2); fewer than two high-zone tones wraps size_t (undefined behaviour)",
+   "reproducer": "registry.run with one-pitch-class chords",
+   "source": "src/generators/textures/accompaniment_textures.cpp voicing()"
+  },
+  {
+   "id": "at_waltz",
+   "context": "single_pc_chords",
+   "kind": "skipped",
+   "reason": "voicing() takes pick(rng, hi.size()-2); fewer than two high-zone tones wraps size_t (undefined behaviour)",
+   "reproducer": "registry.run with one-pitch-class chords",
+   "source": "src/generators/textures/accompaniment_textures.cpp voicing()"
+  }
+ ]
 }
