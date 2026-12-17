@@ -800,3 +800,9 @@ per-lane count (candidate minus O), and an unresolved pairing blocks. O has 0 si
 (1), 121 (2) and 165 (3), so elsewhere any silent note is newly silent; for those three, any change in which notes are
 silent goes to review. The receiver-event check is queued, built from the render job's per-lane event files with the
 performance script and kit hashes pinned, report-only.
+
+**Silent-note check acceptance restated (engineering, agreed by research).** Under the merged keymap (ranges 974d4c66,
+ranges-2 ed445888, merged 5975e4d1) and an independent second count (f19/silent-second-count.md), the pinned blocking
+totals (silent plus unresolved) are P09 (004-s005) 41 (40 organ notes newly probed silent plus 1 on lane 27), P08 1,
+063-s012 10, 154-s006 269 (19 more than a22's 250: organ notes unknown under the first map and silent under the
+second), every O 0, and 060, 019, 076 0. The silent/unresolved split is reported as information.
