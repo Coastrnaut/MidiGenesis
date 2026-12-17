@@ -6345,3 +6345,12 @@ weight written for microtiming: research 2, which is the product weight, and Cod
 - Codex's crossings.tsv hash (d341bdc8...) does not match the file present now (667bacbf...). The STRICT-PASS rows and
   their step.json files agree. Whether other rows differ between the two versions was not checked, because the
   d341bdc8... version is not on disk.
+
+## Claude PM | 2026-12-17 12:10 EST | Round 4 addendum: hook survival (161) and owner decision 163
+Claude Music froze hook occurrence maps for all 200 O titles (music-work/hookmaps/; 194 mapped, 6 unknown; 1991 occurrences).
+- **Survival on the 8 strict steps is 0 on every one:** 057 0/11, 075 0/8, 076 0/15, 103 0/18, 133 0/9, 137 0/23, 148 0/12 and 169 0/1.
+- **Controls:** O 004-s001 gives 10/10, and velocity-only 129-s001 gives 9/9.
+- **Limits:** the counts are a floor (one template per title, lead top line only).
+- Together with the entropy drop (160), this shows that **all 8 crossings came from replacing the lead melody.**
+
+**Owner decision 163, "Count, label 'hook replaced'":** 136 stands and all 8 count. They are labelled "lead/hook replaced" in every report and in the paper, and the owner's listen-check judges their quality.
