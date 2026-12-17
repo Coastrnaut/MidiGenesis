@@ -10,38 +10,38 @@
 
 ## Compatibility
 
-- [ ] CHK001 Is "existing plans still run" defined by an observable criterion (accepted keys, unchanged rows)? [Clarity, Spec §FR-001, §SC-001]
-- [ ] CHK002 Are all new plan and result keys listed and marked optional? [Completeness, Spec §FR-001]
-- [ ] CHK003 Is the refusal for unknown plan keys specified? [Completeness, Spec §FR-002]
+- [x] CHK001 Is "existing plans still run" defined by an observable criterion (accepted keys, unchanged rows)? [Clarity, Spec §FR-001, §SC-001]
+- [x] CHK002 Are all new plan and result keys listed and marked optional? [Completeness, Spec §FR-001]
+- [x] CHK003 Is the refusal for unknown plan keys specified? [Completeness, Spec §FR-002]
 
 ## Decision Rules
 
-- [ ] CHK004 Are the three outcomes of a condition (true, false, unknown) each defined with the prior states that produce them? [Clarity, Spec §FR-003]
-- [ ] CHK005 Is it specified what happens to unresolved choices at the end of a run (listed, not retried)? [Completeness, Spec §FR-004, §Clarifications]
-- [ ] CHK006 Are both control stop conditions specified with their exact stop messages? [Clarity, Spec §FR-005]
-- [ ] CHK007 Are group validation rules complete (count limit, keys, uniqueness, membership, required subset)? [Completeness, Spec §FR-006]
-- [ ] CHK008 Is "open member" defined for required and optional members consistently with qualification and attribution? [Consistency, Spec §FR-007, §Clarifications]
-- [ ] CHK009 Is the effect of an unqualified group on the shortlist stated? [Completeness, Spec §FR-008]
-- [ ] CHK010 Are the strictness conditions of a 10A record quantified (threshold, floor, checks) and is equality at 0.90 stated to fail? [Clarity, Spec §FR-010]
-- [ ] CHK011 Is it explicit that deltas are never summed across steps? [Consistency, Spec §FR-010]
-- [ ] CHK012 Is the effect of a failing 10A link on ranking versus shortlist specified? [Clarity, Spec §FR-009, §Clarifications]
+- [x] CHK004 Are the three outcomes of a condition (true, false, unknown) each defined with the prior states that produce them? [Clarity, Spec §FR-003]
+- [x] CHK005 Is it specified what happens to unresolved choices at the end of a run (listed, not retried)? [Completeness, Spec §FR-004, §Clarifications]
+- [x] CHK006 Are both control stop conditions specified with their exact stop messages? [Clarity, Spec §FR-005]
+- [x] CHK007 Are group validation rules complete (count limit, keys, uniqueness, membership, required subset)? [Completeness, Spec §FR-006]
+- [x] CHK008 Is "open member" defined for required and optional members consistently with qualification and attribution? [Consistency, Spec §FR-007, §Clarifications]
+- [x] CHK009 Is the effect of an unqualified group on the shortlist stated? [Completeness, Spec §FR-008]
+- [x] CHK010 Are the strictness conditions of a 10A record quantified (threshold, floor, checks) and is equality at 0.90 stated to fail? [Clarity, Spec §FR-010]
+- [x] CHK011 Is it explicit that deltas are never summed across steps? [Consistency, Spec §FR-010]
+- [x] CHK012 Is the effect of a failing 10A link on ranking versus shortlist specified? [Clarity, Spec §FR-009, §Clarifications]
 
 ## Refusals
 
-- [ ] CHK013 Is the source-mismatch refusal specified with its trigger and message? [Completeness, Spec §FR-011]
-- [ ] CHK014 Is the lost-metric refusal specified independently of score gains? [Clarity, Spec §FR-012]
+- [x] CHK013 Is the source-mismatch refusal specified with its trigger and message? [Completeness, Spec §FR-011]
+- [x] CHK014 Is the lost-metric refusal specified independently of score gains? [Clarity, Spec §FR-012]
 
 ## Scenario and Edge Coverage
 
-- [ ] CHK015 Does every user story have Given/When/Then scenarios? [Coverage]
-- [ ] CHK016 Are skipped priors, losing arms, aliases and the configurable floor addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Does every user story have Given/When/Then scenarios? [Coverage]
+- [x] CHK016 Are skipped priors, losing arms, aliases and the configurable floor addressed? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional and Evidence
 
-- [ ] CHK017 Are offline operation and no automatic adoption stated? [Non-Functional, Spec §FR-013]
-- [ ] CHK018 Is the boundary between CTest synthetic evidence and private replays stated? [Assumption, Spec §Assumptions]
-- [ ] CHK019 Are success criteria measurable and is the evidence test named? [Measurability, Spec §SC-001..SC-005]
-- [ ] CHK020 Are predecessors (MG-3620, MG-3623) documented? [Dependency, Spec §Context]
+- [x] CHK017 Are offline operation and no automatic adoption stated? [Non-Functional, Spec §FR-013]
+- [x] CHK018 Is the boundary between CTest synthetic evidence and private replays stated? [Assumption, Spec §Assumptions]
+- [x] CHK019 Are success criteria measurable and is the evidence test named? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK020 Are predecessors (MG-3620, MG-3623) documented? [Dependency, Spec §Context]
 
 ## Notes
 
