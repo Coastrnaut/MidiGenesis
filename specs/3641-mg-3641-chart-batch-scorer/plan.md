@@ -1,113 +1,85 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-3641 · Batch candidate scorer with all acceptance guards in one call
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3641-batch-scorer` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3641-mg-3641-chart-batch-scorer/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two thin layers over code that already exists. (1) `midigenesis suggest --score-batch FILE --out REPORT` (src/cli/suggest.cpp)
+reads one batch file, verifies O and every candidate pair and, in one process, writes per pair the same `suggest` object
+the single command prints (minus `elapsed_seconds`), the chart analysis with O (`chart::analyzeChart` with `original`
+and `lead_lane`, which carries `chart_v2`) and the E1 delta. (2) `accept.py --batch BATCH.json` pins every sha256, runs
+the decision-154 guards from review_evidence.py in-process (before scoring with `--guard-first`), calls the scorer once
+for the candidates to score, and writes `mg.accept.batch/1` with guard verdicts, `refused_by` and the copied scorer parts.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang); Python 3.12 for the experiment script only (`python -I`)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (chart compile/check/analysis, SMF, metrics); review_evidence.py (guards, hashing and
+canonical JSON through mg_evidence review-serve)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only: the batch input, the scorer report, the acceptance batch report (stdout); temporary files in a
+private temporary folder removed after the run
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest: `cli.chart_score_batch` (Python test, the same pattern as `cli.chart_accept`)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS builds compile the C++ unchanged (no platform code added)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI (the Qt-free `midigenesis` program) plus the experiment script
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: 50 dev candidates in one scorer start; the batch is faster than 50 single scorer runs (SC-004)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline; no Qt in the scorer; no change to single-candidate outputs; std::stable_sort only; holdout
+refusal for every input path; at most 4096 candidates; input caps as `suggest` (chart 262,144 bytes, MIDI 32 MiB, batch
+file 8 MiB)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one title's candidate set per batch (tens to a few hundred candidates)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I (native toolchains): C++ and CMake; Python only in scripts/experiments (owner exception). Pass.
+- II (local-first, deterministic core): no network, no provider; the scorer is the existing Qt-free program; outputs are
+  deterministic apart from the reported wall times. Pass.
+- III (modular engines): no new engine; reuses `suggest` and `chart::analyzeChart`. Pass.
+- IV (verified MIDI): every candidate is verified by the existing pair check (rebuilt bytes equal the supplied MIDI). Pass.
+- V (proportionate verification): one targeted CTest with byte-identity comparisons and a planted refusal. Pass.
+- VI (honest claims): E1 is reported only; guard verdicts are copied from the one implementation; timing is measured,
+  not estimated. Pass.
+- VII (provenance, privacy): dev fixtures only; no private Music data; holdout paths refused. Pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3641-mg-3641-chart-batch-scorer/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/score-batch.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+src/cli/suggest.cpp                     # --score-batch: readScoreBatch, scoreBatchRow, suggestScoreBatch
+src/cli/main.cpp                        # option table and usage line for suggest --score-batch
+scripts/experiments/review/accept.py    # --batch, --guard-first; guard verdict mapping; one scorer call
+scripts/experiments/review/tests/score_batch_test.py   # AC-1..AC-4 on dev fixtures
+tests/cli/CMakeLists.txt                # cli.chart_score_batch
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the existing paired scorer and acceptance script; no new target, library or command family
+(clarification 1).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Deviation | Why needed | Simpler alternative rejected because |
+|-----------|------------|--------------------------------------|
+| Ledger scope names "studio chart CLI and MCP"; the batch lives in `midigenesis suggest` | AC-2 byte identity includes the scorer's own executable sha256 (`reader`) | A studio command would report another executable's sha256, so its results could never equal the single scorer's |
