@@ -202,9 +202,11 @@ print the exact bytes of cell 1.
   Claude Code provider, research isolation flags, auth preflight, never `--bare`, refused when an API-key variable is
   set) is available in `midigenesis_ws factory ...`, which runs the same commands; `midigenesis` names that host when
   asked for `cli` (`factory.route_unavailable`). The API route (MG-3655) plugs into the same interface.
-- **FR-014**: A CLI run needs the person's consent, recorded by `factory consent --run DIR --outbound-sha256 SHA`
-  after reading the plan (the sha256 must equal cell 1's outbound text hash); it names the CLI version and the model. A
-  run without it sends nothing (`consent.required`).
+- **FR-014** (owner decision 201, "Approve the plan once"): A CLI run needs the person's approval of the exact recorded
+  plan, recorded by `factory consent --run DIR --plan-sha256 SHA` after reading it (`plan` prints the sha256 of
+  `run.json`: the arm, every cell's brief hash and request hash, N and the pilot). The approval names the CLI version and
+  the model. A run without it, or after any change to the plan, sends nothing (`consent.required`); a send whose bytes
+  differ from the approved cell is refused (FR-018); each attempt records its request hash and usage.
 - **FR-015**: `--cap-cells N` pauses the run after N sends in this invocation (`factory.cap`, exit 4); the next `run`
   continues with the cells that have no attempt.
 - **FR-017** (owner decision 200, parity rows 85 and 174: pilot then release): `factory plan --pilot N` marks the first

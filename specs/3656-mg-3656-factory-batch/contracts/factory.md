@@ -6,7 +6,7 @@ factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-
 factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH]
 factory release --run DIR --author NAME
 factory usage   --run DIR --five-hour P --weekly P
-factory consent --run DIR --outbound-sha256 SHA
+factory consent --run DIR --plan-sha256 SHA
 factory status|pause|resume|stop --run DIR [--json]
 ```
 

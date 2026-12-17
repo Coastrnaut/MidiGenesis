@@ -131,7 +131,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         if (!t.ok()) return Result<Json>(t.error());
         texts.push_back(t.value());
         rows.push_back(Json(JsonObject{{"number", Json(c.number)}, {"title", Json(c.title)}, {"seed", Json(c.seed)},
-                                       {"request_sha256", Json(sha256Hex(t.value()))}}));
+                                       {"brief_sha256", Json(sha256Hex(c.brief))}, {"request_sha256", Json(sha256Hex(t.value()))}}));
     }
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
                         {"pool_sha256", Json(poolSha256)}, {"cells", Json(rows)}, {"pilot", Json(pilot)}});
@@ -162,16 +162,18 @@ Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::i
                                     {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")}}));
 }
 
-Status writeConsent(const fs::path& runDir, const std::string& outboundSha256, std::int64_t now) {
+std::string planSha256(const Json& pin) { return sha256Hex(pin.dump()); }
+
+Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int64_t now) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Status::fail("factory.run", "not a factory run folder");
-    const Json& first = (*pin)["cells"].asArray().front();
-    if (first["request_sha256"].asString() != outboundSha256)
-        return Status::fail("consent.mismatch", "the sha256 is not cell 1's outbound text; read the plan again");
+    if (planSha256(*pin) != planSha)
+        return Status::fail("consent.mismatch", "the sha256 is not this run's recorded plan; read the plan again");
     const Json& arm = (*pin)["arm"];
     return saveJson(runDir / "consent.json",
                     Json(JsonObject{{"label", (*pin)["label"]}, {"route", arm["route"]}, {"model", arm["model"]},
-                                    {"cli_version", arm["cli_version"]}, {"outbound_sha256", Json(outboundSha256)},
+                                    {"cli_version", arm["cli_version"]}, {"plan_sha256", Json(planSha)},
+                                    {"cells", Json(static_cast<std::int64_t>((*pin)["cells"].size()))},
                                     {"accepted_at", Json(now)}, {"accepted_at_utc", Json(iso(now))}}));
 }
 
@@ -257,6 +259,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     const bool held = pilot > 0 && !fs::exists(run / "release.json");
     RunResult res;
     res.cell1Text = texts.begin()->second;
+    res.planSha256 = planSha256(pin.value());
     if (opt.dryRun) {  // FR-012: no route, no program, no connection
         res.state = "planned";
         return res;
@@ -266,11 +269,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     Route& rt = *route.value();
     if (rt.usesSubscriptionGuard()) {  // FR-014
         auto consent = loadJson(run / "consent.json");
-        if (!consent || (*consent)["label"].asString() != arm.label ||
-            (*consent)["outbound_sha256"].asString() != sha256Hex(res.cell1Text))
+        if (!consent || (*consent)["plan_sha256"].asString() != res.planSha256)  // owner decision 201: the plan once
             return R::fail("consent.required",
-                           "read the plan (cell 1's exact text) and record consent with `factory consent --run DIR "
-                           "--outbound-sha256 SHA`; nothing was sent");
+                           "read the plan (every cell's brief and request hash, the arm, N and the pilot) and approve it with "
+                           "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
     }
     // The work: one rerun cell, or every cell with no attempt yet (FR-003, FR-006, FR-007).
     std::vector<const Cell*> work;

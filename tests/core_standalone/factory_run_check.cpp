@@ -212,7 +212,7 @@ MG_TEST_MAIN(factory_run_check) {
         auto noConsent = r.go(arm, pool(3));
         check(!noConsent.ok() && noConsent.error().code == "consent.required" && r.planted.sends == 0, "no consent: nothing sent");
         check(!writeConsent(r.run, "0000", r.clock).ok(), "consent with the wrong hash refused");
-        check(writeConsent(r.run, sha256Hex(planned.value().cell1Text), r.clock).ok(), "consent recorded");
+        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "consent recorded for the plan");
         auto unknown = r.go(arm, pool(3));
         check(unknown.ok() && unknown.value().code == "factory.usage_unknown" && r.planted.sends == 0, "no reading: paused, nothing sent");
         check(writeUsage(r.run, 10, 20, r.clock - 700).ok(), "old reading written");

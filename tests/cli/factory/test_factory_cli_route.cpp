@@ -85,11 +85,16 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
 
     Out plan = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", run1});
     check(plan.code == 0 && plan.out.contains("nothing was sent") && !QDir(run1 + "/cells/001/attempt-1").exists(), "plan sends nothing");
-    const QByteArray sha = QCryptographicHash::hash(read(run1 + "/cells/001/request.txt"), QCryptographicHash::Sha256).toHex();
+    auto planSha = [](const QString& text) {
+        const qsizetype at = text.indexOf("plan sha256 ");
+        return at < 0 ? QString() : text.mid(at + 12, 64);
+    };
+    const QString sha = planSha(plan.out);
+    check(sha.size() == 64, "plan prints the plan sha256");
 
     Out noConsent = run(ws, base, "success.jsonl");
     check(noConsent.code == 2 && noConsent.err.contains("consent.required"), "no consent: refused");
-    check(run(ws, {"factory", "consent", "--run", run1, "--outbound-sha256", QString::fromLatin1(sha)}).code == 0, "consent recorded");
+    check(run(ws, {"factory", "consent", "--run", run1, "--plan-sha256", sha}).code == 0, "consent recorded");
 
     Out unknown = run(ws, base, "success.jsonl");
     check(unknown.code == 4 && unknown.out.contains("factory.usage_unknown") && !QDir(run1 + "/cells/001/attempt-1").exists(),
@@ -115,8 +120,8 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     const QString run2 = d + "/run2";
     write(d + "/pool1.json", R"({"schema":"mg.factory.pool/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
     QStringList two = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2, "--fake-claude", fake};
-    (void)run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2});
-    (void)run(ws, {"factory", "consent", "--run", run2, "--outbound-sha256", QString::fromLatin1(sha)});
+    Out plan2 = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2});
+    (void)run(ws, {"factory", "consent", "--run", run2, "--plan-sha256", planSha(plan2.out)});
     (void)run(ws, {"factory", "usage", "--run", run2, "--five-hour", "10", "--weekly", "20"});
     Out joined = run(ws, two, "factory_two_turns.jsonl");
     const QJsonObject r2 = record(run2, 1, 1);

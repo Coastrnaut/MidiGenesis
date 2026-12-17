@@ -28,7 +28,7 @@ const char* kUsage =
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH]\n"
     "       factory release --run DIR --author NAME\n"
     "       factory usage --run DIR --five-hour P --weekly P\n"
-    "       factory consent --run DIR --outbound-sha256 SHA\n"
+    "       factory consent --run DIR --plan-sha256 SHA\n"
     "       factory status|pause|resume|stop --run DIR [--json]\n";
 
 std::optional<long long> number(const std::string& s) {
@@ -65,7 +65,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--outbound-sha256", "--claude", "--fake-claude", "--pilot", "--author"};
+                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--pilot", "--author"};
     static const std::set<std::string> flags = {"--dry-run", "--json"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -88,9 +88,9 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     if (sub == "consent") {
-        auto s = fac::writeConsent(run, opt["--outbound-sha256"], now);
+        auto s = fac::writeConsent(run, opt["--plan-sha256"], now);
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
-        out << "consent recorded for this run's factory arm label\n";
+        out << "consent recorded: this exact plan is approved (any other bytes are refused)\n";
         return 0;
     }
     if (sub == "release") {
@@ -159,7 +159,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const auto& r = res.value();
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
-        out << "factory arm label " << arm.value().label << "\n";
+        out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
         for (const auto& c : pool.value())
             out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
         out << "cell " << pool.value().front().number << " outbound text (exact bytes, between the lines):\n-----\n"

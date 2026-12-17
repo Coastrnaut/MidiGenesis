@@ -382,7 +382,7 @@ midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1.
 midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
 midigenesis factory release --run DIR --author NAME
 midigenesis factory usage   --run DIR --five-hour P --weekly P
-midigenesis factory consent --run DIR --outbound-sha256 SHA
+midigenesis factory consent --run DIR --plan-sha256 SHA
 midigenesis factory status|pause|resume|stop --run DIR [--json]
 ```
 
@@ -394,7 +394,8 @@ a run folder holds one label and one pool, and anything else is refused `factory
 labels are not experiment arms: songs of two labels become two experiment arms (MG-3651) with their identity recorded.
 
 `plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their
-hash) and prints cell 1's bytes; nothing is sent. `run` sends each cell that has no attempt yet, at most `--jobs`
+hash), prints cell 1's bytes and the plan sha256, and sends nothing. `consent` approves that exact plan once (owner
+decision 201); any change to the plan needs a new approval. `run` sends each cell that has no attempt yet, at most `--jobs`
 (default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,

@@ -132,6 +132,7 @@ struct RunResult {
     int sends = 0;       // sends started in this invocation
     int exitCode = 0;    // 0 done, 3 incomplete, 4 paused, 5 stopped
     std::string cell1Text;  // plan / dry run: the exact outbound bytes of the first cell
+    std::string planSha256; // sha256 of run.json: what consent approves (owner decision 201)
 };
 
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, io.*.
@@ -146,7 +147,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
 
 // The person's typed-in reading (usage.json) and consent (consent.json).
 Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now);
-Status writeConsent(const std::filesystem::path& runDir, const std::string& outboundSha256, std::int64_t now);
+// Owner decision 201 ("Approve the plan once"): consent names the sha256 of the recorded plan (run.json: the arm, every
+// cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
+std::string planSha256(const Json& pin);
+Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now);
 // PAUSE / STOP files.
 Status setFlag(const std::filesystem::path& runDir, const std::string& name, bool on);
 
