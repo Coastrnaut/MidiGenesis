@@ -6,17 +6,17 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 
 | # | id | name | v | category | roles | parameters | provenance | fixture (sha256 prefix) |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `contour_ascending` | Contour phrase (ascending) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `42b563f742f0` |
+| 1 | `contour_ascending` | Contour phrase (ascending) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0]; density_level [-1.0..1.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `42b563f742f0` |
 |  |  | Grid melody whose pitch follows a ascending contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 2 | `contour_descending` | Contour phrase (descending) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `2b96a521c899` |
+| 2 | `contour_descending` | Contour phrase (descending) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0]; density_level [-1.0..1.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `2b96a521c899` |
 |  |  | Grid melody whose pitch follows a descending contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 3 | `contour_arch` | Contour phrase (arch) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `de5259a525e3` |
+| 3 | `contour_arch` | Contour phrase (arch) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0]; density_level [-1.0..1.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `de5259a525e3` |
 |  |  | Grid melody whose pitch follows a arch contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 4 | `contour_inverted_arch` | Contour phrase (inverted_arch) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `abbd7d618cb5` |
+| 4 | `contour_inverted_arch` | Contour phrase (inverted_arch) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0]; density_level [-1.0..1.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `abbd7d618cb5` |
 |  |  | Grid melody whose pitch follows a inverted_arch contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 5 | `contour_wave` | Contour phrase (wave) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `175cb51dc44d` |
+| 5 | `contour_wave` | Contour phrase (wave) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0]; density_level [-1.0..1.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `175cb51dc44d` |
 |  |  | Grid melody whose pitch follows a wave contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
-| 6 | `contour_flat` | Contour phrase (flat) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `c79a98971472` |
+| 6 | `contour_flat` | Contour phrase (flat) | 1 | melody | lead | rest [0.00..0.50]; density [1.00..4.00]; span [0.00..14.0]; density_level [-1.0..1.00] | Melodic contour theory (e.g. Huron's contour typology); original implementation | `c79a98971472` |
 |  |  | Grid melody whose pitch follows a flat contour over each two-bar phrase, snapping strong beats to chord tones. |  |  |  |  |  |  |
 | 7 | `motif_repetition` | Motif repetition | 1 | motif | lead | length [3.00..8.00]; chord_snap [0.00..1.00] | Classical motivic development technique; original implementation | `34b1a822b241` |
 |  |  | Repeats one generated motif, transposing every fourth statement by a scale step for light variety. |  |  |  |  |  |  |
@@ -45,7 +45,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 19 | `markov_order2` | Markov melody order 2 | 1 | stochastic | lead | - | Markov chain composition (Hiller & Isaacson tradition); trained only on original project fixtures | `48cd737d1673` |
 |  |  | Samples interval transitions from an order-2 Markov table trained on the project's original exercises. |  |  |  |  |  |  |
 | 20 | `first_species_counterpoint` | First-species counterpoint | 1 | counterpoint | lead | - | Species counterpoint (Fux, Gradus ad Parnassum, 1725); original implementation | `d2b7b15c3839` |
-|  |  | Generates a stepwise cantus firmus per phrase and a strict first-species counterpoint line above it. |  |  |  |  |  |  |
+|  |  | Writes a strict first-species counterpoint line above a generated cantus firmus per phrase; only the counterpoint sounds. |  |  |  |  |  |  |
 | 21 | `comp_block` | Accompaniment: block | 1 | accompaniment | piano, chords | - | Common keyboard accompaniment idioms; original implementation | `9e0f52575a0f` |
 |  |  | Chord accompaniment in block style using only current chord tones, clipped at chord changes. |  |  |  |  |  |  |
 | 22 | `comp_broken` | Accompaniment: broken | 1 | accompaniment | piano, chords | - | Common keyboard accompaniment idioms; original implementation | `464dcb33de30` |
@@ -157,7 +157,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 75 | `ca_rule110_melody` | Rule 110 melody | 1 | automata | lead | - | Wolfram rule 110 (Cook's universality proof) | `45ee713fadbf` |
 |  |  | Live-cell count of each rule 110 generation chooses the scale degree of a steady eighth line. |  |  |  |  |  |  |
 | 76 | `ca_rule184_pulse` | Rule 184 traffic pulse | 1 | automata | lead | - | Wolfram rule 184 (traffic flow model) | `c437deedbe63` |
-|  |  | Traffic-flow rule 184 from a seeded random road: arrivals at a cell trigger notes whose pitch tracks local density. |  |  |  |  |  |  |
+|  |  | Traffic-flow rule 184 from a seeded random road: an occupied watched cell triggers a note whose pitch tracks local density. |  |  |  |  |  |  |
 | 77 | `life_texture` | Game of Life texture | 1 | automata | pad | - | Conway's Game of Life (1970) | `bfdeeacb0066` |
 |  |  | Conway's Life on an 8x8 torus; each beat sounds the rows alive in the current column, reseeding extinct boards. |  |  |  |  |  |  |
 | 78 | `lorenz_melody` | Lorenz melody | 1 | chaos | lead | - | Lorenz (1963) attractor | `fa32ec42c22e` |
@@ -173,7 +173,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 83 | `henon_melody` | Henon melody | 1 | chaos | lead | - | Henon (1976) map | `b4df98c4ef61` |
 |  |  | x iterates of the Henon map (a=1.4, b=0.3) normalized onto scale pitches. |  |  |  |  |  |  |
 | 84 | `lsys_algae_rhythm` | L-system algae rhythm | 1 | lsystem | lead | - | Lindenmayer (1968) algae L-system | `4dcb4f874e85` |
-|  |  | Lindenmayer's algae system A->AB, B->A; A sounds a stepped-up note, B a held note. |  |  |  |  |  |  |
+|  |  | Lindenmayer's algae system A->AB, B->A; A sounds a note, B silently steps the next pitch up (a steady eighth line). |  |  |  |  |  |  |
 | 85 | `lsys_koch_melody` | L-system Koch melody | 1 | lsystem | lead | - | Koch snowflake (1904) as L-system (Prusinkiewicz & Lindenmayer) | `c34be0811bfc` |
 |  |  | Koch curve F->F+F-F-F+F interpreted as stepwise melodic turns. |  |  |  |  |  |  |
 | 86 | `lsys_dragon_turns` | L-system dragon curve | 1 | lsystem | lead | - | Heighway dragon curve (1966) | `5cb8ea218af4` |
@@ -195,13 +195,13 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 94 | `zipf_melody` | Zipf melody | 1 | stochastic | lead | - | Zipf's law in music (Manaris et al.); original implementation | `9d1ad381e524` |
 |  |  | Scale degrees drawn by Zipf's law over a rank ordering (tonic, fifth, third, ...). |  |  |  |  |  |  |
 | 95 | `poisson_onsets` | Poisson onsets | 1 | stochastic | lead | rate [1.00..8.00] | Poisson process (stochastic music, Xenakis); original implementation | `6c89fc8dcd5b` |
-|  |  | Exponential inter-onset times (Poisson process) quantized to sixteenths, on chord tones. |  |  |  |  |  |  |
+|  |  | Exponential inter-onset times (Poisson process) quantized to sixteenths, on chord tones; quantizing caps the rate near four onsets per beat. |  |  |  |  |  |  |
 | 96 | `levy_flight_melody` | Levy-flight melody | 1 | stochastic | lead | - | Levy flight (Mandelbrot); original implementation | `7ae541210b9d` |
 |  |  | Heavy-tailed (Pareto) step sizes give mostly small moves with occasional large leaps. |  |  |  |  |  |  |
-| 97 | `chord_tone_weighted` | Chord-tone weighted melody | 1 | stochastic | lead | harmonicity [1.00..16.00] | Weighted probability composition; original implementation | `20e29f21dcd1` |
+| 97 | `chord_tone_weighted` | Chord-tone weighted melody | 1 | stochastic | lead | harmonicity [1.00..16.0] | Weighted probability composition; original implementation | `20e29f21dcd1` |
 |  |  | Weighted choice favoring current chord tones (4:1) and pitches near the previous note. |  |  |  |  |  |  |
 | 98 | `brownian_bridge_melody` | Brownian bridge melody | 1 | stochastic | lead | - | Brownian bridge process; original implementation | `0bd9297e316e` |
-|  |  | Random walk pinned to return to the tonic at the end of every four-bar phrase. |  |  |  |  |  |  |
+|  |  | Random walk pinned to return to the tonic at the end of every two-bar phrase (16 quarter-length steps in 4/4). |  |  |  |  |  |  |
 | 99 | `twelve_tone_row` | Twelve-tone row | 1 | serial | lead | - | Schoenberg's twelve-tone method (1923); original implementation | `cf7a89079920` |
 |  |  | A seeded twelve-tone row (prime form) stated repeatedly with a rotating rhythm palette. |  |  |  |  |  |  |
 | 100 | `twelve_tone_retrograde_inversion` | Row with retrograde inversion | 1 | serial | lead | - | Twelve-tone row operations (P, RI) | `afbd2665d965` |
@@ -243,7 +243,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 118 | `groove_swing_riff` | Swung riff | 1 | groove | lead | swing [0.00..1.00] | Swing feel (jazz practice); original implementation | `5aabe5eb7b24` |
 |  |  | Eighth-note chord-tone riff on an E(5,8) pattern with 2:1 swing applied. |  |  |  |  |  |  |
 | 119 | `search_dp_smooth` | Search: optimal smooth line | 1 | search | lead | max_leap [3.00..12.0]; noise [0.00..1.00] | Dynamic programming (Bellman 1957) over melodic constraint satisfaction; original implementation | `f4cca6c2214d` |
-|  |  | Bounded dynamic programming returns the globally smoothest line (minimum total motion, no repeated notes) with chord tones on every strong beat and a tonic ending. |  |  |  |  |  |  |
+|  |  | Bounded dynamic programming returns the smoothest line (minimum total motion plus seeded noise jitter; exact at noise 0, no repeated notes) with chord tones on every strong beat and a tonic ending. |  |  |  |  |  |  |
 | 120 | `search_forward_check` | Search: forward-checking line | 1 | search | lead | max_leap [5.00..12.0] | Forward checking (Haralick & Elliott 1980) with gap-fill rules (Fux 1725; Meyer 1956); original implementation | `7a3fa35d4c70` |
 |  |  | Backtracking search with forward checking enforcing history rules: every leap of a fourth or more is filled by a contrary step, at most two repeated notes, and one such leap in every two-bar phrase. |  |  |  |  |  |  |
 | 121 | `search_bidirectional_phrase` | Search: bidirectional phrase completion | 1 | search | lead | figure_len [2.00..4.00] | Bidirectional (meet-in-the-middle) search (Pohl 1971) for phrase completion; original implementation | `ba9fd0dd3303` |
@@ -287,7 +287,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 140 | `phrase_compound_period` | Phrase: compound period | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `7c4c34d01af9` |
 |  |  | Sixteen-bar compound period: a sentence ending on a half cadence, then the same basic idea restarting a sentence that ends on an authentic cadence. |  |  |  |  |  |  |
 | 141 | `phrase_rounded` | Phrase: rounded phrase | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `360b1f639976` |
-|  |  | Rounded a-b-a' phrase: opening idea, contrasting idea on a half cadence, return of the opening closing on the tonic. |  |  |  |  |  |  |
+|  |  | Rounded a-b-a' phrase: opening idea, contrasting idea on a half cadence, return of the opening closing on the tonic (unit_bars 1 reduces it to the idea and both cadence notes). |  |  |  |  |  |  |
 | 142 | `phrase_sequence_to_cadence` | Phrase: sequence to cadence | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase typology (Caplin, Classical Form, 1998; Schoenberg, Fundamentals of Musical Composition); original implementation | `b9d1312cc62c` |
 |  |  | A model stated and sequenced down by one and two scale steps, then a cadential approach to an authentic cadence. |  |  |  |  |  |  |
 | 143 | `phrase_antecedent_expansion` | Phrase: expanded antecedent | 1 | phrase | lead | unit_bars [1.00..4.00]; chord_snap [0.00..1.00] | Phrase rhythm (Rothstein, Phrase Rhythm in Tonal Music, 1989); original implementation | `0a7d4923640a` |
@@ -307,7 +307,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 150 | `expect_repetition_avoidance` | Expectation: repetition avoidance | 1 | expectation | lead | window [8.00..32.0] | Original repetition-avoidance rules over an original expectancy score; original implementation | `dfac62ccdc6b` |
 |  |  | Expectancy-weighted line that never repeats an interval trigram within the window and never reuses a pitch among the previous three notes. |  |  |  |  |  |  |
 | 151 | `vl_shortest_path` | Voice-leading: shortest-path voicing | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Shortest paths by dynamic programming (Bellman 1957) over voice-leading distance (Tymoczko 2011); original implementation | `72360b57439f` |
-|  |  | Root-position voicings for every chord, chosen by exact dynamic programming to minimise the total semitone movement of all voices over the span. |  |  |  |  |  |  |
+|  |  | Root-position voicings for every chord: after a seeded first voicing, exact dynamic programming minimises the total semitone movement of all voices over the span. |  |  |  |  |  |  |
 | 152 | `vl_assignment_motion` | Voice-leading: assignment-based motion | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Assignment and bottleneck assignment problems (Kuhn 1955; Gross 1959) applied to voice-leading distance; original implementation | `3d4572db4a59` |
 |  |  | Free-inversion voicings; each chord change takes the next voicing whose optimal voice assignment (all matchings enumerated) has the smallest largest single-voice move, then the smallest total. |  |  |  |  |  |  |
 | 153 | `vl_common_tone` | Voice-leading: common-tone retention | 1 | voice_leading | piano, chords, pad, strings | voices [3.00..5.00] | Common-tone rule of four-part-writing pedagogy; exact dynamic programming; original implementation | `1975fd5823a7` |
@@ -539,7 +539,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 266 | `ne_delayed_climax` | Delayed climax | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `ee155a4f0b4f` |
 |  |  | Energy rises slowly to a single peak at 75-85 % of the span, then falls quickly. |  |  |  |  |  |  |
 | 267 | `ne_multiple_climaxes` | Multiple climaxes | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `9b70cacdad30` |
-|  |  | Two or three energy peaks separated by dips, each peak higher than the previous one. |  |  |  |  |  |  |
+|  |  | Two or three energy peaks separated by dips, each peak higher than the previous one (short spans of four to six bars may merge a dip). |  |  |  |  |  |  |
 | 268 | `ne_controlled_release` | Controlled release | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `c7cc788b9805` |
 |  |  | High energy held, then released linearly to a quiet, sparse, low ending. |  |  |  |  |  |  |
 | 269 | `ot_register_partition` | Register partition | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `d7591270a33a` |

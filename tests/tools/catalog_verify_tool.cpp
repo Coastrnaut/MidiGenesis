@@ -196,7 +196,7 @@ std::set<std::string> declaredFields(const PerformanceEditor& e) {
 int profiles(const std::string& outPath) {
     const auto& reg = GeneratorRegistry::builtin();
     const auto lanes = profileLanes(reg);
-    std::string tsv = "id\tadapter\tdeclared_fields\tattack_motion\tlane\toutcome\tchanged_events\tchanged_fields\tevents_changed_by_field\tviolations\n";
+    std::string tsv = "id\tadapter\tdeclared_fields\tattack_motion\tlane\toutcome\tchanged_events\tchanged_fields\tevents_changed_by_field\tviolations\toutput_sha256\n";
     int count = 0, motion = 0, runs = 0, changed = 0, noop = 0, refused = 0, gated = 0, violations = 0, nondeterministic = 0;
     std::map<std::string, int> noopReasons;
     for (const auto& s : reg.list(true)) {
@@ -209,7 +209,7 @@ int profiles(const std::string& outPath) {
         for (const auto& f : fields) declared += (declared.empty() ? "" : " ") + f;
         for (const auto& lane : lanes) {
             ++runs;
-            std::string outcome, changedFields, byField, problem;
+            std::string outcome, changedFields, byField, problem, outputFp;
             int changedEvents = 0;
             // The chart surface refuses these lane kinds before any editor runs (chart_writer.cpp morphChart).
             if (percussionEditor(s.id) && !lane.percussion) {
@@ -228,6 +228,7 @@ int profiles(const std::string& outPath) {
                     problem += "nondeterministic; ";
                     ++nondeterministic;
                 }
+                outputFp = a.fp;
                 if (a.kind == Outcome::Threw) {
                     outcome = "threw: " + a.code;
                     problem += "exception; ";
@@ -277,7 +278,7 @@ int profiles(const std::string& outPath) {
             if (!problem.empty()) ++violations;
             tsv += s.id + "\t" + editorSource(s.id) + "\t" + declared + "\t" + (fields.contains("start") ? "true" : "false") + "\t" +
                    lane.name + "\t" + outcome + "\t" + std::to_string(changedEvents) + "\t" + changedFields + "\t" + byField + "\t" +
-                   problem + "\n";
+                   problem + "\t" + outputFp + "\n";
             if (!problem.empty()) std::printf("profile %s on %s: %s\n", s.id.c_str(), lane.name.c_str(), problem.c_str());
         }
     }
@@ -348,10 +349,10 @@ int params(const std::string& outPath) {
                     agreement = ok ? "agree" : "DISAGREE";
                 } else if (name == "fraction") {
                     // MG-621: user-facing checks refuse fractions; registry.run keeps its documented truncation.
-                    const bool ok = check == "registry.param_integer" && (edit == "-" || edit == "registry.param_integer") &&
-                                    run.kind != Outcome::Refused;
-                    agreement = ok ? "documented divergence (MG-621 run truncates)" : "DISAGREE";
-                    documented += ok;
+                    const bool users = check == "registry.param_integer" && (edit == "-" || edit == "registry.param_integer");
+                    const bool runRefuses = run.kind == Outcome::Refused && run.code == "registry.param_integer";
+                    agreement = !users ? "DISAGREE" : runRefuses ? "agree" : run.kind != Outcome::Refused ? "documented divergence (MG-621 run truncates)" : "DISAGREE";
+                    documented += users && run.kind != Outcome::Refused;
                 } else {
                     const bool ok = check == "registry.param_range" && run.kind == Outcome::Refused && run.code == "registry.param_range" &&
                                     (edit == "-" || edit == "registry.param_range");

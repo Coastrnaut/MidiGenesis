@@ -1,6 +1,6 @@
 // MG-3615 (F08) audited parameter units, included by catalog_metadata.cpp inside namespace mg::gen.
 // unitsByName: the unit every strategy uses for a parameter name. unitOverrides: "strategy.param" where one strategy
-// uses the same name with another unit. A name missing from both reads "unspecified" and fails catalog.metadata_units.
+// uses the same name with another unit. A name missing from both reads "unspecified" and fails catalog.f10_metadata.
 namespace {
 const std::map<std::string, std::string>& unitsByName() {
     static const std::map<std::string, std::string> units{
@@ -12,6 +12,8 @@ const std::map<std::string, std::string>& unitsByName() {
         {"density", "notes per beat"},
         {"density_level", "level 0..1 (below 0 = off)"},
         {"depth", "count (recursion levels)"},
+        {"energy", "level 0..1"},
+        {"energy_velocity", "switch 0/1"},
         {"evolve", "probability"},
         {"figure_len", "count (notes)"},
         {"focal_position", "fraction of the phrase"},
@@ -34,6 +36,7 @@ const std::map<std::string, std::string>& unitsByName() {
         {"rate", "onsets per beat"},
         {"register", "fraction of the register"},
         {"rest", "probability"},
+        {"rules", "variant index (rule set 1 or 2)"},
         {"sevenths", "probability"},
         {"spacing", "fraction 0..1 (close..open)"},
         {"span", "scale degrees"},
