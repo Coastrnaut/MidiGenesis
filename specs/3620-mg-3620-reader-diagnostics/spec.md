@@ -94,6 +94,8 @@ C:/GIT/MidiGenesis-tmp/f-programme/F13/FORMAT-v2.md (private working copy for Mu
   the protected events keep their exact file order, or the write is refused.
 - FR-23. A chart with an unknown CHART version (one written for a newer reader) is never built: compile, extract and
   write refuse it (`chart.expand.incompatible_reader`), and the check reports `chart.version.unknown` once, at its line.
+- FR-24. An unchanged write whose only MIDI difference is a same-tick permutation (111 EP section 1) is retried once
+  with the original lane's wire order and must then reproduce identical MIDI; otherwise it is refused as before.
 - SC-6. core.chart_lossless sweeps every repo chart fixture (both dialects, CHART 3 fixtures, LF and CRLF) with zero
   failures; locally, the same sweep over the 200 installed funk charts has zero failures (only counts recorded).
 - SC-7. The repo MIDI golden (chart_diag/midi-golden.tsv) and the local 200-chart golden stay byte-identical.
