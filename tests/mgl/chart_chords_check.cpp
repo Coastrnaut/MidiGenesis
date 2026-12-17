@@ -136,7 +136,7 @@ int caseReader(const std::string& dir) {
         std::string line, code;
         bool atTop;  // replaces the CHART line instead of following the SECTION line
     };
-    const std::vector<Plant> plants = {{"CHART 3", "chart.version.unknown", true},
+    const std::vector<Plant> plants = {{"CHART 9", "chart.version.unknown", true},
                                        {"CHORDS 1-4 Hm", "chart.chords.symbol", false},
                                        {"CHORDS 1-9 Em", "chart.chords.bars", false},
                                        {"CHORDS 1:3 Em", "chart.chords.bars", false},

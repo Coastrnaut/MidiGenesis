@@ -245,7 +245,9 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
         auto built = expandChart(doc, {});
         out.findings = doc.problems;  // reading, then the expansion's remarks
         if (built.ok()) song = std::move(built).take();
-        else out.findings.push_back(finding(doc, 0, Phase::Expand, built.error().code, Severity::Error, built.error().message));
+        // MG-3620: an unknown CHART version is already reported once, at its line (chart.version.unknown)
+        else if (built.error().code != "chart.expand.incompatible_reader")
+            out.findings.push_back(finding(doc, 0, Phase::Expand, built.error().code, Severity::Error, built.error().message));
     }
     mergeReaderDiagnostics(readerDiagnostics(doc), out.findings);  // MG-3620: empty after a fatal reading
     if (song && (options.lanes || options.layout)) laneChecks(doc, *song, options, out);

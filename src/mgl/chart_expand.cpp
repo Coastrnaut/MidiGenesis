@@ -590,6 +590,10 @@ BuiltSong Builder::build() {
 
 Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options) {
     if (!doc.fatal.empty()) return Error{"chart.expand.reader_stopped", "the builder stops while reading: " + doc.fatal};
+    // MG-3620 (F13): a chart for a newer reader (an unknown CHART version) is never built, so nothing is delivered.
+    for (const auto& p : doc.problems)
+        if (p.code == "chart.version.unknown")
+            return Error{"chart.expand.incompatible_reader", "line " + std::to_string(p.span.line) + ": " + p.message};
     try {
         Builder b(doc, options);
         BuiltSong built = b.build();

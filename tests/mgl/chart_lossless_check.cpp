@@ -54,8 +54,10 @@ bool startsTake(const std::string& line) {
 
 bool crlf(const std::string& line) { return line.size() >= 2 && line[line.size() - 2] == '\r'; }
 
-// The written chart differs from the base by one TAKE line, replaced or inserted, with the same line ending.
+// The written chart equals the base, or differs from it by one TAKE line, replaced or inserted, with the same line
+// ending.
 std::string untouched(const std::string& base, const std::string& written) {
+    if (base == written) return {};  // an existing TAKE written back byte for byte
     const auto a = linesOf(base), b = linesOf(written);
     std::size_t head = 0;
     while (head < a.size() && head < b.size() && a[head] == b[head]) ++head;
@@ -177,7 +179,7 @@ MG_TEST_MAIN_ARGS(chart_lossless_check, int argc, char** argv) {
         Sweep sweep;
         sweepChart("comments+tied", base, Dialect::Funk, sweep);
         sweepChart("comments+tied (CRLF)", toCrlf(base), Dialect::Funk, sweep);
-        CK(sweep.trips >= 12);
+        CK(sweep.trips == 6);  // BASS in three sections, LF and CRLF
         CK(report("comments, empty lane, tied notes", sweep) == 0);
         // the empty lane keeps its MIDI track: one chunk per lane plus the conductor
         const auto built = compileChart(base, Dialect::Funk);
