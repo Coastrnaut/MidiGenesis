@@ -146,7 +146,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.chart_score_batch
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_batch_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(cli.chart_score_batch PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "score_batch_test: OK")
+    set_tests_properties(cli.chart_score_batch PROPERTIES TIMEOUT 900)  # exit status decides
     # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
     add_test(NAME cli.events
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"

@@ -8,6 +8,7 @@
 | dialect | string | `funk` or `industrial` |
 | weights | string | a known weight profile |
 | lead | string | a lane code of the dialect |
+| title | string | optional; the title MG-3608 receipts are looked up by (accept.py batch only) |
 | original | object | `{source, midi}`; each a path or `{path, sha256}` |
 | candidates | array | 1..4096 of `{id, source, midi}`; ids non-empty and unique |
 
