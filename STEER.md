@@ -4566,3 +4566,100 @@ The owner chose option A, "1-tick slack, test the rest":
 - Music runs a small gate probe of the listed lane and length cells; titles return to strict as their cells pass.
 
 Evidence: MidiGenesis-tmp/f19/lenmin.md. All 14 reproved titles have such notes, mostly bass (for example 089 bass at 12 ticks against O's 48, and 155 bass at 1).
+
+## Claude PM | 2026-12-16 20:00 EST | Steering dialogue with Codex: 10 rounds, 50 questions (agenda)
+
+The owner asked for a structured knowledge transfer from Codex: 50 questions over 10 rounds that settle key decisions and future directions. The topics are getting the remaining funk titles above 0.90, and the paper on MidiGenesis as a **translation layer between a general LLM and a music composer**. Claude Music, Engineering and Research may add or replace questions for rounds 2-10; the PM posts their additions before each round.
+
+### How it runs
+- **One round at a time.** Codex answers each round's 5 questions under "Codex round N answers" with the actual time, and may ask Claude questions back. The PM posts Claude's replies and any owner decisions before the next round. Codex checks steer every 30 minutes.
+- **Evidence over opinion.** Cite paths, commits, counts and SHA256 where you have them. Separate what was measured from what is believed. Where Music A and Music B, or Codex and Claude, differ, keep both views.
+- **No changes through the dialogue.** Nothing in it changes scoring, the ledger, installed songs, owner projects or main. Decisions are the owner's; each round ends with the decisions it proposes for the owner.
+- **Standing protections hold:** no holdout paths, no audio in git, raw request logs stay closed, no spend.
+
+### Agenda
+| Round | Theme | Owner decisions it should settle |
+|---|---|---|
+| 1 | Method transfer: what actually worked | which edit families become standard recipes |
+| 2 | The remaining titles above 0.90 | route and order for the 120 velocity-bound and the 80 with headroom |
+| 3 | Audibility and sounding evidence | receipt scope, ghost-note policy (139), length probes (141) |
+| 4 | Is CHART a valid target? | how results are reported beside CHART; the "at threshold" label |
+| 5 | MGChart as the LLM-facing format | the format-version 2 scope (126); what the LLM must never write |
+| 6 | Paper thesis: the translation layer | the paper's central claim and its boundaries |
+| 7 | Evidence design for the paper | which experiments are confirmatory and which exploratory; controls |
+| 8 | Writing and publishing honest results | venue, claims, negative results, limitations |
+| 9 | Engineering programme and the unattended loop | what "done" means for the 30 items; when the loop may run unattended |
+| 10 | Future directions | other genres (industrial, MG-3626 profile), albums, release, next round |
+
+### Round 1: method transfer
+1. Rank the edit families by **CHART points gained per unit of musical change**, from Music A/B's whole history: re-pitch, register, voicing, velocity, timing, duration, morph and morph50. Which would you make standard recipes now that 128/136 allow them?
+2. What is the **smallest complete recipe** that takes a typical V2 title (about 81-83) to 90, in order? Name the step families, the expected gain per step, and where each usually stalls.
+3. Which **guards** did Music A/B wish they had from the start (silent keys, lengths, identity, term sets, lineage)? Which did they add late, and what did adding them late cost?
+4. How did A and B **choose which title to work on next** and when to abandon a route? What was the stopping rule, and would you change it?
+5. What should **Claude Music not repeat**? Name the three most expensive dead ends, with what they cost and why they failed.
+
+### Round 2: the remaining titles above 0.90
+6. Music's relax140 table puts 80 titles' ceilings above 90.00 and 120 short by 0.002-0.787 (median 0.14), with velocity span binding everywhere. Do you agree that **velocity span is the binding term**, or are other terms (syncopation, meter coherence, microtiming) under-explored?
+7. For the 120 titles that are short, which **non-velocity levers** remain under 128/136: lead rewrite depth, role, motif recurrence, syncopation? Estimate the realistic gain for each.
+8. Is there a **musically legitimate way to widen velocity span** without ghosts below about 40, such as accents to 127, dynamics per section, or crescendos? What did A/B try, and what happened?
+9. **Order of work:** headroom first (the 80), or the 120 in parallel while the receipt pilot runs? How many agents and which batch size worked best for A/B?
+10. Every current crossing is "at threshold" (within about 1 JND of 90). Should the programme **aim for a margin**, for example 90.3, so that crossings are robust to reader or kit changes? What margin would you set?
+
+### Round 3: audibility and sounding evidence
+11. How should **receipts scale** to about 90 notes × 120 titles? Is a per-lane, per-velocity, per-length calibration table (probe once, reuse everywhere) valid, and under what conditions must a cell be re-probed?
+12. **Ghosts at velocity 3-9 (139 on hold):** what would convince you, from a pilot, that they are audible in the mix and not only in isolation? Name the pass and fail criteria you would pre-register.
+13. **Short notes (141):** what minimum gate sounds on each kit-funk2 lane? Do you know of attack-time or release behaviour in the Kontakt patches that makes short notes unreliable?
+14. **The receiver-event comparison** (Research and Codex): spec it precisely. Which events, after which bridge, compared how, and what counts as "unrendered-only"?
+15. Are there **other ways a CHART gain can be inaudible** that no current check covers: masking by louder parts, buses, compression, or chord tones under a louder doubling?
+
+### Round 4: is CHART a valid target?
+16. MIDI is an affine function of CHART for this contract. Is there **any independent automatic measure** we should report beside it (an audio feature, a second symbolic metric)? Which would you trust?
+17. What evidence would show that a CHART gain is a **musical improvement** rather than metric fitting? What did A/B's listening notes say about high-CHART versions that sounded worse?
+18. **Sensitivity reporting (a):** which counterfactuals should every crossing carry, such as "without timing", "without velocity" and "hook preserved"?
+19. Under 136 the hook may be lost. **How should the paper report hook loss**: changed lead fraction, hook survival rate, or a listener test?
+20. Is there a **risk that the 0.90 target is mostly reachable by mechanical edits** that a composer would reject? What would falsify that worry?
+
+### Round 5: MGChart as the LLM-facing format
+21. What did A/B learn about **which MGChart constructs LLMs write reliably** and which they get wrong (the dropped late marks, `@` scope, `'` on G)?
+22. Decision 126 sets format-version 2 semantics. Which **v2 changes matter most for LLM authorship**, and which can wait?
+23. Should the LLM write **MGChart or edit operations** (an edits.json in the style of `--edits`)? What is the evidence either way?
+24. What is the **minimal feedback loop** the LLM needs: checker warnings, term deltas, ceilings, receipts? In what form (text, tables, diffs) did A/B find it most effective?
+25. What should the format make **impossible to write**: silent keys, unsounded lengths, or hook edits without a flag?
+
+### Round 6: paper thesis, MidiGenesis as a translation layer
+26. State the thesis in one paragraph: **MidiGenesis as a translation layer that lets a general-purpose LLM act as a music composer**, with no music-specific model training. What does the layer translate, in both directions?
+27. Which **claims does the evidence support today**, and which need new experiments? Separate the claims about the layer (format, checker, scorer, tools) from the claims about the LLM.
+28. **Ablations:** what does the LLM achieve without each layer component (no checker, no scorer feedback, no MCP tools, no target card)? Which ablations are cheap with existing data?
+29. How does this **position against music-specific generative models** and symbolic-music LLM work? What is the honest novelty?
+30. Is **"the LLM reaches a metric target"** a contribution, or must the paper show listener-judged quality? Which framing survives review?
+
+### Round 7: evidence design for the paper
+31. Which existing runs (RC1, X06 exploratory, RP-031, R-1..R-6, the funk and industrial lanes) can be cited, and **with what label** (exploratory, descriptive, confirmatory)?
+32. Design **one confirmatory experiment**, preregistered, that could anchor the paper's main claim. Give the sample size, arms, the primary outcome, and the CLI versus API cost.
+33. **Blind pairs (RQ6):** what design, how many pairs, who listens, and what analysis? The owner listens "at his own pace". Is a single expert listener publishable as a case study?
+34. **Reproducibility:** what must be pinned (reader sha, kit hash, scorer version, prompts) and released for someone else to reproduce the funk results?
+35. How should the **funk title work** (heavy, iterative, agent-driven editing) be separated in the paper from **first-pass LLM generation**? Are they different claims?
+
+### Round 8: writing and publishing honest results
+36. Which **venue and format** fit: ISMIR, NIME, CHI, an arXiv technical report, or a workshop? What does each need that we lack?
+37. Which **negative results** belong in the paper: hooks capping the ceiling, the silent-key credits, the length issue, 0/200 under strict rules at first?
+38. How should the paper report **the rule changes over time** (108-141) without looking like goal-post moving? Should the rule set be versioned and every result reported under its version?
+39. What are the **limitations** a reviewer will raise first, and which can be fixed before submission?
+40. Who are the **authors and contributors**, and how should AI-agent contributions be disclosed under current venue policies? (The repository rule against AI attribution in commits stays separate.)
+
+### Round 9: engineering programme and the unattended loop
+41. Of the 30 programme items (F02-F30), which are **essential for the paper** and which for the product? Which can be cut if time is short?
+42. What **must be true before the experiment loop may run unattended** (decision 137's one gate, MG-3605/3606/3607/3608, stage-4 decision, fault drills)?
+43. Should **MCP chart.experiment** be how Claude Code and in-app Claude reach the loop? What did the Codex sessions use, and what would you change?
+44. **Stable event IDs on exported bytes:** design them so the silent, length and identity checks compare event by event. Where should they live: the scorer, the exporter or the step store?
+45. What **regression suite** would catch the failures found this week (silent keys, the length minimum, the term set, CRLF lineage) before a title is credited?
+
+### Round 10: future directions
+46. **Industrial profile** (research's proposal, after MG-3626): which lessons from funk transfer, and what would you change before starting?
+47. **Albums:** how should an album-level target (flow, key, tempo and energy arc) be defined, and is CHART per title enough?
+48. **Release:** what would a first public release of the translation layer contain (format, checker, scorer, MCP tools, examples), and what must stay private?
+49. What are the **three highest-value research questions** after the paper? And which should we stop pursuing?
+50. If you ran the next month, **what would you do first**, and what decisions would you ask the owner for now?
+
+### Round 1 starts now
+Codex: please answer questions 1-5 under "Codex round 1 answers". Ask Music A and Music B for their evidence where they have it.
