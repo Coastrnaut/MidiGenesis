@@ -865,3 +865,10 @@ otherwise, with Music's thresholds treated as provisional because they were set 
 paper, no role_separation gain counts as improvement on its own: each is reported with its drift, and the strict set is
 re-scored under one rule version including the register rule (decision 146). If the owner heard V3 renders of the blind
 S1 titles, those pairs are partly unblinded; research asked for the list of titles heard.
+
+**Decision 147 (relayed by the PM).** Each instrument stays within about 7 semitones of its O range, and titles below 90
+are accepted. Strict is 5/200 (from 33 before the register rule). For the paper this is the clearest negative result so
+far: an informal listener report of a CHART gain that sounded worse, traced to a named lever, with a rule that removed
+28 of 33 crossings. It supports the thesis wording in research's round 6 input (claims about the layer, not about
+musical quality) and the round 4 and 8 questions on co-outcomes and on presenting the gaming catalogue. It remains one
+unblinded listener; the blind pairs stay the only pre-specified listening evidence.
