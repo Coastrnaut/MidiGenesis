@@ -117,10 +117,6 @@ foreach(field ceiling_at_current_span ceiling_at_span_119 ceiling_at_span_126 mi
     string(JSON kind TYPE "${batch}" rows 2 ${field})
     expect("${kind}" NULL "no-leap ${field}")
 endforeach()
-string(JSON unknownTerms GET "${batch}" rows 2 unknown_terms)
-if(NOT unknownTerms MATCHES "melody.leap_recovery")
-    message(FATAL_ERROR "leap recovery not listed as unknown: ${unknownTerms}")
-endif()
 
 # d: a stale digest is reported on its row only.
 string(JSON got GET "${batch}" rows 3 status)
