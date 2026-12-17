@@ -41,8 +41,8 @@ file(WRITE "${WORK}/broken.mgchart" "TITLE parity\nTHIS IS NOT A CHART\n")
 cli(broken-export midi-export "${WORK}/broken.mgchart" --dialect funk --out "${WORK}/broken.mid")
 
 # Size cap: one byte over 262144.
-string(REPEAT "#" 262144 pad)
-file(WRITE "${WORK}/oversize.mgchart" "${pad}\n")
+string(REPEAT "#" 262145 pad)
+file(WRITE "${WORK}/oversize.mgchart" "${pad}")
 cli(oversize-extract chart-extract "${WORK}/oversize.mgchart" --dialect funk --section 1 --lane BASS)
 cli(oversize-export midi-export "${WORK}/oversize.mgchart" --dialect funk --out "${WORK}/oversize.mid")
 

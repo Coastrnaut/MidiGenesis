@@ -133,7 +133,7 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
     {
         expect(rcOf(work, "catalog") == 0 && rcOf(work, "morph") == 0, "CLI chart-morph accepted");
         const auto cat = call("chart.morph", JsonObject{{"catalog", true}});
-        expect(!cat.isError && cat.structured == jsonOf(work / "catalog.out"), "chart.morph catalog equals chart-morph --catalog");
+        expect(!cat.isError && Json::parse(cat.structured.dump()).value() == jsonOf(work / "catalog.out"), "chart.morph catalog equals chart-morph --catalog");
         Json req = jsonOf(work / "req-morph.json");
         req["source"] = source;
         const auto o = call("chart.morph", req);
@@ -178,7 +178,7 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
     // 7. Size limits: 262144 bytes of chart text on both sides.
     {
         const std::string big = slurp(work / "oversize.mgchart");
-        expect(big.size() == 262145, "oversize fixture size");
+        expect(big.size() == 262145, "oversize fixture size");  // no trailing newline (CMake would write CRLF)
         for (const char* name : {"oversize-extract", "oversize-export"}) expect(rcOf(work, name) == 3, std::string("CLI size cap: ") + name);
         Json args = extractArgs;
         args["source"] = big;
