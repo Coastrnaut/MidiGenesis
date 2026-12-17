@@ -13,6 +13,22 @@ installed baselines, installed200, assignments, latest14, goldlatest and the CLI
 captured on disposable copies. Ledger acceptance: the 200-title table joins by ID and version with every title accounted
 for, earlier receipts preserved, checkpoint 03.1 recorded as unknown, and private data kept out of git.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously (no owner available; documented defaults under the standing autonomy rule).
+
+- Q: Is the strict starting count the 7 reported installed V3 qualifiers or the independently rechecked count? → A: Both
+  are kept: "reported installed" = 7 stays as an earlier receipt; the strict starting count is the rechecked one
+  (0 creditable under 8C; under decision 128: 0 creditable, 2 creditable-pending-receipts, 5 blocked). The difference is
+  disclosed as a correction to the baseline, never an overwrite.
+- Q: Where do the F03 records live, given that private data stays out of git? → A: In the private working folder
+  (`MidiGenesis-tmp/f03` for the join, `MidiGenesis-tmp/f03b` for the strict recheck); this spec and its tasks cite
+  them by path and SHA-256 only.
+- Q: Does F03 make the fault copies or only list them? → A: F03 lists them with source and expected result; F14
+  (MG-3621) makes the disposable copies and replays them before and after F11. F03 changes no original file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One fixed inventory of the 200 titles (Priority: P1)
@@ -119,7 +135,8 @@ file was modified.
 - **FR-005**: Checkpoint 03.1 MUST be recorded per title as unknown: not installed, no trust receipt, never a parent.
 - **FR-006**: Every title MUST carry its unknowns explicitly (at least: sound evidence unknown).
 - **FR-007**: The seven installed V3 titles MUST be rechecked against their V2 parents with the product scorer run from
-  a copied binary, and the strict starting count MUST be stated with the failing check per title.
+  a copied binary, and the strict starting count MUST be stated with the failing check per title. The reported count
+  (7) is kept beside it as an earlier receipt; a difference is recorded as a baseline correction.
 - **FR-008**: The fault cases for F14 MUST be listed with source and expected result, to be made on disposable copies
   only; no original is changed by F03.
 - **FR-009**: The expected decisions MUST be predeclared before any runner change: replaying the same rows or re-running
