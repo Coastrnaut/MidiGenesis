@@ -40,19 +40,30 @@ def make(tmp, name, text):
     return {"source": {"path": src.name, "sha256": sha(src)}, "midi": {"path": mid.name, "sha256": sha(mid)}}
 
 
-def bass_up(text):
-    """Every BASS pattern one octave up: a planted RG7 median shift of 12 semitones."""
-    out, in_bass = [], False
+def lane_notes(text, lane, fn):
+    """Rewrite every note name of one lane's patterns with fn(match)."""
+    out, inside = [], False
     for line in text.split("\n"):
         if line.startswith("PAT "):
-            in_bass = line.split()[2] == "BASS"
-        elif in_bass and " : " in line:
+            inside = line.split()[2] == lane
+        elif inside and " : " in line:
             head, notes = line.split(" : ", 1)
-            line = head + " : " + re.sub(r"([A-G][#b]?)(\d)", lambda m: m.group(1) + str(int(m.group(2)) + 1), notes)
+            line = head + " : " + re.sub(r"([A-G][#b]?)(\d)", fn, notes)
         elif not line.strip():
-            in_bass = False
+            inside = False
         out.append(line)
     return "\n".join(out)
+
+
+def bass_up(text):
+    """Every BASS pattern one octave up: a planted RG7 median shift of 12 semitones."""
+    return lane_notes(text, "BASS", lambda m: m.group(1) + str(int(m.group(2)) + 1))
+
+
+def flat_lead(text):
+    """The CLAV lead alternating C#4 and E4 only: a planted drop of its interval entropy (E1)."""
+    k = iter(range(10 ** 6))
+    return lane_notes(text, "CLAV", lambda m: "C#4" if next(k) % 2 == 0 else "E4")
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -60,7 +71,7 @@ with tempfile.TemporaryDirectory() as tmp:
     base = (root/"tests/fixtures/chart/funk-002.mgchart").read_text(encoding="utf-8")
     o = make(tmp, "O", base)
     cands = {"same": o, "tempo": make(tmp, "tempo", base.replace("TEMPO 102", "TEMPO 104", 1)),
-             "bassup": make(tmp, "bassup", bass_up(base))}
+             "bassup": make(tmp, "bassup", bass_up(base)), "flat": make(tmp, "flat", flat_lead(base))}
     batch = dict(schema="mg.suggest.score_batch.input/1", dialect="funk", weights="funk", lead="CLAV", title="fixture",
                  original=o, candidates=[dict(id=k, **v) for k, v in cands.items()])
     (tmp/"b.json").write_text(json.dumps(batch), encoding="utf-8")
@@ -82,12 +93,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert same["refused_by"] is None and same["scores"] == v["original"]["scores"]
     up = v["candidates"][2]
     assert up["guards"]["RG7"]["verdict"] == "fail" and up["refused_by"] == "RG7", up["guards"]
+    assert v["analyze_starts"] == len(cands), v["analyze_starts"]   # O once (shared), then each distinct candidate MIDI
 
     # AC-2: byte identity with the single commands.
     subprocess.check_call([cli, "suggest", "--score-batch", tmp/"b.json", "--out", tmp/"r.json", "--json"],
                           stdout=subprocess.DEVNULL)
     report = json.loads((tmp/"r.json").read_text(encoding="utf-8"))
-    assert report["schema"] == "mg.suggest.score_batch/1" and report["counts"] == dict(candidates=3, scored=3, error=0)
+    assert report["schema"] == "mg.suggest.score_batch/1" and report["counts"] == dict(candidates=4, scored=4, error=0)
     for row in report["candidates"]:
         pair = cands[row["id"]]
         src, mid = tmp/pair["source"]["path"], tmp/pair["midi"]["path"]
@@ -102,7 +114,7 @@ with tempfile.TemporaryDirectory() as tmp:
                                                   tmp/"O.mgchart", "--json"], stdin=subprocess.DEVNULL))
         assert env["ok"] and canon(env["result"]) == canon(row["analysis"]), row["id"]
         c = dict(schema="mg.accept.contract/1", title="fixture", weights="funk", dialect="funk", lead="CLAV",
-                 final=pair, parent=o, original=o)
+                 final=dict(id=row["id"], **pair), parent=o, original=o)
         (tmp/"c.json").write_text(json.dumps(c), encoding="utf-8")
         p = subprocess.run([sys.executable, "-I", "-B", str(here/"accept.py"), str(tmp/"c.json"), "--bin-dir", str(folder),
                             "--keymap", str(tmp/"k.json")], capture_output=True)
@@ -111,6 +123,14 @@ with tempfile.TemporaryDirectory() as tmp:
         for part in ("register", "harmony_drift", "legato", "lengths", "silent"):
             assert canon(one[part]) == canon(rec[part]), (row["id"], part)
         assert rec["scores"] == one["scores"]["final"], row["id"]
+        # Decision 146: the batch's strict verdict and causes are accept.py's for the same contract, exactly.
+        strict = dict(verdict=one["verdict"], causes=one["causes"], rules_stamp=one["rules_stamp"],
+                      e1_flags=one["e1"]["flags"], e1_registration=one["e1"]["registration"]["status"])
+        assert canon(rec["strict"]) == canon(strict), (row["id"], rec["strict"], strict)
+        print("score_batch_test: strict parity %s: %s %s" % (row["id"], one["verdict"], [x[:40] for x in one["causes"]]))
+    flat = next(r for r in v["candidates"] if r["id"] == "flat")
+    assert any(x.startswith("e1_entropy_drop") for x in flat["strict"]["causes"]), flat["strict"]
+    assert any("(RG7)" in x for x in up["strict"]["causes"]), up["strict"]
     print("score_batch_test: AC-2 identical on %d candidates" % len(report["candidates"]))
 
     # A stale candidate hash is that candidate's error only; a stale O stops the batch.

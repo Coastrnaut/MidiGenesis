@@ -16,6 +16,7 @@ import catalog_review as registry
 
 DYNAMICS = ("ex_accent_shaping", "ex_phrase_crescendo")
 COUNT = 50
+DEEP_COUNT, DEEP_SECONDS = 200, 300   # MG-3641 --deep: experiment.py's deep budget (4 x 50 settings, 300 s)
 
 
 def grid_diagnostics(name, candidates, metres, length, tolerance=0):
@@ -55,7 +56,7 @@ def grid_diagnostics(name, candidates, metres, length, tolerance=0):
                 within_distance=sum(d<=tolerance for d in distances),profile_grid="nearest" if tolerance else "exact")
 
 
-def settings(notes, profiles, deadline, pins, max_strength=1.0):
+def settings(notes, profiles, deadline, pins, max_strength=1.0, count=COUNT):
     """Place explicit controls first, then deduplicate quantized blends."""
     seen={}
     edits,knobs,trace=[],[],[]
@@ -86,13 +87,13 @@ def settings(notes, profiles, deadline, pins, max_strength=1.0):
         name=pin["strategy"]
         idx=add(name,pin["strength"]) if name in profiles else None
         trace.append(dict(pin,index=idx,status="queued" if idx else "no change" if name in profiles else "skipped"))
-    first=max(1,COUNT//max(1,len(profiles)))
+    first=max(1,count//max(1,len(profiles)))
     for steps in (first,first*2,first*4,first*8,first*16):
         for i in range(1,steps+1):
             if steps>first and i%2==0:
                 continue
             for name in profiles:
-                if len(edits)>=COUNT:
+                if len(edits)>=count:
                     return edits,knobs,trace
                 add(name,max_strength*(i/steps))
     return edits,knobs,trace
@@ -114,17 +115,17 @@ def choose_profiles(controls,strategy,focus,pins):
     return chosen
 
 
-def emit(path, edits, indices):
+def emit(path, edits, indices, count=COUNT):
     """MG-3641: the scored settings' explicit change lists in experiment.py's {"morph":{"changes":[...]}} form (at most
-    50, in setting order), for its morph_batches. Returns the new report fields (none without a path)."""
+    50, or 200 with --deep, in setting order), for its morph_batches. Returns the new report fields (none without a path)."""
     if path is None:
         return {}
-    chosen=[edits[i-1] for i in sorted(indices)][:COUNT]
+    chosen=[edits[i-1] for i in sorted(indices)][:count]
     cr.require(all(set(e)=={"morph"} and set(e["morph"])=={"changes"} for e in chosen),"only plain settings are emitted")
     target=ev.safe(Path(path)).resolve()
     data=json.dumps(chosen,separators=(",",":")).encode("utf-8")
     target.write_bytes(data)
-    return dict(emitted_edits=dict(path=str(target),count=len(chosen),indices=sorted(indices)[:COUNT],sha256=cr.digest(data)))
+    return dict(emitted_edits=dict(path=str(target),count=len(chosen),indices=sorted(indices)[:count],sha256=cr.digest(data)))
 
 
 class ChartSink:
@@ -149,7 +150,7 @@ class ChartSink:
 
 
 def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lead, credit, start, emit_edits,
-                charts=None):
+                charts=None, count=COUNT):
     """MG-3641: apply each setting with chart-morph, then score O and every setting in one
     `midigenesis suggest --score-batch` start (CHART, MIDI, chart_v2 and the E1 delta). A screen only: the motion,
     patch, timing and protection checks of the full review do not run, so it never recommends."""
@@ -209,21 +210,26 @@ def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lea
             control.update(status=d["status"],delta=d["delta"],midi_sha256=d["midi_sha256"])
     shortlist=[d["index"] for d in sorted((d for d in scored if d["status"]=="dual gain"),
                key=lambda d:(min(d["delta"].values()),sum(d["delta"].values()),-d["index"]),reverse=True)]
-    return dict(catalogue=audit,pinned=trace,scoring="batch",budget_seconds=runner.deadline-start,scorer_starts=1 if cands else 0,requested=COUNT,
+    return dict(catalogue=audit,pinned=trace,scoring="batch",budget_seconds=runner.deadline-start,scorer_starts=1 if cands else 0,requested=count,
                 proposed=len(edits),scored=len(scored),distinct=len({d["midi_sha256"] for d in scored}),
                 eligible=len(shortlist),shortlist=shortlist,complete=False,completion_reason="batch_screen",
                 primary_complete=len(scored)==len(edits),attribution_complete=False,decisions=decisions,
                 baseline=baseline,source_sha256=sha256.lower(),recommendation=None,timed_out=False,
                 decision="batch screen: confirm a shortlisted setting with the full review before keeping it",
-                elapsed_seconds=round(time.monotonic()-start,4),**emit(emit_edits,edits,[d["index"] for d in scored]),
+                elapsed_seconds=round(time.monotonic()-start,4),**emit(emit_edits,edits,[d["index"] for d in scored],count),
                 **(charts.summary() if charts is not None else {}))
 
 
 def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both", seconds=30,
           indices=None, lead_section=None, credit=None, plan=None, patch_check=None, history=None,
           bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0, policy=None, input_policy=None,
-          emit_edits=None, batch_score=False, max_seconds=90, emit_charts=None):
+          emit_edits=None, batch_score=False, max_seconds=90, emit_charts=None, deep=False):
     start = time.monotonic()
+    # MG-3641 --deep (local CLI only): up to 200 settings and a 300 s default budget, as experiment.py's deep budget.
+    cr.require(deep in (False,True) and (not deep or max_seconds==900),"deep runs only from the local CLI")
+    count=DEEP_COUNT if deep else COUNT
+    if seconds is None:
+        seconds=DEEP_SECONDS if deep else 90
     # MG-3641: local CLI runs may take up to 900 s; the MCP/stdio path keeps the 90 s cap (max_seconds is not an MCP field).
     cr.require(max_seconds in (90,900), "max_seconds is 90 (MCP) or 900 (local CLI)")
     cr.require(type(seconds) in (int,float) and 0 < seconds <= max_seconds, "seconds must be in (0,%d]" % max_seconds)
@@ -303,7 +309,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 None if strategy=="all" else {"ids":[strategy]})
             audit["observations"]={k:observation[k] for k in ("counts","distinct_reviews","reason_counts")}
             if strategy!="all":
-                return dict(catalogue=audit,inspection=observation,requested=COUNT,proposed=0,scored=0,eligible=0,
+                return dict(catalogue=audit,inspection=observation,requested=count,proposed=0,scored=0,eligible=0,
                             distinct=0,complete=False,recommendation=None,decision="observation only: no verified performance adapter")
         profiles={}
         audit["alignment"]={}
@@ -394,7 +400,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                                                "ex_ensemble_timing","ot_timbral_handoff","additive_meter_riff"):
                     reason="no exact half-beat grid matches"
                 audit["skipped"][name]=reason
-        edits,knobs,trace=settings(notes,profiles,start+seconds,pins,max_strength)
+        edits,knobs,trace=settings(notes,profiles,start+seconds,pins,max_strength,count)
         if policy is not None:
             for edit,knob in zip(edits,knobs):
                 op=edit["morph"]
@@ -408,10 +414,10 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             if control["status"]=="skipped":
                 control["reason"]=audit["skipped"].get(control["strategy"],"unavailable")
         if not edits:
-            return dict(requested=COUNT,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
+            return dict(requested=count,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
                         catalogue=audit,pinned=trace,primary_complete=True,attribution_complete=True,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None)
         if batch_score:
-            return batch_morph(runner,base,part,edits,knobs,trace,audit,raw,sha256,lead,credit,start,emit_edits,charts)
+            return batch_morph(runner,base,part,edits,knobs,trace,audit,raw,sha256,lead,credit,start,emit_edits,charts,count)
         path = work/"settings.json"
         path.write_text(json.dumps(edits,separators=(",",":")),encoding="utf-8")
         args = SimpleNamespace(source=src,sha256=sha256,edits=path,bin_dir=folder,plan=plan,
@@ -447,7 +453,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         audit["cross_editor_duplicate_count"]=sum(len(ids)-1 for ids in hashes.values())
         top = report["recommendation"]
         distinct = report["counts"]["distinct_changed_midi"]
-        complete = distinct==COUNT
+        complete = distinct==count
         if top:
             top["setting"]=knobs[top["index"]-1]
             pitches=[entry["before"]["pitch"] for scope in top["sections"]
@@ -472,9 +478,9 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 decision["omitted_count"]=sum(len(c.get("omissions",[])) for c in evidence)
                 decision["pitch_changes"]=sum("pitch" in e["changed_fields"] for c in evidence for e in c["events"])
         completion=("complete" if complete else "timeout" if report["timed_out"] else
-                    "finite_settings" if len(edits)<COUNT else "insufficient_distinct_exports")
+                    "finite_settings" if len(edits)<count else "insufficient_distinct_exports")
         emitted=emit(emit_edits,edits,[r["index"] for r in rows if "scores" in r])
-        return dict(catalogue=audit,pinned=trace,completion_reason=completion,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
+        return dict(catalogue=audit,pinned=trace,completion_reason=completion,requested=count,proposed=len(edits),scored=report["counts"]["evaluated"],
                     distinct=distinct,complete=complete,distinct_eligible_midi=report["distinct_eligible_midi"],
                     distinct_shortlist=report["distinct_shortlist"],raw_dual_gains=report["raw_dual_gains"],
                     dual_gains_with_motion_flags=report["dual_gains_with_motion_flags"],
@@ -482,7 +488,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     motion_rejections=report["motion_rejections"],primary_complete=report["primary_complete"],
                     attribution_complete=report["attribution_complete"],eligible=len(report["ranking"]),ranking=report["ranking"],
                     decisions=decisions,source_sha256=report["source_sha256"],baseline=report.get("baseline"),
-                    recommendation=top,decision=report["decision"] if complete else "retain original: fewer than 50 distinct scored exports",
+                    recommendation=top,decision=report["decision"] if complete else "retain original: fewer than %d distinct scored exports" % count,
                     velocity_ceiling=report.get("velocity_ceiling"),metric_vectors=report["metric_vectors"],
                     unique_score_pairs=report["unique_score_pairs"], contrasting_ties=report["contrasting_ties"],
                     history_record=report.get("history_record"),replay=report.get("replay"),
@@ -506,7 +512,9 @@ def main():
     parser.add_argument("--grid-tolerance-ticks",type=int,default=0)
     parser.add_argument("--focus",type=lambda v:v.split(","),help="comma-separated performance editor IDs")
     parser.add_argument("--pins",type=json.loads,help="JSON array of prior strategy/strength pairs")
-    parser.add_argument("--seconds",type=float,default=90)  # MG-3641: 90 by default, up to 900 locally
+    parser.add_argument("--seconds",type=float)  # MG-3641: 90 by default (300 with --deep), up to 900 locally
+    parser.add_argument("--deep",action="store_true",help="MG-3641: up to 200 settings and a 300 s default budget "
+                        "(experiment.py's deep budget)")
     parser.add_argument("--lead-section",type=int)
     parser.add_argument("--indices",type=lambda text:[int(x) for x in text.split(",")])
     parser.add_argument("--credit")
@@ -534,9 +542,10 @@ def main():
         cr.require(not compact or args.edits,"--compact requires --edits")
         if args.edits:
             import deliver_review as delivery
-            cr.require(args.emit_edits is None and args.emit_charts is None and not args.batch_score,
-                       "--emit-edits, --emit-charts and --batch-score go without --edits")
-            del args.emit_edits,args.batch_score,args.emit_charts
+            cr.require(args.emit_edits is None and args.emit_charts is None and not args.batch_score and not args.deep,
+                       "--emit-edits, --emit-charts, --batch-score and --deep go without --edits")
+            del args.emit_edits,args.batch_score,args.emit_charts,args.deep
+            args.seconds=90 if args.seconds is None else args.seconds
             cr.require(args.reference_midi and args.midi_sha256 and args.input_policy is None and args.policy is None and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and args.max_strength==1 and
                        all(getattr(args,k) is None for k in ("history","resume","replay","credit")),
                        "supply credited reference MIDI and hash without profile or history options")

@@ -43,6 +43,15 @@ with tempfile.TemporaryDirectory() as tmp:
         (tmp/"edits.json").read_bytes())
     assert all(set(e) == {"morph"} and set(e["morph"]) == {"changes"} and e["morph"]["changes"] for e in emitted)
 
+    # --deep: experiment.py's deep budget, up to 200 settings and 300 s by default; the first 50 are the same settings.
+    deep, deep_s = trial("--batch-score", "--deep", "--emit-edits", str(tmp/"deep.json"))
+    assert deep["requested"] == 200 and deep["budget_seconds"] == 300 and 50 < deep["proposed"] <= 200, deep["proposed"]
+    assert deep["scorer_starts"] == 1 and deep["scored"] == deep["proposed"]
+    assert [d["setting"] for d in deep["decisions"][:50]] == [d["setting"] for d in fast["decisions"]]
+    assert deep["emitted_edits"]["count"] == deep["scored"]
+    print("morph_score_batch_test: --deep %d settings in %.1f s" % (deep["proposed"], deep_s))
+    err, _ = trial("--deep", "--edits", str(tmp/"edits.json"), code=2)
+
     # The full review of the same settings: same exports, same CHART and MIDI scores; its output gains only the
     # emitted_edits field (backward compatible).
     full, full_s = trial("--seconds", "600", "--emit-edits", str(tmp/"full.json"), "--emit-charts", str(tmp/"fullcharts"))
