@@ -975,6 +975,6 @@ it sits at its clamp of 1 on all 23 steps, so the weight has no numeric effect h
 co-outcome on every crossing (with O and the band over the 200 O titles), plus a guard: new crossings fail if it drops
 more than 0.2 against O. 161: hook survival is reported, with Music freezing the occurrence maps. 162 "R7 now, R8
 drafted": R7 runs now (frozen, with the no-op control); R8 is pre-registered as research proposed, with its run and blind
-judging waiting for the owner's go (draft: r8-route-attainment-prereg.md). Research note for the record: every one of
-the 23 steps in the matched-controls table fell by 0.32 or more, so all of them would fail the 160 guard; the guard
-applies to new crossings only, and the 8 current passes stand under the rules they passed.
+judging waiting for the owner's go (draft: r8-route-attainment-prereg.md). Research note for the record: the 8 current
+passes fell by 0.32 to 0.53 (codex-round4.md section 18), so all 8 would fail the 160 guard; the guard applies to new
+crossings only, and the 8 stand under the rules they passed.
