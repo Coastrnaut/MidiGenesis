@@ -66,6 +66,17 @@ h = ev.harmony_drift(C2, O2)
 assert h["flagged"] == ["13 Clavinet"] and not h["blocking"] and h["lanes"]["13 Clavinet"]["moved"] == 4
 assert h["lanes"]["13 Clavinet"]["chord_tone_share_o"] == 1.0 and h["lanes"]["21 Strings"]["codes"] == []
 assert ev.harmony_drift(C2, O2, rule=dict(report_only=False))["blocking"]
+# A diatonic move (C major: every note up two degrees, mixed semitone steps) flags harmony_same_degree.
+O3 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 50, 52, 53, 55, 57, 59])]),
+         track("21 Strings", [(i * 480, 60) for i in range(7)]))
+C3 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([52, 53, 55, 57, 59, 60, 62])]),
+         track("21 Strings", [(i * 480, 60) for i in range(7)]))
+d = ev.harmony_drift(C3, O3)["lanes"]["13 Clavinet"]
+assert "harmony_same_degree" in d["codes"] and d["moved_views"]["degree"] == dict(shift=2, share=1.0), d
+# One moved note in a long lane is a nudge, not a transposition.
+C4 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 50, 52, 53, 55, 57, 60])]),
+         track("21 Strings", [(i * 480, 60) for i in range(7)]))
+assert ev.harmony_drift(C4, O3)["flagged"] == []
 assert ev.harmony_drift(C2, O2, "13 Clavinet")["flagged"] == [] and ev.harmony_drift(O2, O2)["flagged"] == []
 
 MW = Path("C:/GIT/MidiGenesis-tmp/funk/music-work")
@@ -83,6 +94,13 @@ if (MW / "ledger/store").is_dir():
     for step in ("057-s005", "124-s002", "119-s001", "129-s009", "189-s008"):
         assert ev.register_check(raw(step), o(step))["codes"] == [], step
     assert not [t for t in P if ev.register_check(Path(P[t]["midi"]).read_bytes(), Path(P[t]["midi"]).read_bytes())["codes"]]
-    assert "18 Alto sax" in ev.harmony_drift(raw("095-s003"), o("095-s003"))["flagged"]
+    hd = ev.harmony_drift(raw("095-s003"), o("095-s003"))["flagged"]
+    assert {"18 Alto sax", "13 Clavinet", "09 Synth bass"} <= set(hd), hd
+    # Music's hand-found whole-lane diatonic moves flag; 057-s005 and 169-s002 stay clean.
+    for step, want in (("124-s002", {"08 Electric bass, finger and slap"}), ("119-s001", {"13 Clavinet", "17 Trumpet"}),
+                       ("129-s009", {"17 Trumpet"}), ("189-s008", {"13 Clavinet", "19 Trombone"})):
+        assert want <= set(ev.harmony_drift(raw(step), o(step))["flagged"]), step
+    for step in ("057-s005", "169-s002"):
+        assert ev.harmony_drift(raw(step), o(step))["flagged"] == [], step
     print("register_test: private fixtures checked (%d O)" % len(P))
 print("register_test: OK")

@@ -1586,8 +1586,11 @@ def playable_range(child_raw):
 # changes O's harmony (Music revoked 095-s003 for it). Per non-drum, non-lead lane, notes are paired with O's by onset
 # (pitches sorted, onsets with equal counts only); a moved note changed pitch. Its chord is O's sounding pitch classes
 # at the onset on the other non-drum lanes (O's chart HARMONY is not read; an onset with nothing else sounding is
-# skipped). The scale is O's seven most used pitch classes (duration-weighted).
-HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, report_only=True,
+# skipped). The scale is O's seven most used pitch classes (duration-weighted; the chart's KEY is not read here, so the
+# key is always inferred). Flags: harmony_same_interval (one interval on > 50% of the lane's notes) and
+# harmony_same_degree (more than moved_share of the lane's notes moved, and one non-zero degree shift, folded degree
+# shift or interval mod 12 on > 50% of those moved notes; the moved_share floor keeps scattered one-note nudges out).
+HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5, report_only=True,
                     exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"])
 
 
@@ -1632,9 +1635,23 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
                    chord_tone_share_cand=on_c / judged if judged else None,
                    mean_degree_shift=sum(degree(b) - degree(a) for a, b, _ in moved) / len(moved) if moved else 0.0,
                    same_interval=interval, same_interval_share=count / total if total else 0.0, codes=[])
+        # Second view (diatonic moves): shift in scale degrees of O's inferred key, octave-folded degree shift, and the
+        # interval modulo 12, each as the share of the moved notes that share its most common non-zero value.
+        views = dict(degree=Counter(degree(b) - degree(a) for a, b, _ in moved),
+                     degree_folded=Counter((degree(b) - degree(a)) % 7 for a, b, _ in moved),
+                     interval_mod12=Counter((b - a) % 12 for a, b, _ in moved))
+        row["moved_views"] = {}
+        for name, cnt in views.items():
+            top = next(((v, k) for v, k in cnt.most_common() if v), (0, 0))
+            row["moved_views"][name] = dict(shift=top[0], share=top[1] / len(moved) if moved else 0.0)
         if row["same_interval_share"] > rule["same_interval_share"]:
             row["codes"].append("harmony_same_interval")
+        row["moved_share"] = len(moved) / total if total else 0.0
+        if row["moved_share"] > rule["moved_share"] and \
+                any(v["share"] > rule["same_interval_share"] for v in row["moved_views"].values()):
+            row["codes"].append("harmony_same_degree")
+        if row["codes"]:
             flagged.append(lane)
         lanes[lane] = row
     return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged,
-                codes=["harmony_same_interval"] if flagged else [], blocking=bool(flagged) and not rule["report_only"])
+                codes=sorted({x for v in lanes.values() for x in v["codes"]}), blocking=bool(flagged) and not rule["report_only"])
