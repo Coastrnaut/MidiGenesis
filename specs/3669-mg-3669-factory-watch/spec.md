@@ -141,7 +141,8 @@ once and exits 0; `status.tsv` has one header and one row per cell.
   uncertain; every other cell without an attempt is sent once.
 - **SC-003**: A planted stall is reported exactly once and the run folder's records are unchanged by the watch except
   `events.log` and `stall.json`.
-- **SC-004**: Every planted needs-a-person condition (7 kinds) appears in the attention list with a next command; a
+- **SC-004**: Every planted needs-a-person condition (7 kinds: a cell held, uncertain, refused or failed; no consent;
+  no fresh usage reading; pilot waiting for release; PAUSE or STOP file; stall; dead runner) appears in the attention list with a next command; a
   clean finished run shows `nothing needs a person`.
 
 ## Assumptions
