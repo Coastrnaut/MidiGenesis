@@ -179665,9 +179665,213 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3653",
+      "name": "Song factory: brief builder and brief pool",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3589"
+      ],
+      "slug": "mg-3653-factory-brief",
+      "spec_path": "specs/3653-mg-3653-factory-brief",
+      "scope": "src/orchestration (Qt-free), CLI",
+      "acceptance": "AC-1: a typed request becomes a full mg.factory.brief/1 (tempo, metre, swing, scale, groove family, front lanes, riff grid, hook seed, form, surprise, ending; unspecified fields filled by a seeded deterministic rule and marked derived). AC-2: `midigenesis factory pool --count N --seed S` writes a brief pool and `factory check-pool` refuses duplicates, out-of-range values and missing fields. AC-3: same request and seed give byte-identical briefs; every brief carries its sha256. AC-4: Qt-free core tests with planted bad pools",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:01:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 195 (2026-12-17): \"make create fully implement the song factory\"; factory item 1."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3654",
+      "name": "Song factory: prompt assembly with pinned format per arm",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3589",
+        "MG-3653"
+      ],
+      "slug": "mg-3654-factory-prompt",
+      "spec_path": "specs/3654-mg-3654-factory-prompt",
+      "scope": "src/orchestration (Qt-free)",
+      "acceptance": "AC-1: the Create request is assembled from a template, the format guide of the arm's pinned dialect (legacy, CHART 2 or CHART 3), the brief, and the generated lane, scale and metre text; each part and the whole are hashed and recorded. AC-2: an unknown dialect or a template without the brief slot is refused before any send. AC-3: MG-3589's existing Create bytes are unchanged when no brief or arm is given. AC-4: golden tests per dialect",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:01:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 195; factory item 2."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3655",
+      "name": "Song factory: Claude API route for Create beside the CLI route",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3588",
+        "MG-3589",
+        "MG-3654"
+      ],
+      "slug": "mg-3655-factory-api-route",
+      "spec_path": "specs/3655-mg-3655-factory-api-route",
+      "scope": "src/ai provider factory, studio Create",
+      "acceptance": "AC-1: Create can send through the configured Claude API provider with the same exact preview, consent, budget, TLS/host allowlist, redaction and per-call record (model, usage, tokens, cost) as other API calls. AC-2: the provider path is part of the arm label; CLI and API results are never pooled and never switched silently; no automatic resend. AC-3: a spend refusal stops the route and is recorded. AC-4: tests with a mock provider only (mocks never count as real models); zero outbound connections in tests",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:01:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 195; factory item 3."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3656",
+      "name": "Song factory: batch runner over Create (N songs per arm)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3651",
+        "MG-3654",
+        "MG-3655"
+      ],
+      "slug": "mg-3656-factory-batch",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "scope": "CLI `midigenesis factory run`, studio",
+      "acceptance": "AC-1: `midigenesis factory run --arm ARM --pool POOL` runs N Create calls with bounded concurrency, PAUSE/STOP files, the 12-13 usage guard (5-hour pause, 79% weekly stop) and stop on a spend refusal. AC-2: a cell (brief, seed, arm) re-runs only as the same cell with an attempt number, never a silent resend; prior attempts are kept. AC-3: multi-turn replies are joined (join_turns) and flagged. AC-4: resumable after interruption; dry-run plan mode makes no call. AC-5: tests with a fake claude and a mock provider",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:01:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 195; factory items 4 and 5."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3657",
+      "name": "Song factory: post-step (export, checks, accept, coverage, likeness, hold or deliver)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3647",
+        "MG-3652"
+      ],
+      "slug": "mg-3657-factory-post",
+      "spec_path": "specs/3657-mg-3657-factory-post",
+      "scope": "CLI, scripts/experiments/review where Python",
+      "acceptance": "AC-1: each reply is checked, written as MGChart and exported to MIDI with all lanes. AC-2: the judge's number checks run as metrics and guards with named codes; accept.py and the MG-3647 coverage receipt run per song; likeness fingerprints are compared against the existing catalogue. AC-3: each song ends delivered or held with a named reason; the first attempt is kept apart from any repair. AC-4: tests on dev fixtures with planted failures for each guard",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:01:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 195; factory item 6."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3658",
+      "name": "Song factory: delivery, song folders, index and optional preview render",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3657"
+      ],
+      "slug": "mg-3658-factory-deliver",
+      "spec_path": "specs/3658-mg-3658-factory-deliver",
+      "scope": "CLI, tools/daw (optional)",
+      "acceptance": "AC-1: delivered songs land in per-song folders with chart, MIDI, records and an index row (sha256 of every file). AC-2: a preview render is optional, off by default, never required by the build, tests or gates, and uses the REAPER Lua host or another installed renderer only when the person enables it. AC-3: nothing is overwritten; a re-run writes a new attempt folder. AC-4: tests without any DAW",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:01:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 195; factory item 7."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3659",
+      "name": "Song factory: per-song record and pins (mg.factory.song/1)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3654",
+        "MG-3649"
+      ],
+      "slug": "mg-3659-factory-record",
+      "spec_path": "specs/3659-mg-3659-factory-record",
+      "scope": "src/orchestration (Qt-free)",
+      "acceptance": "AC-1: every song writes mg.factory.song/1 before display: prompt, format and brief hashes; model; CLI version and flags or API model id; usage, cost, tokens, turns, rc; first attempt vs repair; the MG-3649 directive trace hash; the arm label (format version x provider path). AC-2: records are write-once and refuse overwrite. AC-3: a record checker refuses a song whose files do not match the record. AC-4: Qt-free tests",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T20:01:19+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 195; factory item 8 and the research records."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T19:54:14+00:00",
+  "updated_utc": "2026-12-17T20:01:28+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -179865,7 +180069,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2366,
+    "count": 2373,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

@@ -10051,3 +10051,31 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3652 — Binding record for credited results
 
 **Dependency:** MG-3640, MG-3647. **Spec slug:** mg-3652-binding-record. **Scope:** accept.py, experiment runner, F29 aggregate. **Acceptance:** AC-1: a credited result is bound by one mg.binding/1 record naming the chart and MIDI hashes, the accept.py verdict, rules_stamp, rule_hashes with constants_sha256, the prototype or build identity, the coverage receipt and the edit trace hash. AC-2: accept.py --out writes the verdict and binding atomically. AC-3: the F29 aggregate and re-proof reports refuse credit without a matching binding. AC-4: tests plant a mismatched stamp, a changed constant and a missing receipt, each refused.
+
+#### MG-3653 — Song factory: brief builder and brief pool
+
+**Dependency:** MG-3589. **Spec slug:** mg-3653-factory-brief. **Scope:** src/orchestration (Qt-free), CLI. **Acceptance:** AC-1: a typed request becomes a full mg.factory.brief/1 (tempo, metre, swing, scale, groove family, front lanes, riff grid, hook seed, form, surprise, ending; unspecified fields filled by a seeded deterministic rule and marked derived). AC-2: `midigenesis factory pool --count N --seed S` writes a brief pool and `factory check-pool` refuses duplicates, out-of-range values and missing fields. AC-3: same request and seed give byte-identical briefs; every brief carries its sha256. AC-4: Qt-free core tests with planted bad pools.
+
+#### MG-3654 — Song factory: prompt assembly with pinned format per arm
+
+**Dependency:** MG-3589, MG-3653. **Spec slug:** mg-3654-factory-prompt. **Scope:** src/orchestration (Qt-free). **Acceptance:** AC-1: the Create request is assembled from a template, the format guide of the arm's pinned dialect (legacy, CHART 2 or CHART 3), the brief, and the generated lane, scale and metre text; each part and the whole are hashed and recorded. AC-2: an unknown dialect or a template without the brief slot is refused before any send. AC-3: MG-3589's existing Create bytes are unchanged when no brief or arm is given. AC-4: golden tests per dialect.
+
+#### MG-3655 — Song factory: Claude API route for Create beside the CLI route
+
+**Dependency:** MG-3588, MG-3589, MG-3654. **Spec slug:** mg-3655-factory-api-route. **Scope:** src/ai provider factory, studio Create. **Acceptance:** AC-1: Create can send through the configured Claude API provider with the same exact preview, consent, budget, TLS/host allowlist, redaction and per-call record (model, usage, tokens, cost) as other API calls. AC-2: the provider path is part of the arm label; CLI and API results are never pooled and never switched silently; no automatic resend. AC-3: a spend refusal stops the route and is recorded. AC-4: tests with a mock provider only (mocks never count as real models); zero outbound connections in tests.
+
+#### MG-3656 — Song factory: batch runner over Create (N songs per arm)
+
+**Dependency:** MG-3651, MG-3654, MG-3655. **Spec slug:** mg-3656-factory-batch. **Scope:** CLI `midigenesis factory run`, studio. **Acceptance:** AC-1: `midigenesis factory run --arm ARM --pool POOL` runs N Create calls with bounded concurrency, PAUSE/STOP files, the 12-13 usage guard (5-hour pause, 79% weekly stop) and stop on a spend refusal. AC-2: a cell (brief, seed, arm) re-runs only as the same cell with an attempt number, never a silent resend; prior attempts are kept. AC-3: multi-turn replies are joined (join_turns) and flagged. AC-4: resumable after interruption; dry-run plan mode makes no call. AC-5: tests with a fake claude and a mock provider.
+
+#### MG-3657 — Song factory: post-step (export, checks, accept, coverage, likeness, hold or deliver)
+
+**Dependency:** MG-3656, MG-3647, MG-3652. **Spec slug:** mg-3657-factory-post. **Scope:** CLI, scripts/experiments/review where Python. **Acceptance:** AC-1: each reply is checked, written as MGChart and exported to MIDI with all lanes. AC-2: the judge's number checks run as metrics and guards with named codes; accept.py and the MG-3647 coverage receipt run per song; likeness fingerprints are compared against the existing catalogue. AC-3: each song ends delivered or held with a named reason; the first attempt is kept apart from any repair. AC-4: tests on dev fixtures with planted failures for each guard.
+
+#### MG-3658 — Song factory: delivery, song folders, index and optional preview render
+
+**Dependency:** MG-3657. **Spec slug:** mg-3658-factory-deliver. **Scope:** CLI, tools/daw (optional). **Acceptance:** AC-1: delivered songs land in per-song folders with chart, MIDI, records and an index row (sha256 of every file). AC-2: a preview render is optional, off by default, never required by the build, tests or gates, and uses the REAPER Lua host or another installed renderer only when the person enables it. AC-3: nothing is overwritten; a re-run writes a new attempt folder. AC-4: tests without any DAW.
+
+#### MG-3659 — Song factory: per-song record and pins (mg.factory.song/1)
+
+**Dependency:** MG-3654, MG-3649. **Spec slug:** mg-3659-factory-record. **Scope:** src/orchestration (Qt-free). **Acceptance:** AC-1: every song writes mg.factory.song/1 before display: prompt, format and brief hashes; model; CLI version and flags or API model id; usage, cost, tokens, turns, rc; first attempt vs repair; the MG-3649 directive trace hash; the arm label (format version x provider path). AC-2: records are write-once and refuse overwrite. AC-3: a record checker refuses a song whose files do not match the record. AC-4: Qt-free tests.
