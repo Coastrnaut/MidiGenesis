@@ -1426,6 +1426,12 @@
       "value": "MG-691"
     },
     {
+      "command": "factory binding-check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "factory brief",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1438,7 +1444,25 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "factory deliver",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "factory pool",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory post",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory state",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
@@ -2497,7 +2521,7 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 77,
+        "legacy": 81,
         "planned": 13,
         "studio": 12
       },
@@ -2509,7 +2533,7 @@
     },
     "experiments": 18,
     "ia": 143,
-    "legacy": 102,
+    "legacy": 106,
     "mcp": 96,
     "unmapped": 0,
     "violations": 0

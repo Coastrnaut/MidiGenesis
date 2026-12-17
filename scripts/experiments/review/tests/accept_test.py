@@ -36,6 +36,24 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, v = run(tmp/"c.json")
     assert rc == 3 and v["verdict"] == "retained reference", v["verdict"]
     v_tie_causes = v["causes"]
+    # MG-3652: --out writes verdict.json and binding.json together; a non-strict verdict binds credit none.
+    bound = tmp/"bound"
+    rc_o, v_o = run(tmp/"c.json", "--out", str(bound), "--credit-label", "strict", "--coverage", str(tmp/"c.json"),
+                    "--build-id", "dev")
+    b = json.loads((bound/"binding.json").read_text(encoding="utf-8"))
+    assert rc_o == 3 and sorted(x.name for x in bound.iterdir()) == ["binding.json", "verdict.json"]
+    assert b["schema"] == "mg.binding/1" and b["credit_label"] == "none" and b["drop_sha"] is None
+    assert b["verdict"] == {"sha256": sha(bound/"verdict.json"), "outcome": v_o["verdict"]}
+    assert b["chart"]["sha256"] == sha(src) and b["midi"]["sha256"] == sha(mid) and b["coverage"]["sha256"] == sha(tmp/"c.json")
+    assert b["rules_stamp"] == v_o["rules_stamp"] and b["rule_hashes"]["constants_sha256"] == v_o["rule_hashes"]["constants_sha256"]
+    assert json.loads((bound/"verdict.json").read_text(encoding="utf-8")) == v_o and b["trace"] is None
+    again = subprocess.run([sys.executable, "-I", "-B", str(here/"accept.py"), str(tmp/"c.json"), "--bin-dir", str(folder),
+                            "--out", str(bound)], capture_output=True)
+    assert again.returncode == 2 and b"nothing is replaced" in again.stderr
+    # The product check reads the same record: bound with label none.
+    chk = subprocess.run([cli, "factory", "binding-check", bound/"binding.json", "--chart", src, "--midi", mid,
+                          "--verdict", bound/"verdict.json", "--rules-stamp", v_o["rules_stamp"]], capture_output=True)
+    assert chk.returncode == 0 and chk.stdout.startswith(b"bound none"), chk
     assert sum("gain against" in x for x in v["causes"]) == 2 and len(v["records"]) == 2
     assert v["sound"]["decision"] == "not_required" and v["silent"].startswith("not measured")
     assert v["states"]["installed"].startswith("unchanged") and v["hook"].startswith("not judged")

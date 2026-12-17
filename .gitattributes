@@ -220,3 +220,5 @@ tests/fixtures/proof_e/* text eol=lf
 # MG-3620 reader-diagnostic fixtures and the MIDI golden of every chart fixture: exact LF bytes
 tests/fixtures/chart_diag/** -text
 tests/daw/evidence/** -text
+# MG-3654 amendment 001 (owner decision 206): legacy factory format guides, fingerprinted over the exact LF bytes
+resources/factory/guides/*.md text eol=lf

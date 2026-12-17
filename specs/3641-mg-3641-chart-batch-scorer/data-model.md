@@ -44,3 +44,18 @@ null), `e1` (candidates only: `{term, candidate, original, delta}`; values numbe
 Record: `id`, `status` (`scored`, `refused`, `error`), `reason`, `hashes`, `guards` (eight `{verdict, codes}`),
 `refused_by`, `register`, `harmony_drift`, `legato`, `lengths`, `silent` (as single acceptance), `scores`, `v1_terms`,
 `chart_v2`, `e1` (null when not scored).
+
+## Strict verdict and witness (decisions 146 and 181, eng-r7-p2)
+
+- `strict` (per scored candidate): verdict, causes, rules_stamp, category, e1_flags, e1_registration, witness; null for
+  a guard-first refusal or an error.
+- `witness`: id (fingerprint of the pins and every comparator and limit), candidate, parent (with parent_is_O),
+  original, reader_sha256, rules_stamp, rule_hashes, margins (per guard, per lane: observed, limit, comparator,
+  boundary inclusive|exclusive|count|exact, slack, unit, at_bound, passes, status), guard_status (proven, failed,
+  pending, heuristic, missing), binding_guards, binding_kind (failing | least_slack), normalised_slack,
+  binding_tolerance, first_unresolved_guard, category, category_basis. Report only.
+
+## Morph batch coverage (MG-3647)
+
+- `coverage` {summary, receipt}: the mg.coverage.receipt/1 of the run, one `setting-N` record per setting built from
+  chart-morph's event changes; a setting that failed to apply is `refused` with its reason.

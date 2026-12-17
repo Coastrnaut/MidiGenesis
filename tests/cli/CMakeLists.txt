@@ -180,6 +180,10 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_batch_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
     set_tests_properties(cli.chart_score_batch PROPERTIES TIMEOUT 900)  # exit status decides
+    # MG-3641 witness margins at their exact limits (inclusive, exclusive and count boundaries); synthetic inputs.
+    add_test(NAME core.experiment_witness
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/witness_test.py")
+    set_tests_properties(core.experiment_witness PROPERTIES TIMEOUT 120)  # exit status decides
     # MG-3641 (lead scope, owner decision 175): morph.py --batch-score and --emit-edits; 900 s local cap, 90 s over MCP.
     add_test(NAME cli.morph_score_batch
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/morph_score_batch_test.py"
@@ -201,7 +205,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
     set_tests_properties(core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
-        cli.chart_accept cli.chart_score_batch cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
+        cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 # MG-3649: chart-morph results carry the mg.edit.trace/1 directive-to-occurrence trace.
@@ -221,6 +225,27 @@ add_test(NAME cli.chart_replace
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_replace"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
 set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
+# MG-3657: the song factory post-step on MG-3659 records (specs/3657-*).
+add_test(NAME cli.factory_post
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_post"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_post.cmake")
+set_tests_properties(cli.factory_post PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_post: OK" TIMEOUT 300)
+# MG-3658: song factory delivery (specs/3658-*).
+add_test(NAME cli.factory_deliver
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_deliver"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_deliver.cmake")
+set_tests_properties(cli.factory_deliver PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_deliver: OK" TIMEOUT 300)
+# MG-3652: binding record check (specs/3652-*).
+add_test(NAME cli.factory_binding
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_binding"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_binding.cmake")
+set_tests_properties(cli.factory_binding PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_binding: OK" TIMEOUT 300)
 # MG-3673: chart-write --empty writes an explicit empty TAKE (specs/3673-*).
 add_test(NAME cli.chart_empty_take
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -251,6 +276,12 @@ add_test(NAME cli.factory_notes
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_notes"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_notes.cmake")
 set_tests_properties(cli.factory_notes PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_notes: OK" TIMEOUT 300)
+# MG-3664: listen-first picks (specs/3664-*).
+add_test(NAME cli.factory_pick
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pick"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pick.cmake")
+set_tests_properties(cli.factory_pick PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pick: OK" TIMEOUT 300)
 # MG-3667: twists as sheet variants through factory prompt (specs/3667-*).
 add_test(NAME cli.factory_twists
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"

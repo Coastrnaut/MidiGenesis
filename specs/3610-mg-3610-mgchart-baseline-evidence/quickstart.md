@@ -20,7 +20,9 @@ Prerequisite: read access to the private folder `C:/GIT/MidiGenesis-tmp`. Nothin
 2. Read `f03/checks.json`: expect rows 200, duplicates [], id_sets_equal true, 7 V3, v2 193, 14 study ids with
    study_inside_v2 true, beyond_study_v2 179, overlay4 of 4 ids, mismatches [], missing_files [].
 3. Re-run the join into a scratch copy (`python -I cohort.py` after copying f03 elsewhere) and compare cohort.csv and
-   checks.json byte for byte with the originals: a replay adds nothing.
+   checks.json with the originals: a replay adds nothing. Two replays on the same inputs are byte-identical; against the
+   F03 records only the checkpoint 03 render columns may differ, because that private folder changed after F03
+   (baseline correction, tasks.md T006 and T016).
 4. Read `f03/predeclare.md` sections 5-7: 18 fault cases, the checkpoint 03/03.1 ruling, the unknowns.
 5. Read `f03b/v3-check.md` ("Strict starting count") and `v3-check-128.md` ("Verdicts under decision 128").
 6. Confirm nothing private is tracked: `git ls-files | grep -i -E "cohort|installed200|latest14|goldlatest"` prints

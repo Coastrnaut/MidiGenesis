@@ -8,6 +8,15 @@
 
 **Input**: Owner decision 200 (feature parity with the funk and industrial factory; parity checklist gap G-5). The old factory put about 20 songs into a "0 Play first" folder with a READ ME and a playlist, so a person knew where to start listening among hundreds of songs. The songs were picked because they differ most from each other, not because anyone judged them better. Predecessors: MG-3657, MG-3658 (ledger); this feature reads only the MG-3659 per-song records.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: The ledger names "the recorded judge numbers"; are the picks the highest-scoring songs or the most different ones? → A: The most different ones (farthest-point over recorded facts), as the old factory did. The judge's outcome only decides eligibility: only delivered songs are picked. No score ranks songs, so no metric is presented as quality. (Lead decision, reversible.)
+- Q: Where may the pick write? → A: Only inside the run folder it is given (owner decision 208: one run folder per arm, records inside it). A run path with a folder named `MidiGenesis-out` anywhere in it is refused with `factory.pick_out_repo`. (Lead decision, reversible.)
+- Q: What exactly does the READ ME say? → A: The three fixed sentences "These songs were picked because they differ most from each other.", "Nobody has listened to them yet." and "The numbers below are guards recorded by the checks, not quality judgements.", then the rule line and one line per pick. (Lead decision, reversible.)
+- Q: Does picks.json carry a time? → A: No. The pick reads no clock, so equal runs give equal bytes. (Lead decision, reversible.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pick the songs to play first (Priority: P1)
@@ -53,6 +62,7 @@ After a batch, a person runs the pick on the run folder. The N most different de
 
 - No delivered song: the pick is refused with `factory.pick_empty` and nothing is written or moved.
 - N outside 1..200: refused with `factory.pick_count`.
+- A run path inside `MidiGenesis-out`: refused with `factory.pick_out_repo` before anything is read or moved.
 - A song folder without record.json is ignored (it is not a factory song).
 - Ties in distance are broken by the lower cell number.
 - File names keep letters, digits, spaces, `-` and `_` from the title; anything else becomes `_`, and the name is cut at 60 characters.
@@ -65,11 +75,11 @@ After a batch, a person runs the pick on the run folder. The N most different de
 - **FR-002**: Each candidate's facts MUST be: tempo (`bpm` of the latest `scores` step), metre and feel (same step), family and scale (header `brief.family`, `brief.scale`, else the same-named facts). A missing fact counts as its own value "unknown".
 - **FR-003**: The distance between two songs MUST be min(1, |tempo difference| / 40) plus 1 for each of family, metre, scale and feel that differs. The first pick is the delivered song with the lowest cell; each next pick is the candidate whose smallest distance to the songs already picked is largest; ties go to the lower cell. The rule is named `farthest-point/1`.
 - **FR-004**: The song's MIDI MUST be the first `.mid` file of its latest `midi` step whose bytes on disk match the recorded hash; otherwise the song is skipped with reason `midi`.
-- **FR-005**: The pick MUST write, in `0 Play first`: copies named `NN - song CCCC - TITLE.mid` (NN the pick order from 01), `READ ME.txt`, `0 Play first.m3u8` (UTF-8, `#EXTM3U` first, one relative file name per line), and `picks.json` (`mg.factory.picks/1`).
+- **FR-005**: The pick MUST write, in `0 Play first`: copies named `NN - song CCCC - TITLE.mid` (NN the pick order from 01; TITLE keeps letters, digits, spaces, `-` and `_`, every other character becomes `_`, cut to 60 characters, "untitled" when empty), `READ ME.txt`, `0 Play first.m3u8` (UTF-8, `#EXTM3U` first, one relative file name per line), and `picks.json` (`mg.factory.picks/1`).
 - **FR-006**: Before writing, existing contents of `0 Play first` (except `earlier picks`) MUST move to `earlier picks/K`, with K one more than the number of folders already there. Nothing is deleted.
 - **FR-007**: The READ ME MUST state the rule in plain words, that nobody has listened, that the facts are guards and not quality, and list each pick with its number, cell, title, tempo, metre, family, scale and feel.
 - **FR-008**: The pick MUST be deterministic, read no clock, and never send anything.
-- **FR-009**: CLI: `midigenesis factory pick RUN [--count N]` (default 20), with exit 5 for `factory.pick_*` refusals and 3 for I/O.
+- **FR-009**: CLI: `midigenesis factory pick RUN [--count N]` (default 20), with exit 5 for the `factory.pick_count`, `factory.pick_out_repo` and `factory.pick_empty` refusals, 3 for I/O and 2 for bad arguments.
 
 ### Key Entities
 
