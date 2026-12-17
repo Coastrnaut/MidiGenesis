@@ -256,7 +256,7 @@ Status validateVariants(const PromptSheet& s, int twistSlots) {
         if (!ids.insert(v.id).second) return bad(code, "variant id '" + v.id + "' is used twice");
         if (v.text.empty() || v.text.size() > kMaxVariantBytes)
             return bad(code, "variant '" + v.id + "' text must be 1-" + std::to_string(kMaxVariantBytes) + " bytes");
-        if (v.text.find('\r') != std::string::npos) return bad("factory.sheet_schema", "variant '" + v.id + "' holds a carriage return; use LF line endings");
+        if (v.text.find('\r') != std::string::npos) return bad(code, "variant '" + v.id + "' holds a carriage return; use LF line endings");
         if (v.text.find("<<") != std::string::npos || v.text.find(">>") != std::string::npos)
             return bad("factory.sheet_slot", "variant '" + v.id + "' text holds a slot marker");
     }

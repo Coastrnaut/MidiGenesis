@@ -35,3 +35,8 @@
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T005; T006 and T007 after T002; T008 → T009; T011 last.
+
+## Phase 7: Convergence
+
+- [ ] T012 Refuse a carriage return in a variant text with factory.sheet_variant (not factory.sheet_schema) in src/orchestration/factory_prompt.cpp per FR-007 (contradicts)
+- [ ] T013 Add refusal cases for a CR in a variant text, an over-4000-byte text and none_weight outside 0-64 to tests/core/test_factory_twists.cpp per FR-001/FR-002 (partial)
