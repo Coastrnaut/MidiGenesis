@@ -112,6 +112,10 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_contract
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/tests/cli/test_experiment.py"
                 "${PROJECT_SOURCE_DIR}/scripts")
+    # F15 (MG-3622): the independent score calculation agrees with suggest; strict tests at the 0.90 and 1e-9 edges.
+    add_test(NAME cli.score_audit
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/tests/cli/score_audit_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
