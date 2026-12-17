@@ -129,7 +129,8 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 - **FR-003**: The op's own material for the section MUST guide the new pitches: the op runs on the section (the
   chart's tempo map, key and chords, the lane's register widened to at least one octave, the given seed and
   parameters); each existing note takes a pitch from the op's notes sounding at its onset (else the last earlier
-  onset, else the first later onset), matched by pitch rank within simultaneous notes; a single note takes the op
+  onset, else the first later onset), matched by pitch rank within simultaneous notes (note r of k, counted from 0, takes guide note
+  round(r*(m-1)/(k-1)) of m); a single note takes the op
   pitch nearest its own pitch (ties lower).
 - **FR-004**: Every re-pitched note MUST be in the chart's key: a guide pitch outside the scale moves to the nearest
   scale pitch (ties lower). Same-pitch overlaps (the chart writer refuses them) are resolved deterministically without
@@ -139,7 +140,8 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
   before and after). A re-pitched note that would overlap a locked note on its pitch outside the section keeps its
   original pitch and duration. The note count never changes; if a same-onset collision has no free scale pitch the
   section is refused with `edit.repitch` naming the onset (reported, never a silent deletion).
-- **FR-005**: A refusal MUST use code `edit.repitch` and name the op and the reason (for example "vl_register_aware
+- **FR-005**: A refusal (empty guide, the op refusing the section, or a same-onset group with no free scale pitch)
+  MUST use code `edit.repitch` and name the op and the reason (for example "vl_register_aware
   produced no notes in the section").
 - **FR-006**: The op parameters MUST be validated as for every existing-part edit (unknown name, range and integer
   checks), so the parameter check reports agreement for the in-place mode.
