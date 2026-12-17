@@ -156,7 +156,7 @@ Notes that cross a section boundary must equal the parent's crossing notes.
 One check runs on the final notes of every lane: a same-pitch note that starts
 before an earlier one is released is refused with both notes named
 (`chart.replace.overlap`) when either is new. Every changed section is then
-written as a preserved TAKE through `chart-write`, so its checks still run.
+written as a preserved `TAKE` through `chart-write`, so its checks still run.
 `--out` is written only when every check passes. The answer lists, per
 written section, the `added` and `removed` notes and the new `note_count`.
 
@@ -380,7 +380,7 @@ prompt-sheet version; `prototype`; and the call settings the songs were made wit
 `choices`), `lanes` (the eligible lanes) and `settings` (`workers`, `seconds`, `max_wait`, `cap`). Each item is an
 ordinary experiment in `items/<id>/run-<attempt>`; its record `items/<id>/item.json` is written before its line is
 printed. `arm-receipt.json` (`mg.experiment.arm_receipt/1`) merges the items' coverage receipts per parent chart and lead
-and reads COMPLETE only when every item is finished, every merged receipt is COMPLETE and every declared lane is
+and reads `COMPLETE` only when every item is finished, every merged receipt is `COMPLETE` and every declared lane is
 accounted for. The workspace pins the declaration: any other declaration is refused `arm.mixed`, and receipts of two
 arms (other identity) never merge. A second run skips finished items and continues an interrupted one in its own
 folder; `--rerun ITEM` makes a new attempt and keeps the old one. QUIET stops the arm before the next item, pressure
@@ -1919,9 +1919,9 @@ like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`
 
 **Key and chords (MG-3646).** `preview ID --key A:minor [--chords i,iv,v,i]` runs the strategy in that key over that
 chord plan instead of the fixed context (roman numerals in the key or chord symbols, one per bar, cycled; without
-`--chords` the key's own triads on degrees 1, 6, 3 and 7). `preview ID --fit-parent CHART --dialect funk --section N
-[--lane CODE]` takes the key, the tempo, the metre and the length of section N of a chart, and its chords: the
-section's CHORDS lines, or else one triad per bar estimated from the section's other pitched lanes (`--lane` names the
+`--chords` the key's own triads on degrees 1, 6, 3 and 7).
+`preview ID --fit-parent CHART --dialect funk --section N [--lane CODE]` takes the key, the tempo, the metre and the length of section N of a chart, and its chords: the
+section's `CHORDS` lines, or else one triad per bar estimated from the section's other pitched lanes (`--lane` names the
 lane the output is for, left out of the estimate). Output starts at the section's first tick, ready for a
 `chart-replace` scope. The pitched output is then fitted: a note on a strong beat (beat 1, beat 3 in 4/4, beat 4 in
 6/x) that is not a tone of its bar's chord moves to the nearest chord tone; any other note outside the key's scale moves
@@ -2005,7 +2005,7 @@ midigenesis factory record check DIR [--study]
 midigenesis factory record show DIR
 ```
 
-A song folder holds `record.json` (`mg.factory.song/1`), written once before the first send, and `events.jsonl`, one hash-chained `mg.factory.event/1` line per event, append only. The header names the run, cell, purpose (study, pilot, smoke or dev), mock flag, build, brief, prompt manifest, arm and route (CLI version and flags, or API model and key label), and consent. Each event names its kind (send, result, join, repair, revise, hand_edit, rebuild, rerender, step, override, decision, state), its author, reason and time (UTC and EST), and the sha256 of every file it touched before and after.
+A song folder holds `record.json` (`mg.factory.song/1`), written once before the first send, and `events.jsonl`, one hash-chained `mg.factory.event/1` line per event, append only. The header names the run, cell, purpose (study, pilot, smoke or dev), mock flag, build, brief, prompt manifest, arm and route (CLI version and flags, or API model and key label), and consent. Each event names its kind (send, result, join, repair, revise, hand_edit, rebuild, rerender, step, override, decision, state), its author, reason, the time in Coordinated Universal Time (UTC) and in US Eastern time (EST), and the sha256 of every file it touched before and after.
 
 `check` reports each problem as `record <code>: <detail>` and exits 5 when there is any:
 - `factory.record_chain`: an event deleted, reordered, edited or cut, or a send while another is open;

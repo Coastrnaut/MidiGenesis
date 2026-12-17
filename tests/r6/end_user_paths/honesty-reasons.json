@@ -612,6 +612,20 @@
         "rule_parity.cmake"
       ],
       "reason": "tests/cmake/shared_cache_test.cmake counts each failed case (SEND_ERROR plus a failure count) and ends with message(FATAL_ERROR) when the count is not 0, before `shared_cache: OK`; without ninja it prints SKIPPED and no OK line. tests/r6/paper/citations/rule_parity.cmake stops with message(FATAL_ERROR) when either check exits non-zero and collects every field difference, the planted-difference miss and a changed paper file into one FATAL_ERROR before its OK line. Reviewed in fix round 1 (2026-12-14)."
+    },
+    {
+      "id": "proto-1217-factory-chart-drivers",
+      "programs": [
+        "chart_empty_take.cmake",
+        "factory_pool.cmake",
+        "factory_prompt.cmake",
+        "factory_record.cmake",
+        "factory_notes.cmake",
+        "factory_twists.cmake",
+        "factory_rebuild.cmake",
+        "preview_fit.cmake"
+      ],
+      "reason": "MG-3673 empty TAKE, MG-3663/3672 factory pool, prompt, record, notes, twists and rebuild, and MG-3646 preview fit CLI drivers. Each stops at the first failed case with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the script's last statement, so the pattern adds nothing to the exit code."
     }
   ]
 }
