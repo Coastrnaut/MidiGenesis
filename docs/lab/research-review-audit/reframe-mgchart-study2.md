@@ -1162,3 +1162,16 @@ The PM numbered the four answers as owner decisions 184-187 (owner wording as re
 Research's scope for the reprover:
 - It is a measuring script under research's own folders. It shares no code with accept.py or the credit path, and it reads only the pinned binaries' outputs and the frozen definitions.
 - It is not product code. Any product change it reveals goes to engineering as a proposal.
+
+**Correction to research's ceiling-vs-measured table (found by the reprover draft, research-r/parity).** The R term (meter + 2 x syncopation) was weighted 2 instead of 1, which doubled its gaps. Fixed and re-run on the current store, which has grown:
+- 48/80 titles stay above 90 with each term at its best measured value. The earlier figure was 38; with the weight fix alone on the old store it is 46. This is a mixed-step, optimistic bound.
+- 3 titles (117, 137, 154) now have every term reproduced on some mix of steps. All three depend on role moves of more than 7 semitones, which decision 147 invalidates.
+- No title is reproduced on a single step.
+- The `ceiling` column was correct and reproduces 200/200.
+
+Other reprover findings:
+- **E1 grandfathering.** The MG-3640 E1 branch grandfathers every step registered before 17:00Z: 77 of 84 ledger strict candidates fail E1, and all are grandfathered. That is wider than decision 184 (the 8). Sent to the lead and the PM.
+- **Stamp string.** Under E1 the 8 keep the stamp `128-142+RG7+HD1` without "+E1". Parity therefore defines the gated E1 stamp by `rule_hashes` plus the flag.
+- **Line endings.** accept.py's hash depends on them (LF 0958685b, CRLF 641c82a2), so pins state the byte form.
+
+The parity rules and reprover drafts are in research-r/parity. They are not frozen yet; they freeze before the first parity run.
