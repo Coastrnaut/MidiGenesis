@@ -301,6 +301,10 @@ add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo) 
 set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*fixture_sha256=")
 add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
 set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
+# MG-3617 (F10, FR-6): the --metadata view equals the committed snapshot.
+add_test(NAME cli.catalog_metadata COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DSNAPSHOT=${PROJECT_SOURCE_DIR}/tests/catalog/metadata.json" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_metadata.cmake")
+set_tests_properties(cli.catalog_metadata PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "catalog_metadata: view equals tests/catalog/metadata.json")
 add_test(NAME cli.catalog_seed_sensitive COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>  # MG-1262
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_seed_sensitive.cmake")
 set_tests_properties(cli.catalog_seed_sensitive PROPERTIES TIMEOUT 300)  # the script fails with FATAL_ERROR on any mismatch

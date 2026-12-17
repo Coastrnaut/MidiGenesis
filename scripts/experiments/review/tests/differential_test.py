@@ -569,6 +569,10 @@ def main():
                               legs(tools, tmp / "min", [dict(c, data=small)])[c["id"]])
                 new.append(c["id"])
                 print("NEW FAILURE", c["id"], "->", path, json.dumps(rows[c["id"]])[:400], flush=True)
+        # The replay path is exercised every run: an agreeing case saved as a record must replay intact and not reproduce.
+        original = items[0]
+        trip = replay(tools, tmp / "replay", record(tools, tmp / "round-trip", original, a.seed, rows[original["id"]], "round trip"))
+        check(trip["reproduces"] is False and trip["seed"] == a.seed, "record round trip replays and does not reproduce")
         stdio_count = sum("stdio" in r for r in rows.values())
         print(f"contracts: {len(items)} cases, {stdio_count} through stdio, {len(new)} new mismatches", flush=True)
         exported = export_leg(tools, tmp / "export", items)
