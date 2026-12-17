@@ -21,6 +21,28 @@ CLI version. One factory run has exactly one factory arm label. MG-3651's **expe
 plan template over items, read together); songs made under two factory arm labels are always two experiment arms there.
 The round 8 review fixed this mapping.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each question was resolved with the recommended default (reversible lead decision under the standing
+rule) and recorded here.
+
+- Q: When is a seam "undecidable"? → A: When a turn is empty or blank, or when neither the repeat rule nor the line-end
+  rule applies and the earlier turn ends in a space or tab (the harness would have glued two words or two statements
+  without knowing which); those cells are held (FR-011).
+- Q: What is the cell seed used for, since Create has no seed of its own? → A: It is recorded in the cell record and the
+  request identity for MG-3653's seeded briefs; the Create request bytes do not include it (FR-002, FR-004).
+- Q: Do the usage guard and consent apply to the mock route? → A: No: the mock is not the subscription; its records say
+  `mock: true` and never count as model evidence. The guard applies to `cli`; `api` will use MG-3655's budget journal
+  (FR-009, FR-013).
+- Q: How does a run get its mock replies? → A: From a scripted mock file `mg.factory.mock/1` named in the arm (`mock`
+  field): one entry per cell number or a default, each a reply text, a list of turns, or a failure kind and code
+  (FR-013).
+- Q: How many sends may be in flight under the CLI guard? → A: The configured jobs, but each CLI send needs a reading
+  taken after the previous send started, so in practice one at a time until MG-3662; the runner never queues a send past
+  a refusal (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Make N songs with one command, safely (Priority: P1)
