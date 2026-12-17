@@ -1,0 +1,171 @@
+"""MG-3641: batch scoring with the decision-154 guards on dev fixtures (funk-002 and variants made here).
+
+AC-1 parts per candidate and one scorer start; AC-2 byte identity with suggest, studio chart analyze and single
+acceptance; AC-3 guard-first refusal by RG7; AC-4 timing of 50 candidates (printed)."""
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+folder = Path(sys.argv[1]).resolve()
+here = Path(__file__).resolve().parents[1]
+root = here.parents[2]
+sys.path.insert(0, str(here))
+import accept
+
+ev = accept.ev
+cli = folder/"midigenesis.exe"
+studio = folder/"midigenesis_studio_core.exe"
+sha = ev.file_hash
+canon = lambda x: ev.canonical(x)
+GUARDS = ["HD1", "RG7", "bass_line", "held_ratio", "legato", "length", "pcset30", "silent"]
+
+
+def accept_batch(path, *extra):
+    p = subprocess.run([sys.executable, "-I", "-B", str(here/"accept.py"), "--batch", str(path), "--bin-dir", str(folder)]
+                       + list(extra), capture_output=True)
+    return p.returncode, json.loads(p.stdout)
+
+
+def make(tmp, name, text):
+    src = tmp/(name + ".mgchart")
+    src.write_text(text, encoding="utf-8", newline="\n")
+    mid = tmp/(name + ".mid")
+    subprocess.check_call([cli, "midi-export", src, "--out", mid, "--dialect", "funk", "--credit", "Pair A"],
+                          stdout=subprocess.DEVNULL)
+    return {"source": {"path": src.name, "sha256": sha(src)}, "midi": {"path": mid.name, "sha256": sha(mid)}}
+
+
+def bass_up(text):
+    """Every BASS pattern one octave up: a planted RG7 median shift of 12 semitones."""
+    out, in_bass = [], False
+    for line in text.split("\n"):
+        if line.startswith("PAT "):
+            in_bass = line.split()[2] == "BASS"
+        elif in_bass and " : " in line:
+            head, notes = line.split(" : ", 1)
+            line = head + " : " + re.sub(r"([A-G][#b]?)(\d)", lambda m: m.group(1) + str(int(m.group(2)) + 1), notes)
+        elif not line.strip():
+            in_bass = False
+        out.append(line)
+    return "\n".join(out)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    base = (root/"tests/fixtures/chart/funk-002.mgchart").read_text(encoding="utf-8")
+    o = make(tmp, "O", base)
+    cands = {"same": o, "tempo": make(tmp, "tempo", base.replace("TEMPO 102", "TEMPO 104", 1)),
+             "bassup": make(tmp, "bassup", bass_up(base))}
+    batch = dict(schema="mg.suggest.score_batch.input/1", dialect="funk", weights="funk", lead="CLAV", title="fixture",
+                 original=o, candidates=[dict(id=k, **v) for k, v in cands.items()])
+    (tmp/"b.json").write_text(json.dumps(batch), encoding="utf-8")
+    km = {"schema": "mg.kit.keymap/1", "lanes": {"CLAV": {"ranges": [[0, 127]]}}}
+    (tmp/"k.json").write_text(json.dumps(km), encoding="utf-8")
+
+    # AC-1: every part per candidate, one scorer start, input order.
+    rc, v = accept_batch(tmp/"b.json", "--keymap", str(tmp/"k.json"))
+    assert rc == 0 and v["schema"] == "mg.accept.batch/1" and v["scorer_starts"] == 1 and v["probe_starts"] == 0, v
+    assert [r["id"] for r in v["candidates"]] == list(cands) and v["mode"] == "score-all"
+    assert v["rules_stamp"] == accept.RULES_STAMP and v["lead_track"].split(" ")[0] == "CLAV"
+    for r in v["candidates"]:
+        assert r["status"] == "scored", r
+        assert sorted(r["guards"]) == GUARDS and set(r["scores"]) == {"chart", "midi"}
+        assert r["v1_terms"]["chart"] and r["chart_v2"]["version"] == "mg.chart.v2/1"
+        assert r["e1"]["term"] == "melody.interval_entropy"
+    same = v["candidates"][0]
+    assert same["e1"]["delta"] == 0 and all(g["verdict"] == "pass" for g in same["guards"].values()), same["guards"]
+    assert same["refused_by"] is None and same["scores"] == v["original"]["scores"]
+    up = v["candidates"][2]
+    assert up["guards"]["RG7"]["verdict"] == "fail" and up["refused_by"] == "RG7", up["guards"]
+
+    # AC-2: byte identity with the single commands.
+    subprocess.check_call([cli, "suggest", "--score-batch", tmp/"b.json", "--out", tmp/"r.json", "--json"],
+                          stdout=subprocess.DEVNULL)
+    report = json.loads((tmp/"r.json").read_text(encoding="utf-8"))
+    assert report["schema"] == "mg.suggest.score_batch/1" and report["counts"] == dict(candidates=3, scored=3, error=0)
+    for row in report["candidates"]:
+        pair = cands[row["id"]]
+        src, mid = tmp/pair["source"]["path"], tmp/pair["midi"]["path"]
+        single = json.loads(subprocess.check_output([cli, "suggest", src, "--reference-midi", mid, "--dialect", "funk",
+                                                     "--weights", "funk", "--lead", "CLAV", "--source-sha256",
+                                                     pair["source"]["sha256"], "--midi-sha256", pair["midi"]["sha256"],
+                                                     "--json"]))
+        single.pop("elapsed_seconds")
+        assert canon(single) == canon(row["suggest"]), row["id"]
+        env = json.loads(subprocess.check_output([studio, "studio", "chart", "analyze", src, "--dialect", "funk",
+                                                  "--weights", "funk", "--lead-lane", "CLAV", "--original",
+                                                  tmp/"O.mgchart", "--json"], stdin=subprocess.DEVNULL))
+        assert env["ok"] and canon(env["result"]) == canon(row["analysis"]), row["id"]
+        c = dict(schema="mg.accept.contract/1", title="fixture", weights="funk", dialect="funk", lead="CLAV",
+                 final=pair, parent=o, original=o)
+        (tmp/"c.json").write_text(json.dumps(c), encoding="utf-8")
+        p = subprocess.run([sys.executable, "-I", "-B", str(here/"accept.py"), str(tmp/"c.json"), "--bin-dir", str(folder),
+                            "--keymap", str(tmp/"k.json")], capture_output=True)
+        one = json.loads(p.stdout)
+        rec = next(r for r in v["candidates"] if r["id"] == row["id"])
+        for part in ("register", "harmony_drift", "legato", "lengths", "silent"):
+            assert canon(one[part]) == canon(rec[part]), (row["id"], part)
+        assert rec["scores"] == one["scores"]["final"], row["id"]
+    print("score_batch_test: AC-2 identical on %d candidates" % len(report["candidates"]))
+
+    # A stale candidate hash is that candidate's error only; a stale O stops the batch.
+    stale = dict(batch, candidates=batch["candidates"][:2] + [dict(batch["candidates"][2], midi=dict(
+        cands["bassup"]["midi"], sha256="0" * 64))])
+    (tmp/"s.json").write_text(json.dumps(stale), encoding="utf-8")
+    rc, s = accept_batch(tmp/"s.json")
+    assert rc == 0 and [r["status"] for r in s["candidates"]] == ["scored", "scored", "error"], s["candidates"]
+    assert "sha256" in s["candidates"][2]["reason"] and s["candidates"][1]["silent"].startswith("not measured")
+    (tmp/"s.json").write_text(json.dumps(dict(batch, original=dict(o, midi=dict(o["midi"], sha256="0" * 64)))),
+                              encoding="utf-8")
+    rc, s = accept_batch(tmp/"s.json")
+    assert rc == 3 and s["verdict"] == "error"
+    for bad in (dict(batch, schema="x"), dict(batch, candidates=[]),
+                dict(batch, candidates=batch["candidates"][:1] * 2)):
+        (tmp/"s.json").write_text(json.dumps(bad), encoding="utf-8")
+        assert accept_batch(tmp/"s.json")[0] == 3
+        p = subprocess.run([cli, "suggest", "--score-batch", tmp/"s.json", "--out", tmp/"x.json"], capture_output=True)
+        assert p.returncode == 5 and not (tmp/"x.json").exists(), p
+    p = subprocess.run([cli, "suggest", "--score-batch", tmp/"b.json", "--out", tmp/"b.json"], capture_output=True)
+    assert p.returncode == 5 and b"overwrite" in p.stderr
+    p = subprocess.run([cli, "suggest", "--score-batch", tmp/"b.json", "--out", tmp/"x.json", "--lead", "CLAV"],
+                       capture_output=True)
+    assert p.returncode == 5 and b"not accepted with --score-batch" in p.stderr
+
+    # AC-3: guard-first refuses the planted candidate before scoring; report-only RG7 lets it through.
+    rc, g = accept_batch(tmp/"b.json", "--guard-first")
+    assert rc == 0 and g["mode"] == "guard-first" and g["scorer_starts"] == 1
+    up = g["candidates"][2]
+    assert up["status"] == "refused" and up["refused_by"] == "RG7" and up["scores"] is None and up["e1"] is None
+    assert [r["status"] for r in g["candidates"][:2]] == ["scored", "scored"]
+    (tmp/"u.json").write_text(json.dumps(dict(batch, candidates=batch["candidates"][2:])), encoding="utf-8")
+    rc, g = accept_batch(tmp/"u.json", "--guard-first")
+    assert g["scorer_starts"] == 0 and g["candidates"][0]["status"] == "refused" and g["original"]["scores"] is None
+    rc, g = accept_batch(tmp/"u.json", "--guard-first", "--register-report-only")
+    up = g["candidates"][0]
+    assert up["guards"]["RG7"]["verdict"] == "report_only" and up["refused_by"] != "RG7", up["guards"]
+    print("score_batch_test: AC-3 RG7 refusal recorded, unscored in guard-first")
+
+    # AC-4: 50 candidates in one start against 5 single scorer runs.
+    many = []
+    for i in range(50):
+        many.append(dict(id="t%02d" % i, **make(tmp, "t%02d" % i, base.replace("TEMPO 102", "TEMPO %d" % (80 + i), 1))))
+    (tmp/"m.json").write_text(json.dumps(dict(batch, candidates=many)), encoding="utf-8")
+    t0 = time.perf_counter()
+    rc, m = accept_batch(tmp/"m.json")
+    wall = time.perf_counter() - t0
+    assert rc == 0 and m["scorer_starts"] == 1 and m["counts"]["scored"] == 50, m.get("counts")
+    t0 = time.perf_counter()
+    for row in many[:5]:
+        subprocess.check_call([cli, "suggest", tmp/row["source"]["path"], "--reference-midi", tmp/row["midi"]["path"],
+                               "--dialect", "funk", "--weights", "funk", "--lead", "CLAV", "--json"],
+                              stdout=subprocess.DEVNULL)
+    single = (time.perf_counter() - t0) / 5
+    print("score_batch_test: AC-4 50 candidates, scorer_starts 1, batch %.2f s (accept.py total), "
+          "single suggest %.2f s each, 50 single runs projected %.2f s" % (wall, single, 50 * single))
+    assert wall < 50 * single, (wall, single)
+print("score_batch_test: OK")
