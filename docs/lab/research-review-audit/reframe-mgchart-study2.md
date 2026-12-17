@@ -1208,3 +1208,11 @@ What this means for R2:
 - It runs only after the gated E1 build and parity (decisions 180 and 182), and under an owner cap.
 
 The MidiGenesis-only idea (generators write charts with no model, then a round-trip check) goes to Codex as a round 8 question: a free, large, deterministic test of the translation layer's own fidelity. It does not test model-written charts, so it complements R2 rather than replacing it.
+
+**Owner instruction (research session, 2026-12-17, about 14:48 EST):** "message the other sessions to get exact details about how the original 400 were made, we need that functionality in the app with engineering and it needs to be a key part of the research, generating new songs with ai using the app, not just prompts".
+
+As far as research knows, the 400 came from an external song-factory harness, factory.py (with join_turns), calling `claude -p`. Each song has reply.txt and reply.json. That makes it a harness, not the app.
+
+Research has asked the PM, the lead and Music for the full provenance: scripts, commands, flags, prompts, sheets and briefs with hashes, the loop steps and the records. It also asked engineering what an in-app "generate a new song from scratch with Claude (CLI or API)" feature would take, with an MG id and spec, and what it must record for research.
+
+Once the in-app path exists, research's generation studies (R2 onward) are designed around it.
