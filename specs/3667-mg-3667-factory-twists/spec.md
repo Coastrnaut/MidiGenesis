@@ -24,8 +24,8 @@ This feature makes twists part of the prompt sheet. A sheet may carry a **varian
 
 ### Session 2026-12-17
 
-- Q: How does the seeded rule pick a variant? → A: With the factory's documented seeded generator (the one MG-3653 uses), seeded from the brief's seed text and the sheet's hash, so the same brief and sheet always give the same variant. An optional `none_weight` (a whole number from 0) adds "none" as a choice with that weight; every variant has weight 1. (Lead decision, reversible.)
-- Q: Where does the brief's number come from for the mod rule? → A: From the `--number N` given to `factory prompt` (the brief's place in its pool, from 1). A single brief file without a number is refused for a mod-rule sheet with `factory.sheet_variant`. (Lead decision, reversible.)
+- Q: How does the seeded rule pick a variant? → A: With the factory's documented seeded generator (the one MG-3653 uses), seeded from the brief's seed number XOR the first 16 hex digits of the sheet's hash read as a number, so the same brief and sheet always give the same variant. An optional `none_weight` (a whole number from 0) adds "none" as a choice with that weight; every variant has weight 1. (Lead decision, reversible.)
+- Q: Where does the brief's number come from for the mod rule? → A: From the brief's own `number` (its place in its pool, from 1; `factory prompt --number N` picks that brief). A single brief, whose number is 0, is refused for a mod-rule sheet with `factory.sheet_variant`. (Lead decision, reversible.)
 - Q: What does the <<TWIST>> slot hold for "none"? → A: The empty text, so the template's surrounding text stays the same; a sheet author places the slot where an empty paragraph reads well. (Lead decision, reversible.)
 - Q: May a built-in sheet carry variants? → A: Not in this feature. The six MG-3654 built-ins keep their bytes and pinned hashes. Twisted sheets are sheet files (mg.factory.sheet/1 JSON), so a run uses a file the run folder keeps. (Lead decision, reversible.)
 
@@ -74,7 +74,7 @@ A sheet whose variant table or rule is wrong is refused when it is read, before 
 
 1. **Given** a sheet whose map names an unknown variant, **When** it is loaded, **Then** it is refused with `factory.sheet_variant` naming the id.
 2. **Given** duplicate variant ids, an id named "none", an id with characters other than a-z, 0-9 and -, a divisor below 1, a map whose length is not the divisor, an empty variant text, a <<TWIST>> slot without variants, or variants without a <<TWIST>> slot, **When** the sheet is loaded, **Then** each is refused with `factory.sheet_variant`.
-3. **Given** a mod-rule sheet and a single brief with no number, **When** a prompt is assembled, **Then** it is refused with `factory.sheet_variant` and nothing is written.
+3. **Given** a mod-rule sheet and a single brief (number 0), **When** a prompt is assembled, **Then** it is refused with `factory.sheet_variant` and nothing is written.
 
 ### Edge Cases
 
@@ -90,8 +90,8 @@ A sheet whose variant table or rule is wrong is refused when it is read, before 
 - **FR-001**: A prompt sheet MAY carry `variants`: a list of {id, text}. Ids are 1-32 characters of a-z, 0-9 and -, unique, and never "none". Texts are non-empty, at most 4,000 bytes, with no carriage returns.
 - **FR-002**: A sheet with variants MUST carry `assign`, one of:
   - {rule: "mod", divisor D (1-64), map: D entries, each a variant id or "none"}; brief number n gets `map[n mod D]`;
-  - {rule: "seeded", none_weight W (0-64, default 0)}; the variant is drawn with the factory's documented seeded generator from the brief's seed text and the sheet hash, each variant with weight 1 and "none" with weight W.
-- **FR-003**: A sheet with variants MUST place the `<<TWIST>>` slot exactly once in its template or system text, and a sheet without variants MUST NOT use it.
+  - {rule: "seeded", none_weight W (0-64, default 0)}; the variant is drawn with the factory's documented seeded generator (splitmix64) from the brief's seed and the sheet hash (as in the clarification), each variant with weight 1 and "none" with weight W.
+- **FR-003**: A sheet with variants MUST place the `<<TWIST>>` slot exactly once in its template (never in the system text, which stays the same for every song of a sheet), and a sheet without variants MUST NOT use it.
 - **FR-004**: Assembly MUST fill `<<TWIST>>` with the chosen variant's text, or the empty text for "none".
 - **FR-005**: The prompt manifest of a sheet with variants MUST record `variant` {id, sha256 (of the filled text), rule ("mod D" or "seeded")}. A sheet without variants MUST give a manifest with no `variant` field and the same bytes as before this feature.
 - **FR-006**: Variants and the rule MUST be part of the sheet's canonical JSON, so they are covered by the sheet hash and the manifest's sheet hash.

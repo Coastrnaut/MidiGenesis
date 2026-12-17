@@ -1,113 +1,54 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Song factory twists as named, hashed prompt variants (MG-3667)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3653-factory-core` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Extend the MG-3654 prompt sheet with an optional variant table and assignment rule, a `<<TWIST>>` template slot, and a `variant` record in the prompt manifest. Sheets without variants keep their bytes, hashes and manifests.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang)
+**Primary Dependencies**: mg_core only (core/json, core/project sha256Hex); Qt-free
+**Storage**: none (sheet files are read by the existing `factory prompt` path)
+**Testing**: CTest `core.factory_twists` (mg_core_tests factory_twists_check), `cli.factory_twists` (CMake script)
+**Target Platform**: Windows x64 (record platform), Linux and macOS dev
+**Project Type**: library + CLI
+**Performance Goals**: assembly stays well under 1 ms per prompt
+**Constraints**: byte-stable output; no change to built-in sheets or their pinned hashes; no prompt edit path
+**Scale/Scope**: up to 64 variants per sheet, divisor up to 64
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: the code lives in src/orchestration (mg_core). PASS.
+- Offline default and no provider calls: assembly sends nothing. PASS.
+- Determinism and provenance: the variant is chosen by a documented rule and recorded with its text hash. PASS.
+- No copied content: twist texts are operator-written; tests use synthetic texts. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/factory_prompt.h   # Variant, VariantRule, PromptSheet fields, chooseVariant
+src/orchestration/factory_prompt.cpp                 # JSON in/out, validation, assembly, manifest variant
+src/cli/factory_cli.cpp                              # summary line names the variant
+tests/core/test_factory_twists.cpp                   # core.factory_twists (golden, seeded, refusals)
+tests/cli/factory_twists.cmake                       # cli.factory_twists
+docs/cli/README.md                                   # twist paragraph in the factory section
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: extend the MG-3654 module; no new library.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Design
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- `PromptSheet` gains `std::vector<Variant> variants` and `VariantRule assign` {rule "" | "mod" | "seeded", divisor, map, noneWeight}.
+- `sheetToJson` writes `variants` and `assign` only when variants exist, so sheets without them serialise as before (FR-005, SC-003).
+- `validateSheet` adds the FR-001..003 rules under `factory.sheet_variant`; a slot marker inside a variant text is `factory.sheet_slot`.
+- `chooseVariant(sheet, brief)` returns the id ("none" or a variant id) or `factory.sheet_variant` (mod rule with number 0).
+  - mod: `map[number % divisor]`.
+  - seeded: splitmix64 seeded with `brief.seed ^ parse_hex(sheetHash[0..16])`; draw `below(count + noneWeight)`; an index below count is that variant, else "none".
+- `assemblePrompt` fills `<<TWIST>>` and adds `variant` {id, sha256 of filled text, rule} to the manifest before its own hash.
+- `sheetSlots()` stays the MG-3654 list; TWIST is allowed only when the sheet has variants.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

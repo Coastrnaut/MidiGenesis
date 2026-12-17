@@ -3,6 +3,7 @@
 #include "midigenesis/orchestration/factory_brief.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cctype>
 #include <map>
 #include <set>
@@ -778,20 +779,36 @@ Result<Form> parseForm(std::string_view text) {
 
 // ---------------- pool ----------------
 
-bool nearPockets(std::string_view a, std::string_view b) {
-    int la = 0, lb = 0;
-    const auto ha = hitSet(a, la), hb = hitSet(b, lb);
-    if (la != lb || la == 0 || ha.size() < 3) return false;
-    for (int s = 0; s < la; ++s) {
-        std::set<int> rot;
-        for (int i : hb) rot.insert((i + s) % la);
+namespace {
+// A riff grid as a hit pattern: one flag per step, plus the hit count (for the cheap count test).
+struct Pocket {
+    std::vector<char> hit;
+    int hits = 0;
+};
+Pocket pocketOf(std::string_view grid) {
+    int len = 0;
+    const auto h = hitSet(grid, len);
+    Pocket p;
+    p.hit.assign(static_cast<std::size_t>(len), 0);
+    for (int i : h) p.hit[static_cast<std::size_t>(i)] = 1;
+    p.hits = static_cast<int>(h.size());
+    return p;
+}
+// Within one hit of each other under some rotation (symmetric). Same rule as before: equal lengths, at least
+// three hits in the pattern being compared, at most one step differing.
+bool nearPocket(const Pocket& a, const Pocket& b) {
+    const std::size_t n = a.hit.size();
+    if (n == 0 || n != b.hit.size() || std::max(a.hits, b.hits) < 3 || std::abs(a.hits - b.hits) > 1) return false;
+    for (std::size_t s = 0; s < n; ++s) {
         int diff = 0;
-        for (int i : ha) diff += rot.count(i) ? 0 : 1;
-        for (int i : rot) diff += ha.count(i) ? 0 : 1;
+        for (std::size_t i = 0; i < n && diff <= 1; ++i) diff += a.hit[(i + s) % n] != b.hit[i] ? 1 : 0;
         if (diff <= 1) return true;
     }
     return false;
 }
+}  // namespace
+
+bool nearPockets(std::string_view a, std::string_view b) { return nearPocket(pocketOf(a), pocketOf(b)); }
 
 Result<Pool> makePool(std::string_view profile, int count, std::uint64_t seed) {
     using R = Result<Pool>;
@@ -802,6 +819,7 @@ Result<Pool> makePool(std::string_view profile, int count, std::uint64_t seed) {
     p.profile = pv.value().idAtVersion;
     p.seed = seed;
     std::set<std::string> titles;
+    std::vector<Pocket> pockets;
     for (int n = 1; n <= count; ++n) {
         bool placed = false;
         for (int attempt = 0; attempt < kRedraws && !placed; ++attempt) {
@@ -812,9 +830,11 @@ Result<Pool> makePool(std::string_view profile, int count, std::uint64_t seed) {
             auto b = buildBrief(q);
             if (!b) return b.error();
             if (titles.count(lower(b.value().title))) continue;
+            const Pocket pk = pocketOf(b.value().riffGrid);
             bool near = false;
-            for (const auto& o : p.briefs) near = near || nearPockets(b.value().riffGrid, o.riffGrid) || nearPockets(o.riffGrid, b.value().riffGrid);
+            for (const auto& o : pockets) near = near || nearPocket(pk, o);
             if (near) continue;
+            pockets.push_back(pk);
             titles.insert(lower(b.value().title));
             p.briefs.push_back(b.value());
             placed = true;
@@ -949,7 +969,12 @@ std::vector<Problem> checkPool(const Json& pool) {
         copy.mutObject().erase("sha256");
         if (pool["sha256"].asString() != sha256Hex(copy.dump())) add(0, "factory.pool_hash", "the pool sha256 does not match");
     }
-    std::vector<std::pair<int, FactoryBrief>> ok;
+    struct Seen {
+        int pos;
+        std::string title, sha;
+        Pocket pocket;
+    };
+    std::vector<Seen> ok;
     for (std::size_t i = 0; i < briefs.size(); ++i) {
         const int pos = static_cast<int>(i) + 1;
         auto b = briefFromJson(briefs[i]);
@@ -963,13 +988,14 @@ std::vector<Problem> checkPool(const Json& pool) {
         for (const auto& p : rangeProblems(x)) add(pos, "factory.pool_range", p);
         for (const auto& p : nameProblems(x)) add(pos, "factory.pool_names_artist", p);
         if (x.sha256 != briefHash(x)) add(pos, "factory.pool_hash", "the brief sha256 does not match");
-        for (const auto& [m, o] : ok) {
-            if (lower(o.title) == lower(x.title)) add(pos, "factory.pool_duplicate", "title equals brief " + std::to_string(m) + "'s");
-            if (o.sha256 == x.sha256) add(pos, "factory.pool_duplicate", "sha256 equals brief " + std::to_string(m) + "'s");
-            if (nearPockets(x.riffGrid, o.riffGrid) || nearPockets(o.riffGrid, x.riffGrid))
-                add(pos, "factory.pool_duplicate", "pocket is within one hit of brief " + std::to_string(m) + "'s");
+        Seen me{pos, lower(x.title), x.sha256, pocketOf(x.riffGrid)};
+        for (const auto& o : ok) {
+            const std::string m = std::to_string(o.pos);
+            if (o.title == me.title) add(pos, "factory.pool_duplicate", "title equals brief " + m + "'s");
+            if (o.sha == me.sha) add(pos, "factory.pool_duplicate", "sha256 equals brief " + m + "'s");
+            if (nearPocket(me.pocket, o.pocket)) add(pos, "factory.pool_duplicate", "pocket is within one hit of brief " + m + "'s");
         }
-        ok.emplace_back(pos, x);
+        ok.push_back(std::move(me));
     }
     return out;
 }
