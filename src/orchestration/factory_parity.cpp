@@ -146,9 +146,12 @@ Result<Json> rejudge(const std::string& chartPath, const std::string& profile, c
     std::error_code ec;
     fs::create_directories(pathFromUtf8(songDir), ec);
     const std::string sha = sha256Hex(text.value());
-    Json header = Json::parse(R"({"schema":"mg.factory.song/1","run_id":"parity","purpose":"conformance","mock":true,
+    // A dev, mock record (no send ever happens in it): the MG-3659 header needs a route, so the re-judge names api with
+    // the model "none" and no key.
+    Json header = Json::parse(R"({"schema":"mg.factory.song/1","run_id":"parity","purpose":"dev","mock":true,
         "build":{"version":"parity","commit":"parity"},"prompt":{"schema":"mg.factory.prompt/1"},
-        "arm":{"label":"parity re-judge","route":"none","model":"none","effort":"default","tools":"none"},"consent":"none"})").value();
+        "arm":{"label":"parity re-judge","route":"api","model":"none","effort":"default","tools":"none"},
+        "api":{"model_id":"none","key_label":"none"},"consent":"none: no send"})").value();
     header["cell"] = static_cast<std::int64_t>(std::max(1, std::atoi(number.c_str())));
     header["brief"] = JsonObject{{"sha256", sha}, {"seed", "0"}};
     header["prompt"]["sha256"] = sha;
