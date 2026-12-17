@@ -11,7 +11,6 @@ replayed and reported as still reproducing or not. Run one record alone with --r
 """
 import argparse
 import base64
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -39,7 +38,7 @@ CHECKS = []
 
 
 def sha(data):
-    return hashlib.sha256(data).hexdigest()
+    return ev.bytes_hash(data)
 
 
 def check(ok, what):
@@ -100,7 +99,7 @@ def cases(fixtures, seed, count):
 
 # ---- the three contracts ------------------------------------------------------------------------------------------
 def canonical(obj):
-    return json.dumps(obj, sort_keys=True, ensure_ascii=True)
+    return ev.canonical(obj, "spaced")
 
 
 def native_leg(tools, dialect, files):
@@ -243,7 +242,7 @@ def record(tools, out, case, seed, row, kind="contract mismatch"):
                 input_sha256=sha(case["data"]), input_base64=base64.b64encode(case["data"]).decode())
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"failure-{item['input_sha256'][:16]}.json"
-    path.write_text(json.dumps(item, indent=1, sort_keys=True), encoding="utf-8")
+    path.write_text(ev.canonical(item, "indent1"), encoding="utf-8")
     return path
 
 

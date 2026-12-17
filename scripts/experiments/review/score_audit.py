@@ -260,7 +260,9 @@ def main():
     report = json.loads(args.suggest.read_bytes())
     raw = args.midi.read_bytes() if args.midi else None
     result = audit(report, raw, args.lead_track)
-    print(json.dumps(result, allow_nan=False, sort_keys=True))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import review_evidence  # canonical JSON runs in mg_evidence review-serve (MG-3618, F11)
+    print(review_evidence.canonical(result, "spaced"))
     return 0 if result["agrees"] else 3
 
 

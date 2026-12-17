@@ -1,6 +1,5 @@
 """MG-3626: the experiment target card. Pure checks of research's six acceptance tests, updated for decision 128."""
 import copy
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -96,8 +95,8 @@ o = cd.outcome(role, PLAN, parent, dict(parent, **{"arrangement.role_separation"
                ["pitch"], {}, 0.01)
 assert "guard_failed:G2" in o["labels"] and not o["better"]
 # 6. The card is pinned: its digest is the sha256 of the canonical JSON and changes with one character.
-canon = json.dumps(CARD, sort_keys=True, separators=(",", ":")).encode()
-assert cd.digest(CARD) == hashlib.sha256(canon).hexdigest()
+import review_evidence as ev  # noqa: E402  (hashing through mg_evidence review-serve, MG-3618)
+assert cd.digest(CARD) == ev.bytes_hash(ev.canonical(CARD, "compact-ascii").encode())
 assert cd.digest(dict(CARD, question=CARD["question"] + "!")) != cd.digest(CARD)
 assert ex.fingerprint(PLAN) != ex.fingerprint(variant(("card", "question"), "x"))
 # Research review of b960f0b50: pending sound, G3 not measured, missing terms, split timing labels, hookguard, register.

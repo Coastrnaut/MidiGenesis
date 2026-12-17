@@ -1,6 +1,5 @@
 """`midigenesis events` and `events pair`: stable note ids on exported bytes, and the Python mirror agrees with them.
 Fixture: an octave move, a +1-tick nudge, an ambiguous chord, an added and a removed note, a velocity change."""
-import hashlib
 import json
 from pathlib import Path
 import struct
@@ -43,7 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
     b.write_bytes(B)
     run = lambda *args: json.loads(subprocess.check_output([cli, "events", *map(str, args), "--json"]))
     ea, eb = run(a), run(b)
-    assert ea["schema"] == "mg.events/1" and ea["midi_sha256"] == hashlib.sha256(A).hexdigest() and ea["notes"] == 7
+    assert ea["schema"] == "mg.events/1" and ea["midi_sha256"] == ev.bytes_hash(A) and ea["notes"] == 7
     assert run(a) == ea                                                                     # byte-stable
     mine = ev.note_events(A)
     assert [e["id"] for e in ea["events"]] == [e["id"] for e in mine], "Python mirror ids differ"

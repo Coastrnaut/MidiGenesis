@@ -1140,7 +1140,7 @@ SILENT_RULE = ("owner decision 140 (A, must sound): a note moved onto a key or r
 
 def note_events(raw):
     """Python mirror of `midigenesis events` (src/midi/note_events.cpp): every note per track in note-on order, an
-    unterminated note ending at the track's last tick, and id = first 16 hex of sha256(name \x1f onset \x1f pitch
+    unterminated note ending at the track's last tick, and id = first 16 hex of the SHA-256 of (name \x1f onset \x1f pitch
     \x1f occurrence), occurrence counting the track's notes with the same onset and pitch. cc7 and cc11 are the
     track's controller values on the note's channel in effect at its attack (None when never set)."""
     import score_audit

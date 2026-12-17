@@ -1,5 +1,4 @@
 """MG-3636: the industrial weight profile and its fixed sound lanes, on the repository's industrial fixture."""
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -11,6 +10,7 @@ here = Path(__file__).resolve().parents[1]
 root = here.parents[2]
 sys.path.insert(0, str(here))
 import score_audit as sa
+import review_evidence as ev
 
 cli = folder/"midigenesis.exe"
 chart = root/"tests/fixtures/chart/industrial-035.mgchart"
@@ -35,7 +35,7 @@ def refusal(src, mid, weights):
 with tempfile.TemporaryDirectory() as tmp:
     mid = Path(tmp)/"industrial.mid"
     subprocess.check_call([cli, "midi-export", chart, "--out", mid, "--dialect", "industrial", "--credit", "Fixture"])
-    before = hashlib.sha256(mid.read_bytes()).hexdigest()
+    before = ev.file_hash(mid)
     # The fixture's reference fails the existing hard gate (gate.range on lanes 07, 08 and 18) before any scoring. The
     # lane class is analysis only and applied after the gate, so the gate judges the MIDI as written under every profile:
     # the industrial profile adds no score.drum_channel refusal and the refusal codes match the rock profile's.
@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
         sa.recompute_terms(raw, "17 Lead synth")["pitched_tracks"]
     # The exported MIDI is byte-identical after the runs.
     subprocess.check_call([cli, "midi-export", chart, "--out", mid, "--dialect", "industrial", "--credit", "Fixture"])
-    assert hashlib.sha256(mid.read_bytes()).hexdigest() == before
+    assert ev.file_hash(mid) == before
     # The funk profile is unchanged: its independent audit still agrees.
     fm = Path(tmp)/"funk.mid"
     subprocess.check_call([cli, "midi-export", funk, "--out", fm, "--dialect", "funk", "--credit", "Pair A"])

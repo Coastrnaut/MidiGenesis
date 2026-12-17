@@ -29,7 +29,6 @@ O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks 
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
 """
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -50,7 +49,7 @@ class Error(Exception):
 
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return ev.file_hash(path)
 
 
 def pinned(folder, pair, name):
@@ -343,7 +342,7 @@ def main():
                         revoked=rv)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP)
-    print(json.dumps(result, indent=1, sort_keys=True))
+    print(ev.canonical(result, "indent1"))
     return 0 if result["verdict"] == "strict pass" else 3
 
 

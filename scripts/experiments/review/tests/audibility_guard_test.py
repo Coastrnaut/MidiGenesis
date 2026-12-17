@@ -62,8 +62,8 @@ with tempfile.TemporaryDirectory() as tmp:
     (t/"moved.mid").write_bytes(moved)
     km = {"schema": "mg.kit.keymap/1", "lanes": {"Bass": {"keys": [40, 41, 42]}}}
     (t/"kit.json").write_text(json.dumps(km), encoding="utf-8")
-    import hashlib
-    spec = {"path": "kit.json", "sha256": hashlib.sha256((t/"kit.json").read_bytes()).hexdigest()}
+    import review_evidence as ev
+    spec = {"path": "kit.json", "sha256": ev.file_hash(t/"kit.json")}
     r = ex.keymap_report(spec, t/"parent.mid", t/"moved.mid", None, t, "T1")
     assert r["silent_new"] == 1 and r["refused"] and r["codes"] == ["silent_new"] and r["receipts"] == "none supplied"
     assert not ex.keymap_report(dict(spec, report_only=True), t/"parent.mid", t/"moved.mid", None, t, "T1")["refused"]

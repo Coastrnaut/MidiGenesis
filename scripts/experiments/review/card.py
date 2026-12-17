@@ -7,8 +7,6 @@ here report-only: R1 velocity_only, R2 timing_only, R3 card_missed and R4 gain_o
 refuse it. Velocities below the parent lane minimum still need an MG-3608 receipt (that is MG-3627, not this file).
 Decision 136: the hook guard is report-only (a lead rewrite that loses the hook still counts). There is no riff guard.
 """
-import hashlib
-import json
 
 FIELDS = {"schema", "question", "writer", "unit", "terms", "allowed_to_fall", "chart_minimum_points", "protections", "sound"}
 OPTIONAL = {"allowed_to_fall", "chart_minimum_points"}
@@ -35,7 +33,8 @@ def require(ok, reason):
 
 
 def digest(card):
-    return hashlib.sha256(json.dumps(card, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    import review_evidence  # hashing runs in mg_evidence review-serve (MG-3618, F11)
+    return review_evidence.fingerprint(card)
 
 
 def validate(plan, weights, lead):

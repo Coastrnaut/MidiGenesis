@@ -1,5 +1,4 @@
 """MG-3628: accept.py verdicts on the repository's funk fixture (the four private strict passes run by hand)."""
-import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -14,7 +13,7 @@ sys.path.insert(0, str(here))
 import accept
 
 cli = folder/"midigenesis.exe"
-sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+sha = accept.ev.file_hash
 
 
 def run(contract, *extra):
