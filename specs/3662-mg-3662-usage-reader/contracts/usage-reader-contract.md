@@ -9,4 +9,6 @@
 | exit code not 0 | `cli.usage.reader_failed` "the usage command failed (exit N)" |
 | API-key variable set | `cli.usage.api_key_set` (names only), program not started |
 
+| the log line cannot be written | `cli.usage.log_unwritable` (send refused) |
+
 Every row appends exactly one `mg.cli_usage_reading/1` line. At Send, a failure refuses the send with its code.

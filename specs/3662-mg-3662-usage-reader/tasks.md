@@ -11,7 +11,7 @@
 ## Phase 2: User Story 1 - Readings taken automatically (P1)
 
 - [ ] T003 [US1] Fake claude `FAKE_CLAUDE_MODE=usage`: prints the file named by FAKE_CLAUDE_FIXTURE, exits with FAKE_CLAUDE_USAGE_EXIT (default 0) in tests/tools/fake_claude_cli.cpp; planted reports tests/fixtures/claude_cli/usage_ok.txt, usage_week79.txt, usage_session96.txt, usage_malformed.txt
-- [ ] T004 [US1] `CliStudioRoute::readUsage(std::optional<std::int64_t> delivered)` and `usageLogFile()`: API-key preflight, program check, child environment, closed input, 90 s limit (killed at the limit), parse, one log line per attempt in include/midigenesis/qt/cli_studio_route.h and src/qt/cli_studio_route.cpp
+- [ ] T004 [US1] `CliStudioRoute::readUsage(std::optional<std::int64_t> delivered)` and `usageLogFile()`: API-key preflight, program check, child environment, closed input, 90 s limit (killed at the limit), parse, one log line per attempt; a log line that cannot be written returns `cli.usage.log_unwritable` (the send is refused, the run pauses) in include/midigenesis/qt/cli_studio_route.h and src/qt/cli_studio_route.cpp
 - [ ] T005 [US1] Send preview: at Send, when the newest reading is due, take one automatic reading; a valid one is used, shown with its source in src/gui/cli_send_preview.cpp
 
 ## Phase 3: User Story 2 - Failures pause with a named reason (P1)
