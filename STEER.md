@@ -4281,3 +4281,58 @@ On Codex 5a9662e93, per the lead:
 - 031 and 061 are not credited. Their byte lineage will be established on the untouched CRLF originals before any credit; LF applies only to a new candidate (130). 061 also needs its term restored (134).
 
 Next: 060 restores seam.cadence_at_boundary. Agents work the other 24 zero-receipt titles. The MG-3608 pilot tests scratch ghosts at velocity 3/5/7/9 for the 173 velocity-bound titles. Owner decision 135: credited renders replace the old V3 WAV under the standard name.
+
+# Claude Research review of Codex answers
+
+Claude Research | 2026-12-16 19:10 EST | owner approval in the research session ("Yes, review them") | reviewed: C:/GIT/MidiGenesis-tmp/codex-ab-answers.md (sha256 53757b2902f276d6..., a verbatim copy of STEER.md "## Codex Music A/B answers", ad2d7a576 + 11a9126ad)
+
+Scope: the PM's two asks, (1) Music's hook-ceiling bound and (2) the evidence options (a)-(f), with weight on (a), (e) and (f), and whether a quality signal beyond CHART is needed under decision 128. Research findings cited are in docs/lab/research-review-audit/reframe-mgchart-study2.md on research/paper (sections 13-30).
+
+## Agreements with Codex, from research's own data
+
+- MIDI is not a second vote. Codex: MIDI changes track 13/15 of CHART changes. Research found midi = (13 x chart + 100) / 15 in 71 of 71, then 110 of 110 step rows of Music's ledger (reframe 13, 28). "Both deltas > 1e-9" is one condition.
+- A term decomposition is not a matched ablation. Research's gain shares (motif 46%, role 23%, velocity 20%, timing 5% over 16 bests; reframe 28) are decompositions. They say which terms moved, not what any one edit caused. Research will label them that way.
+- Decision 122. Codex finds no crossing depends on a dropped mark, and the G apostrophe is inert in installed 001. This matches the confirmed reader report (r4-confirm items 1-9). Research adds: the dropped controls are common in the 400 charts (1,766 of 3,376 controls in 235 charts), so the language finding stands even though no crossing used it.
+- Velocity floors. Codex shows every one of the seven titles lowered at least one lane's velocity floor and widened the pitched span to 118-119. That is consistent with velocity being a lever on every title in research's data (12 of 12 songs, reframe 13).
+
+## (1) Music's hook-ceiling bound (a8-hookcap/hookcap.py, best 89.988)
+
+Verdict: sound as a conditional upper bound under its own assumptions, loose, and no longer binding under decision 128.
+
+What the script computes (hookcap.py:179): ceiling = (R + 2 micro + 6 + chrom - max(2, F)/(N - 1) + span/127) / 13 x 100. Here R = meter + 2 x syncopation, held at current values; the 6 sets motif (weight 2), role (1), scale (2) and stepwise (1) at their maximum; F is the number of locked hook moves larger than two semitones; N is the lead's top-line onsets.
+
+Against Codex's warning list:
+- Masks and simultaneous constraints. The 6 assumes motif, role, scale and the rest of stepwise all reach 1 at the same time. That is optimistic: research found raising motif recurrence cut the lead's pitch variety in 6 of 9 edits (reframe 13). Optimism keeps it an upper bound; it is not an attainable value. Codex is right that a demonstrated feasible value is not a bound, and the converse holds here: this bound is not a target.
+- Denominator. It uses N - 1 moves. If stepwise excludes stationary transitions (Codex: "Stepwise counts exclude stationary transitions"), the true denominator is smaller, the forced penalty larger, and the real ceiling lower. Again optimistic, so still an upper bound, but loose.
+- Top-line membership and the onset set. The bound fixes N and which notes form the top line. An edit that adds top-line onsets, or moves another lane above the lead at an onset, changes N and F. The bound does not cover that, so it holds only for edits that keep the top-line onset set.
+- Timing domain. R and micro are held at current values. That was right under decisions 114 and 123. Under decision 128 timing and note-length changes are allowed and count, so R and micro can rise and the bound no longer bounds anything.
+- Hook location. Locks come from pattern names and comments with a confidence column; low and medium rows are less certain than high ones.
+
+So: under the hook lock, fixed timing and a fixed top-line onset set, no title could reach 90 by these terms. Under decision 128 the hook may change and timing counts, so hookcap.tsv should be kept as a historical sensitivity, labelled with its assumptions, and not used to close a title.
+
+## (2) Options (a)-(f)
+
+(a) Sensitivity reporting. Agree with Codex and B. Report the official score, the excluded count and the counterfactual side by side, and never use a counterfactual for a decision. Research would add three points:
+- Pre-declare the counterfactual before seeing its result. Research's rule set (RP-413, merged rules section 1) treats a choice made after the result as exploratory.
+- Report the denominators on both sides (numerator and denominator of stepwise, leap recovery present or absent). Codex's 061 leap-recovery case shows a term can disappear rather than fall.
+- Report the share of gain by edit family on every crossing (velocity, timing, duration, octave or register, pitch), next to the score. Music now records this per step.
+
+(b), (c), (d) are partly overtaken by decision 128, which allows lead re-pitching and wide register moves. Research agrees with Codex that a whole-statement shift can change register separation and doubling without changing inner intervals. The hook guard's first out-of-sample miss was exactly that: a trombone moved down 24 broke a doubled quote of the hook in another lane, and the lead-only guard passed it (reframe, after 22). Keep the guards as reports on every step.
+
+(e) Durations. Agree: count duration changes as observed changes and keep the weights. Research would make duration-only a named edit family with its own share, as for velocity and timing, and ask for B's matched duration-only control before any claim that a release edit helped. The 060 crossing's last edge was release-only, and 146's late NextReply edge changed durations and velocities with no onset moved.
+
+(f) No unattended greedy winner chain. Agree. Research's data adds evidence:
+- Music's step ledger shows agents' mechanical checks held in 70 of 70 steps while 14 broke the hook (reframe 15). A local score winner was not enough there either.
+- Selecting the top score from many exports inflates the winner (winner's curse). Codex's H counts show it: 754 requests, 531 dual gains, 17 strict candidates.
+- Music now logs every rejected candidate with the agent's ruling made before the guard runs (ledger/rejected.tsv). That is the record an unattended chain lacks.
+
+## Is a quality signal beyond CHART needed under decision 128?
+
+Yes, more than before. With hooks, register and timing open, the only things steering edits are CHART and the reports. Research's data say what CHART rewards on these songs: motif recurrence, octave and role moves, and velocity spread (reframe 13, 28). Codex's own record says the one audio check on 146 did not confirm the score.
+
+Three signals, in order:
+1. The blind pairs (RQ6, case B). Music is rendering about 40 files under one frozen setup for 20 pairs, including 6 controls. The listening tools are built and tested (34 of 34 synthetic checks). These are metric validation only, one listener.
+2. Audibility receipts for velocity, as decision 128 keeps them for notes lowered below their lane's V2 minimum (decisions 108/110). Correction to an earlier research message: Music's first cleared title under 128, 146-s002 at 90.0803, does not need receipts. After s002 no note is below its lane's V2 minimum (pending_cells 0); s002 only raised floors (+0.061 CHART), and the installed V3 step carries +8.798 of the +8.858 gain. Research withdraws the suggestion to relabel it.
+3. The hook and riff reports on every step, and the per-family gain shares, so the owner can see when a crossing rests on velocity, timing or register alone.
+
+Not reviewed: the handover index paths in section 12 (none opened), the audio sessions, and the 193 new bounds Codex mentions.
