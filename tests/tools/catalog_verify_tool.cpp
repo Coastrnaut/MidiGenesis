@@ -32,6 +32,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/inplace_repitch.h"
 #include "midigenesis/generators/performance_edit.h"
 #include "midigenesis/theory/theory.h"
 #include "../../src/mcp/tools/performance_policy_schema.h"
@@ -331,6 +332,35 @@ std::string effectTable(const GeneratorRegistry& reg) {
             tsv += s.id + "\t" + p.name + "\t" + paramUnit(s.id, p.name) + "\t" + num(p.min) + "\t" + num(p.max) + "\t" + num(p.def) +
                    "\t" + (p.integer ? "true" : "false") + "\t" + (enabled ? "true" : "false") + "\t" + fmin + "\t" + fdef + "\t" + fmax +
                    "\t" + effect + "\n";
+        }
+        // MG-3645: one row for the in-place re-pitch mode: fp_min on a chord lane (two attacks of two voices per bar), fp_default on a single-note
+        // line lane (catalogue fixture context, seed kCatalogFixtureSeed, defaults); fp_max unused.
+        if (enabled && repitchEditor(s.id)) {
+            auto lane = [&](bool chords) {
+                std::vector<Note> v;
+                StableId nid = 1;
+                const int voicings[4][4] = {{50, 57, 62, 65}, {46, 53, 58, 62}, {53, 57, 60, 65}, {48, 55, 60, 64}};
+                const int line[] = {62, 65, 69, 67, 65, 64, 62, 60, 58, 60, 62, 64, 65, 67, 69, 70};
+                for (int bar = 0; bar < base.bars; ++bar)
+                    for (int i = 0; i < 4; ++i)
+                        if (chords)
+                            v.push_back({nid++, base.ctx.barTick(base.startBar + bar) + (i / 2) * 960, 900, voicings[bar % 4][i], 80});
+                        else
+                            v.push_back({nid++, base.ctx.barTick(base.startBar + bar) + i * 480, 400, line[(bar * 4 + i) % 16], 80});
+                RandomStream rng(kCatalogFixtureSeed);
+                auto run = guarded([&] { return editPerformance(reg, s.id, v, base, rng, nullptr); });
+                int moved = 0;
+                if (run.kind == Outcome::Ok)
+                    for (std::size_t i = 0; i < v.size() && i < run.notes.size(); ++i) moved += run.notes[i].pitch != v[i].pitch;
+                return std::pair{run, moved};
+            };
+            const auto [chordRun, chordMoved] = lane(true);
+            const auto [lineRun, lineMoved] = lane(false);
+            std::string effect;
+            if (chordRun.kind != Outcome::Ok || lineRun.kind != Outcome::Ok) effect = "in-place: refused on a fixture lane";
+            else if (chordMoved || lineMoved) effect = "in-place: re-pitches existing notes";
+            else effect = "in-place: no pitch change on the fixture lanes";
+            tsv += s.id + "\tin_place\tmode\t-\t-\t-\t-\ttrue\t" + short_(chordRun) + "\t" + short_(lineRun) + "\t-\t" + effect + "\n";
         }
     }
     return tsv;
