@@ -179304,9 +179304,145 @@
         "state": "not_applicable"
       },
       "next_action": "Resume after Music's feedback on the next test build; WIP spec commits on local branch feat/mg-3638-3639-receipts (04912c6e7)"
+    },
+    {
+      "id": "MG-3640",
+      "name": "E1 lead interval entropy rule, rule hashes and hook survival label in acceptance",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3637"
+      ],
+      "slug": "mg-3640-e1-rule-hashes",
+      "spec_path": "specs/3640-mg-3640-e1-rule-hashes",
+      "scope": "scripts/experiments/review accept.py",
+      "acceptance": "AC-1: a new crossing fails when the normalised CHART term melody.interval_entropy drops by more than 0.2 against O (code e1_entropy_drop); the 8 current strict steps are grandfathered and report only. | AC-2: the stamp is 128-142+RG7+HD1+E1 when E1 blocks. | AC-3: every verdict carries rule_hashes (script shas and per-rule function shas with enabled and blocking flags). | AC-4: with --hookmap, hook survival 0..1 is reported and survival 0 adds the label lead/hook replaced, report only",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T17:43:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decisions 160, 161, 163 and 2026-12-17 \"keep 0.2 for now\"; spec folder on feat/mg-3640-e1-rule-hashes."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3641",
+      "name": "Batch candidate scorer with all acceptance guards in one call",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3637"
+      ],
+      "slug": "mg-3641-chart-batch-scorer",
+      "spec_path": "specs/3641-mg-3641-chart-batch-scorer",
+      "scope": "studio chart CLI and MCP (Qt-free core scoring)",
+      "acceptance": "AC-1: one process scores N candidate chart/MIDI pairs against an original and returns JSON per candidate with v1 terms, chart_v2, the E1 term delta and every D154 guard verdict (RG7, HD1, pcset30, bass_line, legato, held ratio, silent and length). | AC-2: per-candidate results equal the single-candidate commands bit for bit on dev fixtures. | AC-3: guards run before the full score when asked, and the refusing guard is recorded per candidate. | AC-4: one exe start for N candidates; timing on 50 dev candidates is recorded",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T17:43:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-17, lead session: \"Yes, start all four\" (speed-to-90 features from Music, research and PM feedback on build 4cf5b6f99). Full Spec Kit workflow."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3642",
+      "name": "Per-title headroom report under the current guards",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3637"
+      ],
+      "slug": "mg-3642-title-headroom-report",
+      "spec_path": "specs/3642-mg-3642-title-headroom-report",
+      "scope": "studio chart CLI (Qt-free core analysis)",
+      "acceptance": "AC-1: for one title, each CHART term reports its current value, the best value reached by any guard-passing witness supplied and the gain still needed for 90. | AC-2: the report names the lanes, lane pairs and bars where the missing points sit. | AC-3: a title with no guard-passing witness is reported as infeasible with the blocking guard. | AC-4: report-only; it never changes a score, and dev fixtures pin its output",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T17:43:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-17, lead session: \"Yes, start all four\" (speed-to-90 features from Music, research and PM feedback on build 4cf5b6f99). Full Spec Kit workflow."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3643",
+      "name": "Recurrence by transposed sequence operator, variety-safe",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3643-recurrence-sequence-operator",
+      "spec_path": "specs/3643-mg-3643-recurrence-sequence-operator",
+      "scope": "generator catalogue operator with a parameter contract",
+      "acceptance": "AC-1: the operator repeats a varied four-interval cell transposed as a sequence on one lane and keeps the result in key. | AC-2: on research's fixtures it raises the recurrence term while the normalised lead interval entropy drops by no more than 0.2. | AC-3: it has a parameter contract row, a verification-matrix entry and a deterministic replay test. | AC-4: research's fixtures and checks are used as given",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T17:43:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-17, lead session: \"Yes, start all four\" (speed-to-90 features from Music, research and PM feedback on build 4cf5b6f99). Full Spec Kit workflow."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3644",
+      "name": "Experiment controller atomic bundles and auto-split",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3644-experiment-atomic-bundles",
+      "spec_path": "specs/3644-mg-3644-experiment-atomic-bundles",
+      "scope": "midigenesis experiment controller",
+      "acceptance": "AC-1: a choice over 512 edits is split automatically into ordered parts that apply as one credited step. | AC-2: a bundle is checked for overlaps on its final state, not edit by edit; the title-148 case that was falsely refused now applies. | AC-3: a real overlap is still refused, with the edits named. | AC-4: a partial failure leaves no partial state",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-17T17:43:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner 2026-12-17, lead session: \"Yes, start all four\" (speed-to-90 features from Music, research and PM feedback on build 4cf5b6f99). Full Spec Kit workflow."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T16:39:48+00:00",
+  "updated_utc": "2026-12-17T17:44:12+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -179504,7 +179640,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2353,
+    "count": 2358,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

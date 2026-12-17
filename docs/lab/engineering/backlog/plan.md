@@ -9999,3 +9999,23 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3639 — Receipt occurrence scope
 
 **Dependency:** MG-3638, MG-3608. **Spec slug:** mg-3639-receipt-occurrence-scope. **Scope:** Keep the MG-3608 template key-response receipts as one scope and add an occurrence scope binding the event id carried along the chain, a receiver and patch hash (so the sax and choir patch swaps break transfer), the MG-3638 context-window hash and at least 3 independent repeats for mix claims; close the gaps where keyswitch is always null (review_evidence.py:1374), silent-key cells carry no gate and n=1 passes because a missing repeat counts as agreement (audibility.cpp:686-688). **Acceptance:** Key-response proofs stay byte-identical for existing receipts; an occurrence receipt transfers only when event id, receiver and patch hash and window hash all match, and any changed hash re-probes; occurrence mix claims refuse with fewer than 3 independent repeats; a missing repeat no longer counts as agreement; keyswitch is measured rather than sent as null and silent-key cells carry a gate.
+
+#### MG-3640 — E1 lead interval entropy rule, rule hashes and hook survival label in acceptance
+
+**Dependency:** MG-3637. **Spec slug:** mg-3640-e1-rule-hashes. **Scope:** scripts/experiments/review accept.py. **Acceptance:** AC-1: a new crossing fails when the normalised CHART term melody.interval_entropy drops by more than 0.2 against O (code e1_entropy_drop); the 8 current strict steps are grandfathered and report only. | AC-2: the stamp is 128-142+RG7+HD1+E1 when E1 blocks. | AC-3: every verdict carries rule_hashes (script shas and per-rule function shas with enabled and blocking flags). | AC-4: with --hookmap, hook survival 0..1 is reported and survival 0 adds the label lead/hook replaced, report only.
+
+#### MG-3641 — Batch candidate scorer with all acceptance guards in one call
+
+**Dependency:** MG-3637. **Spec slug:** mg-3641-chart-batch-scorer. **Scope:** studio chart CLI and MCP (Qt-free core scoring). **Acceptance:** AC-1: one process scores N candidate chart/MIDI pairs against an original and returns JSON per candidate with v1 terms, chart_v2, the E1 term delta and every D154 guard verdict (RG7, HD1, pcset30, bass_line, legato, held ratio, silent and length). | AC-2: per-candidate results equal the single-candidate commands bit for bit on dev fixtures. | AC-3: guards run before the full score when asked, and the refusing guard is recorded per candidate. | AC-4: one exe start for N candidates; timing on 50 dev candidates is recorded.
+
+#### MG-3642 — Per-title headroom report under the current guards
+
+**Dependency:** MG-3637. **Spec slug:** mg-3642-title-headroom-report. **Scope:** studio chart CLI (Qt-free core analysis). **Acceptance:** AC-1: for one title, each CHART term reports its current value, the best value reached by any guard-passing witness supplied and the gain still needed for 90. | AC-2: the report names the lanes, lane pairs and bars where the missing points sit. | AC-3: a title with no guard-passing witness is reported as infeasible with the blocking guard. | AC-4: report-only; it never changes a score, and dev fixtures pin its output.
+
+#### MG-3643 — Recurrence by transposed sequence operator, variety-safe
+
+**Dependency:** none. **Spec slug:** mg-3643-recurrence-sequence-operator. **Scope:** generator catalogue operator with a parameter contract. **Acceptance:** AC-1: the operator repeats a varied four-interval cell transposed as a sequence on one lane and keeps the result in key. | AC-2: on research's fixtures it raises the recurrence term while the normalised lead interval entropy drops by no more than 0.2. | AC-3: it has a parameter contract row, a verification-matrix entry and a deterministic replay test. | AC-4: research's fixtures and checks are used as given.
+
+#### MG-3644 — Experiment controller atomic bundles and auto-split
+
+**Dependency:** none. **Spec slug:** mg-3644-experiment-atomic-bundles. **Scope:** midigenesis experiment controller. **Acceptance:** AC-1: a choice over 512 edits is split automatically into ordered parts that apply as one credited step. | AC-2: a bundle is checked for overlaps on its final state, not edit by edit; the title-148 case that was falsely refused now applies. | AC-3: a real overlap is still refused, with the edits named. | AC-4: a partial failure leaves no partial state.
