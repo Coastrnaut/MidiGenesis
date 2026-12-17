@@ -1874,6 +1874,7 @@ midigenesis factory brief --profile ID --seed S [--title T] [--tempo N] [--metre
         [--surprise T] [--ending T] [--out FILE.json]
 midigenesis factory pool --profile ID --count N --seed S --out POOL.json
 midigenesis factory check-pool POOL.json
+midigenesis factory import POOL.tsv --profile ID --out POOL.json
 ```
 
 `brief` turns a typed request into one full `mg.factory.brief/1`. It contains:
@@ -1897,7 +1898,14 @@ The profiles are `funk` (76-130 bpm) and `industrial_metal` (80-180 bpm), with t
 - `factory.pool_duplicate`;
 - `factory.pool_hash`.
 
-It exits 5 when there is any problem.
+It exits 5 when there is any problem. `factory.pool_names_artist` refuses a brief whose texts name an artist, band or record from the versioned guard list (`names@1`, printed in the summary line).
+
+`import` reads a 13-column tab-separated pool and writes it as `mg.factory.pool/1` with `origin: imported`. The columns are number, title, tempo, metre, tuning, scale, family, front_lanes, riff_grid, hook, form, surprise and ending, under a header line of those names. Some columns are read specially:
+- `SWING NN` in the tuning column gives the swing;
+- front lanes are two-digit lane numbers in the dialect's track order;
+- the hook and form are kept as text.
+
+`check-pool` then checks the imported briefs, with every note the hook names required to be in the scale. A wrong header or column count is refused with `factory.import`, naming the line.
 
 Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. The command makes no model call and uses no network.
 
