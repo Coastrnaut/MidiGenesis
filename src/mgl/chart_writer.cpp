@@ -885,4 +885,198 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
 Result<Json> writeChart(const Json& request) {
     return writeChartImpl(request,{});
 }
+
+// MG-3644 (owner decisions 171-175): replace the full notes of whole lanes, or of single sections, in one operation.
+// Every changed section is written through writeChart as a preserved TAKE on an in-memory text, so each existing
+// write check still runs; before any write, one check runs on the final notes of every touched lane. The caller gets
+// either the complete result or an error, never a partial chart.
+Result<Json> replaceChart(const Json& request) {
+    static const std::set<std::string> fields{"schema", "dialect", "source", "source_sha256", "lanes", "scopes"};
+    if (!request.isObject() || request["schema"].asString() != "mg.chart.replace/1")
+        return R::fail("chart.replace.request", "Expected schema mg.chart.replace/1");
+    for (const auto& [name, value] : request.asObject()) {
+        (void)value;
+        if (!fields.count(name)) return R::fail("chart.replace.request", "Unexpected field: " + name);
+    }
+    const auto dialect = dialectFromName(request["dialect"].asString());
+    if (!dialect) return R::fail("chart.replace.request", "Specify funk or industrial");
+    const auto base = request["source"].asString();
+    if (base.empty() || base.size() > 262144) return R::fail("chart.replace.request", "Supply the parent chart (at most 256 KiB)");
+    if (sha256Hex(base) != request["source_sha256"].asString())
+        return R::fail("chart.replace.stale", "The parent bytes differ from source_sha256");
+    const auto& lanesIn = request["lanes"];
+    const auto& scopesIn = request["scopes"];
+    if ((!request.contains("lanes") && !request.contains("scopes")) ||
+        (request.contains("lanes") && (!lanesIn.isArray() || lanesIn.size() == 0)) ||
+        (request.contains("scopes") && (!scopesIn.isArray() || scopesIn.size() == 0)))
+        return R::fail("chart.replace.request", "Supply a non-empty lanes or scopes list");
+    if (request.contains("lanes") && lanesIn.size() > 16) return R::fail("chart.replace.request", "At most 16 lanes");
+    const auto original = compileChart(base, *dialect);
+    if (!original) return original.error();
+    const auto& doc = original.value().doc;
+    if (!doc.finished || std::any_of(doc.problems.begin(), doc.problems.end(), [](const auto& d) { return d.severity == Severity::Error; }))
+        return R::fail("chart.replace.base", "Check the parent chart and END OF SONG first");
+    const auto& info = dialectInfo(*dialect);
+    const auto before = toComposition(original->song, doc);
+    std::vector<int> bounds{0};  // section i spans [bounds[i], bounds[i+1])
+    for (const auto& s : doc.sections) bounds.push_back(bounds.back() + span(s));
+    const int songEnd = bounds.back();
+    const std::size_t sectionCount = doc.sections.size();
+    auto sectionOf = [&](int tick) {
+        return static_cast<std::size_t>(std::upper_bound(bounds.begin(), bounds.end(), tick) - bounds.begin()) - 1;
+    };
+    auto rowText = [](const std::string& lane, const Row& r) {
+        return lane + " pitch " + std::to_string(r[2]) + " at absolute ticks [" + std::to_string(r[0]) + ", " +
+               std::to_string(r[0] + r[1]) + ") velocity " + std::to_string(r[3]);
+    };
+    auto readRows = [&](const Json& list, const std::string& lane, int offset, int lo, int hi, Rows& out) -> Status {
+        if (!list.isArray() || list.size() == 0) return Status::fail("chart.replace.note", lane + ": supply one or more notes");
+        for (const auto& n : list.asArray()) {
+            if (!n.isObject() || n.size() != 4 || !bounded(n["start"], 0, hi) || !bounded(n["duration"], 1, hi) ||
+                !bounded(n["pitch"], 0, 127) || !bounded(n["velocity"], 1, 127))
+                return Status::fail("chart.replace.note", lane + ": each note is {start, duration, pitch, velocity} with integer fields");
+            Row r{static_cast<int>(n["start"].asInt()) + offset, static_cast<int>(n["duration"].asInt()),
+                  static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())};
+            if (r[0] < lo || r[0] >= hi || r[0] + r[1] > songEnd)
+                return Status::fail("chart.replace.note", rowText(lane, r) + " lies outside its range");
+            out.push_back(r);
+        }
+        std::stable_sort(out.begin(), out.end());
+        return okStatus();
+    };
+    // wanted[lane][section] = final editable rows (absolute); only sections named here are written.
+    std::map<std::size_t, std::map<std::size_t, Rows>> wanted;
+    std::set<std::string> named;
+    if (request.contains("lanes")) {
+        for (const auto& entry : lanesIn.asArray()) {
+            const auto code = entry["lane"].asString();
+            const int li = info.laneIndex(code);
+            if (!entry.isObject() || entry.size() != 2 || li < 0) return R::fail("chart.replace.lane", "Unknown lane: " + code);
+            if (!named.insert(code).second) return R::fail("chart.replace.request", "Lane listed twice: " + code);
+            Rows rows;
+            if (auto st = readRows(entry["notes"], code, 0, 0, songEnd, rows); !st) return st.error();
+            const auto parentRows = events(before.tracks.at(static_cast<std::size_t>(li)));
+            std::map<Row, int> crossing;  // the parent's notes that cross a section boundary are kept as they are
+            for (const auto& r : parentRows)
+                if (sectionOf(r[0]) != sectionOf(r[0] + r[1] - 1)) ++crossing[r];
+            auto& lane = wanted[static_cast<std::size_t>(li)];
+            for (std::size_t s = 0; s < sectionCount; ++s) lane[s];
+            for (const auto& r : rows) {
+                if (sectionOf(r[0]) == sectionOf(r[0] + r[1] - 1)) {
+                    lane[sectionOf(r[0])].push_back(r);
+                    continue;
+                }
+                auto it = crossing.find(r);
+                if (it == crossing.end() || it->second == 0)
+                    return R::fail("chart.replace.crossing", rowText(code, r) + " crosses a section boundary and is not a crossing note of the parent");
+                --it->second;
+            }
+            for (const auto& [r, left] : crossing)
+                if (left > 0) return R::fail("chart.replace.crossing", "The parent's crossing note " + rowText(code, r) + " is missing");
+        }
+    }
+    if (request.contains("scopes")) {
+        std::set<std::pair<std::string, std::int64_t>> seen;
+        for (const auto& entry : scopesIn.asArray()) {
+            const auto code = entry["lane"].asString();
+            const int li = info.laneIndex(code);
+            if (!entry.isObject() || entry.size() != 3 || li < 0) return R::fail("chart.replace.lane", "Unknown lane: " + code);
+            if (named.count(code)) return R::fail("chart.replace.request", "Lane " + code + " is in both lanes and scopes");
+            if (!bounded(entry["section"], 1, static_cast<int>(sectionCount)))
+                return R::fail("chart.replace.request", code + ": section out of range");
+            if (!seen.insert({code, entry["section"].asInt()}).second)
+                return R::fail("chart.replace.request", code + ": section listed twice");
+            const auto s = static_cast<std::size_t>(entry["section"].asInt() - 1);
+            Rows rows;
+            if (auto st = readRows(entry["notes"], code, bounds[s], bounds[s], bounds[s + 1], rows); !st) return st.error();
+            for (const auto& r : rows)
+                if (r[0] + r[1] > bounds[s + 1]) return R::fail("chart.replace.crossing", rowText(code, r) + " exceeds its section");
+            wanted[static_cast<std::size_t>(li)][s] = std::move(rows);
+        }
+    }
+    // Final state, before any write: a same-pitch note may not start before an earlier one is released, where at least
+    // one of the two is new (overlaps the parent already had are its own, and the writer reports them as before).
+    for (auto& [li, sections] : wanted) {
+        const auto& code = info.lanes[li].code;
+        const auto parentRows = events(before.tracks.at(li));
+        std::map<Row, int> kept;
+        for (const auto& r : parentRows) ++kept[r];
+        Rows lastState;
+        for (const auto& r : parentRows) {
+            const auto s = sectionOf(r[0]);
+            const bool inside = s == sectionOf(r[0] + r[1] - 1);
+            if (!(inside && sections.count(s))) lastState.push_back(r);
+        }
+        for (const auto& [s, rows] : sections) {
+            (void)s;
+            lastState.insert(lastState.end(), rows.begin(), rows.end());
+        }
+        std::stable_sort(lastState.begin(), lastState.end());
+        std::map<Row, int> used;
+        std::vector<bool> fresh;  // a row is new when it occurs more often than in the parent
+        for (const auto& r : lastState) fresh.push_back(++used[r] > kept[r]);
+        std::map<int, std::size_t> sounding;  // per pitch: index of the note that releases last so far
+        for (std::size_t i = 0; i < lastState.size(); ++i) {
+            const auto& r = lastState[i];
+            auto it = sounding.find(r[2]);
+            if (it != sounding.end()) {
+                const auto& prev = lastState[it->second];
+                if (r[0] < prev[0] + prev[1] && (fresh[i] || fresh[it->second]))
+                    return R::fail("chart.replace.overlap", code + " pitch " + std::to_string(r[2]) + ": the note at absolute tick " +
+                                                                std::to_string(r[0]) + " starts before the note at " + std::to_string(prev[0]) +
+                                                                " is released at " + std::to_string(prev[0] + prev[1]));
+                if (r[0] + r[1] >= prev[0] + prev[1]) it->second = i;
+            } else {
+                sounding[r[2]] = i;
+            }
+        }
+        for (const auto& [s, rows] : sections)
+            if (rows.empty()) {
+                const bool had = std::any_of(parentRows.begin(), parentRows.end(), [&](const Row& r) {
+                    return sectionOf(r[0]) == s && sectionOf(r[0] + r[1] - 1) == s;
+                });
+                if (had) return R::fail("chart.replace.empty", code + " section " + std::to_string(s + 1) + " would hold no notes");
+            }
+    }
+    // Write each changed section through the existing writer, in lane then section order.
+    std::string text = base;
+    JsonArray written;
+    int midiTracks = 0;
+    for (const auto& [li, sections] : wanted) {
+        const auto& code = info.lanes[li].code;
+        const auto parentRows = events(before.tracks.at(li));
+        for (const auto& [s, rows] : sections) {
+            const int begin = bounds[s], finish = bounds[s + 1];
+            Rows prior;
+            JsonArray locked;
+            for (const auto& r : parentRows) {
+                if (crosses(r, begin, finish)) locked.push_back(noteJson(r, 0));
+                else if (r[0] >= begin && r[0] + r[1] <= finish) prior.push_back(r);
+            }
+            if (prior == rows) continue;  // unchanged: the parent's text stays as it is
+            if (rows.empty()) continue;   // nothing to write and nothing there (checked above)
+            Json req = JsonObject{{"dialect", request["dialect"]}, {"lane", code}, {"section", static_cast<std::int64_t>(s + 1)},
+                                  {"source", text}, {"source_sha256", sha256Hex(text)}, {"boundary_policy", "preserve"},
+                                  {"locked_notes", std::move(locked)}};
+            req["scope_sha256"] = scopeHash(req);
+            JsonArray notes;
+            for (const auto& r : rows) notes.push_back(noteJson(r, begin));
+            req["notes"] = std::move(notes);
+            auto out = writeChart(req);
+            if (!out) return Error{out.error().code, code + " section " + std::to_string(s + 1) + ": " + out.error().message};
+            text = out.value()["source"].asString();
+            midiTracks = static_cast<int>(out.value()["midi_tracks"].asInt());
+            written.push_back(JsonObject{{"lane", code}, {"section", static_cast<std::int64_t>(s + 1)},
+                                         {"track", out.value()["track"]}, {"begin_tick", begin}, {"end_tick", finish},
+                                         {"added", out.value()["added"]}, {"removed", out.value()["removed"]},
+                                         {"note_count", out.value()["note_count"]}});
+        }
+    }
+    if (written.empty()) {
+        const auto rendered = midi::readSmf(original->smf);
+        midiTracks = rendered ? static_cast<int>(rendered->tracks.size()) : 0;
+    }
+    return Json(JsonObject{{"schema", "mg.chart.replace.result/1"}, {"source", text}, {"source_sha256", sha256Hex(text)},
+                           {"base_sha256", sha256Hex(base)}, {"midi_tracks", midiTracks}, {"scopes", std::move(written)}});
+}
 }  // namespace mg::chart

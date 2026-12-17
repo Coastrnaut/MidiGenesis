@@ -150,6 +150,24 @@ class Review:
         summary["bounds"] = bounds(summary, metrics, midi["weightDetails"])
         return summary, metrics
 
+    def replace(self, base, ref, out):
+        """MG-3644: write a pinned mg.lane.replace/1 file (full notes of whole lanes) through chart-replace."""
+        require(isinstance(ref, dict) and set(ref) == {"path", "sha256"}, "a lane replace needs path and sha256")
+        data = bounded_file(ev.safe(ref["path"]), 8 << 20)
+        require(digest(data) == ref["sha256"], "stale lane replace")
+        doc = json.loads(data, object_pairs_hook=unique)
+        require(isinstance(doc, dict) and set(doc) == {"schema", "lanes"} and doc["schema"] == "mg.lane.replace/1"
+                and isinstance(doc["lanes"], list), "expected mg.lane.replace/1 with lanes")
+        request = self.work / "replace.json"
+        request.write_text(json.dumps(dict(schema="mg.chart.replace/1", dialect=self.dialect,
+                                           source_sha256=ev.file_hash(base), lanes=doc["lanes"]), allow_nan=False),
+                           encoding="utf-8")
+        answer = self.call(self.cli, "chart-replace", request, "--base", base, "--out", out)
+        data = out.read_bytes()
+        require(answer["base_sha256"] == ev.file_hash(base) and answer["source_sha256"] == digest(data),
+                "proposal hash mismatch")
+        return data, answer, [lane["lane"] for lane in doc["lanes"]]
+
     def apply(self, base, part, edit, tracks, out):
         require(isinstance(edit, dict), "edit must be an object")
         fields = set(edit) - {"note_indices"}
@@ -391,6 +409,25 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     section = part["request"]["section"]
     changes = []
     alt = None
+    replaced = None
+    if isinstance(edit,dict) and "replace" in edit:
+        require(set(edit)=={"replace"}, "a lane replace stands alone")
+        out = runner.work / "replace.mgchart"
+        data, answer, replaced = runner.replace(base, edit["replace"], out)
+        current = out
+        for scope in answer["scopes"]:
+            code, number_ = scope["lane"], scope["section"]
+            after = runner.extract(current, code, number_)["request"]["notes"]
+            try:
+                original = runner.scope(base, code, number_)
+                record = ev.detail(original, after, scope, runner.plan, {})
+                locked = len(original["request"]["locked_notes"])
+            except ValueError:  # the parent had no notes of this lane in the section: every note is added
+                record = dict(track=scope["track"], begin=scope["begin_tick"], end=scope["end_tick"], events=[
+                    dict(index=None, after=n) for n in scope["added"]], omissions=[], policy_targets=0)
+                locked = 0
+            changes.append(dict(section=number_, lane=code, added=scope["added"], removed=scope["removed"],
+                                locked_count=locked, **record))
     if isinstance(edit,dict) and "alternative" in edit:
         require(set(edit)=={"alternative"} and isinstance(edit["alternative"],dict), "expected one alternative")
         ref = edit["alternative"]
@@ -398,7 +435,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         alt = bounded_file(ev.safe(ref["path"]),262144)
         require(digest(alt)==ref["sha256"], "stale supplied alternative")
         edit = {"bundle":ref["changes"]}
-    for i, (code, number_, step) in enumerate(groups(edit, section, lane)):
+    for i, (code, number_, step) in enumerate(groups(edit, section, lane) if replaced is None else []):
         original = runner.scope(base, code, number_)
         if "select" in step.get("morph",{}):
             require("bundle" in edit and baseline["stepwise"]["matches_chart_observation"],
@@ -487,6 +524,11 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         row["status"]="motion limit exceeded"
     row.update(source_sha256=digest(data), changes=sum(max(len(c["added"]),len(c["removed"])) for c in changes),
                sections=[c["section"] for c in changes])
+    # MG-3644: note counts are reported, never refused here; experiment.py runs the acceptance guards on these rows.
+    row.update(notes_added=sum(len(c["added"]) for c in changes), notes_removed=sum(len(c["removed"]) for c in changes),
+               note_count_changed=any(len(c["added"])!=len(c["removed"]) for c in changes) or bool(replaced))
+    if replaced is not None:
+        row["replaced_lanes"]=replaced
     runner.remaining()
     return row, data, changes
 
@@ -767,7 +809,7 @@ def review(args):
     args.source = args.source.resolve()
     original = bounded_file(args.source, 262144)
     require(digest(original) == args.sha256.lower(), "stale source SHA-256")
-    edit_bytes = bounded_file(args.edits, getattr(args, "edit_limit", 524288))
+    edit_bytes = bounded_file(args.edits, getattr(args, "edit_limit", 4 << 20))
     edits = json.loads(edit_bytes, object_pairs_hook=unique,
                        parse_constant=lambda _: require(False, "nonfinite input"))
     require(isinstance(edits, list) and 1 <= len(edits) <= 256, "expected 1..256 explicit edits")

@@ -73,6 +73,8 @@ def execute(args):
         require(isinstance(edit,dict),"invalid request")
         if set(edit)=={"alternative"}:
             edit={"bundle":edit["alternative"]["changes"]}
+        if set(edit)=={"replace"}:   # MG-3644: a pinned lane replace; chart_review checks its digest when applying it
+            continue
         if set(edit)=={"bundle"}:
             pairs.update((lane,section) for lane,section,_ in cr.groups(edit,args.section,args.lane))
         else:
