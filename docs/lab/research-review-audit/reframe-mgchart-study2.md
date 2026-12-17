@@ -688,3 +688,26 @@ up to 0.4 LU with 7-28 differing envelope lines) are filed with fix owners.
 note moved onto a key the kit does not sound needs a receipt or the title is not strict. The 10 crossings with silent
 notes are suspended; the strict count is 4/200 (146, 073, 060, 063) until fixed steps pass F19. The silent-note check
 becomes blocking.
+
+## 34. Step-ledger numbers recounted with the song as the unit (RP-414, RP-566)
+
+Steps are nested in songs and chains, so earlier rates overstated certainty. Recount on the exact ledger prefixes the
+earlier sections read (hash-checked; C:/GIT/MidiGenesis-tmp/research-r/units/, Wilson intervals for proportions,
+title-level bootstrap with 10,000 resamples and seed 20261216 for shares). These replace the wording in sections 13, 15,
+19, 22, 26 and 28 where they differ:
+- Gain split at the 16 bests (28): motif 46% (95% interval 33-58%), role 23% (12-36%), velocity 20% (13-28%), timing 5%
+  (1.5-8%). With each song weighted equally: motif 37%, role 30%, velocity 24%, timing 3%. Motif leads in 10 of 16 songs.
+  The motif lead rests partly on a few songs with large gains. On today's 33 bests the split is motif 33%, other (mostly
+  scale) 30%, role 22%, velocity 12%, timing 3%, so section 28's split no longer describes the current bests.
+- "Mechanical checks held in 70 of 70 steps" (15, 19) is 13 of 13 songs; the lower 95% bound is 77%, not 95%.
+- "14 steps broke the hook" (15, 19): the 14 revocations trace to 6 root edits in 5 of 13 songs; 8 were revoked only
+  because they built on a revoked step, and 2 of the 6 roots (103-s003, 032-s003) were riff breaks, not hook breaks.
+- Carded steps (15): all 11 come from 2 songs (063, 195) by one agent; only one of the two met every card.
+- Hook guard (22): fails 4 of 6 revocation roots, in 4 of 5 songs; the 2 it passes are riff revocations. Its flags on
+  kept steps come from 2 of 11 songs (005, 116).
+- Riff guard (26): the 18 of 41 kept failures come from 6 of 10 songs; 193 and 091 supply 11 of the 18.
+- Lead edits lowering pitch variety (13): 6 of 9 steps is 5 of 7 songs (Wilson 36-92%).
+Unchanged: the MIDI identity (71/71, 110/110, now 267/267 rows in 46 songs); the exact term decomposition (50 of 50
+steps, 12 songs); velocity contributing in 12 of 12 songs (Wilson 76-100%); dropping timing-only steps keeps 96% of the
+gain (92-99%) and dropping velocity steps too keeps 75% (65-83%, 42-100% by song). Open: the off-grid onset shares and
+the one-tick nudge (single files, not rates) and section 21's card counts (unpinned ledger state).
