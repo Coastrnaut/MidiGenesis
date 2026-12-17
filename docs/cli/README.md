@@ -240,6 +240,13 @@ require_above, bar, lane, plan and prior use inline values only. The server
 does not accept file paths. Run tests/cli/suggest_test.py with the Release
 binary directory as its argument for an isolated fixture check.
 
+fixed_timing.proof lists every input of that ceiling: the parent pair, lead,
+locks, onsets, fixed starts, meter, velocity spread, coverage, known terms,
+profile and reader, with their SHA-256. Pass a saved report with --proof FILE
+to check it: the report says valid, invalidated (and which inputs changed) or
+unknown. Only a valid proof allows pruning. Timing nudges are allowed now
+(decision 128), so any moved start voids a fixed-timing proof.
+
 #### Batch fixed-timing ceilings (MG-3606)
 
 ```text
