@@ -97,6 +97,7 @@ int runChartCommand(const std::vector<std::string>&, const std::map<std::string,
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runFactoryCommand(int argc, char** argv);  // src/cli/factory_cli.cpp (MG-3653)
+int runNollmCommand(int argc, char** argv);    // src/cli/nollm_cli.cpp (MG-3674)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
@@ -2555,6 +2556,13 @@ int main(int argc, char** argv) {
     if (cmd == "mgl") {
         try {
             return runMglCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "nollm") {  // MG-3674: nollm generate | run
+        try {
+            return runNollmCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }
