@@ -188,6 +188,15 @@ struct DawImportRecord {
 };
 DawImportRecord recordedDawImport();
 
+// MG-1091 (FR-006): the DAW hosts qualified for the current SMF export version, compiled in because the product never
+// reads the docs. daw.support compares it with the support table generated from tests/daw/evidence/; a new
+// passed summary changes both.
+struct DawQualified {
+    int smfExportVersion = 0;
+    std::vector<std::string> hosts;
+};
+DawQualified qualifiedDawHosts();
+
 std::string gmProgramName(int program);  // General MIDI 1 program name, 0..127
 
 // MG-3540: a report beside the music, both or neither. Writes `report`, then calls `music`, which must write the music in one

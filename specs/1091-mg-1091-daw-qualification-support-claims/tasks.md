@@ -51,3 +51,19 @@ window and outside quiet windows; T011 after T005 (pack-list check); T013 last.
 ## Implementation strategy
 
 MVP: Phase 2 and US1 (no host needed). US2 and the optional Ableton run follow when the host is free.
+
+## Implementation notes (programme item F27, 2026-12-16, lead decisions under the standing authorization)
+
+- Test names: the checks register as `daw.support`, `daw.support_selftest` and `daw.reaper_reports_selftest` in
+  `tests/repo_check/batches/mg-1091.cmake` (a `governance.*` name must sit on a gate-scope list; the daw family is the
+  feature's own). The planted cases live in the check's `--self-test`, not in fixture folders.
+- The guide is `docs/guides/professional.md` (the `docs/lab/reference/guides/` path no longer exists); the Ableton
+  checklist (T010) is a section of that guide, not a new tracked file (docs file cap).
+- `governance.daw_reaper_reports` no longer exists and the MG-104 raw runs are no longer held locally (T003/T004): the
+  version 2 summary is taken from `tests/daw/records/reaper-import-2026-12-01.json` with no inputs; the version 1 run
+  has no record left and is not imported. `daw.support` reads the tracked summaries and shows `not run` without one.
+- T001: exported bytes are already pinned by the export tests (`cli.midi_export` byte-identity); only the checklist
+  text changes, and that test now checks the new checklist line (FR-006, FR-010). No before-evidence folder is written.
+- F27 calibration reconciliation (programme item F27): `mg_repo_check daw-calibration` (CTest
+  `daw.calibration_selftest`, `daw.calibration_evidence` with `-DMG_DAW_CALIBRATION_EVIDENCE`, NOT RUN without it)
+  reconciles references, attacks, probes, titles and batches and joins low-peak and unknown-loudness cases by id.

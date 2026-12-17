@@ -15,3 +15,14 @@ if(NOT MG_DAW_AUDIBILITY_RECEIPTS STREQUAL "")
     list(APPEND _mg_cal_args --receipts "${MG_DAW_AUDIBILITY_RECEIPTS}")
 endif()
 mg_add_repo_check(NAME daw.calibration_evidence CHECK daw-calibration ARGS ${_mg_cal_args} SKIP_RETURN_CODE 77)
+
+# MG-1091 (FR-002..FR-008): the generated DAW support table, the plain-word claim rule over the guide and the compiled-in
+# qualified-host list. The pack text of a real export is checked by the export tests' checklist line (FR-006).
+mg_add_repo_check(NAME daw.support CHECK daw-support
+    ARGS --check --summaries "${PROJECT_SOURCE_DIR}/tests/daw/evidence" --guide "${PROJECT_SOURCE_DIR}/docs/guides/professional.md"
+         --pack-list "${PROJECT_SOURCE_DIR}/src/export/production_midi.cpp" --export-version 3)
+mg_add_repo_check(NAME daw.support_selftest CHECK daw-support ARGS --self-test
+    PASS_REGULAR_EXPRESSION "daw-support self-test: OK")
+# MG-1091 (FR-001): the REAPER comparator's planted cases, including the mg.daw.summary/1 writer (--summary).
+mg_add_repo_check(NAME daw.reaper_reports_selftest CHECK daw-reaper-reports ARGS --self-test
+    PASS_REGULAR_EXPRESSION "daw-reaper-reports self-test: OK")
