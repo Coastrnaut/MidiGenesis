@@ -457,6 +457,12 @@ class names in a spec are.
   works an unblocked item (a ruling, a check, a merge request, a draft) instead of ending a turn only to wait, and the
   agent count is paced by the token-budget rule toward about 100% of each window, not held at one. Questions go to the
   PM at once; everything else is decided on best judgement and recorded.
+- Don't prompt the owner for simple requests (owner 2026-12-16, research session: "yea automtically do this kind
+  of stuff from now on, dont prompt me for simple reuqests, remember this and commit it to claude"). Routine, reversible
+  research work proceeds without asking: reading and reviewing Codex or steer-dialogue answers the PM copies to files
+  outside steer, replying to peers, reviews, rulings, records and agent batches. Research still never opens steer.md or
+  STEER.md itself, and still asks the owner for spend, holdout access, frozen-record rewrites, publication and other
+  real blockers.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
