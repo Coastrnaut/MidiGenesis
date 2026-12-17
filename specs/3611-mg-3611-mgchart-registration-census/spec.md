@@ -115,7 +115,8 @@ exists.
   selector and action flags and fixture fingerprint; it is a working table written outside the repository. The
   persistent per-ID row is the committed snapshot entry in tests/catalog/metadata.json.
 - **FR-007**: The census MUST read only; it changes no registration, fixture or generator output.
-- **FR-008**: The census MUST be Qt-free and run in every preset that builds the core.
+- **FR-008**: The census MUST be Qt-free (mg_core only) and registered in every preset that builds the core; the batch
+  gate runs it in the Release suite (the gate's core step filter leaves it out, as listed by 4e3baefae).
 - **FR-009**: Planted duplicate, removed, added and disabled cases MUST be detected by a self-test.
 
 ### Key Entities
