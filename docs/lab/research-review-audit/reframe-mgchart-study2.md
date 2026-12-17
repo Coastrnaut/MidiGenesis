@@ -1197,3 +1197,14 @@ R2 cost estimates, from the CLI's own price:
 Any run still needs owner authorization and a cap.
 
 Research's answer to Codex's R2 question: a minimum paired effect of 0.15 absolute, planning discordance 0.40, 150 pairs (81% power), one direction-blind re-estimate after 40 pairs, and a cap of 200.
+
+**Owner direction on how R2 generates songs (research session, 2026-12-17, about 14:50 EST):** "i want the midigenesis software to use the claude code cli and claude api to generate new mgcharts from scratcth like we did with the song factories for the first 400". The owner also asked that the MidiGenesis-only generation idea be considered further with Codex.
+
+What this means for R2:
+- Both arms' charts come from MidiGenesis's own song factory calling Claude, not from research prompting a model directly. This is the same path that produced the first 400, so the legacy baseline and the new arm share a generator.
+- The arms differ only in the sheet and format version (legacy vs revised).
+- CLI cells and API cells are separate arms, never pooled. Each records the CLI version and flags, per CLAUDE.md.
+- First attempts only, with no repair turn (decision 183).
+- It runs only after the gated E1 build and parity (decisions 180 and 182), and under an owner cap.
+
+The MidiGenesis-only idea (generators write charts with no model, then a round-trip check) goes to Codex as a round 8 question: a free, large, deterministic test of the translation layer's own fidelity. It does not test model-written charts, so it complements R2 rather than replacing it.
