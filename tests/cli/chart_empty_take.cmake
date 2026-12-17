@@ -29,7 +29,7 @@ string(FIND "${text}" "\nTAKE BASS preserve empty\n" at)
 if(at LESS 0)
     message(FATAL_ERROR "The written chart has no empty TAKE line")
 endif()
-run(1 chart-extract "${out}" --dialect funk --section 2 --lane BASS --boundary-policy preserve)
+run(5 chart-extract "${out}" --dialect funk --section 2 --lane BASS --boundary-policy preserve)
 # An empty note list without --empty is still refused.
 file(READ "${DIR}/scope.json" scope)
 string(JSON scope SET "${scope}" notes "[]")
