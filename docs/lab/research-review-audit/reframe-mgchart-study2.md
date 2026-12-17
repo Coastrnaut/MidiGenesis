@@ -1073,3 +1073,19 @@ bound; the missing points are the O caps on velocity (median 4.86) and role (1.5
 adds terms that could, at their maxima, lift title 113 to 90.07 (arithmetic only). Consequence: frozen v2 with the 90
 threshold is a target no title can meet; adopting it would need a different threshold or definition, which is the
 owner's choice after the listen-check (decision 170).
+
+## 48. Review of Codex's guiding PDFs: research items (U-42 replay, E31 ruling)
+
+Research's Round A (C:/GIT/MidiGenesis-tmp/steer-dialogue/codex-pdfs/research-A.md and detail files; corrected after
+the lead showed the experiment runner is usable today from the drops' nested scripts path, with its strict still short
+of accept.py until MG-3641). U-42: the 14 saved unattended decisions reproduce in both 14-title sets
+(build/funk-coordination/AAccept36: replay14 and latest14); all 14 retain, none promote, none above 90 (best 89.014 and
+89.316); the 4cf5b6f99 binary reproduces 28/28 reference and 27/28 candidate chart scores (092's candidate was never
+saved). The PDFs' 14/0, 21/37/7 (as counts, under the review-queue rule, not the frozen rule) and the 81.91-89.32 range
+are supported; 34/193, 179/193 and the 41% speed-up are not re-derived.
+E31 ruling (draft, for the lead): the dry-run refusal "p-value without a registry key" is a key-path mismatch (e31.cpp
+writes the sensitivity p inside `secondary`; the check accepts only `primary.p_raw` or `secondaries[i].p_raw` with an
+id), not a wrong statistic; no claim depends on it (C18-R2's only member is the not-estimable primary; it was a planted
+dry run). Ruling: report the p in the registered E31:exploratory BH family (option A); engineering keys it as
+`E31.secondary.sensitivity_with_related`; the test stays and must still refuse a planted unregistered p; nothing frozen
+changes. The lead confirms whether the test still fails on current main.
