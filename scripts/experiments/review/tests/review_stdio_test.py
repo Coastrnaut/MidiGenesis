@@ -1,6 +1,10 @@
 """Real stdio transport with no model calls. Verify metadata for every registered ID."""
-import json,subprocess,sys,tempfile,hashlib,base64
+import json,subprocess,sys,tempfile,base64
 from pathlib import Path
+import os  # MG-3618 (F11): hashes come from mg_evidence review-serve in the binary folder
+os.environ.setdefault("MG_BIN_DIR", str(Path(sys.argv[1]).resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from review_evidence import bytes_hash as _sha  # noqa: E402
 folder=Path(sys.argv[1]).resolve()
 script=folder/"morph_stdio.py" if (folder/"morph_stdio.py").exists() else (Path(__file__).resolve().parents[1]/"morph_stdio.py")
 counter=0
@@ -79,7 +83,7 @@ def discover():
 def fixture(d):
     src=Path("tests/fixtures/chart/funk-002.mgchart")
     raw=src.read_bytes()
-    baseline=dict(source=raw.decode(),sha256=hashlib.sha256(raw).hexdigest(),dialect="funk",lead="GTL")
+    baseline=dict(source=raw.decode(),sha256=_sha(raw),dialect="funk",lead="GTL")
     scopes=[{"lane":"GTL","section":1,"bars":[1,2]},{"lane":"BASS","section":3}]
     preview=call("morph.opportunities",**baseline,scopes=scopes,filters={"ids":["ex_accent_shaping"]})
     assert preview["selected"]==1 and preview["passage_ids"][0]["bar"]<=2
@@ -90,7 +94,7 @@ def fixture(d):
     subprocess.run([folder/"midigenesis.exe","midi-export",src,"--out",mid,"--dialect","funk","--credit","local fixture"],check=True,capture_output=True)
     args=dict(baseline,lane="BASS",section=3,weights="funk",lead_section=1,
               reference_base64=base64.b64encode(mid.read_bytes()).decode(),
-              midi_sha256=hashlib.sha256(mid.read_bytes()).hexdigest(),
+              midi_sha256=_sha(mid.read_bytes()),
               edits=[{"bundle":[dict(index=1,section=3,velocity=110,start=1,duration=106)]}])
     # One manual shift on the original fixture. Explicit indices must reproduce
     # the same readback as the whole-song arrival filter.
@@ -207,9 +211,9 @@ def fixture(d):
     assert cli["summary"]["primary_complete"] and cli["summary"]["selected"]==1
     pair=saved/"recommended"/"take.mid"
     expected=same["comparison"]["results"][0]["scores"]["midi_sha256"]
-    assert hashlib.sha256(pair.read_bytes()).hexdigest()==expected
+    assert _sha(pair.read_bytes())==expected
     assert subprocess.run(command,capture_output=True).returncode==2
-    assert hashlib.sha256(pair.read_bytes()).hexdigest()==expected
+    assert _sha(pair.read_bytes())==expected
     limited=json.loads(subprocess.check_output(command[:-1]+[d/"strict","--require-above","1"]))
     assert not limited["summary"]["selected"] and not limited["summary"]["best_verified_gain"]["deliverable"]
     assert (d/"strict"/"original"/"original.mid").read_bytes()==mid.read_bytes()

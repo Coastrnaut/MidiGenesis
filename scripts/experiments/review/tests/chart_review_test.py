@@ -1,5 +1,4 @@
 """Run with Python 3.10+ and a directory of MG-3605 Release binaries."""
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -10,6 +9,10 @@ import time
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "scripts/experiments/review"))
 import chart_review as review
+import os  # MG-3618 (F11): hashes come from mg_evidence review-serve in the binary folder
+os.environ.setdefault("MG_BIN_DIR", str(Path(sys.argv[1]).resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from review_evidence import bytes_hash as _sha  # noqa: E402
 
 
 def check(value, message):
@@ -143,7 +146,7 @@ def test_decisions():
 def smoke(folder, seconds):
     src = ROOT / "tests/fixtures/chart/funk-002.mgchart"
     data = src.read_bytes()
-    sha = hashlib.sha256(data).hexdigest()
+    sha = _sha(data)
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "edits.json"
         cmd = [sys.executable, "-I", str(folder / "chart_review.py" if (folder / "chart_review.py").is_file()
@@ -174,7 +177,7 @@ def smoke(folder, seconds):
         exported = Path(temp) / "credited.mid"
         subprocess.run([folder / "midigenesis.exe", "midi-export", src, "--dialect", "funk",
                         "--credit", "fixture credit", "--out", exported], check=True, capture_output=True)
-        expected_hash = hashlib.sha256(exported.read_bytes()).hexdigest()
+        expected_hash = _sha(exported.read_bytes())
         check(credited["baseline"]["midi_sha256"] == expected_hash != result["baseline"]["midi_sha256"],
               "credit byte identity")
         check(credited["results"][0]["scores"]["midi_sha256"] == expected_hash, "candidate credit")
@@ -212,7 +215,7 @@ def smoke(folder, seconds):
         if mixed["recommendation"]:
             winner = mixed["recommendation"]
             check(winner["index"] == mixed["ranking"][0], "wrong recommendation")
-            check(hashlib.sha256(winner["source"].encode()).hexdigest() == winner["source_sha256"], "integrity")
+            check(_sha(winner["source"].encode()) == winner["source_sha256"], "integrity")
         check(mixed["recommendation"]["patch_check"]["status"] == "unverified", "missing patch warning")
         profile = Path(temp) / "patch.json"
         profile.write_text(json.dumps(dict(dialect="funk", lane="BASS", patch="fixture", blocked_keys=[33])))

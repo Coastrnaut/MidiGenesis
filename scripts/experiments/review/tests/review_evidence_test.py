@@ -1,5 +1,4 @@
 """Integration checks for supplied-edit review. No model, playback or project writes."""
-import hashlib
 import json
 from pathlib import Path
 import random
@@ -8,12 +7,16 @@ import subprocess
 import sys
 import tempfile
 import wave
+import os  # MG-3618 (F11): hashes come from mg_evidence review-serve in the binary folder
+os.environ.setdefault("MG_BIN_DIR", str(Path(sys.argv[1]).resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from review_evidence import bytes_hash as _sha  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
 BIN = Path(sys.argv[1]).resolve()
 SCRIPT = BIN/"chart_review.py" if (BIN/"chart_review.py").exists() else ROOT/"scripts/experiments/review/chart_review.py"
 SRC = ROOT/"tests/fixtures/chart/funk-002.mgchart"
-SHA = hashlib.sha256(SRC.read_bytes()).hexdigest()
+SHA = _sha(SRC.read_bytes())
 
 
 def run(edits, plan, *args):
@@ -24,7 +27,7 @@ def run(edits, plan, *args):
            "--plan",tmp/"plan.json","--edits",tmp/"edits.json",*args]
     proc = subprocess.run(cmd,capture_output=True,timeout=36)
     assert proc.returncode == 0, proc.stderr[:500]
-    assert SHA == hashlib.sha256(SRC.read_bytes()).hexdigest()
+    assert SHA == _sha(SRC.read_bytes())
     return json.loads(proc.stdout)
 
 
@@ -195,7 +198,7 @@ def check():
     assert valid["counts"]["distinct_eligible_midi"]==1 and valid["leader_changes"][0]["seconds"]>0
     file=tmp/"take.mgchart"
     file.write_bytes(valid["recommendation"]["source"].encode())
-    supplied=dict(path=str(file),sha256=hashlib.sha256(file.read_bytes()).hexdigest(),changes=one[0]["bundle"])
+    supplied=dict(path=str(file),sha256=_sha(file.read_bytes()),changes=one[0]["bundle"])
     tested=run([dict(alternative=supplied)],{})
     assert tested["results"][0]["scores"]==valid["results"][0]["scores"]
     supplied["sha256"]="0"*64
@@ -208,7 +211,7 @@ def check():
         with wave.open(str(noise),"wb") as w:
             w.setparams((2,2,48000,0,"NONE",""))
             w.writeframes(random.Random(7).randbytes(48000*4))
-        item=dict(wav=str(noise),sha256=hashlib.sha256(noise.read_bytes()).hexdigest(),kit="fixture",mix="fixture",
+        item=dict(wav=str(noise),sha256=_sha(noise.read_bytes()),kit="fixture",mix="fixture",
                   origin=0,midi_sha256=valid["baseline"]["midi_sha256"])
         stems=dict(item,target_stem=item,backing_stem=item)
         pair=dict(index=1,before=stems,after=stems,start=0,seconds=1,rests=[[.1,.2]],attacks=[[.3,.4]])
@@ -227,7 +230,7 @@ def check():
             w.setparams((2,3,48000,0,"NONE",""))
             w.writeframes(buf)
         before=dict(item,origin=probe["attack_seconds"]-.1)
-        after=dict(before,wav=str(other),sha256=hashlib.sha256(other.read_bytes()).hexdigest(),
+        after=dict(before,wav=str(other),sha256=_sha(other.read_bytes()),
                    midi_sha256=valid["results"][0]["scores"]["midi_sha256"])
         cue=dict(index=1,before=before,after=after,event=dict(lane="BASS",section=3,index=1),
                  start=before["origin"],seconds=.8)

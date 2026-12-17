@@ -175,7 +175,7 @@ def entry(c,base,inputs,remote):
         ref=c["take"]
         binding(base,ref,262144)
         edit={"alternative":dict(path=str(safe(base/ref["path"])),sha256=ref["sha256"],changes=c["bundle"])}
-    data=json.dumps([edit],sort_keys=True,allow_nan=False,separators=(",",":")).encode()
+    data=q.canonical([edit]).encode()
     require(len(data)<=524288,"choice exceeds local limit")
     key=fingerprint(edit)
     return key,write_once(inputs/(key+".json"),data)
@@ -305,7 +305,7 @@ def handoff(plan,selected,ref,root,report):
     # Keep the audio budget and private switch outside the CPU loop.
     table={c["id"]:c for c in plan["choices"]}
     choices=[dict(bundle=table[i]["bundle"]) for i in selected]
-    data=json.dumps(choices,allow_nan=False,sort_keys=True).encode()
+    data=q.canonical(choices,"spaced").encode()
     edits=write_once(root/"inputs"/("final-"+fingerprint(choices)+".json"),data)
     job=dict(ref,id=plan["title"],edits=edits,objective=plan["objective"],question=plan["question"])
     result=dict(schema="mg.shadow/1",titles=[job])

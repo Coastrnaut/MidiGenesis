@@ -36,7 +36,7 @@ def write(path, content):
 
 
 def emit(path, obj):
-    return write(path,json.dumps(obj,ensure_ascii=False,allow_nan=False,sort_keys=True,indent=2).encode("utf8"))
+    return write(path,ev.canonical(obj,"pretty-unicode").encode("utf8"))
 
 
 def match(catalogue, row):

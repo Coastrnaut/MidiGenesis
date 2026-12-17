@@ -1,11 +1,14 @@
 """Read-only paired diagnostics on a repository fixture and isolated negative controls."""
 import base64
-import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import os  # MG-3618 (F11): hashes come from mg_evidence review-serve in the binary folder
+os.environ.setdefault("MG_BIN_DIR", str(Path(sys.argv[1]).resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from review_evidence import bytes_hash as _sha  # noqa: E402
 
 folder = Path(sys.argv[1]).resolve()
 cli = folder/"midigenesis.exe"
@@ -17,7 +20,7 @@ raw = source.read_bytes()
 
 
 def digest(data):
-    return hashlib.sha256(data).hexdigest()
+    return _sha(data)
 
 
 def mcp(name, args):

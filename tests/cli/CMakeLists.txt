@@ -117,6 +117,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/entry_points_test.py"
                 "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
     set_tests_properties(core.experiment_entry_points PROPERTIES TIMEOUT 300)  # exit status decides
+    # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
+    set_tests_properties(core.experiment_contract core.experiment_entry_points PROPERTIES
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

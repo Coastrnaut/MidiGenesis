@@ -1,10 +1,14 @@
-import hashlib,json,subprocess,sys
+import json,subprocess,sys
 from pathlib import Path
+import os  # MG-3618 (F11): hashes come from mg_evidence review-serve in the binary folder
+os.environ.setdefault("MG_BIN_DIR", str(Path(sys.argv[1]).resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from review_evidence import bytes_hash as _sha  # noqa: E402
 folder=Path(sys.argv[1]).resolve()
 src=Path("tests/fixtures/chart/funk-002.mgchart").resolve()
 original=src.read_bytes()
 cmd=[sys.executable,"-I","-B",folder/"morph.py" if (folder/"morph.py").exists() else (Path(__file__).resolve().parents[1]/"morph.py"),
-     src,"--sha256",hashlib.sha256(original).hexdigest(),"--dialect","funk","--lane","BASS",
+     src,"--sha256",_sha(original),"--dialect","funk","--lane","BASS",
      "--section","3","--lead","GTL","--weights","funk","--bin-dir",folder]
 def trial(*args):
     p=subprocess.run(cmd+list(args),capture_output=True,timeout=36)
@@ -43,7 +47,7 @@ if a["eligible"]:
     best=max((r for r in a["decisions"] if r["status"]=="eligible"),
              key=lambda r:(min(r["delta"].values()),sum(r["delta"].values()),-r["index"]))
     assert best["index"]==a["recommendation"]["index"]
-    assert hashlib.sha256(a["recommendation"]["source"].encode()).hexdigest()==best["source_sha256"]
+    assert _sha(a["recommendation"]["source"].encode())==best["source_sha256"]
 else:
     assert a["recommendation"] is None
 b=trial("--indices","1","--strategy","ex_accent_shaping")
@@ -62,7 +66,7 @@ assert not c["complete"] and c["recommendation"] is None and c["timed_out"]
 print("distinct exports, winner or abstention, limited scope and timeout OK")
 
 server=folder/"morph_stdio.py" if (folder/"morph_stdio.py").exists() else (Path(__file__).resolve().parents[1]/"morph_stdio.py")
-args=dict(source=original.decode(),sha256=hashlib.sha256(original).hexdigest(),dialect="funk",lane="BASS",
+args=dict(source=original.decode(),sha256=_sha(original),dialect="funk",lane="BASS",
           section=3,lead="GTL",weights="funk")
 def request(i,method,**params):
     return json.dumps(dict(jsonrpc="2.0",id=i,method=method,params=params))

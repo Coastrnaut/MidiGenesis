@@ -3,7 +3,6 @@ import argparse
 import copy
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -20,7 +19,7 @@ from review_summary import lead_counts, lead_line
 
 
 def digest(data):
-    return hashlib.sha256(data).hexdigest()
+    return ev.bytes_hash(data)
 
 
 require = ev.require  # MG-3618 (F11): one shared check, in review_evidence
@@ -802,7 +801,7 @@ def review(args):
                 report.update(budget_seconds=None,workers=args.workers)
             runner.phases=phases
             runner.started = start
-            runner.journal = ev.Journal(args, runner, plan, profiles)
+            runner.journal = ev.MeasurementCache(args, runner, plan, profiles)
             runner.plan, runner.scopes, runner.profiles = plan, {}, profiles
             report["plan"] = plan
             report["credit_override"] = args.credit is not None

@@ -140,7 +140,7 @@ if(MG_EXPERIMENT_PYTHON)
     add_custom_target(mg_offline_experiment
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${_experiment_files}
             "${CMAKE_CURRENT_BINARY_DIR}/experiment-python.txt" "$<TARGET_FILE_DIR:midigenesis>"
-        DEPENDS midigenesis midigenesis_mcp midigenesis_studio_core
+        DEPENDS midigenesis midigenesis_mcp midigenesis_studio_core mg_evidence
         VERBATIM)
 endif()
 

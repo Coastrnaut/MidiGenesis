@@ -6,7 +6,6 @@ import re
 import shutil
 import uuid
 import wave
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -22,12 +21,11 @@ if __name__ in ("__main__","__mp_main__"):
 
 
 # MG-3618 (F11): the shared checks live once, in review_evidence.
-from review_evidence import fingerprint, require  # noqa: E402
+from review_evidence import canonical, file_hash, fingerprint, require  # noqa: E402
 
 
 def digest(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+    return file_hash(path)
 
 
 TOOLS = ("midigenesis.exe", "midigenesis_studio_core.exe", "deliver_review.py",
@@ -67,7 +65,7 @@ def load(path, limit=8 << 20):
 def atomic(path, obj):
     safe(path)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
-        tmp.write(json.dumps(obj, sort_keys=True, allow_nan=False, indent=2).encode())
+        tmp.write(canonical(obj, "indent2").encode())
         tmp.flush()
         os.fsync(tmp.fileno())
     os.replace(tmp.name, path)
