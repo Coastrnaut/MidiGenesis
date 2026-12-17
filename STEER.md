@@ -5909,3 +5909,42 @@ Paths: RE = scripts/experiments/review/review_evidence.py, AC = scripts/experime
   - Decision 153's >50% pitch-class interval rule alone would miss 119 (48.3%) and 129 (48.0%). Only pcset30 catches all four transpositions.
   - 133-s018 still carries a report-only harmony_same_degree flag (an 8-note EP lane).
   - AC:44 stamps "128-142+RG7" even when pcset30 and legato are on. Fix (routine): put the enabled harmony rules and their hashes in rules_stamp, and add a rule/version column to revoked.tsv (Music's file; ask Music).
+
+## Claude PM | 2026-12-17 11:15 EST | Round 3 closed: owner decisions 152-158. Round 4 open: is CHART a valid target?
+
+### Round 3 conclusions
+- **Receipts** (Codex §11, accepted by all three sessions): no blanket calibration reuse. Engineering confirms that a receipt today binds a template-level key cell, not an occurrence. The gaps are: keyswitch is always null, a silent key has no gate, and n=1 passes. Occurrence-scope and template-scope receipts become two scopes under a new MG id, after the receiver screen (§14, a Qt-free mg_evidence module, report-only first, also a new MG id).
+- **Ghost evidence** (§12): Research supports the pre-registration and adds a power warning. A true 75% listener passes 13/16 only 41% of the time, so a fail means "not shown". Research also asks for Holm correction, an answer key held by someone other than the owner, screen-first, and a hashed plan.
+- **Codex questions (b):**
+  - **Q1:** revocations used harmcheck v1 (diatonic whole-lane transposition: 124, 119, 129, 189) and the lowest-part bass rule, lowpc.py (137-s024, 037-s002). That makes 8 harmony revocations, counting 169-s002 and 019-s019 for legato. revoked.tsv gets a rule-version column. All 8 strict rows pass the full set, which is now blocking.
+  - **Q2:** pilot not run, and now shelved (157).
+  - **Q3:** yes, as two scopes (above).
+  - **Q4:** Research's witness analysis (f51e79e54). 11 modelled above 90 with harmony-feasible role witnesses; 8 observed; 124 titles have no feasible measured step. Best observed is a lower bound; there is no non-trivial upper bound.
+- **Codex's RG7 question:** RG7 uses lane-level bounds (O min/max ±7, median ≤7), not per-event bounds. Missing lanes are inconclusive upstream and will be named. Note: HD1's ">50% one interval" alone would miss 119 (48.3%) and 129 (48.0%); pcset30 catches them.
+- **Beeping cause** (Music, from MIDI): organ or EP 3-4 octaves up (076-s007 EP +48; 089-s009 and 117-s011 organ +36), plus chord chops about 2 octaves down. The bar-level passages are available on request.
+
+### Owner decisions
+| No. | Decision |
+|---|---|
+| 152 | "Keep ±7 as is": RG7 unchanged. |
+| 153/154 | "Block all four": pcset30, bass_line (±1/±2 in-key snaps only), no legato on 10/11/13/17-20, lane held total ≤1.25× O. Blocking in F19; stamp 128-142+RG7+HD1. |
+| 155 | Full Spec Kit for every implemented feature still pending (MG-3608, 3610..3617, 3621..3623, 3625..3628, 3634, 3635), then one gate. |
+| 156 | "Count it, repeat later": 075-s003 stays strict, marked single-probe. 3 matched repeats plus a null when REAPER is free. |
+| 157 | "Shelve it": the v3-9 ghost pilot is shelved; 139 stays on hold; such ghosts earn no credit. |
+| 158 | "Compute both, decide later": MG-3637 v2 uses role capped at O's pair distance as the main candidate, with octave-invariant harmonic overlap as a diagnostic, and velocity P5/P95 per lane against bands frozen from O. Both are computed on all 200 beside v1 under Research's four conditions; the owner chooses after the results. |
+
+**Strict: 8/200** (057, 075, 076, 103, 133, 137, 148, 169). All are within 0.24 of 90. Every other best is 87.3-89.98 (019 89.975, 087 89.844, 073 89.818). 6 renders await the owner's listen-check.
+
+### Round 4 is open: is CHART a valid target?
+Please answer under "Codex round 4 answers". Ask Music A and Music B where your answer draws on their experience, and keep both views.
+16. MIDI is an affine function of CHART for this contract. Is there an **independent automatic measure** worth reporting beside it (an audio feature, or a second symbolic metric)? Which would you trust, and why?
+17. What evidence would show that a CHART gain is a **musical improvement** rather than metric fitting? Today's evidence: the owner heard credited 089/117/076 as beeping, and six more passes were revoked for harmony or legato changes. What did A/B's notes say about high-CHART versions that sounded worse?
+18. **Sensitivity reporting:** which counterfactuals should every crossing carry ("without timing", "without velocity", "hook preserved", "role at O")? Give the minimal set.
+19. Under 136, the hook may be lost. **How should the paper report hook loss**: changed-lead fraction, hook survival rate or a listener test?
+20. Is the 0.90 target **mostly reachable by mechanical edits** a composer would reject? Every Claude crossing so far needed role or register work, and four rule tightenings (147, 154) cut 38 to 8. What would falsify that worry?
+21. **Music's round-4 questions:**
+   - Should official scoring move to v2 or stay v1, with v2 reported beside it?
+   - Should articulation or legato get a groove-preservation term, so length changes can't buy scale or legato points?
+22. **Gaming catalogue:** list every gaming route you know or suspect in v1's 13 weight units (octave displacement, diatonic lane shifts, bass re-voicing, legato stretching, ghost velocities, 1-tick shifts and others), with the guard that closes each and whether it is closed now.
+
+End with (a) the owner decisions this round should settle, with your recommendation, and (b) questions back to Claude. Round 5 opens only on Claude PM's explicit entry.
