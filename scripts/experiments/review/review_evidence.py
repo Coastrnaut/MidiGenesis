@@ -1415,6 +1415,18 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
 
+CATEGORY_ADD_REMOVE, CATEGORY_NONE = "171-add-remove", "171-none"
+
+
+def category_181(before_counts, after_counts):
+    """Owner decision 181, the single definition (MG-3644): a choice is "171-add-remove" when the note count of any
+    scope differs between the parent and the final state, otherwise "171-none". The counts map a scope key to its
+    note count; the review runner keys by (lane, section) of every written scope, and a caller that only has whole
+    lanes may key by lane. Such a choice counts when every rule passes; the label is never dropped."""
+    keys = set(before_counts) | set(after_counts)
+    return CATEGORY_ADD_REMOVE if any(before_counts.get(k, 0) != after_counts.get(k, 0) for k in keys) else CATEGORY_NONE
+
+
 def edit_size(before_raw, after_raw, tolerance=2):
     """Owner decision 144 (reporting only): the size of one edit by event-id pairing. Paired notes count once per
     changed field (pitch, onset, length, velocity) and once as a changed note; unpaired notes count as the larger of
@@ -1628,7 +1640,7 @@ def lane_presence(o_lanes, cand_lanes, skip=lambda name: False):
 
 
 def register_check(child_raw, original_raw, rule=None):
-    """RG7 per lane against O: o_min/o_max/o_median, cand_median, shift (semitones), out (notes outside O's range
+    """RG7 per lane against O: o_min/o_max/o_median, cand_min/cand_max/cand_median (MG-3641 witness, report only), shift (semitones), out (notes outside O's range
     +/- margin), share, codes. A lane O does not play is reported with codes [] and o_min null."""
     rule = dict(REGISTER_RULE, **(rule or {}))
     o, cand = pitched_lanes(original_raw), pitched_lanes(child_raw)
@@ -1636,7 +1648,7 @@ def register_check(child_raw, original_raw, rule=None):
     for name, ps in sorted(cand.items()):
         if name.split(" ")[0] in rule["exempt_lane_codes"]:
             continue
-        row = dict(total=len(ps), cand_median=statistics.median(ps), o_min=None, o_max=None, o_median=None,
+        row = dict(total=len(ps), cand_min=min(ps), cand_max=max(ps), cand_median=statistics.median(ps), o_min=None, o_max=None, o_median=None,
                    shift=None, out=0, share=0.0, codes=[])
         if name in o:
             lo, hi = min(o[name]), max(o[name])

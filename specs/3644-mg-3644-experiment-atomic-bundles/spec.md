@@ -27,8 +27,9 @@ Three problems block Music today:
 
 ### Session 2026-12-17 (autonomous defaults, recorded as reversible lead decisions)
 
-- Q: What is the upper limit of a split choice? → A: 4096 edits (8 parts of at most 512). Larger choices are refused
-  with the count named. The 512 part size keeps every part within the existing per-part limit.
+- Q: What is the upper limit of a split choice? → A: 4096 entries, and separately 4096 expanded per-note mutations
+  (FR-017). Larger choices are refused with the count named. (Round 6 counting fix: parts of 512 entries are a
+  recording label; every scope is written once on its final notes, so nothing is applied part by part.)
 - Q: In what order are parts formed? → A: The bundle's own order: part k holds edits 512(k-1)+1 .. 512k. Parts never
   reorder edits, and the order is recorded with the result.
 - Q: Which overlaps count on the final state? → A: Two notes of the same lane and the same pitch where the later one
@@ -73,8 +74,9 @@ and 488 edits, applies both and scores the result as one choice.
 
 **Acceptance Scenarios**:
 
-1. **Given** a bundle of 600 edits, **When** it is evaluated, **Then** it is applied as parts of 512 and 88 edits in
-   bundle order, the result is one row with `parts` = [512, 88] and the scores of the whole bundle.
+1. **Given** a bundle of 600 edits, **When** it is evaluated, **Then** it is applied as one step on its final notes
+   and recorded in parts of 512 and 88 entries in bundle order: one row with `parts` = [512, 88] and the scores of the
+   whole bundle.
 2. **Given** a bundle of 4,097 edits, **When** it is evaluated, **Then** it is refused before any work, naming 4,097
    and the 4,096 limit.
 3. **Given** a split choice that earns credit, **When** credit is recorded, **Then** exactly one credit exists for it.
@@ -167,8 +169,9 @@ carries an acceptance verdict.
 
 ### Functional Requirements
 
-- **FR-001**: A choice MAY hold 1..4096 edits. A bundle of more than 512 edits MUST be split into ordered parts of at
-  most 512 edits in bundle order; the row MUST list the part sizes in `parts`.
+- **FR-001**: A choice MAY hold 1..4096 entries. A bundle of more than 512 entries MUST be recorded as ordered parts of
+  at most 512 entries in bundle order; the row MUST list the part sizes in `parts`. Parts are a recording label: the
+  bundle is applied once per scope on its final notes (round 6 counting fix, lead decision recorded here).
 - **FR-002**: All parts of a choice MUST be applied as one step: one row, one score, one verdict and at most one credit.
 - **FR-003**: The overlap check for a bundle MUST run on the bundle's final chart. No check may refuse a bundle because
   of a state that exists only between two of its edits or parts.
@@ -201,7 +204,7 @@ carries an acceptance verdict.
   | experiment.py choice entry | "each choice needs 1..512 specified changes" | 1..4096, split into parts (FR-001) |
   | review_queue.py job check | bundle of 1..512 changes | 1..4096 |
   | chart_review.py groups | "bundle needs 1..512 explicit changes" | 1..4096, parts recorded |
-  | chart_review.py evaluate | "expanded bundle exceeds 512 changed or removed events" | limit 4096 |
+  | chart_review.py evaluate | "expanded bundle exceeds 512 changed or removed events" (policy bundles only) | `expanded_mutations_exceed_4096` for every kind, lane replaces included, counted gross (FR-017) |
   | chart_review.py apply (strategy morph) | "unexpected pitch or attack count change" | readback against the writer's answer (FR-011) |
   | chart-morph (C++) strategy | `chart.morph.identity` "Missing or duplicate source identity" / "Unaccounted input events" | added / removed notes (FR-010) |
   | experiment.py morph batches | "only supplied morph.changes are accepted" | also lane replace entries (FR-007) |
@@ -214,6 +217,23 @@ carries an acceptance verdict.
 - **FR-014**: Credit, revocation and replay semantics MUST be unchanged; a replayed split choice MUST reproduce the same
   parts, bytes and scores.
 - **FR-015**: Product code that orders notes MUST use stable ordering, and the chart writer stays free of Qt.
+- **FR-017** (round 6 counting fix, Codex P5): The 4096 limit MUST apply to expanded per-note mutations of the whole
+  choice, for every kind (indexed, policy, generator, lane replace), counted gross against the immutable parent:
+  `changed` (a paired note whose pitch, onset, release or velocity changed counts once, with per-field totals beside
+  it) + `added` + `removed`, never netted. Pairing is the indexed readback where every changed event is mapped, else
+  onset within 2 ticks with the same pitch first; pairings decided among several candidates are counted as
+  `ambiguous_matches`. The declared count (distinct indexed events; a policy's declared indices or its whole scope) MUST
+  be checked before any write, and the assembled count before any scoring; over the limit the choice is refused
+  `expanded_mutations_exceed_4096` with the counts named and nothing kept. Two entries that set the same field of the
+  same event to different values MUST be refused as conflicting writes, naming both positions; exact repeats merge
+  once, and entries touching different fields of one event merge into one change. The row MUST carry `cost` and the
+  `mg.mutation_cost/1` block (schema, kind, parent_sha256, wire entries/parts/limit, per_entry, expanded counts, field
+  totals, lanes_touched, limit, within_limit, ambiguous_matches, method, expansion_ratio, legacy writer counts, commit
+  with one commit and no intermediate credit); the run record MUST carry the summed cost per batch (`batch_costs`).
+- **FR-016** (owner decision 181): Every result row of `mg.experiment/1`, and every verified entry and finalist drawn
+  from it, MUST carry `category`: `"171-add-remove"` when the note count of any written scope (lane and section)
+  differs from the parent, otherwise `"171-none"`. The single definition is `review_evidence.category_181`, which other
+  features import. Such a choice counts when every rule passes; the label is never dropped.
 
 ### Key Entities
 

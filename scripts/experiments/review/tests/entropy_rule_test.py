@@ -66,7 +66,8 @@ for a, b in ((None, 0.6), (0.6, None), (None, None)):
     um = ev.entropy_check(a, b)
     assert um["outcome"] == "unmeasured" and um["codes"] == ["e1_unmeasured"] and not um["blocking"] and um["delta"] is None
 
-# Registration order (FR-3): built-in list, then --grandfathered, then step.json beside the final MIDI, else new.
+# Registration order (FR-3, narrowed by decision 184): built-in list, then --grandfathered; everything else is new.
+# step.json beside the final MIDI supplies the id and time (reported as registered_before_since), never grandfathering.
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
     mid = folder / "song.mid"
@@ -86,11 +87,13 @@ with tempfile.TemporaryDirectory() as tmp:
                                                                utc="2026-12-17T03:00:00Z"), **kw)), encoding="utf-8")
     record()
     old = reg({"id": "200-s001"})
-    assert (old["status"], old["source"], old["utc"]) == ("grandfathered", "step_record", "2026-12-17T03:00:00Z")
-    record(utc=accept.E1_SINCE)                                                       # at the instant: grandfathered
-    assert reg({"id": "200-s001"})["status"] == "grandfathered"
-    record(utc="2026-12-17T17:00:01Z")                                                # after: new
-    assert (reg({"id": "200-s001"})["status"], reg({"id": "200-s001"})["source"]) == ("new", "step_record")
+    assert (old["status"], old["source"], old["utc"], old["registered_before_since"]) == (
+        "new", "step_record", "2026-12-17T03:00:00Z", True)                           # decision 184: early is still new
+    record(utc=accept.E1_SINCE)                                                       # at the instant: still new
+    assert reg({"id": "200-s001"})["status"] == "new" and reg({"id": "200-s001"})["registered_before_since"]
+    record(utc="2026-12-17T17:00:01Z")                                                # after: new, reported late
+    late = reg({"id": "200-s001"})
+    assert (late["status"], late["source"], late["registered_before_since"]) == ("new", "step_record", False)
     assert reg({})["step"] == "200-s001" and reg({})["status"] == "new"               # the id comes from the record
     assert reg({"id": "200-s001"}, ("200-s001",))["source"] == "grandfathered_file"   # the list wins over the record
     record(midi_sha256="0" * 64)                                                      # another MIDI: ignored

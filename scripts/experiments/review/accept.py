@@ -33,8 +33,9 @@ E1 (owner decision 160, MG-3640): the scorer's CHART term melody.interval_entrop
 entropy: top note per onset, rests skipped, unsigned semitones in 13 bins 0..11 and 12+, bits / log2 13), read from the
 suggest output, is reported against O on every verdict with its bits beside it. It blocks (retained reference, e1_entropy_drop) when the
 normalised value falls more than 0.2 below O's, only for a NEW step: one not in the built-in list of the eight strict steps of decision 154 or in
---grandfathered FILE (one step id per line, # comments), and not registered at or before E1_SINCE by Music's step.json
-beside the final MIDI (matched by MIDI hash and step id). With no usable record the step counts as new.
+--grandfathered FILE (one step id per line, # comments). Decision 184 grandfathers only those eight credited crossings:
+Music's step.json beside the final MIDI (matched by MIDI hash and step id) supplies the step id and its registration time,
+which is reported (registered_before_since) but never grandfathers a step. Every other step counts as new.
 --e1-report-only keeps it a report. The stamp gains +E1 when E1 is in blocking mode.
 Every verdict carries rule_hashes beside the stamp: the sha256 of accept.py and review_evidence.py and, per rule, its
 functions, whether it ran and blocked, and the sha256 of its functions' source, so a replay shows which rules ran.
@@ -69,7 +70,7 @@ import score_audit as sa       # noqa: E402
 
 GOAL, FLOOR = 0.90, 1e-9
 RULES_STAMP = "128-142+RG7+HD1"   # decision 154; F20-F24 credit refuses a verdict whose rules_stamp is missing or different
-# E1 (decision 160): steps registered after this instant are new; the eight strict steps below are grandfathered.
+# E1 (decisions 160, 184): only the eight strict steps below (or --grandfathered) are grandfathered; E1_SINCE is reported only.
 E1_SINCE = "2026-12-17T17:00:00Z"
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 SHORT_LEAD = 24   # decision 168: fewer moving (non-zero) lead intervals than this on either side flags e1_short_lead
@@ -191,9 +192,9 @@ def count_changed(final_notes, ref_notes):
     return sorted(l for l in set(final_notes) | set(ref_notes) if len(final_notes.get(l, [])) != len(ref_notes.get(l, [])))
 
 
-def category(changed):
-    """Decision 181: a step with added or removed notes against its parent is its own category, pass or not."""
-    return "171-add-remove" if changed else "171-none"
+def note_counts(notes):
+    """Lane -> note count of a lanes() map, the per-lane keys review_evidence.category_181 accepts."""
+    return {lane: len(v) for lane, v in notes.items()}
 
 
 def source_bytes(final, parent, spans):
@@ -285,8 +286,9 @@ def registration(final, midi_path, listed=()):
         when = datetime.strptime(record.get("utc"), UTC_FORMAT)
     except (TypeError, ValueError):
         return dict(row, note="step.json utc missing or malformed")
-    old = when <= datetime.strptime(E1_SINCE, UTC_FORMAT)
-    return dict(row, utc=record["utc"], status="grandfathered" if old else "new", source="step_record")
+    # Decision 184: registration time no longer grandfathers; it is reported beside the step for audit.
+    return dict(row, utc=record["utc"], source="step_record",
+                registered_before_since=when <= datetime.strptime(E1_SINCE, UTC_FORMAT))
 
 
 def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=None, harmony=None, legato=None,
@@ -386,7 +388,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         if not r["strict_gain"]:
             causes.append("gain against %s not above %g (chart %+.12f, midi %+.12f)" % (ref, FLOOR, d["chart"], d["midi"]))
     out["records"] = records
-    out["category"] = category(records[0]["attack_count_changed"])   # decision 181, against the parent
+    out["category"] = ev.category_181(note_counts(notes["parent"][0]), note_counts(notes["final"][0]))   # decision 181
     # The real parent chain, O first: every step against its own parent (lead reproof method).
     walk = [("O", files["original"])] + list(zip(step_ids, steps))
     if out["hashes"]["parent"] != out["hashes"]["original"]:
@@ -532,7 +534,131 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     out["verdict"] = ("inconclusive" if inconclusive else "retained reference" if causes else
                       "pending" if pending else "strict pass")
     out["states"] = dict(strict=out["verdict"], installed="unchanged (never written here)")
+    out["witness"] = witness(out, dict(register=reg, harmony_drift=hd, legato=lg, silent=u, lengths=lengths), e,
+                             (hd["rule"], lg["rule"], reg["rule"]))
     return out
+
+
+# MG-3641 joint witness (eng-r7-p2, lead decisions R-W1 and the count-guard rule; report only, never read by a verdict).
+# Each margin: {observed, limit, comparator, boundary, slack, unit, at_bound, passes, status}. slack is signed and > 0
+# strictly inside the pass region; at_bound is slack == 0 after the guard's own rounding; passes is the guard's own
+# result, never re-derived from slack. boundary: inclusive (exactly at the limit passes), exclusive (exactly at the limit
+# fails), count (passes only at zero violations; no slack, never binding) or exact (set equality).
+WITNESS_TOLERANCE = dict(version=1, normalised=0.01, held_ratio=0.01, gain=0.0,
+                         note="binding = smallest normalised slack plus this tolerance; reporting only")
+WITNESS_SCALE = dict(E1=0.2, RG7=7.0, HD1=0.5, pcset30=0.30, held_ratio=1.25, gain=1.0, goal=1.0)
+WITNESS_ORDER = ("RG7", "HD1", "pcset30", "bass_line", "legato", "held_ratio", "length", "silent", "E1",
+                     "gain", "goal", "terms")
+
+
+def margin(observed, limit, comparator, boundary, slack, unit, passes, status, **extra):
+    slack = None if slack is None else round(slack, 12)
+    return dict(observed=observed, limit=limit, comparator=comparator, boundary=boundary, slack=slack, unit=unit,
+                at_bound=slack == 0 if slack is not None else False, passes=passes, status=status, **extra)
+
+
+def witness(v, g, e, rules):
+    """The 20 witness fields (eng-r6-c3 #20-#39 as amended by eng-r7-p2) of one verdict."""
+    hd_rule, lg_rule, reg_rule = rules
+    reg, hd, lg, u, n = g["register"], g["harmony_drift"], g["legato"], g["silent"], g["lengths"]
+    mode = lambda blocking_mode, ok: "proven" if ok and blocking_mode else "failed" if not ok and blocking_mode else "heuristic"
+    m, status = {}, {}
+    # E1: fails when the delta, rounded to 12 decimals, is below -max_drop (inclusive pass at the limit).
+    lim = -e["rule"]["max_drop"]
+    m["E1"] = [margin(e["delta"], lim, "fail if round(final - O, 12) < %g" % lim, "inclusive",
+                      None if e["delta"] is None else e["delta"] - lim, "normalised entropy", e["outcome"] != "fail",
+                      "missing" if e["delta"] is None else mode(e["blocking_mode"], e["outcome"] != "fail"),
+                      lane=v["e1"]["lead"], bits=dict(final=e["final"]["bits"], o=e["o"]["bits"]),
+                      registration=v["e1"]["registration"]["status"], flags=v["e1"]["flags"])]
+    # RG7 (inclusive): every note within [o_min - margin, o_max + margin] and |median shift| <= max_median_shift.
+    rows, k7, md = [], reg_rule["margin"], reg_rule["max_median_shift"]
+    for lane, r in sorted(reg["lanes"].items()):
+        if r["o_min"] is None:
+            rows.append(margin(None, None, "lane not in O", "inclusive", None, "semitones", True, "missing", lane=lane))
+            continue
+        ok = not r["codes"]
+        st = mode(not reg_rule["report_only"], ok)
+        rows += [margin(r["cand_min"], r["o_min"] - k7, "fail if a note < o_min - %d" % k7, "inclusive",
+                        r["cand_min"] - (r["o_min"] - k7), "semitones", r["cand_min"] >= r["o_min"] - k7, st, lane=lane, side="low"),
+                 margin(r["cand_max"], r["o_max"] + k7, "fail if a note > o_max + %d" % k7, "inclusive",
+                        r["o_max"] + k7 - r["cand_max"], "semitones", r["cand_max"] <= r["o_max"] + k7, st, lane=lane, side="high"),
+                 margin(r["shift"], md, "fail if |median shift| > %g" % md, "inclusive", md - abs(r["shift"]), "semitones",
+                        "register_median_shift" not in r["codes"], st, lane=lane, side="median")]
+    m["RG7"] = rows
+    # HD1 (inclusive at 0.5), pcset30 (exclusive at 0.30): shares of all the lane's candidate notes.
+    si, pc = hd_rule["same_interval_share"], hd_rule["new_pc_limit"]
+    m["HD1"] = [margin(r["same_interval_share"], si, "fail if share > %g" % si, "inclusive", si - r["same_interval_share"],
+                       "share of lane notes", "harmony_same_interval" not in r["codes"],
+                       mode(not hd_rule["report_only"], "harmony_same_interval" not in r["codes"]), lane=lane,
+                       denominator=r["notes"]) for lane, r in sorted(hd["lanes"].items())]
+    m["pcset30"] = [margin(r["new_pc_share"], pc, "fail if share >= %g" % pc, "exclusive", pc - r["new_pc_share"],
+                           "share of lane notes", "harmony_pcset" not in r["codes"],
+                           mode(not hd_rule["pcset30_report_only"], "harmony_pcset" not in r["codes"]), lane=lane,
+                           denominator=r["notes"], unmatched=r["unmatched"]) for lane, r in sorted(hd["lanes"].items())]
+    m["bass_line"] = [margin(r.get("changed", 0) + hd["lanes"].get(lane, {}).get("bass_bad_moves", 0), 0,
+                             "fail if violations > 0", "count", None, "notes", not r["codes"]
+                             and not hd["lanes"].get(lane, {}).get("bass_bad_moves"),
+                             "failed" if r["codes"] and not hd_rule["bass_line_report_only"] else "heuristic", lane=lane,
+                             provenance=hd["bass_line_provenance"]) for lane, r in sorted(hd["bass_line"].items())]
+    m["legato"] = [margin(r["longer_than_o"], 0, "fail if a paired note is longer than O's", "count", None, "notes",
+                          not r["longer_than_o"], mode(not lg_rule["stretch_report_only"], not r["longer_than_o"]), lane=lane,
+                          largest_stretch=r["largest_stretch"]) for lane, r in sorted(lg["lanes"].items()) if "longer_than_o" in r]
+    hr = lg_rule["ratio_limit"]
+    m["held_ratio"] = [margin(r["ratio"], hr, "fail if held / held_o > %g" % hr, "inclusive",
+                              None if r["ratio"] is None else hr - r["ratio"], "ratio", "legato_ratio" not in r["codes"],
+                              "missing" if r["ratio"] is None else mode(not lg_rule["ratio_report_only"], "legato_ratio" not in r["codes"]),
+                              lane=lane) for lane, r in sorted(lg["lanes"].items())]
+    # length_141: lanes listed only when a note is at or below O's shortest - 1; others are strictly inside.
+    m["length"] = [margin(r["cand_min"], r["o_min"] - 1, "pending if a note < o_min - 1 (exactly 1 tick short is exempt)",
+                          "inclusive", r["cand_min"] - (r["o_min"] - 1), "ticks", not r["below"],
+                          "pending" if r["below"] else "proven", lane=lane) for lane, r in sorted(n["lanes"].items())]
+    m["silent"] = [] if u is None else [margin(u["blocking_total"], 0, "pending if silent, unknown or unresolved > 0",
+                                               "count", None, "notes", not u["refused"],
+                                               "pending" if u["refused"] else "heuristic" if u["codes"] else "proven")]
+    gains = []
+    for r in v["records"]:
+        for side in ("chart", "midi"):
+            d = r["delta"][side]
+            gains.append(margin(repr(d), repr(FLOOR), "fail if not delta > %g" % FLOOR, "exclusive", d - FLOOR, "score",
+                                d > FLOOR, mode(True, d > FLOOR), reference=r["reference"], side=side))
+    m["gain"] = gains
+    chart = v["scores"]["final"]["chart"]
+    m["goal"] = [margin(repr(chart), repr(GOAL), "fail if not chart > %g" % GOAL, "exclusive", chart - GOAL, "score",
+                        chart > GOAL, mode(True, chart > GOAL))]
+    o_rec = next(r for r in v["records"] if r["reference"] == "original")
+    same = not o_rec["full_terms_changed"] and not any(o_rec["terms_changed"].values())
+    m["terms"] = [margin(same, True, "inconclusive if the known term sets differ from O", "exact", None, "set", same,
+                         "proven" if same else "failed", differ=dict(o_rec["terms_changed"], full=o_rec["full_terms_changed"]))]
+    # guard_status: five states; a guard with no row (no lane judged) is missing.
+    rank = ("failed", "pending", "missing", "heuristic", "proven")
+    for name in WITNESS_ORDER:
+        states = [x["status"] for x in m[name]]
+        status[name] = next((s for s in rank if s in states), "proven" if name == "length" else "missing")
+    failed = [k for k in WITNESS_ORDER if status[k] == "failed"]
+    scale = dict(WITNESS_SCALE, length=None)
+    slacks = {}
+    for name in ("E1", "RG7", "HD1", "pcset30", "held_ratio", "gain", "goal"):
+        vals = [x["slack"] / scale[name] for x in m[name] if x["slack"] is not None and x["passes"]
+                and x["status"] == "proven"]
+        if vals:
+            slacks[name] = min(vals)
+    for x in m["length"]:
+        if x["passes"]:
+            slacks["length"] = min(slacks.get("length", 1.0), x["slack"] / max(1, x["limit"] + 1))
+    least = min(slacks.values()) if slacks else None
+    tol = lambda k: WITNESS_TOLERANCE["gain"] if k == "gain" else WITNESS_TOLERANCE["normalised"]
+    binding = failed or sorted(k for k, s in slacks.items() if s <= least + tol(k))
+    first = next((k for k in WITNESS_ORDER if status[k] in ("failed", "pending", "missing")), None)
+    w = dict(candidate=v["hashes"]["final"], parent=dict(v["hashes"]["parent"],
+             parent_is_O=v["hashes"]["parent"] == v["hashes"]["original"]), original=v["hashes"]["original"],
+             reader_sha256=v["reader_sha256"], rules_stamp=v["rules_stamp"], rule_hashes=v["rule_hashes"], margins=m,
+             guard_status=status, binding_guards=binding, binding_kind="failing" if failed else "least_slack",
+             normalised_slack=slacks, binding_tolerance=WITNESS_TOLERANCE, first_unresolved_guard=first,
+             category=v["category"], category_basis="review_evidence.category_181 on lane note counts against the parent")
+    pins = dict({k: w[k] for k in ("candidate", "parent", "original", "reader_sha256", "rules_stamp", "rule_hashes")},
+                limits={k: [(x["comparator"], x["limit"]) for x in rows] for k, rows in m.items()})
+    w["id"] = ev.fingerprint(pins)
+    return w
 
 
 GUARD_ORDER = ("RG7", "HD1", "pcset30", "bass_line", "legato", "held_ratio", "length", "silent")
@@ -603,7 +729,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             for part in files.values():
                 ev.safe(part)
             rec["hashes"] = {p: sha(v) for p, v in files.items()}
-            rec["category"] = category(count_changed(lanes(files["midi"])[0], o_notes))   # decision 181, parent = O
+            rec["category"] = ev.category_181(note_counts(o_notes), note_counts(lanes(files["midi"])[0]))   # decision 181
             sections, g = guard_sections(files["midi"].read_bytes(), o_raw, o_raw, [], track, title, bin_dir, keymap,
                                          silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
             rec.update(sections)
@@ -672,6 +798,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
                             scored={**scored, (sha(files["source"]), sha(files["midi"])): sg},
                             guards=rec["_guards"], cache=cache)
                 rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"], category=v["category"],
+                                     witness=v["witness"],
                                      e1_flags=v["e1"]["flags"], e1_registration=v["e1"]["registration"]["status"])
             except (Error, ValueError, OSError, KeyError) as e:
                 rec["strict"] = dict(verdict="error", causes=[str(e)])
@@ -681,7 +808,10 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             rec.pop(k, None)
     flags = [(harmony or {}).get(k) for k in ("report_only", "pcset30_report_only", "bass_line_report_only")] + [
         (legato or {}).get(k) for k in ("stretch_report_only", "ratio_report_only")]
-    out.update(rules_stamp=RULES_STAMP if not any(flags) else RULES_STAMP.replace("+HD1", ""),
+    # The header stamp is the rows' strict stamp when they agree (it carries +E1); else each row's own stamp governs.
+    stamps = sorted({r["strict"]["rules_stamp"] for r in records if (r.get("strict") or {}).get("rules_stamp")})
+    out.update(rules_stamp=stamps[0] if len(stamps) == 1 else
+               (RULES_STAMP if not any(flags) else RULES_STAMP.replace("+HD1", "")) if not stamps else "per row",
                probe_starts=starts["probe"], candidates=records,
                counts={k: sum(r["status"] == k for r in records) for k in ("scored", "refused", "error")},
                elapsed_seconds=round(time.perf_counter() - start, 3))
