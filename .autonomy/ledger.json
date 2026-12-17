@@ -100768,7 +100768,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T05:31:53+00:00",
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-16T22:59:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -100779,7 +100779,8 @@
         "full review a codex-wave-009:441 (codex-handoff-2-review:423): narrow or add acceptance for the residual",
         "full review a CX013-0201 (a-review-l2:57): narrow or add acceptance for the residual",
         "full review pending_amend P-E-0046 (full-review-b-verify:199; full-review-b:847): add acceptance",
-        "full review 2026-12-12: full review a RR23-0003 (codex-handoff-3-review:30): partial; residual to cover: Verify identical old verdicts and both exact CTest names plus planted mismatch; exact REAPER schema interrogation and registration are partial evidence.; MG pending (not gated or recorded pass) || full review a codex-wave-009:441 (codex-handoff-2-review:423): partial; residual to cover: Expected comparator rejects changed controller and reports location; note-count equality alone cannot establish MIDI equivalence.; MG pending (not gated or recorded pass) || full review b_id CX012-0110 (full-review-b-verify:284; full-review-b:130): fits; covered by MG-1088 tests/daw/ReaperSchema2Exact.cmake (agreeing report passes, 7 planted negatives incl. interior note and control events) ; add_test tests/daw/CMakeLists.txt:8 || full review a CX013-0201 (a-review-l2:57): partial; residual to cover: feature pending; observed landing and branch identity after reopen; MG-1088 pending; real host observation and branch identity after reopen not covered; MG pending (not gated or recorded pass); receiving-sequencer observation and branch identity after reopen not covered || full review b_id CX014-0090 (full-review-b-verify:285; full-review-b:163): fits; covered by MG-1088 tests/daw/ReaperSchema2Exact.cmake (interior end moved one tick fails) ; add_test tests/daw/CMakeLists.txt:8 || full review pending_amend P-E-0046 (full-review-b-verify:199; full-review-b:847): moved here from MG-1038; MG-1038 FR-001/FR-002 (spec 150-156) check overlap pairing against hand-written after lists and the oracle (tests/export/smf_contract/cases.txt:15-19, add_test tests/export/smf_contract/CMakeLists.txt:8); REAPER import equality is DAW qualification (F22, MG-1088)"
+        "full review 2026-12-12: full review a RR23-0003 (codex-handoff-3-review:30): partial; residual to cover: Verify identical old verdicts and both exact CTest names plus planted mismatch; exact REAPER schema interrogation and registration are partial evidence.; MG pending (not gated or recorded pass) || full review a codex-wave-009:441 (codex-handoff-2-review:423): partial; residual to cover: Expected comparator rejects changed controller and reports location; note-count equality alone cannot establish MIDI equivalence.; MG pending (not gated or recorded pass) || full review b_id CX012-0110 (full-review-b-verify:284; full-review-b:130): fits; covered by MG-1088 tests/daw/ReaperSchema2Exact.cmake (agreeing report passes, 7 planted negatives incl. interior note and control events) ; add_test tests/daw/CMakeLists.txt:8 || full review a CX013-0201 (a-review-l2:57): partial; residual to cover: feature pending; observed landing and branch identity after reopen; MG-1088 pending; real host observation and branch identity after reopen not covered; MG pending (not gated or recorded pass); receiving-sequencer observation and branch identity after reopen not covered || full review b_id CX014-0090 (full-review-b-verify:285; full-review-b:163): fits; covered by MG-1088 tests/daw/ReaperSchema2Exact.cmake (interior end moved one tick fails) ; add_test tests/daw/CMakeLists.txt:8 || full review pending_amend P-E-0046 (full-review-b-verify:199; full-review-b:847): moved here from MG-1038; MG-1038 FR-001/FR-002 (spec 150-156) check overlap pairing against hand-written after lists and the oracle (tests/export/smf_contract/cases.txt:15-19, add_test tests/export/smf_contract/CMakeLists.txt:8); REAPER import equality is DAW qualification (F22, MG-1088)",
+        "Owner decision 115, 2026-12-16, MGChart programme (MGCHART-TAKEOVER.md on steer/codex): F28 (Ableton compatibility) maps here for the metadata inventory and cross-host comparison; MG-3543 (Live set study) stays on hold"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100864,7 +100865,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-16T22:59:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -100884,7 +100885,8 @@
         "full review pending_amend RR16-0019 (full-review-b:739): add acceptance",
         "full review a RR15-0020: residual on pending MG-1091 (no new id)",
         "full review research_a R-IDEA-6441: residual on pending MG-1091 (no new id)",
-        "full review 2026-12-12: full review b_id R-B-0018 (full-review-b-verify:289; full-review-b:6): amend_ac; added AC: MG-1091 FR-001 (spec.md:127) summary has no track/meter/tempo fields; the comparison lives in MG-1088 reports. AC: add a 4-track 7/8 96 BPM qualification song and record host-observed track_count, meter, bpm in mg.daw.summary/1. || full review b_id codex-wave-009:110 (full-review-b-verify:290; full-review-b:112): amend_ac; added AC: MG-1091 FR-001 (spec.md:127-130) records one method per run, no arrangement vs clip-slot path and no rule that values come from the host. AC: per-path summary rows with host-observed tempo, meter, markers; planted internal-parse value refused. || full review b_id CX015-0380 (full-review-b-verify:291; full-review-b:178): amend_ac; added AC: Split row: 'unobserved vs passed' is MG-1091 FR-002/FR-007 (spec.md:131,146); local edit + neighbour verify is MG-1090 FR-003; the raw-record caveat beside 48/77/58 is in no FR. AC needed for the caveat; rest fits. || full review pending_amend CX015-0378 (full-review-b:390): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0010 (full-review-b:391): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0084 (full-review-b:392): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0091 (full-review-b:393): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0093 (full-review-b:394): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0145 (full-review-b:395): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0284 (full-review-b:396): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend RR16-0019 (full-review-b:739): amend_ac; added AC: exit 0; midi validates; wav audible; hashes equal build host"
+        "full review 2026-12-12: full review b_id R-B-0018 (full-review-b-verify:289; full-review-b:6): amend_ac; added AC: MG-1091 FR-001 (spec.md:127) summary has no track/meter/tempo fields; the comparison lives in MG-1088 reports. AC: add a 4-track 7/8 96 BPM qualification song and record host-observed track_count, meter, bpm in mg.daw.summary/1. || full review b_id codex-wave-009:110 (full-review-b-verify:290; full-review-b:112): amend_ac; added AC: MG-1091 FR-001 (spec.md:127-130) records one method per run, no arrangement vs clip-slot path and no rule that values come from the host. AC: per-path summary rows with host-observed tempo, meter, markers; planted internal-parse value refused. || full review b_id CX015-0380 (full-review-b-verify:291; full-review-b:178): amend_ac; added AC: Split row: 'unobserved vs passed' is MG-1091 FR-002/FR-007 (spec.md:131,146); local edit + neighbour verify is MG-1090 FR-003; the raw-record caveat beside 48/77/58 is in no FR. AC needed for the caveat; rest fits. || full review pending_amend CX015-0378 (full-review-b:390): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0010 (full-review-b:391): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0084 (full-review-b:392): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0091 (full-review-b:393): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0093 (full-review-b:394): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0145 (full-review-b:395): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend CX016-0284 (full-review-b:396): moved here from MG-1089; host, version and skipped-with-reason status are DAW qualification evidence (MG-1091), not pack placement || full review pending_amend RR16-0019 (full-review-b:739): amend_ac; added AC: exit 0; midi validates; wav audible; hashes equal build host",
+        "Owner decision 115, 2026-12-16, MGChart programme (MGCHART-TAKEOVER.md on steer/codex): F27 (REAPER and calibration) maps here with MG-1156 for the DAW qualification evidence"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -101422,7 +101424,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-16T22:59:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -101432,7 +101434,8 @@
         "full review a R-IDEA-8079: residual on pending MG-1106 (no new id)",
         "full review research_a R-IDEA-8027: residual on pending MG-1106 (no new id)",
         "full review research_a R-IDEA-11253: residual on pending MG-1106 (no new id)",
-        "full review 2026-12-12: full review b_id R-IDEA-8019 (full-review-b-verify:312; full-review-b:57): fits; covered by MG-1106 proposed: oracle test fails when a recomputed golden differs from research's stated value || full review b_id R-IDEA-8028 (full-review-b-verify:313; full-review-b:58): fits; covered by MG-1106 proposed: RS-4 and EA-2 goldens vs product report the open disagreement (0.375 vs 0.333; 0.5 vs undefined)"
+        "full review 2026-12-12: full review b_id R-IDEA-8019 (full-review-b-verify:312; full-review-b:57): fits; covered by MG-1106 proposed: oracle test fails when a recomputed golden differs from research's stated value || full review b_id R-IDEA-8028 (full-review-b-verify:313; full-review-b:58): fits; covered by MG-1106 proposed: RS-4 and EA-2 goldens vs product report the open disagreement (0.375 vs 0.333; 0.5 vs undefined)",
+        "Owner decision 115, 2026-12-16, MGChart programme (MGCHART-TAKEOVER.md on steer/codex): checked for F15 and not a fit (this id ports the weight-profile and fitness composites, F15 audits the CHART and MIDI scorer); F15 is MG-3622"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -103886,7 +103889,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-11T01:41:44+00:00",
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-16T22:59:23+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -103896,7 +103899,8 @@
         "full review b_id CX008-0059 (full-review-b-verify:346; full-review-b:89): add acceptance",
         "full review a RR18-0012: residual on pending MG-1156 (no new id)",
         "full review a CX015-0383: residual on pending MG-1156 (no new id)",
-        "full review 2026-12-12: full review b_id CX008-0059 (full-review-b-verify:346; full-review-b:89): amend_ac; added AC: MG-1156 FR-002..FR-008 (spec.md:142-153) define receipts and writer-vs-host labels; origin classes and a no-tolerance one-tick case are not stated (MG-1157 FR-004 is exact but for take offsets only)"
+        "full review 2026-12-12: full review b_id CX008-0059 (full-review-b-verify:346; full-review-b:89): amend_ac; added AC: MG-1156 FR-002..FR-008 (spec.md:142-153) define receipts and writer-vs-host labels; origin classes and a no-tolerance one-tick case are not stated (MG-1157 FR-004 is exact but for take offsets only)",
+        "Owner decision 115, 2026-12-16, MGChart programme (MGCHART-TAKEOVER.md on steer/codex): F27 (REAPER and calibration) maps here with MG-1091; programme prerequisites F19 (MG-3628) and F23 (MG-3632) are recorded in this note, not as predecessors; MG-3608 audibility receipts are part of F27"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -176103,7 +176107,7 @@
       "attempts": 1,
       "source_revision": "61ae372c61be2d9c33e84391fc367a61433c15d2",
       "started_utc": "2026-12-16T04:40:47+00:00",
-      "updated_utc": "2026-12-16T20:48:15+00:00",
+      "updated_utc": "2026-12-16T22:59:23+00:00",
       "checks": [
         {
           "name": "configure",
@@ -176144,7 +176148,894 @@
       "notes": [
         "Owner requested a new-source and revision bridge for existing generator tool results.",
         "Read-only MCP proposal and CLI writer for supplied notes. No new generation calls, approval bypass or automatic workspace edits.",
-        "Batch 17 61ae372c6, Windows product gate 20261216T203415Z. Supplied chart proposals and credited comparisons, CLI experiment and local stdio checks. No private files installed or hosted CI claim."
+        "Batch 17 61ae372c6, Windows product gate 20261216T203415Z. Supplied chart proposals and credited comparisons, CLI experiment and local stdio checks. No private files installed or hosted CI claim.",
+        "Owner decision 115, 2026-12-16, MGChart programme (MGCHART-TAKEOVER.md on steer/codex): F02 (Windows reproduction) maps here; it reproduces the passed contract and cites receipt 20261216T203415Z without a reopen. F12 (MG-3619) is the rule-8 change to this writer. Coordination rows F01 (transfer and gate reconciliation, done read-only in MidiGenesis-tmp/f01/F01-report.md), F29 (catalogue reconciliation, PM, after F24, F26, F27, F28) and F30 (release and handback, PM, after F29, normal gate and ledger record) get no product id and are recorded here only. Ids: F03..F26 = MG-3610..MG-3625 and MG-3628..MG-3635 (F19 MG-3628, F20 MG-3629, F23 MG-3632), target card MG-3626, audibility guard MG-3627, Music tools MG-3606..MG-3609"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3606",
+      "name": "Suggest batch ceiling and nudged timing mode",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3605"
+      ],
+      "slug": "mg-3606-suggest-batch-ceiling-nudged-timing",
+      "spec_path": "specs/3606-mg-3606-suggest-batch-ceiling-nudged-timing",
+      "scope": "suggest --batch reports the per-title CHART ceiling under the current contract and a nudged-timing mode bounded by 15 ms on non-hook notes (decisions 108 and 114)",
+      "acceptance": "Ceiling values reproduce the fixed-timing limits table within 4e-6 and the nudged mode never exceeds 15 ms or touches hook phrases or their answers",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Music tool in flight; its branch creates the spec folder. Programme row: part of F17 (conditional bounds)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3607",
+      "name": "Chart check identity for changed phrases",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3605"
+      ],
+      "slug": "mg-3607-chart-check-identity",
+      "spec_path": "specs/3607-mg-3607-chart-check-identity",
+      "scope": "chart check --identity verifies 8C occurrence identity: hook and answer exact interval sequence and timing, attack identity and counts, form, stops, unisons, bass-kick and handoffs, backing half-step re-pitches in key and harmony, and the 15 ms non-hook nudge limit (decisions 111, 112 and 114)",
+      "acceptance": "Negative fixtures for a removed plus duplicated attack, a changed hook interval, a moved hook onset and a 16 ms nudge are refused, and the whole linked proposal is rejected when one occurrence fails",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Music tool in flight; its branch creates the spec folder. Programme row: identity part of F19 (independent acceptance), 8C"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3608",
+      "name": "Per-cell audibility receipts",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3605"
+      ],
+      "slug": "mg-3608-per-cell-audibility-receipts",
+      "spec_path": "specs/3608-mg-3608-per-cell-audibility-receipts",
+      "scope": "Per-key and per-velocity REAPER calibration receipts proving peak above -60 dBFS and EBU R128 momentary loudness at least -55 LUFS with at least 3 frames above -60 LUFS from attack to min(gate, 3 s), both thresholds recorded as parameters (decision 110)",
+      "acceptance": "Each receipt names host build, script hash, cell, both thresholds and the measured values; a cell below either threshold is recorded as failing, never as passing",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Music tool in flight; its branch creates the spec folder. Programme row: part of F27 (REAPER and calibration, MG-1156 and MG-1091)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3609",
+      "name": "Title memory and 9A rotation",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3605"
+      ],
+      "slug": "mg-3609-title-memory-9a-rotation",
+      "spec_path": "specs/3609-mg-3609-title-memory-9a-rotation",
+      "scope": "Per-title memory of follow-ups and evidence so a promising title gets one distinct evidence-backed follow-up and then rotates until material evidence changes (review 9A); renames, retries, private steps and worker changes never reset it",
+      "acceptance": "Tests cover interruption, resumed proof, an alias on another worker, a genuine reopening and a zero-addition decision, and the open set stays visible",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Music tool in flight; its branch creates the spec folder. Programme row: part of F20 (experiment lifecycle)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3610",
+      "name": "F03 Baseline evidence and 200-title inventory",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3605"
+      ],
+      "slug": "mg-3610-mgchart-baseline-evidence",
+      "spec_path": "specs/3610-mg-3610-mgchart-baseline-evidence",
+      "scope": "Serial CLI baseline, shareable fixtures separate from private data, 200-title join of installed baselines, installed200, assignments, latest14, goldlatest and the CLI overlay, plus the F14 fault cases captured on disposable copies",
+      "acceptance": "The 200-title table joins by ID and version with every title accounted for, earlier receipts preserved, checkpoint 03.1 recorded as unknown, and private data kept out of git",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F03"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3611",
+      "name": "F04 Registration census",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3610"
+      ],
+      "slug": "mg-3611-mgchart-registration-census",
+      "spec_path": "specs/3611-mg-3611-mgchart-registration-census",
+      "scope": "Reconcile every historical public registration ID with the native registry, keeping rows for disabled, missing and aliased registrations",
+      "acceptance": "Every one of the registrations has a census row with its native status; additional IDs are listed separately",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F04. Related: MG-684, MG-1007 (pass); MG-2656 is not a fit"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3612",
+      "name": "F05 Independent source review",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3611"
+      ],
+      "slug": "mg-3612-mgchart-independent-source-review",
+      "spec_path": "specs/3612-mg-3612-mgchart-independent-source-review",
+      "scope": "Per-ID independent review of native implementation, operation, schema, mathematical claim and fixtures with a primary disposition and capability flags",
+      "acceptance": "Every census ID has a disposition and flags from a reviewer independent of the author; source-only conclusions are marked",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F05"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3613",
+      "name": "F06 Profile revalidation",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3611"
+      ],
+      "slug": "mg-3613-mgchart-profile-revalidation",
+      "spec_path": "specs/3613-mg-3613-mgchart-profile-revalidation",
+      "scope": "Revalidate the performance profiles per registration, building on the MG-3605 profiles",
+      "acceptance": "Each profile is re-measured or marked not run with the reason; differences from MG-3605 profiles are listed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F06"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3614",
+      "name": "F07 Overlap and gaps",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3612",
+        "MG-3613"
+      ],
+      "slug": "mg-3614-mgchart-overlap-and-gaps",
+      "spec_path": "specs/3614-mg-3614-mgchart-overlap-and-gaps",
+      "scope": "Find overlapping, duplicate and missing catalogue capabilities from the review and profiles",
+      "acceptance": "A matrix names every overlap and gap with evidence and a proposed disposition",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F07"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3615",
+      "name": "F08 Parameter contracts",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3612",
+        "MG-3613"
+      ],
+      "slug": "mg-3615-mgchart-parameter-contracts",
+      "spec_path": "specs/3615-mg-3615-mgchart-parameter-contracts",
+      "scope": "Per-parameter units, bounds and effects for generation and editor parameters, never inferred from a shared label",
+      "acceptance": "Each parameter has a contract row with units, bounds and a fixture showing its effect",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F08. Related: MG-698 (pass); MG-2670 is not a fit"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3616",
+      "name": "F09 Catalogue verification matrix",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3614",
+        "MG-3615"
+      ],
+      "slug": "mg-3616-mgchart-catalogue-verification-matrix",
+      "spec_path": "specs/3616-mg-3616-mgchart-catalogue-verification-matrix",
+      "scope": "Matrix of every catalogue ID against its tests, fixtures and dispositions",
+      "acceptance": "Every ID has a verification status and named tests or an explicit gap",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F09"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3617",
+      "name": "F10 Versioned capability interface",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3616"
+      ],
+      "slug": "mg-3617-mgchart-versioned-capability-interface",
+      "spec_path": "specs/3617-mg-3617-mgchart-versioned-capability-interface",
+      "scope": "Versioned public capability metadata for the catalogue, compatible with existing readers",
+      "acceptance": "Old readers keep working and the new version is described in the CLI and MCP references",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F10. Public contract"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3618",
+      "name": "F11 Consolidate core validation in C++ and experiment Python",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3617"
+      ],
+      "slug": "mg-3618-mgchart-consolidate-core-and-python",
+      "spec_path": "specs/3618-mg-3618-mgchart-consolidate-core-and-python",
+      "scope": "Move shared chart validation into Qt-free C++20 and the MG-3605 Python modules under scripts/experiments as short experiment steps with thin shims at the old paths (decision 109)",
+      "acceptance": "All 17 modules run through supported entry points from a clean checkout with exit status, JSON, paths and failures equal to F03 and the F03 fault pack; governance.r6_no_python_tooling passes unchanged; each extraction rolls back independently",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F11. Decision 109 resolves the Python-rule conflict without a CLAUDE.md change; MG-1084 follows the same rule"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3619",
+      "name": "F12 Protected source identity",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3610",
+        "MG-3616"
+      ],
+      "slug": "mg-3619-mgchart-protected-source-identity",
+      "spec_path": "specs/3619-mg-3619-mgchart-protected-source-identity",
+      "scope": "Rule-8 change to the passed MG-3605 writer: proposals carry a protected identity of the source, scope and locked material and are refused when it differs",
+      "acceptance": "Stale, changed or lossy sources are refused with a named cause; MG-3605's recorded results stay valid",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F12. Changes passed MG-3605 under rule 8 without reopening it. Related: MG-3583 (pass), MG-1102 (pending, check overlap)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3620",
+      "name": "F13 Lossless readback",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3619"
+      ],
+      "slug": "mg-3620-mgchart-lossless-readback",
+      "spec_path": "specs/3620-mg-3620-mgchart-lossless-readback",
+      "scope": "Read back written charts and MIDI losslessly against the original events",
+      "acceptance": "Round trips of every fixture reproduce the original events exactly",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F13. Related: MG-3570, MG-3572 (pass); MG-2735 is not a fit"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3621",
+      "name": "F14 Differential test harness",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3618",
+        "MG-3620"
+      ],
+      "slug": "mg-3621-mgchart-differential-test-harness",
+      "spec_path": "specs/3621-mg-3621-mgchart-differential-test-harness",
+      "scope": "Deterministic differential harness over malformed input, interrupted writes, old clients and repeated exports with minimized failures saved with seed and pin",
+      "acceptance": "Includes corrupt 006 memory, missing 058 native context, changed 147 manifest, a partial queue with a successful sibling and two writers on one title",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F14. Related: MG-715 (pass), MG-1131 (pending)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3622",
+      "name": "F15 Independent score audit",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3610"
+      ],
+      "slug": "mg-3622-mgchart-independent-score-audit",
+      "spec_path": "specs/3622-mg-3622-mgchart-independent-score-audit",
+      "scope": "Trace CHART and MIDI terms, denominators, rounding, weights and shared components and recompute selected fixture results from raw inputs independently",
+      "acceptance": "Independent values match the product on the selected fixtures or each difference is explained",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F15. MG-1106 checked: it ports the 11 weight-profile and 3 fitness composites, not the CHART and MIDI scorer, so it is not a fit and F15 gets this id"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3623",
+      "name": "F16 Per-metric explanations",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3622"
+      ],
+      "slug": "mg-3623-mgchart-per-metric-explanations",
+      "spec_path": "specs/3623-mg-3623-mgchart-per-metric-explanations",
+      "scope": "Explain each score delta per metric term",
+      "acceptance": "Reports name the terms that moved and by how much for every comparison",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F16"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3624",
+      "name": "F17 Conditional bounds",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3622",
+        "MG-3623",
+        "MG-3606"
+      ],
+      "slug": "mg-3624-mgchart-conditional-bounds",
+      "spec_path": "specs/3624-mg-3624-mgchart-conditional-bounds",
+      "scope": "Verify conditional score ceilings per title under the active constraints",
+      "acceptance": "Each ceiling is independently recomputed; an unknown bound is recorded as unknown, never as closed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F17"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3625",
+      "name": "F18 Supplied comparison protocol",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3620",
+        "MG-3623"
+      ],
+      "slug": "mg-3625-mgchart-supplied-comparison-protocol",
+      "spec_path": "specs/3625-mg-3625-mgchart-supplied-comparison-protocol",
+      "scope": "Protocol for supplied comparisons keeping the mg.experiment/1 schema from MG-3605",
+      "acceptance": "Existing mg.experiment/1 plans still run; refusals cover a source mismatch and a lost metric",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F18"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3626",
+      "name": "Experiment target card schema",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3625"
+      ],
+      "slug": "mg-3626-experiment-target-card-schema",
+      "spec_path": "specs/3626-mg-3626-experiment-target-card-schema",
+      "scope": "Per-song target card in the experiment request schema: question, named terms, protections, hidden guards and a sound check where relevant; reports show which terms moved (decision 113)",
+      "acceptance": "Requests without a card keep working under mg.experiment/1; reports list the moved terms; the 0.90 gate is unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row extra. Decision 113, part of the F20-24 work"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3627",
+      "name": "Experiment audibility guard",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3608"
+      ],
+      "slug": "mg-3627-experiment-audibility-guard",
+      "spec_path": "specs/3627-mg-3627-experiment-audibility-guard",
+      "scope": "Experiments refuse to credit a velocity cell that has no passing MG-3608 audibility receipt (decisions 108 and 110)",
+      "acceptance": "A proposal using a cell without a receipt, or with a failing one, is refused with the cell named",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row extra"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3628",
+      "name": "F19 Independent acceptance",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3621",
+        "MG-3624",
+        "MG-3625",
+        "MG-3607",
+        "MG-3627"
+      ],
+      "slug": "mg-3628-mgchart-independent-acceptance",
+      "spec_path": "specs/3628-mg-3628-mgchart-independent-acceptance",
+      "scope": "Independently reprove a proposed pair from disk in a separate process against its recorded contract, with the stage-4 sound decision recorded separately from the portable verdict",
+      "acceptance": "Strict pass, retained reference, inconclusive or error with exact causes; archived 146 evidence and nonmusical negatives pass; missing host evidence leaves sound pending",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F19. No dependency on a new F27 render"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3629",
+      "name": "F20 Experiment lifecycle",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3628",
+        "MG-3626",
+        "MG-3609"
+      ],
+      "slug": "mg-3629-mgchart-experiment-lifecycle",
+      "spec_path": "specs/3629-mg-3629-mgchart-experiment-lifecycle",
+      "scope": "Controller for declared experiment lifecycles: plan, run, status, cancel, resume and serial parity",
+      "acceptance": "Serial and parallel runs give equal results; interrupted runs resume without double credit",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F20. Spec covers the controller for F20 and F21"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3630",
+      "name": "F21 Resource-aware scheduling",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3629"
+      ],
+      "slug": "mg-3630-mgchart-resource-aware-scheduling",
+      "spec_path": "specs/3630-mg-3630-mgchart-resource-aware-scheduling",
+      "scope": "Schedule experiment work within CPU, memory, worker and host limits",
+      "acceptance": "Limits are honoured under load and drained workers restore the last good pointer",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F21"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3631",
+      "name": "F22 Replay cache",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3629"
+      ],
+      "slug": "mg-3631-mgchart-replay-cache",
+      "spec_path": "specs/3631-mg-3631-mgchart-replay-cache",
+      "scope": "Immutable replay cache keyed by source, reference MIDI, plan, settings, protections, toolchain, reader and host digests",
+      "acceptance": "Damaged-memory, lost-context and drift cases rerun; a filename alone never yields a hit; failed writes keep the original",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3632",
+      "name": "F23 Revision store and SQLite index",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3629",
+        "MG-3631"
+      ],
+      "slug": "mg-3632-mgchart-revision-store-sqlite-index",
+      "spec_path": "specs/3632-mg-3632-mgchart-revision-store-sqlite-index",
+      "scope": "Durable revision store with a rebuildable SQLite index and crash recovery",
+      "acceptance": "The index rebuilds from the store with equal results after a crash drill; the store stays the source of truth",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3633",
+      "name": "F24 Experiment reporting",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3630",
+        "MG-3632"
+      ],
+      "slug": "mg-3633-mgchart-experiment-reporting",
+      "spec_path": "specs/3633-mg-3633-mgchart-experiment-reporting",
+      "scope": "Reports of counts, time to proof, distinct verified additions per ID, host and engineer hours, reversals and unresolved work as separate measures",
+      "acceptance": "Every measure is reported separately with its source; no combined score",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F24"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3634",
+      "name": "F25 CLI and MCP parity",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3618",
+        "MG-3632",
+        "MG-3633"
+      ],
+      "slug": "mg-3634-mgchart-cli-mcp-parity",
+      "spec_path": "specs/3634-mg-3634-mgchart-cli-mcp-parity",
+      "scope": "Parity of the experiment and chart commands between CLI and MCP",
+      "acceptance": "Parity tests cover every command and refusal",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F25. Related: MG-732 (pass); MG-2790 only if its source unit matches"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3635",
+      "name": "F26 Qt monitoring and revision review",
+      "phase": "MGChart programme",
+      "predecessors": [
+        "MG-3634"
+      ],
+      "slug": "mg-3635-mgchart-qt-monitoring-revision-review",
+      "spec_path": "specs/3635-mg-3635-mgchart-qt-monitoring-revision-review",
+      "scope": "Studio monitoring of experiments and review of revisions",
+      "acceptance": "Offscreen GUI tests cover monitoring, review and cancel",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T22:59:15+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 115, 2026-12-16 (MGCHART-TAKEOVER.md on steer/codex). Programme row F26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3636",
+      "name": "Industrial weight profile",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3626"
+      ],
+      "slug": "mg-3636-industrial-weight-profile",
+      "spec_path": "specs/3636-mg-3636-industrial-weight-profile",
+      "scope": "Append an industrial weight profile: velocity_range, accent_alignment, groove, meter, syncopation, microtiming, chromaticism and both cadence terms reported but not rewarded; METAL and IMPACT lanes classed unpitched by a fixed lane list with MIDI bytes unchanged; guards I1-I9 on the MG-3626 card plus a pitch-variety guard. Research proposal research-r/industrial/industrial-profile-proposal.md, reframe section 24 (research/paper 008e1159a)",
+      "acceptance": "--weights industrial accepted; 11 fixture tests from the proposal pass; unpitched lane classification leaves exported MIDI byte-identical; the pitch-variety guard fails a planted recurrence-only edit; funk and default profiles unchanged byte for byte",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-16T23:38:24+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 125 (2026-12-16): build after MG-3626 lands; does not compete with the Music queue."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -176152,7 +177043,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-16T20:48:26+00:00",
+  "updated_utc": "2026-12-16T23:38:29+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -176350,7 +177241,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2319,
+    "count": 2350,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

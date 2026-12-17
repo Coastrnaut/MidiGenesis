@@ -9859,3 +9859,131 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3605 — Write a new MG Chart or propose one lane revision from supplied note events
 
 **Dependency:** MG-3604, MG-3596. **Spec slug:** mg-3605-chart-source-writer. **Scope:** Provide a shared read-only MCP and offline CLI chart serializer for exact note events with source-bound section revisions. **Acceptance:** Round-trip supplied events in both dialects, preserve untouched lanes and sections and refuse stale or lossy proposals.
+
+### Phase — MGChart programme
+
+#### MG-3606 — Suggest batch ceiling and nudged timing mode
+
+**Dependency:** MG-3605. **Spec slug:** mg-3606-suggest-batch-ceiling-nudged-timing. **Scope:** suggest --batch reports the per-title CHART ceiling under the current contract and a nudged-timing mode bounded by 15 ms on non-hook notes (decisions 108 and 114). **Acceptance:** Ceiling values reproduce the fixed-timing limits table within 4e-6 and the nudged mode never exceeds 15 ms or touches hook phrases or their answers.
+
+#### MG-3607 — Chart check identity for changed phrases
+
+**Dependency:** MG-3605. **Spec slug:** mg-3607-chart-check-identity. **Scope:** chart check --identity verifies 8C occurrence identity: hook and answer exact interval sequence and timing, attack identity and counts, form, stops, unisons, bass-kick and handoffs, backing half-step re-pitches in key and harmony, and the 15 ms non-hook nudge limit (decisions 111, 112 and 114). **Acceptance:** Negative fixtures for a removed plus duplicated attack, a changed hook interval, a moved hook onset and a 16 ms nudge are refused, and the whole linked proposal is rejected when one occurrence fails.
+
+#### MG-3608 — Per-cell audibility receipts
+
+**Dependency:** MG-3605. **Spec slug:** mg-3608-per-cell-audibility-receipts. **Scope:** Per-key and per-velocity REAPER calibration receipts proving peak above -60 dBFS and EBU R128 momentary loudness at least -55 LUFS with at least 3 frames above -60 LUFS from attack to min(gate, 3 s), both thresholds recorded as parameters (decision 110). **Acceptance:** Each receipt names host build, script hash, cell, both thresholds and the measured values; a cell below either threshold is recorded as failing, never as passing.
+
+#### MG-3609 — Title memory and 9A rotation
+
+**Dependency:** MG-3605. **Spec slug:** mg-3609-title-memory-9a-rotation. **Scope:** Per-title memory of follow-ups and evidence so a promising title gets one distinct evidence-backed follow-up and then rotates until material evidence changes (review 9A); renames, retries, private steps and worker changes never reset it. **Acceptance:** Tests cover interruption, resumed proof, an alias on another worker, a genuine reopening and a zero-addition decision, and the open set stays visible.
+
+#### MG-3610 — F03 Baseline evidence and 200-title inventory
+
+**Dependency:** MG-3605. **Spec slug:** mg-3610-mgchart-baseline-evidence. **Scope:** Serial CLI baseline, shareable fixtures separate from private data, 200-title join of installed baselines, installed200, assignments, latest14, goldlatest and the CLI overlay, plus the F14 fault cases captured on disposable copies. **Acceptance:** The 200-title table joins by ID and version with every title accounted for, earlier receipts preserved, checkpoint 03.1 recorded as unknown, and private data kept out of git.
+
+#### MG-3611 — F04 Registration census
+
+**Dependency:** MG-3610. **Spec slug:** mg-3611-mgchart-registration-census. **Scope:** Reconcile every historical public registration ID with the native registry, keeping rows for disabled, missing and aliased registrations. **Acceptance:** Every one of the registrations has a census row with its native status; additional IDs are listed separately.
+
+#### MG-3612 — F05 Independent source review
+
+**Dependency:** MG-3611. **Spec slug:** mg-3612-mgchart-independent-source-review. **Scope:** Per-ID independent review of native implementation, operation, schema, mathematical claim and fixtures with a primary disposition and capability flags. **Acceptance:** Every census ID has a disposition and flags from a reviewer independent of the author; source-only conclusions are marked.
+
+#### MG-3613 — F06 Profile revalidation
+
+**Dependency:** MG-3611. **Spec slug:** mg-3613-mgchart-profile-revalidation. **Scope:** Revalidate the performance profiles per registration, building on the MG-3605 profiles. **Acceptance:** Each profile is re-measured or marked not run with the reason; differences from MG-3605 profiles are listed.
+
+#### MG-3614 — F07 Overlap and gaps
+
+**Dependency:** MG-3612, MG-3613. **Spec slug:** mg-3614-mgchart-overlap-and-gaps. **Scope:** Find overlapping, duplicate and missing catalogue capabilities from the review and profiles. **Acceptance:** A matrix names every overlap and gap with evidence and a proposed disposition.
+
+#### MG-3615 — F08 Parameter contracts
+
+**Dependency:** MG-3612, MG-3613. **Spec slug:** mg-3615-mgchart-parameter-contracts. **Scope:** Per-parameter units, bounds and effects for generation and editor parameters, never inferred from a shared label. **Acceptance:** Each parameter has a contract row with units, bounds and a fixture showing its effect.
+
+#### MG-3616 — F09 Catalogue verification matrix
+
+**Dependency:** MG-3614, MG-3615. **Spec slug:** mg-3616-mgchart-catalogue-verification-matrix. **Scope:** Matrix of every catalogue ID against its tests, fixtures and dispositions. **Acceptance:** Every ID has a verification status and named tests or an explicit gap.
+
+#### MG-3617 — F10 Versioned capability interface
+
+**Dependency:** MG-3616. **Spec slug:** mg-3617-mgchart-versioned-capability-interface. **Scope:** Versioned public capability metadata for the catalogue, compatible with existing readers. **Acceptance:** Old readers keep working and the new version is described in the CLI and MCP references.
+
+#### MG-3618 — F11 Consolidate core validation in C++ and experiment Python
+
+**Dependency:** MG-3617. **Spec slug:** mg-3618-mgchart-consolidate-core-and-python. **Scope:** Move shared chart validation into Qt-free C++20 and the MG-3605 Python modules under scripts/experiments as short experiment steps with thin shims at the old paths (decision 109). **Acceptance:** All 17 modules run through supported entry points from a clean checkout with exit status, JSON, paths and failures equal to F03 and the F03 fault pack; governance.r6_no_python_tooling passes unchanged; each extraction rolls back independently.
+
+#### MG-3619 — F12 Protected source identity
+
+**Dependency:** MG-3610, MG-3616. **Spec slug:** mg-3619-mgchart-protected-source-identity. **Scope:** Rule-8 change to the passed MG-3605 writer: proposals carry a protected identity of the source, scope and locked material and are refused when it differs. **Acceptance:** Stale, changed or lossy sources are refused with a named cause; MG-3605's recorded results stay valid.
+
+#### MG-3620 — F13 Lossless readback
+
+**Dependency:** MG-3619. **Spec slug:** mg-3620-mgchart-lossless-readback. **Scope:** Read back written charts and MIDI losslessly against the original events. **Acceptance:** Round trips of every fixture reproduce the original events exactly.
+
+#### MG-3621 — F14 Differential test harness
+
+**Dependency:** MG-3618, MG-3620. **Spec slug:** mg-3621-mgchart-differential-test-harness. **Scope:** Deterministic differential harness over malformed input, interrupted writes, old clients and repeated exports with minimized failures saved with seed and pin. **Acceptance:** Includes corrupt 006 memory, missing 058 native context, changed 147 manifest, a partial queue with a successful sibling and two writers on one title.
+
+#### MG-3622 — F15 Independent score audit
+
+**Dependency:** MG-3610. **Spec slug:** mg-3622-mgchart-independent-score-audit. **Scope:** Trace CHART and MIDI terms, denominators, rounding, weights and shared components and recompute selected fixture results from raw inputs independently. **Acceptance:** Independent values match the product on the selected fixtures or each difference is explained.
+
+#### MG-3623 — F16 Per-metric explanations
+
+**Dependency:** MG-3622. **Spec slug:** mg-3623-mgchart-per-metric-explanations. **Scope:** Explain each score delta per metric term. **Acceptance:** Reports name the terms that moved and by how much for every comparison.
+
+#### MG-3624 — F17 Conditional bounds
+
+**Dependency:** MG-3622, MG-3623, MG-3606. **Spec slug:** mg-3624-mgchart-conditional-bounds. **Scope:** Verify conditional score ceilings per title under the active constraints. **Acceptance:** Each ceiling is independently recomputed; an unknown bound is recorded as unknown, never as closed.
+
+#### MG-3625 — F18 Supplied comparison protocol
+
+**Dependency:** MG-3620, MG-3623. **Spec slug:** mg-3625-mgchart-supplied-comparison-protocol. **Scope:** Protocol for supplied comparisons keeping the mg.experiment/1 schema from MG-3605. **Acceptance:** Existing mg.experiment/1 plans still run; refusals cover a source mismatch and a lost metric.
+
+#### MG-3626 — Experiment target card schema
+
+**Dependency:** MG-3625. **Spec slug:** mg-3626-experiment-target-card-schema. **Scope:** Per-song target card in the experiment request schema: question, named terms, protections, hidden guards and a sound check where relevant; reports show which terms moved (decision 113). **Acceptance:** Requests without a card keep working under mg.experiment/1; reports list the moved terms; the 0.90 gate is unchanged.
+
+#### MG-3627 — Experiment audibility guard
+
+**Dependency:** MG-3608. **Spec slug:** mg-3627-experiment-audibility-guard. **Scope:** Experiments refuse to credit a velocity cell that has no passing MG-3608 audibility receipt (decisions 108 and 110). **Acceptance:** A proposal using a cell without a receipt, or with a failing one, is refused with the cell named.
+
+#### MG-3628 — F19 Independent acceptance
+
+**Dependency:** MG-3621, MG-3624, MG-3625, MG-3607, MG-3627. **Spec slug:** mg-3628-mgchart-independent-acceptance. **Scope:** Independently reprove a proposed pair from disk in a separate process against its recorded contract, with the stage-4 sound decision recorded separately from the portable verdict. **Acceptance:** Strict pass, retained reference, inconclusive or error with exact causes; archived 146 evidence and nonmusical negatives pass; missing host evidence leaves sound pending.
+
+#### MG-3629 — F20 Experiment lifecycle
+
+**Dependency:** MG-3628, MG-3626, MG-3609. **Spec slug:** mg-3629-mgchart-experiment-lifecycle. **Scope:** Controller for declared experiment lifecycles: plan, run, status, cancel, resume and serial parity. **Acceptance:** Serial and parallel runs give equal results; interrupted runs resume without double credit.
+
+#### MG-3630 — F21 Resource-aware scheduling
+
+**Dependency:** MG-3629. **Spec slug:** mg-3630-mgchart-resource-aware-scheduling. **Scope:** Schedule experiment work within CPU, memory, worker and host limits. **Acceptance:** Limits are honoured under load and drained workers restore the last good pointer.
+
+#### MG-3631 — F22 Replay cache
+
+**Dependency:** MG-3629. **Spec slug:** mg-3631-mgchart-replay-cache. **Scope:** Immutable replay cache keyed by source, reference MIDI, plan, settings, protections, toolchain, reader and host digests. **Acceptance:** Damaged-memory, lost-context and drift cases rerun; a filename alone never yields a hit; failed writes keep the original.
+
+#### MG-3632 — F23 Revision store and SQLite index
+
+**Dependency:** MG-3629, MG-3631. **Spec slug:** mg-3632-mgchart-revision-store-sqlite-index. **Scope:** Durable revision store with a rebuildable SQLite index and crash recovery. **Acceptance:** The index rebuilds from the store with equal results after a crash drill; the store stays the source of truth.
+
+#### MG-3633 — F24 Experiment reporting
+
+**Dependency:** MG-3630, MG-3632. **Spec slug:** mg-3633-mgchart-experiment-reporting. **Scope:** Reports of counts, time to proof, distinct verified additions per ID, host and engineer hours, reversals and unresolved work as separate measures. **Acceptance:** Every measure is reported separately with its source; no combined score.
+
+#### MG-3634 — F25 CLI and MCP parity
+
+**Dependency:** MG-3618, MG-3632, MG-3633. **Spec slug:** mg-3634-mgchart-cli-mcp-parity. **Scope:** Parity of the experiment and chart commands between CLI and MCP. **Acceptance:** Parity tests cover every command and refusal.
+
+#### MG-3635 — F26 Qt monitoring and revision review
+
+**Dependency:** MG-3634. **Spec slug:** mg-3635-mgchart-qt-monitoring-revision-review. **Scope:** Studio monitoring of experiments and review of revisions. **Acceptance:** Offscreen GUI tests cover monitoring, review and cancel.
+
+### Phase — Backlog
+
+#### MG-3636 — Industrial weight profile
+
+**Dependency:** MG-3626. **Spec slug:** mg-3636-industrial-weight-profile. **Scope:** Append an industrial weight profile: velocity_range, accent_alignment, groove, meter, syncopation, microtiming, chromaticism and both cadence terms reported but not rewarded; METAL and IMPACT lanes classed unpitched by a fixed lane list with MIDI bytes unchanged; guards I1-I9 on the MG-3626 card plus a pitch-variety guard. Research proposal research-r/industrial/industrial-profile-proposal.md, reframe section 24 (research/paper 008e1159a). **Acceptance:** --weights industrial accepted; 11 fixture tests from the proposal pass; unpitched lane classification leaves exported MIDI byte-identical; the pitch-variety guard fails a planted recurrence-only edit; funk and default profiles unchanged byte for byte.
