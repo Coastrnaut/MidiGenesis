@@ -18,7 +18,7 @@ using namespace mg::chart::nollm;
 #define CK(x) do { if (!(x)) { std::fprintf(stderr, "nollm_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (false)
 
 namespace {
-const char* kPinnedManifest = "PIN";  // sha256 of manifest.dump(2) + "\n" for seed 7, count 12
+const char* kPinnedManifest = "538b402c79553d5477c14059499b18bcc2e52f6d626ea5a834844a152f17a4fe";  // sha256 of manifest.dump(2) + "\n" for seed 7, count 12
 const std::string kHash(64, 'a');
 
 std::map<std::string, std::string> files(const FixtureSet& s) {

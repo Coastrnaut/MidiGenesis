@@ -60,16 +60,16 @@ const std::vector<DirectiveType>& catalogue() {
         row("pattern.pat_swing", false, true, 3, 3, "PAT sw BASS swing={45|75|45..75}"),
         row("pattern.pat_late", true, false, 1, 3, "PAT lt BASS late={-50|50|-50..50}"),
         row("pattern.pat_late", false, true, 3, 3, "PAT lt BASS late={-50|50|-50..50}"),
-        row("pattern.drum_row", true, true, 1, 3, "kick X...x...X...x... / snare ....X.......X..."),
+        row("pattern.drum_row", true, true, 1, 3, "kick X...x... / snare ....X... (one bar: 16, 12 or 14 steps)"),
         row("pattern.bar", true, true, 1, 3, "BAR 2"),
         row("pattern.clear", true, true, 1, 3, "CLEAR 2"),
         row("pattern.drop", true, true, 1, 3, "DROP snare"),
         row("pattern.bars", true, true, 1, 3, "BARS {1|64|1..64}"),
         row("pattern.pump", true, true, 1, 3, "PUMP {0|127|0..127}"),
         row("pattern.program", true, true, 1, 3, "PROGRAM 33"),
-        row("pattern.grid", true, true, 1, 3, "G X-x-O-o-X-x-O-o- : C2"),
-        row("pattern.melody", true, true, 1, 3, "M @{1..127} C2 4 E2 4 G2 4 C3 4"),
-        row("pattern.stream", true, true, 1, 3, "S C2 D2 E2 F2 G2 A2 B2 C3"),
+        row("pattern.grid", true, true, 1, 3, "G X-x-O-o-... : C2 (one bar)"),
+        row("pattern.melody", true, true, 1, 3, "M @{1..127} C2 2 E2 2 G2 2 ... (one bar)"),
+        row("pattern.stream", true, true, 1, 3, "S C2 D2 E2 F2 ... (one bar)"),
         row("pattern.exact", true, true, 1, 3, "N 1:2:C2:{1|127|1..127} 5:2:E2:90"),
         row("pattern.ring", true, true, 1, 3, "N 13:64:G1:80 (rings past the section end)"),
         row("pattern.bend", true, true, 1, 3, "BEND 1 0 2 4"),
@@ -77,8 +77,8 @@ const std::vector<DirectiveType>& catalogue() {
         row("pattern.dip", true, true, 1, 3, "DIP 1 20 4"),
         row("pattern.swell", true, true, 1, 3, "SWELL 1 40 100 8"),
         row("pattern.cc", true, true, 1, 3, "CC 74 1 0 127 8"),
-        row("pattern.guitar_grid", true, true, 1, 3, "PAT g GTL / G X-x-O-.-X-x-O-.- : E2"),
-        row("pattern.anvil", false, true, 1, 3, "PAT a ANVIL / A A.a.f.A.a.f.A.a.f..."),
+        row("pattern.guitar_grid", true, true, 1, 3, "PAT g GTL / G X-x-O-.-... : E2 (one bar)"),
+        row("pattern.anvil", false, true, 1, 3, "PAT a ANVIL / A A.a.f.... (one bar)"),
         row("pattern.copy", true, true, 1, 3, "PAT b2 = b"),
         row("section.section", true, true, 1, 3, "SECTION \"S1\" bars={1|200|1..200}"),
         row("section.use", true, true, 1, 3, "1 d"),
@@ -92,11 +92,11 @@ const std::vector<DirectiveType>& catalogue() {
         row("section.swing", true, false, 1, 3, "SWING {45|75|45..75}"),
         row("section.swing", false, true, 3, 3, "SWING {45|75|45..75}"),
         row("section.chords", true, true, 2, 3, "CHORDS 1 Cm7"),
-        row("take.take", true, true, 1, 3, "TAKE KICK 0 {1|100000000|..} 36 v t2 120 {0|127|..} v"),
+        row("take.take", true, true, 1, 3, "TAKE KICK 0 {1|1440|..} 36 v {0|1320|..} 120 {0|127|..} v"),
         row("take.preserve", true, true, 1, 3, "TAKE GTL preserve 0 240 40 {1|127|1..127}"),
         row("take.order", true, true, 1, 3, "TAKE SNARE preserve order {1|128|1..128} <keys> 0 120 38 90"),
         row("take.empty", true, true, 3, 3, "TAKE <second> preserve empty"),
-        row("take.overlap", true, true, 1, 3, "TAKE TOMS 0 480 45 90 240 480 45 90 (same pitch overlaps)"),
+        row("take.overlap", false, false, 1, 3, "TAKE TOMS 0 480 45 90 240 480 45 90 (same pitch overlaps)"),
         row("other.unknown", false, false, 1, 3, "WOBBLE 1 (a word the grammar does not have)"),
     };
     return rows;
@@ -111,7 +111,10 @@ std::string generatorDescription() {
     s += "pairs: chart k takes (k-1) mod 6 of funk 1, funk 2, funk 3, industrial 1, industrial 2, industrial 3\n";
     s += "seed: chart seed = splitmix64(set seed + k); values from one splitmix64 stream per chart\n";
     s += "boundary: value b = ((k-1) div 6) mod 3 gives min, max or a seeded middle value\n";
-    s += "off-catalogue: 1..3 seeded types not listed for the pair (never header.chart), in_place false\n";
+    s += "off-catalogue: charts with ((k-1) div 6) odd also write every type not listed for the pair (never\n"
+         "header.chart), in_place false; the other charts write only listed types\n";
+    s += "bars: header METRE sets one bar of 16, 12 or 14 steps; rows, grids, melodies and streams fill one bar\n";
+    s += "takes: section 1 takes stay inside its first 1440 ticks\n";
     s += "edits: 0..5 per chart; class repitch|add|remove|replace|empty; section 1..2; lane BASS|GTL|<second>\n";
     s += "second lane: funk SYNB, industrial SUB\n";
     for (const auto& t : catalogue())
@@ -160,7 +163,20 @@ std::string chartText(Writer& w, int k, const std::string& second) {
     if (w.version >= 2) w.put("header.chart", {"CHART " + std::to_string(w.version)});
     w.put("header.song", {"SONG \"Fixture " + pad4(k) + "\""});
     w.put("header.tempo", {"TEMPO " + v(20, 400)});
-    w.put("header.metre", {std::string("METRE ") + kMetres[w.rng.in(0, 2)]});
+    const int metre = w.rng.in(0, 2);
+    const int steps = metre == 0 ? 16 : metre == 1 ? 12 : 14;
+    const auto fill = [&](const std::string& unit) {
+        std::string r;
+        while (static_cast<int>(r.size()) < steps) r += unit;
+        return r.substr(0, static_cast<std::size_t>(steps));
+    };
+    const auto names = [&](int count) {
+        static const char* ns[] = {"C2", "D2", "E2", "F2", "G2", "A2", "B2"};
+        std::string r;
+        for (int i = 0; i < count; ++i) r += std::string(i ? " " : "") + ns[i % 7];
+        return r;
+    };
+    w.put("header.metre", {std::string("METRE ") + kMetres[metre]});
     w.put("header.swing", {"SWING " + v(45, 75)});
     w.put("header.seed", {"SEED " + std::to_string(w.rng.in(0, 999999))});
     {
@@ -175,9 +191,9 @@ std::string chartText(Writer& w, int k, const std::string& second) {
     w.put("other.unknown", {"WOBBLE 1"});
     // drums
     w.put("pattern.pat", {"PAT d KIT unit=1"});
-    w.put("pattern.drum_row", {"kick X...x...X...x...", "snare ....X.......X..."});
+    w.put("pattern.drum_row", {"kick " + fill("X...x..."), "snare " + fill("....X...")});
     w.put("pattern.bar", {"BAR 2"});
-    if (w.want("pattern.bar")) w.raw("kick X.......X.......");
+    if (w.want("pattern.bar")) w.raw("kick " + fill("X......."));
     w.put("pattern.clear", {"CLEAR 2"});
     w.put("pattern.drop", {"DROP snare"});
     w.put("pattern.pump", {"PUMP " + v(0, 127)});
@@ -185,9 +201,13 @@ std::string chartText(Writer& w, int k, const std::string& second) {
     w.put("pattern.bars", {"BARS " + v(1, 64)});
     // notes
     w.put("pattern.pat", {"PAT b BASS unit=1 vel=" + std::to_string(w.rng.in(-20, 20)) + " len=1"});
-    w.put("pattern.grid", {"G X-x-O-o-X-x-O-o- : C2"});
-    w.put("pattern.melody", {"M @" + v(1, 127) + " C2 4 E2 4 G2 4 C3 4"});
-    w.put("pattern.stream", {"S C2 D2 E2 F2 G2 A2 B2 C3"});
+    w.put("pattern.grid", {"G " + fill("X-x-O-o-") + " : C2"});
+    {
+        std::string m = "M @" + v(1, 127);
+        for (int i = 0; i < steps / 2; ++i) m += std::string(" ") + (i % 2 ? "E2" : "C2") + " 2";
+        w.put("pattern.melody", {m});
+    }
+    w.put("pattern.stream", {"S " + names(steps)});
     w.put("pattern.exact", {"N 1:2:C2:" + v(1, 127) + " 5:2:E2:90"});
     w.put("pattern.ring", {"N 13:64:G1:80"});
     w.put("pattern.bend", {"BEND 1 0 2 4"});
@@ -197,8 +217,8 @@ std::string chartText(Writer& w, int k, const std::string& second) {
     w.put("pattern.cc", {"CC 74 1 0 127 8"});
     w.put("pattern.pat_swing", {"PAT sw BASS swing=" + v(45, 75), "N 1:1:C2:90"});
     w.put("pattern.pat_late", {"PAT lt BASS late=" + v(-50, 50), "N 1:1:C2:90"});
-    w.put("pattern.guitar_grid", {"PAT g GTL", "G X-x-O-.-X-x-O-.- : E2"});
-    w.put("pattern.anvil", {"PAT a ANVIL", "A A.a.f.A.a.f.A.a.f."});
+    w.put("pattern.guitar_grid", {"PAT g GTL", "G " + fill("X-x-O-.-") + " : E2"});
+    w.put("pattern.anvil", {"PAT a ANVIL", "A " + fill("A.a.f.")});
     w.put("pattern.copy", {"PAT b2 = b"});
     // section 1
     w.put("section.section", {"SECTION \"S1\" bars=" + bars});
@@ -215,10 +235,10 @@ std::string chartText(Writer& w, int k, const std::string& second) {
     w.put("section.derive", {"1 " + second + " from BASS up=-12"});
     w.put("section.tempo", {"TEMPO 1 " + v(20, 400)});
     w.put("section.tempo_ramp", {"TEMPO 1 " + std::to_string(w.rng.in(20, 400)) + " > " + std::to_string(w.rng.in(20, 400))});
-    w.put("section.metre", {std::string("METRE 1 ") + kMetres[w.rng.in(0, 2)]});
+    w.put("section.metre", {std::string("METRE 1 ") + kMetres[metre]});
     w.put("section.swing", {"SWING " + v(45, 75)});
     w.put("section.chords", {"CHORDS 1 Cm7"});
-    w.put("take.take", {"TAKE KICK 0 " + v(1, 100000000) + " 36 " + v(1, 127) + " " + std::to_string(w.rng.in(0, 1919)) +
+    w.put("take.take", {"TAKE KICK 0 " + v(1, 1440) + " 36 " + v(1, 127) + " " + v(0, 1320) +
                         " 120 " + v(0, 127) + " " + v(1, 127)});
     w.put("take.preserve", {"TAKE GTL preserve 0 240 40 " + v(1, 127)});
     {
@@ -305,12 +325,8 @@ Result<FixtureSet> generateFixtures(std::uint64_t seed, int count) {
                 std::find(off.begin(), off.end(), t.id) == off.end())
                 off.push_back(t.id);
         w.write = w.listedHere;
-        const int picks = std::min<int>(rng.in(1, 3), static_cast<int>(off.size()));
-        for (int i = 0; i < picks; ++i) {
-            const auto at = static_cast<std::size_t>(rng.in(0, static_cast<int>(off.size()) - 1));
-            w.write.insert(off[at]);
-            off.erase(off.begin() + static_cast<std::ptrdiff_t>(at));
-        }
+        if (((k - 1) / 6) % 2 == 1)
+            for (const auto& id : off) w.write.insert(id);
         const std::string second = funk ? "SYNB" : "SUB";
         FixtureChart c;
         c.fixture = "F" + pad4(k);
