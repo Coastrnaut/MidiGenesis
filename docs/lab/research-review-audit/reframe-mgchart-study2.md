@@ -683,3 +683,8 @@ the files pairs.py read; pairs.py does not enforce 061's exclusion (not drawn, n
 loudness measured once on the excerpt with a sample-peak (not true-peak) ceiling, against the protocol's two passes
 and -1 dBTP; no type (b) controls. Defects D1-D4 (silent key, setup_match, full-scale samples, control render noise of
 up to 0.4 LU with 7-28 differing envelope lines) are filed with fix owners.
+
+**Decision 140 (relayed by the PM, given in the PM session: "No, must sound"; not yet confirmed in this session).** A
+note moved onto a key the kit does not sound needs a receipt or the title is not strict. The 10 crossings with silent
+notes are suspended; the strict count is 4/200 (146, 073, 060, 063) until fixed steps pass F19. The silent-note check
+becomes blocking.
