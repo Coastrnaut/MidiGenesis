@@ -10,34 +10,34 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the independence rule (what the audit may and may not reuse from the product) stated? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are all intermediate values that must be shown listed (value, units, share, contribution, coverage)? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the recomputed terms named and is the source of their definitions stated? [Completeness, Spec §FR-005, Gap]
-- [ ] CHK004 Is the choice of lead track for the melody terms specified? [Completeness, Gap]
+- [x] CHK001 Is the independence rule (what the audit may and may not reuse from the product) stated? [Completeness, Spec §FR-001]
+- [x] CHK002 Are all intermediate values that must be shown listed (value, units, share, contribution, coverage)? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the recomputed terms named and is the source of their definitions stated? [Completeness, Spec §FR-005, Gap]
+- [x] CHK004 Is the choice of lead track for the melody terms specified? [Completeness, Gap]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the tolerated numeric error quantified? [Clarity, Spec §FR-003]
-- [ ] CHK006 Are "above the goal" and "strict gain" defined as strict comparisons on unrounded values? [Clarity, Spec §FR-004]
-- [ ] CHK007 Is "explained difference" defined? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is the tolerated numeric error quantified? [Clarity, Spec §FR-003]
+- [x] CHK006 Are "above the goal" and "strict gain" defined as strict comparisons on unrounded values? [Clarity, Spec §FR-004]
+- [x] CHK007 Is "explained difference" defined? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Are the unit totals (13, 15, 20, 11) consistent across stories, success criteria and assumptions? [Consistency, Spec §US1, §SC-003]
-- [ ] CHK009 Is the tolerance (1e-12) consistent with the gain floor (1e-9), so rounding can never decide a gain? [Consistency, Spec §FR-003, §FR-004]
+- [x] CHK008 Are the unit totals (13, 15, 20, 11) consistent across stories, success criteria and assumptions? [Consistency, Spec §US1, §SC-003]
+- [x] CHK009 Is the tolerance (1e-12) consistent with the gain floor (1e-9), so rounding can never decide a gain? [Consistency, Spec §FR-003, §FR-004]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Are the edge tests (equal, just above, just below at 0.90 and 1e-9) each stated as acceptance scenarios? [Measurability, Spec §US2]
-- [ ] CHK011 Is the exit status of the command defined for agree and disagree? [Measurability, Spec §FR-007]
+- [x] CHK010 Are the edge tests (equal, just above, just below at 0.90 and 1e-9) each stated as acceptance scenarios? [Measurability, Spec §US2]
+- [x] CHK011 Is the exit status of the command defined for agree and disagree? [Measurability, Spec §FR-007]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Are planted disagreements on each side (CHART and MIDI) and on each field kind required? [Coverage, Spec §US3]
-- [ ] CHK013 Are meter changes, unknown terms and zero-weight terms addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the rule that official scoring is unchanged stated? [Non-Functional, Spec §FR-008]
-- [ ] CHK015 Is the shared-component (one measurement, two scores) rule stated? [Coverage, Spec §FR-006]
-- [ ] CHK016 Are the fixture and weight-table sources documented as assumptions? [Assumption, Spec §Assumptions]
+- [x] CHK012 Are planted disagreements on each side (CHART and MIDI) and on each field kind required? [Coverage, Spec §US3]
+- [x] CHK013 Are meter changes, unknown terms and zero-weight terms addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Is the rule that official scoring is unchanged stated? [Non-Functional, Spec §FR-008]
+- [x] CHK015 Is the shared-component (one measurement, two scores) rule stated? [Coverage, Spec §FR-006]
+- [x] CHK016 Are the fixture and weight-table sources documented as assumptions? [Assumption, Spec §Assumptions]
 
 ## Notes
 

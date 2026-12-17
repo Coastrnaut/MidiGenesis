@@ -92,7 +92,10 @@ every intermediate value and reports agreement or each difference.
 - **FR-004**: "Above the goal" and "strict gain" are strict comparisons on unrounded values: equality at 0.90 and a
   delta of exactly 1e-9 both fail.
 - **FR-005**: Seven terms (velocity range, microtiming, syncopation, meter coherence, role separation, stepwise ratio,
-  motif recurrence) are recomputed from the MIDI bytes with an independent reader.
+  motif recurrence) are recomputed from the MIDI bytes with an independent reader. The audit's own definitions are
+  documented in the audit file; a definition that drifts from the product's shows up as a value difference. Pitched
+  terms exclude the drum channel and the profile's fixed sound lanes; the melody terms use the lead track named by the
+  caller, else the track the report names, and are skipped when that track is missing or not unique.
 - **FR-006**: When the shared terms match, the CHART-to-MIDI relation is reported with its formula, prediction and
   error, and marked as not independent evidence.
 - **FR-007**: The record (schema mg.score.audit/1) carries the weights profile, tolerance, source and MIDI hashes, both
