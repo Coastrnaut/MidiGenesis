@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 |---|---|---|
 | ia | 143 | none 97, planned 15, studio 31 |
 | legacy | 99 | legacy 74, planned 13, studio 12 |
-| mcp | 95 | mcp 73, planned 7, studio 15 |
+| mcp | 96 | mcp 73, planned 7, studio 16 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -291,6 +291,7 @@ None.
 | chart.extract | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.format_preview | studio | chart format |
 | chart.from_score | studio | chart from-score |
+| chart.headroom | studio | chart headroom |
 | chart.identity_check | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.morph | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.patch | studio | chart patch |

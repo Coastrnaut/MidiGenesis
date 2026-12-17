@@ -1924,6 +1924,89 @@ takes `--chords PLAN` or `--fit-parent ...` the same way: the song's chords beco
 pitched non-drum track is fitted. Without these options both commands write exactly what they wrote before.
 Refusals exit 5 with `[cli.fit]`, `[fit.plan_empty]`, `[fit.plan_chord]` or `[fit.plan_long]` and write nothing.
 
+### Song factory briefs (MG-3653)
+
+```text
+midigenesis factory brief --profile ID --seed S [--title T] [--tempo N] [--metre A/B] [--swing N] [--scale "TONIC MODE"]
+        [--family F] [--front L,L[,L,L]] [--grid "..."] [--hook "LANE:NOTE/STEPS,...^TOP"] [--form "DENSITY:NAME=BARS,..."]
+        [--surprise T] [--ending T] [--out FILE.json]
+midigenesis factory pool --profile ID --count N --seed S --out POOL.json
+midigenesis factory check-pool POOL.json
+midigenesis factory import POOL.tsv --profile ID --out POOL.json
+```
+
+`brief` turns a typed request into one full `mg.factory.brief/1`. It contains:
+- tempo, metre, swing, scale and groove family;
+- front lanes;
+- the riff grid (the kick and bass pocket);
+- the hook (lead lane, notes with lengths in sixteenths, top note);
+- the form (density and sections);
+- a surprise and an ending;
+- `derived`, which lists the fields the request did not give. Those fields are filled by a seeded rule that gives the same bytes on every platform;
+- `sha256`.
+
+The profiles are `funk` (76-130 bpm) and `industrial_metal` (80-180 bpm), with the lanes and modes of the MG-3602 brief profiles.
+
+`pool` writes `mg.factory.pool/1`: N briefs (1-1000) numbered from 1, with unique titles and no near-duplicate pockets. A pocket within one hit of another under rotation counts as a near-duplicate. Brief n keeps its own seed, so `brief --seed` can rebuild it. An existing file is never overwritten: `[factory.exists]`, exit 5.
+
+`check-pool` prints each problem as `brief <n>: <code>: <detail>`. Brief 0 is the pool itself. The codes are:
+- `factory.pool_schema`;
+- `factory.pool_missing`;
+- `factory.pool_range`;
+- `factory.pool_duplicate`;
+- `factory.pool_hash`.
+
+It exits 5 when there is any problem. `factory.pool_names_artist` refuses a brief whose texts name an artist, band or record from the versioned guard list (`names@1`, printed in the summary line).
+
+`import` reads a 13-column tab-separated pool and writes it as `mg.factory.pool/1` with `origin: imported`. The columns are number, title, tempo, metre, tuning, scale, family, front_lanes, riff_grid, hook, form, surprise and ending, under a header line of those names. Some columns are read specially:
+- `SWING NN` in the tuning column gives the swing;
+- front lanes are two-digit lane numbers in the dialect's track order;
+- the hook and form are kept as text.
+
+`check-pool` then checks the imported briefs, with every note the hook names required to be in the scale. A wrong header or column count is refused with `factory.import`, naming the line.
+
+Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. The command makes no model call and uses no network.
+
+### Song factory prompts (MG-3654, MG-3667)
+
+```text
+midigenesis factory sheets
+midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]
+```
+
+`sheets` lists the six built-in prompt sheets (`funk-legacy@1`, `funk-chart2@1`, `funk-chart3@1` and the three `industrial-…@1`) with their dialect, chart version, placement and sha256. A sheet (`mg.factory.sheet/1`) pins:
+- the system text;
+- the template, with the slots `<<BRIEF>>`, `<<SCALE>>`, `<<METRE>>`, `<<TUNING>>`, `<<LANES>>`, `<<FORMAT>>` and `<<EXAMPLE>>`;
+- the chart format guide and an example chart, for one dialect and chart version.
+
+`prompt` fills the sheet's slots for one brief (from a pool, `--number N` picks it). It prints the manifest (`mg.factory.prompt/1`): the sheet and its parts' hashes, the hashes of the generated parts, the brief hash, and the sha256 and size of the system and user texts. With `--out-dir`, it writes `system.txt`, `user.txt` and `prompt.json` into a new or empty folder; it never overwrites. Refusals exit 5:
+- `factory.sheet_schema`, `factory.sheet_dialect`, `factory.sheet_slot` and `factory.sheet_too_long` for a bad sheet;
+- `factory.sheet_profile` when the brief's profile does not match the sheet's dialect;
+- `factory.brief_range` for a brief that fails its checks.
+
+A sheet file may carry **twists** (MG-3667): `variants` (named texts, ids of a-z, 0-9 and -) and `assign`, either `{"rule": "mod", "divisor": D, "map": [D ids or "none"]}` (brief n gets `map[n mod D]`) or `{"rule": "seeded", "none_weight": W}`. The template then has one `<<TWIST>>` slot, filled with the chosen text (empty for none), and the manifest records `variant` {id, sha256, rule}. Twists are part of the sheet and its hash; a prompt is never edited after it is assembled. A bad table, or a mod rule with a single brief, is refused with `factory.sheet_variant`.
+
+### Song factory records (MG-3659)
+
+```text
+midigenesis factory record init DIR --header FILE.json
+midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME [--author-version V]
+        [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]
+midigenesis factory record check DIR [--study]
+midigenesis factory record show DIR
+```
+
+A song folder holds `record.json` (`mg.factory.song/1`), written once before the first send, and `events.jsonl`, one hash-chained `mg.factory.event/1` line per event, append only. The header names the run, cell, purpose (study, pilot, smoke or dev), mock flag, build, brief, prompt manifest, arm and route (CLI version and flags, or API model and key label), and consent. Each event names its kind (send, result, join, repair, revise, hand_edit, rebuild, rerender, step, override, decision, state), its author, reason and time (UTC and EST), and the sha256 of every file it touched before and after.
+
+`check` reports each problem as `record <code>: <detail>` and exits 5 when there is any:
+- `factory.record_chain`: an event deleted, reordered, edited or cut, or a send while another is open;
+- `factory.record_mismatch`: a file differs from its last recorded hash (a change with no event);
+- `factory.record_unrecorded`: a file in the folder that no event names;
+- `factory.record_schema` and `factory.record_secret` (a key-like value in the record);
+- with `--study`, `factory.record_not_study` for a record whose purpose is not study or which is a mock.
+
+A send with no result reads as state `uncertain`, never as a failure, and is not resent. `init` refuses an existing record with `factory.record_exists`. `show` lists the events and the chain head. No secret is ever written.
+
 ### Production MIDI export
 
 ```text
