@@ -16,6 +16,20 @@ copied next to a different MIDI, or survive a change of the acceptance constants
 result to the exact bytes, the rules and their constants, the build that produced it, the coverage receipt and the edit
 trace, so any later credit step can refuse anything that does not match.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Which chart and MIDI does the binding name? → A: the contract's final pair (source and MIDI), with paths as the
+  contract gives them and their sha256.
+- Q: What exact bytes does verdict_sha256 cover? → A: the bytes of verdict.json as written: the verdict printed by the
+  tool (canonical, indent 1) followed by a newline.
+- Q: Does `--out` work with `--batch`? → A: no; `--out` is refused with `--batch` (one binding per accepted result).
+- Q: When the check is given no `--rules-stamp` or `--constants-sha256`, what is compared? → A: only what is given; the
+  binding's own fields must still be present (schema check) and the hashes of the named files always compared.
+- Q: How does the post-step map binding refusals? → A: `binding.not_strict` holds as `factory.accept.not_strict`; every
+  other refusal holds as `factory.accept.mismatch` with the binding code in the text.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Acceptance writes the verdict and its binding together (Priority: P1)
