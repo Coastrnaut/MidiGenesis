@@ -66,3 +66,7 @@ Open:
   this branch (revert commit after fe82841a2) and stay open. Re-apply with `git cherry-pick fe82841a2`, then build
   `test_experiment_monitor` and run it.
 - T017: the targeted run after T007/T008/T015 is not done; the gated run covers T001-T016 as built.
+
+## Phase 8: Convergence
+
+- [ ] T018 Move the panel's rollback onto the MG-3632 revision store (title lease, generation-checked pointer, its journal) behind MonitorSource::rollback in src/workspace/experiment_monitor.cpp, so the studio and `midigenesis revisions` move one pointer, per plan: shared services and Clarifications Q4 (partial)
