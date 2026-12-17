@@ -387,6 +387,76 @@ folder; `--rerun ITEM` makes a new attempt and keeps the old one. QUIET stops th
 waits up to `max_wait`, and `cap` stops it after that many items. Arms are offline: nothing is sent to a model. Exit 0
 when every item is finished, 3 when the arm stopped early, 2 on a refusal.
 
+#### Song factory (MG-3656)
+
+The factory sends one Create request per pool cell and keeps every attempt:
+
+```text
+midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N]
+midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run]
+midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
+midigenesis factory release --run DIR --author NAME
+midigenesis factory usage   --run DIR --five-hour P --weekly P
+midigenesis factory consent --run DIR --plan-sha256 SHA
+midigenesis factory status|pause|resume|stop --run DIR [--json]
+```
+
+`ARM.json` (`mg.factory.arm/1`) is the factory arm label: `route` (`mock` here; `cli` runs in `midigenesis_ws factory
+...`, the same commands; `api` comes with MG-3655), `sheet` (`create-v1`), `model`, `effort`, `max_tokens`,
+`pause_limit` (1-95, default 95), `cli_version` (cli) and `mock` (a `mg.factory.mock/1` script). Its sha256 is the label;
+a run folder holds one label and one pool, and anything else is refused `factory.mixed`. `POOL.json`
+is either a cell list (`mg.factory.cells/1`: `number` 1-9999, `title`, `brief` (the Create sentence) and `seed`) or an
+MG-3653 brief pool (`mg.factory.pool/1`, checked first): each brief becomes a cell with its number, title and seed and,
+as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256 and schema; any other schema is refused
+(`factory.pool_schema`). Factory arm
+labels are not experiment arms: songs of two labels become two experiment arms (MG-3651) with their identity recorded.
+
+`plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their
+hash), prints cell 1's bytes and the plan sha256, and sends nothing. `consent` approves that exact plan once (owner
+decision 201); any change to the plan needs a new approval. `run` sends each cell that has no attempt yet, at most `--jobs`
+(default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
+and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
+minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
+`factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 79%). A spend, usage-limit or login
+refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched. Each attempt's record
+(`cells/NNN/attempt-K/record.json`, `mg.factory.attempt/1`: song id, `purpose` from `plan --purpose` (default `dev`),
+`route_assigned`/`route_actual`/`route_match`, `consent_receipt_id`, `budget` (the usage reading it went on), and an
+`actor` on the record and on each join) is written before the send and again before its line is
+printed; an attempt with no outcome is `uncertain` and is sent again only by `factory rerun`, which makes attempt K+1 of
+the same request. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
+`cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell
+(`factory.seam_unresolved`). With `--pilot N` only the first N cells run until `factory release --author NAME`. Exit 0
+every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
+the route is not in this program.
+
+#### Song factory: detach, watch and the needs-a-person list (MG-3669)
+
+```text
+midigenesis_ws factory run ... --detach          (also rerun; prints the runner's process number and the watch command)
+midigenesis_ws factory watch --run DIR [--once] [--stall-minutes 1..240]
+midigenesis_ws factory status --run DIR --attention [--stall-minutes 1..240] [--json]
+```
+
+One runner works on a run folder at a time: `runner.lock` (process number, start time, host, heartbeat every 30 s) refuses
+a second runner (`factory.runner_busy`) until its holder is gone (process ended, or no heartbeat for 120 s); the takeover
+is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
+resent, only `factory rerun --cell N` sends it again. `--detach` starts this program's own executable once more without
+the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
+detached runner. The runner appends `events.log` (UTC, kind, cell, attempt, state, code) and rewrites `status.tsv`
+(cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
+every 5 s, and ends with 0 done, 3 needs a person, 4 paused or waiting for release, 5 stopped, 6 stalled: when work waits
+and no attempt started or ended for the stall limit (default 10 minutes) it prints one `STALL` line and writes
+`stall.json`; it never ends, restarts or resends anything. `status --attention` lists every held, uncertain, refused or
+failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, PAUSE or STOP,
+a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
+them.
+
+Completion (owner decision 207): `run`, `watch` and `status --json` report delivered cells (state `replied`) of all
+cells per batch: `completion: delivered D of N (P%); target T% attended|unattended: met|below`. A `--detach` runner is
+unattended (target 80%); any other run is attended (95%). One run folder holds one arm and never mixes arms (decision
+208); a run folder inside `MidiGenesis-out` is refused (`factory.out_repo`) before anything is written. `--detach` plans
+or checks the folder first, so a wrong folder is refused at once.
+
 ##### Plan scaffold from a registered step (MG-3648)
 
 ```text

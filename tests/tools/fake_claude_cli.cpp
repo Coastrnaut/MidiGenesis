@@ -1,11 +1,14 @@
 // MG-1205: fake `claude` executable for the Claude Code CLI backend tests. NOT a model and never evidence: it replays a
 // recorded stream-json fixture and records how it was started, so tests can check the command line, working folder and
-// environment a caller used. It opens no network connection, starts no program and reads no file except its fixture.
+// environment a caller used. It opens no network connection, starts no program (except one copy of itself in
+// hang_tree mode, MG-3668) and reads no file except its fixture.
 // Contract: specs/1205-mg-1205-cli-fake-and-flags/contracts/fake-claude.md.
 //
 //   FAKE_CLAUDE_RECORD   file that receives the record (written before any output)
 //   FAKE_CLAUDE_FIXTURE  stream-json lines replayed to stdout unchanged (missing file: exit 3)
-//   FAKE_CLAUDE_MODE     replay (default) | hang | silent_hang | exit:N (0..255) | slow:D (0..60000 ms)
+//   FAKE_CLAUDE_MODE     replay (default) | hang | silent_hang | exit:N (0..255) | slow:D (0..60000 ms) |
+//                        hang_tree (MG-3668: the one mode that starts a program: one silent_hang copy of this fake,
+//                        its pid written to FAKE_CLAUDE_CHILD_PID, then hangs; tests see the whole tree ended)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
 //                        fake refuses (exit 4, "fake.case_mismatch" on stderr) when MG_FAKE_CLAUDE_CASE_ID differs from
@@ -34,6 +37,10 @@
 #include <fcntl.h>
 #include <io.h>
 #include <stdlib.h>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #define MG_FAKE_ENVIRON _environ
 #else
 #include <unistd.h>
@@ -165,6 +172,35 @@ void sleepForever() {
     for (;;) std::this_thread::sleep_for(std::chrono::seconds(1));
 }
 
+// MG-3668 hang_tree: one silent copy of this fake as a child (a grandchild of the caller), its pid written down.
+void startSilentChild() {
+    long long pid = 0;
+#if defined(_WIN32)
+    wchar_t self[32768];
+    const DWORD n = GetModuleFileNameW(nullptr, self, 32768);
+    if (n == 0 || n >= 32768) return;
+    std::wstring cmd = L"\"" + std::wstring(self, n) + L"\" fake_claude_cli";
+    SetEnvironmentVariableW(L"FAKE_CLAUDE_MODE", L"silent_hang");
+    SetEnvironmentVariableW(L"FAKE_CLAUDE_RECORD", nullptr);
+    STARTUPINFOW si{};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) return;
+    pid = static_cast<long long>(pi.dwProcessId);
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+#else
+    const pid_t child = fork();
+    if (child == 0) sleepForever();
+    if (child < 0) return;
+    pid = static_cast<long long>(child);
+#endif
+    if (const char* file = std::getenv("FAKE_CLAUDE_CHILD_PID"); file && *file) {
+        std::ofstream out(file, std::ios::binary | std::ios::trunc);
+        out << pid << "\n";
+    }
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
@@ -210,6 +246,10 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     }
 
     if (mode == "silent_hang") sleepForever();
+    if (mode == "hang_tree") {
+        startSilentChild();
+        sleepForever();
+    }
     // MG-3662: the usage report. Prints the planted report named by FAKE_CLAUDE_FIXTURE and exits with
     // FAKE_CLAUDE_USAGE_EXIT (default 0); "usage_hang" never answers.
     if (mode == "usage_hang") sleepForever();
