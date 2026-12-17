@@ -167,7 +167,7 @@ Evidence tooling checks a record with the study rule. Only records with `purpose
   - `send`: the attempt kind, the parent hash and the outbound user and system sha256. It is written before the call.
   - `result`: it closes the open send. It holds the outcome (`ok`, `refused`, `failed`, `timeout` or `uncertain`), usage, cost, tokens in and out, turns, stop reason, rc, seconds, the reply sha256, the rate-limit information and the model list. Any outcome other than `ok` adds a failure digest: code, stream, partial reply and stderr sha256.
   - `join`, `repair`, `revise`, `hand_edit`, `rebuild`, `rerender`: each names the files it changed.
-  - `step`: a post-step output. It names the sha256 of its input (reply → chart → MIDI → scores → trace) and its output.
+  - `step`: a post-step output. It has a `name` (`chart`, `midi`, `scores`, `trace` or `binding`) and names the sha256 of the input it consumed and of its output. The MG-3649 directive trace hash is the `trace` step's output.
   - `override`: it must name `rule`.
   - `decision`: a run decision, with `rule` and `value`.
   - `state`: delivered or held, with reasons. It is written before the song is shown.
@@ -178,6 +178,7 @@ Evidence tooling checks a record with the study rule. Only records with `purpose
   - `replied`: the last result is ok;
   - `failed`: the last result is not ok;
   - `delivered` or `held`: from the last state event.
+  - The record never resends on its own. An `uncertain` or `failed` song is sent again only by an explicit rerun, which appends a new `send` event with the next attempt kind; earlier attempts stay.
 - **FR-007**: The check reports every problem with its code:
   - `factory.record_schema`: header or event fields;
   - `factory.record_chain`: seq, prev or own hash wrong, a cut line, or a send while another is open;
