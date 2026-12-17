@@ -83,6 +83,24 @@ C:/GIT/MidiGenesis-tmp/f-programme/F13/FORMAT-v2.md (private working copy for Mu
 - SC-5. For each of FR-11..FR-17 a version-3 fixture shows the new meaning in the exported notes or controls, and the
   same text without `CHART 3` keeps the old meaning.
 
+## F13 lossless readback (programme row F13, same MG id)
+
+- FR-20. An unchanged chart-extract (preserve) and chart-write of any section and lane of any chart either writes the
+  chart back byte for byte or changes exactly one TAKE line (replaced or inserted, same line ending), and the result
+  compiles to the same MIDI bytes. This holds for both dialects, CHART 1 and CHART 3, LF and CRLF, comments, empty
+  lanes, ordered TAKE lines and same-pitch notes tied across section boundaries.
+- FR-21. A TAKE note that restates a kept edge note (same start and pitch) replaces it, so it never sounds twice.
+- FR-22. An edit of one section never reorders same-tick events of a protected section (the 058 tick 29414 case):
+  the protected events keep their exact file order, or the write is refused.
+- FR-23. A chart with an unknown CHART version (one written for a newer reader) is never built: compile, extract and
+  write refuse it (`chart.expand.incompatible_reader`), and the check reports `chart.version.unknown` once, at its line.
+- SC-6. core.chart_lossless sweeps every repo chart fixture (both dialects, CHART 3 fixtures, LF and CRLF) with zero
+  failures; locally, the same sweep over the 200 installed funk charts has zero failures (only counts recorded).
+- SC-7. The repo MIDI golden (chart_diag/midi-golden.tsv) and the local 200-chart golden stay byte-identical.
+- Divergence (F12 not yet built by its group): the 001 parent chains (installed source and private choice 4 sharing a
+  credited MIDI digest) and the linked pair of returns with one local identity failure need F12's parent-digest
+  receipts and the proposal selector; they are parked here until F12 lands and are not claimed by this item.
+
 ## Assumptions
 
 - Counts are per chart; a pattern copy (`PAT c X = b`) reports only the lines it writes itself.
