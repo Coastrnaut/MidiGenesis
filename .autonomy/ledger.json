@@ -179261,10 +179261,10 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T16:38:15+00:00",
+      "updated_utc": "2026-12-17T16:39:24+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "Parked by the owner 2026-12-17 (lead session: \"skip the receipts\"); spec work stopped before any spec or code landed",
+      "blocker": "Deferred by the owner 2026-12-17: start after everything else is ready and Music has a working test build and has given feedback",
       "divergence": null,
       "notes": [
         "Owner-approved via the PM from Codex steering round 3 section 14 (eng-round3-draft.md); report-only first",
@@ -179273,7 +179273,7 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "Resume after Music's feedback on the next test build; WIP spec commits on local branch feat/mg-3638-3639-receipts (04912c6e7)"
     },
     {
       "id": "MG-3639",
@@ -179291,10 +179291,10 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-17T16:38:38+00:00",
+      "updated_utc": "2026-12-17T16:39:43+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "Parked by the owner 2026-12-17 (lead session: \"skip the receipts\"); spec work stopped before any spec or code landed",
+      "blocker": "Deferred by the owner 2026-12-17: start after everything else is ready and Music has a working test build and has given feedback",
       "divergence": null,
       "notes": [
         "Owner-approved via the PM from Codex steering round 3 Q(b) (eng-round3-draft.md); MG-3608 follow-on that changes a public contract",
@@ -179303,10 +179303,10 @@
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "Resume after Music's feedback on the next test build; WIP spec commits on local branch feat/mg-3638-3639-receipts (04912c6e7)"
     }
   ],
-  "updated_utc": "2026-12-17T16:38:43+00:00",
+  "updated_utc": "2026-12-17T16:39:48+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
