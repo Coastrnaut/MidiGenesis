@@ -11,6 +11,8 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "tool_support.h"
 #include "performance_policy_schema.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_format.h"
@@ -847,6 +849,51 @@ void registerMglTools(ToolRegistry& r) {
     };
     addBuiltin(r, std::move(extract));
     addBuiltin(r, std::move(writer));
+
+    // MG-3634 (F25): the inline twin of `midigenesis midi-export FILE.mgchart --dialect D --out F.mid [--credit TEXT]`.
+    // The client supplies the chart text; the MIDI bytes come back inline. No path, no file, no workspace.
+    ToolSpec ex;
+    ex.name = "chart.export_midi";
+    ex.title = "Export MG Chart text as MIDI";
+    ex.description = "Builds the Standard MIDI File of supplied MG Chart text with the same rules and refusals as `midigenesis "
+                     "midi-export FILE.mgchart --dialect D --out F.mid [--credit TEXT]`, and returns the bytes inline as base64 "
+                     "with both SHA-256 digests and the build warnings. Reads no files and writes nothing.";
+    ex.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["source","dialect"],"properties":{
+      "source":{"type":"string","minLength":1,"maxLength":262144,"description":"MG Chart text"},
+      "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"chart dialect"},
+      "credit":{"type":"string","minLength":1,"maxLength":256,"description":"credit text written to the MIDI file; default MG Chart"}}})js").value();
+    ex.outputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,
+      "required":["format","mime_type","bytes","source_sha256","midi_sha256","base64","warnings"],"properties":{
+      "format":{"type":"string"},"mime_type":{"type":"string"},"bytes":{"type":"integer"},
+      "source_sha256":{"type":"string"},"midi_sha256":{"type":"string"},"base64":{"type":"string"},
+      "warnings":{"type":"array","maxItems":256,"items":{"type":"string"}}}})js").value();
+    ex.capabilities = {"mgl.read"};
+    ex.sideEffect = SideEffect::ReadOnly;
+    ex.handler = [](const Json& args, ToolContext&) {
+        const auto dialect = chart::dialectFromName(args["dialect"].asString());
+        if (!dialect) return fail("chart.export.dialect", "unknown dialect", "/dialect");
+        const std::string text = args["source"].asString();
+        chart::ExpandOptions options;
+        options.credit = args.contains("credit") ? args["credit"].asString() : std::string("MG Chart");
+        auto result = chart::compileChart(text, *dialect, options);
+        if (!result) return fail("chart.export.invalid", result.error().message, "/source");
+        Json warnings = Json::array();
+        for (const auto& problem : result.value().doc.problems) {
+            if (problem.severity == chart::Severity::Error) return fail("chart.export.invalid", problem.text(), "/source");
+            if (warnings.size() < 256) warnings.push(Json(clip(problem.text())));
+        }
+        const auto& smf = result.value().smf;
+        if (smf.empty()) return fail("chart.export.empty", "chart contains no sounding notes", "/source");
+        if (smf.size() > kMaxExportBytes)
+            return fail("chart.export.too_large", "the Standard MIDI File exceeds " + std::to_string(kMaxExportBytes) +
+                        " bytes; use midigenesis midi-export");
+        ToolOutcome out;
+        out.structured = JsonObject{{"format", "smf"}, {"mime_type", "audio/midi"},
+                                    {"bytes", static_cast<std::int64_t>(smf.size())}, {"source_sha256", sha256Hex(text)},
+                                    {"midi_sha256", sha256Hex(smf)}, {"base64", base64Encode(smf)}, {"warnings", warnings}};
+        return out;
+    };
+    addBuiltin(r, std::move(ex));
 
     ToolSpec fs;  // MG-3595 (design v2 F8 minimum)
     fs.name = "chart.from_score";
