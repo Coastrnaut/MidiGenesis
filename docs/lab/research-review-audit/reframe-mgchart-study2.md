@@ -998,3 +998,7 @@ touched, under a dated amendment.
 **R8 on hold (owner, research session, 2026-12-17: "Keep R8 on hold").** Nothing was scored. A restart needs the owner's
 word, a fresh draw that excludes titles Music has touched, and a dated amendment settling which file defines the HD1
 check (likely f19/hd153/hd153.py).
+**R8 amendment 2 has an empty population.** Music reports (12:27 EST) that all 192 non-strict titles are assigned to its
+14 title agents under the owner's "get a best version draft saved for each and every song"; no title is below 90,
+unstarted and unassigned. R8 stays on hold with nothing drawn or scored. It can start only if the owner releases titles
+from Music's queue to R8 (Music will skip released titles).
