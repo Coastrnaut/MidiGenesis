@@ -19,6 +19,25 @@ ops have no existing-part adapter and are usable only as policy match filters. M
 existing part in place; about 40 titles sit just under the target and in-place voicing is their best lever (owner
 decision 173). Music also found that `ot_register_partition` and `comp_block` change nothing on a clavinet part.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run (no questions asked; each answer is the recommended default, a reversible lead-side decision).
+
+- Q: What register does the op work in? → A: The lowest to highest pitch of the section's edited notes; when that
+  spans less than 12 semitones it is widened to 12, half below and half above (the extra semitone above), clamped to
+  0..127.
+- Q: Which key counts as "in key" when the chart declares none? → A: The key the chart compiles to (the same key every
+  other chart-morph edit uses); the morph report already states whether the key was declared.
+- Q: Do `indices`, locked notes and `input_policy` combine with the in-place mode? → A: Yes, through the existing
+  rules: the input policy is applied first, locked and unselected notes keep their pitch, `strength` still requires an
+  input policy and pitch changes are never blended.
+- Q: How does the catalogue classify these ops afterwards? → A: As existing-part profiles (they now have an adapter);
+  the metadata snapshot is regenerated and their policy selector use is unchanged.
+- Q: How is the no-op cause recorded? → A: In the contract table as rows marked for the clavinet input, and in this
+  feature's research notes, with the measured fields changed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Re-voice an existing part in place (Priority: P1)
@@ -88,7 +107,8 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 - No op material sounding at or before a note: the nearest later material is used; none in the whole section: refusal.
 - Drum lanes (channel 10): refused, as for other pitched edits (`chart.morph.role`).
 - Locked notes and notes outside `indices` keep their pitch, as for every existing-part edit.
-- A lane whose notes span less than an octave: the op works in the lane's register widened to one octave around it.
+- A lane whose notes span less than an octave: the op works in the lane's register widened to 12 semitones (half below,
+  half above, the extra semitone above), clamped to 0..127.
 
 ## Requirements *(mandatory)*
 
@@ -118,6 +138,10 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 - **FR-010**: Existing ops' outputs MUST stay byte-identical; the policy match filters that use these ops keep their
   behaviour.
 - **FR-011**: Deterministic, Qt-free core, stable ordering only.
+- **FR-012**: The in-place mode MUST combine with `indices`, locked notes and `input_policy` through the existing
+  chart-morph rules (policy first; locked and unselected notes keep their pitch; pitch changes never blended).
+- **FR-013**: The catalogue metadata MUST classify the 13 ops as existing-part profiles (regenerated snapshot); their use
+  as policy match filters is unchanged.
 
 ### Key Entities
 
