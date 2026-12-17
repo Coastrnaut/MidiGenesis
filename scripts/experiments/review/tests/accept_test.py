@@ -60,6 +60,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert v["chain"]["steps"][0]["edit_size"]["notes_changed"] == 0 and v["chain"]["edit_size_total"]["notes_changed"] == 0
     rc2, bare = run(tmp/"chain.json", "--no-edit-size")
     assert "edit_size_total" not in bare["chain"] and (rc2, bare["verdict"], bare["causes"]) == (rc, v["verdict"], v["causes"])
+    # A step listed in the revocation TSV is refused on the walk (chain_revoked), by its real id.
+    (tmp/"revoked.tsv").write_text("step\tutc\treason\ns001\t2026-12-17T00:00:00Z\tfixture\n", encoding="utf-8")
+    rc4, rv = run(tmp/"chain.json", "--revoked", str(tmp/"revoked.tsv"))
+    assert "chain_revoked" in rv["chain"]["steps"][0]["codes"] and rv["chain"]["first_failure"]["step"] == "s001"
+    assert rv["chain"]["revoked_list"] == sha(tmp/"revoked.tsv") and rv["verdict"] != "strict pass"
+    (tmp/"named.json").write_text(json.dumps(dict(c, final=dict(pair, id="s001"))), encoding="utf-8")
+    assert "chain_revoked" in run(tmp/"named.json", "--revoked", str(tmp/"revoked.tsv"))[1]["chain"]["first_failure"]["codes"]
     (tmp/"stale.json").write_text(json.dumps(dict(c, chain=[dict(pair, midi=dict(pair["midi"], sha256="1" * 64))])))
     assert run(tmp/"stale.json")[1]["verdict"] == "error"
     # A source or MIDI hash that differs from the contract is an error, with its cause.

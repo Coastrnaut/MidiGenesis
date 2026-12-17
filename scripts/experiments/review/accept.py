@@ -7,7 +7,9 @@ CONTRACT (mg.accept.contract/1) names the title, profile, dialect, lead lane, an
 (the immediate step) and original (the trusted O), each {"source": {path, sha256}, "midi": {path, sha256}}. Optional:
 parent "spans" (1-based [first, last] source lines the step was allowed to change) and "recorded" {chart, midi}
 (the proposing run's scores, compared, never used), and "chain": the pinned pairs (each {"id", "source", "midi"})
-of the steps between O and the parent in real parent-chain order (from the step records, never by step number).
+of the steps between O and the parent in real parent-chain order (from the step records, never by step number);
+final and parent may carry their step "id". With --revoked TSV (Music's ledger/revoked.tsv, first column the step id)
+a listed step on the chain is refused (chain_revoked).
 Every step from O to the final pair must beat its own parent by more than 1e-9 on CHART and MIDI
 (chain_not_improving), pass the hard gate (chain_gate_false) and keep O's full analyze --all term set
 (chain_terms_differ; on an intermediate step this is reported with exempt_134, never blocking, ruling 134: only the
@@ -127,7 +129,7 @@ def source_bytes(final, parent, spans):
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
-           runner=None, edit_sizes=True, register=None, harmony=None):
+           runner=None, edit_sizes=True, register=None, harmony=None, revoked=None):
     contract_path = Path(contract_path).resolve()
     c = json.loads(contract_path.read_text(encoding="utf-8"))
     if c.get("schema") != "mg.accept.contract/1":
@@ -195,8 +197,12 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         prev = cache[prev_id]
         d = {side: sc[side]["score"] - prev[side]["score"] for side in ("chart", "midi")}
         known = full.get(cur_id) if cur_id in ("parent", "final") else analyze_known(exe, c, cur["midi"], track)
+        real_id = c[cur_id].get("id", cur_id) if cur_id in ("parent", "final") else cur_id
         row = dict(step=cur_id, parent=prev_id, delta=d, hard_gate=bool(sc.get("hard_gate")),
                    terms_equal_O=known == full["original"], codes=[])
+        if revoked and real_id in revoked:      # Music's ledger/revoked.tsv; store step.json files keep valid=true
+            row["codes"].append("chain_revoked")
+            row["revoked_id"] = real_id
         if not all(x > FLOOR for x in d.values()):
             row["codes"].append("chain_not_improving")
         if not row["hard_gate"]:
@@ -219,7 +225,8 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         if edit_sizes:   # decision 144: reporting only, never read by a verdict
             row["edit_size"] = ev.edit_size(walk_files[prev_id]["midi"].read_bytes(), cur["midi"].read_bytes())
         chain_rows.append(row)
-    out["chain"] = dict(steps=chain_rows, first_failure=first_fail)
+    out["chain"] = dict(steps=chain_rows, first_failure=first_fail,
+                        revoked_list=revoked.get("sha256") if isinstance(revoked, dict) else None)
     if edit_sizes:
         total = sum(r["edit_size"]["notes_changed"] for r in chain_rows)
         points = 100 * sum(r["delta"]["chart"] for r in chain_rows)
@@ -308,14 +315,20 @@ def main():
     p.add_argument("--studio", type=Path, help="midigenesis_studio_core.exe (default: MG_STUDIO, then --bin-dir)")
     p.add_argument("--register-report-only", action="store_true", help="RG7 as a report only (default: blocking)")
     p.add_argument("--harmony-blocking", action="store_true", help="harmony drift blocks (default: report only)")
+    p.add_argument("--revoked", type=Path, help="revoked.tsv (first column: step id); a listed step is chain_revoked")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
     a = p.parse_args()
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
+        rv = None
+        if a.revoked:
+            rows = a.revoked.read_text(encoding="utf-8").splitlines()
+            rv = {line.split("\t")[0].strip(): True for line in rows[1:] if line.strip()}
+            rv["sha256"] = sha(a.revoked)
         result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio,
                         edit_sizes=not a.no_edit_size,
                         register=dict(report_only=True) if a.register_report_only else None,
-                        harmony=dict(report_only=False) if a.harmony_blocking else None)
+                        harmony=dict(report_only=False) if a.harmony_blocking else None, revoked=rv)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP)
     print(json.dumps(result, indent=1, sort_keys=True))
