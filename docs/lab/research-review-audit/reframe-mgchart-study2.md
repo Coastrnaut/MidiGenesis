@@ -931,3 +931,16 @@ observed is a lower bound on what is achievable; the only true upper bound that 
 to 99.8 with an O-minimum velocity floor). 124 titles have no feasible measured step. The harmony rule found 8 harmony
 revocations, not 6 (adding 137-s024 and 037-s002 for the bass rule); its bass part was aligned to lowpc.py and is not an
 independent check.
+
+## 44. Round 4 position (is CHART a valid target?) and decision 158
+
+Decision 158 (relayed by the PM): "Compute both, decide later" - v2 computes both role designs beside v1 under
+research's four conditions; the owner picks after the results.
+Research's prior position for round 4 (C:/GIT/MidiGenesis-tmp/steer-dialogue/research-position-round4.md), written before
+Codex's answer: CHART is a valid guide for an edit search, not a valid target or outcome measure. Proposed for the
+paper: pre-declared co-outcomes CHART does not weight (interval variety, RG7 drift, harmony drift, sounding fraction,
+edit size, blinded listening), with a gain counted as improvement only if no co-outcome worsens beyond a band; a
+counterfactual set of non-musical edits on the same parents (octave moves, pitch-class shuffles, velocity pinning,
+silencing, one-tick jitter, hook deletion) reporting the share that raise CHART, offered as an offline pre-registered
+experiment R7; hook contour retention reported for every credited step; and an explicit statement of what would falsify
+"CHART gains are mechanical".
