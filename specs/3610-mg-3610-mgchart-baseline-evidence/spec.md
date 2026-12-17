@@ -177,6 +177,9 @@ file was modified.
 - The private inputs are the ones named and hashed in the 15:29 handoff and the F01 report; F03 uses them in place.
 - "Serial CLI baseline" is the per-title scorer run on the seven V3s from one copied Release binary; the catalogue's
   shareable fixtures are the committed synthetic ones under tests/catalog (F04-F09).
+- The takeover's F03 text also asks for a first-crossing priority list or specific blockers. F03 gives the specific
+  blockers for the 7 installed V3 titles (decision-128 verdicts); ranking the open titles for a first crossing is not in
+  the ledger acceptance and belongs to Music's first action after F03 and to MG-3609 (title memory and 9A rotation).
 - The F03 records are development evidence, not runs of record.
 - The strict starting count uses the contract in force at the time (decision 8C, then decision 128); a later ruling
   can change a verdict and is recorded as a correction.

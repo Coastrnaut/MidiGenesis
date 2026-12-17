@@ -55,7 +55,7 @@ Paths: `P/` = `C:/GIT/MidiGenesis-tmp` (private, outside git).
 
 ## Phase 7: Polish and cross-cutting
 
-- [ ] T014 Confirm no private record is tracked in git and that this spec folder cites the records by path and SHA-256 only (specs/3610-mg-3610-mgchart-baseline-evidence/quickstart.md)
+- [ ] T014 Confirm no private record is tracked in git, that no input was written (input digests unchanged) and no provider or network was contacted, and that this spec folder cites the records by path and SHA-256 only (specs/3610-mg-3610-mgchart-baseline-evidence/quickstart.md)
 - [ ] T015 Keep the 292 registration IDs out of the title table; they live in MG-3611's census (tests/catalog/metadata.json)
 
 ## Dependencies
