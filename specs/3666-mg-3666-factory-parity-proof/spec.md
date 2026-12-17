@@ -77,7 +77,7 @@ exactly those outcomes and differences.
 
 ### User Story 2 - A 200-cell run behaves like the harness run (Priority: P1)
 
-The person runs the in-app batch runner on 200 cells against the fake claude, with planted multi-turn replies,
+The person runs the in-app batch runner on 200 cells against fake replies (the scripted mock route), with planted multi-turn replies,
 safeguard refusals, timeouts and a usage stop, at the harness's concurrency. The run's record must show the same
 counts as the plan of planted events: songs delivered and held, joins and their seam kinds, refusals and their
 handling (a spend or limit refusal stops, a timeout is re-run as the same cell with a new attempt number), and no
@@ -85,11 +85,11 @@ lost cell.
 
 **Why this priority**: the run-time half of parity (concurrency, joins, refusals, attempts) is what made the 400.
 
-**Independent Test**: one CTest run of 200 cells with the fake claude, compared with a committed expected record.
+**Independent Test**: one CTest run of 200 cells with fake replies, compared with a committed expected record.
 
 **Acceptance Scenarios**:
 
-1. **Given** 200 planned cells and the fake claude, **When** the run ends, **Then** every cell is delivered, held,
+1. **Given** 200 planned cells and fake replies, **When** the run ends, **Then** every cell is delivered, held,
    refused or stopped, and the counts equal the expected record.
 2. **Given** planted multi-turn replies, **When** they are joined, **Then** the number of joins and their seam kinds
    equal the expected record, and a second turn with no text is not a seam.
@@ -102,7 +102,7 @@ lost cell.
 
 ### User Story 3 - Nothing leaves the machine (Priority: P1)
 
-The proof never contacts a model: the re-judge makes no call and the 200-cell run uses only the fake claude.
+The proof never contacts a model: the re-judge makes no call and the 200-cell run uses only fake replies.
 
 **Independent Test**: the run refuses to start when any API-key variable is set or when the configured claude is not
 the fake; the report records the backend as the fake.
@@ -136,7 +136,7 @@ the fake; the report records the backend as the fake.
   the rule set, profile constants hash and product version, and repeat byte-identically on the same inputs.
 - **FR-005** The command MUST refuse a report path inside the out repository or inside a catalogue folder, and MUST not
   write inside the catalogue folders.
-- **FR-006** A 200-cell run of the batch runner (MG-3656) against the fake claude MUST be part of the proof: planned
+- **FR-006** A 200-cell run of the batch runner (MG-3656) against fake replies (the scripted mock route) MUST be part of the proof: planned
   from a synthetic pool, with planted multi-turn replies, safeguard refusals, timeouts and a usage stop, at 12 jobs.
 - **FR-007** The 200-cell run's counts (cells planned, sent, delivered, held, refused, stopped, re-run; joins and seam
   kinds; attempts) MUST be compared with a committed expected record, and every difference listed.
