@@ -18,6 +18,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/midi/smf.h"
 
