@@ -384,9 +384,10 @@ def store_cases(tmp):
                 raise RuntimeError("cancelled")
         try:
             publish(title, src, f"c{n}", base["hashes"], cancel)
+            check(n > calls["n"] and published(title) != base, f"no cancellation at check {n}: the switch completed")
         except RuntimeError:
             cancelled += 1
-        check(published(title) == base, f"cancellation at check {n} keeps the pointer")
+            check(published(title) == base, f"cancellation at check {n} keeps the pointer")
     # A truncated pointer is refused, never read as empty.
     torn = store.location(root, "T-torn")
     publish(torn, src, "t", None)
