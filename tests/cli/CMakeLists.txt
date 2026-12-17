@@ -117,6 +117,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/entry_points_test.py"
                 "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
     set_tests_properties(core.experiment_entry_points PROPERTIES TIMEOUT 300)  # exit status decides
+    # The review queue unit tests (18 unittest cases; cited by the takeover PDF as package 58a4fd84b's regression tests).
+    add_test(NAME core.review_queue_unit
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/test_queue.py")
+    set_tests_properties(core.review_queue_unit PROPERTIES TIMEOUT 300
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # F15 (MG-3622): the independent score calculation agrees with suggest; strict tests at the 0.90 and 1e-9 edges.
     add_test(NAME cli.score_audit
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/score_audit_test.py"
@@ -152,6 +157,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/morph_score_batch_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
     set_tests_properties(cli.morph_score_batch PROPERTIES TIMEOUT 1500 RUN_SERIAL TRUE)  # exit status decides
+    # MG-3644: lane replace entries, generator add/remove, auto-split and final-state overlap, end to end on funk-002.
+    add_test(NAME cli.experiment_atomic_bundles
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/atomic_bundles_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(cli.experiment_atomic_bundles PROPERTIES TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
     add_test(NAME cli.events
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"
@@ -171,6 +181,13 @@ add_test(NAME cli.chart_write
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_write"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_write.cmake")
+# MG-3644: chart-replace writes whole lanes or sections in one step with one final-state check (specs/3644-*).
+add_test(NAME cli.chart_replace
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_replace"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
+set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
 # MG-3620: midi-export writes the pre-MG-3620 bytes for every chart fixture and prints "<severity> <code>: line N:" lines.
 add_test(NAME cli.chart_diagnostics
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 import json
 import math
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -150,6 +151,24 @@ class Review:
         summary["bounds"] = bounds(summary, metrics, midi["weightDetails"])
         return summary, metrics
 
+    def replace(self, base, ref, out):
+        """MG-3644: write a pinned mg.lane.replace/1 file (full notes of whole lanes) through chart-replace."""
+        require(isinstance(ref, dict) and set(ref) == {"path", "sha256"}, "a lane replace needs path and sha256")
+        data = bounded_file(ev.safe(ref["path"]), 8 << 20)
+        require(digest(data) == ref["sha256"], "stale lane replace")
+        doc = json.loads(data, object_pairs_hook=unique)
+        require(isinstance(doc, dict) and set(doc) == {"schema", "lanes"} and doc["schema"] == "mg.lane.replace/1"
+                and isinstance(doc["lanes"], list), "expected mg.lane.replace/1 with lanes")
+        request = self.work / "replace.json"
+        request.write_text(json.dumps(dict(schema="mg.chart.replace/1", dialect=self.dialect,
+                                           source_sha256=ev.file_hash(base), lanes=doc["lanes"]), allow_nan=False),
+                           encoding="utf-8")
+        answer = self.call(self.cli, "chart-replace", request, "--base", base, "--out", out)
+        data = out.read_bytes()
+        require(answer["base_sha256"] == ev.file_hash(base) and answer["source_sha256"] == digest(data),
+                "proposal hash mismatch")
+        return data, answer, [lane["lane"] for lane in doc["lanes"]]
+
     def apply(self, base, part, edit, tracks, out):
         require(isinstance(edit, dict), "edit must be an object")
         fields = set(edit) - {"note_indices"}
@@ -175,7 +194,15 @@ class Review:
         require(after["request"]["locked_notes"] == before["locked_notes"], "crossing note changed")
         def performance(notes):
             return sorted((n["start"], n["duration"], n["velocity"]) for n in notes)
-        if policy is not None:
+        generated = morph and "strategy" in edit["morph"] and (policy is None or proposal.get("strategy_added") or any(
+            o.get("reason") == "strategy" for o in proposal.get("omissions", [])))
+        if generated:
+            # MG-3644 (decision 171): a generator step is read back against the writer's own answer: the written lane
+            # must equal the parent's notes minus its removed list plus its added list; counts and pitches may change.
+            require(Counter(map(ev.tuple4, before["notes"])) - Counter(map(ev.tuple4, proposal["removed"])) +
+                    Counter(map(ev.tuple4, proposal["added"])) == Counter(map(ev.tuple4, after["request"]["notes"])),
+                    "generator readback mismatch")
+        elif policy is not None:
             # Check indexed readback against all four fields. Structural edits can reorder chords.
             expected = [dict(n) for n in before["notes"]]
             allowed = set(edit["morph"].get("indices",range(1,len(expected)+1)))
@@ -255,8 +282,10 @@ def groups(edit, section, lane):
     if not isinstance(edit, dict) or "bundle" not in edit:
         return [(lane, section, edit)]
     items = edit["bundle"]
-    require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= 512,
-            "bundle needs 1..512 explicit changes")
+    # MG-3644: up to 4096 changes (parts of 512 in bundle order); each scope is written once, so the writer's checks
+    # run on the bundle's final notes of that scope, never on a state between two edits or parts.
+    require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= 4096,
+            "bundle needs 1..4096 explicit changes")
     by_section = {}
     for item in items:
         require(isinstance(item, dict) and type(item.get("section")) is int and item["section"] > 0,
@@ -276,6 +305,28 @@ def groups(edit, section, lane):
             require("changes" in op,"use one policy or indexed changes per scope")
             op["changes"].append({k:v for k,v in item.items() if k not in ("lane","section","group")})
     return [(code,s,{"morph":op}) for (code,s),op in sorted(by_section.items())]
+
+
+def name_overlap(message, edit, lane, section, scope):
+    """MG-3644 (FR-004): add the bundle positions (1-based, with parts) of the edits behind a writer overlap refusal."""
+    found = re.search(r"chart\.write\.overlap.*?pitch (\d+) at absolute tick (\d+)", message)
+    if not found or not isinstance(edit, dict) or "bundle" not in edit:
+        return message
+    pitch, tick = int(found.group(1)), int(found.group(2))
+    notes, begin = scope["request"]["notes"], scope["begin_tick"]
+    named = []
+    for i, item in enumerate(edit["bundle"], 1):
+        if item.get("lane", lane) != lane or item.get("section") != section or type(item.get("index")) is not int:
+            continue
+        if not 1 <= item["index"] <= len(notes):
+            continue
+        note = dict(notes[item["index"]-1], **{k: v for k, v in item.items() if k in ("start", "duration", "pitch")})
+        if note["pitch"] == pitch:
+            named.append((abs(begin + note["start"] - tick), i))
+    named = [i for _, i in sorted(named)[:4]]
+    if not named:
+        return message
+    return message + "; bundle positions " + ", ".join("%d (part %d)" % (i, (i - 1)//512 + 1) for i in sorted(named))
 
 
 def lead_selection(op, scope, line, lead):
@@ -391,6 +442,26 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     section = part["request"]["section"]
     changes = []
     alt = None
+    replaced = None
+    if isinstance(edit,dict) and "replace" in edit:
+        require(set(edit)=={"replace"}, "a lane replace stands alone")
+        out = runner.work / "replace.mgchart"
+        data, answer, replaced = runner.replace(base, edit["replace"], out)
+        current = out
+        for scope in answer["scopes"]:
+            code, number_ = scope["lane"], scope["section"]
+            after = runner.extract(current, code, number_)["request"]["notes"]
+            try:
+                original = runner.scope(base, code, number_)
+                record = ev.detail(original, after, scope, runner.plan, {})
+                locked = len(original["request"]["locked_notes"])
+            except ValueError:  # the parent had no notes of this lane in the section: every note is added
+                record = dict(track=scope["track"], begin=scope["begin_tick"], end=scope["end_tick"], events=[
+                    dict(index=None, after=n) for n in scope["added"]], omissions=[], policy_targets=0,
+                    before=ev.describe([]), after=ev.describe(after))
+                locked = 0
+            changes.append(dict(section=number_, lane=code, added=scope["added"], removed=scope["removed"],
+                                locked_count=locked, **record))
     if isinstance(edit,dict) and "alternative" in edit:
         require(set(edit)=={"alternative"} and isinstance(edit["alternative"],dict), "expected one alternative")
         ref = edit["alternative"]
@@ -398,7 +469,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         alt = bounded_file(ev.safe(ref["path"]),262144)
         require(digest(alt)==ref["sha256"], "stale supplied alternative")
         edit = {"bundle":ref["changes"]}
-    for i, (code, number_, step) in enumerate(groups(edit, section, lane)):
+    for i, (code, number_, step) in enumerate(groups(edit, section, lane) if replaced is None else []):
         original = runner.scope(base, code, number_)
         if "select" in step.get("morph",{}):
             require("bundle" in edit and baseline["stepwise"]["matches_chart_observation"],
@@ -423,7 +494,10 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         scope = original if not i else runner.extract(current, code, number_)
         for field in ("notes", "locked_notes"):
             require(scope["request"][field] == original["request"][field], "prior edit changed another section")
-        data, proposal, after = runner.apply(current, scope, step, baseline["midi_tracks"], out)
+        try:
+            data, proposal, after = runner.apply(current, scope, step, baseline["midi_tracks"], out)
+        except ValueError as error:
+            raise ValueError(name_overlap(str(error), edit, code, number_, original)) from error
         current = out
         changes.append(dict(section=number_, lane=code, added=proposal["added"], removed=proposal["removed"],
                             locked_count=len(scope["request"]["locked_notes"]),
@@ -437,8 +511,8 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         if cacheable and runner.record_prefix and len(prefix)<128:
             prefix[key]=(data,copy.deepcopy(changes[-1]))
     if "bundle" in edit and any("policy" in item for item in edit["bundle"]):
-        require(sum(len(c["events"])+len(c["omissions"]) for c in changes)<=512,
-                "expanded bundle exceeds 512 changed or removed events")
+        require(sum(len(c["events"])+len(c["omissions"]) for c in changes)<=4096,
+                "expanded bundle exceeds 4096 changed or removed events")
     if alt is not None:
         require(alt==data, "supplied TAKE differs from verified edits or original source")
     ev.timing_guards(runner.plan,runner.scopes,changes,runner.original_tracks)
@@ -487,6 +561,14 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         row["status"]="motion limit exceeded"
     row.update(source_sha256=digest(data), changes=sum(max(len(c["added"]),len(c["removed"])) for c in changes),
                sections=[c["section"] for c in changes])
+    # MG-3644: note counts are reported, never refused here; experiment.py runs the acceptance guards on these rows.
+    if "bundle" in edit:
+        n = len(edit["bundle"])
+        row["parts"] = [min(512, n - k) for k in range(0, n, 512)]
+    row.update(notes_added=sum(len(c["added"]) for c in changes), notes_removed=sum(len(c["removed"]) for c in changes),
+               note_count_changed=any(len(c["added"])!=len(c["removed"]) for c in changes) or bool(replaced))
+    if replaced is not None:
+        row["replaced_lanes"]=replaced
     runner.remaining()
     return row, data, changes
 
@@ -769,7 +851,7 @@ def review(args):
     args.source = args.source.resolve()
     original = bounded_file(args.source, 262144)
     require(digest(original) == args.sha256.lower(), "stale source SHA-256")
-    edit_bytes = bounded_file(args.edits, getattr(args, "edit_limit", 524288))
+    edit_bytes = bounded_file(args.edits, getattr(args, "edit_limit", 4 << 20))
     edits = json.loads(edit_bytes, object_pairs_hook=unique,
                        parse_constant=lambda _: require(False, "nonfinite input"))
     require(isinstance(edits, list) and 1 <= len(edits) <= 256, "expected 1..256 explicit edits")
