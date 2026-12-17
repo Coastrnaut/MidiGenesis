@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert v["chain"]["first_failure"] == {"step": "final", "codes": ["chain_not_improving"]}
     assert [r["step"] for r in v["chain"]["steps"]] == ["final"] and "chain_not_improving at final" in v["causes"]
     # RG7 is stamped and blocking by default; the tie moves no register, so --register-report-only changes nothing.
-    assert v["rules"] == "128-142+RG7" and v["register"]["codes"] == [] and not v["register"]["rule"]["report_only"]
+    assert v["rules_stamp"] == accept.RULES_STAMP == "128-142+RG7" and v["register"]["codes"] == [] and not v["register"]["rule"]["report_only"]
     assert v["chain"]["steps"][0]["register_drift"] == {} and "role_separation_gain" in v["chain"]["steps"][0]
     assert all(x == "unknown" or isinstance(x, dict) for x in v["playable_range"]["lanes"].values())
     rc2, rep = run(tmp/"c.json", "--register-report-only")
@@ -63,6 +63,7 @@ with tempfile.TemporaryDirectory() as tmp:
     bad = dict(c, final=dict(pair, midi=dict(pair["midi"], sha256="0" * 64)))
     (tmp/"bad.json").write_text(json.dumps(bad), encoding="utf-8")
     rc, v = run(tmp/"bad.json")
+    assert v["rules_stamp"] == "128-142+RG7"
     assert rc == 3 and v["verdict"] == "error" and "does not match its recorded sha256" in v["causes"][0]
     (tmp/"none.json").write_text(json.dumps(dict(c, original=dict(pair, source=dict(pair["source"], path="x")))))
     assert run(tmp/"none.json")[1]["causes"] == ["original source missing: x"]

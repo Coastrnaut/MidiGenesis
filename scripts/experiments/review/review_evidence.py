@@ -1522,11 +1522,15 @@ if __name__ == "__main__":
 REGISTER_RULE = dict(id="RG7", margin=7, max_median_shift=7, exempt_lane_codes=("01", "02", "03", "04", "05", "06", "07"),
                      report_only=False)
 # Report-only playable ranges (sounding MIDI keys). "catalog": the product's MG-030 instrument catalog; "practice":
-# general-practice defaults for instruments the catalog does not hold. A lane matching none is "unknown".
+# general-practice defaults for instruments the catalog does not hold: the sounding ranges of the range charts in
+# S. Adler, The Study of Orchestration, 3rd ed. (Norton, 2002) for alto, tenor and baritone sax, trombone and the
+# 61-key organ manual (C2-C7); the 60-key compass of the Hohner Clavinet D6 (F1-E6) for clavinet. A lane matching none
+# is "unknown".
 PLAYABLE = (("electric pia", 28, 103, "catalog electric_piano"), ("choir", 48, 81, "catalog choir"),
             ("vocal", 48, 81, "catalog choir"), ("trumpet", 54, 82, "catalog trumpet"),
-            ("alto sax", 49, 81, "practice"), ("tenor sax", 44, 76, "practice"), ("bari sax", 36, 69, "practice"),
-            ("trombone", 40, 72, "practice"), ("organ", 36, 96, "practice"), ("clavinet", 29, 89, "practice"))
+            ("alto sax", 49, 80, "practice Adler"), ("tenor sax", 44, 76, "practice Adler"),
+            ("bari sax", 37, 69, "practice Adler"), ("trombone", 40, 77, "practice Adler"),
+            ("organ", 36, 96, "practice Adler"), ("clavinet", 29, 88, "practice Clavinet D6"))
 
 
 def pitched_lanes(raw):

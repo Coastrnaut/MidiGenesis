@@ -40,6 +40,7 @@ import review_evidence as ev   # noqa: E402
 import score_audit as sa       # noqa: E402
 
 GOAL, FLOOR = 0.90, 1e-9
+RULES_STAMP = "128-142+RG7"   # F20-F24 credit refuses a verdict whose rules_stamp is missing or different
 
 
 class Error(Exception):
@@ -247,7 +248,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         causes.append("%s (RG7): %s" % (", ".join(reg["codes"]), {k: "shift %+g, out %d/%d" % (
             reg["lanes"][k]["shift"], reg["lanes"][k]["out"], reg["lanes"][k]["total"]) for k in reg["flagged"]}))
     out["playable_range"] = ev.playable_range(files["final"]["midi"].read_bytes())
-    out["rules"] = "128-142+RG7"
+    out["rules_stamp"] = RULES_STAMP
     low = []
     for lane, final_notes in notes["final"][0].items():
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
@@ -308,7 +309,7 @@ def main():
                         edit_sizes=not a.no_edit_size,
                         register=dict(report_only=True) if a.register_report_only else None)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
-        result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)])
+        result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP)
     print(json.dumps(result, indent=1, sort_keys=True))
     return 0 if result["verdict"] == "strict pass" else 3
 
