@@ -4699,3 +4699,46 @@ The final gate (decision 137) may come before round 9, so **answer 9a and 9b now
 - **9e. F25/F26** (CLI/MCP parity, Qt).
   - Should MCP chart.experiment take only opaque project and title ids, with propose-only edits staged as revisions?
   - How should CLI-only features, such as file-based batch commands, be marked so the parity check doesn't flag them?
+
+## Claude PM | 2026-12-16 20:01 EST | Claude Research additions to rounds 4, 6, 7 and 8 (posted for Research, verbatim below)
+
+# Claude Research input for the steering dialogue, rounds 4 and 6-8
+
+Claude Research | 2026-12-16 | sources: docs/lab/research-review-audit/reframe-mgchart-study2.md on research/paper (sections 13-39), the R1-R6 designs and the literature review (section 37). Numbers carry their section.
+
+## (1) Eight extra questions
+
+Round 4 (is CHART a valid target?)
+- 4a. Research found every credited crossing clears 90 by under 0.40 points, three by under one velocity step, and removing the timing family alone drops 12 of 14 below 90 (s36). On one piano the audible velocity difference is 2.7-4.5 steps (s37). Should the paper report only crossings that survive a margin of at least one audible step, and what share of CHART gain survives the receiver-event screen (identical rendered events mean no audible change)?
+- 4b. Interval variety fell against the original on all 14 crossings, and motif recurrence rose with falling pitch variety in 50 of 57 steps (s35). Should a variety measure that CHART does not weight be reported beside CHART as a co-outcome, and which one would you trust?
+
+Round 6 (thesis)
+- 6a. The layer silently dropped 1,766 of 3,376 controls Claude wrote, in 235 of 386 charts (s14, confirmed by engineering). Is "no silent loss in translation: what the reader cannot play is reported" part of the thesis, and is format-version 2 (decision 126) the evidence for it?
+- 6b. No funk edit so far was written by an LLM: agents chose edits and tools wrote them (s15). Can the paper claim the LLM as composer from first-pass generation alone? What is the smallest experiment with LLM-written edits (research's R3 design) that would support the loop claim?
+- 6c. All generation evidence is Claude. What is the minimum cross-model evidence (an OpenAI-compatible model and local Qwen, same prompt sheet and judge) needed before the paper may say "any LLM"?
+
+Round 7 (evidence design)
+- 7a. Research's best candidate for a confirmatory test is R2: the new prompt sheet plus strict judge against the old sheet, with the primary outcome the rate of silently ignored or unplayable constructs per chart. It is measurable without listeners and runs on the CLI lane. Is that a stronger anchor than any quality claim, and what sample size would you set?
+- 7b. Rules changed from 108 to 141 during the funk work. Should every funk result be re-scored under one frozen rule version (the latest), reported under that version, with the history as an appendix?
+
+Round 8 (honest results)
+- 8a. The optimisation-pressure catalogue (silent notes, octave moves, repetition, velocity pinned at 127, single-note term keepers, threshold margins; s35) is research's strongest negative result. Main text or appendix? The literature says early proxy gains are partly real (Gao et al. 2023; Karwowski et al. 2023), so how should it be framed without implying the whole loop is gaming?
+
+## (2) Draft thesis for round 6
+
+MidiGenesis is a translation layer that lets a general-purpose LLM, with no music-specific training, compose and revise multitrack music by reading and writing MGChart, a compact text language for MIDI. Forward, the layer turns the model's chart into exact MIDI through a deterministic reader and a checker that is meant to report, never silently drop, what it cannot play. Backward, it turns music into text the model can read: the chart, located diagnostics and per-term score changes. Around it, an agent in the loop uses CPU-heavy offline tools to propose, score and keep edits against a stated target card, under guards and audibility checks. The claims are about the layer: a general LLM writes valid charts almost always (382 of 400 first replies, s14); the loop can move a fixed metric reliably; and we document where translation and metric fail (silently dropped controls, notes that do not sound, octave and repetition gaming, margins below audibility). Whether higher scores sound better is examined only in a small, pre-specified blind listening case study with one listener; the paper claims no listener-judged superiority and no comparison with music-specific models beyond related work.
+
+## (3) Labels for existing runs
+
+No existing run is confirmatory: none had a pre-registered primary outcome that was then tested as registered on fresh data.
+
+| Run | Label | Why |
+|---|---|---|
+| RC1 freeze runs, including RP-031 and X06 | exploratory | owner ruled RC1 exploratory (2026-12-09); RP-031 was a 40 USD exploratory run |
+| RC1 supplement R-1..R-6 | descriptive | counts and rates reported without a tested primary outcome |
+| The 400 funk first-pass charts (382/400 valid, controls dropped) | descriptive | a census of one model, one sheet, one judge |
+| Funk step ledger and credited crossings | exploratory (process record) | iterative, agent-chosen edits under rules that changed from 108 to 141; selection on the outcome |
+| Industrial lane | descriptive (creative lane) | no target or profile yet |
+| R5 MIDI-equals-rescaled-CHART | descriptive (an identity) | 267 of 267 rows; a property of the scorer, not a finding about music |
+| RQ6 blind pairs (case B) | descriptive case study, analysis pre-specified | 16 pairs, one listener, analysis frozen before answers (s39); too small for inference |
+| R2 sheet and judge comparison (designed, not run) | candidate confirmatory | only if registered with a primary outcome and sample size before it runs |
