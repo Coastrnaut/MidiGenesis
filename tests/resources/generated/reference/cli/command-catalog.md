@@ -19362,6 +19362,12 @@ Parameter schema:
       "minimum": 1,
       "type": "integer"
     },
+    "original": {
+      "description": "original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "references": {
       "description": "JSON array of approved inline comparison charts",
       "maxLength": 4096,
@@ -19385,6 +19391,27 @@ Output schema (`result`):
 {
   "additionalProperties": false,
   "properties": {
+    "chart_v2": {
+      "description": "MG-3637: present only with original; the CHART v2 candidate beside the official v1",
+      "properties": {
+        "definition_sha256": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "candidate"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            "mg.chart.v2/1"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "chords": {
       "description": "version 2 only: the declared chord list the chord metrics read",
       "properties": {

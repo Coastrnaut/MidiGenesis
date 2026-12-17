@@ -1332,7 +1332,7 @@ inspect an MG Chart score with explicit weights and optional comparison charts
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `chords`, `composite`, `diagnostics`, `dialect`, `interpretation`, `key_estimate`, `leads`, `likeness`, `loop_bars`, `metrics`, `patterns`, `schema`, `sections`
+- Answer fields: `chart_v2`, `chords`, `composite`, `diagnostics`, `dialect`, `interpretation`, `key_estimate`, `leads`, `likeness`, `loop_bars`, `metrics`, `patterns`, `schema`, `sections`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused
 
 ### studio chart from-score
