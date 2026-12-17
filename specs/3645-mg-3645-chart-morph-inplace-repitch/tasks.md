@@ -31,7 +31,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Run targeted tests (mg3645, ^catalog\., chart_writer, MCP chart tests, agent-ninja-product) after `git merge origin/cand/gate-1217`; fix failures; push feat/mg-3643-seq-recurrence
+- [X] T010 Run targeted tests (mg3645, ^catalog\., chart_writer, MCP chart tests, agent-ninja-product) after `git merge origin/cand/gate-1217`; fix failures; push feat/mg-3643-seq-recurrence
 
 ## Dependencies
 
