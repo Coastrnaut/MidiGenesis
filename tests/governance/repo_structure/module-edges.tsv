@@ -114,6 +114,7 @@ mcp	orchestration	13
 mcp	theory	7	
 mcp	workspace	6	
 mgl	arrange	1	
+mgl	analysis	1	cycle with analysis -> mgl. MG-3607: chart identity check compares parsed notes through analysis
 mgl	core	51	
 mgl	export	1	cycle of three: mgl -> export -> analysis -> mgl. MG-3593: chart.check reads DAW lane ranges through exporter::buildLaneSong (MG-3591 lane layout); for the lead's review at merge
 mgl	generators	13	

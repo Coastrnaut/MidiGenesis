@@ -219,3 +219,4 @@ tests/fixtures/ai_verbs/** -text
 tests/fixtures/proof_e/* text eol=lf
 # MG-3620 reader-diagnostic fixtures and the MIDI golden of every chart fixture: exact LF bytes
 tests/fixtures/chart_diag/* -text
+tests/daw/evidence/** -text
