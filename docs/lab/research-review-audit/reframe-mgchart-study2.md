@@ -1131,3 +1131,14 @@ Open question for the owner: whether E1 applies to the 8 under the gated E1 stam
 - Under the gated E1 stamp the 8 strict passes are kept, each carrying an E1 flag (lead entropy dropped 0.32-0.53, over the 0.2 limit). They are not revoked.
 - E1 stays a guard on new crossings only (decision 160).
 - The frozen-stamp count is therefore 8 with an E1 flag, not 0/200. It appears in the paper's 2x2 table (historical and gated-E1 stamps × v1/v2) beside the "lead/hook replaced" label.
+
+**Owner, research session, 2026-12-17: "Translation fidelity plus metric audit as the main claim".** The paper's primary claim has two parts:
+- **Translation fidelity.** MidiGenesis translates between an LLM's MGChart and MIDI without silent loss: a directive either takes effect or is reported. The evidence is the v1 legacy-dialect loss (1,766/3,376 control lines outside scope in 235/386 charts) against the layer's reporting design. CHART 2/3 and the placed-vs-emitted match are still to be measured.
+- **Metric audit.** What the CHART scores reward, and what they can be gamed by. The evidence:
+  - the family-hold ablations (23/23);
+  - v2 velocity flat on 141/141;
+  - the unreachability bound and its five assumptions;
+  - the guard and revocation history;
+  - R7, once it is citable.
+
+Attainment of 90 (the 8, kept with the E1 flag and "lead/hook replaced") is reported as a secondary, stamped result. "The loop improves songs" and claims of model authorship are not made (decision 183).
