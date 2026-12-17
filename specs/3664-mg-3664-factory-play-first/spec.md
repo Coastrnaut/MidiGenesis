@@ -1,131 +1,101 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Listen-first picks (MG-3664)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3657-factory-post` (group branch; spec folder `specs/3664-mg-3664-factory-play-first`)
 
-**Created**: [DATE]
+**Created**: 2026-12-17
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-3664 AC-1..AC-3 (owner decision 200, parity rows 146 and 148, G-5): after a batch, songs go to a
+"0 Play first" folder and playlist as the harness did, with the rule and its inputs recorded; metrics are labelled as
+guards, never as quality claims; tests on dev fixtures.
+
+## Background
+
+The harness copied the delivered songs that differ most into "0 Play first" with a READ ME, so a person could start
+listening with a varied set. It never ranked by quality: it started from the first delivered song and always took the
+song farthest from all chosen ones in tempo, family, metre and tuning. Earlier picks moved to "earlier picks"; nothing was
+deleted. It was remade at 20, 40, 80, 120, 160 and 200 delivered songs.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A varied first set to play (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+After a batch, a person runs the pick over the album and gets "0 Play first" holding copies of the chosen songs' MIDI
+files, a READ ME that says they were picked because they differ (nobody listened, no quality judgement), a playlist when
+asked, and a record of the rule and every input.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: Parity row 146; it is how the person starts listening.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: A planted album of delivered songs with known tempos, families, metres and tunings gives a fixed,
+predicted pick order; running twice gives identical files.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an album with delivered songs, **When** picked with `--count 3`, **Then** the first pick is the lowest
+   number and each next pick maximises the smallest distance to those chosen (ties: the lower number).
+2. **Given** `--m3u`, **When** picked, **Then** "0 Play first.m3u8" lists the copies in pick order.
+3. **Given** a pick, **When** its READ ME and record are read, **Then** they say "picked because they differ most" and
+   "nobody has listened", contain no quality words, and the record holds the rule, the weights and each song's inputs.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Remaking never deletes (Priority: P1)
 
-[Describe this user journey in plain language]
+A later pick moves copies that are no longer chosen, and the previous READ ME, record and playlist, into "earlier picks";
+nothing is deleted and album song folders are never touched.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Independent Test**: Pick 2, then pick 1 of a different album state: the dropped copy is in "earlier picks" with its
+bytes; no file anywhere disappears.
 
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 3 - Remade at milestones (Priority: P2)
 
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+With `--milestones`, the pick runs only when the delivered count has reached 20, 40, 80, 120, 160 or 200 and that
+milestone is above the last recorded pick; otherwise it reports "not due" and writes nothing.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- No delivered song: `factory.pick.empty`, nothing written.
+- Fewer songs than the count: all songs are picked.
+- A song folder without delivery.json (made by hand) is skipped, and listed in the record as skipped.
+- A copy open in another program cannot be moved: it stays, and the record lists it under `not_moved`.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001** `factory pick ALBUM [--count N (default 20)] [--m3u] [--milestones] [--json]` reads every album folder holding
+  a factory delivery record; per song: number, title, tempo (from its record), family (the idea part of the folder name),
+  metre (the first time signature of its latest delivered MIDI), tuning (industrial, from its record; else none).
+- **FR-002** Distance: min(|tempo difference| / 30, 2) + 1 if families differ + 1 if metres differ + 0.4 if tunings
+  differ. Start: the lowest number. Next: the song with the largest smallest distance to those chosen; ties to the lower
+  number.
+- **FR-003** "0 Play first" gets copies "NNN Title.mid" of each chosen song's latest MIDI; READ ME.txt; picks.json
+  (`mg.factory.picks/1`: rule text, weights, count, delivered count, songs with their inputs in pick order, skipped,
+  not_moved); with `--m3u`, "0 Play first.m3u8".
+- **FR-004** Before writing, copies not chosen again and the previous READ ME, record and playlist move into "earlier
+  picks" (a name already there gets " - before N" with N the delivered count); nothing is deleted.
+- **FR-005** READ ME lines: "PLAY THESE FIRST", "Picked because they differ most, not because someone judged them;
+  nobody has listened yet.", "The numbers below are the inputs of the pick, not a judgement of the songs.", then per song
+  "NNN Title. BPM bpm, FAMILY[, in METRE][, TUNING]. Listen at TIMES." with TIMES from its notes' "Listen for" lines.
+  No quality words (the MG-3663 list).
+- **FR-006** `--milestones`: due = the largest of 20, 40, 80, 120, 160, 200 not above the delivered count; runs only when
+  due is above the last record's `made_at`; the record keeps `made_at`.
+- **FR-007** Offline; deterministic; album song folders are only read.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Pick record** `mg.factory.picks/1` (FR-003).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001** The planted album gives the predicted order in 100% of runs.
+- **SC-002** Zero files deleted by any pick in tests.
+- **SC-003** Zero quality words in READ ME and record.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Scale is not in the factory record (the harness took it from its brief pool), so it is not an input; recorded as a gap
+  for the brief-driven path. Audio copies are made only when a WAV of the same name lies beside the MIDI.
