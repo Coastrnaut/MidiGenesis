@@ -20,17 +20,32 @@ Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "
 an MG-3608 receipt or probe is missing: a newly silent, unprobed or unresolved note under decision 140, or a note
 shorter than O's lane minimum by more than 1 tick under decision 141),
 "inconclusive" (verified inputs but
-not comparable: lost or gained terms, a different lead, a failed hard gate, changed attacks or chunks, bytes outside
-the recorded spans), "retained reference" (comparable but a threshold or a gain fails, or the RG7 register guard:
+not comparable: lost or gained terms, a different lead, a failed hard gate, changed chunks, bytes outside the recorded
+spans; decision 171: added or removed notes and source lines are allowed, attack counts are reported only, and added or
+removed lines are aligned against the spans), "retained reference" (comparable but a threshold or a gain fails, or the RG7 register guard:
 a non-drum lane, codes 01-07 exempt, with a note outside O's lane [min-7, max+7] or a median shift above 7
 semitones; codes register_out_of_range, register_median_shift; and decision 154's sound rules against O, each
 blocking unless its --<rule>-report-only switch is given: HD1 harmony_same_interval, pcset30 harmony_pcset,
 bass_line bass_snap/bass_line_changed, legato legato_stretch on lanes 10, 11, 13 and 17-20, held_ratio legato_ratio
 over 1.25x O's held duration) and "strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
 O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks are not judged (decision 136).
+E1 (owner decision 160, MG-3640): the scorer's CHART term melody.interval_entropy (the normalised lead interval
+entropy: top note per onset, rests skipped, unsigned semitones in 13 bins 0..11 and 12+, bits / log2 13), read from the
+suggest output, is reported against O on every verdict with its bits beside it. It blocks (retained reference, e1_entropy_drop) when the
+normalised value falls more than 0.2 below O's, only for a NEW step: one not in the built-in list of the eight strict steps of decision 154 or in
+--grandfathered FILE (one step id per line, # comments), and not registered at or before E1_SINCE by Music's step.json
+beside the final MIDI (matched by MIDI hash and step id). With no usable record the step counts as new.
+--e1-report-only keeps it a report. The stamp gains +E1 when E1 is in blocking mode.
+Every verdict carries rule_hashes beside the stamp: the sha256 of accept.py and review_evidence.py and, per rule, its
+functions, whether it ran and blocked, and the sha256 of its functions' source, so a replay shows which rules ran.
+With --hookmap (Music's frozen hookmaps/maps/<id>.json, decision 161) the verdict reports hook survival 0..1 of O's
+hook occurrences in the final lead, labelled "lead/hook replaced" at 0 (decision 163); report only, never a cause.
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
 """
 import argparse
+from datetime import datetime
+import difflib
+import inspect
 import json
 import os
 from pathlib import Path
@@ -44,6 +59,11 @@ import score_audit as sa       # noqa: E402
 
 GOAL, FLOOR = 0.90, 1e-9
 RULES_STAMP = "128-142+RG7+HD1"   # decision 154; F20-F24 credit refuses a verdict whose rules_stamp is missing or different
+# E1 (decision 160): steps registered after this instant are new; the eight strict steps below are grandfathered.
+E1_SINCE = "2026-12-17T17:00:00Z"
+UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+SHORT_LEAD = 24   # decision 168: fewer moving (non-zero) lead intervals than this on either side flags e1_short_lead
+GRANDFATHERED = ("057-s005", "075-s003", "076-s008", "103-s006", "133-s018", "137-s025", "148-s006", "169-s004")
 
 
 class Error(Exception):
@@ -82,8 +102,10 @@ def suggest(exe, c, pair):
                                 "--dialect", c["dialect"], "--weights", c["weights"], "--lead", c["lead"], "--json"]))
 
 
-def analyze_known(exe, c, midi, track):
-    """The full analyze --all known set (ruling 134): every metric with unknown == false."""
+def analyze_known(exe, c, midi, track, moves=None):
+    """The full analyze --all known set (ruling 134): every metric with unknown == false. With a dict `moves`, also
+    store moves["scorer"]: the scorer's count of moving (non-zero) lead intervals, from melody.stepwise_ratio's
+    explanation "S steps of N moves", or None when the scorer reports it unknown (decision 168)."""
     out = run(exe, ["analyze", midi, "--weights", c["weights"], "--all", "--melody-track", track])
     doc = json.loads(out[out.index("{"):])
     known = set()
@@ -93,6 +115,10 @@ def analyze_known(exe, c, midi, track):
             if "unknown" in x and "value" in x:
                 if not x["unknown"]:
                     known.add(key)
+                if key == "melody.stepwise_ratio" and moves is not None and not x["unknown"]:
+                    words = str(x.get("explanation", "")).split()
+                    if len(words) >= 5 and words[1:3] == ["steps", "of"] and words[4] == "moves" and words[3].isdigit():
+                        moves["scorer"] = int(words[3])
                 return
             for k, v in x.items():
                 walk(v, k)
@@ -101,6 +127,44 @@ def analyze_known(exe, c, midi, track):
                 walk(v, key)
     walk(doc)
     return known
+
+
+def moving_intervals(midi, track):
+    """Fallback when the scorer reports no count: non-zero intervals of the lead's top line (highest key per onset,
+    rests skipped), the extraction of src/analysis/metric_interval.cpp melodyNotes on the scorer's lead track."""
+    top = {}
+    for e in ev.note_events(midi.read_bytes()):
+        if e["track_name"] == track:
+            top[e["onset"]] = max(top.get(e["onset"], -1), e["pitch"])
+    line = [top[t] for t in sorted(top)]
+    return sum(a != b for a, b in zip(line, line[1:]))
+
+
+def bars(raw):
+    """Bars in the file: its last note end measured in its time signatures (4/4 when none)."""
+    ppq, tracks, meters = sa.read_smf(raw)
+    end = max((n[1] for t in tracks for n in t["notes"]), default=0)
+    meters = sorted(meters) or [(0, 4, 4)]
+    if meters[0][0] > 0:
+        meters.insert(0, (0, 4, 4))
+    total = 0.0
+    for (t0, num, den), nxt in zip(meters, meters[1:] + [(max(end, meters[-1][0]), 0, 0)]):
+        if t0 >= end:
+            break
+        total += (min(nxt[0], end) - t0) / (ppq * 4 * num / den)
+    return total
+
+
+def lane_counts(final_raw, o_raw, final_notes, o_notes):
+    """Report only (decision 171): per lane against O, note counts, their delta and the notes-per-bar delta."""
+    bf, bo = bars(final_raw), bars(o_raw)
+    out = {}
+    for lane in sorted(set(final_notes) | set(o_notes)):
+        nf, no = len(final_notes.get(lane, [])), len(o_notes.get(lane, []))
+        df, do = (nf / bf if bf else None), (no / bo if bo else None)
+        out[lane] = dict(o=no, cand=nf, delta=nf - no, density_o=do, density_cand=df,
+                         density_delta=None if df is None or do is None else df - do)
+    return dict(lanes=out, bars=dict(o=bo, cand=bf), note="decision 171: report only; never affects a verdict")
 
 
 def lanes(midi):
@@ -121,16 +185,74 @@ def source_bytes(final, parent, spans):
     out.update(line_counts=[len(la), len(lb)], changed_lines=len(changed),
                comment_only=sum(1 for i in changed if la[i - 1].lstrip().startswith(b"#")
                                 and lb[i - 1].lstrip().startswith(b"#")))
+    inside = lambda n: any(lo <= n <= hi for lo, hi in spans)
     if spans is not None and len(la) == len(lb):
-        inside = lambda n: any(lo <= n <= hi for lo, hi in spans)
         out["outside_spans"] = [n for n in changed if not inside(n) and not lb[n - 1].lstrip().startswith(b"#")]
     elif spans is not None:
-        out["outside_spans"] = ["line count changed"]
+        # Decision 171: added or removed lines are aligned (difflib) instead of refused; every inserted, removed or
+        # replaced block must touch the recorded spans in the parent's numbering (an insertion sits between parent
+        # lines i and i+1); blocks of comment lines only never count.
+        out["outside_spans"], blocks = [], difflib.SequenceMatcher(None, la, lb, autojunk=False).get_opcodes()
+        for op, i1, i2, j1, j2 in blocks:
+            if op == "equal":
+                continue
+            lines = la[i1:i2] + lb[j1:j2]
+            if all(x.lstrip().startswith(b"#") for x in lines):
+                continue
+            where = list(range(i1 + 1, i2 + 1)) if i2 > i1 else [i1, i1 + 1]
+            if not any(inside(n) for n in where):
+                out["outside_spans"].append(where[0])
+        out["aligned"] = dict(method="difflib", blocks=sum(op != "equal" for op, *_ in blocks))
     return out
 
 
+def registration(final, midi_path, listed=()):
+    """E1 scope of the final step (MG-3640 FR-3): the built-in list or --grandfathered first, then Music's step.json
+    beside the final MIDI (same MIDI hash and, when the contract names one, the same step id), else new."""
+    row = dict(step=final.get("id"), status="new", source="default_new", utc=None, since=E1_SINCE)
+    record, note = None, "no step.json beside the final MIDI"
+    path = midi_path.parent / "step.json"
+    if path.is_file():
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            record, note = None, "step.json unreadable"
+        if record is not None and (not isinstance(record, dict) or record.get("midi_sha256") != sha(midi_path)
+                                   or (row["step"] and record.get("step") != row["step"])):
+            record, note = None, "step.json does not match the final pair"
+    if record:
+        row["step"] = row["step"] or record.get("step")
+    if row["step"] in GRANDFATHERED:
+        return dict(row, status="grandfathered", source="builtin_list")
+    if row["step"] in listed:
+        return dict(row, status="grandfathered", source="grandfathered_file")
+    if record is None:
+        return dict(row, note=note)
+    try:
+        when = datetime.strptime(record.get("utc"), UTC_FORMAT)
+    except (TypeError, ValueError):
+        return dict(row, note="step.json utc missing or malformed")
+    old = when <= datetime.strptime(E1_SINCE, UTC_FORMAT)
+    return dict(row, utc=record["utc"], status="grandfathered" if old else "new", source="step_record")
+
+
+def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=None, harmony=None, legato=None,
+               e1_blocking=None, hookmap=None):
+    """Rule id -> (enabled, blocking mode) for the rule_hashes block."""
+    reg = dict(ev.REGISTER_RULE, **(register or {}))
+    hd = dict(ev.HARMONY_RULE, **(harmony or {}))
+    lg = dict(ev.LEGATO_RULE, **(legato or {}))
+    return {"128-142": (True, True), "RG7": (True, not reg["report_only"]), "HD1": (True, not hd["report_only"]),
+            "pcset30": (True, not hd["pcset30_report_only"]), "bass_line": (True, not hd["bass_line_report_only"]),
+            "legato": (True, not lg["stretch_report_only"]), "held_ratio": (True, not lg["ratio_report_only"]),
+            "E1": (True, e1_blocking), "silent_140": (keymap is not None, keymap is not None and not silent_report_only),
+            "lengths_141": (True, not silent_report_only), "chain_revoked": (bool(revoked), bool(revoked)),
+            "hook_161": (hookmap is not None, False)}
+
+
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
-           runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None):
+           runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
+           grandfathered=(), hookmap=None):
     contract_path = Path(contract_path).resolve()
     c = json.loads(contract_path.read_text(encoding="utf-8"))
     if c.get("schema") != "mg.accept.contract/1":
@@ -154,7 +276,8 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     if len({v["track"] for v in s.values()}) != 1:
         inconclusive.append("lead track differs: %s" % sorted({v["track"] for v in s.values()}))
     track = s["final"]["track"]
-    full = {k: analyze_known(exe, c, files[k]["midi"], track) for k in files}
+    moves = {k: {} for k in files}
+    full = {k: analyze_known(exe, c, files[k]["midi"], track, moves[k]) for k in files}
     notes = {k: lanes(files[k]["midi"]) for k in files}
     records = []
     for ref in ("parent", "original"):                       # 10A: two records, never a sum of step deltas
@@ -177,8 +300,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
                 inconclusive.append("%s known terms differ from %s: %s" % (side, ref, ", ".join(diff)))
         if full_diff and ref == "original":
             inconclusive.append("analyze --all known set differs from O (ruling 134): %s" % ", ".join(full_diff[:5]))
-        if counts:
-            inconclusive.append("attack count changed against %s on %s" % (ref, ", ".join(counts)))
+        # Decision 171: added or removed notes are allowed; attack_count_changed is reported, never a refusal.
         if not r["chunks_equal"]:
             inconclusive.append("MIDI chunk layout differs from " + ref)
         if not r["strict_gain"]:
@@ -277,10 +399,38 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
                     lg["lanes"][k]["longer_than_o"], lg["lanes"][k]["largest_stretch"])
                 if lg["lanes"][k].get("longer_than_o") else "") for k in r["lanes"]}))
     out["playable_range"] = ev.playable_range(files["final"]["midi"].read_bytes())
-    # HD1 in the stamp only while every decision-154 sound rule blocks; any report-only switch drops it.
-    out["rules_stamp"] = RULES_STAMP if all(r["rule"].get(k) is False for r, ks in (
+    # E1 (decision 160): lead interval entropy against O; blocks only for a new step (registration) and not report-only.
+    reg_e1 = registration(c["final"], files["final"]["midi"], grandfathered)
+    term = ev.E1_RULE["term"]   # the scorer's CHART term, as Music's ent160.py reads it; never recomputed here
+    e = ev.entropy_check(s["final"]["chart"]["known"].get(term), s["original"]["chart"]["known"].get(term), e1,
+                         reg_e1["status"] == "new")
+    out["e1"] = dict(e, lead=track, registration=reg_e1)
+    # Decision 168: flag (report only, E1 still blocks) a lead with fewer than 24 moving intervals on either side.
+    mv = {}
+    for k, side in (("final", "final"), ("original", "o")):
+        n = moves[k].get("scorer")
+        mv[side] = n if n is not None else moving_intervals(files[k]["midi"], track)
+        mv[side + "_source"] = "scorer (melody.stepwise_ratio moves)" if n is not None else "computed (top line, scorer track)"
+    out["e1"]["moving_intervals"] = mv
+    out["e1"]["flags"] = ["e1_short_lead"] if min(mv["final"], mv["o"]) < SHORT_LEAD else []
+    out["lane_counts"] = lane_counts(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
+                                     notes["final"][0], notes["original"][0])
+    if e["blocking"]:
+        causes.append("e1_entropy_drop (E1): lead %s normalised interval entropy %.6f vs O %.6f, delta %+.6f (limit -%g; "
+                      "bits %.6f vs %.6f)" % (track, e["final"]["norm"], e["o"]["norm"], e["delta"], e["rule"]["max_drop"],
+                                              e["final"]["bits"], e["o"]["bits"]))
+    # HD1 in the stamp only while every decision-154 sound rule blocks; any report-only switch drops it. +E1 when E1
+    # is in blocking mode for this step.
+    out["rules_stamp"] = (RULES_STAMP if all(r["rule"].get(k) is False for r, ks in (
         (hd, ("report_only", "pcset30_report_only", "bass_line_report_only")),
-        (lg, ("stretch_report_only", "ratio_report_only"))) for k in ks) else RULES_STAMP.replace("+HD1", "")
+        (lg, ("stretch_report_only", "ratio_report_only"))) for k in ks) else RULES_STAMP.replace("+HD1", "")) + (
+        "+E1" if e["blocking_mode"] else "")
+    # Hook survival (decisions 161 and 163): report only; never a cause and never part of the stamp.
+    out["hook_survival"] = "not measured (no hook map supplied)" if hookmap is None else dict(
+        ev.hook_survival(hookmap["map"], files["final"]["midi"].read_bytes(), out["hashes"]["original"]["midi"]),
+        map=dict(name=hookmap["name"], sha256=hookmap["sha256"]))
+    out["rule_hashes"] = rule_hashes(rule_modes(keymap, silent_report_only, revoked, register, harmony, legato,
+                                                e["blocking_mode"], hookmap))
     low = []
     for lane, final_notes in notes["final"][0].items():
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
@@ -323,6 +473,28 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     return out
 
 
+def rule_table():
+    """Rule id -> the functions that implement it (128-142 and chain_revoked live in accept() itself)."""
+    return {"128-142": [accept, pinned, suggest, analyze_known, lanes, source_bytes], "chain_revoked": [accept],
+            "RG7": [ev.register_check, ev.pitched_lanes], "HD1": [ev.harmony_drift], "pcset30": [ev.harmony_drift],
+            "bass_line": [ev.harmony_drift], "legato": [ev.legato_check], "held_ratio": [ev.legato_check],
+            "E1": [ev.entropy_check, registration, suggest, analyze_known, moving_intervals],
+            "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check],
+            "hook_161": [ev.lead_top_line, ev.hook_survival]}
+
+
+def rule_hashes(modes):
+    """The two tool files' sha256 and, per rule (ordered by id), the sha256 of its functions' source joined by one
+    newline (UTF-8), with whether it was enabled and in blocking mode. Hashing goes through review-serve."""
+    rules = []
+    for rid, fns in sorted(rule_table().items()):
+        text = "\n".join(inspect.getsource(f) for f in fns)
+        rules.append(dict(id=rid, functions=["%s.%s" % (Path(inspect.getsourcefile(f)).stem, f.__name__) for f in fns],
+                          enabled=modes[rid][0], blocking_mode=modes[rid][1], code_sha256=ev.bytes_hash(text.encode("utf-8"))))
+    return dict(files={"accept.py": sha(HERE / "accept.py"), "review_evidence.py": sha(HERE / "review_evidence.py")},
+                rules=rules)
+
+
 def main():
     p = argparse.ArgumentParser(description="MG-3628 independent acceptance of one chart pair")
     p.add_argument("contract", type=Path)
@@ -348,23 +520,38 @@ def main():
     p.add_argument("--harmony-rule", choices=["pcset30"], help="no-op (kept for old commands; pcset30 blocks)")
     p.add_argument("--revoked", type=Path, help="revoked.tsv (first column: step id); a listed step is chain_revoked")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
+    p.add_argument("--grandfathered", type=Path, help="step ids (one per line, # comments) reported only under E1")
+    p.add_argument("--hookmap", type=Path, help="Music's frozen hook map (hookmaps/maps/<id>.json): report hook "
+                   "survival 0..1 and the 'lead/hook replaced' label (report only)")
+    p.add_argument("--e1-report-only", action="store_true", help="E1 (lead interval entropy drop over 0.2 bits) as a "
+                   "report only")
     a = p.parse_args()
+    register = dict(report_only=True) if a.register_report_only else None
+    harmony = dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
+                   bass_line_report_only=a.bass_line_report_only)
+    legato = dict(stretch_report_only=a.legato_report_only, ratio_report_only=a.held_ratio_report_only)
+    km = rv = hm = None
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
-        rv = None
+        if a.hookmap:
+            hm = dict(map=json.loads(a.hookmap.read_text(encoding="utf-8")), name=a.hookmap.name, sha256=sha(a.hookmap))
+            if not isinstance(hm["map"], dict):
+                raise Error("hook map is not a JSON object")
+        listed = ()
+        if a.grandfathered:
+            listed = tuple(x.strip() for x in a.grandfathered.read_text(encoding="utf-8").splitlines()
+                           if x.strip() and not x.strip().startswith("#"))
         if a.revoked:
             rows = a.revoked.read_text(encoding="utf-8").splitlines()
             rv = {line.split("\t")[0].strip(): True for line in rows[1:] if line.strip()}
             rv["sha256"] = sha(a.revoked)
         result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio,
-                        edit_sizes=not a.no_edit_size,
-                        register=dict(report_only=True) if a.register_report_only else None,
-                        harmony=dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
-                                     bass_line_report_only=a.bass_line_report_only),
-                        revoked=rv, legato=dict(stretch_report_only=a.legato_report_only,
-                                                ratio_report_only=a.held_ratio_report_only))
+                        edit_sizes=not a.no_edit_size, register=register, harmony=harmony, revoked=rv, legato=legato,
+                        e1=dict(report_only=a.e1_report_only), grandfathered=listed, hookmap=hm)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
-        result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP)
+        result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP,
+                      rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato,
+                                                         hookmap=hm or a.hookmap)))
     print(ev.canonical(result, "indent1"))
     return 0 if result["verdict"] == "strict pass" else 3
 
