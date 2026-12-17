@@ -383,12 +383,19 @@ int controllerSection(const fs::path& root) {
         v.pair.midi = hx("mid-win");
         v.rulesStamp.clear();
         CHECK(credit(ws, v).error().code == "experiment.rules_stamp");  // decision 147: no stamp, no credit
+        v.rulesStamp = "128-142";  // a subset of the required stamp is refused
+        CHECK(credit(ws, v).error().code == "experiment.rules_stamp");
+        v.rulesStamp = "128-142+RG7";  // a configured stricter requirement refuses a stamp without its new rule
+        CHECK(credit(ws, v, "128-142+RG7+HD1").error().code == "experiment.rules_stamp");
+        CHECK(stampCovers("128-142+RG7+HD1", kRulesStamp) && stampCovers("RG7+128-142", kRulesStamp) &&
+              !stampCovers("128-142+BL1", kRulesStamp) && !stampCovers("", kRulesStamp));
         v.rulesStamp = kRulesStamp;
         CHECK(r.value().result["rules_stamp"].asString() == kRulesStamp);
+        v.rulesStamp = "128-142+RG7+HD1";  // a superset of the required stamp passes
         auto c1 = credit(ws, v);
         CHECK(c1.ok() && !c1.value()["already"].asBool());
         auto c2 = credit(ws, v);
-        CHECK(c2.ok() && c2.value()["already"].asBool() && c2.value()["rules_stamp"].asString() == kRulesStamp);
+        CHECK(c2.ok() && c2.value()["already"].asBool() && c2.value()["rules_stamp"].asString() == "128-142+RG7+HD1");
         // The record as accept.py (scoring tip 5f65af654) writes it, reduced to the fields the controller reads.
         const std::string real = std::string(R"j({"schema":"mg.accept.verdict/1","title":"146","reader_sha256":")j") +
             hx("reader") + R"j(","hashes":{"final":{"source":")j" + hx("src-win") + R"j(","midi":")j" + hx("mid-win") +
