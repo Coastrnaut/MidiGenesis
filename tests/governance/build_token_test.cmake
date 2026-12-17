@@ -107,7 +107,16 @@ execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${TOKEN_DIR} -DSLOTS=2 -D
                         "${CMAKE_COMMAND}" -E true RESULT_VARIABLE rc)
 cmake_language(EXIT ${rc})
 ]=])
-execute_process(COMMAND ${_w2} "${CMAKE_COMMAND}" -E sleep 4
+# The holder runs inside a script that keeps the wrapper's stdout to itself and repeats it on stderr: the two commands
+# form a pipeline, and the late process exits before the holder prints its release line, so on Linux and macOS a direct
+# write into the closed pipe ends the holder with SIGPIPE.
+file(WRITE "${WORK}/hold_sleep.cmake" [=[
+execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${TOKEN_DIR} -DSLOTS=2 -DGATE_SLOTS=1 -P "${WRAP}" --
+                        "${CMAKE_COMMAND}" -E sleep 4 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+message("${out}${err}")
+cmake_language(EXIT ${rc})
+]=])
+execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} "-DWRAP=${_wrap}" -P "${WORK}/hold_sleep.cmake"
                 COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} "-DWRAP=${_wrap}" -P "${WORK}/late_try.cmake"
                 RESULTS_VARIABLE _rcs OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
 if(NOT _rcs STREQUAL "0;0")
