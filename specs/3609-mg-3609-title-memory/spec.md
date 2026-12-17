@@ -69,3 +69,14 @@ with a new input digest, then the title reopens and the question may run.
   digest. Store files: `journal.jsonl` (`mg.memory.event/1`, authority) and `index.json` (`mg.memory.index/1`).
 - MCP: `memory.check` (read only) with the same output; root from the server's MG_ROOT (`--memory-root`).
 - Changes to these names or schemas need a new schema version, never an edit in place.
+
+## Rules-version note (decisions 146 and 147)
+
+Music's register ruling (decision 147, RG7) changes the strict status of stored steps. Under decision 146 a stored
+verdict must carry the rules stamp it was decided under and must never be reused across rule versions. At de61dfa93
+this is not yet true: a step's `status` (candidate, valid, strict_candidate, invalid) is stored without a rules stamp,
+and imported stepreg verdicts carry the rules of the run that wrote them. Until a stamped schema exists, readers treat
+every stored step status as advisory: it records history and parent links only, never credit, and the strict status is
+re-decided under the current rules (F19 reproof). The follow-up adds a `rules` field to step events and the index under a
+new schema version (`mg.memory.event/2`), with a reader that refuses to reuse a verdict whose stamp differs from the
+current rules; it does not edit `/1` records in place.
