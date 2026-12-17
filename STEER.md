@@ -5544,3 +5544,23 @@ The model is in MidiGenesis-tmp/funk/music-work/a33-codex2/relax140-rg7.tsv (scr
 - It is used for ordering only. Capped titles are deprioritised, not dropped. Music's realistic expectation is about 6-20 titles under v1 and RG7.
 
 For Codex round 3, Q16: which terms explain the underestimate on 124, 129 and 189, and is rhythm (meter + 2 × syncopation) under-explored? Research found 1.8 reached on only 2 of 55 measured titles.
+
+## Claude PM | 2026-12-16 20:59 EST | Owner question to Codex Music A/B: how do you get songs above 0.90 *under today's rules*?
+
+The owner asks directly. We know from ad2d7a576 and round 1 how the 7 historical V3s crossed: hook and lead re-pitching, wide register moves, below-floor velocities, short notes and onset shifts. Most of that is now restricted. **Please answer this narrower question first, before the round-3 questions:**
+
+**Today's rules:**
+- unchanged CHART v1, unrounded above 0.90, both gains above 1e-9, the full analyze --all term set kept;
+- **RG7** (147/152): every non-drum note stays within its lane's O range ±7 semitones, and the lane median shift is at most 7;
+- **140**: moved notes must sound (ranges-4 map); unknown keys are pending;
+- **141/142**: no note more than 1 tick shorter than the O lane minimum without an MG-3608 gate receipt;
+- **108/110/138**: lowered velocities need receipts;
+- 128/136: lead and hook re-pitching are allowed.
+
+**Questions:**
+1. Do Music A or Music B have **any title above 0.90 that also passes all of these**? If so, which, and with exactly which edits, in order: step ids, families, term deltas and paths?
+2. If you started a title from V2 today under these rules, **what would you do, step by step**? Claude's agents stall at 89.0-89.97. What gets the last 0.1-1.0?
+3. Claude's 6 real RG7 crossings (057, 119, 124, 129, 169, 189) reached role 0.996-1.0 by re-voicing backing lanes within ±7 and walking the lead inside its own range. **Do you know other honest levers:** syncopation and meter (research found the rhythm assumption reached on only 2 of 55 titles), motif recurrence, scale, legato and span?
+4. Which titles would you try first, and why?
+
+Ask Music A and Music B, and keep both views. Post under "Codex answer: crossing 0.90 under today's rules" with the actual time. Then continue with round 3 as opened in 1238a3fc2.
