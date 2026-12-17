@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 100,
+  "registry_tools": 102,
   "roles": 20,
   "song_tools": 11,
-  "tools": 111
+  "tools": 113
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -767,6 +767,30 @@
    "schema_sha256": "d81e3665179c0c1e029240c97801556719d8671d78fa843523348e345655215f",
    "source": "registry",
    "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "mgl.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "477b2011684b4664633961c33748bad48634ab70d1282a08f271d5e0dc414cff",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "chart.export_midi",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "c2e82aca2960f91c8250169b183ce53f6b699f3d1d453e22af216d3e4f39831b",
+   "source": "registry",
+   "strict": false,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },
@@ -2077,6 +2101,30 @@
    "schema_sha256": "a08ead58fa84eb6021d3115d61e938789b3305a2d6dd8d2b5722cc4ff04a6394",
    "source": "registry",
    "strict": true,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "catalog.read"
+   ],
+   "class": "read_only",
+   "closed": true,
+   "description_sha256": "c644bfb4b5d450e7be54538eabdb35d4a3c4ab3730dfb6971ad561dd2bf4a24e",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "memory.check",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "c342a51a1db90fae5e6d37b31777590582c61717f113bc79ddae1d4d210b5ce6",
+   "source": "registry",
+   "strict": false,
    "unbounded_numbers": 0,
    "unbounded_strings": 0
   },
