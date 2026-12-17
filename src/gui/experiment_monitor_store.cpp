@@ -74,7 +74,7 @@ std::vector<std::string> protectedLanesOf(const Json& plan) {
     auto collect = [&](const Json& locks) {
         if (!locks.isArray()) return;
         for (std::size_t i = 0; i < locks.size(); ++i) {
-            const Json& l = locks[i];
+            const Json& l = locks.asArray()[i];
             if (l.isString()) lanes.push_back(l.asString());
             else if (l.isObject() && l["lane"].isString()) lanes.push_back(l["lane"].asString());
         }
@@ -126,12 +126,13 @@ RunRow rowOf(const fs::path& folder, const Json& identity, std::int64_t staleSec
     const Json& rows = res["decisions"];
     if (rows.isArray()) {
         for (std::size_t i = 0; i < rows.size(); ++i) {
-            const std::string s = rows[i]["state"].asString();
+            const Json& row = rows.asArray()[i];
+            const std::string s = row["state"].asString();
             if (s == "completed") ++r.completed;
             else if (s == "pending") ++r.pending;
             else if (s == "failed" || s == "invalid") ++r.failed;
             else if (s == "skipped" || s == "alias") ++r.skipped;
-            else if (rows[i].contains("delta")) ++r.completed;
+            else if (row.contains("delta")) ++r.completed;
         }
     }
     return r;
@@ -172,7 +173,7 @@ std::optional<PointerState> loadPointer(const fs::path& root, const std::string&
     p.generation = (*rec)["generation"].asInt();
     const Json& prior = (*rec)["prior"];
     if (prior.isArray())
-        for (std::size_t i = 0; i < prior.size(); ++i) p.prior.push_back(prior[i].asString());
+        for (std::size_t i = 0; i < prior.size(); ++i) p.prior.push_back(prior.asArray()[i].asString());
     return p;
 }
 
@@ -327,7 +328,7 @@ Result<RunDetail> FolderMonitorSource::detail(const std::string& runId) {
     const Json res = result ? *result : Json::object();
     const Json& rows = res["decisions"];
     for (std::size_t i = 0; rows.isArray() && i < rows.size(); ++i) {
-        const Json& r = rows[i];
+        const Json& r = rows.asArray()[i];
         ChoiceRow c;
         c.id = r["id"].asString();
         c.state = r["state"].asString(r.contains("delta") ? "completed" : "");
@@ -374,7 +375,7 @@ Result<RunDetail> FolderMonitorSource::detail(const std::string& runId) {
     std::sort(checkpoints.begin(), checkpoints.end());
     for (const auto& p : checkpoints) d.evidence.push_back(link(root_, p, p.filename().string(), ""));
     for (std::size_t i = 0; rows.isArray() && i < rows.size(); ++i) {
-        const Json& r = rows[i];
+        const Json& r = rows.asArray()[i];
         if (!r["proof"].isString()) continue;
         if (auto proof = inside(folder.value() / "work", r["proof"].asString()))
             d.evidence.push_back(link(root_, *proof / "manifest.json", r["id"].asString() + " proof", r["manifest"].asString()));

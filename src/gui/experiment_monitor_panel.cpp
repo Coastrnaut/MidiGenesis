@@ -185,7 +185,7 @@ void ExperimentMonitorPanel::refresh() {
             rows_ = r->value();
             connected_ = true;
             rowsStale_ = false;
-            setStatus(tr("Connected. %1 runs, updated %2").arg(rows_.size()).arg(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss"))));
+            setStatus(tr("Connected. %1 runs, updated %2").arg(static_cast<int>(rows_.size())).arg(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss"))));
         } else {
             connected_ = false;
             rowsStale_ = !rows_.empty();
@@ -288,7 +288,7 @@ void ExperimentMonitorPanel::fillDetail() {
                             q(d.row.decision).toHtmlEscaped(), d.row.promoted ? tr("yes") : tr("no"));
     if (d.pointer)
         html += tr("<p>Private selection: %1 (generation %2, %3 earlier).</p>")
-                    .arg(q(d.pointer->revision).toHtmlEscaped()).arg(d.pointer->generation).arg(d.pointer->prior.size());
+                    .arg(q(d.pointer->revision).toHtmlEscaped()).arg(d.pointer->generation).arg(static_cast<int>(d.pointer->prior.size()));
     if (!d.protectedLanes.empty()) {
         QStringList lanes;
         for (const auto& l : d.protectedLanes) lanes << q(l);

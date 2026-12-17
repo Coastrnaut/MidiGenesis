@@ -74,7 +74,7 @@ fs::path makeFolder(const QTemporaryDir& tmp) {
 // Wraps a source and delays every listRuns call, to prove reads never run on the UI thread.
 class SlowSource : public monitor::MonitorSource {
 public:
-    SlowSource(std::shared_ptr<monitor::MonitorSource> inner, int ms) : inner_(std::move(inner)), ms_(ms) {}
+    SlowSource(std::shared_ptr<monitor::MonitorSource> inner, int ms) : inner_(std::move(inner)) { delayMs = ms; }
     std::atomic<int> delayMs{0};
     Result<std::vector<monitor::RunRow>> listRuns() override {
         const int delay = delayMs.load();
@@ -89,7 +89,6 @@ public:
 
 private:
     std::shared_ptr<monitor::MonitorSource> inner_;
-    int ms_;
 };
 
 QTreeWidget* queueOf(ExperimentMonitorPanel& p) { return p.findChild<QTreeWidget*>(QStringLiteral("monitorQueue")); }
@@ -185,7 +184,7 @@ void TestExperimentMonitor::detailsRevisionsDiffScoresEvidence() {
     const auto& d = *panel.detail();
     QCOMPARE(QString::fromStdString(d.row.title), QStringLiteral("146"));
     QCOMPARE(QString::fromStdString(d.row.state), QStringLiteral("running"));
-    QCOMPARE(d.protectedLanes, (std::vector<std::string>{"DRUMS", "LEAD"}));
+    QVERIFY(d.protectedLanes == (std::vector<std::string>{"DRUMS", "LEAD"}));
     QVERIFY(d.pointer && d.pointer->revision == "r2" && d.pointer->generation == 4);
     // Revision tree: r1 -> r2 (current) -> candidate bass-up; aliases and controls are not candidates.
     auto* rev = panel.findChild<QTreeWidget*>(QStringLiteral("monitorRevisions"));
