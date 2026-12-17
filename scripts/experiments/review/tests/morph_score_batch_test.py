@@ -82,6 +82,24 @@ with tempfile.TemporaryDirectory() as tmp:
     choices = experiment.expand(dict(reference=ref, morph_batches=[dict(id="m50", edits=emitted)]), tmp, True)
     assert len(choices) == 50 and all(c["batch"] == "m50" for c in choices)
 
+    # --seconds defaults to 90; a transpose policy scoped by match.indices moves only the chosen notes.
+    part = json.loads(subprocess.check_output([folder/"midigenesis.exe", "chart-extract", src, "--dialect", "funk",
+                                               "--lane", "BASS", "--section", "3", "--boundary-policy", "preserve"]))
+    total = len(part["request"]["notes"])
+    scoped, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08",
+                      "--policy", json.dumps({"transpose": -1, "match": {"indices": [1, 2]}}))
+    assert scoped["budget_seconds"] == 90 and scoped["scored"]
+    rows = [r for r in scoped["decisions"] if r.get("chart") is not None]
+    assert rows and all(r["policy_targets"] <= 2 and 0 < r["pitch_changes"] <= 2 for r in rows), rows[:2]
+    wide, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08", "--seconds", "60",
+                    "--policy", json.dumps({"transpose": -1, "match": {"pitch": [0, 127]}}))
+    assert wide["budget_seconds"] == 60 and all(r["policy_targets"] == total for r in wide["decisions"]
+                                                 if r.get("chart") is not None) and total > 2
+    for bad in ([0], [total + 1], [1, 1], []):
+        err, _ = trial("--strategy", "prime_degrees", "--max-strength", "0.08",
+                       "--policy", json.dumps({"transpose": -1, "match": {"indices": bad}}), code=2)
+        assert "indices" in err or "match" in err, (bad, err[:200])
+
     # Local CLI: up to 900 s; above it, refused. Policy runs cannot emit plain edits.
     err, _ = trial("--batch-score", "--seconds", "901", code=2)
     assert "(0,900]" in err

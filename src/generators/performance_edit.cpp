@@ -28,7 +28,7 @@
 namespace mg::gen {
 Json policyEditors() {
     return JsonObject{
-        {"match","intersect pitch, pitch_class, velocity, duration, window, voice, catalogue (vl_common_tone, vl_register_aware, vl_spacing_targets, vl_assignment_motion, vl_contrary_outer, expect_repetition_avoidance, ii_guitar_voicing, search_interval_budget, expect_leap_compensation, expect_implication_realization, expect_controlled_surprise), fragment or outside_fragment [first,count], xenakis_sieve membership"},
+        {"match","intersect pitch, pitch_class, velocity, duration, window, voice, catalogue (vl_common_tone, vl_register_aware, vl_spacing_targets, vl_assignment_motion, vl_contrary_outer, expect_repetition_avoidance, ii_guitar_voicing, search_interval_budget, expect_leap_compensation, expect_implication_realization, expect_controlled_surprise), fragment or outside_fragment [first,count], xenakis_sieve membership, indices [1-based note indices of the lane and section] (MG-3641)"},
         {"ax_register_exchange","[lower,upper] swap two disjoint octave bands starting at these MIDI keys"},
         {"motif_fragmentation","[first,count] retain selected onset groups, optionally transpose survivors"},
         {"tr_dropout","[from_tick,min_key] remove selected upper attacks from local tick onward"},
@@ -199,6 +199,7 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
         return invalid("remove_matched requires true and only a nonempty match predicate");
     std::map<int,std::set<int>> voices;
     std::set<int> fragment;
+    std::set<int> pickedIndices;  // MG-3641: match.indices scopes an action (for example a transpose) to chosen notes
     if (policy.contains("match")) {
         if (!match.isObject() || !match.size() || policy.size()==(policy.contains("scope")?2u:1u))
             return invalid("Use a nonempty match and an explicit action");
@@ -223,6 +224,12 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
                                                 static_cast<std::size_t>(value.asArray()[1].asInt()));
                 if (!part) return part.error();
                 for (const auto& n:part->notes) fragment.insert(n.degree);
+            } else if (key=="indices") {
+                if (!value.isArray() || !value.size() || value.size()>4096)
+                    return invalid("Use 1..4096 one-based note indices in match.indices");
+                for (const auto& i:value.asArray())
+                    if (!bounded(i,1,static_cast<int>(notes.size())) || !pickedIndices.insert(static_cast<int>(i.asInt())).second)
+                        return invalid("match.indices needs distinct note indices of this lane and section");
             } else if (key=="xenakis_sieve") {
                 if (!value.isBool() || context["channel"].asInt()==9)
                     return invalid("Choose true or false for pitch sieve membership in a pitched lane");
@@ -256,6 +263,8 @@ Result<PolicyResult> applyPolicy(const Json& policy, const Json& context, int le
             if (catalogue && (key=="catalogue" || key=="motion_limit" || key=="span_target" || key=="side")) continue;
             if (key=="fragment" || key=="outside_fragment") {
                 if (fragment.contains(index)!=(key=="fragment")) return false;
+            } else if (key=="indices") {
+                if (!pickedIndices.contains(index)) return false;
             } else if (key=="xenakis_sieve") {
                 const bool inside=pitch%3==1 || pitch%4==2 || pitch%5==0;
                 if (inside!=value.asBool()) return false;

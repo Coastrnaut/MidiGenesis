@@ -11,7 +11,7 @@ cmd=[sys.executable,"-I","-B",folder/"morph.py" if (folder/"morph.py").exists() 
      src,"--sha256",_sha(original),"--dialect","funk","--lane","BASS",
      "--section","3","--lead","GTL","--weights","funk","--bin-dir",folder]
 def trial(*args):
-    p=subprocess.run(cmd+list(args),capture_output=True,timeout=36)
+    p=subprocess.run(cmd+list(args),capture_output=True,timeout=96)  # MG-3641: --seconds defaults to 90
     assert p.returncode==0, p.stderr[:300]
     result=json.loads(p.stdout)
     print({k:result.get(k) for k in ("proposed","scored","distinct","eligible","complete","decision","elapsed_seconds")})

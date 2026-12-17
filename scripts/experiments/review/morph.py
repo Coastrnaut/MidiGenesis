@@ -209,7 +209,7 @@ def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lea
             control.update(status=d["status"],delta=d["delta"],midi_sha256=d["midi_sha256"])
     shortlist=[d["index"] for d in sorted((d for d in scored if d["status"]=="dual gain"),
                key=lambda d:(min(d["delta"].values()),sum(d["delta"].values()),-d["index"]),reverse=True)]
-    return dict(catalogue=audit,pinned=trace,scoring="batch",scorer_starts=1 if cands else 0,requested=COUNT,
+    return dict(catalogue=audit,pinned=trace,scoring="batch",budget_seconds=runner.deadline-start,scorer_starts=1 if cands else 0,requested=COUNT,
                 proposed=len(edits),scored=len(scored),distinct=len({d["midi_sha256"] for d in scored}),
                 eligible=len(shortlist),shortlist=shortlist,complete=False,completion_reason="batch_screen",
                 primary_complete=len(scored)==len(edits),attribution_complete=False,decisions=decisions,
@@ -487,7 +487,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     unique_score_pairs=report["unique_score_pairs"], contrasting_ties=report["contrasting_ties"],
                     history_record=report.get("history_record"),replay=report.get("replay"),
                     elapsed_seconds=round(time.monotonic()-start,4),timed_out=report["timed_out"],
-                    warning=report["warning"],near_ties=report["near_ties"],**emitted,
+                    warning=report["warning"],near_ties=report["near_ties"],budget_seconds=seconds,**emitted,
                     **(charts.summary() if charts is not None else {}))
 
 
@@ -506,7 +506,7 @@ def main():
     parser.add_argument("--grid-tolerance-ticks",type=int,default=0)
     parser.add_argument("--focus",type=lambda v:v.split(","),help="comma-separated performance editor IDs")
     parser.add_argument("--pins",type=json.loads,help="JSON array of prior strategy/strength pairs")
-    parser.add_argument("--seconds",type=float,default=30)
+    parser.add_argument("--seconds",type=float,default=90)  # MG-3641: 90 by default, up to 900 locally
     parser.add_argument("--lead-section",type=int)
     parser.add_argument("--indices",type=lambda text:[int(x) for x in text.split(",")])
     parser.add_argument("--credit")
