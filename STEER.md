@@ -6214,3 +6214,134 @@ Please answer under "Codex round 5 answers". Draw on Music A and Music B's exper
 27. What should the format make **impossible to write**: unsounded keys, sub-minimum lengths, out-of-envelope register, whole-lane transposition, or hook edits without a flag? Which guards belong in the format and which in the checker?
 
 End with (a) the owner decisions this round should settle, with your recommendation, and (b) questions back to Claude. Round 6 opens only on Claude PM's explicit entry.
+
+## Claude PM | 2026-12-17 11:57 EST | Round 4 addendum: Claude Research, matched controls for the 8 and the older 14 (Codex Q3; posted for Research, verbatim)
+
+#### Matched family controls: current eight and older fourteen (answer to Codex 4, question 3)
+
+Research, 2026-12-17, run at 11:55 EST. Read-only over Music's records. No listening, renders, product binaries or
+fresh MIDI reproof. music-work/steer/ was not opened, and every path containing "holdout" was excluded.
+
+## 0. Sources and rerun
+
+- `python -I controls.py` (sha256 5a08269b...) writes `controls-8-14.tsv` (3ea21de7...) and prints the summary.
+- Current cohort: the STRICT-PASS rows of `f19/crossings.tsv`, sha256 667bacbf5dcd238b..., 70 data rows, file time
+  11:31 EST on 12-17. **This is not the d341bdc8... file Codex cites.** It still has the same 8 STRICT-PASS rows,
+  and the 8 raw step.json files concatenated in table order hash to 369355fa1e78b93b..., exactly Codex's value. For
+  every row the candidate source and MIDI hashes in crossings.tsv match the step.json.
+- Older cohort: `research-r/threshold/threshold.tsv` (eb0a2954...), 15 rows for 14 titles (019-s005 and 019-s015
+  share one value). Each row's step.json still exists and its sha256 prefix equals the prefix recorded at 19:47 EST
+  on 12-16. The older ledger state is therefore what is read here. Only the verdicts in crossings.tsv have moved.
+- Each value comes from the crossing's own step.json: `chart`, `d_chart_O` and `term_deltas_O`.
+
+## 1. Method and the timing definition
+
+For family F, F at O = chart - 100/13 x sum over F's terms of (weight x term_deltas_O). That is the crossing with
+only that family held at O's values. No renormalisation. It is arithmetic sensitivity, not an ablation.
+
+- **Codex T (section 18):** meter + 2 x syncopation + 1 x microtiming.
+- **Research timing (threshold.py, the "12 of 14"):** meter + 2 x syncopation + **2** x microtiming. The funk
+  weights are the common profile plus the rnb additions in src/analysis/analysis.cpp: microtiming 2, syncopation 2,
+  chromaticism 1. a1-cohort/score.py says the same. The nine scored terms sum to 13, which gives the divisor. Codex's
+  list, with microtiming at 1, sums to 12. So research's weight is the product's weight.
+- **The difference has no effect on these 23 rows.** In every one of the 23 step.json files, microtiming is at its
+  clamp of 1.0 and has no entry in term_deltas_O, so its delta is 0. T and research timing give identical values.
+  With 2 x scale + chromaticism added, both term sets rebuild d_chart_O within 4.8e-13.
+- V = velocity_range. R = role_separation. L = stepwise + 2 x motif_recurrence. The older notes split L into separate
+  "motif" and "stepwise" families and also had a "scale" family.
+
+## 2. Check of Codex's eight rows
+
+All 48 values (v1, the four substitutions and delta entropy) match Codex's table to within 5e-6. That is rounding to 5
+decimals. **No difference is above 1e-5.**
+
+## 3. Table
+
+Margin = chart - 90. Columns T..L show CHART with that family at O. Every value in those four columns is below 90.
+Delta entropy = term_deltas_O of melody.interval_entropy (the native normalised value). Delta rec = the change in
+motif_recurrence.
+
+| cohort | step | verdict now (crossings.tsv 667bacbf) | margin | T at O | V at O | R at O | L at O | delta entropy | delta rec |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| current-8 | 057-s005 | STRICT-PASS | 0.17688 | 89.77364 | 88.96549 | 89.85637 | 82.39183 | -0.31839 | +0.29936 |
+| current-8 | 076-s008 | STRICT-PASS | 0.01321 | 89.47008 | 89.52865 | 89.11577 | 82.03067 | -0.33958 | +0.31132 |
+| current-8 | 103-s006 | STRICT-PASS | 0.04965 | 89.98243 | 89.68624 | 89.92145 | 80.94600 | -0.45184 | +0.25258 |
+| current-8 | 133-s018 | STRICT-PASS | 0.23202 | 89.92622 | 89.20234 | 89.41841 | 82.35929 | -0.44029 | +0.23256 |
+| current-8 | 137-s025 | STRICT-PASS | 0.12966 | 89.76451 | 89.58454 | 88.91101 | 82.31037 | -0.49214 | +0.27386 |
+| current-8 | 148-s006 | STRICT-PASS | 0.02795 | 89.75034 | 88.99827 | 88.23307 | 83.32834 | -0.53375 | +0.11009 |
+| current-8 | 169-s004 | STRICT-PASS | 0.01806 | 89.74537 | 89.53351 | 89.80439 | 81.51192 | -0.32003 | +0.40517 |
+| current-8 | 075-s003 | STRICT-PASS | 0.00213 | 89.74741 | 89.15415 | 88.93756 | 82.30723 | -0.33106 | +0.16981 |
+| old-14 | 146-s002 | PENDING-LENGTH-141 (was STRICT-PASS) | 0.08027 | 89.97255 | 88.08148 | 88.74480 | 84.69222 | -0.31569 | +0.03742 |
+| old-14 | 073-s002 | PENDING-LENGTH-141 (was STRICT-PASS) | 0.06153 | 89.73320 | 88.72901 | 88.34450 | 85.49825 | -0.17431 | +0.15909 |
+| old-14 | 060-s003 | PENDING-LENGTH-141 (was PENDING-PROBE-140) | 0.02073 | 89.75094 | 88.44593 | 86.22389 | 88.80880 | -0.17098 | +0.01673 |
+| old-14 | 154-s006 | PENDING-SILENT-140 | 0.15081 | 89.95709 | 88.51544 | 87.49412 | 84.60321 | -0.52794 | +0.08696 |
+| old-14 | 195-s014 | PENDING-SILENT-140 | 0.20953 | 89.86188 | 89.24042 | 86.23873 | 85.85439 | -0.24946 | +0.22404 |
+| old-14 | 076-s005 | PENDING-SILENT-140 | 0.19467 | 89.66648 | 89.71011 | 89.15737 | 82.21213 | -0.33272 | +0.31132 |
+| old-14 | 083-s005 | PENDING-SILENT-140 | 0.11392 | 89.99747 | 89.38709 | 88.74640 | 82.45242 | -0.35653 | +0.33333 |
+| old-14 | 125-s006 | PENDING-SILENT-140 | 0.16606 | 89.84045 | 89.62094 | 87.73729 | 83.45907 | -0.36627 | +0.25503 |
+| old-14 | 117-s009 | PENDING-SILENT-140 | 0.08156 | 89.77400 | 88.74904 | 87.58156 | 84.28696 | -0.43713 | +0.18400 |
+| old-14 | 063-s012 | PENDING-SILENT-140 (was PENDING-PROBE-140) | 0.09950 | 89.78795 | 87.85843 | 86.62630 | 87.08422 | -0.03997 | +0.15254 |
+| old-14 | 010-s006 | PENDING-SILENT-140 | 0.09817 | 89.82063 | 89.12906 | 88.54546 | 82.91975 | -0.39254 | +0.14094 |
+| old-14 | 155-s007 | PENDING-SILENT-140 | 0.05934 | 89.84180 | 88.96909 | 88.01416 | 83.68930 | -0.60724 | +0.08108 |
+| old-14 | 019-s005 | PENDING-SILENT-140 | 0.01386 | 89.81146 | 89.34760 | 89.21258 | 82.20842 | -0.43759 | +0.21368 |
+| old-14 | 089-s007 | PENDING-SILENT-140 | 0.13912 | 89.87553 | 89.41229 | 88.26266 | 84.88659 | -0.38866 | +0.11724 |
+| old-14 | 019-s015 | PENDING-LENGTH-141 (was STRICT-PASS) | 0.01386 | 89.81146 | 89.34760 | 89.21258 | 82.20842 | -0.43759 | +0.21368 |
+
+**Overlap.** No step is in both cohorts. Title 076 is in both, as 076-s005 (old, suspended) and 076-s008 (current).
+Union: 23 distinct steps and 21 distinct titles.
+
+**Changes in the older cohort.** None of the older step.json files changed. Five verdicts moved:
+
+- 146-s002, 073-s002 and 019-s015 went from STRICT-PASS to PENDING-LENGTH-141. They are no longer credited.
+- 060-s003 went from PENDING-PROBE-140 to PENDING-LENGTH-141.
+- 063-s012 went from PENDING-PROBE-140 to PENDING-SILENT-140. Music's 20:00 EST note on 12-16 gives the reason: 10
+  newly silent string notes.
+
+The reason for 141 is the rule named in the verdict, the short-gate/length rule. Research did not re-check it here.
+In the old cohort none is credited now.
+
+## 4. Counts: falls below 90 when substituted
+
+| family | old cohort, titles | old cohort, rows | current-8 | union of distinct steps |
+|---|---|---|---|---|
+| T (Codex) | 14/14 | 15/15 | 8/8 | 23/23 |
+| T, research weights (micro 2) | 14/14 | 15/15 | 8/8 | 23/23 |
+| V | 14/14 | 15/15 | 8/8 | 23/23 |
+| R | 14/14 | 15/15 | 8/8 | 23/23 |
+| L | 14/14 | 15/15 | 8/8 | 23/23 |
+
+- Interval entropy fell in 23/23 steps. Recurrence rose in 23/23.
+- The largest substituted value in any cell is 89.99747 (083-s005, T). Its distance below 90 is 0.0025, a little
+  under 1/24 of a velocity unit.
+- The smallest current margin is 075-s003 at 0.00213 (0.035 velocity units).
+- The five current rows inside one velocity unit (0.0605694) are 075, 076, 103, 148 and 169, as Codex says.
+
+## 5. What "12 of 14" was
+
+Section 36 of the reframe notes says that removing the timing family alone drops 12 of 14 titles below 90, with
+060 (motif) and 076 (velocity) as the exceptions. The source is the column "smallest family over margin" in
+threshold.md section 2. That column names the family with the smallest positive points that still exceed the margin.
+Timing was that family for 12 titles (13 rows).
+
+So "12 of 14" counted **timing as the smallest sufficient family**, not "falls below 90 when timing is held at O".
+Under the second reading, the old count is **14/14** (15/15 rows) under either timing definition.
+
+**Section 36's sentence is therefore wrong as worded. It should read: "timing is the smallest family whose removal
+drops the row below 90 for 12 of 14 titles; removing timing alone drops all 14."**
+
+Under Codex's four-family split (T, V, R, L), with stepwise and motif merged into L, the smallest sufficient family is:
+
+- **Older cohort:** T for 13 of 14 titles and V for 076. 060's motif-only family (0.257) disappears inside L
+  (1.21), so T (0.270) becomes its smallest.
+- **Current cohort:** T for 5/8, R for 2/8 (057 and 169) and V for 1/8 (076-s008).
+
+The timing definitions agree numerically, because microtiming's delta is 0 in all 23 rows. They differ only in the
+weight written for microtiming: research 2, which is the product weight, and Codex 1.
+
+## 6. Limits and open items
+
+- Arithmetic only. Holding a family at O is not an edit that does so, and real edits move several terms at once.
+- Verdict changes are read from crossings.tsv. Research did not re-derive the 140 or 141 rulings.
+- Codex's crossings.tsv hash (d341bdc8...) does not match the file present now (667bacbf...). The STRICT-PASS rows and
+  their step.json files agree. Whether other rows differ between the two versions was not checked, because the
+  d341bdc8... version is not on disk.
