@@ -18,6 +18,16 @@ supplied comparisons are decided: a missing proof must never silently remove an 
 judged as a whole, and a "10A" final pair needs two separate passing records (against its step parent and against the
 original) instead of summing deltas. Predecessors: MG-3620 (F13) and MG-3623 (F16). Both schemas keep every existing field.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Questions resolved autonomously with documented defaults that follow the built code (owner standing rule: no blocking questions).
+
+- Q: Does a required group member that was skipped by a verified false condition keep the group open? → A: No. A skipped required member is closed (its condition was verified); only pending, failed, invalid or alias-pending members stay open.
+- Q: Does a failed 10A link remove the row from the ranking or only from the shortlist? → A: Only from the shortlist; the row stays in the ranking and its `ten_a` record shows why it is not selectable.
+- Q: Is an unresolved choice ever retried automatically in a later round? → A: No. It stays pending with its reason and is listed in `outstanding`; a later run with new evidence decides it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Existing plans keep running (Priority: P1)
@@ -138,7 +148,7 @@ input"), and a row that lost a known metric is never eligible even when coverage
 - **FR-003**: For each `when` condition, a prior in state pending, failed or invalid MUST make the later choice
   unresolved (kept pending with reason "unresolved: ..."); a verified prior lacking the predicate MUST skip the later
   choice with the reason; aliases MUST be resolved to their owner first.
-- **FR-004**: Every choice still pending when the rounds end MUST be listed in `outstanding`.
+- **FR-004**: Every choice still pending when the rounds end MUST be listed in `outstanding` and MUST NOT be retried automatically within the run.
 - **FR-005**: A pending control MUST stop the run with "required control unresolved" and an invalid control with
   "invalid required control", with no recommendation.
 - **FR-006**: `groups` MUST be a list of at most 64 objects with only `id`, `primary`, `members`, `required`; ids
@@ -151,7 +161,7 @@ input"), and a row that lost a known metric is never eligible even when coverage
 - **FR-009**: With `original` bound, each eligible row MUST carry `ten_a` with two records (against the step parent and
   against the original), each naming the final source and MIDI hashes, the deltas, the term and lead checks and
   `strict`; the link passes only when both are strict and both name the same final pair; the row's `useful` flag is
-  ANDed with the link result, so only passing rows reach the shortlist.
+  ANDed with the link result, so only passing rows reach the shortlist; failing rows stay in the ranking.
 - **FR-010**: A record MUST be strict only if CHART > 0.90 (equality fails), both deltas > floor, same known terms,
   same lead, comparable and hard gate passed; against the step it also requires the row's own strict status. Deltas MUST NOT be summed across steps.
 - **FR-011**: A supplied input whose sha256 does not match MUST be refused with a "missing, stale or oversized input" message.
