@@ -223,7 +223,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     for (int i = 0; i < 100 && !QDir(run6 + "/cells/001/attempt-1").exists(); ++i) QThread::msleep(100);
     QThread::msleep(4000);
     Out w6 = run(ws, {"factory", "watch", "--run", run6, "--once", "--stall-seconds", "3"});
-    check(w6.code == 6 && w6.out.count("STALL ") == 1, "watch: one STALL line, exit 6");
+    check(w6.code == 6 && w6.out.split("STALL ").size() == 2, "watch: one STALL line, exit 6");
     Out a6 = run(ws, {"factory", "status", "--run", run6, "--attention"});
     check(a6.out.contains("no attempt started or ended"), "attention lists the stall");
     for (int i = 0; i < 300 && stateOf(run6) == "running"; ++i) QThread::msleep(100);  // the wall limit ends the call
