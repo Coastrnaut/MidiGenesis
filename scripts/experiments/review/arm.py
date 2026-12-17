@@ -44,9 +44,11 @@ def check(arm):
     need(isinstance(arm, dict) and arm.get("schema") == SCHEMA, "expected schema " + SCHEMA)
     need(set(arm) <= {"schema", "identity", "template", "items", "lanes", "settings"}, "unknown field")
     who = arm.get("identity")
-    need(isinstance(who, dict) and set(who) <= {"route", "sheet", "prototype", "note"}, "identity needs route, sheet, prototype")
+    need(isinstance(who, dict) and set(who) <= {"route", "sheet", "prototype", "note"} | set(CALL), "identity needs route, sheet, prototype")
     need(who.get("route") in ("offline", "cli", "api"), "identity.route is offline, cli or api")
     need(all(isinstance(who.get(k), str) and who[k] for k in ("sheet", "prototype")), "identity.sheet and prototype are text")
+    for key, ok in CALL.items():  # owner decision 200 parity rows 52, 57, 60: call settings belong to the arm
+        need(key not in who or ok(who[key]), "identity." + key + " is not valid")
     need(isinstance(arm.get("template"), dict) and arm["template"].get("schema") == "mg.experiment/1",
          "template is one mg.experiment/1 plan")
     items = arm.get("items")
@@ -65,6 +67,14 @@ def check(arm):
     need(all(type(s[k]) is int and s[k] >= 1 for k in ("workers", "seconds", "cap") if k in s), "workers, seconds and cap are >= 1")
     need(type(s.get("max_wait", 0)) in (int, float) and 0 <= s.get("max_wait", 0) <= 86400, "max_wait is 0..86400")
     return arm
+
+
+# The call settings of material made by a route (parity rows 52, 57, 60): part of the identity, so a cell made with
+# another output ceiling, time limit, model or effort is another arm (arm.mixed), and every attempt records them.
+CALL = {"model": lambda v: isinstance(v, str) and v.startswith("claude-"),
+        "effort": lambda v: v in ("low", "medium", "high", "xhigh", "max"),
+        "output_ceiling": lambda v: type(v) is int and 1 <= v <= 128000,
+        "wall_limit_s": lambda v: type(v) is int and 1 <= v <= 86400}
 
 
 def label(identity):
@@ -112,7 +122,8 @@ def run_item(root, arm, item, base, attempt, settings, max_wait):
     rec = record_of(root, item["id"]) or dict(id=item["id"], title=item.get("title", ""), attempts=[])
     plan = item_plan(arm, item)
     if not rec["attempts"] or rec["attempts"][-1]["attempt"] != attempt:
-        rec["attempts"].append(dict(attempt=attempt, state="started", started_at=time.time(), plan=fingerprint(plan)))
+        call = {k: arm["identity"][k] for k in CALL if k in arm["identity"]}
+        rec["attempts"].append(dict(attempt=attempt, state="started", started_at=time.time(), plan=fingerprint(plan), call=call))
         atomic(folder / "item.json", rec)
     now = rec["attempts"][-1]
     try:

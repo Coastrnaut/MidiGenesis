@@ -37,3 +37,4 @@
 ## Dependencies
 
 T001-T003 before US phases; US1 before US2-US4; T008-T011 last. All in one file except T001, T002, T009, T010 (those are [P]-able but tiny).
+- [ ] T012 Call settings in the identity (model, effort, output_ceiling, wall_limit_s), validated, recorded per attempt as `call`, mixed refused, in scripts/experiments/review/arm.py and tests/arm_test.py (FR-014, owner decision 200 parity)

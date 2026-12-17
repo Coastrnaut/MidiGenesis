@@ -74,13 +74,15 @@ with tempfile.TemporaryDirectory(prefix="mg-3651-") as tmp:
                                    weights="funk", dialect="funk", lead="CLAV", lead_section=2, lane="BASS", section=2,
                                    plan={}),
                     choices=[dict(id="soft", bundle=[dict(lane="BASS", section=2, index=1, velocity=40)])])
-    decl = dict(schema=A.SCHEMA, identity=dict(route="cli", sheet="legacy-funk-1", prototype="proto-1217"),
+    decl = dict(schema=A.SCHEMA, identity=dict(route="cli", sheet="legacy-funk-1", prototype="proto-1217", model="claude-opus-5-5",
+                                  effort="high", output_ceiling=128000, wall_limit_s=3600),
                 template=template, lanes=["BASS", "CLAV"], settings=dict(cap=1, max_wait=0),
                 items=[dict(id="bass", title="BASS step"),
                        dict(id="clav", title="CLAV step", reference=dict(lane="CLAV"),
                             choices=[dict(id="clav-soft", bundle=[dict(lane="CLAV", section=2, index=1, velocity=41)])])])
     refused("arm.declaration", A.run_arm, dict(decl, items=decl["items"] * 2), inputs, tmp / "bad")
     refused("arm.declaration", A.run_arm, dict(decl, extra=1), inputs, tmp / "bad")
+    refused("arm.declaration", A.run_arm, dict(decl, identity=dict(decl["identity"], output_ceiling=0)), inputs, tmp / "bad")
     assert not (tmp / "bad").exists()
 
     ws = tmp / "arm"
@@ -89,10 +91,13 @@ with tempfile.TemporaryDirectory(prefix="mg-3651-") as tmp:
     assert r["status"] == "INCOMPLETE" and json.loads((ws / "arm-receipt.json").read_text())["sha256"] == r["sha256"]
     first = (ws / "items/bass/item.json").read_bytes()
     assert json.loads(first)["attempts"][0]["receipt_sha256"] == json.loads((ws / "items/bass/run-1/coverage.json").read_text())["sha256"]
+    assert json.loads(first)["attempts"][0]["call"] == dict(model="claude-opus-5-5", effort="high", output_ceiling=128000,
+                                                            wall_limit_s=3600)   # parity rows 52, 57, 60
     print("cap stop OK:", r["summary"], flush=True)
 
     refused("arm.mixed", A.run_arm, dict(decl, identity=dict(decl["identity"], route="api")), inputs, ws)
     refused("arm.mixed", A.run_arm, dict(decl, settings=dict(cap=2, max_wait=0)), inputs, ws)
+    refused("arm.mixed", A.run_arm, dict(decl, identity=dict(decl["identity"], output_ceiling=100000)), inputs, ws)
 
     r = A.run_arm(decl, inputs, ws)   # resume: item 1 is not run again
     assert (ws / "items/bass/item.json").read_bytes() == first and not (ws / "items/bass/run-2").exists()

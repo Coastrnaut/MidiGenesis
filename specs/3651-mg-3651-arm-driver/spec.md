@@ -147,10 +147,15 @@ the resume continues it in its own workspace and finishes it.
 
 - **FR-001**: One command (`midigenesis experiment arm ARM.json --workspace DIR`) runs a declared arm end to end.
 - **FR-002**: A declaration (`mg.experiment.arm/1`) holds: `identity` (route `offline`, `cli` or `api`; sheet version;
-  prototype; optional note), `template` (one `mg.experiment/1` plan), `items` (1..256, each an id, an optional title and
+  prototype; optional note; optional call settings of the material, owner decision 200 parity rows 52, 57 and 60:
+  `model` (`claude-...`), `effort` (low..max), `output_ceiling` (1..128000, the CLAUDE_CODE_MAX_OUTPUT_TOKENS the cells
+  were made with) and `wall_limit_s` (1..86400, the per-call time limit)), `template` (one `mg.experiment/1` plan), `items` (1..256, each an id, an optional title and
   plan overrides of the reference keys `source`, `midi`, `lane`, `section`, `lead`, `lead_section` and of `choices`),
   `lanes` (the eligible lane names, may be empty) and `settings` (`workers`, `seconds`, `max_wait`, `cap`). Unknown
   fields, duplicate ids and bad values are refused before anything runs (exit 2).
+- **FR-014** (parity rows 52, 57, 60): The call settings are part of the identity, so material made with another output
+  ceiling, time limit, model or effort is another arm (`arm.mixed` on a run or merge), and every attempt record copies
+  them (`call`).
 - **FR-003**: The arm label is the sha256 of the canonical identity; the declaration sha256 and the label are pinned in
   the workspace on the first run. A later run whose declaration differs in any byte is refused `arm.mixed`.
 - **FR-004**: Each item runs as one experiment in `items/<id>/run-<attempt>` with the plan template plus that item's
