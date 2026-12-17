@@ -24,11 +24,11 @@
 
 - [ ] T008 [US3] AiNewSongWindow (`aiNewSongWindow`): memory staging workspace + AiVerbPanel (Create, sentence, prepare); on createApplied: folder = parent / proposeFolderName(first six words) with " 2", " 3"... until checkLocation passes, mkpath, attachWorkspace, importChart(chartSourceOf, dialect, writer) on `main`, close; failure keeps the window and shows the reason; Escape closes; one window at a time (setSentence brings it forward) in src/gui/ai_new_song_window.h and src/gui/ai_new_song_window.cpp
 - [ ] T009 [US3] Shell handler: with no verbs panel (no song workspace) open or reuse the new-song window; `setNewSongFolder(QString)` (default Documents/MidiGenesis) in src/gui/studio_shell.h and src/gui/studio_shell.cpp
-- [ ] T010 [US3] Test row: no song open, API stub chosen -> the window opens, 0 folders; Apply of the mock Create reply -> exactly 1 folder, the document attached, the score has the reply's sections; Close writes nothing in tests/gui/test_simple_mode.cpp
+- [ ] T010 [US3] Test row: no song open, API stub chosen -> the window opens, 0 folders; Apply of the mock Create reply -> exactly 1 folder, the document attached, the score has the reply's sections; Close writes nothing; a second Create brings the same window forward (FR-008) in tests/gui/test_simple_mode.cpp
 
 ## Phase 5: Polish
 
-- [ ] T011 Build `test_simple_mode`, `test_api_verb_route`, `test_ai_verbs_gui` and run them with `core.api_verb_route` and the touched GUI tests (targeted, test token)
+- [ ] T011 Build `test_simple_mode`, `test_api_verb_route`, `test_ai_verbs_gui` and run them with `core.api_verb_route` and the touched GUI tests (targeted, test token); FR-006 evidence: the route's open record precedes the reply (core.api_verb_route sendCase)
 
 ## Dependencies
 
