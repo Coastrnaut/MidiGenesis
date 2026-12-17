@@ -1,0 +1,78 @@
+"""MG-3641 (lead scope, owner decision 175): morph.py scores its settings through the one-process batch scorer
+(--batch-score), writes experiment.py morph_batches items (--emit-edits), and allows up to 900 s on the local CLI
+while the MCP/stdio path keeps 90 s. Dev fixture funk-002 only."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+folder = Path(sys.argv[1]).resolve()
+os.environ.setdefault("MG_BIN_DIR", str(folder))
+here = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(here))
+from review_evidence import bytes_hash as sha  # noqa: E402
+
+src = (here.parents[2]/"tests/fixtures/chart/funk-002.mgchart").resolve()
+original = src.read_bytes()
+cmd = [sys.executable, "-I", "-B", here/"morph.py", src, "--sha256", sha(original), "--dialect", "funk",
+       "--lane", "BASS", "--section", "3", "--lead", "GTL", "--weights", "funk", "--bin-dir", folder]
+
+
+def trial(*args, code=0):
+    t0 = time.perf_counter()
+    p = subprocess.run(cmd + list(args), capture_output=True, timeout=900)
+    assert p.returncode == code, (p.returncode, p.stderr[:400])
+    assert src.read_bytes() == original
+    return (json.loads(p.stdout) if code == 0 else p.stderr.decode()), time.perf_counter() - t0
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    # Batch screen: every setting scored from one scorer start; edits emitted for experiment.py.
+    fast, fast_s = trial("--batch-score", "--seconds", "300", "--emit-edits", str(tmp/"edits.json"))
+    assert fast["scoring"] == "batch" and fast["scorer_starts"] == 1 and fast["recommendation"] is None
+    assert fast["proposed"] == 50 and fast["scored"] == 50 and fast["primary_complete"], fast["scored"]
+    assert all(d["e1"]["term"] == "melody.interval_entropy" for d in fast["decisions"])
+    assert set(fast["shortlist"]) == {d["index"] for d in fast["decisions"] if d["status"] == "dual gain"}
+    emitted = json.loads((tmp/"edits.json").read_text(encoding="utf-8"))
+    assert fast["emitted_edits"]["count"] == len(emitted) == 50 and fast["emitted_edits"]["sha256"] == sha(
+        (tmp/"edits.json").read_bytes())
+    assert all(set(e) == {"morph"} and set(e["morph"]) == {"changes"} and e["morph"]["changes"] for e in emitted)
+
+    # The full review of the same settings: same exports, same CHART and MIDI scores; its output gains only the
+    # emitted_edits field (backward compatible).
+    full, full_s = trial("--seconds", "600", "--emit-edits", str(tmp/"full.json"))
+    assert full["complete"] and "scoring" not in full and full["emitted_edits"]["count"] == full["scored"]
+    by = {d["index"]: d for d in full["decisions"]}
+    for d in fast["decisions"]:
+        f = by[d["index"]]
+        assert d["setting"] == f["setting"] and d["midi_sha256"] == f["midi_sha256"], d["index"]
+        assert abs(d["chart"] - f["chart"]) <= 1e-12 and abs(d["midi"] - f["midi"]) <= 1e-12, (d, f)
+    assert json.loads((tmp/"full.json").read_text(encoding="utf-8")) == emitted
+    print("morph_score_batch_test: 50 settings, batch %.1f s, full review %.1f s" % (fast_s, full_s))
+
+    # experiment.py accepts the emitted list as a morph_batches entry (the shape check of expand()).
+    import experiment
+    ref = dict(lane="BASS", section=3)
+    choices = experiment.expand(dict(reference=ref, morph_batches=[dict(id="m50", edits=emitted)]), tmp, True)
+    assert len(choices) == 50 and all(c["batch"] == "m50" for c in choices)
+
+    # Local CLI: up to 900 s; above it, refused. Policy runs cannot emit plain edits.
+    err, _ = trial("--batch-score", "--seconds", "901", code=2)
+    assert "(0,900]" in err
+    err, _ = trial("--seconds", "30", "--policy", json.dumps({"transpose": -1, "match": {"pitch": [0, 127]}}),
+                   "--strategy", "prime_degrees", "--emit-edits", str(tmp/"x.json"), code=2)
+    assert "emit-edits" in err and not (tmp/"x.json").exists()
+
+# The MCP/stdio path keeps 90 s.
+args = dict(source=original.decode(), sha256=sha(original), dialect="funk", lane="BASS", section=3, lead="GTL",
+            weights="funk", seconds=120)
+lines = [json.dumps(dict(jsonrpc="2.0", id=1, method="initialize", params=dict(protocolVersion="2025-11-25"))),
+         json.dumps(dict(jsonrpc="2.0", id=2, method="tools/call", params=dict(name="morph", arguments=args)))]
+r = subprocess.run([sys.executable, "-I", "-B", here/"morph_stdio.py", "--bin-dir", folder],
+                   input=("\n".join(lines) + "\n").encode(), capture_output=True, timeout=120)
+assert json.loads(r.stdout.splitlines()[1])["result"]["isError"], r.stdout[:300]
+print("morph_score_batch_test: OK")
