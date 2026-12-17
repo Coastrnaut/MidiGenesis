@@ -34,10 +34,10 @@ int lifecycleUsage() {
                  "      (plan, run or resume an mg.experiment.controller/1 plan; each step's observation is read from\n"
                  "       DIR/<input_sha256>.json; a missing one leaves the step failed and its dependants unresolved)\n"
                  "  midigenesis lifecycle status|cancel|inspect WORKSPACE\n"
-                 "  midigenesis lifecycle credit WORKSPACE VERDICT.json   (mg.chart.accept/1 from the independent acceptance)\n"
+                 "  midigenesis lifecycle credit WORKSPACE VERDICT.json   (mg.accept.verdict/1 from accept.py)\n"
                  "  midigenesis lifecycle report WORKSPACE... [--engineer-hours H] [--elapsed-hours H] [--qa-hours H]\n"
                  "      [--starting-strict ID,ID,...]\n"
-                 "  The controller only proposes; credit needs a strict_pass verdict and never moves a pointer.\n";
+                 "  The controller only proposes; credit needs a strict pass verdict and never moves a pointer.\n";
     return exitcode::kUsage;
 }
 

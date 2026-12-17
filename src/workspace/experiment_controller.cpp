@@ -853,24 +853,34 @@ Result<Json> inspect(const fs::path& ws) {
 }
 
 Result<Verdict> parseVerdict(const Json& j) {
-    if (j["schema"].asString() != "mg.chart.accept/1") return Error{"experiment.verdict", "expected mg.chart.accept/1"};
+    // mg.accept.verdict/1 as scripts/experiments/review/accept.py (MG-3628) writes it: verdict "strict pass",
+    // "retained reference", "inconclusive", "pending" or "error"; the final pair under hashes.final; the gains as
+    // records[] {reference parent|original, delta {chart, midi}}; sound {decision pending|not_required}; rules_stamp.
+    if (j["schema"].asString() != "mg.accept.verdict/1") return Error{"experiment.verdict", "expected mg.accept.verdict/1"};
     Verdict v;
     v.title = j["title"].asString();
-    v.verdict = j["verdict"].asString();
-    static const std::set<std::string> kinds{"strict_pass", "retained_reference", "inconclusive", "error"};
-    if (!kinds.count(v.verdict)) return Error{"experiment.verdict", "unknown verdict " + v.verdict};
-    v.sound = j["sound"].asString("pending");
+    std::string kind = j["verdict"].asString();
+    for (auto& ch : kind)
+        if (ch == ' ') ch = '_';
+    static const std::set<std::string> kinds{"strict_pass", "retained_reference", "inconclusive", "pending", "error"};
+    if (!kinds.count(kind)) return Error{"experiment.verdict", "unknown verdict " + j["verdict"].asString()};
+    v.verdict = kind;
+    v.sound = j["sound"].isObject() ? j["sound"]["decision"].asString("pending") : j["sound"].asString("pending");
     v.rulesStamp = j["rules_stamp"].asString();
     for (const auto& c : j["causes"].isArray() ? j["causes"].asArray() : JsonArray{}) v.causes.push_back(c.asString());
-    v.pair.source = j["source_sha256"].asString();
-    v.pair.midi = j["midi_sha256"].asString();
+    v.pair.source = j["hashes"]["final"]["source"].asString();
+    v.pair.midi = j["hashes"]["final"]["midi"].asString();
     if (v.verdict == "strict_pass") {
-        const Json& g = j["gains"];
-        for (const char* base : {"step", "original"}) {
-            if (!g.contains(base)) continue;
-            if (!(g[base]["chart"].asDouble() > kGain && g[base]["midi"].asDouble() > kGain))
-                return Error{"experiment.verdict", std::string("strict_pass without both gains against the ") + base};
+        // Never trust the label alone: both gains against the parent and against O must be above the floor.
+        int seen = 0;
+        for (const auto& r : j["records"].isArray() ? j["records"].asArray() : JsonArray{}) {
+            const std::string ref = r["reference"].asString();
+            if (ref != "parent" && ref != "original") continue;
+            ++seen;
+            if (!(r["delta"]["chart"].asDouble() > kGain && r["delta"]["midi"].asDouble() > kGain))
+                return Error{"experiment.verdict", "strict pass without both gains against the " + ref};
         }
+        if (seen != 2) return Error{"experiment.verdict", "strict pass without records against the parent and O"};
     }
     return v;
 }

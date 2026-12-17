@@ -387,13 +387,28 @@ int controllerSection(const fs::path& root) {
         CHECK(c1.ok() && !c1.value()["already"].asBool());
         auto c2 = credit(ws, v);
         CHECK(c2.ok() && c2.value()["already"].asBool() && c2.value()["rules_stamp"].asString() == kRulesStamp);
-        Json vj = Json::object();
-        vj["schema"] = "mg.chart.accept/1";
-        vj["title"] = "146";
-        vj["verdict"] = "strict_pass";
-        vj["gains"]["step"]["chart"] = 0.002;
-        vj["gains"]["step"]["midi"] = -0.002;  // beats only the root: never a strict pass
+        // The record as accept.py (scoring tip 5f65af654) writes it, reduced to the fields the controller reads.
+        const std::string real = std::string(R"({"schema":"mg.accept.verdict/1","title":"146","reader_sha256":")") +
+            hx("reader") + R"(","hashes":{"final":{"source":")" + hx("src-win") + R"(","midi":")" + hx("mid-win") +
+            R"("}},"records":[{"reference":"parent","delta":{"chart":0.002,"midi":0.001},"strict_gain":true},)"
+            R"({"reference":"original","delta":{"chart":0.004,"midi":0.003},"strict_gain":true}],"causes":[],)"
+            R"("verdict":"strict pass","states":{"strict":"strict pass","installed":"unchanged (never written here)"},)"
+            R"("sound":{"decision":"not_required","notes_below_lane_minimum":0},"rules_stamp":"128-142+RG7"})";
+        auto pv = parseVerdict(Json::parse(real).value());
+        CHECK(pv.ok() && pv.value().verdict == "strict_pass" && pv.value().sound == "not_required" &&
+              pv.value().rulesStamp == kRulesStamp && pv.value().pair == v.pair);
+        auto c3 = credit(ws, pv.value());
+        CHECK(c3.ok() && c3.value()["already"].asBool());
+        Json vj = Json::parse(real).value();
+        vj["records"].mutArray()[1]["delta"]["midi"] = -0.002;  // beats only the parent: never a strict pass
         CHECK(!parseVerdict(vj).ok());
+        vj = Json::parse(real).value();
+        vj["schema"] = "mg.chart.accept/1";  // the old assumed schema is refused
+        CHECK(!parseVerdict(vj).ok());
+        vj = Json::parse(real).value();
+        vj["verdict"] = "retained reference";
+        auto rv = parseVerdict(vj);
+        CHECK(rv.ok() && credit(ws, rv.value()).error().code == "experiment.no_credit");
     }
     // ---- one writer per title across workspaces
     {

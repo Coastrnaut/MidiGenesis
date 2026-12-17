@@ -107,7 +107,7 @@ if(NOT rc EQUAL 0 OR NOT out MATCHES "\"unique_titles\": 1" OR NOT out MATCHES "
     fail("report: rc=${rc} ${out}")
 endif()
 # 6
-file(WRITE "${WORK}/verdict.json" "{\"schema\":\"mg.chart.accept/1\",\"title\":\"124\",\"verdict\":\"strict_pass\",\"rules_stamp\":\"128-142+RG7\",\"source_sha256\":\"${MJ}\",\"midi_sha256\":\"${MJ}\"}")
+file(WRITE "${WORK}/verdict.json" "{\"schema\":\"mg.accept.verdict/1\",\"title\":\"124\",\"verdict\":\"strict pass\",\"rules_stamp\":\"128-142+RG7\",\"hashes\":{\"final\":{\"source\":\"${MJ}\",\"midi\":\"${MJ}\"}},\"records\":[{\"reference\":\"parent\",\"delta\":{\"chart\":0.01,\"midi\":0.01}},{\"reference\":\"original\",\"delta\":{\"chart\":0.01,\"midi\":0.01}}],\"sound\":{\"decision\":\"not_required\"}}")
 lc(rc out credit "${WORK}/w1" "${WORK}/verdict.json")
 if(NOT rc EQUAL 7)
     fail("credit without a proposal: rc=${rc} ${out}")

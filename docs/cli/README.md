@@ -309,7 +309,7 @@ the records, never from the exit code. `--catalogue` holds one lease per title, 
 same title; `--memory-root` applies the MG-3609 9A rotation (a resumed run does not spend the follow-up twice). The run
 starts serial and admits a second worker only with measured headroom (run it through the build-token wrapper and pass
 `--token-held`); QUIET or low scratch pauses it. The run only proposes (`proposal.json`); `credit` needs an
-`mg.chart.accept/1` `strict_pass` verdict for the same pair, stamped `"rules_stamp": "128-142+RG7"` (owner decision 147), and never moves a pointer. `--cache` reuses complete results
+`mg.accept.verdict/1` `strict pass` verdict from accept.py for the same pair (`hashes.final`), stamped `"rules_stamp": "128-142+RG7"` (owner decision 147), and never moves a pointer. `--cache` reuses complete results
 whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
 withholds any forecast while a rate is zero or unknown. A supplied observation may carry `edit_size` (accept.py's
 fields); the report then lists it beside each gain with a per-chain total and points per 100 changes. It is reporting

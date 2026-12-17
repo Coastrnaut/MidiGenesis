@@ -189,9 +189,10 @@ Result<Lease> takeLease(const std::filesystem::path& catalogueRoot, const std::s
 Status releaseLease(const std::filesystem::path& catalogueRoot, const std::string& title, const std::string& holder);
 Result<std::optional<Lease>> readLease(const std::filesystem::path& catalogueRoot, const std::string& title);
 
-// ---- the F19 verdict contract (divergence: MG-3628 unbuilt) -------------------------------------------------------
-// mg.chart.accept/1: {schema, title, verdict strict_pass|retained_reference|inconclusive|error, causes[], source_sha256,
-// midi_sha256, gains {step {chart,midi}, original {chart,midi}}, sound pass|fail|pending}.
+// ---- the F19 verdict (MG-3628, scripts/experiments/review/accept.py) ---------------------------------------------
+// mg.accept.verdict/1: {schema, title, verdict "strict pass"|"retained reference"|"inconclusive"|"pending"|"error",
+// causes[], hashes {final {source, midi}, ...}, records [{reference parent|original, delta {chart, midi}}],
+// sound {decision pending|not_required}, rules_stamp}. Verdict names are kept with underscores (strict_pass).
 // Owner decision 147 (relayed by the lead 2026-12-16): every verdict the experiment records carry records the rules it
 // was judged under. The current stamp is decisions 128-142 plus RG7 (each non-drum lane within O's [min-7, max+7], its
 // median within 7 semitones). result.json, proposal.json and credit.json carry it; credit refuses a verdict whose
@@ -200,7 +201,7 @@ inline constexpr const char* kRulesStamp = "128-142+RG7";
 
 struct Verdict {
     std::string title, verdict, sound;
-    std::string rulesStamp;  // mg.chart.accept/1 "rules_stamp"
+    std::string rulesStamp;  // mg.accept.verdict/1 "rules_stamp"
     std::vector<std::string> causes;
     DigestPair pair;
 };

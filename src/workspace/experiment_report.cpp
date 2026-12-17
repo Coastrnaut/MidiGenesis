@@ -174,7 +174,8 @@ Result<Json> buildReport(const ReportInput& in) {
             auto c = readJson(ws / "credit.json");
             if (c.ok()) {
                 credited.insert(title);
-                if (c.value()["sound"].asString() == "pass") audioQualified.insert(title);
+                const std::string snd = c.value()["sound"].asString();
+                if (snd == "pass" || snd == "not_required") audioQualified.insert(title);
             }
         }
         const std::string route = run.value()["route"].asString();
