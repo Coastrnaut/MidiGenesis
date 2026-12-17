@@ -12,6 +12,16 @@ Acceptance (ledger): parity tests cover every command and refusal. F25 text: com
 cancellation, size limits and invalid requests; reject client filesystem injection; refresh tool inventory, glossary and
 Studio audit tests. Predecessors: MG-3618 (F11), MG-3632 (F23), MG-3633 (F24).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously with documented defaults (the feature is built and gated; CLAUDE.md autonomy rule).
+
+- Q: What does "normalized outcome" mean when comparing the CLI with a tool? → A: JSON results compared after parsing (a JSON round trip, key order and whitespace ignored); MIDI compared by SHA-256 of the bytes; refusals compared by code, or by text where the CLI prints no code.
+- Q: Which tools must the client path injection check cover? → A: every chart tool that takes chart text inline (`chart.extract`, `chart.export_midi`, `chart.check`, `chart.analyze`, `chart.format_preview`, `chart.morph`), with eight path-like field names at the top level, one nested field and one reference; `chart.identity_check`, `chart.from_score` and `chart.patch` take inline MIDI or an opaque project id and rely on their strict argument schemas.
+- Q: What happens to the review stdio adapter row when Python is not available? → A: that one comparison is skipped and the native rows still run; the adapter's tool names are still checked against the map from the script text.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same chart work gives the same answer from the CLI and from a model (Priority: P1)
@@ -30,7 +40,7 @@ native tool registry in process and compares the normalized outcomes.
 
 1. **Given** the funk-002 fixture, **When** `chart-extract`, `chart-write`, `chart-morph` (catalogue and one change)
    and `midi-export` (with and without a credit) run on the CLI and `chart.extract`, `chart.write`, `chart.morph` and
-   `chart.export_midi` run with the same data inline, **Then** the results are equal (JSON equal; MIDI SHA-256 equal).
+   `chart.export_midi` run with the same data inline, **Then** the normalized results are equal (parsed JSON equal; MIDI SHA-256 equal).
 2. **Given** an unknown section, a request that names a file path, or broken chart text, **When** both sides run it,
    **Then** both refuse with the same refusal code, or the same refusal text where the CLI prints no code.
 
@@ -137,7 +147,7 @@ stdio adapter's tool list.
 
 - **SC-001**: 100% of registered chart tools and CLI chart commands have a map row (zero unmapped).
 - **SC-002**: Every native parity pair has at least one accepted and one refused comparison, and all are equal.
-- **SC-003**: Every chart tool refuses every client path field tried (zero accepted).
+- **SC-003**: Every chart tool that takes chart text inline refuses every client path field tried (zero accepted).
 - **SC-004**: The size limit, the time budget cancellation and the experiment status/cancel/resume refusals are each
   exercised at least once on both surfaces.
 - **SC-005**: `mcp.chart_cli_parity` passes in the product gate (it did in gate 20261217T051341Z).
