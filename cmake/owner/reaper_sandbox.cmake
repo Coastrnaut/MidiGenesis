@@ -1,11 +1,12 @@
 # MG-1156: one isolated, scripted REAPER import run with a writer receipt (programme item F27, owner decision 115).
 #
 #   cmake -DREAPER=<reaper.exe> -DINPUTS=<folder of .mid files> -DSANDBOX_ROOT=<dir> [-DTIMEOUT=300]
-#         [-DMIDIIMPORT=<value or ;-list>] [-DPROBE_TIMEOUT=60] -P cmake/owner/reaper_sandbox.cmake
+#         [-DMIDIIMPORT=<value or ;-list>] [-DFIRST_TIMEOUT=180] [-DPROBE_TIMEOUT=60] -P cmake/owner/reaper_sandbox.cmake
 #
 # No person is ever asked anything: the scratch reaper.ini is seeded (owner_reaper_scratch_ini) with the MIDI File Import
 # answers. MIDIIMPORT defaults to the candidate list OWNER_MIDIIMPORT_CANDIDATES; with more than one value, each candidate
-# gets its own run folder (suffix -m<value>) and PROBE_TIMEOUT, and the first run whose status is ok ends the search (its
+# gets its own run folder (suffix -m<value>); the first REAPER start gets FIRST_TIMEOUT (default 180 s, the first start of a
+# fresh config is the slowest), each later one PROBE_TIMEOUT; the first run whose status is ok ends the search (its
 # receipt records the value; pass it as -DMIDIIMPORT next time). A run that still blocks on a dialog ends at its timeout
 # with status timeout, which `daw-sandbox-receipt` reports as a finding.
 #
@@ -52,6 +53,9 @@ if(NOT DEFINED MIDIIMPORT OR MIDIIMPORT STREQUAL "")
 endif()
 if(NOT DEFINED PROBE_TIMEOUT OR PROBE_TIMEOUT STREQUAL "")
     set(PROBE_TIMEOUT 60)
+endif()
+if(NOT DEFINED FIRST_TIMEOUT OR FIRST_TIMEOUT STREQUAL "")
+    set(FIRST_TIMEOUT 180)
 endif()
 list(LENGTH MIDIIMPORT ncand)
 
@@ -133,24 +137,39 @@ foreach(rel IN LISTS outs)
     string(APPEND outputs_json "{\"name\": ${jn}, \"sha256\": \"${sha}\", \"role\": \"${role}\"}")
 endforeach()
 file(SHA256 "${REAPER}" exe_sha)
+if(EXISTS "${run}/out/lua-started.txt")
+    set(lua_started "true")
+else()
+    set(lua_started "false")
+endif()
 file(SHA256 "${OWNER_REPO_ROOT}/tools/daw/reaper_import_check.lua" script_sha)
 owner_json_string(vj "${version}")
 file(WRITE "${run}/receipt.json"
      "{\"schema\": \"mg.daw.sandbox-receipt/1\", \"host\": {\"version\": ${vj}, \"exe_sha256\": \"${exe_sha}\"}, "
      "\"script_sha256\": \"${script_sha}\", \"inputs\": [${inputs_json}], \"outputs\": [${outputs_json}], "
-     "\"config\": {\"midiimport\": \"${mi}\"}, \"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
+     "\"config\": {\"midiimport\": \"${mi}\"}, \"lua_started\": ${lua_started}, \"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
     owner_redact(shown "${run}")
-    owner_say("reaper_sandbox: midiimport=${mi}: ${status}; receipt ${shown}/receipt.json")
+    owner_say("reaper_sandbox: midiimport=${mi}: ${status} (script started: ${lua_started}); receipt ${shown}/receipt.json")
     set(status "${status}" PARENT_SCOPE)
 endfunction()
 
 set(status "error")
+set(first_start TRUE)
 foreach(mi IN LISTS MIDIIMPORT)
     if(ncand GREATER 1)
-        sandbox_run("${mi}" "-m${mi}" "${PROBE_TIMEOUT}")
+        set(t "${PROBE_TIMEOUT}")
+        if(first_start AND FIRST_TIMEOUT GREATER t)
+            set(t "${FIRST_TIMEOUT}")
+        endif()
+        sandbox_run("${mi}" "-m${mi}" "${t}")
     else()
-        sandbox_run("${mi}" "" "${TIMEOUT}")
+        set(t "${TIMEOUT}")
+        if(FIRST_TIMEOUT GREATER t)
+            set(t "${FIRST_TIMEOUT}")
+        endif()
+        sandbox_run("${mi}" "" "${t}")
     endif()
+    set(first_start FALSE)
     if(status STREQUAL "ok")
         break()
     endif()

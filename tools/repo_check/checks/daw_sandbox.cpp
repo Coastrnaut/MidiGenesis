@@ -100,6 +100,9 @@ int sandboxMain(const Context& ctx) {
     if (status == "ok" && hosts == 0) findings.push_back("receipt incomplete host outputs");
     // A run that timed out (for example REAPER waiting on a dialog) or failed is a valid record but never a pass.
     if (status != "ok") findings.push_back("run not ok (status " + status + ")");
+    // Start heartbeat (lead, 2026-12-16): says where a failed run stopped.
+    if (j["lua_started"].isBool() && !j["lua_started"].asBool())
+        findings.push_back("the import script never started (REAPER stopped before running the Lua)");
     std::cout << "daw_sandbox_receipt: run " << utf8(run->filename()) << ", status " << status << ", host " << version << ", host outputs "
               << hosts << ", writer outputs " << writers << "\n";
     for (const auto& f : findings) std::cout << "FINDING " << f << "\n";
@@ -112,7 +115,8 @@ void sandboxSelfTest(Cases& c, const Context& base) {
     const std::string mid = "MThd-fixture", other = "other";
     const std::string sha = sha256Hex(mid), hex(64, 'a');
     auto plant = [&](const TempTree& t, const std::string& run, const std::string& report, const std::string& role,
-                     const std::string& extraHost = "", bool dropSchema = false, const std::string& status = "ok") {
+                     const std::string& extraHost = "", bool dropSchema = false, const std::string& status = "ok",
+                     const std::string& started = "true") {
         t.write(run + "/inputs/f01.mid", mid);
         t.write(run + "/out/reports/f01.json", report);
         t.write(run + "/out/reaper-run.log", "log\n");
@@ -120,7 +124,7 @@ void sandboxSelfTest(Cases& c, const Context& base) {
                                  R"("host": {"version": "7.22/win64")" + extraHost + R"(, "exe_sha256": ")" + hex + R"("}, "script_sha256": ")" + hex +
                                  R"(", "inputs": [{"name": "inputs/f01.mid", "sha256": ")" + sha + R"("}], "outputs": [{"name": "out/reports/f01.json", "sha256": ")" +
                                  sha256Hex(report) + R"(", "role": ")" + role + R"("}, {"name": "out/reaper-run.log", "sha256": ")" + sha256Hex(std::string("log\n")) +
-                                 R"(", "role": "writer"}], "time_est": "2026-12-16 21:00:00 EST", "status": ")" + status + R"("})";
+                                 R"(", "role": "writer"}], "lua_started": )" + started + R"(, "time_est": "2026-12-16 21:00:00 EST", "status": ")" + status + R"("})";
         t.write(run + "/receipt.json", body);
     };
     const std::string hostReport = R"({"reaper_version": "7.22/win64", "input_sha256": ")" + sha + R"("})";
@@ -159,7 +163,15 @@ void sandboxSelfTest(Cases& c, const Context& base) {
         TempTree t("daw_sandbox_timeout");
         plant(t, "run", hostReport, "host", "", false, "timeout");
         const auto o = run(t.root() / "run");
-        c.expect("timeout-fails", o.exit == kExitDefects && o.contains("FINDING run not ok (status timeout)"), "a timed-out run never passes");
+        c.expect("timeout-fails", o.exit == kExitDefects && o.contains("FINDING run not ok (status timeout)") &&
+                                      !o.contains("never started"), "a timed-out run never passes");
+    }
+    {
+        TempTree t("daw_sandbox_not_started");
+        plant(t, "run", hostReport, "host", "", false, "timeout", "false");
+        const auto o = run(t.root() / "run");
+        c.expect("not-started", o.exit == kExitDefects && o.contains("FINDING the import script never started"),
+                 "a run whose Lua never started says so");
     }
     {
         TempTree t("daw_sandbox_none");

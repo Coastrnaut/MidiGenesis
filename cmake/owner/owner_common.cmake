@@ -177,8 +177,16 @@ endfunction()
 # (`midiimport`, the key REAPER stores the dialog's expand-tracks / tempo-map / markers choices and "don't ask again"
 # under). The bit layout of `midiimport` is not published; callers pass candidate values and a run that still shows the
 # dialog stops at its timeout (status timeout, never a pass). The user's own REAPER settings are never read.
+# No plug-in scan (lead, 2026-12-16: a scratch config made REAPER rescan every installed VST3 at start): every plug-in
+# search path (VST, VST3/64-bit, CLAP, LV2) points at an empty folder `no-plugins` beside the ini and vst_scan=0; the
+# user's plug-in cache is not copied. The import needs no plug-in. REAPER's evaluation reminder is left alone.
 function(owner_reaper_scratch_ini path midiimport)
-    file(WRITE "${path}" "[REAPER]\nverchk=0\nsplash=0\nshowonstart=0\nautosavemode=0\nautosaveint=0\nundomaxmem=0\nmidiimport=${midiimport}\n")
+    get_filename_component(dir "${path}" DIRECTORY)
+    file(MAKE_DIRECTORY "${dir}/no-plugins")
+    file(TO_NATIVE_PATH "${dir}/no-plugins" none)
+    file(WRITE "${path}" "[REAPER]\nverchk=0\nsplash=0\nshowonstart=0\nautosavemode=0\nautosaveint=0\nundomaxmem=0\n"
+                         "vst_scan=0\nvstpath=${none}\nvstpath64=${none}\nclap_path_win64=${none}\nlv2path_win64=${none}\n"
+                         "midiimport=${midiimport}\n")
 endfunction()
 
 # Default candidates for `midiimport` (expand tracks, tempo map, markers and "don't ask again"; tried in order).

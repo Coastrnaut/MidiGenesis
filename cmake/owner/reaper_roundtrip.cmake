@@ -1,7 +1,7 @@
 # MG-1090 T011 (programme item F27): one scripted REAPER edit roundtrip, no person involved.
 #
 #   cmake -DREAPER=<reaper.exe> -DINPUT=<song .mid> -DOUT_DIR=<new dir> -DDELTA=<mg_oracle_daw_delta.exe>
-#         [-DMIDIIMPORT=<value>] [-DTIMEOUT=300] [-DDRY_RUN=ON] -P cmake/owner/reaper_roundtrip.cmake
+#         [-DMIDIIMPORT=<value>] [-DTIMEOUT=300] [-DFIRST_TIMEOUT=180] [-DDRY_RUN=ON] -P cmake/owner/reaper_roundtrip.cmake
 #
 # Steps, each REAPER run in its own instance with the seeded scratch settings of owner_reaper_scratch_ini (-cfgfile,
 # -newinst; the user's REAPER settings and projects are never read or written; nothing is saved):
@@ -11,7 +11,8 @@
 #   2. pass2: import pass1/edited.mid (report pass2/reimport.json).
 #   3. DELTA before after <edit> must say "edit agree"; DELTA after reimport none must say "edit agree".
 #   4. roundtrip-record.json (mg.daw.roundtrip-record/1): host version, edit, export method, midiimport, sha256 of the
-#      input, the export and the three reports, both delta results and edit_roundtrip agree|differ|not-run.
+#      input, the export and the three reports, lua_started per pass (start heartbeat), both delta results and
+#      edit_roundtrip agree|differ|not-run. The first REAPER start gets max(TIMEOUT, FIRST_TIMEOUT).
 # Without -DREAPER: SKIPPED, exit 4, nothing written. DRY_RUN lists the steps and writes nothing. An existing OUT_DIR is
 # refused. A REAPER run that blocks (a dialog) ends at TIMEOUT and the roundtrip is not-run (exit 1). Never run in a
 # gate, CI or the paid window. Exit 0 only when edit_roundtrip is agree.
@@ -21,6 +22,9 @@ include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
 owner_paths(REAPER INPUT OUT_DIR DELTA)
 if(NOT DEFINED TIMEOUT OR TIMEOUT STREQUAL "")
     set(TIMEOUT 300)
+endif()
+if(NOT DEFINED FIRST_TIMEOUT OR FIRST_TIMEOUT STREQUAL "")
+    set(FIRST_TIMEOUT 180)
 endif()
 if(NOT DEFINED MIDIIMPORT OR MIDIIMPORT STREQUAL "")
     list(GET OWNER_MIDIIMPORT_CANDIDATES 0 MIDIIMPORT)
@@ -55,11 +59,11 @@ get_filename_component(name "${INPUT}" NAME)
 file(COPY "${INPUT}" DESTINATION "${out}/inputs")
 file(SHA256 "${out}/inputs/${name}" in_sha)
 
-function(roundtrip_pass pass jobs edit_dir rc_out)
+function(roundtrip_pass pass jobs edit_dir rc_out timeout)
     set(ENV{MG_REAPER_EDIT} "${edit_dir}")
     file(WRITE "${out}/${pass}/jobs.tsv" "${jobs}")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DREAPER=${REAPER}" "-DJOBS=${out}/${pass}/jobs.tsv" "-DOUT_DIR=${out}/${pass}"
-                            "-DCFGFILE=${out}/config/reaper.ini" "-DTIMEOUT=${TIMEOUT}"
+                            "-DCFGFILE=${out}/config/reaper.ini" "-DTIMEOUT=${timeout}"
                             -P "${CMAKE_CURRENT_LIST_DIR}/reaper_import.cmake"
                     RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
     set(ENV{MG_REAPER_EDIT} "")
@@ -86,7 +90,11 @@ function(delta_run out before after edit)
     endif()
 endfunction()
 
-roundtrip_pass(pass1 "${out}/inputs/${name}\t${out}/pass1/before.json\t${in_sha}\n" "${out}/pass1" rc1)
+set(t1 "${TIMEOUT}")
+if(FIRST_TIMEOUT GREATER t1)
+    set(t1 "${FIRST_TIMEOUT}")
+endif()
+roundtrip_pass(pass1 "${out}/inputs/${name}\t${out}/pass1/before.json\t${in_sha}\n" "${out}/pass1" rc1 "${t1}")
 set(edit "")
 set(d_edit "not-run")
 set(d_reimport "not-run")
@@ -94,7 +102,7 @@ set(result "not-run")
 if(rc1 EQUAL 0 AND EXISTS "${out}/pass1/edited.mid" AND EXISTS "${out}/pass1/after.json" AND EXISTS "${out}/pass1/edit.txt")
     file(STRINGS "${out}/pass1/edit.txt" edit LIMIT_COUNT 1)
     file(SHA256 "${out}/pass1/edited.mid" ex_sha)
-    roundtrip_pass(pass2 "${out}/pass1/edited.mid\t${out}/pass2/reimport.json\t${ex_sha}\n" "" rc2)
+    roundtrip_pass(pass2 "${out}/pass1/edited.mid\t${out}/pass2/reimport.json\t${ex_sha}\n" "" rc2 "${TIMEOUT}")
     delta_run(d_edit "${out}/pass1/before.json" "${out}/pass1/after.json" "${edit}")
     if(rc2 EQUAL 0 AND EXISTS "${out}/pass2/reimport.json")
         delta_run(d_reimport "${out}/pass1/after.json" "${out}/pass2/reimport.json" "none")
@@ -115,6 +123,19 @@ sha_or_null(s_export "${out}/pass1/edited.mid")
 sha_or_null(s_before "${out}/pass1/before.json")
 sha_or_null(s_after "${out}/pass1/after.json")
 sha_or_null(s_reimport "${out}/pass2/reimport.json")
+set(started_json "")
+set(sep "")
+foreach(p pass1 pass2)
+    if(EXISTS "${out}/${p}/lua-started.txt")
+        set(s "true")
+    elseif(EXISTS "${out}/${p}/jobs.tsv")
+        set(s "false")
+    else()
+        set(s "null")
+    endif()
+    string(APPEND started_json "${sep}\"${p}\": ${s}")
+    set(sep ", ")
+endforeach()
 owner_json_string(vj "${version}")
 owner_json_string(ej "${edit}")
 owner_json_string(nj "${name}")
@@ -123,7 +144,7 @@ file(WRITE "${out}/roundtrip-record.json"
      "\"export_method\": \"scripted: MIDI_GetAllEvts to SMF\", \"midiimport\": \"${MIDIIMPORT}\", "
      "\"input\": {\"name\": ${nj}, \"sha256\": \"${in_sha}\"}, \"export_sha256\": ${s_export}, "
      "\"reports\": {\"before\": ${s_before}, \"after\": ${s_after}, \"reimport\": ${s_reimport}}, "
-     "\"delta_edit\": \"${d_edit}\", \"delta_reimport\": \"${d_reimport}\", \"edit_roundtrip\": \"${result}\"}\n")
+     "\"lua_started\": {${started_json}}, \"delta_edit\": \"${d_edit}\", \"delta_reimport\": \"${d_reimport}\", \"edit_roundtrip\": \"${result}\"}\n")
 owner_redact(shown "${out}")
 owner_say("reaper_roundtrip: edit_roundtrip ${result}; record ${shown}/roundtrip-record.json")
 if(NOT result STREQUAL "agree")

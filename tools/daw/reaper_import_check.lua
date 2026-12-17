@@ -14,6 +14,7 @@
 --   MG_REAPER_DONE    file written (with "done <n>") after the last report
 --   MG_REAPER_RENDER  optional: <input .mid path> TAB <output .wav path>; renders that file once through ReaSynth
 --   MG_REAPER_NO_QUIT optional: "1" keeps REAPER open after the run (manual inspection)
+--   MG_REAPER_STARTED optional: file written first thing ("started <REAPER version>"), the start heartbeat
 --   MG_REAPER_EDIT    optional (MG-1090 roundtrip): a folder. After the first job's report (the "before" report) the
 --                     script makes one deterministic edit in REAPER: note 0 of the first track with notes, notes sorted
 --                     by (start, pitch, end, velocity, channel), pitch +1 (-1 at 127), with MIDI_SetNote and MIDI_Sort.
@@ -401,6 +402,10 @@ local function render_one(midi, wav)
   write_file(wav .. '.json', encode({ input = midi:match('[^\\/]+$'), reasynth_tracks = synth,
                                        tracks = reaper.CountTracks(0), reaper_version = reaper.GetAppVersion() }) .. '\n')
 end
+
+-- Start heartbeat (MG-1156): written before anything else, so a failed run shows whether the script ran at all.
+local started = os.getenv('MG_REAPER_STARTED')
+if started and started ~= '' then write_file(started, 'started ' .. reaper.GetAppVersion() .. '\n') end
 
 local jobs = os.getenv('MG_REAPER_JOBS')
 local done = os.getenv('MG_REAPER_DONE')
