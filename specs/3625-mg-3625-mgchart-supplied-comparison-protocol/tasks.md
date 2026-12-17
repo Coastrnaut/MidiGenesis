@@ -33,7 +33,7 @@ description: "Task list for MG-3625 supplied comparison protocol (implemented; t
 **Independent Test**: `conditions` on completed, invalid, pending, skipped and aliased priors.
 
 - [ ] T005 [US2] Implement `conditions(choice, rows)` returning (why, unresolved): pending/failed/invalid prior -> "<dep> is <state>"; verified prior lacking the predicate -> "<dep> did not satisfy <predicate>"; aliases resolved first, in scripts/experiments/review/experiment.py
-- [ ] T006 [US2] Wire `conditions` into the round loop of `run` (unresolved keeps the row pending with reason "unresolved: ..."; false skips) and add `outstanding` to the report in scripts/experiments/review/experiment.py
+- [ ] T006 [US2] Wire `conditions` into the round loop of `run` (unresolved keeps the row pending with reason "unresolved: ..."; false skips) and add `outstanding` to the report; rows are only processed in their own round, so an unresolved row is never retried within the run, in scripts/experiments/review/experiment.py
 - [ ] T007 [US2] Stop with "required control unresolved" when a control is still pending (after the existing "invalid required control" stop) in scripts/experiments/review/experiment.py
 - [ ] T008 [US2] Test the five condition cases in `f18()` of scripts/experiments/review/tests/test_experiment.py
 
@@ -63,6 +63,7 @@ description: "Task list for MG-3625 supplied comparison protocol (implemented; t
 
 - [ ] T016 [P] Document `when` unknowns, `groups` and `ten_a` in the experiment section of docs/cli/README.md
 - [ ] T017 Run `core.experiment_contract` in the Release suite per quickstart.md
+- [ ] T018 Confirm the runner reads only local bound files, opens no network connection and never adopts a result (shortlist only, no pointer change) in scripts/experiments/review/experiment.py, per FR-013
 
 ## Dependencies
 
