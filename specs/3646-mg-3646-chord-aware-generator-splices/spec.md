@@ -154,15 +154,19 @@ Story 1.
   scale pitch. Ties go downward. A note never lands on a pitch that already starts at the same tick. Timing, duration
   and velocity are unchanged, and no note is added or removed.
 - **FR-006**: The fit MUST be deterministic: the same inputs give byte-identical output and report.
-- **FR-007**: A fitted run MUST print one line `fit key=<tonic>:<scale> chords=<plan> source=<given|diatonic|declared|estimated> strong=<n> moved=<m>`
-  (generate: one line per fitted track). `--fit-report FILE.json` MUST write `mg.fit.report/1` with the key, the plan
+- **FR-007**: A fitted run MUST print one line per track after the existing output,
+  `fit track=<name> key=<tonic>:<scale> chords=<symbols> source=<given|diatonic|declared|estimated> strong=<n> moved=<m>`
+  (a percussion track: `fit track=<name> percussion, not fitted`). The index of a moved note is its 0-based position in
+  that track's output order. `--fit-report FILE.json` MUST write `mg.fit.report/1` with the key, the plan
   (bar, symbol, pitch classes, source) and every moved note (track, index, start, from, to, rule).
 - **FR-008**: Percussion output MUST NOT be fitted.
 - **FR-009**: For generate, the song's chord list MUST become the plan, cycled per bar over the whole song, before
   export.
 - **FR-010**: Without the new options (`--chords`, `--fit-parent`, `--fit-report`, `--dialect`, `--section`, `--lane`,
   and, for preview, `--key`), output MUST be byte-identical to the build before this feature.
-- **FR-011**: The refusals in Edge Cases MUST exit with code 5 and write nothing.
+- **FR-011**: The refusals in Edge Cases MUST exit with code 5, name the problem after a `[cli.fit]` prefix (or
+  `[fit.plan_empty]` / `[fit.plan_chord]` for a bad plan entry), and write no MIDI and no report. A plan holds 1..64
+  entries; a longer plan is refused as `fit.plan_empty`'s sibling `fit.plan_long`.
 - **FR-013**: `--start-bar` with `--fit-parent` MUST be refused (exit 5); the fitted preview starts at the section's
   first tick.
 - **FR-012**: The fit and plan logic MUST live in the Qt-free core and use only stable sorting.

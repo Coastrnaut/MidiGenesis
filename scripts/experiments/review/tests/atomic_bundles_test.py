@@ -92,8 +92,12 @@ assert (c["changed"], c["added"], c["removed"], c["fields"]["pitch"]) == (1, 1, 
 c = chart_review.match_cost([note(0)], [dict(note(1, 41), velocity=90, duration=20)])   # one note, three fields: costs 1
 assert (c["changed"], c["added"], c["removed"]) == (1, 0, 0) and c["fields"] == dict(pitch=1, start=1, release=1, velocity=1)
 from review_evidence import category_181  # noqa: E402  (decision 181, the single definition)
-assert category_181({("BASS", 1): 5, ("BASS", 2): 5}, {("BASS", 1): 6, ("BASS", 2): 4}) == "171-add-remove"
-assert category_181({("BASS", 1): 5}, {("BASS", 1): 5}) == "171-none" and category_181({"BASS": 5}, {"BASS": 6}) == "171-add-remove"
+from review_evidence import category_181_record  # noqa: E402
+# Gross (eng-r7-p4): adding one note and removing another is an addition and a removal, never "171-none".
+assert category_181(1, 1) == "171-add-remove" and category_181_record(1, 1) == dict(category="171-add-remove", added=1, removed=1)
+assert category_181({("BASS", 1): 1}, {("CLAV", 2): 1}) == "171-add-remove"   # across lanes: never cancels
+assert category_181(0, 0) == "171-none" and category_181({"BASS": 0}, {}) == "171-none"
+assert category_181(1, 0) == category_181(0, 2) == "171-add-remove"
 sys.path.insert(0, str(folder))
 import experiment as ex  # noqa: E402
 with tempfile.TemporaryDirectory() as t:
@@ -219,7 +223,10 @@ with tempfile.TemporaryDirectory(prefix="mg-3644-") as tmp:
     r4 = rows["R-04"]
     assert r4["state"] == "completed" and r4["notes_added"] == 1 and r4["notes_removed"] == 0, str(r4)[:600]
     # Decision 181: every row carries its category next to its verdict.
-    assert r4["category"] == "171-add-remove" and r1["category"] == r2["category"] == "171-none", (r4["category"], r1["category"])
+    assert r4["category"] == "171-add-remove" and r2["category"] == "171-none", (r4["category"], r2["category"])
+    # R-01 adds one note and removes another (and repitches a third): gross, so it is an add-remove step.
+    assert (r1["category"], r1["category_added"], r1["category_removed"]) == ("171-add-remove", 1, 1), r1["category"]
+    assert (r2["category_added"], r2["category_removed"]) == (0, 0)
     r5 = rows["R-05"]
     assert r5["state"] == "completed" and r5["notes_added"] == 0 and r5["notes_removed"] == 1, str(r5)[:600]
     assert r5["category"] == "171-add-remove" and "acceptance" in r4 and "acceptance" in r5
