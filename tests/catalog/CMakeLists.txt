@@ -124,3 +124,14 @@ add_test(NAME catalog.f10_metadata COMMAND mg_core_tests catalog_metadata_tool m
 set_tests_properties(catalog.f10_metadata PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "0 problems, snapshot fresh and compatible")
 add_test(NAME catalog.f10_metadata_negative COMMAND mg_core_tests catalog_metadata_tool metadata-selftest)
 set_tests_properties(catalog.f10_metadata_negative PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "metadata selftest: all [0-9]+ checks passed")
+# MG-3613 (F06), MG-3615 (F08) and MG-3616 (F09): synthetic-fixture profile revalidation, parameter and policy contract
+# agreement across interfaces, and the per-id verification matrix with its declared exceptions.
+mg_test_program(mg_core_tests catalog_verify_tool tools/catalog_verify_tool.cpp)
+target_link_libraries(catalog_verify_tool PRIVATE mg_core)
+mg_apply_flags(catalog_verify_tool)
+add_test(NAME catalog.f06_profiles COMMAND mg_core_tests catalog_verify_tool profiles)
+set_tests_properties(catalog.f06_profiles PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "profiles: 0 contract violations, 0 nondeterministic")
+add_test(NAME catalog.f08_params COMMAND mg_core_tests catalog_verify_tool params)
+set_tests_properties(catalog.f08_params PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "params: contracts agree across interfaces")
+add_test(NAME catalog.f09_matrix COMMAND mg_core_tests catalog_verify_tool matrix "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.f09_matrix PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "0 failures, matrix fresh")
