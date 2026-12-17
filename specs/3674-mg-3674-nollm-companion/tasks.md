@@ -77,11 +77,11 @@ T001-T003 → US1 (T004-T007) → US2 (T008-T010) → US3 (T011) → Polish. US3
 
 ## Phase 7: Amendment 001 (TAKE-bounds class, research ruling 2026-12-17)
 
-- [ ] T015 [US1] Add generateTakeBounds and takeBoundsDescription in include/midigenesis/mgl/nollm.h and src/mgl/nollm.cpp. They write 29 fixed cases, with the class flag and case on each entry and the generator sha over both descriptions (FR-A1..A3, A5).
-- [ ] T016 [US1] Add `--class mixed|take-bounds` to `nollm generate` in src/cli/nollm_cli.cpp. An unknown class exits 2 (FR-A1).
-- [ ] T017 [US2] Extend tests/core/test_nollm.cpp and tests/cli/nollm.cmake:
+- [X] T015 [US1] Add generateTakeBounds and takeBoundsDescription in include/midigenesis/mgl/nollm.h and src/mgl/nollm.cpp. They write 29 fixed cases, with the class flag and case on each entry and the generator sha over both descriptions (FR-A1..A3, A5).
+- [X] T016 [US1] Add `--class mixed|take-bounds` to `nollm generate` in src/cli/nollm_cli.cpp. An unknown class exits 2 (FR-A1).
+- [X] T017 [US2] Extend tests/core/test_nollm.cpp and tests/cli/nollm.cmake:
   - default pin unchanged;
   - 29 cases, byte-reproducible;
   - class flags;
   - one run row per case, no forbidden key (FR-A4).
-- [ ] T018 Update docs/cli/README.md, then build and run core.nollm and cli.nollm.
+- [X] T018 Update docs/cli/README.md, then build and run core.nollm and cli.nollm.
