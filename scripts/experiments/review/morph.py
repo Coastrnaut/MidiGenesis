@@ -114,11 +114,98 @@ def choose_profiles(controls,strategy,focus,pins):
     return chosen
 
 
+def emit(path, edits, indices):
+    """MG-3641: the scored settings' explicit change lists in experiment.py's {"morph":{"changes":[...]}} form (at most
+    50, in setting order), for its morph_batches. Returns the new report fields (none without a path)."""
+    if path is None:
+        return {}
+    chosen=[edits[i-1] for i in sorted(indices)][:COUNT]
+    cr.require(all(set(e)=={"morph"} and set(e["morph"])=={"changes"} for e in chosen),"only plain settings are emitted")
+    target=ev.safe(Path(path)).resolve()
+    data=json.dumps(chosen,separators=(",",":")).encode("utf-8")
+    target.write_bytes(data)
+    return dict(emitted_edits=dict(path=str(target),count=len(chosen),indices=sorted(indices)[:COUNT],sha256=cr.digest(data)))
+
+
+def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lead, credit, start, emit_edits):
+    """MG-3641: apply each setting with chart-morph, then score O and every setting in one
+    `midigenesis suggest --score-batch` start (CHART, MIDI, chart_v2 and the E1 delta). A screen only: the motion,
+    patch, timing and protection checks of the full review do not run, so it never recommends."""
+    work=runner.work
+    o_mid=work/"original.mid"
+    runner.call(runner.cli,"midi-export",base,"--dialect",runner.dialect,"--out",o_mid,
+                *(("--credit",credit) if credit is not None else ()),binary=True)
+    mids=work/"mids"
+    mids.mkdir()
+    cands,failed=[],{}
+    for i,edit in enumerate(edits,1):
+        request=work/"request.json"
+        request.write_text(json.dumps({**part["request"],**edit},allow_nan=False),encoding="utf-8")
+        out=work/("s%02d.mgchart"%i)
+        try:
+            proposal=runner.call(runner.cli,"chart-morph",request,"--base",base,"--out",out)
+            data=out.read_bytes()
+            cr.require(proposal["base_sha256"]==part["request"]["source_sha256"]
+                       and proposal["source_sha256"]==cr.digest(data),"proposal hash mismatch")
+            cands.append(dict(id="s%02d"%i,source=dict(path=str(out),sha256=cr.digest(data))))
+        except ValueError as exc:
+            failed[i]=str(exc)
+    baseline,rows=None,{}
+    if cands:
+        doc=dict(schema="mg.suggest.score_batch.input/1",dialect=runner.dialect,weights=runner.weights,lead=lead,
+                 original=dict(source=dict(path=str(base),sha256=sha256.lower()),
+                               midi=dict(path=str(o_mid),sha256=cr.digest(o_mid.read_bytes()))),candidates=cands)
+        (work/"batch.json").write_text(json.dumps(doc),encoding="utf-8")
+        runner.call(runner.cli,"suggest","--score-batch",work/"batch.json","--out",work/"scores.json",
+                    "--midi-dir",mids,"--json")
+        report=json.loads((work/"scores.json").read_text(encoding="utf-8"))
+        so=report["original"]["suggest"]
+        baseline=dict(chart=so["chart"]["score"],midi=so["midi"]["score"],midi_sha256=so["midi_sha256"])
+        rows={int(r["id"][1:]):r for r in report["candidates"]}
+    decisions=[]
+    for i,knob in enumerate(knobs,1):
+        row=rows.get(i)
+        d=dict(index=i,setting=knob,status="failed",reason=failed.get(i),chart=None,midi=None,delta=None,
+               midi_sha256=None,source_sha256=None,e1=None,chart_v2=None)
+        if row is not None and row["status"]=="scored":
+            sg=row["suggest"]
+            delta={k:sg[k]["score"]-baseline[k] for k in ("chart","midi")}
+            v2=row["analysis"].get("chart_v2") or {}
+            d.update(status="dual gain" if all(x>1e-9 for x in delta.values()) else "no dual gain",reason=None,
+                     chart=sg["chart"]["score"],midi=sg["midi"]["score"],delta=delta,midi_sha256=sg["midi_sha256"],
+                     source_sha256=sg["source_sha256"],e1=row["e1"],chart_v2=(v2.get("composite") or {}).get("value"))
+        elif row is not None:
+            d["reason"]=row["reason"]
+        decisions.append(d)
+    scored=[d for d in decisions if d["chart"] is not None]
+    for control in trace:
+        if control["index"] is not None:
+            d=decisions[control["index"]-1]
+            control.update(status=d["status"],delta=d["delta"],midi_sha256=d["midi_sha256"])
+    shortlist=[d["index"] for d in sorted((d for d in scored if d["status"]=="dual gain"),
+               key=lambda d:(min(d["delta"].values()),sum(d["delta"].values()),-d["index"]),reverse=True)]
+    return dict(catalogue=audit,pinned=trace,scoring="batch",scorer_starts=1 if cands else 0,requested=COUNT,
+                proposed=len(edits),scored=len(scored),distinct=len({d["midi_sha256"] for d in scored}),
+                eligible=len(shortlist),shortlist=shortlist,complete=False,completion_reason="batch_screen",
+                primary_complete=len(scored)==len(edits),attribution_complete=False,decisions=decisions,
+                baseline=baseline,source_sha256=sha256.lower(),recommendation=None,timed_out=False,
+                decision="batch screen: confirm a shortlisted setting with the full review before keeping it",
+                elapsed_seconds=round(time.monotonic()-start,4),**emit(emit_edits,edits,[d["index"] for d in scored]))
+
+
 def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both", seconds=30,
           indices=None, lead_section=None, credit=None, plan=None, patch_check=None, history=None,
-          bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0, policy=None, input_policy=None):
+          bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0, policy=None, input_policy=None,
+          emit_edits=None, batch_score=False, max_seconds=90):
     start = time.monotonic()
-    cr.require(type(seconds) in (int,float) and 0 < seconds <= 90, "seconds must be in (0,90]")
+    # MG-3641: local CLI runs may take up to 900 s; the MCP/stdio path keeps the 90 s cap (max_seconds is not an MCP field).
+    cr.require(max_seconds in (90,900), "max_seconds is 90 (MCP) or 900 (local CLI)")
+    cr.require(type(seconds) in (int,float) and 0 < seconds <= max_seconds, "seconds must be in (0,%d]" % max_seconds)
+    cr.require(emit_edits is None or (policy is None and input_policy is None and not headroom_only),
+               "--emit-edits writes plain morph.changes settings: no policy, input policy or headroom-only run")
+    cr.require(batch_score in (False,True) and (not batch_score or (policy is None and input_policy is None
+               and not headroom_only and history is None and replay is None and resume is None)),
+               "batch_score scores plain settings without policy, history, replay or resume")
     cr.require(type(max_strength) in (int,float) and 0<max_strength<=1,"max_strength must be in (0,1]")
     cr.require(type(grid_tolerance_ticks) is int and 0<=grid_tolerance_ticks<=30,"use 0..30 whole ticks")
     cr.require(isinstance(strategy,str) and strategy,"select a strategy ID")
@@ -296,13 +383,16 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
         if not edits:
             return dict(requested=COUNT,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
                         catalogue=audit,pinned=trace,primary_complete=True,attribution_complete=True,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None)
+        if batch_score:
+            return batch_morph(runner,base,part,edits,knobs,trace,audit,raw,sha256,lead,credit,start,emit_edits)
         path = work/"settings.json"
         path.write_text(json.dumps(edits,separators=(",",":")),encoding="utf-8")
         args = SimpleNamespace(source=src,sha256=sha256,edits=path,bin_dir=folder,plan=plan,
                                patch_check=patch_check,dialect=dialect,lane=lane,section=section,
                                lead=lead,lead_section=lead_section,weights=weights,credit=credit,
                                history=history,replay=replay,resume=resume,scope_only=False,
-                               seconds=runner.remaining(),velocity_selection=selected,tie_tolerance=.0001,edit_limit=8388608)
+                               seconds=runner.remaining(),velocity_selection=selected,tie_tolerance=.0001,edit_limit=8388608,
+                               max_seconds=max_seconds)
         report = cr.review(args)
         cr.require(cr.bounded_file(src,262144)==raw,"original changed")
         rows = report["results"]
@@ -350,6 +440,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                 decision["pitch_changes"]=sum("pitch" in e["changed_fields"] for c in evidence for e in c["events"])
         completion=("complete" if complete else "timeout" if report["timed_out"] else
                     "finite_settings" if len(edits)<COUNT else "insufficient_distinct_exports")
+        emitted=emit(emit_edits,edits,[r["index"] for r in rows if "scores" in r])
         return dict(catalogue=audit,pinned=trace,completion_reason=completion,requested=COUNT,proposed=len(edits),scored=report["counts"]["evaluated"],
                     distinct=distinct,complete=complete,distinct_eligible_midi=report["distinct_eligible_midi"],
                     distinct_shortlist=report["distinct_shortlist"],raw_dual_gains=report["raw_dual_gains"],
@@ -363,7 +454,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     unique_score_pairs=report["unique_score_pairs"], contrasting_ties=report["contrasting_ties"],
                     history_record=report.get("history_record"),replay=report.get("replay"),
                     elapsed_seconds=round(time.monotonic()-start,4),timed_out=report["timed_out"],
-                    warning=report["warning"],near_ties=report["near_ties"])
+                    warning=report["warning"],near_ties=report["near_ties"],**emitted)
 
 
 def main():
@@ -395,6 +486,10 @@ def main():
     parser.add_argument("--reference-midi",type=Path)
     parser.add_argument("--midi-sha256")
     parser.add_argument("--require-above",type=float)
+    parser.add_argument("--emit-edits",type=Path,help="MG-3641: write the scored settings (at most 50) as "
+                        "{\"morph\":{\"changes\":[...]}} items for experiment.py morph_batches")
+    parser.add_argument("--batch-score",action="store_true",help="MG-3641: score every setting in one batch scorer "
+                        "start (a screen: no recommendation)")
     try:
         args=parser.parse_args()
         destination=vars(args).pop("deliver")
@@ -403,6 +498,8 @@ def main():
         cr.require(not compact or args.edits,"--compact requires --edits")
         if args.edits:
             import deliver_review as delivery
+            cr.require(args.emit_edits is None and not args.batch_score,"--emit-edits and --batch-score go without --edits")
+            del args.emit_edits,args.batch_score
             cr.require(args.reference_midi and args.midi_sha256 and args.input_policy is None and args.policy is None and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and args.max_strength==1 and
                        all(getattr(args,k) is None for k in ("history","resume","replay","credit")),
                        "supply credited reference MIDI and hash without profile or history options")
@@ -429,7 +526,7 @@ def main():
             cr.require(args.diagnostics=="full" and args.diagnostic_rows is None,"diagnostic selection requires --edits")
             del args.diagnostics,args.diagnostic_rows
             del args.edits,args.reference_midi,args.midi_sha256,args.require_above
-            result=morph(**vars(args))
+            result=morph(**vars(args),max_seconds=900)  # MG-3641: local CLI runs up to 900 s
         print(json.dumps(result,allow_nan=False,separators=(",",":")))
     except cr.BudgetExpired:
         print(json.dumps({"timed_out":True,"completion_reason":"timeout","complete":False,"recommendation":None}))
