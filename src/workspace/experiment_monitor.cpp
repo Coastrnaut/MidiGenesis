@@ -1,5 +1,5 @@
-// MG-3635 (F26): Qt-free read model of the experiment monitor. See experiment_monitor_store.h.
-#include "experiment_monitor_store.h"
+// MG-3635 (F26): Qt-free read model of the experiment monitor. See include/midigenesis/workspace/experiment_monitor.h.
+#include "midigenesis/workspace/experiment_monitor.h"
 
 #include <algorithm>
 #include <chrono>
@@ -13,7 +13,7 @@
 
 namespace fs = std::filesystem;
 
-namespace mg::gui::monitor {
+namespace mg::monitor {
 namespace {
 
 constexpr std::uintmax_t kMaxRecordBytes = 64ull << 20;
@@ -402,12 +402,31 @@ Result<std::vector<DiffLine>> FolderMonitorSource::diff(const std::string& runId
 Status FolderMonitorSource::requestCancel(const std::string& runId) {
     auto folder = runFolder(runId);
     if (!folder) return folder.error();
-    const auto result = loadJson(folder.value() / "result.json");
+    return cancelRun(folder.value());
+}
+
+Result<Json> runStatus(const fs::path& workspace) {
+    const auto identity = loadJson(workspace / "experiment.json", 1u << 20);
+    if (!identity || !validRunId((*identity)["run_id"].asString()))
+        return Result<Json>::fail("monitor.run.unknown", "no experiment workspace here (experiment.json with a run id)");
+    if (fs::exists(workspace / "result.json")) {
+        auto result = loadJson(workspace / "result.json");
+        if (!result) return Result<Json>::fail("monitor.run.unreadable", "result.json is not readable JSON");
+        return *result;
+    }
+    return Json(JsonObject{{"run_id", (*identity)["run_id"].asString()}, {"stop", "queued"}});
+}
+
+Status cancelRun(const fs::path& workspace) {
+    const auto identity = loadJson(workspace / "experiment.json", 1u << 20);
+    if (!identity || !validRunId((*identity)["run_id"].asString()))
+        return Status::fail("monitor.run.unknown", "no experiment workspace here (experiment.json with a run id)");
+    const auto result = loadJson(workspace / "result.json");
     const std::string state = runState(result ? *result : Json::object(), result.has_value());
     if (state != "queued" && state != "running")
         return Status::fail("monitor.cancel.not_running", "only a queued or running run can be cancelled (state " + state + ")");
     const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    return writeJsonAtomic(folder.value() / "cancel", Json(JsonObject{{"at", static_cast<std::int64_t>(ns)}, {"by", "monitor"}}));
+    return writeJsonAtomic(workspace / "cancel", Json(JsonObject{{"at", static_cast<std::int64_t>(ns)}}));
 }
 
 Result<PointerState> FolderMonitorSource::rollback(const std::string& title, std::int64_t expectedGeneration) {
@@ -441,4 +460,4 @@ Result<PointerState> FolderMonitorSource::rollback(const std::string& title, std
     return *back;
 }
 
-}  // namespace mg::gui::monitor
+}  // namespace mg::monitor

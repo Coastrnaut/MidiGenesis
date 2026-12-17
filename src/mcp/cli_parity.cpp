@@ -25,10 +25,11 @@ const std::vector<CliParityRow>& chartCliParity() {
          "parity", "stages a candidate; never applies"},
         {"midigenesis suggest", "chart.suggest", "review-stdio", "files", "inline", "suggest.*", "budget", "parity",
          "the tool writes the inline chart and base64 MIDI to a private temporary folder and runs the same command"},
-        {"midigenesis experiment", "chart.experiment", "review-stdio", "files", "opaque-id", "experiment.*", "action",
-         "pending:MG-3629",
-         "run and start match; status, cancel and resume are tool actions on a run_id under the server's --handoff-root; "
-         "the CLI gains them with the MG-3629 controller"},
+        {"midigenesis experiment", "chart.experiment", "review-stdio", "files", "opaque-id", "monitor.*", "action", "parity",
+         "run/start is `experiment PLAN --workspace DIR`; status, cancel and resume are `experiment status|cancel WORKSPACE` "
+         "and `experiment resume PLAN --workspace DIR` over the same run record (include/midigenesis/workspace/"
+         "experiment_monitor.h); the tool names the run by its opaque run_id under the server's --handoff-root, the CLI by "
+         "the folder the person names; the CLI refuses to cancel a finished run"},
         {"scripts/chart_review.py", "chart.review", "review-stdio", "files", "inline", "review.*", "budget", "parity",
          "no files retained"},
         {"scripts/deliver_review.py", "chart.deliver", "review-stdio", "files", "inline", "review.*", "budget", "parity",

@@ -222,6 +222,26 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
         const auto e = call("chart.export_midi", JsonObject{{"dialect", "funk"}, {"source", fixture.string()}});
         expect(e.isError, "chart.export_midi reads a path as chart text, not as a file");
     }
+    // 10. Experiment status, cancel and resume: the same run record as chart.experiment status and cancel.
+    {
+        expect(rcOf(work, "exp-status") == 0 && jsonOf(work / "exp-status.out") == jsonOf(work / "run-running/result.json"),
+               "experiment status prints the run record");
+        expect(rcOf(work, "exp-status-queued") == 0 &&
+                   jsonOf(work / "exp-status-queued.out") ==
+                       Json(JsonObject{{"run_id", "00000000000000000000000000000124"}, {"stop", "queued"}}),
+               "experiment status of a run with no record yet is queued");
+        expect(rcOf(work, "exp-cancel") == 0 && fs::exists(work / "run-running/cancel") &&
+                   jsonOf(work / "exp-cancel.out") ==
+                       Json(JsonObject{{"run_id", "0123456789abcdef0123456789abcdef"}, {"stop", "cancellation requested"}}),
+               "experiment cancel records the request with the tool's answer");
+        expect(rcOf(work, "exp-cancel-done") == 5 && cliCode(slurp(work / "exp-cancel-done.err")) == "monitor.cancel.not_running" &&
+                   !fs::exists(work / "run-retained/cancel"),
+               "experiment cancel refuses a finished run");
+        expect(rcOf(work, "exp-status-none") == 5 && cliCode(slurp(work / "exp-status-none.err")) == "monitor.run.unknown",
+               "experiment status refuses a folder without a run");
+        expect(rcOf(work, "exp-resume-none") == 5 && cliCode(slurp(work / "exp-resume-none.err")) == "experiment.resume.nothing",
+               "experiment resume refuses a folder without an earlier run");
+    }
     // 9. Cancellation: native chart tools are synchronous and bounded by the tool time budget; an expired budget
     // returns the typed timeout and no result.
     {

@@ -1,6 +1,6 @@
 #pragma once
 // MG-3635 (F26): the read model behind the experiment monitor. Qt-free (std::filesystem and mg::Json only), so the
-// panel's worker threads, tests and later CLI views share it. It reads one server-owned experiment root, the same
+// studio panel's worker threads and the CLI (`midigenesis experiment status|cancel`, MG-3634) share it. It reads one server-owned experiment root, the same
 // folder that `scripts/morph_stdio.py --handoff-root` and `midigenesis experiment` write:
 //   <root>/experiment-<run_id>/ experiment.json (run_id, plan digest), plan.json or intent.json, result.json
 //                                (mg.experiment.result/1), cancel, checkpoint-*.json, work/<proof>/manifest.json
@@ -22,7 +22,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 
-namespace mg::gui::monitor {
+namespace mg::monitor {
 
 struct RunRow {
     std::string runId;
@@ -113,7 +113,14 @@ private:
 std::string runState(const Json& result, bool hasResult);
 // Plain line diff (longest common subsequence) with protected-lane marks; a lane is the line's first token.
 std::vector<DiffLine> lineDiff(const std::string& before, const std::string& after, const std::vector<std::string>& protectedLanes);
+// One run workspace (a folder holding experiment.json), as `midigenesis experiment status|cancel WORKSPACE` and the
+// chart.experiment status and cancel actions see it. runStatus returns result.json as written, or
+// {"run_id": ID, "stop": "queued"} before the first write. cancelRun records a cancel request (file `cancel`,
+// {"at": ns}) for a queued or running run and refuses any other state with monitor.cancel.not_running.
+Result<Json> runStatus(const std::filesystem::path& workspace);
+Status cancelRun(const std::filesystem::path& workspace);
+
 // True for a 32-character lowercase hex run id.
 bool validRunId(const std::string& id);
 
-}  // namespace mg::gui::monitor
+}  // namespace mg::monitor

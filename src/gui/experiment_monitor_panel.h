@@ -1,6 +1,6 @@
 #pragma once
 // MG-3635 (F26): Qt monitoring and revision review of MGChart experiments. One workspace panel over the shared
-// monitor service (experiment_monitor_store.h): a run queue with text and state filters, title details, the revision
+// monitor service (midigenesis/workspace/experiment_monitor.h): a run queue with text and state filters, title details, the revision
 // tree with the current private selection, a protected diff between two revisions, score explanations per choice,
 // evidence links and two safe status controls (Cancel a queued or running run; Roll back a title's selection when its
 // generation is unchanged). Every read runs on a worker thread (QtConcurrent); a result that arrives after a newer
@@ -14,7 +14,7 @@
 #include <memory>
 #include <vector>
 
-#include "experiment_monitor_store.h"
+#include "midigenesis/workspace/experiment_monitor.h"
 
 class QComboBox;
 class QLabel;

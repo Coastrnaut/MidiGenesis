@@ -78,6 +78,7 @@
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
+#include "midigenesis/workspace/experiment_monitor.h"
 #include "brief_options.h"
 #include "option_table.h"
 #include "param_parse.h"
@@ -168,6 +169,8 @@ int usage() {
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
                  "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2]\n"
+                 "  midigenesis experiment resume PLAN.json --workspace DIR [--workers 1..2]   (continue an interrupted run; finished steps are reused)\n"
+                 "  midigenesis experiment status|cancel WORKSPACE   (the run record as JSON; cancel asks a queued or running run to stop at its next step)\n"
                  "  midigenesis suggest FILE.mgchart --reference-midi FILE.mid --dialect ID --weights PROFILE --lead CODE [--require-above 0.9] [--limit 3] [--json]\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
@@ -2164,6 +2167,30 @@ int cmdPipeline(const Args& a) {
 // Run the adjacent private experiment tools. Never interpret the plan as a command.
 static int runExperiment(int argc, char** argv) {
     namespace fs = std::filesystem;
+    // MG-3634 (F25): status and cancel read and write the run workspace through the shared monitor service, the same
+    // answers as the chart.experiment status and cancel actions; resume reruns the matching workspace's plan.
+    int first = 2;
+    if (argc >= 3 && (std::string(argv[2]) == "status" || std::string(argv[2]) == "cancel")) {
+        if (argc != 4) return fail(2, "experiment status|cancel WORKSPACE");
+        const fs::path workspace = fs::path(argv[3]);
+        auto status = monitor::runStatus(workspace);
+        if (!status) return fail(5, "[" + status.error().code + "] " + status.error().message);
+        if (std::string(argv[2]) == "status") {
+            std::cout << status.value().dump() << '\n';
+            return 0;
+        }
+        if (auto st = monitor::cancelRun(workspace); !st) return fail(5, "[" + st.error().code + "] " + st.error().message);
+        std::cout << Json(JsonObject{{"run_id", status.value()["run_id"].asString()}, {"stop", "cancellation requested"}}).dump() << '\n';
+        return 0;
+    }
+    if (argc >= 3 && std::string(argv[2]) == "resume") {
+        first = 3;
+        std::string workspace;
+        for (int i = 3; i + 1 < argc; ++i)
+            if (std::string(argv[i]) == "--workspace") workspace = argv[i + 1];
+        if (workspace.empty() || !fs::is_regular_file(fs::path(workspace) / "experiment.json"))
+            return fail(5, "[experiment.resume.nothing] resume needs PLAN.json --workspace DIR of an earlier run");
+    }
     try {
 #ifdef _WIN32
         std::wstring image(32768, L'\0');
@@ -2197,7 +2224,7 @@ static int runExperiment(int argc, char** argv) {
             return L"\"" + s + std::wstring(trailing,L'\\') + L"\"";
         };
         auto cmd = quote(interpreter.wstring()) + L" -I -B " + quote(script.wstring());
-        for (int i=2; i<argc; ++i) cmd += L" " + quote(fs::path(argv[i]).wstring());
+        for (int i=first; i<argc; ++i) cmd += L" " + quote(fs::path(argv[i]).wstring());
         STARTUPINFOW start{};
         start.cb = sizeof(start);
         PROCESS_INFORMATION process{};
@@ -2212,7 +2239,7 @@ static int runExperiment(int argc, char** argv) {
 #else
         std::string name = script.string(), iso = "-I", noCache = "-B";
         std::vector<char*> args{python.data(),iso.data(),noCache.data(),name.data()};
-        for (int i=2; i<argc; ++i) args.push_back(argv[i]);
+        for (int i=first; i<argc; ++i) args.push_back(argv[i]);
         args.push_back(nullptr);
         execv(interpreter.c_str(),args.data());
         return fail(3,"Cannot start offline review");

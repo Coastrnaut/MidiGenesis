@@ -35,7 +35,7 @@ int main(int argc, char** argv) {
     // details, revision tree, protected diffs, score explanations, evidence and the two safe controls (cancel, roll
     // back). It reads the folder on worker threads every 5 s and opens no song.
     if (const auto m = QApplication::arguments().indexOf("--monitor"); m >= 0 && m + 1 < QApplication::arguments().size()) {
-        auto source = std::make_shared<mg::gui::monitor::FolderMonitorSource>(QApplication::arguments().at(m + 1).toStdWString());
+        auto source = std::make_shared<mg::monitor::FolderMonitorSource>(QApplication::arguments().at(m + 1).toStdWString());
         mg::gui::ExperimentMonitorPanel monitor(source);
         monitor.setWindowTitle(QStringLiteral("MidiGenesis experiment monitor"));
         monitor.resize(1100, 750);

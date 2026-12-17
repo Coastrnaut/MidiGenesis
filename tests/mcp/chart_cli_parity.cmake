@@ -46,6 +46,22 @@ file(WRITE "${WORK}/oversize.mgchart" "${pad}\n")
 cli(oversize-extract chart-extract "${WORK}/oversize.mgchart" --dialect funk --section 1 --lane BASS)
 cli(oversize-export midi-export "${WORK}/oversize.mgchart" --dialect funk --out "${WORK}/oversize.mid")
 
+# Experiment status, cancel and resume over synthetic run workspaces (no Python run is started).
+set(run "${WORK}/run-running")
+file(WRITE "${run}/experiment.json" [[{"run_id":"0123456789abcdef0123456789abcdef","plan":"p"}]])
+file(WRITE "${run}/result.json" [[{"schema":"mg.experiment.result/1","run_id":"0123456789abcdef0123456789abcdef","stop":"running","decision":"retain","decisions":[]}]])
+set(done "${WORK}/run-retained")
+file(WRITE "${done}/experiment.json" [[{"run_id":"fedcba9876543210fedcba9876543210","plan":"p"}]])
+file(WRITE "${done}/result.json" [[{"run_id":"fedcba9876543210fedcba9876543210","stop":"round complete","state":"retained","decision":"retain"}]])
+set(queued "${WORK}/run-queued")
+file(WRITE "${queued}/experiment.json" [[{"run_id":"00000000000000000000000000000124","plan":"p"}]])
+cli(exp-status experiment status "${run}")
+cli(exp-status-queued experiment status "${queued}")
+cli(exp-cancel experiment cancel "${run}")
+cli(exp-cancel-done experiment cancel "${done}")
+cli(exp-status-none experiment status "${WORK}")
+cli(exp-resume-none experiment resume "${WORK}/req.json" --workspace "${WORK}/no-such-run")
+
 execute_process(COMMAND "${RUNNER}" chart_cli_parity_check "${ROOT}" "${WORK}" "${FIXTURE}"
     RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
 message("${out}${err}")
