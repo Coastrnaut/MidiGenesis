@@ -20,6 +20,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/performance_edit.h"
 
 using namespace mg;
 using namespace mg::gen;
