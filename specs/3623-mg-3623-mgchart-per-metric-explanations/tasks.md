@@ -77,6 +77,11 @@ description: "Task list for MG-3623 per-metric explanations (implemented; tasks 
 
 MVP is US1 + US2 (the ledger acceptance and the refusal rule); US3 and US4 add provenance and unit reconciliation.
 
+
+## Phase 8: Convergence
+
+- [ ] T017 Name the moved term with the lowest points as the weakest change (not the first moved term in metric-name order) in scripts/experiments/review/review_evidence.py, and add a case to scripts/experiments/review/tests/term_explanation_test.py where the alphabetically first moved term gains and a later one loses, per FR-002 (contradicts)
+
 ## Verification (speckit-implement, 2026-12-17)
 
 Code already on main (56aaa3513, ef3a590f7); no source changed by this run. Each task was checked against the code:
