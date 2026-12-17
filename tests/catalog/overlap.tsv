@@ -56,7 +56,7 @@ clave_son	profile	distinct function	direct-edit profile (attack motion); generat
 cnf_augmentation_canon	other	distinct function	generator				untested claim	keep
 cnf_delayed_canon	other	distinct function	generator					keep
 cnf_diminution_canon	other	distinct function	generator				untested claim	keep
-cnf_fugal_exposition	other	distinct function	generator					keep
+cnf_fugal_exposition	other	distinct function	generator				untested claim	keep
 cnf_interval_canon	other	distinct function	generator					keep
 cnf_stretto	other	distinct function	generator					keep
 collatz_melody	profile	distinct function	direct-edit profile; generator					keep
@@ -156,7 +156,7 @@ logistic_melody	profile	distinct function	direct-edit profile; generator				unte
 look_and_say_density	profile	distinct function	direct-edit profile; generator					keep
 lorenz_melody	profile	shared code, distinct parameters	direct-edit profile; generator	henon_melody, rossler_melody				keep
 lorenz_two_voice	profile	distinct function	direct-edit profile; generator					keep
-lsys_algae_rhythm	other	distinct, claim corrected (F05)	generator					keep
+lsys_algae_rhythm	other	distinct, claim corrected (F05)	generator				untested claim	keep
 lsys_dragon_turns	other	shared code, distinct parameters	generator	lsys_koch_melody, lsys_plant_branching, lsys_sierpinski_arrowhead				keep
 lsys_koch_melody	other	shared code, distinct parameters	generator	lsys_dragon_turns, lsys_plant_branching, lsys_sierpinski_arrowhead				keep
 lsys_plant_branching	other	shared code, distinct parameters	generator	lsys_dragon_turns, lsys_koch_melody, lsys_sierpinski_arrowhead				keep
@@ -211,7 +211,7 @@ pc_call_response	profile	distinct function	direct-edit profile (attack motion); 
 pc_ostinato_development	profile	distinct function	direct-edit profile (attack motion); generator					keep
 pc_phrase_boundary_fills	profile	distinct function	direct-edit profile; generator					keep
 pc_tom_fill	profile	distinct function	direct-edit profile; generator					keep
-pell_rhythm	profile	distinct function	direct-edit profile; generator					keep
+pell_rhythm	profile	distinct function	direct-edit profile; generator				untested claim	keep
 phasing_process	other	distinct function	generator					keep
 phrase_antecedent_expansion	profile	distinct function	direct-edit profile (attack motion); generator				untested claim	keep
 phrase_compound_period	other	distinct function	generator				untested claim	keep
@@ -222,7 +222,7 @@ phrase_sentence	profile	distinct function	direct-edit profile (attack motion); g
 phrase_sequence_to_cadence	profile	distinct function	direct-edit profile (attack motion); generator					keep
 phrase_truncation	profile	distinct function	direct-edit profile (attack motion); generator					keep
 pink_noise_melody	profile	distinct function	direct-edit profile; generator					keep
-poisson_onsets	profile	distinct, claim corrected (F05)	direct-edit profile; generator					keep
+poisson_onsets	profile	distinct, claim corrected (F05)	direct-edit profile; generator				untested claim	keep
 polyrhythm_layers	profile	distinct function	direct-edit profile; generator					keep
 prime_degrees	profile	distinct function	direct-edit profile; generator					keep
 question_answer	other	shared code, distinct parameters	generator	antecedent_consequent, call_response				keep
@@ -263,8 +263,8 @@ sp_renewal_rhythm	other	distinct function	generator					keep
 sp_weighted_grammar	other	defect fixed (F05)	generator				untested claim	keep
 stern_diatomic_melody	profile	distinct function	direct-edit profile; generator					keep
 tent_map_rhythm	profile	defect fixed (F05)	direct-edit profile; generator					keep
-thue_morse_rhythm	profile	distinct function	direct-edit profile; generator					keep
-tintinnabuli	other	defect fixed (F05)	generator					keep
+thue_morse_rhythm	profile	distinct function	direct-edit profile; generator				untested claim	keep
+tintinnabuli	other	defect fixed (F05)	generator				untested claim	keep
 tm_common_tone_modulation	other	distinct function	generator					keep
 tm_direct_modulation	other	distinct function	generator					keep
 tm_pivot_modulation	other	distinct function	generator					keep
