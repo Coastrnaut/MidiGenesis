@@ -1,0 +1,56 @@
+# Tasks: MG-3640 lead interval entropy rule (E1) and rule hashes
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/verdict.md, quickstart.md
+**Tests**: requested by the spec (SC-1..SC-4).
+
+## Phase 1: Setup
+
+- [ ] T001 Copy the bin folder (C:/GIT/MidiGenesis-tmp/funk-bin-d154, with mg_evidence review-serve) to a private scratch folder and run the unchanged scripts/experiments/review/tests/accept_test.py against it as the baseline
+
+## Phase 2: Foundational (E1 measure)
+
+- [ ] T002 Add E1_RULE (id "E1", definition "lead-interval-entropy/1", max_drop 0.2, log_base 2, report_only False), lead_intervals(raw, lead_track) (top note per onset, absolute semitones, rests ignored) and interval_entropy(intervals) (bits, None under one interval) to scripts/experiments/review/review_evidence.py
+- [ ] T003 Add entropy_check(child_raw, original_raw, lead_track, rule=None, new_step=True) to scripts/experiments/review/review_evidence.py returning rule, lead, final/o {entropy, intervals, onsets}, delta (rounded to 12 decimals), outcome pass|fail|unmeasured, codes e1_entropy_drop|e1_unmeasured, blocking_mode and blocking
+
+## Phase 3: User Story 1 - a new step with a lead entropy drop is refused (P1)
+
+**Independent test**: a synthetic O/final pair whose lead loses interval variety by more than 0.2 bits fails; one losing 0.2 or less passes.
+
+- [ ] T004 [US1] Add E1_SINCE = "2026-12-17T17:00:00Z" and registration(contract, files, grandfathered) to scripts/experiments/review/accept.py implementing FR-3 order (built-in/list file -> step.json beside the final MIDI matched by midi_sha256 and step id -> new), reporting step, status, source, utc, since and note
+- [ ] T005 [US1] Wire E1 into accept() in scripts/experiments/review/accept.py: out["e1"] with registration, a blocking failure appends the "e1_entropy_drop (E1): ..." cause to the retained-reference causes
+- [ ] T006 [US1] Add --grandfathered FILE (one id per line, # and blank lines ignored, unreadable -> error verdict) and --e1-report-only to main() in scripts/experiments/review/accept.py
+- [ ] T007 [P] [US1] Write scripts/experiments/review/tests/entropy_rule_test.py: E1 math on known sequences (chords, rests, unison, <2 onsets), fail and pass fixtures (drop > 0.2 fails, exactly 0.2 passes)
+
+## Phase 4: User Story 2 - grandfathered steps are reported only (P1)
+
+**Independent test**: the failing fixture keeps a verdict free of E1 causes when grandfathered by each source.
+
+- [ ] T008 [US2] Extend scripts/experiments/review/tests/entropy_rule_test.py with registration cases: built-in id, list file, step.json before/at/after E1_SINCE, mismatched hash, bad utc, no record (new)
+
+## Phase 5: User Story 3 - stamp and rule hashes for replay (P1)
+
+**Independent test**: stamp text per mode; rule hashes equal independently computed review-serve hashes.
+
+- [ ] T009 [US3] In scripts/experiments/review/accept.py build the stamp from 128-142+RG7 [+HD1 as before] [+E1 when e1 blocking_mode]
+- [ ] T010 [US3] Add RULES table and rule_hashes(enabled) to scripts/experiments/review/accept.py: files {accept.py, review_evidence.py} via ev.file_hash and per rule {id, functions, enabled, blocking_mode, code_sha256 = ev.bytes_hash of the functions' source joined by one newline}, ordered by id; present on error verdicts too
+- [ ] T011 [US3] Update scripts/experiments/review/tests/accept_test.py: stamp 128-142+RG7+HD1+E1 for the unregistered fixture, +E1 dropped by --e1-report-only and for a grandfathered id, e1 block present, rule_hashes equal independent hashes, error verdict carries rule_hashes, unreadable --grandfathered is an error
+- [ ] T012 [US3] Update the module docstring of scripts/experiments/review/accept.py (E1, grandfathering, stamp, rule hashes)
+
+## Phase 6: User Story 4 - re-check without a record (P2)
+
+- [ ] T013 [US4] Cover in scripts/experiments/review/tests/entropy_rule_test.py: no id and no step.json -> new and blocking (default_new)
+
+## Phase 7: Polish and measurement
+
+- [ ] T014 Run entropy_rule_test.py and accept_test.py with the copied bin folder; both OK
+- [ ] T015 Report-only measurement: run the 8 strict contracts of C:/GIT/MidiGenesis-tmp/f19/d154/run.sh with the branch accept.py, write verdicts and an E1 summary (final, O, delta, registration, verdict unchanged vs d154) to C:/GIT/MidiGenesis-tmp/f19/e1/
+- [ ] T016 Commit and push feat/mg-3640-e1-rule-hashes (no merge)
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004..T006 -> T009 -> T010 -> T011; T007/T008/T013 after T003/T004; T014 after all code; T015 after T014.
+Parallel: T007 beside T004-T006 (different file).
+
+## Strategy
+
+MVP = US1 (E1 blocking for new steps); US2 and US3 complete the owner's scope; all ship in one branch.
