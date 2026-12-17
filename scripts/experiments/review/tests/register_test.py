@@ -98,7 +98,8 @@ if (MW / "ledger/store").is_dir():
     assert {"18 Alto sax", "13 Clavinet", "09 Synth bass"} <= set(hd), hd
     # Music's hand-found whole-lane diatonic moves flag; 057-s005 and 169-s002 stay clean.
     for step, want in (("124-s002", {"08 Electric bass, finger and slap"}), ("119-s001", {"13 Clavinet", "17 Trumpet"}),
-                       ("129-s009", {"17 Trumpet"}), ("189-s008", {"13 Clavinet", "19 Trombone"})):
+                       ("129-s009", {"17 Trumpet"}), ("189-s008", {"13 Clavinet", "19 Trombone"}),
+                       ("137-s024", {"12 Lead guitar"})):   # 137-s024: notes nudged +1 tick still pair
         assert want <= set(ev.harmony_drift(raw(step), o(step))["flagged"]), step
     for step in ("057-s005", "169-s002"):
         assert ev.harmony_drift(raw(step), o(step))["flagged"] == [], step

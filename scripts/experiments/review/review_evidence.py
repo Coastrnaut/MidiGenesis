@@ -1584,7 +1584,7 @@ def playable_range(child_raw):
 
 # Harmony drift (report only; switchable to blocking): RG7 cannot see a backing lane transposed along the scale, which
 # changes O's harmony (Music revoked 095-s003 for it). Per non-drum, non-lead lane, notes are paired with O's by onset
-# (pitches sorted, onsets with equal counts only); a moved note changed pitch. Its chord is O's sounding pitch classes
+# (exact or +/-1 tick, pitches sorted, onsets with equal counts only); a moved note changed pitch. Its chord is O's sounding pitch classes
 # at the onset on the other non-drum lanes (O's chart HARMONY is not read; an onset with nothing else sounding is
 # skipped). The scale is O's seven most used pitch classes (duration-weighted; the chart's KEY is not read here, so the
 # key is always inferred). Flags: harmony_same_interval (one interval on > 50% of the lane's notes) and
@@ -1617,8 +1617,14 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
     for lane, (lo, lc) in sorted(by_lane.items()):
         if lane == lead_track or not lc:
             continue
-        pairs = [(a, b, t) for t in lo if len(lo[t]) == len(lc.get(t, []))
-                 for a, b in zip(sorted(lo[t]), sorted(lc[t]))]
+        # Onsets pair exactly, else at +1 or -1 tick (the decision-128 timing nudge), with equal note counts.
+        pairs, used = [], set()
+        for t in sorted(lo):
+            for u in (t, t + 1, t - 1):
+                if u not in used and len(lc.get(u, [])) == len(lo[t]) and (u == t or u not in lo):
+                    used.add(u)
+                    pairs += [(a, b, t) for a, b in zip(sorted(lo[t]), sorted(lc[u]))]
+                    break
         moved = [(a, b, t) for a, b, t in pairs if a != b]
         on_o = on_c = judged = 0
         for a, b, t in moved:
