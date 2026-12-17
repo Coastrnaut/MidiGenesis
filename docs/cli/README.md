@@ -1866,6 +1866,41 @@ takes `--chords PLAN` or `--fit-parent ...` the same way: the song's chords beco
 pitched non-drum track is fitted. Without these options both commands write exactly what they wrote before.
 Refusals exit 5 with `[cli.fit]`, `[fit.plan_empty]`, `[fit.plan_chord]` or `[fit.plan_long]` and write nothing.
 
+### Song factory briefs (MG-3653)
+
+```text
+midigenesis factory brief --profile ID --seed S [--title T] [--tempo N] [--metre A/B] [--swing N] [--scale "TONIC MODE"]
+        [--family F] [--front L,L[,L,L]] [--grid "..."] [--hook "LANE:NOTE/STEPS,...^TOP"] [--form "DENSITY:NAME=BARS,..."]
+        [--surprise T] [--ending T] [--out FILE.json]
+midigenesis factory pool --profile ID --count N --seed S --out POOL.json
+midigenesis factory check-pool POOL.json
+```
+
+`brief` turns a typed request into one full `mg.factory.brief/1`. It contains:
+- tempo, metre, swing, scale and groove family;
+- front lanes;
+- the riff grid (the kick and bass pocket);
+- the hook (lead lane, notes with lengths in sixteenths, top note);
+- the form (density and sections);
+- a surprise and an ending;
+- `derived`, which lists the fields the request did not give. Those fields are filled by a seeded rule that gives the same bytes on every platform;
+- `sha256`.
+
+The profiles are `funk` (76-130 bpm) and `industrial_metal` (80-180 bpm), with the lanes and modes of the MG-3602 brief profiles.
+
+`pool` writes `mg.factory.pool/1`: N briefs (1-1000) numbered from 1, with unique titles and no near-duplicate pockets. A pocket within one hit of another under rotation counts as a near-duplicate. Brief n keeps its own seed, so `brief --seed` can rebuild it. An existing file is never overwritten: `[factory.exists]`, exit 5.
+
+`check-pool` prints each problem as `brief <n>: <code>: <detail>`. Brief 0 is the pool itself. The codes are:
+- `factory.pool_schema`;
+- `factory.pool_missing`;
+- `factory.pool_range`;
+- `factory.pool_duplicate`;
+- `factory.pool_hash`.
+
+It exits 5 when there is any problem.
+
+Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. The command makes no model call and uses no network.
+
 ### Production MIDI export
 
 ```text
