@@ -1,131 +1,92 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Song factory listen-first picks (play-first folder and playlist) (MG-3664)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3673-factory-next`
 
-**Created**: [DATE]
+**Created**: 2026-12-17
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Owner decision 200 (feature parity with the funk and industrial factory; parity checklist gap G-5). The old factory put about 20 songs into a "0 Play first" folder with a READ ME and a playlist, so a person knew where to start listening among hundreds of songs. The songs were picked because they differ most from each other, not because anyone judged them better. Predecessors: MG-3657, MG-3658 (ledger); this feature reads only the MG-3659 per-song records.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Pick the songs to play first (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+After a batch, a person runs the pick on the run folder. The N most different delivered songs (default 20) are copied into `0 Play first` with numbered file names, a `READ ME.txt` and a playlist `0 Play first.m3u8`, and the rule, its inputs and the picks are recorded in `picks.json`.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: This is the person's starting point for listening.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: A planted run of 30 dev songs with recorded facts; pick 5; compare the chosen cells and files with pinned values; pick again into a fresh copy and compare byte for byte.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a run folder of delivered dev songs, **When** 5 are picked, **Then** `0 Play first` holds 5 numbered MIDI copies, a READ ME, a playlist naming the 5 files in pick order, and picks.json with the rule, every candidate's facts and the picks.
+2. **Given** the same run, **When** the pick runs on an identical copy, **Then** the chosen cells and all written files are byte-identical.
+3. **Given** a run with fewer delivered songs than N, **When** it is picked, **Then** every delivered song is picked and the READ ME says how many were available.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Earlier picks are kept (Priority: P1)
 
-[Describe this user journey in plain language]
+**Why this priority**: The old factory remade the picks as the run grew; nothing a person may have listened to is ever deleted.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Pick at 10 songs, add songs, pick again.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an existing `0 Play first` folder, **When** a new pick runs, **Then** its previous contents move to `0 Play first/earlier picks/1` (then `2`, ...) and no file is deleted.
+2. **Given** a person's own file in `0 Play first`, **When** a new pick runs, **Then** that file moves with the earlier picks and keeps its bytes.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Only honest, checked songs (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Why this priority**: Picks must never present held or tampered songs, and must never claim quality.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** held, failed, unfinished or tampered songs in the run, **When** the pick runs, **Then** none of them is picked, and picks.json lists each one as skipped with its reason.
+2. **Given** a delivered song whose recorded MIDI file is missing or differs from its recorded hash, **When** the pick runs, **Then** it is skipped with reason `midi`.
+3. **Given** any pick, **When** the READ ME is read, **Then** it says the songs were picked because they differ most from each other, that nobody has listened to them, and that the numbers shown are guards, not quality judgements.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- No delivered song: the pick is refused with `factory.pick_empty` and nothing is written or moved.
+- N outside 1..200: refused with `factory.pick_count`.
+- A song folder without record.json is ignored (it is not a factory song).
+- Ties in distance are broken by the lower cell number.
+- File names keep letters, digits, spaces, `-` and `_` from the title; anything else becomes `_`, and the name is cut at 60 characters.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The pick MUST consider each direct subfolder of the run folder that holds a record.json and whose record check is clean and whose state is delivered.
+- **FR-002**: Each candidate's facts MUST be: tempo (`bpm` of the latest `scores` step), metre and feel (same step), family and scale (header `brief.family`, `brief.scale`, else the same-named facts). A missing fact counts as its own value "unknown".
+- **FR-003**: The distance between two songs MUST be min(1, |tempo difference| / 40) plus 1 for each of family, metre, scale and feel that differs. The first pick is the delivered song with the lowest cell; each next pick is the candidate whose smallest distance to the songs already picked is largest; ties go to the lower cell. The rule is named `farthest-point/1`.
+- **FR-004**: The song's MIDI MUST be the first `.mid` file of its latest `midi` step whose bytes on disk match the recorded hash; otherwise the song is skipped with reason `midi`.
+- **FR-005**: The pick MUST write, in `0 Play first`: copies named `NN - song CCCC - TITLE.mid` (NN the pick order from 01), `READ ME.txt`, `0 Play first.m3u8` (UTF-8, `#EXTM3U` first, one relative file name per line), and `picks.json` (`mg.factory.picks/1`).
+- **FR-006**: Before writing, existing contents of `0 Play first` (except `earlier picks`) MUST move to `earlier picks/K`, with K one more than the number of folders already there. Nothing is deleted.
+- **FR-007**: The READ ME MUST state the rule in plain words, that nobody has listened, that the facts are guards and not quality, and list each pick with its number, cell, title, tempo, metre, family, scale and feel.
+- **FR-008**: The pick MUST be deterministic, read no clock, and never send anything.
+- **FR-009**: CLI: `midigenesis factory pick RUN [--count N]` (default 20), with exit 5 for `factory.pick_*` refusals and 3 for I/O.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Candidate**: a delivered song folder with its cell, title, facts and MIDI file.
+- **Pick record (`picks.json`)**: rule, count, candidates (facts), skipped (cell or folder, reason) and picks (cells in order with file names and MIDI sha256).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On a planted 30-song run, picking 5 gives the pinned cells in the pinned order, twice.
+- **SC-002**: A second pick moves the first pick's files to `earlier picks/1` and deletes no file (the file count of the run only grows).
+- **SC-003**: Every planted held, failed, tampered or MIDI-mismatched song is skipped and listed with its reason.
+- **SC-004**: The READ ME contains the three required statements (differ most, nobody listened, guards not quality).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The facts are recorded by the post-step (MG-3657) in a `scores` step, and the MIDI by a `midi` step; dev fixtures write them directly.
+- Picks are copies; the songs' own folders are never changed.
+- Synthetic dev data only.
