@@ -115,7 +115,8 @@ std::string runState(const Json& result, bool hasResult);
 std::vector<DiffLine> lineDiff(const std::string& before, const std::string& after, const std::vector<std::string>& protectedLanes);
 // One run workspace (a folder holding experiment.json), as `midigenesis experiment status|cancel WORKSPACE` and the
 // chart.experiment status and cancel actions see it. runStatus returns result.json as written, or
-// {"run_id": ID, "stop": "queued"} before the first write. cancelRun records a cancel request (file `cancel`,
+// {"run_id": ID, "stop": "queued"} before the first write. A lifecycle controller workspace (run.json, MG-3629) is
+// answered by exper::status and exper::cancel, with the same refusal of a finished run. cancelRun records a cancel request (file `cancel`,
 // {"at": ns}) for a queued or running run and refuses any other state with monitor.cancel.not_running.
 Result<Json> runStatus(const std::filesystem::path& workspace);
 Status cancelRun(const std::filesystem::path& workspace);

@@ -1,5 +1,6 @@
 // MG-3635 (F26): Qt-free read model of the experiment monitor. See include/midigenesis/workspace/experiment_monitor.h.
 #include "midigenesis/workspace/experiment_monitor.h"
+#include "midigenesis/workspace/experiment_controller.h"
 
 #include <algorithm>
 #include <chrono>
@@ -405,7 +406,10 @@ Status FolderMonitorSource::requestCancel(const std::string& runId) {
     return cancelRun(folder.value());
 }
 
+// A workspace of the C++ lifecycle controller (MG-3629: run.json) is answered by the controller itself; a workspace of
+// the review experiment runner (experiment.json, result.json) by the records below.
 Result<Json> runStatus(const fs::path& workspace) {
+    if (fs::exists(workspace / "run.json")) return exper::status(workspace);
     const auto identity = loadJson(workspace / "experiment.json", 1u << 20);
     if (!identity || !validRunId((*identity)["run_id"].asString()))
         return Result<Json>::fail("monitor.run.unknown", "no experiment workspace here (experiment.json with a run id)");
@@ -418,6 +422,14 @@ Result<Json> runStatus(const fs::path& workspace) {
 }
 
 Status cancelRun(const fs::path& workspace) {
+    if (fs::exists(workspace / "run.json")) {
+        auto run = exper::status(workspace);
+        if (!run) return run.error();
+        const std::string state = run.value()["state"].asString();
+        if (state != "queued" && state != "running")
+            return Status::fail("monitor.cancel.not_running", "only a queued or running run can be cancelled (state " + state + ")");
+        return exper::cancel(workspace);
+    }
     const auto identity = loadJson(workspace / "experiment.json", 1u << 20);
     if (!identity || !validRunId((*identity)["run_id"].asString()))
         return Status::fail("monitor.run.unknown", "no experiment workspace here (experiment.json with a run id)");

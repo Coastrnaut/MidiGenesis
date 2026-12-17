@@ -2192,6 +2192,12 @@ static int runExperiment(int argc, char** argv) {
         std::string workspace;
         for (int i = 3; i + 1 < argc; ++i)
             if (std::string(argv[i]) == "--workspace") workspace = argv[i + 1];
+        if (!workspace.empty() && fs::is_regular_file(fs::path(workspace) / "run.json")) {
+            // A lifecycle controller run (MG-3629): resume is `lifecycle run` over the same plan and workspace.
+            std::vector<char*> forwarded{argv[0], const_cast<char*>("lifecycle"), const_cast<char*>("run")};
+            for (int i = 3; i < argc; ++i) forwarded.push_back(argv[i]);
+            return runLifecycleCommand(static_cast<int>(forwarded.size()), forwarded.data());
+        }
         if (workspace.empty() || !fs::is_regular_file(fs::path(workspace) / "experiment.json"))
             return fail(5, "[experiment.resume.nothing] resume needs PLAN.json --workspace DIR of an earlier run");
     }

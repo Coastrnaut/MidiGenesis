@@ -29,7 +29,8 @@ const std::vector<CliParityRow>& chartCliParity() {
          "run/start is `experiment PLAN --workspace DIR`; status, cancel and resume are `experiment status|cancel WORKSPACE` "
          "and `experiment resume PLAN --workspace DIR` over the same run record (include/midigenesis/workspace/"
          "experiment_monitor.h); the tool names the run by its opaque run_id under the server's --handoff-root, the CLI by "
-         "the folder the person names; the CLI refuses to cancel a finished run"},
+         "the folder the person names; the CLI refuses to cancel a finished run. A lifecycle controller workspace (run.json, "
+         "MG-3629) gets the answers of `midigenesis lifecycle status|cancel`, and resume forwards to `lifecycle run`"},
         {"scripts/chart_review.py", "chart.review", "review-stdio", "files", "inline", "review.*", "budget", "parity",
          "no files retained"},
         {"scripts/deliver_review.py", "chart.deliver", "review-stdio", "files", "inline", "review.*", "budget", "parity",

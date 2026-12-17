@@ -62,6 +62,18 @@ cli(exp-cancel-done experiment cancel "${done}")
 cli(exp-status-none experiment status "${WORK}")
 cli(exp-resume-none experiment resume "${WORK}/req.json" --workspace "${WORK}/no-such-run")
 
+# The same commands over lifecycle controller workspaces (MG-3629 run.json), against `lifecycle status|cancel`.
+set(life "${WORK}/life-running")
+file(WRITE "${life}/run.json" [[{"schema":"mg.experiment.run/1","state":"running","stop":"","nodes":{}}]])
+set(lifedone "${WORK}/life-retained")
+file(WRITE "${lifedone}/run.json" [[{"schema":"mg.experiment.run/1","state":"retained","stop":"round complete","nodes":{}}]])
+cli(life-status experiment status "${life}")
+cli(life-status-lifecycle lifecycle status "${life}")
+cli(life-cancel experiment cancel "${life}")
+file(READ "${life}/cancel" life_cancel)
+file(WRITE "${WORK}/life-cancel-file.json" "${life_cancel}")
+cli(life-cancel-done experiment cancel "${lifedone}")
+
 execute_process(COMMAND "${RUNNER}" chart_cli_parity_check "${ROOT}" "${WORK}" "${FIXTURE}"
     RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
 message("${out}${err}")

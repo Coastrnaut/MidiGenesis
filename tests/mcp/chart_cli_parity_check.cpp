@@ -242,6 +242,17 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
         expect(rcOf(work, "exp-resume-none") == 5 && cliCode(slurp(work / "exp-resume-none.err")) == "experiment.resume.nothing",
                "experiment resume refuses a folder without an earlier run");
     }
+    // 11. Lifecycle controller workspaces: experiment status and cancel give the controller's own answers.
+    {
+        expect(rcOf(work, "life-status") == 0 && rcOf(work, "life-status-lifecycle") == 0 &&
+                   jsonOf(work / "life-status.out") == jsonOf(work / "life-status-lifecycle.out"),
+               "experiment status equals lifecycle status");
+        expect(rcOf(work, "life-cancel") == 0 && jsonOf(work / "life-cancel-file.json")["schema"].asString() == "mg.experiment.cancel/1",
+               "experiment cancel writes the controller's cancel request");
+        expect(rcOf(work, "life-cancel-done") == 5 && cliCode(slurp(work / "life-cancel-done.err")) == "monitor.cancel.not_running" &&
+                   !fs::exists(work / "life-retained/cancel"),
+               "experiment cancel refuses a finished controller run");
+    }
     // 9. Cancellation: native chart tools are synchronous and bounded by the tool time budget; an expired budget
     // returns the typed timeout and no result.
     {
