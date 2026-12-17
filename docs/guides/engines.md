@@ -6,7 +6,7 @@ written by these engines. Nothing on this page needs a network connection.
 
 ## Algorithmic strategies
 
-The catalog holds <!--count:strategies-->292 strategies; each is a distinct, versioned, parameterised generator with
+The catalog holds <!--count:strategies-->293 strategies; each is a distinct, versioned, parameterised generator with
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
 searches them by text, category, role and seed policy. The full table is in the
@@ -425,7 +425,7 @@ written by these engines. Nothing on this page needs a network connection.
 
 ### Algorithmic strategies
 
-The catalog holds <!--count:strategies-->292 strategies; each is a distinct, versioned, parameterised generator with
+The catalog holds <!--count:strategies-->293 strategies; each is a distinct, versioned, parameterised generator with
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
 searches them by text, category, role and seed policy. The full table is
