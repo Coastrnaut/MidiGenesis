@@ -42,9 +42,9 @@
 
 ## Phase 6b: User Story 4 - hook survival and label (P2, decisions 161 and 163)
 
-- [ ] T017 [US4] Add lead_top_line(raw, track) and hook_survival(map, child_raw, o_midi_sha256) to scripts/experiments/review/review_evidence.py per FR-8/FR-9 (Music's hooksurv.py method; survival 0..1; label "lead/hook replaced" at 0; null with reason for another O, unmapped or no occurrence)
-- [ ] T018 [US4] Add --hookmap FILE to scripts/experiments/review/accept.py: out["hook_survival"] report (never a cause or stamp part), map sha256, hook_161 in rule_table and rule_modes (enabled with a map, blocking_mode False)
-- [ ] T019 [US4] Tests: survival 1 / partial / 0 with label / another O / unmapped in scripts/experiments/review/tests/entropy_rule_test.py; end to end in scripts/experiments/review/tests/accept_test.py (tie keeps the hook: 1; clav collapsed: 0 and the label; verdict and causes unchanged by --hookmap; unreadable map -> error)
+- [X] T017 [US4] Add lead_top_line(raw, track) and hook_survival(map, child_raw, o_midi_sha256) to scripts/experiments/review/review_evidence.py per FR-8/FR-9 (Music's hooksurv.py method; survival 0..1; label "lead/hook replaced" at 0; null with reason for another O, unmapped or no occurrence)
+- [X] T018 [US4] Add --hookmap FILE to scripts/experiments/review/accept.py: out["hook_survival"] report (never a cause or stamp part), map sha256, hook_161 in rule_table and rule_modes (enabled with a map, blocking_mode False)
+- [X] T019 [US4] Tests: survival 1 / partial / 0 with label / another O / unmapped in scripts/experiments/review/tests/entropy_rule_test.py; end to end in scripts/experiments/review/tests/accept_test.py (tie keeps the hook: 1; clav collapsed: 0 and the label; verdict and causes unchanged by --hookmap; unreadable map -> error)
 - [ ] T020 [US4] Report the 8 strict steps' hook survival with Music's maps beside E1 in C:/GIT/MidiGenesis-tmp/f19/e1/
 
 ## Phase 7: Polish and measurement

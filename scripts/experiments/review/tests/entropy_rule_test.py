@@ -132,4 +132,27 @@ assert e1["code_sha256"] == ev.bytes_hash(text.encode("utf-8")) and len(e1["code
 silent = next(r for r in h["rules"] if r["id"] == "silent_140")
 assert not silent["enabled"] and not silent["blocking_mode"]
 assert next(r for r in accept.rule_hashes(accept.rule_modes(keymap={}))["rules"] if r["id"] == "silent_140")["enabled"]
+assert next(r for r in h["rules"] if r["id"] == "hook_161") == dict(
+    next(r for r in h["rules"] if r["id"] == "hook_161"), enabled=False, blocking_mode=False,
+    functions=["review_evidence.lead_top_line", "review_evidence.hook_survival"])
+
+# Hook survival (decisions 161 and 163), report only: Music's frozen map format, two occurrences of a 3-note hook.
+HOOK = song([60, 64, 67, 50, 60, 64, 67, 50])                   # the hook 60 64 67 at beats 0 and 4
+o_sha = "a" * 64
+hmap = dict(id="900", status="mapped", o_midi_sha256=o_sha, lead_track=LEAD, hook_intervals=[4, 3], occurrences=[
+    dict(bar=1, beat=1.0, ticks=[0, 480, 960], keys=[60, 64, 67]), dict(bar=2, beat=1.0, ticks=[1920, 2400, 2880], keys=[60, 64, 67])])
+full = ev.hook_survival(hmap, HOOK, o_sha)
+assert (full["survival"], full["exact"], full["label"], full["lost"]) == (1.0, 2, None, 0), full
+moved = ev.hook_survival(hmap, song([60, 64, 67, 50, 62, 66, 69, 50]), o_sha)      # second statement up a tone
+assert (moved["survival"], moved["exact"], moved["transposed"]) == (1.0, 1, 1)
+half = ev.hook_survival(hmap, song([60, 64, 67, 50, 60, 62, 67, 50]), o_sha)       # second statement broken
+assert (half["survival"], half["lost"], half["label"]) == (0.5, 1, None) and half["lost_at"][0].startswith("bar 2 beat 1.0")
+nudged = ev.hook_survival(hmap, song([(0, 60), (500, 64), (960, 67), (1920, 60), (2400, 64), (2940, 67)]), o_sha)
+assert nudged["survival"] == 1.0                                 # within +-PPQ/8 (60 ticks)
+gone = ev.hook_survival(hmap, FLAT, o_sha)
+assert (gone["survival"], gone["label"], gone["lost"]) == (0.0, "lead/hook replaced", 2) and ev.HOOK_LABEL == gone["label"]
+other = ev.hook_survival(hmap, HOOK, "b" * 64)
+assert (other["status"], other["survival"], other["label"]) == ("map_mismatch", None, None)
+assert ev.hook_survival(dict(hmap, status="unknown", reason="no hook"), HOOK, o_sha)["reason"] == "no hook"
+assert ev.hook_survival(dict(hmap, occurrences=[]), HOOK, o_sha)["survival"] is None
 print("entropy_rule_test: OK")

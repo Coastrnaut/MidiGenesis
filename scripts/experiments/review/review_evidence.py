@@ -1902,3 +1902,51 @@ def entropy_check(child_raw, original_raw, lead_track, rule=None, new_step=True)
     mode = bool(new_step) and not rule["report_only"]
     return dict(rule=rule, lead=lead_track, final=side["final"], o=side["o"], delta=delta, outcome=outcome,
                 codes=codes, blocking_mode=mode, blocking=mode and outcome == "fail")
+
+
+# Hook survival (owner decisions 161 and 163, MG-3640): report only, never a cause. Music's frozen hook map
+# (hookmaps/maps/<id>.json) lists O's hook occurrences on the lead's top line; this is Music's hooksurv.py method on the
+# final MIDI: the top line (highest key per onset, drum channel 10 left out); per occurrence tick the first top-line note
+# within +-PPQ/8 ticks; exact when the keys equal the map's, transposed when all are found with the map's intervals.
+HOOK_LABEL = "lead/hook replaced"
+
+
+def lead_top_line(raw, track):
+    """[(tick, key)] of the track's highest key per onset, drum channel left out, sorted by tick."""
+    top = {}
+    for e in note_events(raw):
+        if e["track_name"] == track and e["channel"] != 10:
+            top[e["onset"]] = max(top.get(e["onset"], -1), e["pitch"])
+    return sorted(top.items())
+
+
+def hook_survival(hookmap, child_raw, o_midi_sha256):
+    m = hookmap
+    out = dict(id=m.get("id"), status=m.get("status"), lead_track=m.get("lead_track"), occurrences=0, exact=0,
+               transposed=0, lost=0, lost_at=[], survival=None, label=None)
+    if m.get("o_midi_sha256") != o_midi_sha256:
+        return dict(out, status="map_mismatch", reason="the hook map is for another O MIDI")
+    if m.get("status") != "mapped":
+        return dict(out, reason=m.get("reason") or "title not mapped")
+    occ = m.get("occurrences") or []
+    if not occ:
+        return dict(out, reason="the map has no hook occurrence")
+    line = lead_top_line(child_raw, m["lead_track"])
+    ticks = [t for t, _ in line]
+    tol = int.from_bytes(child_raw[12:14], "big") // 8
+    for oc in occ:
+        keys = []
+        for t in oc["ticks"]:
+            i = bisect.bisect_left(ticks, t - tol)
+            keys.append(line[i][1] if i < len(line) and line[i][0] <= t + tol else None)
+        if keys == oc["keys"]:
+            out["exact"] += 1
+        elif None not in keys and [b - a for a, b in zip(keys, keys[1:])] == m["hook_intervals"]:
+            out["transposed"] += 1
+        else:
+            out["lost"] += 1
+            out["lost_at"].append("bar %s beat %s: %s -> %s" % (oc.get("bar"), oc.get("beat"), oc["keys"], keys))
+    out.update(occurrences=len(occ), lost_at=out["lost_at"][:5],
+               survival=(out["exact"] + out["transposed"]) / len(occ))
+    out["label"] = HOOK_LABEL if out["survival"] == 0 else None
+    return out

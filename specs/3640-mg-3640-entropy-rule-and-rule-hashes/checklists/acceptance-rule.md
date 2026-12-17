@@ -55,11 +55,11 @@
 
 ## Hook survival and label (decisions 161 and 163)
 
-- [ ] CHK027 - Is the hook-map input (file, format owner, read-only use) and its match to O defined? [Completeness, Spec §FR-8]
-- [ ] CHK028 - Is survival defined as a number in 0..1 with the exact counting method and tolerance? [Clarity, Spec §FR-8]
-- [ ] CHK029 - Are the label's trigger (survival exactly 0) and its never-blocking status stated? [Clarity, Spec §FR-9]
-- [ ] CHK030 - Are the null cases (another O, unmapped, no occurrence) and an unreadable map handled? [Edge Case, Spec §FR-8]
-- [ ] CHK031 - Does a success criterion show survival 1, 0 with the label, null, and an unchanged verdict? [Measurability, Spec §SC-6]
+- [x] CHK027 - Is the hook-map input (file, format owner, read-only use) and its match to O defined? [Completeness, Spec §FR-8]
+- [x] CHK028 - Is survival defined as a number in 0..1 with the exact counting method and tolerance? [Clarity, Spec §FR-8]
+- [x] CHK029 - Are the label's trigger (survival exactly 0) and its never-blocking status stated? [Clarity, Spec §FR-9]
+- [x] CHK030 - Are the null cases (another O, unmapped, no occurrence) and an unreadable map handled? [Edge Case, Spec §FR-8]
+- [x] CHK031 - Does a success criterion show survival 1, 0 with the label, null, and an unchanged verdict? [Measurability, Spec §SC-6]
 
 ## Notes
 

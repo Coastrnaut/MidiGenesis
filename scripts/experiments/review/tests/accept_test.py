@@ -143,6 +143,24 @@ with tempfile.TemporaryDirectory() as tmp:
         assert g["e1"]["outcome"] == "fail" and not g["e1"]["blocking"] and g["e1"]["registration"]["source"] == source
         assert not any("e1_entropy_drop" in x for x in g["causes"]) and not g["rules_stamp"].endswith("+E1"), extra
         assert [x for x in v["causes"] if "e1_entropy_drop" not in x] == g["causes"], extra
+    # Hook survival (decisions 161 and 163), report only: a map in Music's format whose hook is O's first 4 clav top notes.
+    lead = v["e1"]["lead"]
+    top = accept.ev.lead_top_line(mid.read_bytes(), lead)[:4]
+    hm = dict(id="002", status="mapped", o_midi_sha256=sha(mid), lead_track=lead, ppq=480,
+              hook_intervals=[b[1] - a[1] for a, b in zip(top, top[1:])],
+              occurrences=[dict(bar=1, beat=1.0, ticks=[t for t, _ in top], keys=[k for _, k in top])])
+    (tmp/"hook.json").write_text(json.dumps(hm), encoding="utf-8")
+    for contract, survival, label in (("c.json", 1.0, None), ("e1.json", 0.0, "lead/hook replaced")):
+        base = run(tmp/contract)[1]
+        rc8, hv = run(tmp/contract, "--hookmap", str(tmp/"hook.json"))
+        assert (hv["hook_survival"]["survival"], hv["hook_survival"]["label"]) == (survival, label), hv["hook_survival"]
+        assert hv["hook_survival"]["map"] == dict(name="hook.json", sha256=sha(tmp/"hook.json"))
+        assert (hv["verdict"], hv["causes"], hv["rules_stamp"]) == (base["verdict"], base["causes"], base["rules_stamp"])
+        assert base["hook_survival"].startswith("not measured")
+        assert next(r for r in hv["rule_hashes"]["rules"] if r["id"] == "hook_161")["enabled"]
+    (tmp/"hook2.json").write_text(json.dumps(dict(hm, o_midi_sha256="0" * 64)), encoding="utf-8")
+    assert run(tmp/"c.json", "--hookmap", str(tmp/"hook2.json"))[1]["hook_survival"]["status"] == "map_mismatch"
+    assert run(tmp/"c.json", "--hookmap", str(tmp/"none.txt"))[1]["verdict"] == "error"
     # An unreadable --grandfathered file is an error verdict, never a silent "new".
     bad_gf = run(tmp/"e1.json", "--grandfathered", str(tmp/"missing.txt"))[1]
     assert bad_gf["verdict"] == "error" and "rule_hashes" in bad_gf

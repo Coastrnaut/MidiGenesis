@@ -36,6 +36,8 @@ beside the final MIDI (matched by MIDI hash and step id). With no usable record 
 --e1-report-only keeps it a report. The stamp gains +E1 when E1 is in blocking mode.
 Every verdict carries rule_hashes beside the stamp: the sha256 of accept.py and review_evidence.py and, per rule, its
 functions, whether it ran and blocked, and the sha256 of its functions' source, so a replay shows which rules ran.
+With --hookmap (Music's frozen hookmaps/maps/<id>.json, decision 161) the verdict reports hook survival 0..1 of O's
+hook occurrences in the final lead, labelled "lead/hook replaced" at 0 (decision 163); report only, never a cause.
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
 """
 import argparse
@@ -174,7 +176,7 @@ def registration(final, midi_path, listed=()):
 
 
 def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=None, harmony=None, legato=None,
-               e1_blocking=None):
+               e1_blocking=None, hookmap=None):
     """Rule id -> (enabled, blocking mode) for the rule_hashes block."""
     reg = dict(ev.REGISTER_RULE, **(register or {}))
     hd = dict(ev.HARMONY_RULE, **(harmony or {}))
@@ -183,12 +185,13 @@ def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=Non
             "pcset30": (True, not hd["pcset30_report_only"]), "bass_line": (True, not hd["bass_line_report_only"]),
             "legato": (True, not lg["stretch_report_only"]), "held_ratio": (True, not lg["ratio_report_only"]),
             "E1": (True, e1_blocking), "silent_140": (keymap is not None, keymap is not None and not silent_report_only),
-            "lengths_141": (True, not silent_report_only), "chain_revoked": (bool(revoked), bool(revoked))}
+            "lengths_141": (True, not silent_report_only), "chain_revoked": (bool(revoked), bool(revoked)),
+            "hook_161": (hookmap is not None, False)}
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
            runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
-           grandfathered=()):
+           grandfathered=(), hookmap=None):
     contract_path = Path(contract_path).resolve()
     c = json.loads(contract_path.read_text(encoding="utf-8"))
     if c.get("schema") != "mg.accept.contract/1":
@@ -349,8 +352,12 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         (hd, ("report_only", "pcset30_report_only", "bass_line_report_only")),
         (lg, ("stretch_report_only", "ratio_report_only"))) for k in ks) else RULES_STAMP.replace("+HD1", "")) + (
         "+E1" if e["blocking_mode"] else "")
+    # Hook survival (decisions 161 and 163): report only; never a cause and never part of the stamp.
+    out["hook_survival"] = "not measured (no hook map supplied)" if hookmap is None else dict(
+        ev.hook_survival(hookmap["map"], files["final"]["midi"].read_bytes(), out["hashes"]["original"]["midi"]),
+        map=dict(name=hookmap["name"], sha256=hookmap["sha256"]))
     out["rule_hashes"] = rule_hashes(rule_modes(keymap, silent_report_only, revoked, register, harmony, legato,
-                                                e["blocking_mode"]))
+                                                e["blocking_mode"], hookmap))
     low = []
     for lane, final_notes in notes["final"][0].items():
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
@@ -399,7 +406,8 @@ def rule_table():
             "RG7": [ev.register_check, ev.pitched_lanes], "HD1": [ev.harmony_drift], "pcset30": [ev.harmony_drift],
             "bass_line": [ev.harmony_drift], "legato": [ev.legato_check], "held_ratio": [ev.legato_check],
             "E1": [ev.lead_intervals, ev.interval_entropy, ev.entropy_check, registration],
-            "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check]}
+            "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check],
+            "hook_161": [ev.lead_top_line, ev.hook_survival]}
 
 
 def rule_hashes(modes):
@@ -440,6 +448,8 @@ def main():
     p.add_argument("--revoked", type=Path, help="revoked.tsv (first column: step id); a listed step is chain_revoked")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
     p.add_argument("--grandfathered", type=Path, help="step ids (one per line, # comments) reported only under E1")
+    p.add_argument("--hookmap", type=Path, help="Music's frozen hook map (hookmaps/maps/<id>.json): report hook "
+                   "survival 0..1 and the 'lead/hook replaced' label (report only)")
     p.add_argument("--e1-report-only", action="store_true", help="E1 (lead interval entropy drop over 0.2 bits) as a "
                    "report only")
     a = p.parse_args()
@@ -447,9 +457,13 @@ def main():
     harmony = dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
                    bass_line_report_only=a.bass_line_report_only)
     legato = dict(stretch_report_only=a.legato_report_only, ratio_report_only=a.held_ratio_report_only)
-    km = rv = None
+    km = rv = hm = None
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
+        if a.hookmap:
+            hm = dict(map=json.loads(a.hookmap.read_text(encoding="utf-8")), name=a.hookmap.name, sha256=sha(a.hookmap))
+            if not isinstance(hm["map"], dict):
+                raise Error("hook map is not a JSON object")
         listed = ()
         if a.grandfathered:
             listed = tuple(x.strip() for x in a.grandfathered.read_text(encoding="utf-8").splitlines()
@@ -460,10 +474,11 @@ def main():
             rv["sha256"] = sha(a.revoked)
         result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio,
                         edit_sizes=not a.no_edit_size, register=register, harmony=harmony, revoked=rv, legato=legato,
-                        e1=dict(report_only=a.e1_report_only), grandfathered=listed)
+                        e1=dict(report_only=a.e1_report_only), grandfathered=listed, hookmap=hm)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP,
-                      rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato)))
+                      rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato,
+                                                         hookmap=hm or a.hookmap)))
     print(ev.canonical(result, "indent1"))
     return 0 if result["verdict"] == "strict pass" else 3
 
