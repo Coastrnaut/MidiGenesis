@@ -1142,3 +1142,8 @@ Open question for the owner: whether E1 applies to the 8 under the gated E1 stam
   - R7, once it is citable.
 
 Attainment of 90 (the 8, kept with the E1 flag and "lead/hook replaced") is reported as a secondary, stamped result. "The loop improves songs" and claims of model authorship are not made (decision 183).
+
+**Owner, research session, 2026-12-17: "Yes, label it".**
+- Codex's combined selection (non-score, hook report-only) may appear beside frozen variant C. It is labelled a post-hoc sensitivity analysis, chosen after the v2 values were seen.
+- Variant C stays the frozen primary selection.
+- The sensitivity analysis is reported with its own selection hash and count, and the 59 C fallbacks are shown separately.
