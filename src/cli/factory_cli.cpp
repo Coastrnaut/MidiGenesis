@@ -25,7 +25,8 @@ int factoryUsage() {
                  "        [--hook \"LANE:NOTE/STEPS,...^TOP\"] [--form \"DENSITY:NAME=BARS,...\"] [--surprise T] [--ending T]\n"
                  "        [--out FILE.json]\n"
                  "  midigenesis factory pool --profile ID --count N --seed S --out POOL.json\n"
-                 "  midigenesis factory check-pool POOL.json\n";
+                 "  midigenesis factory check-pool POOL.json\n"
+                 "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n";
     return 2;
 }
 
@@ -132,6 +133,40 @@ int cmdPool(const cli::ParsedOptions& o) {
     return 0;
 }
 
+bool readSmall(const std::string& path, std::string& text, int& rc) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        rc = factoryFail(3, "cli.io", "cannot read " + path);
+        return false;
+    }
+    in.seekg(0, std::ios::end);
+    const auto size = in.tellg();
+    if (size < 0 || static_cast<std::size_t>(size) > kMaxFactoryFileBytes) {
+        rc = factoryFail(3, "cli.io", path + " is over 16 MiB");
+        return false;
+    }
+    in.seekg(0, std::ios::beg);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    text = ss.str();
+    return true;
+}
+
+int cmdImport(const cli::ParsedOptions& o) {
+    if (o.positional.size() != 1 || !o.values.count("profile") || !o.values.count("out")) return factoryUsage();
+    std::string text;
+    int rc = 0;
+    if (!readSmall(o.positional[0], text, rc)) return rc;
+    const std::string out = o.values.at("out");
+    std::error_code ec;
+    if (std::filesystem::exists(out, ec)) return factoryFail(5, "factory.exists", out + " exists; it is never overwritten");
+    auto p = factory::importPool(text, o.values.at("profile"));
+    if (!p) return factoryFail(5, p.error().code, p.error().message);
+    if (int w = writeNew(out, factory::poolToJson(p.value()).dump(1) + "\n")) return w;
+    std::cout << "import: " << p.value().briefs.size() << " briefs, sha256 " << p.value().sha256 << ", " << out << "\n";
+    return 0;
+}
+
 int cmdCheckPool(const cli::ParsedOptions& o) {
     if (o.positional.size() != 1) return factoryUsage();
     const std::string path = o.positional[0];
@@ -148,7 +183,7 @@ int cmdCheckPool(const cli::ParsedOptions& o) {
     const auto problems = factory::checkPool(j.value());
     for (const auto& p : problems) std::cout << "brief " << p.number << ": " << p.code << ": " << p.detail << "\n";
     const std::size_t n = j.value()["briefs"].isArray() ? j.value()["briefs"].size() : 0;
-    std::cout << "check-pool: " << n << " briefs, " << problems.size() << " problems\n";
+    std::cout << "check-pool: " << n << " briefs, " << problems.size() << " problems (" << factory::kNameGuardVersion << ")\n";
     return problems.empty() ? 0 : 5;
 }
 
@@ -164,11 +199,13 @@ int runFactoryCommand(int argc, char** argv) {
                     "surprise", "ending", "out"};
     else if (sub == "pool") t.valued = {"profile", "count", "seed", "out"};
     else if (sub == "check-pool") t.valued = {};
+    else if (sub == "import") t.valued = {"profile", "out"};
     else return factoryUsage();
     const auto o = cli::parseOptions(args, 3, t, "factory " + sub);
     if (o.help) return factoryUsage();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (sub == "brief") return o.positional.empty() ? cmdBrief(o) : factoryUsage();
     if (sub == "pool") return o.positional.empty() ? cmdPool(o) : factoryUsage();
+    if (sub == "import") return cmdImport(o);
     return cmdCheckPool(o);
 }

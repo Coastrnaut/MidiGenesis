@@ -9,6 +9,7 @@
 
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart.h"
 
 namespace mg::factory {
 
@@ -107,12 +108,33 @@ const Table* tableFor(std::string_view id) {
     return nullptr;
 }
 
-// A short guard list (FR-005): names that point at artists or records never appear in titles or sentences.
+// FR-015: the guard list (names@1). Names that point at artists, bands or records never appear in a brief's texts.
 const std::vector<std::string>& bannedWords() {
-    static const std::vector<std::string> w = {"james brown", "parliament", "funkadelic", "prince", "stevie wonder",
-                                               "nine inch nails", "ministry", "rammstein", "skinny puppy", "fear factory",
-                                               "front 242", "kmfdm", "godflesh", "tower of power", "jamiroquai"};
+    static const std::vector<std::string> w = {
+        "james brown", "parliament", "funkadelic", "p-funk", "bootsy", "sly and the family stone", "prince",
+        "stevie wonder", "chic", "nile rodgers", "tower of power", "the meters", "earth, wind", "kool and the gang",
+        "ohio players", "zapp", "cameo", "herbie hancock", "headhunters", "vulfpeck", "jamiroquai", "bruno mars",
+        "daft punk", "rick james", "isley brothers", "curtis mayfield", "marvin gaye", "motown", "stax", "maceo",
+        "funky drummer", "superstition", "le freak", "cissy strut", "nine inch nails", "ministry", "rammstein",
+        "skinny puppy", "fear factory", "front 242", "kmfdm", "godflesh", "front line assembly", "die krupps",
+        "laibach", "einsturzende neubauten", "white zombie", "rob zombie", "marilyn manson", "static-x", "godsmack"};
     return w;
+}
+
+bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
+
+// The first guard-list name in `text` as a whole word or phrase, or "".
+std::string namedIn(const std::string& text) {
+    std::string t;
+    for (char c : text) t += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    for (const auto& w : bannedWords()) {
+        for (std::size_t at = t.find(w); at != std::string::npos; at = t.find(w, at + 1)) {
+            const bool left = at == 0 || !wordChar(t[at - 1]);
+            const bool right = at + w.size() >= t.size() || !wordChar(t[at + w.size()]);
+            if (left && right) return w;
+        }
+    }
+    return {};
 }
 
 std::string lower(std::string s) {
@@ -281,6 +303,8 @@ std::set<int> hitSet(std::string_view grid, int& length) {
 
 // ---------------- profile lookups ----------------
 
+bool has(const std::vector<std::string>& v, const std::string& x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+
 bool pitchedRole(const std::string& role) { return role != "drums" && role != "percussion" && role != "machine percussion"; }
 
 struct ProfileView {
@@ -300,16 +324,15 @@ Result<ProfileView> profileView(std::string_view name) {
     v.id = p.value().id;
     v.table = tableFor(v.id);
     if (!v.table) return Result<ProfileView>::fail("factory.profile", "profile '" + v.id + "' has no factory table");
+    for (const auto& l : chart::dialectInfo(p.value().dialect).lanes) v.lanes.push_back(l.code);  // 01..N, track order
     for (const auto& l : p.value().lanes) {
-        v.lanes.push_back(l.id);
+        if (!has(v.lanes, l.id)) v.lanes.push_back(l.id);
         v.roles[l.id] = l.role;
         if (pitchedRole(l.role)) v.pitched.push_back(l.id);
     }
     v.modes = p.value().modes;
     return v;
 }
-
-bool has(const std::vector<std::string>& v, const std::string& x) { return std::find(v.begin(), v.end(), x) != v.end(); }
 
 std::string fill(std::string t, const std::string& lane, int bars) {
     for (std::size_t k; (k = t.find("%L")) != std::string::npos;) t.replace(k, 2, lane);
@@ -391,11 +414,10 @@ std::vector<std::string> rangeProblems(const FactoryBrief& b) {
     if (!pv) return {"profile: " + pv.error().message};
     const ProfileView& p = pv.value();
     const Table& t = *p.table;
+    const bool imported = b.origin == "imported";
     auto text = [&](const std::string& field, const std::string& v) {
-        if (v.empty() || v.size() > kMaxText) out.push_back(field + ": must be 1-200 characters");
-        const std::string lv = lower(v);
-        for (const auto& w : bannedWords())
-            if (lv.find(w) != std::string::npos) out.push_back(field + ": names an artist or record ('" + w + "')");
+        if (v.empty() || v.size() > (imported ? 2000 : kMaxText))
+            out.push_back(field + (imported ? ": must be 1-2000 characters" : ": must be 1-200 characters"));
     };
     text("title", b.title);
     if (b.tempo < t.tempoLow || b.tempo > t.tempoHigh)
@@ -409,7 +431,8 @@ std::vector<std::string> rangeProblems(const FactoryBrief& b) {
     if (!has(p.modes, b.mode)) out.push_back("scale: mode '" + b.mode + "' is not one the profile accepts");
     bool famOk = false;
     for (const auto& f : t.families) famOk = famOk || f.name == b.family;
-    if (!famOk) out.push_back("family: '" + b.family + "' is not one of the profile's families");
+    if (!famOk && !imported) out.push_back("family: '" + b.family + "' is not one of the profile's families");
+    if (imported && b.family.empty()) out.push_back("family: empty");
     if (b.frontLanes.size() < 2 || b.frontLanes.size() > 4) out.push_back("front_lanes: 2-4 lanes needed");
     std::set<std::string> seen;
     for (const auto& l : b.frontLanes) {
@@ -428,8 +451,6 @@ std::vector<std::string> rangeProblems(const FactoryBrief& b) {
                 out.push_back("riff_grid: bar " + std::to_string(i + 1) + " has a character outside XxOogh-.");
         }
     }
-    if (!has(p.pitched, b.hook.lane)) out.push_back("hook: lane '" + b.hook.lane + "' is not a pitched lane of the profile");
-    if (b.hook.notes.size() < 3 || b.hook.notes.size() > 5) out.push_back("hook: 3-5 notes needed");
     const auto scale = tpc ? ai::brief::scaleOf(b.tonic, b.mode) : std::vector<int>{};
     auto inScale = [&](const std::string& n, const std::string& what) {
         const auto pitch = notePitch(n);
@@ -437,20 +458,52 @@ std::vector<std::string> rangeProblems(const FactoryBrief& b) {
         else if (!scale.empty() && !std::binary_search(scale.begin(), scale.end(), *pitch % 12))
             out.push_back("hook: " + what + " '" + n + "' is outside " + b.tonic + " " + b.mode);
     };
-    for (const auto& n : b.hook.notes) {
-        inScale(n.note, "note");
-        if (n.steps < 1 || n.steps > 16) out.push_back("hook: length " + std::to_string(n.steps) + " outside 1-16 steps");
+    if (imported) {  // FR-014: the hook as written; every note with an octave it names is in the scale
+        text("hook", b.hook.text);
+        int named = 0;
+        for (std::size_t i = 0; i < b.hook.text.size(); ++i) {
+            const char c = b.hook.text[i];
+            if (c < 'A' || c > 'G' || (i > 0 && wordChar(b.hook.text[i - 1]))) continue;
+            std::size_t j = i + 1;
+            if (j < b.hook.text.size() && (b.hook.text[j] == '#' || b.hook.text[j] == 'b')) ++j;
+            if (j < b.hook.text.size() && b.hook.text[j] >= '1' && b.hook.text[j] <= '7' &&
+                (j + 1 >= b.hook.text.size() || !wordChar(b.hook.text[j + 1]))) {
+                inScale(b.hook.text.substr(i, j + 1 - i), "note");
+                ++named;
+            }
+        }
+        if (named == 0) out.push_back("hook: names no note with an octave");
+    } else {
+        if (!has(p.pitched, b.hook.lane)) out.push_back("hook: lane '" + b.hook.lane + "' is not a pitched lane of the profile");
+        if (b.hook.notes.size() < 3 || b.hook.notes.size() > 5) out.push_back("hook: 3-5 notes needed");
+        for (const auto& n : b.hook.notes) {
+            inScale(n.note, "note");
+            if (n.steps < 1 || n.steps > 16) out.push_back("hook: length " + std::to_string(n.steps) + " outside 1-16 steps");
+        }
+        inScale(b.hook.top, "top note");
     }
-    inScale(b.hook.top, "top note");
     if (b.form.density != "sparse" && b.form.density != "medium" && b.form.density != "large")
         out.push_back("form: density '" + b.form.density + "' is not sparse, medium or large");
-    if (b.form.sections.size() < 3 || b.form.sections.size() > 12) out.push_back("form: 3-12 sections needed");
-    for (const auto& s : b.form.sections) {
-        if (s.name.empty() || s.name.size() > 40) out.push_back("form: a section name must be 1-40 characters");
-        if (s.bars < 1 || s.bars > 32) out.push_back("form: section '" + s.name + "' has " + std::to_string(s.bars) + " bars, outside 1-32");
+    if (imported) text("form", b.form.text);
+    else {
+        if (b.form.sections.size() < 3 || b.form.sections.size() > 12) out.push_back("form: 3-12 sections needed");
+        for (const auto& s : b.form.sections) {
+            if (s.name.empty() || s.name.size() > 40) out.push_back("form: a section name must be 1-40 characters");
+            if (s.bars < 1 || s.bars > 32) out.push_back("form: section '" + s.name + "' has " + std::to_string(s.bars) + " bars, outside 1-32");
+        }
     }
     text("surprise", b.surprise);
     text("ending", b.ending);
+    return out;
+}
+
+std::vector<std::string> nameProblems(const FactoryBrief& b) {
+    std::vector<std::string> out;
+    const std::pair<const char*, const std::string*> fields[] = {{"title", &b.title},       {"family", &b.family},
+                                                                 {"hook", &b.hook.text},     {"form", &b.form.text},
+                                                                 {"surprise", &b.surprise}, {"ending", &b.ending}};
+    for (const auto& [name, v] : fields)
+        if (auto w = namedIn(*v); !w.empty()) out.push_back(std::string(name) + ": names an artist, band or record ('" + w + "', " + kNameGuardVersion + ")");
     return out;
 }
 
@@ -483,8 +536,15 @@ Result<FactoryBrief> buildBrief(const BriefRequest& q) {
     if (q.tonic && q.mode) b.tonic = *q.tonic, b.mode = *q.mode;
     else {
         static const std::vector<std::string> tonics = {"E", "A", "D", "G", "C", "F", "Bb", "Eb", "F#", "B", "C#", "Ab"};
-        b.tonic = q.tonic ? *q.tonic : r.pick(tonics);
         b.mode = q.mode ? *q.mode : r.pick(p.modes);
+        if (q.tonic) b.tonic = *q.tonic;
+        else {  // a tonic whose scale spells with single sharps or flats (Ab phrygian would need Bbb)
+            const int start = r.below(static_cast<int>(tonics.size()));
+            for (std::size_t k = 0; k < tonics.size(); ++k) {
+                b.tonic = tonics[(static_cast<std::size_t>(start) + k) % tonics.size()];
+                if (spelledScale(b.tonic, modeSteps(b.tonic, b.mode)).size() == 7) break;
+            }
+        }
         derived("scale");
     }
     // family, lanes
@@ -515,7 +575,7 @@ Result<FactoryBrief> buildBrief(const BriefRequest& q) {
     // the parts that depend on metre and scale: refuse a bad metre or scale first
     if (!has(metres(), b.metre)) return fail("metre", "'" + b.metre + "' is not one of 4/4 3/4 5/4 6/8 7/8 12/8").error();
     if (!tonicPc(b.tonic) || !has(p.modes, b.mode) || spelledScale(b.tonic, modeSteps(b.tonic, b.mode)).size() != 7)
-        return fail("scale", "'" + b.tonic + " " + b.mode + "' is not a tonic and a mode the profile accepts").error();
+        return fail("scale", "'" + b.tonic + " " + b.mode + "' is not a tonic and a mode the profile accepts, spelled with single sharps or flats").error();
     if (q.riffGrid) b.riffGrid = *q.riffGrid;
     else b.riffGrid = deriveGrid(r, b.metre), derived("riff_grid");
     if (q.hook) b.hook = *q.hook;
@@ -530,7 +590,8 @@ Result<FactoryBrief> buildBrief(const BriefRequest& q) {
     else b.surprise = fill(r.pick(t.surprises), lane, r.pick(barsChoice)), derived("surprise");
     if (q.ending) b.ending = *q.ending;
     else b.ending = fill(r.pick(t.endings), lane, r.pick(barsChoice)), derived("ending");
-    const auto problems = rangeProblems(b);
+    auto problems = rangeProblems(b);
+    for (auto& n : nameProblems(b)) problems.push_back(std::move(n));
     if (!problems.empty()) return R::fail("factory.brief_range", problems.front());
     b.sha256 = briefHash(b);
     return b;
@@ -542,6 +603,7 @@ Json briefToJson(const FactoryBrief& b, bool withHash) {
     Json j = Json::object();
     j["schema"] = kBriefSchema;
     j["profile"] = b.profile;
+    j["origin"] = b.origin;
     j["number"] = b.number;
     j["seed"] = std::to_string(b.seed);
     j["title"] = b.title;
@@ -567,6 +629,7 @@ Json briefToJson(const FactoryBrief& b, bool withHash) {
     }
     h["notes"] = notes;
     h["top"] = b.hook.top;
+    if (!b.hook.text.empty()) h["text"] = b.hook.text;
     j["hook"] = h;
     Json f = Json::object(), secs = Json::array();
     f["density"] = b.form.density;
@@ -577,6 +640,7 @@ Json briefToJson(const FactoryBrief& b, bool withHash) {
         secs.push(x);
     }
     f["sections"] = secs;
+    if (!b.form.text.empty()) f["text"] = b.form.text;
     j["form"] = f;
     j["surprise"] = b.surprise;
     j["ending"] = b.ending;
@@ -601,15 +665,21 @@ Result<FactoryBrief> briefFromJson(const Json& j) {
     if (!j["scale"].isObject() || missingStr(j["scale"]["tonic"]) || missingStr(j["scale"]["mode"]))
         return R::fail("factory.pool_missing", "scale is absent or empty");
     if (!j["front_lanes"].isArray() || j["front_lanes"].size() == 0) return R::fail("factory.pool_missing", "front_lanes is absent or empty");
+    const bool imported = j["origin"].asString() == "imported";
+    if (!j["origin"].isString() || (j["origin"].asString() != "request" && !imported))
+        return R::fail("factory.pool_missing", "origin is absent or not request|imported");
     const Json& h = j["hook"];
-    if (!h.isObject() || missingStr(h["lane"]) || missingStr(h["top"]) || !h["notes"].isArray() || h["notes"].size() == 0)
+    if (!h.isObject() || (imported ? missingStr(h["text"])
+                                   : (missingStr(h["lane"]) || missingStr(h["top"]) || !h["notes"].isArray() || h["notes"].size() == 0)))
         return R::fail("factory.pool_missing", "hook is absent or empty");
     const Json& f = j["form"];
-    if (!f.isObject() || missingStr(f["density"]) || !f["sections"].isArray() || f["sections"].size() == 0)
+    if (!f.isObject() || missingStr(f["density"]) ||
+        (imported ? missingStr(f["text"]) : (!f["sections"].isArray() || f["sections"].size() == 0)))
         return R::fail("factory.pool_missing", "form is absent or empty");
     if (!j["derived"].isArray()) return R::fail("factory.pool_missing", "derived is absent");
     FactoryBrief b;
     b.profile = j["profile"].asString();
+    b.origin = j["origin"].asString();
     b.number = static_cast<int>(j["number"].asInt());
     try {
         std::size_t used = 0;
@@ -630,12 +700,14 @@ Result<FactoryBrief> briefFromJson(const Json& j) {
     b.riffGrid = j["riff_grid"].asString();
     b.hook.lane = h["lane"].asString();
     b.hook.top = h["top"].asString();
-    for (const auto& n : h["notes"].asArray()) {
+    b.hook.text = h["text"].asString();
+    b.form.text = f["text"].asString();
+    for (const auto& n : h["notes"].isArray() ? h["notes"].asArray() : JsonArray{}) {
         if (!n.isObject() || missingStr(n["note"]) || !n["steps"].isInt()) return R::fail("factory.pool_missing", "a hook note is absent or empty");
         b.hook.notes.push_back({n["note"].asString(), static_cast<int>(n["steps"].asInt())});
     }
     b.form.density = f["density"].asString();
-    for (const auto& s : f["sections"].asArray()) {
+    for (const auto& s : f["sections"].isArray() ? f["sections"].asArray() : JsonArray{}) {
         if (!s.isObject() || missingStr(s["name"]) || !s["bars"].isInt()) return R::fail("factory.pool_missing", "a form section is absent or empty");
         b.form.sections.push_back({s["name"].asString(), static_cast<int>(s["bars"].asInt())});
     }
@@ -747,6 +819,93 @@ Result<Pool> makePool(std::string_view profile, int count, std::uint64_t seed) {
     return p;
 }
 
+Result<Pool> importPool(std::string_view tsv, std::string_view profile) {
+    using R = Result<Pool>;
+    auto pv = profileView(profile);
+    if (!pv) return pv.error();
+    static const std::vector<std::string> cols = {"number", "title",       "tempo",     "metre", "tuning", "scale",   "family",
+                                                  "front_lanes", "riff_grid", "hook", "form",   "surprise", "ending"};
+    std::vector<std::string> lines;
+    for (auto& l : split(tsv, '\n')) {
+        std::string x = l;
+        if (!x.empty() && x.back() == '\r') x.pop_back();
+        lines.push_back(x);
+    }
+    while (!lines.empty() && trim(lines.back()).empty()) lines.pop_back();
+    auto bad = [](std::size_t line, const std::string& why) {
+        return R::fail("factory.import", "line " + std::to_string(line) + ": " + why);
+    };
+    auto cells = [](const std::string& line) {
+        std::vector<std::string> c;
+        std::size_t at = 0;
+        while (true) {
+            const auto k = line.find('\t', at);
+            c.push_back(line.substr(at, k == std::string::npos ? std::string::npos : k - at));
+            if (k == std::string::npos) break;
+            at = k + 1;
+        }
+        return c;
+    };
+    if (lines.empty()) return bad(1, "no header");
+    std::string head = lines[0];
+    if (head.rfind("\xEF\xBB\xBF", 0) == 0) head = head.substr(3);
+    if (cells(head) != cols) return bad(1, "the header is not the 13 columns number..ending");
+    if (lines.size() - 1 > static_cast<std::size_t>(kMaxPoolCount)) return bad(lines.size(), "more than 1000 rows");
+    Pool p;
+    p.profile = pv.value().idAtVersion;
+    for (std::size_t i = 1; i < lines.size(); ++i) {
+        const auto c = cells(lines[i]);
+        if (c.size() != cols.size()) return bad(i + 1, std::to_string(c.size()) + " columns, 13 needed");
+        FactoryBrief b;
+        b.profile = p.profile;
+        b.origin = "imported";
+        b.number = static_cast<int>(i);
+        b.title = trim(c[1]);
+        try {
+            std::size_t used = 0;
+            const std::string t = trim(c[2]);
+            b.tempo = std::stoi(t, &used);
+            if (used != t.size()) throw std::invalid_argument("tempo");
+        } catch (...) {
+            return bad(i + 1, "tempo '" + c[2] + "' is not a whole number");
+        }
+        b.metre = trim(c[3]);
+        b.swing = 50;
+        if (const auto k = c[4].find("SWING "); k != std::string::npos) {
+            const std::string digits = c[4].substr(k + 6, 2);
+            if (digits.size() == 2 && std::isdigit(static_cast<unsigned char>(digits[0])) && std::isdigit(static_cast<unsigned char>(digits[1])))
+                b.swing = std::stoi(digits);
+        }
+        const std::string scale = trim(c[5]);
+        const auto sp = scale.find(' ');
+        b.tonic = sp == std::string::npos ? scale : scale.substr(0, sp);
+        b.mode = sp == std::string::npos ? "" : trim(scale.substr(sp + 1));
+        b.family = trim(c[6]);
+        for (const auto& n : split(c[7], '+')) {
+            int k = 0;
+            try {
+                k = std::stoi(n);
+            } catch (...) {
+                return bad(i + 1, "front lane '" + n + "' is not a lane number");
+            }
+            if (k < 1 || k > static_cast<int>(pv.value().lanes.size())) return bad(i + 1, "front lane " + n + " is not a lane of the dialect");
+            b.frontLanes.push_back(pv.value().lanes[static_cast<std::size_t>(k - 1)]);
+        }
+        b.riffGrid = trim(c[8]);
+        b.hook.text = trim(c[9]);
+        b.form.text = trim(c[10]);
+        const std::string first = lower(split(b.form.text, ' ').front());
+        b.form.density = first;
+        b.surprise = trim(c[11]);
+        b.ending = trim(c[12]);
+        b.sha256 = briefHash(b);
+        p.briefs.push_back(std::move(b));
+    }
+    if (p.briefs.empty()) return bad(2, "no rows");
+    p.sha256 = poolToJson(p)["sha256"].asString();
+    return p;
+}
+
 Json poolToJson(const Pool& p) {
     Json j = Json::object();
     j["schema"] = kPoolSchema;
@@ -793,6 +952,7 @@ std::vector<Problem> checkPool(const Json& pool) {
         if (x.number != pos) add(pos, "factory.pool_schema", "number is " + std::to_string(x.number) + ", expected " + std::to_string(pos));
         if (x.profile != pool["profile"].asString()) add(pos, "factory.pool_schema", "profile differs from the pool's");
         for (const auto& p : rangeProblems(x)) add(pos, "factory.pool_range", p);
+        for (const auto& p : nameProblems(x)) add(pos, "factory.pool_names_artist", p);
         if (x.sha256 != briefHash(x)) add(pos, "factory.pool_hash", "the brief sha256 does not match");
         for (const auto& [m, o] : ok) {
             if (lower(o.title) == lower(x.title)) add(pos, "factory.pool_duplicate", "title equals brief " + std::to_string(m) + "'s");

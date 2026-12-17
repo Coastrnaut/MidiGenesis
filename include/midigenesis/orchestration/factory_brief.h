@@ -22,6 +22,7 @@ inline constexpr const char* kPoolSchema = "mg.factory.pool/1";
 inline constexpr int kMaxPoolCount = 1000;
 inline constexpr int kRedraws = 64;
 inline constexpr std::size_t kMaxText = 200;
+inline constexpr const char* kNameGuardVersion = "names@1";
 
 // The fill order of FR-004 (also the order of `derived`).
 const std::vector<std::string>& fillOrder();  // metre swing tempo scale family front_lanes riff_grid hook form title surprise ending
@@ -35,6 +36,7 @@ struct Hook {
     std::string lane;  // a pitched lane of the profile
     std::vector<HookNote> notes;
     std::string top;   // a scale note with octave
+    std::string text;  // imported briefs only (FR-014): the hook as written; notes and top stay empty
     bool operator==(const Hook&) const = default;
 };
 struct Section {
@@ -45,11 +47,13 @@ struct Section {
 struct Form {
     std::string density;  // sparse | medium | large
     std::vector<Section> sections;
+    std::string text;  // imported briefs only (FR-014): the form as written; sections stay empty
     bool operator==(const Form&) const = default;
 };
 
 struct FactoryBrief {
     std::string profile;  // "funk@1"
+    std::string origin = "request";  // request (built here) | imported (FR-014)
     int number = 0;       // pool row from 1; 0 for a single brief
     std::uint64_t seed = 0;
     std::string title;
@@ -114,6 +118,11 @@ struct Problem {
 std::vector<Problem> checkPool(const Json& pool);
 // The range problems of one brief (FR-002); empty when it is in range.
 std::vector<std::string> rangeProblems(const FactoryBrief& b);
+// FR-015: the guard list's hits in a brief's texts ("title: names an artist or record (...)"); empty when none.
+std::vector<std::string> nameProblems(const FactoryBrief& b);
+// FR-014: a 13-column tab-separated pool (header line first) as mg.factory.pool/1 with origin "imported".
+// Errors: factory.profile, factory.import (header, column count or a field that cannot be read; the line is named).
+Result<Pool> importPool(std::string_view tsv, std::string_view profile);
 // FR-009: hit steps of a grid and the near-duplicate rule.
 bool nearPockets(std::string_view a, std::string_view b);
 

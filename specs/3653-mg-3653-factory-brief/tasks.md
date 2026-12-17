@@ -41,3 +41,9 @@
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T005/T006 → T007 → T008/T009 → T010 → T011 → T012 → T013. US1 is the MVP.
+
+## Phase 7: Parity additions (owner decision 200, lead)
+
+- [ ] T014 [US2] Implement importPool (FR-014: 13 columns, `origin: imported`, lane numbers through the dialect order, SWING NN, hook/form text, `factory.import` naming the line) and `factory import` in src/orchestration/factory_brief.cpp and src/cli/factory_cli.cpp
+- [ ] T015 [US2] Implement the versioned name guard (FR-015, names@1, whole-word match over title, family, hook text, form text, surprise, ending; `factory.pool_names_artist`) in src/orchestration/factory_brief.cpp
+- [ ] T016 [US2] Cover import, imported range rules and the name guard in tests/core/test_factory_brief.cpp and tests/cli/factory_pool.cmake

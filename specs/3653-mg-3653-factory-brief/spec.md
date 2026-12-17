@@ -107,6 +107,7 @@ Running the same request (or the same pool command) with the same seed again giv
 - Metre 6/8 or 12/8: swing is always 50 (derived or given); a given swing other than 50 is refused.
 - A request that gives both a riff grid and a metre whose step count does not match: the grid is refused.
 - A hook note given outside the scale: refused.
+- A given scale whose notes need a double sharp or double flat (for example Ab phrygian): refused (`factory.brief_range`, scale). A derived scale always picks a tonic that spells with single accidentals.
 - Count 0 or above 1000: refused (usage, exit 2).
 - Pool generation cannot find a unique title or a pocket that is not a near-duplicate within the bounded re-draws: it is refused with `factory.pool_exhausted` and nothing is written.
 - A pool file over 16 MiB, unreadable, or not JSON: refused with exit 3 (I/O) or exit 4 (parse).
@@ -156,7 +157,7 @@ Running the same request (or the same pool command) with the same seed again giv
   - `factory.pool_range` (FR-002);
   - `factory.pool_duplicate` (FR-009);
   - `factory.pool_hash` (a stored brief or pool sha256 that does not match).
-- **FR-009**: Two briefs are duplicates when any of these holds:
+- **FR-009**: Near-duplicate pockets are refused both inside a pool (check) and at generation (re-draw). Two briefs are duplicates when any of these holds:
   - their titles are equal ignoring case;
   - their sha256 values are equal;
   - their riff grids, taken as the set of hit steps (X x O o) over the whole grid, have the same length, and one rotation of one is within one hit of the other, when the first has at least 3 hits.
@@ -170,6 +171,24 @@ Running the same request (or the same pool command) with the same seed again giv
   - `--grid "..."`;
   - one plain option for every other field.
 - **FR-011**: The brief logic MUST live in the Qt-free core, so the studio, the batch runner and the command line share it.
+
+- **FR-014** (lead, owner decision 200, parity): `midigenesis factory import POOL.tsv --profile ID --out POOL.json` reads a 13-column tab-separated pool and writes `mg.factory.pool/1`. The columns are number, title, tempo, metre, tuning, scale, family, front_lanes, riff_grid, hook, form, surprise and ending, under the header line of those names.
+  - Each row becomes a brief with `origin: imported`, in file order and numbered 1..N.
+  - Swing is read from the `SWING NN` in the tuning column (50 when there is none).
+  - Front lanes are read from their two-digit numbers, which give the lane's position in the profile dialect's lane list (01 = the first lane). The profile list is used when it has that many lanes; the dialect's track order otherwise.
+  - The hook and the form are kept as their text (`hook.text`, `form.text`). The density is taken from the first word of the form text, and the lead lane is left empty.
+  - The family may be any non-empty text.
+  - An imported brief follows FR-002 except for these rules:
+    - its hook must contain at least one note with octave, and every note it names must be in the scale;
+    - its family is free text;
+    - its form needs only a density and a text.
+  - Import refuses a wrong header or a row with the wrong number of columns (`factory.import`, naming the line) and writes nothing.
+  - The input file is read only.
+- **FR-015** (lead, owner decision 200, parity): a versioned guard list of artist, band and record names (`names@1`, product data) refuses any brief whose title, family, hook text, form text, surprise or ending names one, case-insensitive as a whole word or phrase:
+  - `factory.brief_range` when building;
+  - `factory.pool_names_artist` when checking.
+
+  check-pool prints the guard list version in its summary line.
 
 ### Key Entities
 

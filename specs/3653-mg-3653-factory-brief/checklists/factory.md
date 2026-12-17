@@ -49,3 +49,9 @@
 - [x] CHK025 Is offline operation (no model, no network, no Python) and the Qt-free core stated? [Spec §FR-010, FR-011]
 - [x] CHK026 Are the dependencies on the MG-3602 profiles and their lane and mode lists documented? [Assumption, Spec §Assumptions]
 - [x] CHK027 Is portability of the generator across platforms required? [Spec §FR-004]
+
+## Parity additions (owner decision 200)
+
+- [x] CHK028 Is the import format defined (13 named columns, header, lane numbering, swing source, hook and form as text) with its refusal code and line naming? [Completeness, Spec §FR-014]
+- [x] CHK029 Are the relaxed rules for imported briefs stated explicitly, so check-pool results on imported pools are unambiguous? [Clarity, Spec §FR-014]
+- [x] CHK030 Is the name guard list versioned, its matching rule (whole word or phrase, case-insensitive) and fields defined, with distinct codes for build and check? [Clarity, Spec §FR-015]

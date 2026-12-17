@@ -241,6 +241,14 @@ int casePlanted() {
         j["sha256"] = std::string(64, '0');
         CHECK(hasProblem(checkPool(j), 0, "factory.pool_hash"));
     }
+    // name guard: brief 9's ending names a band
+    {
+        Json j = reparse(base);
+        j["briefs"].mutArray()[8]["ending"] = "Ends the way Daft Punk would.";
+        j = rehash(j, 9);
+        auto ps = checkPool(j);
+        CHECK(hasProblem(ps, 9, "factory.pool_names_artist") && ps.size() == 1);
+    }
     // schema and count
     {
         Json j = reparse(base);
@@ -255,6 +263,24 @@ int casePlanted() {
     return 0;
 }
 
+int caseImport() {
+    const std::string head = "number\ttitle\ttempo\tmetre\ttuning\tscale\tfamily\tfront_lanes\triff_grid\thook\tform\tsurprise\tending\n";
+    const std::string row = "001\tA Test\t100\t4/4\tswing 57 (SWING 57)\tA mixolydian\tany\t08+13\tX..g .o.. x..X ..g.\t"
+                            "Clav plays A3 C#4 E4\tMedium density: intro 4\tA stop.\tA fade.\n";
+    auto p = importPool(head + row, "funk");
+    CHECK(p);
+    const FactoryBrief& b = p.value().briefs[0];
+    CHECK(b.origin == "imported" && b.swing == 57 && b.frontLanes == (std::vector<std::string>{"BASS", "CLAV"}) && b.form.density == "medium");
+    CHECK(checkPool(poolToJson(p.value())).empty());
+    auto bad = importPool("number\ttitle\n", "funk");
+    CHECK(!bad && bad.error().code == "factory.import");
+    auto off = importPool(head + "001\tA Test\t100\t4/4\tstraight\tA dorian\tany\t08\tX... ....\tC#4 then E4\tSparse\tx\ty\n", "funk");
+    CHECK(off);
+    const auto ps = checkPool(poolToJson(off.value()));
+    CHECK(hasProblem(ps, 1, "factory.pool_range"));  // C#4 outside A dorian; 8-step grid; one front lane
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(factory_brief_check) {
@@ -263,6 +289,7 @@ MG_TEST_MAIN(factory_brief_check) {
     if (int rc = caseRefusals()) return rc;
     if (int rc = casePool()) return rc;
     if (int rc = casePlanted()) return rc;
+    if (int rc = caseImport()) return rc;
     std::printf("factory_brief_check: OK\n");
     return 0;
 }

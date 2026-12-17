@@ -5,6 +5,7 @@
 |-------|------|------|
 | schema | string | `mg.factory.brief/1` |
 | profile | string | `funk@1` or `industrial_metal@1` |
+| origin | string | `request` (built) or `imported` (FR-014) |
 | number | int | ≥ 1 (0 for a single brief that is not in a pool) |
 | seed | string | unsigned 64-bit decimal (a string so it survives JSON doubles) |
 | title | string | 1-200 chars, no banned name |
@@ -15,8 +16,8 @@
 | family | string | one of the profile's families |
 | front_lanes | [string] | 2-4 distinct lane codes of the profile's dialect |
 | riff_grid | string | 1-2 bars separated by ` | `; each bar has num*16/den step characters from `XxOogh-.`, with spaces between beats |
-| hook | object | {lane: a pitched profile lane, notes: [{note: `A3`, steps: 1-16}] x 3-5, top: a note name} |
-| form | object | {density: sparse/medium/large, sections: [{name, bars 1-32}] x 3-12} |
+| hook | object | {lane: a pitched profile lane, notes: [{note: `A3`, steps: 1-16}] x 3-5, top: a note name}; imported: {text} (every named note in the scale) |
+| form | object | {density: sparse/medium/large, sections: [{name, bars 1-32}] x 3-12}; imported: {density, text} |
 | surprise | string | 1-200 chars |
 | ending | string | 1-200 chars |
 | derived | [string] | field names in the fill order |

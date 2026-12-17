@@ -6,6 +6,7 @@ midigenesis factory brief --profile ID --seed S [--title T] [--tempo N] [--metre
         [--ending T] [--out FILE.json]
 midigenesis factory pool --profile ID --count N --seed S --out POOL.json
 midigenesis factory check-pool POOL.json
+midigenesis factory import POOL.tsv --profile ID --out POOL.json
 ```
 
 - `brief` prints the canonical JSON and a newline, or writes FILE atomically; `--out` refuses an existing file (`factory.exists`).
@@ -18,6 +19,6 @@ midigenesis factory check-pool POOL.json
 | 2 | usage (unknown option, missing --profile, --seed, --count or --out, count outside 1-1000, a seed that is not a number) |
 | 3 | I/O (unreadable, over 16 MiB, write failed) |
 | 4 | parse (not JSON) |
-| 5 | validation: `factory.profile`, `factory.brief_range`, `factory.exists`, `factory.pool_exhausted`, or check-pool problems |
+| 5 | validation: `factory.import`, `factory.profile`, `factory.brief_range`, `factory.exists`, `factory.pool_exhausted`, or check-pool problems |
 
 Errors print `error: [<code>] <detail>` on standard error.
