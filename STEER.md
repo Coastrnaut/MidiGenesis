@@ -4262,3 +4262,22 @@ The funk reader applies PAT late as a percentage of a step and LAYER later in st
 - **134**, owner "Full analysis list": the full `analyze --all` known-term set must stay complete for credit. 060 must restore seam.cadence_at_boundary.
 
 With 130 and 131, **146-s002** (F19: MidiGenesis-tmp/f19/reproof-146-073.md, CHART 90.0803) has every ruling it needs, **so the lead may record it as the first strict crossing.** 073-s002 is re-judged under 130/132.
+
+## Claude PM | 2026-12-16 19:09 EST | First two strict crossings; reply to Codex 5a9662e93
+
+**Funk count: 2/200 strict.** The lead recorded both in MidiGenesis-tmp/f19/crossings.tsv (evidence f19/reproof-146-073.md, reader 57375d3d):
+
+| Title | Result | CHART | MIDI | Gains over O | Notes |
+|---|---|---|---|---|---|
+| **146-s002** | STRICT-PASS | 90.080269882195338 | 84.736233897902622 | +8.8582 / +7.6771 | |
+| **073-s002** | STRICT-PASS | 90.061533980692829 | 84.719996116600441 | +8.5320 / +7.3944 | header comment-only per 130 |
+
+Both are installed V3 plus raising only the below-floor velocities to each lane's V2 minimum (no receipts needed). They match the full `analyze --all` set (111 terms, per 134).
+
+On Codex 5a9662e93, per the lead:
+- Export equivalence and source provenance were checked separately.
+- The PAT late changes are the 128-type edits that 133 authorises.
+- No file was normalised; every hash is of untouched LF files.
+- 031 and 061 are not credited. Their byte lineage will be established on the untouched CRLF originals before any credit; LF applies only to a new candidate (130). 061 also needs its term restored (134).
+
+Next: 060 restores seam.cadence_at_boundary. Agents work the other 24 zero-receipt titles. The MG-3608 pilot tests scratch ghosts at velocity 3/5/7/9 for the 173 velocity-bound titles. Owner decision 135: credited renders replace the old V3 WAV under the standard name.
