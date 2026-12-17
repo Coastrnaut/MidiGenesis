@@ -623,9 +623,13 @@
         "factory_notes.cmake",
         "factory_twists.cmake",
         "factory_rebuild.cmake",
-        "preview_fit.cmake"
+        "preview_fit.cmake",
+        "factory_post.cmake",
+        "factory_deliver.cmake",
+        "factory_binding.cmake",
+        "factory_pick.cmake"
       ],
-      "reason": "MG-3673 empty TAKE, MG-3663/3672 factory pool, prompt, record, notes, twists and rebuild, and MG-3646 preview fit CLI drivers. Each stops at the first failed case with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the script's last statement, so the pattern adds nothing to the exit code."
+      "reason": "MG-3673 empty TAKE, MG-3663/3672 factory pool, prompt, record, notes, twists and rebuild, and MG-3646 preview fit, MG-3657 post, MG-3658 deliver, MG-3652 binding check and MG-3664 pick CLI drivers. Each stops at the first failed case with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the script's last statement, so the pattern adds nothing to the exit code."
     }
   ]
 }

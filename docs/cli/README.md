@@ -2505,6 +2505,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio chart format` | preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-format) |
 | `studio chart patch` | stage one pattern or section block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-patch) |
 | `studio chart repair` | repair the chart check errors of the song's kept MG Chart source, or revise named blocks (--revise, --block), over captured replies only (no provider): at most 2 attempts, one byte budget per run, every send recorded before it goes and an open send closed only by --close-uncertain; the last valid candidate kept; never applies | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-repair) |
+| `studio chart headroom` | per-title headroom under the current guards: per weighted CHART term the value, the best passing witness's value and the points still needed for 90, where they sit, and the guard numbers per witness (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-headroom) |
 | `studio chart check-corpus` | run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check-corpus) |
 | `studio branch list` | every branch with id, name, kind, head, archived flag and head sequence | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-list) |
 | `studio branch create` | new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-create) |
@@ -2619,8 +2620,8 @@ midigenesis factory state DIR [--json]
   `repair`, `hand_edit` or `rebuild` event of the attempt) and a `state held` event with the reason codes. Overrides and
   hand edits are recorded with `factory record event DIR --kind override|hand_edit ...`; an override's data names `rule`
   and `attempt`, is shown as an override, never as a pass, and a riff likeness above 0.90 stays held.
-- `deliver SONGDIR --album DIR --run RUNDIR [--idea TEXT] [--index FILE [--index-root DIR] [--label] [--workflow] [--model] [--arm]]
-  [--prints FILE] [--prompt FILE]` (MG-3658) copies the latest ready attempt into "NNN Title - BPM bpm, IDEA" (title cut at 40, idea at
+- `deliver SONGDIR --album DIR --run RUNDIR [--idea TEXT] [--index FILE [--index-root DIR] [--label] [--workflow] [--model] [--arm]]`
+  `[--prints FILE] [--prompt FILE]` (MG-3658) copies the latest ready attempt into `NNN Title - BPM bpm, IDEA` (title cut at 40, idea at
   34, illegal file-name characters removed): "Title - 27 tracks.mid" (26 for industrial), source.txt, post.json,
   fingerprint.json, reply-original.txt when the reply held more than the chart, and delivery.json (`mg.factory.delivery/1`,
   sha256 of every file, `credit: none`). Files are written once: the same MIDI again changes nothing, a different one adds
@@ -2632,8 +2633,8 @@ midigenesis factory state DIR [--json]
   album, index or print store outside it is refused (`factory.deliver.outside_run`), and nothing is ever written into
   `MidiGenesis-out` (`factory.deliver.out_repo`); copying and pushing there stays outside the app. No preview is rendered;
   no DAW is needed.
-- `binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX] [--coverage RECEIPT]
-  [--require-coverage] [--verdict FILE]` (MG-3652) checks an `mg.binding/1` record, written with the verdict by
+- `binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX] [--coverage RECEIPT]`
+  `[--require-coverage] [--verdict FILE]` (MG-3652) checks an `mg.binding/1` record, written with the verdict by
   `scripts/experiments/review/accept.py --out DIR` (verdict.json and binding.json together, binding last; credit label
   none unless the verdict is a strict pass). It refuses with `binding.schema`, `binding.label_invalid`,
   `binding.chart_mismatch`, `binding.midi_mismatch`, `binding.verdict_mismatch`, `binding.not_strict`,
