@@ -1,0 +1,349 @@
+// MG-3656 Qt-free check: the song factory runner over the scripted mock route and a planted subscription route (no
+// program is started, no model is called, no connection is opened). Cases: plan and dry run make no route; jobs bound;
+// records before display; PAUSE/STOP; usage reading unknown, stale, five-hour, weekly; consent; spend refusal stops;
+// 429 pauses; an interrupted cell is uncertain and never resent; rerun is attempt 2 with the same request; cap; pilot
+// and release; frozen bytes; mixed arms refused; join_turns seam kinds, the empty turn and the held seam.
+#include "mg_test_main.h"
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <mutex>
+#include <string>
+#include <thread>
+
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+namespace fs = std::filesystem;
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::ai::factory;
+
+void writeFile(const fs::path& p, const std::string& s) {
+    fs::create_directories(p.parent_path());
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+std::string readFile(const fs::path& p) {
+    std::ifstream i(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(i), {});
+}
+Json readJson(const fs::path& p) { return Json::parse(readFile(p)).value(); }
+
+std::vector<Cell> pool(int n) {
+    std::vector<Cell> v;
+    for (int i = 1; i <= n; ++i) v.push_back(Cell{i, "Song " + std::to_string(i), "a funk song number " + std::to_string(i), 2700 + i});
+    return v;
+}
+
+// A planted route: counts senders and sends, tracks in-flight sends, answers from a function of the cell number.
+struct Planted {
+    std::atomic<int> senders{0}, sends{0}, inFlight{0}, peak{0};
+    bool subscription = false;
+    std::function<SendOutcome(int cell)> answer;
+    std::map<std::string, int> numberByText;
+};
+class PlantedSender : public RouteSender {
+public:
+    explicit PlantedSender(Planted& p) : p_(p) {}
+    SendOutcome send(const StructuredRequest& req, const fs::path&) override {
+        ++p_.sends;
+        const int now = ++p_.inFlight;
+        int old = p_.peak.load();
+        while (now > old && !p_.peak.compare_exchange_weak(old, now)) {}
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        SendOutcome o = p_.answer(p_.numberByText.at(req.turns.front().text));
+        --p_.inFlight;
+        return o;
+    }
+
+private:
+    Planted& p_;
+};
+class PlantedRoute : public Route {
+public:
+    explicit PlantedRoute(Planted& p) : p_(p) {}
+    std::string name() const override { return p_.subscription ? "cli" : "mock"; }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return p_.subscription; }
+    Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::unique_ptr<RouteSender> makeSender() override {
+        ++p_.senders;
+        return std::make_unique<PlantedSender>(p_);
+    }
+
+private:
+    Planted& p_;
+};
+
+SendOutcome ok(const std::string& text) {
+    SendOutcome o;
+    o.response.ok = true;
+    o.response.text = text;
+    o.response.isMock = true;
+    return o;
+}
+SendOutcome failed(FailureKind k, const std::string& code, const std::string& msg) {
+    SendOutcome o;
+    o.response.failure = makeFailure(k, code, msg);
+    return o;
+}
+
+Arm mockArm(const fs::path& dir, const std::string& model = "mock-model") {
+    writeFile(dir / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
+    Json j(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json(model)}, {"mock", Json("mock.json")}});
+    return parseArm(j, dir).value();
+}
+
+struct Runner {
+    fs::path run;
+    Planted planted;
+    std::int64_t clock = 1800000000;
+    std::vector<std::string> lines;
+    std::mutex m;
+    Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, RunOptions o = {}) {
+        for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
+        o.runDir = run;
+        o.clock = [this] { return clock; };
+        o.print = [this](const std::string& l) {
+            std::lock_guard<std::mutex> lock(m);
+            lines.push_back(l);
+        };
+        RouteResolver r = [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
+            return std::unique_ptr<Route>(new PlantedRoute(planted));
+        };
+        return runFactory(arm, cells, "pool-sha", r, o);
+    }
+};
+
+}  // namespace
+
+MG_TEST_MAIN(factory_run_check) {
+    const fs::path root = fs::temp_directory_path() / ("mg_factory_check_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    fs::create_directories(root);
+    const Arm arm = mockArm(root);
+
+    // --- arm and pool readers
+    {
+        check(!parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("ftp")}, {"model", Json("m")}}), root).ok(), "unknown route refused");
+        check(!parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("cli")}, {"model", Json("m")}}), root).ok(), "cli arm without cli_version refused");
+        Json dup = Json::parse(R"({"schema":"mg.factory.pool/1","cells":[{"number":1,"title":"A","brief":"x","seed":1},{"number":1,"title":"B","brief":"y","seed":2}]})").value();
+        auto p = parsePool(dup);
+        check(!p.ok() && p.error().code == "factory.pool", "duplicate number refused");
+        check(arm.label == mockArm(root).label && arm.label != mockArm(root, "other").label, "label is stable and changes with the model");
+    }
+
+    // --- dry run: no route, frozen bytes written, cell 1 shown
+    {
+        Runner r;
+        r.run = root / "dry";
+        RunOptions o;
+        o.dryRun = true;
+        auto res = r.go(arm, pool(3), o);
+        check(res.ok() && res.value().state == "planned", "dry run plans");
+        check(r.planted.senders == 0 && r.planted.sends == 0, "dry run creates no route and sends nothing");
+        check(readFile(r.run / "cells" / "001" / "request.txt") == res.value().cell1Text, "cell 1 bytes are frozen in request.txt");
+    }
+
+    // --- four cells, jobs 2: bound, records before display, done
+    {
+        Runner r;
+        r.run = root / "jobs";
+        r.planted.answer = [](int) { return ok("SONG \"x\"\n"); };
+        RunOptions o;
+        o.jobs = 2;
+        auto res = r.go(arm, pool(4), o);
+        check(res.ok() && res.value().state == "done" && res.value().exitCode == 0, "four-cell run done");
+        check(r.planted.peak <= 2 && r.planted.sends == 4, "at most 2 sends in flight, 4 sends");
+        check(r.lines.size() == 4, "one line per attempt");
+        const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "replied" && rec["reply_sha256"].asString() == sha256Hex("SONG \"x\"\n"), "record holds the reply hash");
+        // resume: nothing left, nothing sent
+        r.planted.sends = 0;
+        auto again = r.go(arm, pool(4), o);
+        check(again.ok() && again.value().state == "done" && r.planted.sends == 0, "a finished run sends nothing again");
+        // mixed: another arm on the same folder
+        auto mixed = r.go(mockArm(root, "other"), pool(4), o);
+        check(!mixed.ok() && mixed.error().code == "factory.mixed", "another factory arm label is refused (arms never pool)");
+        check(!r.go(arm, pool(5), o).ok(), "another pool is refused");
+        RunOptions bad;
+        bad.jobs = 17;
+        check(!r.go(arm, pool(4), bad).ok(), "jobs 17 refused");
+    }
+
+    // --- PAUSE and STOP files
+    {
+        Runner r;
+        r.run = root / "flags";
+        r.planted.answer = [](int) { return ok("x"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        (void)r.go(arm, pool(2), plan);
+        check(setFlag(r.run, "PAUSE", true).ok(), "pause set");
+        auto p = r.go(arm, pool(2));
+        check(p.ok() && p.value().code == "factory.pause_file" && p.value().exitCode == 4 && r.planted.sends == 0, "PAUSE pauses before any send");
+        (void)setFlag(r.run, "PAUSE", false);
+        (void)setFlag(r.run, "STOP", true);
+        auto s = r.go(arm, pool(2));
+        check(s.ok() && s.value().code == "factory.stop_file" && s.value().exitCode == 5 && r.planted.sends == 0, "STOP stops before any send");
+    }
+
+    // --- subscription route: consent, usage reading unknown / stale / five-hour / weekly, fresh per send
+    {
+        Runner r;
+        r.run = root / "usage";
+        r.planted.subscription = true;
+        r.planted.answer = [](int) { return ok("x"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(3), plan);
+        auto noConsent = r.go(arm, pool(3));
+        check(!noConsent.ok() && noConsent.error().code == "consent.required" && r.planted.sends == 0, "no consent: nothing sent");
+        check(!writeConsent(r.run, "0000", r.clock).ok(), "consent with the wrong hash refused");
+        check(writeConsent(r.run, sha256Hex(planned.value().cell1Text), r.clock).ok(), "consent recorded");
+        auto unknown = r.go(arm, pool(3));
+        check(unknown.ok() && unknown.value().code == "factory.usage_unknown" && r.planted.sends == 0, "no reading: paused, nothing sent");
+        check(writeUsage(r.run, 10, 20, r.clock - 700).ok(), "old reading written");
+        auto stale = r.go(arm, pool(3));
+        check(stale.ok() && stale.value().code == "factory.usage_stale" && r.planted.sends == 0, "reading older than 10 minutes: paused, nothing sent");
+        // a fresh reading allows exactly one send: the next send needs a reading after that send's start
+        (void)writeUsage(r.run, 10, 20, r.clock);
+        r.clock += 1;
+        auto one = r.go(arm, pool(3));
+        check(one.ok() && one.value().code == "factory.usage_stale" && r.planted.sends == 1, "one fresh reading allows one send, then pauses stale");
+        r.clock += 5;
+        (void)writeUsage(r.run, 96, 20, r.clock);
+        r.clock += 1;
+        auto five = r.go(arm, pool(3));
+        check(five.ok() && five.value().code == "cli.usage.five_hour_pause" && r.planted.sends == 1, "five-hour at 96%: paused");
+        (void)writeUsage(r.run, 10, 79, r.clock);
+        auto week = r.go(arm, pool(3));
+        check(week.ok() && week.value().code == "cli.usage.weekly_stop" && week.value().exitCode == 5 && r.planted.sends == 1, "weekly 79%: stopped");
+    }
+
+    // --- spend refusal stops, 429 pauses, a failure is never resent
+    {
+        Runner r;
+        r.run = root / "spend";
+        r.planted.answer = [](int n) {
+            return n == 2 ? failed(FailureKind::SpendLimit, "cli.usage_limit", "the subscription usage limit was reached") : ok("x");
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto res = r.go(arm, pool(5), o);
+        check(res.ok() && res.value().code == "factory.spend_refusal" && res.value().exitCode == 5, "spend refusal stops the run");
+        check(r.planted.sends == 2, "no send after the spend refusal");
+        Runner q;
+        q.run = root / "rate";
+        q.planted.answer = [](int n) { return n == 1 ? failed(FailureKind::RateLimited, "http.429", "rate limited") : ok("x"); };
+        auto rate = q.go(arm, pool(3), o);
+        check(rate.ok() && rate.value().code == "factory.rate_limited" && rate.value().exitCode == 4 && q.planted.sends == 1, "429 pauses");
+        q.planted.sends = 0;
+        auto resume = q.go(arm, pool(3), o);
+        check(resume.ok() && q.planted.sends == 2, "resume sends only the cells without an attempt (cell 1 not resent)");
+    }
+
+    // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request
+    {
+        Runner r;
+        r.run = root / "uncertain";
+        r.planted.answer = [](int) { return ok("x"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        (void)r.go(arm, pool(2), plan);
+        const Json pin = readJson(r.run / "run.json");
+        writeFile(r.run / "cells" / "001" / "attempt-1" / "record.json",
+                  Json(JsonObject{{"schema", Json(kCellSchema)}, {"state", Json("sending")}, {"started_at", Json(r.clock - 100)},
+                                  {"request_sha256", pin["cells"].asArray()[0]["request_sha256"]}}).dump());
+        auto res = r.go(arm, pool(2));
+        check(res.ok() && res.value().exitCode == 3 && r.planted.sends == 1, "uncertain cell skipped, never resent");
+        auto states = cellStates(r.run).value();
+        check(states[0].state == "uncertain", "cell 1 is uncertain");
+        RunOptions rr;
+        rr.rerunCell = 1;
+        auto rerun = r.go(arm, pool(2), rr);
+        const Json a2 = readJson(r.run / "cells" / "001" / "attempt-2" / "record.json");
+        check(rerun.ok() && a2["attempt"].asInt() == 2 && a2["request_sha256"] == pin["cells"].asArray()[0]["request_sha256"], "rerun is attempt 2 with the same request");
+        check(fs::exists(r.run / "cells" / "001" / "attempt-1" / "record.json"), "attempt 1 kept");
+        RunOptions none;
+        none.rerunCell = 9;
+        check(!r.go(arm, pool(2), none).ok(), "rerun of an unknown cell refused");
+    }
+
+    // --- cap, pilot and release, frozen bytes
+    {
+        Runner r;
+        r.run = root / "pilot";
+        r.planted.answer = [](int) { return ok("x"); };
+        RunOptions o;
+        o.pilot = 2;
+        o.jobs = 4;
+        auto pilot = r.go(arm, pool(5), o);
+        check(pilot.ok() && pilot.value().state == "waiting_for_release" && pilot.value().code == "factory.pilot_hold" && r.planted.sends == 2,
+              "pilot of 2 sends 2 and waits for release");
+        check(!releaseRun(r.run, "", r.clock).ok(), "release needs an author");
+        check(releaseRun(r.run, "lead", r.clock).ok(), "release recorded");
+        RunOptions cap;
+        cap.capCells = 1;
+        auto capped = r.go(arm, pool(5), cap);
+        check(capped.ok() && capped.value().code == "factory.cap" && r.planted.sends == 3, "cap 1: one send, paused");
+        writeFile(r.run / "cells" / "005" / "request.txt", "changed");
+        auto changed = r.go(arm, pool(5));
+        check(!changed.ok() && changed.error().code == "factory.request_changed", "changed frozen bytes refused before any send");
+    }
+
+    // --- mock route end to end with two-turn replies
+    {
+        writeFile(root / "mock2.json", R"({"schema":"mg.factory.mock/1","default":{"turns":["SONG \"a\"\nTEMPO 100\n","SECTION A\nEND OF SONG\n"]}})");
+        Json j(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock2.json")}});
+        const Arm a = parseArm(j, root).value();
+        RunOptions o;
+        o.runDir = root / "mock";
+        auto res = runFactory(a, pool(2), "p", [](const Arm& x, const fs::path&) { return makeMockRoute(x); }, o);
+        check(res.ok() && res.value().state == "done", "mock route run done");
+        const Json rec = readJson(o.runDir / "cells" / "001" / "attempt-1" / "record.json");
+        check(rec["mock"].asBool() && rec["turns"].asInt() == 2 && rec["joined"]["seams"].asArray()[0]["kind"].asString() == "line_end",
+              "two-turn mock reply flagged and joined at a line end");
+        check(readFile(o.runDir / "cells" / "001" / "attempt-1" / "joined.txt") == "SONG \"a\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
+    }
+
+    // --- join_turns
+    {
+        Join rep = joinTurns({"SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG"});
+        check(rep.resolved && rep.seams.size() == 1 && rep.seams[0].kind == "repeat" &&
+                  rep.text == "SONG \"a\"\nTEMPO 100\nG A1 B1 C2 D2\nEND OF SONG",
+              "repeat seam removes the repeated lines");
+        Join cut = joinTurns({"G A1 B1 C", "#4 D2\nEND OF SONG"});
+        check(cut.resolved && cut.seams[0].kind == "cut_line" && cut.text == "G A1 B1 C#4 D2\nEND OF SONG", "cut line joined");
+        Join line = joinTurns({"SONG \"a\"\n", "SECTION A"});
+        check(line.resolved && line.seams[0].kind == "line_end", "line end seam");
+        Join empty = joinTurns({"SONG \"a\"\nEND OF SONG\n", "   \n"});
+        check(empty.resolved && !empty.joined && empty.seams.empty() && empty.text == "SONG \"a\"\nEND OF SONG\n", "a turn with no text is not a seam");
+        Join held = joinTurns({"G A1 B1 ", "C2 D2"});
+        check(!held.resolved && held.text.empty(), "a cut after a space is held");
+        const std::string stream =
+            R"({"type":"assistant","message":{"content":[{"type":"text","text":"one"}]}})" "\n"
+            R"({"type":"assistant","message":{"content":[{"type":"tool_use","name":"x"}]}})" "\n"
+            R"({"type":"assistant","message":{"content":[{"type":"text","text":"two"}]}})" "\n"
+            R"({"type":"result","result":"two"})" "\n";
+        auto t = assistantTurnTexts(stream);
+        check(t.size() == 2 && t[0] == "one" && t[1] == "two", "assistant text turns read from the stream");
+    }
+
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    if (failures == 0) std::printf("factory_run_check: OK\n");
+    return failures == 0 ? 0 : 1;
+}

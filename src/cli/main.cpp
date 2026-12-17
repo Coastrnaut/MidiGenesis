@@ -85,6 +85,7 @@
 #include "midigenesis/theory/opened_song.h"
 #include "midigenesis/workspace/experiment_monitor.h"
 #include "brief_options.h"
+#include "factory_cli.h"
 #include "option_table.h"
 #include "param_parse.h"
 
@@ -2534,6 +2535,10 @@ int main(int argc, char** argv) {
     if (argc < 2) return usage();
     std::string cmd = argv[1];
     if (cmd == "experiment") return runExperiment(argc, argv);
+    if (cmd == "factory") {  // MG-3656: the song factory batch runner (mock route here; cli in midigenesis_ws)
+        std::vector<std::string> rest(argv + 2, argv + argc);
+        return mg::cli::runFactoryCommand(rest, std::cout, std::cerr, mg::cli::mockOnlyRoutes());
+    }
     if (cmd == "--version") return runVersionCommand(argc, argv);
     if (cmd == "mgl") {
         try {

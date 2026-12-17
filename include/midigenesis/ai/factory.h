@@ -30,8 +30,8 @@ inline constexpr const char* kMockSchema = "mg.factory.mock/1";
 inline constexpr const char* kRunSchema = "mg.factory.run/1";
 inline constexpr const char* kCellSchema = "mg.factory.cell/1";
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
-inline constexpr int kMaxJobs = 25;                         // industrial peaked at 25 concurrent
-inline constexpr int kDefaultJobs = 4;
+inline constexpr int kMaxJobs = 16;      // owner decision 200 parity (MG-3668): funk ran 12, industrial peaked at 25
+inline constexpr int kDefaultJobs = 8;
 
 struct Arm {
     std::string route;            // cli | api | mock
@@ -72,13 +72,15 @@ struct Seam {
 };
 struct Join {
     bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
+    bool joined = false;      // true when two or more text turns were joined (turns with no text are left out)
     std::string text;         // the joined text (empty when not resolved)
     std::vector<Seam> seams;
     std::string unresolvedNote;
 };
 // The texts of the assistant messages of a stream-json run that carry text, in order.
 std::vector<std::string> assistantTurnTexts(std::string_view streamJson);
-// Joins two or more turns by the factory seam rule. With fewer than two turns: resolved, text = the single turn.
+// Joins the turns by the factory seam rule. A turn with no text (empty or blank) is not a seam and is left out; with one
+// text turn left the reply is delivered unchanged (joined false).
 Join joinTurns(const std::vector<std::string>& turns);
 
 // ---- routes -------------------------------------------------------------------------------------------------------
@@ -118,6 +120,7 @@ struct RunOptions {
     std::optional<int> capCells;          // sends in this invocation
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
+    int pilot = 0;                        // plan: the first N cells are the pilot
     std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
     std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
 };
@@ -132,8 +135,11 @@ struct RunResult {
 };
 
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, io.*.
-Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const Route* route,
-                     const std::filesystem::path& runDir);
+// pilot: the first N cells are the pilot (0 = none); the rest wait for factory release (FR-017).
+Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
+                     const std::filesystem::path& runDir, int pilot = 0);
+// Records the release of a pilot run (release.json: author, time). Errors: factory.run, factory.release.
+Status releaseRun(const std::filesystem::path& runDir, const std::string& author, std::int64_t now);
 // Runs (plan first). Refusals (Error): factory.mixed, consent.required, factory.rerun, factory.jobs.
 Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                              const RouteResolver& resolve, const RunOptions& opt);

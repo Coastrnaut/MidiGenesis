@@ -120,26 +120,34 @@ std::optional<std::int64_t> lastSendStart(const fs::path& run) {
 
 }  // namespace
 
-Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const Route*,
-                     const fs::path& runDir) {
+Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
+                     int pilot) {
+    if (pilot < 0 || pilot > static_cast<int>(cells.size()))
+        return Result<Json>::fail("factory.pilot", "--pilot is 1..the number of cells");
     JsonArray rows;
+    std::vector<std::string> texts;
     for (const auto& c : cells) {
         auto t = cellRequestText(c);
         if (!t.ok()) return Result<Json>(t.error());
+        texts.push_back(t.value());
         rows.push_back(Json(JsonObject{{"number", Json(c.number)}, {"title", Json(c.title)}, {"seed", Json(c.seed)},
                                        {"request_sha256", Json(sha256Hex(t.value()))}}));
     }
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
-                        {"pool_sha256", Json(poolSha256)}, {"cells", Json(rows)}});
+                        {"pool_sha256", Json(poolSha256)}, {"cells", Json(rows)}, {"pilot", Json(pilot)}});
     const fs::path p = runDir / "run.json";
     if (auto old = loadJson(p)) {
-        if (!(*old == pin))
+        Json again = pin;
+        again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot
+        if (!(*old == again))
             return Result<Json>::fail("factory.mixed", "this run folder belongs to another factory arm label or pool; runs never pool");
-        return pin;
+        return *old;
     }
     std::error_code ec;
     if (fs::exists(runDir) && !fs::is_empty(runDir, ec))
         return Result<Json>::fail("factory.mixed", "use a new folder or the run's own folder");
+    for (std::size_t i = 0; i < cells.size(); ++i)  // FR-018: the frozen outbound bytes of every cell
+        if (auto s = saveText(cellDir(runDir, cells[i].number) / "request.txt", texts[i]); !s.ok()) return Result<Json>(s.error());
     if (auto s = saveJson(p, pin); !s.ok()) return Result<Json>(s.error());
     if (auto s = saveJson(runDir / "status.json", Json(JsonObject{{"state", Json("planned")}})); !s.ok()) return Result<Json>(s.error());
     return pin;
@@ -165,6 +173,16 @@ Status writeConsent(const fs::path& runDir, const std::string& outboundSha256, s
                     Json(JsonObject{{"label", (*pin)["label"]}, {"route", arm["route"]}, {"model", arm["model"]},
                                     {"cli_version", arm["cli_version"]}, {"outbound_sha256", Json(outboundSha256)},
                                     {"accepted_at", Json(now)}, {"accepted_at_utc", Json(iso(now))}}));
+}
+
+Status releaseRun(const fs::path& runDir, const std::string& author, std::int64_t now) {
+    auto pin = loadJson(runDir / "run.json");
+    if (!pin) return Status::fail("factory.run", "not a factory run folder");
+    if ((*pin)["pilot"].asInt(0) == 0) return Status::fail("factory.release", "this run has no pilot to release");
+    if (author.empty() || author.size() > 120) return Status::fail("factory.release", "--author NAME (1..120 characters) is required");
+    if (fs::exists(runDir / "release.json")) return Status::fail("factory.release", "the run is already released");
+    return saveJson(runDir / "release.json", Json(JsonObject{{"author", Json(author)}, {"released_at", Json(now)},
+                                                             {"released_at_utc", Json(iso(now))}}));
 }
 
 Status setFlag(const fs::path& runDir, const std::string& name, bool on) {
@@ -221,14 +239,22 @@ Result<Json> runStatus(const fs::path& runDir) {
 Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                              const RouteResolver& resolve, const RunOptions& opt) {
     using R = Result<RunResult>;
-    if (opt.jobs < 1 || opt.jobs > kMaxJobs) return R::fail("factory.jobs", "jobs is 1..25");
+    if (opt.jobs < 1 || opt.jobs > kMaxJobs) return R::fail("factory.jobs", "jobs is 1..16");
     if (opt.capCells && *opt.capCells < 1) return R::fail("factory.cap", "--cap-cells is at least 1");
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
-    auto pin = planRun(arm, cells, poolSha256, nullptr, run);
+    auto pin = planRun(arm, cells, poolSha256, run, opt.pilot);
     if (!pin.ok()) return R(pin.error());
-    std::map<int, std::string> texts;
-    for (const auto& c : cells) texts[c.number] = cellRequestText(c).value();
+    std::map<int, std::string> texts;  // FR-018: the frozen bytes, checked against the pin
+    for (const auto& row : pin.value()["cells"].asArray()) {
+        const int n = static_cast<int>(row["number"].asInt());
+        auto t = platform::readLimited(cellDir(run, n) / "request.txt", std::size_t{1} << 20);
+        if (!t.ok() || sha256Hex(t.value()) != row["request_sha256"].asString())
+            return R::fail("factory.request_changed", "cell " + std::to_string(n) + ": the planned request bytes are missing or changed; nothing was sent");
+        texts[n] = t.value();
+    }
+    const int pilot = static_cast<int>(pin.value()["pilot"].asInt(0));
+    const bool held = pilot > 0 && !fs::exists(run / "release.json");
     RunResult res;
     res.cell1Text = texts.begin()->second;
     if (opt.dryRun) {  // FR-012: no route, no program, no connection
@@ -254,8 +280,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (lastAttempt(run, it->number) == 0) return R::fail("factory.rerun", "cell " + std::to_string(it->number) + " has no attempt yet; use run");
         work.push_back(&*it);
     } else {
-        for (const auto& c : cells)
-            if (lastAttempt(run, c.number) == 0) work.push_back(&c);
+        for (std::size_t i = 0; i < cells.size(); ++i)
+            if (lastAttempt(run, cells[i].number) == 0 && !(held && static_cast<int>(i) >= pilot)) work.push_back(&cells[i]);
     }
 
     std::mutex m;
@@ -322,8 +348,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 rec["reply_sha256"] = Json(replySha);
                 std::vector<std::string> turns = out.turns.empty() && !out.rawStream.empty() ? assistantTurnTexts(out.rawStream) : out.turns;
                 rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
-                if (turns.size() > 1) {  // FR-011: flagged; the raw reply stays as it came
-                    Join j = joinTurns(turns);
+                Join j = turns.size() > 1 ? joinTurns(turns) : Join{};
+                if (turns.size() > 1 && (j.joined || !j.resolved)) {  // FR-011: flagged; the raw reply stays as it came
                     if (!j.resolved) {
                         state = "held";
                         code = "factory.seam_unresolved";
@@ -381,6 +407,20 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         res.code = haltCode;
         res.message = haltMessage;
         res.exitCode = halt == "paused" ? 4 : 5;
+    } else if (held && !opt.rerunCell && open > 0) {
+        bool pilotOpen = false;
+        for (std::size_t i = 0; i < states.value().size() && static_cast<int>(i) < pilot; ++i)
+            if (states.value()[i].state == "pending") pilotOpen = true;
+        if (!pilotOpen) {
+            res.state = "waiting_for_release";
+            res.code = "factory.pilot_hold";
+            res.message = "the pilot of " + std::to_string(pilot) + " cells has run; read it, then `factory release --run DIR --author NAME`";
+            res.exitCode = 4;
+        } else {
+            res.state = "incomplete";
+            res.code = "factory.uncertain";
+            res.exitCode = 3;
+        }
     } else if (open == 0) {
         res.state = "done";
         res.exitCode = 0;

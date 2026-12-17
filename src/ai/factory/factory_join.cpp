@@ -2,8 +2,8 @@
 // ported from the funk harness (factory.py join_turns). The raw turns are never edited; the join is a derivative with its
 // own hash. Seam kinds: repeat (the next turn repeats the end of the previous one: the repeated lines are taken out),
 // line_end (the seam falls at a line end), cut_line (a line was cut in two and is joined). A seam the rule cannot decide
-// (a blank turn, or a cut after a space or tab, where the harness glued text without knowing what was lost) is not
-// joined: the cell is held (lead decision 2026-12-17, spec Clarifications).
+// (a cut after a space or tab, where the harness glued text without knowing what was lost) is not joined: the cell is
+// held (lead decision 2026-12-17, spec Clarifications). A turn with no text is not a seam and is left out.
 #include <cctype>
 #include <string_view>
 
@@ -91,15 +91,13 @@ bool newLine(const std::string& before, const std::string& after) {
 
 }  // namespace
 
-Join joinTurns(const std::vector<std::string>& turns) {
+Join joinTurns(const std::vector<std::string>& all) {
     Join j;
+    std::vector<std::string> turns;  // a turn with no text is not a seam (parity row 91)
+    for (const auto& t : all)
+        if (!blank(t)) turns.push_back(t);
     if (turns.empty()) return j;
-    for (const auto& t : turns)
-        if (blank(t)) {
-            j.resolved = false;
-            j.unresolvedNote = "a turn is blank; the seam cannot be read";
-            return j;
-        }
+    j.joined = turns.size() > 1;
     std::string out = turns[0];
     for (std::size_t n = 1; n < turns.size(); ++n) {
         const std::string& p = turns[n];
