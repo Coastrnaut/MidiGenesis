@@ -1,0 +1,8 @@
+MG-1198 after (feat/mg-1198 eb0b89259, Ninja Release build C:/GIT/MidiGenesis-tmp/gate-opt-1198-build, `ctest --show-only=json-v1`, 2026-12-11)
+registered tests: 2331 (2330 + governance.r8_serial_locks_b)
+RUN_SERIAL tests: 71 (default tier, without tier_extended: 68)
+Cost-data source as in serial-before.txt (MG-1197 slot CTestCostData averages, same file before and after).
+Converted tests' summed averages: 54.2 s (premerge_freshness 40.4, endpoint_poller 8.5, offline_pre_acceptance 3.0,
+the multiplicity parts 1.9, the two credential-store tests 0.4).
+serial wall (sum of averages): all registered 2414.9 -> 2360.7 s; default tier 948 -> 894 s (estimates, not a measured gate).
+Property differences: evidence/props-diff.txt (only the eight converted tests and the one added check).

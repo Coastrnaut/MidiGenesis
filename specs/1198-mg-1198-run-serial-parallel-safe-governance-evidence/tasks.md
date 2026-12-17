@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Build Release in C:/GIT/MidiGenesis-tmp/gate-opt-1198-build through the build token; record the before listing (`ctest --show-only=json-v1`) and serial set/serial wall from CTestCostData in specs/1198-mg-1198-run-serial-parallel-safe-governance-evidence/evidence/serial-before.txt
+- [X] T001 Build Release in C:/GIT/MidiGenesis-tmp/gate-opt-1198-build through the build token; record the before listing (`ctest --show-only=json-v1`) and serial set/serial wall from CTestCostData in specs/1198-mg-1198-run-serial-parallel-safe-governance-evidence/evidence/serial-before.txt
 
 ## Phase 2: Foundational
 
@@ -20,9 +20,9 @@
 - [X] T005 [P] [US1] tests/ai/multikey/multikey.cmake: governance.r6_multikey_redaction and test_credentials_multikey RUN_SERIAL -> RESOURCE_LOCK windows-credential-store, reason comment
 - [X] T006 [P] [US1] tests/evidence/CMakeLists.txt: evidence.r7_endpoint_poller drops RUN_SERIAL (ephemeral loopback ports, own child pids, no lock)
 - [X] T007 [P] [US1] tests/repo_check/batches/r6-282.cmake: release.offline_pre_acceptance RUN_SERIAL -> RESOURCE_LOCK qt-offscreen, reason comment (real studio offscreen, per-user settings, as MG-1197)
-- [ ] T008 [US1] Reconfigure, write the after listing and the property diff (contract items 1-4) to evidence/props-diff.txt and evidence/serial-after.txt
-- [ ] T009 [US1] Run the eight converted tests with --repeat until-fail:20 -j 24 through the test pool; failures go back to RUN_SERIAL with the observed reason (FR-009); summary in evidence/proof.md
-- [ ] T010 [US1] Run the neighbour set (governance.* and evidence.* default-tier tests without RUN_SERIAL or the three locks) with the converted tests once at -j 24; summary in evidence/proof.md
+- [X] T008 [US1] Reconfigure, write the after listing and the property diff (contract items 1-4) to evidence/props-diff.txt and evidence/serial-after.txt
+- [X] T009 [US1] Run the eight converted tests with --repeat until-fail:20 -j 24 through the test pool; failures go back to RUN_SERIAL with the observed reason (FR-009); summary in evidence/proof.md
+- [X] T010 [US1] Run the neighbour set (governance.* and evidence.* default-tier tests without RUN_SERIAL or the three locks) with the converted tests once at -j 24; summary in evidence/proof.md
 
 ## Phase 4: User Story 2 - A missing lock is caught (P2)
 
@@ -37,8 +37,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T014 Run `^(governance|docs)\.` through the test pool; record in evidence/proof.md
-- [ ] T015 Record serial count and serial wall before -> after in evidence/proof.md; commit and push feat/mg-1198
+- [X] T014 Run `^(governance|docs)\.` through the test pool; record in evidence/proof.md
+- [X] T015 Record serial count and serial wall before -> after in evidence/proof.md; commit and push feat/mg-1198
 
 ## Dependencies
 
