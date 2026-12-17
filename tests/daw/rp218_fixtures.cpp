@@ -262,7 +262,7 @@ int main(int argc, char** argv) {
         std::printf("usage: mg_oracle_rp218_fixtures OUT_DIR\n");
         return 2;
     }
-    const std::filesystem::path out = std::filesystem::u8path(argv[1]);
+    const std::filesystem::path out(argv[1]);  // ASCII build-tree path (CTest)
     std::filesystem::create_directories(out);
     std::ofstream tsv(out / "fixtures.tsv", std::ios::binary);
     tsv << "id\tproperty\tsha256\n";
