@@ -220,6 +220,16 @@ exports and scores equal the full review's for the same settings; the emitted fi
 - **FR-017**: A morph policy's `match` MUST accept `indices` (1 to 4096 distinct 1-based note indices of the lane and
   section, refused as `chart.morph.policy` otherwise), so a `transpose` (or any policy action) applies only to the
   chosen notes; the pitch-range match is unchanged.
+- **FR-018** (decision 146): Every scored candidate of `accept.py --batch` MUST carry `strict` {verdict, causes,
+  rules_stamp, e1_flags, e1_registration} computed by accept.py's own verdict code on the contract {final: the
+  candidate (its id as the step id, optional `spans` on the parent), parent: O, original: O, no chain} with the same
+  switches, so it equals single acceptance of that contract exactly: every decision-154 guard, E1 (with the short-lead
+  flag and registration of MG-3640) and RG7 (lane 27 exempt). The analyze --all starts this needs are reported as
+  `analyze_starts` (O once, shared). A guard-first refusal or an error leaves `strict` null. The switches
+  `--revoked`, `--grandfathered`, `--e1-report-only` and `--hookmap` pass through.
+- **FR-019**: `morph.py --deep` (local CLI only) MUST allow up to 200 settings and default the budget to 300 s,
+  matching experiment.py's deep budget (4 x 50); the first 50 settings are those of the normal run, `requested`
+  reports 200 and `--emit-edits` writes up to 200 items. It is refused with `--edits` and on the MCP path.
 
 ### Key Entities
 

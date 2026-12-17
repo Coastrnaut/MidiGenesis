@@ -24,10 +24,15 @@
 - stdout: `mg.accept.batch/1` in canonical indent1 JSON. Exit 0 when the batch ran (whatever the per-candidate verdicts),
   2 for usage, 3 for an error that stopped the whole batch (verdict `error` with causes).
 - Guard order for `refused_by`: RG7, HD1, pcset30, bass_line, legato, held_ratio, length, silent.
+- Decision 146: each scored candidate carries `strict` {verdict, causes, rules_stamp, e1_flags, e1_registration},
+  produced by accept.py's `verdict()` on {final: candidate, parent: O, original: O, no chain}; equal to single
+  acceptance of that contract. Report field `analyze_starts`. Extra switches: `--revoked`, `--grandfathered`,
+  `--e1-report-only`, `--hookmap`. Optional `title` (default "batch") and per-candidate `spans`.
 
 ## `python -I morph.py ... [--batch-score] [--emit-edits FILE]` (MG-3641, owner decision 175)
 
-- `--seconds` up to 900 on the local CLI; the MCP/stdio tool keeps its schema maximum of 90.
+- `--seconds` up to 900 on the local CLI (default 90, 300 with `--deep`); the MCP/stdio tool keeps its maximum of 90.
+- `--deep`: up to 200 settings (experiment.py's deep budget); `requested` 200; `--emit-edits` up to 200 items.
 - `--batch-score`: new fields `scoring` ("batch"), `scorer_starts`, `shortlist`; each decision gains `e1` and
   `chart_v2`; `recommendation` is null and `decision` names the screen.
 - `--emit-edits FILE`: JSON array of `{"morph":{"changes":[...]}}`, at most 50; report field `emitted_edits`.

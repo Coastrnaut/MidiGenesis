@@ -56,6 +56,8 @@
 - [ ] T019 [US5] Add `--emit-charts DIR` (ChartSink: NN.mgchart, NN.mid, hashes in rows) to scripts/experiments/review/morph.py on both paths
 - [ ] T020 [US5] Default `--seconds` to 90 and report `budget_seconds` in scripts/experiments/review/morph.py
 - [ ] T021 [US5] Add `match.indices` to the policy matcher in src/generators/performance_edit.cpp (validation, matching, policyEditors text)
+- [ ] T022 [US2] Decision 146: merge proto/1217 (MG-3640), split accept() into verdict(), give each batch candidate `strict` from verdict() and add the parity assertions to scripts/experiments/review/tests/score_batch_test.py
+- [ ] T023 [US5] Add `--deep` (200 settings, 300 s) to scripts/experiments/review/morph.py and its test in scripts/experiments/review/tests/morph_score_batch_test.py
 - [ ] T018 [US5] Write scripts/experiments/review/tests/morph_score_batch_test.py and register `cli.morph_score_batch` in tests/cli/CMakeLists.txt
 
 ## Phase 8: Polish
