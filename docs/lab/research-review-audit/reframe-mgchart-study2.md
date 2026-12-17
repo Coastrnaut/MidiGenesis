@@ -1185,3 +1185,15 @@ The parity rules and reprover drafts are in research-r/parity. They are not froz
 - From prototype 5 on, drops are LF and byte-identical to git (accept.py LF 536250c2); prototypes 1-4 were CRLF (8947b623). Parity pins use the LF git bytes, and state the CRLF hash for older drops.
 
 Still open for engineering (research-r7-b.md M3): accept.py's per-rule code_sha256 hashes function source only. A change to a module constant (E1_SINCE, GRANDFATHERED, RULES_STAMP, the floors) or a run-time --grandfathered file leaves it unchanged, so the manifest must also pin those values.
+
+**The owner's approval and R2 cost estimates (research session, 2026-12-17).** The owner said "Yes, use them": research may use the numeric usage fields (cost, tokens, duration) of the 400 archived first-reply files. No reply text is read.
+
+R2 cost estimates, from the CLI's own price:
+- 150 pairs: about 527 USD, suggested cap 660.
+- 120 pairs: about 421 USD.
+- 200 pairs: about 702 USD.
+- Pilot of 15 briefs per dialect: about 105 USD.
+
+Any run still needs owner authorization and a cap.
+
+Research's answer to Codex's R2 question: a minimum paired effect of 0.15 absolute, planning discordance 0.40, 150 pairs (81% power), one direction-blind re-estimate after 40 pairs, and a cap of 200.
