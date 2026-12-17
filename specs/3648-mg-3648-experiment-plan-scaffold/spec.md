@@ -16,6 +16,27 @@ Background: research's runner check of prototype 3 (2026-12-17) had to build a p
 step's note, extracted every lane and section to find 1-based note indices, and guessed the edit-item fields, the
 meaning of `lane`, `section` and `lead_section` and the `kit` and `mix` values (the runner accepted `"none"`).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run (no blocking questions, CLAUDE.md): each answer is the recommended default, recorded as a reversible
+lead decision.
+
+- Q: Should the experiment runner itself also refuse kit or mix values such as "none", or only the scaffold? → A: Only
+  the scaffold refuses; the runner keeps accepting any non-empty string so running campaigns and existing workspaces are
+  not broken. A runner-side refusal is a separate later change.
+- Q: When verification does not reproduce the step, is the plan file still written? → A: Yes. The plan is written
+  before verification and kept for inspection; the report says `reproduced: false` with both hashes and the command
+  exits 3, so it is never presented as exact.
+- Q: Which lanes does the scaffold compare in each section? → A: Every lane of the parent's exported tracks for the
+  dialect (the same lane list the coverage receipt uses), in each section of the parent; a lane and section with no
+  notes on both sides is skipped.
+- Q: Are edit `start` values absolute or section-relative ticks? → A: Section-relative, exactly as `chart-extract`
+  reports them and as the runner applies indexed edits.
+- Q: What does a scaffolded plan's budget and question default to? → A: `budget: {"workers": 1, "seconds": 300}` and
+  the question "Does step <step file name> reproduce from its parent?" unless `--question` is given.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Turn a registered step into a runnable plan (Priority: P1)
@@ -104,8 +125,9 @@ indexed edit list. The scaffold refuses it and says which lane and section, and 
   (chart), `--step` (chart), `--lead` (lane code), `--kit`, `--mix` and `--out` (plan file), with optional
   `--parent-midi`, `--dialect` (default `funk`), `--weights` (default the dialect), `--lead-section`, `--id` (choice
   id, default `step`), `--question` and `--no-verify`.
-- **FR-002**: For every section of the parent and every lane code of the dialect, the command MUST extract the notes of
-  P and S in the same order the runner uses for 1-based indices and compare them note by note.
+- **FR-002**: For every section of the parent and every lane of the parent's exported tracks for the dialect, the
+  command MUST extract the notes of P and S in the same order the runner uses for 1-based indices (section-relative
+  ticks) and compare them note by note; a lane and section with no notes on both sides is skipped.
 - **FR-003**: For each note whose pitch, start (section-relative ticks), duration or velocity differs, the plan MUST
   contain one edit item `{lane, section, index, <field>: <new value>...}` listing only the changed fields; all items
   form the bundle of one choice, ordered by section, lane and index.
@@ -125,7 +147,9 @@ indexed edit list. The scaffold refuses it and says which lane and section, and 
 - **FR-009**: Unless `--no-verify` is given, the command MUST run the written plan through the experiment runner in a
   fresh scratch workspace (one worker) and report `reproduced` true when the choice's candidate chart sha256 equals the
   step's sha256, false (with both hashes) when it differs, and null (with the stop reason) when the run did not
-  complete; the scratch workspace is removed afterwards.
+  complete; the scratch workspace is removed afterwards. The plan is written before verification and kept whatever
+  the outcome. The plan's budget is `{"workers": 1, "seconds": 300}` and its question defaults to "Does step <step
+  file name> reproduce from its parent?".
 - **FR-010**: The command MUST print one JSON report (plan path, plan sha256, edit count, lanes and sections changed,
   reproduced, step and candidate sha256) and exit 0 when reproduced is true or verification was skipped, 3 otherwise,
   and 2 on a usage error or refusal.
