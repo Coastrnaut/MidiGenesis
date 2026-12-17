@@ -9,8 +9,8 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 143 | none 97, planned 15, studio 31 |
-| legacy | 75 | legacy 50, planned 13, studio 12 |
-| mcp | 92 | mcp 70, planned 7, studio 15 |
+| legacy | 95 | legacy 70, planned 13, studio 12 |
+| mcp | 94 | mcp 72, planned 7, studio 15 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -185,6 +185,9 @@ None.
 | midigenesis | chart-morph | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | chart-write | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | experiment | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | experiment cancel | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | experiment resume | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | experiment status | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | export | planned | MG-691 |
 | midigenesis | generate | studio | song create |
 | midigenesis | harmonize | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -196,8 +199,24 @@ None.
 | midigenesis | lanes remove | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
 | midigenesis | lanes set | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
 | midigenesis | lanes show | legacy | DAW lane layout files of the legacy CLI (list, show, check, copy, change, and export a song onto the lanes); the studio commands album lanes and album export-lanes cover an album's layout |
+| midigenesis | lifecycle cancel | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | lifecycle credit | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | lifecycle inspect | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | lifecycle report | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | lifecycle run | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | lifecycle status | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | listen package | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | listen rank | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
+| midigenesis | memory check | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | memory close | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | memory complete | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | memory import-steps | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | memory open | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | memory original | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | memory rebuild | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | memory revoke | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | memory show | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
+| midigenesis | memory step | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | mgl compile | studio | plan apply |
 | midigenesis | mgl decompile | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
 | midigenesis | mgl format | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
@@ -213,6 +232,7 @@ None.
 | midigenesis | render | planned | MG-691 |
 | midigenesis | reproduce | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | restyle | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | revisions | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | score-check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | shape | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | song-from-source | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -263,6 +283,7 @@ None.
 | candidate.list | studio | proposals list |
 | chart.analyze | studio | chart analyze |
 | chart.check | studio | chart check |
+| chart.export_midi | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.extract | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | chart.format_preview | studio | chart format |
 | chart.from_score | studio | chart from-score |
@@ -313,6 +334,7 @@ None.
 | melody.motif | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.phrase | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | melody.vary | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| memory.check | mcp | reads the server's own title memory (MG-3609); the person uses midigenesis memory |
 | metrics.catalog | planned | MG-691 |
 | metrics.styles | planned | MG-691 |
 | mgl.compile_candidate | studio | plan diff |

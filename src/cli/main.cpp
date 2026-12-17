@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cstdio>
 #include <fstream>
+#include <iterator>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -78,6 +79,7 @@
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
+#include "midigenesis/workspace/experiment_monitor.h"
 #include "brief_options.h"
 #include "option_table.h"
 #include "param_parse.h"
@@ -94,6 +96,9 @@ int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (r
 int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
 int runRecipesCommand(int argc, char** argv);  // src/cli/recipes_cli.cpp (MG-1068)
 int runLanesCommand(int argc, char** argv);  // src/cli/lanes_cli.cpp (MG-3539, MG-3540)
+int runMemoryCommand(int argc, char** argv);  // src/cli/memory_cli.cpp (MG-3609)
+int runLifecycleCommand(int argc, char** argv);  // src/cli/lifecycle_cli.cpp (MG-3629..3633)
+int runRevisionsCommand(int argc, char** argv);  // src/cli/revision_cli.cpp (MG-3632 store, MG-3634 CLI)
 
 namespace {
 struct Args {
@@ -169,7 +174,9 @@ int usage() {
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
-                 "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2]\n"
+                 "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2] [--observations DIR]   (an mg.experiment.controller/1 plan runs as `lifecycle run`)\n"
+                 "  midigenesis experiment resume PLAN.json --workspace DIR [--workers 1..2]   (continue an interrupted run; finished steps are reused)\n"
+                 "  midigenesis experiment status|cancel WORKSPACE   (the run record as JSON; cancel asks a queued or running run to stop at its next step)\n"
                  "  midigenesis events FILE.mid [--json] | events pair A.mid B.mid [--tolerance 2] [--json]   (note ids: sha256 of track name, onset, pitch, occurrence; pairs exact, pitch-change and onset-move matches, the rest unresolved)\n"
                  "  midigenesis suggest FILE.mgchart --reference-midi FILE.mid --dialect ID --weights PROFILE --lead CODE [--require-above 0.9] [--limit 3] [--json]\n"
                  "  midigenesis suggest --batch TITLES.csv|TITLES.json --out REPORT.json [--require-above 0.9] [--dialect funk] [--weights funk] [--json]   (read-only fixed-timing ceilings per title)\n"
@@ -180,6 +187,9 @@ int usage() {
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
+                 "  midigenesis lifecycle run|status|cancel|inspect|credit|report ...   (experiment lifecycle, replay cache and report; run: midigenesis lifecycle)\n"
+                 "  midigenesis revisions STORE scan|show|pointer|trusted|journal|recover|lease|release|promote|rollback ...   (the revision store; run: midigenesis revisions)\n"
+                 "  midigenesis memory check|open|complete|close|original|step|revoke|show|rebuild|import-steps ...   (per-title controller memory and 9A rotation; run: midigenesis memory)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
@@ -2168,6 +2178,48 @@ int cmdPipeline(const Args& a) {
 // Run the adjacent private experiment tools. Never interpret the plan as a command.
 static int runExperiment(int argc, char** argv) {
     namespace fs = std::filesystem;
+    // MG-3634 (F25): status and cancel read and write the run workspace through the shared monitor service, the same
+    // answers as the chart.experiment status and cancel actions; resume reruns the matching workspace's plan.
+    int first = 2;
+    if (argc >= 3 && (std::string(argv[2]) == "status" || std::string(argv[2]) == "cancel")) {
+        if (argc != 4) return fail(2, "experiment status|cancel WORKSPACE");
+        const fs::path workspace = fs::path(argv[3]);
+        auto status = monitor::runStatus(workspace);
+        if (!status) return fail(5, "[" + status.error().code + "] " + status.error().message);
+        if (std::string(argv[2]) == "status") {
+            std::cout << status.value().dump() << '\n';
+            return 0;
+        }
+        if (auto st = monitor::cancelRun(workspace); !st) return fail(5, "[" + st.error().code + "] " + st.error().message);
+        std::cout << Json(JsonObject{{"run_id", status.value()["run_id"].asString()}, {"stop", "cancellation requested"}}).dump() << '\n';
+        return 0;
+    }
+    if (argc >= 3 && std::string(argv[2]) == "resume") {
+        first = 3;
+        std::string workspace;
+        for (int i = 3; i + 1 < argc; ++i)
+            if (std::string(argv[i]) == "--workspace") workspace = argv[i + 1];
+        if (!workspace.empty() && fs::is_regular_file(fs::path(workspace) / "run.json")) {
+            // A lifecycle controller run (MG-3629): resume is `lifecycle run` over the same plan and workspace.
+            std::vector<char*> forwarded{argv[0], const_cast<char*>("lifecycle"), const_cast<char*>("run")};
+            for (int i = 3; i < argc; ++i) forwarded.push_back(argv[i]);
+            return runLifecycleCommand(static_cast<int>(forwarded.size()), forwarded.data());
+        }
+        if (workspace.empty() || !fs::is_regular_file(fs::path(workspace) / "experiment.json"))
+            return fail(5, "[experiment.resume.nothing] resume needs PLAN.json --workspace DIR of an earlier run");
+    }
+    // MG-3629: a lifecycle plan (mg.experiment.controller/1) runs in the C++ controller: `lifecycle run` with the same
+    // arguments (it needs --observations DIR); review plans (mg.experiment/1) keep the offline review runner below.
+    if (first < argc) {
+        std::ifstream planFile(fs::path(argv[first]), std::ios::binary);
+        const std::string planText((std::istreambuf_iterator<char>(planFile)), std::istreambuf_iterator<char>());
+        const auto plan = Json::parse(planText);
+        if (plan && plan.value().isObject() && plan.value()["schema"].asString() == "mg.experiment.controller/1") {
+            std::vector<char*> forwarded{argv[0], const_cast<char*>("lifecycle"), const_cast<char*>("run")};
+            for (int i = first; i < argc; ++i) forwarded.push_back(argv[i]);
+            return runLifecycleCommand(static_cast<int>(forwarded.size()), forwarded.data());
+        }
+    }
     try {
 #ifdef _WIN32
         std::wstring image(32768, L'\0');
@@ -2201,7 +2253,7 @@ static int runExperiment(int argc, char** argv) {
             return L"\"" + s + std::wstring(trailing,L'\\') + L"\"";
         };
         auto cmd = quote(interpreter.wstring()) + L" -I -B " + quote(script.wstring());
-        for (int i=2; i<argc; ++i) cmd += L" " + quote(fs::path(argv[i]).wstring());
+        for (int i=first; i<argc; ++i) cmd += L" " + quote(fs::path(argv[i]).wstring());
         STARTUPINFOW start{};
         start.cb = sizeof(start);
         PROCESS_INFORMATION process{};
@@ -2216,7 +2268,7 @@ static int runExperiment(int argc, char** argv) {
 #else
         std::string name = script.string(), iso = "-I", noCache = "-B";
         std::vector<char*> args{python.data(),iso.data(),noCache.data(),name.data()};
-        for (int i=2; i<argc; ++i) args.push_back(argv[i]);
+        for (int i=first; i<argc; ++i) args.push_back(argv[i]);
         args.push_back(nullptr);
         execv(interpreter.c_str(),args.data());
         return fail(3,"Cannot start offline review");
@@ -2262,6 +2314,27 @@ int main(int argc, char** argv) {
     if (cmd == "lanes") {
         try {
             return runLanesCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "lifecycle") {
+        try {
+            return runLifecycleCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "revisions") {
+        try {
+            return runRevisionsCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "memory") {
+        try {
+            return runMemoryCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }

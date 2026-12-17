@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import argparse
+import os
 import base64
 import functools
 import subprocess
@@ -265,6 +266,18 @@ EXPERIMENT=dict(name="chart.experiment",
         "budget":{"type":"object"}}))
 
 
+CONTROLLER="mg.experiment.controller/1"
+
+
+def lifecycle(*args):
+    """Run `midigenesis experiment|lifecycle ...` and return its JSON answer; a refusal becomes a ValueError."""
+    exe=BIN_DIR/("midigenesis.exe" if os.name=="nt" else "midigenesis")
+    proc=subprocess.run([exe,*map(str,args)],stdin=subprocess.DEVNULL,capture_output=True,timeout=600)
+    if proc.returncode not in (0,7):
+        raise ValueError(proc.stderr.decode(errors="replace").strip().rsplit("error: ",1)[-1][:300])
+    return json.loads(proc.stdout)
+
+
 def experiment_call(args):
     import experiment as ex
     from concurrent.futures import ThreadPoolExecutor
@@ -287,13 +300,24 @@ def experiment_call(args):
             plan["budget"]=args["budget"]
         if len(json.dumps(plan))>48*1024*1024:
             raise ValueError("oversized plan")
-        ex.expand(plan,HANDOFF_ROOT,True)
-        ex.budget_for(plan,None,None)
+        controller=plan.get("schema")==CONTROLLER
+        if controller:
+            # MG-3629 lifecycle plans run in the C++ controller over inline observations {input_sha256: observation}.
+            observations=plan.pop("reference",{}).get("observations",{})
+            if not isinstance(observations,dict) or any(not ex.re.fullmatch("[0-9a-f]{64}",k) for k in observations):
+                raise ValueError("observations are keyed by input sha256")
+        else:
+            ex.expand(plan,HANDOFF_ROOT,True)
+            ex.budget_for(plan,None,None)
         token=uuid.uuid4().hex
         workspace=ex.safe(HANDOFF_ROOT/("experiment-"+token))
         workspace.mkdir()
-        ex.atomic(workspace/"plan.json",plan)
+        ex.atomic(workspace/("request.json" if controller else "plan.json"),plan)
         ex.atomic(workspace/"experiment.json",dict(run_id=token,plan=ex.fingerprint(plan)))
+        if controller:
+            (workspace/"observations").mkdir()
+            for digest,observation in observations.items():
+                ex.atomic(workspace/"observations"/(digest+".json"),observation)
     elif action in ("resume","status","cancel"):
         if set(args)!={"action","run_id"} or not ex.re.fullmatch("[0-9a-f]{32}",args["run_id"]):
             raise ValueError("supply only action and opaque run_id")
@@ -301,18 +325,20 @@ def experiment_call(args):
         workspace=ex.safe(HANDOFF_ROOT/("experiment-"+token))
         identity=ex.load(workspace/"experiment.json")
         ex.require(identity["run_id"]==token,"unknown experiment")
-        plan=ex.load(workspace/"plan.json",48<<20)
+        request=workspace/"request.json"  # a lifecycle run: the controller owns plan.json
+        plan=ex.load(request if request.exists() else workspace/"plan.json",48<<20)
         ex.require(identity["plan"]==ex.fingerprint(plan),"plan changed")
-        if action=="cancel":
-            ex.atomic(workspace/"cancel",dict(at=ex.time.time_ns()))
-            return dict(run_id=token,stop="cancellation requested")
-        if action=="status":
-            path=workspace/"result.json"
-            return ex.load(path,64<<20) if path.exists() else dict(run_id=token,stop="queued")
+        # MG-3634: status and cancel are the CLI's shared run monitor, for review and lifecycle runs alike.
+        if action in ("status","cancel"):
+            return lifecycle("experiment",action,workspace)
+        controller=plan.get("schema")==CONTROLLER
     else:
         raise ValueError("invalid action")
 
     def execute():
+        if controller:
+            return lifecycle("lifecycle","run",workspace/"request.json","--workspace",workspace,
+                             "--observations",workspace/"observations")
         try:
             return ex.run(plan,workspace,workspace,remote=True)
         except Exception as error:

@@ -317,6 +317,71 @@ Inspect `result.json`. The score ranking prioritizes the smaller gain and then t
 
 For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
 
+#### Experiment lifecycle, replay cache and report
+
+`midigenesis lifecycle` runs a declared `mg.experiment.controller/1` plan for one three-digit title: its question, the
+parent pair (and the trusted original when the parent is a private step) and a graph of steps. Each step has an input
+digest, ordered `when` edges (`{"step":"A","predicate":"loss","polarity":true}`), and optional `required`, `control`
+with an `expect`ed predicate, linked `group` and `audio` (the exclusive DAW lease). The plan is refused before anything
+runs when it has a cycle, a dangling edge or an unknown predicate.
+
+```text
+midigenesis lifecycle run PLAN.json --workspace DIR --observations OBS [--catalogue CAT] [--memory-root ROOT] [--workers 1|2] [--cache CACHE]
+midigenesis lifecycle status|cancel|inspect DIR
+midigenesis lifecycle credit DIR VERDICT.json
+midigenesis lifecycle report DIR... --engineer-hours 3 --elapsed-hours 1.5 [--qa-hours 1] [--starting-strict 001,002]
+```
+
+A verified true condition runs its child, a verified false one skips it with the reason, and an unknown one (a failed,
+timed-out, cancelled or malformed parent) leaves it unresolved; a failure is never a measured loss. Receipts make resume
+exact: rerunning the same plan reuses every valid receipt and runs only what is pending, and a changed plan or parent in
+the same workspace is refused (`experiment.stale_plan`, `experiment.stale_parent`). `result.json` has no times, so one
+and two workers give the same bytes; times, CPU and cache use go to `metrics-<n>.json`. `inspect` decides completion from
+the records, never from the exit code. `--catalogue` holds one lease per title, so a second workspace cannot write the
+same title; `--memory-root` applies the MG-3609 9A rotation (a resumed run does not spend the follow-up twice). The run
+starts serial and admits a second worker only with measured headroom (run it through the build-token wrapper and pass
+`--token-held`); QUIET or low scratch pauses it. The run only proposes (`proposal.json`); `credit` needs an
+`mg.accept.verdict/1` `strict pass` verdict from accept.py for the same pair (`hashes.final`), whose `rules_stamp` contains every `+` part of the required stamp (owner decision 147; `--rules-stamp`, else `MG_RULES_STAMP`, else `128-142+RG7`; a superset passes), and never moves a pointer. `--cache` reuses complete results
+whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
+withholds any forecast while a rate is zero or unknown. A supplied observation may carry `edit_size` (accept.py's
+fields); the report then lists it beside each gain with a per-chain total and points per 100 changes. It is reporting
+only (owner decision 144) and never changes a ranking, proposal or verdict.
+
+The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
+SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
+
+#### Title memory and rotation
+
+`midigenesis memory` keeps one record per title: the trusted original O
+(source and credited MIDI SHA-256), every private step built from it, each
+question asked, whether the one follow-up was used, how each question
+closed and what reopened it. Records are found by content digests, so a
+renamed attempt, a branch or a restart reaches the same record. The folder
+is `--root DIR`, else the `MG_ROOT` environment variable; it holds
+`journal.jsonl` (append-only, the record) and `index.json` (rebuilt from
+the journal with `memory rebuild`).
+
+```text
+midigenesis memory original 004 --source-sha256 SHA --midi-sha256 SHA
+midigenesis memory check 004 --question "Is the backing too long?" --parent-source SHA --parent-midi SHA
+midigenesis memory open 004 --question "..." --parent-source SHA --parent-midi SHA
+midigenesis memory close 004 --route R3 --outcome zero_gain --reason "no crossing"
+midigenesis memory import-steps C:/path/to/music-work/ledger
+```
+
+`check` answers allowed (primary, follow_up or reopen), resume (the
+question is still open) or refused (exit 7) with a code. After a question
+closes without gain, the next different question must be the one
+follow-up (`--follow-up --observation TEXT`); after that the title
+rotates (`memory.rotate`) until `--evidence SHA` declares a new input.
+Asking a closed question again on the same parent, or on a private step
+below it, is refused as `memory.repeat_closed` with the earlier route.
+A title is never retired. A private step never becomes O, and
+`complete --route ID` records a proof or repair without counting a new
+trial. `import-steps` reads Music's step ledger (steps.tsv, revoked.tsv,
+store/) without writing it and prints the counts; importing again adds
+nothing.
+
 #### Unattended private review
 
 Use Python 3.12 or newer with the packaged Review35 readers and queue
