@@ -15,6 +15,13 @@
 --   MG_REAPER_RENDER  optional: <input .mid path> TAB <output .wav path>; renders that file once through ReaSynth
 --   MG_REAPER_NO_QUIT optional: "1" keeps REAPER open after the run (manual inspection)
 --   MG_REAPER_STARTED optional: file written first thing ("started <REAPER version>"), the start heartbeat
+--   MG_REAPER_IMPORT  optional import mechanism (MG-1156, recorded in each report as import_mechanism):
+--                     "insert" (default): reaper.InsertMedia(file, 1), Insert > Media file; a multitrack file makes
+--                     REAPER ask its MIDI File Import question unless the settings answer it;
+--                     "open": reaper.Main_openProject("noprompt:" .. file), File > Open of the MIDI file as a project
+--                     (REAPER expands its tracks and reads its tempo map and markers without the import question;
+--                     "noprompt:" only stops the save-changes question for the previous scratch project). Nothing is
+--                     ever saved, so the opened file is only read.
 --   MG_REAPER_EDIT    optional (MG-1090 roundtrip): a folder. After the first job's report (the "before" report) the
 --                     script makes one deterministic edit in REAPER: note 0 of the first track with notes, notes sorted
 --                     by (start, pitch, end, velocity, channel), pitch +1 (-1 at 127), with MIDI_SetNote and MIDI_Sort.
@@ -235,13 +242,23 @@ local function project_report(path)
 end
 
 local function import_one(midi, out, sha)
-  clear_project()
+  local mechanism = os.getenv('MG_REAPER_IMPORT') or ''
+  if mechanism == '' then mechanism = 'insert' end
   local t0 = reaper.time_precise()
-  local rv = reaper.InsertMedia(midi, 1)  -- 1 = add new track (multi-track files expand per the import dialog)
+  local rv
+  if mechanism == 'open' then
+    reaper.Main_openProject('noprompt:' .. midi)
+  else
+    mechanism = 'insert'
+    clear_project()
+    rv = reaper.InsertMedia(midi, 1)  -- 1 = add new track (multi-track files expand per the import dialog)
+  end
   local rep = project_report(midi)
   rep.insert_media_return = rv
+  rep.import_mechanism = mechanism
   rep.import_seconds = r6(reaper.time_precise() - t0)
-  rep.method = 'reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0'
+  rep.method = mechanism == 'open' and 'reaper.Main_openProject("noprompt:" .. file): the MIDI file opened as a project'
+                                    or 'reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0'
   if sha and sha ~= '' then rep.input_sha256 = sha end
   if reaper.get_config_var_string then  -- MG-1156: the MIDI import answers REAPER used (seeded scratch settings)
     local ok, v = reaper.get_config_var_string('midiimport')
@@ -370,7 +387,7 @@ local function edit_and_export(dir, midi, sha)
           local edit = name .. ':0:pitch:' .. (delta > 0 and '+1' or '-1')
           write_file(dir .. '/edit.txt', edit .. '\n')
           local after = project_report(midi)
-          after.method = 'scripted edit ' .. edit .. ' after reaper.InsertMedia(file, 1)'
+          after.method = 'scripted edit ' .. edit .. ' after the import'
           after.export_method = 'scripted: MIDI_GetAllEvts to SMF'
           if sha and sha ~= '' then after.input_sha256 = sha end
           write_file(dir .. '/after.json', encode(after) .. '\n')

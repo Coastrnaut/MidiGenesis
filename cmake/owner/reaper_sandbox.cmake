@@ -1,13 +1,17 @@
 # MG-1156: one isolated, scripted REAPER import run with a writer receipt (programme item F27, owner decision 115).
 #
 #   cmake -DREAPER=<reaper.exe> -DTEMPLATE_CONFIG=<working REAPER config folder> -DINPUTS=<folder of .mid files>
-#         -DSANDBOX_ROOT=<dir> [-DTIMEOUT=300]
+#         -DSANDBOX_ROOT=<dir> [-DIMPORT_METHOD=open|insert] [-DTIMEOUT=300]
 #         [-DMIDIIMPORT=<value or ;-list>] [-DFIRST_TIMEOUT=180] [-DPROBE_TIMEOUT=60] -P cmake/owner/reaper_sandbox.cmake
 #
 # No person is ever asked anything. TEMPLATE_CONFIG (required with REAPER) is a working REAPER config folder chosen by the
 # operator; each run copies it whole (owner_reaper_config_from_template: licence/credential files skipped and listed,
 # plug-in paths and caches unchanged) and changes only `midiimport` (the MIDI File Import answers under test) and
-# `defsavepath` (the run's out folder) in the copied reaper.ini. MIDIIMPORT defaults to the candidate list OWNER_MIDIIMPORT_CANDIDATES; with more than one value, each candidate
+# `defsavepath` (the run's out folder) in the copied reaper.ini, after removing every project, recent, render-path and
+# autosave key. IMPORT_METHOD (default open): open = reaper.Main_openProject("noprompt:" file), REAPER's File > Open of
+# the MIDI file, which expands a multitrack file without the MIDI File Import question (that question blocked every
+# insert run on the first multitrack fixture); insert = reaper.InsertMedia with the midiimport candidates below.
+# With open and no MIDIIMPORT given, one run with the first candidate is made. MIDIIMPORT defaults to the candidate list OWNER_MIDIIMPORT_CANDIDATES; with more than one value, each candidate
 # gets its own run folder (suffix -m<value>); the first REAPER start gets FIRST_TIMEOUT (default 180 s, the first start of a
 # fresh config is the slowest), each later one PROBE_TIMEOUT; the first run whose status is ok ends the search (its
 # receipt records the value; pass it as -DMIDIIMPORT next time). A run that still blocks on a dialog ends at its timeout
@@ -22,7 +26,7 @@
 #                  import script copies into its report) plus the runner's own files
 #   receipt.json   mg.daw.sandbox-receipt/1: host {version, exe_sha256}, script_sha256, inputs [{name, sha256}],
 #                  outputs [{name, sha256, role}] (role host only for a report written inside REAPER that records
-#                  reaper_version and an input's sha256; every other file is writer), config {midiimport, template
+#                  reaper_version and an input's sha256; every other file is writer), config {import_mechanism, midiimport, template
 #                  [{name, sha256}] (the template's files as copied), skipped [names] (licence/credential files not
 #                  copied)}, lua_started (start heartbeat), time_est, status ok|timeout|error.
 # No project is saved, nothing is written outside the run folder and no network connection is made. Check the receipt
@@ -58,8 +62,20 @@ if(n EQUAL 0)
     owner_exit(1)
     return()
 endif()
+if(NOT DEFINED IMPORT_METHOD OR IMPORT_METHOD STREQUAL "")
+    set(IMPORT_METHOD "open")
+endif()
+if(NOT IMPORT_METHOD MATCHES "^(insert|open)$")
+    owner_say("reaper_sandbox: IMPORT_METHOD is open or insert (got '${IMPORT_METHOD}')")
+    owner_exit(1)
+    return()
+endif()
 if(NOT DEFINED MIDIIMPORT OR MIDIIMPORT STREQUAL "")
-    set(MIDIIMPORT "${OWNER_MIDIIMPORT_CANDIDATES}")
+    if(IMPORT_METHOD STREQUAL "open")
+        list(GET OWNER_MIDIIMPORT_CANDIDATES 0 MIDIIMPORT)
+    else()
+        set(MIDIIMPORT "${OWNER_MIDIIMPORT_CANDIDATES}")
+    endif()
 endif()
 if(NOT DEFINED PROBE_TIMEOUT OR PROBE_TIMEOUT STREQUAL "")
     set(PROBE_TIMEOUT 60)
@@ -102,7 +118,7 @@ endforeach()
 file(WRITE "${run}/out/jobs.tsv" "${jobs}")
 
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DREAPER=${REAPER}" "-DJOBS=${run}/out/jobs.tsv" "-DOUT_DIR=${run}/out"
-                        "-DCFGFILE=${run}/config/reaper.ini" "-DTIMEOUT=${run_timeout}"
+                        "-DCFGFILE=${run}/config/reaper.ini" "-DTIMEOUT=${run_timeout}" "-DIMPORT_METHOD=${IMPORT_METHOD}"
                         -P "${CMAKE_CURRENT_LIST_DIR}/reaper_import.cmake"
                 RESULT_VARIABLE import_rc OUTPUT_VARIABLE import_out ERROR_VARIABLE import_err)
 if(import_rc EQUAL 0)
@@ -157,7 +173,7 @@ owner_json_string(vj "${version}")
 file(WRITE "${run}/receipt.json"
      "{\"schema\": \"mg.daw.sandbox-receipt/1\", \"host\": {\"version\": ${vj}, \"exe_sha256\": \"${exe_sha}\"}, "
      "\"script_sha256\": \"${script_sha}\", \"inputs\": [${inputs_json}], \"outputs\": [${outputs_json}], "
-     "\"config\": {\"midiimport\": \"${mi}\", \"template\": ${tpl_files}, \"skipped\": ${tpl_skipped}}, \"lua_started\": ${lua_started}, \"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
+     "\"config\": {\"import_mechanism\": \"${IMPORT_METHOD}\", \"midiimport\": \"${mi}\", \"template\": ${tpl_files}, \"skipped\": ${tpl_skipped}}, \"lua_started\": ${lua_started}, \"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
     owner_redact(shown "${run}")
     owner_say("reaper_sandbox: midiimport=${mi}: ${status} (script started: ${lua_started}); receipt ${shown}/receipt.json")
     set(status "${status}" PARENT_SCOPE)
