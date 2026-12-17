@@ -35,7 +35,12 @@ int factoryUsage() {
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
                  "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]\n"
                  "  midigenesis factory record check DIR [--study]\n"
-                 "  midigenesis factory record show DIR\n";
+                 "  midigenesis factory record show DIR\n"
+                 "  midigenesis factory rebuild DIR --chart REL --midi REL --dialect funk|industrial --builder ID\n"
+                 "        --author-kind K --author NAME [--author-version V] [--session S] --reason TEXT [--credit TEXT]\n"
+                 "  midigenesis factory decision add RUN --rule R --value V --author-kind K --author NAME\n"
+                 "        [--author-version V] [--session S] --reason TEXT [--ref TEXT]\n"
+                 "  midigenesis factory decision check|show RUN\n";
     return 2;
 }
 
@@ -332,6 +337,83 @@ int cmdRecord(const std::vector<std::string>& args) {
     return c.problems.empty() ? 0 : 5;
 }
 
+// MG-3672: the author options shared by rebuild and decision add.
+factory::EventInput authorOf(const cli::ParsedOptions& o) {
+    factory::EventInput in;
+    in.authorKind = o.values.at("author-kind");
+    in.author = o.values.at("author");
+    if (o.values.count("author-version")) in.authorVersion = o.values.at("author-version");
+    if (o.values.count("session")) in.session = o.values.at("session");
+    if (o.values.count("reason")) in.reason = o.values.at("reason");
+    return in;
+}
+
+int refusal(const Error& e) { return factoryFail(e.code.rfind("io.", 0) == 0 ? 3 : 5, e.code, e.message); }
+
+int cmdRebuild(const std::vector<std::string>& args) {
+    cli::OptionTable t;
+    t.valued = {"chart", "midi", "dialect", "builder", "author-kind", "author", "author-version", "session", "reason", "credit"};
+    const auto o = cli::parseOptions(args, 3, t, "factory rebuild");
+    if (o.help) return factoryUsage();
+    if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
+    if (o.positional.size() != 1) return factoryUsage();
+    for (const char* k : {"chart", "midi", "dialect", "builder", "author-kind", "author", "reason"})
+        if (!o.values.count(k)) return factoryUsage();
+    factory::RebuildInput in;
+    in.chart = o.values.at("chart");
+    in.midi = o.values.at("midi");
+    in.dialect = o.values.at("dialect");
+    in.builder = o.values.at("builder");
+    if (o.values.count("credit")) in.credit = o.values.at("credit");
+    in.event = authorOf(o);
+    auto r = factory::rebuildMidi(o.positional[0], in);
+    if (!r) return refusal(r.error());
+    std::cout << "rebuild: " << in.midi << " " << (r.value().changed ? "changed" : "unchanged") << " " << r.value().after
+              << " event " << r.value().event["seq"].asInt() << "\n";
+    return 0;
+}
+
+int cmdDecision(const std::vector<std::string>& args) {
+    if (args.size() < 5) return factoryUsage();
+    const std::string action = args[3];
+    cli::OptionTable t;
+    if (action == "add") t.valued = {"rule", "value", "author-kind", "author", "author-version", "session", "reason", "ref"};
+    else if (action != "check" && action != "show") return factoryUsage();
+    const auto o = cli::parseOptions(args, 4, t, "factory decision " + action);
+    if (o.help) return factoryUsage();
+    if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
+    if (o.positional.size() != 1) return factoryUsage();
+    const std::string run = o.positional[0];
+    if (action == "add") {
+        for (const char* k : {"rule", "value", "author-kind", "author", "reason"})
+            if (!o.values.count(k)) return factoryUsage();
+        auto in = authorOf(o);
+        in.data["rule"] = o.values.at("rule");
+        in.data["value"] = o.values.at("value");
+        if (o.values.count("ref")) in.data["ref"] = o.values.at("ref");
+        auto e = factory::appendDecision(run, in);
+        if (!e) return refusal(e.error());
+        std::cout << "decision " << e.value()["seq"].asInt() << ": " << o.values.at("rule") << " " << e.value()["sha256"].asString() << "\n";
+        return 0;
+    }
+    const auto c = factory::checkDecisions(run);
+    if (action == "check") {
+        for (const auto& p : c.problems) std::cout << "record " << p.code << ": " << p.detail << "\n";
+        std::cout << "check: " << c.events << " decisions, " << c.problems.size() << " problems\n";
+        return c.problems.empty() ? 0 : 5;
+    }
+    std::ifstream in(std::filesystem::path(run) / factory::kDecisionsFile, std::ios::binary);
+    for (std::string line; std::getline(in, line);) {
+        auto e = Json::parse(line);
+        if (!e) continue;
+        const Json& v = e.value();
+        std::cout << v["seq"].asInt() << " " << v["data"]["rule"].asString() << " = " << v["data"]["value"].dump() << " by "
+                  << v["author"]["name"].asString() << ": " << v["reason"].asString() << "\n";
+    }
+    std::cout << "head " << c.head << "\n";
+    return c.problems.empty() ? 0 : 5;
+}
+
 }  // namespace
 
 int runFactoryCommand(int argc, char** argv) {
@@ -339,6 +421,8 @@ int runFactoryCommand(int argc, char** argv) {
     const std::string sub = argv[2];
     std::vector<std::string> args(argv, argv + argc);
     if (sub == "record") return cmdRecord(args);
+    if (sub == "rebuild") return cmdRebuild(args);
+    if (sub == "decision") return cmdDecision(args);
     cli::OptionTable t;
     if (sub == "brief")
         t.valued = {"profile", "seed", "title", "tempo", "metre", "swing", "scale", "family", "front", "grid", "hook", "form",

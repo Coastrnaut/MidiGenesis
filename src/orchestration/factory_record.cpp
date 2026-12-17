@@ -225,6 +225,8 @@ struct Log {
 
 void addP(Log& l, const std::string& code, const std::string& detail) { l.problems.push_back({code, detail}); }
 
+void readEvents(const fs::path& file, const std::string& anchor, Log& l);
+
 Log readLog(const fs::path& dir) {
     Log l;
     std::string text;
@@ -243,14 +245,20 @@ Log readLog(const fs::path& dir) {
     if (auto st = validateHeader(l.header); !st) addP(l, st.error().code, "header: " + st.error().message);
     l.headerHash = sha256Hex(withoutHash(l.header).dump());
     if (l.header["sha256"].asString() != l.headerHash) addP(l, "factory.record_schema", "header: the stored sha256 does not match");
+    readEvents(dir / kEventsFile, l.headerHash, l);
+    return l;
+}
+
+// Reads a chained event file from its anchor into l (events, after-hashes, send state, problems).
+void readEvents(const fs::path& file, const std::string& anchor, Log& l) {
     std::string log;
     std::error_code ec;
-    if (!fs::exists(dir / kEventsFile, ec)) return l;
-    if (!readAll(dir / kEventsFile, log)) {
-        addP(l, "factory.record_chain", "events.jsonl cannot be read");
-        return l;
+    if (!fs::exists(file, ec)) return;
+    if (!readAll(file, log)) {
+        addP(l, "factory.record_chain", file.filename().string() + " cannot be read");
+        return;
     }
-    std::string prev = l.headerHash;
+    std::string prev = anchor;
     std::size_t at = 0;
     int seq = 0;
     while (at < log.size()) {
@@ -292,7 +300,6 @@ Log readLog(const fs::path& dir) {
         prev = ev["sha256"].asString();
         l.events.push_back(ev);
     }
-    return l;
 }
 
 }  // namespace
@@ -433,6 +440,66 @@ Result<Json> appendEvent(const std::string& dir, const EventInput& in) {
     out.flush();
     if (!out) return R::fail("io.write", "cannot append to " + (d / kEventsFile).string());
     return e;
+}
+
+// ---------------- run decisions (MG-3672) ----------------
+
+std::string decisionsAnchor() { return sha256Hex(std::string("mg.factory.decisions/1")); }
+
+Result<Json> appendDecision(const std::string& runDir, const EventInput& input) {
+    using R = Result<Json>;
+    EventInput in = input;
+    in.kind = "decision";
+    in.files.clear();
+    const fs::path d{runDir};
+    Log l;
+    readEvents(d / kDecisionsFile, decisionsAnchor(), l);
+    if (!l.problems.empty()) return R::fail(l.problems.front().code, "the decision log is broken; nothing is appended: " + l.problems.front().detail);
+    Json e = Json::object();
+    e["schema"] = kEventSchema;
+    e["seq"] = static_cast<std::int64_t>(l.events.size() + 1);
+    e["kind"] = in.kind;
+    Json a = Json::object();
+    a["kind"] = in.authorKind;
+    a["name"] = in.author;
+    if (!in.authorVersion.empty()) a["version"] = in.authorVersion;
+    if (!in.session.empty()) a["session"] = in.session;
+    e["author"] = a;
+    e["reason"] = in.reason;
+    Json t = Json::object();
+    t["utc"] = in.utc ? *in.utc : utcNow();
+    t["est"] = estOf(t["utc"].asString());
+    e["time"] = t;
+    e["files"] = Json::array();
+    e["data"] = Json::parse(in.data.isNull() ? std::string("{}") : in.data.dump()).value();
+    e["prev"] = l.events.empty() ? decisionsAnchor() : l.events.back()["sha256"].asString();
+    if (in.reason.empty()) return R::fail("factory.record_schema", "a decision needs a reason");
+    if (auto p = eventProblem(e); !p.empty()) return R::fail("factory.record_schema", p);
+    if (auto sct = findSecret(e); !sct.empty()) return R::fail("factory.record_secret", "the decision holds a secret-looking value in " + sct);
+    e["sha256"] = sha256Hex(e.dump());
+    std::error_code ec;
+    fs::create_directories(d, ec);
+    std::ofstream out(d / kDecisionsFile, std::ios::binary | std::ios::app);
+    if (!out) return R::fail("io.write", "cannot open " + (d / kDecisionsFile).string());
+    out << e.dump() << '\n';
+    out.flush();
+    if (!out) return R::fail("io.write", "cannot append to " + (d / kDecisionsFile).string());
+    return e;
+}
+
+RecordCheck checkDecisions(const std::string& runDir) {
+    Log l;
+    readEvents(fs::path(runDir) / kDecisionsFile, decisionsAnchor(), l);
+    RecordCheck c;
+    c.problems = l.problems;
+    for (const auto& e : l.events) {
+        if (e["kind"].asString() != "decision") c.problems.push_back({"factory.record_schema", "event " + std::to_string(e["seq"].asInt()) + " is not a decision"});
+        if (auto sct = findSecret(e); !sct.empty()) c.problems.push_back({"factory.record_secret", "decision " + std::to_string(e["seq"].asInt()) + " holds a secret-looking value in " + sct});
+    }
+    c.events = static_cast<int>(l.events.size());
+    c.state = "decisions";
+    c.head = l.events.empty() ? decisionsAnchor() : l.events.back()["sha256"].asString();
+    return c;
 }
 
 // ---------------- check ----------------
