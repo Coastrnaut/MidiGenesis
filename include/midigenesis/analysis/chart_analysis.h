@@ -4,9 +4,13 @@
 #include <string_view>
 #include <vector>
 
-#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/mgl/chart.h"
+
+namespace mg::analysis {
+struct MetricResult;
+struct WeightProfile;
+}  // namespace mg::analysis
 
 namespace mg::chart {
 

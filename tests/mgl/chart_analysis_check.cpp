@@ -11,6 +11,7 @@
 // Argument 2 is the fixture folder (tests/fixtures/chart). Reads only, except the cli and planted cases (a temporary
 // folder) and the corpus case (its out-dir).
 #include "mg_test_main.h"
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mcp/tool_registry.h"
