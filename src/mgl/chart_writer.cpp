@@ -677,8 +677,18 @@ static Result<Json> writeChartImpl(const Json& request,const std::vector<int>& r
     if (!rendered || rendered->tracks.size() != b.lanes.size() + 1 || rendered->division != 480)
         return R::fail("chart.write.midi", "MIDI readback lost the conductor or a lane");
     if (revision && !original->smf.empty()) {
-        if (preserve && removed.empty() && added.empty() && original->smf != built->smf)
+        if (preserve && removed.empty() && added.empty() && original->smf != built->smf) {
+            // MG-3620 (F13): an unchanged write that only permutes same-tick notes (111 EP section 1) gets the same
+            // single retry with the original lane's wire order; the retry must still reproduce identical MIDI.
+            if (retryOrder.empty() && a.lanes[target].wireOrder.empty()) {
+                const auto priorOrder = wirePitchOrder(a.lanes[target]);
+                if (!priorOrder.empty()) {
+                    auto checked = writeChartImpl(request, priorOrder);
+                    if (checked) return checked;
+                }
+            }
             return R::fail("chart.write.identity", "Unchanged notes must reproduce identical MIDI");
+        }
         const auto prior = midi::readSmf(original->smf);
         if (!prior) return R::fail("chart.write.midi", "Cannot read original MIDI");
         const auto mismatch = routingMismatch(prior.value(), rendered.value(), a, target, begin, begin + length);

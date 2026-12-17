@@ -242,6 +242,17 @@ MG_TEST_MAIN_ARGS(chart_lossless_check, int argc, char** argv) {
         CK(report("ordered TAKE", sweep) == 0);
     }
 
+    // 3b. 111 EP section 1: a same-tick chord whose top note a later same-pitch note cuts short. As literal TAKE notes the
+    //     cut note sorts first, so the unchanged write needs the original wire order (one proven-permutation retry).
+    {
+        const std::string base = head + "PAT a EP\nN 1:8:C5:80 1:8:E5:80 1:8:G5:80 5:2:G5:80\n"
+                                        "SECTION \"A\" bars=1\n1 a\nSECTION \"B\" bars=1\n1 a\nEND OF SONG\n";
+        Sweep sweep;
+        sweepChart("same-tick chord", base, Dialect::Funk, sweep);
+        CK(sweep.trips == 2);
+        CK(report("same-tick chord", sweep) == 0);
+    }
+
     // 4. The 058 tick 29414 case: a same-tick chord in a protected section. An edit of another section keeps the
     //    protected events in their exact file order, or is refused; it never reorders them.
     {
