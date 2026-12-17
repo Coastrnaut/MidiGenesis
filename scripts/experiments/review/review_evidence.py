@@ -1592,8 +1592,9 @@ def playable_range(child_raw):
 # key is always inferred). Flags: harmony_same_interval (one interval on > 50% of the lane's notes) and
 # harmony_same_degree (more than moved_share of the lane's notes moved, and one non-zero degree shift, folded degree
 # shift or interval mod 12 on > 50% of those moved notes; the moved_share floor keeps scattered one-note nudges out).
-HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5, report_only=True,
-                    exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"])
+HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5, report_only=True, pcset30=False,
+                    new_pc_limit=0.30, bass_lane_codes=("08", "09"),
+                    exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",))
 
 
 def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
@@ -1660,11 +1661,34 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
         if row["same_interval_share"] > rule["same_interval_share"]:
             row["codes"].append("harmony_same_interval")
         row["moved_share"] = len(moved) / total if total else 0.0
+        # Music's harmcheck v2 view (ledger/harmcheck.py): a note is new when its pitch class is not in O's pitch-class
+        # set for this lane at the same onset, or at the nearest O onset within 2 ticks (inversions and octave moves
+        # keep the set); notes at an onset with no O onset near are counted as unmatched, not new. Bass lanes (codes
+        # 08 and 09): every new pitch class must be an in-key snap of 1 or 2 semitones (pcset30 credit rule).
+        new_pc = unmatched = 0
+        for u, ps in lc.items():
+            ref = next((lo[t] for t in (u, u - 1, u - 2, u + 1, u + 2) if t in lo), None)
+            if ref is None:
+                unmatched += len(ps)
+                continue
+            new_pc += sum(p % 12 not in {q % 12 for q in ref} for p in ps)
+        row["new_pc"], row["unmatched"] = new_pc, unmatched
+        row["new_pc_share"] = new_pc / total if total else 0.0
+        bass = lane.split(" ")[0] in rule["bass_lane_codes"]
+        if bass:
+            row["bass_bad_moves"] = sum(not (abs(b - a) in (1, 2) and b % 12 in scale) for a, b, _ in moved)
+        if row["new_pc_share"] >= rule["new_pc_limit"]:
+            row["codes"].append("harmony_pcset")
+        if bass and row["bass_bad_moves"]:
+            row["codes"].append("bass_snap")
         if row["moved_share"] > rule["moved_share"] and \
                 any(v["share"] > rule["same_interval_share"] for v in row["moved_views"].values()):
             row["codes"].append("harmony_same_degree")
         if row["codes"]:
             flagged.append(lane)
         lanes[lane] = row
-    return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged,
-                codes=sorted({x for v in lanes.values() for x in v["codes"]}), blocking=bool(flagged) and not rule["report_only"])
+    codes = sorted({x for v in lanes.values() for x in v["codes"]})
+    degree_codes = {"harmony_same_interval", "harmony_same_degree"} & set(codes)
+    pcset_codes = {"harmony_pcset", "bass_snap"} & set(codes)
+    return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged, codes=codes,
+                blocking=bool(degree_codes) and not rule["report_only"] or bool(pcset_codes) and rule["pcset30"])

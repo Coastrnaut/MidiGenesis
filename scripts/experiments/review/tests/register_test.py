@@ -66,6 +66,10 @@ h = ev.harmony_drift(C2, O2)
 assert h["flagged"] == ["13 Clavinet"] and not h["blocking"] and h["lanes"]["13 Clavinet"]["moved"] == 4
 assert h["lanes"]["13 Clavinet"]["chord_tone_share_o"] == 1.0 and h["lanes"]["21 Strings"]["codes"] == []
 assert ev.harmony_drift(C2, O2, rule=dict(report_only=False))["blocking"]
+# Harmcheck v2 view: at each onset the clavinet's pitch class is not in O's set for the lane there (A vs C, C vs E,
+# E vs G, A vs C): 4 of 4 new; pcset30 makes harmony_pcset blocking, report only otherwise.
+assert h["lanes"]["13 Clavinet"]["new_pc"] == 4 and "harmony_pcset" in h["lanes"]["13 Clavinet"]["codes"]
+assert ev.harmony_drift(C2, O2, rule=dict(pcset30=True))["blocking"]
 # A diatonic move (C major: every note up two degrees, mixed semitone steps) flags harmony_same_degree.
 O3 = smf(track("13 Clavinet", [(i * 480, k) for i, k in enumerate([48, 50, 52, 53, 55, 57, 59])]),
          track("21 Strings", [(i * 480, 60) for i in range(7)]))
@@ -103,7 +107,11 @@ if (MW / "ledger/store").is_dir():
     # 037-s002's clavinet moves are exact octaves (pitch class kept): octave_moves, not a harmony flag.
     cl = ev.harmony_drift(raw("037-s002"), o("037-s002"))["lanes"]["13 Clavinet"]
     assert cl["codes"] == [] and cl["octave_moves"] > cl["moved"] and cl["revoice_share"] is not None, cl
-    for step in ("057-s005", "169-s002"):
-        assert ev.harmony_drift(raw(step), o(step))["flagged"] == [], step
+    # Music's harmcheck v2 numbers (ledger/harmcheck.py) are reproduced.
+    assert ev.harmony_drift(raw("124-s002"), o("124-s002"))["lanes"]["08 Electric bass, finger and slap"]["new_pc"] == 405
+    assert ev.harmony_drift(raw("129-s009"), o("129-s009"))["lanes"]["17 Trumpet"]["new_pc"] == 196
+    assert ev.harmony_drift(raw("037-s002"), o("037-s002"))["lanes"]["09 Synth bass"]["new_pc"] == 62
+    for step, lead in (("057-s005", "15 Organ"), ("169-s002", "22 Mono synth lead"), ("137-s024", "20 Tenor sax")):
+        assert ev.harmony_drift(raw(step), o(step), lead)["flagged"] == [], step   # the lead lane is skipped
     print("register_test: private fixtures checked (%d O)" % len(P))
 print("register_test: OK")
