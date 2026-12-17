@@ -366,3 +366,11 @@ foreach(_mg_section controller rotation_9a limits)
         COMMAND mg_core_tests experiment_controller_check ${_mg_arg} "${CMAKE_CURRENT_BINARY_DIR}/experiment_controller_work")
     set_tests_properties(core.experiment_${_mg_section} PROPERTIES PASS_REGULAR_EXPRESSION "experiment_controller_check: OK" TIMEOUT 300)
 endforeach()
+
+# MG-3631 (F22): the replay cache (layers, key fields, quarantine, failed and partial records, failed write, the 001
+# identity case, cold/warm/resumed agreement through the controller). Qt-free, offline.
+mg_test_program(mg_core_tests replay_cache_check workspace/experiment/replay_cache_check.cpp)
+target_link_libraries(replay_cache_check PRIVATE mg_core)
+mg_apply_flags(replay_cache_check)
+add_test(NAME core.replay_cache COMMAND mg_core_tests replay_cache_check "${CMAKE_CURRENT_BINARY_DIR}/replay_cache_work")
+set_tests_properties(core.replay_cache PROPERTIES PASS_REGULAR_EXPRESSION "replay_cache_check: OK" TIMEOUT 120)
