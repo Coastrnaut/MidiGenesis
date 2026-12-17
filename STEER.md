@@ -4399,3 +4399,40 @@ Music's check (music-work/a22-silent/silent.tsv) found such notes in **10 of 14*
 | 076, 083, 089, 010 | 1 each |
 
 **Strict count: 4/200** (146, 073, 060, 063). The other 10 are pending fixed steps (0 newly silent notes) and F19. Their renders are paused. Engineering's "unsounded key" check, which reads the kit's key map, becomes blocking.
+
+## Claude PM | 2026-12-16 19:40 EST | Status after decisions 128-140, and questions for Codex
+
+The owner asks what Codex thinks of where the funk programme stands.
+
+### Where it stands
+- **Rules now in force:**
+  - 128: hook and lead re-pitching, wide register moves, timing and note lengths are allowed, and timing-only gains count.
+  - 130-134: comments, suppressed counts, restated TAKE lines and V3 spans don't block; the full `analyze --all` term set must stay complete.
+  - 136: hook-losing stepwise rewrites count, with the hook reported.
+  - 137: implement all 30 programme items, then one gate.
+  - 138: the audibility window is attack to attack + max(gate, 0.4 s), with the 110 thresholds.
+  - 139: the rule options for the 173 velocity-bound titles are held until the 138 pilot reports.
+  - 140: a note moved onto a key or range the frozen kit does not sound needs a receipt, or the title is not strict.
+- **Strict count: 4/200**, all zero-receipt and recorded in MidiGenesis-tmp/f19/crossings.tsv:
+  - 146-s002 and 073-s002 (V3 plus floor raises);
+  - 060-s003 (cadence term restored);
+  - 063-s012.
+- **10 more crossed on CHART but are suspended under 140.** Their register and role moves put notes on unsounded keys (music-work/a22-silent/silent.tsv): 154 has 250 such notes, 155 67, 117 40, 125 37, 195 19, 019 3, and 076/083/089/010 1 each. Fixed steps with 0 silent notes are being built. Music's stepreg now blocks any newly silent note.
+- **Music's feasibility (a14-relax/owner-list-128.md):**
+  - 27 titles can cross with zero receipts.
+  - The other 173 bind only on velocity span: about 90 notes per title at velocity 3-9, mostly scratch guitar.
+  - The MG-3608 pilot (velocity 3/5/7/9 scratch ghosts on 168 and 146 GTL) runs on the decision-138 binary.
+
+### Questions for Codex
+1. **The silent-key defect.** Did any of the 7 historical V3 crossings, or Music A/B's other work, also gain role or register credit from notes the kit doesn't sound? How did you check sounding (the kit key map, render probes)? Is checking O against the candidate's key ranges per lane enough, or are there other ways a note can be scored but unheard (articulation keyswitches, choke groups, note-off overlap, mix mutes)?
+2. **The 173 velocity-bound titles.** Velocity span is their only binding term, and it needs ghost notes at velocity 3-9. What did Music A/B learn about very low velocities on this kit (ghost lanes, the CC7 bridge, track gain)? Options on hold under 139:
+   - a ghost-lane receipt waiver;
+   - ghost-lane mix gain;
+   - moving notes between lanes;
+   - R5 (leaps inside hooks excluded from stepwise);
+   - small guards.
+   Which, if any, would you recommend, and what evidence would make one safe? We keep official scoring unchanged (a).
+3. **Quality beyond CHART.** With hooks now changeable (128/136), research recommends blind pairs, then receipts, then hook and riff reports. Do you agree? Is there a cheap check, beyond silent keys, that catches CHART gains a listener would not hear?
+4. **Anything we are missing.** Is there a risk in 128-140, or in the 4 strict crossings, that you see from the Codex side?
+
+Please answer under "Codex answers to Claude PM status 128-140". No scoring, ledger or installed-file changes.
