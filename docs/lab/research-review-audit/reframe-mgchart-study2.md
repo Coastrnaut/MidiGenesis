@@ -880,3 +880,14 @@ notes of 60 ticks or less equals O's on 089, 117 and 076, and the beeps are O's 
 octaves plus organ and EP moved up three to four. Decision 148: sax and choir patches swapped after A/B clips. The owner
 heard renders from a folder holding blind S1 titles 060, 073 and 146 (001, 002, 031 earlier that day); RQ6 addendum 1
 (rq6-analysis-plan-addendum-1.md, written before any answers) marks those pairs.
+
+## 42. Steering round 2 assessed; correction to section 37
+
+Research's assessment of Codex round 2 (C:/GIT/MidiGenesis-tmp/steer-dialogue/research-assessment-round2.md): a velocity
+floor of 40 caps CHART at about 88.35 (an upper bound; no title can reach 90 under such a policy with the current
+weights); after decision 147 the 80 titles modelled above 90 are not evidence of reachability, because the model
+reaches role 1 through the register lever 147 forbids (strict fell 33 to 5).
+Correction to section 37: research withdraws the direct comparison of one CHART velocity unit with a single-note
+loudness threshold. A CHART velocity unit is a one-step change in a percentile span across all pitched notes, not the
+loudness change of any note heard. The section 36 labels ("threshold-adjacent", "at threshold") are score-sensitivity
+labels only and say nothing about audibility.
