@@ -565,6 +565,26 @@ def run_rules(keymap=None):
                 rule_hashes=rule_hashes(rule_modes(keymap, e1_blocking=not ev.E1_RULE["report_only"])))
 
 
+def e1_column(step, e1=None):
+    """Decision 184: the E1 flag column of the F29 aggregate for one strict row. The eight grandfathered steps stay
+    counted and read "grandfathered (E1 not applied)"; any other step shows its E1 verdict (pass, fail or unmeasured)
+    with the signed drop. e1 is accept.py's "e1" block for the step, or None when no E1 measurement exists."""
+    grandfathered = step in GRANDFATHERED or (e1 or {}).get("registration", {}).get("status") == "grandfathered"
+    delta = (e1 or {}).get("delta")
+    outcome = (e1 or {}).get("outcome") if (e1 or {}).get("outcome") in ("pass", "fail") and delta is not None else "unmeasured"
+    if grandfathered:
+        label = "grandfathered (E1 not applied)"
+    else:
+        label = "E1 %s" % outcome + ("" if outcome == "unmeasured" else " (delta %+.6f)" % delta)
+    return dict(step=step, e1=label, e1_status="grandfathered" if grandfathered else outcome,
+                e1_outcome=outcome, e1_delta=None if outcome == "unmeasured" else delta)
+
+
+def e1_counts(columns):
+    """Counts of e1_column() rows by status, for the aggregate (decision 184: these never change strict_current)."""
+    return {"e1_" + k: sum(c["e1_status"] == k for c in columns) for k in ("grandfathered", "pass", "fail", "unmeasured")}
+
+
 GUARD_ORDER = ("RG7", "HD1", "pcset30", "bass_line", "legato", "held_ratio", "length", "silent")
 
 
