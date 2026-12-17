@@ -20,6 +20,16 @@ The card is an optional key of the existing `mg.experiment/1` request; the runne
 (`mg.experiment.result/1`) live in the experiment review tooling used by `midigenesis experiment`. Predecessor: MG-3625.
 The independent acceptance tool reads `card_outcome` from results; it is a reader only and is outside this feature.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Questions resolved autonomously with documented defaults that follow the built code (owner standing rule: no blocking questions).
+
+- Q: Does an open guard (not yet measurable) clear `better`? → A: No. Only a failed blocking guard clears `better`; open guards are reported as `guard_open:<id>`.
+- Q: Does a card that fails the parent checks (unknown term, clamp, unreachable minimum, undeclared industrial key) refuse single rows or the whole run's recommendation? → A: The whole recommendation: `card_refused` is recorded once and the shortlist is emptied; rows are still scored and reported.
+- Q: Is the CHART floor `chart_minimum_points` compared with rounded points? → A: No; with the unrounded CHART delta times 100 (`>=` the floor).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Requests without a card keep working (Priority: P1)
@@ -109,8 +119,8 @@ A plan may bind hidden guards (`guards`: profile and sha256). The editor's view 
 guards are reported per row: G1 hook identity (report-only; open without a hookguard verdict, pass or fail with one),
 G2 motif recurrence not lower when it is not named (blocking `better`), G3 pitch entropy and range usage not lower when
 motif recurrence is named (blocking; `not_measured` when the parent lacks the metric). Under the industrial profile:
-I1 declared key on both sides (blocking), I4 riff onsets (open, report-only), I5 and I6 (open, blocking `better`), I7
-tuning (open until tuning is parsed), I9 section map (report-only), and an optional MIDI gate receipt (I8).
+I1 declared key on both sides (blocking), I4 riff onsets (open, report-only), I5 and I6 (open until defined; blocking once they can
+fail), I7 tuning (open until tuning is parsed), I9 section map (report-only), and an optional MIDI gate receipt (I8).
 
 **Why this priority**: Guards protect qualities the named terms do not measure, without letting the editor tune to them.
 
@@ -146,7 +156,7 @@ tuning (open until tuning is parsed), I9 section map (report-only), and an optio
 - **FR-009**: Before scoring, a choice changing a frozen field or a locked lane (industrial default METAL, IMPACT), or changing attack times off the lead lane under industrial, MUST be invalid with the reason.
 - **FR-010**: Each scored row MUST carry `term_values`, `points` (CHART points per term), `edit_fields` and, with a card, `card_outcome` {card_sha256, guards_profile, guards_hidden, terms [metric, delta, minimum, met], edit_fields, labels, guards, sound, velocity_points, chart_points (points moved per term against the parent), better, register; industrial also midi_gate}.
 - **FR-011**: Labels MUST include velocity_only, level_changed, timing_only, length_only, timing_and_length, register, card_met or card_missed, gain_off_card, term_missing:<m>, guard_failed:<id>, guard_open:<id> as applicable, and MUST be report-only.
-- **FR-012**: `better` MUST be true only when every named term met its minimum, the optional CHART floor is met and no blocking guard failed; with a required sound check it MUST be `pending_sound` instead of true.
+- **FR-012**: `better` MUST be true only when every named term met its minimum, the optional CHART floor is met (100 x unrounded CHART delta >= chart_minimum_points) and no blocking guard failed (open guards do not count as failed); with a required sound check it MUST be `pending_sound` instead of true.
 - **FR-013**: The card MUST NOT change `eligible`, the strict shortlist (except the FR-008 refusal) or the 0.90 gate.
 - **FR-014**: The result MUST record `card_sha256`, the digest of the card's canonical JSON.
 
