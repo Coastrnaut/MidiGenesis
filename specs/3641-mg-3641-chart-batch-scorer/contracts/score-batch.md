@@ -1,6 +1,9 @@
 # Contract: batch scoring (MG-3641)
 
-## `midigenesis suggest --score-batch BATCH.json --out REPORT.json [--json]`
+## `midigenesis suggest --score-batch BATCH.json --out REPORT.json [--midi-dir DIR] [--json]`
+
+- A candidate may omit `midi`: it is compiled with O's MIDI credit, written to `DIR/<id>.mid` (`midi_path` in its row)
+  and scored as if supplied; its id is then letters, digits, `-`, `_` or `.` (at most 64).
 
 - Accepts no other `suggest` option (exit 5, `--<name> is not accepted with --score-batch`) and no positional chart
   (exit 5); an option unknown to `suggest` is a usage error (exit 2, option table).
@@ -21,3 +24,10 @@
 - stdout: `mg.accept.batch/1` in canonical indent1 JSON. Exit 0 when the batch ran (whatever the per-candidate verdicts),
   2 for usage, 3 for an error that stopped the whole batch (verdict `error` with causes).
 - Guard order for `refused_by`: RG7, HD1, pcset30, bass_line, legato, held_ratio, length, silent.
+
+## `python -I morph.py ... [--batch-score] [--emit-edits FILE]` (MG-3641, owner decision 175)
+
+- `--seconds` up to 900 on the local CLI; the MCP/stdio tool keeps its schema maximum of 90.
+- `--batch-score`: new fields `scoring` ("batch"), `scorer_starts`, `shortlist`; each decision gains `e1` and
+  `chart_v2`; `recommendation` is null and `decision` names the screen.
+- `--emit-edits FILE`: JSON array of `{"morph":{"changes":[...]}}`, at most 50; report field `emitted_edits`.

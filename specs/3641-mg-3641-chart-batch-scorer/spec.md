@@ -32,6 +32,11 @@ Autonomous run: each answer is the recommended default, recorded as a reversible
 - Q: What does `scorer_starts` count when receipts make the silent or length guard start the studio probe reader? →
   A: Only paired-scorer starts (always 1 when any candidate is scored, 0 when guard-first refuses them all); studio
   probe starts are counted apart in `probe_starts`, and the default batch (no `--receipts`) starts none.
+- Q: Does the lead's added scope (owner decision 175: Music's 200-alternative Morph50 head-to-heads are bound by
+  scoring) belong to this feature? → A: Yes, as User Story 5 (FR-012..FR-014): morph.py scores its settings through the
+  batch scorer on request, lifts its time cap for local CLI runs only, and writes its scored settings for experiment.py.
+  The batch path is a screen: the full review's motion, patch, timing and protection checks do not run in it, so it
+  never recommends; the full review stays the default and its output only gains new fields.
 - Q: Which field may differ between a batch scorer object and the single one? → A: Only `elapsed_seconds` (wall clock);
   it is left out of the batch object, and every other byte is compared.
 
@@ -114,6 +119,29 @@ The engineer records how long 50 dev candidates take in one batch and in total, 
 1. **Given** 50 dev candidates, **When** the batch runs, **Then** all 50 are reported, `scorer_starts` is 1 and the
    elapsed seconds are printed in the test log.
 
+### User Story 5 - Morph50 scored in one scorer start (Priority: P2)
+
+A Music agent runs Morph50 on a long title. With the batch option, morph applies each of its settings and scores all
+of them (with O) in one scorer start, lists the settings that gain on both CHART and MIDI, and writes the scored
+settings as explicit change lists that experiment.py takes as a morph batch. Local runs may use up to 900 seconds; the
+MCP path keeps its 90-second cap.
+
+**Why this priority**: Owner decision 175: Morph50 head-to-heads are bound by scoring time.
+
+**Independent Test**: Morph50 on the dev fixture with the batch option scores 50 settings from one scorer start; the
+exports and scores equal the full review's for the same settings; the emitted file is accepted by experiment.py.
+
+**Acceptance Scenarios**:
+
+1. **Given** the batch option, **When** morph runs, **Then** `scoring` is `batch`, `scorer_starts` is 1, every setting
+   has CHART, MIDI, delta, E1 and the CHART v2 composite, `shortlist` lists the dual gains, and `recommendation` is null.
+2. **Given** the same settings without the batch option, **When** morph runs, **Then** each setting's MIDI sha256,
+   CHART and MIDI scores equal the batch path's, and the report differs from before only by new fields.
+3. **Given** `--emit-edits FILE`, **When** morph finishes, **Then** FILE holds at most 50 `{"morph":{"changes":[...]}}`
+   items (the scored settings in setting order) and experiment.py accepts it as a `morph_batches` entry.
+4. **Given** a local CLI run, **When** `--seconds` is at most 900, **Then** it runs; above 900 it is refused; over MCP
+   more than 90 is refused.
+
 ### Edge Cases
 
 - A candidate equal to O: E1 delta is 0, every guard passes, and it is scored normally (a tie is not judged here).
@@ -172,6 +200,15 @@ The engineer records how long 50 dev candidates take in one batch and in total, 
 - **FR-010**: The scoring stays in the Qt-free scorer program; guards keep their single implementation in the review
   helpers; the batch is offline (no provider, no network).
 - **FR-011**: A test MUST time 50 dev candidates in one batch and print the count, `scorer_starts` and wall seconds.
+- **FR-012**: `morph.py --batch-score` MUST apply each setting with the existing chart editor and score O and all
+  settings in one `suggest --score-batch` start (candidates without MIDI are compiled there with O's credit into
+  `--midi-dir`); it reports per setting CHART, MIDI, delta against O, MIDI and source sha256, E1 and the CHART v2
+  composite, plus `scoring`, `scorer_starts` and `shortlist` (dual gains, best first), and never recommends. It is
+  refused with a policy, input policy, headroom-only, history, replay or resume run.
+- **FR-013**: The morph time cap MUST be 900 seconds for local CLI runs and stay 90 seconds on the MCP/stdio path.
+- **FR-014**: `morph.py --emit-edits FILE` MUST write the scored settings (at most 50, setting order) as
+  `{"morph":{"changes":[...]}}` items and report `emitted_edits` {path, count, indices, sha256}; it is refused with a
+  policy or input policy (whose settings are not plain change lists). Every existing morph output field is unchanged.
 
 ### Key Entities
 
@@ -191,6 +228,8 @@ The engineer records how long 50 dev candidates take in one batch and in total, 
 - **SC-004**: The test log records the wall time for 50 dev candidates; the batch takes less time than 50 single scorer
   runs, projected from 5 single runs timed in the same test (50 times their mean).
 - **SC-005**: Existing acceptance and scorer tests still pass unchanged.
+- **SC-006**: Morph50 on the dev fixture with `--batch-score` scores 50 of 50 settings from one scorer start, with the
+  same MIDI sha256 and scores (within 1e-12) as the full review, and the emitted file expands to 50 experiment choices.
 
 ## Assumptions
 

@@ -48,7 +48,14 @@
 
 - [ ] T012 [US4] Extend score_batch_test.py: 50 dev candidates in one `accept.py --batch` run; print count, `scorer_starts`, wall seconds and the projection from 5 single `suggest` runs; assert the batch is faster than the projection
 
-## Phase 7: Polish
+## Phase 7: User Story 5 - Morph50 scored in one scorer start (P2)
+
+- [ ] T015 [US5] Let `suggest --score-batch` compile candidates without `midi` with O's credit into `--midi-dir` in src/cli/suggest.cpp and src/cli/main.cpp
+- [ ] T016 [US5] Add `--batch-score` (batch_morph) and `--emit-edits` (emit) to scripts/experiments/review/morph.py; keep every existing output field
+- [ ] T017 [US5] Lift the time cap to 900 s for local CLI runs in scripts/experiments/review/morph.py and scripts/experiments/review/chart_review.py (`max_seconds`), 90 s on the MCP path unchanged
+- [ ] T018 [US5] Write scripts/experiments/review/tests/morph_score_batch_test.py and register `cli.morph_score_batch` in tests/cli/CMakeLists.txt
+
+## Phase 8: Polish
 
 - [ ] T013 Build Release and run `cli.chart_score_batch`, `cli.chart_accept`, the CLI suite and `ctest --preset agent-ninja-product` (tests/ changed); record the timing line in the spec folder notes of the report
 - [ ] T014 Update the accept.py docstring and the review tests' entry-point baseline if the module surface changed (scripts/experiments/review/tests/entry_points.expected.json)
