@@ -32,7 +32,8 @@ def trial(*args, code=0):
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     # Batch screen: every setting scored from one scorer start; edits emitted for experiment.py.
-    fast, fast_s = trial("--batch-score", "--seconds", "300", "--emit-edits", str(tmp/"edits.json"))
+    fast, fast_s = trial("--batch-score", "--seconds", "300", "--emit-edits", str(tmp/"edits.json"),
+                         "--emit-charts", str(tmp/"charts"))
     assert fast["scoring"] == "batch" and fast["scorer_starts"] == 1 and fast["recommendation"] is None
     assert fast["proposed"] == 50 and fast["scored"] == 50 and fast["primary_complete"], fast["scored"]
     assert all(d["e1"]["term"] == "melody.interval_entropy" for d in fast["decisions"])
@@ -44,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # The full review of the same settings: same exports, same CHART and MIDI scores; its output gains only the
     # emitted_edits field (backward compatible).
-    full, full_s = trial("--seconds", "600", "--emit-edits", str(tmp/"full.json"))
+    full, full_s = trial("--seconds", "600", "--emit-edits", str(tmp/"full.json"), "--emit-charts", str(tmp/"fullcharts"))
     assert full["complete"] and "scoring" not in full and full["emitted_edits"]["count"] == full["scored"]
     by = {d["index"]: d for d in full["decisions"]}
     for d in fast["decisions"]:
@@ -52,6 +53,27 @@ with tempfile.TemporaryDirectory() as tmp:
         assert d["setting"] == f["setting"] and d["midi_sha256"] == f["midi_sha256"], d["index"]
         assert abs(d["chart"] - f["chart"]) <= 1e-12 and abs(d["midi"] - f["midi"]) <= 1e-12, (d, f)
     assert json.loads((tmp/"full.json").read_text(encoding="utf-8")) == emitted
+    # --emit-charts: NN.mgchart and NN.mid per scored alternative, hashes in the rows, equal on both paths.
+    assert fast["emitted_charts"]["count"] == full["emitted_charts"]["count"] == 50
+    for d in fast["decisions"]:
+        e, f = d["emitted_chart"], by[d["index"]]["emitted_chart"]
+        assert Path(e["path"]).name == "%02d.mgchart" % d["index"] and sha(Path(e["path"]).read_bytes()) == e["sha256"]
+        assert e["sha256"] == d["source_sha256"] == f["sha256"] and e["midi_sha256"] == d["midi_sha256"] == f["midi_sha256"]
+    # A winner goes straight into an accept.py contract (final = the emitted pair, parent = original = O).
+    o_mid = tmp/"O.mid"
+    subprocess.check_call([folder/"midigenesis.exe", "midi-export", src, "--dialect", "funk", "--out", o_mid],
+                          stdout=subprocess.DEVNULL)
+    win = fast["decisions"][(fast["shortlist"] or [1])[0] - 1]["emitted_chart"]
+    pair = lambda c, m: {"source": {"path": str(c), "sha256": sha(Path(c).read_bytes())},
+                         "midi": {"path": str(m), "sha256": sha(Path(m).read_bytes())}}
+    o = pair(src, o_mid)
+    contract = dict(schema="mg.accept.contract/1", title="fixture", weights="funk", dialect="funk", lead="GTL",
+                    final=pair(win["path"], win["midi_path"]), parent=o, original=o)
+    (tmp/"c.json").write_text(json.dumps(contract), encoding="utf-8")
+    p = subprocess.run([sys.executable, "-I", "-B", here/"accept.py", tmp/"c.json", "--bin-dir", folder],
+                       capture_output=True)
+    verdict = json.loads(p.stdout)
+    assert verdict["verdict"] != "error" and verdict["hashes"]["final"]["source"] == win["sha256"], verdict.get("causes")
     print("morph_score_batch_test: 50 settings, batch %.1f s, full review %.1f s" % (fast_s, full_s))
 
     # experiment.py accepts the emitted list as a morph_batches entry (the shape check of expand()).

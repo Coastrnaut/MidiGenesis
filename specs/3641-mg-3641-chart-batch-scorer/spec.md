@@ -137,9 +137,11 @@ exports and scores equal the full review's for the same settings; the emitted fi
    has CHART, MIDI, delta, E1 and the CHART v2 composite, `shortlist` lists the dual gains, and `recommendation` is null.
 2. **Given** the same settings without the batch option, **When** morph runs, **Then** each setting's MIDI sha256,
    CHART and MIDI scores equal the batch path's, and the report differs from before only by new fields.
-3. **Given** `--emit-edits FILE`, **When** morph finishes, **Then** FILE holds at most 50 `{"morph":{"changes":[...]}}`
+3. **Given** `--emit-charts DIR`, **When** morph finishes, **Then** every scored alternative has `NN.mgchart` and
+   `NN.mid` in DIR with their sha256 in its row, and a contract naming one of them is read by accept.py.
+4. **Given** `--emit-edits FILE`, **When** morph finishes, **Then** FILE holds at most 50 `{"morph":{"changes":[...]}}`
    items (the scored settings in setting order) and experiment.py accepts it as a `morph_batches` entry.
-4. **Given** a local CLI run, **When** `--seconds` is at most 900, **Then** it runs; above 900 it is refused; over MCP
+5. **Given** a local CLI run, **When** `--seconds` is at most 900, **Then** it runs; above 900 it is refused; over MCP
    more than 90 is refused.
 
 ### Edge Cases
@@ -209,6 +211,10 @@ exports and scores equal the full review's for the same settings; the emitted fi
 - **FR-014**: `morph.py --emit-edits FILE` MUST write the scored settings (at most 50, setting order) as
   `{"morph":{"changes":[...]}}` items and report `emitted_edits` {path, count, indices, sha256}; it is refused with a
   policy or input policy (whose settings are not plain change lists). Every existing morph output field is unchanged.
+- **FR-015**: `morph.py --emit-charts DIR` MUST write each scored alternative's chart as `DIR/NN.mgchart` and its
+  credited export as `DIR/NN.mid` (NN the setting index, two digits), add `emitted_chart` {path, sha256, midi_path,
+  midi_sha256} to that decision row and `emitted_charts` {folder, count, indices} to the report, on the batch and the
+  full path alike, so a winner can be named directly in an accept.py contract.
 
 ### Key Entities
 

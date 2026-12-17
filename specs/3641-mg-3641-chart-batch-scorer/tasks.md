@@ -53,6 +53,7 @@
 - [ ] T015 [US5] Let `suggest --score-batch` compile candidates without `midi` with O's credit into `--midi-dir` in src/cli/suggest.cpp and src/cli/main.cpp
 - [ ] T016 [US5] Add `--batch-score` (batch_morph) and `--emit-edits` (emit) to scripts/experiments/review/morph.py; keep every existing output field
 - [ ] T017 [US5] Lift the time cap to 900 s for local CLI runs in scripts/experiments/review/morph.py and scripts/experiments/review/chart_review.py (`max_seconds`), 90 s on the MCP path unchanged
+- [ ] T019 [US5] Add `--emit-charts DIR` (ChartSink: NN.mgchart, NN.mid, hashes in rows) to scripts/experiments/review/morph.py on both paths
 - [ ] T018 [US5] Write scripts/experiments/review/tests/morph_score_batch_test.py and register `cli.morph_score_batch` in tests/cli/CMakeLists.txt
 
 ## Phase 8: Polish

@@ -127,7 +127,29 @@ def emit(path, edits, indices):
     return dict(emitted_edits=dict(path=str(target),count=len(chosen),indices=sorted(indices)[:COUNT],sha256=cr.digest(data)))
 
 
-def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lead, credit, start, emit_edits):
+class ChartSink:
+    """MG-3641: --emit-charts DIR keeps each scored alternative as NN.mgchart and its credited export as NN.mid (NN the
+    setting index), so a winner goes straight into an accept.py contract. Each decision row names both files and hashes."""
+    def __init__(self, folder):
+        self.folder=ev.safe(Path(folder)).resolve()
+        self.folder.mkdir(parents=True,exist_ok=True)
+        self.rows={}
+
+    def put(self, index, chart, midi):
+        row={}
+        for suffix,data,key in ((".mgchart",chart,"path"),(".mid",midi,"midi_path")):
+            path=self.folder/("%02d%s"%(index,suffix))
+            path.write_bytes(data)
+            row[key]=str(path)
+            row["sha256" if key=="path" else "midi_sha256"]=cr.digest(data)
+        self.rows[index]=row
+
+    def summary(self):
+        return dict(emitted_charts=dict(folder=str(self.folder),count=len(self.rows),indices=sorted(self.rows)))
+
+
+def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lead, credit, start, emit_edits,
+                charts=None):
     """MG-3641: apply each setting with chart-morph, then score O and every setting in one
     `midigenesis suggest --score-batch` start (CHART, MIDI, chart_v2 and the E1 delta). A screen only: the motion,
     patch, timing and protection checks of the full review do not run, so it never recommends."""
@@ -174,6 +196,9 @@ def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lea
             d.update(status="dual gain" if all(x>1e-9 for x in delta.values()) else "no dual gain",reason=None,
                      chart=sg["chart"]["score"],midi=sg["midi"]["score"],delta=delta,midi_sha256=sg["midi_sha256"],
                      source_sha256=sg["source_sha256"],e1=row["e1"],chart_v2=(v2.get("composite") or {}).get("value"))
+            if charts is not None:
+                charts.put(i,(work/("s%02d.mgchart"%i)).read_bytes(),Path(row["midi_path"]).read_bytes())
+                d["emitted_chart"]=charts.rows[i]
         elif row is not None:
             d["reason"]=row["reason"]
         decisions.append(d)
@@ -190,19 +215,21 @@ def batch_morph(runner, base, part, edits, knobs, trace, audit, raw, sha256, lea
                 primary_complete=len(scored)==len(edits),attribution_complete=False,decisions=decisions,
                 baseline=baseline,source_sha256=sha256.lower(),recommendation=None,timed_out=False,
                 decision="batch screen: confirm a shortlisted setting with the full review before keeping it",
-                elapsed_seconds=round(time.monotonic()-start,4),**emit(emit_edits,edits,[d["index"] for d in scored]))
+                elapsed_seconds=round(time.monotonic()-start,4),**emit(emit_edits,edits,[d["index"] for d in scored]),
+                **(charts.summary() if charts is not None else {}))
 
 
 def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both", seconds=30,
           indices=None, lead_section=None, credit=None, plan=None, patch_check=None, history=None,
           bin_dir=None, replay=None, resume=None, headroom_only=False, focus=None, pins=None, grid_tolerance_ticks=0, max_strength=1.0, policy=None, input_policy=None,
-          emit_edits=None, batch_score=False, max_seconds=90):
+          emit_edits=None, batch_score=False, max_seconds=90, emit_charts=None):
     start = time.monotonic()
     # MG-3641: local CLI runs may take up to 900 s; the MCP/stdio path keeps the 90 s cap (max_seconds is not an MCP field).
     cr.require(max_seconds in (90,900), "max_seconds is 90 (MCP) or 900 (local CLI)")
     cr.require(type(seconds) in (int,float) and 0 < seconds <= max_seconds, "seconds must be in (0,%d]" % max_seconds)
     cr.require(emit_edits is None or (policy is None and input_policy is None and not headroom_only),
                "--emit-edits writes plain morph.changes settings: no policy, input policy or headroom-only run")
+    charts=ChartSink(emit_charts) if emit_charts is not None else None
     cr.require(batch_score in (False,True) and (not batch_score or (policy is None and input_policy is None
                and not headroom_only and history is None and replay is None and resume is None)),
                "batch_score scores plain settings without policy, history, replay or resume")
@@ -384,7 +411,7 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
             return dict(requested=COUNT,proposed=0,scored=0,distinct=0,eligible=0,complete=False,
                         catalogue=audit,pinned=trace,primary_complete=True,attribution_complete=True,completion_reason="no_distinct_settings",timed_out=False,decision="retain original: no distinct performance settings",recommendation=None)
         if batch_score:
-            return batch_morph(runner,base,part,edits,knobs,trace,audit,raw,sha256,lead,credit,start,emit_edits)
+            return batch_morph(runner,base,part,edits,knobs,trace,audit,raw,sha256,lead,credit,start,emit_edits,charts)
         path = work/"settings.json"
         path.write_text(json.dumps(edits,separators=(",",":")),encoding="utf-8")
         args = SimpleNamespace(source=src,sha256=sha256,edits=path,bin_dir=folder,plan=plan,
@@ -393,6 +420,8 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                                history=history,replay=replay,resume=resume,scope_only=False,
                                seconds=runner.remaining(),velocity_selection=selected,tie_tolerance=.0001,edit_limit=8388608,
                                max_seconds=max_seconds)
+        if charts is not None:
+            args.capture=lambda row,data,export:charts.put(row["index"],data,export)
         report = cr.review(args)
         cr.require(cr.bounded_file(src,262144)==raw,"original changed")
         rows = report["results"]
@@ -432,6 +461,10 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                           reason=r.get("reason"),chart=r.get("scores",{}).get("chart"),
                           midi=r.get("scores",{}).get("midi"),midi_sha256=r.get("scores",{}).get("midi_sha256"),
                           source_sha256=r.get("source_sha256"),delta=r.get("delta")) for r in rows]
+        if charts is not None:
+            for decision in decisions:
+                if decision["index"] in charts.rows:
+                    decision["emitted_chart"]=charts.rows[decision["index"]]
         if policy is not None or input_policy is not None:
             for decision,row in zip(decisions,rows):
                 evidence=row.get("evidence",[])
@@ -454,7 +487,8 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     unique_score_pairs=report["unique_score_pairs"], contrasting_ties=report["contrasting_ties"],
                     history_record=report.get("history_record"),replay=report.get("replay"),
                     elapsed_seconds=round(time.monotonic()-start,4),timed_out=report["timed_out"],
-                    warning=report["warning"],near_ties=report["near_ties"],**emitted)
+                    warning=report["warning"],near_ties=report["near_ties"],**emitted,
+                    **(charts.summary() if charts is not None else {}))
 
 
 def main():
@@ -488,6 +522,8 @@ def main():
     parser.add_argument("--require-above",type=float)
     parser.add_argument("--emit-edits",type=Path,help="MG-3641: write the scored settings (at most 50) as "
                         "{\"morph\":{\"changes\":[...]}} items for experiment.py morph_batches")
+    parser.add_argument("--emit-charts",type=Path,help="MG-3641: write each scored alternative as DIR/NN.mgchart "
+                        "with its export DIR/NN.mid (NN the setting index); rows carry both sha256")
     parser.add_argument("--batch-score",action="store_true",help="MG-3641: score every setting in one batch scorer "
                         "start (a screen: no recommendation)")
     try:
@@ -498,8 +534,9 @@ def main():
         cr.require(not compact or args.edits,"--compact requires --edits")
         if args.edits:
             import deliver_review as delivery
-            cr.require(args.emit_edits is None and not args.batch_score,"--emit-edits and --batch-score go without --edits")
-            del args.emit_edits,args.batch_score
+            cr.require(args.emit_edits is None and args.emit_charts is None and not args.batch_score,
+                       "--emit-edits, --emit-charts and --batch-score go without --edits")
+            del args.emit_edits,args.batch_score,args.emit_charts
             cr.require(args.reference_midi and args.midi_sha256 and args.input_policy is None and args.policy is None and args.strategy=="both" and args.indices is None and not args.headroom_only and args.focus is None and args.pins is None and not args.grid_tolerance_ticks and args.max_strength==1 and
                        all(getattr(args,k) is None for k in ("history","resume","replay","credit")),
                        "supply credited reference MIDI and hash without profile or history options")

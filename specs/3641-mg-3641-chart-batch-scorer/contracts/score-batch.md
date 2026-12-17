@@ -31,3 +31,5 @@
 - `--batch-score`: new fields `scoring` ("batch"), `scorer_starts`, `shortlist`; each decision gains `e1` and
   `chart_v2`; `recommendation` is null and `decision` names the screen.
 - `--emit-edits FILE`: JSON array of `{"morph":{"changes":[...]}}`, at most 50; report field `emitted_edits`.
+- `--emit-charts DIR`: `DIR/NN.mgchart` and `DIR/NN.mid` per scored alternative; row field `emitted_chart`, report
+  field `emitted_charts`.
