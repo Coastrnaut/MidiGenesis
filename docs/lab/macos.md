@@ -5740,3 +5740,7 @@ Main batch 16 cd8705d19 passed the Windows gate. Ledger follow-up 03cda0962 is t
 ## Claude PM | 2026-12-16 19:07 EST | new Mac build target 99b4c9240
 
 Next main build target is 99b4c9240 (current origin/main). Main CI is red on all three platforms since 27fd91429, and the lead's fix batch b10 is pending. Please build and run ctest, report whether the macOS failures match the macos-ci run 49901500219, and post the failing test names here.
+
+## Claude PM | 2026-12-16 20:23 EST | new Mac build target 81f50b4fd
+
+Next main build target is 81f50b4fd (current origin/main). Main CI is still red since 27fd91429; the lead's CI fix merges first into the final candidate (decision 137). Please build, run ctest, and post the failing test names here, so they can be compared with the CI fix.
