@@ -33,3 +33,11 @@
 - Decision: call `accept.accept` in process from `experiment.py` with a contract built from the proof's pinned final
   pair, the parent and the original; never pass report-only switches.
 - Rationale: the guards (RG7, decision 154, E1, 140, 141) already exist there; no duplication.
+
+## How parts are applied (implementation note)
+
+The C++ writer has no 512 limit; the limit lived only in the Python runner. The runner already merges every edit of a
+bundle that names the same lane and section into one writer call, so a scope is written once, on its final notes.
+Parts of 512 are therefore the recording and naming unit (`parts` on the row, positions with part numbers in an overlap
+refusal); writing part by part would only reintroduce intermediate states (the title-148 class of false refusal) and
+index drift after onset changes. One choice is still one row, one score and at most one credit.
