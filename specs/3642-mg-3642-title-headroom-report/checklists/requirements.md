@@ -35,3 +35,4 @@
   recorded fields, the report schema mg.chart.headroom/1, metric ids) are contracts, not implementation details (project
   rule in CLAUDE.md, Spec Kit section). No internal function or class names appear.
 - Validation pass 1: all items pass.
+- Revision 2 (Codex round 6, 2026-12-17): re-validated after FR-018..FR-023, US4, SC-007 and the re-worded AC-3; all items still pass.
