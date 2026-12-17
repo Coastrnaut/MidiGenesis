@@ -11,7 +11,7 @@ folder = Path(sys.argv[1]).resolve()
 cli = folder/"midigenesis.exe"
 adapter = folder/"morph_stdio.py"
 if not adapter.is_file():
-    adapter = Path("scripts/morph_stdio.py")
+    adapter = (Path(__file__).resolve().parents[1]/"morph_stdio.py")
 source = Path("tests/fixtures/chart/funk-002.mgchart")
 raw = source.read_bytes()
 
