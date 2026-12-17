@@ -30,6 +30,18 @@ drives the same pieces, reads and writes the same files, and adds no rule of its
   panel do before they land? → A: The briefs, sheets and songs views are built and tested first. The run view is built
   last against MG-3656's contract; picks are shown read-only from `picks.json` when the file exists (the panel never
   makes picks itself until MG-3664 lands).
+- Q: How does the run view learn each cell's state while the runner works? → A: From the run folder only (the runner's
+  status and cell records), re-read after each finished attempt the runner reports and at least once a second while
+  the run is going; the panel keeps no state of its own that could disagree with the folder.
+- Q: Who is the author of a listening note or a decision added in the panel? → A: The person's name, typed once in the
+  panel and kept in the studio's settings; an empty name refuses the action. The author kind is always `person`; the
+  panel never writes as a tool or agent.
+- Q: Where do the panel's pool and arm files go? → A: The person chooses a run folder; Plan saves the pool and the arm
+  into it as `pool.json` and `arm.json` and plans there. A folder that already holds another plan is refused by the
+  runner (`factory.mixed`); the panel never overwrites a plan.
+- Q: What happens when the studio is closed during a run? → A: The panel asks first; on yes it writes the stop flag and
+  the window stays open until the runner has returned (sends already started finish or reach their wall limit). Nothing
+  is resent on reopen.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -130,8 +142,8 @@ for Plan, Start, Pause, Resume and Stop trigger the same actions as the buttons.
 ### Edge Cases
 
 - The run folder already holds a different plan: the runner refuses (`factory.mixed`) and the panel shows it.
-- The studio is closed while a run is going: the run stops at the next cell boundary through the same stop flag; a cell
-  that was sending is shown as uncertain on reopen and never resent automatically.
+- The studio is closed while a run is going: after the person confirms, the stop flag is written and the window waits
+  for the runner to return; a cell left sending is shown as uncertain on reopen and never resent automatically.
 - A spend refusal or a weekly stop ends the run with its code; the panel does not switch route or key.
 - A song record that does not check clean is shown with its problem and its actions are disabled except Open folder.
 - The pool or arm file is unreadable: the code is shown and nothing is planned.
@@ -169,6 +181,12 @@ for Plan, Start, Pause, Resume and Stop trigger the same actions as the buttons.
   posted as polite status messages.
 - **FR-014**: In tests the panel MUST use only the scripted mock route and make zero outbound connections; mock results
   never count as real models.
+- **FR-016**: The run view MUST take every state it shows from the run folder, re-read after each finished attempt and
+  at least once a second while running, and MUST show a cell's new state within 2 seconds of its record being written.
+- **FR-017**: Notes and decisions added in the panel MUST name the person (typed once, kept in the studio settings) as
+  author with kind `person`; an empty name MUST refuse the action.
+- **FR-018**: Plan MUST save `pool.json` and `arm.json` into the chosen run folder and plan there; it MUST NOT overwrite
+  another plan.
 - **FR-015**: The panel MUST write no credential or secret to any file, and MUST show the outbound text it plans only
   from the recorded plan.
 
