@@ -348,6 +348,29 @@ Inspect `result.json`. The score ranking prioritizes the smaller gain and then t
 
 For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
 
+#### Experiment arms (MG-3651)
+
+An arm runs one plan template over a list of titles or steps and reads the results together:
+
+```text
+midigenesis experiment arm ARM.json --workspace ARM_DIR [--rerun ITEM] [--max-wait SECONDS]
+midigenesis experiment arm --status --workspace ARM_DIR
+midigenesis experiment arm merge A/arm-receipt.json B/arm-receipt.json --out MERGED.json
+```
+
+`ARM.json` (`mg.experiment.arm/1`) holds `identity` (`route` offline, cli or api: where the songs came from; `sheet`, the
+prompt-sheet version; `prototype`), `template` (one `mg.experiment/1` plan), `items` (1-256; each an `id`, an optional
+`title`, and overrides of the reference keys `source`, `midi`, `lane`, `section`, `lead`, `lead_section` or of
+`choices`), `lanes` (the eligible lanes) and `settings` (`workers`, `seconds`, `max_wait`, `cap`). Each item is an
+ordinary experiment in `items/<id>/run-<attempt>`; its record `items/<id>/item.json` is written before its line is
+printed. `arm-receipt.json` (`mg.experiment.arm_receipt/1`) merges the items' coverage receipts per parent chart and lead
+and reads COMPLETE only when every item is finished, every merged receipt is COMPLETE and every declared lane is
+accounted for. The workspace pins the declaration: any other declaration is refused `arm.mixed`, and receipts of two
+arms (other identity) never merge. A second run skips finished items and continues an interrupted one in its own
+folder; `--rerun ITEM` makes a new attempt and keeps the old one. QUIET stops the arm before the next item, pressure
+waits up to `max_wait`, and `cap` stops it after that many items. Arms are offline: nothing is sent to a model. Exit 0
+when every item is finished, 3 when the arm stopped early, 2 on a refusal.
+
 #### Experiment lifecycle, replay cache and report
 
 `midigenesis lifecycle` runs a declared `mg.experiment.controller/1` plan for one three-digit title: its question, the

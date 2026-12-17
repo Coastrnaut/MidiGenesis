@@ -987,6 +987,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
 
 
 def main():
+    if sys.argv[1:2]==["arm"]:   # MG-3651: `midigenesis experiment arm ...` runs a declared arm (arm.py)
+        import arm
+        return arm.main(sys.argv[2:])
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan",type=Path,nargs="?")
     parser.add_argument("--workspace",required=True,type=Path)
