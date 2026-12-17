@@ -31,12 +31,12 @@ const std::vector<CliParityRow>& chartCliParity() {
          "experiment_monitor.h); the tool names the run by its opaque run_id under the server's --handoff-root, the CLI by "
          "the folder the person names; the CLI refuses to cancel a finished run. A lifecycle controller workspace (run.json, "
          "MG-3629) gets the answers of `midigenesis lifecycle status|cancel`, and resume forwards to `lifecycle run`"},
-        {"scripts/chart_review.py", "chart.review", "review-stdio", "files", "inline", "review.*", "budget", "parity",
+        {"scripts/experiments/review/chart_review.py", "chart.review", "review-stdio", "files", "inline", "review.*", "budget", "parity",
          "no files retained"},
-        {"scripts/deliver_review.py", "chart.deliver", "review-stdio", "files", "inline", "review.*", "budget", "parity",
+        {"scripts/experiments/review/deliver_review.py", "chart.deliver", "review-stdio", "files", "inline", "review.*", "budget", "parity",
          "writes only under the server's configured --handoff-root; listed only when that root is set"},
-        {"scripts/morph.py", "morph", "review-stdio", "files", "inline", "morph.*", "budget", "parity", ""},
-        {"scripts/catalog_review.py", "morph.opportunities", "review-stdio", "files", "inline", "catalog.*", "budget",
+        {"scripts/experiments/review/morph.py", "morph", "review-stdio", "files", "inline", "morph.*", "budget", "parity", ""},
+        {"scripts/experiments/review/catalog_review.py", "morph.opportunities", "review-stdio", "files", "inline", "catalog.*", "budget",
          "parity", ""},
     };
     return rows;

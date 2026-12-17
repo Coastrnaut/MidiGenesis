@@ -103,7 +103,7 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
             for (const auto& r : rows) found = found || r.cli.rfind("midigenesis " + word, 0) == 0;
             expect(found, "CLI chart command without a parity row: " + word);
         }
-        const std::string adapter = slurp(root / "scripts/morph_stdio.py");
+        const std::string adapter = slurp(root / "scripts/experiments/review/morph_stdio.py");
         for (const auto& r : rows)
             if (r.server == "review-stdio")
                 expect(adapter.find("\"" + r.tool + "\"") != std::string::npos, "review stdio tool not in morph_stdio.py: " + r.tool);
@@ -133,7 +133,11 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
     {
         expect(rcOf(work, "catalog") == 0 && rcOf(work, "morph") == 0, "CLI chart-morph accepted");
         const auto cat = call("chart.morph", JsonObject{{"catalog", true}});
-        expect(!cat.isError && Json::parse(cat.structured.dump()).value() == jsonOf(work / "catalog.out"), "chart.morph catalog equals chart-morph --catalog");
+        const bool same = !cat.isError && Json::parse(cat.structured.dump()).value() == jsonOf(work / "catalog.out");
+        if (!same) {
+            std::ofstream(work / "catalog-mcp.json", std::ios::binary) << (cat.isError ? cat.text : cat.structured.dump());
+        }
+        expect(same, "chart.morph catalog equals chart-morph --catalog (see catalog-mcp.json)");
         Json req = jsonOf(work / "req-morph.json");
         req["source"] = source;
         const auto o = call("chart.morph", req);
