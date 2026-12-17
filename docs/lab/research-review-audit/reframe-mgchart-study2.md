@@ -1147,3 +1147,8 @@ Attainment of 90 (the 8, kept with the E1 flag and "lead/hook replaced") is repo
 - Codex's combined selection (non-score, hook report-only) may appear beside frozen variant C. It is labelled a post-hoc sensitivity analysis, chosen after the v2 values were seen.
 - Variant C stays the frozen primary selection.
 - The sensitivity analysis is reported with its own selection hash and count, and the 59 C fallbacks are shown separately.
+
+**Owner, research session, 2026-12-17: "Yes, hold it".**
+- The note-adding (decision-171) counterfactual is held until gates resume (decision 182). It will then run as its own preregistration, written after the R7 readout.
+- R7 is not extended to cover it, and no such operator is run before then.
+- Until then, decision-171 outputs are reported descriptively in their own category (decision 181).
