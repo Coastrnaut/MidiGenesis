@@ -97,7 +97,7 @@ A sheet whose variant table or rule is wrong is refused when it is read, before 
 - **FR-006**: Variants and the rule MUST be part of the sheet's canonical JSON, so they are covered by the sheet hash and the manifest's sheet hash.
 - **FR-007**: Every rule in FR-001 to FR-003, and a mod-rule sheet assembled without a brief number, MUST be refused with `factory.sheet_variant` before any prompt file is written.
 - **FR-008**: There MUST be no command or function that edits an assembled or planned prompt to add a twist; a prompt's bytes depend only on the sheet, the brief and the brief number.
-- **FR-009**: `midigenesis factory prompt` MUST accept a twisted sheet file and print the chosen variant id in its summary.
+- **FR-009**: `midigenesis factory prompt` MUST accept a twisted sheet file; the manifest it prints and writes (prompt.json) names the chosen variant.
 
 ### Key Entities
 

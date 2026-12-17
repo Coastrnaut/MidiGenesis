@@ -27,7 +27,7 @@
 
 ## Phase 6: CLI and polish
 
-- [ ] T008 Print ` variant <id>` in the `factory prompt` summary in src/cli/factory_cli.cpp
+- [ ] T008 Check that `factory prompt` passes a twisted sheet file through and prints and writes the manifest with `variant` (src/cli/factory_cli.cpp needs no change beyond MG-3654)
 - [ ] T009 Write tests/cli/factory_twists.cmake (cli.factory_twists) with a synthetic sheet file and pool; register in tests/cli/CMakeLists.txt
 - [ ] T010 Document twists in docs/cli/README.md
 - [ ] T011 Build; run core.factory_twists, cli.factory_twists, core.factory_prompt, cli.factory_prompt

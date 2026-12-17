@@ -30,7 +30,7 @@ Extend the MG-3654 prompt sheet with an optional variant table and assignment ru
 ```text
 include/midigenesis/orchestration/factory_prompt.h   # Variant, VariantRule, PromptSheet fields, chooseVariant
 src/orchestration/factory_prompt.cpp                 # JSON in/out, validation, assembly, manifest variant
-src/cli/factory_cli.cpp                              # summary line names the variant
+src/cli/factory_cli.cpp                              # unchanged: prints and writes the manifest, which names the variant
 tests/core/test_factory_twists.cpp                   # core.factory_twists (golden, seeded, refusals)
 tests/cli/factory_twists.cmake                       # cli.factory_twists
 docs/cli/README.md                                   # twist paragraph in the factory section
