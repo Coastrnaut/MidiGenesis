@@ -12,6 +12,21 @@ separately; publish per-ID test links, the coverage denominator, reproducible fa
 an explicit disposition; a catalogue sign-off does not grant music selection authority. Predecessors: MG-3614 (F07
 overlap and gaps), MG-3615 (F08 parameter contracts).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously with documented defaults (CLAUDE.md autonomy rule; reversible lead decisions).
+
+- Q: Does each matrix entry need one explicit verification status, or is the set of checks enough? → A: One explicit
+  status per entry, derived from its checks and gaps: "verified" (every check passes or is refused with a code, no
+  gaps), "verified with gaps" (checks pass, gaps listed), "not executed" (disabled). A failing entry fails the check,
+  so it is never committed.
+- Q: Do refused edge contexts lower an ID's coverage? → A: No. A refusal with a named code is a recorded unsupported
+  context, counted separately (refused runs per entry and in total), not a failure and not a gap.
+- Q: Where is "a catalogue sign-off does not grant music selection authority" recorded? → A: In the matrix itself, a
+  top-level "scope" statement, so every reader of the file sees it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the verification state of every catalogue ID (Priority: P1)
@@ -86,8 +101,8 @@ that no longer reproduces; catalog.f05_defect_regressions reproduces each F05 de
   explicit write mode and must equal the derivation otherwise.
 - **FR-002**: The matrix names its schema (midigenesis.catalog-verification-matrix, version 1), the denominator, the
   edge contexts and the exceptions file.
-- **FR-003**: Each entry carries ID, class, enabled flag, checks (fixture, replay, state_isolation,
-  serial_vs_concurrent, edges by context), named tests and gaps.
+- **FR-003**: Each entry carries ID, class, enabled flag, status (verified, verified with gaps, not executed), checks
+  (fixture, replay, state_isolation, serial_vs_concurrent, edges by context), named tests and gaps.
 - **FR-004**: Fixture, replay, state-isolation and concurrency checks run on every enabled ID as in User Story 2.
 - **FR-005**: Every enabled ID runs in all eleven edge contexts unless a declared skipped exception applies; verdicts
   are pass, refused with code, declared throw, declared output defect or skipped.
@@ -98,7 +113,8 @@ that no longer reproduces; catalog.f05_defect_regressions reproduces each F05 de
 - **FR-008**: The F05 defect reproducers run as their own regression test.
 - **FR-009**: Generator output and fixture hashes are unchanged; inputs are synthetic (no chart, song or MIDI file).
 - **FR-010**: The matrix verifies catalogue behaviour only; it records no music quality judgement and grants no
-  music selection authority.
+  music selection authority, and says so in a top-level "scope" statement.
+- **FR-011**: The check prints the number of entries per status and the number of refused (unsupported) edge runs.
 
 ### Key Entities
 
@@ -110,7 +126,7 @@ that no longer reproduces; catalog.f05_defect_regressions reproduces each F05 de
 ### Measurable Outcomes
 
 - **SC-001**: catalog.f09_matrix passes with "0 failures, matrix fresh".
-- **SC-002**: 292 of 292 IDs have an entry with named tests; every gap is named (currently 0 gaps, 0 declared
+- **SC-002**: 292 of 292 IDs have an entry with a status and named tests; every gap is named (currently 0 gaps, 0 declared
   exceptions).
 - **SC-003**: Every enabled ID passes fixture, replay, state isolation and serial versus concurrent checks.
 - **SC-004**: catalog.f05_defect_regressions passes with 0 failures.
