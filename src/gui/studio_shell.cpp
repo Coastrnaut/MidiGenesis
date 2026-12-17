@@ -1128,7 +1128,13 @@ void StudioShell::consolidateDocks() {
                 if (!w_->document()->workspaceService()) {
                     if (!newSong_) {
                         newSong_ = new AiNewSongWindow(w_->document(), newSongFolder(), w_);
-                        newSong_->setAttribute(Qt::WA_DeleteOnClose);
+                        // Forget the window at once when it finishes, so a Create right after Close opens a fresh one
+                        // instead of reusing a window whose deletion is already queued.
+                        AiNewSongWindow* made = newSong_;
+                        connect(made, &QDialog::finished, this, [this, made](int) {
+                            if (newSong_ == made) newSong_ = nullptr;
+                            made->deleteLater();
+                        });
                         connect(newSong_, &AiNewSongWindow::songStored, this, [this](const QString&) { followStoredSong(); });
                     }
                     newSong_->prepareCreate(sentence);

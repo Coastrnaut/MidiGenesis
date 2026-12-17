@@ -338,8 +338,14 @@ void TestSimpleMode::noSongCreateMakesNewProject() {
     SimpleComposePage* p = w.studioShell()->composePage();
     p->promptEdit()->setPlainText(QStringLiteral("an industrial metal song at 140 BPM"));
     QVERIFY(p->create());
+    QVERIFY(w.studioShell()->newSongWindow());
+    auto* close = w.studioShell()->newSongWindow()->findChild<QPushButton*>(QStringLiteral("aiNewSongClose"));
+    QVERIFY(close);
+    close->click();  // Close writes nothing
+    QVERIFY(QDir(songs.path()).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).isEmpty());
+    QVERIFY(p->create());
     AiNewSongWindow* win = w.studioShell()->newSongWindow();
-    QVERIFY(win);
+    QVERIFY(win && win->isVisible());
     QCOMPARE(stub->sends, 0);
     QVERIFY(QDir(songs.path()).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).isEmpty());
     QVERIFY(p->create());
