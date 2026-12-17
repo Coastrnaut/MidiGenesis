@@ -5,11 +5,13 @@
 #include <algorithm>
 #include <ctime>
 #include <map>
+#include <set>
 #include <mutex>
 #include <thread>
 
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -82,6 +84,7 @@ std::string iso(std::int64_t t) {
 struct UsageCheck {
     std::string halt;  // "" | paused | stopped
     std::string code, message;
+    UsageReading reading;  // the reading the send went on (when halt is "")
 };
 
 std::optional<UsageReading> typedInReading(const fs::path& run) {
@@ -108,7 +111,9 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
         return {"stopped", "cli.usage.weekly_stop", "weekly usage is at or above the 79% stop; the run stops"};
     if (r.fiveHourPercent >= arm.pauseLimit)
         return {"paused", "cli.usage.five_hour_pause", "five-hour usage is at or above the pause limit; nothing was sent"};
-    return {};
+    UsageCheck ok;
+    ok.reading = r;
+    return ok;
 }
 
 std::optional<std::int64_t> lastSendStart(const fs::path& run) {
@@ -140,7 +145,10 @@ Outcome classify(const StructuredResponse& r, int cell) {
 }
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
-                     int pilot) {
+                     int pilot, const std::string& purpose) {
+    static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
+    if (!kPurposes.count(purpose))
+        return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
     if (pilot < 0 || pilot > static_cast<int>(cells.size()))
         return Result<Json>::fail("factory.pilot", "--pilot is 1..the number of cells");
     JsonArray rows;
@@ -153,11 +161,13 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
                                        {"brief_sha256", Json(sha256Hex(c.brief))}, {"request_sha256", Json(sha256Hex(t.value()))}}));
     }
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
-                        {"pool_sha256", Json(poolSha256)}, {"cells", Json(rows)}, {"pilot", Json(pilot)}});
+                        {"pool_sha256", Json(poolSha256)}, {"cells", Json(rows)}, {"pilot", Json(pilot)},
+                        {"purpose", Json(purpose)}});
     const fs::path p = runDir / "run.json";
     if (auto old = loadJson(p)) {
         Json again = pin;
-        again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot
+        again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot and purpose
+        again["purpose"] = (*old)["purpose"];
         if (!(*old == again))
             return Result<Json>::fail("factory.mixed", "this run folder belongs to another factory arm label or pool; runs never pool");
         return *old;
@@ -202,7 +212,7 @@ Status releaseRun(const fs::path& runDir, const std::string& author, std::int64_
     if ((*pin)["pilot"].asInt(0) == 0) return Status::fail("factory.release", "this run has no pilot to release");
     if (author.empty() || author.size() > 120) return Status::fail("factory.release", "--author NAME (1..120 characters) is required");
     if (fs::exists(runDir / "release.json")) return Status::fail("factory.release", "the run is already released");
-    return saveJson(runDir / "release.json", Json(JsonObject{{"author", Json(author)}, {"released_at", Json(now)},
+    return saveJson(runDir / "release.json", Json(JsonObject{{"author", Json(author)}, {"actor", Json("person:" + author)}, {"released_at", Json(now)},
                                                              {"released_at_utc", Json(iso(now))}}));
 }
 
@@ -271,7 +281,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (opt.capCells && *opt.capCells < 1) return R::fail("factory.cap", "--cap-cells is at least 1");
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
-    auto pin = planRun(arm, cells, poolSha256, run, opt.pilot);
+    auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose);
     if (!pin.ok()) return R(pin.error());
     std::map<int, std::string> texts;  // FR-018: the frozen bytes, checked against the pin
     for (const auto& row : pin.value()["cells"].asArray()) {
@@ -317,6 +327,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::string halt, haltCode, haltMessage;
     std::optional<std::int64_t> lastSend = lastSendStart(run);
     const Json routeIdentity = rt.identity();
+    const std::string purpose = pin.value()["purpose"].asString("dev");
+    std::string version = thisBuild().engineVersion;  // "midigenesis <version>"
+    if (const auto sp = version.rfind(' '); sp != std::string::npos) version = version.substr(sp + 1);
+    const std::string actor = "tool:midigenesis-factory@" + version;  // §3: an actor on every record and transformation
+    std::string consentReceipt = "none";  // §3: consent.receipt_id = sha256 of the consent.json bytes the run checked
+    if (auto c = platform::readLimited(run / "consent.json", std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
+    Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
 
     auto gate = [&]() -> bool {  // under m: may the next send start?
         if (!halt.empty() || next >= work.size()) return false;
@@ -326,6 +343,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (rt.usesSubscriptionGuard()) {  // FR-009: re-read before every send
             auto u = checkUsage(opt.usage ? opt.usage() : typedInReading(run), arm, now(), lastSend);
             if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return false; }
+            Json before(JsonObject{{"five_hour_percent", Json(u.reading.fiveHourPercent)}, {"weekly_percent", Json(u.reading.weeklyPercent)},
+                                   {"read_at", Json(u.reading.readAt)}});
+            budget = Json(JsonObject{{"receipt_id", Json("usage:" + sha256Hex(before.dump()))}, {"usage_before", before},
+                                     {"usage_source", Json(opt.usage ? "reader" : "entered")}});
         }
         return true;
     };
@@ -345,8 +366,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 attempt = lastAttempt(run, cell->number) + 1;
                 dir = attemptDir(run, cell->number, attempt);
                 started = now();
-                rec = Json(JsonObject{{"schema", Json(kCellSchema)}, {"label", Json(arm.label)}, {"route", Json(rt.name())},
-                                      {"mock", Json(rt.isMock())}, {"cell", Json(cell->number)}, {"title", Json(cell->title)},
+                rec = Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"song_id", Json(arm.label + ":" + std::to_string(cell->number))},
+                                      {"label", Json(arm.label)}, {"purpose", Json(purpose)},
+                                      {"route_assigned", Json(arm.route)}, {"route_actual", Json(rt.name())},
+                                      {"route_match", Json(arm.route == rt.name())}, {"mock", Json(rt.isMock())},
+                                      {"consent_receipt_id", Json(consentReceipt)}, {"budget", budget}, {"actor", Json(actor)},
+                                      {"cell", Json(cell->number)}, {"title", Json(cell->title)},
                                       {"seed", Json(cell->seed)}, {"attempt", Json(attempt)}, {"state", Json("sending")},
                                       {"request_sha256", Json(sha256Hex(texts[cell->number]))}, {"route_identity", routeIdentity},
                                       {"started_at", Json(started)}, {"started_at_utc", Json(iso(started))}});
@@ -385,7 +410,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         JsonArray seams;
                         for (const auto& s : j.seams) seams.push_back(Json(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}}));
                         rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},
-                                                        {"parent_sha256", Json(replySha)}, {"seams", Json(seams)}});
+                                                        {"parent_sha256", Json(replySha)}, {"seams", Json(seams)},
+                                                        {"actor", Json(actor)}});
                     }
                 }
             }

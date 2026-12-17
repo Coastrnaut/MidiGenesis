@@ -9,7 +9,11 @@
 - **Mock** `mg.factory.mock/1`: `default` reply and `cells` {"<number>": reply}; reply = {`text`} | {`turns`: [..]} |
   {`failure`: {`kind`, `code`, `message`}} | {`delay_ms`}.
 - **Run pin** `run.json` `mg.factory.run/1`: label, arm, pool_sha256, settings, cells [{number, title, request_sha256}].
-- **Attempt record** `cells/NNN/attempt-K/record.json` `mg.factory.cell/1`: run label, cell number/title/seed, attempt,
+- **Attempt record** `cells/NNN/attempt-K/record.json` `mg.factory.attempt/1` (renamed from `mg.factory.cell/1`,
+  eng-r8-assessment §3; frozen at the drop-1 merge): song_id (label:cell), purpose (study|pilot|smoke|dev|conformance,
+  pinned in run.json, default dev), route_assigned, route_actual, route_match, consent_receipt_id (sha256 of consent.json
+  or none), budget {receipt_id (usage reading sha256 or none), usage_before, usage_source entered|reader|none}, actor
+  (`tool:midigenesis-factory@VERSION`; the join carries its own actor; release.json names `person:NAME`), run label, cell number/title/seed, attempt,
   state (sending|replied|held|refused|failed), request_sha256, route identity (route, provider, mock, cli version,
   auth mode, flags sha), started_at, ended_at, outcome code/message, usage (in/out tokens, reported), stop reason,
   turns, reply_sha256, joined {sha256, parent_sha256, seams [{kind, at}]}.

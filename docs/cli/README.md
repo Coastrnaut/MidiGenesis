@@ -407,7 +407,9 @@ and for the CLI route consent and a fresh usage reading: a reading is typed in w
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 79%). A spend, usage-limit or login
 refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched. Each attempt's record
-(`cells/NNN/attempt-K/record.json`, `mg.factory.cell/1`) is written before the send and again before its line is
+(`cells/NNN/attempt-K/record.json`, `mg.factory.attempt/1`: song id, `purpose` from `plan --purpose` (default `dev`),
+`route_assigned`/`route_actual`/`route_match`, `consent_receipt_id`, `budget` (the usage reading it went on), and an
+`actor` on the record and on each join) is written before the send and again before its line is
 printed; an attempt with no outcome is `uncertain` and is sent again only by `factory rerun`, which makes attempt K+1 of
 the same request. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
 `cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell

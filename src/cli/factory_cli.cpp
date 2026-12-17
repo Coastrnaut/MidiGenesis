@@ -23,7 +23,7 @@ int refuse(std::ostream& err, const std::string& code, const std::string& messag
 }
 
 const char* kUsage =
-    "usage: factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N]\n"
+    "usage: factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH]\n"
     "       factory release --run DIR --author NAME\n"
@@ -65,7 +65,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--author"};
+                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author"};
     static const std::set<std::string> flags = {"--dry-run", "--json"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -147,6 +147,9 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         auto p = number(opt["--pilot"]);
         if (!p || *p < 1) return refuse(err, "factory.pilot", "--pilot is at least 1");
         ro.pilot = static_cast<int>(*p);
+    }
+    if (has("--purpose")) {
+        ro.purpose = opt["--purpose"];  // checked by the plan (factory.purpose)
     }
     if (sub == "rerun") {
         auto c = number(opt["--cell"]);

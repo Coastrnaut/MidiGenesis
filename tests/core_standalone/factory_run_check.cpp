@@ -266,7 +266,7 @@ MG_TEST_MAIN(factory_run_check) {
         (void)r.go(arm, pool(2), plan);
         const Json pin = readJson(r.run / "run.json");
         writeFile(r.run / "cells" / "001" / "attempt-1" / "record.json",
-                  Json(JsonObject{{"schema", Json(kCellSchema)}, {"state", Json("sending")}, {"started_at", Json(r.clock - 100)},
+                  Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(r.clock - 100)},
                                   {"request_sha256", pin["cells"].asArray()[0]["request_sha256"]}}).dump());
         auto res = r.go(arm, pool(2));
         check(res.ok() && res.value().exitCode == 3 && r.planted.sends == 1, "uncertain cell skipped, never resent");
@@ -318,6 +318,28 @@ MG_TEST_MAIN(factory_run_check) {
         check(rec["mock"].asBool() && rec["turns"].asInt() == 2 && rec["joined"]["seams"].asArray()[0]["kind"].asString() == "line_end",
               "two-turn mock reply flagged and joined at a line end");
         check(readFile(o.runDir / "cells" / "001" / "attempt-1" / "joined.txt") == "SONG \"a\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
+        // eng-r8-assessment §3: mg.factory.attempt/1 field names
+        check(rec["schema"].asString() == "mg.factory.attempt/1" && rec["purpose"].asString() == "dev" &&
+                  rec["route_assigned"].asString() == "mock" && rec["route_actual"].asString() == "mock" && rec["route_match"].asBool() &&
+                  rec["song_id"].asString() == a.label + ":1",
+              "attempt record: schema, purpose, assigned and actual route");
+        check(rec["actor"].asString().rfind("tool:midigenesis-factory@", 0) == 0 && rec["joined"]["actor"] == rec["actor"],
+              "an actor on the record and on the join");
+        check(rec["consent_receipt_id"].asString() == "none" && rec["budget"]["receipt_id"].asString() == "none" &&
+                  rec["budget"]["usage_source"].asString() == "none",
+              "mock: no consent or budget receipt");
+        RunOptions s2;
+        s2.runDir = root / "smoke";
+        s2.purpose = "smoke";
+        (void)runFactory(a, pool(1), "p", [](const Arm& x, const fs::path&) { return makeMockRoute(x); }, s2);
+        check(readJson(s2.runDir / "cells" / "001" / "attempt-1" / "record.json")["purpose"].asString() == "smoke" &&
+                  readJson(s2.runDir / "run.json")["purpose"].asString() == "smoke",
+              "purpose pinned in the plan and recorded");
+        RunOptions s3;
+        s3.runDir = root / "badpurpose";
+        s3.purpose = "real";
+        auto bp = runFactory(a, pool(1), "p", [](const Arm& x, const fs::path&) { return makeMockRoute(x); }, s3);
+        check(!bp.ok() && bp.error().code == "factory.purpose", "unknown purpose refused");
     }
 
     // --- MG-3668: jobs 12 with a usage source giving a fresh reading per start; a 96% plant after 4 starts
@@ -343,6 +365,13 @@ MG_TEST_MAIN(factory_run_check) {
         };
         auto res = r.go(arm, pool(12), o);
         check(res.ok() && res.value().state == "done" && r.planted.peak == 12, "jobs 12 with a fresh reading per start: 12 in flight");
+        {
+            const Json rec = readJson(r.run / "cells" / "003" / "attempt-1" / "record.json");
+            check(rec["budget"]["usage_source"].asString() == "reader" && rec["budget"]["receipt_id"].asString().rfind("usage:", 0) == 0 &&
+                      rec["budget"]["usage_before"]["five_hour_percent"].asDouble() == 10.0 &&
+                      rec["consent_receipt_id"].asString().rfind("consent:", 0) == 0,
+                  "budget receipt names the reading the send went on; consent receipt names consent.json");
+        }
         Runner q;
         q.run = root / "plant96";
         q.planted.subscription = true;

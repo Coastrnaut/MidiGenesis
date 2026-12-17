@@ -29,7 +29,7 @@ inline constexpr const char* kArmSchema = "mg.factory.arm/1";
 inline constexpr const char* kPoolSchema = "mg.factory.pool/1";
 inline constexpr const char* kMockSchema = "mg.factory.mock/1";
 inline constexpr const char* kRunSchema = "mg.factory.run/1";
-inline constexpr const char* kCellSchema = "mg.factory.cell/1";
+inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
 inline constexpr int kMaxJobs = 16;      // owner decision 200 parity (MG-3668): funk ran 12, industrial peaked at 25
 inline constexpr int kDefaultJobs = 8;
@@ -118,11 +118,12 @@ Result<std::unique_ptr<Route>> makeMockRoute(const Arm& arm);
 // ---- run folder and runner ----------------------------------------------------------------------------------------
 struct RunOptions {
     std::filesystem::path runDir;
-    int jobs = kDefaultJobs;              // 1..25
+    int jobs = kDefaultJobs;              // 1..16
     std::optional<int> capCells;          // sends in this invocation
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
     int pilot = 0;                        // plan: the first N cells are the pilot
+    std::string purpose = "dev";          // plan: study | pilot | smoke | dev | conformance (pinned; §3 study.purpose)
     std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
     std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
     // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
@@ -143,7 +144,7 @@ struct RunResult {
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, io.*.
 // pilot: the first N cells are the pilot (0 = none); the rest wait for factory release (FR-017).
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
-                     const std::filesystem::path& runDir, int pilot = 0);
+                     const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev");
 // Records the release of a pilot run (release.json: author, time). Errors: factory.run, factory.release.
 Status releaseRun(const std::filesystem::path& runDir, const std::string& author, std::int64_t now);
 // Runs (plan first). Refusals (Error): factory.mixed, consent.required, factory.rerun, factory.jobs.

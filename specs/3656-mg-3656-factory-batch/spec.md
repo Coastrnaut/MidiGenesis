@@ -225,7 +225,7 @@ print the exact bytes of cell 1.
 - **Factory arm** (`mg.factory.arm/1`) and its label.
 - **Pool** (`mg.factory.pool/1`) of cells.
 - **Run folder**: `run.json` (pin), `status.json`, `usage.json`, `consent.json`, `PAUSE`, `STOP`, `cells/NNN/attempt-K/`
-  (`record.json` `mg.factory.cell/1`, `reply.txt`, `stream.jsonl`, `joined.txt`).
+  (`record.json` `mg.factory.attempt/1`, `reply.txt`, `stream.jsonl`, `joined.txt`).
 
 ## Success Criteria *(mandatory)*
 
