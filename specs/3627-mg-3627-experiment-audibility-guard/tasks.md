@@ -69,3 +69,9 @@ Checked against main 2a88e4b76 (code unchanged since gate 20261217T051341Z, wher
 T003 is open: with two parent tracks of the same name the later track's minimum replaces the earlier one instead of
 taking the lower. T010 and T011 are open: when the check run fails, the refusal does not list the low notes. T017 waits
 for the local Release run after those fixes.
+
+## Phase 8: Convergence
+
+- [ ] T018 List every new low note (track, tick, key, velocity, parent_min, status refused, reason "audibility check failed") in the refusal returned when `studio audibility check` exits with an error, in scripts/experiments/review/experiment.py per FR-006 (partial)
+- [ ] T019 Take the parent lane minimum over all parent tracks with the same name instead of the last one, in `low_notes`, scripts/experiments/review/experiment.py per Clarifications Q1 (contradicts)
+- [ ] T020 Test a failing check run (cells still named) and two same-named parent tracks (lower minimum used) in scripts/experiments/review/tests/audibility_guard_test.py per SC-004 (missing)
