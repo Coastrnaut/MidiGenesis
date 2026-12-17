@@ -148,3 +148,16 @@ add_test(NAME catalog.mg3643_seq_recurrence_replay COMMAND mg_core_tests seq_rec
 set_tests_properties(catalog.mg3643_seq_recurrence_replay PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "seq_recurrence_check replay: OK")
 add_test(NAME catalog.mg3643_seq_recurrence_fixtures COMMAND mg_core_tests seq_recurrence_check fixtures "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.mg3643_seq_recurrence_fixtures PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "seq_recurrence_check fixtures: OK")
+
+# MG-3645: in-place re-pitch mode for chart-morph (specs/3645-mg-3645-chart-morph-inplace-repitch).
+mg_test_program(mg_core_tests inplace_repitch_check core_standalone/inplace_repitch_check.cpp)
+target_link_libraries(inplace_repitch_check PRIVATE mg_core)
+mg_apply_flags(inplace_repitch_check)
+add_test(NAME catalog.mg3645_repitch_fields COMMAND mg_core_tests inplace_repitch_check fields)
+add_test(NAME catalog.mg3645_repitch_replay COMMAND mg_core_tests inplace_repitch_check replay)
+add_test(NAME catalog.mg3645_chart_morph COMMAND mg_core_tests inplace_repitch_check chart_morph "${MG_FIXTURE_DIR}/chart")
+add_test(NAME catalog.mg3645_clavinet_noops COMMAND mg_core_tests inplace_repitch_check clavinet_noops)
+set_tests_properties(catalog.mg3645_repitch_fields PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check fields: OK" TIMEOUT 300)
+set_tests_properties(catalog.mg3645_repitch_replay PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check replay: OK" TIMEOUT 300)
+set_tests_properties(catalog.mg3645_chart_morph PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check chart_morph: OK" TIMEOUT 300)
+set_tests_properties(catalog.mg3645_clavinet_noops PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check clavinet_noops: OK" TIMEOUT 300)

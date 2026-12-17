@@ -1,4 +1,5 @@
 // Resolve existing-event edits against immutable chart text, then validate the replacement TAKE.
+#include "midigenesis/generators/inplace_repitch.h"
 #include "midigenesis/generators/performance_edit.h"
 #include "../generators/performance_curves.h"
 #include "midigenesis/mgl/chart_writer.h"
@@ -371,6 +372,8 @@ Result<Json> morphChart(const Json& request) {
             if (!bounded(i, 1, size) || !selected.insert(static_cast<int>(i.asInt())).second)
                 return R::fail("chart.morph.indices", "Use unique 1-based editable note positions");
     }
+    Json repitchTrims = Json::array();  // MG-3645
+    const bool repitch = morph.contains("strategy") && gen::repitchEditor(morph["strategy"].asString());
     if (morph.contains("strategy")) {
         const auto id = morph["strategy"].asString();
         if (!gen::performanceEditor(id) || !gen::GeneratorRegistry::builtin().enabled(id) ||
@@ -388,12 +391,16 @@ Result<Json> morphChart(const Json& request) {
         }
         input.ctx.timeMap = score.timeMap;
         input.ctx.key = score.key;
+        if (repitch) input.ctx.chords = score.chords;  // MG-3645: the op's guide follows the chart's harmony
         input.startBar = score.timeMap.tickToBar(begin).bar;
         input.bars = built->doc.sections.at(static_cast<std::size_t>(request["section"].asInt() - 1)).bars;
         std::vector<Note> given;
         for (const auto& n : notes)
             given.push_back({static_cast<StableId>(given.size() + 1), begin + n["start"].asInt(), n["duration"].asInt(),
                              static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
+        // MG-3645: unselected notes stay fixed, so the re-pitch resolves overlaps around them.
+        if (repitch && !selected.empty())
+            for (auto& n : given) n.locked = !selected.contains(static_cast<int>(n.id));
         RandomStream rng(static_cast<std::uint64_t>(morph["seed"].asInt()));
         const bool percussion = gen::percussionEditor(id);
         if (percussion && extracted.value()["context"]["channel"].asInt() != 9)
@@ -401,7 +408,7 @@ Result<Json> morphChart(const Json& request) {
         if ((id.starts_with("arp_") || id.starts_with("bass_") || id.starts_with("comp_")) && extracted.value()["context"]["channel"].asInt() == 9)
             return R::fail("chart.morph.role","This articulation requires a pitched lane");
         // A figure uses only the requested events. Other controls need lane context.
-        const bool subset = !selected.empty() && (gen::curveEditor(id) || id.starts_with("motif_") || id == "ax_rhythmic_mask");
+        const bool subset = !selected.empty() && !repitch && (gen::curveEditor(id) || id.starts_with("motif_") || id == "ax_rhythmic_mask");
         std::vector<Note> figure;
         if (subset)
             for (int index : selected) figure.push_back(given.at(static_cast<std::size_t>(index - 1)));
@@ -411,9 +418,27 @@ Result<Json> morphChart(const Json& request) {
             prepared.declaredKey=score.keyDeclared;
             prepared.percussion=extracted.value()["context"]["channel"].asInt()==9;
         }
-        const auto shaped=gen::editPerformance(gen::GeneratorRegistry::builtin(),id,subset ? figure : given,input,rng,
+        auto shaped=gen::editPerformance(gen::GeneratorRegistry::builtin(),id,subset ? figure : given,input,rng,
                                                                 native ? &prepared : nullptr);
         if (!shaped) return shaped.error();
+        if (repitch) {
+            // A re-pitched note that would overlap a locked note outside the section on its pitch keeps its original
+            // pitch and duration; every remaining duration change is a reported overlap trim.
+            auto& out = shaped.value();
+            for (auto& n : out) {
+                const auto& before = given.at(static_cast<std::size_t>(n.id - 1));
+                if (request["locked_notes"].isArray())
+                for (const auto& l : request["locked_notes"].asArray())
+                    if (n.pitch != before.pitch && l["pitch"].asInt() == n.pitch && l["start"].asInt() < n.end() &&
+                        n.start < l["start"].asInt() + l["duration"].asInt()) {
+                        n.pitch = before.pitch;
+                        n.duration = before.duration;
+                    }
+                if (n.duration != before.duration)
+                    repitchTrims.push(JsonObject{{"index", static_cast<std::int64_t>(n.id)}, {"duration_before", before.duration},
+                                                 {"duration_after", n.duration}});
+            }
+        }
         // A deleted attack must not cause later notes to inherit its index.
         std::set<int> accounted;
         for (const auto& item:prepared.omissions) accounted.insert(static_cast<int>(item["index"].asInt()));
@@ -429,7 +454,7 @@ Result<Json> morphChart(const Json& request) {
                 return static_cast<Tick>(std::nearbyint(v+(target-v)*strength));
             };
             note["start"]=blend("start",n.start-begin);
-            note["duration"]=blend("duration",n.duration);
+            note["duration"]=repitch ? n.duration : blend("duration",n.duration);  // MG-3645: trims are exact
             note["velocity"]=blend("velocity",n.velocity);
         }
         if (accounted.size()!=(subset ? figure.size() : given.size()))
@@ -505,6 +530,7 @@ Result<Json> morphChart(const Json& request) {
         result.value()["omissions"]=omissions;
     }
     result.value()["event_changes"] = std::move(changed);
+    if (repitch) result.value()["repitch_trims"] = std::move(repitchTrims);
     return result;
 }
 

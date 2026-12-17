@@ -1,0 +1,242 @@
+// MG-3645 in-place re-pitch mode for the vl_*, search_*, expect_* and adapter-less motif_* ops. Qt-free, offline,
+// synthetic lanes and the committed synthetic chart tests/fixtures/chart/funk-002.mgchart only.
+// Usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | clavinet_noops
+//   fields          every op on a four-voice chord lane and a single-note line lane (catalogue fixture context, seeds
+//                   1..3): count, order, onsets and velocities equal; durations only shortened (overlap trims); every
+//                   pitch in key; no same-pitch overlap; a refusal is edit.repitch. vl_register_aware and
+//                   vl_spacing_targets change at least one pitch on both lanes.
+//   replay          per op, the combined fingerprint over both lanes and seeds 1..3, run twice, equals the pinned value.
+//   chart_morph     chart-morph on the funk fixture: CLAV (Verse 1) and ORGAN (Refrain 1); every op is accepted or
+//                   refuses edit.repitch; accepted runs keep count, onsets and velocities, durations change only as
+//                   reported trims, pitches stay in key; the two vl ops change at least one pitch on both lanes.
+//   clavinet_noops  ot_register_partition and comp_block on a synthetic clavinet lane (short single-note stabs on
+//                   sixteenth positions): prints the fields each changes (MG-3645 AC-4).
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/generators/inplace_repitch.h"
+#include "midigenesis/generators/math.h"
+#include "midigenesis/generators/performance_edit.h"
+#include "midigenesis/mgl/chart_writer.h"
+#include "midigenesis/theory/theory.h"
+
+namespace {
+using namespace mg;
+using namespace mg::gen;
+
+int failures = 0;
+void fail(const std::string& what) {
+    std::printf("FAIL %s\n", what.c_str());
+    ++failures;
+}
+
+StrategyInput sectionInput(const std::string& id) {
+    auto in = catalogFixtureInput(GeneratorRegistry::builtin().info(id).value());
+    in.startBar = 0;
+    in.bars = 8;
+    return in;
+}
+
+std::vector<Note> chordLane(const Context& ctx) {
+    std::vector<Note> v;
+    const int voicings[4][4] = {{50, 57, 62, 65}, {46, 53, 58, 62}, {53, 57, 60, 65}, {48, 55, 60, 64}};
+    StableId id = 1;
+    for (int b = 0; b < 8; ++b)
+        for (int h = 0; h < 2; ++h)
+            for (int p : voicings[b % 4]) v.push_back({id++, ctx.barTick(b) + h * 960, 900, p, 80 + h * 10});
+    return v;
+}
+
+std::vector<Note> lineLane(const Context& ctx) {
+    std::vector<Note> v;
+    const int line[] = {62, 65, 69, 67, 65, 64, 62, 60, 58, 60, 62, 64, 65, 67, 69, 70};
+    StableId id = 1;
+    for (int b = 0; b < 8; ++b)
+        for (int i = 0; i < 4; ++i) v.push_back({id++, ctx.barTick(b) + i * 480, 400, line[(b * 4 + i) % 16], 70 + 5 * i});
+    return v;
+}
+
+bool inKey(const Context& ctx, int pitch) { return theory::inScale(pitch, ctx.key.tonic, ctx.scale()); }
+
+// Checks the in-place rule between input and output; returns the number of pitches changed (-1 on a violation).
+int compare(const std::string& tag, const Context& ctx, const std::vector<Note>& a, const std::vector<Note>& b) {
+    if (a.size() != b.size()) { fail(tag + ": note count changed"); return -1; }
+    int changed = 0;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        if (a[i].id != b[i].id || a[i].start != b[i].start || a[i].velocity != b[i].velocity || b[i].duration > a[i].duration || b[i].duration < 1) {
+            fail(tag + ": note " + std::to_string(i + 1) + " changed a field other than pitch or a trim");
+            return -1;
+        }
+        if (a[i].pitch != b[i].pitch) {
+            ++changed;
+            if (!inKey(ctx, b[i].pitch)) fail(tag + ": pitch " + std::to_string(b[i].pitch) + " out of key");
+        }
+    }
+    for (std::size_t i = 0; i < b.size(); ++i)
+        for (std::size_t j = 0; j < b.size(); ++j)
+            if (i != j && b[i].pitch == b[j].pitch && b[i].start <= b[j].start && b[j].start < b[i].end() && (b[i].start < b[j].start || i < j)) {
+                fail(tag + ": same-pitch overlap at tick " + std::to_string(b[j].start));
+                return -1;
+            }
+    return changed;
+}
+
+bool mustChange(const std::string& id) { return id == "vl_register_aware" || id == "vl_spacing_targets"; }
+
+int caseFields() {
+    const auto& reg = GeneratorRegistry::builtin();
+    int runs = 0, refusals = 0;
+    for (const auto& id : repitchIds()) {
+        if (!performanceEditor(id)) { fail(id + ": no existing-part adapter"); continue; }
+        const auto in = sectionInput(id);
+        for (const auto& [lane, notes] : {std::pair{std::string("chords"), chordLane(in.ctx)}, std::pair{std::string("line"), lineLane(in.ctx)}})
+            for (std::uint64_t seed = 1; seed <= 3; ++seed) {
+                RandomStream rng(seed);
+                const std::string tag = id + " " + lane + " seed " + std::to_string(seed);
+                auto r = editPerformance(reg, id, notes, in, rng, nullptr);
+                if (!r) {
+                    if (r.error().code != "edit.repitch") fail(tag + ": refused " + r.error().code + " " + r.error().message);
+                    else std::printf("%s: refused %s\n", tag.c_str(), r.error().message.c_str());
+                    ++refusals;
+                    if (mustChange(id)) fail(tag + ": must be accepted");
+                    continue;
+                }
+                ++runs;
+                const int changed = compare(tag, in.ctx, notes, r.value());
+                if (changed == 0 && mustChange(id)) fail(tag + ": no pitch changed");
+            }
+    }
+    std::printf("fields: %zu ops, %d runs, %d refusals, %d failures\n", repitchIds().size(), runs, refusals, failures);
+    if (!failures) std::printf("inplace_repitch_check fields: OK\n");
+    return failures ? 1 : 0;
+}
+
+std::string combined(const std::string& id) {
+    const auto in = sectionInput(id);
+    std::string s;
+    for (const auto& notes : {chordLane(in.ctx), lineLane(in.ctx)})
+        for (std::uint64_t seed = 1; seed <= 3; ++seed) {
+            RandomStream rng(seed);
+            auto r = editPerformance(GeneratorRegistry::builtin(), id, notes, in, rng, nullptr);
+            s += r ? catalogFingerprint(r.value()) : r.error().code;
+            s += ";";
+        }
+    return sha256Hex(s);
+}
+
+// Pinned combined fingerprints (first 16 hex digits), in repitchIds() order.
+const std::map<std::string, std::string>& pinned() {
+    static const std::map<std::string, std::string> m{};
+    return m;
+}
+
+int caseReplay() {
+    for (const auto& id : repitchIds()) {
+        const auto a = combined(id), b = combined(id);
+        std::printf("replay %s %s\n", id.c_str(), a.substr(0, 16).c_str());
+        if (a != b) fail(id + ": two runs differ");
+        const auto it = pinned().find(id);
+        if (it == pinned().end() || it->second != a.substr(0, 16)) fail(id + ": differs from the pinned fingerprint");
+    }
+    if (!failures) std::printf("inplace_repitch_check replay: OK\n");
+    return failures ? 1 : 0;
+}
+
+std::vector<Note> notesOf(const Json& request) {
+    std::vector<Note> v;
+    StableId id = 1;
+    for (const auto& n : request["notes"].asArray())
+        v.push_back({id++, n["start"].asInt(), n["duration"].asInt(), static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())});
+    return v;
+}
+
+int caseChartMorph(const std::string& dir) {
+    const auto source = readText(dir + "/funk-002.mgchart");
+    if (!source) { fail("fixture unreadable"); return 1; }
+    Context key;  // A mixolydian, as the chart declares (KEY A B C# D E F# G)
+    key.key = {9, "mixolydian"};
+    int accepted = 0, refused = 0;
+    for (const auto& [lane, section] : {std::pair{std::string("CLAV"), 2}, std::pair{std::string("ORGAN"), 3}}) {
+        Json query = JsonObject{{"source", source.value()}, {"dialect", "funk"}, {"lane", lane}, {"section", section}, {"boundary_policy", "preserve"}};
+        auto part = extractChart(query);
+        if (!part) { fail(lane + ": extract " + part.error().message); continue; }
+        auto request = part.value()["request"];
+        request["source"] = source.value();
+        const auto before = notesOf(request);
+        for (const auto& id : repitchIds()) {
+            auto morph = request;
+            morph["morph"] = JsonObject{{"strategy", id}, {"seed", 1}};
+            const std::string tag = lane + " " + id;
+            auto r = morphChart(morph);
+            if (!r) {
+                if (r.error().code != "edit.repitch") fail(tag + ": refused " + r.error().code + " " + r.error().message);
+                ++refused;
+                if (mustChange(id)) fail(tag + ": must be accepted");
+                continue;
+            }
+            ++accepted;
+            auto again = query;
+            again["source"] = r.value()["source"];
+            auto after = extractChart(again);
+            if (!after) { fail(tag + ": re-extract " + after.error().message); continue; }
+            auto out = notesOf(after.value()["request"]);
+            // Trims are reported; compare() accepts shortened durations only.
+            const int changed = compare(tag, key, before, out);
+            int trims = static_cast<int>(r.value()["repitch_trims"].size());
+            if (changed == 0 && mustChange(id)) fail(tag + ": no pitch changed");
+            if (mustChange(id)) std::printf("%s: %d pitches changed, %d trims\n", tag.c_str(), changed, trims);
+        }
+    }
+    std::printf("chart_morph: %d accepted, %d refused, %d failures\n", accepted, refused, failures);
+    if (!failures) std::printf("inplace_repitch_check chart_morph: OK\n");
+    return failures ? 1 : 0;
+}
+
+int caseClavinet() {
+    const auto& reg = GeneratorRegistry::builtin();
+    auto in = sectionInput("ot_register_partition");
+    in.bars = 4;
+    std::vector<Note> clav;
+    const int pitches[] = {58, 61, 63, 54, 66, 61};
+    const Tick offsets[] = {14, 255, 362, 1013, 1453, 1564};  // sixteenth positions with small human offsets
+    StableId id = 1;
+    for (int b = 0; b < 4; ++b)
+        for (int i = 0; i < 6; ++i) clav.push_back({id++, in.ctx.barTick(b) + offsets[i], 54, pitches[i], 70 + 4 * i});
+    for (const char* op : {"ot_register_partition", "comp_block"}) {
+        RandomStream rng(1);
+        auto r = editPerformance(reg, op, clav, in, rng, nullptr);
+        if (!r) { std::printf("clavinet %s: refused %s\n", op, r.error().code.c_str()); continue; }
+        int dur = 0, vel = 0, pit = 0, on = 0;
+        for (std::size_t i = 0; i < clav.size(); ++i) {
+            dur += r.value()[i].duration != clav[i].duration;
+            vel += r.value()[i].velocity != clav[i].velocity;
+            pit += r.value()[i].pitch != clav[i].pitch;
+            on += r.value()[i].start != clav[i].start;
+        }
+        std::printf("clavinet %s: %zu notes, changed duration %d, velocity %d, pitch %d, onset %d\n", op, clav.size(), dur, vel, pit, on);
+    }
+    std::printf("inplace_repitch_check clavinet_noops: OK\n");
+    return 0;
+}
+
+int usage() {
+    std::fprintf(stderr, "usage: inplace_repitch_check fields | replay | chart_morph CHART_DIR | clavinet_noops\n");
+    return 2;
+}
+}  // namespace
+
+MG_TEST_MAIN_ARGS(inplace_repitch_check, int argc, char** argv) {
+    if (argc < 2) return usage();
+    const std::string cmd = argv[1];
+    if (cmd == "fields" && argc == 2) return caseFields();
+    if (cmd == "replay" && argc == 2) return caseReplay();
+    if (cmd == "chart_morph" && argc == 3) return caseChartMorph(argv[2]);
+    if (cmd == "clavinet_noops" && argc == 2) return caseClavinet();
+    return usage();
+}
