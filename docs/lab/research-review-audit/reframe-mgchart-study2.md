@@ -1345,3 +1345,10 @@ Cite both, with their predicates.
 Research commitments that follow:
 - research writes an independent stdlib SMF decoder for the adjudicator;
 - research recomputes every cited statistic.
+
+**Music N-1 and N-2 (2026-12-17, music-r9-part-a.md; based on hash matching).**
+- **N-1: the funk "O" is the installed V2 revision, not the factory reply.**
+  - 200/200 ledger O MIDI and source hashes match MidiGenesis-out "- v2.mid" and source-v2.txt (written 12-15, 18:06-22:08). 0/200 match the factory's built song.mid.
+  - So every d_chart_O, E1 and RG7 figure, the v2 bound and R7's "O parents" are measured against V2 revisions.
+  - The paper must define O as "the installed V2 revision of 12-15", with its maker and tool still to be established. The legacy-loss figure (1,766/3,376) is scored on reply.txt first replies, a different object, and must never be joined to O-based figures as a "reply → final" chain without a per-title builder/version chain (R9-27).
+- **N-2:** all 63 valid, non-revoked, non-strict steps at CHART ≥ 90 fail at least one recorded guard, and 11 of the 12 pre-E1 steps also fail E1. Apart from the grandfathered 8, none of the 108 steps ever at or above 90 is clean.
