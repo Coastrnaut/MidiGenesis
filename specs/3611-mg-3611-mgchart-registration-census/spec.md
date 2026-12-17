@@ -13,6 +13,22 @@ acceptance: every one of the registrations has a census row with its native stat
 separately. Built on feat/f04-f09-catalogue (64b5cfb92, 8a1131339), gated in batch gate 20261217T051341Z (source
 4e3baefae).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously (no owner available; documented defaults).
+
+- Q: What counts as an "aliased" registration in the census? → A: An ID that reaches the same strategy as another ID.
+  The registry has no alias mechanism: a second registration of one ID is refused, and the MG-253 alias audit rejects
+  behaviourally identical IDs. So an alias can only show up as a duplicate (fails) or as a removed-plus-added pair
+  (removed fails); the census lists both explicitly.
+- Q: Where does the persistent per-ID census row live, given that the census report is a working table? → A: In the
+  committed catalogue snapshot tests/catalog/metadata.json (one entry per registered ID with identity, version, class,
+  enabled flag and surfaces, MG-3617); the census report TSV is regenerated on demand outside the repository.
+- Q: Does a disabled registration count as reconciled? → A: Yes: it keeps its row, is listed as disabled, and does not
+  fail the check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Reconcile the historical IDs with the live registry (Priority: P1)
@@ -95,7 +111,8 @@ exists.
 - **FR-005**: The census MUST fail when a policy selector or action names an ID with no registration.
 - **FR-006**: A census report MUST write one row per registered or historical ID with status, class, family (category,
   prefix), version and fixture version, enabled, roles, seed policy, parameters, profile surface fields, policy
-  selector and action flags and fixture fingerprint; it is a working table written outside the repository.
+  selector and action flags and fixture fingerprint; it is a working table written outside the repository. The
+  persistent per-ID row is the committed snapshot entry in tests/catalog/metadata.json.
 - **FR-007**: The census MUST read only; it changes no registration, fixture or generator output.
 - **FR-008**: The census MUST be Qt-free and run in every preset that builds the core.
 - **FR-009**: Planted duplicate, removed, added and disabled cases MUST be detected by a self-test.
