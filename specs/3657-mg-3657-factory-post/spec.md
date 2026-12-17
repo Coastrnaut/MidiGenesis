@@ -25,6 +25,24 @@ program was used after the call. Hand steps left no record: industrial song 102 
 post-step part of the product: only product code checks the chart, builds the MIDI, measures it and decides, and every
 change after the reply is an event in the song's own log.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each question was resolved with the recommended default (reversible lead decision under the standing
+rule) and recorded here.
+
+- Q: How does the post-step know which song folder and number to use? → A: `--song DIR` names the song folder; the song
+  number is `--number NNN`, else the folder's name. The folder is created when missing.
+- Q: What happens when two post-steps write the same song at once? → A: The attempt folder is created exclusively; the
+  loser is refused with `factory.attempt_exists` (exit 3) and writes nothing; it is never merged or renumbered silently.
+- Q: Which clock is "EST" in an event? → A: A fixed UTC-5 offset (the owner's times are EST), written beside UTC; the
+  checker never reads the times.
+- Q: Does a catalogue entry with the song's own number count as a match? → A: No. Entries with the same number are
+  skipped, as the old judge skipped the song itself.
+- Q: Does an override clear a guard for later attempts too? → A: No. An override names its attempt and rule; a new
+  attempt is judged afresh and needs its own override.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Turn one reply into a checked song or a held song with reasons (Priority: P1)
@@ -145,6 +163,8 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
 - A catalogue file that cannot be read: refused before anything is written (`factory.io`), never treated as empty.
 - A song with too few notes for a read-back metric: that metric is `not_measured`, never `pass`.
 - The song folder path given under the holdout folder: refused by the product's holdout guard.
+- Two post-steps on one song at once: the second is refused `factory.attempt_exists` and writes nothing.
+- An override names one attempt; a later attempt is judged afresh.
 
 ## Requirements *(mandatory)*
 
@@ -216,7 +236,8 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
 
 ### Key Entities
 
-- **Song folder**: one song number's folder: `events.jsonl` and `attempt-N` folders.
+- **Song folder**: one song number's folder (`--song DIR`, number from `--number` or the folder name): `events.jsonl`
+  and `attempt-N` folders.
 - **Attempt**: one reply with its kind, parent, files and post record.
 - **Post record** (`mg.factory.post/1`): what the post-step measured and decided for one attempt.
 - **Event** (`mg.factory.event/1`): one change after the reply, hash-chained.
