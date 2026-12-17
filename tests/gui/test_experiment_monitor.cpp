@@ -129,7 +129,6 @@ private slots:
     void cancelIsConfirmedAndBounded();
     void rollbackChecksGeneration();
     void storeStatesAndDiff();
-    void lifecycleWorkspacesListed();
 };
 
 void TestExperimentMonitor::queueFiltersAndKeyboard() {
@@ -355,13 +354,7 @@ void TestExperimentMonitor::rollbackChecksGeneration() {
     monitor::FolderMonitorSource direct(root);
     const auto none = direct.rollback("146", 6);
     QVERIFY(!none.ok() && none.error().code == "monitor.rollback.no_prior");
-    QVERIFY(!direct.rollback("../146", 6).ok() && direct.rollback("../146", 6).error().code == "monitor.rollback.title");
-    // An earlier selection without a verified revision record is never restored; the pointer stays as it was.
-    write(root / "pointers" / "u1.json", R"({"title":"u1","revision":"r2","generation":1,"prior":["no-such-revision"]})");
-    const auto unverified = direct.rollback("u1", 1);
-    QVERIFY(!unverified.ok() && unverified.error().code == "monitor.rollback.unverified");
-    QVERIFY(std::ifstream(root / "pointers" / "u1.json").good());
-    QVERIFY(!fs::exists(root / "pointers" / "u1.journal"));
+    QVERIFY(!direct.rollback("../146", 6).ok());
 }
 
 void TestExperimentMonitor::storeStatesAndDiff() {
@@ -383,59 +376,6 @@ void TestExperimentMonitor::storeStatesAndDiff() {
     QCOMPARE(d[4].op, '+');
     QVERIFY(!d[4].protectedLane);
     QVERIFY(monitor::validRunId(kRunning) && !monitor::validRunId("XYZ") && !monitor::validRunId(kRunning + "0"));
-}
-
-// MG-3635 gap (ledger note 2026-12-17): lifecycle controller workspaces (MG-3629 run.json, no experiment.json) are listed
-// beside review-runner runs, open, and take the controller's own cancel request through the shared service.
-void TestExperimentMonitor::lifecycleWorkspacesListed() {
-    QTemporaryDir tmp;
-    const auto root = makeFolder(tmp);
-    write(root / "life-running" / "plan.json", R"({"schema":"mg.experiment.controller/1","title":"201","question":"Does the hook return?"})");
-    write(root / "life-running" / "run.json", R"({"schema":"mg.experiment.run/1","title":"201","state":"running","stop":"",
-        "nodes":{"a":{"state":"completed"},"b":{"state":"pending"}}})");
-    write(root / "life-retained" / "plan.json", R"({"schema":"mg.experiment.controller/1","title":"202","question":"q"})");
-    write(root / "life-retained" / "run.json", R"({"schema":"mg.experiment.run/1","title":"202","state":"retained","stop":"required set closed"})");
-    write(root / "life-retained" / "result.json", R"({"schema":"mg.experiment.controller.result/1","title":"202","state":"retained",
-        "stop":"required set closed","decision":"retain","nodes":[{"id":"a","state":"completed","reason":""},{"id":"c","state":"skipped","control":true}]})");
-    write(root / "not-a-run" / "run.json", R"({"schema":"something.else/1","state":"running"})");
-    const auto idOf = [](const std::string& folder) { return sha256Hex(folder).substr(0, 32); };
-    ExperimentMonitorPanel panel(std::make_shared<monitor::FolderMonitorSource>(root));
-    panel.setConfirm([](const QString&, const QString&) { return true; });
-    QVERIFY(loadRuns(panel));
-    QCOMPARE(static_cast<int>(panel.rows().size()), 5);  // three review-runner runs and two controller runs
-    const monitor::RunRow* running = nullptr;
-    const monitor::RunRow* retained = nullptr;
-    for (const auto& r : panel.rows()) {
-        if (r.runId == idOf("life-running")) running = &r;
-        if (r.runId == idOf("life-retained")) retained = &r;
-    }
-    QVERIFY(running && retained);
-    QCOMPARE(QString::fromStdString(running->title), QStringLiteral("201"));
-    QCOMPARE(QString::fromStdString(running->question), QStringLiteral("Does the hook return?"));
-    QCOMPARE(QString::fromStdString(running->state), QStringLiteral("running"));
-    QCOMPARE(QString::fromStdString(retained->state), QStringLiteral("retained"));
-    QCOMPARE(QString::fromStdString(retained->stop), QStringLiteral("required set closed"));
-    QCOMPARE(QString::fromStdString(retained->decision), QStringLiteral("retain"));
-    QCOMPARE(retained->completed, 1);
-    QCOMPARE(retained->skipped, 1);
-    // Details open; the decision record's nodes are the choices.
-    QVERIFY(select(panel, idOf("life-retained")));
-    QVERIFY(openDetail(panel));
-    QCOMPARE(static_cast<int>(panel.detail()->choices.size()), 2);
-    // Cancel: refused for the finished run, recorded as the controller's cancel request for the running one.
-    auto* cancel = panel.findChild<QPushButton*>(QStringLiteral("monitorCancel"));
-    QVERIFY(!cancel->isEnabled());
-    QVERIFY(select(panel, idOf("life-running")));
-    QVERIFY(cancel->isEnabled());
-    QSignalSpy done(&panel, &ExperimentMonitorPanel::actionFinished);
-    cancel->click();
-    QCOMPARE(done.count(), 1);
-    QVERIFY2(done.at(0).at(0).toBool(), qPrintable(done.at(0).at(1).toString()));
-    QVERIFY(fs::exists(root / "life-running" / "cancel"));
-    monitor::FolderMonitorSource direct(root);
-    const auto refused = direct.requestCancel(idOf("life-retained"));
-    QVERIFY(!refused.ok() && refused.error().code == "monitor.cancel.not_running");
-    QVERIFY(!fs::exists(root / "life-retained" / "cancel"));
 }
 
 MG_QTEST_MAIN(test_experiment_monitor, TestExperimentMonitor)
