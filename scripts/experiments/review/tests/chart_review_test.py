@@ -1,5 +1,4 @@
 """Run with Python 3.10+ and a directory of MG-3605 Release binaries."""
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -10,6 +9,10 @@ import time
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "scripts/experiments/review"))
 import chart_review as review
+import os  # MG-3618 (F11): hashes come from mg_evidence review-serve in the binary folder
+os.environ.setdefault("MG_BIN_DIR", str(Path(sys.argv[1]).resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from review_evidence import bytes_hash as _sha, file_hash as _file_sha  # noqa: E402
 
 
 def check(value, message):
@@ -143,7 +146,14 @@ def test_decisions():
 def smoke(folder, seconds):
     src = ROOT / "tests/fixtures/chart/funk-002.mgchart"
     data = src.read_bytes()
-    sha = hashlib.sha256(data).hexdigest()
+    sha = _sha(data)
+    # MG-3618 (F11): every review first hashes both binaries for its cache key (mg_evidence review-serve). Measure that
+    # here and add it, twice for load, to the budget cases, so they still test the review work and not the hashing.
+    started = time.monotonic()
+    for exe in ("midigenesis.exe", "midigenesis_studio_core.exe"):
+        _file_sha(folder / exe)
+    hashing = time.monotonic() - started
+    print("binary hashing", round(hashing, 3), "seconds; budget cases get", round(2 * hashing, 3), "more")
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "edits.json"
         cmd = [sys.executable, "-I", str(folder / "chart_review.py" if (folder / "chart_review.py").is_file()
@@ -174,7 +184,7 @@ def smoke(folder, seconds):
         exported = Path(temp) / "credited.mid"
         subprocess.run([folder / "midigenesis.exe", "midi-export", src, "--dialect", "funk",
                         "--credit", "fixture credit", "--out", exported], check=True, capture_output=True)
-        expected_hash = hashlib.sha256(exported.read_bytes()).hexdigest()
+        expected_hash = _sha(exported.read_bytes())
         check(credited["baseline"]["midi_sha256"] == expected_hash != result["baseline"]["midi_sha256"],
               "credit byte identity")
         check(credited["results"][0]["scores"]["midi_sha256"] == expected_hash, "candidate credit")
@@ -212,7 +222,7 @@ def smoke(folder, seconds):
         if mixed["recommendation"]:
             winner = mixed["recommendation"]
             check(winner["index"] == mixed["ranking"][0], "wrong recommendation")
-            check(hashlib.sha256(winner["source"].encode()).hexdigest() == winner["source_sha256"], "integrity")
+            check(_sha(winner["source"].encode()) == winner["source_sha256"], "integrity")
         check(mixed["recommendation"]["patch_check"]["status"] == "unverified", "missing patch warning")
         profile = Path(temp) / "patch.json"
         profile.write_text(json.dumps(dict(dialect="funk", lane="BASS", patch="fixture", blocked_keys=[33])))
@@ -326,13 +336,13 @@ def smoke(folder, seconds):
         check(removed[0]["scores"]["chart"] == single_b["scores"]["chart"], "section omission")
         check("gain_with_change" in removed[1] and grouped["attribution"]["completed"] == 5, "group omission")
         print("bundle A/B/AB, omission and patch checks passed", bundled["outcomes"])
-        partial, elapsed = run((strategies + [same])*min(32, 256//(len(strategies)+1)), limit=seconds)
+        partial, elapsed = run((strategies + [same])*min(32, 256//(len(strategies)+1)), limit=seconds + 2 * hashing)
         check(partial["completed"] + partial["pending"] == partial["requested"], "missing outcomes")
         if partial["timed_out"]:
             check(partial["pending"] > 0, "deadline without pending work")
         else:
             check(partial["pending"] == 0 and partial["cache"]["hits"] > 0, "early return without cache hits")
-        forced, _ = run([pair]*20, limit=1.5)
+        forced, _ = run([pair]*20, limit=1.5 + 2 * hashing)
         check(forced["timed_out"] and forced["pending"] > 0, "timeout")
         if partial["recommendation"]:
             check(partial["recommendation"]["index"] == partial["ranking"][0] <= partial["completed"],

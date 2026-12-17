@@ -1,11 +1,15 @@
 """Checks against existing notes only, plus synthetic measurement records."""
 from pathlib import Path
-import hashlib,json,sys,subprocess,tempfile
+import json,sys,subprocess,tempfile
+import os  # MG-3618 (F11): hashes come from mg_evidence review-serve in the binary folder
+os.environ.setdefault("MG_BIN_DIR", str(Path(sys.argv[1]).resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from review_evidence import bytes_hash as _sha  # noqa: E402
 folder=Path(sys.argv[1]).resolve()
 scripts=folder if (folder/"catalog_review.py").is_file() else Path(__file__).resolve().parents[1]
 source=Path("tests/fixtures/chart/funk-002.mgchart")
 raw=source.read_bytes()
-sha=hashlib.sha256(raw).hexdigest()
+sha=_sha(raw)
 sys.path.insert(0,str(scripts))
 import catalog_review as cat
 scopes=[dict(lane="BASS",section=3,role="bass"),dict(lane="CLAV",section=2,role="piano"),
@@ -44,7 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     "--credit","local fixture"],check=True,capture_output=True)
     edits=Path(tmp)/"edits.json"
     edits.write_text(json.dumps([{"bundle":[dict(section=3,index=1,start=1,duration=106,velocity=110)]}]))
-    expected=hashlib.sha256(original.read_bytes()).hexdigest()
+    expected=_sha(original.read_bytes())
     for strict in (False, True):
         dest=Path(tmp)/("strict" if strict else "ordinary")
         command=[sys.executable,"-I","-B",scripts/"deliver_review.py",source,"--sha256",sha,
@@ -56,7 +60,7 @@ with tempfile.TemporaryDirectory() as tmp:
         proof=json.loads(subprocess.check_output(command))
         manifest=dest/"manifest.json"
         contents=manifest.read_bytes()
-        assert hashlib.sha256(contents).hexdigest()==proof["manifest_sha256"]
+        assert _sha(contents)==proof["manifest_sha256"]
         r=json.loads(contents)
         assert r["ranking"]==[1]
         if strict:
@@ -64,7 +68,7 @@ with tempfile.TemporaryDirectory() as tmp:
         else:
             assert r["selected"]==1
             for key,sha_key in [("chart","source_sha256"),("midi","midi_sha256")]:
-                assert hashlib.sha256((dest/r["handoff"][0][key]).read_bytes()).hexdigest()==r["handoff"][0][sha_key]
+                assert _sha((dest/r["handoff"][0][key]).read_bytes())==r["handoff"][0][sha_key]
         assert subprocess.run(command,capture_output=True).returncode!=0 and manifest.read_bytes()==contents
     assert source.read_bytes()==raw
     print("verified pairs, strict abstention and prior folder refusal OK")

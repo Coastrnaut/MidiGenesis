@@ -2,10 +2,14 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 import bisect
-import hashlib
+import errno
 import json
 import math
+import os
 import statistics
+import subprocess
+import sys
+import threading
 import time
 
 
@@ -14,17 +18,59 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
+# MG-3618 (F11): hashing and canonical JSON run in `mg_evidence review-serve` (tools/evidence/review_serve.cpp), one
+# process per Python process, found in MG_BIN_DIR, the --bin-dir argument or beside this file (mg_offline_experiment).
+_SERVER = None
+_LOCK = threading.Lock()
+
+
+def _server():
+    global _SERVER
+    if _SERVER is None or _SERVER.poll() is not None:
+        name = "mg_evidence.exe" if os.name == "nt" else "mg_evidence"
+        folders = [os.environ.get("MG_BIN_DIR")]
+        folders += [sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == "--bin-dir"]
+        folders.append(Path(__file__).resolve().parent)
+        exe = next((Path(f) / name for f in folders if f and (Path(f) / name).is_file()), None)
+        if exe is None:
+            raise RuntimeError("mg_evidence not found: set MG_BIN_DIR or pass --bin-dir")
+        _SERVER = subprocess.Popen([str(exe), "review-serve"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL)
+    return _SERVER
+
+
+def _ask(request, path=None):
+    line = json.dumps(request, allow_nan=False).encode() + b"\n"
+    with _LOCK:
+        server = _server()
+        server.stdin.write(line)
+        server.stdin.flush()
+        reply = server.stdout.readline()
+    if not reply:
+        raise RuntimeError("mg_evidence review-serve stopped")
+    reply = json.loads(reply)
+    if "error" in reply and reply["kind"] == "missing":
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), str(path))
+    if "error" in reply:
+        raise (OSError if reply["kind"] == "io" else ValueError)(reply["error"])
+    return reply
+
+
+def canonical(obj, form="compact-ascii"):
+    """obj as json.dumps writes it with sorted keys; form: compact-ascii, compact, indent1, indent2, pretty-unicode, spaced."""
+    return _ask(dict(op="canon", form=form, value=obj))["text"]
+
+
 def fingerprint(obj):
-    data = json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-    return hashlib.sha256(data).hexdigest()
+    return _ask(dict(op="canon", form="compact-ascii", value=obj))["sha256"]
 
 
 def file_hash(path):
-    with path.open("rb") as f:
-        h = hashlib.sha256()
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
+    return _ask(dict(op="sha256", path=str(Path(path).absolute())), path)["sha256"]
+
+
+def bytes_hash(data):
+    return _ask(dict(op="sha256", hex=bytes(data).hex()))["sha256"]
 
 
 def safe(path):
@@ -34,8 +80,8 @@ def safe(path):
     return p
 
 
-class Journal:
-    """Only trust locally produced JSON measurements for matching binaries and inputs."""
+class MeasurementCache:
+    """Only trust locally produced JSON measurements (one file per key) for matching binaries and inputs."""
     def __init__(self, args, runner, plan, profile):
         self.folder = safe(args.history) if args.history else None
         if self.folder:
@@ -203,7 +249,7 @@ def midi_events(raw, *, capture_order=False):
         key = name if i else "conductor"
         require(key and key not in tracks, "missing or duplicate track name")
         tracks[key] = dict(notes=sorted(notes), controls=controls, other=other,
-                           digest=hashlib.sha256(data).hexdigest())
+                           digest=bytes_hash(data))
         if capture_order:
             tracks[key]["note_order"]=ordered
     require(offset == len(raw), "extra MIDI data")

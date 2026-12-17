@@ -98,15 +98,17 @@ def main():
             module = __import__(mod)
             rows.append(dict(module=mod, names=sorted(n for n in vars(module) if not n.startswith("_")
                                                          and callable(getattr(module, n)))))
-    text = json.dumps(rows, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
+        sys.path.insert(0, str(src))
+        from review_evidence import canonical  # MG-3618: sorted JSON comes from mg_evidence review-serve
+        text = canonical(rows, "indent1") + "\n"
         EXPECTED.write_text(text, encoding="utf-8", newline="\n")
         print(f"entry points: wrote {len(rows)} rows")
         return 0
     want = json.loads(EXPECTED.read_text(encoding="utf-8"))
     bad = [(w, g) for w, g in zip(want, rows) if w != g]
     for w, g in bad:
-        print("DIFF", json.dumps(w, sort_keys=True), "\n  got", json.dumps(g, sort_keys=True))
+        print("DIFF", json.dumps(w), "\n  got", json.dumps(g))
     if len(want) != len(rows):
         print(f"DIFF row count {len(want)} expected, {len(rows)} found")
     ok = not bad and len(want) == len(rows)

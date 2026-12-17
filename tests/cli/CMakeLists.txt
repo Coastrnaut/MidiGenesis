@@ -149,6 +149,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.industrial_profile
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_profile_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
+    set_tests_properties(core.experiment_contract core.experiment_entry_points PROPERTIES
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -161,6 +164,10 @@ add_test(NAME cli.chart_diagnostics
             "-DFIXTURES=${MG_FIXTURE_DIR}"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_diagnostics"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_diagnostics.cmake")
+# MG-3618 (F11): the patch-profile check shared by the CLI and the review package (contract in specs/3618-*).
+add_test(NAME cli.chart_patch_profile
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_patch_profile"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/patch_profile.cmake")
 add_test(NAME cli.chart_midi_analysis
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

@@ -13,6 +13,7 @@ add_library(mg_evidence_lib STATIC
     canon.cpp
     fixtures_e32.cpp  # chore C59: E32 album fixtures generator
     hash_commands.cpp  # sha256 and lane-files (study400 scripts)
+    review_serve.cpp  # MG-3618: hashing and canonical JSON for the review package
     refusals.cpp
     secret.cpp
     experiments.cpp

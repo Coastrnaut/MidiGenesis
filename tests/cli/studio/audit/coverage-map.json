@@ -185,6 +185,7 @@
     "midigenesis catalog": "legacy:legacy_info",
     "midigenesis chart-extract": "legacy:legacy_file",
     "midigenesis chart-morph": "legacy:legacy_file",
+    "midigenesis chart-patch-profile": "legacy:legacy_file",
     "midigenesis chart-write": "legacy:legacy_file",
     "midigenesis experiment": "legacy:legacy_file",
     "midigenesis experiment cancel": "legacy:legacy_experiment",

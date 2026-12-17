@@ -78,6 +78,7 @@
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_writer.h"
+#include "midigenesis/mgl/patch_profile.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
 #include "midigenesis/workspace/experiment_monitor.h"
@@ -128,6 +129,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
+        {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
@@ -187,6 +189,7 @@ int usage() {
                  "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]] [--out NEW.mgchart]\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
                  "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
+                 "  midigenesis chart-patch-profile PROFILE.json --dialect funk|industrial --lane CODE   (checks a patch profile; prints its SHA-256)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
                  "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
@@ -1732,6 +1735,18 @@ int cmdChartExtract(const Args& a) {
     return 0;
 }
 
+// MG-3618 (F11): the patch-profile check shared with the review package. Exit 0 with the file's SHA-256, 5 refused.
+int cmdChartPatchProfile(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("dialect") || !a.has("lane")) return usage();
+    const auto bytes = readText(a.positional.front(), chart::kMaxPatchProfileBytes);
+    if (!bytes && bytes.error().code != "io.too_large") return fail(3, bytes.error().message);
+    const auto checked = chart::checkPatchProfile(bytes ? std::string_view(bytes.value()) : std::string_view(),
+                                                  a.get("dialect"), a.get("lane"));
+    if (!checked) return fail(5, checked.error().message);
+    std::cout << Json(JsonObject{{"ok", true}, {"sha256", checked.value()}}).dump() << '\n';
+    return 0;
+}
+
 int cmdChartWrite(const Args& a, bool morph = false) {
     if (morph && a.has("catalog")) {
         if (!a.positional.empty() || a.opts.size()!=1) return usage();
@@ -2388,6 +2403,7 @@ int main(int argc, char** argv) {
         if (cmd == "chart-write") return cmdChartWrite(a);
         if (cmd == "chart-extract") return cmdChartExtract(a);
         if (cmd == "chart") return runChartCommand(a.positional, a.opts);
+        if (cmd == "chart-patch-profile") return cmdChartPatchProfile(a);
         if (cmd == "shape") return cmdShape(a);
         if (cmd == "beat-feel") return cmdBeatFeel(a);
         if (cmd == "bass-lag") return cmdBassLag(a);

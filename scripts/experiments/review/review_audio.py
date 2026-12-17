@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import wave
 
+import review_evidence
 from review_evidence import safe, require
 
 
@@ -21,13 +22,8 @@ def window(binding, midi_hash, start, seconds, remaining, digest_cache, band=Fal
     require(path.suffix.lower()==".wav" and path.is_file(), "expected supplied WAV")
     if path not in digest_cache:
         remaining()
-        import hashlib
-        h = hashlib.sha256()
-        with path.open("rb") as stream:
-            while block := stream.read(1 << 20):
-                remaining()
-                h.update(block)
-        digest_cache[path] = h.hexdigest()
+        digest_cache[path] = review_evidence.file_hash(path)
+        remaining()
     require(binding["sha256"] == digest_cache[path], "stale WAV")
     offset = start - binding["origin"]
     require(0 <= offset and .5 <= seconds <= 12, "window outside 0.5..12 seconds")
