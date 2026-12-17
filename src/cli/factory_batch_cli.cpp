@@ -1,0 +1,279 @@
+// MG-3656: `factory plan|run|rerun|usage|consent|status|pause|resume|stop` (see factory_batch_cli.h). Exit codes: 0 done, 3 a
+// cell pending, uncertain or failed, 4 paused, 5 stopped, 2 refused or usage error, 7 route not in this host.
+#include "factory_batch_cli.h"
+
+#include <chrono>
+#include <ctime>
+#include <map>
+#include <set>
+#include <thread>
+
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_prompt.h"
+
+namespace mg::cli {
+
+namespace fac = mg::ai::factory;
+namespace fs = std::filesystem;
+
+namespace {
+
+// Lead decision (MG-3656 vs MG-3653): the pool file is either the runner's own cell list (mg.factory.cells/1) or an
+// MG-3653 brief pool (mg.factory.pool/1). A brief becomes a cell: its number, title and seed, and as the Create
+// sentence MG-3654's generated brief block. The file's sha256 and schema are pinned in run.json. Any other schema is
+// refused (factory.pool_schema); a shape is never guessed.
+Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::string& sha, std::string& schema) {
+    using R = Result<std::vector<fac::Cell>>;
+    auto text = platform::readLimited(file, std::size_t{64} << 20);
+    if (!text.ok()) return R(text.error());
+    sha = sha256Hex(text.value());
+    auto j = Json::parseStrict(text.value());
+    if (!j.ok()) return R::fail("factory.pool", "the pool is not JSON: " + j.error().message);
+    schema = j.value().isObject() ? j.value()["schema"].asString() : std::string();
+    if (schema != mg::factory::kPoolSchema) return fac::parsePool(j.value());
+    if (const auto problems = mg::factory::checkPool(j.value()); !problems.empty())
+        return R::fail("factory.pool", "the MG-3653 pool fails its check (brief " + std::to_string(problems.front().number) + ": " +
+                                           problems.front().code + " " + problems.front().detail + ")");
+    const Json& briefs = j.value()["briefs"];
+    if (!briefs.isArray() || briefs.size() == 0)
+        return R::fail("factory.pool", "the MG-3653 pool has no briefs");
+    JsonArray cells;
+    for (const auto& b : briefs.asArray()) {
+        auto brief = mg::factory::briefFromJson(b);
+        if (!brief.ok()) return R::fail("factory.pool", "an MG-3653 brief cannot be read: " + brief.error().message);
+        const auto& fb = brief.value();
+        cells.push_back(Json(JsonObject{{"number", Json(fb.number)}, {"title", Json(fb.title)},
+                                        {"brief", Json("Create a song from this brief.\n" + mg::factory::briefBlock(fb))},
+                                        {"seed", Json(static_cast<std::int64_t>(fb.seed & 0x7fffffffffffffffULL))}}));
+    }
+    return fac::parsePool(Json(JsonObject{{"schema", Json(fac::kCellsSchema)}, {"cells", Json(cells)}}));
+}
+
+int refuse(std::ostream& err, const std::string& code, const std::string& message) {
+    err << Json(JsonObject{{"error", Json(JsonObject{{"code", Json(code)}, {"message", Json(message)}})}}).dump() << "\n";
+    if (code == "factory.route_unavailable") return 7;
+    return 2;
+}
+
+const char* kUsage =
+    "usage: factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
+    "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
+    "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH]\n"
+    "       factory release --run DIR --author NAME\n"
+    "       factory usage --run DIR --five-hour P --weekly P\n"
+    "       factory consent --run DIR --plan-sha256 SHA\n"
+    "       factory status --run DIR [--attention [--stall-minutes 1..240]] [--json]\n"
+    "       factory pause|resume|stop --run DIR\n"
+    "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
+    "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n";
+
+std::optional<long long> number(const std::string& s) {
+    if (s.empty() || s.size() > 12) return std::nullopt;
+    for (char c : s)
+        if (c < '0' || c > '9') return std::nullopt;
+    return std::stoll(s);
+}
+std::optional<double> percent(const std::string& s) {
+    try {
+        std::size_t used = 0;
+        double v = std::stod(s, &used);
+        if (used != s.size()) return std::nullopt;
+        return v;
+    } catch (...) {
+        return std::nullopt;
+    }
+}
+
+}  // namespace
+
+HostRoutes mockOnlyRoutes() {
+    return [](const fac::Arm& arm, const fs::path&, const std::map<std::string, std::string>&) -> Result<std::unique_ptr<fac::Route>> {
+        if (arm.route == "mock") return fac::makeMockRoute(arm);
+        return Result<std::unique_ptr<fac::Route>>::fail(
+            "factory.route_unavailable", "the " + arm.route + " route runs in midigenesis_ws factory (this program has the mock route only)");
+    };
+}
+
+int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, const HostRoutes& routes,
+                      const Detacher& detach) {
+    if (args.empty() || args[0] == "--help" || args[0] == "-h") {
+        (args.empty() ? err : out) << kUsage;
+        return args.empty() ? 2 : 0;
+    }
+    const std::string sub = args[0];
+    static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
+                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
+                                                 "--stall-minutes", "--stall-seconds"};
+    static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
+    std::map<std::string, std::string> opt;
+    for (std::size_t i = 1; i < args.size(); ++i) {
+        if (flags.count(args[i])) { opt[args[i]] = "1"; continue; }
+        if (!valued.count(args[i]) || i + 1 >= args.size()) return refuse(err, "cli.usage", "unknown or incomplete option " + args[i] + "\n" + kUsage);
+        opt[args[i]] = args[i + 1];
+        ++i;
+    }
+    auto has = [&](const char* k) { return opt.count(k) > 0; };
+    if (!has("--run")) return refuse(err, "cli.usage", std::string("--run DIR is required\n") + kUsage);
+    const fs::path run = pathFromUtf8(opt["--run"]);
+    const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
+
+    if (sub == "usage") {
+        auto f = percent(opt["--five-hour"]), w = percent(opt["--weekly"]);
+        if (!f || !w) return refuse(err, "cli.usage", "--five-hour P and --weekly P are percentages 0..100");
+        auto s = fac::writeUsage(run, *f, *w, now);
+        if (!s.ok()) return refuse(err, s.error().code, s.error().message);
+        out << "usage reading recorded (valid for 10 minutes and until the next send)\n";
+        return 0;
+    }
+    if (sub == "consent") {
+        auto s = fac::writeConsent(run, opt["--plan-sha256"], now);
+        if (!s.ok()) return refuse(err, s.error().code, s.error().message);
+        out << "consent recorded: this exact plan is approved (any other bytes are refused)\n";
+        return 0;
+    }
+    if (sub == "release") {
+        auto s = fac::releaseRun(run, opt["--author"], now);
+        if (!s.ok()) return refuse(err, s.error().code, s.error().message);
+        out << "pilot released by " << opt["--author"] << "; the next run sends the rest\n";
+        return 0;
+    }
+    if (sub == "pause" || sub == "resume" || sub == "stop") {
+        auto s = sub == "pause" ? fac::setFlag(run, "PAUSE", true)
+                 : sub == "stop" ? fac::setFlag(run, "STOP", true)
+                                 : fac::setFlag(run, "PAUSE", false);
+        if (s.ok() && sub == "resume") s = fac::setFlag(run, "STOP", false);
+        if (!s.ok()) return refuse(err, s.error().code, s.error().message);
+        out << "factory " << sub << ": done\n";
+        return 0;
+    }
+    std::int64_t stall = fac::kDefaultStallSeconds;  // MG-3669: the stall limit of watch and the attention list
+    if (has("--stall-minutes")) {
+        auto m = number(opt["--stall-minutes"]);
+        if (!m || *m < 1 || *m > 240) return refuse(err, "cli.usage", "--stall-minutes is 1..240");
+        stall = *m * 60;
+    }
+    if (has("--stall-seconds")) {  // test seam
+        auto sec = number(opt["--stall-seconds"]);
+        if (!sec || *sec < 1) return refuse(err, "cli.usage", "--stall-seconds is at least 1");
+        stall = *sec;
+    }
+    if (sub == "status" && has("--attention")) {  // MG-3669: the needs-a-person list; decides nothing
+        auto a = fac::attention(run, now, stall);
+        if (!a.ok()) return refuse(err, a.error().code, a.error().message);
+        if (has("--json")) {
+            out << a.value().dump() << "\n";
+        } else if (a.value()["items"].size() == 0) {
+            out << "nothing needs a person\n";
+        } else {
+            for (const auto& i : a.value()["items"].asArray()) out << i["what"].asString() << "  next: " << i["next"].asString() << "\n";
+        }
+        return 0;
+    }
+    if (sub == "watch") {  // MG-3669: counts, new events once, the stall alarm; never acts on the run
+        std::size_t offset = 0;
+        bool stallPrinted = false;
+        while (true) {
+            auto w = fac::watchOnce(run, static_cast<std::int64_t>(std::time(nullptr)), stall, offset, stallPrinted);
+            if (!w.ok()) return refuse(err, w.error().code, w.error().message);
+            out << w.value().text << std::flush;
+            offset = w.value().offset;
+            stallPrinted = stallPrinted || w.value().stalled;
+            if (has("--once") || w.value().ended) return w.value().exitCode;
+            std::this_thread::sleep_for(std::chrono::seconds(5));
+        }
+    }
+    if (sub == "status") {
+        auto st = fac::runStatus(run);
+        if (!st.ok()) return refuse(err, st.error().code, st.error().message);
+        if (has("--json")) {
+            out << st.value().dump() << "\n";
+        } else {
+            for (const auto& c : st.value()["cells"].asArray())
+                out << c["number"].asInt() << " " << c["state"].asString() << " attempt " << c["attempt"].asInt()
+                    << (c["code"].asString().empty() ? "" : " " + c["code"].asString()) << "  " << c["title"].asString()
+                    << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString()) << "\n";
+            out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
+        }
+        return 0;
+    }
+    if (sub != "plan" && sub != "run" && sub != "rerun") return refuse(err, "cli.usage", "unknown factory command " + sub + "\n" + kUsage);
+    if (!has("--arm") || !has("--pool")) return refuse(err, "cli.usage", "--arm and --pool are required");
+    auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
+    if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
+    std::string poolSha, poolSchema;
+    auto pool = readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema);
+    if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
+
+    fac::RunOptions ro;
+    ro.runDir = run;
+    ro.poolSchema = poolSchema;
+    ro.dryRun = sub == "plan" || has("--dry-run");
+    if (has("--jobs")) {
+        auto j = number(opt["--jobs"]);
+        if (!j) return refuse(err, "factory.jobs", "jobs is 1..16");
+        ro.jobs = static_cast<int>(*j);
+    }
+    if (has("--cap-cells")) {
+        auto c = number(opt["--cap-cells"]);
+        if (!c || *c < 1) return refuse(err, "factory.cap", "--cap-cells is at least 1");
+        ro.capCells = static_cast<int>(*c);
+    }
+    if (has("--pilot")) {
+        auto p = number(opt["--pilot"]);
+        if (!p || *p < 1) return refuse(err, "factory.pilot", "--pilot is at least 1");
+        ro.pilot = static_cast<int>(*p);
+    }
+    if (has("--purpose")) {
+        ro.purpose = opt["--purpose"];  // checked by the plan (factory.purpose)
+    }
+    if (sub == "rerun") {
+        auto c = number(opt["--cell"]);
+        if (!c) return refuse(err, "cli.usage", "rerun needs --cell N");
+        ro.rerunCell = static_cast<int>(*c);
+    }
+    if (has("--detach") && !ro.dryRun) {  // MG-3669: the runner continues on its own; this command returns at once
+        if (!detach)
+            return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
+        // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
+        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema); !pin.ok())
+            return refuse(err, pin.error().code, pin.error().message);
+        std::vector<std::string> again{"factory"};
+        for (const auto& a : args)
+            if (a != "--detach") again.push_back(a);
+        again.push_back("--unattended");  // owner decision 207: a detached runner is unattended (80% target)
+        auto pid = detach(again);
+        if (!pid.ok()) return refuse(err, "factory.detach_failed", pid.error().message + "; nothing was sent");
+        out << "runner pid " << pid.value() << "\nwatch: midigenesis_ws factory watch --run " << opt["--run"] << "\n";
+        return 0;
+    }
+    ro.attended = !has("--unattended");
+    ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
+    const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
+    auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
+    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    const auto& r = res.value();
+    if (ro.dryRun) {
+        auto pin = fac::runStatus(run);
+        out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
+        for (const auto& c : pool.value())
+            out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
+        out << "cell " << pool.value().front().number << " outbound text (exact bytes, between the lines):\n-----\n"
+            << r.cell1Text << "\n-----\nnothing was sent\n";
+        return 0;
+    }
+    out << "run " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message) << " (sends "
+        << r.sends << ")\n";
+    if (auto c = fac::completion(run); c.ok()) out << fac::completionLine(c.value()) << "\n";
+    return r.exitCode;
+}
+
+bool isFactoryBatchCommand(const std::string& sub) {
+    static const std::set<std::string> kBatch = {"plan",   "run",   "rerun", "usage", "consent", "release",
+                                                 "status", "watch", "pause", "resume", "stop"};
+    return kBatch.count(sub) > 0;
+}
+
+}  // namespace mg::cli

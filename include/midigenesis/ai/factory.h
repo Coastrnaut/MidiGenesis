@@ -1,0 +1,246 @@
+#pragma once
+// MG-3656: the song factory batch runner over Create (owner decision 195: "make create fully implement the song
+// factory"). Qt-free and network-free: it reads the factory arm and the pool, keeps the run folder, and sends each cell's
+// Create request through a route (an interface; the routes live with their hosts: the scripted mock here, the Claude Code
+// CLI route in midigenesis_ws, the API route of MG-3655). Every cell's record is written before its send and again before
+// anything is shown; nothing is resent, switched or replaced by offline generation. The CLI usage reading is re-read
+// before every CLI send and must be fresh (the product guard's rule): without an automatic reader (MG-3662) a run pauses
+// at each stale reading, so it never runs unattended. Contract: specs/3656-mg-3656-factory-batch/contracts/factory.md.
+//
+// "Arm" here is the factory arm label (route x prompt sheet x model x CLI version); MG-3651's experiment arm keeps the
+// ledger meaning (one plan template over items). Songs of two factory arm labels are two experiment arms there.
+#include <atomic>
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+
+namespace mg::ai::factory {
+
+inline constexpr const char* kArmSchema = "mg.factory.arm/1";
+// The batch runner's own cell list (lead decision: renamed from mg.factory.pool/1, which is MG-3653's brief pool).
+inline constexpr const char* kCellsSchema = "mg.factory.cells/1";
+inline constexpr const char* kMockSchema = "mg.factory.mock/1";
+inline constexpr const char* kRunSchema = "mg.factory.run/1";
+inline constexpr std::int64_t kHeartbeatSeconds = 30;   // MG-3669: the runner refreshes runner.lock and status.tsv
+inline constexpr std::int64_t kTakeoverSeconds = 120;   // MG-3669: a heartbeat older than this frees the lock
+inline constexpr std::int64_t kDefaultStallSeconds = 600;
+// MG-3669: liveness of a lock holder on this host (test seam; default: platform::processStartTime(pid) == startTime).
+struct Liveness {
+    std::function<bool(long long pid, const std::string& startTime)> alive;
+    std::string host;  // default: this host's name
+};
+inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
+inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
+inline constexpr int kMaxJobs = 16;      // owner decision 200 parity (MG-3668): funk ran 12, industrial peaked at 25
+inline constexpr int kDefaultJobs = 8;
+
+struct Arm {
+    std::string route;            // cli | api | mock
+    std::string sheet = kSheetCreateV1;
+    std::string model;            // pinned model id (mock: a label)
+    std::string effort;           // "" or low | medium | high | xhigh | max
+    int maxTokens = 8192;         // 1..128000
+    double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
+    std::string cliVersion;       // cli: `claude --version` text, recorded per cell
+    int wallLimitS = 3600;        // MG-3668: per-call wall limit, 60..14400 s; the call and all it started are ended
+    std::string mockPath;         // mock: the mg.factory.mock/1 file (relative to the arm file)
+    std::string mockSha256;       // filled by readArm
+    Json json;                    // the canonical arm as pinned (mock path replaced by its sha256)
+    std::string label;            // sha256 of json.dump()
+    std::filesystem::path baseDir;  // the arm file's folder (the mock script is read from there)
+};
+
+struct Cell {
+    int number = 0;     // 1..9999, unique
+    std::string title;  // unique, not empty
+    std::string brief;  // the Create sentence, 1..4000 characters
+    std::int64_t seed = 0;
+};
+
+// Errors: factory.arm (and io.*). The mock file is read and hashed when route is mock.
+Result<Arm> readArm(const std::filesystem::path& file);
+Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir);
+// Errors: factory.pool (a bad cell list), factory.pool_schema (any schema other than mg.factory.cells/1; an MG-3653
+// brief pool is converted by the factory commands before this, never guessed here).
+Result<std::vector<Cell>> parsePool(const Json& j);
+Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::string* sha256Out = nullptr);
+
+// The exact outbound user text of a cell (MG-3589 Create request for its brief: one user turn, no system prompt).
+Result<std::string> cellRequestText(const Cell& c);
+
+// ---- join_turns (also used by Create, N=1) --------------------------------------------------------------------------
+struct Seam {
+    std::string kind;  // repeat | line_end | cut_line
+    std::string note;  // what happened, e.g. "3 repeated lines taken out"
+};
+struct Join {
+    bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
+    bool joined = false;      // true when two or more text turns were joined (turns with no text are left out)
+    std::string text;         // the joined text (empty when not resolved)
+    std::vector<Seam> seams;
+    std::string unresolvedNote;
+};
+// The texts of the assistant messages of a stream-json run that carry text, in order.
+std::vector<std::string> assistantTurnTexts(std::string_view streamJson);
+// Joins the turns by the factory seam rule. A turn with no text (empty or blank) is not a seam and is left out; with one
+// text turn left the reply is delivered unchanged (joined false).
+Join joinTurns(const std::vector<std::string>& turns);
+
+// ---- routes -------------------------------------------------------------------------------------------------------
+struct SendOutcome {
+    StructuredResponse response;
+    std::vector<std::string> turns;   // per assistant turn texts when the route can see them (else empty)
+    std::string rawStream;            // the raw stream when the route has one (saved as stream.jsonl)
+    Json identity;                    // route facts of this send (CLI version, auth mode, flags sha256, mock ...)
+};
+class RouteSender {
+public:
+    virtual ~RouteSender() = default;
+    // One send; never retries, never resends, never throws. attemptDir is the attempt folder (the route may write its
+    // transcript there).
+    virtual SendOutcome send(const StructuredRequest& req, const std::filesystem::path& attemptDir) = 0;
+};
+class Route {
+public:
+    virtual ~Route() = default;
+    virtual std::string name() const = 0;         // cli | api | mock
+    virtual bool isMock() const = 0;
+    virtual bool usesSubscriptionGuard() const = 0;  // cli: the usage reading and consent apply
+    virtual Json identity() const = 0;            // recorded in the pin and every record
+    // One sender per worker thread (providers are not shared between threads).
+    virtual std::unique_ptr<RouteSender> makeSender() = 0;
+};
+// Resolves the arm's route in a host; a host without the route returns factory.route_unavailable.
+using RouteResolver = std::function<Result<std::unique_ptr<Route>>(const Arm&, const std::filesystem::path& runDir)>;
+
+// The scripted mock route (mg.factory.mock/1). Every response and record is a mock.
+Result<std::unique_ptr<Route>> makeMockRoute(const Arm& arm);
+
+// ---- run folder and runner ----------------------------------------------------------------------------------------
+struct RunOptions {
+    std::filesystem::path runDir;
+    int jobs = kDefaultJobs;              // 1..16
+    std::optional<int> capCells;          // sends in this invocation
+    bool dryRun = false;
+    std::optional<int> rerunCell;         // factory rerun --cell N
+    int pilot = 0;                        // plan: the first N cells are the pilot
+    std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
+    std::string purpose = "dev";          // plan: study | pilot | smoke | dev | conformance (pinned; §3 study.purpose)
+    std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
+    std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
+    // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
+    // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
+    std::function<std::optional<UsageReading>()> usage;
+    // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
+    int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);
+    Liveness liveness;
+    // Owner decision 207: a detached runner is unattended (target 80% delivered), any other run attended (95%).
+    bool attended = true;
+};
+
+struct RunResult {
+    std::string state;   // planned | done | paused | stopped | incomplete
+    std::string code;    // reason code (factory.usage_stale, factory.spend_refusal, ...), "" when done
+    std::string message;
+    int sends = 0;       // sends started in this invocation
+    int exitCode = 0;    // 0 done, 3 incomplete, 4 paused, 5 stopped
+    std::string cell1Text;  // plan / dry run: the exact outbound bytes of the first cell
+    std::string planSha256; // sha256 of run.json: what consent approves (owner decision 201)
+};
+
+// Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, io.*.
+// pilot: the first N cells are the pilot (0 = none); the rest wait for factory release (FR-017).
+Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
+                     const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
+                     const std::string& poolSchema = kCellsSchema);
+// Records the release of a pilot run (release.json: author, time). Errors: factory.run, factory.release.
+Status releaseRun(const std::filesystem::path& runDir, const std::string& author, std::int64_t now);
+// Runs (plan first). Refusals (Error): factory.mixed, consent.required, factory.rerun, factory.jobs.
+Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
+                             const RouteResolver& resolve, const RunOptions& opt);
+
+// The person's typed-in reading (usage.json) and consent (consent.json).
+Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double weekly, std::int64_t now);
+// Owner decision 201 ("Approve the plan once"): consent names the sha256 of the recorded plan (run.json: the arm, every
+// cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
+std::string planSha256(const Json& pin);
+Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now);
+// PAUSE / STOP files.
+Status setFlag(const std::filesystem::path& runDir, const std::string& name, bool on);
+
+// MG-3668: the class of an attempt's outcome and its next action (contracts/classes.md of spec 3668).
+struct Outcome {
+    std::string cls;         // ok | refused_by_model | spend | rate_limit | malformed | timeout | other
+    std::string state;       // replied | held | refused | failed | uncertain
+    std::string runEffect;   // "" | stop | pause
+    std::string nextAction;  // one line for the person
+};
+Outcome classify(const StructuredResponse& r, int cell);
+
+// Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed.
+struct CellState {
+    int number = 0;
+    std::string title;
+    int attempt = 0;
+    std::string state;
+    std::string code;
+    std::string cls;         // MG-3668
+    std::string nextAction;
+};
+Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir);
+Result<Json> runStatus(const std::filesystem::path& runDir);
+
+// Owner decision 207: a batch counts as working when at least 80% (unattended) or 95% (attended) of its cells finish
+// with a delivered song (state replied). Reported per batch; read by the watch and the needs-a-person list.
+constexpr int kTargetUnattendedPercent = 80;
+constexpr int kTargetAttendedPercent = 95;
+struct Completion {
+    int delivered = 0;
+    int cells = 0;
+    double percent = 0.0;
+    bool attended = true;
+    int target = kTargetAttendedPercent;
+    bool met = false;
+};
+Result<Completion> completion(const std::filesystem::path& runDir);
+std::string completionLine(const Completion& c);  // "completion: delivered D of N (P%); target T% attended: met|below"
+
+// ---- MG-3669: single runner, restart, events, status table, watch, stall alarm, needs-a-person list -------------------
+// Takes runner.lock (FR-002). Returns the takeover note ({old_pid, reason not_alive|heartbeat_old}) or null.
+// Errors: factory.runner_busy (a live runner holds it, or the lock cannot be read).
+Result<Json> takeRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
+Status heartbeatRunnerLock(const std::filesystem::path& runDir, std::int64_t now);
+void releaseRunnerLock(const std::filesystem::path& runDir);
+// Is runner.lock held by a live runner (this host: process and heartbeat; another host: heartbeat)? nullopt: no lock.
+std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
+// FR-003: every last attempt left `sending` becomes uncertain (never resent). Returns the cells marked.
+std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
+// FR-004: one line UTC<TAB>kind<TAB>cell<TAB>attempt<TAB>state<TAB>code; thread safe.
+void appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
+                 int attempt = 0, const std::string& state = "", const std::string& code = "");
+Status writeStatusTsv(const std::filesystem::path& runDir);
+
+struct WatchResult {
+    std::string text;        // counts line, new event lines, STALL line
+    bool ended = false;      // the watch ends (exit code below)
+    int exitCode = 0;        // 0 done, 3 needs a person, 4 paused or waiting for release, 5 stopped, 6 stalled
+    bool stalled = false;
+    std::size_t offset = 0;  // events.log bytes printed so far
+};
+// One look at the run (FR-005, FR-006). Records a stall once (stall.json, a `stall` event); never acts on the run.
+Result<WatchResult> watchOnce(const std::filesystem::path& runDir, std::int64_t now, std::int64_t stallSeconds,
+                              std::size_t offset, bool stallPrinted = false, const Liveness& live = {});
+// FR-007: the needs-a-person list: [{kind, cell, what, next}]. Decides nothing.
+Result<Json> attention(const std::filesystem::path& runDir, std::int64_t now, std::int64_t stallSeconds = kDefaultStallSeconds,
+                       const Liveness& live = {});
+
+}  // namespace mg::ai::factory

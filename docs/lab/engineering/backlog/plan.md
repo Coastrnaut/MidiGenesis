@@ -10131,3 +10131,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3672 — Song factory: recorded rebuild and run decisions
 
 **Dependency:** MG-3659. **Spec slug:** mg-3672-factory-rebuild. **Scope:** CLI. **Acceptance:** AC-1: `midigenesis factory rebuild` regenerates MIDI from the recorded chart under a named builder version (the fix_bends case), writing a rebuild event with author, reason and before/after hashes; AC-2: run decisions (guard thresholds, exemptions) are recorded events. AC-3: tests.
+
+#### MG-3673 — Chart write: explicit empty TAKE (silence and hook-deletion edits)
+
+**Dependency:** MG-3644. **Spec slug:** mg-3673-chart-empty-take. **Scope:** src/mgl chart reader/writer, CLI, MCP. **Acceptance:** AC-1: an explicit empty TAKE in preserve mode empties a section's lane while keeping locked notes, reporting every removal (index, pitch, onset) and checking protected MIDI; AC-2: version-gated (charts without the new form behave as before; chart.write.notes still refuses an accidental empty section); AC-3: round trip and planted tests; MCP and CLI parity rows.

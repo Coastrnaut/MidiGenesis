@@ -1,0 +1,31 @@
+#pragma once
+// MG-3656: the `factory` commands, shared by `midigenesis` (mock route) and `midigenesis_ws` (mock and Claude Code CLI
+// routes). Contract: specs/3656-mg-3656-factory-batch/contracts/factory.md.
+#include <map>
+#include <ostream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/factory.h"
+
+namespace mg::cli {
+
+// The routes a host offers; `options` are the command's options (for example --claude PATH).
+using HostRoutes = std::function<Result<std::unique_ptr<ai::factory::Route>>(
+    const ai::factory::Arm&, const std::filesystem::path& runDir, const std::map<std::string, std::string>& options)>;
+
+// MG-3669: starts this program once more with `args` (everything after the program name, without --detach), detached
+// from the terminal; returns the new process number. Only midigenesis_ws offers one.
+using Detacher = std::function<Result<long long>(const std::vector<std::string>& args)>;
+
+// args: everything after `factory`. Returns the exit code.
+int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, const HostRoutes& routes,
+                      const Detacher& detach = {});
+
+// The Qt-free host's routes: the mock route only; cli and api name the host that has them (exit 7).
+HostRoutes mockOnlyRoutes();
+// True for the batch runner's own subcommands (plan, run, rerun, usage, consent, release, status, watch, pause, resume,
+// stop); `midigenesis factory` sends every other subcommand to MG-3653's brief/pool/record commands.
+bool isFactoryBatchCommand(const std::string& sub);
+
+}  // namespace mg::cli
