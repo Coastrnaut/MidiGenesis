@@ -80,6 +80,7 @@ int caseInKey() {
                 if (n.start < t0 || n.end() > t1 || n.duration <= 0) fail(tag + ": note outside the span");
                 statements[(n.start - t0) / span].push_back(n.pitch);
             }
+            if (statements.empty()) { fail(tag + ": no notes"); continue; }
             const auto& first = statements.begin()->second;
             if (first.size() != 5) { fail(tag + ": first statement has " + std::to_string(first.size()) + " notes"); continue; }
             const auto iv0 = intervals(first);
