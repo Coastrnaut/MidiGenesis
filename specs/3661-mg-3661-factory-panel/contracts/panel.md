@@ -1,0 +1,35 @@
+# Contract: Song factory panel (MG-3661)
+
+Object names are the test contract; each control has the accessible name in quotes.
+
+## Pages (QTabWidget `factoryTabs`, Ctrl+1..Ctrl+4)
+
+| Page | Controls (objectName: accessible name) |
+|------|----------------------------------------|
+| Briefs | `factoryProfile` "Profile", `factoryCount` "Number of briefs", `factorySeed` "Seed", `factoryBuild` "Build pool" (Ctrl+B), `factoryImport` "Import TSV pool", `factoryCheck` "Check pool", `factorySavePool` "Save pool" (Ctrl+S), `factoryPoolTable` "Briefs", `factoryPoolProblems` "Pool problems" |
+| Sheets | `factorySheets` "Prompt sheets", `factoryBriefPick` "Brief", `factoryPrompt` "Outbound prompt (read only)", `factoryVariant` "Twist variant" |
+| Run | `factoryRunDir` "Run folder", `factoryArmRoute` "Route", `factoryArmSheet` "Sheet", `factoryArmModel` "Model", `factoryArmEffort` "Effort", `factoryArmMaxTokens` "Maximum tokens", `factoryJobs` "Jobs", `factoryCap` "Cell cap", `factoryPlan` "Plan" (Ctrl+P), `factoryPlanTable` "Plan", `factoryPlanSha` "Plan sha256", `factoryApprove` "Approve this plan", `factoryFive` "Five-hour usage percent", `factoryWeekly` "Weekly usage percent", `factoryUseReadings` "Use these readings", `factoryReading` "Usage reading", `factoryStart` "Start" (Ctrl+R), `factoryPause` "Pause" (Ctrl+.), `factoryResume` "Resume" (Ctrl+Shift+R), `factoryStop` "Stop" (Ctrl+Shift+.), `factoryCells` "Cells", `factoryRerun` "Rerun this cell", `factoryRunState` "Run state" |
+| Songs | `factoryAuthor` "Your name", `factorySongs` "Songs", `factoryOpenFolder` "Open record folder", `factoryNotes` "Notes (read only)", `factoryListen` "Listening note", `factoryAddListen` "Add listening note", `factoryDecisionRule` "Decision rule", `factoryDecisionValue` "Decision value", `factoryDecisionReason` "Reason", `factoryAddDecision` "Record decision", `factoryRebuild` "Rebuild MIDI", `factoryPicks` "Play-first picks" |
+
+## Behaviour
+
+- Every action posts `statusPosted(text, assertive)`; refusals are assertive and start with the code.
+- Build/Import/Check/Save call the MG-3653 functions; Save writes `poolToJson` bytes (same as the CLI).
+- The prompt view is `assemblePrompt(sheet, brief)` text, read only; the variant label is `id sha256`.
+- Plan writes `arm.json` and `pool.json` into the run folder and calls `planRun`; it shows the result's
+  plan sha256. A refusal shows its code and writes nothing else.
+- Approve is enabled only when a plan is shown; it calls `writeConsent(runDir, planSha)`.
+- Start runs `runFactory` on a worker thread with the injected resolver and `RunOptions{runDir, jobs, capCells}`.
+  Start/Plan/Approve are disabled while running. A refusal (`consent.required`, `factory.route_unavailable`,
+  `factory.usage_unknown`, ...) is shown and nothing else is started.
+- Pause/Resume/Stop call `setFlag(runDir, "PAUSE"|"STOP", on)`. Rerun calls the runner with `rerunCell = N` for the
+  selected held, failed or uncertain cell only.
+- Songs: list from `listSongs`; Open folder uses QDesktopServices on the folder (local file URL); notes from
+  `renderNotes`; Add listening note → `appendEvent(kind listen, person, author)` then `writeNotes`; Record decision →
+  `appendDecision`; Rebuild → `rebuildMidi` with the recorded chart and MIDI of the song; picks from `readPicks`.
+
+## Injection (tests)
+
+- `FactoryPanel(Routes routes, QWidget* parent)`; `Routes` has the signature of `mg::cli::HostRoutes`.
+- `setSynchronous(bool)` runs Start on the calling thread (tests).
+- `setOpenFolder(std::function<void(QString)>)` replaces the desktop open (tests record the path).
