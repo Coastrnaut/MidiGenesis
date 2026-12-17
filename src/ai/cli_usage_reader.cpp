@@ -77,6 +77,10 @@ bool readingDue(const std::optional<UsageReading>& last, std::int64_t now) {
     return !last || now - last->readAt > kCliReadingMaxAgeSeconds;
 }
 
+bool runReadingDue(const std::optional<UsageReading>& last, std::int64_t now) {
+    return !last || now - last->readAt >= kUsageReadIntervalSeconds;
+}
+
 Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional<std::int64_t> delivered,
                    const std::vector<std::string>& apiKeyNames) {
     JsonObject o{{"schema", Json(std::string(kUsageLogSchema))}, {"at", Json(at)}, {"source", Json(std::string(kUsageReaderSource))}};

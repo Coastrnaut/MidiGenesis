@@ -54,6 +54,9 @@ void dueCase() {
     UsageReading r{10, 10, 1000, "claude /usage"};
     EXPECT(!readingDue(r, 1000 + 600));
     EXPECT(readingDue(r, 1000 + 601));
+    EXPECT(runReadingDue(std::nullopt, 100));
+    EXPECT(!runReadingDue(r, 1000 + 299));
+    EXPECT(runReadingDue(r, 1000 + 300));
 }
 
 void logCase() {

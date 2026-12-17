@@ -31,6 +31,10 @@ Result<UsageReading> parseUsageReport(std::string_view report, std::int64_t now)
 // True when there is no reading or the newest one is older than kCliReadingMaxAgeSeconds at `now`.
 bool readingDue(const std::optional<UsageReading>& last, std::int64_t now);
 
+// During a run the person started: true when there is no reading or the newest one is at least
+// kUsageReadIntervalSeconds old at `now` (FR-007). The batch runner asks before each step.
+bool runReadingDue(const std::optional<UsageReading>& last, std::int64_t now);
+
 // One usage-log line: {schema, at, ok, five_hour_percent, weekly_percent, source[, delivered]} for a reading, or
 // {schema, at, ok:false, code, reason, source[, api_key_variables][, delivered]} for a failure. Never the report text.
 Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional<std::int64_t> delivered,

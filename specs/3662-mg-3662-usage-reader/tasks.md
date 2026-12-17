@@ -30,3 +30,7 @@
 ## Dependencies
 
 T001 -> T002, T004; T003 -> T007; T004 -> T005 -> T006 -> T007 -> T008 -> T009.
+
+## Phase 6: Convergence
+
+- [x] T010 Add the run-time rule `runReadingDue(last, now)` (no reading, or the newest one at least `kUsageReadIntervalSeconds` old) beside `readingDue` in include/midigenesis/ai/cli_usage_reader.h and src/ai/cli_usage_reader.cpp, with core check cases in tests/ai/cli_usage_reader_check.cpp; the batch runner view (MG-3665 T007) calls it before each run step per FR-007 (partial)
