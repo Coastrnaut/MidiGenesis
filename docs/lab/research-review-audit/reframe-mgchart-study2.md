@@ -1177,3 +1177,11 @@ Other reprover findings:
 The parity rules and reprover drafts are in research-r/parity. They are not frozen yet; they freeze before the first parity run.
 
 **Correction to the decision-185 note above.** It said MidiGenesis translates "without silent loss: a directive either takes effect or is reported". That overstates what can be shown today. The wording to use is: the layer is *designed* to report what it cannot play, and the legacy v1 dialect measurably did not (1,766 of 3,376 control lines fell outside its scope, in 235 of 386 charts). A claim of no silent loss needs the directive trace and CHART 2/3 data (R2). This matches Codex's answer to 6a.
+
+**E1 grandfathering, aligned with decision 184 (lead, via the PM, 2026-12-17).**
+- The lead confirmed research's finding and fixed it in proto/1217 6794edcd6, which ships in prototype 5. Only the 8 built-in steps, plus an explicit --grandfathered file, are grandfathered. The step.json registration time is only reported (registered_before_since). E1 blocks every other step.
+- The 70 steps grandfathered by time alone are therefore not credited under E1.
+- The 8 keep stamp 128-142+RG7+HD1 with the 184 flag.
+- From prototype 5 on, drops are LF and byte-identical to git (accept.py LF 536250c2); prototypes 1-4 were CRLF (8947b623). Parity pins use the LF git bytes, and state the CRLF hash for older drops.
+
+Still open for engineering (research-r7-b.md M3): accept.py's per-rule code_sha256 hashes function source only. A change to a module constant (E1_SINCE, GRANDFATHERED, RULES_STAMP, the floors) or a run-time --grandfathered file leaves it unchanged, so the manifest must also pin those values.
