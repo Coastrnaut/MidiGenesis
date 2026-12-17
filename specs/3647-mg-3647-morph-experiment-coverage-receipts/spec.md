@@ -14,6 +14,23 @@ accounted for, all-part arm lists its changed lanes); LEAD-NOT-TESTED in the sum
 fixtures for lead changed, lead untouched, empty scope, no-op and refused." Source: Codex steer 2a6dbd689 (3 of the 4
 measured leads, 134 SYNPAD, 163 EP and 051 SOLO, were never pitch-tested, and nothing flagged it).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each question was resolved with the recommended default (reversible lead decision under the standing
+rule) and recorded here.
+
+- Q: Does an INCOMPLETE receipt or LEAD-NOT-TESTED change a run's exit status, ranking or acceptance? → A: No. The receipt
+  is evidence only; exit codes, scores, rankings and verdicts are unchanged (FR-011).
+- Q: Does a change to the lead lane in any section count as a lead test, or only in the lead's scored section? → A: Any
+  section of the lead lane counts; the record lists the sections, so a reader can see which.
+- Q: Where does the Morph tool put its receipt, given that it prints its result rather than writing a run folder? → A: In
+  its JSON result under `coverage.receipt`, and also in a file when `--coverage-out PATH` is given; the experiment runner
+  always writes `coverage.json` in its workspace.
+- Q: How many expected-lane reads may a run make? → A: One chart extract per track that has notes in the parent, per
+  touched section; when a read fails the lane is listed as `unknown` with the error and the receipt reads INCOMPLETE.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See at once that the scored lead was never changed (Priority: P1)
@@ -107,7 +124,8 @@ status is COMPLETE.
 - Duplicate requests (experiment aliases) are recorded once, under the request that ran.
 - A run that stops early (budget, cancel) still writes a receipt; pending requests are listed as `pending` and the arm is
   INCOMPLETE.
-- If the expected lanes cannot be read (export or extract fails), the receipt says so and reads INCOMPLETE.
+- If the expected lanes cannot be read (export or extract fails), the lane is listed as `unknown` with the error and the
+  receipt reads INCOMPLETE.
 
 ## Requirements *(mandatory)*
 
@@ -126,8 +144,8 @@ status is COMPLETE.
 - **FR-005**: Each run MUST write a coverage receipt (`mg.coverage.receipt/1`) with the parent chart hash, the scored lead,
   the expected playable lanes of the parent in the touched sections (with eligible flags), the tested lanes, the changed
   lanes, every untested outcome, the per-lane accounting (tested, untested with reason, or missing) and a status. The
-  experiment runner writes it as `coverage.json` in its workspace; the Morph tool includes it in its JSON output and also
-  writes it to a file when asked. (AC-4)
+  experiment runner writes it as `coverage.json` in its workspace; the Morph tool includes it in its JSON output under
+  `coverage.receipt` and also writes it to the file named by `--coverage-out`. (AC-4)
 - **FR-006**: The arm kind MUST be `single-lane` when every request names one lane and `all-part` otherwise. A
   single-lane arm MUST read INCOMPLETE while any eligible expected lane is missing or any request is pending or failed; an
   all-part arm MUST list its changed lanes and read INCOMPLETE while any request is pending or failed. (AC-4)
