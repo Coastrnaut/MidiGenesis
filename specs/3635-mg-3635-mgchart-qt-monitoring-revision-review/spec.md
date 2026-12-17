@@ -13,6 +13,17 @@ exercise keyboard navigation, stale data, reconnect, cancellation and rollback; 
 core build Qt-free. Predecessor: MG-3634 (F25). Ledger note: the monitor panel lists only review-runner workspaces
 (`experiment-<id>`), not lifecycle controller workspaces (`run.json`).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Resolved autonomously with documented defaults (CLAUDE.md autonomy rule; the feature is built and gated).
+
+- Q: How is a lifecycle controller workspace (no `experiment.json`) named in the queue, so it can be selected, opened and cancelled? → A: by a derived run id: the first 32 hex characters of the SHA-256 of the workspace folder's name under the experiment folder; stable while the folder keeps its name, unique within the folder.
+- Q: Where do a lifecycle controller row's state, stop and decision come from? → A: state and stop from its run record (`run.json`, explicit state), decision and promotion from its decision record (`result.json`) when present; title and question from its plan (`plan.json`); the last update time from the run record.
+- Q: Does Cancel in the panel work on a lifecycle controller run? → A: yes, through the same shared cancel as `midigenesis experiment cancel`: a queued or running controller run gets the controller's own cancel request; any other state is refused with `monitor.cancel.not_running`.
+- Q: Must the panel's rollback go through the MG-3632 revision store now? → A: no, not in this feature as gated: the panel keeps its own generation-checked `pointers/` folder (pre-MG-3632 divergence note); moving rollback onto the store is recorded as an open follow-up task, not claimed as done.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Watch the experiment queue (Priority: P1)
