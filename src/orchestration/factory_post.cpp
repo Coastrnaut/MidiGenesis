@@ -279,7 +279,7 @@ Status loadCatalogue(const std::string& path, std::vector<std::pair<std::string,
 }
 
 const std::set<std::string>& eventKinds() {
-    static const std::set<std::string> k = {"join", "repair", "hand", "rebuild", "override", "render", "deliver", "listen"};
+    static const std::set<std::string> k = {"join", "repair", "hand", "rebuild", "override", "render", "deliver"};
     return k;
 }
 
@@ -444,9 +444,7 @@ Result<Json> checkSong(const std::string& songDir, const std::vector<std::string
 Result<Json> appendEvent(const EventOptions& o) {
     using R = Result<Json>;
     if (auto g = guardPath(o.songDir); !g.ok()) return g.error();
-    if (!eventKinds().count(o.kind)) return R::fail("factory.usage", "--kind must be join, repair, hand, rebuild, override, render, deliver or listen");
-    if (o.kind == "listen" && o.author.rfind("person:", 0) != 0)
-        return R::fail("factory.usage", "only a person records listening (--author person:NAME); the note goes in --reason");
+    if (!eventKinds().count(o.kind)) return R::fail("factory.usage", "--kind must be join, repair, hand, rebuild, override, render or deliver");
     if (!validAuthor(o.author)) return R::fail("factory.usage", "--author must be person:NAME, tool:NAME@VERSION or agent:SESSION");
     if (o.reason.empty()) return R::fail("factory.usage", "--reason is required");
     if (o.kind == "override" && o.rule.empty()) return R::fail("factory.usage", "an override names the rule it waives (--rule CODE)");
@@ -869,7 +867,7 @@ std::string cleanName(const std::string& text, std::size_t limit) {
 
 Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     using R = Result<DeliverResult>;
-    for (const auto& p : {o.songDir, o.album, o.index, o.indexRoot, o.prints, o.prompt})
+    for (const auto& p : {o.songDir, o.album, o.index, o.indexRoot, o.prints})
         if (auto g = guardPath(p); !g.ok()) return g.error();
     if (o.songDir.empty() || o.album.empty()) return R::fail("factory.usage", "factory deliver needs SONGDIR and --album DIR");
     const std::string author = o.author.empty() ? toolAuthor() : o.author;
@@ -966,17 +964,6 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     }
     want.emplace_back(midiName, midi.value());
     want.emplace_back(sourceName, chartText.value());
-    // MG-3663: the notes, generated from the record (never hand-edited).
-    auto notes = notesText(o.songDir, midiName);
-    if (!notes.ok()) return notes.error();
-    want.emplace_back(version == 1 ? "notes.txt" : "notes - version " + std::to_string(version) + ".txt", notes.value());
-    if (!o.prompt.empty() && version == 1) {
-        auto pr = readFile(o.prompt);
-        if (!pr.ok()) return pr.error();
-        if (sha256Hex(pr.value()) != rec["inputs"]["pin:prompt"].asString())
-            return R::fail("factory.record_mismatch", "--prompt is not the file pinned as prompt when the reply was posted");
-        want.emplace_back("prompt.txt", pr.value());
-    }
     if (version == 1) {
         if (reply.value() != chartText.value()) want.emplace_back("reply-original.txt", reply.value());
         if (auto st = add("post.json", adir / "post.json"); !st.ok()) return st.error();
@@ -1121,11 +1108,6 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
 
 // ---------------- MG-3652 binding record ----------------
 namespace mg::orch::factory {
-
-Status writeNewFile(const std::string& path, const std::string& bytes) {
-    if (auto g = guardPath(path); !g.ok()) return g;
-    return writeNew(pathFromUtf8(path), bytes);
-}
 
 namespace {
 bool isHex(const std::string& s, std::size_t n) {

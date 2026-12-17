@@ -237,13 +237,6 @@ add_test(NAME cli.factory_binding
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_binding"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_binding.cmake")
 set_tests_properties(cli.factory_binding PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_binding: OK" TIMEOUT 300)
-# MG-3664: listen-first picks (specs/3664-*).
-add_test(NAME cli.factory_pick
-    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
-            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
-            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pick"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pick.cmake")
-set_tests_properties(cli.factory_pick PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pick: OK" TIMEOUT 300)
 # MG-3646: preview and generate over a key and chord plan, fitted and reported (specs/3646-*).
 add_test(NAME cli.preview_fit
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

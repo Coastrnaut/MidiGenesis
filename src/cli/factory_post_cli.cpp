@@ -2,7 +2,6 @@
 // factory post-step over one model reply, the song's append-only change events and the record checker. Offline: no
 // provider, network or child process. Exit codes: 0 ready (or clean), 5 held (or a record mismatch), 2 usage, 3 input or
 // output problem. The brief and pool commands of the factory (MG-3653) live in their own file.
-#include <filesystem>
 #include <iostream>
 #include <map>
 #include <set>
@@ -10,8 +9,6 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
-#include "midigenesis/core/platform.h"
-#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_post.h"
 
@@ -63,13 +60,10 @@ int usageFactory() {
                  "      --author person:NAME|tool:NAME@VERSION|agent:SESSION --reason TEXT [--rule CODE] [--owner-order REF]\n"
                  "      [--from-version V --to-version V] [--file PATH]... [--json]\n"
                  "  midigenesis factory deliver SONGDIR --album DIR [--idea TEXT] [--author AUTHOR] [--index FILE [--index-root DIR]\n"
-                 "      [--label TEXT] [--workflow TEXT] [--model TEXT] [--arm TEXT]] [--prints FILE] [--prompt FILE] [--json]\n"
+                 "      [--label TEXT] [--workflow TEXT] [--model TEXT] [--arm TEXT]] [--prints FILE] [--json]\n"
                  "      (a ready song to its album folder, write-once; exit 5 held, mismatched, foreign folder or print duplicate)\n"
                  "  midigenesis factory binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX]\n"
                  "      [--coverage RECEIPT] [--require-coverage] [--verdict FILE] [--json]   (mg.binding/1; exit 0 bound, 5 refused)\n"
-                 "  midigenesis factory notes SONGDIR [--out FILE]   (listening notes from the record; FILE outside the song folder)\n"
-                 "  midigenesis factory pick ALBUM [--count N] [--m3u] [--milestones] [--json]   (\"0 Play first\": songs that differ most;\n"
-                 "      picked by tempo, family, metre and tuning, never by quality; earlier picks are moved, never deleted)\n"
                  "  midigenesis factory check DIR [--json]   (exit 0 clean, 5 factory.record_mismatch or factory.event_chain_broken)\n";
     return 2;
 }
@@ -166,7 +160,7 @@ int cmdEvent(int argc, char** argv) {
 }
 
 int cmdDeliver(int argc, char** argv) {
-    const auto p = parse(argc, argv, 3, {"album", "idea", "author", "index", "index-root", "label", "workflow", "model", "arm", "prints", "prompt"}, {}, {"json"});
+    const auto p = parse(argc, argv, 3, {"album", "idea", "author", "index", "index-root", "label", "workflow", "model", "arm", "prints"}, {}, {"json"});
     if (!p.error.empty()) return usageError(p.error);
     if (p.positional.size() != 1) return usageError("factory deliver takes one song folder");
     if (p.one("album").empty()) return usageError("--album DIR is required");
@@ -182,7 +176,6 @@ int cmdDeliver(int argc, char** argv) {
     o.model = p.one("model");
     o.arm = p.one("arm");
     o.prints = p.one("prints");
-    o.prompt = p.one("prompt");
     auto r = fp::deliverSong(o);
     if (!r.ok()) {
         const auto& c = r.error().code;
@@ -250,64 +243,6 @@ int cmdBindingCheck(int argc, char** argv) {
     return 0;
 }
 
-int cmdNotes(int argc, char** argv) {
-    const auto p = parse(argc, argv, 3, {"out"}, {}, {});
-    if (!p.error.empty()) return usageError(p.error);
-    if (p.positional.size() != 1) return usageError("factory notes takes one song folder");
-    const std::string out = p.one("out");
-    if (!out.empty()) {
-        std::error_code ec;
-        const auto song = std::filesystem::weakly_canonical(pathFromUtf8(p.positional[0]), ec);
-        const auto target = std::filesystem::weakly_canonical(pathFromUtf8(out), ec);
-        const auto rel = target.lexically_relative(song);
-        if (!rel.empty() && rel.native()[0] != '.')
-            return usageError("--out must be outside the song folder (notes are generated, never kept beside the record)");
-        if (std::filesystem::exists(target, ec)) {
-            std::cerr << "error: [factory.io] " << out << " exists; nothing is replaced\n";
-            return 3;
-        }
-    }
-    auto r = fp::notesText(p.positional[0]);
-    if (!r.ok()) return fail(r.error());
-    if (out.empty()) {
-        std::cout << r.value();
-        return 0;
-    }
-    if (auto st = fp::writeNewFile(out, r.value()); !st.ok()) {
-        std::cerr << "error: [factory.io] " << st.error().message << "\n";
-        return 3;
-    }
-    std::cout << "factory notes " << out << "\n";
-    return 0;
-}
-
-int cmdPick(int argc, char** argv) {
-    const auto p = parse(argc, argv, 3, {"count"}, {}, {"m3u", "milestones", "json"});
-    if (!p.error.empty()) return usageError(p.error);
-    if (p.positional.size() != 1) return usageError("factory pick takes one album folder");
-    fp::PickOptions o;
-    o.album = p.positional[0];
-    if (!p.one("count").empty()) {
-        try {
-            o.count = std::stoi(p.one("count"));
-        } catch (...) {
-            return usageError("--count must be a whole number");
-        }
-    }
-    o.m3u = p.flags.count("m3u") > 0;
-    o.milestones = p.flags.count("milestones") > 0;
-    auto r = fp::pickFirst(o);
-    if (!r.ok()) return fail(r.error());
-    if (!r.value().due) {
-        std::cout << "not due\n";
-        return 0;
-    }
-    if (p.flags.count("json")) std::cout << r.value().record.dump(1) << "\n";
-    else
-        for (const auto& s : r.value().record["songs"].asArray()) std::cout << s["copy"].asString() << "\n";
-    return 0;
-}
-
 int cmdCheck(int argc, char** argv) {
     const auto p = parse(argc, argv, 3, {}, {}, {"json"});
     if (!p.error.empty()) return usageError(p.error);
@@ -341,7 +276,5 @@ int runFactoryPostCommand(int argc, char** argv) {
     if (sub == "check") return cmdCheck(argc, argv);
     if (sub == "deliver") return cmdDeliver(argc, argv);
     if (sub == "binding-check") return cmdBindingCheck(argc, argv);
-    if (sub == "notes") return cmdNotes(argc, argv);
-    if (sub == "pick") return cmdPick(argc, argv);
     return usageFactory();
 }
