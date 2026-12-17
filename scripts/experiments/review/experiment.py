@@ -214,6 +214,45 @@ def link_records(vs_original,vs_step):
     return {"records":[vs_step,vs_original],"reasons":reasons,"pass":not reasons}
 
 
+def low_notes(parent_raw,child_raw):
+    """Notes of the child softer than the parent's quietest note on the same track (decisions 108 and 110)."""
+    import score_audit
+    floor={}
+    for t in score_audit.read_smf(parent_raw)[1]:
+        if t["notes"]:
+            floor[t["name"]]=min(n[3] for n in t["notes"])
+    lows=[]
+    for t in score_audit.read_smf(child_raw)[1]:
+        for start,_,key,vel,_ in t["notes"]:
+            if t["name"] in floor and vel<floor[t["name"]]:
+                lows.append(dict(track=t["name"],tick=start,key=key,velocity=vel,parent_min=floor[t["name"]]))
+    return lows
+
+
+def audibility_guard(parent,child,binding_,base,remote):
+    """MG-3627: refuse a velocity below the parent lane minimum unless an MG-3608 receipt proves the cell audible.
+    The receipts are checked by `studio audibility check`; every refusal names its cell (or its note, with no setup)."""
+    lows=low_notes(Path(parent).read_bytes(),Path(child).read_bytes())
+    if not lows:
+        return dict(outcome="ok",new_low_notes=0,receipts_needed=0)
+    if not binding_:
+        return dict(outcome="refused",new_low_notes=len(lows),reason="no audibility receipts bound",
+                    notes=[dict(n,status="refused",reason="no receipt for this cell") for n in lows])
+    require(not remote and isinstance(binding_,dict) and set(binding_)=={"setup","receipts"},
+            "audibility needs a pinned setup and a receipts folder (local only)")
+    setup=binding(base,binding_["setup"],1<<20)
+    receipts=safe(base/binding_["receipts"])
+    p=subprocess.run([str(HERE/"midigenesis_studio_core.exe"),"studio","audibility","check",str(child),"--parent",str(parent),
+                      "--setup",str(setup),"--receipts",str(receipts),"--json"],capture_output=True,timeout=120,
+                     stdin=subprocess.DEVNULL)
+    if p.returncode not in (0,):
+        return dict(outcome="refused",new_low_notes=len(lows),reason="audibility check failed: "+p.stderr.decode(errors="replace")[:300])
+    result=json.loads(p.stdout)
+    result=result.get("result",result)
+    return dict(outcome=result["outcome"],new_low_notes=result["new_low_notes"],proven=result["proven"],
+                refused=result["refused"],notes=[n for n in result["notes"] if n["status"]!="proven"])
+
+
 def write_once(path,data):
     if not path.exists():
         with safe(path).open("xb") as f:
@@ -335,7 +374,7 @@ def reprove(row,root,ref,build):
                 source_sha256=digest(chart),midi_sha256=digest(midi),reader=pair["minimum_reader"])
 
 def normalized(plan,base,root,remote):
-    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups","card","guards"}
+    allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups","card","guards","audibility"}
     require(isinstance(plan,dict) and set(plan)<=allowed and plan["schema"]=="mg.experiment/1",
             "expected mg.experiment/1")
     require(isinstance(plan["question"],str) and 0<len(plan["question"])<=512,"supply a question")
@@ -711,6 +750,14 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
             ("id","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
         report["batches"]={b["id"]:account([r for r in rows.values() if r["batch"]==b["id"]])
                            for b in plan.get("morph_batches",[])}
+        guarded=[]
+        for name in selected:
+            row=rows[rows[name].get("alias",name)]
+            pair=next(v for v in report["verified"] if v["id"]==name)
+            row["audibility"]=audibility_guard(ref["midi"]["path"],root/pair["midi"],plan.get("audibility"),base,remote)
+            if row["audibility"]["outcome"]=="ok":
+                guarded.append(name)
+        report["shortlist"]=selected=guarded
         if selected:
             report.update(recommendation=selected[0],decision="verified symbolic comparison")
         report["qualified_titles_per_minute"]=60*int(bool(selected))/max(report["verified_seconds"],.001)
