@@ -4,10 +4,13 @@
 - Result field `coverage`: `{summary, receipt}`; `receipt` is `mg.coverage.receipt/1` (data-model.md).
 - `--coverage-out PATH` also writes the receipt as canonical JSON (indent1) to PATH.
 - The summary line is printed on standard error. Exit codes are unchanged.
+- An empty edit scope still exits 2; its error JSON on standard error carries `coverage` with an `empty-scope` record
+  (and `--coverage-out` is written).
 
 ## Experiment (`experiment.py`)
 - Workspace file `coverage.json`: the receipt, rewritten with every `result.json` save.
 - Result field `coverage`: `{summary, file: "coverage.json", sha256, status, lead_tested}`.
+- Each scored decision row gains `actual_changes` (actual counts and lead facts from its review evidence).
 - The summary line is printed on standard error by the command line. Exit codes are unchanged.
 
 ## Summary line
