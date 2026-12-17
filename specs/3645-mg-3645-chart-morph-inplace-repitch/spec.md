@@ -16,7 +16,9 @@ On build 4cf5b6f99, `midigenesis chart-morph` with `strategy` set to any of the 
 `search_exact_endpoint`, `search_forward_check`, `search_interval_budget`, `search_rhythm_conditioned`) refuses every
 section with `[chart.morph.strategy] Use an enabled existing-part performance strategy and a nonnegative seed`: these
 ops have no existing-part adapter and are usable only as policy match filters. Music cannot re-voice or re-pitch an
-existing part in place; about 40 titles sit just under the target and in-place voicing is their best lever (owner
+existing part in place. Music's head-to-head (decision 175) found velocity and duration morphs worth at most +0.0005
+CHART; pitch and voicing are the lever, so the lead extended the scope (2026-12-17) to the `expect_*` ops and to the
+`motif_*` ops that have no existing-part adapter yet (29 ops in all, listed in FR-001). About 40 titles sit just under the target and in-place voicing is their best lever (owner
 decision 173). Music also found that `ot_register_partition` and `comp_block` change nothing on a clavinet part.
 
 ## Clarifications
@@ -42,8 +44,8 @@ Autonomous run (no questions asked; each answer is the recommended default, a re
 
 ### User Story 1 - Re-voice an existing part in place (Priority: P1)
 
-Music runs chart-morph on one lane and section of a chart with `strategy` `vl_register_aware` (or any of the 13 ops)
-and a seed. The section's existing notes keep their onsets, durations, velocities and count; only their pitches change,
+Music runs chart-morph on one lane and section of a chart with `strategy` `vl_register_aware` (or any of the 29 ops)
+and a seed. The section's existing notes keep their onsets, velocities and count and their durations (except recorded overlap trims); only their pitches change,
 following the op's voicing or line, and every changed pitch is in the chart's key.
 
 **Why this priority**: it removes the refusal that blocks Music's best lever (AC-1, AC-2).
@@ -66,7 +68,7 @@ morphed notes with the originals field by field.
 
 ### User Story 2 - Contracts and replay (Priority: P2)
 
-A maintainer finds the in-place mode of each of the 13 ops in the parameter-contract table and a replay test that
+A maintainer finds the in-place mode of each of the 29 ops in the parameter-contract table and a replay test that
 gives the same pitches for the same input and seed.
 
 **Why this priority**: catalogue governance (AC-3).
@@ -76,7 +78,7 @@ replay test runs each op twice per seed on a synthetic lane and compares pinned 
 
 **Acceptance Scenarios**:
 
-1. **Given** the committed contract table, **When** the parameter check runs, **Then** each of the 13 ops has an
+1. **Given** the committed contract table, **When** the parameter check runs, **Then** each of the 29 ops has an
    in-place row with fingerprints on a synthetic chord lane and a synthetic line lane and an effect verdict, and the
    table is fresh.
 2. **Given** a seed, **When** the in-place mode runs twice on the same synthetic lane, **Then** both outputs are
@@ -103,7 +105,7 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 
 - Simultaneous notes (chords): voices are matched by pitch rank within each onset, so a chord stays a chord with the
   same number of voices.
-- Two notes of the same pitch overlapping after re-pitching: the later note keeps its original pitch instead.
+- Two notes of the same pitch overlapping after re-pitching: trimmed or moved as in FR-004, never refused.
 - No op material sounding at or before a note: the nearest later material is used; none in the whole section: refusal.
 - Drum lanes (channel 10): refused, as for other pitched edits (`chart.morph.role`).
 - Locked notes and notes outside `indices` keep their pitch, as for every existing-part edit.
@@ -114,22 +116,34 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 
 ### Functional Requirements
 
-- **FR-001**: chart-morph MUST accept the 13 ops named in the Context as existing-part strategies (seed 0..2147483647)
-  instead of refusing them.
-- **FR-002**: The in-place mode MUST change pitches only: note count, order, onsets, durations and velocities of every
-  edited note MUST equal the input.
+- **FR-001**: chart-morph MUST accept these 29 ops as in-place re-pitch strategies (seed 0..2147483647) instead of
+  refusing them: the 6 `vl_*` and 7 `search_*` ops of the Context; `expect_controlled_surprise`,
+  `expect_implication_realization`, `expect_leap_compensation`, `expect_phrase_arch`, `expect_repetition_avoidance`;
+  `motif_fragmentation`, `motif_interpolation`, `motif_interval_contraction`, `motif_interval_expansion`,
+  `motif_inversion_answer`, `motif_pitch_rotation`, `motif_recombination`, `motif_repetition`,
+  `motif_retrograde_answer`, `motif_sequence_down`, `motif_sequence_up`. The `motif_*` ops that already have an
+  existing-part adapter (augmentation cycle, metric displacement, metric reinterpretation, progressive rhythm,
+  rational augmentation and diminution, rhythm rotation) keep it unchanged.
+- **FR-002**: The in-place mode MUST change pitches only: note count, order, onsets and velocities of every edited note
+  MUST equal the input; durations MUST equal the input except recorded overlap trims (FR-004).
 - **FR-003**: The op's own material for the section MUST guide the new pitches: the op runs on the section (the
   chart's tempo map, key and chords, the lane's register widened to at least one octave, the given seed and
   parameters); each existing note takes a pitch from the op's notes sounding at its onset (else the last earlier
   onset, else the first later onset), matched by pitch rank within simultaneous notes; a single note takes the op
   pitch nearest its own pitch (ties lower).
 - **FR-004**: Every re-pitched note MUST be in the chart's key: a guide pitch outside the scale moves to the nearest
-  scale pitch (ties lower). Same-pitch overlaps are avoided by keeping the later note's original pitch.
+  scale pitch (ties lower). Same-pitch overlaps (the chart writer refuses them) are resolved deterministically without
+  refusing the section: two notes at the same onset on the same pitch move the later one (input order) to the nearest
+  free scale pitch in the register (above first); an earlier note still sounding when a later note on its pitch starts
+  is trimmed to end at that onset. Each trim is reported in the chart-morph answer (`repitch_trims`: index, duration
+  before and after). A re-pitched note that would overlap a locked note on its pitch outside the section keeps its
+  original pitch and duration. The note count never changes; if a same-onset collision has no free scale pitch the
+  section is refused with `edit.repitch` naming the onset (reported, never a silent deletion).
 - **FR-005**: A refusal MUST use code `edit.repitch` and name the op and the reason (for example "vl_register_aware
   produced no notes in the section").
 - **FR-006**: The op parameters MUST be validated as for every existing-part edit (unknown name, range and integer
   checks), so the parameter check reports agreement for the in-place mode.
-- **FR-007**: The parameter-contract table MUST hold one in-place row per op with fingerprints on two synthetic lanes
+- **FR-007**: The parameter-contract table MUST hold one in-place row per op (29) with fingerprints on two synthetic lanes
   (a four-voice chord lane and a single-note line lane) and an effect verdict; the table is regenerated by its tool.
 - **FR-008**: A replay test MUST run each op in place twice for seeds 1..3 on both synthetic lanes and match pinned
   fingerprints; a chart-morph test MUST cover AC-2 on a synthetic funk chart with CLAV and ORGAN lanes.
@@ -140,7 +154,7 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 - **FR-011**: Deterministic, Qt-free core, stable ordering only.
 - **FR-012**: The in-place mode MUST combine with `indices`, locked notes and `input_policy` through the existing
   chart-morph rules (policy first; locked and unselected notes keep their pitch; pitch changes never blended).
-- **FR-013**: The catalogue metadata MUST classify the 13 ops as existing-part profiles (regenerated snapshot); their use
+- **FR-013**: The catalogue metadata MUST classify the 29 ops as existing-part profiles (regenerated snapshot); their use
   as policy match filters is unchanged.
 
 ### Key Entities
@@ -153,11 +167,11 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 
 ### Measurable Outcomes
 
-- **SC-001**: 13 of 13 ops are accepted by chart-morph on the synthetic chart; for each accepted run 100% of notes keep
-  onset, duration and velocity and the note count is unchanged.
+- **SC-001**: 29 of 29 ops are accepted by chart-morph on the synthetic chart; for each accepted run 100% of notes keep
+  onset and velocity, durations change only by reported trims, and the note count is unchanged.
 - **SC-002**: `vl_register_aware` and `vl_spacing_targets` change at least one pitch on both the CLAV and the ORGAN
   fixture section, with 100% of pitches in key.
-- **SC-003**: 13 in-place contract rows, fresh; replay matches pinned fingerprints for 3 seeds on 2 lanes per op.
+- **SC-003**: 29 in-place contract rows, fresh; replay matches pinned fingerprints for 3 seeds on 2 lanes per op.
 - **SC-004**: Both reported no-ops have a recorded cause and a resolution (fix with a regression test, or a marked
   contract row).
 - **SC-005**: No existing op's fixture fingerprint or contract row changes.

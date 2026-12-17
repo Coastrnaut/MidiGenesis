@@ -1,9 +1,9 @@
 # Contract: chart-morph in-place re-pitch
 
-Request: unchanged chart-morph shape, `morph.strategy` one of the 13 ops, `morph.seed` 0..2147483647, optional
+Request: unchanged chart-morph shape, `morph.strategy` one of the 29 ops, `morph.seed` 0..2147483647, optional
 `indices`, `input_policy`; op parameters are those of the catalogue entry.
 
-Guarantees: same note count and order; start, duration and velocity unchanged; changed pitches in the chart key;
+Guarantees: same note count and order; start and velocity unchanged; duration unchanged except reported trims (`repitch_trims`: index, duration_before, duration_after); changed pitches in the chart key;
 locked and unselected notes unchanged.
 
 Refusals: `edit.repitch` ("<op> produced no notes in the section" or "<op>: <op refusal message>"); existing codes

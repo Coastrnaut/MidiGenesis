@@ -5,7 +5,7 @@
 ## Summary
 
 New Qt-free module `src/generators/inplace_repitch.cpp` (header `include/midigenesis/generators/inplace_repitch.h`):
-`repitchEditor(id)` names the 13 ops; `repitchInPlace(registry, id, notes, input, rng)` runs the op on the section as a
+`repitchEditor(id)` names the 29 ops; `repitchInPlace(registry, id, notes, input, rng)` runs the op on the section as a
 guide (register from the notes, widened to 12 semitones), maps each onset group's notes to guide pitches by rank
 (single note: nearest guide pitch, ties lower), snaps to the key scale (ties lower), keeps the original pitch where a
 same-pitch overlap would arise, and refuses `edit.repitch` when the guide is empty. `performance_edit.cpp`: `editorFor`
@@ -22,12 +22,12 @@ rows. Snapshots regenerated with their tools.
 **Primary Dependencies**: mg_core (generators, theory, mgl chart writer), mg_mcp only in the chart-morph test
 **Testing**: CTest via mg_core_tests (catalog and mgl areas)
 **Constraints**: Qt-free; deterministic; stable_sort; no change to any other editor's output (FR-010)
-**Scale/Scope**: 13 ops, 2 synthetic lanes, 1 synthetic chart
+**Scale/Scope**: 29 ops, 2 synthetic lanes, 1 synthetic chart
 
 ## Constitution Check
 
 I native C++ only PASS; II deterministic offline core PASS; III existing registry and adapter tables, no new surface
-beyond accepting 13 ids PASS; IV note fields validated by the existing section checks PASS; V targeted tests plus
+beyond accepting 29 ids PASS; IV note fields validated by the existing section checks PASS; V targeted tests plus
 catalogue checks PASS; VI no quality claim, measured fields only PASS; VII synthetic fixtures, private repros never
 committed PASS. Post-design: unchanged.
 
