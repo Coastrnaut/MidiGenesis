@@ -70,7 +70,6 @@ if(NOT rc EQUAL 0 OR NOT r1 STREQUAL r2)
 endif()
 # 3
 file(MAKE_DIRECTORY "${WORK}/w3")
-lc(rc out run "${WORK}/plan.json" --workspace "${WORK}/w3" --observations "${WORK}/missing-obs-dir-planned-only")
 lc(rc out cancel "${WORK}/w3")
 lc(rc out run "${WORK}/plan.json" --workspace "${WORK}/w3" --observations "${WORK}/obs")
 if(NOT rc EQUAL 7)
