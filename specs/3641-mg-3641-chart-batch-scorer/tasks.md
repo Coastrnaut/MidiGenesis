@@ -59,6 +59,9 @@
 - [x] T022 [US2] Decision 146: merge proto/1217 (MG-3640), split accept() into verdict(), give each batch candidate `strict` from verdict() and add the parity assertions to scripts/experiments/review/tests/score_batch_test.py
 - [x] T023 [US5] Add `--deep` (200 settings, 300 s) to scripts/experiments/review/morph.py and its test in scripts/experiments/review/tests/morph_score_batch_test.py
 - [x] T024 [US2] Decision 181: `category` from the lane counts in scripts/experiments/review/accept.py (verdict and batch rows) with a planted removed-note candidate in scripts/experiments/review/tests/score_batch_test.py
+- [x] T025 [US5] Coverage receipt on the morph batch path from chart-morph event changes (scripts/experiments/review/morph.py) and its check against the full review in scripts/experiments/review/tests/morph_score_batch_test.py
+- [x] T026 [US2] Witness fields with boundary conventions in scripts/experiments/review/accept.py (verdict and batch rows), RG7 cand_min/cand_max in review_evidence.py, boundary tests in scripts/experiments/review/tests/witness_test.py registered as core.experiment_witness
+- [x] T027 [US2] Category from review_evidence.category_181, decision-184 check and header stamp in scripts/experiments/review/accept.py and scripts/experiments/review/tests/score_batch_test.py
 - [x] T018 [US5] Write scripts/experiments/review/tests/morph_score_batch_test.py and register `cli.morph_score_batch` in tests/cli/CMakeLists.txt
 
 ## Phase 8: Polish
