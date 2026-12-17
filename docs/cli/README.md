@@ -314,6 +314,12 @@ low disk space make the runner wait instead: it polls with back-off (1, 2, 4 ...
 budget. If the pressure does not clear, `stop` names it: `CPU pressure`, `memory pressure` or `low disk space`.
 Every `result.json` carries `rules_stamp` and `rule_hashes` at its top level: the stamp and rule hashes accept.py
 records for a default acceptance of a new step (with the plan's keymap), whether or not any row ran acceptance.
+`cpu_seconds` is the CPU time of this run's process tree: on Windows the runner puts itself in its own job
+object, so its native children count and other work in the containing job does not (`cpu_scope` says which);
+`cpu_seconds_process` is the runner's Python process alone.
+A completed row that is not eligible carries `kept`: the workspace paths of its candidate pair (`chart`, `midi`;
+null when no candidate was built, for example a refusal before scoring) and `refusal`, its refusal record (status,
+reason, edit, scores and deltas), so the refusal can be checked independently, for example with accept.py.
 
 Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
 
@@ -408,6 +414,34 @@ the same request. A reply in several turns is flagged; `joined.txt` joins it by 
 (`factory.seam_unresolved`). With `--pilot N` only the first N cells run until `factory release --author NAME`. Exit 0
 every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
 the route is not in this program.
+
+##### Plan scaffold from a registered step (MG-3648)
+
+```text
+midigenesis experiment scaffold --parent parent.mgchart --step step.mgchart --lead CLAV --kit symbolic --mix symbolic --out plan.json
+```
+
+The command compares the parent and the step lane by lane and section by section, as
+`midigenesis chart-extract CHART --lane LANE --section N --boundary-policy preserve` lists the notes, and writes a new
+plan (`--out` must not exist) with one choice (`--id`, default `step`) whose `bundle` holds one item per changed note:
+`lane` (lane code), `section` (1-based, in the order of the chart's `SECTION` lines), `index` (1-based position in that
+extract) and only the fields that changed among `pitch` (0..127), `start` (ticks from the section start), `duration`
+(ticks) and `velocity` (1..127). The reference pins the parent chart and MIDI by path (relative to the plan) and
+sha256; the MIDI is `--parent-midi`, else `parent.mid` beside the chart, else exported beside the plan. `lead` is the
+lead lane code, `lead_section` defaults to the first changed section, and `lane` and `section` are the first changed
+lane and section (defaults for edits that name none). `weights` defaults to `--dialect` (default `funk`); the plan's
+budget is one worker and 300 s. `kit` and `mix` must each be a 64-hex lowercase sha256 of a registered kit or mix, or
+`symbolic` (no audio staged); anything else, for example `none`, is refused with the allowed forms and nothing is
+written. The plan carries a `$fields` block with these descriptions; the runner accepts and ignores it.
+
+A step that adds or removes notes in any lane and section, changes locked notes, has another number of sections,
+equals its parent, differs from it only outside note values (nothing to write as an indexed edit), or changes more
+than 4096 notes is refused (exit 2) with the lane and section named; use a lane
+replace for added or removed notes. Unless `--no-verify` is given, the command runs the plan in a scratch workspace
+(`--max-wait` bounds the pressure wait) and prints a `mg.experiment.scaffold/1` report: `reproduced` is true only when
+the candidate chart's sha256 equals the step's, false with both hashes otherwise, and null with the runner's `stop`
+when the run did not finish. Exit 0 when reproduced (or with `--no-verify`), 3 otherwise. The plan file is kept either
+way.
 
 #### Experiment lifecycle, replay cache and report
 

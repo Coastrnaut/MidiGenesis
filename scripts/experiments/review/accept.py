@@ -1,7 +1,20 @@
 """MG-3628 (F19): independent acceptance of one proposed chart pair, in its own process, from files on disk.
 
-  python -I accept.py CONTRACT.json --bin-dir DIR [--keymap KIT.json [--receipts DIR] [--setup SETUP.json]
+  python -I accept.py CONTRACT.json [--bin-dir DIR] [--keymap KIT.json [--receipts DIR] [--setup SETUP.json]
                     [--studio EXE]] [--silent-report-only]
+
+--bin-dir is the folder holding midigenesis.exe; without it MG_BIN_DIR is used.
+
+A minimal contract (paths relative to the contract file, sha256 of each file in lowercase hex):
+
+  {"schema": "mg.accept.contract/1", "title": "103", "weights": "funk", "dialect": "funk", "lead": "STRINGS",
+   "final":    {"source": {"path": "final.mgchart",  "sha256": "..."}, "midi": {"path": "final.mid",  "sha256": "..."}},
+   "parent":   {"source": {"path": "parent.mgchart", "sha256": "..."}, "midi": {"path": "parent.mid", "sha256": "..."}},
+   "original": {"source": {"path": "O.mgchart",      "sha256": "..."}, "midi": {"path": "O.mid",      "sha256": "..."}},
+   "recorded": {"chart": 0.801518, "midi": 0.761316}}
+
+title, weights, dialect and lead are required non-empty strings (lead is the lane code, as in the experiment
+reference). final, parent and original are required; parent and original may be the same pair.
 
 CONTRACT (mg.accept.contract/1) names the title, profile, dialect, lead lane, and three pinned pairs: final, parent
 (the immediate step) and original (the trusted O), each {"source": {path, sha256}, "midi": {path, sha256}}. Optional:
@@ -552,6 +565,26 @@ def run_rules(keymap=None):
                 rule_hashes=rule_hashes(rule_modes(keymap, e1_blocking=not ev.E1_RULE["report_only"])))
 
 
+def e1_column(step, e1=None):
+    """Decision 184: the E1 flag column of the F29 aggregate for one strict row. The eight grandfathered steps stay
+    counted and read "grandfathered (E1 not applied)"; any other step shows its E1 verdict (pass, fail or unmeasured)
+    with the signed drop. e1 is accept.py's "e1" block for the step, or None when no E1 measurement exists."""
+    grandfathered = step in GRANDFATHERED or (e1 or {}).get("registration", {}).get("status") == "grandfathered"
+    delta = (e1 or {}).get("delta")
+    outcome = (e1 or {}).get("outcome") if (e1 or {}).get("outcome") in ("pass", "fail") and delta is not None else "unmeasured"
+    if grandfathered:
+        label = "grandfathered (E1 not applied)"
+    else:
+        label = "E1 %s" % outcome + ("" if outcome == "unmeasured" else " (delta %+.6f)" % delta)
+    return dict(step=step, e1=label, e1_status="grandfathered" if grandfathered else outcome,
+                e1_outcome=outcome, e1_delta=None if outcome == "unmeasured" else delta)
+
+
+def e1_counts(columns):
+    """Counts of e1_column() rows by status, for the aggregate (decision 184: these never change strict_current)."""
+    return {"e1_" + k: sum(c["e1_status"] == k for c in columns) for k in ("grandfathered", "pass", "fail", "unmeasured")}
+
+
 GUARD_ORDER = ("RG7", "HD1", "pcset30", "bass_line", "legato", "held_ratio", "length", "silent")
 
 
@@ -718,10 +751,14 @@ def rule_table():
 
 def rule_constants(grandfathered=()):
     """The module values the rules read besides their functions' source (research r7 M3): the stamp, the E1 cut-off and
-    built-in grandfather list, the run's --grandfathered ids, the goal and floors, the guard order and the E1 rule."""
+    built-in grandfather list, the run's --grandfathered ids, the goal and floors, the guard order, the E1 rule and its
+    tolerance, and review_evidence's RG7, HD1, legato, silent and length rule constants."""
     return dict(RULES_STAMP=RULES_STAMP, E1_SINCE=E1_SINCE, GRANDFATHERED=list(GRANDFATHERED),
                 grandfathered_file_ids=sorted(set(grandfathered)), GOAL=GOAL, FLOOR=FLOOR, SHORT_LEAD=SHORT_LEAD,
-                GUARD_ORDER=list(GUARD_ORDER), E1_RULE=ev.E1_RULE)
+                GUARD_ORDER=list(GUARD_ORDER), E1_RULE=ev.E1_RULE, E1_TOLERANCE=ev.E1_TOLERANCE,
+                # research r8: review_evidence's limits too (RG7, HD1, legato, silent and length rules)
+                REGISTER_RULE=ev.REGISTER_RULE, HARMONY_RULE=ev.HARMONY_RULE, LEGATO_RULE=ev.LEGATO_RULE,
+                SILENT_RULE=ev.SILENT_RULE, LENGTH_RULE=ev.LENGTH_RULE)
 
 
 def rule_hashes(modes, grandfathered=()):
@@ -740,12 +777,13 @@ def rule_hashes(modes, grandfathered=()):
 
 
 def main():
-    p = argparse.ArgumentParser(description="MG-3628 independent acceptance of one chart pair")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("contract", type=Path, nargs="?", help="mg.accept.contract/1 (omit with --batch)")
     p.add_argument("--batch", type=Path, help="MG-3641: mg.suggest.score_batch.input/1; N candidates against one O, "
                    "the scorer started once")
     p.add_argument("--guard-first", action="store_true", help="with --batch: guards first, refused candidates unscored")
-    p.add_argument("--bin-dir", type=Path, required=True)
+    p.add_argument("--bin-dir", type=Path, default=os.environ.get("MG_BIN_DIR") or None,
+                   help="folder with midigenesis.exe (default: MG_BIN_DIR)")
     p.add_argument("--keymap", type=Path, help="mg.kit.keymap/1 JSON (decision 140 silent-key rule)")
     p.add_argument("--silent-report-only", action="store_true", help="diagnostics only: report silent keys")
     p.add_argument("--receipts", type=Path, help="MG-3608 receipt folder; a proven key cell clears it")
@@ -775,6 +813,9 @@ def main():
     a = p.parse_args()
     if (a.contract is None) == (a.batch is None) or (a.guard_first and a.batch is None):
         p.error("give a contract, or --batch (with optional --guard-first)")
+    if a.bin_dir is None:
+        p.error("give --bin-dir or set MG_BIN_DIR")
+    os.environ.setdefault("MG_BIN_DIR", str(a.bin_dir))   # review_evidence finds mg_evidence there too
     register = dict(report_only=True) if a.register_report_only else None
     harmony = dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
                    bass_line_report_only=a.bass_line_report_only)

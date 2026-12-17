@@ -19,6 +19,9 @@ const std::vector<CliParityRow>& chartCliParity() {
          "parity", "MG-3607: the CLI reads PARENT, CANDIDATE and ANCHORS files (.mid or .mgchart); the tool takes them inline"},
         {"midigenesis chart-patch-profile", "", "cli-only", "files", "none", "chart.patch_profile.*", "none", "cli-only",
          "MG-3618 (F11): checks a patch profile file and prints its SHA-256 for the review package; no MCP tool by design"},
+        {"midigenesis chart-replace", "", "cli-only", "files", "none", "chart.replace.*", "none", "cli-only",
+         "MG-3644: replaces whole lanes or sections from an mg.chart.replace/1 request with one final-state check; "
+         "experiment runs reach it through chart_review.py; no MCP tool yet"},
         {"midigenesis_ws studio chart analyze", "chart.analyze", "native", "files", "inline", "chart.analysis.*", "budget",
          "parity", "references travel inline in the tool"},
         {"midigenesis_ws studio chart format", "chart.format_preview", "native", "files", "inline", "chart.format.*", "budget",

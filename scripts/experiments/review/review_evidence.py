@@ -1905,18 +1905,24 @@ def legato_check(child_raw, original_raw, rule=None):
 # term Music's ledger/ent160.py reads from chart_term_values), never recomputed here. The analyzer defines it as the
 # whole-song melody line (Lead-role tracks merged, top note per onset, rests skipped), unsigned semitone intervals in 13
 # bins (0..11 and 12+, repeats included), Shannon bits / log2(13), unknown under 4 intervals. A step fails when
-# E1(final) - E1(O), rounded to 12 decimals, is below -max_drop (0.2 on the normalised value); bits = E1 * log2(13) are
+# E1(final) - E1(O), unrounded, is below -max_drop - 1e-12 (0.2 on the normalised value; R8-5); bits = E1 * log2(13) are
 # reported beside it. accept.py decides whether a failure blocks.
-E1_RULE = dict(id="E1", term="melody.interval_entropy", side="chart", source="midigenesis suggest (scorer CHART term)",
-               max_drop=0.2, bins=13, normaliser="log2(13)", report_only=False)
+E1_RULE = dict(id="E1", version="E1/2 (unrounded, 1e-12)", term="melody.interval_entropy", side="chart", source="midigenesis suggest (scorer CHART term)",
+               max_drop=0.2, tolerance=1e-12, bins=13, normaliser="log2(13)", report_only=False)
+
+
+E1_TOLERANCE = 1e-12  # R8-5: the E1 limit's float tolerance (an exact -0.2 drop passes)
 
 
 def entropy_check(final_norm, o_norm, rule=None, new_step=True):
     """E1 decision from the scorer's term values (None when the scorer reports the term unknown)."""
     rule = dict(E1_RULE, **(rule or {}))
     bits = lambda x: None if x is None else x * math.log2(rule["bins"])
-    delta = None if final_norm is None or o_norm is None else round(final_norm - o_norm, 12)
-    outcome = "unmeasured" if delta is None else "fail" if delta < -rule["max_drop"] else "pass"
+    raw = None if final_norm is None or o_norm is None else final_norm - o_norm
+    # R8-5: compare the unrounded difference with the limit, with a stated tolerance of 1e-12 so binary float noise on
+    # an exact 0.2 drop does not fail it (an exact -0.2 passes); the 12-decimal rounding is only for the record.
+    outcome = "unmeasured" if raw is None else "fail" if raw < -rule["max_drop"] - rule.get("tolerance", E1_TOLERANCE) else "pass"
+    delta = None if raw is None else round(raw, 12)
     codes = {"unmeasured": ["e1_unmeasured"], "fail": ["e1_entropy_drop"]}.get(outcome, [])
     mode = bool(new_step) and not rule["report_only"]
     return dict(rule=rule, final=dict(norm=final_norm, bits=bits(final_norm)), o=dict(norm=o_norm, bits=bits(o_norm)),
