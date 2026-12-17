@@ -231,9 +231,11 @@ carries an acceptance verdict.
   totals, lanes_touched, limit, within_limit, ambiguous_matches, method, expansion_ratio, legacy writer counts, commit
   with one commit and no intermediate credit); the run record MUST carry the summed cost per batch (`batch_costs`).
 - **FR-016** (owner decision 181): Every result row of `mg.experiment/1`, and every verified entry and finalist drawn
-  from it, MUST carry `category`: `"171-add-remove"` when the note count of any written scope (lane and section)
-  differs from the parent, otherwise `"171-none"`. The single definition is `review_evidence.category_181`, which other
-  features import. Such a choice counts when every rule passes; the label is never dropped.
+  from it, MUST carry `category`: `"171-add-remove"` when the choice adds or removes any note against the parent,
+  counted gross (eng-r7-p4: adding one note and removing another is both, never netted, also across lanes; a paired
+  note that only changed is neither), otherwise `"171-none"`. The row carries `category_added` and `category_removed`
+  beside the label. The single definition is `review_evidence.category_181(added, removed)` (with
+  `category_181_record` for the label and both counts), which other features import. Such a choice counts when every rule passes; the label is never dropped.
 
 ### Key Entities
 

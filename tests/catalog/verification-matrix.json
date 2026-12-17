@@ -1,5 +1,5 @@
 {
- "denominator": 292,
+ "denominator": 293,
  "edge_contexts": [
   "c_major",
   "meter_2_4",
@@ -3534,7 +3534,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_controlled_surprise",
@@ -3546,7 +3546,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -3569,7 +3569,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_implication_realization",
@@ -3581,7 +3581,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -3604,7 +3604,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_leap_compensation",
@@ -3616,7 +3616,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -3639,7 +3639,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_phrase_arch",
@@ -3650,7 +3650,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -3673,7 +3674,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_repetition_avoidance",
@@ -3685,7 +3686,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5854,7 +5855,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "action",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_fragmentation",
@@ -5866,7 +5867,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5889,7 +5890,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_interpolation",
@@ -5900,7 +5901,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5923,7 +5925,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_interval_contraction",
@@ -5934,7 +5936,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5957,7 +5960,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_interval_expansion",
@@ -5968,7 +5971,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5991,7 +5995,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_inversion_answer",
@@ -6002,7 +6006,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6095,7 +6100,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_pitch_rotation",
@@ -6106,7 +6111,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6234,7 +6240,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_recombination",
@@ -6245,7 +6251,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6268,7 +6275,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_repetition",
@@ -6279,7 +6286,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6302,7 +6310,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_retrograde_answer",
@@ -6313,7 +6321,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6371,7 +6380,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_sequence_down",
@@ -6382,7 +6391,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6405,7 +6415,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_sequence_up",
@@ -6416,7 +6426,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -8671,7 +8682,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "search_bidirectional_phrase",
@@ -8682,7 +8693,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -8705,7 +8717,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "search_cadence_target",
@@ -8716,7 +8728,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -8739,7 +8752,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "search_dp_smooth",
@@ -8750,7 +8763,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -8773,7 +8787,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "search_exact_endpoint",
@@ -8784,7 +8798,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -8807,7 +8822,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "search_forward_check",
@@ -8818,7 +8833,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -8841,7 +8857,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "search_interval_budget",
@@ -8853,7 +8869,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -8876,10 +8892,45 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "search_rhythm_conditioned",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params",
+    "catalog.f06_profiles"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: seq_recurrence.register",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "other",
+   "enabled": true,
+   "gaps": [],
+   "id": "seq_recurrence",
    "status": "verified",
    "tests": [
     "catalog.integration",
@@ -9873,7 +9924,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_assignment_motion",
@@ -9885,7 +9936,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -9908,7 +9959,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_common_tone",
@@ -9920,7 +9971,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -9943,7 +9994,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_contrary_outer",
@@ -9955,7 +10006,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -9978,7 +10029,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_register_aware",
@@ -9990,7 +10041,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -10013,7 +10064,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_shortest_path",
@@ -10024,7 +10075,8 @@
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -10047,7 +10099,7 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_spacing_targets",
@@ -10059,7 +10111,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {

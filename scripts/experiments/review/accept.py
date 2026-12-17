@@ -205,9 +205,12 @@ def count_changed(final_notes, ref_notes):
     return sorted(l for l in set(final_notes) | set(ref_notes) if len(final_notes.get(l, [])) != len(ref_notes.get(l, [])))
 
 
-def category(changed):
-    """Decision 181: a step with added or removed notes against its parent is its own category, pass or not."""
-    return "171-add-remove" if changed else "171-none"
+def category(final_raw, parent_raw):
+    """Decision 181 through the single definition (review_evidence.category_181_record): notes added and removed
+    against the parent, counted gross by event pairing, so one addition and one removal never cancel."""
+    a, b = ev.note_events(parent_raw), ev.note_events(final_raw)
+    _, removed, added = ev.pair_events(a, b)
+    return ev.category_181_record(len(added), len(removed))
 
 
 def source_bytes(final, parent, spans):
@@ -401,7 +404,8 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         if not r["strict_gain"]:
             causes.append("gain against %s not above %g (chart %+.12f, midi %+.12f)" % (ref, FLOOR, d["chart"], d["midi"]))
     out["records"] = records
-    out["category"] = category(records[0]["attack_count_changed"])   # decision 181, against the parent
+    label = category(files["final"]["midi"].read_bytes(), files[records[0]["reference"]]["midi"].read_bytes())
+    out["category"], out["category_added"], out["category_removed"] = label["category"], label["added"], label["removed"]
     # The real parent chain, O first: every step against its own parent (lead reproof method).
     walk = [("O", files["original"])] + list(zip(step_ids, steps))
     if out["hashes"]["parent"] != out["hashes"]["original"]:
@@ -629,7 +633,8 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             for part in files.values():
                 ev.safe(part)
             rec["hashes"] = {p: sha(v) for p, v in files.items()}
-            rec["category"] = category(count_changed(lanes(files["midi"])[0], o_notes))   # decision 181, parent = O
+            label = category(files["midi"].read_bytes(), o_raw)   # decision 181, parent = O, gross
+            rec["category"], rec["category_added"], rec["category_removed"] = label["category"], label["added"], label["removed"]
             sections, g = guard_sections(files["midi"].read_bytes(), o_raw, o_raw, [], track, title, bin_dir, keymap,
                                          silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
             rec.update(sections)

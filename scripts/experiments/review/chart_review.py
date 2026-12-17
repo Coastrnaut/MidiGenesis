@@ -738,9 +738,9 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         row["parts"] = parts(len(edit["bundle"]))
     row.update(gross_added=cost["added"], gross_removed=cost["removed"],
                notes_added=sum(len(c["added"]) for c in changes), notes_removed=sum(len(c["removed"]) for c in changes),
-               category=ev.category_181({(c["lane"], c["section"]): c["before_count"] for c in changes},
-                                        {(c["lane"], c["section"]): c["after_count"] for c in changes}))
-    row["note_count_changed"] = row["category"] == ev.CATEGORY_ADD_REMOVE
+               note_count_changed=any(c["before_count"] != c["after_count"] for c in changes))
+    label = ev.category_181_record(cost["added"], cost["removed"])   # decision 181, gross (never netted)
+    row.update(category=label["category"], category_added=label["added"], category_removed=label["removed"])
     if replaced is not None:
         row["replaced_lanes"]=replaced
     runner.remaining()

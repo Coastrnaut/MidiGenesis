@@ -1,3 +1,4 @@
+#include "midigenesis/generators/inplace_repitch.h"
 #include "midigenesis/generators/performance_edit.h"
 
 #include "performance_curves.h"
@@ -421,6 +422,7 @@ const char* editorSource(const std::string& id) {
     if (curveEditor(id)) return "curve";
     const auto* e = editorFor(id);
     if (!e) return nullptr;
+    if (repitchEditor(id)) return "repitch";
     for (const char* family : {"drum", "arp", "bass", "comp"})
         if (id.starts_with(family)) return family;
     return "table";
@@ -494,7 +496,10 @@ const PerformanceEditor* editorFor(const std::string& id) {
         {"tr_drum_fill", {"velocity","dynamics","existing GM tom hits, final window"}}
     };
     auto it = editors.find(id);
-    return it == editors.end() ? nullptr : &it->second;
+    if (it != editors.end()) return &it->second;
+    // MG-3645: in-place re-pitch for the vl_*, search_*, expect_* ops and the motif_* ops without another adapter.
+    static const PerformanceEditor repitch{"pitch","repitch","op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed"};
+    return repitchEditor(id) ? &repitch : nullptr;
 }
 
 namespace {
@@ -1150,14 +1155,17 @@ Result<Events> editPerformance(const GeneratorRegistry& registry, const std::str
         }
     }
     const auto& input=edits ? retained : original;
-    auto out = transform(id, input, in, rng);
+    // MG-3645: the in-place re-pitch ops may change pitches and trim durations; nothing else.
+    const bool repitch = repitchEditor(id);
+    auto out = repitch ? repitchInPlace(registry, id, input, in, rng) : transform(id, input, in, rng);
     if (!out) return out.error();
     // Validate the exact requested survivor set, not the old pitch array or attack count.
     if (out->size()!=input.size()) return R::fail("edit.identity","Unaccounted event after shaping");
     for (std::size_t i=0;i<input.size();++i) {
         auto& n=out->at(i);
         const auto& expected=input[i];
-        if (n.id!=expected.id || n.pitch!=expected.pitch)
+        if (repitch ? (n.id!=expected.id || n.start!=expected.start || n.velocity!=expected.velocity || n.duration>expected.duration)
+                    : (n.id!=expected.id || n.pitch!=expected.pitch))
             return R::fail("edit.identity","Editor changed an unapproved event or pitch");
         if (expected.locked || (edits && !edits->selection.empty() && !edits->selection.contains(static_cast<int>(n.id))))
             n=expected;

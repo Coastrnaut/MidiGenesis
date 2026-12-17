@@ -1,5 +1,5 @@
 {
- "count": 292,
+ "count": 293,
  "entries": [
   {
    "category": "rhythm",
@@ -3458,7 +3458,7 @@
   },
   {
    "category": "expectation",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "expect_controlled_surprise",
    "name": "Expectation: controlled surprise",
@@ -3483,14 +3483,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "expectation",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "expect_implication_realization",
    "name": "Expectation: implication-realization",
@@ -3515,14 +3524,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "expectation",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "expect_leap_compensation",
    "name": "Expectation: leap compensation",
@@ -3547,14 +3565,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "expectation",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "expect_phrase_arch",
    "name": "Expectation: phrase arch with focal note",
@@ -3579,14 +3606,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "expectation",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "expect_repetition_avoidance",
    "name": "Expectation: repetition avoidance",
@@ -3611,7 +3647,16 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
@@ -5497,7 +5542,7 @@
   },
   {
    "category": "motif",
-   "class": "action",
+   "class": "profile",
    "enabled": true,
    "id": "motif_fragmentation",
    "name": "Motif: fragmentation (liquidation)",
@@ -5532,14 +5577,23 @@
     "generator": true,
     "policy_action": true,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_interpolation",
    "name": "Motif: interpolation",
@@ -5574,14 +5628,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_interval_contraction",
    "name": "Motif: interval contraction",
@@ -5616,14 +5679,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_interval_expansion",
    "name": "Motif: interval expansion",
@@ -5658,14 +5730,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_inversion_answer",
    "name": "Inversion answer",
@@ -5700,7 +5781,16 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
@@ -5809,7 +5899,7 @@
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_pitch_rotation",
    "name": "Motif: pitch rotation",
@@ -5844,7 +5934,16 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
@@ -6007,7 +6106,7 @@
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_recombination",
    "name": "Motif: recombination",
@@ -6042,14 +6141,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_repetition",
    "name": "Motif repetition",
@@ -6084,14 +6192,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_retrograde_answer",
    "name": "Retrograde answer",
@@ -6126,7 +6243,16 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
@@ -6185,7 +6311,7 @@
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_sequence_down",
    "name": "Descending sequence",
@@ -6220,14 +6346,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "motif",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "motif_sequence_up",
    "name": "Ascending sequence",
@@ -6262,7 +6397,16 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
@@ -8500,7 +8644,7 @@
   },
   {
    "category": "search",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "search_bidirectional_phrase",
    "name": "Search: bidirectional phrase completion",
@@ -8525,14 +8669,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "search",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "search_cadence_target",
    "name": "Search: cadence-targeted phrases",
@@ -8557,14 +8710,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "search",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "search_dp_smooth",
    "name": "Search: optimal smooth line",
@@ -8599,14 +8761,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "search",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "search_exact_endpoint",
    "name": "Search: exact endpoints",
@@ -8641,14 +8812,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "search",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "search_forward_check",
    "name": "Search: forward-checking line",
@@ -8673,14 +8853,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "search",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "search_interval_budget",
    "name": "Search: interval budget",
@@ -8705,14 +8894,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "search",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "search_rhythm_conditioned",
    "name": "Search: rhythm-conditioned line",
@@ -8729,6 +8927,87 @@
     }
    ],
    "prefix": "search",
+   "roles": [
+    "lead"
+   ],
+   "seed_policy": "open",
+   "surfaces": {
+    "generator": true,
+    "policy_action": false,
+    "policy_selector": false,
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
+   },
+   "sustained": false,
+   "version": 1
+  },
+  {
+   "category": "melody",
+   "class": "other",
+   "enabled": true,
+   "id": "seq_recurrence",
+   "name": "Recurrence by transposed sequence",
+   "params": [
+    {
+     "default": 1.0,
+     "integer": true,
+     "max": 3.0,
+     "min": 1.0,
+     "name": "seq_step",
+     "opt_in": false,
+     "truncated": false,
+     "unit": "scale degrees"
+    },
+    {
+     "default": 0.0,
+     "integer": true,
+     "max": 1.0,
+     "min": 0.0,
+     "name": "ascending",
+     "opt_in": false,
+     "truncated": false,
+     "unit": "switch 0/1"
+    },
+    {
+     "default": 4.0,
+     "integer": true,
+     "max": 6.0,
+     "min": 2.0,
+     "name": "statements",
+     "opt_in": false,
+     "truncated": false,
+     "unit": "count (statements per phrase)"
+    },
+    {
+     "default": 4.0,
+     "integer": true,
+     "max": 8.0,
+     "min": 2.0,
+     "name": "statement_beats",
+     "opt_in": false,
+     "truncated": false,
+     "unit": "beats"
+    },
+    {
+     "default": 3.0,
+     "integer": true,
+     "max": 4.0,
+     "min": 3.0,
+     "name": "variety",
+     "opt_in": false,
+     "truncated": false,
+     "unit": "count (distinct interval sizes)"
+    }
+   ],
+   "prefix": "seq",
    "roles": [
     "lead"
    ],
@@ -9529,7 +9808,7 @@
   },
   {
    "category": "voice_leading",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "vl_assignment_motion",
    "name": "Voice-leading: assignment-based motion",
@@ -9557,14 +9836,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "voice_leading",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "vl_common_tone",
    "name": "Voice-leading: common-tone retention",
@@ -9592,14 +9880,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "voice_leading",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "vl_contrary_outer",
    "name": "Voice-leading: contrary outer voices",
@@ -9627,14 +9924,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "voice_leading",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "vl_register_aware",
    "name": "Voice-leading: register-aware voicing",
@@ -9662,14 +9968,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "voice_leading",
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "id": "vl_shortest_path",
    "name": "Voice-leading: shortest-path voicing",
@@ -9697,14 +10012,23 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": false,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1
   },
   {
    "category": "voice_leading",
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "id": "vl_spacing_targets",
    "name": "Voice-leading: spacing targets",
@@ -9732,7 +10056,16 @@
     "generator": true,
     "policy_action": false,
     "policy_selector": true,
-    "profile": null
+    "profile": {
+     "adapter": "repitch",
+     "attack_motion": false,
+     "constraint": "op-guided pitches by onset-group rank, in key; same-pitch overlaps trimmed",
+     "effect": "repitch",
+     "fields": [
+      "pitch"
+     ],
+     "percussion_only": false
+    }
    },
    "sustained": false,
    "version": 1

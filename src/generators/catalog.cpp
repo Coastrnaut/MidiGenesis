@@ -36,6 +36,7 @@
 #include "midigenesis/generators/instrument_idioms.h"
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/transition_generation.h"
+#include "midigenesis/generators/sequence_recurrence.h"
 #include "midigenesis/core/portable_math.h"  // MG-1246
 
 namespace mg::gen {
@@ -965,6 +966,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     ii::registerInstrumentIdiomStrategies(r);          // MG-247
     ex::registerExpressionStrategies(r);               // MG-248
     tr::registerTransitionStrategies(r);               // MG-249
+    seqrec::registerSequenceRecurrenceStrategies(r);   // MG-3643
     applySeedPolicies(r);                              // MG-253 (metadata only; outputs unchanged)
     // MG-1544 (lead 2026-12-12 21:23): engines that hold pitches on purpose; the pad and bass guard leaves them alone.
     // ambient_texture holds tonic and fifth for 8 bars; drone_fifths re-articulates a tonic-fifth drone every 4 bars;
