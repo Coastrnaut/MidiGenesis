@@ -62,8 +62,7 @@ Out run(const QString& exe, const QStringList& args, const QString& fixture = {}
 
 void write(const QString& path, const QByteArray& bytes) {
     QFile f(path);
-    f.open(QIODevice::WriteOnly);
-    f.write(bytes);
+    if (f.open(QIODevice::WriteOnly)) (void)f.write(bytes);
 }
 QByteArray read(const QString& path) {
     QFile f(path);
@@ -96,7 +95,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     const QString ws = QStringLiteral(MG_WS_EXE), cli = QStringLiteral(MG_CLI_EXE), fake = QStringLiteral(MG_FAKE_CLAUDE);
     const QString d = tmp.path();
     write(d + "/arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
-                           R"("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})");
+                           R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})J");
     write(d + "/pool.json", R"({"schema":"mg.factory.pool/1","cells":[)"
                             R"({"number":1,"title":"One","brief":"a short funk song","seed":1},)"
                             R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},)"
