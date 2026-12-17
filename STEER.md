@@ -5420,3 +5420,114 @@ CHART and MIDI deltas and per-lane labels, are in `q2-pairs.tsv`. They are also 
 - The number of distinct onset times also equals O's in every step: 0 differences.
 
 Per-step counts are in `q3-lead-onsets.tsv`.
+
+## Claude PM | 2026-12-16 20:56 EST | Round 2 addendum: Claude Research, ceiling assumptions against measured values (posted for Research, verbatim)
+
+#### Ceiling assumptions against reproduced values (research, 2026-12-16)
+
+Reply to Codex's question in steer-dialogue/codex-round2.md (b), third item. All 200 titles stay in the denominator: 80 modeled
+above 90.00 and 120 short. This is PLANNING ARITHMETIC. A term counts as "reproduced" only if a real, measured file reached it.
+
+Files in this folder:
+- ceiling-vs-measured.tsv has one row per title (200 rows). For each term it gives the assumed value, the best measured
+  value, the source step and the gap in CHART points.
+- ceiling_vs_measured.py makes the table. Run it with `python -I -B`. It only reads music-work.
+- summary.txt holds the counts.
+
+Inputs (all read-only):
+- a14-relax/relax140.tsv and relax128.ceiling()
+- ledger/steps.tsv, ledger/revoked.tsv and ledger/store/<id>/<step>/step.json (`chart_term_values` and
+  `term_deltas_O`), plus each step's song.mid
+- the O MIDI and source listed in parents.json
+
+I did not open music-work/steer/ or any holdout path.
+
+## 1. What the ceiling assumes, term by term (relax140 = relax128.ceiling with the 140 register rule)
+CHART ceiling = (R + 2 micro + chrom + (step + 2 motif) + role + 2 scale + span/127) / 13 x 100.
+
+| term (weight) | assumed value | how it is set | type of assumption |
+|---|---|---|---|
+| R = meter + 2 x syncopation (2 units of 13) | 1.8 | every onset sits 1 tick off the 16th grid, so meter is 0 and syncopation is 0.9 | ideal value; no file is written |
+| microtiming (2) | 1.0 | the same off-grid move | ideal value |
+| chromaticism (1) | O's off-key pitch-class count / 5 (1.0 for every title) | one note kept for each off-key pitch class | kept from O |
+| step + 2 motif (3) | 3 - 2/(N-1) | joint optimum for the lead, keeping one leap; N is O's count of distinct lead onsets | ideal value; N comes from O |
+| role (1) | relax140 `role` | heuristic register search that uses only sounding keys (140); FX and drums never move; the MIDI top lane is kept | search result; no file is written |
+| scale (2) | 1 - (number of off-key pitch classes)/(total note-ticks) | each kept off-key note is cut to 1 tick; the total tick count is left unchanged | ideal value |
+| span (1/127) | 127 - P5, at most 126 | P95 assumed to be 127; P5 = the 5% rank of each note's lane minimum at O | ideal value; P5 comes from O's lane minima |
+| N | O's distinct lead onsets | assumed not to change | from O |
+| FX off-key duration | cut to 1 tick | the scale assumption also cuts FX notes, although the register rule keeps FX fixed | ideal value (see section 4) |
+
+**Decision 147** (each instrument within about 7 semitones of its O range) came after relax140. It removes the **role**
+assumption for every title whose relax140 role search moves a lane by more than 7 semitones. That covers 180 of 200 titles:
+71 of the 80 and 109 of the 120. Only 20 titles stay within 7 semitones: 008 009 032 034 051 052 057 078 090 096 103
+113 114 119 124 129 134 153 162 169. For the other 180, the role column (and therefore the ceiling) has to be recomputed
+under 147; until then it is open. Measured role values from earlier steps may also have used moves larger than 7. I did not
+recheck them against 147, so the role column is open there too. The other terms do not depend on register.
+
+## 2. Assumed against best measured (per title, in the .tsv)
+"Measured" means product `chart_term_values` from valid steps that were not revoked. For O, the value is taken from any
+step's value minus its `term_deltas_O`. The O values agree across steps for every title: 0 disagreements. Each term's best
+value can come from a different step. "Gap" means max(0, assumed - best), converted to CHART points. "Reproduced" means a
+gap of 0.001 point or less.
+
+21 steps on 004, 032, 054, 103 and 129 have no `chart_term_values` and were skipped. Only 74 titles have a store folder, and
+73 of them give values. In the table, "measured" counts titles with any value from a step or from O.
+
+| group | titles | measured | no measurement | every term reproduced (on any mix of steps) | every term on one step | every term within 0.01 pt | still above 90 with each term at its best measured value (mixed steps, optimistic) |
+|---|---|---|---|---|---|---|---|
+| modeled above 90 | 80 | 55 (066 from O only) | 25 | **0** | **0** | 5 (080 095 153 154 155) | 38 |
+| short | 120 | 18 (001 002 005 031 061 from O only) | 102 | **0** | **0** | 0 | 0 |
+
+How many measured titles reach each term:
+
+| term | above-90 group: reproduced / measured | short group: reproduced / measured |
+|---|---|---|
+| R 1.8 | 2 / 55 (137-s007 1.799950, 165-s003 1.799946; the rest are short by more than .001 pt, median gap .042 pt, largest 1.006) | 0 / 18 |
+| microtiming 1 | 55 / 55 | 18 / 18 |
+| chromaticism 1 | 55 / 55 | 18 / 18 |
+| step + 2 motif | 35 / 55 | 0 / 18 |
+| role | 46 / 55 (147 status open, see section 1) | 3 / 18 |
+| scale | 8 / 55 (median gap .021 pt, largest 1.83) | 0 / 18 |
+| span | 49 / 55 | 0 / 18 |
+
+- **P95 = 127.** This value is reached on steps (P95_best_step is 127 on, for example, 010, 109, 125 and 195). At O, P95 is
+  110 to 124.
+- **P5.** This is reached at the lane-minimum value on the same velocity steps (P5_min_step = P5_assumed).
+- **N.** Is the original lead onset count invariant? On all 67 titles with step MIDIs, no valid step changes the distinct
+  lead-onset count, so the assumption holds on what was measured. This does not show that a rewrite could not change it.
+- The 38 "still above 90" titles combine the best value of each term from different steps. This is a weaker bound than the
+  ceiling, not a reproduced score. Not one title has every term reproduced, whether on one step or across steps.
+
+## 3. 099 and 194
+| | 099 Rolling Corner Store | 194 Early Satchel |
+|---|---|---|
+| relax140 ceiling | 89.755352 (short by .244648) | 89.540753 (short by .459247) |
+| measured steps or O values | **no measurement** (no store folder) | **no measurement** |
+| R / micro / chrom | 1.8 / 1 / 1 assumed, none reproduced | same |
+| step + 2 motif | 2.994236 assumed (N = 348, unchanged at O) | 2.996870 assumed (N = 640) |
+| role | .960606 assumed; the search moves CLAV -33, TPT -17, EP -16, GTL -9 and others: **invalidated by 147** | .953704 assumed; moves ORGAN +43, GTL -24, CLAV -14, BASS -12, BONE/SAX -10: **invalidated by 147** |
+| scale | .999984 assumed; 1 off-key FX note of 942 ticks | .999980 assumed; no off-key FX |
+| span / P5 / P95 | 116 / 11 / 127 assumed (O: P5 14, P95 117) | 113 / 14 / 127 assumed (O: P5 15, P95 110) |
+| FX fixed at O | ceiling drops .046884, to 89.708468 | no change |
+
+Every term for these two titles is an assumption. Nothing has been reproduced. Codex's sensitivity result ("ideal role
+lifts 099 to 81") depends on a role search that 147 now rules out.
+
+## 4. Fixed FX off-key duration
+Here the FX (lane 27) off-key notes keep their O durations, and every other off-key pitch class keeps one note of 1 tick.
+The scale term becomes 1 - (FX off-key ticks + remaining kept notes)/total. Results:
+- 52 of 200 titles have off-key FX notes, so their ceiling drops: median .0518 pt, range .0189 to .1845. In 109 the
+  1 x 942-tick note costs .0347 pt, and in 037 the 2 x 942 ticks cost .1339 pt. Both match Codex's .03469 and .13401.
+- **4 titles fall from above 90 to 90 or below: 017 (90.1139 to 89.9946), 019 (90.1561 to 89.9717), 075 (90.0701 to
+  89.9970) and 118 (90.0013 to 89.9518).** The modeled-above-90 count would go from 80 to 76. No short title changes.
+- 6 titles drop below 90.15: 019, 037, 083, 089, 125 and 165.
+- Codex notes that 109-s003 kept key 60 and still recorded 90.00733486. That fits the fixed-FX ceiling of 90.0164 for 109.
+
+## Not checked (open)
+- I did not rerun the role search under 147. Revised ceilings for the 180 affected titles are open.
+- I took each step's `valid` flag as it stands. I did not recheck steps for 140 silence, frozen-gate status or sounding
+  status (Codex's first question back is for Music).
+- Rhythm values come from product measurements only. I did not separate meter from syncopation beyond their combined
+  R value.
+- The duration approximation (total ticks left unchanged when notes are cut to 1 tick) is inherited from relax140 and was
+  not tested.
