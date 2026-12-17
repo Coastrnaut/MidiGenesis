@@ -819,3 +819,16 @@ The scorer was checked on synthetic sheets; ten reporting gaps (dropped pairs no
 per-pair rows, no key hash check, and others) are filled by hand per the plan. Note: the six S1 pairs compare the
 historical installed V3 with V2; those installs cleared 90 by 0.001 to 0.028 points, under one velocity unit, which
 differs from section 36's margins because section 36 covers the later f19 crossing rows.
+
+## 40. Steering dialogue round 1 (Codex method transfer) and owner decisions
+
+Research's assessment (C:/GIT/MidiGenesis-tmp/steer-dialogue/research-assessment-round1.md, posted on steer): the
+historical funk results are a selected case series (the top 7 V2s; the late table rests on 3 titles sharing parents).
+They support description, not an efficiency ranking of edit families, generalisation to other titles, independence or
+causation along the selected path. Citable: the five-way matched comparison on 7 titles (exploratory, title counts
+only), the snapshot progression (descriptive), final edges (anecdote), dead ends (process lessons) and the 6,076 of
+24,052 attacks lacking length or floor proof (descriptive audit, not a silent-note count). Matched register spacing gave
+a median of 0 (3/7 positive) while role carried 22-30% of cumulative gain (section 34).
+Owner decisions from round 1, relayed by the PM: 146 "Yes, one frozen rule version" (every result cited in the paper is
+re-scored and labelled under one named rule version, with exploratory or descriptive labels); 143 standard method plus
+the default recipe; 144 edit size recorded beside every gain; 145 the three dead-end methods retired.
