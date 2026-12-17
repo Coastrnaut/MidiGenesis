@@ -28,9 +28,19 @@ blocking unless its --<rule>-report-only switch is given: HD1 harmony_same_inter
 bass_line bass_snap/bass_line_changed, legato legato_stretch on lanes 10, 11, 13 and 17-20, held_ratio legato_ratio
 over 1.25x O's held duration) and "strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
 O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks are not judged (decision 136).
+E1 (owner decision 160, MG-3640): the lead's interval entropy in bits (top note per onset, absolute semitones, rests
+ignored) is reported against O on every verdict. It blocks (retained reference, e1_entropy_drop) when it falls more than
+0.2 below O's, only for a NEW step: one not in the built-in list of the eight strict steps of decision 154 or in
+--grandfathered FILE (one step id per line, # comments), and not registered at or before E1_SINCE by Music's step.json
+beside the final MIDI (matched by MIDI hash and step id). With no usable record the step counts as new.
+--e1-report-only keeps it a report. The stamp gains +E1 when E1 is in blocking mode.
+Every verdict carries rule_hashes beside the stamp: the sha256 of accept.py and review_evidence.py and, per rule, its
+functions, whether it ran and blocked, and the sha256 of its functions' source, so a replay shows which rules ran.
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
 """
 import argparse
+from datetime import datetime
+import inspect
 import json
 import os
 from pathlib import Path
@@ -44,6 +54,10 @@ import score_audit as sa       # noqa: E402
 
 GOAL, FLOOR = 0.90, 1e-9
 RULES_STAMP = "128-142+RG7+HD1"   # decision 154; F20-F24 credit refuses a verdict whose rules_stamp is missing or different
+# E1 (decision 160): steps registered after this instant are new; the eight strict steps below are grandfathered.
+E1_SINCE = "2026-12-17T17:00:00Z"
+UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+GRANDFATHERED = ("057-s005", "075-s003", "076-s008", "103-s006", "133-s018", "137-s025", "148-s006", "169-s004")
 
 
 class Error(Exception):
@@ -129,8 +143,52 @@ def source_bytes(final, parent, spans):
     return out
 
 
+def registration(final, midi_path, listed=()):
+    """E1 scope of the final step (MG-3640 FR-3): the built-in list or --grandfathered first, then Music's step.json
+    beside the final MIDI (same MIDI hash and, when the contract names one, the same step id), else new."""
+    row = dict(step=final.get("id"), status="new", source="default_new", utc=None, since=E1_SINCE)
+    record, note = None, "no step.json beside the final MIDI"
+    path = midi_path.parent / "step.json"
+    if path.is_file():
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            record, note = None, "step.json unreadable"
+        if record is not None and (not isinstance(record, dict) or record.get("midi_sha256") != sha(midi_path)
+                                   or (row["step"] and record.get("step") != row["step"])):
+            record, note = None, "step.json does not match the final pair"
+    if record:
+        row["step"] = row["step"] or record.get("step")
+    if row["step"] in GRANDFATHERED:
+        return dict(row, status="grandfathered", source="builtin_list")
+    if row["step"] in listed:
+        return dict(row, status="grandfathered", source="grandfathered_file")
+    if record is None:
+        return dict(row, note=note)
+    try:
+        when = datetime.strptime(record.get("utc"), UTC_FORMAT)
+    except (TypeError, ValueError):
+        return dict(row, note="step.json utc missing or malformed")
+    old = when <= datetime.strptime(E1_SINCE, UTC_FORMAT)
+    return dict(row, utc=record["utc"], status="grandfathered" if old else "new", source="step_record")
+
+
+def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=None, harmony=None, legato=None,
+               e1_blocking=None):
+    """Rule id -> (enabled, blocking mode) for the rule_hashes block."""
+    reg = dict(ev.REGISTER_RULE, **(register or {}))
+    hd = dict(ev.HARMONY_RULE, **(harmony or {}))
+    lg = dict(ev.LEGATO_RULE, **(legato or {}))
+    return {"128-142": (True, True), "RG7": (True, not reg["report_only"]), "HD1": (True, not hd["report_only"]),
+            "pcset30": (True, not hd["pcset30_report_only"]), "bass_line": (True, not hd["bass_line_report_only"]),
+            "legato": (True, not lg["stretch_report_only"]), "held_ratio": (True, not lg["ratio_report_only"]),
+            "E1": (True, e1_blocking), "silent_140": (keymap is not None, keymap is not None and not silent_report_only),
+            "lengths_141": (True, not silent_report_only), "chain_revoked": (bool(revoked), bool(revoked))}
+
+
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
-           runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None):
+           runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
+           grandfathered=()):
     contract_path = Path(contract_path).resolve()
     c = json.loads(contract_path.read_text(encoding="utf-8"))
     if c.get("schema") != "mg.accept.contract/1":
@@ -277,10 +335,22 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
                     lg["lanes"][k]["longer_than_o"], lg["lanes"][k]["largest_stretch"])
                 if lg["lanes"][k].get("longer_than_o") else "") for k in r["lanes"]}))
     out["playable_range"] = ev.playable_range(files["final"]["midi"].read_bytes())
-    # HD1 in the stamp only while every decision-154 sound rule blocks; any report-only switch drops it.
-    out["rules_stamp"] = RULES_STAMP if all(r["rule"].get(k) is False for r, ks in (
+    # E1 (decision 160): lead interval entropy against O; blocks only for a new step (registration) and not report-only.
+    reg_e1 = registration(c["final"], files["final"]["midi"], grandfathered)
+    e = ev.entropy_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), track, e1,
+                         reg_e1["status"] == "new")
+    out["e1"] = dict(e, registration=reg_e1)
+    if e["blocking"]:
+        causes.append("e1_entropy_drop (E1): lead %s %.6f bits vs O %.6f bits, delta %+.6f (limit -%g)" % (
+            track, e["final"]["entropy"], e["o"]["entropy"], e["delta"], e["rule"]["max_drop"]))
+    # HD1 in the stamp only while every decision-154 sound rule blocks; any report-only switch drops it. +E1 when E1
+    # is in blocking mode for this step.
+    out["rules_stamp"] = (RULES_STAMP if all(r["rule"].get(k) is False for r, ks in (
         (hd, ("report_only", "pcset30_report_only", "bass_line_report_only")),
-        (lg, ("stretch_report_only", "ratio_report_only"))) for k in ks) else RULES_STAMP.replace("+HD1", "")
+        (lg, ("stretch_report_only", "ratio_report_only"))) for k in ks) else RULES_STAMP.replace("+HD1", "")) + (
+        "+E1" if e["blocking_mode"] else "")
+    out["rule_hashes"] = rule_hashes(rule_modes(keymap, silent_report_only, revoked, register, harmony, legato,
+                                                e["blocking_mode"]))
     low = []
     for lane, final_notes in notes["final"][0].items():
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
@@ -323,6 +393,27 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
     return out
 
 
+def rule_table():
+    """Rule id -> the functions that implement it (128-142 and chain_revoked live in accept() itself)."""
+    return {"128-142": [accept, pinned, suggest, analyze_known, lanes, source_bytes], "chain_revoked": [accept],
+            "RG7": [ev.register_check, ev.pitched_lanes], "HD1": [ev.harmony_drift], "pcset30": [ev.harmony_drift],
+            "bass_line": [ev.harmony_drift], "legato": [ev.legato_check], "held_ratio": [ev.legato_check],
+            "E1": [ev.lead_intervals, ev.interval_entropy, ev.entropy_check, registration],
+            "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check]}
+
+
+def rule_hashes(modes):
+    """The two tool files' sha256 and, per rule (ordered by id), the sha256 of its functions' source joined by one
+    newline (UTF-8), with whether it was enabled and in blocking mode. Hashing goes through review-serve."""
+    rules = []
+    for rid, fns in sorted(rule_table().items()):
+        text = "\n".join(inspect.getsource(f) for f in fns)
+        rules.append(dict(id=rid, functions=["%s.%s" % (Path(inspect.getsourcefile(f)).stem, f.__name__) for f in fns],
+                          enabled=modes[rid][0], blocking_mode=modes[rid][1], code_sha256=ev.bytes_hash(text.encode("utf-8"))))
+    return dict(files={"accept.py": sha(HERE / "accept.py"), "review_evidence.py": sha(HERE / "review_evidence.py")},
+                rules=rules)
+
+
 def main():
     p = argparse.ArgumentParser(description="MG-3628 independent acceptance of one chart pair")
     p.add_argument("contract", type=Path)
@@ -348,23 +439,31 @@ def main():
     p.add_argument("--harmony-rule", choices=["pcset30"], help="no-op (kept for old commands; pcset30 blocks)")
     p.add_argument("--revoked", type=Path, help="revoked.tsv (first column: step id); a listed step is chain_revoked")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
+    p.add_argument("--grandfathered", type=Path, help="step ids (one per line, # comments) reported only under E1")
+    p.add_argument("--e1-report-only", action="store_true", help="E1 (lead interval entropy drop over 0.2 bits) as a "
+                   "report only")
     a = p.parse_args()
+    register = dict(report_only=True) if a.register_report_only else None
+    harmony = dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
+                   bass_line_report_only=a.bass_line_report_only)
+    legato = dict(stretch_report_only=a.legato_report_only, ratio_report_only=a.held_ratio_report_only)
+    km = rv = None
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
-        rv = None
+        listed = ()
+        if a.grandfathered:
+            listed = tuple(x.strip() for x in a.grandfathered.read_text(encoding="utf-8").splitlines()
+                           if x.strip() and not x.strip().startswith("#"))
         if a.revoked:
             rows = a.revoked.read_text(encoding="utf-8").splitlines()
             rv = {line.split("\t")[0].strip(): True for line in rows[1:] if line.strip()}
             rv["sha256"] = sha(a.revoked)
         result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio,
-                        edit_sizes=not a.no_edit_size,
-                        register=dict(report_only=True) if a.register_report_only else None,
-                        harmony=dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
-                                     bass_line_report_only=a.bass_line_report_only),
-                        revoked=rv, legato=dict(stretch_report_only=a.legato_report_only,
-                                                ratio_report_only=a.held_ratio_report_only))
+                        edit_sizes=not a.no_edit_size, register=register, harmony=harmony, revoked=rv, legato=legato,
+                        e1=dict(report_only=a.e1_report_only), grandfathered=listed)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
-        result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP)
+        result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)], rules_stamp=RULES_STAMP,
+                      rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato)))
     print(ev.canonical(result, "indent1"))
     return 0 if result["verdict"] == "strict pass" else 3
 

@@ -43,7 +43,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert v["chain"]["first_failure"] == {"step": "final", "codes": ["chain_not_improving"]}
     assert [r["step"] for r in v["chain"]["steps"]] == ["final"] and "chain_not_improving at final" in v["causes"]
     # RG7 is stamped and blocking by default; the tie moves no register, so --register-report-only changes nothing.
-    assert v["rules_stamp"] == accept.RULES_STAMP == "128-142+RG7+HD1" and v["register"]["codes"] == [] and not v["register"]["rule"]["report_only"]
+    # MG-3640: the fixture's final pair has no step id and no step.json, so it is a new step and E1 blocks: +E1.
+    assert v["rules_stamp"] == accept.RULES_STAMP + "+E1" == "128-142+RG7+HD1+E1" and v["register"]["codes"] == [] and not v["register"]["rule"]["report_only"]
+    assert v["e1"]["outcome"] == "pass" and v["e1"]["delta"] == 0.0 and v["e1"]["blocking_mode"] and not v["e1"]["blocking"]
+    assert (v["e1"]["registration"]["status"], v["e1"]["registration"]["source"]) == ("new", "default_new")
+    # Rule hashes beside the stamp: the two files' own hashes and every rule, ordered by id, with its source hash.
+    rh = v["rule_hashes"]
+    assert rh["files"] == {"accept.py": sha(here/"accept.py"), "review_evidence.py": sha(here/"review_evidence.py")}
+    assert rh == accept.rule_hashes(accept.rule_modes(e1_blocking=True)), "rule hashes differ from an independent run"
+    assert [r["id"] for r in rh["rules"]] == sorted(accept.rule_table()) and all(len(r["code_sha256"]) == 64 for r in rh["rules"])
     assert v["chain"]["steps"][0]["register_drift"] == {} and "role_separation_gain" in v["chain"]["steps"][0]
     assert all(x == "unknown" or isinstance(x, dict) for x in v["playable_range"]["lanes"].values())
     # Decision 154: HD1, pcset30, bass_line, legato and held_ratio block by default (all clean on the tie).
@@ -66,8 +74,11 @@ with tempfile.TemporaryDirectory() as tmp:
                             ("--legato-report-only", "legato", "stretch_report_only"),
                             ("--held-ratio-report-only", "legato", "ratio_report_only")):
         rc3, ro = run(tmp/"c.json", flag)
-        assert ro[part]["rule"][key] and ro["rules_stamp"] == "128-142+RG7", flag
+        assert ro[part]["rule"][key] and ro["rules_stamp"] == "128-142+RG7+E1", flag
         assert (rc3, ro["verdict"], ro["causes"]) == (rc, v["verdict"], v["causes"]), flag
+    rc6, e1ro = run(tmp/"c.json", "--e1-report-only")
+    assert e1ro["rules_stamp"] == "128-142+RG7+HD1" and not e1ro["e1"]["blocking_mode"] and (rc6, e1ro["causes"]) == (rc, v["causes"])
+    assert next(r for r in e1ro["rule_hashes"]["rules"] if r["id"] == "E1")["blocking_mode"] is False
     rc2, rep = run(tmp/"c.json", "--register-report-only")
     assert rep["register"]["rule"]["report_only"] and (rc2, rep["verdict"], rep["causes"]) == (rc, v["verdict"], v["causes"])
     # A pinned chain step is part of the walk; a stale chain hash is an error.
@@ -91,7 +102,7 @@ with tempfile.TemporaryDirectory() as tmp:
     bad = dict(c, final=dict(pair, midi=dict(pair["midi"], sha256="0" * 64)))
     (tmp/"bad.json").write_text(json.dumps(bad), encoding="utf-8")
     rc, v = run(tmp/"bad.json")
-    assert v["rules_stamp"] == "128-142+RG7+HD1"
+    assert v["rules_stamp"] == "128-142+RG7+HD1" and v["rule_hashes"]["files"]["accept.py"] == sha(here/"accept.py")
     assert rc == 3 and v["verdict"] == "error" and "does not match its recorded sha256" in v["causes"][0]
     (tmp/"none.json").write_text(json.dumps(dict(c, original=dict(pair, source=dict(pair["source"], path="x")))))
     assert run(tmp/"none.json")[1]["causes"] == ["original source missing: x"]
@@ -106,4 +117,35 @@ with tempfile.TemporaryDirectory() as tmp:
     # The verdict helper refuses an unknown contract schema.
     (tmp/"schema.json").write_text(json.dumps(dict(c, schema="x")), encoding="utf-8")
     assert run(tmp/"schema.json")[1]["verdict"] == "error"
+    # MG-3640 E1 end to end: the clavinet collapsed to one pitch (same attacks) against the fixture as O.
+    flat_src = tmp/"flat.mgchart"
+    text = (root/"tests/fixtures/chart/funk-002.mgchart").read_text(encoding="utf-8")
+    for a, b in ((": A3 C#4 D4 E4 [G3 C#4] [G3 C#4] [C#4 E4] [C#4 E4] [C#4 G4] [C#4 G4] E3",
+                  ": A3 A3 A3 A3 [G3 A3] [G3 A3] [G3 A3] [G3 A3] [G3 A3] [G3 A3] A3"),
+                 (": A3 C#4 D4 E4 E3 [G3 C#4 E4]", ": A3 A3 A3 A3 A3 [E3 G3 A3]"),
+                 ("N 1:0.7:A3:94 2:0.6:C#4:80 3:0.6:D4:86 4:2.6:E4:104", "N 1:0.7:A3:94 2:0.6:A3:80 3:0.6:A3:86 4:2.6:A3:104")):
+        assert a in text
+        text = text.replace(a, b)
+    flat_src.write_text(text, encoding="utf-8")
+    flat_mid = tmp/"flat.mid"
+    subprocess.check_call([cli, "midi-export", flat_src, "--out", flat_mid, "--dialect", "funk", "--credit", "Pair A"])
+    flat = {"source": {"path": flat_src.name, "sha256": sha(flat_src)}, "midi": {"path": flat_mid.name, "sha256": sha(flat_mid)}}
+    (tmp/"e1.json").write_text(json.dumps(dict(c, final=dict(flat, id="200-s001"), parent=flat)), encoding="utf-8")
+    rc, v = run(tmp/"e1.json")
+    assert v["e1"]["outcome"] == "fail" and v["e1"]["blocking"] and v["e1"]["delta"] < -0.2 and v["verdict"] != "strict pass"
+    assert any(x.startswith("e1_entropy_drop (E1): lead ") for x in v["causes"]) and v["rules_stamp"].endswith("+E1")
+    # Grandfathered by --grandfathered, by the built-in list, or report only: reported, never a cause, no +E1.
+    (tmp/"gf.txt").write_text("# grandfathered steps\n\n200-s001\n", encoding="utf-8")
+    (tmp/"e1b.json").write_text(json.dumps(dict(c, final=dict(flat, id="133-s018"), parent=flat)), encoding="utf-8")
+    for contract, extra, source in (("e1.json", ["--grandfathered", str(tmp/"gf.txt")], "grandfathered_file"),
+                                    ("e1b.json", [], "builtin_list"), ("e1.json", ["--e1-report-only"], "default_new")):
+        rc7, g = run(tmp/contract, *extra)
+        assert g["e1"]["outcome"] == "fail" and not g["e1"]["blocking"] and g["e1"]["registration"]["source"] == source
+        assert not any("e1_entropy_drop" in x for x in g["causes"]) and not g["rules_stamp"].endswith("+E1"), extra
+        assert [x for x in v["causes"] if "e1_entropy_drop" not in x] == g["causes"], extra
+    # An unreadable --grandfathered file is an error verdict, never a silent "new".
+    bad_gf = run(tmp/"e1.json", "--grandfathered", str(tmp/"missing.txt"))[1]
+    assert bad_gf["verdict"] == "error" and "rule_hashes" in bad_gf
+# The E1 measure, its fixtures and the registration order (run here so cli.chart_accept covers it in CTest).
+subprocess.check_call([sys.executable, "-I", "-B", str(here/"tests"/"entropy_rule_test.py"), "--bin-dir", str(folder)])
 print("accept_test: OK")
