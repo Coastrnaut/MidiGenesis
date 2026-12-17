@@ -21,6 +21,13 @@ Edge cases: a request without a target card under mg.experiment/1 keeps today's 
 - FR-6. Resume is idempotent: completed steps are reused from their receipts, pending steps run once, and credit is recorded once.
 - FR-7. A candidate is only proposed. Credit and pointer changes happen only after MG-3628 independent acceptance.
 - FR-8. Scheduling honours the declared limits. Overload or crash drains workers and restores the last good pointer, keeping failed and partial records distinguishable.
+- FR-10. The run record persists one state per run and per title: queued, running, paused, completed, retained or failed. `status` reads it without changing it; `cancel` records a cancel request that the run honours at the next step boundary (state paused, pending steps stay pending); a step that exceeds its declared wall-clock limit is recorded failed with cause `limit.wall_seconds`.
+- FR-11. Restart validates before reopening: the plan digest must equal the recorded one (otherwise `experiment.stale_plan`, nothing runs); the parent digests must equal the recorded ones (`experiment.stale_parent`); every reused receipt must still match its recorded digest and its inputs (`experiment.stale_receipt`, the step runs again).
+- FR-12. Every title of the run is inspected and reported complete or incomplete from its own records; a process exit code of 0 never marks a title complete. An incomplete title beside a successful one is reported separately with its pending steps.
+- FR-13. One writer per title across workspaces: a title lease in the shared catalogue folder (not the workspace) names the holder run and a generation. A second run for the same title is refused (`experiment.lease_held`) while the lease is live; a released or expired lease is taken with the next generation.
+- FR-14. Predicates: a verified true condition activates its child; a verified false condition skips it with the supporting result; an unknown condition (unreached, failed, timed out, cancelled or malformed parent) leaves the child unresolved, never skipped. A failure, timeout or malformed request is not a measured loss; only a verified guard refusal satisfies an explicitly declared `refused` predicate.
+- FR-15. A recommendation needs the declared required set closed (each required step completed, or skipped by a verified false condition). An unresolved optional step leaves its attribution unknown and never removes a verified primary. A completed control must meet its declared expectation.
+- FR-16. The 9A allowance is read from and written to MG-3609 title memory, so it survives restarts: a renamed follow-up on another worker is the same spent route, a resumed interrupted proof does not spend it again, and only a documented new input reopens it.
 - FR-9. Offline only: no provider call, no DAW start, no automatic resend. The core stays Qt-free. The 0.90 gate and the scoring rule are unchanged.
 
 ## Success criteria
@@ -29,6 +36,9 @@ Edge cases: a request without a target card under mg.experiment/1 keeps today's 
 - SC-2. A crash drill at every step boundary resumes to the same final record with zero double credit.
 - SC-3. The 9A fixtures (interruption, resumed proof, alias on another worker, genuine reopening, zero-addition decision) all give the expected rotation.
 - SC-4. Under a limit of 2 workers the controller never runs more than 2; a step that exceeds its declared memory or wall-clock limit is stopped and recorded as failed with the limit named; a forced overload restores the last good pointer.
+- SC-6. The 124 drill: interrupted after the two singles and before the joint choice, then resumed with one and with two workers, gives the same dependencies, hashes, ranking and reasons as the uninterrupted serial run.
+- SC-7. A changed plan or parent on restart is refused with its named cause; a second workspace for a leased title is refused.
+- SC-8. An unknown or failed parent leaves its child unresolved and blocks a recommendation when the child is required.
 - SC-5. Every refusal path (missing guard, stale source, lost metric, tie) returns no candidate and a named cause.
 
 ## Definitions
@@ -39,4 +49,4 @@ Edge cases: a request without a target card under mg.experiment/1 keeps today's 
 
 ## Assumptions
 
-Dependencies: MG-3605 (experiment command), MG-3626 (target card), MG-3627 (audibility guard), MG-3628 (acceptance), MG-3609 (title memory). The replay cache (MG-3631) and SQLite index (MG-3632) build on this controller and are out of scope here.
+Dependencies: MG-3605 (experiment command), MG-3626 (target card), MG-3627 (audibility guard), MG-3628 (acceptance), MG-3609 (title memory). Divergence note (2026-12-16): MG-3628 (F19) is unbuilt. The controller consumes its verdict contract as described in MGCHART-TAKEOVER.md F19 and specs/3628 plan: a `mg.chart.accept/1` record with verdict strict_pass, retained_reference, inconclusive or error, its causes, both gains against the step and the original, and a separate sound decision (pass, fail, pending). Credit is written only for strict_pass. When MG-3628 lands, its command is wired in place of the fixture verdicts. The replay cache (MG-3631) and SQLite index (MG-3632) build on this controller and are out of scope here.
