@@ -101,7 +101,7 @@ int run(const std::string& dir) {
         else {
             const auto& t = r.value()["edit_trace"];
             if (t["schema"].asString() != "mg.edit.trace/1") fail("write: no trace");
-            if (t["directives"][std::size_t{0}]["op"].asString() != "write") fail("write: directive op");
+            if (t["directives"].asArray()[0]["op"].asString() != "write") fail("write: directive op");
             if (count(t, "removed") != 1 || count(t, "added") != 1 || count(t, "changed") != 2)
                 fail("write: counts " + t["counts"].dump());
             if (!find(t, "changed", "pitch") || !find(t, "changed", "onset")) fail("write: repitch or move not traced");

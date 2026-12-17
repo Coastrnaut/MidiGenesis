@@ -53,10 +53,12 @@ Result<Side> sideOf(const std::string& text, Dialect dialect, int laneIndex, con
     std::stable_sort(rows.begin(), rows.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     // `events` ids of the lane's track, per (onset, pitch) in file order.
     std::map<std::pair<long long, int>, std::vector<std::string>> ids;
-    auto events = midi::noteEvents(built->smf);
-    if (!events) return events.error();
-    for (const auto& e : events.value())
-        if (e.trackName == trackName) ids[{static_cast<long long>(e.onset), e.pitch}].push_back(e.id);
+    if (!built->smf.empty()) {  // a chart with no notes writes no MIDI bytes
+        auto events = midi::noteEvents(built->smf);
+        if (!events) return events.error();
+        for (const auto& e : events.value())
+            if (e.trackName == trackName) ids[{static_cast<long long>(e.onset), e.pitch}].push_back(e.id);
+    }
     std::map<std::pair<long long, int>, std::size_t> used;
     for (const auto& [r, id] : rows) {
         Scoped s;
