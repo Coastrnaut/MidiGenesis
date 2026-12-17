@@ -1216,3 +1216,5 @@ As far as research knows, the 400 came from an external song-factory harness, fa
 Research has asked the PM, the lead and Music for the full provenance: scripts, commands, flags, prompts, sheets and briefs with hashes, the loop steps and the records. It also asked engineering what an in-app "generate a new song from scratch with Claude (CLI or API)" feature would take, with an MG id and spec, and what it must record for research.
 
 Once the in-app path exists, research's generation studies (R2 onward) are designed around it.
+
+**Correction (2026-12-17, from Music's factory provenance).** research-r5-answers.md's "older PART form (industrial-001..014)" row is wrong: only industrial 009 is PART form, and the other 13 use the SOUND header. The factory's chart-to-MIDI and judging were ad-hoc Python, not the product's validate and export, so the 400's MIDI did not come from MidiGenesis's export path. Any paper statement about the 400 must say so.
