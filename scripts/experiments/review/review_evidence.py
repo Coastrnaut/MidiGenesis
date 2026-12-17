@@ -1084,7 +1084,8 @@ SILENT_RULE = ("owner decision 140 (A, must sound): a note moved onto a key or r
 def note_events(raw):
     """Python mirror of `midigenesis events` (src/midi/note_events.cpp): every note per track in note-on order, an
     unterminated note ending at the track's last tick, and id = first 16 hex of sha256(name \x1f onset \x1f pitch
-    \x1f occurrence), occurrence counting the track's notes with the same onset and pitch."""
+    \x1f occurrence), occurrence counting the track's notes with the same onset and pitch. cc7 and cc11 are the
+    track's controller values on the note's channel in effect at its attack (None when never set)."""
     import score_audit
     import struct
     if raw[:4] != b"MThd":
@@ -1096,7 +1097,7 @@ def note_events(raw):
         size = struct.unpack(">I", raw[pos + 4:pos + 8])[0]
         data, i, tick, status = raw[pos + 8:pos + 8 + size], 0, 0, 0
         pos += 8 + size
-        name, notes, held = None, [], {}
+        name, notes, held, cc = None, [], {}, {}
         while i < len(data):
             delta, i = score_audit._vlq(data, i)
             tick += delta
@@ -1118,9 +1119,12 @@ def note_events(raw):
             width = 1 if hi in (0xC0, 0xD0) else 2
             key, vel = data[i], (data[i + 1] if width == 2 else 0)
             i += width
+            if width == 2 and hi == 0xB0 and key in (7, 11):
+                cc[(ch, key)] = vel
             if width == 2 and hi == 0x90 and vel > 0:
                 held.setdefault((ch, key), []).append(len(notes))
-                notes.append(dict(track=ti, onset=tick, end=None, pitch=key, velocity=vel, channel=ch + 1))
+                notes.append(dict(track=ti, onset=tick, end=None, pitch=key, velocity=vel, channel=ch + 1,
+                                  cc7=cc.get((ch, 7)), cc11=cc.get((ch, 11))))
             elif width == 2 and (hi == 0x80 or hi == 0x90 and vel == 0) and held.get((ch, key)):
                 notes[held[(ch, key)].pop(0)]["end"] = tick
         name, seen = name or b"", {}
@@ -1184,7 +1188,7 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     list when the key is not one O's lane already plays (the parent's when O is not given). unknown_new counts
     candidate notes that became unknown from a sounding note. Blocking by default (decision 140) with codes
     "silent_new", "needs_probe" and "needs_review", except notes whose cell an MG-3608 receipt proves audible
-    (`proven`: (track, written key, velocity) cells). report_only (--silent-report-only) is for diagnostics only."""
+    (`proven`: cell_key tuples). report_only (--silent-report-only) is for diagnostics only."""
     lanes = read_keymap(keymap)
     sha = hashlib.sha256(json.dumps(keymap, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     proven = {tuple(x) for x in proven}
@@ -1224,7 +1228,7 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
         for j in idx:
             n = ev_final[j]
             mine = state(n["pitch"])
-            if mine == "ok" or (name, n["pitch"], n["velocity"]) in proven:
+            if mine == "ok" or cell_key(n) in proven:
                 continue
             for ref, data in refs.items():
                 i = links[ref].get(j)
@@ -1260,7 +1264,8 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
         review -= hit | unk
         resolved_by_group += len(group_bound & (hit | unk))
         for j in hit | unk | review:
-            cells.add((name, ev_final[j]["pitch"], ev_final[j]["velocity"]))
+            e = ev_final[j]
+            cells.add((name, e["pitch"], e["velocity"], e["cc7"], e["cc11"], spec["shift"] if spec else None))
         for bucket, found in ((per_lane, hit), (unknown_lanes, unk), (review_lanes, review)):
             if found:
                 bucket[name] = len(found)
@@ -1275,31 +1280,55 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
                 unknown_lanes=unknown_lanes, unresolved_new=unresolved, unresolved_lanes=review_lanes,
                 pairing="event ids (midigenesis events pair, tolerance %d)" % tolerance
                 + (", O carried along the parent chain" if chain else ""), first=first,
-                cells=[list(c) for c in sorted(cells)], receipts_cleared=len(proven), blocking=not report_only,
+                cells=[dict(track=t, key=k, velocity=v, cc7=c7, cc11=c11, shift=sh)
+                       for t, k, v, c7, c11, sh in sorted(cells, key=str)],
+                receipts_cleared=len(proven), blocking=not report_only,
                 codes=codes, refused=not report_only and bool(codes))
 
 
-def key_receipts(cells, title, receipts, studio, setup=None, runner=None):
-    """MG-3608 key-cell receipts: ask `studio audibility check --keys` which (track, written key, velocity) cells a
-    receipt proves audible. Only status "proven" clears a cell. Returns (proven cells, the tool's keys[] rows)."""
+def cell_key(n):
+    """The identity of an audibility cell: track, written key, velocity, cc7 and cc11 at the attack, and the gate."""
+    return (n.get("track_name", n.get("track")), n.get("pitch", n.get("key")), n["velocity"], n.get("cc7"),
+            n.get("cc11"), n.get("gate_ticks"))
+
+
+def setup_mix(setup):
+    """mix_sha256 named by an MG-3608 setup file, or None (the check then refuses the cell)."""
+    if not setup:
+        return None
+    try:
+        return json.loads(Path(setup).read_text(encoding="utf-8")).get("mix_sha256")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def audibility_cells(cells, title, receipts, studio, setup=None, runner=None):
+    """Ask MG-3608 `studio audibility check --keys` about key or gate cells (mg.audibility.keys/1). Every cell
+    carries title, track, key, velocity, mix_sha256, shift, cc7, cc11 and keyswitch (the last three may be null) and,
+    for the length rule, gate_ticks. Only status "proven" clears. Returns (proven cell_keys, the tool's rows)."""
     import subprocess
     import tempfile
     if not cells:
         return set(), []
     runner = runner or subprocess.run
-    keys = dict(schema="mg.audibility.keys/1",
-                cells=[dict(title=title, track=t, key=k, velocity=v) for t, k, v in cells])
+    mix = setup_mix(setup)
+    sent = []
+    for c in cells:
+        cell = dict(title=title, track=c["track"], key=c["key"], velocity=c["velocity"], mix_sha256=mix,
+                    shift=c.get("shift"), cc7=c.get("cc7"), cc11=c.get("cc11"), keyswitch=c.get("keyswitch"))
+        if c.get("gate_ticks") is not None:
+            cell["gate_ticks"] = c["gate_ticks"]
+        sent.append(cell)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "keys.json"
-        path.write_text(json.dumps(keys), encoding="utf-8")
+        path.write_text(json.dumps(dict(schema="mg.audibility.keys/1", cells=sent)), encoding="utf-8")
         args = [str(studio), "studio", "audibility", "check", "--keys", str(path), "--receipts", str(receipts)]
         args += ["--setup", str(setup)] if setup else []
         p = runner(args + ["--json"], capture_output=True, timeout=120, stdin=subprocess.DEVNULL)
     require(p.returncode in (0, 3), "audibility key check failed: " + (p.stderr or b"").decode(errors="replace")[:300])
     doc = json.loads(p.stdout)
-    doc = doc.get("result", doc)
-    rows = doc.get("keys", [])
-    return {(r["track"], r["key"], r["velocity"]) for r in rows if r.get("status") == "proven"}, rows
+    rows = doc.get("result", doc).get("keys", [])
+    return {cell_key(r) for r in rows if r.get("status") == "proven"}, rows
 
 
 def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, report_only=False, title="",
@@ -1309,9 +1338,9 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
     first = silent_new(keymap, child_raw, parent_raw, original_raw, report_only, chain=chain)
     if receipts is None or not first["cells"]:
         return dict(first, receipts="none supplied" if receipts is None else "none needed")
-    proven, rows = key_receipts([tuple(c) for c in first["cells"]], title, receipts, studio, setup, runner)
+    proven, rows = audibility_cells(first["cells"], title, receipts, studio, setup, runner)
     out = silent_new(keymap, child_raw, parent_raw, original_raw, report_only, proven=proven, chain=chain)
-    return dict(out, receipts=dict(asked=len(first["cells"]), proven=len(proven),
+    return dict(out, receipts=dict(asked=len(first["cells"]), proven=len(proven), mix_sha256=setup_mix(setup),
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
 
@@ -1319,15 +1348,17 @@ LENGTH_RULE = ("owner decision 141: a candidate note may be at most 1 tick short
                "in O; a shorter note needs an MG-3608 gate receipt, or the title is pending")
 
 
-def length_check(child_raw, original_raw, report_only=False, proven=()):
+def length_check(child_raw, original_raw, report_only=False, proven=(), keymap=None):
     """Decision 141 per lane (track name): O's shortest note, the candidate's shortest, the notes shorter than O's
     minimum by more than 1 tick (blocking, code needs_length_probe) and the notes exactly 1 tick short (exempt: the
-    +1-tick timing nudge). proven: (track, key, velocity, gate_ticks) cells an MG-3608 gate receipt proves."""
+    +1-tick timing nudge). proven: cell_key tuples an MG-3608 gate receipt proves. Cells carry gate_ticks, cc7 and
+    cc11 at the attack, and the lane's shift from the keymap when one is given (else null)."""
     proven = {tuple(x) for x in proven}
+    lanes_map = read_keymap(keymap) if keymap else {}
     o_min = {}
     for e in note_events(original_raw):
         o_min[e["track_name"]] = min(o_min.get(e["track_name"], e["end"] - e["onset"]), e["end"] - e["onset"])
-    lanes, cells = {}, set()
+    lanes, cells = {}, {}
     for e in note_events(child_raw):
         name, gate = e["track_name"], e["end"] - e["onset"]
         if name not in o_min:
@@ -1337,39 +1368,20 @@ def length_check(child_raw, original_raw, report_only=False, proven=()):
         if gate == o_min[name] - 1:
             row["exempt_one_tick"] += 1
         elif gate < o_min[name] - 1:
-            cell = (name, e["pitch"], e["velocity"], gate)
-            if cell in proven:
+            cell = dict(e, gate_ticks=gate)
+            if cell_key(cell) in proven:
                 row["cleared"] += 1
             else:
                 row["below"] += 1
-                cells.add(cell)
+                lane = name if name in lanes_map else next((k for k in lanes_map if k.lower() in name.lower().split()), None)
+                cells[cell_key(cell)] = dict(track=name, key=e["pitch"], velocity=e["velocity"], gate_ticks=gate,
+                                             cc7=e["cc7"], cc11=e["cc11"],
+                                             shift=lanes_map[lane]["shift"] if lane else None)
     lanes = {k: v for k, v in lanes.items() if v["below"] or v["exempt_one_tick"] or v["cleared"]}
     below = sum(v["below"] for v in lanes.values())
     return dict(rule=LENGTH_RULE, below=below, exempt_one_tick=sum(v["exempt_one_tick"] for v in lanes.values()),
-                lanes=lanes, cells=[list(c) for c in sorted(cells)], blocking=not report_only,
+                lanes=lanes, cells=[cells[k] for k in sorted(cells, key=str)], blocking=not report_only,
                 codes=["needs_length_probe"] if below else [], refused=not report_only and below > 0)
-
-
-def gate_receipts(cells, title, receipts, studio, setup=None, runner=None):
-    """MG-3608 gate receipts through the same `studio audibility check --keys` path: each cell carries gate_ticks
-    (the note length in ticks). Only status "proven" clears. Returns the proven (track, key, velocity, gate) cells."""
-    import subprocess
-    import tempfile
-    if not cells:
-        return set()
-    runner = runner or subprocess.run
-    keys = dict(schema="mg.audibility.keys/1",
-                cells=[dict(title=title, track=t, key=k, velocity=v, gate_ticks=g) for t, k, v, g in cells])
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "keys.json"
-        path.write_text(json.dumps(keys), encoding="utf-8")
-        args = [str(studio), "studio", "audibility", "check", "--keys", str(path), "--receipts", str(receipts)]
-        args += ["--setup", str(setup)] if setup else []
-        p = runner(args + ["--json"], capture_output=True, timeout=120, stdin=subprocess.DEVNULL)
-    require(p.returncode in (0, 3), "audibility gate check failed: " + (p.stderr or b"").decode(errors="replace")[:300])
-    doc = json.loads(p.stdout)
-    rows = doc.get("result", doc).get("keys", [])
-    return {(r["track"], r["key"], r["velocity"], r.get("gate_ticks")) for r in rows if r.get("status") == "proven"}
 
 
 def step_chain(records, final):

@@ -210,12 +210,12 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         out["silent"] = "not measured (no keymap supplied)"
     # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
     lengths = ev.length_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
-                              silent_report_only)
+                              silent_report_only, keymap=keymap)
     if lengths["cells"] and receipts is not None:
         studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
-        proven = ev.gate_receipts([tuple(x) for x in lengths["cells"]], c["title"], receipts, studio, setup, runner)
+        proven, _ = ev.audibility_cells(lengths["cells"], c["title"], receipts, studio, setup, runner)
         lengths = ev.length_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
-                                  silent_report_only, proven)
+                                  silent_report_only, proven, keymap)
     out["lengths"] = {k: lengths[k] for k in ("rule", "below", "exempt_one_tick", "lanes", "codes", "blocking")}
     pending = ["needs_length_probe (decision 141): %s" % {k: "O min %d cand min %d below %d" % (v["o_min"], v["cand_min"],
                v["below"]) for k, v in lengths["lanes"].items() if v["below"]}] if lengths["refused"] else []

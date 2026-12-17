@@ -3,6 +3,7 @@ sounded (schema mg.kit.keymap/1). Blocking by default (owner decision 140); a re
 from pathlib import Path
 import json
 import struct
+import tempfile
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -40,7 +41,8 @@ assert u["silent_new"] == 1 and u["lanes"] == {"23 FX hits": 1} and u["first"][0
 assert u["unknown_new"] == 1 and u["by_reference"] == {"parent": 1} and u["blocking"] and u["refused"]
 assert u["rule"].startswith("owner decision 140") and len(u["keymap_sha256"]) == 64
 # An MG-3608 receipt proving the moved cell audible clears it.
-assert ev.silent_new(KEYMAP, child, parent, proven=[("23 FX hits", 28, 100), ("09 Pad", 104, 100)])["refused"] is False
+assert ev.silent_new(KEYMAP, child, parent, proven=[("23 FX hits", 28, 100, None, None, None),
+                                                     ("09 Pad", 104, 100, None, None, None)])["refused"] is False
 assert ev.silent_new(KEYMAP, child, parent, report_only=True)["refused"] is False
 # A note that was already silent in the parent (pad 50 -> 49, trigger 38 -> 37) is not newly silent.
 assert ev.silent_new(KEYMAP, smf([(0, 60)], [(0, 49)]), smf([(0, 60)], [(0, 50)]))["silent_new"] == 0
@@ -101,7 +103,10 @@ def stub(args, **_):
     return Done({"outcome": "refused", "keys": rows})
 r = ev.silent_with_receipts(KEYMAP, child, parent, title="T1", receipts="receipts", studio="studio.exe", runner=stub)
 assert asked[0]["schema"] == "mg.audibility.keys/1" and {c["key"] for c in asked[0]["cells"]} == {28, 104}
-assert asked[0]["cells"][0]["title"] == "T1"
+FIELDS = {"title", "track", "key", "velocity", "mix_sha256", "shift", "cc7", "cc11", "keyswitch"}
+assert all(set(c) == FIELDS for c in asked[0]["cells"]), asked[0]["cells"]          # every field present, nulls allowed
+pad = next(c for c in asked[0]["cells"] if c["track"] == "09 Pad")
+assert pad["title"] == "T1" and pad["shift"] == -12 and pad["mix_sha256"] is None and pad["keyswitch"] is None
 assert r["silent_new"] == 0 and r["unknown_new"] == 1 and r["codes"] == ["needs_probe"] and r["refused"]
 assert r["receipts"]["proven"] == 1 and r["receipts"]["refused"][0]["track"] == "09 Pad"
 assert ev.silent_with_receipts(KEYMAP, child, parent)["receipts"] == "none supplied"
@@ -147,14 +152,23 @@ def lens(lead):
 O = lens([(0, 60, 48), (480, 62, 96)])
 L = ev.length_check(lens([(0, 60, 48), (481, 62, 47), (960, 64, 30)]), O)
 assert L["lanes"]["Lead"] == {"o_min": 48, "cand_min": 30, "below": 1, "exempt_one_tick": 1, "cleared": 0}
-assert L["codes"] == ["needs_length_probe"] and L["refused"] and L["cells"] == [["Lead", 64, 90, 30]]
-assert not ev.length_check(lens([(0, 60, 48), (960, 64, 30)]), O, proven=[("Lead", 64, 90, 30)])["refused"]
+assert L["codes"] == ["needs_length_probe"] and L["refused"]
+assert L["cells"] == [dict(track="Lead", key=64, velocity=90, gate_ticks=30, cc7=None, cc11=None, shift=None)]
+assert not ev.length_check(lens([(0, 60, 48), (960, 64, 30)]), O, proven=[("Lead", 64, 90, None, None, 30)])["refused"]
 assert ev.length_check(O, O)["below"] == 0 and not ev.length_check(L and lens([(0, 60, 20)]), O, True)["refused"]
 cells = []
 def gate_stub(args, **_):
     doc = json.loads(Path(args[args.index("--keys") + 1]).read_text(encoding="utf-8"))
     cells.extend(doc["cells"])
     return Done({"outcome": "ok", "keys": [dict(c, status="proven") for c in doc["cells"]]})
-assert ev.gate_receipts([("Lead", 64, 90, 30)], "T1", "r", "s.exe", runner=gate_stub) == {("Lead", 64, 90, 30)}
-assert cells[0]["gate_ticks"] == 30
+with tempfile.TemporaryDirectory() as tmp:
+    setup = Path(tmp)/"setup.json"
+    setup.write_text(json.dumps({"mix_sha256": "ab" * 32}), encoding="utf-8")
+    proven, _ = ev.audibility_cells(L["cells"], "T1", "r", "s.exe", setup, runner=gate_stub)
+assert proven == {("Lead", 64, 90, None, None, 30)}
+assert cells[0]["gate_ticks"] == 30 and cells[0]["mix_sha256"] == "ab" * 32 and set(cells[0]) == FIELDS | {"gate_ticks"}
+# cc7 and cc11 come from the controller values in effect at the note's attack.
+cc = b"\x00\xff\x03\x04Lead\x00\xb0\x07\x64\x00\xb0\x0b\x50\x00\x90\x40\x5a\x10\x80\x40\x00\x00\xb0\x07\x20\x00\x90\x41\x5a\x10\x80\x41\x00\x00\xff\x2f\x00"
+notes = ev.note_events(b"MThd" + struct.pack(">IHHH", 6, 1, 1, 480) + b"MTrk" + struct.pack(">I", len(cc)) + cc)
+assert [(n["cc7"], n["cc11"]) for n in notes] == [(100, 80), (32, 80)]
 print("silent_keys_test: OK")
