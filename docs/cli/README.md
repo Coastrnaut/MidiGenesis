@@ -354,6 +354,33 @@ Inspect `result.json`. The score ranking prioritizes the smaller gain and then t
 
 For local stdio run `python -I -B PACKAGE/morph_stdio.py --bin-dir PACKAGE --handoff-root PRIVATE_DIR` with an existing private root. Call `chart.experiment` with `action:"start"` or synchronous `"run"`, `plan` and optional `budget:{"deep":true,"workers":1,"top":2}`. Replace reference file bindings with inline UTF-8 `source`, `sha256`, `reference_base64` and `midi_sha256`. Inline batches accept `edits` only. For `status`, `cancel` or `resume`, pass just the action and returned `run_id`. Client paths and audio dispatch are disabled.
 
+##### Plan scaffold from a registered step (MG-3648)
+
+```text
+midigenesis experiment scaffold --parent parent.mgchart --step step.mgchart --lead CLAV --kit symbolic --mix symbolic --out plan.json
+```
+
+The command compares the parent and the step lane by lane and section by section, as
+`midigenesis chart-extract CHART --lane LANE --section N --boundary-policy preserve` lists the notes, and writes a new
+plan (`--out` must not exist) with one choice (`--id`, default `step`) whose `bundle` holds one item per changed note:
+`lane` (lane code), `section` (1-based, in the order of the chart's `SECTION` lines), `index` (1-based position in that
+extract) and only the fields that changed among `pitch` (0..127), `start` (ticks from the section start), `duration`
+(ticks) and `velocity` (1..127). The reference pins the parent chart and MIDI by path (relative to the plan) and
+sha256; the MIDI is `--parent-midi`, else `parent.mid` beside the chart, else exported beside the plan. `lead` is the
+lead lane code, `lead_section` defaults to the first changed section, and `lane` and `section` are the first changed
+lane and section (defaults for edits that name none). `weights` defaults to `--dialect` (default `funk`); the plan's
+budget is one worker and 300 s. `kit` and `mix` must each be a 64-hex lowercase sha256 of a registered kit or mix, or
+`symbolic` (no audio staged); anything else, for example `none`, is refused with the allowed forms and nothing is
+written. The plan carries a `$fields` block with these descriptions; the runner accepts and ignores it.
+
+A step that adds or removes notes in any lane and section, changes locked notes, has another number of sections,
+equals its parent, or changes more than 4096 notes is refused (exit 2) with the lane and section named; use a lane
+replace for added or removed notes. Unless `--no-verify` is given, the command runs the plan in a scratch workspace
+(`--max-wait` bounds the pressure wait) and prints a `mg.experiment.scaffold/1` report: `reproduced` is true only when
+the candidate chart's sha256 equals the step's, false with both hashes otherwise, and null with the runner's `stop`
+when the run did not finish. Exit 0 when reproduced (or with `--no-verify`), 3 otherwise. The plan file is kept either
+way.
+
 #### Experiment lifecycle, replay cache and report
 
 `midigenesis lifecycle` runs a declared `mg.experiment.controller/1` plan for one three-digit title: its question, the
