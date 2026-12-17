@@ -1187,6 +1187,12 @@ ScorePair scorePair(const std::filesystem::path& base,const Json& j,const std::s
         }
     };
     file("source",p.source,p.sourceSha);
+    if (id!="original" && j["midi"].isNull()) {  // compiled here with O's credit and written to --midi-dir
+        check(!id.empty() && id.size()<=64 && std::all_of(id.begin(),id.end(),[](char c){
+            return std::isalnum(static_cast<unsigned char>(c)) || c=='-' || c=='_' || c=='.';}) && id.front()!='.',
+            "A candidate without midi needs an id of letters, digits, '-', '_' or '.': "+id);
+        return p;
+    }
     file("midi",p.midi,p.midiSha);
     return p;
 }
@@ -1215,9 +1221,25 @@ ScoreBatch readScoreBatch(const std::string& path) {
     }
     return b;
 }
-Json scoreBatchRow(const ScorePair& p,const ScoreBatch& b,chart::Dialect d,const std::string& originalText,bool strict) {
+Json scoreBatchRow(ScorePair p,const ScoreBatch& b,chart::Dialect d,const std::string& originalText,bool strict,
+                   const std::string& credit="",const std::string& midiDir="") {
     Json row=JsonObject{{"id",p.id},{"status","error"},{"reason",Json()},{"suggest",Json()},{"analysis",Json()}};
     try {
+        if (p.midi.empty()) {  // the chart compiled with O's credit, as midi-export writes it
+            check(!midiDir.empty(),"Supply --midi-dir for candidates without midi");
+            const auto input=midi::readFileBytes(p.source,262144);
+            check(input.ok(),"Unreadable or oversized source");
+            const std::string text(input->begin(),input->end());
+            check(p.sourceSha.empty() || sha256Hex(text)==p.sourceSha,"Stale source SHA-256");
+            const auto built=verifyPair(text,nullptr,d,credit);
+            const auto path=pathFromUtf8(midiDir)/pathFromUtf8(p.id+".mid");
+            std::ofstream file(path,std::ios::binary|std::ios::trunc);
+            file.write(reinterpret_cast<const char*>(built.midi.data()),static_cast<std::streamsize>(built.midi.size()));
+            check(static_cast<bool>(file.flush()),"Cannot write the candidate MIDI");
+            const auto u8=path.u8string();
+            p.midi.assign(reinterpret_cast<const char*>(u8.data()),u8.size());
+            row["midi_path"]=p.midi;
+        }
         Options o{{"reference-midi",p.midi},{"dialect",b.dialect},{"weights",b.weights},{"lead",b.lead}};
         if (!p.sourceSha.empty()) o["source-sha256"]=p.sourceSha;
         if (!p.midiSha.empty()) o["midi-sha256"]=p.midiSha;
@@ -1242,7 +1264,8 @@ int suggestScoreBatch(const std::string& positional,const Options& o) {
     const auto start=std::chrono::steady_clock::now();
     check(positional.empty(),"Give either FILE.mgchart or --score-batch, not both");
     for (const auto& [key,value]:o)
-        check(key=="score-batch" || key=="out" || key=="json","--"+key+" is not accepted with --score-batch");
+        check(key=="score-batch" || key=="out" || key=="json" || key=="midi-dir",
+              "--"+key+" is not accepted with --score-batch");
     check(o.contains("out") && !get(o,"out").empty(),"Supply --out with --score-batch");
     check(!holdoutPath(get(o,"out")),"Refused: a holdout path");
     const auto b=readScoreBatch(get(o,"score-batch"));
@@ -1253,6 +1276,7 @@ int suggestScoreBatch(const std::string& positional,const Options& o) {
     std::vector<std::string> inputs{get(o,"score-batch"),b.original.source,b.original.midi};
     for (const auto& c:b.candidates) { inputs.push_back(c.source); inputs.push_back(c.midi); }
     for (const auto& p:inputs) {
+        if (p.empty()) continue;
         std::error_code e;
         check(std::filesystem::weakly_canonical(pathFromUtf8(p),e)!=out || e,"--out would overwrite an input");
     }
@@ -1260,12 +1284,19 @@ int suggestScoreBatch(const std::string& positional,const Options& o) {
     check(originalBytes.ok(),"Unreadable or oversized original source");
     const std::string originalText(originalBytes->begin(),originalBytes->end());
     const auto original=scoreBatchRow(b.original,b,*d,originalText,true);  // an O that cannot be scored stops the run
+    const std::string credit=original["suggest"]["credit"].asString();
+    const std::string midiDir=o.contains("midi-dir")?get(o,"midi-dir"):std::string();
+    if (!midiDir.empty()) {
+        check(!holdoutPath(midiDir),"Refused: a holdout path");
+        std::error_code e;
+        check(std::filesystem::is_directory(pathFromUtf8(midiDir),e),"--midi-dir must be an existing folder");
+    }
     const char* term="melody.interval_entropy";
     const Json& oKnown=original["suggest"]["chart"]["known"];
     Json rows=Json::array();
     int scored=0;
     for (const auto& c:b.candidates) {
-        auto row=scoreBatchRow(c,b,*d,originalText,false);
+        auto row=scoreBatchRow(c,b,*d,originalText,false,credit,midiDir);
         if (row["status"].asString()=="scored") {
             ++scored;
             const Json& cKnown=row["suggest"]["chart"]["known"];
