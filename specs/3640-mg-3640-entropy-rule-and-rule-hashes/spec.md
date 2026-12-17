@@ -3,6 +3,24 @@
 Owner decision 160 plus its round-4 follow-up, 2026-12-17. Extends MG-3628 (F19 independent acceptance) and decision 154's
 sound rules. Scope: the acceptance tool and its evidence library under scripts/experiments/review and their tests.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run (lead decision under the standing authorization; each answer is the recommended option, reversible).
+
+- Q: What exact instant is the rule start? → A: A fixed UTC instant written into the tool by the implementing commit
+  (2026-12-17T17:00:00Z, the time the rule was committed); a step registered at or before it is grandfathered.
+- Q: How is the step record matched when the contract's final pair has no step id? → A: The record in the final MIDI's
+  folder must carry the final MIDI's hash; if the contract names a step id it must also equal the record's `step`;
+  the step id then comes from the contract, else from the record.
+- Q: What does an error verdict carry? → A: The base stamp `128-142+RG7+HD1` (as today) and the rule-hash block, which
+  needs no song inputs; E1 is not reported.
+- Q: How is a drop of exactly 0.2 judged under floating-point noise? → A: The delta is rounded to 12 decimals before the
+  comparison, so a drop of exactly 0.2 passes.
+- Q: What happens when the `--grandfathered` file cannot be read? → A: The verdict is `error` with the cause, never a
+  silent fall-through to "new".
+
 ## Scenarios
 
 1. (P1) Music proposes a new strict step whose lead line has collapsed to a few repeated intervals. The acceptance verdict
@@ -22,8 +40,8 @@ sound rules. Scope: the acceptance tool and its evidence library under scripts/e
 
 Edge cases: a lead with fewer than two onsets on either side has no E1 (reported `e1_unmeasured`, never blocking); a
 drop of exactly 0.2 passes; a step record that names a different step or MIDI hash than the final pair is ignored and
-reported, never trusted; the report-only switch keeps the rule out of the stamp; an error verdict still carries the stamp
-and the rule hashes it could compute.
+reported, never trusted; the report-only switch keeps the rule out of the stamp; an error verdict carries the base
+stamp and the rule-hash block; an unreadable `--grandfathered` file gives an error verdict.
 
 ## Definitions
 
@@ -35,10 +53,11 @@ and the rule hashes it could compute.
   interval 0; no cap).
 - **E1**: the Shannon entropy, log base 2 (bits), of the relative frequencies of those intervals. E1 needs at least two
   kept onsets (one interval); otherwise it is undefined.
-- **Delta**: E1(final) minus E1(O). The rule fails when delta < -0.2.
-- **Rule start (E1_SINCE)**: a fixed UTC instant recorded in the tool, the time of this rule's commit.
+- **Delta**: E1(final) minus E1(O), rounded to 12 decimals. The rule fails when delta < -0.2.
+- **Rule start (E1_SINCE)**: 2026-12-17T17:00:00Z, a fixed UTC instant recorded in the tool (the rule's commit time).
 - **Registration time**: the `utc` of the final step's record (Music's step registry, `step.json` in the folder of the
-  final pair's MIDI) when that record names the same step id and MIDI hash as the contract's final pair.
+  final pair's MIDI) when that record carries the final MIDI's hash and, if the contract names a step id, the same
+  `step`.
 
 ## Requirements
 
