@@ -18,6 +18,24 @@ that it needs:
 
 The expected outcomes are research's alone. If engineering wrote them, the product would be grading its own work.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: How is each chart's seed made from the set seed? → A: The chart seed is the splitmix64 value of (set seed + chart
+  number). A single chart can therefore be regenerated alone, and research can quote it. (Lead decision, reversible.)
+- Q: What does "generator sha" hash? → A: The sha256 of the generator's own description text: its id, its version, and
+  the catalogue with every rule and value list. Any change to what is generated changes it. The build commit is
+  recorded beside it. (Lead decision, reversible.)
+- Q: How are dialect and version chosen? → A: Chart k (from 1) takes pair (k-1) mod 6 in the order funk 1, funk 2,
+  funk 3, industrial 1, industrial 2, industrial 3. Six charts therefore cover every pair. (Lead decision, reversible.)
+- Q: How is full directive coverage guaranteed for small counts? → A: Each chart carries every directive type that is
+  in place for its dialect and version, with seeded values. Each chart also carries 1 to 3 seeded out-of-place
+  directives, marked `in_place: false`. Coverage does not depend on chance. (Lead decision, reversible.)
+- Q: What does the runner record for a chart the reader refuses? → A: The check's findings (the fatal code included),
+  and `no product report` for expansion, export and the edits, since the product produced none. (Lead decision,
+  reversible.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Generate the fixture set (Priority: P1)
