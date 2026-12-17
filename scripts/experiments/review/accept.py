@@ -551,14 +551,6 @@ def guard_verdicts(g):
     return out
 
 
-def lead_track(midi_raw, lead):
-    """The O track whose name's first word is the lead lane code (the scorer's pinned lead track)."""
-    names = [t["name"] for t in sa.read_smf(midi_raw)[1] if t["name"].split(" ")[0] == lead]
-    if len(names) != 1:
-        raise Error("O needs exactly one track for lead %s, found %d" % (lead, len(names)))
-    return names[0]
-
-
 def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_only=False, receipts=None, setup=None,
           studio=None, register=None, harmony=None, legato=None, revoked=None, e1=None, grandfathered=(), hookmap=None,
           edit_sizes=True):
@@ -587,7 +579,10 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
     for part in o.values():
         ev.safe(part)
     o_raw = o["midi"].read_bytes()
-    track = lead_track(o_raw, b["lead"])
+    # O's lead track as single acceptance takes it: from the scorer's suggest of O (one start, before the guards).
+    exe = Path(bin_dir) / "midigenesis.exe"
+    so_single = suggest(exe, b, o)
+    track = so_single["track"]
     o_notes = lanes(o["midi"])[0]
     # Receipts are looked up by title; the per-candidate contract needs one, so "batch" stands in when none is given.
     title = b["title"] if isinstance(b.get("title"), str) and b["title"] else "batch"
@@ -618,11 +613,10 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             rec["reason"] = str(e)
         records.append(rec)
     todo = [r for r in records if r["status"] == "to_score"]
-    exe = Path(bin_dir) / "midigenesis.exe"
     out = dict(schema="mg.accept.batch/1", mode="guard-first" if guard_first else "score-all", reader_sha256=sha(exe),
                lead=b["lead"], lead_track=track, dialect=b["dialect"], weights=b["weights"],
                original=dict(hashes={p: sha(v) for p, v in o.items()}, scores=None), scorer_starts=0,
-               analyze_starts=0)
+               analyze_starts=0, original_starts=1)
     if todo:
         with tempfile.TemporaryDirectory() as tmp:
             pair = lambda f: {p: dict(path=str(f[p]), sha256=sha(f[p])) for p in ("source", "midi")}
@@ -638,8 +632,24 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             raise Error("scorer lead track %s differs from %s" % (so["track"], track))
         out["original"]["scores"] = dict(chart=so["chart"]["score"], midi=so["midi"]["score"])
         rows = {r["id"]: r for r in report["candidates"]}
+        so_single.pop("elapsed_seconds", None)
+        if ev.canonical(so_single) != ev.canonical(so):
+            raise Error("the batch scorer's O differs from the single suggest of O")
         scored = {(sha(o["source"]), sha(o["midi"])): so}
         cache = dict(analyze={}, starts=0)
+        # The analyze --all runs verdict() needs (O and each candidate), at most 4 at once, before the verdicts.
+        from concurrent.futures import ThreadPoolExecutor
+        need = {}
+        for f in [o] + [r["_files"] for r in todo if rows.get(r["id"], {}).get("status") == "scored"]:
+            need.setdefault(sha(f["midi"]), f["midi"])
+
+        def analyze_one(midi):
+            m = {}
+            return analyze_known(exe, b, midi, track, m), m.get("scorer")
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for key, found in zip(need, pool.map(analyze_one, need.values())):
+                cache["analyze"][(key, track)] = found
+        cache["starts"] = len(need)
         for rec in todo:
             row = rows[rec["id"]]
             if row["status"] != "scored":
@@ -657,7 +667,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             try:
                 v = verdict(contract, folder, bin_dir, keymap, silent_report_only, receipts, setup, studio, runner,
                             edit_sizes, register, harmony, revoked, legato, e1, grandfathered, hookmap,
-                            scored=dict(scored, **{(sha(files["source"]), sha(files["midi"])): sg}),
+                            scored={**scored, (sha(files["source"]), sha(files["midi"])): sg},
                             guards=rec["_guards"], cache=cache)
                 rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"], category=v["category"],
                                      e1_flags=v["e1"]["flags"], e1_registration=v["e1"]["registration"]["status"])
