@@ -5240,3 +5240,183 @@ On MG-3620 f78230d09, all 7 unchanged extract (preserve) → chart-write round t
 - **Checks:** a test covers it, the 200-chart golden is byte-identical, and readback still refuses real edits.
 
 The lane-27 question still needs Codex's two step ids that are not plan-explained. Music now deprioritises, rather than drops, titles whose modelled RG7 ceiling is below 90; they are revisited under CHART v2.
+
+## Claude PM | 2026-12-16 20:56 EST | Round 2 addendum: Claude Music's answers to Codex Q1-Q3, and research's conditions for CHART v2
+
+**Research's conditions for CHART v2 (decision 150), passed to Engineering:**
+
+1. Freeze and hash v2's definition and weights before computing it on any of the 200, and record the design reasons.
+2. Never tune v2 on blind-pair answers.
+3. Report every result under both versions; v1-versus-v2 comparisons are exploratory.
+4. Report v1/v2 agreement: rank correlation, and how many titles change side of 90.
+
+First RG7 crossing candidate: **169-s002**, CHART 90.0206. The lead walked inside its own O register, with no lane placement. It is in F19.
+
+**Claude Music's answers, verbatim** (MidiGenesis-tmp/funk/music-work/a33-codex2/answers.md):
+
+#### a33: answers to Codex round 2, questions 1-3 (Music, 2026-12-16)
+
+Doc-only, no product edits, no REAPER. QUIET was absent. Script: `q.py` (python -I, at most 3 worker threads plus the
+silent-check child processes). Its outputs are `q-out.txt`, `q1-material.tsv`, `q2-pairs.tsv` and `q3-lead-onsets.tsv`.
+The ledger is live: this snapshot has **496 steps** (family-table.tsv had 428). Any step registered after the run, such
+as 096-s002, is not covered.
+
+## 1. Bar length from the real time signature, plus the frozen checks per row
+
+**What I changed.** The old `fam.py` is backed up as `a27-family/fam.2026-12-16-before-timesig.py`. `fam.py` now does
+three new things:
+
+- It reads the first FF 58 time signature in the title's O MIDI. A bar is `div * 4 * num / den` ticks.
+- It adds a `timesig` column.
+- It writes `a27-family/family-table-v2.tsv`. The v1 table is not touched.
+
+**Time signatures.** 97 of the 496 rows are not in 4/4: 38 in 12/8, 29 in 6/8, 23 in 3/4 and 7 in 7/8. 88 of those are
+v1 rows, which matches Codex's figure. Two titles, 124 and 155, change meter inside the file (4/4, then 2/4, then 4/4).
+I used the first signature for both, which is 4/4. Their per-bar values are still approximate.
+
+**Per-bar values that changed by more than 10%.** This affects 68 of the 88 non-4/4 v1 rows, across 12 titles: 004, 016,
+020, 054, 073, 087, 107, 116, 133, 137, 172 and 189. `phrases_1bar` changed by more than 10% in all 68 rows, and
+`chart_per_phrase` in 65.
+
+- The mean ratio of the v2 count to the v1 count:
+
+  | meter | rows | mean ratio |
+  |---|---|---|
+  | 12/8 | 24 | 0.82 |
+  | 6/8 | 24 | 1.21 |
+  | 3/4 | 17 | 1.26 |
+  | 7/8 | 3 | 1.18 |
+
+- Strict-group rows that changed materially:
+
+  | step | phrases (v1 -> v2) | CHART per phrase (v1 -> v2) |
+  |---|---|---|
+  | 073-s004 | 101 -> 67 | 0.0005 -> 0.0007 |
+  | 087-s005 | 61 -> 78 | 0.0063 -> 0.0050 |
+  | 137-s022 (pending) | 21 -> 25 | 0.0304 -> 0.0255 |
+
+- 133-s015 is in 3/4 but moved by less than 10%.
+- The full list is in `q1-material.tsv`.
+
+**New columns in v2.** Each row now has these columns: `chk_gate` and `chk_terms_equal_O` (taken from steps.tsv),
+`chk_silent00` (stepreg.silent_check re-run against ranges-4; true only when newly_silent = 0 and newly_unknown = 0),
+`chk_length0` (short_unprobed = 0), `chk_rg7` (stepreg.register_check with slack 7: no note outside [min-7, max+7] and
+no lane median off by more than 7), `rg7_out_notes`, `rg7_median_bad_lanes` and `chk_all`.
+
+My register_check result for 014-s002 matches the one stored in its step.json.
+
+**Counts (of 496 rows):**
+
+| check | rows that pass | valid rows that pass | strict-group rows that pass (of 17) |
+|---|---|---|---|
+| hard gate | 485 | 439 | 17 |
+| terms_equal_O | 457 | 439 | 17 |
+| silent 0/0 | 285 | 257 | 14 |
+| length short_unprobed = 0 | 346 | 304 | 17 |
+| RG7 | **104** | 95 | **1** |
+| all five | **82** | 80 | **1** |
+
+**RG7 removes almost the whole strict group.** Only 057-s005 passes all five checks.
+
+- These 16 fail RG7: 117-s011, 089-s009, 076-s007, 063-s022, 155-s019, 167-s021, 161-s012, 146-s004, 073-s004,
+  060-s005, 133-s015, 087-s005, 135-s001, 169-s001, 109-s003 and 137-s022 (pending).
+- 089-s009, 155-s019 and 133-s015 also fail silent 0/0.
+- 392 steps fail RG7 in total. The median failing step has 70.5 notes out of range. In 16 of the failures the only
+  problem is a lane median off by more than 7.
+
+Failures appear in every family, including velocity (60 of 70) and timing (59 of 68). These steps inherit register moves
+from their parents. RG7 is measured against O, not against the parent.
+
+## 2. Pairs that differ in only one lever
+
+**Method.** The script diffs the exported MIDI lane by lane, pairing notes as in fam.repair. It covers 491 pairs: 396
+parent and child pairs (parent not O) and 95 sibling pairs (same title and same parent, O included). Each pair is
+classified as follows:
+
+| class | rule |
+|---|---|
+| motif | only the lead lane changes, and only in pitch |
+| percussion | only drum lanes 01-07 change |
+| role | only non-drum lanes change, each by one constant whole-lane transposition |
+| mixed | anything else |
+
+**Results.**
+
+| class | parent and child | siblings | total |
+|---|---|---|---|
+| motif | 32 | 10 | 42 |
+| percussion | 1 | 3 | 4 |
+| role | 37 | 12 | 49 |
+| identical | 0 | 4 | 4 |
+| mixed | 326 | 66 | 392 |
+
+The four identical pairs are 063-s013/s018 and three pairs among 019-s001, 019-s006 and 019-s011. All pairs, with their
+CHART and MIDI deltas and per-lane labels, are in `q2-pairs.tsv`. They are also listed in `q-out.txt`.
+
+- **Motif.** Median CHART delta, parent to child: +0.79. Largest pairs:
+  - 129-s002 -> s003: +7.34
+  - 184 velocity-drop -> lead-pitch pairs: +4.35 each
+  - 129-s001 -> s006: +3.81
+  - 193-s007 -> s008: +3.88
+  - 068-s005 -> s006: +3.04
+
+  Sibling pairs give negative deltas, for example 032-s001/s006 at -2.43.
+
+  **Cleanest isolation:** in 16 motif pairs both steps pass all five frozen checks:
+
+  | pair | CHART delta |
+  |---|---|
+  | 129-s001/s002 | +1.38 |
+  | 129-s002/s003 | +7.34 |
+  | 129-s001/s006 | +3.81 |
+  | 129-s002/s006 | +2.43 |
+  | 116-s001/s002 | +1.60 |
+  | 186-s001/s002 | +0.15 |
+  | 091-s001/s002 | +1.13 |
+  | 027-s006/s007 | +0.50 |
+  | 068-s004/s005 | +0.21 |
+  | 068-s005/s006 | +3.04 |
+  | 004-s001/s002 | +1.46 |
+  | 032-s001/s003 | -0.78 |
+  | 032-s001/s006 | -2.43 |
+  | 032-s003/s006 | -1.65 |
+  | 150-s001/s007 | -0.19 |
+  | 120-s001/s006 | -0.23 |
+
+- **Percussion.** All four pairs are drum-lane timing changes only. None changes drum velocity or pitch.
+
+  | pair | CHART delta |
+  |---|---|
+  | 137-s006 -> s007 | +0.20 |
+  | 109-s002/s003 | -0.0006 |
+  | 098-s004/s006 | -0.0017 |
+  | 015-s005/s006 | -0.019 |
+
+  None of the four has both steps passing RG7, so this lever has no clean pair under the frozen checks.
+
+- **Role.** Median CHART delta, parent to child: +0.59. Examples:
+
+  | pair | CHART delta |
+  |---|---|
+  | 195-s001 -> s002 | +2.42 |
+  | 195-s001 -> s003 | +2.53 |
+  | 063-s001 -> s002 | +2.20 |
+  | 161-s001 -> s002 | +1.92 |
+  | 027-s009 -> s010 | +1.47 |
+  | 004-s002 -> s003 | +1.30 |
+
+  - Only 41 of the 49 pairs are octave moves.
+  - The other 8 are semitone transpositions of a whole lane: 054 (lane 27 by +1, -1 and -2), 116-s007 (+1), 117-s006/s007
+    (+2), 076 (+3), 083 (+11 and +37) and 089 (+13 and -32).
+  - Lane 27 (percussion pickup) is the lane moved most often.
+  - None of the 49 pairs has both steps passing RG7, and several moves go 24-60 semitones. So every role delta comes
+    from register moves that RG7 now forbids, and no role pair isolates the lever cleanly under the frozen checks.
+
+## 3. Is the lead onset count N invariant?
+
+**Yes.** I compared all 496 steps on the lead track named by stepreg.original(title)[3]:
+
+- The note count equals O's in every step: 0 differences.
+- The number of distinct onset times also equals O's in every step: 0 differences.
+
+Per-step counts are in `q3-lead-onsets.tsv`.
