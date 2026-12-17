@@ -75,11 +75,11 @@ After a batch, a person runs the pick on the run folder. The N most different de
 - **FR-002**: Each candidate's facts MUST be: tempo (`bpm` of the latest `scores` step), metre and feel (same step), family and scale (header `brief.family`, `brief.scale`, else the same-named facts). A missing fact counts as its own value "unknown".
 - **FR-003**: The distance between two songs MUST be min(1, |tempo difference| / 40) plus 1 for each of family, metre, scale and feel that differs. The first pick is the delivered song with the lowest cell; each next pick is the candidate whose smallest distance to the songs already picked is largest; ties go to the lower cell. The rule is named `farthest-point/1`.
 - **FR-004**: The song's MIDI MUST be the first `.mid` file of its latest `midi` step whose bytes on disk match the recorded hash; otherwise the song is skipped with reason `midi`.
-- **FR-005**: The pick MUST write, in `0 Play first`: copies named `NN - song CCCC - TITLE.mid` (NN the pick order from 01), `READ ME.txt`, `0 Play first.m3u8` (UTF-8, `#EXTM3U` first, one relative file name per line), and `picks.json` (`mg.factory.picks/1`).
+- **FR-005**: The pick MUST write, in `0 Play first`: copies named `NN - song CCCC - TITLE.mid` (NN the pick order from 01; TITLE keeps letters, digits, spaces, `-` and `_`, every other character becomes `_`, cut to 60 characters, "untitled" when empty), `READ ME.txt`, `0 Play first.m3u8` (UTF-8, `#EXTM3U` first, one relative file name per line), and `picks.json` (`mg.factory.picks/1`).
 - **FR-006**: Before writing, existing contents of `0 Play first` (except `earlier picks`) MUST move to `earlier picks/K`, with K one more than the number of folders already there. Nothing is deleted.
 - **FR-007**: The READ ME MUST state the rule in plain words, that nobody has listened, that the facts are guards and not quality, and list each pick with its number, cell, title, tempo, metre, family, scale and feel.
 - **FR-008**: The pick MUST be deterministic, read no clock, and never send anything.
-- **FR-009**: CLI: `midigenesis factory pick RUN [--count N]` (default 20), with exit 5 for `factory.pick_*` refusals and 3 for I/O.
+- **FR-009**: CLI: `midigenesis factory pick RUN [--count N]` (default 20), with exit 5 for the `factory.pick_count`, `factory.pick_out_repo` and `factory.pick_empty` refusals, 3 for I/O and 2 for bad arguments.
 
 ### Key Entities
 
