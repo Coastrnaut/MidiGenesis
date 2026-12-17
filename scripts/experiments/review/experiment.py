@@ -573,15 +573,34 @@ def handoff(plan,selected,ref,root,report):
     report["audio_request"]=dict(file=file.name,ids=selected,sha256=digest(file))
 
 
+_JOB=[]
+
+
 def cpu_seconds():
-    # Windows job accounting includes the native descendants of the experiment.
+    """(CPU seconds, scope) of this run's process tree. On Windows the runner puts itself in its own job object
+    once (nested inside any job it was started in), so the job's accounting covers the runner and every native
+    child it starts afterwards, not the containing job. Elsewhere: this process and its waited-for children."""
     if os.name=="nt":
         import ctypes as ct
+        k=ct.windll.kernel32
+        k.CreateJobObjectW.restype=k.GetCurrentProcess.restype=ct.c_void_p
+        k.AssignProcessToJobObject.argtypes=[ct.c_void_p,ct.c_void_p]
+        k.QueryInformationJobObject.argtypes=[ct.c_void_p,ct.c_int,ct.c_void_p,ct.c_ulong,ct.c_void_p]
+        if not _JOB:
+            job=k.CreateJobObjectW(None,None)
+            _JOB.append(job if job and k.AssignProcessToJobObject(job,k.GetCurrentProcess()) else None)
         counters=(ct.c_int64*6)()
-        if ct.windll.kernel32.QueryInformationJobObject(None,1,ct.byref(counters),ct.sizeof(counters),None):
-            return (counters[0]+counters[1])/1e7,"containing job"
+        if _JOB[0] and k.QueryInformationJobObject(_JOB[0],1,ct.byref(counters),ct.sizeof(counters),None):
+            return (counters[0]+counters[1])/1e7,"runner process tree (own job object)"
+        return process_cpu(),"runner process only (no job object; native children not counted)"
     usage=os.times()
-    return sum(usage[:4]),"scheduler only" if os.name=="nt" else "process and OS-reported children"
+    return sum(usage[:4]),"runner process and waited-for children"
+
+
+def process_cpu():
+    """CPU seconds of this Python process alone (user plus system)."""
+    usage=os.times()
+    return usage[0]+usage[1]
 
 
 MAX_WAIT=600   # default bound (seconds) on waiting for CPU, memory or disk to clear; QUIET never waits
@@ -689,6 +708,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
         deadline=start+seconds
         stop_at=deadline-reserve
         cpu_start,cpu_scope=cpu_seconds()
+        own_start=process_cpu()
         ref,inputs=normalized(plan,base,root,remote)
         asked={}
         for c in ordered:
@@ -770,6 +790,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
             report["control_ids"]=[r["id"] for r in controls]
             report.update(counts=account(report["decisions"]),stop=reason,
                           cpu_seconds=round(max(0,cpu-cpu_start),4) if scope==cpu_scope else None,
+                          cpu_seconds_process=round(max(0,process_cpu()-own_start),4),
                           peak_scratch_estimate=sum(sizes[:workers]),
                           elapsed=round(time.monotonic()-start,4),
                           pending=[i for i,r in rows.items() if r["state"]=="pending"])

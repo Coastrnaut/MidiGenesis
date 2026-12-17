@@ -82,6 +82,9 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
                                lead="CLAV", lead_section=2, lane="BASS", section=2, plan={}),
                 choices=[dict(id="soft", bundle=[dict(lane="BASS", section=2, index=1, velocity=40)])])
 
+    # Three busy sibling processes started before the runner's first call: the runner's own job object must not
+    # count them (prototype 3 read 124.8 CPU seconds for 6.5 s elapsed from the containing job).
+    burners = [subprocess.Popen([sys.executable, "-I", "-c", "while True: pass"]) for _ in range(3)]
     # Pressure that never clears and max_wait 0: the run stops with the CPU reason and loses nothing.
     ex.q.Pressure = lambda: FakePressure([True])
     (tmp / "ws-cpu").mkdir()
@@ -93,7 +96,19 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
     result = ex.run(plan, inputs, tmp / "ws", 1, 600, max_wait=60)
     assert result["stop"] == "authorized choices exhausted", result["stop"]
     assert result["capacity_waits"] and result["capacity_waits"][0]["reason"] == "cleared", result["capacity_waits"]
+    for b in burners:
+        b.kill()
+        b.wait()
     print("run: CPU pressure stop at max_wait 0; wait then finish", result["capacity_waits"], flush=True)
+
+    # 3b. CPU time: this run's process tree, plus the runner process alone, never the containing job.
+    busy = result["elapsed"] - result["capacity_waits"][0]["seconds"]
+    assert 0 <= result["cpu_seconds_process"] <= result["cpu_seconds"], (result["cpu_seconds_process"], result["cpu_seconds"])
+    if os.name == "nt":
+        assert result["cpu_scope"] == "runner process tree (own job object)", result["cpu_scope"]
+        assert result["cpu_seconds"] < 2 * busy + 2, (result["cpu_seconds"], busy)   # burners would add about 3 x busy
+    print("cpu_seconds %.2f (process %.2f) for %.2f s busy, scope %s" % (result["cpu_seconds"],
+          result["cpu_seconds_process"], busy, result["cpu_scope"]), flush=True)
 
     # 3. The acceptance rules at the top level, whether or not acceptance ran on any row.
     expected = accept.run_rules()

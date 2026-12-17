@@ -314,6 +314,9 @@ low disk space make the runner wait instead: it polls with back-off (1, 2, 4 ...
 budget. If the pressure does not clear, `stop` names it: `CPU pressure`, `memory pressure` or `low disk space`.
 Every `result.json` carries `rules_stamp` and `rule_hashes` at its top level: the stamp and rule hashes accept.py
 records for a default acceptance of a new step (with the plan's keymap), whether or not any row ran acceptance.
+`cpu_seconds` is the CPU time of this run's process tree: on Windows the runner puts itself in its own job
+object, so its native children count and other work in the containing job does not (`cpu_scope` says which);
+`cpu_seconds_process` is the runner's Python process alone.
 
 Replace the paths and SHA-256 placeholders below. Keep the credited reference MIDI and the original review protections. The question describes the comparison. It never supplies note edits.
 
