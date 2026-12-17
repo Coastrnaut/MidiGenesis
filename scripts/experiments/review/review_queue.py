@@ -114,15 +114,18 @@ def validate(job, base, experiment=False):
         queue_evidence.objective(job["objective"])
     src = binding(base, job["source"], 262144)
     midi = binding(base, job["midi"], 32 << 20)
-    choices = load(binding(base, job["edits"], 524288))
+    choices = load(binding(base, job["edits"], 4 << 20))
     require(isinstance(choices,list) and 1 <= len(choices) <= 256, "expected 1..256 choices")
     for edit in choices:
+        if experiment and isinstance(edit,dict) and set(edit)=={"replace"}:
+            binding(base, edit["replace"], 8 << 20)   # MG-3644: a pinned lane replace, digest checked again here
+            continue
         if experiment and isinstance(edit,dict) and set(edit)=={"alternative"}:
             alternative=edit["alternative"]
             binding(base,{k:alternative[k] for k in ("path","sha256")},262144)
             edit=dict(bundle=alternative["changes"])
         require(isinstance(edit,dict) and set(edit)=={"bundle"} and isinstance(edit["bundle"],list)
-                and 1 <= len(edit["bundle"]) <= 512, "only supplied manual bundles accepted")
+                and 1 <= len(edit["bundle"]) <= 4096, "only supplied manual bundles of 1..4096 changes accepted")
         for item in edit["bundle"]:
             require(isinstance(item,dict) and "strategy" not in item and "seed" not in item
                     and "input_policy" not in item and "source" not in item, "unsupported bundle")

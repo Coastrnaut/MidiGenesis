@@ -60,6 +60,17 @@ def expand(plan,base,remote):
             entries=batch["edits"]
         require(isinstance(entries,list) and 1<=len(entries)<=50,"expected 1..50 supplied Morph choices")
         for n,item in enumerate(entries,1):
+            if isinstance(item,dict) and set(item)=={"replace"}:
+                # MG-3644 (decisions 171-175): the full notes of whole lanes, pinned; may add, remove and repitch notes.
+                # The digest is checked when the entry is read (entry) and again when it is applied (chart_review).
+                r=item["replace"]
+                require(not remote,"MCP accepts inline edits only")
+                require(isinstance(r,dict) and set(r)=={"path","sha256"} and isinstance(r["path"],str)
+                        and isinstance(r["sha256"],str),"a lane replace needs a pinned path and sha256")
+                choices.append(dict(replace=dict(path=str(safe(base/r["path"])),sha256=r["sha256"]),id=f"{name}-{n:02d}",batch=name,
+                                    section=batch.get("section",ref["section"]),round=batch.get("round",1),
+                                    control=batch.get("control",False),when=batch.get("when",{})))
+                continue
             if isinstance(item,dict) and set(item)=={"morph"}:
                 m=item["morph"]
                 require(isinstance(m,dict) and set(m)=={"changes"} and isinstance(m["changes"],list),
@@ -272,6 +283,36 @@ def keymap_report(spec,parent,child,original,base,title,audibility=None,remote=F
                                                 HERE/"midigenesis_studio_core.exe",setup)
 
 
+def acceptance(row,root,ref,plan,base):
+    """MG-3644 (decisions 171-173): a lane replace, or a step that added or removed notes, also runs the independent
+    acceptance (accept.py: RG7, decision 154, E1 chain, 140, 141) against the parent and the original (or the parent).
+    Never with a report-only switch; the plan's keymap is passed when present."""
+    import accept
+    folder=safe(root/"work"/row["proof"])
+    manifest=load(folder/"manifest.json",256<<20)
+    pair=(manifest["handoff"]+manifest["comparisons"])[0]
+    pin=lambda p:dict(path=str(Path(p).resolve()),sha256=digest(Path(p)))
+    final=dict(source=pin(folder/pair["chart"]),midi=pin(folder/pair["midi"]))
+    parent=dict(source=pin(ref["source"]["path"]),midi=pin(ref["midi"]["path"]))
+    original=plan.get("original")
+    original=dict(source=pin(binding(base,original["source"],262144)),midi=pin(binding(base,original["midi"],32<<20))) \
+        if isinstance(original,dict) and {"source","midi"}<=set(original) else parent
+    contract=dict(schema="mg.accept.contract/1",title=plan.get("title") or "experiment",weights=ref["weights"],
+                  dialect=ref["dialect"],lead=ref["lead"],final=final,parent=parent,original=original)
+    path=safe(root/"acceptance")
+    path.mkdir(exist_ok=True)
+    path=path/("contract-"+fingerprint(contract)+".json")
+    atomic(path,contract)
+    keymap=None
+    if isinstance(plan.get("keymap"),dict):
+        keymap=load(binding(base,{k:plan["keymap"][k] for k in ("path","sha256")},1<<20))
+    try:
+        out=accept.accept(path,HERE,keymap=keymap)
+        return dict(verdict=out["verdict"],causes=out["causes"],rules_stamp=out.get("rules_stamp"),contract=path.name)
+    except Exception as error:   # a reader or input failure is an acceptance error, never a pass
+        return dict(verdict="error",causes=[str(error)[:300]],contract=path.name)
+
+
 def write_once(path,data):
     if not path.exists():
         with safe(path).open("xb") as f:
@@ -293,12 +334,18 @@ def inline(ref,folder):
 
 
 def entry(c,base,inputs,remote):
-    require(set(c)<={"id","round","when","control","bundle","take","section","batch"},"unsupported choice fields")
+    require(set(c)<={"id","round","when","control","bundle","take","section","batch","replace"},"unsupported choice fields")
     if "section" in c:
         require(type(c["section"]) is int and c["section"]>0,"bad focus section")
+    if "replace" in c:
+        require(not remote and "bundle" not in c and "take" not in c,"a lane replace stands alone and is local only")
+        edit={"replace":dict(path=str(binding(base,c["replace"],8<<20)),sha256=c["replace"]["sha256"])}
+        return fingerprint(edit),write_once(inputs/(fingerprint(edit)+".json"),q.canonical([edit]).encode())
     edit={"bundle":c["bundle"]}
-    require(isinstance(edit["bundle"],list) and 0<len(edit["bundle"])<=512,
-            "each choice needs 1..512 specified changes")
+    # MG-3644: up to 4096 changes; more than 512 are applied as ordered parts of 512 in one credited step.
+    require(isinstance(edit["bundle"],list) and 0<len(edit["bundle"])<=4096,
+            "each choice needs 1..4096 specified changes (got %d)"%len(edit["bundle"]) if isinstance(edit["bundle"],list)
+            else "each choice needs 1..4096 specified changes")
     for item in edit["bundle"]:
         require(isinstance(item,dict) and not set(item)&{"source","strategy","input_policy","seed"},
                 "supply existing event edits or exact manual policy settings")
@@ -308,7 +355,7 @@ def entry(c,base,inputs,remote):
         binding(base,ref,262144)
         edit={"alternative":dict(path=str(safe(base/ref["path"])),sha256=ref["sha256"],changes=c["bundle"])}
     data=q.canonical([edit]).encode()
-    require(len(data)<=524288,"choice exceeds local limit")
+    require(len(data)<=4<<20,"choice exceeds local limit")
     key=fingerprint(edit)
     return key,write_once(inputs/(key+".json"),data)
 
@@ -334,6 +381,9 @@ def readback(report,root):
                       metrics=fingerprint([s["bounds"],r["known_metrics"]]),
                       term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
+        for key in ("parts","replaced_lanes","notes_added","notes_removed","note_count_changed"):
+            if key in r:
+                detail[key]=r[key]
     return detail,manifest["baseline"],report.get("fixed_timing")
 
 
@@ -492,7 +542,7 @@ def handoff(plan,selected,ref,root,report):
         return
     # Keep the audio budget and private switch outside the CPU loop.
     table={c["id"]:c for c in plan["choices"]}
-    choices=[dict(bundle=table[i]["bundle"]) for i in selected]
+    choices=[dict(bundle=table[i]["bundle"]) if "bundle" in table[i] else dict(replace=table[i]["replace"]) for i in selected]
     data=q.canonical(choices,"spaced").encode()
     edits=write_once(root/"inputs"/("final-"+fingerprint(choices)+".json"),data)
     job=dict(ref,id=plan["title"],edits=edits,objective=plan["objective"],question=plan["question"])
@@ -594,6 +644,8 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                     lanes=card.lane_breach(plan["card"],ref["weights"],c.get("bundle",[]),ref["lead"])
                     require(not lanes,"refused before scoring: "+"; ".join(lanes))
                 key,edit=entry(c,base,inputs,remote)
+                if "replace" in c:
+                    row["kind"]="lane replace"
                 row["key"]=fingerprint([key,row["section"]])
                 edits[name]=edit
             except (OSError,KeyError,ValueError,TypeError,AttributeError) as error:
@@ -694,6 +746,12 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                                                    for s in ("chart","midi")}
                                 else:
                                     details["delta_from_original"]=None
+                            if "scores" in details and (rows[name].get("kind")=="lane replace" or details.get("note_count_changed")):
+                                # Only an eligible row keeps its pair; a row that is not eligible stays so unchecked.
+                                details["acceptance"]=acceptance(details,root,ref,plan,base) if details.get("eligible") \
+                                    else dict(verdict="not run",causes=["not eligible before acceptance"])
+                                if details["acceptance"]["verdict"]!="strict pass":
+                                    details["eligible"]=False
                             details["useful"]=bool(details.get("eligible") and min(details["delta"].values())>minimum)
                             if "card" in plan and "scores" in details:
                                 parent=term_values(baseline)
