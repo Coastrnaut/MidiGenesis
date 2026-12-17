@@ -11,7 +11,8 @@
 # midiimport=MIDIIMPORT, default the first candidate) and used as CFGFILE. The template is only read.
 # IMPORT_METHOD (MG-1156): insert (default, reaper.InsertMedia; a multitrack file can make REAPER ask its MIDI File
 # Import question) or open (reaper.Main_openProject("noprompt:" file): the MIDI file opened as a project, which expands
-# its tracks without that question). Each report records import_mechanism.
+# its tracks without that question) or auto (per file: insert for at most one track of channel events, open otherwise).
+# Each report records import_mechanism and the rule.
 #   cmake -DEXPORT_DIR=<folder written by midigenesis midi-export> -DOUT_DIR=<dir> [-DPREPARE_ONLY=ON] [-DREAPER=...] ...
 #
 # EXPORT_DIR (MG-1392) takes the place of JOBS: the song file and every stem named in its stems.json are checked against
@@ -42,8 +43,8 @@ owner_paths(REAPER JOBS OUT_DIR EXPORT_DIR CFGFILE TEMPLATE_CONFIG)
 if(NOT DEFINED IMPORT_METHOD OR IMPORT_METHOD STREQUAL "")
     set(IMPORT_METHOD "insert")
 endif()
-if(NOT IMPORT_METHOD MATCHES "^(insert|open)$")
-    owner_say("reaper_import: IMPORT_METHOD is insert or open (got '${IMPORT_METHOD}')")
+if(NOT IMPORT_METHOD MATCHES "^(insert|open|auto)$")
+    owner_say("reaper_import: IMPORT_METHOD is insert, open or auto (got '${IMPORT_METHOD}')")
     owner_exit(1)
 endif()
 if(NOT TIMEOUT MATCHES "^[0-9]+$" OR TIMEOUT GREATER 300 OR TIMEOUT LESS 1)

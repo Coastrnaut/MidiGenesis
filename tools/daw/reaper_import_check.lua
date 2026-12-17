@@ -15,14 +15,15 @@
 --   MG_REAPER_RENDER  optional: <input .mid path> TAB <output .wav path>; renders that file once through ReaSynth
 --   MG_REAPER_NO_QUIT optional: "1" keeps REAPER open after the run (manual inspection)
 --   MG_REAPER_STARTED optional: file written first thing ("started <REAPER version>"), the start heartbeat
---   MG_REAPER_LOAD_TIMEOUT optional, seconds (default 60): after each import the script polls with reaper.defer, reading
+--   MG_REAPER_LOAD_TIMEOUT optional, seconds (default 60): after each import the script checks once per reaper.defer tick, reading
 --                     the active project (EnumProjects(-1)), until it holds at least the file's tracks with channel
 --                     events (read from the SMF itself), every item has a readable MIDI take, it has notes, and this has
 --                     stayed unchanged for 0.3 s; past the timeout the report says load_timeout: true. Each report records
 --                     load_wait_seconds, expected_tracks_from_file and the project's identity (name, pointer, counts).
---   MG_REAPER_IMPORT  optional import mechanism (MG-1156, recorded in each report as import_mechanism):
---                     "insert" (default): reaper.InsertMedia(file, 1), Insert > Media file; a multitrack file makes
---                     REAPER ask its MIDI File Import question unless the settings answer it;
+--   MG_REAPER_IMPORT  optional import mechanism (MG-1156, recorded in each report as import_mechanism with the rule):
+--                     "auto" (default): insert for a file with at most one track of channel events, open otherwise;
+--                     "insert": reaper.InsertMedia(file, 1), Insert > Media file; a multitrack file makes REAPER ask its
+--                     MIDI File Import question unless the settings answer it;
 --                     "open": reaper.Main_openProject("noprompt:" .. file), File > Open of the MIDI file as a project
 --                     (REAPER expands its tracks and reads its tempo map and markers without the import question;
 --                     "noprompt:" only stops the save-changes question for the previous scratch project). Nothing is
@@ -317,17 +318,15 @@ end
 local LOAD_TIMEOUT = tonumber(os.getenv('MG_REAPER_LOAD_TIMEOUT') or '') or 60
 local SETTLE = 0.3  -- seconds the loaded state must stay unchanged
 
-local function start_import(j)
-  j.mechanism = os.getenv('MG_REAPER_IMPORT') or ''
-  if j.mechanism ~= 'open' then j.mechanism = 'insert' end
-  j.expected_tracks = smf_channel_tracks(j.midi)
-  j.t0 = reaper.time_precise()
-  if j.mechanism == 'open' then
-    clear_project()  -- the previous file's tracks are gone first, so a loaded state can only come from this file
-    reaper.Main_openProject('noprompt:' .. j.midi)
+-- Import mechanism per job (MG_REAPER_IMPORT): insert, open, or auto (default): Insert > Media for a file with at most
+-- one track of channel events (run 3: imported at once), File > Open for a multitrack file (no import question).
+local function choose_mechanism(j)
+  local m = os.getenv('MG_REAPER_IMPORT') or ''
+  if m == 'insert' or m == 'open' then
+    j.mechanism, j.mechanism_rule = m, 'fixed ' .. m
   else
-    clear_project()
-    j.insert_return = reaper.InsertMedia(j.midi, 1)  -- 1 = add new track (multi-track files expand per the import dialog)
+    j.mechanism = (j.expected_tracks or 2) <= 1 and 'insert' or 'open'
+    j.mechanism_rule = 'auto: ' .. tostring(j.expected_tracks) .. ' track(s) with channel events -> ' .. j.mechanism
   end
 end
 
@@ -335,14 +334,17 @@ local function finish_import(j, st)
   local rep = project_report(j.midi)
   rep.insert_media_return = j.insert_return
   rep.import_mechanism = j.mechanism
+  rep.import_mechanism_rule = j.mechanism_rule
+  rep.load_ticks = j.ticks
   rep.import_seconds = r6(reaper.time_precise() - j.t0)
   rep.load_wait_seconds = r6(reaper.time_precise() - j.t0)
   rep.load_timeout = j.load_timeout or false
   rep.expected_tracks_from_file = j.expected_tracks
   rep.project = { name = st.projfn:match('[^\\/]*$'), pointer = tostring(st.proj), tracks = st.tracks, items = st.items,
                   notes = st.notes, sources_ready = st.ready }
-  rep.method = j.mechanism == 'open' and 'reaper.Main_openProject("noprompt:" .. file): the MIDI file opened as a project, then reaper.defer polling until it is loaded'
-                                      or 'reaper.InsertMedia(file, 1) into an empty project, edit cursor at 0'
+  rep.method = (j.mechanism == 'open' and 'reaper.Main_openProject("noprompt:" .. file): the MIDI file opened as a project'
+                                       or 'reaper.InsertMedia(file, 1) into an emptied project, edit cursor at 0') ..
+               ', then one load check per reaper.defer tick until it is loaded'
   if j.sha and j.sha ~= '' then rep.input_sha256 = j.sha end
   if reaper.get_config_var_string then  -- MG-1156: the MIDI import answers REAPER used
     local ok, v = reaper.get_config_var_string('midiimport')
@@ -388,7 +390,7 @@ local function export_smf(path)
       cond[#cond + 1] = { t, ord, meta(0x51, string.char((us >> 16) & 0xFF, (us >> 8) & 0xFF, us & 0xFF)) }
       if num and num > 0 then
         local pow = 0
-        while (1 << pow) < den do pow = pow + 1 end
+        while pow < 8 and (1 << pow) < den do pow = pow + 1 end
         ord = ord + 1
         cond[#cond + 1] = { t, ord, meta(0x58, string.char(num, pow, 24, 8)) }
       end
@@ -562,25 +564,44 @@ local function job_done(j, st)
   reaper.defer(next_job)
 end
 
-local function poll(j)
-  local ok, st = pcall(load_state)
+-- One bounded step per reaper.defer tick (lead, 2026-12-16: REAPER must get control back between steps to load a
+-- project): clear the project, then import (open or insert), then one load check per tick, the wait measured with
+-- reaper.time_precise across ticks. No step loops waiting for REAPER.
+local function step(j)
+  j.ticks = (j.ticks or 0) + 1
+  local ok, err = pcall(function()
+    local now = reaper.time_precise()
+    if j.phase == 'clear' then
+      clear_project()  -- the previous file's tracks go first, so a loaded state can only come from this file
+      j.phase = 'import'
+    elseif j.phase == 'import' then
+      j.t0 = now
+      if j.mechanism == 'open' then
+        reaper.Main_openProject('noprompt:' .. j.midi)
+      else
+        j.insert_return = reaper.InsertMedia(j.midi, 1)  -- 1 = add new track
+      end
+      j.phase = 'wait'
+    else
+      local st = load_state()
+      local want = j.expected_tracks or 1
+      local loaded = st.ready and st.tracks >= want and st.items >= want and (want == 0 or st.notes > 0)
+      local key = st.tracks .. '/' .. st.items .. '/' .. st.notes .. '/' .. tostring(st.proj)
+      if key ~= j.last_key then j.last_key, j.since = key, now end
+      if loaded and now - j.since >= SETTLE then
+        j.phase, j.state = 'done', st
+      elseif now - j.t0 >= LOAD_TIMEOUT then
+        j.phase, j.state, j.load_timeout = 'done', st, true
+      end
+    end
+  end)
   if not ok then
-    errors[#errors + 1] = j.midi .. ': ' .. tostring(st)
+    errors[#errors + 1] = j.midi .. ': ' .. tostring(err)
     reaper.defer(next_job)
-    return
-  end
-  local now = reaper.time_precise()
-  local want = j.expected_tracks or 1
-  local loaded = st.ready and st.tracks >= want and st.items >= want and (want == 0 or st.notes > 0)
-  local key = st.tracks .. '/' .. st.items .. '/' .. st.notes .. '/' .. tostring(st.proj)
-  if key ~= j.last_key then j.last_key, j.since = key, now end
-  if loaded and now - j.since >= SETTLE then
-    job_done(j, st)
-  elseif now - j.t0 >= LOAD_TIMEOUT then
-    j.load_timeout = true
-    job_done(j, st)
+  elseif j.phase == 'done' then
+    job_done(j, j.state)
   else
-    reaper.defer(function() poll(j) end)
+    reaper.defer(function() step(j) end)
   end
 end
 
@@ -591,15 +612,12 @@ next_job = function()
     finish_all()
     return
   end
-  local ok, err = pcall(start_import, j)
-  if not ok then
-    errors[#errors + 1] = j.midi .. ': ' .. tostring(err)
-    reaper.defer(next_job)
-  elseif j.mechanism == 'insert' then
-    job_done(j, load_state())
-  else
-    reaper.defer(function() poll(j) end)
-  end
+  local ok, n = pcall(smf_channel_tracks, j.midi)
+  j.expected_tracks = ok and n or nil
+  choose_mechanism(j)
+  j.phase = 'clear'
+  reaper.defer(function() step(j) end)
 end
 
-next_job()
+-- The main script only schedules the first step and returns, so REAPER runs its own loop between every step.
+reaper.defer(next_job)

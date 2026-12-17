@@ -1,17 +1,18 @@
 # MG-1156: one isolated, scripted REAPER import run with a writer receipt (programme item F27, owner decision 115).
 #
 #   cmake -DREAPER=<reaper.exe> -DTEMPLATE_CONFIG=<working REAPER config folder> -DINPUTS=<folder of .mid files>
-#         -DSANDBOX_ROOT=<dir> [-DIMPORT_METHOD=open|insert] [-DTIMEOUT=300]
+#         -DSANDBOX_ROOT=<dir> [-DIMPORT_METHOD=auto|open|insert] [-DTIMEOUT=300]
 #         [-DMIDIIMPORT=<value or ;-list>] [-DFIRST_TIMEOUT=180] [-DPROBE_TIMEOUT=60] -P cmake/owner/reaper_sandbox.cmake
 #
 # No person is ever asked anything. TEMPLATE_CONFIG (required with REAPER) is a working REAPER config folder chosen by the
 # operator; each run copies it whole (owner_reaper_config_from_template: licence/credential files skipped and listed,
 # plug-in paths and caches unchanged) and changes only `midiimport` (the MIDI File Import answers under test) and
 # `defsavepath` (the run's out folder) in the copied reaper.ini, after removing every project, recent, render-path and
-# autosave key. IMPORT_METHOD (default open): open = reaper.Main_openProject("noprompt:" file), REAPER's File > Open of
+# autosave key. IMPORT_METHOD (default auto: insert for a fixture with one track of channel events, which run 3 imported
+# at once, open for a multitrack one; each report names the mechanism used): open = reaper.Main_openProject("noprompt:" file), REAPER's File > Open of
 # the MIDI file, which expands a multitrack file without the MIDI File Import question (that question blocked every
 # insert run on the first multitrack fixture); insert = reaper.InsertMedia with the midiimport candidates below.
-# With open and no MIDIIMPORT given, one run with the first candidate is made. MIDIIMPORT defaults to the candidate list OWNER_MIDIIMPORT_CANDIDATES; with more than one value, each candidate
+# With auto or open and no MIDIIMPORT given, one run with the first candidate is made. MIDIIMPORT defaults to the candidate list OWNER_MIDIIMPORT_CANDIDATES; with more than one value, each candidate
 # gets its own run folder (suffix -m<value>); the first REAPER start gets FIRST_TIMEOUT (default 180 s, the first start of a
 # fresh config is the slowest), each later one PROBE_TIMEOUT; the first run whose status is ok ends the search (its
 # receipt records the value; pass it as -DMIDIIMPORT next time). A run that still blocks on a dialog ends at its timeout
@@ -63,15 +64,15 @@ if(n EQUAL 0)
     return()
 endif()
 if(NOT DEFINED IMPORT_METHOD OR IMPORT_METHOD STREQUAL "")
-    set(IMPORT_METHOD "open")
+    set(IMPORT_METHOD "auto")
 endif()
-if(NOT IMPORT_METHOD MATCHES "^(insert|open)$")
-    owner_say("reaper_sandbox: IMPORT_METHOD is open or insert (got '${IMPORT_METHOD}')")
+if(NOT IMPORT_METHOD MATCHES "^(insert|open|auto)$")
+    owner_say("reaper_sandbox: IMPORT_METHOD is auto, open or insert (got '${IMPORT_METHOD}')")
     owner_exit(1)
     return()
 endif()
 if(NOT DEFINED MIDIIMPORT OR MIDIIMPORT STREQUAL "")
-    if(IMPORT_METHOD STREQUAL "open")
+    if(NOT IMPORT_METHOD STREQUAL "insert")
         list(GET OWNER_MIDIIMPORT_CANDIDATES 0 MIDIIMPORT)
     else()
         set(MIDIIMPORT "${OWNER_MIDIIMPORT_CANDIDATES}")
