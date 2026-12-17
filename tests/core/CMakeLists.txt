@@ -1548,6 +1548,12 @@ target_link_libraries(api_verb_route_check PRIVATE mg_core)
 mg_apply_flags(api_verb_route_check)
 add_test(NAME core.api_verb_route COMMAND mg_core_tests api_verb_route_check all)
 set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300 RUN_SERIAL TRUE)
+# MG-3662: the Claude Code usage reader's parser, arguments, due rule and log entry (planted reports only).
+mg_test_program(mg_core_tests cli_usage_reader_check ai/cli_usage_reader_check.cpp)
+target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
+mg_apply_flags(cli_usage_reader_check)
+add_test(NAME core.cli_usage_reader COMMAND mg_core_tests cli_usage_reader_check all)
+set_tests_properties(core.cli_usage_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli_usage_reader_check: OK" TIMEOUT 120)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)

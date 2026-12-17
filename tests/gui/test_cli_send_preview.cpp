@@ -7,6 +7,7 @@
 #include <QCryptographicHash>
 #include <map>
 #include <QPushButton>
+#include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -70,6 +71,7 @@ private slots:
             return allow && wording.contains("Claude Code (subscription)");
         });
         dlg.setSynchronous(true);
+        dlg.setAutoUsageRead(false);  // MG-3662: this row checks hand readings
         QCOMPARE(dlg.outboundText().toStdString(), system + "\n\n" + user.substr(0, user.find('\r')) + "\n" + user.substr(user.find('\n') + 1));
         QVERIFY(dlg.callsLeftText().contains("No personal call cap"));
         QVERIFY(dlg.readingText().contains("No usage reading"));
@@ -105,6 +107,34 @@ private slots:
         QCOMPARE(QString::fromStdString(rec["stdin_sha256"].asString()),
                  QString(QCryptographicHash::hash(QByteArray::fromStdString(user), QCryptographicHash::Sha256).toHex()));
         QCOMPARE(dlg.outcome()->callRecord["outbound_sha256"].asString(), p.value().outboundSha256);
+    }
+    // MG-3662: no fresh reading at Send -> Claude Code's usage report is read first; a failed reading refuses with its
+    // code and starts nothing; a valid one is used (source shown) and the send runs once.
+    void sendReadsUsageAutomatically() {
+        QTemporaryDir tmp;
+        CliStudioRoute route(tmp.filePath("cli-route.json"), tmp.filePath("data"));
+        QVERIFY(route.choose(true).ok());
+        auto m = route.state().settings;
+        m.model = "claude-opus-5-5";
+        QVERIFY(route.setSettings(m).ok());
+        CliProgram bad = fakeProgramFor(tmp.filePath("rec.json"));
+        bad.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_malformed.txt").toStdString();
+        route.setProgram(bad);
+        auto p = route.prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(route, p.value(), nullptr, [](const QString&) { return true; });
+        dlg.setSynchronous(true);
+        QCOMPARE(dlg.pressSend(), QString("cli.usage.reader_failed"));
+        QVERIFY(dlg.statusText().startsWith("cli.usage.reader_failed"));
+        QCOMPARE(route.programStarts(), 0);
+        CliProgram good = fakeProgramFor(tmp.filePath("rec.json"));
+        good.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
+        route.setProgram(good);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(route.programStarts(), 1);
+        QFile log(route.usageLogFile());
+        QVERIFY(log.open(QIODevice::ReadOnly));
+        QCOMPARE(QString::fromUtf8(log.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts).size(), 2);
     }
     void proofRunCallsLeftAndPersonalCap() {
         QTemporaryDir tmp;
