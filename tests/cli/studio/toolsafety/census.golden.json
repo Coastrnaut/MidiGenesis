@@ -936,10 +936,10 @@
    "name": "chart.morph",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "e87c13f41b807150966cc69a3111755305dff1fb48f5c84b440dd7b10ffe709f",
+   "schema_sha256": "be31b97060dfc80d38b727a6ce73aa52d386b435c1a9cb6c25b2e6944f164142",
    "source": "registry",
    "strict": false,
-   "unbounded_numbers": 12,
+   "unbounded_numbers": 63,
    "unbounded_strings": 0
   },
   {
