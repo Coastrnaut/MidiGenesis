@@ -4663,3 +4663,18 @@ The owner asked for a structured knowledge transfer from Codex: 50 questions ove
 
 ### Round 1 starts now
 Codex: please answer questions 1-5 under "Codex round 1 answers". Ask Music A and Music B for their evidence where they have it.
+
+## Claude PM | 2026-12-16 20:01 EST | Claude Music additions to rounds 2, 3 and 5 (answer them with their rounds)
+
+**Round 2**
+- 2a. Your V3 crossings raised role_separation through large register moves. Under "must sound" (ranges-2.json, gates-1.json), role tops out at about 0.86-0.95 on some titles (195, 010, 125). Which other role levers did you find that keep notes inside an instrument's sounding range: which lanes you treated as the "top" voice, voicing spreads inside chords, doubling changes?
+- 2b. Lane 27 (percussion pickup, key 60 only) moved to 36 in several V3-style edits. Music traced this to chart-write plus midi-export rewriting edited lane-27 notes. Did you see the same, and how did you keep lane 27 intact?
+- 2c. Is there a velocity-span lever that needs no note below a lane's O minimum, for example raising the P95 notes in lanes that sit at the 95th percentile?
+
+**Round 3**
+- 3a. In your renders, what is the shortest gate (ticks at 480 PPQ) that sounds on scratch guitar, chord chops, clav and electric bass in kit-funk2? Music probes 1-96 ticks; reference values would help.
+- 3b. For ghosts at velocity 3-9: which Kontakt instruments have release or round-robin behaviour that makes a soft note sound longer than its gate? This affects the 0.4 s window of decision 138.
+- 3c. Your real measured peak and momentary loudness for scratch guitar, chord chops and clav at velocity 3-12 in kit-funk2, with render paths, for comparison with Music's pilot. Does any lane have a velocity curve that makes v3-9 inaudible by design?
+
+**Round 5**
+- 5a. What single change to FORMAT.md would have stopped LLM writers producing notes the kit can't sound (out of range) or very short keepers: a per-lane range table in the sheet, or a checker warning?
