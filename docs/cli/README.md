@@ -359,7 +359,8 @@ midigenesis experiment arm merge A/arm-receipt.json B/arm-receipt.json --out MER
 ```
 
 `ARM.json` (`mg.experiment.arm/1`) holds `identity` (`route` offline, cli or api: where the songs came from; `sheet`, the
-prompt-sheet version; `prototype`), `template` (one `mg.experiment/1` plan), `items` (1-256; each an `id`, an optional
+prompt-sheet version; `prototype`; and the call settings the songs were made with: `model`, `effort`,
+`output_ceiling`, `wall_limit_s`, copied into every attempt record), `template` (one `mg.experiment/1` plan), `items` (1-256; each an `id`, an optional
 `title`, and overrides of the reference keys `source`, `midi`, `lane`, `section`, `lead`, `lead_section` or of
 `choices`), `lanes` (the eligible lanes) and `settings` (`workers`, `seconds`, `max_wait`, `cap`). Each item is an
 ordinary experiment in `items/<id>/run-<attempt>`; its record `items/<id>/item.json` is written before its line is
@@ -370,6 +371,42 @@ arms (other identity) never merge. A second run skips finished items and continu
 folder; `--rerun ITEM` makes a new attempt and keeps the old one. QUIET stops the arm before the next item, pressure
 waits up to `max_wait`, and `cap` stops it after that many items. Arms are offline: nothing is sent to a model. Exit 0
 when every item is finished, 3 when the arm stopped early, 2 on a refusal.
+
+#### Song factory (MG-3656)
+
+The factory sends one Create request per pool cell and keeps every attempt:
+
+```text
+midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N]
+midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run]
+midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
+midigenesis factory release --run DIR --author NAME
+midigenesis factory usage   --run DIR --five-hour P --weekly P
+midigenesis factory consent --run DIR --outbound-sha256 SHA
+midigenesis factory status|pause|resume|stop --run DIR [--json]
+```
+
+`ARM.json` (`mg.factory.arm/1`) is the factory arm label: `route` (`mock` here; `cli` runs in `midigenesis_ws factory
+...`, the same commands; `api` comes with MG-3655), `sheet` (`create-v1`), `model`, `effort`, `max_tokens`,
+`pause_limit` (1-95, default 95), `cli_version` (cli) and `mock` (a `mg.factory.mock/1` script). Its sha256 is the label;
+a run folder holds one label and one pool, and anything else is refused `factory.mixed`. `POOL.json`
+(`mg.factory.pool/1`) lists cells: `number` (1-9999), `title`, `brief` (the Create sentence) and `seed`. Factory arm
+labels are not experiment arms: songs of two labels become two experiment arms (MG-3651) with their identity recorded.
+
+`plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their
+hash) and prints cell 1's bytes; nothing is sent. `run` sends each cell that has no attempt yet, at most `--jobs`
+(default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
+and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
+minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
+`factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 79%). A spend, usage-limit or login
+refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched. Each attempt's record
+(`cells/NNN/attempt-K/record.json`, `mg.factory.cell/1`) is written before the send and again before its line is
+printed; an attempt with no outcome is `uncertain` and is sent again only by `factory rerun`, which makes attempt K+1 of
+the same request. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
+`cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell
+(`factory.seam_unresolved`). With `--pilot N` only the first N cells run until `factory release --author NAME`. Exit 0
+every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
+the route is not in this program.
 
 #### Experiment lifecycle, replay cache and report
 
