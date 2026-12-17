@@ -64,6 +64,12 @@ codes, reasons and the SHA-256.
 - The file changes between the native check and the Python read: `patch profile changed during validation`.
 - Empty or larger than 16384 bytes: `empty or oversized input`.
 
+- `review_evidence.Journal` is renamed `MeasurementCache`: it writes one file per key with exclusive create and appends
+  nothing, so no journal-append command was needed. Divergence D5.
+- The core SHA-256 is about 14 times slower than Python's OpenSSL on large files (20 MB in about 240 ms), so each
+  chart_review run spends about 0.3 s more hashing the two binaries; the 1.5-second budget case of chart_review_test
+  failed once under load and passed on rerun. Follow-up: a faster core SHA-256. Divergence D6.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -85,6 +91,10 @@ codes, reasons and the SHA-256.
 - **FR-005**: The entry-point pack MUST give the recorded 45 rows after the change.
 - **FR-006**: The two guides MUST carry the 17-module inventory and the corrected location rule (US3).
 - **FR-007**: Each extraction (C++ check, Python call, guides) MUST be a separate commit, revertable alone.
+- **FR-009** (lead scope addition, 2026-12-16): the review package's hashing and sorted JSON MUST run in Qt-free C++
+  (`mg_evidence review-serve`, one process per Python process), byte-identical to the Python forms they replace, so
+  `governance.r7_thin_wrappers` finds 0 sites in `scripts/experiments/review` without editing
+  `thin_wrappers_retained.txt`; a missing file still raises FileNotFoundError.
 - **FR-008**: The test `cli.chart_patch_profile` MUST cover every FR-003 reason, a valid profile, the SHA-256 and the
   exit codes 2, 3 and 5.
 
@@ -98,6 +108,8 @@ codes, reasons and the SHA-256.
 - **SC-001**: 21 of 21 refusal reasons and the valid case behave as FR-003 states in the new test.
 - **SC-002**: 45 of 45 entry-point rows equal the baseline.
 - **SC-003**: Every one of the 17 modules appears once in the inventory.
+- **SC-005**: `governance.r7_thin_wrappers` reports 0 sites; 208 objects in 6 sorted forms hash and print
+  byte-identically to json.dumps (parity probe).
 - **SC-004**: `governance.r6_no_python_tooling` passes unchanged (checked by the final gate).
 
 ## Assumptions
