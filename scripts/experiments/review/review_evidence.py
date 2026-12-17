@@ -351,7 +351,8 @@ def verify(part, after, plan, step, mapping=None, removed=()):
         def stable(n):
             return (n["start"],n["duration"],n["velocity"])
         identities = {stable(n):n for n in after}
-        if len(identities) == len(before):
+        # MG-3644: a replace or generator step may add and remove notes; map only when every note is still there.
+        if len(identities) == len(before) and all(stable(n) in identities for n in before):
             expected = [identities[stable(n)] for n in before]
             explicit = True
     if global_fields:
@@ -1138,7 +1139,21 @@ SILENT_RULE = ("owner decision 140 (A, must sound): a note moved onto a key or r
                "MG-3608 audibility receipt for its cell, or the title is not strict")
 
 
+_EVENTS = {}   # MG-3641: note_events by file bytes (a batch reads O once per rule and candidate); at most 64 files
+
+
 def note_events(raw):
+    """Every note per track (see _note_events); memoised by the file bytes, each caller gets its own copy (the events
+    are flat dicts of ints, strings and None)."""
+    key = bytes(raw)
+    if key not in _EVENTS:
+        if len(_EVENTS) >= 64:
+            _EVENTS.pop(next(iter(_EVENTS)))
+        _EVENTS[key] = _note_events(key)
+    return [dict(e) for e in _EVENTS[key]]
+
+
+def _note_events(raw):
     """Python mirror of `midigenesis events` (src/midi/note_events.cpp): every note per track in note-on order, an
     unterminated note ending at the track's last tick, and id = first 16 hex of the SHA-256 of (name \x1f onset \x1f pitch
     \x1f occurrence), occurrence counting the track's notes with the same onset and pitch. cc7 and cc11 are the
@@ -1400,6 +1415,18 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
 
+CATEGORY_ADD_REMOVE, CATEGORY_NONE = "171-add-remove", "171-none"
+
+
+def category_181(before_counts, after_counts):
+    """Owner decision 181, the single definition (MG-3644): a choice is "171-add-remove" when the note count of any
+    scope differs between the parent and the final state, otherwise "171-none". The counts map a scope key to its
+    note count; the review runner keys by (lane, section) of every written scope, and a caller that only has whole
+    lanes may key by lane. Such a choice counts when every rule passes; the label is never dropped."""
+    keys = set(before_counts) | set(after_counts)
+    return CATEGORY_ADD_REMOVE if any(before_counts.get(k, 0) != after_counts.get(k, 0) for k in keys) else CATEGORY_NONE
+
+
 def edit_size(before_raw, after_raw, tolerance=2):
     """Owner decision 144 (reporting only): the size of one edit by event-id pairing. Paired notes count once per
     changed field (pitch, onset, length, velocity) and once as a changed note; unpaired notes count as the larger of
@@ -1573,10 +1600,14 @@ if __name__ == "__main__":
 
 
 # RG7 register guard (owner ruling 2026-12-16 "Guard, accept <90"; blocking in the strict check). For every non-drum
-# lane (lane codes 01-07 and channel-10 notes exempt), each candidate note lies within O's lane [min - margin,
+# lane (lane codes 01-07 and 27, and channel-10 notes exempt), each candidate note lies within O's lane [min - margin,
 # max + margin] and the lane's median pitch moves by at most max_median_shift semitones from O's. Set report_only to
-# make it a report again; margin and max_median_shift are the owner's settings.
-REGISTER_RULE = dict(id="RG7", margin=7, max_median_shift=7, exempt_lane_codes=("01", "02", "03", "04", "05", "06", "07"),
+# make it a report again; margin and max_median_shift are the owner's settings. Lane 27 (MG-3640, research's
+# classification finding): funk's "27 Percussion pickup" is an FX lane on channel 13 whose keys Music's kit keymap marks
+# as sample keys, like 06 and 07, so a register limit means nothing there; industrial has 26 lanes, so only funk has it.
+# (CHART v1 scoring is unchanged: chart analysis still treats FX as pitched; changing that needs an owner decision.)
+REGISTER_RULE = dict(id="RG7", margin=7, max_median_shift=7,
+                     exempt_lane_codes=("01", "02", "03", "04", "05", "06", "07", "27"),
                      report_only=False)
 # Report-only playable ranges (sounding MIDI keys). "catalog": the product's MG-030 instrument catalog; "practice":
 # general-practice defaults for instruments the catalog does not hold: the sounding ranges of the range charts in
@@ -1660,7 +1691,7 @@ def playable_range(child_raw):
 # HD1 (decision 153) is harmony_same_interval (raw semitones); harmony_same_degree stays a report-only view.
 HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5, report_only=False,
                     pcset30_report_only=False, bass_line_report_only=False, new_pc_limit=0.30, bass_lane_codes=("08", "09"),
-                    exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",))
+                    exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"])   # 01-07 and 27, as before
 
 
 BASS_LINE_PROVENANCE = ("aligned to Music's a31 lowpc.py rule after an independent first pass disagreed; not an "
@@ -1816,7 +1847,7 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
 # equal counts, pitches sorted) flags legato_stretch, with the count and the largest stretch in ticks.
 LEGATO_RULE = dict(id="legato", ratio_limit=1.25, chop_lane_codes=("10", "11", "13", "17", "18", "19", "20"),
                    source="Music's AGENT-RULES legato rule (lane list and 1.25 limit as relayed by the lead)",
-                   exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",),
+                   exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"],   # 01-07 and 27, as before
                    stretch_report_only=False, ratio_report_only=False)
 
 
@@ -1861,3 +1892,74 @@ def legato_check(child_raw, original_raw, rule=None):
     return dict(rule=rule, lanes=out, codes=sorted(codes), flagged=sorted(k for k, v in out.items() if v["codes"]),
                 rules=rules, missing_lanes=lane_presence(side["o"], side["c"]),
                 blocking=any(v["blocking"] for v in rules.values()))
+
+
+# E1 (owner decision 160, MG-3640): the scorer's own CHART term melody.interval_entropy (midigenesis suggest, the same
+# term Music's ledger/ent160.py reads from chart_term_values), never recomputed here. The analyzer defines it as the
+# whole-song melody line (Lead-role tracks merged, top note per onset, rests skipped), unsigned semitone intervals in 13
+# bins (0..11 and 12+, repeats included), Shannon bits / log2(13), unknown under 4 intervals. A step fails when
+# E1(final) - E1(O), rounded to 12 decimals, is below -max_drop (0.2 on the normalised value); bits = E1 * log2(13) are
+# reported beside it. accept.py decides whether a failure blocks.
+E1_RULE = dict(id="E1", term="melody.interval_entropy", side="chart", source="midigenesis suggest (scorer CHART term)",
+               max_drop=0.2, bins=13, normaliser="log2(13)", report_only=False)
+
+
+def entropy_check(final_norm, o_norm, rule=None, new_step=True):
+    """E1 decision from the scorer's term values (None when the scorer reports the term unknown)."""
+    rule = dict(E1_RULE, **(rule or {}))
+    bits = lambda x: None if x is None else x * math.log2(rule["bins"])
+    delta = None if final_norm is None or o_norm is None else round(final_norm - o_norm, 12)
+    outcome = "unmeasured" if delta is None else "fail" if delta < -rule["max_drop"] else "pass"
+    codes = {"unmeasured": ["e1_unmeasured"], "fail": ["e1_entropy_drop"]}.get(outcome, [])
+    mode = bool(new_step) and not rule["report_only"]
+    return dict(rule=rule, final=dict(norm=final_norm, bits=bits(final_norm)), o=dict(norm=o_norm, bits=bits(o_norm)),
+                delta=delta, delta_bits=None if delta is None else round(bits(final_norm) - bits(o_norm), 12),
+                outcome=outcome, codes=codes, blocking_mode=mode, blocking=mode and outcome == "fail")
+
+
+# Hook survival (owner decisions 161 and 163, MG-3640): report only, never a cause. Music's frozen hook map
+# (hookmaps/maps/<id>.json) lists O's hook occurrences on the lead's top line; this is Music's hooksurv.py method on the
+# final MIDI: the top line (highest key per onset, drum channel 10 left out); per occurrence tick the first top-line note
+# within +-PPQ/8 ticks; exact when the keys equal the map's, transposed when all are found with the map's intervals.
+HOOK_LABEL = "lead/hook replaced"
+
+
+def lead_top_line(raw, track):
+    """[(tick, key)] of the track's highest key per onset, drum channel left out, sorted by tick."""
+    top = {}
+    for e in note_events(raw):
+        if e["track_name"] == track and e["channel"] != 10:
+            top[e["onset"]] = max(top.get(e["onset"], -1), e["pitch"])
+    return sorted(top.items())
+
+
+def hook_survival(hookmap, child_raw, o_midi_sha256):
+    m = hookmap
+    out = dict(id=m.get("id"), status=m.get("status"), lead_track=m.get("lead_track"), occurrences=0, exact=0,
+               transposed=0, lost=0, lost_at=[], survival=None, label=None)
+    if m.get("o_midi_sha256") != o_midi_sha256:
+        return dict(out, status="map_mismatch", reason="the hook map is for another O MIDI")
+    if m.get("status") != "mapped":
+        return dict(out, reason=m.get("reason") or "title not mapped")
+    occ = m.get("occurrences") or []
+    if not occ:
+        return dict(out, reason="the map has no hook occurrence")
+    line = lead_top_line(child_raw, m["lead_track"])
+    ticks = [t for t, _ in line]
+    tol = int.from_bytes(child_raw[12:14], "big") // 8
+    for oc in occ:
+        keys = []
+        for t in oc["ticks"]:
+            i = bisect.bisect_left(ticks, t - tol)
+            keys.append(line[i][1] if i < len(line) and line[i][0] <= t + tol else None)
+        if keys == oc["keys"]:
+            out["exact"] += 1
+        elif None not in keys and [b - a for a, b in zip(keys, keys[1:])] == m["hook_intervals"]:
+            out["transposed"] += 1
+        else:
+            out["lost"] += 1
+            out["lost_at"].append("bar %s beat %s: %s -> %s" % (oc.get("bar"), oc.get("beat"), oc["keys"], keys))
+    out.update(occurrences=len(occ), lost_at=out["lost_at"][:5],
+               survival=(out["exact"] + out["transposed"]) / len(occ))
+    out["label"] = HOOK_LABEL if out["survival"] == 0 else None
+    return out

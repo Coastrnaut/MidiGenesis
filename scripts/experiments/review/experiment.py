@@ -16,6 +16,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import review_queue as q
 import card
+import coverage as cov
 from review_queue import atomic,load,safe,require,digest,fingerprint,binding
 
 ID=re.compile("[a-zA-Z0-9_-]{1,48}")
@@ -60,6 +61,17 @@ def expand(plan,base,remote):
             entries=batch["edits"]
         require(isinstance(entries,list) and 1<=len(entries)<=50,"expected 1..50 supplied Morph choices")
         for n,item in enumerate(entries,1):
+            if isinstance(item,dict) and set(item)=={"replace"}:
+                # MG-3644 (decisions 171-175): the full notes of whole lanes, pinned; may add, remove and repitch notes.
+                # The digest is checked when the entry is read (entry) and again when it is applied (chart_review).
+                r=item["replace"]
+                require(not remote,"MCP accepts inline edits only")
+                require(isinstance(r,dict) and set(r)=={"path","sha256"} and isinstance(r["path"],str)
+                        and isinstance(r["sha256"],str),"a lane replace needs a pinned path and sha256")
+                choices.append(dict(replace=dict(path=str(safe(base/r["path"])),sha256=r["sha256"]),id=f"{name}-{n:02d}",batch=name,
+                                    section=batch.get("section",ref["section"]),round=batch.get("round",1),
+                                    control=batch.get("control",False),when=batch.get("when",{})))
+                continue
             if isinstance(item,dict) and set(item)=={"morph"}:
                 m=item["morph"]
                 require(isinstance(m,dict) and set(m)=={"changes"} and isinstance(m["changes"],list),
@@ -272,6 +284,42 @@ def keymap_report(spec,parent,child,original,base,title,audibility=None,remote=F
                                                 HERE/"midigenesis_studio_core.exe",setup)
 
 
+def category(row):
+    """Owner decision 181: the review row's category, from review_evidence.category_181 (the single definition)."""
+    import review_evidence
+    return row.get("category") or review_evidence.CATEGORY_NONE
+
+
+def acceptance(row,root,ref,plan,base):
+    """MG-3644 (decisions 171-173): a lane replace, or a step that added or removed notes, also runs the independent
+    acceptance (accept.py: RG7, decision 154, E1 chain, 140, 141) against the parent and the original (or the parent).
+    Never with a report-only switch; the plan's keymap is passed when present."""
+    import accept
+    folder=safe(root/"work"/row["proof"])
+    manifest=load(folder/"manifest.json",256<<20)
+    pair=(manifest["handoff"]+manifest["comparisons"])[0]
+    pin=lambda p:dict(path=str(Path(p).resolve()),sha256=digest(Path(p)))
+    final=dict(source=pin(folder/pair["chart"]),midi=pin(folder/pair["midi"]))
+    parent=dict(source=pin(ref["source"]["path"]),midi=pin(ref["midi"]["path"]))
+    original=plan.get("original")
+    original=dict(source=pin(binding(base,original["source"],262144)),midi=pin(binding(base,original["midi"],32<<20))) \
+        if isinstance(original,dict) and {"source","midi"}<=set(original) else parent
+    contract=dict(schema="mg.accept.contract/1",title=plan.get("title") or "experiment",weights=ref["weights"],
+                  dialect=ref["dialect"],lead=ref["lead"],final=final,parent=parent,original=original)
+    path=safe(root/"acceptance")
+    path.mkdir(exist_ok=True)
+    path=path/("contract-"+fingerprint(contract)+".json")
+    atomic(path,contract)
+    keymap=None
+    if isinstance(plan.get("keymap"),dict):
+        keymap=load(binding(base,{k:plan["keymap"][k] for k in ("path","sha256")},1<<20))
+    try:
+        out=accept.accept(path,HERE,keymap=keymap)
+        return dict(verdict=out["verdict"],causes=out["causes"],rules_stamp=out.get("rules_stamp"),contract=path.name)
+    except Exception as error:   # a reader or input failure is an acceptance error, never a pass
+        return dict(verdict="error",causes=[str(error)[:300]],contract=path.name)
+
+
 def write_once(path,data):
     if not path.exists():
         with safe(path).open("xb") as f:
@@ -293,12 +341,18 @@ def inline(ref,folder):
 
 
 def entry(c,base,inputs,remote):
-    require(set(c)<={"id","round","when","control","bundle","take","section","batch"},"unsupported choice fields")
+    require(set(c)<={"id","round","when","control","bundle","take","section","batch","replace"},"unsupported choice fields")
     if "section" in c:
         require(type(c["section"]) is int and c["section"]>0,"bad focus section")
+    if "replace" in c:
+        require(not remote and "bundle" not in c and "take" not in c,"a lane replace stands alone and is local only")
+        edit={"replace":dict(path=str(binding(base,c["replace"],8<<20)),sha256=c["replace"]["sha256"])}
+        return fingerprint(edit),write_once(inputs/(fingerprint(edit)+".json"),q.canonical([edit]).encode())
     edit={"bundle":c["bundle"]}
-    require(isinstance(edit["bundle"],list) and 0<len(edit["bundle"])<=512,
-            "each choice needs 1..512 specified changes")
+    # MG-3644: up to 4096 changes; more than 512 are applied as ordered parts of 512 in one credited step.
+    require(isinstance(edit["bundle"],list) and 0<len(edit["bundle"])<=4096,
+            "each choice needs 1..4096 specified changes (got %d)"%len(edit["bundle"]) if isinstance(edit["bundle"],list)
+            else "each choice needs 1..4096 specified changes")
     for item in edit["bundle"]:
         require(isinstance(item,dict) and not set(item)&{"source","strategy","input_policy","seed"},
                 "supply existing event edits or exact manual policy settings")
@@ -308,12 +362,12 @@ def entry(c,base,inputs,remote):
         binding(base,ref,262144)
         edit={"alternative":dict(path=str(safe(base/ref["path"])),sha256=ref["sha256"],changes=c["bundle"])}
     data=q.canonical([edit]).encode()
-    require(len(data)<=524288,"choice exceeds local limit")
+    require(len(data)<=4<<20,"choice exceeds local limit")
     key=fingerprint(edit)
     return key,write_once(inputs/(key+".json"),data)
 
 
-def readback(report,root):
+def readback(report,root,lead=None):
     folder=safe(root/report["comparison"])
     manifest=load(folder/"manifest.json",256<<20)
     require(digest(folder/"manifest.json")==report["manifest_sha256"],"primary changed")
@@ -322,7 +376,8 @@ def readback(report,root):
                 lead_track=manifest["lead_track"],terms=r.get("known_metrics"),
                 inspection=r.get("inspection",{}).get("failure"),
                 baseline=fingerprint(manifest["baseline"]),manifest=report["manifest_sha256"],
-                proof=report["comparison"],cached=report["reused"],bytes=report["peak_scratch_bytes"])
+                proof=report["comparison"],cached=report["reused"],bytes=report["peak_scratch_bytes"],
+                actual_changes=cov.actual(r,lead))
     if "scores" in r:
         s=r["scores"]
         detail.update(scores={k:s[k] for k in ("chart","midi","midi_sha256","hard_gate","chart_coverage","midi_coverage")},
@@ -334,6 +389,10 @@ def readback(report,root):
                       metrics=fingerprint([s["bounds"],r["known_metrics"]]),
                       term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
+        for key in ("parts","cost","mutation_cost","gross_added","gross_removed","replaced_lanes","notes_added",
+                    "notes_removed","note_count_changed","category"):
+            if key in r:
+                detail[key]=r[key]
     return detail,manifest["baseline"],report.get("fixed_timing")
 
 
@@ -380,7 +439,7 @@ def compare(edit,root,ref,build,seconds):
     # Keep the cache identity independent of worker number and wall budget.
     start=time.monotonic()
     report=q.prepare(job,root,root/"work",build,None,experiment=True,cap=seconds)
-    row,baseline,limit=readback(report,root/"work")
+    row,baseline,limit=readback(report,root/"work",ref["lead"])
     row["seconds"]=round(time.monotonic()-start,5)
     return row,baseline,limit
 
@@ -492,7 +551,7 @@ def handoff(plan,selected,ref,root,report):
         return
     # Keep the audio budget and private switch outside the CPU loop.
     table={c["id"]:c for c in plan["choices"]}
-    choices=[dict(bundle=table[i]["bundle"]) for i in selected]
+    choices=[dict(bundle=table[i]["bundle"]) if "bundle" in table[i] else dict(replace=table[i]["replace"]) for i in selected]
     data=q.canonical(choices,"spaced").encode()
     edits=write_once(root/"inputs"/("final-"+fingerprint(choices)+".json"),data)
     job=dict(ref,id=plan["title"],edits=edits,objective=plan["objective"],question=plan["question"])
@@ -538,6 +597,25 @@ def conditional_limit(plan,ref):
     return result.get("fixed_timing")
 
 
+def coverage_records(rows,asked):
+    """MG-3647: one coverage record per request that ran or was refused; aliases are recorded under their source."""
+    records=[]
+    for name,row in rows.items():
+        state,why=row["state"],row.get("reason")
+        if row.get("alias"):
+            continue
+        if state=="completed" and "scores" in row:
+            records.append(cov.record(name,asked.get(name,{}),row.get("actual_changes"),True,bool(row.get("eligible"))))
+            continue
+        outcome={"pending":"pending","failed":"failed","skipped":"no-op"}.get(state,"refused")
+        why=why or row.get("status") or state
+        if outcome=="refused" and "section notes" in why:
+            outcome="empty-scope"
+        records.append(cov.record(name,asked.get(name,{}),outcome=outcome,
+                                  reason=("skipped: " if state=="skipped" else "")+why))
+    return records
+
+
 def action_result(root,action):
     require(load(root/"experiment.json")["run_id"],"unknown workspace")
     if action=="cancel":
@@ -568,6 +646,15 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         stop_at=deadline-reserve
         cpu_start,cpu_scope=cpu_seconds()
         ref,inputs=normalized(plan,base,root,remote)
+        asked={}
+        for c in ordered:
+            try:
+                asked[c["id"]]=(cov.requested_replace(c["replace"]["path"]) if "replace" in c else
+                                cov.requested(c.get("bundle",[]),ref["lane"],c.get("section",ref["section"])))
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                asked[c["id"]]={}
+        touched={k[1] for a in asked.values() for k in a if type(k[1]) is int and k[1]>0}|{ref["section"]}
+        expected=cov.expected(HERE,ref["source"]["path"],ref["dialect"],touched)
         original=original_scores(plan.get("original"),ref,base,root,remote)
         run_plan=root/"intent.json"
         if not run_plan.exists():
@@ -586,7 +673,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         cache={}
         for c in ordered:
             name=c["id"]
-            row=rows[name]=dict(id=name,state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
+            row=rows[name]=dict(id=name,category="171-none",state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
             try:
                 if "card" in plan:
                     frozen=card.frozen_breach(plan["card"],bundle_fields(c.get("bundle",[])))
@@ -594,6 +681,8 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                     lanes=card.lane_breach(plan["card"],ref["weights"],c.get("bundle",[]),ref["lead"])
                     require(not lanes,"refused before scoring: "+"; ".join(lanes))
                 key,edit=entry(c,base,inputs,remote)
+                if "replace" in c:
+                    row["kind"]="lane replace"
                 row["key"]=fingerprint([key,row["section"]])
                 edits[name]=edit
             except (OSError,KeyError,ValueError,TypeError,AttributeError) as error:
@@ -628,6 +717,10 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                           peak_scratch_estimate=sum(sizes[:workers]),
                           elapsed=round(time.monotonic()-start,4),
                           pending=[i for i,r in rows.items() if r["state"]=="pending"])
+            receipt=cov.receipt(coverage_records(rows,asked),expected,ref["lead"],ref["source"]["sha256"])
+            atomic(root/"coverage.json",receipt)
+            report["coverage"]=dict(summary=receipt["summary"],file="coverage.json",sha256=receipt["sha256"],
+                                    status=receipt["status"],lead_tested=receipt["lead_tested"])
             if reason!="running" and reason!="round complete":
                 report["time_to_stop_seconds"]=report["elapsed"]
             atomic(root/"result.json",report)
@@ -694,6 +787,15 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                                                    for s in ("chart","midi")}
                                 else:
                                     details["delta_from_original"]=None
+                            if "scores" in details and (rows[name].get("kind")=="lane replace" or details.get("note_count_changed")):
+                                # Only an eligible row keeps its pair; a row that is not eligible stays so unchecked.
+                                details["acceptance"]=acceptance(details,root,ref,plan,base) if details.get("eligible") \
+                                    else dict(verdict="not run",causes=["not eligible before acceptance"])
+                                if details["acceptance"]["verdict"]!="strict pass":
+                                    details["eligible"]=False
+                            # Owner decision 181: a choice that changes a lane's note count counts when every rule
+                            # passes, but is always labelled as its own category, next to its verdict.
+                            details["category"]=category(details)
                             details["useful"]=bool(details.get("eligible") and min(details["delta"].values())>minimum)
                             if "card" in plan and "scores" in details:
                                 parent=term_values(baseline)
@@ -744,6 +846,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                     row["ten_a"]=link_records(record(row,dict(original,role="original"),minimum),
                                               record(row,None,minimum))
                     row["useful"]=row["useful"] and row["ten_a"]["pass"]
+        for row in rows.values():   # an alias shares its source's edit, so it shares its category
+            if row.get("alias"):
+                row["category"]=rows[row["alias"]].get("category","171-none")
         ranking,selected=choose(report["decisions"],top)
         if "card" in plan:
             report["card_sha256"]=card.digest(plan["card"])
@@ -774,7 +879,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                and digest(folder/"manifest.json")==row["manifest"],"control proof drift")
                         checked[row["key"]]=dict(manifest=row["manifest"],status=row["status"])
                 bucket="verified_controls" if rows[name]["control"] else "verified"
-                report[bucket].append(dict(id=name,**checked[row["key"]]))
+                report[bucket].append(dict(id=name,category=rows[name]["category"],**checked[row["key"]]))
             except Exception as error:
                 return save("reproof failed: "+str(error)[:300])
         if interruption(deadline):
@@ -792,9 +897,12 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
         report["best_verified_gain"]=ranking[0] if ranking else None
         report["best_comparisons"]=ranking[:top]
         report["finalists"]=[{k:rows[name][k] for k in
-            ("id","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
+            ("id","category","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
         report["batches"]={b["id"]:account([r for r in rows.values() if r["batch"]==b["id"]])
                            for b in plan.get("morph_batches",[])}
+        # Round 6: the expanded per-note mutations per entry (row "cost") and per batch (summed over scored rows).
+        report["batch_costs"]={b["id"]:{k:sum(r.get("cost",{}).get(k,0) for r in rows.values() if r["batch"]==b["id"])
+                                         for k in ("changed","added","removed","total")} for b in plan.get("morph_batches",[])}
         guarded=[]
         for name in selected:
             row=rows[rows[name].get("alias",name)]
@@ -852,6 +960,8 @@ def main():
                                 sha256=digest(k))
         result=run(plan,path.parent,root,args.workers,args.seconds)
     print(json.dumps(result,allow_nan=False))
+    if "coverage" in result:
+        print(result["coverage"]["summary"],file=sys.stderr)
     return 0 if result["stop"] in ("authorized choices exhausted","conditional ceiling") or args.status or args.cancel else 3
 
 
