@@ -1,10 +1,13 @@
 # MG-1156: one isolated, scripted REAPER import run with a writer receipt (programme item F27, owner decision 115).
 #
-#   cmake -DREAPER=<reaper.exe> -DINPUTS=<folder of .mid files> -DSANDBOX_ROOT=<dir> [-DTIMEOUT=300]
+#   cmake -DREAPER=<reaper.exe> -DTEMPLATE_CONFIG=<working REAPER config folder> -DINPUTS=<folder of .mid files>
+#         -DSANDBOX_ROOT=<dir> [-DTIMEOUT=300]
 #         [-DMIDIIMPORT=<value or ;-list>] [-DFIRST_TIMEOUT=180] [-DPROBE_TIMEOUT=60] -P cmake/owner/reaper_sandbox.cmake
 #
-# No person is ever asked anything: the scratch reaper.ini is seeded (owner_reaper_scratch_ini) with the MIDI File Import
-# answers. MIDIIMPORT defaults to the candidate list OWNER_MIDIIMPORT_CANDIDATES; with more than one value, each candidate
+# No person is ever asked anything. TEMPLATE_CONFIG (required with REAPER) is a working REAPER config folder chosen by the
+# operator; each run copies it whole (owner_reaper_config_from_template: licence/credential files skipped and listed,
+# plug-in paths and caches unchanged) and changes only `midiimport` (the MIDI File Import answers under test) and
+# `defsavepath` (the run's out folder) in the copied reaper.ini. MIDIIMPORT defaults to the candidate list OWNER_MIDIIMPORT_CANDIDATES; with more than one value, each candidate
 # gets its own run folder (suffix -m<value>); the first REAPER start gets FIRST_TIMEOUT (default 180 s, the first start of a
 # fresh config is the slowest), each later one PROBE_TIMEOUT; the first run whose status is ok ends the search (its
 # receipt records the value; pass it as -DMIDIIMPORT next time). A run that still blocks on a dialog ends at its timeout
@@ -14,19 +17,20 @@
 # written. Each run makes a new folder <SANDBOX_ROOT>/<YYYYMMDD-HHMMSS local time of the host of record (EST)>-<first 8
 # hex of the first input's sha256> (an existing folder is refused) holding:
 #   inputs/        copies of the .mid files (only read afterwards)
-#   config/        reaper.ini, a seeded scratch settings file passed as -cfgfile (with -newinst), so the user's REAPER
-#                  settings are neither read nor written
+#   config/        the copy of TEMPLATE_CONFIG, passed as -cfgfile (with -newinst); the template itself is only read
 #   out/           the host reports (reaper_import.cmake with CFGFILE; each job carries the input sha256, which the
 #                  import script copies into its report) plus the runner's own files
 #   receipt.json   mg.daw.sandbox-receipt/1: host {version, exe_sha256}, script_sha256, inputs [{name, sha256}],
 #                  outputs [{name, sha256, role}] (role host only for a report written inside REAPER that records
-#                  reaper_version and an input's sha256; every other file is writer), time_est, status ok|timeout|error.
+#                  reaper_version and an input's sha256; every other file is writer), config {midiimport, template
+#                  [{name, sha256}] (the template's files as copied), skipped [names] (licence/credential files not
+#                  copied)}, lua_started (start heartbeat), time_est, status ok|timeout|error.
 # No project is saved, nothing is written outside the run folder and no network connection is made. Check the receipt
 # with `mg_repo_check daw-sandbox-receipt <SANDBOX_ROOT>`. Exit 0 only for status ok.
 cmake_minimum_required(VERSION 3.25)
 include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
 
-owner_paths(REAPER INPUTS SANDBOX_ROOT)
+owner_paths(REAPER INPUTS SANDBOX_ROOT TEMPLATE_CONFIG)
 if(NOT DEFINED TIMEOUT OR TIMEOUT STREQUAL "")
     set(TIMEOUT 300)
 endif()
@@ -35,6 +39,12 @@ if(NOT DEFINED REAPER OR REAPER STREQUAL "" OR NOT EXISTS "${REAPER}" OR IS_DIRE
     owner_exit(4)
     return()
 endif()
+if(NOT DEFINED TEMPLATE_CONFIG OR NOT IS_DIRECTORY "${TEMPLATE_CONFIG}" OR NOT EXISTS "${TEMPLATE_CONFIG}/reaper.ini")
+    owner_say("reaper_sandbox: TEMPLATE_CONFIG (a working REAPER config folder holding reaper.ini) is required")
+    owner_exit(1)
+    return()
+endif()
+get_filename_component(TEMPLATE_CONFIG "${TEMPLATE_CONFIG}" ABSOLUTE)
 if(NOT DEFINED INPUTS OR NOT IS_DIRECTORY "${INPUTS}" OR NOT DEFINED SANDBOX_ROOT OR SANDBOX_ROOT STREQUAL "")
     owner_say("reaper_sandbox: INPUTS (a folder of .mid files) and SANDBOX_ROOT are required")
     owner_exit(1)
@@ -73,7 +83,7 @@ if(EXISTS "${run}")
     return()
 endif()
 file(MAKE_DIRECTORY "${run}/inputs" "${run}/config" "${run}/out/reports")
-owner_reaper_scratch_ini("${run}/config/reaper.ini" "${mi}")
+owner_reaper_config_from_template("${TEMPLATE_CONFIG}" "${run}/config" "${mi}" "${run}/out" tpl_files tpl_skipped)
 
 set(jobs "")
 set(inputs_json "")
@@ -147,7 +157,7 @@ owner_json_string(vj "${version}")
 file(WRITE "${run}/receipt.json"
      "{\"schema\": \"mg.daw.sandbox-receipt/1\", \"host\": {\"version\": ${vj}, \"exe_sha256\": \"${exe_sha}\"}, "
      "\"script_sha256\": \"${script_sha}\", \"inputs\": [${inputs_json}], \"outputs\": [${outputs_json}], "
-     "\"config\": {\"midiimport\": \"${mi}\"}, \"lua_started\": ${lua_started}, \"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
+     "\"config\": {\"midiimport\": \"${mi}\", \"template\": ${tpl_files}, \"skipped\": ${tpl_skipped}}, \"lua_started\": ${lua_started}, \"time_est\": \"${time_est}\", \"status\": \"${status}\"}\n")
     owner_redact(shown "${run}")
     owner_say("reaper_sandbox: midiimport=${mi}: ${status} (script started: ${lua_started}); receipt ${shown}/receipt.json")
     set(status "${status}" PARENT_SCOPE)

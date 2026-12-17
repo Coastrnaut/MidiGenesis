@@ -1,10 +1,12 @@
 # MG-1090 T011 (programme item F27): one scripted REAPER edit roundtrip, no person involved.
 #
-#   cmake -DREAPER=<reaper.exe> -DINPUT=<song .mid> -DOUT_DIR=<new dir> -DDELTA=<mg_oracle_daw_delta.exe>
+#   cmake -DREAPER=<reaper.exe> -DTEMPLATE_CONFIG=<working REAPER config folder> -DINPUT=<song .mid> -DOUT_DIR=<new dir>
+#         -DDELTA=<mg_oracle_daw_delta.exe>
 #         [-DMIDIIMPORT=<value>] [-DTIMEOUT=300] [-DFIRST_TIMEOUT=180] [-DDRY_RUN=ON] -P cmake/owner/reaper_roundtrip.cmake
 #
-# Steps, each REAPER run in its own instance with the seeded scratch settings of owner_reaper_scratch_ini (-cfgfile,
-# -newinst; the user's REAPER settings and projects are never read or written; nothing is saved):
+# Steps, each REAPER run in its own instance (-newinst) on OUT_DIR/config, a copy of TEMPLATE_CONFIG made by
+# owner_reaper_config_from_template (licence/credential files skipped, only midiimport and defsavepath changed; the
+# template and the user's projects are never written; nothing is saved):
 #   1. pass1: import INPUT (report pass1/before.json), make the deterministic edit of tools/daw/reaper_import_check.lua
 #      (note 0 of the first track with notes, pitch +1, -1 at 127), write pass1/after.json and pass1/edited.mid (the SMF
 #      the script writes from REAPER's take events; REAPER's Export project MIDI needs a dialog) and pass1/edit.txt.
@@ -19,7 +21,7 @@
 cmake_minimum_required(VERSION 3.25)
 include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
 
-owner_paths(REAPER INPUT OUT_DIR DELTA)
+owner_paths(REAPER INPUT OUT_DIR DELTA TEMPLATE_CONFIG)
 if(NOT DEFINED TIMEOUT OR TIMEOUT STREQUAL "")
     set(TIMEOUT 300)
 endif()
@@ -30,7 +32,7 @@ if(NOT DEFINED MIDIIMPORT OR MIDIIMPORT STREQUAL "")
     list(GET OWNER_MIDIIMPORT_CANDIDATES 0 MIDIIMPORT)
 endif()
 if(DRY_RUN)
-    owner_say("reaper_roundtrip: DRY RUN: would copy INPUT to OUT_DIR/inputs, seed OUT_DIR/config/reaper.ini (midiimport=${MIDIIMPORT}),")
+    owner_say("reaper_roundtrip: DRY RUN: would copy INPUT to OUT_DIR/inputs, copy TEMPLATE_CONFIG to OUT_DIR/config (midiimport=${MIDIIMPORT}),")
     owner_say("  start REAPER twice (import + edit + SMF export, then reimport; timeout ${TIMEOUT} s each),")
     owner_say("  run mg_oracle_daw_delta twice and write OUT_DIR/roundtrip-record.json; nothing written now")
     owner_exit(0)
@@ -42,8 +44,8 @@ if(NOT DEFINED REAPER OR REAPER STREQUAL "" OR NOT EXISTS "${REAPER}" OR IS_DIRE
     return()
 endif()
 if(NOT DEFINED INPUT OR NOT EXISTS "${INPUT}" OR IS_DIRECTORY "${INPUT}" OR NOT DEFINED OUT_DIR OR OUT_DIR STREQUAL ""
-   OR NOT DEFINED DELTA OR NOT EXISTS "${DELTA}")
-    owner_say("reaper_roundtrip: INPUT (a .mid file), OUT_DIR and DELTA (mg_oracle_daw_delta) are required")
+   OR NOT DEFINED DELTA OR NOT EXISTS "${DELTA}" OR NOT DEFINED TEMPLATE_CONFIG OR NOT EXISTS "${TEMPLATE_CONFIG}/reaper.ini")
+    owner_say("reaper_roundtrip: INPUT (a .mid file), OUT_DIR, DELTA (mg_oracle_daw_delta) and TEMPLATE_CONFIG (a working REAPER config folder) are required")
     owner_exit(1)
     return()
 endif()
@@ -54,7 +56,8 @@ if(EXISTS "${out}")
     return()
 endif()
 file(MAKE_DIRECTORY "${out}/inputs" "${out}/config" "${out}/pass1" "${out}/pass2")
-owner_reaper_scratch_ini("${out}/config/reaper.ini" "${MIDIIMPORT}")
+get_filename_component(TEMPLATE_CONFIG "${TEMPLATE_CONFIG}" ABSOLUTE)
+owner_reaper_config_from_template("${TEMPLATE_CONFIG}" "${out}/config" "${MIDIIMPORT}" "${out}" tpl_files tpl_skipped)
 get_filename_component(name "${INPUT}" NAME)
 file(COPY "${INPUT}" DESTINATION "${out}/inputs")
 file(SHA256 "${out}/inputs/${name}" in_sha)
@@ -141,7 +144,7 @@ owner_json_string(ej "${edit}")
 owner_json_string(nj "${name}")
 file(WRITE "${out}/roundtrip-record.json"
      "{\"schema\": \"mg.daw.roundtrip-record/1\", \"host_version\": ${vj}, \"edit\": ${ej}, "
-     "\"export_method\": \"scripted: MIDI_GetAllEvts to SMF\", \"midiimport\": \"${MIDIIMPORT}\", "
+     "\"export_method\": \"scripted: MIDI_GetAllEvts to SMF\", \"midiimport\": \"${MIDIIMPORT}\", \"template\": ${tpl_files}, \"skipped\": ${tpl_skipped}, "
      "\"input\": {\"name\": ${nj}, \"sha256\": \"${in_sha}\"}, \"export_sha256\": ${s_export}, "
      "\"reports\": {\"before\": ${s_before}, \"after\": ${s_after}, \"reimport\": ${s_reimport}}, "
      "\"lua_started\": {${started_json}}, \"delta_edit\": \"${d_edit}\", \"delta_reimport\": \"${d_reimport}\", \"edit_roundtrip\": \"${result}\"}\n")

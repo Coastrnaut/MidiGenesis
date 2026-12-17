@@ -172,21 +172,93 @@ function(owner_run rc_out text_out timeout)
     set(${text_out} "${o}${e}" PARENT_SCOPE)
 endfunction()
 
-# MG-1156 / MG-1090: a scratch REAPER settings file for -cfgfile, seeded so REAPER asks nothing a person would have to
-# answer: no splash, no start-up window, no version check (no network), no autosave, and the MIDI File Import answers
-# (`midiimport`, the key REAPER stores the dialog's expand-tracks / tempo-map / markers choices and "don't ask again"
-# under). The bit layout of `midiimport` is not published; callers pass candidate values and a run that still shows the
-# dialog stops at its timeout (status timeout, never a pass). The user's own REAPER settings are never read.
-# No plug-in scan (lead, 2026-12-16: a scratch config made REAPER rescan every installed VST3 at start): every plug-in
-# search path (VST, VST3/64-bit, CLAP, LV2) points at an empty folder `no-plugins` beside the ini and vst_scan=0; the
-# user's plug-in cache is not copied. The import needs no plug-in. REAPER's evaluation reminder is left alone.
-function(owner_reaper_scratch_ini path midiimport)
-    get_filename_component(dir "${path}" DIRECTORY)
-    file(MAKE_DIRECTORY "${dir}/no-plugins")
-    file(TO_NATIVE_PATH "${dir}/no-plugins" none)
-    file(WRITE "${path}" "[REAPER]\nverchk=0\nsplash=0\nshowonstart=0\nautosavemode=0\nautosaveint=0\nundomaxmem=0\n"
-                         "vst_scan=0\nvstpath=${none}\nvstpath64=${none}\nclap_path_win64=${none}\nlv2path_win64=${none}\n"
-                         "midiimport=${midiimport}\n")
+# MG-1156 / MG-1090: the REAPER settings folder of one run, copied from an operator-supplied template (a working REAPER
+# config folder, for example Music's a21 setup/cfg; lead, 2026-12-16: a fresh scratch config never ran the Lua, with or
+# without plug-in paths). The template is copied whole, recursively, into `dst`, except licence and credential files
+# (any *.rk file and any file whose name contains "license" or "licence"), which are skipped and listed. Plug-in paths
+# and caches are copied unchanged. In the copied reaper.ini only two keys change: `midiimport` (the MIDI File Import
+# answers under test; REAPER does not publish its bit layout) and `defsavepath` (the run's own out folder). Results:
+#   <files_out>   JSON array [{"name": <relative path>, "sha256": <of the template file>}] of the copied files
+#   <skipped_out> JSON array of the skipped relative paths
+# Returns with <files_out> set to "ERROR: <reason>" when the template has no reaper.ini.
+function(owner_reaper_config_from_template template dst midiimport outdir files_out skipped_out)
+    if(NOT EXISTS "${template}/reaper.ini")
+        set(${files_out} "ERROR: TEMPLATE_CONFIG has no reaper.ini" PARENT_SCOPE)
+        return()
+    endif()
+    file(GLOB_RECURSE rels LIST_DIRECTORIES false RELATIVE "${template}" "${template}/*")
+    list(SORT rels)
+    set(files "")
+    set(skipped "")
+    foreach(rel IN LISTS rels)
+        get_filename_component(base "${rel}" NAME)
+        string(TOLOWER "${base}" lower)
+        owner_json_string(jn "${rel}")
+        if(lower MATCHES "\\.rk$" OR lower MATCHES "licen[cs]e")
+            if(NOT skipped STREQUAL "")
+                string(APPEND skipped ", ")
+            endif()
+            string(APPEND skipped "${jn}")
+            continue()
+        endif()
+        get_filename_component(sub "${dst}/${rel}" DIRECTORY)
+        file(MAKE_DIRECTORY "${sub}")
+        file(COPY_FILE "${template}/${rel}" "${dst}/${rel}")
+        file(SHA256 "${template}/${rel}" sha)
+        if(NOT files STREQUAL "")
+            string(APPEND files ", ")
+        endif()
+        string(APPEND files "{\"name\": ${jn}, \"sha256\": \"${sha}\"}")
+    endforeach()
+    file(READ "${dst}/reaper.ini" ini)
+    file(TO_NATIVE_PATH "${outdir}" out_native)
+    _owner_ini_set(ini "midiimport" "${midiimport}")
+    _owner_ini_set(ini "defsavepath" "${out_native}")
+    file(WRITE "${dst}/reaper.ini" "${ini}")
+    set(${files_out} "[${files}]" PARENT_SCOPE)
+    set(${skipped_out} "[${skipped}]" PARENT_SCOPE)
+endfunction()
+
+# Sets KEY=VALUE in the [REAPER] section of the ini text in variable `var`: replaces an existing line, else inserts one
+# right after the section header (any case), keeping the file's line ending.
+function(_owner_ini_set var key value)
+    set(ini "${${var}}")
+    set(nl "\n")
+    if(ini MATCHES "\r\n")
+        set(nl "\r\n")
+    endif()
+    string(REGEX MATCH "(^|\n)${key}=[^\r\n]*" old "${ini}")
+    if(NOT old STREQUAL "")
+        # Literal replace (a value may hold backslashes, which a regex replacement would read as escapes).
+        string(FIND "${ini}" "${old}" pos)
+        string(LENGTH "${old}" len)
+        string(SUBSTRING "${ini}" 0 ${pos} head)
+        math(EXPR after "${pos} + ${len}")
+        string(SUBSTRING "${ini}" ${after} -1 tail)
+        if(old MATCHES "^\n")
+            set(ini "${head}\n${key}=${value}${tail}")
+        else()
+            set(ini "${head}${key}=${value}${tail}")
+        endif()
+    else()
+        string(TOLOWER "${ini}" lower)
+        string(FIND "${lower}" "[reaper]" at)
+        if(at LESS 0)
+            set(ini "[REAPER]${nl}${key}=${value}${nl}${ini}")
+        else()
+            string(SUBSTRING "${ini}" ${at} -1 rest)
+            string(FIND "${rest}" "\n" eol)
+            if(eol LESS 0)
+                set(ini "${ini}${nl}${key}=${value}${nl}")
+            else()
+                math(EXPR cut "${at} + ${eol} + 1")
+                string(SUBSTRING "${ini}" 0 ${cut} head)
+                string(SUBSTRING "${ini}" ${cut} -1 tail)
+                set(ini "${head}${key}=${value}${nl}${tail}")
+            endif()
+        endif()
+    endif()
+    set(${var} "${ini}" PARENT_SCOPE)
 endfunction()
 
 # Default candidates for `midiimport` (expand tracks, tempo map, markers and "don't ask again"; tried in order).
