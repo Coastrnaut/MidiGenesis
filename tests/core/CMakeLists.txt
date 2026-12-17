@@ -1541,6 +1541,13 @@ add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self 
                  --work "${CMAKE_CURRENT_BINARY_DIR}/budget_journal_faults")
 set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
                      RUN_SERIAL TRUE TIMEOUT 900)
+# MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
+# closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
+mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)
+target_link_libraries(api_verb_route_check PRIVATE mg_core)
+mg_apply_flags(api_verb_route_check)
+add_test(NAME core.api_verb_route COMMAND mg_core_tests api_verb_route_check all)
+set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300 RUN_SERIAL TRUE)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
