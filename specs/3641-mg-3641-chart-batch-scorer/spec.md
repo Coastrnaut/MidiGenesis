@@ -122,7 +122,8 @@ The engineer records how long 50 dev candidates take in one batch and in total, 
 - A guard whose report-only switch is given: its verdict is `report_only` with its codes; it never refuses.
 - A length or silent cell that needs an audibility receipt: the guard verdict is `pending`, which is not a refusal.
 - A candidate that fails the chart check or the paired MIDI verification: status `error` with the scorer's reason.
-- A batch file path under the sealed holdout folder: refused (the CLI's holdout refusal).
+- Any input path (batch file, O or candidate source or MIDI, report) under the sealed holdout folder: refused as a
+  whole before anything is read (the review helpers' and the scorer's holdout refusal).
 - The report file would overwrite an input: refused before anything is scored.
 
 ## Requirements *(mandatory)*
@@ -148,11 +149,18 @@ The engineer records how long 50 dev candidates take in one batch and in total, 
   same report-only switches and `--keymap`, `--receipts`, `--setup`, `--studio` options as single acceptance, and
   `--guard-first`. It verifies every pinned sha256, starts the paired scorer exactly once for all scored candidates (0
   times when guard-first refuses every candidate) and writes `mg.accept.batch/1` with `scorer_starts` and
-  `probe_starts` (studio probe reader starts caused by `--receipts`; 0 without it).
+  `probe_starts` (studio probe reader starts caused by `--receipts`; 0 without it). Exit 0 when the batch ran, whatever
+  each candidate's result; 2 for a usage error; 3 when the whole batch stopped (stale or missing O, invalid batch file,
+  scorer failure), with verdict `error` and its causes.
 - **FR-006**: Each candidate record in `mg.accept.batch/1` MUST hold `guards` with exactly the eight entries RG7, HD1,
   pcset30, bass_line, legato, held_ratio, length and silent, each `{verdict, codes}` with verdict `pass`, `fail`,
   `report_only`, `pending` or `not_measured`, and the full sections `register`, `harmony_drift`, `legato`, `lengths`
-  and `silent` exactly as single acceptance writes them for final = candidate, parent = O, original = O.
+  and `silent` exactly as single acceptance writes them for final = candidate, parent = O, original = O. Verdicts:
+  RG7 is `fail` when its section is blocking, `report_only` when it has codes but is not blocking, else `pass`; HD1,
+  pcset30, bass_line (harmony_drift rules) and legato, held_ratio (legato rules) likewise from their rule's `blocking`
+  and `codes`; length is `pending` when it needs a receipt (decision 141), `report_only` when it has codes but does not
+  refuse, else `pass`; silent is `not_measured` without a key map, `pending` when it needs a receipt or probe (decision
+  140), `report_only` when it has codes but does not refuse, else `pass`. Only `fail` refuses.
 - **FR-007**: `refused_by` MUST name the first guard with verdict `fail` in the fixed order RG7, HD1, pcset30,
   bass_line, legato, held_ratio, length, silent, or be null. With `--guard-first` the guards run first and a refused
   candidate is not scored (status `refused`, scorer parts null); without it every valid candidate is scored.
@@ -180,8 +188,8 @@ The engineer records how long 50 dev candidates take in one batch and in total, 
 - **SC-002**: On dev fixture candidates, every batch part equals the single-candidate output byte for byte (apart from
   `elapsed_seconds`) in 100% of compared parts.
 - **SC-003**: A planted register-breaking candidate is refused by RG7 in guard-first mode and is not scored.
-- **SC-004**: The test log records the wall time for 50 dev candidates; the batch takes less time than 50 single runs
-  of the scorer measured in the same test.
+- **SC-004**: The test log records the wall time for 50 dev candidates; the batch takes less time than 50 single scorer
+  runs, projected from 5 single runs timed in the same test (50 times their mean).
 - **SC-005**: Existing acceptance and scorer tests still pass unchanged.
 
 ## Assumptions
