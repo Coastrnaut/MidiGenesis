@@ -1352,3 +1352,5 @@ Research commitments that follow:
   - So every d_chart_O, E1 and RG7 figure, the v2 bound and R7's "O parents" are measured against V2 revisions.
   - The paper must define O as "the installed V2 revision of 12-15", with its maker and tool still to be established. The legacy-loss figure (1,766/3,376) is scored on reply.txt first replies, a different object, and must never be joined to O-based figures as a "reply → final" chain without a per-title builder/version chain (R9-27).
 - **N-2:** all 63 valid, non-revoked, non-strict steps at CHART ≥ 90 fail at least one recorded guard, and 11 of the 12 pre-E1 steps also fail E1. Apart from the grandfathered 8, none of the 108 steps ever at or above 90 is clean.
+- **V2 maker: unconfirmed.** The PM's record has no V2 decision or file activity on 12-15. Its best lead is a Codex executor session (the 12-15 handover; lineage v1 → v2 → v3 in f03/predeclare.md:27 and codex-ab-answers.md:153). The question goes to Codex at the round 10 opening.
+- Until it is answered, the paper states O as "V2 revision, maker unconfirmed".
