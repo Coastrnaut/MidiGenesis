@@ -28,7 +28,9 @@
 // Scope: each result holds for that exact event in that setup only; no key-wide or instrument-wide claim is made.
 // Exit 0 no finding; 1 findings; 2 usage or unreadable input; 77 NOT RUN when EVIDENCE_DIR does not exist (the private
 // evidence is not in git; a CTest skip, never a pass).
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -49,7 +51,7 @@ struct Finding {
 
 struct Event {
     std::string id, title, track, status, final, reason, wav, midi, mix, caution;
-    long long tick = 0;
+    std::int64_t tick = 0;
     int written = 0, trigger = 0, velocity = 0;
     double peak = -180, truePeak = -180, gate = 0;
     bool swell = false, hasTruePeak = false;
@@ -74,7 +76,7 @@ bool isOrgan(const Event& e) {
 }
 
 struct Totals {
-    std::map<std::string, long long> counts;
+    std::map<std::string, std::int64_t> counts;
     std::vector<Finding> findings;
     std::vector<std::string> lines;  // join report lines
     Json report = Json::object();
@@ -98,8 +100,8 @@ void joinReceipts(const fs::path& dir, const std::vector<Event>& events, Totals&
     std::multimap<std::string, const Event*> probes;
     for (const auto& e : events) probes.emplace(cellOf(e.title, e.track, e.written, e.trigger, e.velocity), &e);
     std::map<std::string, std::string> verdictOfCell;
-    long long receipts = 0, joined = 0, unjoined = 0;
-    std::map<std::string, long long> verdicts;
+    std::int64_t receipts = 0, joined = 0, unjoined = 0;
+    std::map<std::string, std::int64_t> verdicts;
     std::vector<fs::path> files;
     for (auto it = fs::recursive_directory_iterator(dir, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
         if (it->is_regular_file() && it->path().extension() == ".json") files.push_back(it->path());
@@ -195,21 +197,21 @@ int reconcile(const fs::path& dir, const std::optional<fs::path>& receipts, Tota
         events.push_back(std::move(v));
     }
     // 3. completeness
-    const long long n = static_cast<long long>(events.size());
+    const std::int64_t n = static_cast<std::int64_t>(events.size());
     if (e["pending"].asInt() != 0 || (e["invalid"].isArray() && !e["invalid"].asArray().empty()) ||
         e["completed_batches"].asInt() != e["total_batches"].asInt() || e["returned"].asInt() != n ||
         e["reconciled"]["verified"].asInt() != n)
         t.findings.push_back({"incomplete", "batches " + std::to_string(e["completed_batches"].asInt()) + "/" +
                                                 std::to_string(e["total_batches"].asInt()) + ", events " + std::to_string(n)});
     // 4. counts
-    long long attacks = 0;
+    std::int64_t attacks = 0;
     for (const auto& r : e["coverage"]["titles"].asArray()) attacks += r["attacks"].asInt();
     std::set<std::string> titles;
     for (const auto& v : events) titles.insert(v.title);
-    t.counts["references"] = static_cast<long long>(e["coverage"]["titles"].asArray().size());
+    t.counts["references"] = static_cast<std::int64_t>(e["coverage"]["titles"].asArray().size());
     t.counts["attacks"] = attacks;
     t.counts["probes"] = n;
-    t.counts["titles"] = static_cast<long long>(titles.size());
+    t.counts["titles"] = static_cast<std::int64_t>(titles.size());
     t.counts["batches"] = e["completed_batches"].asInt();
     // 5. identity, stems, clipping, silence, setup, repeats
     std::map<std::string, int> ids, wavs;
@@ -256,8 +258,8 @@ int reconcile(const fs::path& dir, const std::optional<fs::path>& receipts, Tota
     }
     // 7. joins
     std::set<std::string> low, unavailable;
-    std::map<std::string, long long> reasons;
-    long long organUnknown = 0, swellUnknown = 0, organOpenings = 0;
+    std::map<std::string, std::int64_t> reasons;
+    std::int64_t organUnknown = 0, swellUnknown = 0, organOpenings = 0;
     for (const auto& v : events) {
         if (v.status == "low" || v.final == "low") low.insert(v.id);
         if (v.final == "unavailable") {
@@ -268,7 +270,7 @@ int reconcile(const fs::path& dir, const std::optional<fs::path>& receipts, Tota
         if (isOrgan(v) && v.swell) ++organUnknown;
         if (v.swell) ++swellUnknown;
     }
-    long long both = 0;
+    std::int64_t both = 0;
     for (const auto& id : low) both += unavailable.count(id);
     t.lines.push_back("low peaks " + std::to_string(low.size()) + ", unavailable loudness " + std::to_string(unavailable.size()) +
                       ", joined by id " + std::to_string(both) + " (low only " + std::to_string(low.size() - both) +
@@ -279,8 +281,8 @@ int reconcile(const fs::path& dir, const std::optional<fs::path>& receipts, Tota
     t.lines.push_back("scope: per exact event and setup; no key-wide or instrument-wide claim; evidence stops at the probed events");
     JsonObject rep;
     for (const auto& [k, v] : t.counts) rep[k] = v;
-    rep["low"] = static_cast<long long>(low.size());
-    rep["unavailable"] = static_cast<long long>(unavailable.size());
+    rep["low"] = static_cast<std::int64_t>(low.size());
+    rep["unavailable"] = static_cast<std::int64_t>(unavailable.size());
     rep["low_and_unavailable"] = both;
     rep["organ_openings_unavailable"] = organOpenings;
     rep["swell_plateau_unknown"] = swellUnknown;
@@ -301,7 +303,7 @@ int calibrationMain(const Context& ctx) {
     if (ctx.args.empty()) return usage();
     const fs::path dir = pathFromUtf8(ctx.args[0]);
     std::optional<fs::path> receipts, reportFile;
-    std::map<std::string, long long> expect;
+    std::map<std::string, std::int64_t> expect;
     for (std::size_t i = 1; i < ctx.args.size(); ++i) {
         const std::string& a = ctx.args[i];
         if (i + 1 >= ctx.args.size()) return usage();

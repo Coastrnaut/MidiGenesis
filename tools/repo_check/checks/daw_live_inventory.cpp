@@ -317,7 +317,7 @@ int inventoryMain(const Context& ctx) {
     if (ctx.args.empty()) return usage();
     const fs::path dir = pathFromUtf8(ctx.args[0]);
     std::optional<fs::path> templ, report;
-    long long expectSets = -1;
+    std::int64_t expectSets = -1;
     for (std::size_t i = 1; i < ctx.args.size(); ++i) {
         if (i + 1 >= ctx.args.size()) return usage();
         const std::string& a = ctx.args[i];
@@ -365,8 +365,8 @@ int inventoryMain(const Context& ctx) {
         }
     }
     JsonArray rows;
-    std::map<std::string, long long> versions;
-    long long libVerified = 0, libMissing = 0, plugins = 0;
+    std::map<std::string, std::int64_t> versions;
+    std::int64_t libVerified = 0, libMissing = 0, plugins = 0;
     for (const auto& s : sets) {
         JsonObject r;
         r["file"] = s.file;
@@ -375,10 +375,10 @@ int inventoryMain(const Context& ctx) {
         if (s.readable) {
             ++versions[s.creator];
             r["creator"] = s.creator;
-            r["midi_tracks"] = static_cast<long long>(s.midiTracks);
-            r["audio_tracks"] = static_cast<long long>(s.audioTracks);
-            r["return_tracks"] = static_cast<long long>(s.returnTracks);
-            r["midi_mappings"] = static_cast<long long>(s.mappings);
+            r["midi_tracks"] = static_cast<std::int64_t>(s.midiTracks);
+            r["audio_tracks"] = static_cast<std::int64_t>(s.audioTracks);
+            r["return_tracks"] = static_cast<std::int64_t>(s.returnTracks);
+            r["midi_mappings"] = static_cast<std::int64_t>(s.mappings);
             JsonArray dev, lib;
             for (const auto& d : s.devices) {
                 JsonObject o;
@@ -410,7 +410,7 @@ int inventoryMain(const Context& ctx) {
         }
         rows.push_back(Json(r));
     }
-    if (expectSets >= 0 && static_cast<long long>(sets.size()) != expectSets)
+    if (expectSets >= 0 && static_cast<std::int64_t>(sets.size()) != expectSets)
         findings.push_back("expect-sets " + std::to_string(sets.size()) + " != " + std::to_string(expectSets));
     const auto after = hashTree(dir);
     for (const auto& [rel, sha] : before) {

@@ -35,6 +35,38 @@ bool contains(const std::string& s, const std::string& p) { return s.find(p) != 
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }
 double rn(const Envelope& e, const std::string& p) { return e.num("/result/result/" + p); }
 
+const char* const kSensitivityId = "E31.secondary.sensitivity_with_related";
+
+// E31-216 research ruling (option A, 2026-12-17): the runner's result-key check (`mg_evidence freeze result-p`, the
+// check behind "p-value without a registry key") against the repository's frozen multiplicity registry, read only.
+// (1) the support result, whose sensitivity p is keyed E31.secondary.sensitivity_with_related, is accepted; (2) the same
+// result with a planted p under an unregistered name (secondary.planted_unregistered.p_raw) is still refused (exit 7;
+// the runner reports the same refusal as invalid_result, exit 5).
+void resultKeyBlock(mgh::Report& r, const r7e::Entry& e, const Envelope& res) {
+    const auto* result = res.at("/result/result");
+    if (!r.check(result != nullptr, "E31-046.input", "support result present")) return;
+    const auto registry = e.args().src / "scripts" / "experiments" / "multiplicity_registry.json";
+    const auto keyed = e.args().work / "result-key" / "keyed.json";
+    mgh::writeBytes(keyed, r7e::dump(*result));
+    const Envelope ok = e.evidence({"freeze", "result-p", keyed.string(), "--entry", "E31", "--registry", registry.string()});
+    r.check(ok.exit == 0 && ok.str("/result/outcome") == "ok", "E31-046",
+            "the keyed sensitivity p is accepted by the result-key check: " + ok.brief());
+    mgh::JsonValue planted = *result;
+    mgh::JsonValue p;
+    p.kind = mgh::JsonValue::Kind::Object;
+    p.members["p_raw"] = r7e::jnum("0.04");
+    planted.members["secondary"].members["planted_unregistered"] = p;
+    const auto bad = e.args().work / "result-key" / "planted.json";
+    mgh::writeBytes(bad, r7e::dump(planted));
+    const Envelope no = e.evidence({"freeze", "result-p", bad.string(), "--entry", "E31", "--registry", registry.string()});
+    bool named = false;
+    if (const auto* probs = no.at("/result/problems"))
+        for (const auto& x : probs->items)
+            named = named || x.text == "secondary.planted_unregistered.p_raw: p-value without a registry key";
+    r.check(no.exit == 7 && named && no.count("/result/problems") == 1, "E31-048",
+            "a planted p under an unregistered name is still refused (exit 7, refused): " + no.brief());
+}
+
 void settingsBlock(mgh::Report& r, const r7e::Entry& e) {
     const Envelope d = e.describe();
     const std::string c = "/result/constants/";
@@ -74,18 +106,27 @@ void supportBlock(mgh::Report& r, const r7e::Entry& e) {
     r.check(res.integer("/result/result/primary/n_units") == 15 &&
                 excluded == std::vector<std::string>(std::begin(kRelated), std::end(kRelated)),
             "E31-043", "US2-2 related albums out of the primary (15 of 24): " + rr(res, "primary/n_units"));
-    r.check(res.integer("/result/result/secondary/sensitivity_with_related/n_units") == 24, "E31-045",
-            "US2-2 sensitivity analysis with the related albums (24)");
+    // E31-216 research ruling (option A): the sensitivity analysis is the keyed exploratory secondary
+    // E31.secondary.sensitivity_with_related (a secondaries row), no longer an unkeyed p under `secondary`.
+    long long sensN = -1;
+    for (std::size_t i = 0; i < res.count("/result/result/secondaries"); ++i) {
+        const std::string at = "/result/result/secondaries/" + std::to_string(i) + "/";
+        if (res.str(at + "id") == kSensitivityId) sensN = res.integer(at + "n_units");
+    }
+    r.check(sensN == 24 && !res.has("/result/result/secondary/sensitivity_with_related"), "E31-045",
+            "US2-2 sensitivity analysis with the related albums (24), keyed " + std::string(kSensitivityId) + ": " +
+                std::to_string(sensN));
+    resultKeyBlock(r, e, res);
     std::set<std::string> ids;
-    bool allP = res.count("/result/result/secondaries") == 3;
+    bool allP = res.count("/result/result/secondaries") == 4;
     for (std::size_t i = 0; i < res.count("/result/result/secondaries"); ++i) {
         ids.insert(rr(res, "secondaries/" + std::to_string(i) + "/id"));
         allP = allP && res.has("/result/result/secondaries/" + std::to_string(i) + "/p_raw");
     }
     std::string lower = res.out;
     std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-    r.check(ids == std::set<std::string>{"B-C", "A-C", "A-B.contour"} && allP && !contains(lower, "holm"), "E31-047",
-            "US2-1 B-C, A-C, A-B.contour each with one raw p under an id; no adjusted value");
+    r.check(ids == std::set<std::string>{"B-C", "A-C", "A-B.contour", kSensitivityId} && allP && !contains(lower, "holm"),
+            "E31-047", "US2-1 B-C, A-C, A-B.contour and the sensitivity each with one raw p under an id; no adjusted value");
     r.check(rn(res, "secondary/order_percentile/B_classic_v1") == 40.0 && rn(res, "secondary/order_percentile/A_chosen") == 10.0,
             "E31-050", "order percentiles of B (classic-v1) and A");
     r.check(rn(res, "secondary/conformance/C/relations_pass") == 0.5 && rn(res, "secondary/conformance/B/relations_pass") == 1.0,
