@@ -10,5 +10,5 @@
 Amended 2026-12-16 (owner decisions 109, 128 and 130-136; plan amended): T001-T006 are delivered by
 `scripts/experiments/review/accept.py` (separate `python -I` process) instead of a C++ `chart accept` command.
 
-- [ ] T007 Implement accept.py: contract file, hash checks, suggest and analyze --all on every pair, verdicts per FR-13, two records (parent and O) per FR-2, identity per FR-3, term sets per FR-9, bytes per FR-10, scope per FR-11, receipts per FR-12, sound decision pending without host evidence.
-- [ ] T008 `cli.chart_accept` fixture test; reproduce 146-s002, 073-s002, 060-s003 and 154-s006 privately (hashes and verdicts only).
+- [x] T007 Implement accept.py: contract file, hash checks, suggest and analyze --all on every pair, verdicts per FR-13, two records (parent and O) per FR-2, identity per FR-3, term sets per FR-9, bytes per FR-10, scope per FR-11, receipts per FR-12, sound decision pending without host evidence.
+- [x] T008 `cli.chart_accept` fixture test; reproduce 146-s002, 073-s002, 060-s003 and 154-s006 privately (hashes and verdicts only).

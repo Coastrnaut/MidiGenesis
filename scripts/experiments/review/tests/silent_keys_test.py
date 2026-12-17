@@ -1,6 +1,7 @@
 """Research 2026-12-16: silent_new counts candidate notes the kit cannot sound whose matching parent (or O) note
 sounded (schema mg.kit.keymap/1). Blocking by default (owner decision 140); a receipt clears its cell."""
 from pathlib import Path
+import json
 import struct
 import sys
 
@@ -39,7 +40,7 @@ assert u["silent_new"] == 1 and u["lanes"] == {"23 FX hits": 1} and u["first"][0
 assert u["unknown_new"] == 1 and u["by_reference"] == {"parent": 1} and u["blocking"] and u["refused"]
 assert u["rule"].startswith("owner decision 140") and len(u["keymap_sha256"]) == 64
 # An MG-3608 receipt proving the moved cell audible clears it.
-assert ev.silent_new(KEYMAP, child, parent, proven=[("23 FX hits", 0, 28), ("09 Pad", 0, 104)])["refused"] is False
+assert ev.silent_new(KEYMAP, child, parent, proven=[("23 FX hits", 28, 100), ("09 Pad", 104, 100)])["refused"] is False
 assert ev.silent_new(KEYMAP, child, parent, report_only=True)["refused"] is False
 # A note that was already silent in the parent (pad 50 -> 49, trigger 38 -> 37) is not newly silent.
 assert ev.silent_new(KEYMAP, smf([(0, 60)], [(0, 49)]), smf([(0, 60)], [(0, 50)]))["silent_new"] == 0
@@ -83,4 +84,21 @@ for bad in ({"lanes": {"FX": {"keys": [60]}}}, dict(KEYMAP, lanes={"FX": {"keys"
         pass
     else:
         raise AssertionError("bad keymap accepted: %r" % bad)
+# MG-3608 key receipts (stubbed CLI): only status "proven" clears a cell; the written key is what is asked.
+class Done:
+    def __init__(self, doc):
+        self.returncode, self.stdout, self.stderr = 0, json.dumps(doc).encode(), b""
+asked = []
+def stub(args, **_):
+    keys = json.loads(Path(args[args.index("--keys") + 1]).read_text(encoding="utf-8"))
+    asked.append(keys)
+    rows = [dict(c, status="proven" if c["track"] == "23 FX hits" else "refused", receipts=[], reason="no receipt")
+            for c in keys["cells"]]
+    return Done({"outcome": "refused", "keys": rows})
+r = ev.silent_with_receipts(KEYMAP, child, parent, title="T1", receipts="receipts", studio="studio.exe", runner=stub)
+assert asked[0]["schema"] == "mg.audibility.keys/1" and {c["key"] for c in asked[0]["cells"]} == {28, 104}
+assert asked[0]["cells"][0]["title"] == "T1"
+assert r["silent_new"] == 0 and r["unknown_new"] == 1 and r["codes"] == ["needs_probe"] and r["refused"]
+assert r["receipts"]["proven"] == 1 and r["receipts"]["refused"][0]["track"] == "09 Pad"
+assert ev.silent_with_receipts(KEYMAP, child, parent)["receipts"] == "none supplied"
 print("silent_keys_test: OK")

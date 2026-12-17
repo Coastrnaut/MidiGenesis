@@ -1,0 +1,225 @@
+"""MG-3628 (F19): independent acceptance of one proposed chart pair, in its own process, from files on disk.
+
+  python -I accept.py CONTRACT.json --bin-dir DIR [--keymap KIT.json [--receipts DIR] [--setup SETUP.json]
+                    [--studio EXE]] [--silent-report-only]
+
+CONTRACT (mg.accept.contract/1) names the title, profile, dialect, lead lane, and three pinned pairs: final, parent
+(the immediate step) and original (the trusted O), each {"source": {path, sha256}, "midi": {path, sha256}}. Optional:
+parent "spans" (1-based [first, last] source lines the step was allowed to change) and "recorded" {chart, midi}
+(the proposing run's scores, compared, never used). Paths are relative to the contract file.
+
+Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "inconclusive" (verified inputs but
+not comparable: lost or gained terms, a different lead, a failed hard gate, changed attacks or chunks, bytes outside
+the recorded spans), "retained reference" (comparable but a threshold, a gain, or the silent-key rule fails) and
+"strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
+O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks are not judged (decision 136).
+Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import review_evidence as ev   # noqa: E402
+import score_audit as sa       # noqa: E402
+
+GOAL, FLOOR = 0.90, 1e-9
+
+
+class Error(Exception):
+    pass
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def pinned(folder, pair, name):
+    out = {}
+    for part in ("source", "midi"):
+        ref = (pair or {}).get(part)
+        if not isinstance(ref, dict) or not {"path", "sha256"} <= set(ref):
+            raise Error("%s %s needs path and sha256" % (name, part))
+        path = (folder / ref["path"]).resolve()
+        if not path.is_file():
+            raise Error("%s %s missing: %s" % (name, part, path.name))
+        if sha(path) != ref["sha256"]:
+            raise Error("%s %s does not match its recorded sha256" % (name, part))
+        out[part] = path
+    return out
+
+
+def run(exe, args):
+    p = subprocess.run([str(exe)] + [str(a) for a in args], capture_output=True, timeout=300, stdin=subprocess.DEVNULL)
+    if p.returncode != 0:
+        raise Error("reader failed: " + (p.stdout + p.stderr).decode(errors="replace")[:300])
+    return p.stdout.decode()
+
+
+def suggest(exe, c, pair):
+    return json.loads(run(exe, ["suggest", pair["source"], "--reference-midi", pair["midi"],
+                                "--source-sha256", sha(pair["source"]), "--midi-sha256", sha(pair["midi"]),
+                                "--dialect", c["dialect"], "--weights", c["weights"], "--lead", c["lead"], "--json"]))
+
+
+def analyze_known(exe, c, midi, track):
+    """The full analyze --all known set (ruling 134): every metric with unknown == false."""
+    out = run(exe, ["analyze", midi, "--weights", c["weights"], "--all", "--melody-track", track])
+    doc = json.loads(out[out.index("{"):])
+    known = set()
+
+    def walk(x, key=""):
+        if isinstance(x, dict):
+            if "unknown" in x and "value" in x:
+                if not x["unknown"]:
+                    known.add(key)
+                return
+            for k, v in x.items():
+                walk(v, k)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v, key)
+    walk(doc)
+    return known
+
+
+def lanes(midi):
+    raw = midi.read_bytes()
+    chunks, i = [], 14
+    while i + 8 <= len(raw):
+        chunks.append(raw[i:i + 4].decode("latin-1"))
+        i += 8 + int.from_bytes(raw[i + 4:i + 8], "big")
+    return {t["name"]: t["notes"] for t in sa.read_smf(raw)[1]}, chunks
+
+
+def source_bytes(final, parent, spans):
+    a, b = parent.read_bytes(), final.read_bytes()
+    shape = lambda x: dict(crlf=x.count(b"\r\n"), bom=x[:3] == b"\xef\xbb\xbf")
+    out = dict(line_endings_equal=shape(a)["bom"] == shape(b)["bom"] and (shape(a)["crlf"] > 0) == (shape(b)["crlf"] > 0))
+    la, lb = a.split(b"\n"), b.split(b"\n")
+    changed = [i + 1 for i, (x, y) in enumerate(zip(la, lb)) if x != y]
+    out.update(line_counts=[len(la), len(lb)], changed_lines=len(changed),
+               comment_only=sum(1 for i in changed if la[i - 1].lstrip().startswith(b"#")
+                                and lb[i - 1].lstrip().startswith(b"#")))
+    if spans is not None and len(la) == len(lb):
+        inside = lambda n: any(lo <= n <= hi for lo, hi in spans)
+        out["outside_spans"] = [n for n in changed if not inside(n) and not lb[n - 1].lstrip().startswith(b"#")]
+    elif spans is not None:
+        out["outside_spans"] = ["line count changed"]
+    return out
+
+
+def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
+           runner=None):
+    contract_path = Path(contract_path).resolve()
+    c = json.loads(contract_path.read_text(encoding="utf-8"))
+    if c.get("schema") != "mg.accept.contract/1":
+        raise Error("contract schema must be mg.accept.contract/1")
+    for k in ("title", "weights", "dialect", "lead"):
+        if not isinstance(c.get(k), str) or not c[k]:
+            raise Error("contract needs " + k)
+    exe = Path(bin_dir) / "midigenesis.exe"
+    files = {k: pinned(contract_path.parent, c.get(k), k) for k in ("final", "parent", "original")}
+    s = {k: suggest(exe, c, v) for k, v in files.items()}
+    out = dict(schema="mg.accept.verdict/1", title=c["title"], reader_sha256=sha(exe),
+               hashes={k: {p: sha(v[p]) for p in v} for k, v in files.items()},
+               scores={k: dict(chart=v["chart"]["score"], midi=v["midi"]["score"]) for k, v in s.items()},
+               hook="not judged (report-only, decision 136)", scope="report-only (decision 131)")
+    causes, inconclusive = [], []
+    for k, v in s.items():
+        if not v.get("verified") or not v.get("hard_gate"):
+            inconclusive.append("%s: not verified or failed the hard gate" % k)
+    if len({v["track"] for v in s.values()}) != 1:
+        inconclusive.append("lead track differs: %s" % sorted({v["track"] for v in s.values()}))
+    track = s["final"]["track"]
+    full = {k: analyze_known(exe, c, files[k]["midi"], track) for k in files}
+    notes = {k: lanes(files[k]["midi"]) for k in files}
+    records = []
+    for ref in ("parent", "original"):                       # 10A: two records, never a sum of step deltas
+        d = {side: s["final"][side]["score"] - s[ref][side]["score"] for side in ("chart", "midi")}
+        terms = {side: sorted(set(s["final"][side]["known"]) ^ set(s[ref][side]["known"])) for side in ("chart", "midi")}
+        full_diff = sorted(full["final"] ^ full[ref])
+        n_final, n_ref = notes["final"], notes[ref]
+        counts = sorted(l for l in set(n_final[0]) | set(n_ref[0])
+                        if len(n_final[0].get(l, [])) != len(n_ref[0].get(l, [])))
+        moved = sum(sum(a[0] != b[0] for a, b in zip(sorted(n_ref[0][l]), sorted(n_final[0][l])))
+                    for l in n_final[0] if l in n_ref[0] and l not in counts)
+        repitched = sum(sum(a[2] != b[2] for a, b in zip(sorted(n_ref[0][l]), sorted(n_final[0][l])))
+                        for l in n_final[0] if l in n_ref[0] and l not in counts)
+        r = dict(reference=ref, delta=d, strict_gain=all(x > FLOOR for x in d.values()), terms_changed=terms,
+                 full_terms_changed=full_diff, attack_count_changed=counts, chunks_equal=n_final[1] == n_ref[1],
+                 onsets_moved=moved, pitches_changed=repitched)
+        records.append(r)
+        for side, diff in terms.items():
+            if diff:
+                inconclusive.append("%s known terms differ from %s: %s" % (side, ref, ", ".join(diff)))
+        if full_diff and ref == "original":
+            inconclusive.append("analyze --all known set differs from O (ruling 134): %s" % ", ".join(full_diff[:5]))
+        if counts:
+            inconclusive.append("attack count changed against %s on %s" % (ref, ", ".join(counts)))
+        if not r["chunks_equal"]:
+            inconclusive.append("MIDI chunk layout differs from " + ref)
+        if not r["strict_gain"]:
+            causes.append("gain against %s not above %g (chart %+.12f, midi %+.12f)" % (ref, FLOOR, d["chart"], d["midi"]))
+    out["records"] = records
+    out["source"] = source_bytes(files["final"]["source"], files["parent"]["source"], c["parent"].get("spans"))
+    if not out["source"]["line_endings_equal"]:
+        inconclusive.append("line endings or BOM differ from the parent")
+    if out["source"].get("outside_spans"):
+        inconclusive.append("source changes outside the recorded spans: %s" % out["source"]["outside_spans"][:5])
+    chart = s["final"]["chart"]["score"]
+    if not chart > GOAL:
+        causes.append("CHART %.15f is not above %.2f" % (chart, GOAL))
+    if c.get("recorded"):
+        out["recorded_match"] = {k: abs(c["recorded"][k] - s["final"][k]["score"]) <= 1e-12 for k in c["recorded"]}
+    low = []
+    for lane, final_notes in notes["final"][0].items():
+        floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
+        if floors and final_notes:
+            low += [dict(track=lane, tick=n[0], key=n[2], velocity=n[3]) for n in final_notes if n[3] < min(floors)]
+    out["sound"] = dict(decision="pending" if low else "not_required", notes_below_lane_minimum=len(low),
+                        first=low[:5], why="needs MG-3608 receipts" if low else "no note below the parent or O lane minimum")
+    if keymap is not None:
+        studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
+        u = ev.silent_with_receipts(keymap, files["final"]["midi"].read_bytes(), files["parent"]["midi"].read_bytes(),
+                                    files["original"]["midi"].read_bytes(), silent_report_only, c["title"],
+                                    receipts, studio, setup, runner)
+        out["silent"] = {k: u[k] for k in ("silent_new", "unknown_new", "lanes", "unknown_lanes", "codes", "rule",
+                                           "keymap_sha256", "blocking", "receipts")}
+        if u["refused"]:
+            causes += ["%s (decision 140): %s" % (code, u["lanes"] if code == "silent_new" else u["unknown_lanes"])
+                       for code in u["codes"]]
+    else:
+        out["silent"] = "not measured (no keymap supplied)"
+    out["causes"] = inconclusive + causes
+    out["verdict"] = "inconclusive" if inconclusive else "retained reference" if causes else "strict pass"
+    out["states"] = dict(strict=out["verdict"], installed="unchanged (never written here)")
+    return out
+
+
+def main():
+    p = argparse.ArgumentParser(description="MG-3628 independent acceptance of one chart pair")
+    p.add_argument("contract", type=Path)
+    p.add_argument("--bin-dir", type=Path, required=True)
+    p.add_argument("--keymap", type=Path, help="mg.kit.keymap/1 JSON (decision 140 silent-key rule)")
+    p.add_argument("--silent-report-only", action="store_true", help="diagnostics only: report silent keys")
+    p.add_argument("--receipts", type=Path, help="MG-3608 receipt folder; a proven key cell clears it")
+    p.add_argument("--setup", type=Path, help="MG-3608 setup JSON for the key check")
+    p.add_argument("--studio", type=Path, help="midigenesis_studio_core.exe (default: MG_STUDIO, then --bin-dir)")
+    a = p.parse_args()
+    try:
+        km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
+        result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio)
+    except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
+        result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)])
+    print(json.dumps(result, indent=1, sort_keys=True))
+    return 0 if result["verdict"] == "strict pass" else 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

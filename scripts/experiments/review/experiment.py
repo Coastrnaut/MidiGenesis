@@ -251,7 +251,7 @@ def audibility_guard(parent,child,binding_,base,remote):
     result=result.get("result",result)
     return dict(outcome=result["outcome"],new_low_notes=result["new_low_notes"],proven=result["proven"],
                 refused=result["refused"],notes=[n for n in result["notes"] if n["status"]!="proven"],
-                proven_cells=[[n["track"],n["tick"],n["key"]] for n in result["notes"] if n["status"]=="proven"])
+                proven_cells=[[n["track"],n["key"],n["velocity"]] for n in result["notes"] if n["status"]=="proven"])
 
 
 def keymap_report(spec,parent,child,original,base,proven=()):

@@ -1086,10 +1086,11 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     (or in O, when given) did sound or was unknown. Notes pair in (onset, key) order when a lane keeps its attack
     count and every onset lies within pair_ticks (timing nudges allowed, decision 128); otherwise the lane is reported
     unpaired. A key the map has not probed is unknown, not silent: outside a lane's probed ranges, or on a lane the map
-    does not list when the key is not one the reference lane already plays. unknown_new counts candidate notes that
+    does not list when the key is not one O's lane already plays (the parent's when O is not given). unknown_new counts candidate notes that
     became unknown from a sounding note. Blocking by default (decision 140): silent_new above 0 refuses with code
     "silent_new" and unknown_new above 0 with code "needs_probe", except notes whose cell an MG-3608 receipt proves
-    audible (`proven`: (track, tick, key) triples). report_only (--silent-report-only) is for diagnostics only."""
+    audible (`proven`: (track, written key, velocity) cells, as MG-3608 key receipts name them).
+    report_only (--silent-report-only) is for diagnostics only."""
     import score_audit
     lanes = read_keymap(keymap)
     sha = hashlib.sha256(json.dumps(keymap, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -1101,14 +1102,15 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     refs = {"parent": tracks(parent_raw)}
     if original_raw is not None:
         refs["original"] = tracks(original_raw)
-    per_lane, unknown_lanes, by_ref, unpaired, first = {}, {}, {r: 0 for r in refs}, [], []
+    per_lane, unknown_lanes, by_ref, unpaired, first, cells = {}, {}, {r: 0 for r in refs}, [], [], set()
     for name, notes in tracks(child_raw).items():
         lane = name if name in lanes else next((k for k in lanes if k.lower() in name.lower().split()), None)
         if not notes:
             continue
         spec = lanes.get(lane)
         if spec is None:   # unmapped lane: a key the reference lane already plays sounds; any other key is unknown
-            lane, played = name, {o[2] for data in refs.values() for o in data.get(name, [])}
+            base = refs.get("original", refs["parent"])    # the keys O plays (the parent's when O is not given)
+            lane, played = name, {o[2] for o in base.get(name, [])}
             state = lambda k: "ok" if k in played else "unknown"
         else:
             state = lambda k, spec=spec: key_state(spec, k)
@@ -1121,16 +1123,18 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
                 continue
             for i, (n, o) in enumerate(zip(notes, other)):
                 was = state(o[2])
-                if (name, n[0], n[2]) in proven:
+                if (name, n[2], n[3]) in proven:
                     continue
                 if mine[i] == "silent" and was != "silent":
                     hit.add(i)
+                    cells.add((name, n[2], n[3]))
                     by_ref[ref] += 1
                     if len(first) < 10:
                         first.append(dict(lane=lane, track=name, reference=ref, tick=n[0], key=n[2],
                                           trigger=n[2] + (spec["shift"] if spec else 0), was=o[2]))
                 if mine[i] == "unknown" and was == "ok":
                     unk.add(i)
+                    cells.add((name, n[2], n[3]))
         if hit:
             per_lane[name] = len(hit)
         if unk:
@@ -1139,8 +1143,43 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
     codes = [c for c, n in (("silent_new", total), ("needs_probe", unknown)) if n]
     return dict(schema=KEYMAP_SCHEMA, keymap_sha256=sha, rule=SILENT_RULE, silent_new=total, lanes=per_lane,
                 by_reference=by_ref, unknown_new=unknown, unknown_lanes=unknown_lanes, unpaired=unpaired, first=first,
-                receipts_cleared=len(proven), blocking=not report_only, codes=codes,
+                cells=[list(c) for c in sorted(cells)], receipts_cleared=len(proven), blocking=not report_only, codes=codes,
                 refused=not report_only and bool(codes))
+
+
+def key_receipts(cells, title, receipts, studio, setup=None, runner=None):
+    """MG-3608 key-cell receipts: ask `studio audibility check --keys` which (track, written key, velocity) cells a
+    receipt proves audible. Only status "proven" clears a cell. Returns (proven cells, the tool's keys[] rows)."""
+    import subprocess
+    import tempfile
+    if not cells:
+        return set(), []
+    runner = runner or subprocess.run
+    keys = dict(schema="mg.audibility.keys/1",
+                cells=[dict(title=title, track=t, key=k, velocity=v) for t, k, v in cells])
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "keys.json"
+        path.write_text(json.dumps(keys), encoding="utf-8")
+        args = [str(studio), "studio", "audibility", "check", "--keys", str(path), "--receipts", str(receipts)]
+        args += ["--setup", str(setup)] if setup else []
+        p = runner(args + ["--json"], capture_output=True, timeout=120, stdin=subprocess.DEVNULL)
+    require(p.returncode in (0, 3), "audibility key check failed: " + (p.stderr or b"").decode(errors="replace")[:300])
+    doc = json.loads(p.stdout)
+    doc = doc.get("result", doc)
+    rows = doc.get("keys", [])
+    return {(r["track"], r["key"], r["velocity"]) for r in rows if r.get("status") == "proven"}, rows
+
+
+def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, report_only=False, title="",
+                         receipts=None, studio=None, setup=None, runner=None):
+    """silent_new, then clear every counted cell an MG-3608 key receipt proves audible (none without receipts)."""
+    first = silent_new(keymap, child_raw, parent_raw, original_raw, report_only)
+    if receipts is None or not first["cells"]:
+        return dict(first, receipts="none supplied" if receipts is None else "none needed")
+    proven, rows = key_receipts([tuple(c) for c in first["cells"]], title, receipts, studio, setup, runner)
+    out = silent_new(keymap, child_raw, parent_raw, original_raw, report_only, proven=proven)
+    return dict(out, receipts=dict(asked=len(first["cells"]), proven=len(proven),
+                                   refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
 
 def step_chain(records, final):

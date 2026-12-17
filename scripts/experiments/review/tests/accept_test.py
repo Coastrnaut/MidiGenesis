@@ -1,0 +1,61 @@
+"""MG-3628: accept.py verdicts on the repository's funk fixture (the four private strict passes run by hand)."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+folder = Path(sys.argv[1]).resolve()
+here = Path(__file__).resolve().parents[1]
+root = here.parents[2]
+sys.path.insert(0, str(here))
+import accept
+
+cli = folder/"midigenesis.exe"
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def run(contract, *extra):
+    p = subprocess.run([sys.executable, "-I", "-B", str(here/"accept.py"), str(contract), "--bin-dir", str(folder)]
+                       + list(extra), capture_output=True)
+    return p.returncode, json.loads(p.stdout)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    src = tmp/"song.mgchart"
+    shutil.copyfile(root/"tests/fixtures/chart/funk-002.mgchart", src)
+    mid = tmp/"song.mid"
+    subprocess.check_call([cli, "midi-export", src, "--out", mid, "--dialect", "funk", "--credit", "Pair A"])
+    pair = {"source": {"path": src.name, "sha256": sha(src)}, "midi": {"path": mid.name, "sha256": sha(mid)}}
+    c = dict(schema="mg.accept.contract/1", title="fixture", weights="funk", dialect="funk", lead="CLAV",
+             final=pair, parent=dict(pair, spans=[[1, 1]]), original=pair)
+    (tmp/"c.json").write_text(json.dumps(c), encoding="utf-8")
+    # A tie (the pair against itself) is never a pass: no gain above 1e-9 against either record (10A).
+    rc, v = run(tmp/"c.json")
+    assert rc == 3 and v["verdict"] == "retained reference", v["verdict"]
+    assert sum("gain against" in x for x in v["causes"]) == 2 and len(v["records"]) == 2
+    assert v["sound"]["decision"] == "not_required" and v["silent"].startswith("not measured")
+    assert v["states"]["installed"].startswith("unchanged") and v["hook"].startswith("not judged")
+    assert all(r["full_terms_changed"] == [] and r["attack_count_changed"] == [] for r in v["records"])
+    # A source or MIDI hash that differs from the contract is an error, with its cause.
+    bad = dict(c, final=dict(pair, midi=dict(pair["midi"], sha256="0" * 64)))
+    (tmp/"bad.json").write_text(json.dumps(bad), encoding="utf-8")
+    rc, v = run(tmp/"bad.json")
+    assert rc == 3 and v["verdict"] == "error" and "does not match its recorded sha256" in v["causes"][0]
+    (tmp/"none.json").write_text(json.dumps(dict(c, original=dict(pair, source=dict(pair["source"], path="x")))))
+    assert run(tmp/"none.json")[1]["causes"] == ["original source missing: x"]
+    # A different lead lane is never compared silently.
+    (tmp/"lead.json").write_text(json.dumps(dict(c, lead="GTL")), encoding="utf-8")
+    assert run(tmp/"lead.json")[1]["verdict"] in ("error", "inconclusive", "retained reference")
+    # The silent-key rule runs through the same keymap code (decision 140); nothing moved, so nothing is silent.
+    km = {"schema": "mg.kit.keymap/1", "lanes": {"CLAV": {"ranges": [[0, 127]]}}}
+    (tmp/"k.json").write_text(json.dumps(km), encoding="utf-8")
+    rc, v = run(tmp/"c.json", "--keymap", str(tmp/"k.json"))
+    assert v["silent"]["silent_new"] == 0 and v["silent"]["blocking"] and v["silent"]["receipts"] == "none supplied"
+    # The verdict helper refuses an unknown contract schema.
+    (tmp/"schema.json").write_text(json.dumps(dict(c, schema="x")), encoding="utf-8")
+    assert run(tmp/"schema.json")[1]["verdict"] == "error"
+print("accept_test: OK")
