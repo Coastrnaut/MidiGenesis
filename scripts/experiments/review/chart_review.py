@@ -389,6 +389,17 @@ def match_cost(removed, added, tolerance=2):
     return out
 
 
+def review_label(changes):
+    """The decision-181 record of a whole choice (R8-9): each scope's removed and added notes paired by
+    review_evidence.pair_events, the rule accept.py uses, summed over scopes."""
+    a, b = [], []
+    for c in changes:
+        lane = (c.get("lane"), c.get("section"))
+        a += ev.change_events(c.get("removed", []), lane)
+        b += ev.change_events(c.get("added", []), lane)
+    return ev.category_181_events(a, b)
+
+
 def scope_cost(change):
     """Gross mutations of one written scope: changed existing events (each once), added and removed notes. Indexed
     evidence is used when the readback mapped every changed event; otherwise notes are paired by onset."""
@@ -739,8 +750,11 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     row.update(gross_added=cost["added"], gross_removed=cost["removed"],
                notes_added=sum(len(c["added"]) for c in changes), notes_removed=sum(len(c["removed"]) for c in changes),
                note_count_changed=any(c["before_count"] != c["after_count"] for c in changes))
-    label = ev.category_181_record(cost["added"], cost["removed"])   # decision 181, gross (never netted)
-    row.update(category=label["category"], category_added=label["added"], category_removed=label["removed"])
+    # Decision 181, gross (never netted), by pair_events as accept.py labels it (R8-9): match_cost settles ties for
+    # the mutation cost, but a tie it settled is "171-ambiguous" here, never "171-none".
+    label = review_label(changes)
+    row.update(category=label["category"], category_added=label["added"], category_removed=label["removed"],
+               category_ambiguous=label["ambiguous"])
     if replaced is not None:
         row["replaced_lanes"]=replaced
     runner.remaining()

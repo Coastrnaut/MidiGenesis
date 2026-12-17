@@ -2,7 +2,8 @@
 // dialects (and CHART 3), every section and every lane with notes: an unchanged chart-extract (preserve) and chart-write
 // must change one TAKE line only, keep every other byte and the line ending, and reproduce the same MIDI bytes. Extra
 // cases: comments and CRLF, an empty lane, an ordered TAKE, tied notes across a boundary, a same-tick chord in a
-// protected section (the 058 tick 29414 case: keep the order or refuse), and an incompatible chart version refused
+// protected section (the 058 tick 29414 case: keep the order or refuse), an incomplete TAKE order clause completed by
+// the order retry and reported (R8 chart-write item 5, the 057 C2 shape), and an incompatible chart version refused
 // before any output. Optional argument 2 is a local list of chart paths (one per line, `dialect<TAB>path`) for a sweep
 // over private charts; it is never used in CI. Reads only.
 #include "mg_test_main.h"
@@ -181,6 +182,58 @@ std::vector<std::string> trackEvents(const std::vector<std::uint8_t>& smf, std::
     return out;
 }
 
+// Extract one section of a lane (preserve), re-pitch every note `from` to `to`, and write it back.
+Result<Json> repitchWrite(const std::string& source, const std::string& lane, int section, int from, int to) {
+    const Json ask(JsonObject{{"dialect", "funk"}, {"lane", lane}, {"source", source}, {"section", section},
+                              {"boundary_policy", "preserve"}});
+    const auto extracted = extractChart(ask);
+    if (!extracted.ok()) return extracted.error();
+    Json request = extracted.value()["request"];
+    request["source"] = source;
+    Json notes = Json::array();
+    for (const auto& n : request["notes"].asArray()) {
+        Json m = n;
+        if (m["pitch"].asInt() == from) m["pitch"] = to;
+        notes.push(m);
+    }
+    request["notes"] = notes;
+    return writeChart(request);
+}
+
+// R8 chart-write item 5: a pitch edit with an incomplete order clause (`incomplete`) is written, reports
+// order_completed {section, lane, added_keys}, and gives the same chart text and MIDI bytes as the same edit on the
+// chart whose clause lists every key (`complete`, which builds the same MIDI as `incomplete`).
+int orderCompleted(const char* what, const std::string& incomplete, const std::string& complete, const std::string& lane,
+                   int section, int from, int to, int clauseSection, const std::vector<int>& addedKeys,
+                   const std::string& incompleteOrder, const std::string& completeOrder) {
+    const auto a = compileChart(incomplete, Dialect::Funk), b = compileChart(complete, Dialect::Funk);
+    CK(a.ok() && b.ok() && a.value().smf == b.value().smf);
+    const auto direct = repitchWrite(complete, lane, section, from, to);
+    if (!direct.ok()) std::printf("chart_lossless_check: %s complete-order write: %s\n", what, direct.error().message.c_str());
+    CK(direct.ok() && !direct.value().contains("order_completed"));
+    const auto written = repitchWrite(incomplete, lane, section, from, to);
+    if (!written.ok()) std::printf("chart_lossless_check: %s: %s\n", what, written.error().message.c_str());
+    CK(written.ok());
+    const auto& done = written.value()["order_completed"];
+    CK(done.isObject() && done["section"].asInt() == clauseSection && done["lane"].asString() == lane);
+    std::vector<int> keys;
+    for (const auto& k : done["added_keys"].asArray()) keys.push_back(static_cast<int>(k.asInt()));
+    CK(keys == addedKeys);
+    const auto text = written.value()["source"].asString();
+    CK(text == direct.value()["source"].asString());
+    const auto x = compileChart(text, Dialect::Funk), y = compileChart(direct.value()["source"].asString(), Dialect::Funk);
+    CK(x.ok() && y.ok() && x.value().smf == y.value().smf);
+    // The planted shape is real: with the clause left incomplete the same edit changes the MIDI (the chord flips).
+    std::string reverted = text;
+    const auto at = reverted.find(completeOrder);
+    CK(at != std::string::npos);
+    reverted.replace(at, completeOrder.size(), incompleteOrder);
+    const auto flipped = compileChart(reverted, Dialect::Funk);
+    CK(flipped.ok() && flipped.value().smf != x.value().smf);
+    std::printf("chart_lossless_check: %s: order completed in section %d (%zu keys added)\n", what, clauseSection, keys.size());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(chart_lossless_check, int argc, char** argv) {
@@ -286,6 +339,43 @@ MG_TEST_MAIN_ARGS(chart_lossless_check, int argc, char** argv) {
             std::printf("chart_lossless_check: 058 order case refused: %s\n", written.error().message.c_str());
             CK(written.error().code.rfind("chart.write.", 0) == 0);
         }
+    }
+
+    // 4b. R8 chart-write item 5: an incomplete `TAKE order` clause. Re-pitching 63 in section A moves 60's first
+    //     appearance ahead of 63's, which would flip the protected same-tick chord of section B; the order retry
+    //     completes the clause (on this section's line) with the prior wire order and reports it.
+    {
+        const std::string body = "PAT a BASS\nN 1:2:E1:90\n"
+                                 "SECTION \"A\" bars=1\n1 a\nTAKE EP preserve order %s 0 240 63 80 240 240 60 80 480 240 67 80\n"
+                                 "SECTION \"B\" bars=1\n1 a\nTAKE EP preserve 0 480 60 90 0 480 63 90\nEND OF SONG\n";
+        auto with = [&](const std::string& order) {
+            std::string t = head + body;
+            t.replace(t.find("%s"), 2, order);
+            return t;
+        };
+        CK(orderCompleted("incomplete order, same section", with("1 67"), with("3 67 63 60"), "EP", 1, 63, 62, 1, {63, 60},
+                          "order 1 67 ", "order 3 67 63 60 ") == 0);
+    }
+    // 4c. The 057 C2 shape: the ORGAN clause (section 1) lists only some keys; the lane also plays 70 56 63 58 65 60 in
+    //     section 2. Re-pitching 63 there flips 63 and 60 in a protected chord of section 4. The retry completes the
+    //     clause on section 1's line (another section) and the section-2 edit then writes.
+    {
+        const std::string body = "PAT a BASS\nN 1:2:E1:90\n"
+                                 "SECTION \"S1\" bars=1\n1 a\nTAKE ORGAN preserve order %s 0 240 72 80 480 240 67 80 960 240 64 80\n"
+                                 "SECTION \"S2\" bars=1\n1 a\nTAKE ORGAN preserve 0 100 70 80 120 100 56 80 240 100 63 80 "
+                                 "360 100 58 80 480 100 65 80 600 100 60 80\n"
+                                 "SECTION \"S3\" bars=1\n1 a\n"
+                                 "SECTION \"S4\" bars=1\n1 a\nTAKE ORGAN preserve 0 480 60 90 0 480 63 90\nEND OF SONG\n";
+        auto with = [&](const std::string& order) {
+            std::string t = head + body;
+            t.replace(t.find("%s"), 2, order);
+            return t;
+        };
+        CK(orderCompleted("057 C2 shape", with("3 72 67 64"), with("9 72 67 64 70 56 63 58 65 60"), "ORGAN", 2, 63, 61, 1,
+                          {70, 56, 63, 58, 65, 60}, "order 3 72 67 64 ", "order 9 72 67 64 70 56 63 58 65 60 ") == 0);
+        // The same edit with CRLF line endings keeps them on both changed lines.
+        CK(orderCompleted("057 C2 shape (CRLF)", toCrlf(with("3 72 67 64")), toCrlf(with("9 72 67 64 70 56 63 58 65 60")), "ORGAN",
+                          2, 63, 61, 1, {70, 56, 63, 58, 65, 60}, "order 3 72 67 64 ", "order 9 72 67 64 70 56 63 58 65 60 ") == 0);
     }
 
     // 5. A chart version this reader does not know is refused before any output.

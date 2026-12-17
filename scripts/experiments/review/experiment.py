@@ -284,6 +284,9 @@ def keymap_report(spec,parent,child,original,base,title,audibility=None,remote=F
                                                 HERE/"midigenesis_studio_core.exe",setup)
 
 
+GUARDS_NOT_RUN="guards: not run in the runner (credit needs accept.py)"
+
+
 def category(row):
     """Owner decision 181: the review row's category, from review_evidence.category_181 (the single definition)."""
     import review_evidence
@@ -407,7 +410,7 @@ def readback(report,root,lead=None):
                       term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
         for key in ("parts","cost","mutation_cost","gross_added","gross_removed","replaced_lanes","notes_added",
-                    "notes_removed","note_count_changed","category","category_added","category_removed"):
+                    "notes_removed","note_count_changed","category","category_added","category_removed","category_ambiguous"):
             if key in r:
                 detail[key]=r[key]
     return detail,manifest["baseline"],report.get("fixed_timing")
@@ -873,13 +876,16 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
                                 else:
                                     details["delta_from_original"]=None
                             # Gross (eng-r7 §16.1): any added or removed note runs the guards, not only a changed net count.
+                            # R8-9: an unresolved tie ("171-ambiguous") may be an addition and a removal, so it runs them too.
                             if "scores" in details and (rows[name].get("kind")=="lane replace" or details.get("note_count_changed")
-                                                        or details.get("category")=="171-add-remove"):
+                                                        or details.get("category") in ("171-add-remove","171-ambiguous")):
                                 # Only an eligible row keeps its pair; a row that is not eligible stays so unchecked.
                                 details["acceptance"]=acceptance(details,root,ref,plan,base) if details.get("eligible") \
                                     else dict(verdict="not run",causes=["not eligible before acceptance"])
                                 if details["acceptance"]["verdict"]!="strict pass":
                                     details["eligible"]=False
+                            elif "scores" in details:   # R8-9: every row says why its guards did not run here
+                                details["acceptance"]=dict(verdict="not run",causes=[GUARDS_NOT_RUN])
                             # Owner decision 181: a choice that changes a lane's note count counts when every rule
                             # passes, but is always labelled as its own category, next to its verdict.
                             details["category"]=category(details)
@@ -935,7 +941,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
                     row["useful"]=row["useful"] and row["ten_a"]["pass"]
         for row in rows.values():   # an alias shares its source's edit, so it shares its category
             if row.get("alias"):
-                for key in ("category","category_added","category_removed"):
+                for key in ("category","category_added","category_removed","category_ambiguous"):
                     if key in rows[row["alias"]]:
                         row[key]=rows[row["alias"]][key]
         ranking,selected=choose(report["decisions"],top)

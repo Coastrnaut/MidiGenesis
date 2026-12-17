@@ -1415,7 +1415,7 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
 
-CATEGORY_ADD_REMOVE, CATEGORY_NONE = "171-add-remove", "171-none"
+CATEGORY_ADD_REMOVE, CATEGORY_NONE, CATEGORY_AMBIGUOUS = "171-add-remove", "171-none", "171-ambiguous"
 
 
 def category_181(added, removed):
@@ -1427,11 +1427,39 @@ def category_181(added, removed):
     return category_181_record(added, removed)["category"]
 
 
-def category_181_record(added, removed):
-    """The decision-181 label with the two gross counts beside it: {category, added, removed}."""
+def category_181_record(added, removed, ambiguous=0):
+    """The decision-181 label with the gross counts beside it: {category, added, removed, ambiguous}. `ambiguous` is
+    the number of notes per side that pair_events left unpaired only because of a tie (R8-9): with no definite
+    addition or removal, such a choice is "171-ambiguous", never "171-none"."""
     total = lambda x: sum(x.values()) if isinstance(x, dict) else int(x)
-    a, r = total(added), total(removed)
-    return dict(category=CATEGORY_ADD_REMOVE if a > 0 or r > 0 else CATEGORY_NONE, added=a, removed=r)
+    a, r, t = total(added), total(removed), total(ambiguous)
+    label = CATEGORY_ADD_REMOVE if a > 0 or r > 0 else CATEGORY_AMBIGUOUS if t > 0 else CATEGORY_NONE
+    return dict(category=label, added=a, removed=r, ambiguous=t)
+
+
+def category_181_events(a, b, tolerance=2):
+    """Decision 181 from two note-event lists (parent a, child b) through pair_events, the single pairing rule of
+    accept.py and the review runner (R8-9). Unpaired notes are grouped by track and onset; a group with the same
+    number of notes on both sides (a tie pair_events would not decide, such as two chord notes re-pitched at one
+    onset) counts as ambiguous, every other unpaired note as a gross addition or removal."""
+    _, left_a, left_b = pair_events(a, b, tolerance)
+    groups = {}
+    for side, notes, left in ((0, a, left_a), (1, b, left_b)):
+        for i in left:
+            groups.setdefault((notes[i]["track_name"], notes[i]["onset"]), [0, 0])[side] += 1
+    tied = sum(n for n, m in groups.values() if n == m)
+    return category_181_record(len(left_b) - tied, len(left_a) - tied, tied)
+
+
+def change_events(notes, lane):
+    """A review scope's added or removed notes (start, pitch) as pair_events input: track_name is the lane, and the
+    id is (lane, onset, pitch, occurrence), so an unchanged onset and pitch pairs exactly, as note_events ids do."""
+    seen, out = {}, []
+    for n in sorted(notes, key=lambda n: (n["start"], n["pitch"])):
+        k = (n["start"], n["pitch"])
+        seen[k] = seen.get(k, -1) + 1
+        out.append(dict(track_name=str(lane), onset=n["start"], pitch=n["pitch"], id=(str(lane),) + k + (seen[k],)))
+    return out
 
 
 def edit_size(before_raw, after_raw, tolerance=2):
