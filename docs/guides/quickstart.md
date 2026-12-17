@@ -138,6 +138,10 @@ section: the current song and a candidate side by side with A/B listening and me
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
 
+**Watch experiment runs.** `midigenesis_studio.exe --monitor <folder>` opens a monitor window for the experiment
+runs saved in that folder: their state, each version of a song, the changed lines, the score changes and the saved
+files. It can stop a run or go back to the previous chosen version, after asking you first.
+
 ## Offline: the same song without AI
 
 Choose **Compose offline** on the start screen, or decline the connection in step 3. The studio says that it composes
