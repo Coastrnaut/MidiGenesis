@@ -12,16 +12,16 @@ against spec.md, plan.md and contracts/ and fixed the documents where an item fa
 ## Requirement Completeness
 
 - [x] CHK001 - Is every output field of a term row named, with its unit (term score 0..1 or CHART points)? [Completeness, Spec §FR-002, contracts/headroom-contract.md]
-- [x] CHK002 - Are the title-level values (current CHART, needed points, best witness, mixed bound) all specified? [Completeness, Spec §FR-003]
-- [x] CHK003 - Are all seven guards named, each with where its result comes from? [Completeness, Spec §FR-004..FR-006]
-- [x] CHK004 - Are the three title statuses and the blocking-guard rule defined? [Completeness, Spec §FR-008, Clarifications]
+- [x] CHK002 - Are the title-level values (current CHART, needed points, best single passing witness with gap and gains; no mixed bound in revision 2) all specified? [Completeness, Spec §FR-003]
+- [x] CHK003 - Are all twelve guards (revision 2) named, each with where its result comes from? [Completeness, Spec §FR-004..FR-006, §FR-018..FR-021]
+- [x] CHK004 - Are the three title statuses (passing_witness, no_passing_witness, no_witness) and the top-unresolved-guard rule defined? [Completeness, Spec §FR-008, Clarifications]
 - [x] CHK005 - Are every refusal and its code listed for both surfaces? [Completeness, Spec §FR-013, contracts]
 - [x] CHK006 - Is the reported value of the lead lane defined when no lead lane is given? [Gap, data-model]
 
 ## Requirement Clarity
 
 - [x] CHK007 - Is "gain still needed for 90" defined by a formula (title needed points and per-term alone-needed score)? [Clarity, Spec §FR-002, contracts]
-- [x] CHK008 - Is "guard-passing" defined as every one of the seven guards `pass`? [Clarity, Spec §FR-004]
+- [x] CHK008 - Is "guard-passing" defined as every one of the twelve guards `pass`? [Clarity, Spec §FR-004]
 - [x] CHK009 - Is "where the missing points sit" defined by a measurable slice score and a ranking rule with tie order? [Clarity, Spec §FR-009]
 - [x] CHK010 - Is the threshold comparison (strictly above 0.90) stated? [Clarity, contracts]
 - [x] CHK011 - Is the E1 limit stated with its direction and comparison ("O minus witness more than 0.2")? [Clarity, Spec §FR-006]
@@ -60,7 +60,31 @@ against spec.md, plan.md and contracts/ and fixed the documents where an item fa
 - [x] CHK029 - Is the dependency on accept.py's verdict schema and on MG-3637 stated, and the independence from MG-3641? [Dependency, Assumptions]
 - [x] CHK030 - Is the choice to exclude O as a witness stated with its reason? [Assumption, Assumptions]
 
+## Revision 2 (Codex round 6)
+
+- [x] CHK031 - Is it stated that no output value combines term values from different witnesses, and that the mixed bound is gone? [Consistency, Spec §FR-003, §SC-003, research R5]
+- [x] CHK032 - Are the status basis (heuristic, never retires an id) and `proven_bound: none` with its reason required? [Completeness, Spec §FR-008, re-worded AC-3]
+- [x] CHK033 - Is E1 slack defined with its sign convention, and are the carried MG-3640 `e1` fields and flags listed? [Clarity, Spec §FR-006, Clarifications]
+- [x] CHK034 - Are the RG7 envelope and median slack defined, with the margin and maximum shift sources and defaults? [Clarity, Spec §FR-018]
+- [x] CHK035 - Are the decision-154 numbers and their limits named for each of the five guards? [Completeness, Spec §FR-019]
+- [x] CHK036 - Are the 140/141 pass, fail and unknown rules defined, including "not measured" and a `pending` verdict? [Coverage, Spec §FR-020, Clarifications]
+- [x] CHK037 - Is the current stamp value stated, and is `rule_hashes` required? [Clarity, Spec §FR-021]
+- [x] CHK038 - Is the acceptance guard's cause rule stated precisely (verdict strings and cause prefixes)? [Clarity, Spec §FR-021, contracts]
+- [x] CHK039 - Is `terms_equal_O` defined (which term set, which lead lane, what is reported on failure)? [Clarity, Clarifications, data-model]
+- [x] CHK040 - Are the population label, era text and the added/removed matching rule defined? [Clarity, Spec §FR-022, plan Design notes]
+- [x] CHK041 - Are the ceiling assumptions enumerated, and is it stated that ceilings are never compared with 0.90 or shown as a score? [Completeness, Spec §FR-023]
+- [x] CHK042 - Is the triage-only statement (F19 decides credit) required in the output? [Completeness, Spec §FR-011]
+- [x] CHK043 - Are the best-witness tie rule, the gap formula and the 1e-9 gain threshold defined, with the parent case when no parent is given? [Clarity, Spec §FR-003, contracts]
+- [x] CHK044 - Is the `chart_v2_assumptions` text required? [Completeness, Spec §FR-010]
+- [x] CHK045 - Is the twelve-guard order the same in the clarifications, contract and data model, and is `first_unresolved_guard` tied to it? [Consistency, Spec §FR-004]
+- [x] CHK046 - Is the re-worded AC-3 consistent with US3 and FR-008, with no `infeasible` status left? [Consistency, Spec US3, §FR-008]
+- [x] CHK047 - Is the dependency on MG-3640 (verdict `e1`, `rule_hashes`, `lane_counts`) stated? [Dependency, Spec Input]
+- [x] CHK048 - Is the handling of verdict `missing_lanes` defined for each verdict section? [Edge Case, Spec §FR-005, Edge Cases]
+
 ## Notes
 
 - First pass: CHK006, CHK020, CHK021, CHK022 and CHK025 failed (not written). Fixed in spec.md (FR-015..FR-017 and Edge
   Cases) and data-model.md, then ticked. 30/30 ticked.
+- Revision 2 (Codex round 6): CHK002, CHK003, CHK004 and CHK008 reworded to the revised scope and re-reviewed (met).
+  CHK031..CHK048 added and each evaluated against spec.md, plan.md, data-model.md and contracts/ (all met; CHK040 needed
+  the matching rule in plan Design notes, added before ticking). 48/48 ticked.
