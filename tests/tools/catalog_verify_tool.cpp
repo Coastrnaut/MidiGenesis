@@ -352,9 +352,9 @@ std::string effectTable(const GeneratorRegistry& reg) {
                     if (p.integer)
                         for (double v = p.min + 1; v < p.max && v - p.min <= 8; v += 1) probe.push_back(v);
                     const auto rep = controlResponse(reg, s.id, base, p.name, probe, fx, kCatalogFixtureSeed);
-                    std::string list;
-                    for (const auto& f : fx) list += (list.empty() ? "" : ",") + f;
-                    effect += "; declares " + list;
+                    std::string declaredList;
+                    for (const auto& f : fx) declaredList += (declaredList.empty() ? "" : ",") + f;
+                    effect += "; declares " + declaredList;
                     if (!rep) effect += "; control check refused " + rep.error().code;
                     else if (!rep.value().undeclaredEffects.empty()) {
                         std::string u;

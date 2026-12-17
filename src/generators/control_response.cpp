@@ -92,7 +92,12 @@ Result<ControlResponseReport> controlResponse(const GeneratorRegistry& reg, cons
     if (spec == ps.end()) return checkStrategyParam(info.value(), param, 0.0).error();  // params.unknown
     for (double v : values)
         if (auto st = checkStrategyParam(info.value(), param, v); !st) return st.error();
-    if (values.empty()) values = {spec->min, spec->def, spec->max};
+    if (values.empty()) {
+        values = {spec->min, spec->def, spec->max};
+        // A narrow whole-number range is probed at every value (rg_hemiola's variant changes output at 1 only).
+        if (spec->integer && spec->max - spec->min <= 8)
+            for (double v = spec->min + 1; v < spec->max; v += 1) values.push_back(v);
+    }
     ControlResponseReport rep;
     rep.engine = id;
     rep.param = param;

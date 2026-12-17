@@ -166,6 +166,11 @@ add_test(NAME catalog.mg3645_control_fraction COMMAND midigenesis catalog rg_hem
 set_tests_properties(catalog.mg3645_control_fraction PROPERTIES
     PASS_REGULAR_EXPRESSION "\\[params\\.integer\\] parameter 'variant' = 0\\.5 must be a whole number; use 0 or 1"
     FAIL_REGULAR_EXPRESSION "control: " TIMEOUT 120)
+# Music P9: with no --declares the contract's declared control effects are used; rg_hemiola.variant declares what the
+# generated figure really changes, so nothing is reported undeclared.
+add_test(NAME catalog.mg3645_control_declared COMMAND midigenesis catalog rg_hemiola --control variant)
+set_tests_properties(catalog.mg3645_control_declared PROPERTIES
+    PASS_REGULAR_EXPRESSION "rg_hemiola variant changes: duration,onset,pitch,velocity\n" FAIL_REGULAR_EXPRESSION "undeclared" TIMEOUT 120)
 add_test(NAME catalog.mg3645_clavinet_noops COMMAND mg_core_tests inplace_repitch_check clavinet_noops)
 set_tests_properties(catalog.mg3645_repitch_fields PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check fields: OK" TIMEOUT 300)
 set_tests_properties(catalog.mg3645_repitch_replay PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check replay: OK" TIMEOUT 300)
