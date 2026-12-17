@@ -171,4 +171,10 @@ assert cells[0]["gate_ticks"] == 30 and cells[0]["mix_sha256"] == "ab" * 32 and 
 cc = b"\x00\xff\x03\x04Lead\x00\xb0\x07\x64\x00\xb0\x0b\x50\x00\x90\x40\x5a\x10\x80\x40\x00\x00\xb0\x07\x20\x00\x90\x41\x5a\x10\x80\x41\x00\x00\xff\x2f\x00"
 notes = ev.note_events(b"MThd" + struct.pack(">IHHH", 6, 1, 1, 480) + b"MTrk" + struct.pack(">I", len(cc)) + cc)
 assert [(n["cc7"], n["cc11"]) for n in notes] == [(100, 80), (32, 80)]
+# Decision 144 edit size (reporting only): one register move, one nudge, a 3-note ambiguous chord change counted
+# as the larger of added and removed, and the doubled pad note with a velocity change.
+E = ev.edit_size(smf([(0, 60), (480, 62), (960, 64), (960, 67)], [(0, 48)]),
+                 smf([(0, 72), (481, 62), (960, 65), (960, 68), (960, 71)], [(0, 48)]))
+assert E["paired_changed"] == 2 and E["pitch"] == 1 and E["onset"] == 1 and E["added"] == 3 and E["removed"] == 2
+assert E["notes_changed"] == 5 and E["lanes_touched"] == ["23 FX hits"]
 print("silent_keys_test: OK")

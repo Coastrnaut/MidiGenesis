@@ -47,6 +47,10 @@ with tempfile.TemporaryDirectory() as tmp:
     (tmp/"chain.json").write_text(json.dumps(dict(c, chain=[dict(pair, id="s001")])), encoding="utf-8")
     rc, v = run(tmp/"chain.json")
     assert [r["step"] for r in v["chain"]["steps"]] == ["s001", "final"] and v["chain"]["first_failure"]["step"] == "s001"
+    # Decision 144: edit sizes are reported per step and in total, and never change a verdict.
+    assert v["chain"]["steps"][0]["edit_size"]["notes_changed"] == 0 and v["chain"]["edit_size_total"]["notes_changed"] == 0
+    rc2, bare = run(tmp/"chain.json", "--no-edit-size")
+    assert "edit_size_total" not in bare["chain"] and (rc2, bare["verdict"], bare["causes"]) == (rc, v["verdict"], v["causes"])
     (tmp/"stale.json").write_text(json.dumps(dict(c, chain=[dict(pair, midi=dict(pair["midi"], sha256="1" * 64))])))
     assert run(tmp/"stale.json")[1]["verdict"] == "error"
     # A source or MIDI hash that differs from the contract is an error, with its cause.

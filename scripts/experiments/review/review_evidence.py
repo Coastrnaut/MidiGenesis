@@ -1344,6 +1344,29 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
 
+def edit_size(before_raw, after_raw, tolerance=2):
+    """Owner decision 144 (reporting only): the size of one edit by event-id pairing. Paired notes count once per
+    changed field (pitch, onset, length, velocity) and once as a changed note; unpaired notes count as the larger of
+    added and removed. Never used by a verdict."""
+    a, b = note_events(before_raw), note_events(after_raw)
+    pairs, left_a, left_b = pair_events(a, b, tolerance)
+    fields = dict(pitch=0, onset=0, length=0, velocity=0)
+    changed, lanes = 0, set()
+    for j, (i, _) in pairs.items():
+        x, y = a[i], b[j]
+        diff = dict(pitch=x["pitch"] != y["pitch"], onset=x["onset"] != y["onset"],
+                    length=x["end"] - x["onset"] != y["end"] - y["onset"], velocity=x["velocity"] != y["velocity"])
+        if any(diff.values()):
+            changed += 1
+            lanes.add(y["track_name"])
+            for k, v in diff.items():
+                fields[k] += v
+    lanes |= {a[i]["track_name"] for i in left_a} | {b[j]["track_name"] for j in left_b}
+    unpaired = max(len(left_a), len(left_b))
+    return dict(notes_changed=changed + unpaired, paired_changed=changed, added=len(left_b), removed=len(left_a),
+                **fields, lanes_touched=sorted(lanes))
+
+
 LENGTH_RULE = ("owner decision 141: a candidate note may be at most 1 tick shorter than the shortest note on its lane "
                "in O; a shorter note needs an MG-3608 gate receipt, or the title is pending")
 

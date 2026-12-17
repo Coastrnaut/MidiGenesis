@@ -124,7 +124,7 @@ def source_bytes(final, parent, spans):
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
-           runner=None):
+           runner=None, edit_sizes=True):
     contract_path = Path(contract_path).resolve()
     c = json.loads(contract_path.read_text(encoding="utf-8"))
     if c.get("schema") != "mg.accept.contract/1":
@@ -184,6 +184,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         walk.append(("parent", files["parent"]))
     walk.append(("final", files["final"]))
     cache = {"O": s["original"], "parent": s["parent"], "final": s["final"]}
+    walk_files = dict(walk)
     chain_rows, first_fail = [], None
     for (prev_id, _), (cur_id, cur) in zip(walk, walk[1:]):
         sc = cache.get(cur_id) or suggest(exe, c, cur)
@@ -204,8 +205,18 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         blocking = [x for x in row["codes"] if not (x == "chain_terms_differ" and row.get("exempt_134"))]
         if blocking and first_fail is None:
             first_fail = dict(step=cur_id, codes=blocking)
+        if edit_sizes:   # decision 144: reporting only, never read by a verdict
+            row["edit_size"] = ev.edit_size(walk_files[prev_id]["midi"].read_bytes(), cur["midi"].read_bytes())
         chain_rows.append(row)
     out["chain"] = dict(steps=chain_rows, first_failure=first_fail)
+    if edit_sizes:
+        total = sum(r["edit_size"]["notes_changed"] for r in chain_rows)
+        points = 100 * sum(r["delta"]["chart"] for r in chain_rows)
+        out["chain"]["edit_size_total"] = dict(
+            notes_changed=total, **{k: sum(r["edit_size"][k] for r in chain_rows) for k in ("pitch", "onset", "length", "velocity")},
+            lanes_touched=sorted({l for r in chain_rows for l in r["edit_size"]["lanes_touched"]}),
+            chart_points=points, points_per_100_changes=100 * points / total if total else None,
+            note="decision 144: reporting only; never affects a verdict")
     if first_fail:
         target = inconclusive if "chain_gate_false" in first_fail["codes"] else causes
         target.append("%s at %s" % (", ".join(first_fail["codes"]), first_fail["step"]))
@@ -270,10 +281,12 @@ def main():
     p.add_argument("--receipts", type=Path, help="MG-3608 receipt folder; a proven key cell clears it")
     p.add_argument("--setup", type=Path, help="MG-3608 setup JSON for the key check")
     p.add_argument("--studio", type=Path, help="midigenesis_studio_core.exe (default: MG_STUDIO, then --bin-dir)")
+    p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
     a = p.parse_args()
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
-        result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio)
+        result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio,
+                        edit_sizes=not a.no_edit_size)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)])
     print(json.dumps(result, indent=1, sort_keys=True))
