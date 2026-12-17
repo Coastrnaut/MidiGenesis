@@ -1313,3 +1313,7 @@ Research's handling: R7's preregistered results stand on the frozen scorer 57375
 - Only after that does the runner write exports to nollm/exports/. Nobody runs it on the posted set before then; tests use separate seeds.
 - Where the product doesn't report a lost directive itself, the runner records "no product report", never a guess.
 - Research's adjudicator gives each directive a verdict: applied / reported-unplayed / silently lost / spurious.
+
+**Revocation counts reconciled (Music, 2026-12-17).** ledger/revoked.tsv is append-only and holds 180 data rows today, covering 178 unique steps; 2 steps were revoked twice: 019-s019 (legato, by two actors) and 189-s005 (invalid ancestor, then a non-octave transpose).
+- Cite "178 revoked steps (180 revocation events)" with the date.
+- The earlier figures, 160/158 at 26eef43d and 173/171 at 394a3101, are snapshots.
