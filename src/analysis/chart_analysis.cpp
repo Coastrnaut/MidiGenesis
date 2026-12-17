@@ -218,8 +218,8 @@ LaneStats laneStats(const Composition& s, std::size_t i) {
     const Track& t = s.tracks[i];
     std::vector<int> p, v;
     for (const Note& n : t.notes) { p.push_back(n.pitch); v.push_back(n.velocity); }
-    std::sort(p.begin(), p.end());
-    std::sort(v.begin(), v.end());
+    std::stable_sort(p.begin(), p.end());
+    std::stable_sort(v.begin(), v.end());
     l.track = &t;
     l.notes = static_cast<int>(t.notes.size());
     l.median = p[p.size() / 2];  // v1's median: nth_element at n/2
@@ -238,7 +238,7 @@ std::optional<double> clashFreeShare(const Track& a, const Track& b) {
             evs.push_back({n.start, +1, n.pitch % 12, side});
             evs.push_back({n.end(), -1, n.pitch % 12, side});
         }
-    std::sort(evs.begin(), evs.end(), [](const Ev& x, const Ev& y) { return x.at < y.at; });
+    std::stable_sort(evs.begin(), evs.end(), [](const Ev& x, const Ev& y) { return x.at < y.at; });
     int count[2][12] = {};
     int active[2] = {0, 0};
     double joint = 0, clash = 0;
