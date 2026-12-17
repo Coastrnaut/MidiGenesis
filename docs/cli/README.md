@@ -374,7 +374,8 @@ budget is one worker and 300 s. `kit` and `mix` must each be a 64-hex lowercase 
 written. The plan carries a `$fields` block with these descriptions; the runner accepts and ignores it.
 
 A step that adds or removes notes in any lane and section, changes locked notes, has another number of sections,
-equals its parent, or changes more than 4096 notes is refused (exit 2) with the lane and section named; use a lane
+equals its parent, differs from it only outside note values (nothing to write as an indexed edit), or changes more
+than 4096 notes is refused (exit 2) with the lane and section named; use a lane
 replace for added or removed notes. Unless `--no-verify` is given, the command runs the plan in a scratch workspace
 (`--max-wait` bounds the pressure wait) and prints a `mg.experiment.scaffold/1` report: `reproduced` is true only when
 the candidate chart's sha256 equals the step's, false with both hashes otherwise, and null with the runner's `stop`

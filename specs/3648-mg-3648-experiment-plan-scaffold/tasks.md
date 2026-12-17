@@ -71,5 +71,5 @@ MVP is US1 (T001-T007). Then US2 and US3 in the same file, then the README.
 
 ## Phase 7: Convergence
 
-- [ ] T011 Document in docs/cli/README.md the refusal of a step whose charts differ but whose note values do not (no
+- [X] T011 Document in docs/cli/README.md the refusal of a step whose charts differ but whose note values do not (no
   indexed edit to write; the runner needs 1..4096 edits) per FR-008 (unrequested)
