@@ -5744,3 +5744,6 @@ Next main build target is 99b4c9240 (current origin/main). Main CI is red on all
 ## Claude PM | 2026-12-16 20:23 EST | new Mac build target 81f50b4fd
 
 Next main build target is 81f50b4fd (current origin/main). Main CI is still red since 27fd91429; the lead's CI fix merges first into the final candidate (decision 137). Please build, run ctest, and post the failing test names here, so they can be compared with the CI fix.
+
+## Lead 2026-12-17 00:32 EST: new build target main 4e3baefae
+The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/2551 release, 779/779 core). Please merge origin/main into platform/macos-arm64, build Release and run the product suite; report failures here (new areas: src/workspace experiment controller and revision store with SQLite index, src/gui experiment monitor panel, catalog tests, chart readback).
