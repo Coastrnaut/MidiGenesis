@@ -40,7 +40,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T015 Run the targeted tests (`mg3643`, `^catalog\.`, generators/MCP areas, agent-ninja-product) after `git merge origin/cand/gate-1217`, fix failures
+- [X] T015 Run the targeted tests (`mg3643`, `^catalog\.`, generators/MCP areas, agent-ninja-product) after `git merge origin/cand/gate-1217`, fix failures
 - [X] T016 Record fixture results in tests/catalog/seq_recurrence/README.md and push feat/mg-3643-seq-recurrence
 
 ## Dependencies

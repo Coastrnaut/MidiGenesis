@@ -37,7 +37,7 @@ Each chain starts with a conventional engine of the role measured at one bar and
 
 ## Summary
 
-- minimum 1 bar(s): 175 engines
+- minimum 1 bar(s): 176 engines
 - minimum 2 bar(s): 81 engines
 - minimum 3 bar(s): 2 engines
 - minimum 4 bar(s): 20 engines
@@ -342,5 +342,6 @@ Each chain starts with a conventional engine of the role measured at one bar and
 | `tr_dropout` | lead | 2 | 12 / 31 | bars: `transition.infeasible`; register: `transition.infeasible` |
 | `tr_register_sweep` | lead | 2 | 12 / 31 | bars: `transition.infeasible`; register: `transition.infeasible` |
 | `tr_energy_ramp` | lead | 2 | 12 / 31 | bars: `transition.infeasible`; register: `transition.infeasible` |
+| `seq_recurrence` | lead | 1 | 12 / 31 | register: `seq_recurrence.register` |
 
-Total: 292 engines.
+Total: 293 engines.
