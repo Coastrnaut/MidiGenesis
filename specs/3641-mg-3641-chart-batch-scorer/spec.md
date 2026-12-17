@@ -159,7 +159,7 @@ exports and scores equal the full review's for the same settings; the emitted fi
 ### Functional Requirements
 
 - **FR-001**: The paired scorer `midigenesis suggest` MUST accept `--score-batch FILE --out REPORT` (plus optional
-  `--json`): FILE is `mg.suggest.score_batch.input/1` naming `dialect`, `weights`, `lead`, the `original` pair and 1 to
+  `--json` and `--midi-dir DIR`, FR-012): FILE is `mg.suggest.score_batch.input/1` naming `dialect`, `weights`, `lead`, the `original` pair and 1 to
   4096 `candidates`, each `{id, source, midi}` with `source` and `midi` either a path or `{path, sha256}` (paths
   relative to FILE). No other `suggest` option is accepted with it (refused with exit 5, as `suggest --batch`
   refuses a foreign option; an option unknown to `suggest` stays a usage error, exit 2).
