@@ -51,3 +51,9 @@ mg_add_oracle_target(mg_oracle_rp218_fixtures SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/sha256.cpp")
 add_test(NAME daw.rp218_fixtures COMMAND mg_oracle_rp218_fixtures "${CMAKE_CURRENT_BINARY_DIR}/daw_rp218_fixtures")
 set_tests_properties(daw.rp218_fixtures PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "rp218_fixtures: OK \\(12 of 12 written\\)")
+
+# MG-1156: a REAPER run config copied from an operator template never points at a project (no REAPER needed).
+add_test(NAME daw.reaper_template_config COMMAND "${CMAKE_COMMAND}"
+    "-DOWNER_DIR=${CMAKE_CURRENT_SOURCE_DIR}/../cmake/owner" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_reaper_template_config"
+    -P "${MG_DAW_TESTS}/ReaperTemplateConfig.cmake")
+set_tests_properties(daw.reaper_template_config PROPERTIES TIMEOUT 120 LABELS daw PASS_REGULAR_EXPRESSION "reaper_template_config: OK")

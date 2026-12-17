@@ -176,8 +176,15 @@ endfunction()
 # config folder, for example Music's a21 setup/cfg; lead, 2026-12-16: a fresh scratch config never ran the Lua, with or
 # without plug-in paths). The template is copied whole, recursively, into `dst`, except licence and credential files
 # (any *.rk file and any file whose name contains "license" or "licence"), which are skipped and listed. Plug-in paths
-# and caches are copied unchanged. In the copied reaper.ini only two keys change: `midiimport` (the MIDI File Import
-# answers under test; REAPER does not publish its bit layout) and `defsavepath` (the run's own out folder). Results:
+# and caches are copied unchanged. In the copied reaper.ini:
+#   - every key that opens or points at a project, a project template or a render/save path is removed, with its value
+#     (lastproject, projecttabs, projecttab<N>, recent<N>, lastrenderpath<N>, lastcwd, defrenderpath, autosavedir,
+#     loadlastproj, newprojtmpl, saveundostatesproj; lead, 2026-12-16: Music's template pointed at the frozen
+#     kit-funk2.RPP), so nothing can reopen and none of those paths reaches the run folder;
+#   - autosavemode, autosaveint and autosaveonrender are 0 (nothing is ever saved);
+#   - `midiimport` (the MIDI File Import answers under test; its bit layout is not published) and `defsavepath` (the
+#     run's own out folder) are set.
+# Results:
 #   <files_out>   JSON array [{"name": <relative path>, "sha256": <of the template file>}] of the copied files
 #   <skipped_out> JSON array of the skipped relative paths
 # Returns with <files_out> set to "ERROR: <reason>" when the template has no reaper.ini.
@@ -211,7 +218,13 @@ function(owner_reaper_config_from_template template dst midiimport outdir files_
         string(APPEND files "{\"name\": ${jn}, \"sha256\": \"${sha}\"}")
     endforeach()
     file(READ "${dst}/reaper.ini" ini)
+    string(REGEX REPLACE "(^|\n)(lastproject|projecttabs|projecttab[0-9]+|recent[0-9]+|lastrenderpath[0-9]*|lastcwd|defsavepath|defrenderpath|autosavedir|autosavemode|autosaveint|autosaveonrender|loadlastproj|newprojtmpl|saveundostatesproj)=[^\n]*"
+           "\\1" ini "${ini}")
+    string(REGEX REPLACE "\n(\r?\n)+" "\n" ini "${ini}")
     file(TO_NATIVE_PATH "${outdir}" out_native)
+    _owner_ini_set(ini "autosavemode" "0")
+    _owner_ini_set(ini "autosaveint" "0")
+    _owner_ini_set(ini "autosaveonrender" "0")
     _owner_ini_set(ini "midiimport" "${midiimport}")
     _owner_ini_set(ini "defsavepath" "${out_native}")
     file(WRITE "${dst}/reaper.ini" "${ini}")

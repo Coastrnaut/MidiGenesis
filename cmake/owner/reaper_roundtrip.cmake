@@ -1,7 +1,7 @@
 # MG-1090 T011 (programme item F27): one scripted REAPER edit roundtrip, no person involved.
 #
 #   cmake -DREAPER=<reaper.exe> -DTEMPLATE_CONFIG=<working REAPER config folder> -DINPUT=<song .mid> -DOUT_DIR=<new dir>
-#         -DDELTA=<mg_oracle_daw_delta.exe>
+#         -DDELTA=<mg_oracle_daw_delta.exe> [-DIMPORT_METHOD=open|insert]
 #         [-DMIDIIMPORT=<value>] [-DTIMEOUT=300] [-DFIRST_TIMEOUT=180] [-DDRY_RUN=ON] -P cmake/owner/reaper_roundtrip.cmake
 #
 # Steps, each REAPER run in its own instance (-newinst) on OUT_DIR/config, a copy of TEMPLATE_CONFIG made by
@@ -24,6 +24,9 @@ include("${CMAKE_CURRENT_LIST_DIR}/owner_common.cmake")
 owner_paths(REAPER INPUT OUT_DIR DELTA TEMPLATE_CONFIG)
 if(NOT DEFINED TIMEOUT OR TIMEOUT STREQUAL "")
     set(TIMEOUT 300)
+endif()
+if(NOT DEFINED IMPORT_METHOD OR IMPORT_METHOD STREQUAL "")
+    set(IMPORT_METHOD "open")  # File > Open of the MIDI file as a project: no MIDI File Import question (see reaper_sandbox)
 endif()
 if(NOT DEFINED FIRST_TIMEOUT OR FIRST_TIMEOUT STREQUAL "")
     set(FIRST_TIMEOUT 180)
@@ -66,7 +69,7 @@ function(roundtrip_pass pass jobs edit_dir rc_out timeout)
     set(ENV{MG_REAPER_EDIT} "${edit_dir}")
     file(WRITE "${out}/${pass}/jobs.tsv" "${jobs}")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DREAPER=${REAPER}" "-DJOBS=${out}/${pass}/jobs.tsv" "-DOUT_DIR=${out}/${pass}"
-                            "-DCFGFILE=${out}/config/reaper.ini" "-DTIMEOUT=${timeout}"
+                            "-DCFGFILE=${out}/config/reaper.ini" "-DTIMEOUT=${timeout}" "-DIMPORT_METHOD=${IMPORT_METHOD}"
                             -P "${CMAKE_CURRENT_LIST_DIR}/reaper_import.cmake"
                     RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
     set(ENV{MG_REAPER_EDIT} "")
@@ -144,7 +147,7 @@ owner_json_string(ej "${edit}")
 owner_json_string(nj "${name}")
 file(WRITE "${out}/roundtrip-record.json"
      "{\"schema\": \"mg.daw.roundtrip-record/1\", \"host_version\": ${vj}, \"edit\": ${ej}, "
-     "\"export_method\": \"scripted: MIDI_GetAllEvts to SMF\", \"midiimport\": \"${MIDIIMPORT}\", \"template\": ${tpl_files}, \"skipped\": ${tpl_skipped}, "
+     "\"export_method\": \"scripted: MIDI_GetAllEvts to SMF\", \"import_mechanism\": \"${IMPORT_METHOD}\", \"midiimport\": \"${MIDIIMPORT}\", \"template\": ${tpl_files}, \"skipped\": ${tpl_skipped}, "
      "\"input\": {\"name\": ${nj}, \"sha256\": \"${in_sha}\"}, \"export_sha256\": ${s_export}, "
      "\"reports\": {\"before\": ${s_before}, \"after\": ${s_after}, \"reimport\": ${s_reimport}}, "
      "\"lua_started\": {${started_json}}, \"delta_edit\": \"${d_edit}\", \"delta_reimport\": \"${d_reimport}\", \"edit_roundtrip\": \"${result}\"}\n")
