@@ -1,0 +1,82 @@
+# MG-3640 · Lead interval entropy rule (E1) and rule hashes in the acceptance verdict
+
+Owner decision 160 plus its round-4 follow-up, 2026-12-17. Extends MG-3628 (F19 independent acceptance) and decision 154's
+sound rules. Scope: the acceptance tool and its evidence library under scripts/experiments/review and their tests.
+
+## Scenarios
+
+1. (P1) Music proposes a new strict step whose lead line has collapsed to a few repeated intervals. The acceptance verdict
+   reports the lead interval entropy (E1) of the final and of O, and refuses the step (retained reference, code
+   `e1_entropy_drop`) because E1 fell more than 0.2 bits below O's.
+   Given a step registered after the rule took effect, When its E1 is more than 0.2 below O's, Then the verdict is not a
+   strict pass and the cause names E1, both values and the delta.
+2. (P1) One of the eight strict steps recorded before the rule (057-s005, 075-s003, 076-s008, 103-s006, 133-s018,
+   137-s025, 148-s006, 169-s004) is re-checked. E1 is reported against O but never changes its verdict.
+   Given a grandfathered step, When its E1 drops by any amount, Then the verdict is the same as without the rule and the
+   report says why the step is grandfathered.
+3. (P1) A paper replay reads a verdict and must show exactly which rules ran. Beside the stamp the verdict lists every
+   enabled rule, whether it blocked, and a hash of its code, plus the hashes of the two tool files.
+   Given two verdicts, When their rule hashes are equal, Then the same rule code ran for both.
+4. (P2) An operator re-checks a step with no step record on disk. A grandfathered-list file decides; with neither, the
+   step is treated as new (the rule blocks), which is the conservative choice.
+
+Edge cases: a lead with fewer than two onsets on either side has no E1 (reported `e1_unmeasured`, never blocking); a
+drop of exactly 0.2 passes; a step record that names a different step or MIDI hash than the final pair is ignored and
+reported, never trusted; the report-only switch keeps the rule out of the stamp; an error verdict still carries the stamp
+and the rule hashes it could compute.
+
+## Definitions
+
+- **Lead lane**: the track the scorer resolves for the contract's lead (the same track the term-set and harmony checks
+  use), all its notes on every channel.
+- **Melodic line**: the lead's notes grouped by onset tick; at an onset with several notes (a chord) only the highest
+  pitch is kept. Rests are ignored: the interval is taken between consecutive kept onsets however far apart.
+- **Interval**: the absolute difference in semitones between consecutive kept pitches (unsigned; a repeated pitch is
+  interval 0; no cap).
+- **E1**: the Shannon entropy, log base 2 (bits), of the relative frequencies of those intervals. E1 needs at least two
+  kept onsets (one interval); otherwise it is undefined.
+- **Delta**: E1(final) minus E1(O). The rule fails when delta < -0.2.
+- **Rule start (E1_SINCE)**: a fixed UTC instant recorded in the tool, the time of this rule's commit.
+- **Registration time**: the `utc` of the final step's record (Music's step registry, `step.json` in the folder of the
+  final pair's MIDI) when that record names the same step id and MIDI hash as the contract's final pair.
+
+## Requirements
+
+- FR-1. Every verdict that compares pairs reports E1 for the final and for O, the delta, the definition id and the
+  outcome (pass, fail, unmeasured) together with whether it blocked.
+- FR-2. Blocking scope: E1 blocks (a failure adds a retained-reference cause) only for a NEW step and only when the
+  report-only switch is not given. A grandfathered step is reported only.
+- FR-3. Grandfathering, decided in this order and reported with its source:
+  (a) the final step id is one of the eight built-in strict ids above, or is listed in the `--grandfathered` file
+  (one step id per line; blank lines and lines starting with `#` ignored) → grandfathered;
+  (b) otherwise a matching step record exists → grandfathered when its `utc` is at or before E1_SINCE, new when after;
+  (c) otherwise (no id, no record, or a record that does not match the final pair) → new.
+- FR-4. Stamp: `128-142+RG7`, plus `+HD1` exactly as before (all decision-154 sound rules blocking), plus `+E1` when E1 is
+  in blocking mode for this verdict (a new step and no report-only switch). A grandfathered step keeps
+  `128-142+RG7+HD1`.
+- FR-5. Rule hashes: beside the stamp the verdict carries the two tool file hashes (accept.py, review_evidence.py) and the
+  enabled rule set: per rule its id, its functions, whether it was enabled, whether it was in blocking mode, and the
+  SHA-256 of the source text of its functions. All hashing uses the project's evidence tool (the same path as the
+  existing file hashes).
+- FR-6. The rule changes no other check, threshold or verdict path; offline only; no new language or tool.
+- FR-7. Measurement (report only): E1 against O for the eight strict steps on their last inputs, written outside the
+  repository (C:/GIT/MidiGenesis-tmp/f19/e1/); their recorded status is not changed.
+
+## Success criteria
+
+- SC-1. A fixture whose lead loses interval variety by more than 0.2 bits is refused with `e1_entropy_drop` when new,
+  and passes the E1 check (no E1 cause) when its drop is 0.2 or less.
+- SC-2. The same failing fixture, grandfathered by the built-in list, by a `--grandfathered` file or by a step record
+  dated before E1_SINCE, keeps a verdict free of any E1 cause; a record dated after E1_SINCE blocks.
+- SC-3. The stamp is `128-142+RG7+HD1+E1` for a new step and `128-142+RG7+HD1` for a grandfathered one or under the
+  report-only switch.
+- SC-4. The verdict's rule hashes equal independently computed hashes of the two files and of each rule's source.
+- SC-5. The eight strict steps' E1 deltas are written as a report and none of their verdicts change.
+
+## Assumptions
+
+- The 0.2 threshold is in bits, as decided; E1 is an independent raw measure, not the analyzer's normalized
+  `melody.interval_entropy` (that one caps intervals at 12 and divides by log2 13).
+- E1_SINCE is the rule's commit time; Music's step records carry `utc` in ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`), compared
+  as instants.
+- Dependencies: MG-3628 (accept.py), decision 154 (HD1 stamp), MG-3618 (hashing through the evidence tool).
