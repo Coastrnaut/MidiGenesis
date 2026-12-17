@@ -12,12 +12,17 @@ import json
 
 FIELDS = {"schema", "question", "writer", "unit", "terms", "allowed_to_fall", "chart_minimum_points", "protections", "sound"}
 OPTIONAL = {"allowed_to_fall", "chart_minimum_points"}
-PROTECTIONS = {"lead", "locks", "frozen_fields", "keep_doublings", "kick_bass", "stops"}
+PROTECTIONS = {"lead", "locks", "frozen_fields", "keep_doublings", "kick_bass", "stops", "locked_lanes"}
 WRITERS = ("claude", "codex", "tool", "hand")
 EDIT_FIELDS = ("pitch", "start", "release", "velocity")
 # Terms a card may name, per weight profile (research target-card-schema.md section 3). Others are reported only.
 MENU = {"funk": {"melody.motif_recurrence", "melody.stepwise_ratio", "harmony.scale_alignment",
-                 "arrangement.role_separation"}}
+                 "arrangement.role_separation"},
+        # MG-3636, research industrial-profile-proposal.md section 4 (reviewed 2026-12-16).
+        "industrial": {"melody.motif_recurrence", "melody.stepwise_ratio", "harmony.scale_alignment",
+                       "arrangement.role_separation", "arrangement.section_contrast"}}
+# Industrial defaults: sound-slot lanes locked (I2); riff lanes keep their attack times (I4, start frozen off the lead).
+INDUSTRIAL_LOCKED = ["METAL", "IMPACT"]
 REPORT_ONLY = {"expression.velocity_range", "rhythm.syncopation", "rhythm.meter_coherence", "expression.microtiming",
                "harmony.chromaticism"}
 GUARDS = {"G1": "hook identity (report-only, decision 136)", "G2": "motif_recurrence not lower when not named",
@@ -70,6 +75,9 @@ def validate(plan, weights, lead):
             "card.protections.lead needs the track")
     require(lead is None or p["lead"]["track"] == lead, "card lead track differs from the reference lead")
     require(isinstance(p["frozen_fields"], list) and set(p["frozen_fields"]) <= set(EDIT_FIELDS), "frozen_fields")
+    locked = p.get("locked_lanes", [])
+    require(isinstance(locked, list) and all(isinstance(x, str) and x for x in locked), "locked_lanes lists lane codes")
+    require(p.get("stops", "plan") == "plan", "protections.stops must be \"plan\"")
     s = card["sound"]
     require(isinstance(s, dict) and type(s.get("required")) is bool, "card.sound.required must be boolean")
     if s["required"]:
@@ -82,9 +90,12 @@ def validate(plan, weights, lead):
     return digest(card)
 
 
-def check_terms(card, parent):
-    """Rules 5 and 6: each named term is a known term of the parent, not at its clamp, and its minimum is reachable."""
+def check_terms(card, parent, weights=None, key_status=None):
+    """Rules 5 and 6: each named term is a known term of the parent, not at its clamp, and its minimum is reachable.
+    I1 (industrial): scale_alignment only when the parent's key is declared (key status declared, not estimated)."""
     for t in card["terms"]:
+        if weights == "industrial" and t["metric"] == "harmony.scale_alignment":
+            require(key_status == "declared", "I1: scale_alignment needs a declared built-in key (parent key %s)" % key_status)
         require(t["metric"] in parent, "card term %s is not a known term of the parent" % t["metric"])
         room = 1 - parent[t["metric"]] if t["direction"] == "up" else parent[t["metric"]]
         require(room > 0, "card term %s is already at its clamp" % t["metric"])
@@ -96,24 +107,57 @@ def frozen_breach(card, edit_fields):
     return sorted(set(edit_fields) & set(card["protections"]["frozen_fields"]))
 
 
-def outcome(card, plan, parent, child, edit_fields, points=None, chart_delta=None):
-    """card_outcome for one scored row. parent and child map term -> value; points maps term -> chart points moved."""
+def lane_breach(card, weights, bundle, lead_lane):
+    """I2 and I4 (industrial): a change to a locked lane, or to an attack time off the lead lane, is refused before
+    scoring. Other profiles lock only the lanes the card names."""
+    p = card["protections"]
+    locked = set(p.get("locked_lanes", INDUSTRIAL_LOCKED if weights == "industrial" else []))
+    found = []
+    for e in bundle:
+        lane = e.get("lane")
+        if lane in locked:
+            found.append("locked_lanes: %s" % lane)
+        if weights == "industrial" and lane not in (None, lead_lane) and any(k.startswith("start") for k in e):
+            found.append("riff lane %s keeps its attack times (start frozen)" % lane)
+    return sorted(set(found))
+
+
+def outcome(card, plan, parent, child, edit_fields, points=None, chart_delta=None, hook=None, weights=None,
+            key_status=None, sections=None, midi_gate=None, register=None):
+    """card_outcome for one scored row. parent and child map term -> value; points maps term -> chart points moved.
+    hook: optional hookguard verdict {"verdict": "pass"|"fail"}; key_status and sections: [parent, child] pairs."""
     labels, rows = [], []
     for t in card["terms"]:
-        d = child.get(t["metric"], float("nan")) - parent.get(t["metric"], float("nan"))
+        if t["metric"] not in child or t["metric"] not in parent:
+            rows.append(dict(metric=t["metric"], delta=None, minimum=t["minimum"], met=False))
+            labels.append("term_missing:" + t["metric"])
+            continue
+        d = child[t["metric"]] - parent[t["metric"]]
         signed = d if t["direction"] == "up" else -d
         rows.append(dict(metric=t["metric"], delta=d, minimum=t["minimum"], met=signed >= t["minimum"]))
     met = all(r["met"] for r in rows)
     fields = set(edit_fields)
     if fields and fields <= {"velocity"}:
         labels.append("velocity_only")
-    if fields and fields <= {"start", "release"}:
+    elif "velocity" in fields and any(abs(child.get(m, 0) - parent.get(m, 0)) > 1e-12
+                                      for m in ("expression.velocity_range", "rhythm.accent_alignment")):
+        labels.append("level_changed")
+    if fields == {"start"}:
         labels.append("timing_only")
+    elif fields == {"release"}:
+        labels.append("length_only")
+    elif fields == {"start", "release"}:
+        labels.append("timing_and_length")
+    if register is True:
+        labels.append("register")
     labels.append("card_met" if met else "card_missed")
     if not met and chart_delta is not None and chart_delta > 0:
         labels.append("gain_off_card")
     named = {t["metric"] for t in card["terms"]}
-    guards = [dict(id="G1", status="open", blocking=False, why="hook guard is report-only (decision 136)")]
+    if hook and hook.get("verdict") in ("pass", "fail"):
+        guards = [dict(id="G1", status=hook["verdict"], blocking=False, why="hookguard verdict (report-only, decision 136)")]
+    else:
+        guards = [dict(id="G1", status="open", blocking=False, why="no hookguard verdict supplied (report-only, decision 136)")]
     if "melody.motif_recurrence" not in named and "melody.motif_recurrence" in parent:
         ok = child.get("melody.motif_recurrence", -1) >= parent["melody.motif_recurrence"]
         guards.append(dict(id="G2", status="pass" if ok else "fail", blocking=True))
@@ -122,6 +166,21 @@ def outcome(card, plan, parent, child, edit_fields, points=None, chart_delta=Non
             if m in parent:
                 ok = child.get(m, -1) >= parent[m]
                 guards.append(dict(id="G3", metric=m, status="pass" if ok else "fail", blocking=True))
+            else:
+                guards.append(dict(id="G3", metric=m, status="not_measured", blocking=False))
+    if weights == "industrial":
+        if key_status:
+            guards.append(dict(id="I1", status="pass" if key_status[0] == key_status[1] == "declared" else "fail", blocking=True))
+        else:
+            guards.append(dict(id="I1", status="open", blocking=True, why="key status not supplied"))
+        for gid, why in (("I4", "riff onset pattern and metre map comparison not defined yet"),
+                         ("I5", "repetition ceiling not defined yet"), ("I6", "style dissonance count not defined yet")):
+            guards.append(dict(id=gid, status="open", blocking=False if gid == "I4" else True, why=why))
+        guards.append(dict(id="I7", status="open", blocking=True, why="tuning is not parsed yet"))
+        if sections:
+            guards.append(dict(id="I9", status="pass" if sections[0] == sections[1] else "fail", blocking=False))
+        else:
+            guards.append(dict(id="I9", status="open", blocking=False, why="section maps not supplied"))
     for g in guards:
         if g["status"] == "fail":
             labels.append("guard_failed:" + g["id"])
@@ -131,11 +190,16 @@ def outcome(card, plan, parent, child, edit_fields, points=None, chart_delta=Non
     floor_ok = floor is None or (chart_delta is not None and 100 * chart_delta >= floor)
     sound = "required" if card["sound"]["required"] else "not_required"
     vpoints = (points or {}).get("expression.velocity_range", 0.0)
-    return dict(card_sha256=digest(card), guards_profile=(plan.get("guards") or {}).get("profile", "default"),
-                guards_hidden=plan.get("guards") is not None, terms=rows, edit_fields=sorted(fields), labels=labels,
-                guards=guards, sound=sound, velocity_points=vpoints, chart_points=points or {},
-                better=met and floor_ok and not any(g["status"] == "fail" and g["blocking"] for g in guards)
-                and sound == "not_required")
+    better = met and floor_ok and not any(g["status"] == "fail" and g["blocking"] for g in guards)
+    if better and sound == "required":
+        better = "pending_sound"
+    out = dict(card_sha256=digest(card), guards_profile=(plan.get("guards") or {}).get("profile", "default"),
+               guards_hidden=plan.get("guards") is not None, terms=rows, edit_fields=sorted(fields), labels=labels,
+               guards=guards, sound=sound, velocity_points=vpoints, chart_points=points or {}, better=better,
+               register="not determinable from the edit data" if register is None else register)
+    if weights == "industrial":
+        out["midi_gate"] = midi_gate or dict(passed=None, reasons=["not supplied"], drop_tuning_only=None)
+    return out
 
 
 def editor_view(plan):

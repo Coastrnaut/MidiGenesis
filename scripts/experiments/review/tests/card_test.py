@@ -52,7 +52,7 @@ assert "card.question" in refused(variant(("question",), "something else"))
 assert "lead" in refused(PLAN, lead="10 Scratch guitar")
 assert "reason" in refused(variant(("card", "sound"), {"required": False}))
 assert "objective" in refused(variant(("card", "sound"), {"required": True}))
-assert "no card menu" in refused(PLAN, weights="industrial")
+assert "no card menu" in refused(PLAN, weights="rock")
 assert "linked_group" in refused(variant(("card", "unit"), "linked_group"))
 # Rules 5 and 6 against the parent: known, not at the clamp, reachable.
 for parent, why in (({}, "not a known term"), ({"melody.motif_recurrence": 1.0}, "clamp"),
@@ -100,4 +100,56 @@ canon = json.dumps(CARD, sort_keys=True, separators=(",", ":")).encode()
 assert cd.digest(CARD) == hashlib.sha256(canon).hexdigest()
 assert cd.digest(dict(CARD, question=CARD["question"] + "!")) != cd.digest(CARD)
 assert ex.fingerprint(PLAN) != ex.fingerprint(variant(("card", "question"), "x"))
+# Research review of b960f0b50: pending sound, G3 not measured, missing terms, split timing labels, hookguard, register.
+sound_card = dict(CARD, sound={"required": True})
+o = cd.outcome(sound_card, PLAN, parent, dict(parent, **{"melody.motif_recurrence": 0.52}), ["pitch"], {}, 0.002)
+assert o["better"] == "pending_sound"
+thin = {k: v for k, v in parent.items() if k != "melody.range_usage"}
+o = cd.outcome(CARD, PLAN, thin, dict(thin, **{"melody.motif_recurrence": 0.52}), ["pitch"], {}, 0.002)
+assert {"id": "G3", "metric": "melody.range_usage", "status": "not_measured", "blocking": False} in o["guards"]
+o = cd.outcome(CARD, PLAN, parent, {k: v for k, v in parent.items() if k != "melody.motif_recurrence"}, ["pitch"])
+assert "term_missing:melody.motif_recurrence" in o["labels"] and o["terms"][0]["delta"] is None
+for fields, label in ((["start"], "timing_only"), (["release"], "length_only"), (["start", "release"], "timing_and_length")):
+    assert label in cd.outcome(CARD, PLAN, parent, parent, fields)["labels"]
+o = cd.outcome(CARD, PLAN, parent, dict(parent, **{"melody.motif_recurrence": 0.52}), ["pitch"], {}, 0.002,
+               hook={"verdict": "fail"})
+assert {"id": "G1", "status": "fail", "blocking": False} == {k: o["guards"][0][k] for k in ("id", "status", "blocking")}
+assert o["better"] is True and "guard_failed:G1" in o["labels"]          # decision 136: a lost hook still counts
+assert o["register"] == "not determinable from the edit data"
+assert "register" in cd.outcome(CARD, PLAN, parent, parent, ["pitch"], register=True)["labels"]
+assert "level_changed" in cd.outcome(CARD, PLAN, parent, dict(parent, **{"expression.velocity_range": .6}),
+                                     ["pitch", "velocity"])["labels"]
+
+# MG-3636 industrial card (proposal section 4; fixtures 7, 8 and 9).
+IND = copy.deepcopy(PLAN)
+IND["card"].pop("allowed_to_fall")
+for metric in ("expression.velocity_range", "rhythm.accent_alignment", "rhythm.groove_consistency", "rhythm.meter_coherence"):
+    IND["card"]["terms"][0]["metric"] = metric
+    assert "reported only" in refused(IND, weights="industrial")
+for metric in sorted(cd.MENU["industrial"]):
+    IND["card"]["terms"][0]["metric"] = metric
+    assert refused(IND, weights="industrial") is None
+assert cd.lane_breach(CARD, "industrial", [{"lane": "METAL", "index": 3, "pitch": 61}], "LEAD") == ["locked_lanes: METAL"]
+assert cd.lane_breach(CARD, "industrial", [{"lane": "GTR", "index": 1, "start_delta": 1}], "LEAD") == \
+    ["riff lane GTR keeps its attack times (start frozen)"]
+assert cd.lane_breach(CARD, "industrial", [{"lane": "LEAD", "index": 1, "start_delta": 1}], "LEAD") == []
+assert cd.lane_breach(CARD, "funk", [{"lane": "METAL", "index": 3}], "GTL") == []
+scale = dict(CARD, terms=[{"metric": "harmony.scale_alignment", "direction": "up", "minimum": .01}])
+for status in ("estimated", "unknown", None):
+    try:
+        cd.check_terms(scale, parent, "industrial", status)
+    except ValueError as error:
+        assert error.args[0].startswith("I1:")
+    else:
+        raise AssertionError("undeclared key accepted")
+cd.check_terms(scale, parent, "industrial", "declared")
+gate = dict(passed=False, reasons=["guitar below standard range"], drop_tuning_only=True)
+o = cd.outcome(CARD, PLAN, parent, dict(parent, **{"melody.motif_recurrence": 0.52}), ["pitch"], {}, 0.002,
+               weights="industrial", key_status=["declared", "declared"], sections=[["A", 8], ["A", 8]], midi_gate=gate)
+ids = {g["id"]: g for g in o["guards"]}
+assert ids["I1"]["status"] == "pass" and ids["I9"]["status"] == "pass" and ids["I7"]["status"] == "open"
+assert ids["I4"]["blocking"] is False and ids["I9"]["blocking"] is False and "guard_open:I7" in o["labels"]
+assert o["midi_gate"] == gate and "guard_failed:I8" not in o["labels"] and o["better"] is True
+o = cd.outcome(CARD, PLAN, parent, parent, ["pitch"], weights="industrial", sections=[["A", 8], ["A", 4, "B", 4]])
+assert "guard_failed:I9" in o["labels"]
 print("card_test: OK")

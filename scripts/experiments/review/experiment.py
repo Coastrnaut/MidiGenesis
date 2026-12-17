@@ -313,9 +313,15 @@ def readback(report,root):
                       contacts=r.get("semitones",{}).get("introduced",0),
                       effects=sorted(json.dumps(v) for v in q.signature(r)),
                       metrics=fingerprint([s["bounds"],r["known_metrics"]]),
-                      term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),
+                      term_values=term_values(s),points=term_points(s),edit_fields=edit_fields(r),key_status=key_status(s),
                       margin_points=100*(s["chart"]-.9),worst_bar=r.get("worst_bar"))
     return detail,manifest["baseline"],report.get("fixed_timing")
+
+
+def key_status(scores):
+    """declared, estimated or unknown, as the chart analysis reports the key (industrial guard I1)."""
+    k=scores.get("key_estimate")
+    return k.get("status","unknown") if isinstance(k,dict) else "unknown"
 
 
 def term_values(scores):
@@ -550,6 +556,8 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                 if "card" in plan:
                     frozen=card.frozen_breach(plan["card"],bundle_fields(c.get("bundle",[])))
                     require(not frozen,"changes card-frozen fields: "+", ".join(frozen))
+                    lanes=card.lane_breach(plan["card"],ref["weights"],c.get("bundle",[]),ref["lead"])
+                    require(not lanes,"refused before scoring: "+"; ".join(lanes))
                 key,edit=entry(c,base,inputs,remote)
                 row["key"]=fingerprint([key,row["section"]])
                 edits[name]=edit
@@ -656,14 +664,15 @@ def run(plan,base,root,workers=None,seconds=None,remote=False):
                                 parent=term_values(baseline)
                                 if "card_refused" not in report:
                                     try:
-                                        card.check_terms(plan["card"],parent)
+                                        card.check_terms(plan["card"],parent,ref["weights"],key_status(baseline))
                                         report["card_refused"]=None
                                     except ValueError as error:
                                         report["card_refused"]=str(error)
                                 before=term_points(baseline)
                                 details["card_outcome"]=card.outcome(plan["card"],plan,parent,details["term_values"],
                                     details["edit_fields"],{k:v-before.get(k,0) for k,v in details["points"].items()},
-                                    details["delta"]["chart"])
+                                    details["delta"]["chart"],weights=ref["weights"],
+                                    key_status=[key_status(baseline),details.get("key_status")])
                             rows[name].update(details)
                             if details.get("eligible") and report["first_gain_seconds"] is None:
                                 report["first_gain_seconds"]=round(time.monotonic()-start,4)
