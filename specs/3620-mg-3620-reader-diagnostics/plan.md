@@ -12,3 +12,12 @@ refusal when the first error's line has one; exit codes stay as they are. The ch
 Tests: tests/mgl/chart_diagnose_check.cpp with fire and no-fire fixtures under tests/fixtures/chart_diag/, a golden of
 the exported MIDI SHA-256 of every repository `.mgchart` fixture (recorded from the build before the change), and the
 existing chart, CLI and MCP suites plus the product preset.
+
+## Step 2
+
+The reader keeps one flag per rule, all on only when `CHART 3` was read (`ChartDocument::version >= 3`): control
+places with `bar:step` (patternLine), a per-pattern carried `@` (melody), the `'` length on G and S (grid, stream),
+the union grid letters and loudness tables, the funk N-bracket and mark-after-length rewrites, and `+` in number().
+Expansion cuts ramps at the pattern end only for version 3. Every `version == 2` test becomes `version >= 2`.
+readerDiagnostics skips the rules version 3 removes and adds chart.clear.open_end. Tests: version-3 fixtures with their
+version-1 twins under tests/fixtures/chart_diag/v3/ and the unchanged MIDI golden.

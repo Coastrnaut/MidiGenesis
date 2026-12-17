@@ -58,12 +58,30 @@ confirmation (r4-confirm report, behaviours 1-9) and research's diagnostics prop
 - SC-3. Over the 200 installed funk charts (local, never committed) the per-diagnostic chart counts are reported next
   to research's counts.
 
-## Future (step 2, owner decision 126; not implemented here)
+## Step 2: chart format version 3 (owner decision 126)
 
-A new chart format version (`CHART 3`, check rules `mgchart-check/5`) changes meaning, while older charts compile
-unchanged: controls name their place (`bar:step`); `@` lasts until the next `@` in the pattern; `'` is honoured on G and
-S lines; ramps are cut at the pattern end; CLEAR keeps "to the bar end" with a warning; one grammar accepts all forms in
-both dialects; a leading `+` is accepted everywhere; warnings never hold delivery, only errors do.
+A chart opts in with `CHART 3` before the first PAT or SECTION. Charts without it (version 1) or with `CHART 2` read,
+expand and export exactly as before. Version 3 includes everything version 2 has (CHORDS). Writer text:
+C:/GIT/MidiGenesis-tmp/f-programme/F13/FORMAT-v2.md (private working copy for Music).
+
+- FR-11. Controls name their place: in version 3 a control's place may be `bar:step` (bar and step from 1 inside the
+  pattern); a plain step keeps the version-1 meaning and keeps the FR-1 warning.
+- FR-12. `@` on an M line lasts until the next `@` in the same pattern; each PAT (a copy too) starts at 100. FR-3 and
+  FR-4 do not fire in version 3.
+- FR-13. `'` on G and S lines is honoured: a G hit ringing r steps sounds (r+1) x 0.4 steps, an S note 0.4 steps; guitar
+  chug hits (X, x) keep their fixed lengths. FR-5 does not fire in version 3.
+- FR-14. A ramp that runs past the end of its pattern is cut at the pattern end. FR-2 does not fire in version 3.
+- FR-15. `CLEAR a:s` without an end step keeps "to the end of the bar" and gets the warning `chart.clear.open_end`.
+- FR-16. One grammar: industrial version-3 charts accept the funk-only forms (`O` and `h` in drum rows and `h` in note
+  grids with the funk loudness, a bracket chord inside N, a mark after an M length). FR-7 does not fire in version 3.
+- FR-17. A leading `+` is accepted wherever the reader reads a number. FR-6 does not fire in version 3.
+- FR-18. Warnings never hold delivery; only errors do (unchanged from step 1).
+- FR-19. Version-3 checks report rules `mgchart-check/5` and `dialect_version` 3; version-3 songs carry timing rules
+  `mgchart-timing/2`; the score metadata `mgchart.version` is "3". Version 1 and 2 outputs are unchanged.
+- SC-4. Every repository chart fixture and the 200 installed funk charts (local, read in place) export byte-identical
+  MIDI before and after step 2; only the aggregate hash is recorded.
+- SC-5. For each of FR-11..FR-17 a version-3 fixture shows the new meaning in the exported notes or controls, and the
+  same text without `CHART 3` keeps the old meaning.
 
 ## Assumptions
 
