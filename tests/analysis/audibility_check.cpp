@@ -179,6 +179,14 @@ int newLowNotes() {
     // No lower velocity, no new low; a key the parent never plays counts as new.
     AU_CHECK(au::newLows(organMidi(40, 80), organMidi(40, 80), setup).value().empty());
     AU_CHECK(au::newLows(organMidi(40, 70), organMidi(40, 80), setup).value().size() == 1);
+    // Probe cells at any velocity (Music's ghost-note pilot: 3, 5, 7, 9 plus a control), on a named note.
+    const auto probes = au::probeCells(organMidi(40, 80), setup, "15 Organ", 47, 0, 1908, {3, 5, 7, 9, 40});
+    AU_CHECK(probes && probes.value().size() == 5 && probes.value()[0].velocity == 3 && probes.value()[4].velocity == 40);
+    AU_CHECK(std::fabs(probes.value()[0].gateS - 1.9875) < 1e-4 && probes.value()[0].json["cc"]["cc11"].asInt() == 0);
+    AU_CHECK(probes.value()[0].id != probes.value()[1].id);
+    AU_CHECK(!au::probeCells(organMidi(40, 80), setup, "15 Organ", 47, 0, 55, {3}));      // wrong length
+    AU_CHECK(!au::probeCells(organMidi(40, 80), setup, "15 Organ", 47, 100, {}, {3}));    // no note at that tick
+    AU_CHECK(!au::probeCells(organMidi(40, 80), setup, "15 Organ", 47, 0, {}, {0}));      // velocity out of range
     return 0;
 }
 

@@ -131,6 +131,12 @@ if(NOT _r MATCHES "different template")
     fail("another template: reason '${_r}'")
 endif()
 
+# probe-cells: velocities 3, 5, 7, 9 and a control 40 of the parent's organ note (tick 0, length 1908).
+file(WRITE "${WORK}/probes.json" "{\"schema\": \"mg.audibility.probes/1\", \"probes\": [{\"title\": \"006\", \"midi\": \"parent.mid\", \"setup\": \"setup.json\", \"track\": \"15 Organ\", \"key\": 47, \"tick\": 0, \"length\": 1908, \"velocities\": [3, 5, 7, 9], \"control\": 40}]}")
+run(out 0 "${CORE}" studio audibility probe-cells "${WORK}/probes.json" --cells "${WORK}/probe-cells.json" --json)
+expect("${out}" "5" "five probe cells" result cells)
+expect("${out}" "3" "first velocity" result probes 0 velocity)
+expect("${out}" "control" "control row" result probes 4 role)
 # Same template name and sha, different kit/FX state: refused.
 run(out 0 "${CORE}" studio audibility check "${WORK}/candidate.mid" --parent "${WORK}/parent.mid" --setup "${WORK}/setup-otherfx.json"
     --receipts "${WORK}/root/receipts" --json)
