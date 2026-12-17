@@ -185,7 +185,7 @@ function(splice mid name)
     list(JOIN notes "," notes)
     file(WRITE "${DIR}/${name}.json" "{\"schema\":\"mg.chart.replace/1\",\"dialect\":\"funk\",\"source_sha256\":\"${parent_sha}\",\"scopes\":[{\"lane\":\"CLAV\",\"section\":3,\"notes\":[${notes}]}]}")
     execute_process(COMMAND "${EXE}" chart-replace "${DIR}/${name}.json" --base "${FIXTURE}" --out "${DIR}/${name}.mgchart"
-                    RESULT_VARIABLE status ERROR_VARIABLE e)
+                    RESULT_VARIABLE status OUTPUT_VARIABLE ignored ERROR_VARIABLE e)
     if(NOT status EQUAL 0)
         message(FATAL_ERROR "chart-replace ${name}: ${e}")
     endif()
