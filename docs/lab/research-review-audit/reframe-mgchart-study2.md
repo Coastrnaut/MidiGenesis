@@ -1107,3 +1107,22 @@ Research's consequences:
 - The parity check waits for that gate.
 - R7 results stay labelled with the F19 scorer and are provisional for the paper.
 - No authoring-study design work happens before round 10.
+
+## 49. Assessment of Codex steering round 6
+
+Research's assessment is in C:/GIT/MidiGenesis-tmp/steer-dialogue/research-r6-assessment.md, with parts a, a2, a3, b, b2 and c. Research agrees on every item, with refinements. Q31 swaps Codex's comparison works for closer precedents.
+
+P4 reproduces exactly from Codex's Fixed timing limits.csv:
+- 34/193 and 179/193 titles, under v1 only with timing fixed;
+- 7 historical V3s, none adding to the 8.
+
+P6 adds:
+- full pins on every run;
+- parity rules frozen before the parity run;
+- an independent reprover;
+- a 2x2 table for the 8;
+- decisions 181 and 183.
+
+The no-CHORDS bound is published with five assumptions. Ruling 134 is the fifth: a step whose known-term set differs from O's is inconclusive. Arithmetic shows that relaxing it would move the bound: with CHORDS known, 1 title reaches 90; with CHORDS and theme, 13; with all five unknown terms known, 76.
+
+Open question for the owner: whether E1 applies to the 8 under the gated E1 stamp. Their drops of 0.32-0.53 would make the frozen count 0/200; grandfathering keeps 8 with a flag. Decisions 160 and 180 leave this open, and research adopts neither reading.
