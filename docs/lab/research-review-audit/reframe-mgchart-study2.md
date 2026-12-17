@@ -1062,3 +1062,14 @@ Reading: under v2 as frozen, the gains that carried v1 crossings (role and veloc
 no draft comes within 3.29 points of 90. Whether 90 is reachable under v2 at all depends on the other terms; research has
 not estimated that bound. This is descriptive and computed after decision 170's listen-check was set; no blind answer was
 used.
+
+**90 is unreachable under frozen CHART v2 (research-r/v2run/reachability.md; arithmetic, no scorer runs).** On CHART 1
+charts (all 200; no CHORDS block), v2 knows 9 terms worth 13 weight units (five chord and form terms are unknown on every
+report). Role and velocity are capped at O's value by definition; every other term is at most 1, and meter + 2 x
+syncopation at most 1.8, so the other terms give at most 9.8 of 13. Reaching 90 needs role(O) + velocity(O) of at least
+1.90; the largest on any title is 1.512. True upper bound: 81.82-87.01 (median 84.29), 0 of 200 above 90; the guarded
+bound and the best observed (103-s006, 86.705) are also 0 of 200. The drafts are a median 0.48 points below their true
+bound; the missing points are the O caps on velocity (median 4.86) and role (1.59). Only a CHART 2 chart declaring CHORDS
+adds terms that could, at their maxima, lift title 113 to 90.07 (arithmetic only). Consequence: frozen v2 with the 90
+threshold is a target no title can meet; adopting it would need a different threshold or definition, which is the
+owner's choice after the listen-check (decision 170).
