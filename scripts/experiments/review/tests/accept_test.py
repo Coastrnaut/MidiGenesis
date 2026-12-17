@@ -40,6 +40,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert v["sound"]["decision"] == "not_required" and v["silent"].startswith("not measured")
     assert v["states"]["installed"].startswith("unchanged") and v["hook"].startswith("not judged")
     assert all(r["full_terms_changed"] == [] and r["attack_count_changed"] == [] for r in v["records"])
+    # The parent chain is walked from O: the final step does not beat its parent (a tie), the first failure.
+    assert v["chain"]["first_failure"] == {"step": "final", "codes": ["chain_not_improving"]}
+    assert [r["step"] for r in v["chain"]["steps"]] == ["final"] and "chain_not_improving at final" in v["causes"]
+    # A pinned chain step is part of the walk; a stale chain hash is an error.
+    (tmp/"chain.json").write_text(json.dumps(dict(c, chain=[dict(pair, id="s001")])), encoding="utf-8")
+    rc, v = run(tmp/"chain.json")
+    assert [r["step"] for r in v["chain"]["steps"]] == ["s001", "final"] and v["chain"]["first_failure"]["step"] == "s001"
+    (tmp/"stale.json").write_text(json.dumps(dict(c, chain=[dict(pair, midi=dict(pair["midi"], sha256="1" * 64))])))
+    assert run(tmp/"stale.json")[1]["verdict"] == "error"
     # A source or MIDI hash that differs from the contract is an error, with its cause.
     bad = dict(c, final=dict(pair, midi=dict(pair["midi"], sha256="0" * 64)))
     (tmp/"bad.json").write_text(json.dumps(bad), encoding="utf-8")

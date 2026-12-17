@@ -6,8 +6,12 @@
 CONTRACT (mg.accept.contract/1) names the title, profile, dialect, lead lane, and three pinned pairs: final, parent
 (the immediate step) and original (the trusted O), each {"source": {path, sha256}, "midi": {path, sha256}}. Optional:
 parent "spans" (1-based [first, last] source lines the step was allowed to change) and "recorded" {chart, midi}
-(the proposing run's scores, compared, never used), and "chain": the pinned MIDI files of the steps between O and
-the parent in real parent-chain order, so the silent-key check carries note identities step by step. Paths are
+(the proposing run's scores, compared, never used), and "chain": the pinned pairs (each {"id", "source", "midi"})
+of the steps between O and the parent in real parent-chain order (from the step records, never by step number).
+Every step from O to the final pair must beat its own parent by more than 1e-9 on CHART and MIDI
+(chain_not_improving), pass the hard gate (chain_gate_false) and keep O's full analyze --all term set
+(chain_terms_differ; on an intermediate step this is reported with exempt_134, never blocking, ruling 134: only the
+final set must equal O's). The silent-key check carries note identities along the same chain. Paths are
 relative to the contract file.
 
 Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "pending" (everything passes but a
@@ -129,6 +133,8 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
             raise Error("contract needs " + k)
     exe = Path(bin_dir) / "midigenesis.exe"
     files = {k: pinned(contract_path.parent, c.get(k), k) for k in ("final", "parent", "original")}
+    steps = [pinned(contract_path.parent, ref, "chain step %d" % k) for k, ref in enumerate(c.get("chain", []))]
+    step_ids = [ref.get("id", "chain step %d" % k) for k, ref in enumerate(c.get("chain", []))]
     s = {k: suggest(exe, c, v) for k, v in files.items()}
     out = dict(schema="mg.accept.verdict/1", title=c["title"], reader_sha256=sha(exe),
                hashes={k: {p: sha(v[p]) for p in v} for k, v in files.items()},
@@ -171,6 +177,37 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         if not r["strict_gain"]:
             causes.append("gain against %s not above %g (chart %+.12f, midi %+.12f)" % (ref, FLOOR, d["chart"], d["midi"]))
     out["records"] = records
+    # The real parent chain, O first: every step against its own parent (lead reproof method).
+    walk = [("O", files["original"])] + list(zip(step_ids, steps))
+    if out["hashes"]["parent"] != out["hashes"]["original"]:
+        walk.append(("parent", files["parent"]))
+    walk.append(("final", files["final"]))
+    cache = {"O": s["original"], "parent": s["parent"], "final": s["final"]}
+    chain_rows, first_fail = [], None
+    for (prev_id, _), (cur_id, cur) in zip(walk, walk[1:]):
+        sc = cache.get(cur_id) or suggest(exe, c, cur)
+        cache[cur_id] = sc
+        prev = cache[prev_id]
+        d = {side: sc[side]["score"] - prev[side]["score"] for side in ("chart", "midi")}
+        known = full.get(cur_id) if cur_id in ("parent", "final") else analyze_known(exe, c, cur["midi"], track)
+        row = dict(step=cur_id, parent=prev_id, delta=d, hard_gate=bool(sc.get("hard_gate")),
+                   terms_equal_O=known == full["original"], codes=[])
+        if not all(x > FLOOR for x in d.values()):
+            row["codes"].append("chain_not_improving")
+        if not row["hard_gate"]:
+            row["codes"].append("chain_gate_false")
+        if not row["terms_equal_O"]:
+            row["codes"].append("chain_terms_differ")
+            row["exempt_134"] = cur_id != "final"
+            row["terms_differ"] = sorted(known ^ full["original"])[:5]
+        blocking = [x for x in row["codes"] if not (x == "chain_terms_differ" and row.get("exempt_134"))]
+        if blocking and first_fail is None:
+            first_fail = dict(step=cur_id, codes=blocking)
+        chain_rows.append(row)
+    out["chain"] = dict(steps=chain_rows, first_failure=first_fail)
+    if first_fail:
+        target = inconclusive if "chain_gate_false" in first_fail["codes"] else causes
+        target.append("%s at %s" % (", ".join(first_fail["codes"]), first_fail["step"]))
     out["source"] = source_bytes(files["final"]["source"], files["parent"]["source"], c["parent"].get("spans"))
     if not out["source"]["line_endings_equal"]:
         inconclusive.append("line endings or BOM differ from the parent")
@@ -190,12 +227,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
                         first=low[:5], why="needs MG-3608 receipts" if low else "no note below the parent or O lane minimum")
     if keymap is not None:
         studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
-        chain = []
-        for k, ref in enumerate(c.get("chain", [])):
-            path = (contract_path.parent / ref["path"]).resolve()
-            if not path.is_file() or sha(path) != ref.get("sha256"):
-                raise Error("chain step %d missing or stale" % k)
-            chain.append(path.read_bytes())
+        chain = [step["midi"].read_bytes() for step in steps]
         u = ev.silent_with_receipts(keymap, files["final"]["midi"].read_bytes(), files["parent"]["midi"].read_bytes(),
                                     files["original"]["midi"].read_bytes(), silent_report_only, c["title"],
                                     receipts, studio, setup, runner, [files["original"]["midi"].read_bytes()] + chain)
