@@ -108,8 +108,10 @@ that no longer reproduces; catalog.f05_defect_regressions reproduces each F05 de
   are pass, refused with code, declared throw, declared output defect or skipped.
 - **FR-006**: Undeclared throws, undeclared output defects, fixture differences, replay, isolation or concurrency
   differences, declared exceptions that no longer reproduce and a stale file are failures.
-- **FR-007**: Gaps (no committed fixture, disabled, source-only defect) are listed per entry and counted; each names
-  its disposition.
+- **FR-007**: Gaps are listed per entry and counted, each with a fixed disposition: "disabled: not executed" (kept
+  as a census row, never run, status "not executed", which takes precedence over other gaps); "no committed fixture"
+  (a fixture must be committed before the ID can be consolidated or changed); "source-only defect: <reason>" (stays
+  until the fix lands and the exception row is removed with it).
 - **FR-008**: The F05 defect reproducers run as their own regression test.
 - **FR-009**: Generator output and fixture hashes are unchanged; inputs are synthetic (no chart, song or MIDI file).
 - **FR-010**: The matrix verifies catalogue behaviour only; it records no music quality judgement and grants no
@@ -131,6 +133,8 @@ that no longer reproduces; catalog.f05_defect_regressions reproduces each F05 de
 - **SC-003**: Every enabled ID passes fixture, replay, state isolation and serial versus concurrent checks.
 - **SC-004**: catalog.f05_defect_regressions passes with 0 failures.
 - **SC-005**: tests/catalog/fixtures.json and generator output are unchanged.
+- **SC-006**: catalog.f09_matrix completes within its 15-minute limit and catalog.f05_defect_regressions within
+  2 minutes on the Windows machine of record.
 
 ## Assumptions
 

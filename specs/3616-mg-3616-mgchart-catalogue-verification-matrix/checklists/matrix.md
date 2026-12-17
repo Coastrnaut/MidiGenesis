@@ -10,34 +10,34 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the coverage denominator defined as a count of registered IDs, disabled ones included? [Completeness, Spec §FR-002, §US1-1]
-- [ ] CHK002 Are the named tests per ID specified, including the class-dependent ones? [Completeness, Spec §US1-2]
-- [ ] CHK003 Are all failure conditions enumerated? [Completeness, Spec §FR-006]
-- [ ] CHK004 Are the F05 defect reproducers listed? [Completeness, Spec §US3-3]
+- [x] CHK001 Is the coverage denominator defined as a count of registered IDs, disabled ones included? [Completeness, Spec §FR-002, §US1-1]
+- [x] CHK002 Are the named tests per ID specified, including the class-dependent ones? [Completeness, Spec §US1-2]
+- [x] CHK003 Are all failure conditions enumerated? [Completeness, Spec §FR-006]
+- [x] CHK004 Are the F05 defect reproducers listed? [Completeness, Spec §US3-3]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is each per-entry status value defined with its condition and precedence (disabled before gaps)? [Clarity, Spec §Clarifications, §FR-003]
-- [ ] CHK006 Is the output contract for an edge run (what counts as an output defect) stated? [Clarity, Spec §US3-1]
-- [ ] CHK007 Are the eleven edge contexts named? [Clarity, Spec §US2-3]
-- [ ] CHK008 Is each gap kind given an explicit disposition (what happens to it next)? [Clarity, Spec §FR-007]
+- [x] CHK005 Is each per-entry status value defined with its condition and precedence (disabled before gaps)? [Clarity, Spec §Clarifications, §FR-003]
+- [x] CHK006 Is the output contract for an edge run (what counts as an output defect) stated? [Clarity, Spec §US3-1]
+- [x] CHK007 Are the eleven edge contexts named? [Clarity, Spec §US2-3]
+- [x] CHK008 Is each gap kind given an explicit disposition (what happens to it next)? [Clarity, Spec §FR-007]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the treatment of refused edge runs consistent between the Clarifications, Edge Cases and FR-005? [Consistency]
-- [ ] CHK010 Is the exception lifecycle (declared, must reproduce, removed with the fix) consistent between US3 and FR-006? [Consistency]
+- [x] CHK009 Is the treatment of refused edge runs consistent between the Clarifications, Edge Cases and FR-005? [Consistency]
+- [x] CHK010 Is the exception lifecycle (declared, must reproduce, removed with the fix) consistent between US3 and FR-006? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Are success criteria stated as counts (292 of 292, 0 failures, 0 gaps)? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK012 Is a time bound stated for the matrix check? [Gap, Non-Functional]
+- [x] CHK011 Are success criteria stated as counts (292 of 292, 0 failures, 0 gaps)? [Measurability, Spec §SC-001..SC-003]
+- [x] CHK012 Is a time bound stated for the matrix check? [Gap, Non-Functional]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are skipped and source-only exceptions distinguished (never run vs. kept as gap)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the stale-file case specified? [Edge Case, Spec §Edge Cases, §FR-001]
-- [ ] CHK015 Is the "no music selection authority" boundary stated where readers of the matrix see it? [Scope, Spec §FR-010]
-- [ ] CHK016 Are the assumptions behind the concurrency check (four threads, disjoint slices) documented? [Assumption]
+- [x] CHK013 Are skipped and source-only exceptions distinguished (never run vs. kept as gap)? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Is the stale-file case specified? [Edge Case, Spec §Edge Cases, §FR-001]
+- [x] CHK015 Is the "no music selection authority" boundary stated where readers of the matrix see it? [Scope, Spec §FR-010]
+- [x] CHK016 Are the assumptions behind the concurrency check (four threads, disjoint slices) documented? [Assumption]
 
 ## Notes
 
