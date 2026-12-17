@@ -20,6 +20,8 @@ inline constexpr const char* kPostSchema = "mg.factory.post/1";
 inline constexpr const char* kEventSchema = "mg.factory.event/1";
 inline constexpr const char* kCheckSchema = "mg.factory.check/1";
 inline constexpr const char* kEventsFile = "events.jsonl";
+// A likeness exemption (override of factory.likeness.riff) applies only up to this riff likeness (owner decision 200).
+inline constexpr double kOverrideRiffCap = 0.90;
 
 // The tool author of events the product writes itself ("tool:midigenesis@<version>").
 std::string toolAuthor();

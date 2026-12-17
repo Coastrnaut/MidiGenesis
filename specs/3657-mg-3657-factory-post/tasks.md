@@ -39,6 +39,8 @@ Goal: every judge check as a named guard or read-back metric. Independent test: 
 - [ ] T017 [US5] Hold repair/hand attempts without `--owner-order` (`factory.repair.no_owner_order`, never overridable); require `--owner-order` on repair events and `--from-version/--to-version` on rebuild events in src/orchestration/factory_post.cpp
 - [ ] T018 [US5] Cover T016-T017 in tests/cli/factory_post.cmake (repair without order held, with order ready; pin hash recorded; changed input file refused by the checker)
 
+- [ ] T019 [US3] Cap a riff likeness exemption at 0.90 (FR-018) in src/orchestration/factory_post.cpp; cover the cap in tests/cli/factory_post.cmake
+
 ## Phase 6: Polish
 
 - [ ] T014 [P] Document the command family in docs/cli/README.md

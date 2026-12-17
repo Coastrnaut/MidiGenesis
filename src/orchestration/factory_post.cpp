@@ -365,7 +365,9 @@ Result<Json> songState(const std::string& songDir) {
     Json reasons = Json::array();
     for (const auto& r : post.value()["reasons"].asArray()) {
         const std::string code = r["code"].asString();
-        if (waived.count(code) && code != "factory.repair.no_owner_order") continue;
+        // An exemption never clears a repair without an owner order, nor a riff likeness above kOverrideRiffCap (owner 200).
+        const bool capped = code == "factory.likeness.riff" && r["value"].asDouble() > kOverrideRiffCap;
+        if (waived.count(code) && code != "factory.repair.no_owner_order" && !capped) continue;
         reasons.push(r);
     }
     s["reasons"] = reasons;
@@ -677,8 +679,10 @@ Result<PostResult> postReply(const PostOptions& o) {
                     if (best) {
                         char buf[96];
                         std::snprintf(buf, sizeof buf, "%g", best->value);
-                        reasons.push(reason(std::string("factory.likeness.") + kind,
-                                            std::string(kind) + " too close to " + best->number + " (" + buf + ")"));
+                        Json r = reason(std::string("factory.likeness.") + kind, std::string(kind) + " too close to " + best->number + " (" + buf + ")");
+                        r["value"] = best->value;
+                        r["match"] = best->number;
+                        reasons.push(r);
                     }
                 }
             }

@@ -2373,6 +2373,36 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio stats multiverse` | specification curve and SVG of a frozen primary from its raw table, equal to stats.py (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-multiverse) |
 | `studio stats validate` | validates every stats method id against its reference file with the C++ functions; writes validated_methods.json only with --out | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-validate) |
 
+## Song factory post-step (`factory post|event|check`, MG-3657)
+
+One model reply becomes a numbered attempt folder of a song folder. The post-step makes no model call, opens no network
+connection and starts no other program.
+
+```
+midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN] [--kind first|join|repair|hand|rebuild]
+    [--parent-attempt N] [--author AUTHOR] [--reason TEXT] [--owner-order REF] [--catalogue FILE_OR_DIR]...
+    [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--json]
+midigenesis factory event DIR --kind join|repair|hand|rebuild|override|render|deliver --attempt N --author AUTHOR --reason TEXT
+    [--rule CODE] [--owner-order REF] [--from-version V --to-version V] [--file PATH]...
+midigenesis factory check DIR [--json]
+```
+
+- `post` takes the chart between `BEGIN CHART` and `END CHART` (or the whole reply), runs the product chart check, writes
+  the MIDI with every named lane (the bytes of `midi-export`), runs the factory judge (`mg.factory.judge/1`: guards that
+  hold, read-back metrics that never hold) and compares riff and hook fingerprints with the catalogue (riff 0.85, hook 8).
+  `attempt-N/post.json` (`mg.factory.post/1`) names the sha256 of every input and output, says `credit: none` (credit
+  comes only from an `mg.binding/1` record written by `accept.py --out`) and lists every hold reason. Exit 0 ready, 5 held.
+- Attempt 1 is the first reply; later attempts name their kind and parent and are never first-pass. A `repair` or `hand`
+  attempt without `--owner-order` is held with `factory.repair.no_owner_order`, which no override clears.
+- A song made from a parent needs its binding (`factory.accept.missing`, `.mismatch`, `.not_strict`); the coverage
+  receipt is recorded by hash. `accept.py` and `coverage.py` stay the independent acceptance tools; the post-step reads
+  their outputs and never runs them.
+- Every change after the reply is an `event` line in `events.jsonl` (hash-chained, with before and after sha256 of each
+  file, author, reason and UTC and EST times). An override names the rule it waives and is shown as an override, never as a
+  pass; a riff likeness above 0.90 stays held.
+- `check` refuses a song whose files differ from their last recorded hashes (`factory.record_mismatch`) or whose event
+  chain was changed (`factory.event_chain_broken`). Every path passes the holdout guard.
+
 ## Campaigns
 
 A campaign is a list of compose and evolve jobs that `midigenesis campaign` runs one after another without

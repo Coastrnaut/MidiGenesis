@@ -259,6 +259,9 @@ the file; a rebuild recorded with `factory event --kind rebuild` passes the chec
 - **FR-017** (safety review item 12) Every path the post-step reads or writes (reply, song folder, catalogue, binding,
   receipt, parent, pins) passes the product holdout guard (`factory.holdout_path`, exit 3), so no holdout material
   enters a catalogue or a song.
+- **FR-018** (owner decision 200, parity row 121) An override of `factory.likeness.riff` (a likeness exemption, decided per
+  pair) clears the hold only when the recorded riff likeness is at most 0.90; above that the song stays held. The likeness
+  reason records the value and the matched number, and the override is listed as an override, never as a pass.
 
 ### Key Entities
 

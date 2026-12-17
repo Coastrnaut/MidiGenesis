@@ -123,7 +123,7 @@ expect("catalogue hashed" NOT cat_sha STREQUAL "")
 run(0 factory event "${DIR}/song-d/005" --kind override --attempt 1 --author person:dev --reason "same song on purpose" --rule factory.likeness.riff --json)
 run(5 factory check "${DIR}/song-d/005" --json)
 string(JSON n_over LENGTH "${out}" overrides)
-expect("override listed: ${out}" n_over EQUAL 1)
+expect("override listed, riff 1.0 above the 0.90 cap still held: ${out}" n_over EQUAL 1 AND out MATCHES "factory.likeness.riff")
 # Its own number in the catalogue is skipped.
 run(0 factory check "${A}")
 
