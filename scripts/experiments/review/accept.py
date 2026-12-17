@@ -14,11 +14,12 @@ Every step from O to the final pair must beat its own parent by more than 1e-9 o
 final set must equal O's). The silent-key check carries note identities along the same chain. Paths are
 relative to the contract file.
 
-Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "pending" (everything passes but a
-note is shorter than O's lane minimum by more than 1 tick without an MG-3608 gate receipt, decision 141),
+Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "pending" (everything else passes but
+an MG-3608 receipt or probe is missing: a newly silent, unprobed or unresolved note under decision 140, or a note
+shorter than O's lane minimum by more than 1 tick under decision 141),
 "inconclusive" (verified inputs but
 not comparable: lost or gained terms, a different lead, a failed hard gate, changed attacks or chunks, bytes outside
-the recorded spans), "retained reference" (comparable but a threshold, a gain, or the silent-key rule fails) and
+the recorded spans), "retained reference" (comparable but a threshold or a gain fails) and
 "strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
 O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks are not judged (decision 136).
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
@@ -225,6 +226,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
             low += [dict(track=lane, tick=n[0], key=n[2], velocity=n[3]) for n in final_notes if n[3] < min(floors)]
     out["sound"] = dict(decision="pending" if low else "not_required", notes_below_lane_minimum=len(low),
                         first=low[:5], why="needs MG-3608 receipts" if low else "no note below the parent or O lane minimum")
+    receipt_pending = []
     if keymap is not None:
         studio = studio or os.environ.get("MG_STUDIO") or Path(bin_dir) / "midigenesis_studio_core.exe"
         chain = [step["midi"].read_bytes() for step in steps]
@@ -237,7 +239,7 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
                                            "pairing", "blocking", "receipts")}
         if u["refused"]:
             where = dict(silent_new=u["lanes"], needs_probe=u["unknown_lanes"], needs_review=u["unresolved_lanes"])
-            causes += ["%s (decision 140): %s" % (code, where[code]) for code in u["codes"]]
+            receipt_pending = ["%s (decision 140): %s" % (code, where[code]) for code in u["codes"]]
     else:
         out["silent"] = "not measured (no keymap supplied)"
     # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
@@ -249,8 +251,9 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         lengths = ev.length_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(),
                                   silent_report_only, proven, keymap)
     out["lengths"] = {k: lengths[k] for k in ("rule", "below", "exempt_one_tick", "lanes", "codes", "blocking")}
-    pending = ["needs_length_probe (decision 141): %s" % {k: "O min %d cand min %d below %d" % (v["o_min"], v["cand_min"],
-               v["below"]) for k, v in lengths["lanes"].items() if v["below"]}] if lengths["refused"] else []
+    pending = receipt_pending + (["needs_length_probe (decision 141): %s" % {k: "O min %d cand min %d below %d" % (
+        v["o_min"], v["cand_min"], v["below"]) for k, v in lengths["lanes"].items() if v["below"]}]
+        if lengths["refused"] else [])
     out["causes"] = inconclusive + causes + pending
     out["verdict"] = ("inconclusive" if inconclusive else "retained reference" if causes else
                       "pending" if pending else "strict pass")
