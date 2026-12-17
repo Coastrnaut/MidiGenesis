@@ -128,7 +128,9 @@ the v2 composite is identical with and without it.
 
 - **FR-001**: The analyze contract (core analysis, `studio chart analyze` and MCP `chart.analyze`) MUST accept an
   optional O input: the original chart text in the same dialect (`original`). Without it, output MUST be byte-identical
-  to the current report.
+  to the current report. A non-string or empty
+  `original` is refused as `chart.analysis.original`; an unreadable or oversized O is refused with the chart reader's
+  error code (for example `chart.analysis.read`, `chart.analysis.limit`), and no partial report is returned.
 - **FR-002**: With O, the report MUST add one `chart_v2` block and MUST leave every v1 field (metrics, composite C_W and
   all other fields) unchanged.
 - **FR-003**: The `chart_v2` block MUST name the version `mg.chart.v2/1` and carry `definition_sha256`, the SHA-256 of
@@ -141,7 +143,8 @@ the v2 composite is identical with and without it.
   scored.
 - **FR-006 (velocity)**: For each pitched lane, the band is O's P5..P95 for that lane (the v1 percentile rule). A lane is
   eligible when O has at least 4 notes in it and a nonzero span. Each eligible lane credits the length of the overlap of
-  the candidate's P5..P95 with O's band, divided by 127; a candidate lane with fewer than 4 notes or no notes credits 0.
+  the candidate's P5..P95 with O's band, divided by 127; a candidate lane with fewer than 4 notes or no notes credits 0
+  and keeps its weight (no redistribution).
   The term is the equal-weight mean over eligible lanes.
 - **FR-007 (velocity, separate report)**: Lanes sparse (fewer than 4 notes) or zero-span in O or in the candidate MUST
   be listed in a separate report with their counts. Per lane the report MUST show O's band, the candidate's P5 and P95,
