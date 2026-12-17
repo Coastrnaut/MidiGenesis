@@ -113,3 +113,14 @@ add_test(NAME catalog.lab_raw_semitones COMMAND mg_core_tests lab_tool raw-semit
 set_tests_properties(catalog.lab_raw_semitones PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "lab raw-semitones: c04 band and -002 \\(18 semitones beside 0.3000\\) ok, planted raw-free report refused")
 add_test(NAME catalog.lab_band_scope COMMAND mg_core_tests lab_tool band-scope "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.lab_band_scope PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "lab band-scope: c01 lead, c02 bass, c03 drums warned; c04 and whole song silent; 2 planted defects detected")
+# MG-3611 (F04 registration census), MG-3617 (F10 versioned capability metadata) and MG-3616 (F09 matrix): one native
+# metadata authority (src/generators/catalog_metadata.cpp) and its committed snapshot tests/catalog/metadata.json.
+mg_test_program(mg_core_tests catalog_metadata_tool tools/catalog_metadata_tool.cpp)
+target_link_libraries(catalog_metadata_tool PRIVATE mg_core)
+mg_apply_flags(catalog_metadata_tool)
+add_test(NAME catalog.f04_census COMMAND mg_core_tests catalog_metadata_tool census-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.f04_census PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "ids reconciled one-to-one, 0 duplicates")
+add_test(NAME catalog.f10_metadata COMMAND mg_core_tests catalog_metadata_tool metadata-check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(catalog.f10_metadata PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "0 problems, snapshot fresh and compatible")
+add_test(NAME catalog.f10_metadata_negative COMMAND mg_core_tests catalog_metadata_tool metadata-selftest)
+set_tests_properties(catalog.f10_metadata_negative PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "metadata selftest: all [0-9]+ checks passed")

@@ -405,6 +405,31 @@ static const PerformanceEditor* passageEditor(const std::string& id) {
     return it == editors.end() ? nullptr : &it->second;
 }
 
+const char* editorSource(const std::string& id) {
+    if (windows::editor(id)) return "window";
+    if (timingEditor(id)) return "timing";
+    if (passageEditor(id)) return "passage";
+    if (curveEditor(id)) return "curve";
+    const auto* e = editorFor(id);
+    if (!e) return nullptr;
+    for (const char* family : {"drum", "arp", "bass", "comp"})
+        if (id.starts_with(family)) return family;
+    return "table";
+}
+
+const std::vector<std::string>& policySelectorIds() {
+    static const std::vector<std::string> ids{
+        "vl_common_tone", "vl_register_aware", "vl_spacing_targets", "vl_assignment_motion", "vl_contrary_outer",
+        "expect_repetition_avoidance", "ii_guitar_voicing", "search_interval_budget", "expect_leap_compensation",
+        "expect_implication_realization", "expect_controlled_surprise"};
+    return ids;
+}
+
+const std::vector<std::string>& policyActionIds() {
+    static const std::vector<std::string> ids{"ax_register_exchange", "motif_fragmentation", "tr_dropout"};
+    return ids;
+}
+
 const PerformanceEditor* editorFor(const std::string& id) {
     if (const auto* window=windows::editor(id)) return window;
     if (const auto* timing=timingEditor(id)) return timing;
