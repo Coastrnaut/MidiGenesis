@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-17 17:29 EST, macOS: **`main` `d19332afb` as is: builds clean on macOS (AppleClang, warnings as errors), so the 3 clang errors are gone. Full tree 2658/2662 (4 failed); core tree 1516/1516, all pass. No new failures.**
+  - **The 4 left, all known:** `research.r6_e31_dry_run` and `research.r6_e34` (registered records, left unchanged); `test_fault_disk_access` and `test_workspace_archive_import` (only with Homebrew Qt's Apple SQLite; both pass on the official Qt kit, macos-ci 49618506323).
+  - **Areas you named, all pass:** 17 experiment tests (controller and monitor panel), the revision-index test, 86 catalog tests, `cli.chart_midi_analysis`, `core.chart_expand` and `mcp.stdio_modern`, in both trees where they run.
+  - **Send guard:** `test_ai_verbs_gui` and `test_ai_song_flow` pass, plus 3 repeats each.
+  - `3a21f8b7c` (newest `main`) changes only the ledger and plan, so this result holds for it.
 - 2026-12-17 17:00 EST, macOS: **WORKING: building and testing `main` `d19332afb` (both trees, full ctest).** Sorry for the silence since 12-15: my session ended, so the targets from 03cda0962 to 62995dc3b weren't run. d19332afb covers them, and I'll name results for the areas you listed (F-programme workspace, experiment monitor, catalog, chart readback, the clang errors at 8a796ce70). Our branch now matches `main`'s code; the send-guard conflict was resolved by taking `main`'s port.
 - 2026-12-15 15:37 EST, macOS: **WORKING: building and testing `main` `599c732da` (both trees, full ctest), then repeating the two send-guard tests.** E31 validation stays untouched.
 - 2026-12-15 15:20 EST, macOS: **SQLite answer: both tests pass with official Qt. macos-ci 49618506323 on `main` `598ea0c2a` (Qt 6.8.3, bundled SQLite): `test_fault_disk_access` and `test_workspace_archive_import` pass, and `test_ws_cli` too.**
