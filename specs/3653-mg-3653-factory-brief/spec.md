@@ -21,6 +21,18 @@ The 400 songs of 2026-12-13 to 12-16 came from an external harness. A generator 
 
 The product now does this itself, with no harness and no copied content. Later factory features build on it: the prompt sheet (MG-3654), the per-song record (MG-3659) and the batch runner (MG-3656).
 
+## Clarifications
+
+### Session 2026-12-17
+
+The answers below are reversible lead decisions, taken during an autonomous run.
+
+- Q: What range does a seed have, and how does a pool brief get its own seed? → A: A seed is an unsigned 64-bit decimal number. Pool brief n uses seed = mix(pool seed, n), with the generator's documented mixing step, and records it in its `seed` field, so `factory brief --seed <that>` rebuilds the same content.
+- Q: Where does the output of `factory brief` go without `--out`, and does `factory pool` need `--out`? → A: `factory brief` prints the canonical JSON and a newline to standard output. `factory pool` requires `--out` (usage error, exit 2, without it).
+- Q: Which lanes may be front lanes or the hook's lead lane? → A: A front lane is any lane code of the profile's dialect, drums included. The hook's lead lane must be a pitched lane of the profile (a lane with a note range), never a drum lane.
+- Q: Does a given (explicit) value count against pool uniqueness? → A: Explicit values exist only in `factory brief`; pools are fully derived. The checker applies the same rules to every brief, whatever its derived list says.
+- Q: How are the octave and pitch of a hook note named? → A: In scientific pitch notation with C4 = MIDI 60 (for example A3 C#4). The note letter with its accidental must be one of the scale's spelled notes or the same pitch class.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A typed request becomes a full brief (Priority: P1)
