@@ -557,7 +557,7 @@ int matrix(const std::string& root, bool write) {
         for (auto& th : pool) th.join();
         for (auto& p : parts) threaded.merge(p);
     }
-    int failures = 0, gaps = 0, edgeRuns = 0, edgeRefused = 0, throwsSeen = 0, skipped = 0, violations = 0;
+    int failures = 0, gaps = 0, edgeRuns = 0, edgeRefused = 0, throwsSeen = 0, skipped = 0;
     std::set<std::string> matched;
     JsonArray rows;
     for (const auto& s : list) {
@@ -632,7 +632,6 @@ int matrix(const std::string& root, bool write) {
                             matched.insert(key);
                             verdict = "output defect (declared): " + bad;
                         } else {
-                            ++violations;
                             fail(edge.name + ": " + bad);
                             verdict = "output defect (UNDECLARED): " + bad;
                         }

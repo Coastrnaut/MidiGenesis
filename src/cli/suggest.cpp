@@ -1059,7 +1059,7 @@ Json batchRow(const BatchItem& item,chart::Dialect d,const std::string& weights,
         row["lead_onsets"]=terms.onsets;
         for (const auto& [id,w]:profile.weights)
             if (w>0) row[terms.values.contains(id)?"known_terms":"unknown_terms"].push(id);
-        row["known_count"]=row["known_terms"].size();
+        row["known_count"]=static_cast<std::int64_t>(row["known_terms"].size());
         const auto& cc=terms.report["composite"];
         const auto b=bounds(terms.values,profile,cc["value"].asDouble(),cc["coverage"].asDouble(),goal);
         row["score"]=b["score"];

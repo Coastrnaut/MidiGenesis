@@ -19,10 +19,25 @@ unset(ENV{MIDIGENESIS_DEV_ANTHROPIC_API_KEY})
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 
+# One run usually takes 2-8 s (up to about 40 s seen under load). On 2026-12-17 one windows-ci shard run hung past the test's 120 s without output (the run
+# before and the rerun took about 8 s; no inventory change). The tool's own watchdog only fires while its event loop
+# runs, so each run is bounded here: a run that passes RUN_TIMEOUT seconds is reported and started once more (the
+# dialog lists are united anyway); a second hang fails the test with a message instead of a silent CTest timeout.
+if(NOT DEFINED RUN_TIMEOUT AND MODE STREQUAL "screenshots")
+    set(RUN_TIMEOUT 300)  # a person runs it on purpose; one run per platform with every dock captured
+elseif(NOT DEFINED RUN_TIMEOUT)
+    set(RUN_TIMEOUT 90)
+endif()
 function(run_tool platform)
     set(ENV{QT_QPA_PLATFORM} "${platform}")
-    execute_process(COMMAND "${TOOL}" ux_inventory ${ARGN}
-                    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
+    foreach(attempt 1 2)
+        execute_process(COMMAND "${TOOL}" ux_inventory ${ARGN}
+                        RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT ${RUN_TIMEOUT})
+        if(NOT rc MATCHES "timeout")
+            break()
+        endif()
+        message("ux_inventory_driver: run ${attempt} passed ${RUN_TIMEOUT} s (${rc}); stopped it")
+    endforeach()
     if(NOT rc EQUAL 0)
         string(STRIP "${err}" err)
         string(STRIP "${out}" out)
