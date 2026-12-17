@@ -19,6 +19,21 @@ back to the writer. To re-judge the 400 as delivered and to judge new songs stri
 named, and every song must say which set judged it. The harness also wrote facts about each song (bars, length, lanes used,
 track roles, and the industrial tuning) into its notes and index; these must come from the product as well.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Which rule set applies when the person names none? → A: `judge-strict`; `judge-400` only on request (re-judging the
+  400 as delivered).
+- Q: Where does the warnings remark live? → A: in its own guard `factory.judge.warnings`, verdict pass or remark, never hold,
+  so the unreadable guard counts errors only.
+- Q: Under judge-400, what if the compiler refuses a chart with 1-4 errors? → A: the song is held with
+  `factory.build.failed` naming the compiler's code; the unreadable guard still reports its remark.
+- Q: Are track roles recorded for funk too? → A: yes, roles, own and doubles are facts for both profiles; only the
+  `own_parts` hold is industrial.
+- Q: Can an override clear `factory.judge.unreadable`? → A: yes, as an override event like any other guard waiver; the
+  rule set recorded on the attempt never changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Judge a song under a named rule set (Priority: P1)
@@ -79,6 +94,7 @@ another reports "deliberate double of X"; an empty lane reports "empty".
 
 ### Edge Cases
 
+- Under judge-400 a chart with 1-4 errors that the compiler refuses is held with `factory.build.failed`.
 - A chart with unreadable lines that makes no notes at all is held with `factory.build.nothing_written` under both sets.
 - An unknown rule set name is a usage error (exit 2) and writes nothing.
 - A hold reason recorded in a post record always names the rule set; an override of `factory.judge.unreadable` is an
