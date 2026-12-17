@@ -129,6 +129,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # Decision 140: newly silent notes against a kit key map (mg.kit.keymap/1), blocking unless a receipt clears them.
     add_test(NAME core.experiment_silent_keys
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/silent_keys_test.py")
+    # RG7 register guard and the report-only playable ranges (owner ruling "Guard, accept <90").
+    add_test(NAME core.experiment_register
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/register_test.py")
     # MG-3628 (F19): independent acceptance in a separate process (verdicts, 10A records, hashes, silent keys).
     add_test(NAME cli.chart_accept
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/accept_test.py"

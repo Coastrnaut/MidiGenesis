@@ -1,0 +1,76 @@
+"""RG7 register guard (owner ruling "Guard, accept <90") and the report-only playable ranges, on synthetic MIDI; then,
+when Music's private store is on this machine, the ruling's fixtures (read in place, nothing copied)."""
+import json
+from pathlib import Path
+import struct
+import sys
+
+here = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(here))
+import review_evidence as ev
+
+
+def track(name, notes, channel=0):
+    events = [(0, b"\xff\x03" + bytes([len(name)]) + name.encode())]
+    for tick, key in notes:
+        events += [(tick, bytes([0x90 | channel, key, 100])), (tick + 1, bytes([0x80 | channel, key, 0]))]
+    data, now = b"", 0
+    for tick, body in sorted(events, key=lambda e: e[0]):
+        d, out = tick - now, [(tick - now) & 0x7F]
+        d >>= 7
+        while d:
+            out.insert(0, 0x80 | d & 0x7F)
+            d >>= 7
+        data += bytes(out) + body
+        now = tick
+    data += b"\x00\xff\x2f\x00"
+    return b"MTrk" + struct.pack(">I", len(data)) + data
+
+
+def smf(*tracks):
+    return b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks), 480) + b"".join(tracks)
+
+
+def song(ep, organ, kick):
+    return smf(track("14 Electric piano", [(i * 480, k) for i, k in enumerate(ep)]),
+               track("15 Organ", [(i * 480, k) for i, k in enumerate(organ)]),
+               track("01 Kick", [(i * 480, k) for i, k in enumerate(kick)], 9))
+
+
+O = song([45, 47, 49, 52], [48, 50, 52], [36, 36])
+r = ev.register_check(O, O)
+assert r["codes"] == [] and not r["blocking"] and "01 Kick" not in r["lanes"]          # O passes; drum lanes exempt
+# EP up an octave: median +12, two notes above 52 + 7: both codes. Organ inside [41, 59], median +7: passes.
+cand = song([57, 59, 61, 64], [55, 57, 59], [80, 80])
+r = ev.register_check(cand, O)
+assert r["flagged"] == ["14 Electric piano"] and r["codes"] == ["register_median_shift", "register_out_of_range"]
+assert r["lanes"]["14 Electric piano"]["shift"] == 12 and r["lanes"]["14 Electric piano"]["out"] == 2 and r["blocking"]
+assert r["lanes"]["15 Organ"]["shift"] == 7 and r["lanes"]["15 Organ"]["codes"] == []
+# One note 8 above O's maximum: out of range with a small median shift.
+r = ev.register_check(song([45, 47, 49, 60], [48, 50, 52], [36]), O)
+assert r["lanes"]["14 Electric piano"]["codes"] == ["register_out_of_range"]
+# The owner's settings: report_only keeps the codes but never blocks; a wider margin clears the out-of-range note.
+r = ev.register_check(cand, O, dict(report_only=True))
+assert r["codes"] and not r["blocking"]
+assert ev.register_check(song([45, 47, 49, 60], [48, 50, 52], [36]), O, dict(margin=8))["codes"] == []
+# Playable ranges are a report: EP and organ known, an unlisted lane is "unknown".
+p = ev.playable_range(smf(track("14 Electric piano", [(0, 110)]), track("22 Zither", [(0, 60)])))
+assert p["lanes"]["14 Electric piano"]["outside"] == 1 and p["lanes"]["22 Zither"] == "unknown"
+
+MW = Path("C:/GIT/MidiGenesis-tmp/funk/music-work")
+if (MW / "ledger/store").is_dir():
+    P = {d["id"]: d for d in json.loads((MW / "a8-hookcap/parents.json").read_text())}
+    P.update({d["id"]: d for d in json.loads((MW / "ledger/parents-v3titles.json").read_text())})
+    raw = lambda step: (MW / "ledger/store" / step[:3] / step / "song.mid").read_bytes()
+    o = lambda step: Path(P[step[:3]]["midi"]).read_bytes()
+    for step in ("076-s007", "089-s009", "117-s011", "133-s016"):
+        assert ev.register_check(raw(step), o(step))["blocking"], step
+    ep = ev.register_check(raw("133-s016"), o("133-s016"))["lanes"]["14 Electric piano"]
+    assert (ep["out"], ep["shift"]) == (2, 9), ep
+    assert "14 Electric piano" in ev.register_check(raw("076-s007"), o("076-s007"))["flagged"]
+    assert "15 Organ" in ev.register_check(raw("089-s009"), o("089-s009"))["flagged"]
+    for step in ("057-s005", "124-s002", "119-s001", "129-s009", "189-s008"):
+        assert ev.register_check(raw(step), o(step))["codes"] == [], step
+    assert not [t for t in P if ev.register_check(Path(P[t]["midi"]).read_bytes(), Path(P[t]["midi"]).read_bytes())["codes"]]
+    print("register_test: private fixtures checked (%d O)" % len(P))
+print("register_test: OK")

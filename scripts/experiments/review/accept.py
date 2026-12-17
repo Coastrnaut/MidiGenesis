@@ -19,7 +19,9 @@ an MG-3608 receipt or probe is missing: a newly silent, unprobed or unresolved n
 shorter than O's lane minimum by more than 1 tick under decision 141),
 "inconclusive" (verified inputs but
 not comparable: lost or gained terms, a different lead, a failed hard gate, changed attacks or chunks, bytes outside
-the recorded spans), "retained reference" (comparable but a threshold or a gain fails) and
+the recorded spans), "retained reference" (comparable but a threshold or a gain fails, or the RG7 register guard:
+a non-drum lane, codes 01-07 exempt, with a note outside O's lane [min-7, max+7] or a median shift above 7
+semitones; codes register_out_of_range, register_median_shift) and
 "strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
 O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks are not judged (decision 136).
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
@@ -124,7 +126,7 @@ def source_bytes(final, parent, spans):
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
-           runner=None, edit_sizes=True):
+           runner=None, edit_sizes=True, register=None):
     contract_path = Path(contract_path).resolve()
     c = json.loads(contract_path.read_text(encoding="utf-8"))
     if c.get("schema") != "mg.accept.contract/1":
@@ -205,6 +207,14 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         blocking = [x for x in row["codes"] if not (x == "chain_terms_differ" and row.get("exempt_134"))]
         if blocking and first_fail is None:
             first_fail = dict(step=cur_id, codes=blocking)
+        # RG7 drift of this step against O, beside its role_separation gain (the lever that moved lanes; report only
+        # per step, the final pair's RG7 result below is the blocking one).
+        drift = ev.register_check(cur["midi"].read_bytes(), files["original"]["midi"].read_bytes(), register)
+        row["register_drift"] = {k: dict(shift=v["shift"], out=v["out"], share=round(v["share"], 4), codes=v["codes"])
+                                 for k, v in drift["lanes"].items() if v["codes"]}
+        row["role_separation_gain"] = {side: sc[side]["known"].get("arrangement.role_separation", 0) -
+                                       prev[side]["known"].get("arrangement.role_separation", 0)
+                                       for side in ("chart", "midi") if "arrangement.role_separation" in sc[side]["known"]}
         if edit_sizes:   # decision 144: reporting only, never read by a verdict
             row["edit_size"] = ev.edit_size(walk_files[prev_id]["midi"].read_bytes(), cur["midi"].read_bytes())
         chain_rows.append(row)
@@ -230,6 +240,14 @@ def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receip
         causes.append("CHART %.15f is not above %.2f" % (chart, GOAL))
     if c.get("recorded"):
         out["recorded_match"] = {k: abs(c["recorded"][k] - s["final"][k]["score"]) <= 1e-12 for k in c["recorded"]}
+    # RG7 register guard (owner ruling "Guard, accept <90"): blocking unless the rule says report_only.
+    reg = ev.register_check(files["final"]["midi"].read_bytes(), files["original"]["midi"].read_bytes(), register)
+    out["register"] = {k: reg[k] for k in ("rule", "lanes", "codes", "flagged", "blocking")}
+    if reg["blocking"]:
+        causes.append("%s (RG7): %s" % (", ".join(reg["codes"]), {k: "shift %+g, out %d/%d" % (
+            reg["lanes"][k]["shift"], reg["lanes"][k]["out"], reg["lanes"][k]["total"]) for k in reg["flagged"]}))
+    out["playable_range"] = ev.playable_range(files["final"]["midi"].read_bytes())
+    out["rules"] = "128-142+RG7"
     low = []
     for lane, final_notes in notes["final"][0].items():
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
@@ -281,12 +299,14 @@ def main():
     p.add_argument("--receipts", type=Path, help="MG-3608 receipt folder; a proven key cell clears it")
     p.add_argument("--setup", type=Path, help="MG-3608 setup JSON for the key check")
     p.add_argument("--studio", type=Path, help="midigenesis_studio_core.exe (default: MG_STUDIO, then --bin-dir)")
+    p.add_argument("--register-report-only", action="store_true", help="RG7 as a report only (default: blocking)")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
     a = p.parse_args()
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
         result = accept(a.contract, a.bin_dir, km, a.silent_report_only, a.receipts, a.setup, a.studio,
-                        edit_sizes=not a.no_edit_size)
+                        edit_sizes=not a.no_edit_size,
+                        register=dict(report_only=True) if a.register_report_only else None)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.verdict/1", verdict="error", causes=[str(e)])
     print(json.dumps(result, indent=1, sort_keys=True))

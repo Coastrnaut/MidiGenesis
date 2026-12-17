@@ -43,6 +43,12 @@ with tempfile.TemporaryDirectory() as tmp:
     # The parent chain is walked from O: the final step does not beat its parent (a tie), the first failure.
     assert v["chain"]["first_failure"] == {"step": "final", "codes": ["chain_not_improving"]}
     assert [r["step"] for r in v["chain"]["steps"]] == ["final"] and "chain_not_improving at final" in v["causes"]
+    # RG7 is stamped and blocking by default; the tie moves no register, so --register-report-only changes nothing.
+    assert v["rules"] == "128-142+RG7" and v["register"]["codes"] == [] and not v["register"]["rule"]["report_only"]
+    assert v["chain"]["steps"][0]["register_drift"] == {} and "role_separation_gain" in v["chain"]["steps"][0]
+    assert all(x == "unknown" or isinstance(x, dict) for x in v["playable_range"]["lanes"].values())
+    rc2, rep = run(tmp/"c.json", "--register-report-only")
+    assert rep["register"]["rule"]["report_only"] and (rc2, rep["verdict"], rep["causes"]) == (rc, v["verdict"], v["causes"])
     # A pinned chain step is part of the walk; a stale chain hash is an error.
     (tmp/"chain.json").write_text(json.dumps(dict(c, chain=[dict(pair, id="s001")])), encoding="utf-8")
     rc, v = run(tmp/"chain.json")

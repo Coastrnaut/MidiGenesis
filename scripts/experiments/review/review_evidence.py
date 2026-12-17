@@ -1513,3 +1513,66 @@ if __name__ == "__main__":
     parser.add_argument("records",nargs="+",type=Path)
     for filename in parser.parse_args().records:
         print(json.dumps(history_summary(filename)))
+
+
+# RG7 register guard (owner ruling 2026-12-16 "Guard, accept <90"; blocking in the strict check). For every non-drum
+# lane (lane codes 01-07 and channel-10 notes exempt), each candidate note lies within O's lane [min - margin,
+# max + margin] and the lane's median pitch moves by at most max_median_shift semitones from O's. Set report_only to
+# make it a report again; margin and max_median_shift are the owner's settings.
+REGISTER_RULE = dict(id="RG7", margin=7, max_median_shift=7, exempt_lane_codes=("01", "02", "03", "04", "05", "06", "07"),
+                     report_only=False)
+# Report-only playable ranges (sounding MIDI keys). "catalog": the product's MG-030 instrument catalog; "practice":
+# general-practice defaults for instruments the catalog does not hold. A lane matching none is "unknown".
+PLAYABLE = (("electric pia", 28, 103, "catalog electric_piano"), ("choir", 48, 81, "catalog choir"),
+            ("vocal", 48, 81, "catalog choir"), ("trumpet", 54, 82, "catalog trumpet"),
+            ("alto sax", 49, 81, "practice"), ("tenor sax", 44, 76, "practice"), ("bari sax", 36, 69, "practice"),
+            ("trombone", 40, 72, "practice"), ("organ", 36, 96, "practice"), ("clavinet", 29, 89, "practice"))
+
+
+def pitched_lanes(raw):
+    """Track name -> pitches of the notes off channel 10, in file order."""
+    import score_audit
+    out = {}
+    for t in score_audit.read_smf(raw)[1]:
+        p = [n[2] for n in t["notes"] if n[4] != 9]
+        if p:
+            out[t["name"]] = p
+    return out
+
+
+def register_check(child_raw, original_raw, rule=None):
+    """RG7 per lane against O: o_min/o_max/o_median, cand_median, shift (semitones), out (notes outside O's range
+    +/- margin), share, codes. A lane O does not play is reported with codes [] and o_min null."""
+    rule = dict(REGISTER_RULE, **(rule or {}))
+    o, cand = pitched_lanes(original_raw), pitched_lanes(child_raw)
+    lanes, codes = {}, set()
+    for name, ps in sorted(cand.items()):
+        if name.split(" ")[0] in rule["exempt_lane_codes"]:
+            continue
+        row = dict(total=len(ps), cand_median=statistics.median(ps), o_min=None, o_max=None, o_median=None,
+                   shift=None, out=0, share=0.0, codes=[])
+        if name in o:
+            lo, hi = min(o[name]), max(o[name])
+            row.update(o_min=lo, o_max=hi, o_median=statistics.median(o[name]))
+            row["shift"] = row["cand_median"] - row["o_median"]
+            row["out"] = sum(not lo - rule["margin"] <= p <= hi + rule["margin"] for p in ps)
+            row["share"] = row["out"] / len(ps)
+            if row["out"]:
+                row["codes"].append("register_out_of_range")
+            if abs(row["shift"]) > rule["max_median_shift"]:
+                row["codes"].append("register_median_shift")
+        codes.update(row["codes"])
+        lanes[name] = row
+    return dict(rule=rule, lanes=lanes, codes=sorted(codes), flagged=sorted(k for k, v in lanes.items() if v["codes"]),
+                blocking=bool(codes) and not rule["report_only"])
+
+
+def playable_range(child_raw):
+    """Report only: per lane, the playable range of the first PLAYABLE entry whose name occurs in the lane name and the
+    notes outside it; lanes with no entry are "unknown"."""
+    out = {}
+    for name, ps in sorted(pitched_lanes(child_raw).items()):
+        hit = next((p for p in PLAYABLE if p[0] in name.lower()), None)
+        out[name] = "unknown" if hit is None else dict(low=hit[1], high=hit[2], source=hit[3],
+                                                       outside=sum(not hit[1] <= p <= hit[2] for p in ps), total=len(ps))
+    return dict(lanes=out, note="report only (blocking only on an owner ruling)")
