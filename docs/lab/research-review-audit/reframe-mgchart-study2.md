@@ -1306,3 +1306,10 @@ Research's handling: R7's preregistered results stand on the frozen scorer 57375
 - **207:** the usage pause is at 80% when unattended and 95% when attended.
 - **208:** one run folder per arm.
 - **209 (D-1, option C):** engineering builds the no-LLM generator and fixtures; research owns the frozen expected outcomes and the independent adjudicator.
+
+**MG-3674 boundary agreed (lead, 2026-12-17).**
+- Engineering delivers the generator, the charts and a manifest with no expected effects, to MidiGenesis-tmp/nollm/fixtures/ with the manifest sha256.
+- Research then derives the expected outcomes independently and posts their hash.
+- Only after that does the runner write exports to nollm/exports/. Nobody runs it on the posted set before then; tests use separate seeds.
+- Where the product doesn't report a lost directive itself, the runner records "no product report", never a guess.
+- Research's adjudicator gives each directive a verdict: applied / reported-unplayed / silently lost / spurious.
