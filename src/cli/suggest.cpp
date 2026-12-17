@@ -546,6 +546,65 @@ ChartTerms chartTerms(const std::string& source,chart::Dialect d,const std::stri
     return t;
 }
 
+
+// MG-3624 (F17): everything a fixed-timing ceiling depends on. The proof holds
+// only while every input is unchanged; a changed, missing or unreadable input
+// invalidates it, and an invalid or unknown proof never allows pruning.
+// Decision 128 allows timing nudges, so fixed starts are an explicit input:
+// any moved onset voids this proof (recompute it, or use a nudged bound).
+Json boundInputs(const VerifiedPair& p,const ChartTerms& t,const std::string& lead,const std::string& dialect,
+                 const std::string& weights,double goal,int forced,const Json& plan,const std::string& reader) {
+    const auto score=chart::toComposition(p.built.song,p.built.doc);
+    Json meters=Json::array();
+    for (const auto& m:score.timeMap.meters()) meters.push(JsonArray{m.bar+1,m.numerator,m.denominator});
+    Json velocity=JsonObject{{"p5",Json()},{"p95",Json()},{"span",Json()},{"allowed",JsonArray{0,127}}};
+    if (const auto v=analysis::velocityPercentiles(score))
+        velocity=JsonObject{{"p5",v->first},{"p95",v->second},{"span",v->second-v->first},{"allowed",JsonArray{0,127}}};
+    Json known=Json::array();
+    for (const auto& [id,v]:t.values) known.push(id);
+    Json timing=JsonObject{{"assumption","fixed starts"}};
+    for (const auto* id:{"rhythm.meter_coherence","rhythm.syncopation","expression.microtiming"})
+        timing[id]=t.values.contains(id)?Json(t.values.at(id)):Json();
+    return JsonObject{{"parent",JsonObject{{"source_sha256",p.chartHash},{"midi_sha256",p.midiHash}}},
+        {"scope","whole song"},{"lead",lead},{"dialect",dialect},{"profile",weights},{"require_above",goal},
+        {"locks_sha256",sha256Hex(plan.dump())},{"onsets",t.onsets},{"forced_nonsteps",forced},{"timing",timing},
+        {"meter",meters},{"velocity",velocity},{"coverage",t.report["composite"]["coverage"]},{"known_terms",known},
+        {"reader_sha256",reader.empty()?Json():Json(reader)}};
+}
+Json boundProof(const Json& inputs) {
+    return JsonObject{{"schema","mg.suggest.bound/1"},{"proof_sha256",sha256Hex(inputs.dump())},{"inputs",inputs},
+        {"validity","Holds only for these exact inputs: same parent pair, lead, locks, onset population, fixed starts, meter, coverage, known terms, profile and reader. Velocities may vary within the allowed range."},
+        {"invalidated_by",JsonArray{"any changed input","a moved onset start (timing nudges, decision 128)",
+            "a lost or gained known term","another reader or profile"}}};
+}
+// Compare a saved proof with the current one. Missing fields are unknown, not equal.
+Json proofCheck(const std::string& path,const Json& current,bool conditional) {
+    Json result=JsonObject{{"status","unknown"},{"changed",Json::array()},{"missing",Json::array()},{"prune_allowed",false}};
+    const auto bytes=midi::readFileBytes(path,32*1024*1024);
+    if (!bytes) { result["reason"]="Unreadable saved proof"; return result; }
+    const auto parsed=Json::parse(std::string(bytes->begin(),bytes->end()));
+    if (!parsed || !parsed->isObject()) { result["reason"]="Unreadable saved proof"; return result; }
+    const Json& doc=parsed.value();
+    const Json& saved=doc["schema"].asString()=="mg.suggest.bound/1"?doc:doc["fixed_timing"]["proof"];
+    if (!saved["inputs"].isObject()) { result["reason"]="No saved proof inputs"; return result; }
+    for (const auto& [key,value]:current["inputs"].asObject()) {
+        if (!saved["inputs"].contains(key)) result["missing"].push(key);
+        else if (saved["inputs"][key].dump()!=value.dump()) result["changed"].push(key);
+    }
+    for (const auto& [key,value]:saved["inputs"].asObject())
+        if (!current["inputs"].contains(key)) result["changed"].push(key);
+    if (result["missing"].size()) result["reason"]="Saved proof lacks bound inputs";
+    else if (result["changed"].size()) {
+        result["status"]="invalidated";
+        result["reason"]="Bound inputs changed. Recompute before reuse.";
+    } else {
+        result["status"]="valid";
+        result["prune_allowed"]=conditional;
+    }
+    result["saved_proof_sha256"]=saved["proof_sha256"];
+    return result;
+}
+
 Json suggest(const std::string& path, const Options& o) {
     const auto start=std::chrono::steady_clock::now();
     const auto dialect=get(o,"dialect"), weights=get(o,"weights"), lead=get(o,"lead");
@@ -709,6 +768,12 @@ Json suggest(const std::string& path, const Options& o) {
     out["stepwise"]=std::move(trace);
     const int count=static_cast<int>(lineHits.size());
     out["fixed_timing"]=timingCeiling(cv,profile.value(),count,goal);
+    {
+        Json proof=boundProof(boundInputs(pair,terms,lead,dialect,weights,goal,0,plan,out["reader"]["executable_sha256"].asString()));
+        if (o.contains("proof"))
+            out["proof_check"]=proofCheck(o.at("proof"),proof,out["fixed_timing"]["status"].asString()=="conditional");
+        out["fixed_timing"]["proof"]=std::move(proof);
+    }
     // A lower member of a chord could overtake the original top note.
     // Require global attack locks and pitch locks on every competing key.
     if (locksField(plan["all_lanes"],"start")) {
@@ -957,14 +1022,14 @@ std::vector<BatchItem> readBatch(const std::string& path) {
 }
 
 Json batchRow(const BatchItem& item,chart::Dialect d,const std::string& weights,
-              const analysis::WeightProfile& profile,double goal) {
+              const analysis::WeightProfile& profile,double goal,const std::string& reader) {
     Json row=JsonObject{{"id",item.id},{"version",item.version.empty()?Json():Json(item.version)},{"lead",item.lead},
         {"status","unknown"},{"reason",Json()},{"source_sha256",Json()},{"credited_midi_sha256",Json()},
         {"lead_onsets",Json()},{"score",Json()},{"coverage",Json()},{"known_terms",Json::array()},{"known_count",0},
         {"unknown_terms",Json::array()},{"terms",Json::object()},{"fixed_timing_sum",Json()},
         {"current_span",Json()},{"p5",Json()},{"p95",Json()},{"ceiling_at_current_span",Json()},
         {"ceiling_at_span_119",Json()},{"ceiling_at_span_126",Json()},{"minimum_span_for_strict",Json()},
-        {"maximum_p5",Json()}};
+        {"maximum_p5",Json()},{"proof",Json()}};
     try {
         check(chart::dialectInfo(d).laneIndex(item.lead)>=0,"Unknown lead lane");
         int forced=-1;
@@ -1027,6 +1092,8 @@ Json batchRow(const BatchItem& item,chart::Dialect d,const std::string& weights,
                 {"ceiling_at_span_126",locked["at_max_span"]},
                 {"minimum_span_for_strict",locked["minimum_span_for_strict_gain"]},{"maximum_p5",locked["maximum_p5"]}};
         }
+        row["proof"]=boundProof(boundInputs(pair,terms,item.lead,chart::dialectName(d),weights,goal,
+                                            0,Json::object(),reader));
         row["status"]="conditional";
     } catch (const std::exception& e) {
         row["reason"]=e.what();
@@ -1055,10 +1122,11 @@ int suggestBatch(const Options& o) {
         std::error_code e;
         check(std::filesystem::weakly_canonical(pathFromUtf8(p),e)!=out || e,"--out would overwrite an input");
     }
+    const auto reader=reviewReader(chart::ChartDocument{})["executable_sha256"].asString();
     Json rows=Json::array();
     int conditional=0,strict=0;
     for (const auto& item:items) {
-        auto row=batchRow(item,*d,weights,profile.value(),goal);
+        auto row=batchRow(item,*d,weights,profile.value(),goal,reader);
         if (row["status"].asString()=="conditional") {
             ++conditional;
             if (!row["minimum_span_for_strict"].isNull()) ++strict;
