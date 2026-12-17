@@ -13,6 +13,17 @@ a read-back, then the rest. This feature gives the studio the same flow from the
 (MG-3656), the brief pool (MG-3653) and the chosen Claude route. The factory panel (MG-3661) gets the same entry when
 it lands.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: How is the count written? → A: As digits ("12") or the number words one to twenty; the first count before the kind
+  word counts ("make 12 funk songs", "twelve funk songs"). Anything else is not a batch.
+- Q: Where do the songs go? → A: Each delivered song stays in the run folder under the studio data folder (MG-3656
+  records); the view lists them and opens any one as a new song, as MG-3660 does for a single Create.
+- Q: Which seed is used? → A: A fresh seed from the time of the request, recorded in the plan; the same plan file always
+  reproduces the same briefs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One sentence plans N songs for one approval (Priority: P1)
@@ -90,6 +101,10 @@ else is sent.
 - **FR-007**: Consent, the usage guard (MG-3662), spend-refusal stop, no silent fallback or switch and no automatic resend
   MUST hold exactly as in the runner.
 - **FR-008**: The factory panel (MG-3661) MUST reach the same flow when it lands (one path, no second runner).
+- **FR-010**: The count MUST be read from digits or the number words one to twenty, the first count before the kind
+  word; the seed MUST be recorded in the plan.
+- **FR-011**: Delivered songs MUST stay in the run folder and be listed in the view; opening one MUST make a new song as
+  MG-3660 does.
 - **FR-009**: Tests MUST use a fake Claude Code only (offscreen).
 
 ### Key Entities
