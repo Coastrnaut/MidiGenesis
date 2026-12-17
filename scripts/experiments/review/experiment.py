@@ -843,7 +843,9 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
                                                                    for s in ("chart","midi")}
                                 else:
                                     details["delta_from_original"]=None
-                            if "scores" in details and (rows[name].get("kind")=="lane replace" or details.get("note_count_changed")):
+                            # Gross (eng-r7 §16.1): any added or removed note runs the guards, not only a changed net count.
+                            if "scores" in details and (rows[name].get("kind")=="lane replace" or details.get("note_count_changed")
+                                                        or details.get("category")=="171-add-remove"):
                                 # Only an eligible row keeps its pair; a row that is not eligible stays so unchecked.
                                 details["acceptance"]=acceptance(details,root,ref,plan,base) if details.get("eligible") \
                                     else dict(verdict="not run",causes=["not eligible before acceptance"])
