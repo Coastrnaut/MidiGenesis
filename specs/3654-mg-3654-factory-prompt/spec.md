@@ -111,7 +111,7 @@ A person lists the built-in sheets with their part hashes. They then write one s
 ### Functional Requirements
 
 - **FR-001**: A prompt sheet `mg.factory.sheet/1` holds the following:
-  - `id` and `version` (written `id@version`);
+  - `id` (1-64 characters from a-z, 0-9 and `-`) and `version` (a whole number from 1), written `id@version`;
   - `dialect` (`funk` or `industrial`);
   - `chart_version` (1 = legacy, with no CHART line; 2 = CHART 2; 3 = CHART 3);
   - `system` text and `template` text;
@@ -153,6 +153,7 @@ A person lists the built-in sheets with their part hashes. They then write one s
   - a sheet file missing a field, or with a wrong field type or schema: `factory.sheet_schema`.
 - **FR-008**: `midigenesis factory sheets` lists the built-in sheets: id@version, dialect, chart version, placement and the sheet sha256, one per line.
 - **FR-009**: `midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]` assembles the request and prints the manifest JSON.
+  - A `--sheet` value ending in `.json` is read as a sheet file. Any other value is looked up among the built-in sheets; an unknown id@version is refused with `factory.sheet_schema`, exit 5.
   - With `--out-dir`, it writes system.txt, user.txt and prompt.json into a new or empty folder.
   - A non-empty folder is refused with `factory.exists`, exit 5.
   - Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. Input files are at most 16 MiB and are read only.
