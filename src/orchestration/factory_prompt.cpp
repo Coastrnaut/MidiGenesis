@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <map>
+#include <set>
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart.h"
@@ -174,11 +175,34 @@ Json sheetToJson(const PromptSheet& s, bool withHash) {
     j["template"] = s.templ;
     j["format"] = s.format;
     j["example"] = s.example;
+    if (!s.variants.empty() || !s.assign.rule.empty()) {  // MG-3667: absent otherwise, so old sheets keep their bytes
+        Json vs = Json::array();
+        for (const auto& v : s.variants) {
+            Json x = Json::object();
+            x["id"] = v.id;
+            x["text"] = v.text;
+            vs.push(x);
+        }
+        j["variants"] = vs;
+        Json a = Json::object();
+        a["rule"] = s.assign.rule;
+        if (s.assign.rule == "mod") {
+            a["divisor"] = s.assign.divisor;
+            Json m = Json::array();
+            for (const auto& e : s.assign.map) m.push(e);
+            a["map"] = m;
+        } else {
+            a["none_weight"] = s.assign.noneWeight;
+        }
+        j["assign"] = a;
+    }
     if (withHash) j["sha256"] = sheetHash(s);
     return j;
 }
 
 std::string sheetHash(const PromptSheet& s) { return hex(sheetToJson(s, false).dump()); }
+
+Status validateVariants(const PromptSheet& s, int twistSlots);
 
 Status validateSheet(const PromptSheet& s) {
     if (s.id.empty() || s.id.size() > 64) return bad("factory.sheet_schema", "id must be 1-64 characters");
@@ -198,13 +222,55 @@ Status validateSheet(const PromptSheet& s) {
         return bad("factory.sheet_too_long", "the system text is " + std::to_string(s.system.size()) + " bytes, over " +
                                                  std::to_string(kMaxSystemBytes) + "; it is never truncated");
     bool brief = false;
+    int twists = 0;
     for (const auto& slot : slotsIn(s.templ)) {
-        bool known = false;
+        bool known = slot == "TWIST";
         for (const auto& k : sheetSlots()) known = known || k == slot;
         if (!known) return bad("factory.sheet_slot", "the template has an unknown slot <<" + slot + ">>");
         brief = brief || slot == "BRIEF";
+        twists += slot == "TWIST" ? 1 : 0;
     }
     if (!brief) return bad("factory.sheet_slot", "the template has no <<BRIEF>> slot");
+    return validateVariants(s, twists);
+}
+
+// MG-3667 FR-001..003: the variant table, the rule and the <<TWIST>> slot.
+Status validateVariants(const PromptSheet& s, int twistSlots) {
+    const char* code = "factory.sheet_variant";
+    if (s.variants.empty()) {
+        if (!s.assign.rule.empty()) return bad(code, "assign is given but the sheet has no variants");
+        if (twistSlots > 0) return bad(code, "the template has a <<TWIST>> slot but the sheet has no variants");
+        if (s.system.find("<<TWIST>>") != std::string::npos) return bad(code, "<<TWIST>> may not appear in the system text");
+        return okStatus();
+    }
+    if (twistSlots != 1) return bad(code, "a sheet with variants needs exactly one <<TWIST>> slot in its template (found " + std::to_string(twistSlots) + ")");
+    if (s.system.find("<<") != std::string::npos) return bad(code, "<<TWIST>> may not appear in the system text");
+    if (s.variants.size() > 64) return bad(code, "at most 64 variants");
+    std::set<std::string> ids;
+    for (const auto& v : s.variants) {
+        if (v.id.empty() || v.id.size() > 32) return bad(code, "variant id '" + v.id + "' must be 1-32 characters");
+        for (char c : v.id)
+            if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'))
+                return bad(code, "variant id '" + v.id + "' may hold only a-z, 0-9 and -");
+        if (v.id == "none") return bad(code, "variant id 'none' is reserved");
+        if (!ids.insert(v.id).second) return bad(code, "variant id '" + v.id + "' is used twice");
+        if (v.text.empty() || v.text.size() > kMaxVariantBytes)
+            return bad(code, "variant '" + v.id + "' text must be 1-" + std::to_string(kMaxVariantBytes) + " bytes");
+        if (v.text.find('\r') != std::string::npos) return bad("factory.sheet_schema", "variant '" + v.id + "' holds a carriage return; use LF line endings");
+        if (v.text.find("<<") != std::string::npos || v.text.find(">>") != std::string::npos)
+            return bad("factory.sheet_slot", "variant '" + v.id + "' text holds a slot marker");
+    }
+    if (s.assign.rule == "mod") {
+        if (s.assign.divisor < 1 || s.assign.divisor > 64) return bad(code, "assign.divisor must be 1-64");
+        if (static_cast<int>(s.assign.map.size()) != s.assign.divisor)
+            return bad(code, "assign.map has " + std::to_string(s.assign.map.size()) + " entries; the divisor is " + std::to_string(s.assign.divisor));
+        for (const auto& e : s.assign.map)
+            if (e != "none" && !ids.count(e)) return bad(code, "assign.map names unknown variant '" + e + "'");
+    } else if (s.assign.rule == "seeded") {
+        if (s.assign.noneWeight < 0 || s.assign.noneWeight > 64) return bad(code, "assign.none_weight must be 0-64");
+    } else {
+        return bad(code, "assign.rule must be mod or seeded");
+    }
     return okStatus();
 }
 
@@ -225,6 +291,30 @@ Result<PromptSheet> sheetFromJson(const Json& j) {
     s.templ = j["template"].asString();
     s.format = j["format"].asString();
     s.example = j["example"].asString();
+    if (j.contains("variants")) {  // MG-3667
+        if (!j["variants"].isArray()) return R::fail("factory.sheet_variant", "variants must be a list");
+        for (const auto& v : j["variants"].asArray()) {
+            if (!v["id"].isString() || !v["text"].isString()) return R::fail("factory.sheet_variant", "each variant needs id and text strings");
+            s.variants.push_back({v["id"].asString(), v["text"].asString()});
+        }
+    }
+    if (j.contains("assign")) {
+        const Json& a = j["assign"];
+        if (!a.isObject() || !a["rule"].isString()) return R::fail("factory.sheet_variant", "assign needs a rule");
+        s.assign.rule = a["rule"].asString();
+        if (s.assign.rule.empty()) return R::fail("factory.sheet_variant", "assign.rule must be mod or seeded");
+        if (s.assign.rule == "mod") {
+            if (!a["divisor"].isInt() || !a["map"].isArray()) return R::fail("factory.sheet_variant", "a mod rule needs divisor and map");
+            s.assign.divisor = static_cast<int>(a["divisor"].asInt());
+            for (const auto& e : a["map"].asArray()) {
+                if (!e.isString()) return R::fail("factory.sheet_variant", "assign.map entries must be strings");
+                s.assign.map.push_back(e.asString());
+            }
+        } else if (a.contains("none_weight")) {
+            if (!a["none_weight"].isInt()) return R::fail("factory.sheet_variant", "assign.none_weight must be a whole number");
+            s.assign.noneWeight = static_cast<int>(a["none_weight"].asInt());
+        }
+    }
     if (auto st = validateSheet(s); !st) return st.error();
     if (j.contains("sha256") && j["sha256"].asString() != sheetHash(s))
         return R::fail("factory.sheet_schema", "the stored sha256 does not match the sheet");
@@ -361,6 +451,25 @@ std::string tuningText(const FactoryBrief& b, std::string_view dialect) {
 
 // ---------------- assembly ----------------
 
+Result<std::string> chooseVariant(const PromptSheet& sheet, const FactoryBrief& brief) {
+    using R = Result<std::string>;
+    if (sheet.variants.empty()) return std::string{};
+    if (sheet.assign.rule == "mod") {
+        if (brief.number < 1)
+            return R::fail("factory.sheet_variant", "sheet " + sheet.name() + " assigns twists by brief number; give a pool brief (--number N), not a single brief");
+        return sheet.assign.map[static_cast<std::size_t>(brief.number % sheet.assign.divisor)];
+    }
+    // seeded: splitmix64 (the MG-3653 generator) from the brief seed and the sheet hash.
+    std::uint64_t z = brief.seed ^ std::stoull(sheetHash(sheet).substr(0, 16), nullptr, 16);
+    z += 0x9E3779B97F4A7C15ull;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    const auto n = static_cast<std::uint64_t>(sheet.variants.size() + static_cast<std::size_t>(sheet.assign.noneWeight));
+    const auto k = static_cast<std::size_t>(z % n);
+    return k < sheet.variants.size() ? sheet.variants[k].id : std::string("none");
+}
+
 Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBrief& brief) {
     using R = Result<AssembledPrompt>;
     if (auto st = validateSheet(sheet); !st) return st.error();
@@ -376,6 +485,13 @@ Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBr
     parts["TUNING"] = tuningText(brief, sheet.dialect);
     parts["FORMAT"] = sheet.format;
     parts["EXAMPLE"] = sheet.example;
+    auto variant = chooseVariant(sheet, brief);
+    if (!variant) return variant.error();
+    if (!sheet.variants.empty()) {
+        parts["TWIST"] = "";
+        for (const auto& v : sheet.variants)
+            if (v.id == variant.value()) parts["TWIST"] = v.text;
+    }
 
     std::string user;
     const std::string& t = sheet.templ;
@@ -426,6 +542,13 @@ Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBr
     g["tuning"] = hex(parts["TUNING"]);
     m["generated"] = g;
     m["brief_sha256"] = brief.sha256.empty() ? briefHash(brief) : brief.sha256;
+    if (!sheet.variants.empty()) {
+        Json v = Json::object();
+        v["id"] = variant.value();
+        v["sha256"] = hex(parts["TWIST"]);
+        v["rule"] = sheet.assign.rule == "mod" ? "mod " + std::to_string(sheet.assign.divisor) : std::string("seeded");
+        m["variant"] = v;
+    }
     Json sy = Json::object();
     sy["sha256"] = hex(out.system);
     sy["bytes"] = static_cast<std::int64_t>(out.system.size());
