@@ -23,6 +23,13 @@ rule becomes: id, start, duration and velocity unchanged; pitch may change. Ever
   stabs shorter than the gate keep their duration.
 - `ot_register_partition`: needs at least 3 distinct pitches in the section, caps durations at bar/beat/half beat
   (never binds on short stabs) and sets velocity bands; whether the change reaches the chart and CHART is measured.
+- Measured (catalog.mg3645_clavinet_noops: 24 single-note stabs of 54 ticks on sixteenth positions with small
+  offsets, seed 1): `ot_register_partition` changes velocity on 24 of 24 notes, duration, pitch and onset on none;
+  `comp_block` changes velocity on 4 of 24 (the stabs near its hit positions), nothing else. Neither editor is a no-op
+  on such a lane: both edit velocity only, and the CHART score and role conformity Music read do not weigh velocity,
+  so they stayed byte-identical. Resolution: not an editor defect. A chart-morph that changes nothing now says so at
+  run time (`no_op` with op, code and reason, FR-014), and the in-place re-pitch mode (this feature) is the op family
+  that changes pitch on a clavinet part.
 
 ## R5 Scope extension and overlaps (lead, 2026-12-17, decision 175)
 - Decision: 29 ops (vl_*, search_*, expect_*, and the motif_* ops without an adapter). Ops with an existing adapter keep

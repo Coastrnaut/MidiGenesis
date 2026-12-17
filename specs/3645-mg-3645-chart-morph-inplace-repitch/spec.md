@@ -127,7 +127,8 @@ sixteenth positions) and record the cause; a defect is fixed, an intended no-op 
 - **FR-002**: The in-place mode MUST change pitches only: note count, order, onsets and velocities of every edited note
   MUST equal the input; durations MUST equal the input except recorded overlap trims (FR-004).
 - **FR-003**: The op's own material for the section MUST guide the new pitches: the op runs on the section (the
-  chart's tempo map, key and chords, the lane's register widened to at least one octave, the given seed and
+  chart's tempo map, key and chords (when the chart has no chord in the section: one diatonic triad per bar,
+  rooted on the scale pitch class nearest the bar's lowest note), the lane's register widened to at least one octave, the given seed and
   parameters); each existing note takes a pitch from the op's notes sounding at its onset (else the last earlier
   onset, else the first later onset), matched by pitch rank within simultaneous notes (note r of k, counted from 0, takes guide note
   round(r*(m-1)/(k-1)) of m); a single note takes the op

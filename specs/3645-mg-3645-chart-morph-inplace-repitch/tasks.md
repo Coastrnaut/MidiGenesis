@@ -25,7 +25,7 @@
 
 ## Phase 5: User Story 3 - explain the no-ops (P2)
 
-- [ ] T009 [US3] Add case `clavinet_noops` to tests/core_standalone/inplace_repitch_check.cpp: run ot_register_partition and comp_block on a synthetic clavinet lane (short single-note stabs on sixteenth positions) and print the fields changed; record cause and resolution in specs/3645-mg-3645-chart-morph-inplace-repitch/research.md and as clavinet rows in `effectTable`
+- [ ] T009 [US3] Add case `clavinet_noops` to tests/core_standalone/inplace_repitch_check.cpp: run ot_register_partition and comp_block on a synthetic clavinet lane (short single-note stabs on sixteenth positions) and print the fields changed; record cause and resolution in specs/3645-mg-3645-chart-morph-inplace-repitch/research.md (both editors change velocity only; not a contract no-op, so no extra contract row)
 
 - [ ] T011 [US1] Report `no_op` (op, code, reason, message) for any unchanged morph, and the policy-only mode (input_policy without a strategy, or strength 0), in src/mgl/chart_writer.cpp; test case `policy_noop` in tests/core_standalone/inplace_repitch_check.cpp (FR-014, FR-015)
 
