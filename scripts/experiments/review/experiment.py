@@ -220,7 +220,7 @@ def low_notes(parent_raw,child_raw):
     floor={}
     for t in score_audit.read_smf(parent_raw)[1]:
         if t["notes"]:
-            floor[t["name"]]=min(n[3] for n in t["notes"])
+            floor[t["name"]]=min([floor.get(t["name"],128)]+[n[3] for n in t["notes"]])
     lows=[]
     for t in score_audit.read_smf(child_raw)[1]:
         for start,_,key,vel,_ in t["notes"]:
@@ -246,7 +246,8 @@ def audibility_guard(parent,child,binding_,base,remote):
                       "--setup",str(setup),"--receipts",str(receipts),"--json"],capture_output=True,timeout=120,
                      stdin=subprocess.DEVNULL)
     if p.returncode not in (0,):
-        return dict(outcome="refused",new_low_notes=len(lows),reason="audibility check failed: "+p.stderr.decode(errors="replace")[:300])
+        return dict(outcome="refused",new_low_notes=len(lows),reason="audibility check failed: "+p.stderr.decode(errors="replace")[:300],
+                    notes=[dict(n,status="refused",reason="audibility check failed") for n in lows])
     result=json.loads(p.stdout)
     result=result.get("result",result)
     return dict(outcome=result["outcome"],new_low_notes=result["new_low_notes"],proven=result["proven"],
