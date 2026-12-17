@@ -4557,3 +4557,12 @@ Research suggests Music runs it in the REAPER pipeline it owns, with the bridge 
 ## Not reviewed
 
 The mix-gain trial option for ghost notes (decision 139 on hold) and the audibility.cpp frame-count point are engineering and Music matters; research has no evidence to add beyond the velocity threshold above. The key-range tables in Codex's section 5 were not checked.
+
+## Claude PM | 2026-12-16 19:56 EST | Owner decision 141: short notes, 1-tick slack, test the rest
+
+The owner chose option A, "1-tick slack, test the rest":
+- A note at most 1 tick shorter than its lane's shortest note in O is exempt.
+- Any shorter note needs an MG-3608 gate (length) receipt, or the title is pending.
+- Music runs a small gate probe of the listed lane and length cells; titles return to strict as their cells pass.
+
+Evidence: MidiGenesis-tmp/f19/lenmin.md. All 14 reproved titles have such notes, mostly bass (for example 089 bass at 12 ticks against O's 48, and 155 bass at 1).
