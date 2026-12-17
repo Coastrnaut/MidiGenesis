@@ -710,7 +710,7 @@ Result<std::vector<Note>> anchoredMelody(const StrategyInput& in, const std::vec
 void registerConstrainedSearchStrategies(GeneratorRegistry& r) {
     const std::vector<TrackRole> lead = {TrackRole::Lead};
     addStrategy(r, makeInfo("search_dp_smooth", "Search: optimal smooth line", "search", lead,
-                            "Bounded dynamic programming returns the globally smoothest line (minimum total motion, no repeated notes) "
+                            "Bounded dynamic programming returns the smoothest line (minimum total motion plus seeded noise jitter; exact at noise 0, no repeated notes) "
                             "with chord tones on every strong beat and a tonic ending.",
                             "Dynamic programming (Bellman 1957) over melodic constraint satisfaction; original implementation",
                             {{"max_leap", 3, 12, 7, "largest allowed interval in semitones", true}, {"noise", 0.0, 1.0, 0.4, "seeded per-note cost jitter for variety"}}),

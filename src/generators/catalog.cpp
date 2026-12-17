@@ -152,6 +152,9 @@ std::vector<int> scaleInRange(const StrategyInput& in) {
     for (int p = in.low; p <= in.high; ++p) if (theory::inScale(p, in.ctx.key.tonic, s)) v.push_back(p);
     return v;
 }
+// MG-3612 (F05 defects): engines that index the in-range scale pitches refuse a register holding none, instead of
+// reading past an empty vector. Registers that hold at least one scale pitch keep their output.
+R noScalePitch() { return R::fail("generator.register", "no scale pitch lies inside the requested register"); }
 
 std::vector<double> logValues(const std::vector<std::int64_t>& v) {
     std::vector<double> out;
@@ -225,7 +228,7 @@ void applySeedPolicies(GeneratorRegistry& r) {
         {"comp_block", humanise}, {"pad_voice_led", humanise}, {"bass_walking", humanise}, {"bass_pedal", humanise}, {"drums_ambient_pulse", humanise}, {"pc_brush_accents", humanise},
         {"at_ragtime_alternating", "The seed only chooses the octave of each bass note and the register of the chord voicing; pitch classes and rhythm are fixed."},
         {"vl_assignment_motion", firstVoicing}, {"hp_pedal_point", firstVoicing},
-        {"hp_secondary_dominant_chain", "The seed chooses the pre-dominant (ii or IV) and optional sevenths: a few fixed variants of one chain."},
+        {"hp_secondary_dominant_chain", "The chain is fixed; the seed only chooses the first voicing."},
         {"rg_hemiola", "With the default variant the seed only chooses which grouping comes first (metric or hemiola): two variants."},
         {"rg_cross_rhythm", "With the default variant the seed chooses one ratio from a short list of allowed cross-rhythms."},
         {"ax_alternating_inversion", "The seed chooses the odd-cycle inversion (first or second) and the starting octave: four variants."},
@@ -345,7 +348,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                 return fromPitches(in, pitches, beatOf(in) / 2);
             });
     }
-    add(r, S("first_species_counterpoint", "First-species counterpoint", "counterpoint", kLead, "Generates a stepwise cantus firmus per phrase and a strict first-species counterpoint line above it.",
+    add(r, S("first_species_counterpoint", "First-species counterpoint", "counterpoint", kLead, "Writes a strict first-species counterpoint line above a generated cantus firmus per phrase; only the counterpoint sounds.",
              "Species counterpoint (Fux, Gradus ad Parnassum, 1725); original implementation"),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             const int shape[] = {0, 1, 2, 1, 3, 2, 1, 0};
@@ -578,6 +581,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     add(r, S("ca_rule90_texture", "Rule 90 texture", "automata", kPad, "Rule 90 (Sierpinski) generations as polyphonic eighth-note chords: live cells sound scale pitches.", "Wolfram rule 90 / Sierpinski triangle"),
         [](const StrategyInput& in, RandomStream&) -> R {
             auto sc = scaleInRange(in); int w = std::min<int>(15, static_cast<int>(sc.size()));
+            if (sc.empty()) return noScalePitch();
             int steps = static_cast<int>((t1(in) - t0(in)) / 240);
             auto g = elementaryCA(90, w, 15);
             V out;
@@ -593,7 +597,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             std::vector<int> d; for (auto& row : g) d.push_back(std::accumulate(row.begin(), row.end(), 0) - 3);
             return fromDegrees(in, d, {240});
         });
-    add(r, S("ca_rule184_pulse", "Rule 184 traffic pulse", "automata", kLead, "Traffic-flow rule 184 from a seeded random road: arrivals at a cell trigger notes whose pitch tracks local density.", "Wolfram rule 184 (traffic flow model)"),
+    add(r, S("ca_rule184_pulse", "Rule 184 traffic pulse", "automata", kLead, "Traffic-flow rule 184 from a seeded random road: an occupied watched cell triggers a note whose pitch tracks local density.", "Wolfram rule 184 (traffic flow model)"),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             std::vector<int> init(24); for (auto& c : init) c = rng.chance(0.45) ? 1 : 0;
             int steps = static_cast<int>((t1(in) - t0(in)) / 120);
@@ -611,8 +615,9 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         [](const StrategyInput& in, RandomStream& rng) -> R {
             std::vector<std::vector<int>> g(8, std::vector<int>(8));
             auto seed = [&] { for (auto& row : g) for (auto& c : row) c = rng.chance(0.35) ? 1 : 0; };
-            seed();
             auto sc = scaleInRange(in);
+            if (sc.empty()) return noScalePitch();  // before the first draw, so seeded boards are unchanged
+            seed();
             V out; int k = 0;
             for (Tick t = t0(in); t < t1(in); t += beatOf(in), ++k) {
                 g = lifeSteps(g, 1);
@@ -658,6 +663,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             auto v = discreteMap("tent", 1.97, 0.123, 512); if (!v) return v.error();
             std::vector<bool> pat; for (double x : v.value()) pat.push_back(x > 0.5);
             auto sc = scaleInRange(in);
+            if (sc.empty()) return noScalePitch();
             return fromPattern(in, pat, 120, [&](int k, Tick) { return sc[static_cast<std::size_t>(std::min<double>(v.value()[static_cast<std::size_t>(k) % v.value().size()], 0.999) * double(sc.size()))]; }, [](int) { return 85; });
         });
     chaosMelody("henon_melody", "Henon melody", "x iterates of the Henon map (a=1.4, b=0.3) normalized onto scale pitches.", "Henon (1976) map",
@@ -680,7 +686,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             return out;
         });
     };
-    lsys("lsys_algae_rhythm", "L-system algae rhythm", "Lindenmayer's algae system A->AB, B->A; A sounds a stepped-up note, B a held note.", "Lindenmayer (1968) algae L-system",
+    lsys("lsys_algae_rhythm", "L-system algae rhythm", "Lindenmayer's algae system A->AB, B->A; A sounds a note, B silently steps the next pitch up (a steady eighth line).", "Lindenmayer (1968) algae L-system",
          {"A", {{'A', "AB"}, {'B', "A"}}}, 7, 240, {{'A', 'F'}, {'B', '+'}});
     lsys("lsys_koch_melody", "L-system Koch melody", "Koch curve F->F+F-F-F+F interpreted as stepwise melodic turns.", "Koch snowflake (1904) as L-system (Prusinkiewicz & Lindenmayer)",
          {"F", {{'F', "F+F-F-F+F"}}}, 2, 240, {});
@@ -720,7 +726,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         [](const StrategyInput& in, RandomStream& rng) -> R { auto v = pinkNoise(64, 6, rng); v.push_back(0.0); v.push_back(1.0); auto p = mapToPitches(v, in.low, in.high, in.ctx); p.resize(64); return fromPitches(in, p, 240); });
     add(r, S("zipf_melody", "Zipf melody", "stochastic", kLead, "Scale degrees drawn by Zipf's law over a rank ordering (tonic, fifth, third, ...).", "Zipf's law in music (Manaris et al.); original implementation"),
         [](const StrategyInput& in, RandomStream& rng) -> R { const int rank[] = {0, 4, 2, 5, 1, 3, 6, 7}; std::vector<int> d; for (int i = 0; i < 64; ++i) d.push_back(rank[zipf(8, 1.0, rng) - 1]); return fromDegrees(in, d, {240}); });
-    add(r, S("poisson_onsets", "Poisson onsets", "stochastic", kLead, "Exponential inter-onset times (Poisson process) quantized to sixteenths, on chord tones.", "Poisson process (stochastic music, Xenakis); original implementation",
+    add(r, S("poisson_onsets", "Poisson onsets", "stochastic", kLead, "Exponential inter-onset times (Poisson process) quantized to sixteenths, on chord tones; quantizing caps the rate near four onsets per beat.", "Poisson process (stochastic music, Xenakis); original implementation",
              {{"rate", 1.0, 8.0, 3.0, "mean onsets per beat"}}),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             V out; double lambda = in.param("rate"); int k = 0;
@@ -740,7 +746,9 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                "chord-tone weight against other scale pitches: 1 = no preference, 4 = the default (4:1), 16 = nearly only chord tones; "
                "higher settings give more chord tones on the same seed", false, true}}),
         [](const StrategyInput& in, RandomStream& rng) -> R {
-            auto sc = scaleInRange(in); V out; int prev = sc[sc.size() / 2];
+            auto sc = scaleInRange(in);
+            if (sc.empty()) return noScalePitch();
+            V out; int prev = sc[sc.size() / 2];
             const auto hp = in.params.find("harmonicity");
             const double chordWeight = hp == in.params.end() ? 4.0 : std::clamp(hp->second, 1.0, 16.0);
             for (Tick t = t0(in); t < t1(in); t += 240) {
@@ -751,7 +759,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             }
             return out;
         });
-    add(r, S("brownian_bridge_melody", "Brownian bridge melody", "stochastic", kLead, "Random walk pinned to return to the tonic at the end of every four-bar phrase.", "Brownian bridge process; original implementation"),
+    add(r, S("brownian_bridge_melody", "Brownian bridge melody", "stochastic", kLead, "Random walk pinned to return to the tonic at the end of every two-bar phrase (16 quarter-length steps in 4/4).", "Brownian bridge process; original implementation"),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             std::vector<int> d; int perPhrase = 16;
             for (int ph = 0; ph < 4; ++ph) { int x = 0; for (int i = 0; i < perPhrase; ++i) { int remaining = perPhrase - 1 - i; int drift = remaining == 0 ? -x : (x > remaining ? -1 : x < -remaining ? 1 : rng.range(-1, 1)); x += drift; d.push_back(x); } }
@@ -806,7 +814,11 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     add(r, S("tintinnabuli", "Tintinnabuli", "technique", kLead, "Stepwise melodic M-voice paired with a T-voice sounding the nearest tonic-triad pitch above.", "Arvo Pärt's tintinnabuli technique (1976); original implementation, no imitation of specific works"),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             V out; int deg = 0; int tonic = tonicIn(in) - 12;
-            std::vector<int> triad = {pc(in.ctx.key.tonic), pc(in.ctx.key.tonic + 3), pc(in.ctx.key.tonic + 7)};
+            // MG-3612: the T-voice sounds the key's own tonic triad (scale degrees 1, 3, 5). It used tonic, +3, +7 in
+            // every key, a minor triad against a major-key M-voice; minor keys (the catalogue fixture) are unchanged.
+            std::vector<int> triad = {pc(theory::degreeToPitch(0, 60, in.ctx.scale()) - 60 + in.ctx.key.tonic),
+                                      pc(theory::degreeToPitch(2, 60, in.ctx.scale()) - 60 + in.ctx.key.tonic),
+                                      pc(theory::degreeToPitch(4, 60, in.ctx.scale()) - 60 + in.ctx.key.tonic)};
             for (Tick t = t0(in); t < t1(in); t += beatOf(in)) {
                 deg = std::clamp(deg + (rng.chance(0.5) ? 1 : -1), -2, 7);
                 int m = theory::degreeToPitch(deg, tonic + 12, in.ctx.scale());
@@ -848,6 +860,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     add(r, S("xenakis_sieve", "Pitch sieve", "serial", kLead, "Pitch set from a union of residue classes (3n+1 | 4n+2 | 5n) walked stepwise up and down.", "Xenakis sieve theory (1965); original implementation"),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             std::vector<int> set; for (int p = in.low; p <= in.high; ++p) if (p % 3 == 1 || p % 4 == 2 || p % 5 == 0) set.push_back(p);
+            if (set.empty()) return R::fail("generator.register", "no sieve pitch lies inside the requested register");  // MG-3612
             std::vector<int> p; int idx = static_cast<int>(set.size()) / 2;
             // Sign drawn before the step size, as MSVC evaluated it (C53: two draws in one expression are unsequenced).
             for (int i = 0; i < 64; ++i) { const int sign = rng.chance(0.5) ? 1 : -1; idx = std::clamp(idx + sign * rng.range(1, 2), 0, static_cast<int>(set.size()) - 1); p.push_back(set[static_cast<std::size_t>(idx)]); }

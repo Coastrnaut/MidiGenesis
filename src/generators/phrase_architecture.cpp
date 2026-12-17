@@ -504,7 +504,7 @@ void registerPhraseArchitectureStrategies(GeneratorRegistry& r) {
          "Antecedent (basic + contrasting idea, half cadence) answered by a consequent that starts with new material and closes on an authentic cadence.", caplin},
         {Structure::CompoundPeriod, "Phrase: compound period",
          "Sixteen-bar compound period: a sentence ending on a half cadence, then the same basic idea restarting a sentence that ends on an authentic cadence.", caplin},
-        {Structure::RoundedPhrase, "Phrase: rounded phrase", "Rounded a-b-a' phrase: opening idea, contrasting idea on a half cadence, return of the opening closing on the tonic.", caplin},
+        {Structure::RoundedPhrase, "Phrase: rounded phrase", "Rounded a-b-a' phrase: opening idea, contrasting idea on a half cadence, return of the opening closing on the tonic (unit_bars 1 reduces it to the idea and both cadence notes).", caplin},
         {Structure::SequenceToCadence, "Phrase: sequence to cadence", "A model stated and sequenced down by one and two scale steps, then a cadential approach to an authentic cadence.", caplin},
         {Structure::AntecedentExpansion, "Phrase: expanded antecedent",
          "Antecedent expanded by an extension (the contrasting idea one step lower) before its half cadence, then a regular consequent.", rothstein},

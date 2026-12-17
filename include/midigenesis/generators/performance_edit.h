@@ -34,6 +34,13 @@ struct PerformanceEditor {
     const char* constraint;
 };
 const PerformanceEditor* editorFor(const std::string& id);
+// MG-3611 (F04 census): which adapter table answers editorFor(id): window | timing | passage | curve | drum | arp |
+// bass | comp | table, or nullptr when the id has no existing-part adapter. Metadata only.
+const char* editorSource(const std::string& id);
+// MG-3611: the catalogue ids the morph policy accepts by name. Selectors only choose existing events (match.catalogue);
+// actions change an existing section by two integer arguments. Both lists equal what applyPolicy accepts.
+const std::vector<std::string>& policySelectorIds();
+const std::vector<std::string>& policyActionIds();
 inline bool percussionEditor(const std::string& id) {
     return id.starts_with("drums_") || id.starts_with("pc_") || id=="tr_drum_fill" ||
            id=="euclid_drum_layers" || id=="clave_son";

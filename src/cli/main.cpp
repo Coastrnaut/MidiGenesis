@@ -59,6 +59,7 @@
 #include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/harmonize.h"
 #include "midigenesis/generators/restyle.h"
 #include "midigenesis/generators/rhythm_guide.h"
@@ -140,7 +141,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"batch", {{"dir"}, {}}},
         {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
         {"reproduce", {{}, {}}},
-        {"catalog", {{"control", "values", "declares", "chord-shift"}, {"chord-response"}}},
+        {"catalog", {{"control", "values", "declares", "chord-shift"}, {"chord-response", "metadata"}}},
         {"presets", {{"search", "meter"}, {}}},
         {"aliases", {{"resolve"}, {}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled", "shape-notes"}}},
@@ -201,6 +202,7 @@ int usage() {
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
+                 "  midigenesis catalog --metadata   (versioned catalogue capability metadata, schema midigenesis.catalog-metadata v1)\n"
                  "  midigenesis catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]\n"
                  "  midigenesis presets [--search TEXT] [--meter N/D]   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
@@ -1102,6 +1104,11 @@ int cmdAliases(const Args& a) {
 
 int cmdCatalog(const Args& a) {
     const auto& reg = gen::GeneratorRegistry::builtin();
+    if (a.has("metadata")) {  // MG-3617: the versioned capability snapshot (same bytes as tests/catalog/metadata.json)
+        if (!a.positional.empty()) return usage();
+        std::cout << gen::catalogMetadata(reg).dump(1) << "\n";
+        return 0;
+    }
     if (a.positional.empty()) {
         for (const auto& s : reg.list(true)) std::cout << s.id << "\t" << s.category << "\tv" << s.version << "\t" << s.name << "\n";
         std::cout << reg.size() << " strategies\n";

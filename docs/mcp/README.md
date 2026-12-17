@@ -120,7 +120,9 @@ The pairs, their shared refusal codes and the known differences are listed in
 `src/mcp/cli_parity.cpp` and checked by `mcp.chart_cli_parity`.
 
 For a single read-only performance proposal, call `chart.morph` with
-`{"catalog":true}` to inspect compatibility. For an edit, supply the
+`{"catalog":true}` to inspect compatibility (unchanged by the versioned
+snapshot: `midigenesis catalog --metadata` and `tests/catalog/metadata.json`
+carry the same IDs with units, bounds and surfaces, schema version 1). For an edit, supply the
 intact extraction request, the original source and a `morph` object.
 For example, `{"strategy":"ex_accent_shaping","seed":7,"indices":[1]}`
 selects only the first interior attack. Use `changes` for explicit note

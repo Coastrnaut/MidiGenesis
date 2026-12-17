@@ -116,6 +116,13 @@ pitch fields of `chart.write` and optional one-based `note_indices`, or one
 ]
 ```
 
+`midigenesis catalog --metadata` prints the versioned capability snapshot
+(schema `midigenesis.catalog-metadata`, version 1): every registered ID with
+its parameter units and bounds and the profile, selector and action surfaces
+that reach it. Readers ignore unknown fields and refuse another major version.
+The same bytes are committed as `tests/catalog/metadata.json`; removing an ID
+or changing a unit needs a row in `tests/catalog/metadata-migrations.json`.
+
 `midigenesis chart-morph --catalog` lists the whole registry. Only enabled
 entries with `accepts_shape_notes` can modify an existing performance.
 Use `chart-morph REQUEST.json --base original.mgchart --out proposal.mgchart`
