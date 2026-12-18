@@ -39,3 +39,14 @@ Metrics: 17 functional requirements, 8 success criteria, 8 tasks (T007 moved to 
 100% by task; ambiguities 1 (U1); duplications 0; critical 0.
 
 Next actions: U1 is the lead's decision; nothing else blocks recording.
+
+## Convergence (2026-12-18)
+
+`/speckit-converge` checked FR-1..FR-17, SC-1..SC-8, plan decisions, amendments 001-003 and the Qt-free and offline
+rules against 08098016e. Result: one real gap, reported here and not appended, because tasks.md is gated.
+
+| ID | Gap | Severity | Source | Evidence | Remaining work |
+|----|-----|----------|--------|----------|----------------|
+| F1 | partial | MEDIUM | FR-8, SC-4, Definitions "Last good pointer", T006 (ticked) | The spec defines the last good pointer as "the run record's reference to the newest step whose receipt is complete and verified". run.json carries no such reference: its fields are cancel_seen, catalogue_root, decision, lease_generation, memory, memory_as, memory_root, nodes, route, route_closed, run_id, state and stop. Recovery works through per-step states and verified receipts (interrupted and resumed with 1 and 2 workers in core.experiment_controller; QUIET and disk pressure pause dispatch in core.experiment_limits). No drill is named "a forced overload restores the last good pointer". | Lead's call: (a) an amendment saying the per-step states plus verified receipts are the last good pointer, naming the existing drills; or (b) a new MG id that writes a `last_good` step id to run.json and adds a forced-overload drill. Neither moves a number Music's lane uses. |
+
+Everything else is met. tasks.md is unchanged.
