@@ -91,6 +91,14 @@ decision; research's frozen rules win where they speak.
   the song's value, the reference P5/P50/P95 and a one-sided flag. It is never scored, gated or used to choose a
   profile or cap, and it is hidden unless asked for (`studio chart analyze --industrial-reference STATS`; editing
   lanes never pass it). Tests: analysis.range_profile_candidate (refusals), analysis.range_profile_report (block).
+- Q: Which research-lakh.md revision do profiles and gate records pin, and how is a source-dominated genre shown
+  (lead and research, 2026-12-18)? → A: `inputs.amended_rules_sha256` (and the gate record's `rules.amended_rules_sha256`)
+  pins research-lakh.md through amendment 19, sha256 `c9cba21ec4da3268f186ab5014055cd8c6053c418d2bd7dcd4e4d6edc3209f4a`
+  (a genre whose top-3 artist share is above 1/3 is descriptive; MG-3705 applies it and the builder refuses descriptive
+  genres). When one source holds at least 85% of a genre's files (`n_by_source`), the profile carries
+  `source_dominance.label` "single-source dominated: GigaMIDI" (or Lakh), and the range report shows it as `source_note`
+  beside the genre's `level`. Wording only: never scored, gated or used to choose a profile. Test:
+  analysis.range_profile_sources.
 - Q: Lock, prototype and screen inputs (lead, 2026-12-18)? → A: `studio range screen --prototype` runs without S4/S5
   (recorded "not_run"); its record and every profile built from it carry `"prototype": true` and can never lock. The
   real screen with S4/S5 precedes any lock.

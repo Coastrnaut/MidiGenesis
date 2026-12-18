@@ -136,7 +136,7 @@ Result<std::string> rangeGateRecord(const GateInput& in) {
                    {"profile", p.name},
                    {"version", profileVersion(p)},
                    {"profile_sha256", p.sha256},
-                   {"rules", JsonObject{{"research_lakh_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment16Sha256},
+                   {"rules", JsonObject{{"research_lakh_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendedRulesSha256},
                                         {"amendments", JsonArray{}}}},
                    {"inputs", inputs},
                    {"sets", sets},

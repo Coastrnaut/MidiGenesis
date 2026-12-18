@@ -212,6 +212,18 @@ std::vector<std::string> clusterWinners(const std::vector<std::string>& order, c
 
 // ---- statistics ----
 
+std::string rangeSourceDominance(const std::map<std::string, long long>& nBySource) {
+    long long total = 0, top = 0;
+    std::string topName;
+    for (const auto& [src, n] : nBySource) {
+        total += n;
+        if (n > top) { top = n; topName = src; }
+    }
+    if (total <= 0 || top * 100 < total * 85) return {};
+    const std::string shown = topName == "giga" ? "GigaMIDI" : topName == "lakh" ? "Lakh" : topName;
+    return "single-source dominated: " + shown;
+}
+
 Result<RangeGenreStats> readGenreStatistics(std::string_view text, const std::string& genre) {
     auto parsed = Json::parse(text);
     if (!parsed.ok() || !parsed.value().isObject()) return fieldError(genre, "", "(the file is not a JSON object)");
@@ -226,6 +238,12 @@ Result<RangeGenreStats> readGenreStatistics(std::string_view text, const std::st
     if (!g["eligible"].isBool()) return fieldError(genre, "", "eligible");
     s.eligible = g["eligible"].asBool();
     s.tier = g["tier"].isString() ? g["tier"].asString() : std::string();
+    if (g.contains("single_source_dominated"))
+        s.singleSourceDominated = g["single_source_dominated"].isString() ? std::optional<std::string>(g["single_source_dominated"].asString())
+                                                                          : std::optional<std::string>();
+    if (g["n_by_source"].isObject())
+        for (const auto& [src, n] : g["n_by_source"].asObject())
+            if (n.isNumber()) s.nBySource[src] = n.asInt();
     for (const char* f : {"quantile_rule", "computed_utc"}) {
         const Json& v = g[f].isString() ? g[f] : d[f];
         if (!v.isString()) return fieldError(genre, "", f);
@@ -648,9 +666,18 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
                    {"diagnostics", diagnostics},
                    {"inputs", JsonObject{{"declaration_sha256", decl->sha256}, {"statistics_sha256", stats->sha256},
                                          {"screen_sha256", sha256Hex(in.screenText)}, {"e41_sha256", in.e41Sha256},
-                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment16Sha256}}},
+                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendedRulesSha256}}},
                    {"attribution", stats->attribution},
                    {"disclaimer", kRangeDisclaimer}};
+    // Report wording only (research, 2026-12-18): written only for a dominated genre, so every other profile is unchanged.
+    const std::string note = stats->singleSourceDominated
+                                 ? (*stats->singleSourceDominated ? "single-source dominated: " + **stats->singleSourceDominated : std::string())
+                                 : rangeSourceDominance(stats->nBySource);
+    if (!note.empty()) {
+        Json counts = Json::object();
+        for (const auto& [src, n] : stats->nBySource) counts[src] = static_cast<std::int64_t>(n);
+        doc["source_dominance"] = JsonObject{{"label", note}, {"n_by_source", counts}};
+    }
     return canonical(Json(std::move(doc)));
 }
 
@@ -680,6 +707,8 @@ Result<WeightProfile> readRangeProfileDocument(std::string_view text) {
         p.widths[id] = t["width"].asDouble();
     }
     p.basis = "range:" + d["genre"].asString() + " (Lakh MIDI Dataset transcriptions, fitting folds 1-4)";
+    if (d["tier"].isString()) p.rangeLevel = d["tier"].asString();
+    if (d["source_dominance"]["label"].isString()) p.rangeSourceNote = d["source_dominance"]["label"].asString();
     p.sha256 = sha256Hex(std::string(text));
     return p;
 }
@@ -796,6 +825,8 @@ Json rangeTermReport(const Json& metrics, const WeightProfile& profile, const Ra
                         {"coverage", known / n}, {"gated", gated}, {"disclaimer", kRangeDisclaimer}};
     r["agreement"] = gate.agreement.empty() ? Json() : Json(gate.agreement);
     r["profile_label"] = rangeProfileLabel(profile, gate);
+    r["level"] = profile.rangeLevel.empty() ? Json() : Json(profile.rangeLevel);  // report wording only, never scored
+    if (!profile.rangeSourceNote.empty()) r["source_note"] = profile.rangeSourceNote;
     if (diagnostics.isArray()) {
         Json flags = Json::array();
         for (const auto& d : diagnostics.asArray()) {
