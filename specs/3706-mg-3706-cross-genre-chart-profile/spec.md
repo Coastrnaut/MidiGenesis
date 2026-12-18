@@ -83,6 +83,17 @@ decision; research's frozen rules win where they speak.
   started on (`rangeLockedBySha256`). (5) Diagnostics: the profile lists every screened metric's one-sided bound; the
   report flags each per song as "below P5", "inside" or "above P95" on that side, labelled "unscored diagnostic"; never
   scored, never a target, never used to choose between the profiles. Tests: analysis.range_profile_candidate.
+- Q: What do decision 259 and amendment 16 change (research-lakh.md sha256
+  `0601864fa541a0828822a21b677adea01d11cc3aa73b4c7f1702bd7bdc73e436`)? → A: industrial charts are scored against
+  `range-metal`. No `range-industrial` profile is ever built, selected or gated (`range.genre_ineligible`), and a
+  descriptive-only block is refused as a profile source. MG-3705's `industrial_reference` block may appear in a
+  `range_report` beside the profile, labelled "industrial reference, few artists, descriptive": per screened metric
+  the song's value, the reference P5/P50/P95 and a one-sided flag. It is never scored, gated or used to choose a
+  profile or cap, and it is hidden unless asked for (`studio chart analyze --industrial-reference STATS`; editing
+  lanes never pass it). Tests: analysis.range_profile_candidate (refusals), analysis.range_profile_report (block).
+- Q: Lock, prototype and screen inputs (lead, 2026-12-18)? → A: `studio range screen --prototype` runs without S4/S5
+  (recorded "not_run"); its record and every profile built from it carry `"prototype": true` and can never lock. The
+  real screen with S4/S5 precedes any lock.
 - Q: What does the reporting-only range report show (lead, for Music, 2026-12-18)? → A: FR-024. `studio chart analyze
   --profile range-<genre> --json` keeps the dialect's own analysis and adds `range_report`: every term (metric, side,
   bound, width, value or null, score, tag), the terms out of bounds (metric, value, side, bound, owner-suspect tag), the

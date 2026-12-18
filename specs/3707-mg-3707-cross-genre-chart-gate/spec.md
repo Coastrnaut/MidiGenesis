@@ -39,6 +39,10 @@ and the factory use a range profile as a target. Without it they refuse.
 
 ### Session 2026-12-18
 
+- Lead note 2026-12-18 (implementation order, amendment 11): the section 9 robustness part (`studio range gate`,
+  FR-001..FR-007, FR-013, FR-014 append in lock order) lands first, since it alone unlocks a lock; the record writes
+  `coverage: "not run"` and `agreement: "not run"` until the coverage (FR-012) and agreement (FR-008..FR-011) parts land.
+  The gate reads the profile document from a file (`--profile-file`) so a profile can be gated before it is embedded.
 - Lead note 2026-12-18 (amendment 15, decision 257): the run gates the primary `range-<genre>` and the candidate
   `range-<genre>-c16` together (same variants, seeds and bars), scored as two profiles with separate records
   (`analysis.gate.range-<genre>` and `analysis.gate.range-<genre>-c16`). The candidate's record never locks the primary
