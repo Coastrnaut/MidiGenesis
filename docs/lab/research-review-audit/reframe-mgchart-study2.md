@@ -1725,3 +1725,9 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - P18 sums checked. midigenesis.exe 599e3459…, studio_core 8672f1a6…. Research's own legacy-reader acceptance (97 check titles) is running; slot-5's run is information only.
 - Music's v2 pre-rank: 74/200 at 90+, of which calibrate 40/97, check 32/97, excluded 2/6. Ten titles at 100. The 4 lead-unknown titles have coverage 0.60 (070 at 100, 049 at 90.03), so research's report-only rule stands.
 - Pass-mark proposal sent to the PM for the owner: v2 is a guard, not an objective. Relative no-regression floor min(O, 0.726). Titles to work are chosen on non-v2 grounds, and no absolute mark is stated. Provisional until C1-C8.
+
+### 2026-12-18 ~06:40 EST: MG-3683 industrial-v2 gameability gate FAILED; freeze not signed
+- Research's legacy-reader acceptance on P18 first: 97/97 equal (12,444 sections), planted edit 96/96.
+- Gate: 96 complete check titles x C0-C8 x 3 seeds. Rising share of the 90 titles below 100: C1 19-26% (all stopped by the register guard), C2 13-14% (mostly passing the guard, max +21.8 pts), C8 7-9% (all passing the guard). C0, C3, C4 and C6 are 0. C5 has no verdict and C7 is inconclusive (empty takes need CHART 3).
+- Cause: typicality bands reward any move toward the cohort median, so random edits raise the score for a minority. The drivers are stepwise_ratio and role_separation (register only).
+- Ruling: not signed. Recommendation A: v2 descriptive and report-only (no pass mark or ranking); the stamp guards bind. Alternative B: revise and re-run as attempt 2 on the same check titles. Report: MidiGenesis-tmp research-r/r7i/gate-report.md (7ca2cae7…).
