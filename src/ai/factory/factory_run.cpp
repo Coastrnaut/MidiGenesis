@@ -192,8 +192,8 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         Json again = pin;
         again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot and purpose
         again["purpose"] = (*old)["purpose"];
-        if (old->contains("study")) again["study"] = (*old)["study"];  // a later run keeps the planned study pin
-        else if (again.contains("study")) again.mutObject().erase("study");
+        // A later run without the hashes keeps the planned study pin; other hashes are another run (factory.mixed).
+        if (old->contains("study") && protocolSha256.empty() && pinLockSha256.empty()) again["study"] = (*old)["study"];
         if ((*old)["purpose"].asString() == "study" && !old->contains("study"))
             return Result<Json>::fail("study.unpinned", "this study run was planned without a protocol and pin-lock record; it is not a study");
         if (!(*old == again))
