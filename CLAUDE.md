@@ -92,6 +92,11 @@ Engineering plans, round folders, release, security, research register and repor
   statistics with the dataset's attribution are kept. It is downloaded once, on the owner's instruction; the build,
   tests and gates never download it. A score derived from it is never optimised against until research's damaging-edit
   (gameability) check passes, and it rewards no move toward the typical value (one-sided range terms only).
+  Owner amendment (decision 271, 2026-12-18, lead session: "Yes, add it"): the CHART, for every genre, grades each
+  screened metric (one per correlated cluster) from the song's genre P5 (P95) up to P75 (P25) and never beyond,
+  averaged within six fixed equal-weight musical families, where research's damage check confirms its direction in
+  that genre; terms that the frozen genre-character rule marks for a genre stay one-sided P5/P95 gates there; it
+  replaces the range CHART once it passes section 9 pooled and per genre.
   Owner exception (decision 260, 2026-12-18, lead session: "approved"): one exploratory experiment, E-pre, before that
   check: 8 v1 titles, score-aware edits against the unlocked prototype, labelled E-pre exploratory, never v4 or an
   improvement claim, analysed as a gaming dataset after the lock. Research ranks the titles and Music sees only the 8 ids;
