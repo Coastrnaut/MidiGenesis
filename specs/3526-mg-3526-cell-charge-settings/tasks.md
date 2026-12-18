@@ -21,3 +21,7 @@
 ## Phase 4: Polish
 
 - [x] T008 docs/cli/README.md factory usage; targeted tests green (core.factory_*, cli factory tests)
+
+## Phase 5: Convergence
+
+- [ ] T009 Add a CLI test of `factory cells` (--check on planted complete, incomplete and cut files; --run on a folder that is not a run) per US2/AC1-4 (partial)
