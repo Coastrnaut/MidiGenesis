@@ -1,113 +1,78 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: v4 edit gates match onsets by lane and count notes in the parent's sections
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3716-3718-v4-gates` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3716-mg-3716-v4-gate-matching/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two edit gates of MG-3715 (`target check` and `editGates`) refused ordinary v4 edits in Music's pilot. The onset_shift
+gate pairs a lane's left-over notes by onset within the tolerance (same pitch first, then any pitch) before it looks for
+same-pitch moves, and the note-count guard counts both songs against the parent's sections in the parent's ticks, with a
+window of half the onset tolerance before each section start for humanized attacks. The 15 percent band itself is
+unchanged and applied literally.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (analysis, mgl chart builder); no Qt
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A (reads chart or MIDI bytes; reports go where `target check --out` writes them, unchanged)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `analysis.fault_gate_matching` (mg_core_tests `v4_target_check gate_matching DIR`); the existing
+`analysis.fault_*` and `cli.fault_check` tests as regression guards
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS development platforms
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the pairing is quadratic per lane over left-over notes only (a few hundred at most); a check
+stays well under a second per pair
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; deterministic, byte-identical reports; rules file format and report schema unchanged
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one source file, one test file, one CMake line, four fixtures
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I. Native toolchains: C++ and CMake only. Pass.
+- II. Local-first, deterministic core: no I/O or network added; the pairing order is fixed (onset, pitch, index). Pass.
+- III. Modular engines: change stays inside `mg::analysis::target`. Pass.
+- IV. Verified MIDI correctness: fixtures built by the real chart builder reproduce the pilot's humanizer jitter. Pass.
+- V. Proportionate verification: targeted test plus the existing gate tests; v1 rescoring shows scores unchanged. Pass.
+- VI. Honest quality claims: the gates guard edits; nothing here changes the graded CHART. Pass.
+- VII. Provenance and license: fixtures are original synthetic charts written for the tests. Pass.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, all pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3716-mg-3716-v4-gate-matching/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/edit-gates.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+src/analysis/v4_target.cpp                     # noteDiff onset pairing; parentRows note_count spans
+tests/analysis/v4_target_check.cpp             # case gate_matching
+tests/analysis/CMakeLists.txt                  # analysis.fault_gate_matching
+tests/fixtures/target/gate-matching/           # v1, repitch, add, thin (.mgchart, LF bytes via .gitattributes)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: existing single-project layout; no new files in src/ or include/.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
