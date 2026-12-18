@@ -58,11 +58,11 @@
 
 ## Phase 7: Named build-split cases (lead, Codex round 9 follow-up)
 
-- [ ] T013 Disclose within-tolerance number drift in compareRecords and in each result (`drift`), in
+- [X] T013 Disclose within-tolerance number drift in compareRecords and in each result (`drift`), in
   include/midigenesis/orchestration/factory_reprove.h and src/orchestration/factory_reprove.cpp
-- [ ] T014 [US3] Made/scored parity proof for build splits (`made_verdict`; parity not_proved|failed|proved in the result
+- [X] T014 [US3] Made/scored parity proof for build splits (`made_verdict`; parity not_proved|failed|proved in the result
   and in `build_splits`; only a proved split clears `reprove.build_split`) in src/orchestration/factory_reprove.cpp
-- [ ] T015 [US3] Named cases 023-s003, 026-s003, 131-s003 as dev stand-ins (no proof, failing proof) and a proved stand-in
+- [X] T015 [US3] Named cases 023-s003, 026-s003, 131-s003 as dev stand-ins (no proof, failing proof) and a proved stand-in
   with drift, in tests/cli/factory_reprove.cmake; drift cases in tests/core_standalone/factory_reprove_check.cpp; docs in
   docs/cli/README.md
 
