@@ -1,113 +1,80 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Programs accept file paths with any letters on Windows
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3462-unicode-args` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Run midigenesis, midigenesis_mcp and midigenesis_visualhost with UTF-8 as their Windows code page, as mg_repo_check
+already does (MG-3448): an application manifest with `activeCodePage UTF-8` makes Windows hand the program its
+arguments as UTF-8 bytes and makes every narrow file-name conversion in the program (the C runtime and
+`std::filesystem::path` from `std::string`) use UTF-8. The core already reads every path as UTF-8 (`pathFromUtf8`), so
+the arguments now reach it intact. The manifest moves from tools/repo_check/ to cmake/ so the four programs share one
+file. A new CTest, cli.unicode_paths, runs all four against a planted folder named `Zażółć 日本語`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, CMake 3.28 (MSVC on Windows; GCC/Clang on Linux and macOS)
+**Primary Dependencies**: none new (the Windows manifest tool merges the manifest; CMake already handles `.manifest`
+sources on MSVC)
+**Storage**: n/a
+**Testing**: CTest, a `cmake -P` driver judged by its exit code (no pass pattern, so no honesty-reasons entry)
+**Target Platform**: Windows 10 1903 or later (the manifest setting); Linux and macOS unchanged
+**Project Type**: build configuration of four existing programs plus one test
+**Performance Goals**: n/a
+**Constraints**: ASCII output byte-identical (FR-004); mg_core untouched and Qt-free (FR-007); midigenesis_ws unchanged
+**Scale/Scope**: 1 moved file, 4 CMake lines, 1 test script, 1 registration
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I. Native toolchains: MSVC-only CMake branch (`if(MSVC)`), no personal paths. Pass.
+- II. Offline, deterministic core: mg_core is not touched; canonical MIDI bytes unchanged (the test compares the
+  midi-export output in the planted folder with the same export in an ASCII folder). Pass.
+- III/VII: no network, no new dependency, MIT unchanged. Pass.
+- IV/V: the test uses planted temporary folders only and is judged by its exit code. Pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3462-mg-3462-unicode-arguments/
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
+└── checklists/
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+cmake/utf8_arguments.manifest            # moved from tools/repo_check/ (git mv, content unchanged)
+src/CMakeLists.txt                       # midigenesis, midigenesis_mcp: target_sources(... manifest) under MSVC
+src/visualhost/CMakeLists.txt            # midigenesis_visualhost: the same
+tools/repo_check/CMakeLists.txt          # mg_repo_check: points at the moved file
+tests/cli/unicode_paths.cmake            # new driver
+tests/cli/CMakeLists.txt                 # cli.unicode_paths registration
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one shared manifest under cmake/ (build configuration), one test in the cli area.
+
+## Test design (cli.unicode_paths)
+
+Driver arguments: CLI, MCP, VISUALHOST, REPO_CHECK (the four executables), CHART (tests/fixtures/chart/funk-002.mgchart)
+and DIR (scratch under the build tree). It removes DIR, then makes `DIR/Zażółć 日本語` (U) and `DIR/ascii` (A).
+
+1. `midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out U/song.mid` exit 0 and
+   U/song.mid exists (AC-1).
+2. `midigenesis validate U/song.mid` exit 0 (AC-1).
+3. Copy CHART to U/chart.mgchart and A/chart.mgchart; `midigenesis midi-export U/chart.mgchart --dir U/export` and the
+   same for A: both exit 0, both folders hold the same file names and byte-identical files (AC-1, AC-4 / SC-003).
+4. `midigenesis_mcp --print-config mcp-json --root U` exit 0 and its output names U with its letters intact (AC-2).
+5. `midigenesis_visualhost probe --projectm U/missing-projectm.dll`: exit 3 (the library cannot be loaded), never exit 2,
+   and the output holds no "No mapping for the Unicode character" (AC-2).
+6. `mg_repo_check check-package U/pkg` on a planted empty folder: the same exit code as for `A/pkg`, and its output
+   names `Zażółć 日本語` (AC-3).
+7. No output of any run contains "No mapping for the Unicode character" (SC-002).
+
+Output comparisons read the programs' stdout/stderr as UTF-8 bytes. On Linux and macOS the same steps run (arguments
+are already UTF-8); the visualhost library name there is `missing-projectm.so`, the exit code is the same.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
