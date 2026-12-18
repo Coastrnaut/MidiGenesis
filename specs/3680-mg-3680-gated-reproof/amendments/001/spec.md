@@ -59,6 +59,15 @@ lead decisions.
   whose files were never kept.
   → A: Through a plan item of kind `record` with a required reason. It is always quarantined with
   `reprove.not_reprovable` and that reason, so it is counted and never silently left out.
+- Q: For the ordered-event comparison, what is one event, and what is a differing position?
+  → A: One event is every event in a track, written out as its absolute tick and its full status and data bytes
+  (running status written in full). Meta and system-exclusive events count; the end-of-track marker does not. The
+  events of all tracks are merged by tick, then track, then position in the track. A position differs when the two
+  events there differ in track, tick or bytes. When one list is longer, each extra position counts as one difference.
+- Q: Which exit code and builds does a re-export result report?
+  → A: It follows the existing rules: exit 5 when any item is quarantined, 0 when every item is reproved. The result's
+  `builds` holds `made` (the item's `made_build`, else `{id: unknown, program_sha256: unknown}`) and `reproved` (the
+  running program).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -187,13 +196,16 @@ next to unchanged made, scored and reproved builds.
   - **Conductor**: `equal`, `credit only` (equal once the conductor's text events are left out), `differs` or
     `unparsed`.
   - **Tracks**: the track count of each file.
-  - **Ordered events**: the merged event order across all tracks, by tick, then track, then position in the track. The
-    result records the number of differing positions and the first difference (track, tick, archived bytes,
-    re-exported bytes).
+  - **Ordered events**: the merged event order across all tracks, by tick, then track, then position in the track. One
+    event is its absolute tick plus its full status and data bytes (running status written in full); meta and
+    system-exclusive events count, the end-of-track marker does not. A position differs when the track, tick or bytes
+    differ, and each extra position of the longer list counts as one difference. The result records the number of
+    differing positions and the first difference (track, tick, archived bytes, re-exported bytes).
   - **Controls**: the same comparison restricted to control change, program change, pitch bend, channel pressure and
     key pressure.
 - **FR-A04**: Any difference in the bytes MUST quarantine the item with `reprove.reexport_differs`. Equal bytes and an
-  empty difference table give `reproved`.
+  empty difference table give `reproved`. Exit codes follow MG-3680 FR-011. The result's `builds` holds `made` (the
+  item's `made_build`, else `unknown`) and `reproved` (the running program).
 - **FR-A05**: The re-exported bytes MUST be written to `reexport/<id>.mid` inside the new report folder, before the
   report is placed. Archived files are only read. Nothing is written into any song folder or any made/scored record.
 - **FR-A06**: Every plan item MAY carry `census`, a list of labels from the fixed set: invalid, pending, revoked, copy,
