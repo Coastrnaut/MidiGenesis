@@ -83,6 +83,7 @@ const char* kUsage =
     "       factory status --run DIR [--attention [--stall-minutes 1..240]] [--json]\n"
     "       factory pause|resume|stop --run DIR\n"
     "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
+    "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n";
 
 std::optional<long long> number(const std::string& s) {
@@ -141,6 +142,52 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
     return 0;
 }
 
+// MG-3690: `factory interleave`: the cells of 2..16 runs in one seeded order (specs/3690-mg-3690-factory-interleaved-order).
+int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out, std::ostream& err, const HostRoutes& routes) {
+    if (!opt.count("--plan") || !opt.count("--out")) return refuse(err, "cli.usage", "interleave needs --plan INTERLEAVE.json and --out DIR");
+    for (const char* k : {"--pilot", "--run", "--arm", "--pool", "--cell", "--jobs", "--detach"})
+        if (opt.count(k))
+            return refuse(err, "factory.interleave", std::string(k) + " is not an interleave option (each run's arm, pool and folder are in the plan; "
+                                                                 "interleave plans have no pilot and send one cell at a time)");
+    auto plan = fac::readInterleave(pathFromUtf8(opt["--plan"]));
+    if (!plan.ok()) return refuse(err, plan.error().code, plan.error().message);
+    fac::InterleaveOptions io;
+    io.outDir = pathFromUtf8(opt["--out"]);
+    io.dryRun = opt.count("--dry-run") > 0;
+    if (opt.count("--cap-cells")) {
+        auto c = number(opt["--cap-cells"]);
+        if (!c || *c < 1) return refuse(err, "factory.interleave", "--cap-cells is at least 1");
+        io.capCells = static_cast<int>(*c);
+    }
+    io.base.attended = !opt.count("--unattended");
+    io.base.programSha256 = mg::envelope::programSha256(factoryProgram());
+    io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
+    const fac::RunLoader loader = [](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
+        fac::LoadedRun l;
+        auto arm = fac::readArm(r.arm);
+        if (!arm.ok()) return Result<fac::LoadedRun>(arm.error());
+        l.arm = std::move(arm.value());
+        auto pool = readCellsOrBriefPool(r.pool, l.poolSha256, l.poolSchema, l.dialect);
+        if (!pool.ok()) return Result<fac::LoadedRun>(pool.error());
+        l.cells = std::move(pool.value());
+        return l;
+    };
+    const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
+    auto res = fac::runInterleave(plan.value(), loader, resolver, io);
+    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    const auto& r = res.value();
+    out << "order sha256 " << r.orderSha256 << " (" << r.positions << " positions, seed " << plan.value().orderSeed << ")\n";
+    for (const auto& [name, label, sha, cells] : r.plans)
+        out << "run " << name << " label " << label << " plan sha256 " << sha << " cells " << cells << "\n";
+    if (io.dryRun) {
+        out << "nothing was sent. Approve each run once: factory consent --run <its folder> --plan-sha256 <its sha256>\n";
+        return 0;
+    }
+    out << "interleave " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message)
+        << ": positions handled " << r.handled << " of " << r.positions << " (sends " << r.sends << ")\n";
+    return r.exitCode;
+}
+
 }  // namespace
 
 HostRoutes mockOnlyRoutes() {
@@ -160,7 +207,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
-                                                 "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect"};
+                                                 "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
+                                                 "--plan", "--out"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -170,6 +218,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         ++i;
     }
     auto has = [&](const char* k) { return opt.count(k) > 0; };
+    if (sub == "interleave") return interleaveCommand(opt, out, err, routes);
     if (!has("--run")) return refuse(err, "cli.usage", std::string("--run DIR is required\n") + kUsage);
     const fs::path run = pathFromUtf8(opt["--run"]);
     const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
@@ -340,7 +389,7 @@ void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 
 bool isFactoryBatchCommand(const std::string& sub) {
     static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release",
-                                                 "status", "watch", "pause", "resume", "stop"};
+                                                 "status", "watch", "pause", "resume", "stop", "interleave"};
     return kBatch.count(sub) > 0;
 }
 

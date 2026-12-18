@@ -1,0 +1,274 @@
+// MG-3690 Qt-free check: interleaved, order-seeded factory runs over a planted route (no program is started, no model
+// is called, no connection is opened). Cases: plan refusals; the same seed gives a byte-identical order in fresh
+// folders and another seed another order; sends follow the positions across runs; every record carries its order
+// stamp; both envelopes pin the order hash and pass the check; progress.tsv lines; a cap then a resume sends every
+// position once in order; a changed seed in the same folder is refused with nothing sent; a missing consent halts at its
+// position.
+#include "mg_test_main.h"
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <mutex>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/arm_envelope.h"
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+namespace fs = std::filesystem;
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::ai::factory;
+
+void writeFile(const fs::path& p, const std::string& s) {
+    fs::create_directories(p.parent_path());
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+std::string readFile(const fs::path& p) {
+    std::ifstream i(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(i), {});
+}
+Json readJson(const fs::path& p) { return Json::parse(readFile(p)).value(); }
+
+std::vector<Cell> pool(const std::string& run, int n) {
+    std::vector<Cell> v;
+    for (int i = 1; i <= n; ++i) v.push_back(Cell{i, "Song " + std::to_string(i), "run " + run + " funk song " + std::to_string(i), 100 + i});
+    return v;
+}
+
+// Every send, in order: "run:cell" from the request text.
+struct Log {
+    std::mutex m;
+    std::vector<std::string> sends;
+    std::map<std::string, std::string> keyByText;
+};
+class LogSender : public RouteSender {
+public:
+    explicit LogSender(Log& l) : l_(l) {}
+    SendOutcome send(const StructuredRequest& req, const fs::path&) override {
+        {
+            std::lock_guard<std::mutex> g(l_.m);
+            l_.sends.push_back(l_.keyByText.at(req.turns.front().text));
+        }
+        SendOutcome o;
+        o.response.ok = true;
+        o.response.text = "SONG \"x\"\n";
+        o.response.isMock = true;
+        return o;
+    }
+
+private:
+    Log& l_;
+};
+class LogRoute : public Route {
+public:
+    LogRoute(Log& l, bool subscription) : l_(l), sub_(subscription) {}
+    std::string name() const override { return sub_ ? "cli" : "mock"; }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return sub_; }
+    Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::unique_ptr<RouteSender> makeSender() override { return std::make_unique<LogSender>(l_); }
+
+private:
+    Log& l_;
+    bool sub_;
+};
+
+Arm mockArm(const fs::path& dir, const std::string& model) {
+    writeFile(dir / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
+    Json j(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json(model)}, {"mock", Json("mock.json")}});
+    return parseArm(j, dir).value();
+}
+
+Json planJson(std::int64_t seed, const std::string& tag) {
+    return Json(JsonObject{{"schema", Json(kInterleaveSchema)}, {"order_seed", Json(seed)},
+                           {"runs", Json(JsonArray{Json(JsonObject{{"name", Json("A")}, {"arm", Json("a.json")}, {"pool", Json("a.pool")}, {"run", Json(tag + "/runA")}}),
+                                                   Json(JsonObject{{"name", Json("B")}, {"arm", Json("b.json")}, {"pool", Json("b.pool")}, {"run", Json(tag + "/runB")}})})}});
+}
+
+struct Fixture {
+    fs::path root;
+    Arm armA, armB;
+    Log log;
+    bool subscriptionB = false;
+    RunLoader loader() {
+        return [this](const InterleaveRun& r) -> Result<LoadedRun> {
+            LoadedRun l;
+            l.arm = r.name == "A" ? armA : armB;
+            l.cells = pool(r.name, 3);
+            l.poolSha256 = sha256Hex("pool " + r.name);
+            for (const auto& c : l.cells) log.keyByText[cellRequestText(c).value()] = r.name + ":" + std::to_string(c.number);
+            return l;
+        };
+    }
+    RouteResolver resolver() {
+        return [this](const Arm& a, const fs::path&) -> Result<std::unique_ptr<Route>> {
+            return std::unique_ptr<Route>(new LogRoute(log, subscriptionB && a.label == armB.label));
+        };
+    }
+    Result<InterleaveResult> go(std::int64_t seed, const std::string& tag, bool dry = false, std::optional<int> cap = std::nullopt) {
+        auto plan = parseInterleave(planJson(seed, tag), root, sha256Hex(planJson(seed, tag).dump()));
+        if (!plan.ok()) return Result<InterleaveResult>(plan.error());
+        InterleaveOptions o;
+        o.outDir = root / tag / "il";
+        o.dryRun = dry;
+        o.capCells = cap;
+        o.base.clock = [] { return std::int64_t{1800000000}; };
+        return runInterleave(plan.value(), loader(), resolver(), o);
+    }
+};
+
+std::vector<std::string> orderKeys(const fs::path& orderFile) {
+    std::vector<std::string> v;
+    for (const auto& p : readJson(orderFile)["positions"].asArray()) v.push_back(p["run"].asString() + ":" + std::to_string(p["cell"].asInt()));
+    return v;
+}
+
+}  // namespace
+
+MG_TEST_MAIN(factory_interleave_check) {
+    const fs::path root = fs::temp_directory_path() / ("mg_interleave_check_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    fs::create_directories(root);
+    Fixture f;
+    f.root = root;
+    f.armA = mockArm(root / "a", "model-a");
+    f.armB = mockArm(root / "b", "model-b");
+
+    // --- plan refusals
+    {
+        auto refusedWith = [&](Json j) {
+            auto r = parseInterleave(j, root, "x");
+            return !r.ok() && r.error().code == "factory.interleave";
+        };
+        Json one = planJson(1, "t");
+        one["runs"].mutArray().pop_back();
+        check(refusedWith(one), "one run is refused");
+        Json many = planJson(1, "t");
+        for (int i = 0; i < 15; ++i) {
+            Json r = many["runs"].asArray()[0];
+            r["name"] = Json("R" + std::to_string(i));
+            r["run"] = Json("t/r" + std::to_string(i));
+            many["runs"].push(r);
+        }
+        check(refusedWith(many), "17 runs are refused");
+        Json dupName = planJson(1, "t");
+        dupName["runs"].mutArray()[1]["name"] = Json("A");
+        check(refusedWith(dupName), "two runs with one name are refused");
+        Json dupDir = planJson(1, "t");
+        dupDir["runs"].mutArray()[1]["run"] = Json("t/runA");
+        check(refusedWith(dupDir), "two runs with one folder are refused");
+        Json extra = planJson(1, "t");
+        extra["pilot"] = Json(2);
+        check(refusedWith(extra), "an unknown field is refused");
+        Json noSeed = planJson(1, "t");
+        noSeed.mutObject().erase("order_seed");
+        check(refusedWith(noSeed), "a missing seed is refused");
+        Json neg = planJson(-1, "t");
+        check(refusedWith(neg), "a negative seed is refused");
+        check(parseInterleave(planJson(1, "t"), root, "x").ok(), "a valid plan is read");
+    }
+
+    // --- the order: pure and seeded
+    {
+        std::vector<std::pair<int, int>> pairs;
+        for (int r = 0; r < 2; ++r)
+            for (int c = 1; c <= 3; ++c) pairs.emplace_back(r, c);
+        auto a = makeOrder(7, pairs), b = makeOrder(7, pairs), c = makeOrder(8, pairs);
+        auto same = [](const std::vector<OrderPosition>& x, const std::vector<OrderPosition>& y) {
+            if (x.size() != y.size()) return false;
+            for (std::size_t i = 0; i < x.size(); ++i)
+                if (x[i].position != y[i].position || x[i].run != y[i].run || x[i].cell != y[i].cell) return false;
+            return true;
+        };
+        check(same(a, b) && !same(a, c), "makeOrder: same seed same order, another seed another order");
+        check(a.size() == 6 && a.front().position == 1 && a.back().position == 6, "positions run 1..N");
+
+        auto d1 = f.go(7, "dry1", true), d2 = f.go(7, "dry2", true), d3 = f.go(8, "dry3", true);
+        check(d1.ok() && d2.ok() && d3.ok() && d1.value().state == "planned", "dry runs plan");
+        check(f.log.sends.empty(), "a dry run sends nothing");
+        check(readFile(root / "dry1/il/order.json") == readFile(root / "dry2/il/order.json"),
+              "the same seed gives a byte-identical order.json in fresh folders");
+        check(orderKeys(root / "dry1/il/order.json") != orderKeys(root / "dry3/il/order.json"), "another seed gives another order");
+        const Json pinA = readJson(root / "dry1/runA/run.json")["interleave"];
+        check(pinA["order_sha256"].asString() == d1.value().orderSha256 && pinA["order_seed"].asInt() == 7 && pinA["positions"].size() == 3,
+              "each run.json pins the seed, the order hash and its cells' positions");
+        check(d1.value().plans.size() == 2 && std::get<2>(d1.value().plans[0]) == planSha256(readJson(root / "dry1/runA/run.json")),
+              "the printed plan sha256 is the run's consent hash (it covers the pin)");
+    }
+
+    // --- send in order, stamps, envelopes, progress; cap then resume
+    {
+        auto capped = f.go(11, "go", false, 2);
+        check(capped.ok() && capped.value().exitCode == 4 && capped.value().code == "factory.cap" && capped.value().sends == 2,
+              "a cap of 2 pauses after 2 sends");
+        auto resumed = f.go(11, "go");
+        check(resumed.ok() && resumed.value().exitCode == 0 && resumed.value().state == "done" && resumed.value().handled == 6,
+              "the resume finishes every position");
+        const auto order = orderKeys(root / "go/il/order.json");
+        check(f.log.sends == order, "sends across the cap and the resume follow the positions exactly once");
+        bool stamps = true;
+        for (const auto& p : readJson(root / "go/il/order.json")["positions"].asArray()) {
+            const std::string run = p["run"].asString();
+            char cell[8];
+            std::snprintf(cell, sizeof cell, "%03d", static_cast<int>(p["cell"].asInt()));
+            const Json rec = readJson(root / "go" / ("run" + run) / "cells" / cell / "attempt-1" / "record.json");
+            stamps = stamps && rec["order"]["position"].asInt() == p["position"].asInt() && rec["order"]["seed"].asInt() == 11 &&
+                     rec["order"]["order_sha256"].asString() == resumed.value().orderSha256;
+        }
+        check(stamps, "every record carries its position, the seed and the order hash");
+        for (const char* r : {"runA", "runB"}) {
+            auto e = envelope::readEnvelope(root / "go" / r / "envelope.json");
+            check(e.ok() && envelope::checkEnvelope(e.value()).empty() &&
+                      e.value()["parameters"]["order_sha256"].asString() == resumed.value().orderSha256 &&
+                      e.value()["parameters"]["order_seed"].asInt() == 11,
+                  std::string("the envelope of ") + r + " pins the order and passes the check");
+        }
+        const std::string progress = readFile(root / "go/il/progress.tsv");
+        std::size_t lines = 0;
+        for (char c : progress) lines += c == '\n';
+        check(lines == 6 && progress.rfind("1\t", 0) == 0 && progress.find("\treplied\t") != std::string::npos,
+              "progress.tsv has one line per sent position, in order");
+
+        const std::size_t before = f.log.sends.size();
+        auto changed = f.go(12, "go");
+        check(!changed.ok() && changed.error().code == "factory.order_changed" && f.log.sends.size() == before,
+              "a changed seed in the same folder is refused and sends nothing");
+        auto again = f.go(11, "go");
+        check(again.ok() && again.value().sends == 0 && again.value().exitCode == 0, "a finished interleave sends nothing again");
+    }
+
+    // --- a missing consent halts at the run's first position
+    {
+        f.subscriptionB = true;
+        f.log.sends.clear();
+        auto r = f.go(5, "consent");
+        const auto order = orderKeys(root / "consent/il/order.json");
+        std::size_t firstB = 0;
+        while (firstB < order.size() && order[firstB].rfind("B:", 0) != 0) ++firstB;
+        check(!r.ok() && r.error().code == "consent.required", "a run without consent refuses at its position");
+        check(f.log.sends == std::vector<std::string>(order.begin(), order.begin() + static_cast<std::ptrdiff_t>(firstB)),
+              "positions before it were sent in order, none after it");
+        const std::string progress = readFile(root / "consent/il/progress.tsv");
+        check(progress.find("\trefused\tconsent.required") != std::string::npos, "progress.tsv names the refusal");
+        f.subscriptionB = false;
+    }
+
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    if (failures == 0) std::printf("factory_interleave_check: OK\n");
+    return failures == 0 ? 0 : 1;
+}
