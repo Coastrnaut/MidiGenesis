@@ -79,6 +79,22 @@ process per Python process (tools/evidence/review_serve.cpp), so every module th
 the package within `governance.r7_thin_wrappers`. The old
 `scripts/*.py` paths have no shims: `governance.r6_no_python_tooling` allows Python only under `scripts/experiments/`.
 
+The same process serves the experiment runner. `experiment.py`'s row helpers are its `rows.*` ops (MG-3696,
+tools/evidence/experiment_rows.cpp), and the decisions of `experiment.run()` are its `runner.*` ops (MG-3697,
+tools/evidence/experiment_runner.cpp; contract in specs/3697-mg-3697-experiment-runner-loop-cpp/contracts/). The
+budget and deadlines, capacity waits, which choice runs when and with what time cap, the stop reasons, how a finished
+comparison updates its row, the saves and checkpoints, and the ranking, verification and report all run in C++. `run()` is a
+short step loop that does only the work those decisions name, in the old order:
+- it reads the clock, the CPU counters, machine pressure and the cancel file;
+- it writes the workspace files;
+- it runs the comparisons on a thread pool;
+- it calls the Python helpers that stay: the comparison through the review queue, acceptance, `card`, `coverage`,
+  reproof, the audibility and keymap guards, the hand-off, `normalized`, `expand`, `entry`, `budget_for`,
+  `wait_for_capacity` and the machine readings (MG-3699 moves the review modules).
+Test doubles installed on the module (`q.Pressure`, `subprocess.run`, `compare`, `time`) still take effect, because the
+loop looks every helper up on the module when it calls it. `core.experiment_runner_equiv` replays 22 scripted runs
+recorded from the old loop byte for byte.
+
 ## Layout after Round 7 (MG-963..965)
 
 The rows above describe the command forms; since Round 7 most of them are thin wrappers and the work is done by C++:
