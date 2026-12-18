@@ -123,7 +123,9 @@ insertion order kept. The existing review, experiment and chart parity tests pas
 - **FR-006**: A planted experiment run on the funk-002 dev fixture MUST give byte-identical workspace files and
   stdout before and after the change, apart from the time and identity fields masked by MG-3696 FR-006 (clock
   readings, checkpoint files, capacity waits, the package digest and the digests and folder names built on it, the
-  run id and attempt, and the receipt digests). review_evidence.py and accept.py are not edited, so `rule_hashes` in
+  run id and attempt, and the receipt digests), plus the digests of the files this slice changes: their entries in
+  the package hash lists, deliver_review's `runner_sha256` and `catalog_reader_sha256`, and the review cache key
+  `dependency_sha256` built over chart_review.py's hash. review_evidence.py and accept.py are not edited, so `rule_hashes` in
   result.json is unchanged.
 - **FR-007**: The C++ MUST be Qt-free and MUST sort with `std::stable_sort`. The Python-semantics helpers and the
   ordered answer writer that MG-3696 put in experiment_rows.cpp MUST move into one shared header used by both units,
