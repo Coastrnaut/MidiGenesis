@@ -4,6 +4,7 @@
 #   B2 a rerun, a run from another working folder and a run with --jobs 4 are byte-identical;
 #   B3 refusals: no --all, no --list, --jobs 0 and 17 (2); missing list (3); empty list, duplicate entry, map entry not in
 #      the list, map entry twice (5); existing table without --overwrite (7, table unchanged); --overwrite replaces it;
+#   B5 a lead map value `#N` selects the track at index N (equal to --melody-track on that track);
 #   B4 the summary counts rows, scored and failed rows and names the scorer digest; no output holds the work folder path.
 #   cmake -DANALYZE=<midigenesis> -DSTUDIO=<midigenesis_studio_core> -DRUNNER=<mg_core_tests> -DREPO=<repo> -DWORK=<dir>
 #         -P metrics_batch_cli.cmake
@@ -48,10 +49,21 @@ if(_e OR NOT _rc EQUAL 0)
     fail("B1 analyze layered.mid gave no melody source track: ${_e}")
 endif()
 
+# B5 lead by index (`#N`, clarification 2026-12-18): every pitched track's `#N` row equals its by-name row in core, and
+# a `#N` map row of the CLI equals analyze --all --melody-track for the same track.
+execute_process(COMMAND "${RUNNER}" metrics_batch_check index "${WORK}/songs/layered.mid" "${MELODY_TRACK}"
+                OUTPUT_VARIABLE _io RESULT_VARIABLE _ir)
+message("${_io}")
+string(REGEX MATCH "index ([0-9]+)" _m "${_io}")
+set(MELODY_INDEX "${CMAKE_MATCH_1}")
+if(NOT _ir EQUAL 0 OR MELODY_INDEX STREQUAL "")
+    fail("B5 lead by index: ${_io}")
+endif()
+
 # LIST: comments, a blank line, a CRLF line, an extra column, the same song under two names (one mapped), failures
 # (missing file, unreadable song, a mapped track that does not exist).
-file(WRITE "${WORK}/list.tsv" "# MG-3703 fixture list\n\nsongs/layered.mid\r\nsongs/reference.mid\tnote column\nsongs/mixed.mid\nsongs/synthetic.mid\nsongs/drums.mid\nsongs/missing.mid\nsongs/broken.mid\n./songs/layered.mid\nsongs/../songs/reference.mid\n")
-file(WRITE "${WORK}/map.tsv" "# lead tracks\n./songs/layered.mid\t${MELODY_TRACK}\nsongs/../songs/reference.mid\tNO_SUCH_TRACK\n")
+file(WRITE "${WORK}/list.tsv" "# MG-3703 fixture list\n\nsongs/layered.mid\r\nsongs/reference.mid\tnote column\nsongs/mixed.mid\nsongs/synthetic.mid\nsongs/drums.mid\nsongs/missing.mid\nsongs/broken.mid\n./songs/layered.mid\nsongs/../songs/reference.mid\nsongs/./layered.mid\n")
+file(WRITE "${WORK}/map.tsv" "# lead tracks\n./songs/layered.mid\t${MELODY_TRACK}\nsongs/../songs/reference.mid\tNO_SUCH_TRACK\nsongs/./layered.mid\t#${MELODY_INDEX}\n")
 
 # Expected values: analyze --all per scored file (the mapped row with --melody-track).
 set(_expect "")
@@ -68,7 +80,7 @@ execute_process(COMMAND "${ANALYZE}" analyze "${WORK}/songs/layered.mid" --all -
 if(NOT _rc EQUAL 0)
     fail("B1 analyze --melody-track exited ${_rc}")
 endif()
-string(APPEND _expect "songs/missing.mid\terror: io\nsongs/broken.mid\terror: parse\n./songs/layered.mid\t${WORK}/analyze/layered-lead.json\nsongs/../songs/reference.mid\terror: melody-track\n")
+string(APPEND _expect "songs/missing.mid\terror: io\nsongs/broken.mid\terror: parse\n./songs/layered.mid\t${WORK}/analyze/layered-lead.json\nsongs/../songs/reference.mid\terror: melody-track\nsongs/./layered.mid\t${WORK}/analyze/layered-lead.json\n")
 file(WRITE "${WORK}/expect.tsv" "${_expect}")
 
 # B1 and B4: the table and the summary.
@@ -76,7 +88,7 @@ studio(_rc _out --list list.tsv --all --lead-lane-from map.tsv --out t1.tsv)
 if(NOT _rc EQUAL 0)
     fail("B1 batch exited ${_rc}: ${_out}")
 endif()
-foreach(_k rows=9 scored=6 failed=3 metric_count=133)
+foreach(_k rows=10 scored=7 failed=3 metric_count=133)
     string(REPLACE "=" ";" _p "${_k}")
     list(GET _p 0 _key)
     list(GET _p 1 _want)

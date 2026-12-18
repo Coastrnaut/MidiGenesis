@@ -95,7 +95,7 @@ CatalogInfo metricsBatchCatalog() {
         "all": {"type": "boolean", "description": "every registered metric, as analyze --all (required)"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the table to write (tab-separated)"},
         "lead_lane_from": {"type": "string", "minLength": 1, "maxLength": 4096,
-                           "description": "text file of FILE<TAB>TRACK NAME lines: the lead track of a listed file, as analyze --melody-track"},
+                           "description": "text file of FILE<TAB>TRACK NAME (or FILE<TAB>#INDEX) lines: the lead track of a listed file, as analyze --melody-track"},
         "jobs": {"type": "string", "pattern": "^[0-9]{1,2}$", "description": "threads, 1 to 16 (default 1); the table is the same for every value"},
         "overwrite": {"type": "boolean", "description": "replace an existing table"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rows", "scored", "failed", "metric_count", "scorer_sha256", "source_commit", "jobs", "out", "interpretation"],

@@ -2,6 +2,7 @@
 // cell (SC-001, SC-004), and unit-checks the Qt-free list and map parsing.
 //   mg_core_tests metrics_batch_check units
 //   mg_core_tests metrics_batch_check table <table.tsv> <expect.tsv>
+//   mg_core_tests metrics_batch_check index <song.mid> [<track name>]   (lead `#N` = the named track's row; prints N)
 // expect.tsv lines: `<file cell><TAB><analyze --all JSON path>` for a scored row, or `<file cell><TAB>error: <reason>` for a
 // failed row (its row_status must start with that text). Rows must appear in the table in the expect order, and the table
 // must hold no other row.
@@ -163,16 +164,56 @@ void table(const std::string& tablePath, const std::string& expectPath) {
     std::printf("table: %zu rows, %zu cells compared with analyze --all (%zu unknown)\n", expect.size(), compared, unknown);
 }
 
+// Lead by index (`#N`): for every sounding pitched track with a unique name, the `#N` row equals the by-name row; an index
+// out of range and a drums track are refused like --melody-track. With a name, prints `index <N>` of that track.
+void index(const std::string& song, const std::string& wanted) {
+    using namespace mg::analysis;
+    std::ostringstream notes;
+    auto c = openSongForAnalysis(song, notes);
+    if (!c) return fail("cannot open " + song);
+    const auto& tracks = c.value().tracks;
+    const BatchEntry e{"song", song};
+    EXPECT(leadTrackIndex("#0") == std::optional<std::size_t>(0) && leadTrackIndex("#12") == std::optional<std::size_t>(12), "#N parses");
+    EXPECT(!leadTrackIndex("#") && !leadTrackIndex("#x") && !leadTrackIndex("LEAD") && !leadTrackIndex("#1234567"), "other values are names");
+    std::size_t compared = 0;
+    std::optional<std::size_t> found;
+    for (std::size_t i = 0; i < tracks.size(); ++i) {
+        const auto& t = tracks[i];
+        if (t.name == wanted && melodyTrackByName(c.value(), wanted) == &t) found = i;
+        const bool pitched = !t.notes.empty() && t.role != TrackRole::Drums && t.role != TrackRole::Percussion;
+        const BatchRow byIndex = scoreBatchEntry(e, "#" + std::to_string(i));
+        if (!pitched) {
+            EXPECT(byIndex.status.rfind("error: melody-track: ", 0) == 0, "#" + std::to_string(i) + " (not pitched) refused");
+            continue;
+        }
+        EXPECT(byIndex.ok(), "#" + std::to_string(i) + " scored");
+        if (melodyTrackByName(c.value(), t.name) != &t) continue;  // empty or shared name: only the index reaches it
+        const BatchRow byName = scoreBatchEntry(e, t.name);
+        EXPECT(byIndex.values == byName.values && byIndex.statuses == byName.statuses, "#" + std::to_string(i) + " equals --melody-track " + t.name);
+        ++compared;
+    }
+    const BatchRow out = scoreBatchEntry(e, "#" + std::to_string(tracks.size()));
+    EXPECT(out.status.rfind("error: melody-track: ", 0) == 0, "an index past the last track is refused");
+    EXPECT(compared > 0, "at least one track compared by index and by name");
+    if (!wanted.empty()) {
+        EXPECT(found.has_value(), "track " + wanted + " found");
+        if (found) std::printf("index %zu\n", *found);
+    }
+    std::printf("index: %zu tracks, %zu compared by index and name\n", tracks.size(), compared);
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(metrics_batch_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "units") {
         units();
+    } else if (mode == "index" && (argc == 3 || argc == 4)) {
+        index(argv[2], argc == 4 ? argv[3] : "");
     } else if (mode == "table" && argc == 4) {
         table(argv[2], argv[3]);
     } else {
-        std::printf("usage: metrics_batch_check units | table <table.tsv> <expect.tsv>\n");
+        std::printf("usage: metrics_batch_check units | table <table.tsv> <expect.tsv> | index <song> [<track name>]\n");
         return 2;
     }
     if (failures) {
