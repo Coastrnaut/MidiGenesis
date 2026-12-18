@@ -47,6 +47,12 @@ Autonomous run. Each answer is the recommended default, recorded as a reversible
 - Q: What should metadata-write do?
   → A: Refuse to write a snapshot that has breaking changes against the baseline with no row. It names each change and
   writes nothing.
+- Q: Where does the baseline live: inside the migration list or in a file of its own?
+  → A: In its own file, `tests/catalog/metadata-baseline.json`, a byte-for-byte copy of the 3dfe8f526 snapshot. The
+  existing comparison can then read it unchanged, and the hand-edited migration list stays small.
+- Q: Which commit does a row name when a change was made in one commit and the snapshot was regenerated in another?
+  → A: The commit that first put the change into the committed snapshot. That is 8ed8996b1 for the 29 class moves and
+  c4667ddb0 for rg_hemiola.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -103,8 +109,8 @@ note explains the difference with the 29 moves and the ids added since. The gate
 - **FR-001**: The migration list MUST hold one `class` row per moved id, 29 in all. Each row has `id`, `kind: class`,
   `from` (the baseline class), `to` (the committed class), `commit: 8ed8996b1` and a non-empty `reason`. It MUST also
   hold a `unit` row and an `integer` row for `rg_hemiola.variant`, each with commit c4667ddb0 and a reason.
-- **FR-002**: The committed baseline MUST be the snapshot at 3dfe8f526, stored byte for byte, and no tool may
-  regenerate it.
+- **FR-002**: The committed baseline (`tests/catalog/metadata-baseline.json`) MUST be the snapshot at 3dfe8f526, stored
+  byte for byte, and no tool may regenerate it. A missing or unparsable baseline fails the check.
 - **FR-003**: The metadata check MUST compare the baseline with the committed snapshot using the FR-4 comparison and
   the migration rows. It MUST report each change that has no row as `metadata: breaking against the baseline <kind>
   <id>[.<param>]`, and fail. It keeps the existing comparison between the live catalogue and the committed snapshot.
