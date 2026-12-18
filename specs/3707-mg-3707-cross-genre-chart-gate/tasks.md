@@ -30,7 +30,7 @@ picks.
 - [ ] T008 [US1] Implement failure listing (all failures: set, seed, op, count, denominator, share with 6 decimals) and the zero-eligible handling (reported; every destructive operator at 0 eligible in a set → fail) in `src/analysis/range_gate.cpp`
 - [ ] T009 [US1] Write the `mg.range_gate/1` record (sorted keys, LF, input pins, rules sha256s 4478ee85…/bc0ba35f…, `amendments: []`, `verdict` pass only when robustness and agreement pass; set `industrial96` carries the reuse disclosure) in `src/analysis/range_gate.cpp`
 - [ ] T010 [US1] Add `studio range gate` (all three `--set` required; `--coverage`; optional `--agreement` → `pending` when absent; exit codes per contracts/cli.md) in `src/cli/studio/studio_range.cpp`
-- [ ] T011 [US1] Write `tests/analysis/range_gate_check.cpp` gate cases: each planted boundary passes or fails as SC-001 says, failure entries, unknown → 0, byte-identical rerun (SC-004), 20,000-row timing under 2 minutes (SC-006)
+- [ ] T011 [US1] Write `tests/analysis/range_gate_check.cpp` gate cases: each planted boundary passes or fails as SC-001 says, failure entries, unknown → 0, byte-identical rerun (SC-004), 20,000-row timing under 2 minutes (SC-006), and exit codes 2 (missing set), 3 (unreadable table), 5 (pins mismatch) and 7 (output exists) per contracts/cli.md (FR-018b)
 
 ## Phase 4: User Story 2 - Agreement with the owner's picks (P1)
 

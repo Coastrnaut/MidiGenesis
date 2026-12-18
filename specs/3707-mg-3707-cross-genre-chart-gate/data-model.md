@@ -13,7 +13,7 @@
 | sets[].seeds[].c10 | {inside_titles, raised_inside, outside_titles} |
 | robustness | `pass` or `fail`; failures[] each {set, seed, op, count, denominator, share} |
 | coverage | rotations[0..4] each {terms[] {metric, inside, total, share, overfit_flag}, all_terms {inside, total, share}} |
-| agreement | state (pass|fail|pending|not_available); outcome_rule (keep_vs_not|keep_vs_pass); auc {profile, baselines{...}} mean outer-fold with CI; c_index with CI; sensitivity; pairs {decided, agree, p_value, descriptive}; retest ceiling |
+| agreement | state (pass|fail|pending|not_available); outcome_rule (keep_vs_not|keep_vs_pass); auc {profile, baselines{...}} mean outer-fold with CI; c_index with CI; sensitivity; pairs {decided, agree, no_call, p_value, descriptive}; retest ceiling |
 | verdict | `pass` only when robustness and agreement both pass |
 | disclosure | "one listener, these renders; outside the human range, not a quality measure" |
 

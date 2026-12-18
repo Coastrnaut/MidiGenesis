@@ -177,6 +177,8 @@ the overfit flag below 0.90.
 - A title not eligible for an operator (no note changed): excluded from that operator's denominator and counted.
 - An operator with 0 eligible titles in a set and seed: reported "no eligible titles"; it cannot fail the rule but is
   listed, and a set with no eligible titles for every destructive operator makes robustness "fail" (nothing was tested).
+  This is a lead interpretation of section 9's "on every check set", declared before any result and sent to research
+  for confirmation; it adds no threshold.
 - A check-set file whose original cannot be scored: all its terms count 0; its variants still count.
 - C10 when no title is inside every bound: rule 4 is reported "no inside titles" and cannot fail; listed.
 - Picks with a title missing from the key or a key title without a pick: refused, naming the item number only.
