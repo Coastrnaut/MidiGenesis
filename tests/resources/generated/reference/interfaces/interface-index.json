@@ -1,7 +1,7 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 116,
+    "cli": 117,
     "ia": 146,
     "matcher": 3,
     "mcp": 102,
@@ -900,6 +900,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3606-mg-3606-suggest-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "target check",
+      "owner": "MG-3715",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
       "support": "supported"
     },
     {
