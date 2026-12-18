@@ -59,6 +59,8 @@ Every verdict carries rule_hashes beside the stamp: the sha256 of accept.py and 
 functions, whether it ran and blocked, and the sha256 of its functions' source, so a replay shows which rules ran.
 With --hookmap (Music's frozen hookmaps/maps/<id>.json, decision 161) the verdict reports hook survival 0..1 of O's
 hook occurrences in the final lead, labelled "lead/hook replaced" at 0 (decision 163); report only, never a cause.
+The verdict's `states` keeps the title's five states apart (FR-7): private, reversed and installed are never written
+here, strict is the verdict, and audio_qualified is the sound decision (pending, not_required, or not judged on an error).
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
 
 MG-3641 batch mode: python -I accept.py --batch BATCH.json --bin-dir DIR [--guard-first] [the switches above]
@@ -996,6 +998,17 @@ def _rule_constants(grandfathered):
                 SILENT_RULE=ev.SILENT_RULE, LENGTH_RULE=ev.LENGTH_RULE)
 
 
+def title_states(result):
+    """FR-7 (MG-3628 T013): the five states of a title as separate records. accept.py judges only the current strict
+    state and the sound question; it never writes the private pointer, a reversal or the installed state. Kept outside
+    rule_table(), so the rule hashes do not change."""
+    sound = (result.get("sound") or {}).get("decision")
+    return dict(private="unchanged (never written here)", strict=result.get("verdict"),
+                reversed="unchanged (never written here)",
+                audio_qualified=sound if sound in ("pending", "not_required") else "not judged",
+                installed="unchanged (never written here)")
+
+
 CREDIT_LABELS = ("none", "strict", "first_pass", "grandfathered", "lead_hook_replaced", "prototype")
 
 
@@ -1132,6 +1145,8 @@ def main():
                       causes=[str(e)], rules_stamp=RULES_STAMP,
                       rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato,
                                                          hookmap=hm or a.hookmap), listed))
+    if a.batch is None:
+        result["states"] = title_states(result)   # FR-7: five separate states (MG-3628 T013)
     print(ev.canonical(result, "indent1"))
     if a.out is not None:
         write_bound(a.out, ev.canonical(result, "indent1") + "\n", result, a)
