@@ -370,7 +370,7 @@ Result<ParityResult> parity(const ParityOptions& o) {
         inputs.push(in);
         std::map<std::string, std::int64_t> t{{"songs", 0}, {"agree", 0}, {"differ", 0}, {"override", 0}, {"import", 0},
                                               {"missing", 0}, {"midi_equal", 0}, {"midi_differ", 0},
-                                              {"midi_conductor_only", 0}};
+                                              {"midi_conductor_only", 0}, {"held_by_today", 0}};
         auto status_rows = status.value();
         std::stable_sort(status_rows.begin(), status_rows.end(), [](const auto& a, const auto& b) { return a.at("number") < b.at("number"); });
         for (const auto& s : status_rows) {
@@ -420,6 +420,12 @@ Result<ParityResult> parity(const ParityOptions& o) {
                     } else {
                         const std::string state = r.value()["state"].asString();
                         row["rejudged"] = JsonObject{{"state", state}, {"rules", r.value()["rules"]}};
+                        // MG-3666 amendment 001 (owner decision 219): a delivered song that today's judge holds stays
+                        // delivered; the catalogue marks it. The label never changes the recorded state or the outcome.
+                        if (recorded == "delivered" && state == "held") {
+                            row["catalogue_label"] = "held by today's " + o.rules;
+                            ++t["held_by_today"];
+                        }
                         const bool same = (recorded == "delivered" && state == "ready") || (recorded == "held" && state == "held");
                         outcome = ov != overrides.end() ? "override" : same ? "agree" : "differ";
                         if (same && !reasonMap.empty()) {
@@ -458,6 +464,8 @@ Result<ParityResult> parity(const ParityOptions& o) {
                 }
             }
             if (!row.contains("midi_equal")) row["midi_equal"] = Json();
+            if (!row.contains("catalogue_label")) row["catalogue_label"] = Json();
+            row["catalogue_state"] = recorded;  // decision 219: the delivered status is kept as recorded
             ++t[outcome];
             if (outcome == "differ" || outcome == "missing") clean = false;
             row["outcome"] = outcome;
