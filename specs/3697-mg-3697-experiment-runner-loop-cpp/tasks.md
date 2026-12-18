@@ -131,7 +131,7 @@ this one. T001-T003 run at the base revision before experiment.py changes.
     paragraph. docs/cli/README.md documents the product CLI and has no mg_evidence or review-serve section (slice 1
     added none either), so nothing was added there.
 - [x] T019 Line count check: experiment.py is at least 150 lines shorter than at the base revision (SC-004). Commit, then report the branch and sha to the lead.
-  - experiment.py: 1128 lines at 285d0bda7, 929 now (199 shorter). run() with its action driver (nested): 124 lines
+  - experiment.py: 1128 lines at 285d0bda7, 929 now (199 shorter). run() with its action driver (nested): 127 lines
     including blank lines (limit 160).
 
 ## Dependencies
