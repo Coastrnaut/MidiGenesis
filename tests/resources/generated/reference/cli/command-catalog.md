@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 164
+Catalog version: mg.studio.catalog/1 minor 165
 
-Commands: 164. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 165. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -20788,6 +20788,128 @@ Output schema (`result`):
     "cells",
     "invalid_receipts",
     "notes"
+  ],
+  "type": "object"
+}
+```
+
+## studio sound check
+
+decisions 140 and 141 in the product: newly silent, unknown or unresolved notes against a kit key map, and notes shorter than O's lane minimum (MG-3678)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): `pass`, `fail`, `pending`
+
+Examples:
+
+- `studio sound check --json` -> exit 2: without a candidate is studio.usage.sound
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the candidate MIDI, then (relative mode) the chain from O up to but not including the parent, O first",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array"
+    },
+    "enforce": {
+      "description": "refuse (exit 7) a fail or pending status",
+      "type": "boolean"
+    },
+    "keymap": {
+      "description": "the render setup's kit key map (mg.kit.keymap/1); without it the status is pending, never pass",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "original": {
+      "description": "O, the original MIDI (relative mode)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "parent": {
+      "description": "the real parent MIDI (relative mode, decisions 140 and 141); without it each note's own key state is checked (absolute mode)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "proven": {
+      "description": "cells an MG-3608 receipt proves audible: [{track, key, velocity, cc7, cc11, gate_ticks}]",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "report_only": {
+      "description": "mark the sections non-blocking (diagnostics); counts and status unchanged",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "lengths": {
+      "type": "object"
+    },
+    "mode": {
+      "enum": [
+        "relative",
+        "absolute"
+      ],
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "pending"
+      ],
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "report_only": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.sound.check/1"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "pending"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "schema",
+    "status",
+    "mode",
+    "report_only"
   ],
   "type": "object"
 }

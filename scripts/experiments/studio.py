@@ -1380,6 +1380,11 @@ class api:
         return client.call("song status", *words, **given(locals()))
 
     @staticmethod
+    def sound_check(client, *words, enforce: bool = None, keymap: str = None, original: str = None, parent: str = None,
+                    proven: str = None, report_only: bool = None, **host) -> Result:
+        return client.call("sound check", *words, **given(locals()))
+
+    @staticmethod
     def stats_adjust(client, *words, alpha: float = None, correction: str = None, data: str = None, ids: list = None,
                      p: list = None, p_file: str = None, p_map: dict = None, q: float = None, registry: str = None,
                      **host) -> Result:
