@@ -53,6 +53,12 @@ cannot tell which catalogue produced a note.
 - Q: Does this change how MG-3691 judges anything? → A: No reader change here. MG-3691's reader (op-based) already treats
   a directive whose op is a strategy id as a generator, so it labels such a step from the trace alone. Steps registered
   before the MG-3691 cut have no such traces and keep their numbers.
+- Q: What do chart-replace indices count? → A: Positions in that entry's `notes` list as the request gives them (from
+  1), before the tool sorts or splits them by section. A declared note that is a kept parent crossing note is not
+  written and so is not traced; it counts in `declared_notes` but not `traced_notes`.
+- Q: Does the result outside the trace change? → A: No. Only the trace gains the generator fields; the chart-write and
+  chart-replace results otherwise stay as they are, so the result and the source bytes of a declared write equal those of
+  the same write without the declaration.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -142,6 +148,8 @@ branch) and get gen171; feed a write trace without a declaration and get none.
 - Two entries naming the same strategy are allowed (two spans), each its own directive.
 - Disabled catalogue strategies are refused (they cannot have produced the output in this build).
 - chart-replace entries keep their strict field sets: `generated` is the one new optional field.
+- A declared replace note that is a parent crossing note is kept, not written, and not traced (`declared_notes` counts
+  it, `traced_notes` does not).
 
 ## Requirements *(mandatory)*
 
@@ -165,7 +173,8 @@ branch) and get gen171; feed a write trace without a declaration and get none.
   (added, changed, trimmed, or removed with reason `strategy`).
 - **FR-007**: Directives with op `write`, `replace`, `changes`, `policy` or `input_policy` and their occurrences MUST
   never carry a generator.
-- **FR-008**: A trace with no generator directive MUST be byte-identical to the trace the same request gives today.
+- **FR-008**: A trace with no generator directive MUST be byte-identical to the trace the same request gives today. A declared write MUST produce the same source and MIDI bytes as the same write without the
+  declaration; only its trace differs.
 - **FR-009**: `catalogue_sha256` MUST be the sha256 of the built-in catalogue key (each strategy `id@version;` in
   registry order), the same value the reproducibility manifest's `catalog.sha256` gives.
 - **FR-010**: The MCP chart-write and chart-replace input schemas and the CLI docs MUST describe `generated`.
