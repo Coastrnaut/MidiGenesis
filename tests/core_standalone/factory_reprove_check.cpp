@@ -51,8 +51,8 @@ MG_TEST_MAIN(factory_reprove_check) {
                           c3678 = "c06bf6c92f8f96b33273bbbc1beb0ccf1a5531c4c0a174273bce8f5af7619cc3",
                           vPre = "851e406cad382b7b13d5083e9a57fe3a31fe60dc9c4d533d6b43288da71e833e";
         check(std::size(fp::kRuleVersions) == 5, "five 128-142 versions are known");
-        check(fp::ruleVersionOf(verdictWith("79e1b39d43399057284c012ca17aa8610c2f594861d5c3a373996391b9ad37de",
-                                            "58cbfb078e6099b508d1baffe7fff3723714d367a1615e79c3dc40b867d18dd8")) == "MG-3691",
+        check(fp::ruleVersionOf(verdictWith("befcbdb7fe659878229d9c1b60c39a752f893f874cb724097fb3870ae3d919b3",
+                                            "67410f554113ac68f969ffa90e916dd143f9b2305fd9a991ca4287beabb8ee5a")) == "MG-3691",
               "the MG-3691 pair names version MG-3691 (trace-derived gen171 label)");
         check(fp::ruleVersionOf(verdictWith("ddf3b79d40f18f7f12f1dc5ebbcf624508adbfa8a82bddae35e5c4dbcf9b7e6c",
                                             "8ab51a768e3c70bf9ce8434eb7368ddd6811223fd10ea3c4ae709be1c0336b14")) == "MG-3628",

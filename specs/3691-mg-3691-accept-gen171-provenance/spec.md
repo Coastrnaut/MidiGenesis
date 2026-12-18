@@ -93,6 +93,27 @@ Resolved with documented defaults (autonomous run; reversible lead-agent decisio
   edit joins them, the label is `refused` ("no edit between the parent and the final source"), and an unchanged source
   cannot change note counts anyway.
 
+### Session 2026-12-18 (research review; lead decision, pre-gate)
+
+Research reviewed the rule and the side-by-side (f-programme/mg3691-side-by-side.md). The lead applied its conditions
+before the gate, as spec work under research's review:
+
+- Q: Which steps does the rule block? → A: Going forward only. The attack-count cause blocks for a step registered after
+  `MG3691_SINCE` (2026-12-18T06:00:00Z, read from Music's step.json `utc` beside the final MIDI, matched by MIDI hash and
+  step id) and for a step not registered yet (a new candidate, or a missing, unreadable or malformed record:
+  conservative). A step registered at or before the cut keeps its verdict and stamp. The cause becomes a report-only note
+  in `gen171.would_be` ("would be inconclusive under MG-3691: ..."). `gen171.scope` reports applies, registered_utc,
+  since and note. The cut is a rule constant (rule_constants), so moving it changes the reproof constants.
+- Q: How are ancestors reported? → A: `gen171.ancestors` lists each chain step, then the parent when it is not O, with the
+  rule version it was judged under (from its registration time: after the cut `MG-3691`, else `earlier`). An earlier
+  ancestor carries the note "ancestor unverified under MG-3691". Ancestors are reported only and never re-judged.
+- Q: Is chart-morph `input_policy` silence decision-171 output? → A: No. `silence` is one of chart-morph's 21 policy
+  editors (`chart-morph --catalog` → `policy_editors`), not one of its 293 catalogue strategies, and its trace op is
+  `input_policy`, which the rule lists as a non-generator op. Notes it removes are not decision-171 output.
+- Q: The post-edit default? → A: Unchanged: `keep-attack-count` (refusing). `allow` stays opt-in.
+- Known limit (follow-up id from the lead): chart-write and chart-replace record `write` or `replace`, not the generator
+  id, in the MG-3649 trace. No code here.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pure generator output keeps the decision-171 allowance (Priority: P1)
@@ -217,6 +238,10 @@ reprover names the new version.
   MUST gain a row "MG-3691" for the new 128-142 and chain_revoked hashes. Earlier rows and stamps stay.
 - **FR-012**: The rules stamp MUST NOT change.
 - **FR-013**: The batch path (MG-3641) MUST use the same rule, reading `traces` per candidate when given.
+- **FR-015**: The attack-count cause MUST block only for a step registered after `MG3691_SINCE` or not registered; an
+  earlier registered step MUST keep its verdict and get the report-only `gen171.would_be` note (research review).
+- **FR-016**: Every verdict MUST report `gen171.ancestors`: each chain step and a parent other than O, with the rule
+  version it was judged under; an earlier one is noted "ancestor unverified under MG-3691" and never re-judged.
 - **FR-014**: The feature MUST stay offline, start no program other than the midigenesis reader it already runs, and
   leave the Qt-free core unchanged.
 

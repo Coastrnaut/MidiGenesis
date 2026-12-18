@@ -433,7 +433,37 @@ with tempfile.TemporaryDirectory(prefix="mg-3691-") as tmp:
         assert v["verdict"] == "inconclusive" and (v["gen171"]["label"], v["gen171"]["reason"]) == ("refused", reason), \
             (name, v["gen171"])
         assert cause(v) == ["attack count changed against parent on %s (MG-3691 label refused: %s)" % (track, reason)]
-    print("MG-3691 gen171 label from edit traces: pure, flag, post edits, policy, none, refusals OK", flush=True)
+    # Going forward only (research review): a step registered at or before MG3691_SINCE keeps its verdict; the cause
+    # becomes a report-only "would be" note. Registered after the cut, or not registered, the rule blocks.
+    assert v["gen171"]["scope"] == dict(applies=True, registered_utc=None, since=accept.MG3691_SINCE,
+                                        note="no step.json beside the MIDI") and v["gen171"]["ancestors"] == []
+    rec = tmp/"step.json"
+    for utc, applies in (("2026-12-17T20:00:00Z", False), (accept.MG3691_SINCE, False), ("2026-12-18T07:00:00Z", True)):
+        rec.write_text(json.dumps(dict(step="fixture-s001", utc=utc, rules="128-142+RG7", midi_sha256=sha(plain[1]))),
+                       encoding="utf-8")
+        rc, v = run(contract(plain, [plain[2]], "plain"))
+        g1 = v["gen171"]
+        assert (g1["scope"]["applies"], g1["scope"]["registered_utc"]) == (applies, utc), g1["scope"]
+        want = ["attack count changed against parent on %s (MG-3691 label none: lane not edited by a generator)" % track]
+        assert cause(v) == (want if applies else []), cause(v)
+        assert ("would_be" in g1) == (not applies) and (applies or g1["would_be"] == "would be inconclusive under "
+                                                        "MG-3691: " + want[0]), g1
+    rec.unlink()
+    # Ancestors (the chain, then a parent other than O): the rule version each was judged under, from its registration
+    # time; reported, never re-judged. Here the parent is the planted generator step, registered before the cut.
+    cc = json.loads(contract(plain, [plain[2]], "plain").read_text(encoding="utf-8"))
+    cc["parent"] = dict(source={"path": g[0].name, "sha256": sha(g[0])}, midi={"path": g[1].name, "sha256": sha(g[1])},
+                        id="fixture-s000")
+    (tmp/"anc.c.json").write_text(json.dumps(cc), encoding="utf-8")
+    rec.write_text(json.dumps(dict(step="fixture-s000", utc="2026-12-17T20:00:00Z", rules="128-142+RG7",
+                                   midi_sha256=sha(g[1]))), encoding="utf-8")
+    rc, v = run(tmp/"anc.c.json")
+    assert v["gen171"]["ancestors"] == [dict(step="fixture-s000", registered_utc="2026-12-17T20:00:00Z",
+                                             rules_stamp="128-142+RG7", judged_under="earlier",
+                                             note="ancestor unverified under MG-3691")], v["gen171"]["ancestors"]
+    rec.unlink()
+    print("MG-3691 gen171 label from edit traces: pure, flag, post edits, policy, none, refusals, cut, ancestors OK",
+          flush=True)
 # The E1 measure, its fixtures and the registration order (run here so cli.chart_accept covers it in CTest).
 subprocess.check_call([sys.executable, "-I", "-B", str(here/"tests"/"entropy_rule_test.py"), "--bin-dir", str(folder)])
 print("accept_test: OK")

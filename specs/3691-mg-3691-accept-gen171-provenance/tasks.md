@@ -42,6 +42,13 @@
 - [x] T015 Run targeted tests: cli.chart_accept, cli.chart_score_batch, core.factory_reprove, cli.factory_reprove
 - [x] T016 Update existing accept_test expectations that relied on count changes without a trace (SC-005), if any
 
+## Phase 8: Research review (lead decision, 2026-12-18)
+
+- [x] T017 Going-forward cut `MG3691_SINCE` from step.json utc (`gen171.scope`, `gen171.would_be`) and `gen171.ancestors` in scripts/experiments/review/accept.py; cut in rule_constants
+- [x] T018 Tests for the cut (before, at and after it; no record) and the ancestor row in scripts/experiments/review/tests/accept_test.py
+- [x] T019 Record that chart-morph `input_policy` silence is a policy editor, not a catalogue generator, in spec.md and docs/cli/README.md
+- [x] T020 Update the kRuleVersions MG-3691 hashes; rerun the targeted tests and the side-by-side
+
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T005/T006 → T007; T008 after T004; T009 after T008; T010-T011 after T005; T012 after T006 and T008 (final hashes); T013-T016 last.

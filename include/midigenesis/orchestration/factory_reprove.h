@@ -60,8 +60,8 @@ inline constexpr RuleVersion kRuleVersions[] = {
      "8ab51a768e3c70bf9ce8434eb7368ddd6811223fd10ea3c4ae709be1c0336b14"},
     // MG-3691: the decision-171 label from the edit traces; a count change on a lane without proven generator output
     // makes the verdict inconclusive.
-    {"MG-3691", "79e1b39d43399057284c012ca17aa8610c2f594861d5c3a373996391b9ad37de",
-     "58cbfb078e6099b508d1baffe7fff3723714d367a1615e79c3dc40b867d18dd8"},
+    {"MG-3691", "befcbdb7fe659878229d9c1b60c39a752f893f874cb724097fb3870ae3d919b3",
+     "67410f554113ac68f969ffa90e916dd143f9b2305fd9a991ca4287beabb8ee5a"},
 };
 // The version of an accept.py verdict: a name from kRuleVersions, "unknown" when its hashes match none, or "none" when
 // it records no rule_hashes rule list.

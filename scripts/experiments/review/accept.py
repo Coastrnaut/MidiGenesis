@@ -104,6 +104,9 @@ RULES_STAMP = "128-142+RG7+HD1"   # decision 154; F20-F24 credit refuses a verdi
 # E1 (decisions 160, 184): only the eight strict steps below (or --grandfathered) are grandfathered; E1_SINCE is reported only.
 E1_SINCE = "2026-12-17T17:00:00Z"
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+# MG-3691 (research review, lead 12-18): the gen171 attack-count rule blocks only for steps registered after this time
+# (step.json utc) or not registered yet; earlier steps keep their verdicts and get a report-only note.
+MG3691_SINCE = "2026-12-18T06:00:00Z"
 SHORT_LEAD = 24   # decision 168: fewer moving (non-zero) lead intervals than this on either side flags e1_short_lead
 GRANDFATHERED = ("057-s005", "075-s003", "076-s008", "103-s006", "133-s018", "137-s025", "148-s006", "169-s004")
 
@@ -528,14 +531,23 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     # MG-3691: the decision-171 label from the edit traces; a count change against the parent on a lane no proven
     # generator output covers makes the verdict inconclusive. Counts against O stay report only.
     out["gen171"] = gen171_check(c, folder, exe, files, out["hashes"], trace, post_edit_policy)
+    g171 = out["gen171"]
     changed = records[0]["attack_count_changed"]
-    blocked = [l for l in changed if l not in out["gen171"]["exempt_lanes"]]
-    out["gen171"]["attack_count"] = dict(parent=changed, original=records[1]["attack_count_changed"], blocking=blocked)
+    blocked = [l for l in changed if l not in g171["exempt_lanes"]]
+    g171["attack_count"] = dict(parent=changed, original=records[1]["attack_count_changed"], blocking=blocked)
+    # Going forward only: a step registered before MG3691_SINCE keeps its verdict; the cause becomes a note.
+    g171["scope"] = gen171_scope(files["final"]["midi"], c["final"].get("id"))
+    g171["ancestors"] = [gen171_ancestor(f["midi"], i) for i, f in zip(step_ids, steps)]  # O..parent, then the parent
+    if out["hashes"]["parent"] != out["hashes"]["original"]:
+        g171["ancestors"].append(gen171_ancestor(files["parent"]["midi"], c["parent"].get("id", "parent")))
     if blocked:
-        g171 = out["gen171"]
-        inconclusive.append("attack count changed against parent on %s (MG-3691 label %s: %s)" % (
+        cause = "attack count changed against parent on %s (MG-3691 label %s: %s)" % (
             ", ".join(blocked), g171["label"], (g171["reason"] or "post-edit policy " + g171["policy"])
-            if g171["label"] == "gen171+post-edit" else (g171["reason"] or "lane not edited by a generator")))
+            if g171["label"] == "gen171+post-edit" else (g171["reason"] or "lane not edited by a generator"))
+        if g171["scope"]["applies"]:
+            inconclusive.append(cause)
+        else:
+            g171["would_be"] = "would be inconclusive under MG-3691: " + cause
     # The real parent chain, O first: every step against its own parent (lead reproof method).
     walk = [("O", files["original"])] + list(zip(step_ids, steps))
     if out["hashes"]["parent"] != out["hashes"]["original"]:
@@ -1047,6 +1059,42 @@ def track_of_lane(exe, c, source):
     return track
 
 
+def step_record_utc(midi_path, step_id=None):
+    """(utc, rules stamp, note) from Music's step.json beside a MIDI, when it matches that MIDI (and the step id)."""
+    path = Path(midi_path).parent / "step.json"
+    if not path.is_file():
+        return None, None, "no step.json beside the MIDI"
+    try:
+        rec = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None, None, "step.json unreadable"
+    if not isinstance(rec, dict) or rec.get("midi_sha256") != sha(midi_path) or (step_id and rec.get("step") != step_id):
+        return None, None, "step.json does not match the MIDI"
+    try:
+        datetime.strptime(rec.get("utc"), UTC_FORMAT)
+    except (TypeError, ValueError):
+        return None, rec.get("rules"), "step.json utc missing or malformed"
+    return rec["utc"], rec.get("rules"), None
+
+
+def gen171_scope(midi_path, step_id=None):
+    """MG-3691 going forward only: the rule blocks for a step registered after MG3691_SINCE or not registered (a new
+    candidate, an unreadable or malformed record: conservative); an earlier registered step gets a note only."""
+    utc, _, note = step_record_utc(midi_path, step_id)
+    before = utc is not None and datetime.strptime(utc, UTC_FORMAT) <= datetime.strptime(MG3691_SINCE, UTC_FORMAT)
+    return dict(applies=not before, registered_utc=utc, since=MG3691_SINCE, note=note)
+
+
+def gen171_ancestor(midi_path, step_id):
+    """The rule version an ancestor step was judged under, from its registration time; reported, never re-judged."""
+    utc, rules, note = step_record_utc(midi_path, step_id)
+    later = utc is not None and datetime.strptime(utc, UTC_FORMAT) > datetime.strptime(MG3691_SINCE, UTC_FORMAT)
+    row = dict(step=step_id, registered_utc=utc, rules_stamp=rules, judged_under="MG-3691" if later else "earlier")
+    if not later:
+        row["note"] = "ancestor unverified under MG-3691" + ("" if note is None else " (%s)" % note)
+    return row
+
+
 def gen171_check(c, folder, exe, files, hashes, trace=None, policy=None):
     """MG-3691: the gen171 section. Traces come from the contract's pinned `traces`, else --trace; a missing,
     unreadable, mismatched or non-joining trace refuses the label (never an error verdict)."""
@@ -1078,7 +1126,7 @@ def rule_table():
             "hook_161": [ev.lead_top_line, ev.hook_survival],
             "velocity_3628": [ev.velocity_receipts, ev.receipt_matches, cells_of, receipt_build],
             "gen171_3691": [ev.trace_objects, ev.read_traces, ev.join_edits, ev.gen171_provenance, track_of_lane,
-                            gen171_check]}
+                            gen171_check, step_record_utc, gen171_scope, gen171_ancestor]}
 
 
 def rule_constants(grandfathered=()):
@@ -1090,7 +1138,7 @@ def rule_constants(grandfathered=()):
 
 
 def _rule_constants(grandfathered):
-    return dict(RULES_STAMP=RULES_STAMP, E1_SINCE=E1_SINCE, GRANDFATHERED=list(GRANDFATHERED),
+    return dict(RULES_STAMP=RULES_STAMP, E1_SINCE=E1_SINCE, MG3691_SINCE=MG3691_SINCE, GRANDFATHERED=list(GRANDFATHERED),
                 grandfathered_file_ids=sorted(set(grandfathered)), GOAL=GOAL, FLOOR=FLOOR, SHORT_LEAD=SHORT_LEAD,
                 GUARD_ORDER=list(GUARD_ORDER), E1_RULE=ev.E1_RULE, E1_TOLERANCE=ev.E1_TOLERANCE,
                 # research r8: review_evidence's limits too (RG7, HD1, legato, silent and length rules)
