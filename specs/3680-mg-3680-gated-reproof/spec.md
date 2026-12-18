@@ -177,7 +177,7 @@ report equals the plan file's sha256.
   attempt of the item with `reprove.record_problem` and the problem codes.
 - **FR-003** For each re-proved attempt the re-proof MUST read `reply.txt` and `post.json`, check the reply's sha256 against
   the post record's `inputs.reply`, check every other recorded input against the plan item's files (`reprove.input_mismatch`
-  on any missing or different input), and then run the same post-step computation as MG-3657 on the archived reply bytes
+  on any missing or different input; every such problem is listed, and the re-run is skipped when any is found), and then run the same post-step computation as MG-3657 on the archived reply bytes
   with the recorded dialect, kind, parent attempt, rule set and owner order, in memory only.
 - **FR-004** The re-run MUST make no model call, open no network connection, start no other program, and write nothing into
   any song folder; it reads the archived bytes and writes only the report.
@@ -185,7 +185,8 @@ report equals the plan file's sha256.
   |a - b| <= 1e-12 x max(1, |a|, |b|); all other values, key sets and list lengths must be equal; catalogue inputs are
   compared as the sorted list of their hashes. A number difference quarantines the attempt with `reprove.score_differs`,
   any other with `reprove.decision_differs`; each difference records `path` (JSON pointer), `archived` and `reproved`
-  values and its `kind` (`score`, `decision`, `missing`, `extra`).
+  values and its `kind` (`score`, `decision`, `missing`, `extra`). At most 200 differences are listed per result; beyond that the result says
+  `differences_truncated: true` and the counts of each kind.
 - **FR-006** For a `step` item (`dialect`, `chart`, `midi`, `binding`, optional `verdict` defaulting to `verdict.json`
   beside the binding, optional `reverdict`, required `made_build {id, program_sha256}`, optional `credit`), the re-proof
   MUST re-build the MIDI from the chart with the product chart builder and compare bytes (`reprove.midi_differs`), check the
