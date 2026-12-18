@@ -106,7 +106,10 @@ reading. Its row carries the official block.
 
 - The step and O differ in the term's presence. The known term sets then differ, so the verdict is already
   "inconclusive". The official reading reports "velocity_range absent" and equals the raw CHART.
-- O cannot be scored, or its scorer is a different binary. The verdict is "error" (as today), never a cached O.
+- O cannot be scored (the scorer refuses it: a range-gate failure, a parse failure). The title's verdict is
+  "inconclusive" with the official status "not computed (O not scorable: <reason>)", never an official crossing and
+  never "error"; a --batch on that O finishes (exit 0) with every row saying so, so a run over many titles carries
+  on. No cached O is ever used.
 - The official CHART is exactly 0.90. It is not a crossing: the goal comparison stays strictly above, unrounded.
 - The step's and O's term weights differ (more than 1e-12). Both come from the same --weights profile, so this means
   a scorer fault: the verdict is "error", and no weight is chosen.
@@ -215,6 +218,13 @@ reading. Its row carries the official block.
   2026-12-18), with the strict ">" kept: (1) the VRO_242 row is always written with an official block; (2) without
   --parents the official status is "not computed (O not checked)", the goal cause reads "CHART official reading not
   computed (O not checked: give --parents)", and the run can never be an official crossing.
+- Q: (Lead, 2026-12-18, funk v4, decision 243: O = v1, and 35 of the 200 v1 originals have no CHART: 31 range-gate
+  and 4 parse failures.) Does the registered parent list's extra fields matter, and what does a title with an
+  unscorable O get? → A: The list is read by id, source_sha256 and midi_sha256 only; other fields (o_kind,
+  o_velocity_range, v1_original_midi_sha256 and so on) are ignored. A title whose O the scorer refuses gets the
+  "inconclusive" verdict with official status "not computed (O not scorable: <reason>)" (reason: the hard-gate codes,
+  or the scorer's first line), cause "O not scorable: <reason>", the final's raw CHART when readable and the VRO_242
+  row; it never counts as an official crossing, and a --batch on it completes instead of failing.
 - Q: Are the printed values rounded? → A: No. Every value in the official and record-only readings is the unrounded double (JSON number), as the scores block prints them; only the human cause text uses %.15f like the existing goal cause.
 - Q: Where is O taken from in batch mode? → A: From the batch's pinned original, the same O that every candidate is
   judged against.

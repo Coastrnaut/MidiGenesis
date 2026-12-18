@@ -602,7 +602,15 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
             moves["scorer"] = n
         return set(found)
     step_ids = [ref.get("id", "chain step %d" % k) for k, ref in enumerate(c.get("chain", []))]
-    s = {k: score(v) for k, v in files.items()}
+    # MG-3702 (decision 243 check): O first. An O the scorer refuses (hard gate, parse) gives the title an
+    # "inconclusive" verdict whose official reading is "not computed (O not scorable: <reason>)", never an error.
+    try:
+        s_o = score(files["original"])
+    except Error as e:
+        return o_unscorable(c, exe, files, o_reason(str(e)), score, parents, rule_modes(
+            keymap, silent_report_only, revoked, register, harmony, legato,
+            not ((e1 or {}).get("report_only") or ev.E1_RULE["report_only"]), hookmap), grandfathered, lead_map)
+    s = {k: s_o if k == "original" else score(v) for k, v in files.items()}
     out = dict(schema="mg.accept.verdict/1", title=c["title"], reader_sha256=sha(exe),
                hashes={k: {p: sha(v[p]) for p in v} for k, v in files.items()},
                scores={k: dict(chart=v["chart"]["score"], midi=v["midi"]["score"]) for k, v in s.items()},
@@ -972,6 +980,42 @@ def load_parents(path):
     return dict(rows={r["id"]: r for r in rows}, name=Path(path).name, sha256=sha(path))
 
 
+def o_reason(text):
+    """MG-3702: a short reason from the scorer's refusal of O: the hard-gate codes it names, else its first line."""
+    codes = sorted({part.split('"', 1)[0] for part in text.split('"code":"')[1:]})
+    if "hard gate failed" in text and codes:
+        return "hard gate failed (%s)" % ", ".join(codes)
+    line = text.replace("reader failed: ", "", 1).strip().splitlines()
+    return (line[0] if line else "scorer refused O")[:160]
+
+
+def o_unscorable(c, exe, files, reason, score, parents, modes, grandfathered=(), lead_map=None):
+    """MG-3702: the verdict of a title whose O cannot be scored: inconclusive, the official reading not computed (so
+    never an official crossing), the final pair's raw CHART when the scorer reads it, and the rule record."""
+    try:
+        raw = score(files["final"])["chart"]["score"]
+    except Error:
+        raw = None
+    status = "not computed (O not scorable: %s)" % reason
+    hashes = {k: {p: sha(v[p]) for p in v} for k, v in files.items()}
+    off = dict(reading="official (decision 242: velocity_range held at O)", term=VR_TERM, raw_chart=raw, chart=None,
+               status=status, vr_step=None, vr_o=None, vr_eff=None, weight=None, o_scorer_sha256=sha(exe),
+               above_goal=False, record_only=None,
+               o_registered=registered_o(parents, c["title"], hashes["original"]))
+    hd = dict(ev.HARMONY_RULE, report_only=not modes["HD1"][1], pcset30_report_only=not modes["pcset30"][1],
+              bass_line_report_only=not modes["bass_line"][1])
+    lg = dict(ev.LEGATO_RULE, stretch_report_only=not modes["legato"][1], ratio_report_only=not modes["held_ratio"][1])
+    out = dict(schema="mg.accept.verdict/1", title=c["title"], reader_sha256=sha(exe), hashes=hashes,
+               scores=dict(final=None if raw is None else dict(chart=raw), original=None),
+               hook="not judged (report-only, decision 136)", scope="report-only (decision 131)", official=off,
+               causes=["O not scorable: %s" % reason], verdict="inconclusive",
+               rules_stamp=stamp(hd, lg, modes["E1"][1]), rule_hashes=rule_hashes(modes, grandfathered))
+    if lead_map is not None:
+        out["lead_map"] = lead_map
+    out["states"] = dict(strict=out["verdict"], installed="unchanged (never written here)")
+    return out
+
+
 def registered_o(parents, title, o_hashes):
     """MG-3702 (research's correction of item 3, relayed by the lead 2026-12-18): the official reading's O is the
     title's registered parent in parents.json (its v2), never the immediate parent. With --parents the contract's
@@ -1105,7 +1149,12 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
     o_raw = o["midi"].read_bytes()
     # O's lead track as single acceptance takes it: from the scorer's suggest of O (one start, before the guards).
     exe = Path(bin_dir) / "midigenesis.exe"
-    so_single = suggest(exe, b, o)
+    try:
+        so_single = suggest(exe, b, o)
+    except Error as e:   # MG-3702: an O the scorer refuses ends no batch; every row reads "not computed"
+        return o_unscorable_batch(b, exe, o, ids, o_reason(str(e)), guard_first, start, rule_hashes(rule_modes(
+            keymap, silent_report_only, revoked, register, harmony, legato,
+            not ((e1 or {}).get("report_only") or ev.E1_RULE["report_only"]), hookmap), grandfathered))
     track = so_single["track"]
     o_notes = lanes(o["midi"])[0]
     # Receipts are looked up by title; the per-candidate contract needs one, so "batch" stands in when none is given.
@@ -1215,6 +1264,23 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
                counts={k: sum(r["status"] == k for r in records) for k in ("scored", "refused", "error")},
                elapsed_seconds=round(time.perf_counter() - start, 3))
     return out
+
+
+def o_unscorable_batch(b, exe, o, ids, reason, guard_first, start, hashes_of_rules):
+    """MG-3702: a batch whose O the scorer refuses: no candidate is scored or judged, each row says why, and the batch
+    output is complete (exit 0), so a run over many titles carries on."""
+    import time
+    status = "not computed (O not scorable: %s)" % reason
+    rows = [dict(id=i, status="o_not_scorable", reason="O not scorable: %s" % reason,
+                 official=dict(status=status, chart=None, above_goal=False),
+                 strict=dict(verdict="inconclusive", causes=["O not scorable: %s" % reason])) for i in ids]
+    return dict(schema="mg.accept.batch/1", mode="guard-first" if guard_first else "score-all", reader_sha256=sha(exe),
+                lead=b["lead"], dialect=b["dialect"], weights=b["weights"],
+                original=dict(hashes={p: sha(v) for p, v in o.items()}, scores=None, not_scorable=reason),
+                scorer_starts=0, analyze_starts=0, original_starts=1, rules_stamp=RULES_STAMP,
+                rule_hashes=hashes_of_rules, candidates=rows,
+                counts=dict(scored=0, refused=0, error=0, o_not_scorable=len(rows)),
+                elapsed_seconds=round(time.perf_counter() - start, 3))
 
 
 def rule_table():

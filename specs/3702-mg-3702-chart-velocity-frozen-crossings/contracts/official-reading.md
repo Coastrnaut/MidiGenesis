@@ -17,3 +17,9 @@ The keys and labels are listed in [data-model.md](../data-model.md). Invariants:
    false, the goal cause reads "CHART official reading not computed (O not checked: give --parents); raw <raw>" and the
    witness goal margin is status "missing", passes false. The verdict is never "strict pass".
 10. Every official block is written with the VRO_242 row in rule_hashes (verdict and witness); run_rules() has it too.
+11. An O the scorer refuses: verdict "inconclusive", causes ["O not scorable: <reason>"] (reason "hard gate failed
+    (<codes>)" or the scorer's first line), official.status "not computed (O not scorable: <reason>)", official.chart null,
+    above_goal false, raw_chart the final's CHART or null, rule_hashes with VRO_242; exit 3 like any non-strict verdict.
+    A --batch on that O prints mg.accept.batch/1 with original.not_scorable, every candidate status "o_not_scorable",
+    the same official status and strict verdict "inconclusive", top-level rule_hashes, and exits 0.
+12. The registered parent list is read by id, source_sha256 and midi_sha256; every other field is ignored.

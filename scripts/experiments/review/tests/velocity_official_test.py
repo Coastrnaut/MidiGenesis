@@ -151,4 +151,43 @@ with tempfile.TemporaryDirectory() as tmp:
             row242 = next(r for r in rh["rules"] if r["id"] == "VRO_242")
             assert row242["enabled"] and row242["blocking_mode"] and len(row242["code_sha256"]) == 64, row242
     assert any(r["id"] == "VRO_242" and r["enabled"] for r in accept.run_rules()["rule_hashes"]["rules"])
+    # Decision 243 check: an O the scorer refuses (range gate, parse) gives that title "not computed (O not scorable:
+    # <reason>)", never an official crossing and never an error; a --batch on that O finishes with every row saying so.
+    bad = {"range": text.replace("M @68 F#4 8 A4 8", "M @68 C0 8 A4 8", 1), "parse": text + "\nTHIS IS NOT MGCHART @@@\n"}
+    for kind, body in bad.items():
+        src = tmp / ("O-%s.mgchart" % kind)
+        src.write_text(body, encoding="utf-8", newline="")
+        mid = tmp / ("O-%s.mid" % kind)
+        if kind == "range":
+            subprocess.check_call([cli, "midi-export", src, "--out", mid, "--dialect", "funk", "--credit", "Pair A"],
+                                  stderr=subprocess.DEVNULL)
+        else:
+            shutil.copyfile(tmp / "O.mid", mid)   # the parse failure is in the source the scorer reads
+        o_bad = {"source": {"path": src.name, "sha256": sha(src)}, "midi": {"path": mid.name, "sha256": sha(mid)}}
+        cb = dict(c, final=pairs["step"], parent=o_bad, original=o_bad)
+        v = accept.verdict(cb, tmp, folder, edit_sizes=False)
+        off = v["official"]
+        want = "hard gate failed (gate.range)" if kind == "range" else "suggest: Chart check failed"
+        assert off["status"] == "not computed (O not scorable: %s)" % want, off["status"]
+        assert off["chart"] is None and off["above_goal"] is False and v["verdict"] == "inconclusive", v["verdict"]
+        assert v["causes"] == ["O not scorable: %s" % want] and off["raw_chart"] == real["step"]["chart"]["score"]
+        assert any(r["id"] == "VRO_242" and r["enabled"] for r in v["rule_hashes"]["rules"]) and v["rules_stamp"]
+        (tmp / ("cb-%s.json" % kind)).write_text(json.dumps(cb), encoding="utf-8")
+        p = subprocess.run([sys.executable, "-I", "-B", str(here / "accept.py"), str(tmp / ("cb-%s.json" % kind)),
+                            "--bin-dir", str(folder)], capture_output=True)
+        one = json.loads(p.stdout)
+        assert p.returncode == 3 and one["verdict"] == "inconclusive" and one["official"]["status"] == off["status"], p.stderr
+        assert one["states"]["strict"] == "inconclusive"
+        bj = dict(schema="mg.suggest.score_batch.input/1", dialect="funk", weights="funk", lead="CLAV", title="fixture",
+                  original=o_bad, candidates=[dict(id="a", **pairs["step"]), dict(id="b", **pairs["O"])])
+        (tmp / ("batch-%s.json" % kind)).write_text(json.dumps(bj), encoding="utf-8")
+        p = subprocess.run([sys.executable, "-I", "-B", str(here / "accept.py"), "--batch", str(tmp / ("batch-%s.json" % kind)),
+                            "--bin-dir", str(folder)], capture_output=True)
+        out = json.loads(p.stdout)
+        assert p.returncode == 0 and out["original"]["not_scorable"] == want, (p.returncode, out.get("causes"))
+        assert [r["id"] for r in out["candidates"]] == ["a", "b"] and out["counts"]["o_not_scorable"] == 2
+        for r in out["candidates"]:
+            assert r["status"] == "o_not_scorable" and r["official"]["status"] == off["status"] and not r["official"]["above_goal"]
+            assert r["strict"]["verdict"] == "inconclusive"
+        assert any(r["id"] == "VRO_242" for r in out["rule_hashes"]["rules"])
 print("velocity_official_test: OK")
