@@ -31,6 +31,10 @@ std::string paramUnit(const std::string& strategyId, const std::string& paramNam
 // request gives no declaration.
 std::set<std::string> declaredControlEffects(const std::string& strategyId, const std::string& paramName);
 
+// MG-3692: the catalogue's version digest, sha256 of `id@version;` over every registered strategy (disabled ones
+// included) in registry order. The reproducibility manifest's catalog.sha256 and the edit trace's catalogue_sha256.
+std::string catalogueSha256(const GeneratorRegistry& registry);
+
 // The versioned snapshot: {schema, schema_version, unknown_fields:"ignore", count, entries:[...]} sorted by id.
 Json catalogMetadata(const GeneratorRegistry& registry);
 

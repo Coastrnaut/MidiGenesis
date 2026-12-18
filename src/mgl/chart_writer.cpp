@@ -1,4 +1,5 @@
 // Resolve existing-event edits against immutable chart text, then validate the replacement TAKE.
+#include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/inplace_repitch.h"
 #include "midigenesis/generators/performance_edit.h"
 #include "../generators/performance_curves.h"
@@ -243,6 +244,55 @@ std::string routingMismatch(const midi::SmfFile& a, const midi::SmfFile& b, cons
         }
     }
     return {};
+}
+
+// MG-3692: a `generated` declaration of chart-write or chart-replace: which catalogue strategy produced which of the
+// request's notes (1-based positions). Checked against the built-in catalogue, never regenerated.
+struct Declared {
+    std::string strategy;
+    int version = 1;
+    std::vector<int> notes;  // 1-based positions, in the order given
+};
+
+const std::string& catalogueDigest() {
+    static const std::string digest = gen::catalogueSha256(gen::GeneratorRegistry::builtin());
+    return digest;
+}
+
+Result<std::vector<Declared>> readGenerated(const Json& list, std::size_t count, const std::string& code) {
+    using RD = Result<std::vector<Declared>>;
+    static const std::set<std::string> reserved{"write", "replace", "changes", "policy", "input_policy"};
+    if (!list.isArray() || list.size() == 0 || list.size() > 64)
+        return RD::fail(code, "generated is a list of 1 to 64 {strategy, notes} entries");
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    std::vector<Declared> out;
+    std::set<int> used;
+    for (const auto& e : list.asArray()) {
+        if (!e.isObject() || e.size() != 2 || !e["strategy"].isString() || !e["notes"].isArray())
+            return RD::fail(code, "each generated entry is {strategy, notes}");
+        const std::string id = e["strategy"].asString();
+        if (reserved.count(id) || !reg.contains(id))
+            return RD::fail(code, id + " is not a catalogue strategy");
+        if (!reg.enabled(id)) return RD::fail(code, id + " is disabled in this build");
+        if (e["notes"].size() == 0) return RD::fail(code, id + ": notes lists one or more note positions");
+        Declared d;
+        d.strategy = id;
+        d.version = reg.info(id).value().version;
+        for (const auto& n : e["notes"].asArray()) {
+            if (!n.isInt() || n.asInt() < 1 || n.asInt() > static_cast<std::int64_t>(count))
+                return RD::fail(code, id + ": note position " + n.dump() + " is outside 1.." + std::to_string(count));
+            if (!used.insert(static_cast<int>(n.asInt())).second)
+                return RD::fail(code, "note position " + n.dump() + " is declared twice");
+            d.notes.push_back(static_cast<int>(n.asInt()));
+        }
+        out.push_back(std::move(d));
+    }
+    return out;
+}
+
+Json generatorObject(const Declared& d) {
+    return JsonObject{{"strategy", d.strategy}, {"strategy_version", d.version}, {"catalogue_sha256", catalogueDigest()},
+                      {"basis", "declared"}, {"declared_notes", static_cast<std::int64_t>(d.notes.size())}, {"traced_notes", 0}};
 }
 
 using gen::PolicyResult;
@@ -639,7 +689,15 @@ Result<Json> morphChart(const Json& request) {
             dirs.push(JsonObject{{"op", op}, {"request_index", requestIndex}});
             return static_cast<int>(dirs.size() - 1);
         };
-        if (morph.contains("strategy")) dir(morph["strategy"].asString(), 0);
+        if (morph.contains("strategy")) {
+            const std::string id = morph["strategy"].asString();
+            const int d = dir(id, 0);
+            // MG-3692: the catalogue strategy this morph ran, with its version and the catalogue digest.
+            if (auto info = gen::GeneratorRegistry::builtin().info(id))
+                dirs.mutArray()[static_cast<std::size_t>(d)]["generator"] =
+                    JsonObject{{"strategy", id}, {"strategy_version", info.value().version}, {"catalogue_sha256", catalogueDigest()},
+                               {"basis", "ran"}};
+        }
         if (policyOnly) dir("input_policy", 0);
         if (morph.contains("changes")) {
             int k = 0;
@@ -805,7 +863,7 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
         return R::fail("chart.write.notes", "Supply 1 to 4096 note records");
     static const std::set<std::string> fields{"empty","dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
                                                "boundary_policy","locked_notes","transpose","transpose_degrees","pitch_range","note_indices",
-                                               "protection"};
+                                               "protection","generated"};
     const bool preserve = request.contains("boundary_policy");
     if (preserve != request.contains("locked_notes") ||
         (preserve && (!revision || request["boundary_policy"].asString() != "preserve" ||
@@ -816,6 +874,12 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
     for (const auto& [name, value] : request.asObject()) {
         (void)value;
         if (!fields.count(name)) return R::fail("chart.write.request", "Unexpected input field: " + name);
+    }
+    std::vector<Declared> declared;  // MG-3692
+    if (request.contains("generated")) {
+        auto d = readGenerated(request["generated"], emptyTake ? 0 : notes.size(), "chart.write.generator");
+        if (!d) return d.error();
+        declared = std::move(d).take();
     }
 
     std::optional<Protection> guard;
@@ -1127,6 +1191,24 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
         t.after = text;
         t.scopeSha256 = request["scope_sha256"].asString();
         t.directives = Json::parse(R"([{"op":"write","request_index":0}])").value();
+        if (!declared.empty()) {  // MG-3692: one directive per declared span; no `write` directive when all are declared
+            std::size_t covered = 0;
+            for (const auto& d : declared) covered += d.notes.size();
+            const bool all = covered == notes.size();
+            Json dirs = all ? Json::array() : t.directives;
+            for (std::size_t k = 0; k < declared.size(); ++k) {
+                const int dir = static_cast<int>(dirs.size());
+                dirs.push(JsonObject{{"op", declared[k].strategy}, {"request_index", static_cast<std::int64_t>(k)},
+                                     {"generator", generatorObject(declared[k])}});
+                for (int position : declared[k].notes) {
+                    const auto& n = notes.asArray()[static_cast<std::size_t>(position - 1)];
+                    t.afterDirective.push_back({std::array<int, 4>{static_cast<int>(n["start"].asInt()), static_cast<int>(n["duration"].asInt()),
+                                                                   static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())},
+                                                dir});
+                }
+            }
+            t.directives = std::move(dirs);
+        }
         auto trace = editTrace(t);
         if (!trace) return trace.error();
         out["edit_trace"] = std::move(trace).take();
@@ -1211,14 +1293,36 @@ Result<Json> replaceChart(const Json& request) {
     // wanted[lane][section] = final editable rows (absolute); only sections named here are written.
     std::map<std::size_t, std::map<std::size_t, Rows>> wanted;
     std::set<std::string> named;
+    // MG-3692: declared generator notes per lane: absolute row, strategy and the declaration's index in its entry.
+    struct DeclaredRow {
+        Row row;
+        std::string strategy;
+        std::int64_t index = 0;
+    };
+    std::map<std::size_t, std::vector<DeclaredRow>> declaredRows;
+    auto readDeclared = [&](const Json& entry, std::size_t li, int offset) -> Status {
+        if (!entry.contains("generated")) return okStatus();
+        auto d = readGenerated(entry["generated"], entry["notes"].isArray() ? entry["notes"].size() : 0, "chart.replace.generator");
+        if (!d) return d.error();
+        for (std::size_t k = 0; k < d.value().size(); ++k)
+            for (int pos : d.value()[k].notes) {
+                const auto& n = entry["notes"].asArray()[static_cast<std::size_t>(pos - 1)];
+                declaredRows[li].push_back({Row{static_cast<int>(n["start"].asInt()) + offset, static_cast<int>(n["duration"].asInt()),
+                                                static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())},
+                                            d.value()[k].strategy, static_cast<std::int64_t>(k)});
+            }
+        return okStatus();
+    };
     if (request.contains("lanes")) {
         for (const auto& entry : lanesIn.asArray()) {
             const auto code = entry["lane"].asString();
             const int li = info.laneIndex(code);
-            if (!entry.isObject() || entry.size() != 2 || li < 0) return R::fail("chart.replace.lane", "Unknown lane: " + code);
+            if (!entry.isObject() || entry.size() != (entry.contains("generated") ? 3u : 2u) || li < 0)
+                return R::fail("chart.replace.lane", "Unknown lane: " + code);
             if (!named.insert(code).second) return R::fail("chart.replace.request", "Lane listed twice: " + code);
             Rows rows;
             if (auto st = readRows(entry["notes"], code, 0, 0, songEnd, rows); !st) return st.error();
+            if (auto st = readDeclared(entry, static_cast<std::size_t>(li), 0); !st) return st.error();
             const auto parentRows = events(before.tracks.at(static_cast<std::size_t>(li)));
             std::map<Row, int> crossing;  // the parent's notes that cross a section boundary are kept as they are
             for (const auto& r : parentRows)
@@ -1244,7 +1348,8 @@ Result<Json> replaceChart(const Json& request) {
         for (const auto& entry : scopesIn.asArray()) {
             const auto code = entry["lane"].asString();
             const int li = info.laneIndex(code);
-            if (!entry.isObject() || entry.size() != 3 || li < 0) return R::fail("chart.replace.lane", "Unknown lane: " + code);
+            if (!entry.isObject() || entry.size() != (entry.contains("generated") ? 4u : 3u) || li < 0)
+                return R::fail("chart.replace.lane", "Unknown lane: " + code);
             if (named.count(code)) return R::fail("chart.replace.request", "Lane " + code + " is in both lanes and scopes");
             if (!bounded(entry["section"], 1, static_cast<int>(sectionCount)))
                 return R::fail("chart.replace.request", code + ": section out of range");
@@ -1253,6 +1358,7 @@ Result<Json> replaceChart(const Json& request) {
             const auto s = static_cast<std::size_t>(entry["section"].asInt() - 1);
             Rows rows;
             if (auto st = readRows(entry["notes"], code, bounds[s], bounds[s], bounds[s + 1], rows); !st) return st.error();
+            if (auto st = readDeclared(entry, static_cast<std::size_t>(li), bounds[s]); !st) return st.error();
             for (const auto& r : rows)
                 if (r[0] + r[1] > bounds[s + 1]) return R::fail("chart.replace.crossing", rowText(code, r) + " exceeds its section");
             wanted[static_cast<std::size_t>(li)][s] = std::move(rows);
@@ -1326,6 +1432,30 @@ Result<Json> replaceChart(const Json& request) {
             JsonArray notes;
             for (const auto& r : rows) notes.push_back(noteJson(r, begin));
             req["notes"] = std::move(notes);
+            // MG-3692: the declared notes of this section, as positions of the section write's notes, grouped by
+            // declaration (in entry order); `entryIndex` maps each group back to its index in the entry.
+            std::vector<std::int64_t> entryIndex;
+            if (auto dr = declaredRows.find(li); dr != declaredRows.end()) {
+                std::vector<bool> taken(dr->second.size(), false);
+                std::map<std::int64_t, Json> groups;  // entry declaration index -> positions
+                std::map<std::int64_t, std::string> strategyOf;
+                for (std::size_t p = 0; p < rows.size(); ++p)
+                    for (std::size_t k = 0; k < dr->second.size(); ++k) {
+                        if (taken[k] || dr->second[k].row != rows[p]) continue;
+                        taken[k] = true;
+                        const auto idx = dr->second[k].index;
+                        if (!groups.count(idx)) groups[idx] = Json::array();
+                        groups[idx].push(static_cast<std::int64_t>(p + 1));
+                        strategyOf[idx] = dr->second[k].strategy;
+                        break;
+                    }
+                JsonArray generated;
+                for (auto& [idx, positions] : groups) {
+                    generated.push_back(JsonObject{{"strategy", strategyOf[idx]}, {"notes", std::move(positions)}});
+                    entryIndex.push_back(idx);
+                }
+                if (!generated.empty()) req["generated"] = std::move(generated);
+            }
             auto out = writeChart(req);
             if (!out) return Error{out.error().code, code + " section " + std::to_string(s + 1) + ": " + out.error().message};
             text = out.value()["source"].asString();
@@ -1342,8 +1472,20 @@ Result<Json> replaceChart(const Json& request) {
                         break;
                     }
                 }
-            trace["directives"] = Json(JsonArray{Json(JsonObject{{"index", 0}, {"op", "replace"}, {"request_index", asked},
-                                                                  {"lane", code}, {"section", static_cast<std::int64_t>(s + 1)}})});
+            // The write's own directive is the replace entry; generator directives keep their op (MG-3692) and name
+            // their declaration's index in the entry.
+            JsonArray dirs;
+            for (const auto& d : trace["directives"].asArray()) {
+                Json x = d;
+                if (x["op"].asString() == "write") {
+                    x["op"] = "replace";
+                    x["request_index"] = asked;
+                } else if (x.contains("generator")) {
+                    x["request_index"] = entryIndex.at(static_cast<std::size_t>(x["request_index"].asInt()));
+                }
+                dirs.push_back(std::move(x));
+            }
+            trace["directives"] = Json(std::move(dirs));
             written.push_back(JsonObject{{"lane", code}, {"section", static_cast<std::int64_t>(s + 1)},
                                          {"track", out.value()["track"]}, {"begin_tick", begin}, {"end_tick", finish},
                                          {"added", out.value()["added"]}, {"removed", out.value()["removed"]},

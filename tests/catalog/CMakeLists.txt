@@ -183,6 +183,12 @@ target_link_libraries(edit_trace_check PRIVATE mg_core)
 mg_apply_flags(edit_trace_check)
 add_test(NAME core.edit_trace COMMAND mg_core_tests edit_trace_check "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(core.edit_trace PROPERTIES PASS_REGULAR_EXPRESSION "edit_trace_check: OK" TIMEOUT 300)
+# MG-3692: catalogue generator ids in the edit trace (specs/3692-mg-3692-chart-trace-generator-id).
+mg_test_program(mg_core_tests trace_generator_check core_standalone/trace_generator_check.cpp)
+target_link_libraries(trace_generator_check PRIVATE mg_core)
+mg_apply_flags(trace_generator_check)
+add_test(NAME core.trace_generator COMMAND mg_core_tests trace_generator_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.trace_generator PROPERTIES PASS_REGULAR_EXPRESSION "trace_generator_check: OK" TIMEOUT 300)
 # MG-3677: the export occurrence sidecar, lineage and join on the committed synthetic chart.
 mg_test_program(mg_core_tests occurrences_check core_standalone/occurrences_check.cpp)
 target_link_libraries(occurrences_check PRIVATE mg_core)
