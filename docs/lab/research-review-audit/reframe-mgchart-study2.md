@@ -1622,3 +1622,8 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   | 166 (split) | 6 (1) | 18 | 1 agent, 4 steps |
 
   The paper reports these beside each crossing, as lower bounds.
+- **Byte lock done** (MG-3654 amendment 004, branch 023470f94).
+  - **Surprise:** the product's earlier legacy sheets sent the built-in example chart, not the 400's recorded examples. So any earlier legacy-arm run did not match the 400.
+  - **New harness sheets** (funk-harness-used-001-200@1, industrial-harness-1212@1) lock system + template + guide + example to the exact send bytes.
+  - **X1:** briefs are refused unless they match the recorded sent-brief hash. A local check rebuilds all 200 funk and 116 non-twist industrial prompts byte for byte. Research asked for the twist texts to be pinned (X1 only), so X1 covers all 386.
+  - **R2:** fresh sealed briefs on the harness sheets, with no twist.
