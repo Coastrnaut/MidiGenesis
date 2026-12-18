@@ -11,8 +11,8 @@ Field tables are in [data-model.md](../data-model.md). This file fixes the rules
 4. `mg.range_screen/1`: every declared metric appears once, in declaration order; `kept_order` has 3..8 entries or the
    record says `no_profile` with the reason.
 5. `mg.range_profile/1`: loaded by `weightProfileFor("range-<genre>")` from its manifest resource
-   `analysis.profile.range-<genre>-v1`; terms 3..8, widths > 0, sides lower/upper; anything else →
-   `score.unknown_profile` naming the reason. `profileVersion` returns `range-<genre>-v1`.
+   `analysis.profile.range-<genre>-v4`; terms 3..8, widths > 0, sides lower/upper; anything else →
+   `score.unknown_profile` naming the reason. `profileVersion` returns `range-<genre>-v4`.
 6. Composite report for a range profile: `{profile, version, sha256, kind: "range", mapping, disclaimer, terms: [{metric,
    side, bound, width, value|null, unknown, score}], composite, unknown_terms, coverage}`.
 7. `variants.tsv`: header comment lines, then one row per (source, op, seed) sorted by source sha256, op, seed.

@@ -15,14 +15,14 @@ sections 10-12, is `2034d69fb71f1471e0c2d24454ca934fd3829a68565ebae4f5e5898cc984
 lane as a (chunk, channel) unit), `2f15a7fec9cd75e3dd8dadd0019c1f6c25fa61536db0c482fef6eaa0af8f27f0`; sections 1-9 unchanged): section 9 (gate) and section 5 (held-out coverage, agreement), with `quality-metrics/research.md` (sha256
 `bc0ba35f54cf0dcc0a7cf977a25cc121cf893b7d536307c424eaf0cf985afdda`) sections 3-6 for the agreement method and the pick
 record. Both stay in MidiGenesis-tmp/steer-dialogue and are cited by hash. Under section 13 the funk-mapped profile is
-`range-rnb-v1` (the only one agreement can apply to) and industrial titles map to `range-electronic-v1`, with Metal
+`range-rnb-v4` (the only one agreement can apply to) and industrial titles map to `range-electronic-v4`, with Metal
 descriptive only; every profile is still gated on all three check sets. The rule is not changed after results are
 seen; later changes come only as dated amendments in `amendments/NNN.md`, and a revised profile is a new attempt
 reported beside the failed one (as for MG-3683).
 
 ## Background
 
-MG-3706 builds one-sided range profiles (`range-<genre>-v1`) from human-transcription statistics and the C0-C10
+MG-3706 builds one-sided range profiles (`range-<genre>-v4`) from human-transcription statistics and the C0-C10
 damaging-edit operators. A profile is only description until this feature's gate passes. The gate asks two questions:
 
 1. **Can trivial or damaging edits raise it?** Each profile composite is scored on C0-C10 variants of three check sets,
@@ -40,7 +40,7 @@ and the factory use a range profile as a target. Without it they refuse.
 ### Session 2026-12-18
 
 - Lead note 2026-12-18 (amendments 10 and 11, decision 251; no FR or SC id renumbered): the gate runs once on the
-  combined Lakh plus GigaMIDI profiles `range-<genre>-v1`; its record `analysis.gate.range-<genre>-v1` is the single
+  combined Lakh plus GigaMIDI profiles `range-<genre>-v4`; its record `analysis.gate.range-<genre>-v4` is the single
   record (MG-3710 merged into MG-3707). Check set (c) draws "corpus files from fold 0". The record (mg.range_gate/1)
   carries `verdict` (the section 9 C0-C10 result) and `agreement` ("not run", "pass" or "fail"). The C0-C10 pass alone
   unlocks the target; agreement "fail" refuses it again (`range.agreement_failed`) until a new owner decision; outputs
@@ -70,7 +70,7 @@ decision; research's frozen rules win where they speak.
 - Q: What if the owner's picks are not ready when the robustness part runs? → A: the gate record may be written with
   agreement "pending"; it is a failing record for the refusal rule. A new record with the agreement is written when the
   picks are sealed; the robustness part is not rerun unless the profile changes.
-- Q: Where is the gate record, and what makes it count? → A: a pinned resource `analysis.gate.range-<genre>-v1`
+- Q: Where is the gate record, and what makes it count? → A: a pinned resource `analysis.gate.range-<genre>-v4`
   (`mg.range_gate/1`) whose `profile_sha256` equals the profile resource's sha256 and whose `verdict` is `pass` (both
   robustness and agreement pass). Failing and pending records are committed too, as reports; they never unlock a target.
 - Q: Which product paths must refuse? → A: every path that uses a composite as something to raise or rank by: evolution
@@ -249,7 +249,7 @@ the overfit flag below 0.90.
   sha256s; the sha256 of every input (variant lists, scored tables, statistics, sealed picks, key); per-operator results;
   coverage; agreement; `robustness` (pass|fail), `agreement` (pass|fail|pending|not_available) and `verdict` (pass only
   when both pass, else fail); aggregates only.
-- **FR-014**: Each record MUST be committed as a pinned resource `analysis.gate.range-<genre>-v1` (a re-run for a new
+- **FR-014**: Each record MUST be committed as a pinned resource `analysis.gate.range-<genre>-v4` (a re-run for a new
   agreement result replaces the record of the same profile version through a new commit; the history keeps the old).
 - **FR-015**: A single guard MUST decide whether a profile may be an optimisation target: a non-range profile → allowed
   (unchanged behaviour); a range profile → allowed only when a pinned gate record names its exact sha256 with verdict

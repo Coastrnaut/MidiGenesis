@@ -42,7 +42,7 @@
 
 ## R6. Gate record states and pinning
 
-- **Decision**: records are pinned resources; the guard looks up `analysis.gate.range-<genre>-v1`, compares its
+- **Decision**: records are pinned resources; the guard looks up `analysis.gate.range-<genre>-v4`, compares its
   `profile_sha256` with the profile resource's sha256 and requires `verdict == "pass"`. Tests inject records through a
   test-only registry function taking record text (no file lookup), so no planted record ships in the product.
 - **Rationale**: a record cannot be faked by a file next to the binary; changing the profile invalidates it.

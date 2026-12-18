@@ -91,7 +91,7 @@ src/analysis/
 src/cli/studio/studio_range.cpp   # new command group (variants, screen, build)
 src/cli/suggest.cpp               # "Range profiles unsupported"
 resources/analysis/range/declaration-v1.json        # research's declaration (content from research)
-resources/analysis/profiles/range-<genre>-v1.json   # built after MG-3705 (one per eligible genre)
+resources/analysis/profiles/range-<genre>-v4.json   # built after MG-3705 (one per eligible genre)
 resources/MANIFEST.json
 tests/analysis/
 ├── edit_operators_check.cpp

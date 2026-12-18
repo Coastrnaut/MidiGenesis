@@ -255,7 +255,7 @@ int build() {
     RP_CHECK(doc.ok());
     RP_CHECK(an::buildRangeProfile(in).value() == doc.value());  // byte-identical rerun
     Json j = Json::parse(doc.value()).value();
-    RP_CHECK(j["schema"].asString() == "mg.range_profile/1" && j["name"].asString() == "range-rock" && j["version"].asString() == "range-rock-v1");
+    RP_CHECK(j["schema"].asString() == "mg.range_profile/1" && j["name"].asString() == "range-rock" && j["version"].asString() == "range-rock-" + std::string(an::kRangeDefaultVersion));
     RP_CHECK(j["disclaimer"].asString() == an::kRangeDisclaimer && j["terms"].size() == 4 && j["quantile_rule"].asString() == "hyndman_fan_7");
     const Json& t0 = j["terms"].asArray()[0];  // form.a lower: bound P5 0.2, width 0.6 - 0.4
     RP_CHECK(t0["metric"].asString() == "form.a" && t0["side"].asString() == "lower" && t0["bound"].asDouble() == 0.2);
@@ -277,15 +277,17 @@ int build() {
     an::RangeBuildInput pins = in;
     pins.e41Sha256 = std::string(64, 'f');
     RP_CHECK(an::buildRangeProfile(pins).error().code == "range.screen_pins");
-    // Version is a parameter (default v1).
+    // The version is a parameter (default kRangeDefaultVersion); nothing here depends on its value.
     an::RangeBuildInput v7 = in;
     v7.version = "v7";
     RP_CHECK(Json::parse(an::buildRangeProfile(v7).value()).value()["version"].asString() == "range-rock-v7");
-    RP_CHECK(j["inputs"]["amended_rules_sha256"].asString() == an::kRangeAmendedRulesSha256);
-    RP_CHECK(an::rangeProfileResourceId("range-rock") == "analysis.profile.range-rock-v1");
-    RP_CHECK(an::rangeProfileResourceId("range-rock-v1") == "analysis.profile.range-rock-v1");
+    RP_CHECK(j["inputs"]["amended_rules_sha256"].asString() == an::kRangeAmendment13Sha256);
+    const std::string dv = an::kRangeDefaultVersion;
+    RP_CHECK(Json::parse(an::buildRangeProfile(in).value()).value()["version"].asString() == "range-rock-" + dv);
+    RP_CHECK(an::rangeProfileResourceId("range-rock") == "analysis.profile.range-rock-" + dv);
+    RP_CHECK(an::rangeProfileResourceId("range-rock-v3") == "analysis.profile.range-rock-v3");
     RP_CHECK(an::rangeProfileResourceId("range-rock-v12") == "analysis.profile.range-rock-v12");
-    RP_CHECK(an::rangeProfileResourceId("range-hip-hop") == "analysis.profile.range-hip-hop-v1");
+    RP_CHECK(an::rangeProfileResourceId("range-hip-hop") == "analysis.profile.range-hip-hop-" + dv);
     RP_CHECK(!j["terms"].asArray()[0].contains("by_source"));  // no per-source block without per-source statistics
     an::RangeBuildInput undeclared = in;
     undeclared.screenText = screenDoc(decl, st, {"form.a", "texture.a", "pitch.a", "harmony.h"});
@@ -293,7 +295,7 @@ int build() {
     return 0;
 }
 
-const char* kProfile = R"({"schema": "mg.range_profile/1", "name": "range-test", "version": "range-test-v1", "genre": "Test",
+const char* kProfile = R"({"schema": "mg.range_profile/1", "name": "range-test", "version": "range-test-v9", "genre": "Test",
  "terms": [{"metric": "a.lo", "side": "lower", "bound": 0.4, "width": 0.2},
            {"metric": "b.hi", "side": "upper", "bound": 0.6, "width": 0.1},
            {"metric": "c.lo", "side": "lower", "bound": 0.0, "width": 0.5}]})";
@@ -308,7 +310,7 @@ an::MetricResult metric(const std::string& id, double v, bool unknown = false) {
 
 int scoring() {
     auto p = an::readRangeProfileDocument(kProfile);
-    RP_CHECK(p.ok() && an::rangeProfile(p.value()) && an::profileVersion(p.value()) == "range-test-v1" && p->sha256 == mg::sha256Hex(std::string(kProfile)));
+    RP_CHECK(p.ok() && an::rangeProfile(p.value()) && an::profileVersion(p.value()) == "range-test-v9" && p->sha256 == mg::sha256Hex(std::string(kProfile)));
     RP_CHECK(!an::rangeProfile(an::weightProfileFor("funk").value()));
     // Term scores (SC-002, to 1e-12): on the good side 1; half a width outside 0.5; a width or more outside 0.
     RP_CHECK(an::termFit(p.value(), "a.lo", 0.9) == 1.0 && an::termFit(p.value(), "a.lo", 0.4) == 1.0);
@@ -372,7 +374,7 @@ int scoring() {
 // FR-024: the reporting-only range report lists every term out of bounds (metric, value, side, bound, owner-suspect tag)
 // and says the profile is not gated; it works without a gate record and changes nothing in the analysis report.
 int report(const std::string& funkPath) {
-    std::string text = R"({"schema": "mg.range_profile/1", "name": "range-test", "version": "range-test-v1", "genre": "Test",
+    std::string text = R"({"schema": "mg.range_profile/1", "name": "range-test", "version": "range-test-v9", "genre": "Test",
  "terms": [{"metric": "a.lo", "side": "lower", "bound": 0.4, "width": 0.2},
            {"metric": "harmony.scale_alignment", "side": "lower", "bound": 0.95, "width": 0.1},
            {"metric": "b.hi", "side": "upper", "bound": 0.6, "width": 0.1},
@@ -380,7 +382,7 @@ int report(const std::string& funkPath) {
     auto p = an::readRangeProfileDocument(text).value();
     Json metrics = JsonObject{{"a.lo", 0.3}, {"harmony.scale_alignment", 0.9}, {"b.hi", 0.5}, {"c.lo", "unknown"}};
     Json r = an::rangeTermReport(metrics, p, an::RangeGateState{});
-    RP_CHECK(r["version"].asString() == "range-test-v1" && !r["gated"].asBool() && r["note"].asString() == an::kRangeNotGatedNote);
+    RP_CHECK(r["version"].asString() == "range-test-v9" && !r["gated"].asBool() && r["note"].asString() == an::kRangeNotGatedNote);
     RP_CHECK(r["label"].asString() == an::kRangeUnvalidatedLabel && r["agreement"].isNull());
     RP_CHECK(an::rangeTermReport(metrics, p, an::RangeGateState{true, "not run", ""})["label"].asString() == an::kRangeUnvalidatedLabel);
     RP_CHECK(r["out_of_bounds"].size() == 2 && r["terms"].size() == 4 && r["unknown_terms"].size() == 1);
@@ -394,7 +396,7 @@ int report(const std::string& funkPath) {
     // The chart report path: a range profile is accepted by name for reporting only; none is built yet.
     const std::string funk = readFile(funkPath);
     RP_CHECK(!funk.empty());
-    auto noProfile = mg::chart::analyzeChartReport(funk, mg::chart::Dialect::Funk, JsonObject{{"profile", "range-rnb-v1"}});
+    auto noProfile = mg::chart::analyzeChartReport(funk, mg::chart::Dialect::Funk, JsonObject{{"profile", "range-rnb-" + std::string(an::kRangeDefaultVersion)}});
     RP_CHECK(!noProfile.ok() && noProfile.error().code == "score.unknown_profile");
     auto bad = mg::chart::analyzeChartReport(funk, mg::chart::Dialect::Funk, JsonObject{{"profile", "funk"}});
     RP_CHECK(!bad.ok() && bad.error().code == "chart.analysis.profile");
@@ -407,7 +409,8 @@ int report(const std::string& funkPath) {
     Json rr = an::rangeTermReport(base.value()["metrics"], rp, an::RangeGateState{});
     RP_CHECK(rr["terms"].asArray()[3]["metric"].asString() == "rhythm.syncopation" &&
              rr["terms"].asArray()[3]["value"].asDouble() == base.value()["metrics"]["rhythm.syncopation"].asDouble());
-    RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb-v1" && an::rangeProfileForDialect("industrial") == "range-electronic-v1");
+    const std::string dv = an::kRangeDefaultVersion;
+    RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb-" + dv && an::rangeProfileForDialect("industrial") == "range-electronic-" + dv);
     RP_CHECK(an::rangeProfileForDialect("industrial", "v3") == "range-electronic-v3" && an::rangeProfileForDialect("jazz").empty());
     return 0;
 }

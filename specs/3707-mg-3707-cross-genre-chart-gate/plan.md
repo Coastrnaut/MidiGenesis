@@ -22,7 +22,7 @@ optimising or ranking path calls it. Existing profiles are untouched by the guar
 **Primary Dependencies**: mg_core (analysis, range_profile and edit_operators from MG-3706, core json/sha256); studio CLI;
 MCP tool layer for the evolve tools' guard call. No Qt in core, no Python, no new third-party code.
 
-**Storage**: files. Gate records in `resources/analysis/range/gate-<genre>-v1.json` (manifest `analysis.gate.range-<genre>-v1`,
+**Storage**: files. Gate records in `resources/analysis/range/gate-<genre>-v1.json` (manifest `analysis.gate.range-<genre>-v4`,
 embedded in mg_core). Scored tables, variants, per-file Lakh values and picks stay in MidiGenesis-tmp.
 
 **Testing**: CTest check executables under `tests/analysis/` and CLI/MCP refusal cases; synthetic tables and picks only.

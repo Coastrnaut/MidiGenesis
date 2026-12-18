@@ -47,7 +47,7 @@ S5 edit robustness; S6 Spearman cluster; S7 chart-only preconditions; S8 velocit
 
 | Field | Rule |
 |---|---|
-| schema, name (`range-<genre>`), version (`range-<genre>-v1`), genre, tier | identity |
+| schema, name (`range-<genre>`), version (`range-<genre>-v4`), genre, tier | identity |
 | fit_folds | [1,2,3,4]; held_out_fold 0 |
 | quantile_rule | copied from statistics |
 | terms[] | 3..8; metric, side, reason, bound, width (> 0), bound_ci, n_known |

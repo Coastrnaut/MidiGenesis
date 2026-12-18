@@ -36,9 +36,12 @@ inline constexpr const char* kRangeRulesSha256 = "4478ee85f546857cac1aff453ad07e
 // A/B/C, "corpus files from fold 0"); the frozen part (sections 1-9) keeps kRangeRulesSha256.
 inline constexpr const char* kRangeAmendedRulesSha256 = "f631e2c2dde8ca41f142c8e38d1290f6472680f3a4fd892f73e886a44e700c6b";
 // The profile version suffix when none is given (research's amendment sets it; a parameter, never a literal elsewhere).
-inline constexpr const char* kRangeDefaultVersion = "v1";
+inline constexpr const char* kRangeDefaultVersion = "v4";  // CHART v4 (amendment 13)
 // Amendment 11 (research-lakh.md sha256 dc52aa88..., owner: "let v4 start once the gaming check passes").
 inline constexpr const char* kRangeAmendment11Sha256 = "dc52aa8815d084bcba90f41d0c3893df0bf103871bbffdff53c5eb0fd1899a8f";
+// Amendment 13 (research-lakh.md section 25): names range-<genre>-v4 / analysis.gate.range-<genre>-v4 ("CHART v4");
+// a profile is locked once its section 9 gate passed and its file sha256 values are recorded.
+inline constexpr const char* kRangeAmendment13Sha256 = "3571c0c1e1ac5c245b20b0d24a87a7c86918146900d0f00f0e4925f8ceb687bc";
 inline constexpr const char* kRangeUnvalidatedLabel = "distance to the range profile, a score not yet validated against listening";
 inline constexpr const char* kRangeNotGatedNote =
     "report only: this range profile is not gated until MG-3707 records it, and it is never an optimisation target";

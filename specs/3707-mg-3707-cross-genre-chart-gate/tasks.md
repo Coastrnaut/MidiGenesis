@@ -47,7 +47,7 @@ picks.
 
 **Goal**: one guard, every target path. **Independent test**: planted records for each state.
 
-- [ ] T018 [US3] Implement `optimisationTargetAllowed(profile)` → `TargetDecision {allowed, state none|fail|pending|sha_mismatch|pass|not_range, message}` reading pinned `analysis.gate.range-<genre>-v1` records, exact `profile_sha256` match and `verdict == "pass"`; a test-only registry function takes record text (research.md R6) in `src/analysis/range_gate.cpp`
+- [ ] T018 [US3] Implement `optimisationTargetAllowed(profile)` → `TargetDecision {allowed, state none|fail|pending|sha_mismatch|pass|not_range, message}` reading pinned `analysis.gate.range-<genre>-v4` records, exact `profile_sha256` match and `verdict == "pass"`; a test-only registry function takes record text (research.md R6) in `src/analysis/range_gate.cpp`
 - [ ] T019 [US3] Call the guard in campaign and staged-campaign job validation (`src/evolution/campaign.cpp`, `src/evolution/staged_campaign.cpp`), refusing with `range.not_gated`
 - [ ] T020 [P] [US3] Call the guard in the MCP evolve tools taking weights (`src/mcp/tools/evolution_tools.cpp`)
 - [ ] T021 [P] [US3] Call the guard in `src/cli/suggest.cpp` (after MG-3706's "Range profiles unsupported") and in `studio chart headroom` (`src/cli/studio/studio_chart.cpp`)
@@ -66,7 +66,7 @@ picks.
 ## Phase 7: Real data (after MG-3706 profiles; inputs in MidiGenesis-tmp)
 
 - [ ] T028 Write and score the C0-C10 variants of the funk 200 (frame ad54fd92…), the 96 MG-3683 industrial check titles and the profile genre's 200 fold-0 Lakh files (lowest sha256("3707:" + md5)), seeds 1-3; record table sha256 values in the ledger note
-- [ ] T029 Run `studio range coverage` and `studio range gate` per profile; commit each record as `resources/analysis/range/gate-<genre>-v1.json` with its manifest entry `analysis.gate.range-<genre>-v1`; report failures to research and the PM with operator, seed, set and share
+- [ ] T029 Run `studio range coverage` and `studio range gate` per profile; commit each record as `resources/analysis/range/gate-<genre>-v1.json` with its manifest entry `analysis.gate.range-<genre>-v4`; report failures to research and the PM with operator, seed, set and share
 - [ ] T030 When Music has sealed the picks (sha256 sent to research): run `studio range agree` for the funk-mapped profile and re-run `studio range gate --agreement`; commit the new record
 - [ ] T031 Report the verdicts; a failed profile goes back to MG-3706 as a new version (no rule change; amendments only as dated `amendments/NNN.md`)
 

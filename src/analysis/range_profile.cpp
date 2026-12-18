@@ -609,7 +609,7 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
                    {"terms", terms},
                    {"inputs", JsonObject{{"declaration_sha256", decl->sha256}, {"statistics_sha256", stats->sha256},
                                          {"screen_sha256", sha256Hex(in.screenText)}, {"e41_sha256", in.e41Sha256},
-                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendedRulesSha256}}},
+                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment13Sha256}}},
                    {"attribution", stats->attribution},
                    {"disclaimer", kRangeDisclaimer}};
     return canonical(Json(std::move(doc)));
