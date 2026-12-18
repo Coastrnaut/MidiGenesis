@@ -10,6 +10,21 @@
 Coordinate with MG-3607's anchors format (mg.chart.identity-anchors/1) and MG-3677's occurrence ids rather than
 inventing a third occurrence notation." Guard rail: no number Music's lane uses may move.
 
+## Clarifications
+
+### Session 2026-12-18
+
+These were resolved autonomously with the recommended option. Each is a reversible lead decision.
+
+- Q: Is the lead lane named by its lane code or by the sidecar's track name? → A: By the sidecar row's `lane` (the
+  exported track name), so the lock and the join use one notation.
+- Q: Which join occurrences count as changing a locked occurrence? → A: Every occurrence whose `logical_before` is
+  locked: changed, trimmed, reverted and removed. An added note has no before id.
+- Q: How is the lock pinned in a review plan? → A: As `occurrence_lock` {path, sha256}, like the other pinned review
+  inputs. The path is relative to the review's work folder or absolute.
+- Q: What does the runner export to rebuild the base sidecar? → A: The review's base chart with the review's credit
+  (`midi-export --occurrences`). Different bytes give `chart.lock.stale`, never a pass.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Lock a title's hook and lead before morphing (Priority: P1)
