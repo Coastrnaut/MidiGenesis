@@ -258,6 +258,43 @@ with tempfile.TemporaryDirectory() as tmp:
         rc, v = run(tmp/(name + ".json"))
         assert rc == 3 and v["verdict"] == "error" and v["causes"][0].startswith("reader failed:") and cause in v["causes"][0], (name, v["causes"])
         assert v["states"]["strict"] == "error" and v["states"]["audio_qualified"] == "not judged", name
+    # MG-3684: contract lead "map" reads the pinned industrial lead-lane map; unknown and absent titles, the funk
+    # dialect and a malformed title are error verdicts (never a guessed lane); a stale map is refused.
+    lane, rec = accept.lead_from_map(dict(title="001", dialect="industrial"))
+    assert lane == "LEAD" and rec["state"] == "mapped" and len(rec["map_sha256"]) == 64 and len(rec["source_sha256"]) == 64
+    for title, dialect, why in (("009", "industrial", "unmapped (unscored)"), ("999", "industrial", "absent (unscored)"),
+                                ("001", "funk", "industrial only"), ("1", "industrial", "three digits")):
+        (tmp/"lm.json").write_text(json.dumps(dict(c, title=title, dialect=dialect, weights="industrial", lead="map")),
+                                   encoding="utf-8")
+        rc, v = run(tmp/"lm.json")
+        assert rc == 3 and v["verdict"] == "error" and why in v["causes"][0], (title, v["causes"])
+    # A stale copy: the manifest row no longer matches the file's bytes.
+    fake = tmp/"repo"
+    (fake/"resources"/"factory"/"industrial").mkdir(parents=True)
+    (fake/"resources"/"kit"/"keymaps").mkdir(parents=True)
+    real = accept.MANIFEST.parents[1]
+    (fake/"resources"/"MANIFEST.json").write_bytes(accept.MANIFEST.read_bytes())
+    for rel in ("resources/factory/industrial/lead-lanes.tsv", "resources/kit/keymaps/industrial-full4.json"):
+        (fake/rel).write_bytes((real/rel).read_bytes() + b"\n")
+    for call in (lambda: accept.lead_from_map(dict(title="001", dialect="industrial"), fake/"resources"/"MANIFEST.json"),
+                 lambda: accept.profile_keymap("industrial", fake/"resources"/"MANIFEST.json")):
+        try:
+            call()
+            raise AssertionError("a stale resource was accepted")
+        except accept.Error as e:
+            assert "stale" in str(e), e
+    # MG-3685: the industrial keymap profile is the pinned file; unknown profiles and --keymap with it are refused.
+    km = accept.profile_keymap("industrial")
+    assert km["schema"] == "mg.kit.keymap/1" and len(km["lanes"]) == 18 and "01 Kick" not in km["lanes"]
+    try:
+        accept.profile_keymap("funk")
+        raise AssertionError("unknown profile accepted")
+    except accept.Error:
+        pass
+    (tmp/"k.json").write_text(json.dumps(km), encoding="utf-8")
+    both = subprocess.run([sys.executable, "-I", "-B", str(here/"accept.py"), str(tmp/"c.json"), "--bin-dir", str(folder),
+                           "--keymap", str(tmp/"k.json"), "--keymap-profile", "industrial"], capture_output=True)
+    assert both.returncode == 2, both.stderr
     # Decision 168: e1_short_lead flags (report only) a lead under 24 moving intervals; in-process with a raised limit.
     import os   # noqa: E402
     os.environ["MG_BIN_DIR"] = str(folder)

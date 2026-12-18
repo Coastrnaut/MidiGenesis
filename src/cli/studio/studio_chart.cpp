@@ -23,6 +23,7 @@
 // twelve guards with their numbers per witness and passing_witness | no_passing_witness | no_witness (heuristic; triage
 // only, F19 decides credit). Read only (specs/3642-mg-3642-title-headroom-report/).
 // Registered by addChartCommands (studio_core.h, studio_commands.cpp).
+#include <algorithm>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -275,6 +276,11 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
         return R::fail("studio.usage.chart", "give --lead-title or --lead-lane, not both");
     if (inv.params.contains("lead_title") && *dialect != chart::Dialect::Industrial)
         return R::fail("studio.usage.chart", "--lead-title needs --dialect industrial (the MG-3684 map covers the industrial titles)");
+    if (inv.params.contains("lead_title")) {
+        const auto t = inv.params["lead_title"].asString();
+        if (t.size() != 3 || !std::all_of(t.begin(), t.end(), [](char c) { return c >= '0' && c <= '9'; }))
+            return R::fail("studio.usage.chart", "--lead-title must be a three-digit industrial title id, e.g. 001");
+    }
     if (inv.params.contains("lead_lane")) options["lead_lane"] = inv.params["lead_lane"];
     if (inv.params.contains("lead_title")) options["lead_title"] = inv.params["lead_title"];  // MG-3684
     if (inv.params.contains("loop_bars")) options["loop_bars"] = inv.params["loop_bars"];
