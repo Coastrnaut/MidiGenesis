@@ -7,6 +7,20 @@
 **Input**: "The export assistant writes the MG-3522 SoundFont record beside each audio preview it renders with a
 SoundFont, listed in its plan before any file is written; oscillator previews and every other byte stay unchanged."
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run; each answer is a reversible lead decision with the conservative option.
+
+- Q: Is a record its own kind of planned file, or counted as part of the audio previews? → A: Its own kind (SoundFont
+  record), added after the existing kinds, so code and people that count or filter previews see the same previews as before.
+- Q: When an oscillator export goes to a folder that still holds records from an earlier SoundFont export, are those
+  records removed? → A: No. Files outside the plan are never touched (MG-524 rule); the old records stay and still name
+  the old preview's hash, so the MG-3522 check of an old record against a new preview fails (mismatch).
+- Q: What does the studio dialog show for a record line? → A: The same as any planned file: its relative path, and
+  "(exists: will be replaced)" when it exists.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A SoundFont preview carries its record (Priority: P1)
@@ -76,6 +90,8 @@ is `soundfont_record.mismatch`.
 - Muted tracks left out (exclude muted): previews of left-out tracks are not planned, so neither are their records.
 - The record cannot be written: the export reports `export.io` like any other file that cannot be placed.
 - Unknown licence: the record says "unknown" (MG-3522 rule), it is still written.
+- Records left from an earlier SoundFont export in a folder now exported with oscillators are not planned and not
+  touched; checked against the new preview they fail with `soundfont_record.mismatch`.
 
 ## Requirements *(mandatory)*
 
@@ -99,7 +115,8 @@ is `soundfont_record.mismatch`.
 
 ### Key Entities
 
-- **Planned file**: one entry of the assistant's plan (relative path, kind, exists, state). New kind: SoundFont record.
+- **Planned file**: one entry of the assistant's plan (relative path, kind, exists, state). New kind: SoundFont record,
+  added after the existing kinds; a record is never counted as a preview.
 - **SoundFont record**: the MG-3522 `midigenesis.soundfont_record/1` file (contract in
   specs/3522-mg-3522-audio-export-soundfont-licence/contracts/soundfont-record.md).
 
