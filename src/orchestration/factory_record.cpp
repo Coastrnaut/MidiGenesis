@@ -300,7 +300,10 @@ void readEvents(const fs::path& file, const std::string& anchor, Log& l) {
         } else if (kind == "result") {
             if (!l.sendOpen) addP(l, "factory.record_chain", "event " + std::to_string(seq) + ": a result with no open send");
             l.sendOpen = false;
-            l.state = ev["data"]["outcome"].asString() == "ok" ? "replied" : "failed";
+            {  // MG-3675 FR-006: an uncertain outcome stays uncertain (it may have reached the provider); never "failed"
+                const std::string outcome = ev["data"]["outcome"].asString();
+                l.state = outcome == "ok" ? "replied" : outcome == "uncertain" ? "uncertain" : "failed";
+            }
         } else if (kind == "state") {
             l.state = ev["data"]["value"].asString();
         }
