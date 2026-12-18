@@ -58,7 +58,7 @@ tests/core_standalone/propose_change_fuzz_check.cpp   # NEW: core.propose_change
 tests/core/CMakeLists.txt                     # register both (links mg_mcp)
 tests/gui/test_layered_roll_move.cpp          # NEW slot lockedRefusalAddsNoUndoStep (MG_3531_PLANT=phantom)
 tests/qt/studio_startup_workspace.cmake       # NEW: studio.startup_workspace script (-DPLANT=held)
-tests/qt/CMakeLists.txt                       # register studio.startup_workspace and studio.startup_workspace_planted
+tests/qt/CMakeLists.txt                       # register studio.startup_workspace (its planted case runs inside the script)
 docs/guides/troubleshooting.md                # two sections (plain and Reference parts, as the file does)
 tests/docs/failure_paths/failure-paths.tsv    # S-18 and C-06 name their sections and turn covered
 ```
