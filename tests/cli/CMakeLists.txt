@@ -236,8 +236,13 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.industrial_profile
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_profile_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3696: experiment.py's row helpers run in mg_evidence review-serve; 101 planted cases against the answers
+    # recorded from the base revision's Python (rows_equiv.expected.json).
+    add_test(NAME core.experiment_rows_equiv
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/rows_equiv_test.py")
+    set_tests_properties(core.experiment_rows_equiv PROPERTIES TIMEOUT 300)  # exit status decides
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
-    set_tests_properties(core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
+    set_tests_properties(core.experiment_rows_equiv core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
         cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
@@ -264,6 +269,13 @@ add_test(NAME cli.chart_write
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_write"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_write.cmake")
+# MG-3683 amendment 001: the opt-in legacy reader of chart-extract, chart-write, chart-replace and midi-export.
+add_test(NAME cli.chart_legacy_reader
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/industrial-035.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_legacy_reader"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_legacy_reader.cmake")
+set_tests_properties(cli.chart_legacy_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_legacy_reader: OK" TIMEOUT 300)
 # MG-3644: chart-replace writes whole lanes or sections in one step with one final-state check (specs/3644-*).
 add_test(NAME cli.chart_replace
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -564,6 +576,17 @@ add_test(NAME cli.beat_feel COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigen
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/beat_feel" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/beat_feel.cmake")
 set_tests_properties(cli.beat_feel PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "beat_feel: OK")
+# MG-3562: a compile over a base song names the controllers of unlocked tracks that it leaves out.
+mg_test_program(mg_core_tests compile_base_controllers_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/compile_base_controllers_check.cpp")
+target_link_libraries(compile_base_controllers_check PRIVATE mg_core mg_test_harness)
+target_include_directories(compile_base_controllers_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(compile_base_controllers_check)
+add_test(NAME cli.compile_base_controllers_function COMMAND mg_core_tests compile_base_controllers_check function)
+add_test(NAME cli.compile_base_controllers_commands COMMAND mg_core_tests compile_base_controllers_check commands
+    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/compile_base_controllers")
+set_tests_properties(cli.compile_base_controllers_function cli.compile_base_controllers_commands PROPERTIES
+    TIMEOUT 600 PASS_REGULAR_EXPRESSION "compile_base_controllers_check: OK")
+
 # MG-3558: every command that writes a song checks all locks before saving: the shared check with each kind of lock, then the
 # commands (beat-feel keeps; pipeline, mgl patch and mgl compile --base refuse, no file). Written and compiled, not run.
 mg_test_program(mg_core_tests locks_before_saving_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/locks_before_saving_check.cpp")

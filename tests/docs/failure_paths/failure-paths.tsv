@@ -1,0 +1,42 @@
+# MG-3532: failure, cancel and recovery paths of the studio, the song command line (cli) and the tool servers (tools).
+# One row per path: the tests that hold it and the guide section that describes it. A path without a test, or without a
+# guide section, is open and says what is missing. Checked by docs.failure_paths (failure_paths.cmake beside this file):
+# every named test must be registered in the build, and every guide heading must exist in its file.
+# Scope: the failure sections of docs/guides, docs/cli/README.md and docs/mcp/README.md, and the registered tests found
+# by name. Library faults are in tests/reliability/fault-map.tsv and are not repeated here.
+# Syntax: tab separated. tests = comma-separated test names or -. guide = <file>#<heading text exactly as in the file> or
+# -. status = covered (tests and guide given) or open (reason says what is missing). No semicolons or square brackets.
+id	area	kind	path	tests	guide	status	reason
+S-01	studio	recovery	The studio is killed before, during or after a provider request, during an approval or during a manual edit, and the song is reopened	test_crash_before_dispatch,test_crash_after_dispatch,test_crash_after_candidate,test_crash_during_approval,test_crash_during_manual_edit	docs/guides/professional.md#Recovery	covered	
+S-02	studio	recovery	On reopen after a crash the studio offers Recover, Open read-only or Export and explains what it found	test_studio_recovery,test_recovery_messages,core.shell_recovery	docs/guides/troubleshooting.md#After a crash	covered	
+S-03	studio	failure	A save fails because the disk is full or access is refused	test_studio_disk_fault,test_fault_disk_access,test_workspace_disk_faults,core.fault_autosave_uncertain_standalone	docs/guides/professional.md#Versions and branches	covered	
+S-04	studio	failure	The song file is damaged on disk	test_fault_corruption	docs/guides/troubleshooting.md#After a crash	covered	
+S-05	studio	failure	A portable archive or backup is damaged or comes from another version when it is imported or restored	test_fault_archive_portability,test_workspace_archive_import,test_studio_restore	docs/guides/professional.md#Backups and restore	covered	
+S-06	studio	cancel	The person cancels a running AI session or request	test_cancellation,gui.r6_composer_cancel_stops_request,core.r6_cancel_is_per_request	docs/guides/ai-composer.md#Composer session panel	covered	
+S-07	studio	cancel	The person pauses and later resumes an AI session	test_pause_resume,core.pause_resume	docs/guides/ai-composer.md#Composer session panel	covered	
+S-08	studio	cancel	The person cancels the connection offer on the start screen	gui.r6_connect_cancel_restores_offer	docs/guides/ai-composer.md#Connect a provider	covered	
+S-09	studio	recovery	A project with unfinished provider work is reopened: nothing is sent, uncertain requests wait for the person	test_composer_resume_run,core.role_tool_loop_resume,test_resume_routing_sqlite	docs/guides/ai-composer.md#Interrupted work	covered	
+S-10	studio	failure	A request whose outcome is unknown is never sent again by itself	test_qnam_no_resend,core.r6_multikey_no_resend	docs/guides/ai-composer.md#Interrupted work	covered	
+S-11	studio	failure	The provider cannot be reached and the studio continues offline, saying so	core.offline_fallback,test_offline_fallback_panel,core.r6_studio_song_fallback_announced	docs/guides/ai-composer.md#Connection status and offline fallback (MG-590)	covered	
+S-12	studio	failure	A provider fails and the studio does not switch to another provider by itself	core.failover_policy_standalone,core.role_fallback_outcomes	docs/guides/ai-composer.md#Provider failover policy (MG-493)	covered	
+S-13	studio	failure	A provider answers with a rate limit, overload or a transient error	test_retry_policy_sqlite,core.retry_policy_standalone	docs/guides/ai-composer.md#Provider resilience (MG-177)	covered	
+S-14	studio	failure	The budget would be crossed or the reservation cannot be saved, so nothing is sent	test_budget,core.studio_budget_refused_proposals,core.budget_journal_faults	docs/guides/ai-composer.md#Cost	covered	
+S-15	studio	failure	Consent is missing or revoked while a request is being prepared	test_consent_gate,test_fault_consent_race	docs/guides/ai-composer.md#Consent	covered	
+S-16	studio	failure	A change prepared against an older version of the song is refused as stale, also when the person edits at the same time	core.workspace_stale_accept,test_fault_edit_race	docs/guides/ai-composer.md#What is saved and when	covered	
+S-17	studio	failure	The preview synthesizer or its SoundFont cannot be used and the built-in sound is used instead	test_fluidsynth_backend,test_fluidsynth_loader	docs/guides/professional.md#Fallback reasons	covered	
+S-18	studio	failure	The piano roll cannot use GPU drawing and falls back to plain drawing	test_render_fallback,core.pianoroll_render_fallback	-	open	no guide section describes the drawing fallback
+S-19	studio	failure	The studio does not start because a DLL or the Qt platform plugin is missing	-	docs/guides/troubleshooting.md#Studio does not start: missing DLLs or platform plugin	open	no automated test: it is part of the owner clean-machine check
+C-01	cli	failure	A command gets wrong usage or an unknown option and exits with the usage code	cli.usage_exit_code,cli.unknown_option,cli.r6_exit_codes_exact	docs/guides/troubleshooting.md#CLI exit codes	covered	
+C-02	cli	failure	An input file is missing	cli.missing_file,cli.midi_export_missing_input,cli.mgl_validate_missing_file	docs/guides/troubleshooting.md#CLI errors	covered	
+C-03	cli	failure	An MGL plan or score is invalid and is refused before anything is written	cli.mgl_lint_invalid_plan,cli.mgl_compile_refused_score	docs/guides/troubleshooting.md#CLI errors	covered	
+C-04	cli	failure	An edit would change a locked track, note or chord and is refused	cli.occurrence_lock,cli.r7_lock_cases	docs/cli/README.md#Locks	covered	
+C-05	cli	recovery	An interrupted composition campaign resumes from its checkpoint, and a missing checkpoint is refused	cli.campaign_interrupted,cli.campaign_resume,cli.campaign_resume_missing	docs/guides/build.md#Reference: Composition campaigns (MG-129)	covered	
+C-06	cli	failure	A studio script is killed in the middle of a run and leaves no half-written song	cli.r6_studio_script_kill_census	-	open	no guide section describes a killed script run
+T-01	tools	failure	The tool server is started with an unknown grant or a bad root folder	mcp.stdio_bad_grant,mcp.stdio_bad_root	docs/mcp/README.md#Grants and permissions	covered	
+T-02	tools	failure	A tool that changes a project is called without the grant and is refused	mcp.stdio_grant_project_mutate,test_mcp_permissions	docs/mcp/README.md#Grants and permissions	covered	
+T-03	tools	failure	A call goes over a limit: time, message size, rate, result size or open projects	test_mcp_quotas,unit.mcp_mgl_registers_bounds	docs/mcp/README.md#Running and limits	covered	
+T-04	tools	failure	The client sends malformed messages or noise on the connection	mcp.stdio_noise,mcp.stdio_purity_negative,test_mcp_fuzz,test_mcp_protocol	docs/mcp/README.md#Troubleshooting	covered	
+T-05	tools	cancel	The host cancels a running tool call	test_mcp_server	docs/mcp/README.md#Running and limits	covered	
+T-06	tools	failure	The client asks for a protocol revision the server does not support	mcp.stdio_legacy,mcp.stdio_modern	docs/mcp/README.md#Supported revisions	covered	
+T-07	tools	failure	Printing the host configuration is refused for an unsafe location or an unknown host	mcp.print_config_refused,mcp.print_config_bad_host	docs/mcp/README.md#2. Print the configuration	covered	
+T-08	tools	failure	A tool candidate would change locked material and is refused	test_mcp_edit,test_mcp_evolution	docs/mcp/README.md#Running and limits	covered	

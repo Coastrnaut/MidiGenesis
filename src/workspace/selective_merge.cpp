@@ -2,9 +2,11 @@
 #include "midigenesis/workspace/selective_merge.h"
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <set>
 
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/engine_coverage.h"
@@ -392,6 +394,48 @@ void sortConflicts(std::vector<MergeConflict>& c) {
     });
 }
 
+
+// MG-3563: the song-wide parts of a version, compared as wholes.
+bool sameTempo(const Composition& a, const Composition& b) {
+    const auto &x = a.timeMap.tempos(), &y = b.timeMap.tempos();
+    return a.tempoDeclared == b.tempoDeclared && a.timeMap.ppq() == b.timeMap.ppq() &&
+           std::equal(x.begin(), x.end(), y.begin(), y.end(),
+                      [](const TempoChange& p, const TempoChange& q) { return p.tick == q.tick && p.microsPerQuarter == q.microsPerQuarter; });
+}
+bool sameMetre(const Composition& a, const Composition& b) {
+    const auto &x = a.timeMap.meters(), &y = b.timeMap.meters();
+    return std::equal(x.begin(), x.end(), y.begin(), y.end(),
+                      [](const MeterChange& p, const MeterChange& q) { return p.bar == q.bar && p.numerator == q.numerator && p.denominator == q.denominator; });
+}
+bool sameKey(const Composition& a, const Composition& b) { return a.key == b.key && a.keyDeclared == b.keyDeclared && a.keyChanges == b.keyChanges; }
+// The tempo of `from` with the metre of `song`.
+void takeTempo(Composition& song, const Composition& from) {
+    TimeMap map(song.timeMap.ppq());
+    map.setMeters(song.timeMap.meters());
+    map.setTempos(from.timeMap.tempos());
+    song.timeMap = std::move(map);
+    song.tempoDeclared = from.tempoDeclared;
+}
+void takeKey(Composition& song, const Composition& from) {
+    song.key = from.key;
+    song.keyDeclared = from.keyDeclared;
+    song.keyChanges = from.keyChanges;
+}
+std::optional<MotifDef> motifOf(const Composition& song, const std::string& id) {
+    for (const auto& m : song.motifs)
+        if (m.id == id) return m;
+    return std::nullopt;
+}
+std::map<std::string, std::string> regionLocksById(const Composition& song) {
+    std::map<std::string, std::string> out;
+    if (auto locks = regionLocksOf(song); locks.ok()) {
+        for (const auto& l : locks.value()) out[l.id] = regionLockJson(l);
+    } else if (const auto raw = song.metadata.find(kRegionLocksKey); raw != song.metadata.end()) {
+        out["malformed"] = raw->second;
+    }
+    return out;
+}
+
 }  // namespace
 
 // Written from the beginning each time, from the three versions and the finished notes, so the same function serves before and after
@@ -677,6 +721,55 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
             if (auto s = decide(MergeItemKind::Constraint, id, b, c, i, false); !s.ok()) return s.error();
         }
     }
+    // MG-3563: the song-wide parts. Tempo and key come when only the other version changed them, the merge covers the whole song and
+    // the locked music of the current version stays as it was; motifs when only the other version changed them; metre and region locks
+    // never. Every part not taken is named.
+    {
+        const Composition &bs = base.score, &cs = current.score, &is = incoming.score;
+        const bool wholeSong = scope.tracks.empty() && !scope.begin && !scope.end;
+        auto leave = [&](const std::string& part, const char* reason) { out.leftOut.push_back({part, reason}); };
+        // 0: nothing new from the other version; 1: only the other version changed it; 2: both changed it differently.
+        auto change = [](bool ib, bool ic, bool cb) { return ib || ic ? 0 : cb ? 1 : 2; };
+        auto takeWhole = [&](const std::string& part, int how, const std::function<void(Composition&)>& take) {
+            if (how == 0) return;
+            if (how == 2) return leave(part, "both_changed");
+            if (!wholeSong) return leave(part, "outside_scope");
+            Composition trial = R.score;
+            take(trial);
+            if (!orch::lockViolations(cs, trial).empty() || !orch::checkHeardAsBefore(cs, trial).ok()) return leave(part, "locked");
+            take(R.score);
+            out.applied.push_back(part);
+        };
+        takeWhole("tempo", change(sameTempo(is, bs), sameTempo(is, cs), sameTempo(cs, bs)), [&](Composition& s) { takeTempo(s, is); });
+        takeWhole("key", change(sameKey(is, bs), sameKey(is, cs), sameKey(cs, bs)), [&](Composition& s) { takeKey(s, is); });
+        if (const int how = change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)))
+            leave("metre", how == 2 ? "both_changed" : "metre_not_merged");
+        std::set<std::string> motifs;
+        for (const Composition* song : {&bs, &cs, &is})
+            for (const auto& m : song->motifs) motifs.insert(m.id);
+        for (const auto& id : motifs) {
+            const auto b = motifOf(bs, id), c = motifOf(cs, id), i = motifOf(is, id);
+            const int how = change(i == b, i == c, c == b);
+            if (how == 2) leave("motif:" + id, "both_changed");
+            if (how != 1) continue;
+            std::erase_if(R.score.motifs, [&](const MotifDef& m) { return m.id == id; });
+            if (i) R.score.motifs.push_back(*i);
+            std::sort(R.score.motifs.begin(), R.score.motifs.end(), [](const MotifDef& x, const MotifDef& y) { return x.id < y.id; });
+            out.applied.push_back("motif:" + id);
+        }
+        const auto lb = regionLocksById(bs), lc = regionLocksById(cs), li = regionLocksById(is);
+        std::set<std::string> lockIds;
+        for (const auto* side : {&lb, &lc, &li})
+            for (const auto& [id, text] : *side) lockIds.insert(id);
+        auto lockText = [](const std::map<std::string, std::string>& locks, const std::string& id) {
+            const auto found = locks.find(id);
+            return found == locks.end() ? std::optional<std::string>() : std::optional<std::string>(found->second);
+        };
+        for (const auto& id : lockIds) {
+            const auto b = lockText(lb, id), c = lockText(lc, id), i = lockText(li, id);
+            if (const int how = change(i == b, i == c, c == b)) leave("region_lock:" + id, how == 2 ? "both_changed" : "lock_not_merged");
+        }
+    }
     // Each answer is tried alone; one that would change locked music is not offered.
     for (MergeConflict& asked : out.conflicts) {
         if (!isWholeTrackConflict(asked)) {  // the place of the incoming value was looked at above, the one of the base was not
@@ -713,6 +806,17 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         if (after && hasOnlyPreviewSound(R.score, *after) != hasOnlyPreviewSound(current.score, track) &&
             std::find(out.applied.begin(), out.applied.end(), item) == out.applied.end())
             out.applied.push_back(item);
+    }
+    // MG-3563: a track that came from the other version, or whose notes did, and lost its engine record there.
+    {
+        const std::set<std::string> taken(out.applied.begin(), out.applied.end());
+        for (const Track& track : R.score.tracks) {
+            const std::string key = engineRecordKey(track.id);
+            if (R.score.metadata.count(key) || !incoming.score.metadata.count(key)) continue;
+            bool fromThere = !trackOf(current.score, track.id) || taken.count("track:" + std::to_string(track.id));
+            for (const Note& n : track.notes) fromThere = fromThere || taken.count("note:" + std::to_string(n.id));
+            if (fromThere) out.leftOut.push_back({"engine_record:" + std::to_string(track.id), "engine_record_lost"});
+        }
     }
     // 4. The plan is never merged.
     auto planOf = [](const RevisionEnvelope& e) {
@@ -761,6 +865,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     out.droppedNotes.erase(std::unique(out.droppedNotes.begin(), out.droppedNotes.end()), out.droppedNotes.end());
     std::sort(out.applied.begin(), out.applied.end());
     sortConflicts(out.conflicts);
+    std::sort(out.leftOut.begin(), out.leftOut.end(), [](const MergeLeftOut& a, const MergeLeftOut& b) { return a.part < b.part; });
     return out;
 }
 

@@ -50,6 +50,76 @@ void note(std::vector<Diagnostic>& ds, const std::string& code, const std::strin
     ds.push_back(std::move(d));
 }
 
+// MG-3562: a compile over a base song writes the unlocked tracks anew from the plan, so their controller events are only those that the
+// plan writes. Names, per track, each controller whose base events the compiled track does not have (same tick, kind, number and value,
+// counted with multiplicity). The compiled song is not changed. Contract: specs/3562-mg-3562-compile-base-keeps-controllers/contracts/.
+void nameDroppedControllers(std::vector<Diagnostic>& ds, const Document& doc, const Composition& base, const Composition& c,
+                            const std::vector<bool>& lockedTrack) {
+    // Sort key: program change, controllers by number, pitch bend, channel pressure, key pressure by key.
+    auto order = [](const ControlEvent& e) -> std::pair<int, int> {
+        switch (e.type) {
+            case ControlType::ProgramChange: return {0, 0};
+            case ControlType::ControlChange: return {1, e.a};
+            case ControlType::PitchBend: return {2, 0};
+            case ControlType::ChannelPressure: return {3, 0};
+            case ControlType::PolyPressure: return {4, e.a};
+        }
+        return {5, 0};
+    };
+    auto name = [](const ControlEvent& e) {
+        switch (e.type) {
+            case ControlType::ProgramChange: return std::string("program change");
+            case ControlType::ControlChange: return "controller " + std::to_string(e.a);
+            case ControlType::PitchBend: return std::string("pitch bend");
+            case ControlType::ChannelPressure: return std::string("channel pressure");
+            case ControlType::PolyPressure: return "pressure on key " + std::to_string(e.a);
+        }
+        return std::string("controller");
+    };
+    for (std::size_t ti = 0; ti < c.tracks.size() && ti < doc.tracks.size(); ++ti) {
+        if (lockedTrack[ti]) continue;
+        const auto bt = std::find_if(base.tracks.begin(), base.tracks.end(), [&](const Track& t) { return t.name == c.tracks[ti].name; });
+        if (bt == base.tracks.end() || bt->locked || bt->controls.empty()) continue;
+        std::vector<ControlEvent> left = c.tracks[ti].controls;
+        struct Group {
+            std::size_t count = 0;
+            int first = 0, last = 0;
+            std::string name;
+        };
+        std::map<std::pair<int, int>, Group> dropped;
+        std::size_t total = 0;
+        for (const ControlEvent& e : bt->controls) {
+            if (auto same = std::find(left.begin(), left.end(), e); same != left.end()) {
+                left.erase(same);
+                continue;
+            }
+            const int bar = c.timeMap.tickToBar(e.tick).bar + 1;
+            Group& g = dropped[order(e)];
+            if (g.count == 0) {
+                g.first = g.last = bar;
+                g.name = name(e);
+            }
+            g.first = std::min(g.first, bar);
+            g.last = std::max(g.last, bar);
+            ++g.count;
+            ++total;
+        }
+        if (dropped.empty()) continue;
+        std::string parts;
+        for (const auto& [key, g] : dropped) {
+            if (!parts.empty()) parts += "; ";
+            parts += g.name + " (" + std::to_string(g.count) + (g.count == 1 ? " event, " : " events, ") +
+                     (g.first == g.last ? "bar " + std::to_string(g.first) : "bars " + std::to_string(g.first) + "-" + std::to_string(g.last)) + ")";
+        }
+        note(ds, "mgl.compile.base_controllers_dropped",
+             "track '" + c.tracks[ti].name + "' loses " + std::to_string(total) + " controller event(s) of the base song: " + parts, idx("tracks", ti),
+             doc.tracks[ti].loc,
+             "a plan keeps only the controller events that it writes: write them with a PATCH (cc, bend, pressure) or set the instrument of the "
+             "TRACK in the plan, or lock the track to keep it as it is");
+        ds.back().severity = Severity::Warning;
+    }
+}
+
 void error(std::vector<Diagnostic>& ds, const std::string& code, const std::string& message, const std::string& path, SourceLocation loc,
            const std::string& hint = {}) {
     Diagnostic d;
@@ -897,6 +967,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     if (options.drumFeelPercent > 0) c.metadata["mgl.drum_feel"] = std::to_string(options.drumFeelPercent);  // MG-2072
     if (options.engineMode != gen::EngineMode::Default) c.metadata["mgl.engine_mode"] = gen::engineModeName(options.engineMode);
     c.metadata["mgl.source_sha256"] = sha256Hex(dumpCanonical(doc));
+
+    if (base) nameDroppedControllers(ds, doc, *base, c, lockedTrack);  // MG-3562
 
     // 9. source map
     auto& sm = out.sourceMap.entries;

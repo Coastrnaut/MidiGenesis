@@ -66,6 +66,14 @@ struct MergeConflict {
     bool operator==(const MergeConflict&) const = default;
 };
 
+// MG-3563: a song-wide part of the other version that the merge does not bring: `part` is tempo, metre, key, motif:<name>,
+// region_lock:<id> or engine_record:<track>; `reason` is both_changed, outside_scope, locked, metre_not_merged, lock_not_merged or
+// engine_record_lost. Contract: specs/3563-mg-3563-merge-brings-other-version-parts/contracts/merge-song-parts.md.
+struct MergeLeftOut {
+    std::string part, reason;
+    bool operator==(const MergeLeftOut&) const = default;
+};
+
 struct StagedMerge {
     BranchRecord target;
     RevisionId baseRevision, currentRevision, incomingRevision;
@@ -81,6 +89,9 @@ struct StagedMerge {
     std::vector<std::pair<StableId, StableId>> renumbered;  // new incoming tracks and notes in `proposed`: old number -> new number
     std::vector<std::string> resolved;             // MG-385: "<key>=<choice>" after resolveConflicts
     std::vector<StableId> droppedNotes;            // MG-655: incoming note changes not taken because locked (sorted, unique)
+    // MG-3563: tempo and key (whole-song merges) and motifs that only the other version changed are taken ("tempo", "key",
+    // "motif:<name>" in `applied`); metre and region locks never. Every part of the other version not taken is named here, sorted.
+    std::vector<MergeLeftOut> leftOut;
     bool clean() const { return conflicts.empty(); }
 };
 
