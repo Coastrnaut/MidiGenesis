@@ -34,7 +34,7 @@
 ## Phase 6: Polish
 
 - [X] T014 [P] Document `factory interleave` (plan schema, order, stamps, resume, exit codes) in docs/cli/README.md
-- [ ] T015 Build Release and run `core.factory_interleave`, `core.factory_run`, `cli.envelope` and the factory CLI tests (quickstart.md)
+- [X] T015 Build Release and run `core.factory_interleave`, `core.factory_run`, `cli.envelope` and the factory CLI tests (quickstart.md)
 
 ## Dependencies
 
@@ -47,3 +47,12 @@ T007 and T014 are on different files from T005-T006.
 ## Implementation Strategy
 
 MVP is US1 plus US2 (the ledger acceptance). US3's resume comes from the skip rule in T010; T013 proves it.
+
+## Verification (speckit-implement, 2026-12-17, slot-3)
+
+- Release build passed. Targeted tests passed:
+  - `core.factory_interleave` (after the test fixes);
+  - the other 40 tests in the `(core|cli).factory_*`, `cli.envelope`, `core.arm_envelope`, `regress.*` and
+    `governance.r6_test_honesty` run.
+- CLI smoke test with two mock arms (dev only, scratch folder): `--dry-run` printed the order and plan hashes and sent
+  nothing, `--pilot` was refused with `factory.interleave`, and the run sent B1 A1 B2 A2 as positions 1..4 with exit 0.
