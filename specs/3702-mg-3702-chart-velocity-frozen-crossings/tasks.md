@@ -22,7 +22,8 @@
 
 - [ ] T003 [US1] Wire verdict() in scripts/experiments/review/accept.py:
   - set out["official"] = official_reading(s["final"], s["original"], c["final"].get("id"), out["reader_sha256"]);
-  - the goal cause compares official.chart > GOAL, with the text from contracts/official-reading.md item 3;
+  - the goal cause compares official.chart > GOAL, with the text from contracts/official-reading.md item 3 (today's text when official == raw);
+  - an O that cannot be scored stays an "error" verdict, as today;
   - the gain records keep raw scores.
 - [ ] T004 [US1] In witness(), make the goal margin read v["official"]["chart"] (observed, slack, passes). The file is scripts/experiments/review/accept.py.
 - [ ] T005 [US1] Add rule id "VRO_242" to rule_modes() (enabled, blocking) and to rule_table() (function official_reading) in scripts/experiments/review/accept.py.
@@ -39,7 +40,7 @@
 
 - [ ] T008 Create scripts/experiments/review/tests/velocity_official_test.py with synthetic suggest documents:
   - widened step: raw 0.905 and vr 0.70 vs O vr 0.55. Official is below 0.90, and decision_184 is above goal;
-  - planted velocity-only widening of a step: the official verdict is unchanged across 20 widenings, with 0 flips;
+  - planted velocity-only widening of a step: 20 widenings, vr_step from vr_O up to 1.0 with raw = base + w*(vr_step - vr_O). The official verdict is unchanged, with 0 flips;
   - equal case: official == raw;
   - narrowed case: official == raw;
   - absent term: "velocity_range absent";

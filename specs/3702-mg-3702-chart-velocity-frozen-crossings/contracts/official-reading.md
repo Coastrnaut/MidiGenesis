@@ -4,8 +4,9 @@ The keys and labels are listed in [data-model.md](../data-model.md). Invariants:
 
 1. official.chart = raw - w * (vr_step - min(vr_step, vr_o)), when both documents carry the term and its weight.
 2. official.chart <= raw always. It equals raw when vr_step <= vr_o, or when the term is absent.
-3. The goal cause text is "CHART <official, %.15f> is not above 0.90 (official reading, velocity_range held at O)".
-   It appears exactly when official.above_goal is false.
+3. The goal cause appears exactly when official.above_goal is false. When official == raw (status "not widened" or
+   "velocity_range absent") its text is today's, byte for byte: "CHART %.15f is not above 0.90". When the term is held,
+   it reads "CHART %.15f is not above 0.90 (official reading, velocity_range held at O; raw %.15f)".
 4. witness.margins.goal[0].observed is repr(official.chart). Its slack is official.chart - 0.90.
 5. scores.*.chart and every other existing key are unchanged.
 6. rule_hashes.rules contains id "VRO_242" with enabled true and blocking_mode true.
