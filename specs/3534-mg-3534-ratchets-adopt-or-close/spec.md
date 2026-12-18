@@ -101,7 +101,7 @@ named home (a registered test, a file, a gate step or an id) or a reason why non
 - **SC-002**: 11 of 11 process asks and records (7 RP-773 rows plus 4 uncarried asks) have one state and a home or
   reason.
 - **SC-003**: Every test name in the section is registered in the current Release tree.
-- **SC-004**: The docs count and the jargon checks pass unchanged.
+- **SC-004**: The jargon checks pass, and no new tracked docs file is added outside the spec folder.
 
 ## Assumptions
 

@@ -13,7 +13,7 @@ recheck). Every fact is checked against the tree first (research.md). Nothing in
 **Language/Version**: Markdown (documentation only)
 **Primary Dependencies**: none
 **Storage**: docs/lab/engineering/backlog.md
-**Testing**: docs.jargon_check (plus negative and selftest), the docs count check, and a scratch check that every
+**Testing**: docs.jargon_check (plus negative and selftest), `git diff --stat` for no new tracked docs file, and a scratch check that every
 test name in the new section is in `ctest -N` of the Release tree
 **Target Platform**: repository documentation
 **Project Type**: documentation record
