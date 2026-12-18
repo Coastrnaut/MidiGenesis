@@ -85,7 +85,7 @@ int checkTakenAndNamed() {
     CHECK(merged.key == inc.key && merged.keyChanges == inc.keyChanges);
     CHECK(merged.motifs.size() == 2);
     for (const auto& m : inc.motifs) CHECK(std::find(merged.motifs.begin(), merged.motifs.end(), m) != merged.motifs.end());
-    CHECK(taken(*s, "tempo") && taken(*s, "key") && taken(*s, "motif:hook") && taken(*s, "motif:answer"));
+    CHECK(taken(s.value(), "tempo") && taken(s.value(), "key") && taken(s.value(), "motif:hook") && taken(s.value(), "motif:answer"));
     CHECK(merged.timeMap.meters().size() == 1 && merged.timeMap.meters()[0].numerator == 4);  // the metre stays
     CHECK(merged.metadata.count(mg::kRegionLocksKey) == 0);                                    // no lock is changed by a merge
     CHECK(merged.tracks[0].notes[0].pitch == 45);                                              // the current edit stays
@@ -94,7 +94,7 @@ int checkTakenAndNamed() {
     CHECK(s->leftOut[1].part == "region_lock:rl1" && s->leftOut[1].reason == "lock_not_merged");
 
     // The report names them too.
-    const mg::Json report = mergeActionReport(*s, nullptr, false);
+    const mg::Json report = mergeActionReport(s.value(), nullptr, false);
     const auto& left = report["left_out"].asArray();
     CHECK(left.size() == 2 && left[0]["part"].asString() == "metre" && left[1]["reason"].asString() == "lock_not_merged");
 
@@ -103,14 +103,14 @@ int checkTakenAndNamed() {
     bass.tracks = {base.tracks[0].id};
     const auto part = mergeEnvelopes(&b, env(cur), env(inc), bass);
     CHECK(part.ok());
-    CHECK(reasonOf(*part, "tempo") == "outside_scope" && reasonOf(*part, "key") == "outside_scope");
-    CHECK(part->proposed.score.key == cur.key && !taken(*part, "tempo"));
-    CHECK(taken(*part, "motif:answer"));
+    CHECK(reasonOf(part.value(), "tempo") == "outside_scope" && reasonOf(part.value(), "key") == "outside_scope");
+    CHECK(part->proposed.score.key == cur.key && !taken(part.value(), "tempo"));
+    CHECK(taken(part.value(), "motif:answer"));
     // A removed motif is a change too.
     Composition gone = base;
     gone.motifs.clear();
     const auto removed = mergeEnvelopes(&b, env(cur), env(gone), {});
-    CHECK(removed.ok() && removed->proposed.score.motifs.empty() && taken(*removed, "motif:hook") && removed->leftOut.empty());
+    CHECK(removed.ok() && removed->proposed.score.motifs.empty() && taken(removed.value(), "motif:hook") && removed->leftOut.empty());
     return 0;
 }
 
@@ -125,14 +125,14 @@ int checkBothLockedAndNothing() {
     inc.motifs[0].degrees = {2};
     const auto both = mergeEnvelopes(&b, env(cur), env(inc), {});
     CHECK(both.ok());
-    CHECK(reasonOf(*both, "tempo") == "both_changed" && reasonOf(*both, "motif:hook") == "both_changed");
+    CHECK(reasonOf(both.value(), "tempo") == "both_changed" && reasonOf(both.value(), "motif:hook") == "both_changed");
     CHECK(both->proposed.score.timeMap.tempos()[0].microsPerQuarter == cur.timeMap.tempos()[0].microsPerQuarter);
     CHECK(both->proposed.score.motifs[0] == cur.motifs[0]);
     // Both made the same change: nothing to do, nothing named.
     Composition same = base;
     same.timeMap.setTempo(0, 100);
     const auto equal = mergeEnvelopes(&b, env(cur), env(same), {});
-    CHECK(equal.ok() && reasonOf(*equal, "tempo").empty() && !taken(*equal, "tempo"));
+    CHECK(equal.ok() && reasonOf(equal.value(), "tempo").empty() && !taken(equal.value(), "tempo"));
 
     // The current version has a locked section: another key would change how it sounds.
     Composition locked = base;
@@ -149,7 +149,7 @@ int checkBothLockedAndNothing() {
     const RevisionEnvelope lb = env(lockedBase);
     const auto keep = mergeEnvelopes(&lb, env(locked), env(other), {});
     CHECK(keep.ok());
-    CHECK(reasonOf(*keep, "key") == "locked" && keep->proposed.score.key == locked.key);
+    CHECK(reasonOf(keep.value(), "key") == "locked" && keep->proposed.score.key == locked.key);
 
     // Only notes changed: the list is empty and nothing new is taken.
     Composition notes = base;
@@ -157,7 +157,7 @@ int checkBothLockedAndNothing() {
     const auto plain = mergeEnvelopes(&b, env(base), env(notes), {});
     CHECK(plain.ok() && plain->leftOut.empty());
     CHECK(plain->applied.size() == 1 && plain->applied[0].rfind("note:", 0) == 0);
-    CHECK(mergeActionReport(*plain, nullptr, false)["left_out"].asArray().empty());
+    CHECK(mergeActionReport(plain.value(), nullptr, false)["left_out"].asArray().empty());
     return 0;
 }
 
@@ -179,7 +179,7 @@ int checkEngineRecord() {
         if (t.name == "New") there = t.id;
     CHECK(there != 0);
     const bool kept = s->proposed.score.metadata.count(mg::engineRecordKey(there)) != 0;
-    const bool named = reasonOf(*s, "engine_record:" + std::to_string(there)) == "engine_record_lost";
+    const bool named = reasonOf(s.value(), "engine_record:" + std::to_string(there)) == "engine_record_lost";
     CHECK(kept != named);
     std::printf("engine record of a new track: %s\n", kept ? "kept" : "named as lost");
     return 0;

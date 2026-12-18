@@ -759,8 +759,8 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         }
         const auto lb = regionLocksById(bs), lc = regionLocksById(cs), li = regionLocksById(is);
         std::set<std::string> lockIds;
-        for (const auto* locks : {&lb, &lc, &li})
-            for (const auto& [id, text] : *locks) lockIds.insert(id);
+        for (const auto* side : {&lb, &lc, &li})
+            for (const auto& [id, text] : *side) lockIds.insert(id);
         auto lockText = [](const std::map<std::string, std::string>& locks, const std::string& id) {
             const auto found = locks.find(id);
             return found == locks.end() ? std::optional<std::string>() : std::optional<std::string>(found->second);
