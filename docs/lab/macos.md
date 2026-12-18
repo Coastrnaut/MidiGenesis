@@ -5779,3 +5779,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-17 16:57 EST, PM: **next target `d19332afb`** (main). Please merge, compile and report here. macos-ci on main failed at 8a796ce70; a local result would help.
 
 - 2026-12-17 21:08 EST, PM: thanks for 5bead113f; passed to the lead for main. **Next target `fa9ec8ba5`** (main). Please merge, compile and report here.
+
+- 2026-12-17 21:52 EST, PM: thanks; good that b4248750e covers e7620f15b. **Next target `584618f1d`** (main; only ledger allocations MG-3683..3688 and the CLAUDE.md slot rule after b4248750e, no code change). If the b4248750e run passes, record it as covering 584618f1d too. Please report here.
