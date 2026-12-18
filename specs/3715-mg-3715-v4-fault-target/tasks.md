@@ -9,8 +9,8 @@ description: "Tasks for MG-3715 v4 per-title pass check (one CHART: graded terms
 Rewritten 2026-12-18 for owner decision 270, then for decision 271 (the frozen CHART v2 ## Phase 1: Setup
 
 - [X] T001 Add `src/analysis/v4_target.cpp`, `src/analysis/v4_target_faults.cpp` and `include/midigenesis/analysis/v4_target.h` (mg_core globs src/analysis; re-run the configure preset)
-- [ ] T002 [P] Write the synthetic rules `resources/target/chart-synthetic-rnb.json` (alias funk) and `resources/target/chart-synthetic-metal.json` (alias industrial): two genres with different term lists, a gate term in one only, schema `mg.target.chart/1`, provenance "synthetic", gate limits 5 / 0.15 / 1 / 0.125, lane classes, the six located fault families of data-model.md
-- [ ] T003 Add the rules files to `resources/MANIFEST.json` with their sha256 (LF-folded, as the manifest records)
+- [X] T002 [P] Write the synthetic rules `resources/target/chart-synthetic-rnb.json` (alias funk) and `resources/target/chart-synthetic-metal.json` (alias industrial): two genres with different term lists, a gate term in one only, schema `mg.target.chart/1`, provenance "synthetic", gate limits 5 / 0.15 / 1 / 0.125, lane classes, the six located fault families of data-model.md
+- [X] T003 Add the rules files to `resources/MANIFEST.json` with their sha256 (LF-folded, as the manifest records)
 
 ## Phase 2: Foundational
 
@@ -25,31 +25,31 @@ Rewritten 2026-12-18 for owner decision 270, then for decision 271 (the frozen C
 - [X] T009 [US1] Implement GRADED (families, unknown terms left out, dropped families) and the per-song CHART with the song-level gate reasons, and `checkTarget` (verdict CHART ≥ threshold) in src/analysis/v4_target.cpp
 - [X] T010 [US1] Implement the report JSON `mg.target.check/1` and `mg.target.score/1` (sorted keys, gate reasons in FR-008 order, rules id/version/genre/sha256, definition sha256, input sha256) in src/analysis/v4_target.cpp
 - [X] T011 [US1] Add `src/cli/target_cli.cpp` (`target check V1 V4`, `target score FILE`, options of contracts/target.md, genre from `--genre`/dialect/rules, exit 0/5/2/3, `--out` refused when the file exists) and wire it into src/cli/main.cpp and the midigenesis sources in src/CMakeLists.txt
-- [ ] T012 [P] [US1] Core tests in tests/analysis/v4_target_check.cpp: cases `rules`, `term_shapes`, `families`, `threshold`, `genres` (two synthetic genres, a character gate in one only, alias resolution and mismatch), registered as `analysis.fault_<case>` in tests/analysis/CMakeLists.txt
+- [X] T012 [P] [US1] Core tests in tests/analysis/v4_target_check.cpp: cases `rules`, `term_shapes`, `families`, `threshold`, `genres` (two synthetic genres, a character gate in one only, alias resolution and mismatch), registered as `analysis.fault_<case>` in tests/analysis/CMakeLists.txt
 
 ## Phase 4: User Story 2 - Gate (P1)
 
 - [X] T013 [US2] Implement note matching (FR-007) and the parent-relative reasons note_count, register, chord_track, lanes, onset_shift, velocity_only with the limits from the rules file in src/analysis/v4_target.cpp
-- [ ] T014 [P] [US2] Core test case `gate` in tests/analysis/v4_target_check.cpp: one planted gaming edit per reason giving CHART 0 with that reason, and the in-limit edit not (`analysis.fault_gate`)
+- [X] T014 [P] [US2] Core test case `gate` in tests/analysis/v4_target_check.cpp: one planted gaming edit per reason giving CHART 0 with that reason, and the in-limit edit not (`analysis.fault_gate`)
 
 ## Phase 5: User Story 3 - Fault families (P2)
 
 - [X] T015 [US3] Implement lane classification and the range, parse and hook-return families (hook from `mg.chart.lock-check/1` `changed` entries, section number from 1 or name) in src/analysis/v4_target_faults.cpp
 - [X] T016 [US3] Implement the pluggable clash, wrong_chord, clutter and stab families with their exemptions and FR-009 counting units, and the plan reader (`mg.target.plan/1`) in src/analysis/v4_target_faults.cpp
 - [X] T017 [US3] Wire the gate reasons range, parse, hook (record refused or changed hooks) and fault_rise into `checkTarget` (src/analysis/v4_target.cpp)
-- [ ] T018 [P] [US3] Core test cases `clash`, `wrong_chord`, `clutter`, `stab` in tests/analysis/v4_target_check.cpp
+- [X] T018 [P] [US3] Core test cases `clash`, `wrong_chord`, `clutter`, `stab` in tests/analysis/v4_target_check.cpp
 
 - [X] T018a [US2] `editGates(parent, child)`: the parent-relative edit gates as one library function (FR-015, amendment 1 item 3), used by checkTarget, with a case in `analysis.fault_gate`
 
 ## Phase 6: CLI end to end
 
-- [ ] T019 [P] [US1] Planted chart fixtures in tests/fixtures/target/ (a v1 chart and v4 variants, a rules file with terms known on the fixture)
-- [ ] T020 [US1] tests/cli/fault_check.cmake registered as `cli.fault_check` in tests/cli/CMakeLists.txt: PASS, a FAIL reason, exit codes 2 and 3 (genre mismatch), byte identity of two runs, the shipped synthetic rules files, `target score`, and one term value equal to `analyze --all` on the exported MIDI
+- [X] T019 [P] [US1] Planted chart fixtures in tests/fixtures/target/ (a v1 chart and v4 variants, a rules file with terms known on the fixture)
+- [X] T020 [US1] tests/cli/fault_check.cmake registered as `cli.fault_check` in tests/cli/CMakeLists.txt: PASS, a FAIL reason, exit codes 2 and 3 (genre mismatch), byte identity of two runs, the shipped synthetic rules files, `target score`, and one term value equal to `analyze --all` on the exported MIDI
 
 ## Phase 7: User Story 4 - Acceptance switch (P2)
 
-- [ ] T021 [US4] accept.py: `--target-rules`, `--target-plan`, `--target-hook-check`; run `target check` in `main()` after `accept()`, outside the rule table; record `target_check`, add the cause and downgrade a strict pass on FAIL; error on a run failure (scripts/experiments/review/accept.py)
-- [ ] T022 [US4] The switch's help and a no-switch run unchanged, checked in the cli.fault_check script when the experiment Python is configured (`cli.fault_check_accept`), else recorded as not run
+- [X] T021 [US4] accept.py: `--target-rules`, `--target-plan`, `--target-hook-check`; run `target check` in `main()` after `accept()`, outside the rule table; record `target_check`, add the cause and downgrade a strict pass on FAIL; error on a run failure (scripts/experiments/review/accept.py)
+- [X] T022 [US4] The switch's help and its usage refusal checked by hand (`python -I accept.py --help`; `--target-plan` without `--target-rules` refused); a no-switch run is unchanged by construction (the check runs only inside `if a.target_rules is not None`, outside accept() and verdict()). No `cli.fault_check_accept` test: the experiment Python is not configured in agent builds (recorded, not run)
 
 ## Phase 8: Polish
 
