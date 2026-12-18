@@ -31,8 +31,9 @@ int factoryUsage() {
                  "  midigenesis factory pool --profile ID --count N --seed S --out POOL.json\n"
                  "  midigenesis factory check-pool POOL.json\n"
                  "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n"
-                 "  midigenesis factory sheets [--set fresh|legacy|all]\n"
+                 "  midigenesis factory sheets [--set fresh|legacy|harness|all]\n"
                  "  midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]\n"
+                 "        [--x1-brief-sha256 HEX [--sent-brief FILE] [--x1-twist 0-3]]\n"
                  "  midigenesis factory record init DIR --header FILE.json\n"
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
                  "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]\n"
@@ -256,7 +257,31 @@ int cmdPrompt(const cli::ParsedOptions& o) {
     if (!problems.empty()) return factoryFail(5, "factory.brief_range", problems.front());
     if (b.value().sha256 != factory::briefHash(b.value()))
         return factoryFail(5, "factory.brief_range", "the brief's sha256 does not match its fields");
-    auto a = factory::assemblePrompt(sheet, b.value());
+    // MG-3654 amendment 004, X1: the continuity re-assembly takes the brief as it was sent (or, without --sent-brief,
+    // the regenerated brief minus its final LF), refused unless it hashes to the recorded per-song hash.
+    Result<factory::AssembledPrompt> a = Result<factory::AssembledPrompt>::fail("cli.usage", "");
+    if (o.values.count("x1-brief-sha256")) {
+        factory::ContinuityBrief x1;
+        x1.recordedSha256 = o.values.at("x1-brief-sha256");
+        if (o.values.count("x1-twist")) {
+            const std::string& t = o.values.at("x1-twist");
+            if (t.size() != 1 || t[0] < '0' || t[0] > '3') return factoryFail(2, "cli.usage", "--x1-twist is 0, 1, 2 or 3");
+            x1.twist = t[0] - '0';
+        }
+        if (o.values.count("sent-brief")) {
+            int rc = 0;
+            if (!readSmall(o.values.at("sent-brief"), x1.text, rc)) return rc;
+            x1.sent = true;
+        } else {
+            x1.text = factory::briefBlock(b.value());
+            if (!x1.text.empty() && x1.text.back() == '\n') x1.text.pop_back();
+        }
+        a = factory::assembleContinuity(sheet, b.value(), x1);
+    } else {
+        if (o.values.count("sent-brief") || o.values.count("x1-twist"))
+            return factoryFail(2, "cli.usage", "--sent-brief and --x1-twist need --x1-brief-sha256");
+        a = factory::assemblePrompt(sheet, b.value());
+    }
     if (!a) return factoryFail(5, a.error().code, a.error().message);
     const std::string manifest = a.value().manifest.dump(1) + "\n";
     if (o.values.count("out-dir")) {
@@ -493,7 +518,7 @@ int runFactoryCommand(int argc, char** argv) {
     else if (sub == "check-pool") t.valued = {};
     else if (sub == "import") t.valued = {"profile", "out"};
     else if (sub == "sheets") t.valued = {"set"};
-    else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir"};
+    else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir", "x1-brief-sha256", "sent-brief", "x1-twist"};
     else return factoryUsage();
     const auto o = cli::parseOptions(args, 3, t, "factory " + sub);
     if (o.help) return factoryUsage();

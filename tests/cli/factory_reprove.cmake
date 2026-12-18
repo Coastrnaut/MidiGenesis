@@ -177,6 +177,12 @@ string(JSON dpath GET "${rep}" results 6 differences 0 path)
 string(JSON dkind GET "${rep}" results 6 differences 0 kind)
 expect("drift difference: ${dpath} ${dkind}" dpath STREQUAL "/score" AND dkind STREQUAL "score")
 
+# MG-3676 amendment 001: each step names its verdicts' rule version; the fixture verdicts carry no rule list ("none").
+string(JSON rv_a GET "${rep}" results 0 rule_versions archived)
+string(JSON rv_r GET "${rep}" results 0 rule_versions reproved)
+string(JSON rv_none GET "${rep}" rule_versions archived none)
+expect("rule versions: ${rv_a} ${rv_r} ${rv_none}" rv_a STREQUAL "none" AND rv_r STREQUAL "none" AND rv_none GREATER 0)
+
 string(JSON tiny_drift GET "${rep}" results 1 drift 0 path)
 expect("1e-15 drift is disclosed: ${tiny_drift}" tiny_drift STREQUAL "/score")
 

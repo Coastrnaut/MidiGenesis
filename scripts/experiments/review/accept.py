@@ -59,6 +59,8 @@ Every verdict carries rule_hashes beside the stamp: the sha256 of accept.py and 
 functions, whether it ran and blocked, and the sha256 of its functions' source, so a replay shows which rules ran.
 With --hookmap (Music's frozen hookmaps/maps/<id>.json, decision 161) the verdict reports hook survival 0..1 of O's
 hook occurrences in the final lead, labelled "lead/hook replaced" at 0 (decision 163); report only, never a cause.
+The verdict's `states` keeps the title's five states apart (FR-7): private, reversed and installed are never written
+here, strict is the verdict, and audio_qualified is the sound decision (pending, not_required, or not judged on an error).
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
 
 MG-3641 batch mode: python -I accept.py --batch BATCH.json --bin-dir DIR [--guard-first] [the switches above]
@@ -214,7 +216,7 @@ def category(final_raw, parent_raw):
     """Decision 181 through the single definition (review_evidence.category_181_record): notes added and removed
     against the parent, counted gross by event pairing, so one addition and one removal never cancel; ties that
     pair_events leaves unpaired are "171-ambiguous" (R8-9, the same rule the review runner uses)."""
-    return ev.category_181_events(ev.note_events(parent_raw), ev.note_events(final_raw))
+    return dict(ev.category_181_events(ev.note_events(parent_raw), ev.note_events(final_raw)), matcher=ev.MATCH_EDIT)
 
 
 def source_bytes(final, parent, spans):
@@ -337,6 +339,7 @@ def guard_sections(final_raw, parent_raw, o_raw, chain_raws, track, title, bin_d
                                            "resolved_by_group_bound", "lanes", "unknown_lanes",
                                            "unresolved_lanes", "codes", "rule", "keymap_sha256", "keymap_sources",
                                            "pairing", "blocking", "receipts", "unclearable")}
+        out["silent"]["matcher"] = ev.MATCH_EDIT   # MG-3676: silent_new pairs by pair_events (edit-2tick v1)
     else:
         out["silent"] = "not measured (no keymap supplied)"
     # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
@@ -490,6 +493,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     out["records"] = records
     label = category(files["final"]["midi"].read_bytes(), files[records[0]["reference"]]["midi"].read_bytes())
     out["category"], out["category_added"], out["category_removed"] = label["category"], label["added"], label["removed"]
+    out["category_matcher"] = label["matcher"]   # MG-3676
     # The real parent chain, O first: every step against its own parent (lead reproof method).
     walk = [("O", files["original"])] + list(zip(step_ids, steps))
     if out["hashes"]["parent"] != out["hashes"]["original"]:
@@ -614,7 +618,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     # Hook survival (decisions 161 and 163): report only; never a cause and never part of the stamp.
     out["hook_survival"] = "not measured (no hook map supplied)" if hookmap is None else dict(
         ev.hook_survival(hookmap["map"], files["final"]["midi"].read_bytes(), out["hashes"]["original"]["midi"]),
-        map=dict(name=hookmap["name"], sha256=hookmap["sha256"]))
+        map=dict(name=hookmap["name"], sha256=hookmap["sha256"]), matcher=ev.MATCH_HOOK)
     out["rule_hashes"] = rule_hashes(rule_modes(keymap, silent_report_only, revoked, register, harmony, legato,
                                                 e["blocking_mode"], hookmap), grandfathered)
     low = []
@@ -878,6 +882,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             rec["hashes"] = {p: sha(v) for p, v in files.items()}
             label = category(files["midi"].read_bytes(), o_raw)   # decision 181, parent = O, gross
             rec["category"], rec["category_added"], rec["category_removed"] = label["category"], label["added"], label["removed"]
+            rec["category_matcher"] = label["matcher"]   # MG-3676
             sections, g = guard_sections(files["midi"].read_bytes(), o_raw, o_raw, [], track, title, bin_dir, keymap,
                                          silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
             rec.update(sections)
@@ -991,6 +996,17 @@ def _rule_constants(grandfathered):
                 # research r8: review_evidence's limits too (RG7, HD1, legato, silent and length rules)
                 REGISTER_RULE=ev.REGISTER_RULE, HARMONY_RULE=ev.HARMONY_RULE, LEGATO_RULE=ev.LEGATO_RULE,
                 SILENT_RULE=ev.SILENT_RULE, LENGTH_RULE=ev.LENGTH_RULE)
+
+
+def title_states(result):
+    """FR-7 (MG-3628 T013): the five states of a title as separate records. accept.py judges only the current strict
+    state and the sound question; it never writes the private pointer, a reversal or the installed state. Kept outside
+    rule_table(), so the rule hashes do not change."""
+    sound = (result.get("sound") or {}).get("decision")
+    return dict(private="unchanged (never written here)", strict=result.get("verdict"),
+                reversed="unchanged (never written here)",
+                audio_qualified=sound if sound in ("pending", "not_required") else "not judged",
+                installed="unchanged (never written here)")
 
 
 CREDIT_LABELS = ("none", "strict", "first_pass", "grandfathered", "lead_hook_replaced", "prototype")
@@ -1129,6 +1145,8 @@ def main():
                       causes=[str(e)], rules_stamp=RULES_STAMP,
                       rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato,
                                                          hookmap=hm or a.hookmap), listed))
+    if a.batch is None:
+        result["states"] = title_states(result)   # FR-7: five separate states (MG-3628 T013)
     print(ev.canonical(result, "indent1"))
     if a.out is not None:
         write_bound(a.out, ev.canonical(result, "indent1") + "\n", result, a)

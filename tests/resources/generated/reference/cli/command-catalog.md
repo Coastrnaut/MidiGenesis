@@ -20584,14 +20584,32 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "legacy": {
+      "description": "MG-3608 amendment 002: read an mg.calibration-evidence events.tsv export instead of jobs/ and judge each row as recorded evidence (never accepted by check); the export is only read",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "receipts": {
       "description": "receipt folder (default <root>/receipts)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
+    "rendered": {
+      "description": "with --legacy: seconds the calibration rendered after each attack (the export does not record it)",
+      "maximum": 3600,
+      "minimum": 0,
+      "type": "number"
+    },
     "root": {
       "description": "required: the working root holding jobs/<cell>/cell.json and measurement.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "rows": {
+      "description": "with --legacy: keep only these rows, title:written[:velocity] separated by commas",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"

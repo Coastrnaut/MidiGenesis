@@ -1588,6 +1588,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3690: interleaved, order-seeded factory runs over a planted route (no model, no connection).
+mg_test_program(mg_core_tests factory_interleave_check core_standalone/factory_interleave_check.cpp)
+target_link_libraries(factory_interleave_check PRIVATE mg_core)
+mg_apply_flags(factory_interleave_check)
+add_test(NAME core.factory_interleave COMMAND mg_core_tests factory_interleave_check)
+set_tests_properties(core.factory_interleave PROPERTIES PASS_REGULAR_EXPRESSION "factory_interleave_check: OK" TIMEOUT 300)
 
 # MG-3681 follow-up: a fallback route is refused (factory.route_mismatch); tier_gate, never full or windows_only.
 mg_test_program(mg_core_tests regress_route_check core_standalone/regress_route_check.cpp)
@@ -1665,7 +1671,7 @@ add_test(NAME core.factory_guides COMMAND mg_core_tests factory_guides_check)
 set_tests_properties(core.factory_guides PROPERTIES PASS_REGULAR_EXPRESSION "factory_guides_check: OK" TIMEOUT 300)
 # MG-3654 amendment 002 (owner decision 214): the 400's harness system texts and PROMPT templates (data, pinned).
 add_test(NAME core.factory_harness COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_harness.cmake")
-set_tests_properties(core.factory_harness PROPERTIES PASS_REGULAR_EXPRESSION "factory_harness: OK \\(5/5 pinned\\)" TIMEOUT 300)
+set_tests_properties(core.factory_harness PROPERTIES PASS_REGULAR_EXPRESSION "factory_harness: OK \\(10/10 pinned\\)" TIMEOUT 300)
 # MG-3654 amendment 003: the pinned guides are the bytes the 400 were sent (text-mode read, strip, LF prompt); planted.
 add_test(NAME core.factory_guide_continuity COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
     "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_guide_continuity" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_guide_continuity.cmake")
@@ -1696,6 +1702,12 @@ target_link_libraries(factory_rebuild_check PRIVATE mg_core)
 mg_apply_flags(factory_rebuild_check)
 add_test(NAME core.factory_rebuild COMMAND mg_core_tests factory_rebuild_check)
 set_tests_properties(core.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "factory_rebuild_check: OK" TIMEOUT 300)
+# MG-3661: song records and play-first picks of a run folder (the studio panel's Qt-free helper).
+mg_test_program(mg_core_tests factory_songs_check core/test_factory_songs.cpp)
+target_link_libraries(factory_songs_check PRIVATE mg_core)
+mg_apply_flags(factory_songs_check)
+add_test(NAME core.factory_songs COMMAND mg_core_tests factory_songs_check)
+set_tests_properties(core.factory_songs PROPERTIES PASS_REGULAR_EXPRESSION "factory_songs_check: OK" TIMEOUT 300)
 # MG-3674: no-LLM conformance companion, generator and runner (specs/3674-*).
 mg_test_program(mg_core_tests nollm_check core/test_nollm.cpp)
 target_link_libraries(nollm_check PRIVATE mg_core)

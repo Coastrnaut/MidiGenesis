@@ -2531,6 +2531,10 @@
       "kind": "exempt",
       "class": "extension"
     },
+    "dialog:FactoryAskView": {
+      "kind": "exempt",
+      "class": "privacy"
+    },
     "dialog:GuidedTourDialog": {
       "kind": "exempt",
       "class": "help"
@@ -2698,6 +2702,10 @@
       "kind": "exempt",
       "class": "storage"
     },
+    "dialog:QFileDialog:Run folder": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "dialog:QFileDialog:Save alternative as new song": {
       "kind": "exempt",
       "class": "storage"
@@ -2753,6 +2761,10 @@
       "command": "edit tuning"
     },
     "dialog:QMessageBox": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
+    "dialog:QMessageBox:A factory run is going": {
       "kind": "exempt",
       "class": "confirmation"
     },

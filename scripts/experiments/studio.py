@@ -829,8 +829,8 @@ class api:
         return client.call("audibility probe-cells", *words, **given(locals()))
 
     @staticmethod
-    def audibility_receipt(client, *words, receipts: str = None, root: str = None, rule: str = None, script: str = None,
-                           **host) -> Result:
+    def audibility_receipt(client, *words, legacy: str = None, receipts: str = None, rendered: float = None,
+                           root: str = None, rows: str = None, rule: str = None, script: str = None, **host) -> Result:
         return client.call("audibility receipt", *words, **given(locals()))
 
     @staticmethod

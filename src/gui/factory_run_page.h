@@ -1,0 +1,133 @@
+#pragma once
+// MG-3661: the Run page of the Song factory panel. It drives the MG-3656 batch runner exactly as `midigenesis_ws factory
+// plan|consent|usage|run|rerun|pause|resume|stop` does: the same arm and pool readers, the same run folder, the same
+// flag files and the same Claude Code route (MG-3665 mg::qt::makeFactoryCliRoute in the studio). Plan shows the
+// recorded plan and its sha256; nothing is sent until the person approves that exact plan once (owner decision 201;
+// the runner refuses consent.required otherwise and refuses any send whose bytes differ). The page has no send loop,
+// retry or resend of its own: a rerun is the person's action on one cell. A route the resolver lacks is shown as
+// factory.route_unavailable and nothing else runs in its place. Every state shown is read from the run folder.
+// Contract: specs/3661-mg-3661-factory-panel/contracts/panel.md.
+#include <QString>
+#include <QWidget>
+#include <atomic>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "midigenesis/ai/factory.h"
+
+class QDoubleSpinBox;
+class QLabel;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class QSpinBox;
+class QTableWidget;
+class QTimer;
+
+namespace mg::gui {
+
+class FactoryPanel;
+
+class FactoryRunPage : public QWidget {
+    Q_OBJECT
+public:
+    // routes: the host's resolver (the studio resolves the mock or the connected Claude Code route through
+    // mg::qt::makeFactoryCliRoute; tests pass a mock-only resolver).
+    FactoryRunPage(ai::factory::RouteResolver routes, FactoryPanel* panel, QWidget* parent = nullptr);
+    ~FactoryRunPage() override;  // a running batch is stopped (STOP flag) and waited for
+
+    // Tests: run Start and Rerun on the calling thread.
+    void setSynchronous(bool on) { synchronous_ = on; }
+    // Asked before the window closes during a run; true = stop the run and close. Default: a question box.
+    void setCloseAsk(std::function<bool()> ask) { closeAsk_ = std::move(ask); }
+    // Tests: the clock the runner and the readings use (seconds since the epoch).
+    void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
+
+    // Actions (the same as the buttons). Each returns false and shows the code on a refusal.
+    bool plan();
+    bool approve();
+    bool useReadings();
+    bool start();
+    bool rerunSelected();
+    bool pause();
+    bool resume();
+    bool stop();
+    void refresh();
+
+    bool running() const { return running_; }
+    QString planSha() const { return planSha_; }
+    QString runStateText() const;
+    QString cellRequestText() const;  // the selected plan row's exact outbound request
+    QString lastCode() const { return lastCode_; }
+    QTableWidget* cells() const { return cells_; }
+    QTableWidget* planTable() const { return planTable_; }
+
+signals:
+    void finished();  // a Start or Rerun returned (runStateText() is set)
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    void showEvent(QShowEvent* e) override;
+
+private:
+    struct Inputs {
+        ai::factory::Arm arm;
+        std::vector<ai::factory::Cell> cells;
+        std::string poolSha, poolSchema, dialect = "unknown";  // dialect: MG-3679 envelope label, as the CLI reads it
+    };
+    std::optional<Inputs> readInputs();
+    ai::factory::RunOptions options();
+    bool launch(std::optional<int> rerunCell);
+    void done(const Result<ai::factory::RunResult>& r);
+    void setRunning(bool on);
+    bool refuse(const std::string& code, const std::string& message);
+    void post(const QString& text, bool assertive = false);
+    std::int64_t now() const;
+    QString pickFile(const QString& title, const QString& filter);
+    void showReading();
+    void planRowSelected();
+
+    ai::factory::RouteResolver routes_;
+    FactoryPanel* panel_ = nullptr;
+    bool synchronous_ = false;
+    std::function<bool()> closeAsk_;
+    std::function<std::int64_t()> clock_;
+    QString lastCode_;
+    QString planSha_;
+    QString result_;
+    std::vector<ai::factory::Cell> planned_;
+    std::atomic<bool> running_{false};
+    std::thread worker_;
+    bool closeAfterRun_ = false;
+    QObject* watchedWindow_ = nullptr;
+
+    QLineEdit* arm_ = nullptr;
+    QLineEdit* pool_ = nullptr;
+    QLabel* armFacts_ = nullptr;
+    QSpinBox* jobs_ = nullptr;
+    QSpinBox* cap_ = nullptr;
+    QSpinBox* pilot_ = nullptr;
+    QPushButton* plan_ = nullptr;
+    QTableWidget* planTable_ = nullptr;
+    QPlainTextEdit* request_ = nullptr;
+    QLabel* sha_ = nullptr;
+    QPushButton* approve_ = nullptr;
+    QDoubleSpinBox* five_ = nullptr;
+    QDoubleSpinBox* weekly_ = nullptr;
+    QPushButton* useReadings_ = nullptr;
+    QLabel* reading_ = nullptr;
+    QPushButton* start_ = nullptr;
+    QPushButton* pause_ = nullptr;
+    QPushButton* resume_ = nullptr;
+    QPushButton* stop_ = nullptr;
+    QTableWidget* cells_ = nullptr;
+    QPushButton* rerun_ = nullptr;
+    QLabel* state_ = nullptr;
+    QTimer* timer_ = nullptr;
+};
+
+}  // namespace mg::gui

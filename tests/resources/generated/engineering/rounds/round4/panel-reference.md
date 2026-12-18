@@ -22,7 +22,7 @@ Every panel has one anchor group in the Panels tab.
 
 | Group | Purpose | Panels |
 |---|---|---|
-| Create and AI composer | Brief, plan, run and advanced creation tools. | [MGL plan](#ref-dock-dockmgl), [Generators](#ref-dock-dockgenerators), [AI composer](#ref-dock-dockcomposer), [Composer session](#ref-tab-dockcomposer-session), [Compose with AI steps](#ref-tab-dockcomposer-ai-song), [Brief](#ref-tab-dockcomposer-brief), [Templates](#ref-tab-dockcomposer-templates), [Prompt history](#ref-tab-dockcomposer-history), [Plan card](#ref-tab-dockcomposer-plan-card), [Plan editor](#ref-tab-dockcomposer-plan-editor), [Region instructions](#ref-tab-dockcomposer-regions), [Inline correction](#ref-tab-dockcomposer-correction), [Run policy](#ref-tab-dockcomposer-run-policy), [Run controls](#ref-tab-dockcomposer-run-controls), [Next step](#ref-tab-dockcomposer-next-step), [Offline fallback](#ref-tab-dockcomposer-offline-fallback), [AI verbs](#ref-tab-dockcomposer-ai-verbs), [Kept candidates](#ref-tab-dockcomposer-kept-candidates) |
+| Create and AI composer | Brief, plan, run and advanced creation tools. | [MGL plan](#ref-dock-dockmgl), [Generators](#ref-dock-dockgenerators), [AI composer](#ref-dock-dockcomposer), [Composer session](#ref-tab-dockcomposer-session), [Compose with AI steps](#ref-tab-dockcomposer-ai-song), [Brief](#ref-tab-dockcomposer-brief), [Templates](#ref-tab-dockcomposer-templates), [Prompt history](#ref-tab-dockcomposer-history), [Plan card](#ref-tab-dockcomposer-plan-card), [Plan editor](#ref-tab-dockcomposer-plan-editor), [Region instructions](#ref-tab-dockcomposer-regions), [Inline correction](#ref-tab-dockcomposer-correction), [Run policy](#ref-tab-dockcomposer-run-policy), [Run controls](#ref-tab-dockcomposer-run-controls), [Next step](#ref-tab-dockcomposer-next-step), [Offline fallback](#ref-tab-dockcomposer-offline-fallback), [AI verbs](#ref-tab-dockcomposer-ai-verbs), [Kept candidates](#ref-tab-dockcomposer-kept-candidates), [Song factory](#ref-tab-dockcomposer-song-factory) |
 | Edit | Note, chord and track editing panels. | [Tracks](#ref-dock-docktracks), [Chords](#ref-dock-dockchords), [Context inspector](#ref-dock-dockinspector), [Region locks](#ref-panel-regionlockpanel) |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | [Sound (instrument preview)](#ref-dock-instrumentpreviewdock), [Instrument browser](#ref-dock-instrumentbrowserdock), [Track mixer](#ref-dock-trackmixerdock), [Energy curve](#ref-dock-dockenergycurve), [Harmony lane](#ref-dock-dockharmonylane), [Motif lane](#ref-dock-dockmotiflane), [Section inspector](#ref-dock-docksectionedit), [Track manager](#ref-dock-docktrackmanager), [Arrangement templates](#ref-panel-arrangementtemplatepanel) |
 | Review and compare | Proposals, candidates, quality and alternatives. | [Quality](#ref-dock-dockquality), [Alternatives (Variations)](#ref-dock-dockvariations), [Evaluation](#ref-dock-dockevaluation), [Compare candidates](#ref-dock-dockcompare), [Composer workbench](#ref-tab-dockcomposer-workbench), [Approvals](#ref-tab-dockcomposer-approvals), [Proposal details](#ref-tab-dockcomposer-proposal), [Variant generation](#ref-tab-dockcomposer-variants), [Candidates](#ref-tab-dockcompare-browser), [Differences](#ref-tab-dockcompare-diff), [Side by side](#ref-tab-dockcompare-side-by-side), [A/B listening](#ref-tab-dockcompare-ab), [Metric comparison](#ref-tab-dockcompare-metrics), [Candidate notes](#ref-tab-dockcompare-notes), [Preferences](#ref-tab-dockcompare-preferences), [Revision requests](#ref-tab-dockcompare-revision), [Ranking](#ref-tab-dockcompare-ranking), [Timeline comparison](#ref-panel-timelinecomparepanel) |
@@ -399,6 +399,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** AI composer > Kept candidates
 - **Moved by:** MG-596
 
+<a id="ref-tab-dockcomposer-song-factory"></a>
+### Song factory
+
+- **Id:** `tab:dockComposer/song_factory` (panel (tab inside a dock))
+- **What it does:** Make and check brief pools, read each brief's outbound text, plan, approve and run a batch of songs, and review the song folders.
+- **When you need it:** Rarely; task: create; for composer, reviewer
+- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
+- **In the Panels tab:** Group Create and AI composer
+- **Keys:** Alt+M makes the plan, Alt+R approves it, Alt+B starts, Alt+S pauses, Alt+O stops
+- **Help line:** Runs many songs from a pool of briefs with the same runner as the factory commands. Nothing is sent until you approve the plan you read.
+- **Today:** AI composer > Song factory
+- **Moved by:** MG-596
+
 <a id="ref-tab-dockroles-progress"></a>
 ### Progress map
 
@@ -437,6 +450,45 @@ Every panel has one anchor group in the Panels tab.
 - **Help line:** Set every composition option before generating.
 - **Today:** Generate > Compose
 - **Moved by:** MG-592
+
+<a id="ref-dialog-factoryaskview"></a>
+### Make a batch of songs
+
+- **Id:** `dialog:FactoryAskView` (window or dialog)
+- **What it does:** Plan N songs of one kind from a Create sentence, approve the plan once, make the pilot songs, then release the rest; pause, stop and open songs.
+- **When you need it:** Rarely; task: create; for composer, producer
+- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+A approves, Alt+R releases, Alt+P pauses, Alt+T stops, Alt+O opens a song
+- **Help line:** Nothing is sent until you approve the plan shown here; the pilot songs come first and the rest wait for Release.
+- **Today:** Compose page > Create sentence such as make 12 funk songs, with Claude Code chosen
+- **Moved by:** MG-596
+
+<a id="ref-dialog-qfiledialog-run-folder"></a>
+### Run folder
+
+- **Id:** `dialog:QFileDialog:Run folder` (window or dialog)
+- **What it does:** Choose the run folder of the Song factory.
+- **When you need it:** Rarely; task: create; for composer, reviewer
+- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+W in the Song factory tab
+- **Help line:** The folder that holds one batch run and its songs.
+- **Today:** AI composer > Song factory
+- **Moved by:** MG-596
+
+<a id="ref-dialog-qmessagebox-a-factory-run-is-going"></a>
+### A factory run is going
+
+- **Id:** `dialog:QMessageBox:A factory run is going` (window or dialog)
+- **What it does:** Asked when the studio closes during a factory run.
+- **When you need it:** Rarely; task: create; for composer, reviewer
+- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Enter or Esc
+- **Help line:** Closing stops the run after the songs being sent; nothing is resent.
+- **Today:** AI composer > Song factory
+- **Moved by:** MG-596
 
 <a id="ref-dialog-qmessagebox-cancel-run"></a>
 ### Cancel run

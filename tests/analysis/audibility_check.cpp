@@ -116,6 +116,54 @@ int recordedFloor() {
     return 0;
 }
 
+// (c2) Amendment 002, the legacy adapter: planted dev rows shaped like the calibration export (a -180 dBFS floor row, a
+// 1.99 s gate with 0.6 s rendered, a known-plateau row with a loud peak) are read into recorded measurements and judged:
+// each is unavailable for the stated reason; a malformed export is refused.
+int legacyRowsCase() {
+    const std::string head = "title\ttrack\ttick\tattack_seconds\tduration\twritten\ttrigger\tvelocity\tcontrollers\troute\tpeak_dbfs\t"
+                             "true_peak_dbtp\tfinal\tcaution\tat_attack\tnext_ms\tnext_value\tminimum\tmaximum\tgate_seconds\topening_swell\tplateau\tid\twav_sha256\n";
+    const std::string rows =
+        "dev1\tLane A\t100\t1.0\t462\t73\t73\t95\t{'-1': 8192}\tinstrument\t-180.0\t\tunavailable\t\t\t\t\t\t\t0.55\tFalse\tunmeasured\tr1\t\n"
+        "dev2\tLane B\t200\t2.0\t102\t98\t98\t67\t{}\tinstrument\t-180.0\t\tunavailable\t\t\t\t\t\t\t0.1314\tFalse\twithin measured interval\tr2\t\n"
+        "dev3\tLane C\t300\t3.0\t2862\t37\t37\t86\t{}\tinstrument\t-70.9\t\tunavailable\tswell\t\t1.39\t1\t1\t24\t1.9875\tTrue\tunmeasured\tr3\t\n"
+        "dev3\tLane C\t300\t3.0\t2862\t47\t47\t87\t{'7': 100, '11': 64}\tinstrument\t-20.0\t-19.9\tmeasured\t\t\t\t\t\t\t1.9875\tFalse\twithin measured interval\tr4\t\n";
+    auto r = au::legacyRows(head + rows, kC, 0.6);
+    AU_CHECK(r && r.value().size() == 4);
+    auto has = [](const au::Verdict& v, const std::string& part) {
+        for (const auto& x : v.reasons)
+            if (x.find(part) != std::string::npos) return true;
+        return false;
+    };
+    std::vector<au::Verdict> vs;
+    for (const auto& row : r.value()) {
+        auto c = au::cellFromJson(row.cell);
+        AU_CHECK(c && row.measurement["cell_id"].asString() == c.value().id && row.measurement["schema"].asString() == au::kMeasurementSchema);
+        AU_CHECK(c.value().templateSha == kC && row.cell["template"]["reaper_version"].asString() == "legacy-calibration");
+        const Json& rec = row.measurement["recorded"];
+        AU_CHECK(!rec.contains("momentary_lufs") && rec["rendered_after_attack_s"].asDouble() == 0.6);
+        au::Levels l;  // as `studio audibility receipt` reads a recorded measurement
+        l.peakDbfs = rec["peak_dbfs"].asDouble(-180.0);
+        l.silent = l.peakDbfs <= -180.0;
+        l.renderedAfterAttackS = rec["rendered_after_attack_s"].asDouble(0);
+        l.loudnessKnown = false;
+        vs.push_back(au::judge(c.value(), l, au::Rule{}, {}));
+        AU_CHECK(vs.back().verdict == "unavailable");
+    }
+    AU_CHECK(has(vs[0], "digital silence") && has(vs[0], "plateau unknown") && r.value()[0].cell["cc"]["bend"].asInt() == 8192);
+    AU_CHECK(has(vs[1], "digital silence") && !has(vs[1], "plateau"));
+    AU_CHECK(has(vs[2], "render ends before the window ends") && has(vs[2], "plateau unknown"));
+    AU_CHECK(has(vs[3], "render ends before the window ends") && !has(vs[3], "digital silence") && has(vs[3], "momentary loudness not recorded"));
+    AU_CHECK(r.value()[3].cell["cc"]["cc7"].asInt() == 100 && r.value()[3].cell["cc"]["cc11"].asInt() == 64);
+    AU_CHECK(r.value()[3].measurement["source"]["event_id"].asString() == "r4");
+    // Refusals: a missing column, a row without a numeric peak, a bad source hash.
+    AU_CHECK(!au::legacyRows("title\ttrack\n", kC, 0.6));
+    std::string noPeak = rows.substr(0, rows.find('\n') + 1);
+    noPeak.replace(noPeak.find("-180.0"), 6, "");
+    AU_CHECK(!au::legacyRows(head + noPeak, kC, 0.6));
+    AU_CHECK(!au::legacyRows(head + rows, "x", 0.6));
+    return 0;
+}
+
 // (d) The same cell and measurement give the same receipt body and content address; the cell id follows the template.
 int receiptStable() {
     const au::Cell c = cellOf(1.9875, Json(0.289));
@@ -423,6 +471,7 @@ MG_TEST_MAIN_ARGS(audibility_check, int argc, char** argv) {
     if (wanted == "organ_plateau") failed = organPlateau();
     if (wanted == "plateau_after_window") failed = plateauAfterWindow();
     if (wanted == "recorded_floor") failed = recordedFloor();
+    if (wanted == "legacy_rows") failed = legacyRowsCase();
     if (wanted == "receipt_stable") failed = receiptStable();
     if (wanted == "new_lows") failed = newLowNotes();
     if (wanted == "tail_window") failed = tailWindow();

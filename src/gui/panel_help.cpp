@@ -245,6 +245,7 @@ const std::vector<EmptyRule>& emptyRules() {
         {"tab:dockComposer/cost_tokens", K::NoWorkspace, nullptr},
         {"tab:dockComposer/ai_verbs", K::NoWorkspace, nullptr},
         {"tab:dockComposer/kept_candidates", K::NoWorkspace, nullptr},
+        {"tab:dockComposer/song_factory", K::NoWorkspace, nullptr},
         {"tab:dockCompare/browser", K::NoWorkspace, nullptr},
         {"tab:dockCompare/diff", K::NoWorkspace, nullptr},
         {"tab:dockCompare/side_by_side", K::NoWorkspace, nullptr},

@@ -30,7 +30,7 @@
     {"id": "cli-core-only", "layer": "cli", "forbid": ["^Q[A-Za-z]", "^Qt[A-Z]", "midigenesis/(qt|gui|mcp)/"], "adr": "0006-cli-and-studio-composition"},
     {"id": "storage-no-gui-network", "layer": "storage", "forbid": ["^QWidget", "^QtWidgets", "^QMainWindow", "^QDialog", "^QPainter", "^QtGui", "^QNetwork", "^QTcpSocket", "^QSslSocket", "^QLocalSocket", "^QtNetwork", "midigenesis/(gui|qt|mcp)/"], "adr": "0008-workspace-single-authority"},
     {"id": "wscli-no-gui-network", "layer": "wscli", "forbid": ["^QWidget", "^QtWidgets", "^QMainWindow", "^QDialog", "^QPainter", "^QtGui", "^QNetwork", "^QTcpSocket", "^QSslSocket", "^QLocalSocket", "^QtNetwork", "midigenesis/(gui|qt)/"],
-     "allow_includes": {"src/cli_ws/studio_host.cpp": ["midigenesis/qt/provider_factory.h", "midigenesis/qt/providersettings.h"], "src/cli_ws/factory_host.cpp": ["midigenesis/qt/claude_cli.h", "midigenesis/qt/cli_studio_route.h", "midigenesis/qt/payload.h", "midigenesis/qt/provider_factory.h"], "src/cli_ws/factory_detach.cpp": ["midigenesis/qt/self_detach.h"]}, "adr": "0008-workspace-single-authority"},
+     "allow_includes": {"src/cli_ws/studio_host.cpp": ["midigenesis/qt/provider_factory.h", "midigenesis/qt/providersettings.h"], "src/cli_ws/factory_host.cpp": ["midigenesis/qt/cli_studio_route.h", "midigenesis/qt/factory_cli_route.h"], "src/cli_ws/factory_detach.cpp": ["midigenesis/qt/self_detach.h"]}, "adr": "0008-workspace-single-authority"},
     {"id": "visualhost-no-studio", "layer": "visualhost", "forbid": ["midigenesis/(gui|mcp|workspace_qt)/", "^QWidget", "^QtWidgets", "^QMainWindow", "^QDialog"], "adr": "0004-provider-transport-in-service-layer"}
   ],
   "link_rules": [
