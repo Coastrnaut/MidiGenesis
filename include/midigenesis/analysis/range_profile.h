@@ -32,6 +32,16 @@ inline constexpr const char* kRangeDeclarationResourceId = "analysis.range.decla
 inline constexpr const char* kLakhStatisticsSchema = "mg.lakh.genre_statistics";
 inline constexpr const char* kRangeDisclaimer = "outside the human range of transcriptions in this genre; not a quality measure";
 inline constexpr const char* kRangeRulesSha256 = "4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91";
+// research-lakh.md with amendments 1-10 (amendment 10, section 22: one combined Lakh + GigaMIDI corpus, genre levels
+// A/B/C, "corpus files from fold 0"); the frozen part (sections 1-9) keeps kRangeRulesSha256.
+inline constexpr const char* kRangeAmendedRulesSha256 = "f631e2c2dde8ca41f142c8e38d1290f6472680f3a4fd892f73e886a44e700c6b";
+// The profile version suffix when none is given (research's amendment sets it; a parameter, never a literal elsewhere).
+inline constexpr const char* kRangeDefaultVersion = "v1";
+// Amendment 11 (research-lakh.md sha256 dc52aa88..., owner: "let v4 start once the gaming check passes").
+inline constexpr const char* kRangeAmendment11Sha256 = "dc52aa8815d084bcba90f41d0c3893df0bf103871bbffdff53c5eb0fd1899a8f";
+inline constexpr const char* kRangeUnvalidatedLabel = "distance to the range profile, a score not yet validated against listening";
+inline constexpr const char* kRangeNotGatedNote =
+    "report only: this range profile is not gated until MG-3707 records it, and it is never an optimisation target";
 inline constexpr int kRangeMaxTerms = 8;
 inline constexpr int kRangeMinTerms = 3;
 inline constexpr double kRangeClusterRho = 0.8;
@@ -83,7 +93,15 @@ std::vector<std::string> clusterWinners(const std::vector<std::string>& order, c
 
 // ---- statistics (MG-3705 contract, rotation 0) ----
 
+// One source's own distribution of a metric (descriptive, research-datasets.md): reported beside the pooled bound, never
+// used in scoring.
+struct RangeSourceStats {
+    long long nKnown = 0;
+    std::optional<double> p5, p95;
+};
+
 struct RangeMetricStats {
+    std::map<std::string, RangeSourceStats> bySource;  // rotation 0 "by_source" when the file has it
     long long nKnown = 0;
     double unknownShare = 0.0;
     std::optional<double> modeShare;
@@ -186,6 +204,7 @@ struct RangeBuildInput {
     std::string screenText;
     std::string e41Sha256;
     std::string genre;
+    std::string version = kRangeDefaultVersion;  // the profile is range-<genre>-<version>
 };
 // The mg.range_profile/1 document text. Refusals: range.declaration_late, range.genre_ineligible, range.too_few_terms,
 // range.screen_pins, range.declaration, range.statistics_field.
@@ -194,7 +213,10 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in);
 // A mg.range_profile/1 document as a weight profile (weights 1, sides, bounds, widths; name and version from the
 // document; sha256 of the text). score.unknown_profile naming the reason when malformed.
 Result<WeightProfile> readRangeProfileDocument(std::string_view text);
-// The embedded profile range-<genre> (resource analysis.profile.range-<genre>-v1); score.unknown_profile when absent.
+// The manifest id of a range profile name: "range-<genre>-v<N>" -> analysis.profile.range-<genre>-v<N>; "range-<genre>"
+// -> analysis.profile.range-<genre>-<kRangeDefaultVersion>.
+std::string rangeProfileResourceId(const std::string& name);
+// The embedded profile (rangeProfileResourceId); score.unknown_profile when absent.
 Result<WeightProfile> embeddedRangeProfile(const std::string& name);
 // Owner decision 243 (research ruling: label only, no rule change): "owner-suspect (decision 243)" for
 // melody.motif_recurrence, harmony.scale_alignment and harmony.chromaticism, else empty. The builder writes it as a term's
@@ -203,16 +225,36 @@ std::string rangeOwnerSuspectTag(const std::string& metric);
 // "range-" names.
 bool rangeProfileName(const std::string& name);
 
-// The genre range profile used for a CHART dialect (research-lakh.md section 13): funk -> range-rnb, industrial ->
-// range-electronic (Metal is descriptive only); empty for other dialects.
-std::string rangeProfileForDialect(const std::string& dialect);
+// The genre range profile used for a CHART dialect (research-lakh.md sections 13 and 22): funk -> range-rnb-<version>;
+// industrial -> range-metal-<version> when that profile is built (Metal reached 200 files), else range-electronic-<version>;
+// empty for other dialects.
+std::string rangeProfileForDialect(const std::string& dialect, const std::string& version = kRangeDefaultVersion);
 
-// Optimisation guard (MG-3707 FR-015): a range profile may be an optimisation target only when an embedded gate record
-// analysis.gate.<version> (mg.range_gate/1) names exactly this profile's sha256 with verdict "pass". Other profiles are
-// always allowed. Refusal: range.not_gated.
+// The reporting-only range report of a chart or song (FR-016, FR-024): every term (metric, side, bound, width, value or
+// null, unknown, score, tag) and the terms out of bounds (a known value on the bad side of its bound: metric, value,
+// side, bound, tag), the composite, version, sha256, `gated` and, unless gated, kRangeNotGatedNote. `metrics` is an
+// analysis report's metrics object (id -> number or "unknown").
+struct RangeGateState;
+Json rangeTermReport(const Json& metrics, const WeightProfile& profile, const RangeGateState& gate);
+
+// The gate record of a range profile (MG-3707, mg.range_gate/1, embedded as analysis.gate.<version>), amendment 11:
+//  - gated: the record names exactly this profile's sha256 and its section 9 C0-C10 verdict is "pass";
+//  - agreement: the record's listening-agreement field, "not run", "pass" or "fail" (empty when there is no valid record).
+// A record without a valid agreement field is not valid (not gated).
+struct RangeGateState {
+    bool gated = false;
+    std::string agreement;
+    std::string why;  // why not gated, when not
+    // Every output from a range profile carries kRangeUnvalidatedLabel unless agreement is "pass".
+    bool labelled() const { return agreement != "pass"; }
+};
+RangeGateState rangeGateStateBy(const WeightProfile& profile, const std::optional<std::string>& gateRecordText);
+RangeGateState rangeGateState(const WeightProfile& profile);
+
+// Optimisation guard (MG-3707 FR-015, amendment 11): a range profile may be an optimisation target only when its gate
+// state is gated (range.not_gated otherwise) and its agreement is not "fail" (range.agreement_failed, until a new owner
+// decision). Other profiles are always allowed. There is no override.
 Status optimisationTargetAllowed(const WeightProfile& profile);
-// The rule over a given gate record text (no embedded lookup): the same refusal when the record is absent, malformed,
-// names another sha256 or does not pass.
 Status optimisationTargetAllowedBy(const WeightProfile& profile, const std::optional<std::string>& gateRecordText);
 
 }  // namespace mg::analysis

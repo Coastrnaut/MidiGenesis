@@ -39,6 +39,13 @@ and the factory use a range profile as a target. Without it they refuse.
 
 ### Session 2026-12-18
 
+- Lead note 2026-12-18 (amendments 10 and 11, decision 251; no FR or SC id renumbered): the gate runs once on the
+  combined Lakh plus GigaMIDI profiles `range-<genre>-v1`; its record `analysis.gate.range-<genre>-v1` is the single
+  record (MG-3710 merged into MG-3707). Check set (c) draws "corpus files from fold 0". The record (mg.range_gate/1)
+  carries `verdict` (the section 9 C0-C10 result) and `agreement` ("not run", "pass" or "fail"). The C0-C10 pass alone
+  unlocks the target; agreement "fail" refuses it again (`range.agreement_failed`) until a new owner decision; outputs
+  carry the not-yet-validated label while agreement is not "pass".
+
 Autonomous run (doc-only Spec Kit agent): each answer is the recommended default, recorded as a reversible lead
 decision; research's frozen rules win where they speak.
 

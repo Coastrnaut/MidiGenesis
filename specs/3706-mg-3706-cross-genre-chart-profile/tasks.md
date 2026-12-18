@@ -98,3 +98,13 @@ Lakh dataset.
 
 MVP = Phases 1-3 + T018-T023 + T026-T027 on synthetic inputs (a planted profile can be built and scored). Real
 profiles (Phase 7) wait for MG-3705. Commit after each task.
+
+## Amendments 10/11 and lead requests (2026-12-18)
+
+- [ ] T040 Version suffix as a build parameter (default v1), `rangeProfileResourceId`, dialect proxies (metal if built,
+  else electronic), amended-rules sha pinned in the profile inputs (range_profile.h/.cpp, test build)
+- [ ] T041 Gate state with agreement field, range.agreement_failed, not-yet-validated label; planted tests for each
+  state (range_profile.cpp, tests guard)
+- [ ] T042 FR-024 reporting-only range report in `studio chart analyze --profile` (chart_analysis.cpp,
+  rangeTermReport; test report)
+- [ ] T043 FR-025 per-source block and flags (readGenreStatistics by_source, buildRangeProfile; test sources)

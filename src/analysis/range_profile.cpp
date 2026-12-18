@@ -261,6 +261,11 @@ Result<RangeGenreStats> readGenreStatistics(std::string_view text, const std::st
         m.p95Ci = ci(st["p95_ci"]);
         s.metrics[id] = m;
     }
+    if ((*rot0)["by_source"].isObject())  // optional, descriptive: {source: {"stats": {id: {n_known, p5, p95}}}}
+        for (const auto& [src, block] : (*rot0)["by_source"].asObject())
+            for (const auto& [id, st] : block["stats"].isObject() ? block["stats"].asObject() : JsonObject{})
+                if (auto it = s.metrics.find(id); it != s.metrics.end())
+                    it->second.bySource[src] = RangeSourceStats{st["n_known"].asInt(), optNumber(st["p5"]), optNumber(st["p95"])};
     return s;
 }
 
@@ -571,6 +576,18 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
                             {"width", width}, {"n_known", static_cast<std::int64_t>(m.nKnown)}};
         t["bound_ci"] = ci ? Json(JsonArray{ci->first, ci->second}) : Json();
         if (const auto tag = rangeOwnerSuspectTag(id); !tag.empty()) t["tag"] = tag;  // label only (decision 243)
+        if (!m.bySource.empty()) {  // descriptive per-source block (research-datasets.md): a report, never a rule
+            Json src = Json::object(), flags = Json::array();
+            for (const auto& [name, ss] : m.bySource) {
+                const auto own = lower ? ss.p5 : ss.p95;
+                const bool outside = own && ci && (*own < ci->first || *own > ci->second);
+                src[name] = JsonObject{{"n_known", static_cast<std::int64_t>(ss.nKnown)}, {"p5", ss.p5 ? Json(*ss.p5) : Json()},
+                                       {"p95", ss.p95 ? Json(*ss.p95) : Json()}, {"outside_pooled_ci", outside}};
+                if (outside) flags.push(name);
+            }
+            t["by_source"] = src;
+            t["source_flags"] = flags;  // flagged terms stay in the profile
+        }
         terms.push(std::move(t));
         if (static_cast<int>(terms.size()) == kRangeMaxTerms) break;
     }
@@ -579,9 +596,10 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
     std::string slug;
     for (char c : in.genre) slug += static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : (c == ' ' || c == '_' ? '-' : c));
     const std::string name = "range-" + slug;
+    if (in.version.empty() || in.version.find_first_of("/\\ \t") != std::string::npos) return declarationError("the profile version suffix is empty or malformed");
     JsonObject doc{{"schema", kRangeProfileSchema},
                    {"name", name},
-                   {"version", name + "-v1"},
+                   {"version", name + "-" + in.version},
                    {"genre", in.genre},
                    {"tier", stats->tier},
                    {"fit_folds", JsonArray{1, 2, 3, 4}},
@@ -591,7 +609,7 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
                    {"terms", terms},
                    {"inputs", JsonObject{{"declaration_sha256", decl->sha256}, {"statistics_sha256", stats->sha256},
                                          {"screen_sha256", sha256Hex(in.screenText)}, {"e41_sha256", in.e41Sha256},
-                                         {"rules_sha256", kRangeRulesSha256}}},
+                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendedRulesSha256}}},
                    {"attribution", stats->attribution},
                    {"disclaimer", kRangeDisclaimer}};
     return canonical(Json(std::move(doc)));
@@ -635,37 +653,110 @@ std::string rangeOwnerSuspectTag(const std::string& metric) {
 
 bool rangeProfileName(const std::string& name) { return startsWith(name, "range-") && name.size() > 6; }
 
-Result<WeightProfile> embeddedRangeProfile(const std::string& name) {
-    if (!rangeProfileName(name)) return profileError("'" + name + "' is not a range profile name");
-    const auto text = embeddedResource("analysis.profile." + name + "-v1");
-    if (text.empty()) return Error{"score.unknown_profile", "no weight profile for '" + name + "' (no built range profile)"};
-    return readRangeProfileDocument(text);
+std::string rangeProfileResourceId(const std::string& name) {
+    const auto dash = name.rfind("-v");
+    const bool versioned = dash != std::string::npos && dash + 2 < name.size() && dash > 6 &&
+                           name.find_first_not_of("0123456789", dash + 2) == std::string::npos;
+    return "analysis.profile." + (versioned ? name : name + "-" + kRangeDefaultVersion);
 }
 
-std::string rangeProfileForDialect(const std::string& dialect) {
-    if (dialect == "funk") return "range-rnb";
-    if (dialect == "industrial") return "range-electronic";
+Result<WeightProfile> embeddedRangeProfile(const std::string& name) {
+    if (!rangeProfileName(name)) return profileError("'" + name + "' is not a range profile name");
+    const auto text = embeddedResource(rangeProfileResourceId(name));
+    if (text.empty()) return Error{"score.unknown_profile", "no weight profile for '" + name + "' (no built range profile)"};
+    auto p = readRangeProfileDocument(text);
+    if (p && rangeGateState(p.value()).labelled()) p.value().basis += "; " + std::string(kRangeUnvalidatedLabel);  // amendment 11
+    return p;
+}
+
+std::string rangeProfileForDialect(const std::string& dialect, const std::string& version) {
+    if (dialect == "funk") return "range-rnb-" + version;
+    if (dialect == "industrial") {
+        const std::string metal = "range-metal-" + version;
+        return embeddedResource(rangeProfileResourceId(metal)).empty() ? "range-electronic-" + version : metal;
+    }
     return {};
 }
 
+Json rangeTermReport(const Json& metrics, const WeightProfile& profile, const RangeGateState& gate) {
+    const bool gated = gate.gated;
+    Json terms = Json::array(), out = Json::array(), unknown = Json::array();
+    double acc = 0, known = 0;
+    for (const auto& [id, side] : profile.sides) {
+        const Json& v = metrics[id];
+        const double bound = profile.bounds.at(id);
+        Json t = JsonObject{{"metric", id}, {"side", side}, {"bound", bound}, {"width", profile.widths.at(id)}};
+        const std::string tag = rangeOwnerSuspectTag(id);
+        if (!tag.empty()) t["tag"] = tag;
+        if (!v.isNumber()) {
+            t["value"] = Json();
+            t["unknown"] = true;
+            t["score"] = 0.0;
+            unknown.push(id);
+        } else {
+            const double x = v.asDouble(), s = termFit(profile, id, x);
+            t["value"] = x;
+            t["unknown"] = false;
+            t["score"] = s;
+            acc += s;
+            known += 1;
+            if (side == "lower" ? x < bound : x > bound) {
+                Json o = JsonObject{{"metric", id}, {"value", x}, {"side", side}, {"bound", bound}};
+                if (!tag.empty()) o["tag"] = tag;
+                out.push(std::move(o));
+            }
+        }
+        terms.push(std::move(t));
+    }
+    const double n = profile.sides.empty() ? 1.0 : static_cast<double>(profile.sides.size());
+    Json r = JsonObject{{"profile", profile.name}, {"version", profileVersion(profile)}, {"sha256", profile.sha256}, {"kind", "range"},
+                        {"terms", terms}, {"out_of_bounds", out}, {"unknown_terms", unknown}, {"composite", acc / n},
+                        {"coverage", known / n}, {"gated", gated}, {"disclaimer", kRangeDisclaimer}};
+    r["agreement"] = gate.agreement.empty() ? Json() : Json(gate.agreement);
+    if (!gated) r["note"] = kRangeNotGatedNote;
+    if (gate.labelled()) r["label"] = kRangeUnvalidatedLabel;
+    return r;
+}
+
+RangeGateState rangeGateStateBy(const WeightProfile& profile, const std::optional<std::string>& gateRecordText) {
+    RangeGateState st;
+    if (!gateRecordText || gateRecordText->empty()) { st.why = "no MG-3707 gate record"; return st; }
+    auto g = Json::parse(*gateRecordText);
+    if (!g.ok() || g.value()["schema"].asString() != kRangeGateSchema) { st.why = "the gate record is not mg.range_gate/1"; return st; }
+    const Json& r = g.value();
+    const std::string agreement = r["agreement"].asString();
+    if (agreement != "not run" && agreement != "pass" && agreement != "fail") { st.why = "the gate record has no agreement field"; return st; }
+    if (profile.sha256.empty() || r["profile_sha256"].asString() != profile.sha256) { st.why = "the gate record names another profile sha256"; return st; }
+    st.agreement = agreement;
+    if (r["verdict"].asString() != "pass") { st.why = "the gate record's C0-C10 verdict is " + r["verdict"].asString(); return st; }
+    st.gated = true;
+    return st;
+}
+
+RangeGateState rangeGateState(const WeightProfile& profile) {
+    const auto text = embeddedResource("analysis.gate." + profileVersion(profile));
+    return rangeGateStateBy(profile, text.empty() ? std::nullopt : std::optional<std::string>(text));
+}
+
+namespace {
+Status allowedBy(const WeightProfile& profile, const RangeGateState& st) {
+    if (!st.gated)
+        return Status::fail("range.not_gated", "range profile " + profileVersion(profile) + " is not an optimisation target: " + st.why);
+    if (st.agreement == "fail")
+        return Status::fail("range.agreement_failed", "range profile " + profileVersion(profile) +
+                                                          " failed the listening agreement; it is refused as a target until a new owner decision");
+    return okStatus();
+}
+}  // namespace
+
 Status optimisationTargetAllowedBy(const WeightProfile& profile, const std::optional<std::string>& gateRecordText) {
     if (!rangeProfile(profile)) return okStatus();
-    auto refuse = [&](const std::string& why) {
-        return Status::fail("range.not_gated", "range profile " + profileVersion(profile) + " is not an optimisation target: " + why);
-    };
-    if (!gateRecordText || gateRecordText->empty()) return refuse("no MG-3707 gate record");
-    auto g = Json::parse(*gateRecordText);
-    if (!g.ok() || g.value()["schema"].asString() != kRangeGateSchema) return refuse("the gate record is not mg.range_gate/1");
-    if (g.value()["profile_sha256"].asString() != profile.sha256 || profile.sha256.empty())
-        return refuse("the gate record names another profile sha256");
-    if (g.value()["verdict"].asString() != "pass") return refuse("the gate record's verdict is " + g.value()["verdict"].asString());
-    return okStatus();
+    return allowedBy(profile, rangeGateStateBy(profile, gateRecordText));
 }
 
 Status optimisationTargetAllowed(const WeightProfile& profile) {
     if (!rangeProfile(profile)) return okStatus();
-    const auto text = embeddedResource("analysis.gate." + profileVersion(profile));
-    return optimisationTargetAllowedBy(profile, text.empty() ? std::nullopt : std::optional<std::string>(text));
+    return allowedBy(profile, rangeGateState(profile));
 }
 
 }  // namespace mg::analysis

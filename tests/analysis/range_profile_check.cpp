@@ -128,13 +128,18 @@ Json stat(double p5, double p25, double p50, double p75, double p95, double unkn
                       {"p95_ci", JsonArray{p95 - 0.01, p95 + 0.01}}};
 }
 
-std::string statistics(const std::string& computed = "2026-12-19T00:00:00Z") {
+std::string statistics(const std::string& computed = "2026-12-19T00:00:00Z", bool sources = false) {
     JsonObject stats{{"form.a", stat(0.2, 0.4, 0.5, 0.6, 0.8)},        {"texture.a", stat(0.1, 0.3, 0.4, 0.5, 0.7)},
                      {"pitch.a", stat(0.3, 0.5, 0.6, 0.7, 0.9)},       {"form.b", stat(0.2, 0.3, 0.4, 0.5, 0.6)},
                      {"rhythm.a", stat(0.1, 0.2, 0.3, 0.4, 0.5, 0.2)},  {"rhythm.b", stat(0.1, 0.3, 0.3, 0.3, 0.5)},
                      {"texture.b", stat(0.1, 0.2, 0.3, 0.4, 0.5, 0.0, 0.9)}};
     Json rot0 = JsonObject{{"rotation", 0}, {"held_out_fold", 0}, {"fit_folds", JsonArray{1, 2, 3, 4}}, {"n_fit", 800}, {"heldout_n", 200},
                            {"fit_too_small", false}, {"stats", stats}};
+    if (sources)  // two sources: lakh's own P5 of form.a inside the pooled CI [0.19, 0.21], giga's outside
+        rot0["by_source"] = JsonObject{
+            {"lakh", JsonObject{{"n", 500}, {"stats", JsonObject{{"form.a", JsonObject{{"n_known", 500}, {"p5", 0.2}, {"p95", 0.8}}}}}}},
+            {"giga", JsonObject{{"n", 300}, {"stats", JsonObject{{"form.a", JsonObject{{"n_known", 300}, {"p5", 0.5}, {"p95", 0.9}}},
+                                                                 {"pitch.a", JsonObject{{"n_known", 300}, {"p5", 0.3}, {"p95", 0.95}}}}}}}};
     Json rock = JsonObject{{"genre", "Rock"}, {"status", "profile"}, {"eligible", true}, {"tier", "T1"}, {"n", 1000},
                            {"quantile_rule", "hyndman_fan_7"}, {"computed_utc", computed}, {"stats", stats},
                            {"rotations", JsonArray{rot0}}, {"lead_median_pitch_p50", 71.5},
@@ -216,6 +221,33 @@ std::string screenDoc(const std::string& decl, const std::string& stats, std::ve
     return j.dump(2) + "\n";
 }
 
+// Research-datasets.md: the descriptive per-source block on a synthetic two-source file. A source whose own bound
+// falls outside the pooled CI is flagged; the term stays and the bound is the pooled one.
+int sources() {
+    const std::string decl = declarationDoc(), st = statistics("2026-12-19T00:00:00Z", true);
+    auto s = an::readGenreStatistics(st, "Rock");
+    RP_CHECK(s.ok() && s->metrics.at("form.a").bySource.size() == 2 && s->metrics.at("form.a").bySource.at("giga").p5 == 0.5);
+    an::RangeBuildInput in{decl, st, screenDoc(decl, st, {"form.a", "texture.a", "pitch.a"}), std::string(64, 'e'), "Rock"};
+    auto doc = an::buildRangeProfile(in);
+    RP_CHECK(doc.ok());
+    Json j = Json::parse(doc.value()).value();
+    const Json& fa = j["terms"].asArray()[0];
+    RP_CHECK(fa["metric"].asString() == "form.a" && fa["bound"].asDouble() == 0.2);
+    RP_CHECK(fa["by_source"]["lakh"]["n_known"].asInt() == 500 && !fa["by_source"]["lakh"]["outside_pooled_ci"].asBool());
+    RP_CHECK(fa["by_source"]["giga"]["p5"].asDouble() == 0.5 && fa["by_source"]["giga"]["outside_pooled_ci"].asBool());
+    RP_CHECK(fa["source_flags"].size() == 1 && fa["source_flags"].asArray()[0].asString() == "giga");
+    const Json& pa = j["terms"].asArray()[2];  // pitch.a upper: giga's P95 0.95 outside [0.89, 0.91]
+    RP_CHECK(pa["metric"].asString() == "pitch.a" && pa["by_source"]["giga"]["outside_pooled_ci"].asBool() && pa["bound"].asDouble() == 0.9);
+    RP_CHECK(j["terms"].size() == 3);  // flagged terms are never dropped
+    // The block is descriptive: the profile reads and scores the same with or without it.
+    an::RangeBuildInput plain = in;
+    plain.statisticsText = statistics();
+    plain.screenText = screenDoc(decl, plain.statisticsText, {"form.a", "texture.a", "pitch.a"});
+    auto a = an::readRangeProfileDocument(doc.value()), b = an::readRangeProfileDocument(an::buildRangeProfile(plain).value());
+    RP_CHECK(a.ok() && b.ok() && a->sides == b->sides && a->bounds == b->bounds && a->widths == b->widths);
+    return 0;
+}
+
 int build() {
     const std::string decl = declarationDoc(), st = statistics();
     an::RangeBuildInput in{decl, st, screenDoc(decl, st, {"form.a", "texture.a", "pitch.a", "form.b"}), std::string(64, 'e'), "Rock"};
@@ -245,6 +277,16 @@ int build() {
     an::RangeBuildInput pins = in;
     pins.e41Sha256 = std::string(64, 'f');
     RP_CHECK(an::buildRangeProfile(pins).error().code == "range.screen_pins");
+    // Version is a parameter (default v1).
+    an::RangeBuildInput v7 = in;
+    v7.version = "v7";
+    RP_CHECK(Json::parse(an::buildRangeProfile(v7).value()).value()["version"].asString() == "range-rock-v7");
+    RP_CHECK(j["inputs"]["amended_rules_sha256"].asString() == an::kRangeAmendedRulesSha256);
+    RP_CHECK(an::rangeProfileResourceId("range-rock") == "analysis.profile.range-rock-v1");
+    RP_CHECK(an::rangeProfileResourceId("range-rock-v1") == "analysis.profile.range-rock-v1");
+    RP_CHECK(an::rangeProfileResourceId("range-rock-v12") == "analysis.profile.range-rock-v12");
+    RP_CHECK(an::rangeProfileResourceId("range-hip-hop") == "analysis.profile.range-hip-hop-v1");
+    RP_CHECK(!j["terms"].asArray()[0].contains("by_source"));  // no per-source block without per-source statistics
     an::RangeBuildInput undeclared = in;
     undeclared.screenText = screenDoc(decl, st, {"form.a", "texture.a", "pitch.a", "harmony.h"});
     RP_CHECK(an::buildRangeProfile(undeclared).error().code == "range.declaration");  // a non-declared metric is never a term
@@ -324,7 +366,49 @@ int scoring() {
     RP_CHECK(an::scoringProfileFor("range-rnb").error().code == "score.unknown_profile");
     RP_CHECK(an::weightProfileFor("range-rnb").error().code == "range.not_gated");
     RP_CHECK(an::scoringProfileFor("funk").ok() && an::scoringProfileFor("funk").value().weights == an::weightProfileFor("funk").value().weights);
-    RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb" && an::rangeProfileForDialect("industrial") == "range-electronic");
+    return 0;
+}
+
+// FR-024: the reporting-only range report lists every term out of bounds (metric, value, side, bound, owner-suspect tag)
+// and says the profile is not gated; it works without a gate record and changes nothing in the analysis report.
+int report(const std::string& funkPath) {
+    std::string text = R"({"schema": "mg.range_profile/1", "name": "range-test", "version": "range-test-v1", "genre": "Test",
+ "terms": [{"metric": "a.lo", "side": "lower", "bound": 0.4, "width": 0.2},
+           {"metric": "harmony.scale_alignment", "side": "lower", "bound": 0.95, "width": 0.1},
+           {"metric": "b.hi", "side": "upper", "bound": 0.6, "width": 0.1},
+           {"metric": "c.lo", "side": "lower", "bound": 0.0, "width": 0.5}]})";
+    auto p = an::readRangeProfileDocument(text).value();
+    Json metrics = JsonObject{{"a.lo", 0.3}, {"harmony.scale_alignment", 0.9}, {"b.hi", 0.5}, {"c.lo", "unknown"}};
+    Json r = an::rangeTermReport(metrics, p, an::RangeGateState{});
+    RP_CHECK(r["version"].asString() == "range-test-v1" && !r["gated"].asBool() && r["note"].asString() == an::kRangeNotGatedNote);
+    RP_CHECK(r["label"].asString() == an::kRangeUnvalidatedLabel && r["agreement"].isNull());
+    RP_CHECK(an::rangeTermReport(metrics, p, an::RangeGateState{true, "not run", ""})["label"].asString() == an::kRangeUnvalidatedLabel);
+    RP_CHECK(r["out_of_bounds"].size() == 2 && r["terms"].size() == 4 && r["unknown_terms"].size() == 1);
+    const Json& o0 = r["out_of_bounds"].asArray()[0];
+    RP_CHECK(o0["metric"].asString() == "a.lo" && o0["value"].asDouble() == 0.3 && o0["side"].asString() == "lower" && o0["bound"].asDouble() == 0.4);
+    RP_CHECK(!o0.contains("tag"));
+    const Json& o1 = r["out_of_bounds"].asArray()[1];
+    RP_CHECK(o1["metric"].asString() == "harmony.scale_alignment" && o1["tag"].asString() == "owner-suspect (decision 243)");
+    RP_CHECK(std::abs(r["composite"].asDouble() - (0.5 + 0.5 + 1.0 + 0.0) / 4.0) < 1e-12);
+    RP_CHECK(!an::rangeTermReport(metrics, p, an::RangeGateState{true, "pass", ""}).contains("note") && !an::rangeTermReport(metrics, p, an::RangeGateState{true, "pass", ""}).contains("label"));
+    // The chart report path: a range profile is accepted by name for reporting only; none is built yet.
+    const std::string funk = readFile(funkPath);
+    RP_CHECK(!funk.empty());
+    auto noProfile = mg::chart::analyzeChartReport(funk, mg::chart::Dialect::Funk, JsonObject{{"profile", "range-rnb-v1"}});
+    RP_CHECK(!noProfile.ok() && noProfile.error().code == "score.unknown_profile");
+    auto bad = mg::chart::analyzeChartReport(funk, mg::chart::Dialect::Funk, JsonObject{{"profile", "funk"}});
+    RP_CHECK(!bad.ok() && bad.error().code == "chart.analysis.profile");
+    // On real chart metrics the report reads the analysis values unchanged.
+    auto base = mg::chart::analyzeChartReport(funk, mg::chart::Dialect::Funk, JsonObject{{"weights", "funk"}});
+    RP_CHECK(base.ok());
+    std::string real = text;
+    real.replace(real.find("\"a.lo\""), 6, "\"rhythm.syncopation\"");
+    auto rp = an::readRangeProfileDocument(real).value();
+    Json rr = an::rangeTermReport(base.value()["metrics"], rp, an::RangeGateState{});
+    RP_CHECK(rr["terms"].asArray()[3]["metric"].asString() == "rhythm.syncopation" &&
+             rr["terms"].asArray()[3]["value"].asDouble() == base.value()["metrics"]["rhythm.syncopation"].asDouble());
+    RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb-v1" && an::rangeProfileForDialect("industrial") == "range-electronic-v1");
+    RP_CHECK(an::rangeProfileForDialect("industrial", "v3") == "range-electronic-v3" && an::rangeProfileForDialect("jazz").empty());
     return 0;
 }
 
@@ -333,12 +417,25 @@ int guard() {
     RP_CHECK(an::optimisationTargetAllowed(an::weightProfileFor("funk").value()).ok());
     auto r = an::optimisationTargetAllowed(p);
     RP_CHECK(!r.ok() && r.error().code == "range.not_gated");
-    auto record = [&](const std::string& sha, const std::string& verdict) {
-        return Json(JsonObject{{"schema", "mg.range_gate/1"}, {"profile_sha256", sha}, {"verdict", verdict}}).dump();
+    auto record = [&](const std::string& sha, const std::string& verdict, const char* agreement = "not run") {
+        JsonObject o{{"schema", "mg.range_gate/1"}, {"profile_sha256", sha}, {"verdict", verdict}};
+        if (agreement) o["agreement"] = agreement;
+        return Json(std::move(o)).dump();
     };
-    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "pass")).ok());
-    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "fail")).error().code == "range.not_gated");
+    // Amendment 11: the C0-C10 pass unlocks the target whatever the listening agreement, except "fail".
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "pass", "not run")).ok());
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "pass", "pass")).ok());
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "pass", "fail")).error().code == "range.agreement_failed");
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "fail", "not run")).error().code == "range.not_gated");
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "fail", "pass")).error().code == "range.not_gated");
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "pass", nullptr)).error().code == "range.not_gated");   // no agreement field
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "pass", "maybe")).error().code == "range.not_gated");
     RP_CHECK(an::optimisationTargetAllowedBy(p, record(std::string(64, 'a'), "pass")).error().code == "range.not_gated");
+    // The label: every output from a range profile whose agreement is not "pass".
+    RP_CHECK(an::rangeGateStateBy(p, record(p.sha256, "pass", "not run")).labelled());
+    RP_CHECK(an::rangeGateStateBy(p, record(p.sha256, "pass", "fail")).labelled());
+    RP_CHECK(!an::rangeGateStateBy(p, record(p.sha256, "pass", "pass")).labelled());
+    RP_CHECK(an::rangeGateStateBy(p, std::nullopt).labelled() && !an::rangeGateStateBy(p, std::nullopt).gated);
     RP_CHECK(an::optimisationTargetAllowedBy(p, std::nullopt).error().code == "range.not_gated");
     RP_CHECK(an::optimisationTargetAllowedBy(p, std::string("not json")).error().code == "range.not_gated");
     return 0;
@@ -414,6 +511,8 @@ MG_TEST_MAIN_ARGS(range_profile_check, int argc, char** argv) {
     if (wanted == "scoring") failed = scoring();
     if (wanted == "guard") failed = guard();
     if (wanted == "paths") failed = paths();
+    if (wanted == "sources") failed = sources();
+    if (wanted == "report") failed = report(argc > 2 ? argv[2] : "");
     if (wanted == "resource") failed = resource(argc > 2 ? argv[2] : "");
     if (failed == 0) std::printf("range_profile_check %s: OK\n", wanted.c_str());
     return failed;

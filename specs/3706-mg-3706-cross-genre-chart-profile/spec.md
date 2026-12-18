@@ -45,6 +45,33 @@ decision; research's frozen rules win where they speak.
   only: the reader and the scoring ignore it, and a test shows a tagged profile scores exactly as the untagged one.
   Decisions 243/244 also make range.not_gated strict on every optimisation path (no override flag, variable or fallback);
   reporting-only scoring stays allowed.
+- Q: Which corpus do the profiles come from (owner decision, relayed by the lead 2026-12-18; research amendment 10,
+  research-lakh.md section 22, file sha256 `f631e2c2dde8ca41f142c8e38d1290f6472680f3a4fd892f73e886a44e700c6b`)? → A: one
+  combined corpus (Lakh plus GigaMIDI). There is no Lakh-only profile or gate record. The statistics input is a corpus
+  table of any source mix: the source column comes from giga-select's corpus.tsv, and the folds use artist keys across
+  sources (MG-3705's side; the profile code reads one statistics file and is source-agnostic). Genre levels: A = Lakh T1
+  + Giga G1/G2; B = A + Lakh T2; C = B + Lakh T3 + Giga G3; the smallest level reaching 200 files is used, 100-199 is
+  descriptive only, under 100 reports n only. In section 3.5 and section 9(c), "Lakh files" now reads "corpus files from
+  fold 0". Proxies: funk -> range-rnb; industrial -> range-metal when Metal reaches 200 files, else range-electronic.
+  Names stay `range-<genre>-v1` and gate records `analysis.gate.range-<genre>-v1`. The version suffix is a build
+  parameter (default `v1`), never a literal in the code. Per decision 251, MG-3707's gate run on the combined corpus is
+  the single record (MG-3710 is merged into MG-3707).
+- Q: Does amendment 11 (research-lakh.md sha256 `dc52aa8815d084bcba90f41d0c3893df0bf103871bbffdff53c5eb0fd1899a8f`;
+  owner: "let v4 start once the gaming check passes") change the guard? → A: Yes. A range profile becomes a target once
+  an embedded gate record names its exact sha256 with the section 9 C0-C10 verdict "pass"; the listening agreement is
+  not needed to unlock it. The record carries `agreement` ("not run", "pass" or "fail"); a record without it is not
+  valid. With agreement "fail" the guard refuses again (`range.agreement_failed`, exit 7) until a new owner decision.
+  Every output from a range profile whose agreement is not "pass" carries the label "distance to the range profile, a
+  score not yet validated against listening". Planted tests cover each state.
+- Q: What does the reporting-only range report show (lead, for Music, 2026-12-18)? → A: FR-024. `studio chart analyze
+  --profile range-<genre>-v1 --json` keeps the dialect's own analysis and adds `range_report`: every term (metric, side,
+  bound, width, value or null, score, tag), the terms out of bounds (metric, value, side, bound, owner-suspect tag), the
+  composite and coverage, the gate state and agreement, the label above, and, until MG-3707 records the profile, the
+  note that it is not gated. It works before the gate and is never a target.
+- Q: Is there a per-source view (research, research-datasets.md; no rule change)? → A: FR-025. For each genre and term
+  the profile report gives n by source and each source's own P5/P95 beside the pooled bound and its CI, and flags a
+  source whose own bound falls outside the pooled CI. The flag is a report only: no term is dropped and the bound stays
+  the pooled one.
 
 - Q: Who declares each term's side, and how is "declared before any statistic is seen" proven? → A: research writes a
   **declaration** (candidate metric, side lower/upper, one-line musical reason, family, priority order, declared time).
@@ -352,6 +379,14 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
   and variants stay in MidiGenesis-tmp. Tests MUST use synthetic inputs only, and no build or test MUST read the
   dataset.
 - **FR-023**: All of it MUST run offline, with no provider contact, in Qt-free core code, with no new Python.
+- **FR-024**: `studio chart analyze` (reporting only) MUST accept `--profile range-<genre>-v<N>` with `--json` and add a
+  range report listing every term and every term out of bounds (term id, value, side, bound, owner-suspect label), the
+  gate state and agreement, the not-yet-validated label while agreement is not "pass", and, until MG-3707 records the
+  profile, a note that it is not gated. The range report MUST never be a target or feed suggest, headroom or campaign.
+  Test: analysis.range_profile_report.
+- **FR-025**: When the statistics carry per-source blocks, the profile report MUST give per term n by source and each
+  source's own P5/P95, and flag a source whose own bound falls outside the pooled CI; flagged terms MUST NOT be dropped
+  and scoring MUST NOT change. Test: analysis.range_profile_sources (synthetic two-source file).
 
 ### Key Entities
 
