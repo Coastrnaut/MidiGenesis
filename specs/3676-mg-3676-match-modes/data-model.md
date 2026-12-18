@@ -22,5 +22,7 @@ numbers, changed: [field]} or {step, failed: reason}. numbers = {pairs, unresolv
 changed_gross, silent_new?, unknown_new?, unresolved_new?}.
 
 ## Edit trace
-mg.edit.trace/1 gains `matcher` (edit-2tick descriptor, for the event-paired chart-write/replace) or `matcher: null`
-with `pairing: "request-index"` (chart-morph). `pairing` is "events" in the first case.
+mg.edit.trace/1's top-level `matcher` (field introduced by slot-7's MG-3649 amendment, schema stays /1): the mg.match/1
+edit-2tick descriptor for event-paired chart-write/replace (replacing the interim `{"schema": "mg.edit.pair/1", "mode":
+"events-pair"}`); chart-morph keeps `{"schema": "mg.edit.pair/1", "mode": "index"}`. The descriptor's `version` and
+`tolerance_ticks` are additive to slot-7's {schema, mode}. `id_scheme` belongs to MG-3677 and is not touched here.

@@ -24,7 +24,7 @@
 
 **Independent test**: events pair, a chart-write trace, a coverage receipt and an acceptance run all carry `matcher`.
 
-- [ ] T007 [US1] mg.edit.trace/1: `matcher` (edit-2tick descriptor) and `pairing` "events" for event-paired chart-write/replace; `matcher` null and `pairing` "request-index" for chart-morph, in src/mgl/edit_trace.cpp
+- [ ] T007 [US1] mg.edit.trace/1 top-level `matcher`: the mg.match/1 edit-2tick descriptor for event-paired chart-write/replace (replacing slot-7's interim `{"schema":"mg.edit.pair/1","mode":"events-pair"}` if it has landed, else adding the field); chart-morph `{"schema":"mg.edit.pair/1","mode":"index"}`, in src/mgl/edit_trace.cpp
 - [ ] T008 [US1] Review scripts: `MATCH_EDIT` and `MATCH_HOOK` descriptor constants in scripts/experiments/review/review_evidence.py; `matcher` in accept.py's silent, change-count (171) and hook sections, coverage.py receipts and chart_review.py rows, without touching silent_new, pair_events or hook_survival
 - [ ] T009 [US1] Assert the matcher fields in the existing tests (tests/cli chart edit-trace, coverage, chart review and accept tests) and keep their numbers unchanged
 

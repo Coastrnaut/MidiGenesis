@@ -77,7 +77,7 @@ include/midigenesis/analysis/match_compare.h   # per-step numbers under two matc
 src/analysis/match_compare.cpp
 include/midigenesis/analysis/must_sound.h      # silentNew gains an optional matcher (default edit-2tick v1)
 src/analysis/must_sound.cpp
-src/mgl/edit_trace.cpp                  # trace `matcher` (events pairing) or `pairing: request-index` (morph)
+src/mgl/edit_trace.cpp                  # trace `matcher`: mg.match/1 edit-2tick (write/replace); mg.edit.pair/1 index (morph)
 src/cli/events_cli.cpp                  # pair --match, hook, compare
 scripts/experiments/review/review_evidence.py  # MATCH_EDIT and MATCH_HOOK descriptor constants
 scripts/experiments/review/accept.py, coverage.py, chart_review.py   # name the matcher in their sections

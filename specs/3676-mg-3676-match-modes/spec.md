@@ -79,8 +79,9 @@ dev fixtures; every one carries `matcher` with schema mg.match/1, a mode and ver
 
 1. **Given** two MIDI files, **When** the event pairing runs, **Then** its result names `edit-2tick` version 1 by
    default, and the pairs are exactly today's pairs.
-2. **Given** a chart-write or chart-replace result, **When** it carries mg.edit.trace/1, **Then** the trace names the
-   matcher used for its event pairing; a morph trace, which pairs by request index, says so and names no event matcher.
+2. **Given** a chart-write or chart-replace result, **When** it carries mg.edit.trace/1, **Then** its `matcher` field
+   is the mg.match/1 edit-2tick descriptor; a morph trace, which pairs by request index, keeps
+   `{"schema": "mg.edit.pair/1", "mode": "index"}` (the name slot-7's MG-3649 amendment writes; not an event matcher).
 3. **Given** a coverage receipt, a chart review row or an acceptance verdict, **When** it reports paired or changed
    notes, silent keys or hook survival, **Then** that section names its matcher.
 
@@ -166,8 +167,10 @@ re-pitch) lists exactly the steps whose numbers differ, with old and new values 
 - **FR-005**: `midigenesis events pair` MUST accept `--match identity|edit-2tick` (default edit-2tick) and report
   `matcher` and the ambiguous groups; `midigenesis events hook` MUST run hook-legacy-ppq8 on one MIDI and hook map; an
   unknown mode or a missing argument is a usage error (exit 2) and nothing runs.
-- **FR-006**: mg.edit.trace/1 results MUST name their matcher (event pairing for chart-write and chart-replace; request
-  index for chart-morph).
+- **FR-006**: mg.edit.trace/1's top-level `matcher` field (added by the MG-3649 amendment as
+  `{"schema": "mg.edit.pair/1", "mode": "events-pair"}` for chart-write and chart-replace) MUST become the mg.match/1
+  edit-2tick descriptor; chart-morph keeps `{"schema": "mg.edit.pair/1", "mode": "index"}`. Coverage receipts copy the
+  trace's object.
 - **FR-007**: The review tools' results that depend on matching (coverage receipts, chart review rows, the acceptance
   verdict's silent, change-count and hook sections) MUST name their matcher; their numbers MUST NOT change.
 - **FR-008**: A comparison command MUST run edit-2tick version 1 and identity version 1 side by side over a steps
