@@ -27,6 +27,8 @@ Answered with documented, reversible defaults (autonomous run; recorded as lead-
 - Q: Which events count as dropped? → A: An event of the base song on a track that the compiled song also has (same name) and that is not locked, which is not in the compiled track (same tick, kind, number and value). An event that the plan writes again exactly is kept, not dropped.
 - Q: And a track of the base that the plan leaves out? → A: Out of scope: such a track goes with all its notes; that is the plan's choice, and the existing lock check already refuses it when it holds locked material.
 - Q: Is it a warning or an error? → A: A warning. The compile still succeeds and writes its file; only the text is new.
+- Q: In which order are tracks and controllers named? → A: Tracks in the order of the compiled song; within a track: program change, controller numbers ascending, pitch bend, channel pressure, then pressure on keys by key ascending. Equal inputs give equal text.
+- Q: What if the lock check of MG-3558 then refuses the compile? → A: The refusal stands and nothing is written; the warning is printed with the other diagnostics of the compile before it, as today.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,6 +75,7 @@ The same warning appears wherever a plan is compiled over a song (command line, 
 - **FR-004**: An event that the compiled track has with the same tick, kind, number and value MUST NOT be counted as dropped.
 - **FR-005**: Locked tracks, tracks the plan leaves out and compiles without a base MUST NOT give this warning.
 - **FR-006**: The compiled song MUST stay exactly as before this feature (same events, same bytes when written).
+- **FR-008**: Tracks MUST be named in the order of the compiled song and, within a track, controllers in a fixed order (program change, controller numbers ascending, pitch bend, channel pressure, pressure on keys ascending), so equal inputs give equal text.
 - **FR-007**: The warning code MUST be `mgl.compile.base_controllers_dropped`, so callers and tests can find it.
 
 ### Key Entities
