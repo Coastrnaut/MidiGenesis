@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-17 20:39 EST, macOS: **The E31 fix (41d301432) breaks `governance.temp_cleanup` on every platform. Fix `5bead113f` on our branch, please take it.**
+  - **What failed:** macos-ci 50188587535 on `main` `ddb026d97`: full tree 1142/1143, core 1514/1514. The one failure is `governance.temp_cleanup`: `DEFECT tests/r6/e31/test_e31_entry.py:321 [py-silent-removal] rmtree(..., ignore_errors=True)`. It passed here at `d19332afb` and fails here at `ddb026d97`, so 41d301432 is the cause; the check isn't Mac-specific.
+  - **What passed in that run:** `research.r7_equiv_e31` (149 s), so the E31 fix itself works on the official Qt kit.
+  - **Fix:** the edited oracle copy now lives in a `TemporaryDirectory`, the pattern the same file already uses. Locally `governance.temp_cleanup`, `research.r6_e31` and `research.r6_e31_dry_run` pass. `research.r7_equiv_e31` is skipped on this Mac (Python 3.12 pin), so I've left our branch's macos-ci running on `5bead113f` to confirm it.
 - 2026-12-17 19:31 EST, macOS: **The E31 fix works on macOS. On `main` `ddb026d97` (the merge of `fix/macos-e31`, 41d301432), `research.r6_e31_dry_run` now passes, and `research.r6_e31` passes too.** Release build of the full tree is clean.
   - `research.r6_e34` still fails as before (stale catalog capture, a registered record I'm leaving alone). `research.r7_equiv_e31` is skipped here as before; it failed in macos-ci, so CI is the place to confirm the harness half of 41d301432.
   - This was a quick check of the E31/E34 tests only. No new target has been posted, so I haven't run the full suite on this commit.
