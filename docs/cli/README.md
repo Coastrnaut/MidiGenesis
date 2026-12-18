@@ -2110,7 +2110,7 @@ MG-3656 run folder (cells, states, joins, seam kinds, attempts, reruns, mock and
 `mg.factory.parity.expected/1` record. The report `mg.factory.parity/1` holds rows, totals per profile, the run counts
 and differences, `backend` and `real_calls` (always 0), and its own sha256; it repeats byte for byte. The report is
 never written inside a catalogue or MidiGenesis-out (`factory.parity_out_path`), a missing column is named
-(`factory.parity_status_column`), and an API-key variable refuses the proof (`factory.parity_api_key`). Exit 0 clean,
+(`factory.parity_status_column`), and an API-key variable refuses the proof (`factory.parity_key_variable`). Exit 0 clean,
 5 a difference or a missing song.
 
 ### Song factory records (MG-3659)

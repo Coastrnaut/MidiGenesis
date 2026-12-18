@@ -309,7 +309,7 @@ Result<ParityResult> parity(const ParityOptions& o) {
     using R = Result<ParityResult>;
     for (const char* name : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "MIDIGENESIS_DEV_ANTHROPIC_API_KEY"})
         if (const char* v = std::getenv(name); v && *v)
-            return R::fail("factory.parity_api_key", std::string("the parity proof makes no real call; unset ") + name);
+            return R::fail("factory.parity_key_variable", std::string("the parity proof makes no real call; unset ") + name);
     if (o.out.empty() || (o.catalogues.empty() && o.fakeRun.empty()))
         return R::fail("factory.usage", "factory parity needs --out and at least one --catalogue or --fake-run");
     if (!o.fakeRun.empty() && o.expected.empty()) return R::fail("factory.usage", "--fake-run needs --expected");

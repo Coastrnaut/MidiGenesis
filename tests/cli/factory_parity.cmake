@@ -217,7 +217,7 @@ expect("fake run differences ${diffs}: ${out}" diffs EQUAL 0 AND calls EQUAL 0 A
 # No real call: an API-key variable refuses the proof.
 set(ENV{ANTHROPIC_API_KEY} "planted-not-a-key")
 run(5 factory parity --fake-run "${rd}/run" --expected "${rd}/expected.json" --out "${DIR}/reports/key.json")
-expect("API key refused: ${err}" err MATCHES "factory.parity_api_key")
+expect("API key refused: ${err}" err MATCHES "factory.parity_key_variable")
 unset(ENV{ANTHROPIC_API_KEY})
 message(STATUS "fake run: 200 cells, ${rounds} resume run(s), 0 differences, 0 real calls")
 message(STATUS "cli.factory_parity: OK")
