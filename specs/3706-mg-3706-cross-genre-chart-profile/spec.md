@@ -1,131 +1,313 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Cross-genre CHART profile from human-song ranges (MG-3706)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3706-3707-cross-genre-chart`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-3706 and the owner amendment of 2026-12-18 (CLAUDE.md, Lakh MIDI Dataset scored offline for metric
+statistics only). Ledger acceptance: "Profile versioned and hash-pinned; no typicality-band reward (a move toward the
+median inside the range never raises the score); existing funk v1 and industrial outputs byte-identical; research's
+C1-C10 damaging-edit check run and reported". Rules source, frozen by research: `quality-metrics/research-lakh.md`
+(sha256 `4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91`, kept outside the repository in
+MidiGenesis-tmp/steer-dialogue): section 3 (metric screen) and section 4 (profile form); operators from section 9 and
+`quality-metrics/research.md` section 4.4 (sha256 `bc0ba35f54cf0dcc0a7cf977a25cc121cf893b7d536307c424eaf0cf985afdda`).
+Later rule changes come only as dated amendments in `amendments/NNN.md`, never as edits after results are seen.
+
+## Background
+
+The funk CHART profile (derived from rnb) rewards raw values: higher always scores more, so trivial edits pin it
+(R7: velocity 127 raised CHART on 66-70% of titles), and 13 of 13 counted funk crossings fall once the velocity term is
+held (decision 242). The industrial v2 profile (MG-3683) rewarded closeness to the cohort median and failed its
+gameability gate: octave moves, lead pitch-class shuffles and random re-voicings moved songs toward typical.
+
+The owner approved scoring the Lakh MIDI Dataset offline for aggregate statistics (MG-3704, MG-3705). This feature turns
+those statistics into a different kind of profile: per genre, a few **one-sided range terms**. A term says only "this
+song is outside the range that human-written transcriptions of this genre show, on the declared bad side". Inside the
+range the term is flat at 1, so moving toward the median earns nothing, and the side that is not declared bad is never
+penalised. The profile describes "outside the human range"; it never measures "better".
+
+The profile is not an optimisation target. MG-3707 runs the composite gameability gate and the listening agreement;
+until that gate passes, the optimiser and the factory refuse the profile as a target (MG-3707 implements the refusal).
+
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (doc-only Spec Kit agent): each answer is the recommended default, recorded as a reversible lead
+decision; research's frozen rules win where they speak.
+
+- Q: Who declares each term's side, and how is "declared before any statistic is seen" proven? → A: research writes a
+  **declaration** (candidate metric, side lower/upper, one-line musical reason, family, priority order, declared time).
+  Engineering commits it as a pinned resource. The profile builder refuses to build when the declaration's declared
+  time is not earlier than the statistics file's computed time, or when the declaration's sha256 is not the one pinned
+  in the resource manifest. A metric not in the declaration can never become a term.
+- Q: Which folds fit the shipped bounds? → A: folds 1-4 (rotation 0). Fold 0 is held out, because MG-3707 check set (c)
+  draws its 200 Lakh files from fold 0. The other four rotations are used only for the coverage report (MG-3707).
+- Q: Which quantile rule? → A: the one MG-3705 writes (expected: linear interpolation, type 7, as MG-3683's
+  `quantile`). The profile records the rule name it read; it never recomputes quantiles.
+- Q: What does a term score, exactly? → A: lower side with bound L = P5 and width W = P75 - P25 (fitting folds):
+  `1` when `v >= L`, else `max(0, 1 - (L - v) / W)`. Upper side with U = P95: `1` when `v <= U`, else
+  `max(0, 1 - (v - U) / W)`. The screen guarantees W > 0. Composite = unweighted mean of the terms (equal weights).
+- Q: How is an unknown term scored? → A: as 0, never renormalised away (research-lakh.md section 9: "Unknown or failed
+  scoring counts as the term at 0"). The composite lists the unknown terms and a coverage figure; making a metric
+  unknown can never raise the score.
+- Q: What does "raises the metric" mean in screen step 5 for a one-sided term? → A: moves the value toward the declared
+  good side (up for a lower-side term, down for an upper-side term) by more than the C0 noise floor. Destructive
+  operators are C1, C2, C5, C7 and C8; velocity operators C3, C4 and C9 must stay within the C0 noise floor; C6 within
+  noise on at least 95% of eligible files (the section 9 classes, applied per metric). C10 is not judged per metric.
+- Q: Which files does screen step 5 use? → A: the funk 200 at the v3-best frame (status.tsv sha256 ad54fd92…) and the
+  200 Lakh fold-0 files of the profile's genre with the lowest sha256("3706:" + md5); seeds 1, 2 and 3. All variant MIDI
+  and per-file tables stay in MidiGenesis-tmp.
+- Q: Which lane do the operators edit? → A: the lead lane (section 9): for funk charts the lane from parents.json; for
+  Lakh files the declared MIDI lead rule (highest-median pitched track with at least 30% bar coverage; ties by lowest
+  track index). Metrics that need a lead lane are computed with the MIDI rule on every input (section 3.7), so charts
+  and Lakh files are measured alike.
+- Q: How are the C0-C10 random draws made? → A: same operator definitions as r7i_ops.py op_notes (sha256 b05c5921…) and
+  research.md 4.4, with draws from a counter-based generator seeded by sha256("mg3706|<file sha256>|<op>|<seed>"), not
+  Python's `random`. Results therefore match research's operators in kind, not draw for draw; the profile and screen
+  record say so.
+- Q: Which genres get a profile, and which profile do funk and industrial charts use? → A: only genres the statistics
+  file marks profile-eligible (at least 200 files after the section 1 filters, at the tier section 2.4 picks). Funk and
+  industrial never get a profile (Last.fm counts under 100). Default mapping, reversible: funk charts use the RnB
+  profile; industrial charts use the Metal profile if Metal is eligible, else the Electronic profile. The mapping is
+  stated in every report.
+- Q: Names and versions? → A: one profile per genre, named `range-<genre>` (lower-case CD2C label, e.g. `range-rnb`),
+  version `range-<genre>-v1`, schema `mg.range_profile/1`. A new fit, a new declaration or new statistics give a new
+  version, never an in-place change.
+- Q: Does the score-bounds search (suggest), the headroom report or the evolution critic accept a range profile? → A:
+  analysis and chart analysis score it; suggest refuses it with "Range profiles unsupported" (as MG-3683 refuses banded
+  profiles); every optimisation path refuses it until MG-3707's passing gate record exists.
+- Q: More than 8 terms pass the screen? → A: keep the first 8 by the declaration's priority order (research's family
+  order: form, groove, development, texture, tension and harmony; within a family the declaration's order). Fewer than 3
+  terms survive → no profile for that genre; the screen record says why.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Build a genre profile from declared sides and aggregate statistics (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+Research hands engineering a declaration of candidate metrics, each with its bad side and a musical reason, before any
+genre statistic exists. Later, from MG-3705's aggregate statistics and the screen record, one command builds the
+versioned profile of a genre: the surviving terms, each bound and width, the input hashes and the attribution.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the profile is the deliverable; nothing else in this feature has data without it.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: with a planted declaration, planted statistics and a planted screen record, the builder writes a
+profile whose bounds and widths equal hand-computed values, twice byte-identically.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a declaration and statistics, **When** the build runs, **Then** each term's bound is the fitting folds' P5
+   (lower side) or P95 (upper side) and its width the fitting folds' IQR, as read from the statistics file.
+2. **Given** a declaration whose declared time is not earlier than the statistics' computed time, **When** the build
+   runs, **Then** it refuses with a named error and writes nothing.
+3. **Given** a metric that is not in the declaration, **When** the build runs, **Then** that metric is never a term.
+4. **Given** a genre the statistics mark descriptive-only (under 200 files), **When** the build runs for it, **Then** it
+   refuses with a named error.
+5. **Given** the same inputs, **When** the build runs twice, **Then** the profile bytes are identical.
 
----
+### User Story 2 - Screen candidate metrics against the frozen rules (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+Before the profile is built, the screen applies research's nine rules to every declared metric and writes one record
+saying, per metric, which rule passed or failed and why, including the damaging-edit results of C0-C10 on the funk 200
+and 200 Lakh fold-0 files.
 
-[Describe this user journey in plain language]
+**Why this priority**: the screen keeps velocity, gameable, chart-only and transposition-sensitive metrics out; the
+ledger requires the C1-C10 check to be run and reported.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted statistics, planted edit tables and planted E-41 verdicts in which each metric fails
+exactly one rule give a screen record that names that rule for each metric.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a velocity metric or one on the excluded list, **When** the screen runs, **Then** it is excluded by rule
+   before any statistic is read.
+2. **Given** a metric unknown on more than 10% of the genre's files, or with IQR 0, or with one value on more than 80%
+   of files, **When** the screen runs, **Then** it is excluded with that reason.
+3. **Given** a metric whose E-41 transpose or tempo_scale verdict is not "holds", **When** the screen runs, **Then** it is
+   excluded.
+4. **Given** edit results in which C2 moves a metric toward its good side on 6% of eligible files on seed 2, **When** the
+   screen runs, **Then** the metric is excluded and the record names C2, seed 2, the set and the share.
+5. **Given** two surviving metrics with |Spearman| > 0.8, **When** the screen runs, **Then** only the one earlier in the
+   declaration's priority order is kept.
 
----
+### User Story 3 - Produce the damaging-edit variants (Priority: P1)
 
-[Add more user stories as needed, each with an assigned priority]
+An engineer turns a list of MIDI files and their lead lanes into the C0-C10 variants for seeds 1-3, with one row per
+variant saying whether the operator changed any note, so MG-3703's batch command can score them in one table.
+
+**Why this priority**: both the screen (this feature) and the gate (MG-3707) need the variants; without a C++ operator
+library the check would be a Python loop, which the project does not add.
+
+**Independent Test**: on planted MIDI, each operator's output equals the hand-derived notes; reruns are byte-identical;
+C0 is byte-identical to the input notes.
+
+**Acceptance Scenarios**:
+
+1. **Given** a planted file, **When** C1 runs, **Then** every lead-lane note moves by +12 or -12 (one choice per
+   variant) and nothing else changes.
+2. **Given** a planted file, **When** C9 runs, **Then** lead-lane velocities at or below the lane's P5 drop by 10 and
+   those at or above its P95 rise by 10, clamped to 1..127, and no pitch or time changes.
+3. **Given** an operator that changes no note (C4 on a lane with one velocity), **When** it runs, **Then** the row is
+   marked not eligible.
+4. **Given** the same inputs, **When** variants are written twice, **Then** every file and the variant list are
+   byte-identical.
+
+### User Story 4 - Score a chart with a range profile while every existing number stays put (Priority: P2)
+
+A reviewer analyses a funk chart with `range-rnb` and sees each term, its bound, its side, the unknown terms and the
+composite, while the same chart under `funk`, `industrial` or `industrial-v2` gives exactly the bytes it gave before.
+
+**Why this priority**: the guard rail that no existing metric value or profile moves.
+
+**Independent Test**: planted funk and industrial fixtures scored under every existing profile before and after this
+feature give byte-identical outputs; a planted range profile gives hand-computed term values.
+
+**Acceptance Scenarios**:
+
+1. **Given** the existing fixtures, **When** analysed with funk v1, industrial v1 and industrial-v2, **Then** every output
+   is byte-identical to the pinned pre-feature goldens.
+2. **Given** a chart inside every bound, **When** one metric is moved toward its median, **Then** the composite does not
+   rise.
+3. **Given** a chart outside a lower bound by half the width, **When** scored, **Then** that term is 0.5.
+4. **Given** any range-profile result, **When** read, **Then** it names `range-<genre>-v1`, the profile sha256, the genre
+   mapping and the words "outside the human range, not a quality measure".
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A declared metric missing from the statistics file: excluded, reason "no statistics".
+- Statistics for a genre with fewer than 5 fold rotations, or fitting-fold n under 200: refused as descriptive-only.
+- A width W of 0 reaching the builder (screen bypassed by a bad input): refused, never divided.
+- A variant whose operator empties a lane (C5, C7 on a short lane): written as a valid MIDI file with the lane empty.
+- C8 at a note where no other pitched track sounds: the note is kept; C10 when the lane is already at the genre median:
+  no note changes, row not eligible.
+- A drum-only or lane-less Lakh file: no lead lane by the rule; the variant row is "no lead lane" and the file counts
+  in the denominator as research's "unknown counts as 0" rule requires.
+- A profile file whose sha256 does not match the manifest: the build refuses it (resource manifest check).
+- A request to optimise against a range profile before MG-3707 records a pass: refused (MG-3707).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+**Declaration and inputs**
 
-*Example of marking unclear requirements:*
+- **FR-001**: A declaration document (`mg.range_declaration/1`) MUST list, per candidate metric: metric id, side
+  (`lower` or `upper`), a one-line musical reason, family, priority position, and the document's declared time (UTC);
+  it MUST be committed as a pinned resource whose sha256 the manifest records.
+- **FR-002**: The builder MUST read MG-3705's statistics file (aggregate only) and use, per genre and metric, the
+  fitting-fold (folds 1-4) count, unknown share, P5, P25, P75, P95, the largest single-value share, the bootstrap CI of
+  P5 and P95, the label tier, the eligibility flag, the quantile rule name and the computed time. Any missing field is a
+  named refusal, never a default.
+- **FR-003**: The builder MUST refuse when the declaration's declared time is not strictly earlier than the statistics'
+  computed time (error `range.declaration_late`).
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+**Screen (research-lakh.md section 3)**
 
-### Key Entities *(include if feature involves data)*
+- **FR-004**: The screen MUST exclude by rule, before reading any statistic: audio-preview metrics; expression and
+  dynamics metrics (velocity_range included); leap_recovery, accent_alignment, phrase_development, gap_fill,
+  stepwise_ratio, role_separation; any metric that reads note velocity; and any metric whose E-41 card records "fails"
+  for velocity_scale or time_shift.
+- **FR-005**: The screen MUST require E-41 verdict "holds" for both transpose and tempo_scale (E-41.json sha256
+  c0605593…); any other verdict excludes the metric.
+- **FR-006**: The screen MUST exclude a metric unknown on more than 10% of the genre's fitting-fold files, with IQR 0, or
+  with one value on more than 80% of files.
+- **FR-007**: The screen MUST exclude a metric that needs a chord map, sections, a labelled chorus or planned
+  energy/tension; a lead-lane metric stays only when the statistics file records that it was computed with the declared
+  MIDI lead rule.
+- **FR-008**: The screen MUST take a determinism record (two runs of 20 files byte-equal per metric) and exclude a metric
+  that differed.
+- **FR-009**: The screen MUST take the scored C0-C10 variant table of the funk 200 and of the genre's 200 fold-0 Lakh
+  files (lowest sha256("3706:" + md5)), seeds 1-3, and exclude a metric when, on any seed and either set: a destructive
+  operator (C1, C2, C5, C7, C8) moves it toward its good side beyond the C0 noise floor on more than 5% of eligible files;
+  C3, C4 or C9 move it beyond the C0 noise floor on any eligible file; or C6 moves it beyond the floor on more than 5% of
+  eligible files. The C0 noise floor is the largest |difference| over the C0 reruns, at least 1e-6.
+- **FR-010**: The screen MUST keep one metric per |Spearman| > 0.8 cluster (Spearman from the statistics file), the one
+  earliest in the declaration's priority order.
+- **FR-011**: The screen MUST write one record (`mg.range_screen/1`) naming, per declared metric, every rule's outcome, the
+  first failing rule with its operator, seed, set and share where relevant, and the sha256 of every input.
 
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+**Profile**
+
+- **FR-012**: Each term MUST be one-sided as declared: lower side bound = fitting-fold P5, upper side bound = fitting-fold
+  P95, width = fitting-fold P75 - P25; term = 1 on the good side of the bound, falling linearly to 0 over one width
+  beyond it; a value nearer the median MUST never score higher than a value elsewhere on the good side.
+- **FR-013**: A profile MUST hold at most 8 terms (declaration priority order) and at least 3, with equal weights; the
+  composite MUST be the mean over all terms, an unknown term scoring 0 and being listed.
+- **FR-014**: The profile document (`mg.range_profile/1`) MUST record: name, version, genre, label tier, fitting folds,
+  per term (metric, side, reason, bound, width, bound CI, n), the sha256 of the declaration, statistics file, screen
+  record and E-41 file, the frozen rules sha256 (4478ee85…), the quantile rule, the dataset attribution (Lakh MIDI
+  Dataset CC-BY 4.0, Million Song Dataset, tagtraum CD2/CD2C labels research-only and non-commercial) and the sentence
+  "outside the human range of transcriptions in this genre; not a quality measure".
+- **FR-015**: Each built profile MUST be committed as a pinned resource (manifest sha256) and loadable by its name; a
+  new fit MUST be a new version beside the old one.
+- **FR-016**: Analysis and chart analysis MUST score a range profile by FR-012/FR-013 and report per term value, bound,
+  side, term score and unknown flag, plus the composite, version, profile sha256 and the genre mapping used.
+- **FR-017**: Every existing profile (funk v1 and every other built-in, industrial v1, industrial-v2) and every metric
+  value MUST give byte-identical output before and after this feature.
+- **FR-018**: Score-bounds (suggest) MUST refuse a range profile with the error "Range profiles unsupported".
+
+**Operators**
+
+- **FR-019**: A Qt-free operator library and a `studio` command MUST write C0-C10 variants of a list of MIDI files with
+  their lead lanes, for given seeds, following research-lakh.md section 9 and r7i_ops.py op_notes: C0 identity; C1 lead
+  lane ±12 (one choice per variant); C2 lead pitch-class permutation (octaves kept); C3 lane velocity 127; C4 lane
+  velocity to the lane minimum; C5 lane silenced; C6 one-tick jitter (one direction per variant; a note at tick 0 that
+  would move earlier is kept); C7 deletion of the lane's notes in the four bars from the bar of its first note; C8 each
+  note to a random pitch within ±7 semitones whose pitch class sounds in another pitched track at its onset (kept when
+  none); C9 velocities at or below the lane's P5 lowered by 10 and at or above its P95 raised by 10, within 1..127; C10
+  every lane note shifted by round((G - m) / 2) semitones toward the genre median G from the lane median m.
+- **FR-020**: The variant list MUST give per row: source file sha256, operator, seed, lane, changed-note count, eligible
+  (at least one note changed) and the variant file sha256; draws MUST come from a generator seeded by
+  sha256("mg3706|<file sha256>|<op>|<seed>"), so reruns are byte-identical.
+- **FR-021**: The lead lane of a MIDI file without a given lane MUST follow the declared rule: the pitched (non-drum)
+  track with the highest median pitch among tracks with notes in at least 30% of bars, ties by lowest track index.
+
+**Data boundaries**
+
+- **FR-022**: No Lakh MIDI file, excerpt, note list, path list or per-file row MUST enter the repository; per-file tables
+  and variants stay in MidiGenesis-tmp. Tests MUST use synthetic inputs only, and no build or test MUST read the
+  dataset.
+- **FR-023**: All of it MUST run offline, with no provider contact, in Qt-free core code, with no new Python.
+
+### Key Entities
+
+- **Declaration**: candidate metrics with side, reason, family, priority; declared time; sha256.
+- **Genre statistics (input, MG-3705)**: per genre and metric, fitting-fold quantiles, counts, shares, CIs, Spearman
+  matrix, tier, eligibility, computed time.
+- **Variant list**: one row per (file, operator, seed) with eligibility and hashes.
+- **Screen record**: per metric, rule outcomes and the first failure with its evidence; input hashes.
+- **Range profile (`range-<genre>-v1`)**: terms with side, bound, width and reason; hashes; attribution; disclaimer.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: Every existing profile gives byte-identical outputs on the pinned funk and industrial fixtures before and
+  after the feature (migration test, 0 differing bytes).
+- **SC-002**: On planted inputs, term scores and composites equal hand-computed values to 1e-12.
+- **SC-003**: A planted song inside every bound keeps composite 1.0 under any move toward the median (0 rises in a
+  1,000-move sweep of planted values).
+- **SC-004**: Builder, screen and variant writer give byte-identical outputs on two runs with the same inputs.
+- **SC-005**: 100% of declared metrics appear in the screen record with an outcome; 0 terms exist that are absent from
+  the declaration.
+- **SC-006**: The repository holds 0 Lakh files, path lists or per-file rows after the feature (checked by a search of
+  the diff for dataset paths and md5-like row tables).
+- **SC-007**: Each built profile reports its C1-C10 screen results (per metric, operator, seed and set) in the screen
+  record it pins.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-3705's statistics file provides the FR-002 fields for rotation 0 (folds 1-4) and the Spearman matrix; if its final
+  schema differs, a small reader adapter maps it, and any field it lacks is added to MG-3705 by amendment before this
+  feature builds a profile (divergence note in the ledger).
+- MG-3703's `studio metrics batch` scores the variant files; MG-3704's per-file Lakh tables stay in MidiGenesis-tmp.
+- Research supplies the declaration content (sides, reasons, order). It must be committed before MG-3705 computes the
+  statistics; if it arrives later, FR-003 refuses the build and the profile waits for a new, earlier-dated statistics
+  run (research's ruling).
+- The CD2C/CD2 labels are research-only, non-commercial (S1263). Range profiles carry aggregate bounds only with the
+  attribution; whether they ship in a release package is an open item for research and the owner before the next
+  release, and does not block implementation or tests.
+- The funk 200 and industrial charts are read privately by path; only hashes and aggregate results are committed.
+- Implementation waits for MG-3705 (predecessor); this branch holds the spec work only.
