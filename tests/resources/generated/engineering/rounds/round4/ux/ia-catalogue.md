@@ -32,7 +32,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 |---|---|
 | Command palette only | 15 |
 | In Arrange:  | 14 |
-| In Create:  | 25 |
+| In Create:  | 26 |
 | In Edit:  | 12 |
 | In Header:  | 64 |
 | In Review:  | 41 |
@@ -255,12 +255,13 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (72)
+## Dialogs (73)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | New composition (`dialog:CompositionWizard`) | Every composition setting, optional planning with a configured local model. | composer, producer | sometimes | create | no | Generate > Compose | In Create: more options | - | Ctrl+G | MG-592 | Set every composition option before generating. |
 | Send to Claude Code (subscription) (`dialog:CliSendPreviewDialog`) | Show the exact text, model, version, calls left and usage readings before one Claude Code send; Send, Stop or Cancel. | new_user, composer, producer | sometimes | ai_setup | no | AI verbs tab > Send, with Claude Code chosen in Settings > AI | In Header: connection | - | Opens from Send in the AI verbs tab; Enter decides the focused button | MG-587 | Nothing goes to Claude Code until you enter fresh usage readings and press Send here; a refused send shows its code and starts nothing. |
+| Make a batch of songs (`dialog:FactoryAskView`) | Plan N songs of one kind from a Create sentence, approve the plan once, make the pilot songs, then release the rest; pause, stop and open songs. | composer, producer | rare | create | no | Compose page > Create sentence such as make 12 funk songs, with Claude Code chosen | In Create: ai verbs | - | Alt+A approves, Alt+R releases, Alt+P pauses, Alt+T stops, Alt+O opens a song | MG-596 | Nothing is sent until you approve the plan shown here; the pilot songs come first and the rest wait for Release. |
 | Consent (`dialog:ConsentDialog`) | Ask before sending anything to a cloud provider: what is sent, to whom, limits. | new_user, composer | sometimes | ai_setup | no | Before the first provider request | In Header: connection | - | Shown before any cloud request; Enter decides the focused button | MG-587 | Before anything is sent to a cloud AI, you see what is sent and to whom, and decide. Declining changes nothing. |
 | Guided export (`dialog:ExportAssistantDialog`) | Choose export parts, folder and name; list files first. | new_user, composer, producer | sometimes | song | no | File > Guided export | In Header: song menu | - | Alt+F, G | MG-596 | Choose what to export and where. Every file is listed before anything is written. |
 | Extensions (`dialog:ExtensionsDialog`) | Installed extensions. | producer, developer | rare | settings | no | Tools > Extensions | Settings > Advanced | - | Alt+T, E | MG-601 | See and switch installed extensions. |

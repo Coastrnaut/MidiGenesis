@@ -451,6 +451,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Generate > Compose
 - **Moved by:** MG-592
 
+<a id="ref-dialog-factoryaskview"></a>
+### Make a batch of songs
+
+- **Id:** `dialog:FactoryAskView` (window or dialog)
+- **What it does:** Plan N songs of one kind from a Create sentence, approve the plan once, make the pilot songs, then release the rest; pause, stop and open songs.
+- **When you need it:** Rarely; task: create; for composer, producer
+- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+A approves, Alt+R releases, Alt+P pauses, Alt+T stops, Alt+O opens a song
+- **Help line:** Nothing is sent until you approve the plan shown here; the pilot songs come first and the rest wait for Release.
+- **Today:** Compose page > Create sentence such as make 12 funk songs, with Claude Code chosen
+- **Moved by:** MG-596
+
 <a id="ref-dialog-qfiledialog-run-folder"></a>
 ### Run folder
 
