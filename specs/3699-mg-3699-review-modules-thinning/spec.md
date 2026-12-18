@@ -104,6 +104,8 @@ insertion order kept. The existing review, experiment and chart parity tests pas
   - morph: grid_diagnostics and choose_profiles;
   - deliver_review: match;
   - experiment: edit_fields.
+
+  field_changes, read only by match_cost and scope_cost, moves with them and leaves chart_review.
 - **FR-002**: Each wrapper MUST give the old return type and value: a dict, list or string as before, tuples where the
   old code returned tuples, and `check_patch` MUST update the caller's row in place as before (patch_check, then the
   status) and return None. Dict key order MUST match the old insertion order.
@@ -135,13 +137,13 @@ insertion order kept. The existing review, experiment and chart parity tests pas
 | chart_review mutation_cost, deliver_review decision, chart_review groups | Mostly assemble copies of input objects in their own key order, which the server cannot see |
 | chart_review bounds | Float sums use Python 3.12's compensated sum and math.isclose; equivalence not shown |
 | chart_review declared_cost, tick_at_offset; morph settings | Call back into Python (scope_notes, seconds_at, the deadline clock) |
-| chart_review directed_step, evaluate, review, run_rows, lock_setup, LockChain, patch_profile | Runner, processes, files and hashes |
+| chart_review directed_step, evaluate, review, run_rows, lock_setup, the Review, LockChain and BudgetExpired classes, patch_profile | Runner, processes, files and hashes |
 | morph evidence_of; catalog_review make_events, classify | Compute event ids or fingerprints through review_evidence |
 | catalog_review lens | Reads the RULES, CATEGORIES and FIELDS tables classify also reads |
 | chart_review review_label | Calls review_evidence's category-181 pairing (rule-hashed module) |
 | deliver_review credit, load, write, emit, kept_refusal, rename, publish_directory, failure_text | MIDI parsing, file I/O, OSError fields |
 | one- to three-line helpers (digest, number, unique, bounded_file, parts, blank_cost, require_cap, entry_kind, rank, with_trace, traced, diagnostic_options, skip_outcome) | Used by kept code; a server round trip costs more than it removes |
-| every main, morph, batch_morph, emit, run_receipt, inspect | Drivers |
+| every main, morph, batch_morph, emit, run_receipt, inspect, deliver_review execute | Drivers |
 
 ### Key Entities
 
