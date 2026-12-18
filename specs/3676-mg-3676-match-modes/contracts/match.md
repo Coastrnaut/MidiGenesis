@@ -6,8 +6,10 @@ midigenesis events hook MIDI --map MAP.json --o-sha256 HEX [--json]
 midigenesis events compare STEPS.tsv [--json]
 ```
 
-- `pair`: default `--match edit-2tick` (today's output plus `matcher`, `groups`, ambiguous counts). `--tolerance` is
-  only valid with edit-2tick (version 1 fixes 2; another value is refused, exit 2).
+- `pair`: default `--match edit-2tick` (today's output plus `matcher`, `groups`, ambiguous counts). `--tolerance N`
+  keeps working as today with edit-2tick: the descriptor then records `tolerance_ticks` N and `tolerance_override`
+  true, so a result made with another tolerance is never mistaken for edit-2tick v1. With identity it is refused
+  (exit 2).
 - `hook`: hook-legacy-ppq8 v1; output as data-model; map_mismatch when HEX differs from the map's o_midi_sha256.
 - `compare`: old edit-2tick v1, new identity v1; exit 0 when read (changed steps listed), 2 usage or malformed TSV,
   3 unreadable steps file; a step whose files cannot be read is a failed row.

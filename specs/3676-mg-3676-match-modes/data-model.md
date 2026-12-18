@@ -3,6 +3,7 @@
 ## Matcher descriptor (mg.match/1)
 `{"schema": "mg.match/1", "mode": "identity" | "edit-2tick" | "hook-legacy-ppq8", "version": 1, ...parameters}`
 - identity: `tolerance_ticks` 0. edit-2tick: `tolerance_ticks` 2. hook-legacy-ppq8: `window` "ppq/8".
+- `tolerance_override: true` is added when `events pair --tolerance N` sets N other than 2 (edit-2tick only).
 - An unknown mode or a version other than 1 is refused (usage).
 
 ## Match result (events pair --match)
