@@ -115,29 +115,33 @@ Matching matchEvents(const std::vector<NoteEvent>& a, const std::vector<NoteEven
     for (auto i : out.pairing.unresolvedA) byTrack[a[i].trackName][a[i].onset].a.push_back(i);
     for (auto j : out.pairing.unresolvedB) byTrack[b[j].trackName][b[j].onset].b.push_back(j);
     for (const auto& [track, onsets] : byTrack) {
-        std::optional<MatchGroup> run;
+        // A plain group plus an open flag (not std::optional): GCC 15 -Werror=maybe-uninitialized misreads
+        // copy-assignment into an optional holding vectors.
+        MatchGroup run;
+        bool open = false;
         Tick prev = 0;
         auto close = [&] {
-            if (run && !run->a.empty() && !run->b.empty()) {
-                run->ambiguous = run->a.size() > 1 || run->b.size() > 1;
-                if (run->ambiguous) {
-                    out.ambiguousA += run->a.size();
-                    out.ambiguousB += run->b.size();
+            if (open && !run.a.empty() && !run.b.empty()) {
+                run.ambiguous = run.a.size() > 1 || run.b.size() > 1;
+                if (run.ambiguous) {
+                    out.ambiguousA += run.a.size();
+                    out.ambiguousB += run.b.size();
                 }
-                out.groups.push_back(std::move(*run));
+                out.groups.push_back(std::move(run));
             }
-            run.reset();
+            run = MatchGroup{};
+            open = false;
         };
         for (const auto& [onset, side] : onsets) {
-            if (run && onset - prev > m.tolerance) close();
-            if (!run) {
-                run = MatchGroup{};
-                run->track = track;
-                run->firstOnset = onset;
+            if (open && onset - prev > m.tolerance) close();
+            if (!open) {
+                open = true;
+                run.track = track;
+                run.firstOnset = onset;
             }
-            run->lastOnset = onset;
-            run->a.insert(run->a.end(), side.a.begin(), side.a.end());
-            run->b.insert(run->b.end(), side.b.begin(), side.b.end());
+            run.lastOnset = onset;
+            run.a.insert(run.a.end(), side.a.begin(), side.a.end());
+            run.b.insert(run.b.end(), side.b.begin(), side.b.end());
             prev = onset;
         }
         close();
