@@ -1,113 +1,52 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: The quiet marker stops gates, builds and tests
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3434-3465-tooling` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`cmake/gate.cmake` refuses a run or prepare action while `<token dir>/QUIET` exists, before it takes gate.lock or
+writes anything (FR-001..FR-004). `cmake/build_token.cmake` is unchanged (FR-005). A new test
+`tests/r6/gate_workflow/quiet_test.cmake`, registered as `governance.gate_quiet` beside `governance.gate_unknown_option`,
+runs a private gate copy with a private token folder (FR-006).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language**: CMake 3.25 script | **Testing**: CTest | **Storage**: none
+**Constraints**: standard CMake only (portable rule of gate.cmake); the test never touches the shared token folder or the repository's .autonomy
+**Scale**: about 20 lines in gate.cmake, one test script | **Unknowns**: none
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Plan |
+|---|---|
+| I. Qt-free core | tooling only |
+| V. Honest verification | the test proves refusal, no writes, and an unchanged pass without the marker |
+| Tooling is C++/CMake | CMake only, no Python |
 
-[Gates determined based on constitution file]
+Gate: pass (re-checked after design: pass).
+
+## Design
+
+- In the token-dir block (`if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT GATE_TOKEN_DIR STREQUAL "OFF")`), once
+  `_gate_tokdir` is known and before `file(LOCK ... gate.lock)`: when `GATE_ACTION` is run or prepare and
+  `${_gate_tokdir}/QUIET` exists, read its first line (through `cmake -E cat`, as build_token.cmake does, since it may
+  vanish) and `message(FATAL_ERROR "Gate refused: quiet stretch: <path> exists (<first line>); no gate, build or test starts while it exists. Delete it when the timing run ends, then start the gate again.")`.
+- Order check: the run folder, gate.owner and steps all come after this block, so nothing is written (the test proves it).
+- Test (`quiet_test.cmake`, pattern of unknown_option_test.cmake): temp git repo with copies of gate.cmake and
+  msvc_flags_guard.cmake; token dir `${WORK}/tok`:
+  1. QUIET with "timing E06, planted": run `-DGATE_ACTION=run -DGATE_FEATURE=MG-996 -DGATE_STEPS=pass-probe -DGATE_TOKEN_DIR=<tok>`:
+     exit non-zero; message has the path and "timing E06, planted"; no `.autonomy/evidence/MG-996`; no `tok/gate.owner`.
+  2. Same with `-DGATE_ACTION=prepare`: refused.
+  3. Empty QUIET: refused, path named.
+  4. `-DGATE_ACTION=step` with QUIET: the message has no "quiet stretch" (not refused by this rule).
+  5. No QUIET: the pass-probe run exits 0 and writes its run folder.
+  6. `-DGATE_TOKEN_DIR=OFF` with QUIET in tok: not refused by this rule.
+  Prints "gate_quiet: OK (N checks)".
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+cmake/gate.cmake                              # refusal
+tests/r6/gate_workflow/quiet_test.cmake       # NEW
+tests/governance/CMakeLists.txt               # governance.gate_quiet
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
