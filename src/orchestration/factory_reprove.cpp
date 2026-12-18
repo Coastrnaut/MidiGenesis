@@ -897,7 +897,7 @@ void reproveReexport(const Plan& plan, const Json& it, const Json& reprovedBy, J
     }
     // Amendment 001 (US4, FR-A19): a listed MIDI hash must match before anything is rebuilt.
     if (it["midi_sha256"].isString() && !it["midi_sha256"].asString().empty() &&
-        asciiLower(it["midi_sha256"].asString()) != sha256Hex(archived.value())) {
+        text::asciiLower(it["midi_sha256"].asString()) != sha256Hex(archived.value())) {
         addCode(r, "reprove.harness_hash", "midi: listed " + it["midi_sha256"].asString() + ", file " + sha256Hex(archived.value()));
         results.push(r);
         return;
@@ -1017,7 +1017,7 @@ void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Js
         e["path"] = f.path;
         e["sha256"] = sha;
         hf[f.name] = e;
-        if (!f.listed.empty() && asciiLower(f.listed) != sha)
+        if (!f.listed.empty() && text::asciiLower(f.listed) != sha)
             differs += (differs.empty() ? "" : "; ") + std::string(f.name) + ": listed " + f.listed + ", file " + sha;
         bytes[f.name] = b.value();
     }
