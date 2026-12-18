@@ -678,6 +678,13 @@
         "envelope.cmake"
       ],
       "reason": "MG-3665 factory ask and MG-3679 envelope CLI drivers. Every check reads the command's exit code, output or written files and stops at once with message(FATAL_ERROR) (the run and expect helpers included; no SEND_ERROR), so a failing case exits non-zero without the OK line; the OK line is the script's last statement, printed only after every check passed. Reviewed 2026-12-17 (fix/honesty-219)."
+    },
+    {
+      "id": "cli-range",
+      "programs": [
+        "range_cli.cmake"
+      ],
+      "reason": "MG-3706/MG-3707 range driver (cli.range). Each failed check raises the failure count (fail macro or the studio/suggest helpers); the script ends in message(FATAL_ERROR) (non-zero exit, no OK line) when any check failed, and prints the OK line only as its last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-18."
     }
   ]
 }
