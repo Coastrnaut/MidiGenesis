@@ -523,7 +523,7 @@ research-r8-assessment.md Part B R8-1); src: research-r8-assessment.md Part A §
 **Revocations.** Steps found to break a rule after registration were revoked in an append-only file. At revoked.tsv
 sha256 a69dfd52… (last row 2026-12-17T20:11:08Z) there are 180 revocation events over 178 unique steps and 104 titles;
 two steps were revoked twice by a second actor. Earlier snapshots (160 events over 158 steps and 87 titles at 26eef43d;
-173 over 171 steps and 100 titles at 394a3101) are snapshots of the same file, not competing counts.
+173 over 171 steps and 100 titles at 394a3101) are snapshots of the same file, not competing counts. A later snapshot (54d101c3…) adds one event (051-s005, a length refusal under decision 141): 181 events over 179 steps and 104 titles. The paper reports the dated a69dfd52 snapshot and notes the later one.
 <!-- CT-A4; settled per brief; src: reframe-mgchart-study2.md §49 "Revocation counts reconciled";
 research-r8-assessment.md Part C §2 -->
 
