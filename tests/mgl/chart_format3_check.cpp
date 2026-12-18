@@ -217,6 +217,37 @@ MG_TEST_MAIN_ARGS(chart_format3_check, int argc, char** argv) {
         auto edgeAgain = compileChart(edgeWritten.value()["source"].asString(), Dialect::Funk);
         CK(edgeAgain.ok() && edgeAgain.value().smf == orig.value().smf);
     }
+    // MG-3695: CHART 3 warns on a SOUND or PROGRAM line (no MIDI effect); CHART 2 is unchanged; the MIDI never changes.
+    {
+        auto chartOf = [](const char* version, bool sound, bool program, const char* soundLine) {
+            std::string t = "SONG \"t\"\nTEMPO 100\nMETRE 4/4\nKEY C D E F G A B\n";
+            t += std::string("CHART ") + version + "\n";
+            if (sound) t += std::string(soundLine) + "\n";
+            t += "PAT a EP\n";
+            if (program) t += "PROGRAM 30\n";
+            t += "M [C4 E4 G4] 16\nSECTION \"A\" bars=1\n1-1 a\nEND OF SONG\n";
+            return t;
+        };
+        auto lines = [](const ChartCheck& c) {
+            std::vector<int> v;
+            for (const auto& d : c.findings)
+                if (d.code == "chart.directive.no_effect") v.push_back(d.severity == Severity::Warning ? d.span.line : -1);
+            return v;
+        };
+        const ChartCheck c3 = checkChart(chartOf("3", true, true, "SOUND EP 5 vol=100"), Dialect::Funk);
+        CK(c3.accepted && c3.errors == 0 && (lines(c3) == std::vector<int>{6, 8}) && hasCode(c3, "chart.note.program"));
+        CK(checkJson(c3)["rules"].asString() == std::string("mgchart-check/6"));
+        const ChartCheck bad3 = checkChart(chartOf("3", true, false, "SOUND EP 200"), Dialect::Funk);
+        CK(hasCode(bad3, "chart.range.value") && lines(bad3).empty());
+        const ChartCheck c2 = checkChart(chartOf("2", true, true, "SOUND EP 5 vol=100"), Dialect::Funk);
+        CK(c2.accepted && lines(c2).empty() && hasCode(c2, "chart.note.program"));
+        CK(checkJson(c2)["rules"].asString() == std::string("mgchart-check/4"));
+        for (const char* v : {"2", "3"}) {
+            auto with = compileChart(chartOf(v, true, true, "SOUND EP 5 vol=100"), Dialect::Funk);
+            auto without = compileChart(chartOf(v, false, false, ""), Dialect::Funk);
+            CK(with.ok() && without.ok() && !with.value().smf.empty() && with.value().smf == without.value().smf);
+        }
+    }
     std::printf("chart_format3_check: OK\n");
     return 0;
 }

@@ -21,7 +21,8 @@ namespace mg::chart {
 // mgchart-check/1 (MG-3593) and /2 (MG-3599, version-2 charts) became /3 and /4 with the MG-3620 reader diagnostics.
 inline constexpr const char* kCheckRules = "mgchart-check/3";
 inline constexpr const char* kCheckRulesV2 = "mgchart-check/4";  // MG-3599: version-2 charts (CHORDS codes, chord fit)
-inline constexpr const char* kCheckRulesV3 = "mgchart-check/5";  // MG-3620 step 2: CHART 3 charts (owner decision 126)
+// MG-3620 step 2: CHART 3 charts (owner decision 126) were /5; MG-3695 adds the warning chart.directive.no_effect (/6).
+inline constexpr const char* kCheckRulesV3 = "mgchart-check/6";
 // MG-3599: the lanes the chord-fit observation reads (industrial BASS SUB SEQ, funk BASS SYNB).
 std::vector<std::string> bassLanes(Dialect d);
 inline constexpr const char* kCheckSchema = "mg.chart.check/1";

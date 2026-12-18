@@ -50,6 +50,9 @@ constexpr Rule kRead[] = {
     {Match::Prefix, "note: KEY needs the notes of the scale", "chart.note.key_scale", N},
     {Match::Prefix, "note: own part ", "chart.note.own_part_lane", N},
     {Match::Prefix, "note: sound changes are not used", "chart.note.program", N},
+    // MG-3695: CHART 3 only, a SOUND or PROGRAM line that writes nothing into the MIDI.
+    {Match::Prefix, "warning: SOUND writes nothing", "chart.directive.no_effect", W},
+    {Match::Prefix, "warning: PROGRAM writes nothing", "chart.directive.no_effect", W},
     {Match::Prefix, "note: ", "chart.note.other", N},
     {Match::Prefix, "no END OF SONG line", "chart.syntax.truncated", E},
     {Match::Prefix, "cannot read this line (", "chart.syntax.line", E},
