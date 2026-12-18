@@ -20,8 +20,9 @@
 # Re-pinned for MG-3588/3589/3590 with MG-3591 (proof D merge): the AI verbs and Kept candidates tabs and the Claude
 # Code send preview item (dialog:CliSendPreviewDialog). Earlier value, with the Export MIDI file dialogs of gate 2:
 #   215fee4fba0bcdd75dd0ad781e99cca15a6e4e082a12ad7f656171fa12b3b685
-# Re-pinned for MG-3661 with MG-3665 (integration): the Make a batch of songs dialog (dialog:FactoryAskView), the Song factory tab (tab:dockComposer/song_factory) and its Run folder and "A factory run is
-# going" dialogs. Earlier value, with the AI verbs and Kept candidates tabs:
+# Re-pinned for MG-3661 with MG-3665 (integration): the Make a batch of songs dialog (dialog:FactoryAskView), the Song
+# factory tab (tab:dockComposer/song_factory) and its Run folder and "A factory run is going" dialogs. Earlier value,
+# with the AI verbs and Kept candidates tabs:
 #   e593906019dc06e64778d9ee90dd1edf3c6381fbbeaac8cd259fe6344bcfda4f
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
