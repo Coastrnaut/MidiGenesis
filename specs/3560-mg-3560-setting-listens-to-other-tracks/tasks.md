@@ -27,8 +27,12 @@
 
 ## Phase 5: Polish
 
-- [ ] T011 Build Release through the build token; run `core.fair_listen`, `fair_ab`, `ab_audition`, regen and variant tests; then `ctest --preset agent-ninja-product`
+- [X] T011 Build Release through the build token; run `core.fair_listen`, `fair_ab`, `ab_audition`, regen and variant tests; then `ctest --preset agent-ninja-product`
 
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011.
+
+## Converge (2026-12-18)
+
+FR-001..FR-009 and SC-001..SC-003 are built and measured: `core.fair_listen` (whole-song "fits the other tracks": plain side A clashes, side B never; "repeats the song's motif": side A opens fewer than four sections with the motif, side B all four, also on bars 6-14; verdicts; refusals; the steps alone), `cli.candidate.fair_ab_seed_lock` unchanged, and the panel tests `test_ab_audition` and `gui.ab_audition.fair_pair` with the two new choices and the whole song allowed for them. The left-out counts live in the regeneration report (analysis A1). The product run found `std::sort` on the section starts (core.unspecified_order); now `std::stable_sort`. No unbuilt work remains.

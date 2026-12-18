@@ -23,8 +23,12 @@
 
 ## Phase 4: Polish
 
-- [ ] T010 Build Release through the build token; run the new test, the import, smf, workspace import and studio import tests, the golden, pin and regression checks; then `ctest --preset agent-ninja-product`
+- [X] T010 Build Release through the build token; run the new test, the import, smf, workspace import and studio import tests, the golden, pin and regression checks; then `ctest --preset agent-ninja-product`
 
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T010.
+
+## Converge (2026-12-18)
+
+All FR-001..FR-007 and SC-001..SC-003 are built and measured: `core.release_velocity_round_trip` (import with and without the option, move and transpose, JSON save and open, export 20/110/64, eight-value notes and 64 without values) and `backlog.mg_1604.release_velocity_is_named` (the loss is still named for every other reader) pass; the targeted run (100 tests) and `ctest --preset agent-ninja-product` (2388 tests; the one failure was MG-3560's sort order, fixed) pass. Not covered by a case: the refusal of a stored value outside 1..127 (code path in `noteFromJson`). No unbuilt work remains.
