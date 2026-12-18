@@ -184,6 +184,14 @@ std::string withoutConductorText(const std::string& b) {
     return out + b.substr(end);
 }
 
+// The SMF bytes after the conductor track (the header's track count and every other track); "" when not a plain SMF.
+std::string afterConductor(const std::string& b) {
+    if (b.size() < 22 || b.compare(0, 4, "MThd") != 0 || b.compare(14, 4, "MTrk") != 0) return {};
+    const std::size_t n = (std::size_t(static_cast<unsigned char>(b[18])) << 24) | (std::size_t(static_cast<unsigned char>(b[19])) << 16) |
+                          (std::size_t(static_cast<unsigned char>(b[20])) << 8) | static_cast<unsigned char>(b[21]);
+    return 22 + n > b.size() ? std::string() : b.substr(0, 14) + b.substr(22 + n);
+}
+
 // Re-judges one chart: a fresh scratch song folder with an MG-3659 record, then the post-step. Returns {state, reasons,
 // midi_sha256} or the post-step's error.
 Result<Json> rejudge(const std::string& chartPath, const std::string& profile, const std::string& songDir, const std::string& rules,
@@ -361,7 +369,8 @@ Result<ParityResult> parity(const ParityOptions& o) {
         in["overrides_sha256"] = c.overrides.empty() ? Json() : Json(fileSha256(c.overrides).value());
         inputs.push(in);
         std::map<std::string, std::int64_t> t{{"songs", 0}, {"agree", 0}, {"differ", 0}, {"override", 0}, {"import", 0},
-                                              {"missing", 0}, {"midi_equal", 0}, {"midi_differ", 0}};
+                                              {"missing", 0}, {"midi_equal", 0}, {"midi_differ", 0},
+                                              {"midi_conductor_only", 0}};
         auto status_rows = status.value();
         std::stable_sort(status_rows.begin(), status_rows.end(), [](const auto& a, const auto& b) { return a.at("number") < b.at("number"); });
         for (const auto& s : status_rows) {
@@ -431,6 +440,12 @@ Result<ParityResult> parity(const ParityOptions& o) {
                                 if (!na.empty() && na == nb) {
                                     eq = true;
                                     notes.push("midi_credit_text_only");
+                                }
+                                // Not equal: say whether only the conductor differs (tempo, key, markers, as an older
+                                // build wrote them) or the note tracks do.
+                                if (!eq && !na.empty() && !nb.empty() && afterConductor(a.value()) == afterConductor(b.value())) {
+                                    notes.push("midi_conductor_only");
+                                    ++t["midi_conductor_only"];
                                 }
                             }
                             row["midi_equal"] = eq;

@@ -44,6 +44,12 @@ run(0 midi-export "${cat}/006 Song 006/source.txt" --dialect funk --credit "Comp
 # 007: the delivered MIDI is another song's (a real difference).
 song(007 "${FIXTURES}/funk-002.mgchart" funk)
 run(0 midi-export "${FIXTURES}/industrial-035.mgchart" --dialect industrial --out "${cat}/007 Song 007/Song 007 - 27 tracks - v2.mid")
+# 008: the delivered MIDI came from the same chart at another tempo (only the conductor differs).
+song(008 "${FIXTURES}/funk-002.mgchart" funk)
+file(READ "${FIXTURES}/funk-002.mgchart" retempo)
+string(REPLACE "\nTEMPO 102\n" "\nTEMPO 104\n" retempo "${retempo}")
+file(WRITE "${DIR}/retempo.mgchart" "${retempo}")
+run(0 midi-export "${DIR}/retempo.mgchart" --dialect funk --out "${cat}/008 Song 008/Song 008 - 27 tracks - v2.mid")
 # 005 has no folder (missing).
 # Learn the post-step's verdict on the dev chart under judge-400, then plant the rows around it.
 file(WRITE "${DIR}/probe.tsv" "number\ttitle\tstate\treasons\tfolder\n001\tx\tdelivered\t\t\n")
@@ -60,12 +66,12 @@ else()
 endif()
 file(WRITE "${DIR}/status.tsv" "number\ttitle\tstate\treply_time\treasons\tremarks\tfolder\n"
      "001\tA\t${same}\t\t\t\t\n002\tB\t${other}\t\t\t\t\n003\tC\t${other}\t\t\t\t\n004\tD\tdelivered\t\t\t\t\n005\tE\tdelivered\t\t\t\t\n"
-     "006\tF\t${same}\t\t\t\t\n007\tG\t${same}\t\t\t\t\n")
+     "006\tF\t${same}\t\t\t\t\n007\tG\t${same}\t\t\t\t\n008\tH\t${same}\t\t\t\t\n")
 file(WRITE "${DIR}/overrides.tsv" "number\trule\tauthor\treason\n003\tfactory.likeness.riff\tperson:dev\tplanted exemption\n004\timport\tperson:dev\tdelivered by hand\n")
 set(args factory parity --catalogue "${cat}" --status "${DIR}/status.tsv" --profile funk --overrides "${DIR}/overrides.tsv")
 run(5 ${args} --out "${DIR}/reports/parity.json" --json)
 set(report "${out}")
-foreach(pair "0;001;agree" "1;002;differ" "2;003;override" "3;004;import" "4;005;missing" "5;006;agree" "6;007;agree")
+foreach(pair "0;001;agree" "1;002;differ" "2;003;override" "3;004;import" "4;005;missing" "5;006;agree" "6;007;agree" "7;008;agree")
     list(GET pair 0 i)
     list(GET pair 1 n)
     list(GET pair 2 want)
@@ -81,8 +87,11 @@ expect("row 006: equal apart from the credit text (${eq6} ${note6})" (eq6 STREQU
 string(JSON eq7 GET "${report}" rows 6 midi_equal)
 string(JSON note7 GET "${report}" rows 6 notes 0)
 expect("row 007: another song's MIDI differs (${eq7} ${note7})" (eq7 STREQUAL "OFF" OR eq7 STREQUAL "false") AND note7 STREQUAL "midi_mismatch")
+string(JSON eq8 GET "${report}" rows 7 midi_equal)
+string(JSON note8 GET "${report}" rows 7 notes 0)
+expect("row 008: only the conductor differs (${eq8} ${note8})" (eq8 STREQUAL "OFF" OR eq8 STREQUAL "false") AND note8 STREQUAL "midi_conductor_only")
 string(JSON t GET "${report}" totals funk)
-foreach(kv "songs;7" "agree;3" "differ;1" "override;1" "import;1" "missing;1" "midi_equal;4" "midi_differ;1")
+foreach(kv "songs;8" "agree;4" "differ;1" "override;1" "import;1" "missing;1" "midi_equal;4" "midi_differ;2" "midi_conductor_only;1")
     list(GET kv 0 k)
     list(GET kv 1 v)
     string(JSON g GET "${t}" ${k})
