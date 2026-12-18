@@ -11,6 +11,14 @@ falls back to role defaults for PROGRAM 34 (Electric Bass, picked, checked again
 (Distortion Guitar, checked against nylon_guitar E2..B5). About 93 of 100 range faults in 31 funk titles come from this
 fallback, not from musical faults.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Should the new entries also become choices for generation (program-swap mutations, orchestration of new parts, editor instrument names)? → A: No. They are range entries only: the range gate, the orchestration range review and instrument lookups by name or program use them; the lists that generation and the editor offer stay as they are, so no seeded generation output changes (conservative default; reversible).
+- Q: What polyphony do the new entries get? → A: The family's existing value: 1 for every bass (as electric_bass), 6 for every guitar (as nylon_guitar and clean_guitar).
+- Q: Which reading of "PROGRAM 34" is used? → A: MGL PROGRAM is the 0-based General MIDI number (0..127), as the existing entries show (electric_bass is 33, General MIDI 34 "Electric Bass (finger)"); so 34 is "Electric Bass (pick)" and 30 is "Distortion Guitar".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The gate checks a picked bass or a distortion guitar against its own range (Priority: P1)
@@ -78,6 +86,8 @@ note and fails the outside note, naming the new instrument and saying the range 
   with the reason. The songs and tables stay outside the repository.
 - **FR-007**: Every fixture or golden hash that changes MUST be listed with its reason; none is expected.
 - **FR-008**: The core stays Qt-free.
+- **FR-009**: The new entries MUST NOT be added to the choices generation or the editor offer (program-swap mutations, instrument-name completion, arrangement instrument lists); they serve range checks and lookups only.
+- **FR-010**: Each new bass entry has polyphony 1 and each new guitar entry 6.
 
 ### Key Entities
 
