@@ -66,7 +66,7 @@ std::string isoFromSeconds(long long secs, const char* suffix) {
     const long long d = doy - (153 * mp + 2) / 5 + 1;
     const long long m = mp + (mp < 10 ? 3 : -9);
     if (m <= 2) ++y;
-    char buf[40];
+    char buf[192];  // room for six full-width long longs plus the suffix (GCC 15 -Werror=format-truncation)
     std::snprintf(buf, sizeof buf, "%04lld-%02lld-%02lldT%02lld:%02lld:%02lld%s", y, m, d, rem / 3600, (rem % 3600) / 60,
                   rem % 60, suffix);
     return buf;
