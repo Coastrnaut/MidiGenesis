@@ -29,9 +29,17 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Reconfigure, build Release through the build token, run `^core\.soundfont_record$` plus the quickstart regression set and `ctest --preset agent-ninja-product` (tests/ and CMake changed)
+- [X] T010 Reconfigure, build Release through the build token, run `^core\.soundfont_record$` plus the quickstart regression set and `ctest --preset agent-ninja-product` (tests/ and CMake changed)
 
 ## Dependencies
 
 T002 -> T003 -> T004 -> T005/T006 -> T008/T009; T007 after T003; T001 before T010. Stories share one test program.
 MVP: Phases 1-3 with T008.
+
+## Results (T010)
+
+- `core.soundfont_record` plus 25 regression tests (fluidsynth, export, export assistant, instrument preview, bundle
+  oracles, `listen.*`): 26/26 pass (build/t3522.log).
+- `ctest --preset agent-ninja-product`: 2394/2395 pass; `test_campaign` failed once on its CPU-time check
+  (`cpuUserSeconds + cpuKernelSeconds > 0`) under parallel load and passed when rerun alone. It does not touch any file
+  this feature changed.
