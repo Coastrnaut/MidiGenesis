@@ -65,8 +65,10 @@ note and fails the outside note, naming the new instrument and saying the range 
   behaviour: the catalogue entry is per role and program.
 - A song with a declared tuning or an opened synth bass keeps the tuning rule (MG-3538/3547), which comes first.
 - Program numbers are 0-based (MGL PROGRAM 0..127); PROGRAM 34 is General MIDI program 35, "Electric Bass (pick)".
-- Generation is not changed: the new entries are not new choices for program-swap mutations or new instrument names
-  offered by the editor (see Clarifications).
+- The new entries are not new choices for program-swap mutations or new instrument names offered by the editor (see
+  Clarifications). Tools that read a track's range by its PROGRAM (the register planner, MGL lint and register plan,
+  the orchestration review) now use the program's own range for these 12 programs, which is the intent; a song using
+  none of them is unaffected. An MGL `INSTRUMENT` naming a new entry (for example `picked_bass`) is now accepted.
 
 ## Requirements *(mandatory)*
 
