@@ -43,6 +43,9 @@ MidiGenesis-tmp. Genre labels and genre statistics belong to MG-3705 and are out
   Greek and Cyrillic uppercase letters, nothing else; the selection reports how many kept tracks have an artist name
   with a letter outside those blocks or a character that full casefolding would expand (such as `ß`). The fold written
   in corpus.tsv is authoritative: MG-3705 reads it and never recomputes folds.
+- Q: Must corpus.tsv carry the artist key itself? → A (lead relaying research's acceptance condition, 2026-12-18):
+  yes, the casefolded key as a column beside the fold, plus artist_keys.tsv for every MSD track; both stay in
+  MidiGenesis-tmp.
 - Q: In a multi-track file, which tempo and time-signature events count? → A: events from every track chunk, merged by
   tick; at equal ticks the event of the later track chunk (then the later event in that chunk) wins.
 - Q: What does the 1,000-file determinism check compare? → A: two stage 1 batch runs over sample1000.tsv, the first with
@@ -185,7 +188,10 @@ MSD track id, artist name or per-file value, only counts.
   outside those rules is reported in selection.json); the fold is the sha256 of the UTF-8 text
   `lakh:` + key, read as a big-endian unsigned number, mod 5.
 - **FR-008**: The command MUST write into DIR: `corpus.tsv` (header; one row per kept file in ascending MD5 order with the
-  absolute file path, MD5, MSD track id, match score, fold), `sample1000.tsv` (the first 1,000 rows of corpus.tsv),
+  absolute file path, MD5, MSD track id, match score, fold, artist key; research's condition 2026-12-18: MG-3705's T3
+  tier uses the same key), `artist_keys.tsv` (header; `track` and `artist_key` for every line of unique_tracks.txt, in
+  file order, so MG-3705 can key artists outside the corpus the same way; the key is written escaped: `\` as `\\`, a tab
+  as `\t`), `sample1000.tsv` (the first 1,000 rows of corpus.tsv),
   `rest.tsv` (stage 2: header; the absolute path and MD5 of every `.mid` file under `lmd_full/` whose MD5 is not in
   corpus.tsv, ascending MD5, no filter),
   and `selection.json` (schema `mg.lakh.selection.v1`: input sha256 values, the count after every step and the count
@@ -217,7 +223,7 @@ MSD track id, artist name or per-file value, only counts.
 
 ### Key Entities
 
-- **Selected file**: one MIDI file kept by FR-003, with its MD5, MSD track id, best match score and artist fold.
+- **Selected file**: one MIDI file kept by FR-003, with its MD5, MSD track id, best match score, artist key and fold.
 - **Selection summary**: counts per step and per drop reason, score bins, fold counts, input sha256 values.
 - **Scored table**: the MG-3703 table over the selected files (stays in MidiGenesis-tmp).
 - **Stage 2 list**: every other lmd_full file, unfiltered, scored in the background.

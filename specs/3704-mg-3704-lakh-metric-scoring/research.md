@@ -10,10 +10,11 @@
 
 ## R2. MIDI reading for the validity filters
 
-- Decision: `mg::midi::doc::read` (the experiment-pipeline SMF reader) for tempo, time-signature, note and channel data;
+- Decision (revised at implement: the doc reader drops End Of Track events, which the length rule needs):
+  `mg::midi::readSmf` (the product's raw SMF reader) for tempo, time-signature, note and channel data;
   tempo and metre events merged across chunks by tick, later chunk wins at equal ticks (spec clarification).
-- Rationale: it exposes per-track events with channels, which the pitched/drum track counts need; the product
-  importer builds a Composition and loses chunk identity.
+- Rationale: it exposes per-chunk raw events with channels and End Of Track, which the pitched/drum counts and the
+  length need; the product importer builds a Composition and loses chunk identity.
 - Consequence: a file that the doc reader parses but the product loader refuses is still selected; it shows up as a
   failed row (`error: parse`) in the stage 1 table and is counted there. This is recorded, not hidden.
 
@@ -52,4 +53,4 @@
 ## R8. Tests never read the dataset
 
 - Decision: the test writes a synthetic folder (match_scores.json, unique_tracks.txt, sid_mismatches.txt, a sha256 file
-  and SMF files written with `midi::doc::write`) under the build tree; nothing names MidiGenesis-tmp.
+  and SMF files written with `midi::writeSmf`) under the build tree; nothing names MidiGenesis-tmp.

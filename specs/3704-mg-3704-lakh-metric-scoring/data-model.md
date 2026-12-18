@@ -12,8 +12,13 @@
 
 ## Selected file (corpus.tsv row)
 
-`path` (absolute), `md5`, `track`, `score` (shortest round-trip decimal), `fold` (0-4). Header:
-`path\tmd5\ttrack\tscore\tfold`. Ascending md5.
+`path` (absolute), `md5`, `track`, `score` (shortest round-trip decimal), `fold` (0-4), `artist_key` (the casefolded,
+stripped artist name, escaped: `\` as `\\`, tab as `\t`; the fold is computed from the unescaped key). Header:
+`path\tmd5\ttrack\tscore\tfold\tartist_key`. Ascending md5.
+
+## Artist keys (artist_keys.tsv)
+
+`track`, `artist_key` (same escaping) for every unique_tracks.txt line, in file order. Header `track\tartist_key`.
 
 ## Stage 2 row (rest.tsv)
 
