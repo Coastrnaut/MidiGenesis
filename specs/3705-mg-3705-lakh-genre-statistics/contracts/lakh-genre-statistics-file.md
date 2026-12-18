@@ -1,4 +1,4 @@
-# Contract: `resources/analysis/statistics/lakh-genre-statistics-v1.json`
+# Contract: `resources/analysis/statistics/genre-statistics.json`
 
 Canonical JSON (mg_evidence pretty form): sorted keys, two-space indent, LF, final newline. Statistics rounded
 half-away-from-zero to 6 decimals and written as the shortest repr of the rounded value, `-0` as `0`; counts are integers; a missing statistic is `null`. No time stamp, host, path or

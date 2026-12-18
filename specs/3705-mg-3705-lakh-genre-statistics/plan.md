@@ -12,7 +12,7 @@ MG-3704's `lakh-select` applied the frozen corpus rules) and selection.json with
 format), the tagtraum CD2C and CD2 labels and (optionally) the stage 2 table and a Last.fm tag export, all read from
 MidiGenesis-tmp. It never recomputes a corpus rule, an artist key or a fold. It assigns T1/T2/T3 labels, decides each
 genre's status and tier set, and writes one canonical JSON file of aggregate statistics:
-`resources/analysis/statistics/lakh-genre-statistics-v1.json`. Quantiles reuse the core's `quantile7`; the cluster
+`resources/analysis/statistics/genre-statistics.json`. Quantiles reuse the core's `quantile7`; the cluster
 bootstrap reuses the core's seeded random stream and cluster draw. The tests build synthetic inputs in code; nothing in
 the build, tests or gates reads the dataset.
 
@@ -102,7 +102,7 @@ tests/evidence/
 │   └── CMakeLists.txt
 └── CMakeLists.txt            # add_subdirectory(lakh_stats)
 resources/analysis/statistics/
-└── lakh-genre-statistics-v1.json   # written by the real run, committed once
+└── genre-statistics.json   # written by the real run, committed once
 ```
 
 **Structure Decision**: the evidence tool already holds the Qt-free experiment and evidence commands and links mg_core's

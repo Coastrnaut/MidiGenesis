@@ -35,9 +35,9 @@ mg_evidence lakh-stats --rules $T/steer-dialogue/quality-metrics/research-lakh.m
   --corpus $T/lakh/run/corpus.tsv --selection $T/lakh/run/selection.json --table $T/lakh/run/table.tsv \
   [--rest-table $T/lakh/run/rest-table.tsv] --cd2c $T/lakh/tagtraum/msd_tagtraum_cd2c.cls \
   --cd2 $T/lakh/tagtraum/msd_tagtraum_cd2.cls [--lastfm $T/lakh/lastfm/lastfm_tags.tsv] \
-  --out resources/analysis/statistics/lakh-genre-statistics-v1.json
+  --out resources/analysis/statistics/genre-statistics.json
 mg_evidence lakh-stats … --out $T/lakh/run/lakh-genre-statistics-rerun.json
-sha256sum resources/analysis/statistics/lakh-genre-statistics-v1.json $T/lakh/run/lakh-genre-statistics-rerun.json
+sha256sum resources/analysis/statistics/genre-statistics.json $T/lakh/run/lakh-genre-statistics-rerun.json
 ```
 
 Expected: equal sha256 (SC-002); record both in the spec's evidence notes.

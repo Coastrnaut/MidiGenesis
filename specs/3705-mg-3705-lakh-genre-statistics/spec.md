@@ -39,7 +39,7 @@ non-commercial). No FR or SC id changes.
 counts for MG-3707's coverage report; MG-3707 computes the joint "inside every chosen bound" share from the per-file
 tables in MidiGenesis-tmp using these per-rotation bounds, because the chosen terms are not known here.
 
-**Amendment 001 (2026-12-18, research-lakh.md amendments 10-16, pin `0601864f…dc73e436`)**: one combined Lakh +
+**Amendment 001 (2026-12-18, research-lakh.md amendments 10-17, pin `c384a797…8addc75b`)**: one combined Lakh +
 GigaMIDI corpus, levels A/B/C, artist groups, per-source rotation 0 block; see `amendments/001.md`, which replaces the
 parts of this spec it names.
 
@@ -258,7 +258,7 @@ in the synthetic inputs.
 
 **Output**
 
-- **FR-021**: The command MUST write one versioned file, `resources/analysis/statistics/lakh-genre-statistics-v1.json`,
+- **FR-021**: The command MUST write one versioned file, `resources/analysis/statistics/genre-statistics.json`,
   with a schema id and version, the interpretation sentence "Distributions of MIDI metrics over human-written Lakh
   transcriptions matched to the MSD. Not a quality measure.", the rules-file sha256, every input sha256, the scorer sha from the score table, the
   attribution block (S1261 Lakh MIDI Dataset, CC-BY 4.0, Raffel 2016; S1262 Million Song Dataset, Bertin-Mahieux et al.
@@ -273,8 +273,9 @@ in the synthetic inputs.
   (sorted keys, two-space indent, LF, final newline), statistics rounded half-away-from-zero to 6 decimal places and
   written as the shortest repr of the rounded value (`-0` as `0`), counts as integers, missing statistics as `null`, no clock reading (`computed_utc` is an argument, FR-028) and no
   host data.
-- **FR-024**: A later version of the statistics (new inputs, new rules amendment) MUST be a new file version
-  (`-v2.json`); `-v1` is never rewritten after it is committed and recorded.
+- **FR-024** (amendment 001, research section 26): the statistics file has no version suffix
+  (`genre-statistics.json`); each recorded run keeps its own sha256, and a later run replaces the file only through a
+  new recorded run (old records keep the sha256 they were measured against).
 - **FR-025**: The command MUST refuse, with a named error, the exit code of contracts/lakh-stats-command.md and no
   output file, when an argument (including `--computed-utc` in ISO-8601 UTC form) is missing or malformed (`lakh.usage`), an input is unreadable (`lakh.io`), the rules hash is wrong
   (`lakh.rules`), a required column or schema is absent (`lakh.columns`), the join fails (`lakh.join`), the scorer sha

@@ -11,7 +11,7 @@ mg_evidence lakh-stats --rules RULES.md --corpus combined_corpus.tsv
 ```
 
 - Every input is a file path given on the command line. Nothing is searched for, downloaded or read from the network.
-- `--out` is normally `resources/analysis/statistics/lakh-genre-statistics-v1.json` in a checkout. The file is written
+- `--out` is normally `resources/analysis/statistics/genre-statistics.json` in a checkout. The file is written
   through a temporary file in the same folder and renamed into place only after every check has passed.
 - No input path, file name, MD5, sha256, track id or artist key is written to the output. Messages on stdout and
   stderr name only the argument or input that failed (for example `--cd2c: unreadable`).
@@ -23,7 +23,7 @@ mg_evidence lakh-stats --rules RULES.md --corpus combined_corpus.tsv
 | 0 | - | The file is written. |
 | 2 | lakh.usage | An argument is missing or unknown. `--selection` and `--table` are given a different number of times. More than two sources are given. `--computed-utc` is not in `YYYY-MM-DDTHH:MM:SSZ` form. |
 | 3 | lakh.io | An input is unreadable, or the output folder is not writable. |
-| 5 | lakh.rules | The rules file's pinned part does not hash to `0601864f…dc73e436`. |
+| 5 | lakh.rules | The rules file's pinned part does not hash to `c384a797…8addc75b`. |
 | 5 | lakh.columns | A required column is missing. A selection is not `mg.lakh.selection.v1` or `mg.giga.selection.v1`. A source is neither lakh nor giga. A giga row has no G1/G2/G3 tier or no genre. A metric cell is not a number. The metric columns differ between the sources. |
 | 5 | lakh.join | A path or file sha256 repeats in the corpus. A corpus row has no table row. A source kind is given twice, or the lakh source is missing. Corpus rows exist for a source that has no selection and table. A file sha256 appears twice. |
 | 5 | lakh.scorer | `scorer_sha256` differs between the selected rows of a table, or between the sources. |
