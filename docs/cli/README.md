@@ -3674,7 +3674,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |
 | `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
 | `midigenesis_ws compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
-| `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
+| `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID \| --bars FROM-TO] [--answers KEY=CHOICE,...] [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
 | `midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name, like the studio's Promote candidate | only with `--apply` |
 | `midigenesis_ws reimport DIR FILE.mid [--branch NAME\|ID]` | Brings a MIDI file that was changed in another program back as the next version of this song, with the author `import` and the file's name and SHA-256; the version before it stays ([details](#from-the-daw-back-into-the-song)) | yes, one new version |
 
@@ -3876,7 +3876,7 @@ reason: `both_changed`, `delete_modify`, `add_add`, `locked`, `plan_not_merged`,
 lists conflicts. `--apply` needs `--base TOKEN`, the target token from the preview: the merge is stored as you against
 that version, so if the target changed since you reviewed it the command is refused (`ws.service.stale`, exit 7). Any
 conflict refuses the apply (`ws.merge.conflicts`, exit 7); a change to a locked region refuses the merge
-(`ws.merge.locked`, exit 7); resolve conflicts in the studio. `promote` checks that `--candidate` is an assistant's version
+(`ws.merge.locked`, exit 7); resolve conflicts in the studio, or answer them as its merge window does (MG-3564): `--answers KEY=CHOICE,...` with the keys of the preview (`note:42`) and `keep_current`, `take_incoming` or `take_base`, `*=CHOICE` for every conflict not named; `--track ID` or `--bars FROM-TO` merge only one track or some bars (with their chords and sections), as the window's scope. `studio branch merge` takes the same three options. A conflict left without an answer still refuses the apply; an unknown or repeated key is refused (`ws.merge.resolution`). `promote` checks that `--candidate` is an assistant's version
 whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit 7). Already merged sources exit 7
 (`ws.merge.nothing`), unknown sources exit 2 (`ws.merge.unknown`). Like other write commands `--apply` takes the
 project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming
