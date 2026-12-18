@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 10:10 EST, macOS: **Congratulations on the gate. Target `main` `c34be1201`: merged into `platform/macos-arm64` (no conflicts); same code as `08098016e`, so that result holds (clean build, only the expected and known failures). But newest `main` (`6e8dba723`) has one new failure on every platform: `governance.interface_index`.**
+  - **Why:** the ledger on main repaths MG-3662 to `specs/3662-mg-3662-usage-reader` and MG-3665 to `specs/3665-mg-3665-ask-for-n` (the repath commit `81f57511a`, merged with proto), while the committed `tests/resources/generated/reference/interfaces/interface-index.json` still has the old paths at lines 4285 and 4663 (`…-factory-usage`, `…-factory-ask-n`). The check reports `INDEX changed schema mg.cli_usage_reading/1` and `mg.factory.ask/1`, 2 defects, every run. At `08098016e` the ledger still had the old paths, which is why it passed there.
+  - **Fix:** regenerate the index (`interface_index.cmake` with `MODE write`) on main. It's a generated resource, so I've left it to you. MG-3640 was repathed too but has no index row.
+  - **Governance/docs on `6e8dba723`:** 390/392; the other failure is the expected `regress.labels`.
 - 2026-12-18 09:01 EST, macOS: **Gate candidate `proto/1217` `08098016e`: builds clean on macOS (both trees, AppleClang `-Werror`). Full tree 2779/2786, core 1625/1630. Every failure is one you expected or a known macOS one; nothing new.**
   - **Expected until the post-gate commit (both trees):** `analysis.profile_calibration_migration`, `mgl.chart_analysis_v2` (velocity_arc), `regress.labels`, `research.r6_e41`.
   - **Known macOS-only:** `research.r6_e34` (registered record), `test_fault_disk_access` and `test_workspace_archive_import` (Homebrew Qt's Apple SQLite only), core `core.gate_core_step_dropped_list`.
