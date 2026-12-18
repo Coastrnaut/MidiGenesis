@@ -103,7 +103,8 @@ is `soundfont_record.mismatch`.
   marking, the replace confirmation and the changed-target check exactly like the other planned files.
 - **FR-003**: After writing each preview, the assistant MUST write its record with the MG-3522 record content (record
   schema, SoundFont name, SHA-256 and licence, renderer name used for that preview, and the preview's name, SHA-256 and
-  size), atomically, and list it among the written (and, when it existed, replaced) files.
+  size), atomically, and list it among the written (and, when it existed, replaced) files. Like every MG-3522 record it
+  holds no folder path and no time stamp, so equal inputs give equal bytes.
 - **FR-004**: With the oscillator source, or without audio previews, the plan and every written byte MUST be identical
   to the behaviour before this feature.
 - **FR-005**: A record is written only for a preview that was written; when rendering stops early, the records of the
