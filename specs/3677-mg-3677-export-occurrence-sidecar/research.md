@@ -28,4 +28,4 @@
 
 ## R5 Source span
 - Decision: from the trace's placement "s<section>.l<statement>.p<position>": the statement's first and last line in
-  the chart (statementSpan); derived notes add the deriving line.
+  the chart; derived notes have their root's span (a derivation records no line).

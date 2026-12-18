@@ -17,7 +17,7 @@
 |---|---|
 | stream | {track, index}: the note's index among the track's note-ons |
 | lane | the track name |
-| source | {first_line, last_line} of the placing statement; derived adds {derived_line}; null when untraced |
+| source | {first_line, last_line} of the statement that placed the root event (a derived note has its root's); null when untraced |
 | occurrence | MG-3595 expanded occurrence key, null when untraced |
 | note_on, note_off | "t<track>.m<message>" ("" when unterminated) |
 | midi_id | the `events` id |

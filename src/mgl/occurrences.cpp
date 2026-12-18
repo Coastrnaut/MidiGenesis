@@ -97,14 +97,13 @@ std::string logicalId(const std::string& root, const std::string& key) {
     return "L" + sha256Hex(root + "\x1f" + key).substr(0, 16);
 }
 
-// Lines of a placement ("s<n>.l<statement>.p<position>" or "s<n>.take.<code>") and of a derivation ("s<i>.d<j>").
+// Lines of a placement ("s<n>.l<statement>.p<position>" or "s<n>.take.<code>"); a derived note has its root's.
 std::map<std::string, int> placementLines(const ChartDocument& doc) {
     std::map<std::string, int> lines;
     for (std::size_t si = 0; si < doc.sections.size(); ++si) {
         const auto& s = doc.sections[si];
         for (const auto& u : s.uses) lines[u.id] = u.line;
-        for (const auto& [code, take] : s.takes) lines["s" + std::to_string(si + 1) + ".take." + code] = s.line;
-        for (std::size_t j = 0; j < s.derived.size(); ++j) lines["s" + std::to_string(si) + ".d" + std::to_string(j)] = s.derived[j].derive.line;
+        for (const auto& [code, take] : s.takes) lines["s" + std::to_string(si + 1) + ".take." + code] = take.line;
     }
     return lines;
 }
@@ -116,10 +115,6 @@ Json spanOf(const NoteTrace* t, const std::map<std::string, int>& lines) {
     Json s = Json::object();  // a statement is one line
     s["first_line"] = it->second;
     s["last_line"] = it->second;
-    if (!t->derivation.empty()) {
-        auto d = lines.find(t->derivation);
-        s["derived_line"] = d == lines.end() || d->second <= 0 ? Json() : Json(d->second);
-    }
     return s;
 }
 

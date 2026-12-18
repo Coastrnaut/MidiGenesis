@@ -29,8 +29,8 @@ Autonomous run; each answer is the recommended default, recorded as a reversible
   separator, the trace file's sha256), so a note removed and added again in an unchanged chart gets a fresh id (implement
   refinement). Pitch and time are never inputs.
 - Q: What is the source span? → A: the first and last chart line of the statement that placed the root written event
-  (MG-3595 placement), from 1; for a derived note the span of the deriving statement is added. Columns are not
-  recorded.
+  (MG-3595 placement), from 1; a derived note has the span of its root event (the chart records no line for a
+  derivation; implement refinement). Columns are not recorded.
 - Q: What trace files does the lineage accept? → A: a bare mg.edit.trace/1 object, a command result holding
   `edit_trace`, or a chart-replace result holding several scope traces (all are applied; an occurrence id listed twice
   is refused).

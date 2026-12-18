@@ -198,8 +198,8 @@ MIDI is unchanged. It names `midi_sha256`, `chart_sha256`, `dialect`,
 `timing_rules`, `id_scheme`, `lineage` and `counts` (`notes`, `inherited`,
 `new`, `untraced`), and has one row per note-on in file order: `stream`
 (`track` and the note's index among the track's note-ons), `lane`, `source`
-(`first_line` and `last_line` of the chart statement that placed it, plus
-`derived_line` for a derived note), `occurrence` (the MG-3595 trace key),
+(`first_line` and `last_line` of the chart statement that placed it; a
+derived note has its root's), `occurrence` (the MG-3595 trace key),
 `note_on` and `note_off` (`t<track>.m<message>`, empty for an unterminated
 note), `midi_id` (the `events` id), `logical_id` and `origin`. A logical id is
 `L` and 16 hex of the sha256 of a root and the occurrence key; it never comes
