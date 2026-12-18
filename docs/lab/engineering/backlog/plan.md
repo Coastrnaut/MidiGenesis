@@ -10207,3 +10207,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3691 — Review checks generator-171 provenance from the edit trace
 
 **Dependency:** MG-3640, MG-3644, MG-3649. **Spec slug:** mg-3691-accept-gen171-provenance. **Scope:** review scripts (scripts/experiments/review accept.py, review_evidence.py), tests. **Acceptance:** accept.py derives the decision-171 category from the MG-3649 edit trace (generator id; no later tool changed pitch or duration of those notes) instead of trusting the --gen171 registration; a step whose trace shows a later pitch or duration edit is labelled gen171+post-edit and keeps the attack-count rule; a missing or unreadable trace refuses the gen171 label; planted tests for pure generator output, re-pitched and shortened cases; the rule hash moves and is listed as a new rule version.
+
+#### MG-3692 — Chart tools record the catalogue generator id in the MG-3649 edit trace
+
+**Dependency:** MG-3691. **Spec slug:** mg-3692-chart-trace-generator-id. **Scope:** chart-write, chart-replace and chart-morph traces (Qt-free core). **Acceptance:** AC-1: when a chart edit's notes come from a catalogue generator strategy, the MG-3649 trace records the strategy id and catalogue version for each generated note span. | AC-2: MG-3691 labels such a step gen171 from the trace alone; a hand edit or policy editor (input_policy) never carries a generator id. | AC-3: old traces without the field read as none, unchanged. | AC-4: planted tests for write, replace and morph; no Music number moves for steps registered before the MG-3691 cut.
+
+#### MG-3693 — Gate manifest binds compiler version and binary hashes
+
+**Dependency:** MG-3641. **Spec slug:** mg-3693-gate-binary-manifest. **Scope:** cmake/gate.cmake manifest and drop SHA256SUMS. **Acceptance:** AC-1: each gate manifest records the full compiler version (cl banner), Qt version, preset, commit, clean-tree flag and the sha256 of every built executable and DLL. | AC-2: a prototype drop's SHA256SUMS can be matched to the gate manifest of the same commit by a command that reports match, differs or no gate. | AC-3: an unreadable compiler version is recorded as unknown, never blank.
+
+#### MG-3694 — Index of public interfaces with unsupported list
+
+**Dependency:** MG-3634. **Spec slug:** mg-3694-interface-index. **Scope:** docs and a generated index of CLI, MCP, IA, studio actions, schemas, matchers, sidecars, bindings and traces. **Acceptance:** AC-1: one generated index lists every CLI command, MCP tool, studio action, schema id, matcher, sidecar, binding and trace format with its owning MG id and spec path. | AC-2: a check fails when a registered interface is missing from the index or the index names one that does not exist. | AC-3: interfaces that exist but are unsupported are listed as such.
+
+#### MG-3695 — CHART 3 warning for directives with no MIDI effect
+
+**Dependency:** MG-3682. **Spec slug:** mg-3695-chart-directive-no-effect. **Scope:** MGChart checker (Qt-free core). **Acceptance:** AC-1: in CHART 3 a SOUND or PROGRAM line (and any other directive the MG-3682 reference lists as having no MIDI effect) gives warning chart.directive.no_effect naming the line. | AC-2: CHART 2 output is byte-identical; the MIDI is unchanged in both versions; warnings never hold delivery. | AC-3: the MG-3682 reference names the code.
