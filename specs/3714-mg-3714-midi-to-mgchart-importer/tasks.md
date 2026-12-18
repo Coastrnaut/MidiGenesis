@@ -1,0 +1,53 @@
+# Tasks: Whole-song MIDI to MGChart importer (MG-3714)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/
+**Tests**: requested by the spec (SC-001..SC-006).
+
+## Phase 1: Setup
+
+- [ ] T001 Create include/midigenesis/mgl/chart_import.h (ImportOptions with dialect funk default and maxChartBytes 16 MiB, ImportResult, importMidi) and an empty src/mgl/chart_import.cpp
+
+## Phase 2: Foundational (format extension, blocks all stories)
+
+- [ ] T002 Add LaneMidi (channel 0..15, optional program) map to ChartDocument and optional program to BuiltLane in include/midigenesis/mgl/chart.h
+- [ ] T003 Read the CHART 3 `LANE <code> channel=<1..16> [program=<0..127>]` header line before the first PAT or SECTION, with refusals for unknown lane, duplicate, ranges, unknown option and missing channel, in src/mgl/chart_reader.cpp
+- [ ] T004 Apply LANE channel and program to built lanes in src/mgl/chart_expand.cpp
+- [ ] T005 Write one program change at tick 0 after the track name for lanes with a program, and set Track channel and program in toComposition, in src/mgl/chart_smf.cpp
+- [ ] T006 Document `header.lane` in docs/mgl/chart.md (keep core.chart_reference green)
+
+## Phase 3: User Story 1 - Import a whole song (P1) MVP
+
+**Independent test**: core.chart_import round-trip fixtures.
+
+- [ ] T007 [US1] Read the SMF, pair notes first in, first out per track, channel and pitch, build parts (channel, drum, program at first note), scale ticks by 480/PPQ in src/mgl/chart_import.cpp
+- [ ] T008 [US1] Lay out bars from time signatures, place tempo and metre events on bar starts, choose exact BPM text, cut sections (200 bars, 4096 notes per lane, no note crossing), assign lanes (overlaps to further lanes) and write CHART 3 text in src/mgl/chart_import.cpp
+- [ ] T009 [US1] Self-check: compile the chart, re-read the SMF, compare parts, tempo map and metres at source PPQ in src/mgl/chart_import.cpp
+- [ ] T010 [US1] Report JSON mg.chart.import/1 in src/mgl/chart_import.cpp
+- [ ] T011 [US1] CLI `chart-import` and the 16 MiB midi-export chart limit in src/cli/main.cpp (option table, usage, dispatch)
+- [ ] T012 [US1] Fixture test tests/mgl/chart_import_check.cpp registered as core.chart_import in tests/mgl/CMakeLists.txt: format 0 and 1, PPQ 96/480/960, tempo and metre changes, drums, overlapping same-pitch notes, 16 programs, byte-identical reruns, 10,000-note timing
+- [ ] T013 [US1] CLI test tests/cli/chart_import.cmake registered as cli.chart_import: import, midi-export, refusal writes nothing
+
+## Phase 4: User Story 2 - Refusals (P1)
+
+- [ ] T014 [US2] All refusal codes of contracts/cli.md with track and tick in src/mgl/chart_import.cpp
+- [ ] T015 [US2] One planted fixture per refusal code in tests/mgl/chart_import_check.cpp
+
+## Phase 5: User Story 3 - Reported losses (P2)
+
+- [ ] T016 [US3] Count every report-only code of contracts/cli.md in src/mgl/chart_import.cpp
+- [ ] T017 [US3] Fixture with controllers, bend, aftertouch, lyric, sysex, later program change, key signature in tests/mgl/chart_import_check.cpp
+
+## Phase 6: User Story 4 - MCP tool (P3)
+
+- [ ] T018 [US4] MCP tool chart.import_midi in src/mcp/tools/mgl_tools.cpp and parity row in src/mcp/cli_parity.cpp
+- [ ] T019 [US4] Regenerate MCP catalogue, census, interop catalogue, interface index and studio audit goldens; docs/mcp/README.md
+
+## Phase 7: Polish
+
+- [ ] T020 docs/cli/README.md entry for chart-import
+- [ ] T021 Build, targeted tests (feature, touched areas, agent-ninja-product), quickstart results
+
+## Dependencies
+
+T001 → T002..T005 → T007..T011 → T012..T013; US2/US3 extend the same file after US1; US4 after US1.
+Parallel: T006 with T007; T020 with T018.
