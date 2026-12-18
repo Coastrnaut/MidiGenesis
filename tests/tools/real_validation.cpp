@@ -284,6 +284,7 @@ struct RequestRecorder {
     std::mutex m;
     bool on = false;
     std::vector<std::string> requests;
+    std::vector<std::string> toolNames;  // MG-3518
 } g_recorder;
 void recordRequest(const ai::StructuredRequest& r) {
     std::lock_guard<std::mutex> lk(g_recorder.m);
@@ -295,6 +296,9 @@ void recordRequest(const ai::StructuredRequest& r) {
         for (const auto& tr : t.toolResults) s += "tool_result: " + tr.content + "\n";
     }
     g_recorder.requests.push_back(std::move(s));
+    std::string names;
+    for (const auto& t : r.tools) names += (names.empty() ? "" : ",") + t.name;
+    g_recorder.toolNames.push_back(std::move(names));
 }
 // MG-1080 T007 (FR-003): every request the paid route sends passes the privacy redaction (paths, e-mails, secrets,
 // credential fields, session secrets) in the wire guard, the one place every chain's adapter is reached through: the
@@ -3919,6 +3923,30 @@ std::vector<ai::ClientTool> windowTools(const mcp::ToolRegistry& registry, std::
     return tools;
 }
 
+// MG-3518: the comparison tool set: only the read-only score readers of windowTools (declared side effect "read"), in
+// offer order; no evaluation, metric, draft-check or ranking tool. `planted` (mock script comparison_planted, tests only)
+// keeps window_check_draft (last in windowTools, so after the readers) so that the check below can be shown to refuse it.
+std::vector<ai::ClientTool> comparisonTools(const mcp::ToolRegistry& registry, std::shared_ptr<const Composition> score, const orch::StudyWindow& w,
+                                            const orch::IngestScope& scope, bool planted) {
+    std::vector<ai::ClientTool> out;
+    for (auto& t : windowTools(registry, score, w, scope)) {
+        if (t.identity.sideEffect == "read") out.push_back(std::move(t));
+        else if (planted && t.definition.name == "window_check_draft") out.push_back(std::move(t));
+    }
+    return out;
+}
+// MG-3518 FR-003: the tools of a list that a comparison run must not offer (scores, measures or ranks), in offer order.
+std::vector<std::string> comparisonRefused(const std::vector<ai::ClientTool>& tools) {
+    std::vector<std::string> refused;
+    for (const auto& t : tools) {
+        const std::string& n = t.definition.name;
+        const bool scoring = t.identity.sideEffect != "read" || n.rfind("evaluate_", 0) == 0 || n.rfind("metrics_", 0) == 0 ||
+                             n == "window_check_draft" || n.find("rank") != std::string::npos;
+        if (scoring) refused.push_back(n);
+    }
+    return refused;
+}
+
 // Holds a pre-built chain (built on the main thread, used by one worker at a time).
 class ForwardProvider : public ai::ModelProvider {
 public:
@@ -4633,6 +4661,7 @@ struct FullsongOptions {
     std::string variantName = "plan_only";
     int repairs = 2, critique = 1, workers = 1, maxTokens = 3000, timeout = 300;
     bool checkDraft = false, richTools = false, noThink = false, mock = false, dryRun = false;
+    bool comparison = false;  // MG-3518: the writer is offered read-only tools only
     QString windows = "all";
     std::set<std::string> keys;  // --windows keys:...
     std::string mockScript = "ok";
@@ -4647,7 +4676,7 @@ struct FullsongOptions {
 };
 const std::set<std::string>& fullsongMockScripts() {
     static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
-                                            "window_uncertain"};
+                                            "window_uncertain", "comparison_planted"};
     return k;
 }
 std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string& provider) {
@@ -4671,12 +4700,19 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
         !range("max-tokens", local ? 8192 : 3000, 1, 128000, o.maxTokens) || !range("timeout", local ? 900 : 300, 1, 3600, o.timeout))
         return std::nullopt;
     for (auto [name, into] : {std::pair<const char*, bool*>{"check-draft", &o.checkDraft}, {"rich-tools", &o.richTools}, {"no-think", &o.noThink},
-                              {"mock", &o.mock}, {"dry-run", &o.dryRun}}) {
+                              {"mock", &o.mock}, {"dry-run", &o.dryRun}, {"comparison", &o.comparison}}) {
         const auto v = strictYesNo(a, name, false);
         if (!v) return std::nullopt;
         *into = *v;
     }
     if (o.richTools && o.variant != orch::WorkflowVariant::ToolUse) return usage("--rich-tools yes needs --variant tool_use");
+    // MG-3518: a comparison run of the tool-use arm; the GEN route keeps its own frozen guarded set (MG-1145/MG-1146).
+    if (o.comparison && o.variant != orch::WorkflowVariant::ToolUse) return usage("--comparison yes needs --variant tool_use");
+    if (o.comparison)
+        for (const char* gen : {"tool-subset", "request-bytes", "tool-result-bytes", "guard-families", "guard-families-sha256"})
+            if (a.v.count(gen))
+                return usage("--comparison yes cannot be used with the GEN route options (--tool-subset, --request-bytes, "
+                             "--tool-result-bytes, --guard-families, --guard-families-sha256)");
     o.windows = a.get("windows", "all");
     if (o.windows.startsWith("keys:")) {  // known keys are checked once the song is known (fullsongCheckKeys)
         for (const auto& k : o.windows.mid(5).split(',', Qt::SkipEmptyParts)) o.keys.insert(k.toStdString());
@@ -4687,6 +4723,7 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
     o.mockScript = a.get("mock-script", "ok").toStdString();
     if (!fullsongMockScripts().count(o.mockScript)) return usage("--mock-script names an unknown script '" + o.mockScript + "'");
     if (a.v.count("mock-script") && !o.mock) return usage("--mock-script needs --mock yes");
+    if (o.mockScript == "comparison_planted" && !o.comparison) return usage("--mock-script comparison_planted needs --comparison yes");
     if (a.v.count("song-cap-usd")) {
         o.songCapMicros = ai::parseUsdMicros(a.get("song-cap-usd").toStdString());
         if (!o.songCapMicros || *o.songCapMicros <= 0) return usage("--song-cap-usd USD (> 0, a decimal with at most six fraction digits)");
@@ -4880,6 +4917,8 @@ ai::StructuredRequest fullsongFirstRequest(const Composition& reference, const C
         if (gen) {
             for (auto& t : genArmTools(genWindowContext(score, std::string(), w), w, scope, gen->deniedFamilies))
                 if (ai::genNotOfferableReason(t).empty()) tools.push_back(std::move(t));
+        } else if (o.comparison) {  // MG-3518: the same set as the run
+            tools = comparisonTools(registry, score, w, scope, o.mockScript == "comparison_planted");
         } else {
             tools = orch::critiqueClientTools(orch::CritiqueToolContext{score.get(), nullptr});
             if (o.richTools) {
@@ -4896,11 +4935,13 @@ std::string fullsongSystemSuffix(const FullsongOptions& o) {
     std::string systemSuffix = o.noThink ? std::string(" /no_think") : std::string();
     if (o.study) {  // MG-1133 FR-006: the frozen matched sentences (the arms differ by the T-only sentence and the tools)
         if (o.checkDraft) systemSuffix += std::string(" ") + kFullsongCheckShared;
-        if (o.checkDraft && o.variant == orch::WorkflowVariant::ToolUse) systemSuffix += std::string(" ") + kFullsongCheckToolsOnly;
+        if (o.checkDraft && o.variant == orch::WorkflowVariant::ToolUse && !o.comparison)
+            systemSuffix += std::string(" ") + kFullsongCheckToolsOnly;
         return systemSuffix;
     }
     // Owner, 2026-12-02: tell the model to check its draft; the same instruction in both variants, minus the tools.
-    if (o.checkDraft && o.variant == orch::WorkflowVariant::ToolUse)
+    // MG-3518: a comparison run offers no draft-check tool, so it gets the plain sentence.
+    if (o.checkDraft && o.variant == orch::WorkflowVariant::ToolUse && !o.comparison)
         systemSuffix += " Before answering: draft the window, check the draft with the tools (window_check_draft runs the same validation "
                         "as the final answer and measures metrics; the evaluation and score tools show the song you are writing against), "
                         "fix the problems the tools report, then give the final answer.";
@@ -4918,7 +4959,7 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
     const auto text = [](const QString& v) { return v.isEmpty() ? Json() : Json(v.toStdString()); };
     const auto given = [&a](const char* key) { return a.get(key).isEmpty() ? Json() : Json(a.get(key).toStdString()); };
     const std::string provider = a.get("provider", "local").toStdString();
-    return {{"provider", Json(provider)},
+    std::vector<std::pair<std::string, Json>> v = {{"provider", Json(provider)},
             {"model", Json(a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString())},
             {"variant", Json(fo.variantName)},
             {"windows", Json(fo.windows.toStdString())},
@@ -4947,6 +4988,9 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
             {"brief_sha256", fo.study ? Json(fo.briefSha256.toStdString()) : Json()},
             {"seed", fo.study ? Json(std::to_string(fo.seed)) : Json()},
             {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))}};
+    // MG-3518: a comparison run adds its flag at the end (a run without it keeps the settings it had).
+    if (fo.comparison) v.push_back({"comparison", Json("yes")});
+    return v;
 }
 constexpr const char* kCheckpointSchema = "mg.fullsong_checkpoint/1";
 
@@ -5355,7 +5399,15 @@ int cmdFullSong(const Args& a) {
         if (g_cli && toolUse) {
             static const Composition kNoScore;
             std::vector<std::string> names;
-            for (const auto& t : orch::critiqueClientTools(orch::CritiqueToolContext{&kNoScore, nullptr})) names.push_back(t.definition.name);
+            if (fo.comparison) {  // MG-3518: the comparison set, as the run offers it
+                static const mcp::ToolRegistry dryRegistry = mcp::inAppRegistry();
+                const auto score = std::make_shared<const Composition>(skeleton);
+                for (const auto& t : comparisonTools(dryRegistry, score, all.front(), orch::windowScope(refDry.value(), all.front()),
+                                                     fo.mockScript == "comparison_planted"))
+                    names.push_back(t.definition.name);
+            } else {
+                for (const auto& t : orch::critiqueClientTools(orch::CritiqueToolContext{&kNoScore, nullptr})) names.push_back(t.definition.name);
+            }
             cellTools = cliToolNames(names);
         }
         const int timeoutSeconds = fo.timeout;
@@ -5698,6 +5750,30 @@ int cmdFullSong(const Args& a) {
             return lr;
         };
     }
+    // MG-3518: a comparison run offers each window only the read-only score readers (the whole set: no MG-374 evaluation
+    // tools, no extra tools), and the outermost loop runner refuses any scoring or ranking tool before anything is sent,
+    // on the API and the CLI backend alike.
+    if (fo.comparison && variant == orch::WorkflowVariant::ToolUse) {
+        const bool planted = fo.mockScript == "comparison_planted";
+        o.windowToolSet = [planted](const ws::Snapshot& b, const orch::StudyWindow& w, const orch::IngestScope& scope) {
+            return comparisonTools(registry, std::make_shared<const Composition>(b.envelope.score), w, scope, planted);
+        };
+        auto inner = o.toolLoopRunner;
+        o.toolLoopRunner = [inner](ai::ModelProvider& p, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
+                                   const ai::ToolLoopOptions& opts) {
+            const auto refused = comparisonRefused(tools);
+            if (!refused.empty()) {
+                std::string names;
+                for (const auto& n : refused) names += (names.empty() ? "" : ", ") + n;
+                ai::ToolLoopResult r;
+                r.ok = false;
+                r.failure = ai::makeFailure(ai::FailureKind::PolicyRefused, "comparison.scoring_tool",
+                                            "a comparison run offers no scoring or ranking tool; refused: " + names);
+                return r;
+            }
+            return inner ? inner(p, req, tools, opts) : ai::runToolLoop(p, req, tools, opts);
+        };
+    }
     const std::string genEffort = cb.effort.toStdString();
     auto gated = [&](std::unique_ptr<ai::ModelProvider> owned, ai::ModelProvider* shared) -> std::unique_ptr<ai::ModelProvider> {
         if (!gen) return owned;
@@ -5755,7 +5831,14 @@ int cmdFullSong(const Args& a) {
     out["workers"] = o.workers;
     out["system_suffix"] = systemSuffix;
     out["check_draft_instruction"] = checkDraft;
-    if (richTools) {
+    out["comparison"] = fo.comparison;  // MG-3518
+    if (fo.comparison && variant == orch::WorkflowVariant::ToolUse) {
+        Json names = Json::array();
+        for (const auto& t : comparisonTools(registry, std::make_shared<const Composition>(reference), windows.front(),
+                                             orch::windowScope(reference, windows.front()), fo.mockScript == "comparison_planted"))
+            names.push(Json(t.definition.name));
+        out["offered_tools"] = names;
+    } else if (richTools) {
         Json names = Json::array();
         for (const char* n : {"evaluate_metrics", "evaluate_diagnose", "evaluate_compare"}) names.push(Json(n));
         for (const auto& t : windowTools(registry, std::make_shared<const Composition>(reference), windows.front(), orch::windowScope(reference, windows.front())))
@@ -9499,11 +9582,18 @@ std::string reservationCheckOf(const QString& spendFile, double cap, double wors
 void recordRequests(bool on) {
     std::lock_guard<std::mutex> lk(g_recorder.m);
     g_recorder.on = on;
-    if (on) g_recorder.requests.clear();
+    if (on) {
+        g_recorder.requests.clear();
+        g_recorder.toolNames.clear();
+    }
 }
 std::vector<std::string> recordedRequests() {
     std::lock_guard<std::mutex> lk(g_recorder.m);
     return g_recorder.requests;
+}
+std::vector<std::string> recordedToolNames() {
+    std::lock_guard<std::mutex> lk(g_recorder.m);
+    return g_recorder.toolNames;
 }
 std::string wireSendEcho(const QStringList& options, const std::string& system, const std::string& user, const std::string& toolResult,
                          const WireEcho& echo) {

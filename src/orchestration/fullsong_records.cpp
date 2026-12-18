@@ -278,6 +278,10 @@ Json windowOutcomesJson(const std::vector<WindowReport>& windows) {
         std::int64_t calls = 0;
         for (const auto& a : w.attempts) calls += a.toolCalls;
         j["tool_calls"] = calls;
+        // MG-3518: attempts whose tool loop ended at its provider-call limit (an accepted window may have one)
+        std::int64_t limited = 0;
+        for (const auto& a : w.attempts) limited += a.stoppedAtToolLimit ? 1 : 0;
+        j["stopped_at_tool_limit"] = limited;
         j["notes_added"] = windowAccepted(w) ? static_cast<std::int64_t>(w.patch.add.size()) : std::int64_t(0);
         out.push(j);
     }

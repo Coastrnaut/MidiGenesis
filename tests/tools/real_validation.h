@@ -61,6 +61,9 @@ std::string reservationCheckOf(const QString& spendFile, double cap, double wors
 // to one string per request) while recording is on; recordRequests(true) also clears the list. Tests only.
 void recordRequests(bool on);
 std::vector<std::string> recordedRequests();
+// MG-3518: the offered tool names of each recorded request (comma separated, offer order; empty without tools), kept
+// apart from recordedRequests so the recorded request strings are unchanged. Tests only.
+std::vector<std::string> recordedToolNames();
 // MG-1080: one request (system, user text, one tool result) through a fresh Claude wire guard over a mock adapter that
 // echoes the given values back (a failure message when failureMessage is not empty, else the reply text) with the given
 // request id and stop reason. Mock runs only (--mock yes, temporary --spend-file, --out); returns the result code

@@ -334,6 +334,13 @@ int checkFolder(const fs::path& dir) {
     CHECK(outcomes.asArray()[0]["status"].asString() == "complete" && outcomes.asArray()[0]["notes_added"].asInt() == 5);
     CHECK(outcomes.asArray()[0]["attempts"].asInt() == 2 && outcomes.asArray()[0]["tool_calls"].asInt() == 2);
     CHECK(outcomes.asArray()[2]["status"].asString() == "missing" && outcomes.asArray()[2]["class"].asString() == "rejected_answer");
+    // MG-3518: every row counts the attempts that stopped at the tool limit; an accepted window keeps its earlier one.
+    CHECK(outcomes.asArray()[0]["stopped_at_tool_limit"].asInt(-1) == 0 && outcomes.asArray()[1]["stopped_at_tool_limit"].asInt(-1) == 0);
+    auto limited = in.windows;
+    limited[0].attempts[0].stoppedAtToolLimit = true;
+    const Json lo = windowOutcomesJson(limited);
+    CHECK(lo.asArray()[0]["class"].asString() == "accepted" && lo.asArray()[0]["stopped_at_tool_limit"].asInt() == 1);
+    CHECK(lo.asArray()[1]["stopped_at_tool_limit"].asInt(-1) == 0 && lo.asArray()[2]["stopped_at_tool_limit"].asInt(-1) == 0);
     return 0;
 }
 
