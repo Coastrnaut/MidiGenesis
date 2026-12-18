@@ -184,6 +184,38 @@ replace pairs them as `events pair` does, and a note left unpaired is listed
 with `paired: false`. The trace repeats byte for byte. Review rows embed it and
 coverage receipts count from it, gross; a reverted note is never counted as
 changed.
+The trace also names how its notes were paired and which ids it uses (MG-3649
+amendment 001): `matcher` is an open object with at least `schema` and `mode`
+(`{"schema":"mg.edit.pair/1","mode":"index"}` for a morph,
+`"mode":"events-pair"` for a write or replace; MG-3676 adds its own fields
+there), and `id_scheme` is `{"schema":"mg.occurrence.id/1","logical":null}`.
+Readers ignore matcher fields they do not know.
+
+**Occurrence sidecar (MG-3677).** `midi-export CHART --dialect D --out
+FILE.mid --occurrences SIDECAR.json` also writes an
+`mg.export.occurrences/1` record of the exported file; without the option the
+MIDI is unchanged. It names `midi_sha256`, `chart_sha256`, `dialect`,
+`timing_rules`, `id_scheme`, `lineage` and `counts` (`notes`, `inherited`,
+`new`, `untraced`), and has one row per note-on in file order: `stream`
+(`track` and the note's index among the track's note-ons), `lane`, `source`
+(`first_line` and `last_line` of the chart statement that placed it, plus
+`derived_line` for a derived note), `occurrence` (the MG-3595 trace key),
+`note_on` and `note_off` (`t<track>.m<message>`, empty for an unterminated
+note), `midi_id` (the `events` id), `logical_id` and `origin`. A logical id is
+`L` and 16 hex of the sha256 of a root and the occurrence key; it never comes
+from pitch or time. With `--lineage-sidecar PREV.json --lineage-trace
+TRACE.json` (the previous export's sidecar and the edit result or trace that
+made this chart) a note the trace links to an earlier note keeps that note's
+logical id, an unchanged note keeps its own, and an added note gets a new one
+whose root also covers the trace, so a removed id never comes back. A trace
+note missing from a sidecar (`occurrences.lineage_missing`) or one logical id
+given twice (`occurrences.lineage_duplicate`) refuses the export with exit 5,
+and nothing is written. `midigenesis occurrences join --trace TRACE.json
+--before PREV.json --after NEW.json [--out FILE.json]` lists each trace
+occurrence with `logical_before` and `logical_after`
+(`mg.occurrences.join/1`). Research's oracle and the conformance companion
+join on `midi_id`, `occurrence` and `logical_id`. All outputs repeat byte for
+byte.
 
 ```powershell
 $sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
