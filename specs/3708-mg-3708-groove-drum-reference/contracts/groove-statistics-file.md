@@ -19,6 +19,7 @@ missing statistic `null`. No path, file name, time stamp or per-file / per-windo
              "stats": {"<metric>": {"n", "unknown", "median", "p5", "p95", "median_ci", "p5_ci", "p95_ci", "drummer_medians"}}}},
   "funk200": {"files", "windows", "files_failed", "metrics": {"<metric>": {"n", "unknown", "below_p5", "above_p95", "outside"}}},
   "descriptive": {"label": "human performance; the charts are quantised by design; not a target",
+                  "fill_beat_ratio": {"<drummerN>": number|null},
                   "styles": {"<style>": {"files", "ghost_share", "velocity_gap", "hat_velocity_iqr": {"n", "unknown", "median", "p5", "p95"},
                                          "microtiming_ms": {"kick|snare|hat": [{"position", "n", "mean", "sd"} x16]},
                                          "non_4_4_onsets"}}}

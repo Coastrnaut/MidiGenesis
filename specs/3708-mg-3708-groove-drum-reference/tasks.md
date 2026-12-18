@@ -54,3 +54,7 @@ T008/T009 (tools/evidence) and T012 (src/analysis/drum_descriptives) touch disjo
 ## Implementation strategy
 
 MVP = US1 (the batch part mode): report its sha to the lead as soon as its tests pass, then US2/US3 and the real run.
+
+## Phase 7: Convergence
+
+- [ ] T018 Give the fill/beat file ratio per drummer inside the descriptive block (descriptive.fill_beat_ratio) in tools/evidence/groove_reference.cpp, checked in tests/evidence/groove_reference/test_groove_reference.cpp, per FR-015 (partial)

@@ -475,6 +475,9 @@ Outcome runStats(const Args& a) {
         ds[style] = s;
     }
     descJson["styles"] = ds;
+    mg::Json ratio = mg::Json::object();  // FR-015: fills are separate files, so only the file ratio per drummer
+    for (const auto& [drummer, d] : (*countsJson)["drummers"].asObject()) ratio[drummer] = d["fill_beat_ratio"];
+    descJson["fill_beat_ratio"] = ratio;
 
     // Counts, inputs, attribution.
     mg::Json counts = mg::Json::object();

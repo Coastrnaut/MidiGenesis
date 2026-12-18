@@ -169,6 +169,8 @@ int main(int argc, char** argv) {
               "funk 200 shares outside the Groove funk P5-P95");
         check((*j)["funk200"]["metrics"]["rhythm.diversity"]["outside"].isNull(), "no range: share null");
         check((*j)["attribution"].asArray().at(0)["id"].asString() == "S1265", "S1265 attribution");
+        check(at(*j, {"descriptive", "fill_beat_ratio", "drummer1"}) == 1 && at(*j, {"descriptive", "fill_beat_ratio", "drummer2"}) == 0,
+              "fill/beat file ratio per drummer in the descriptive block");
         check((*j)["allowed_claim"].asString().find("2 human funk beats by 2 drummers") != std::string::npos, "allowed claim with the counts");
         check(at(*j, {"descriptive", "styles", "funk", "files"}) == 2 && at(*j, {"descriptive", "styles", "funk", "ghost_share", "median"}) > 0.3 &&
                   at(*j, {"descriptive", "styles", "funk", "velocity_gap", "median"}) == 70,
