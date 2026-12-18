@@ -1,0 +1,134 @@
+metric_id	side	reason
+harmony.scale_alignment	low	much note time outside the key
+harmony.chord_tone_ratio	low	on-beat notes ignore the chords
+harmony.dissonance_rate	high	pervasive clashes
+harmony.cadence_strength	low	sections never land on the tonic
+harmony.harmonic_rhythm_regularity	none	no defect side declared (style-dependent or length-dependent); not eligible
+harmony.voice_leading_smoothness	low	jumpy chord-to-chord voicing
+harmony.chromaticism	high	key not audible
+melody.stepwise_ratio	excluded	known gameable (3.1)
+melody.leap_recovery	excluded	known gameable (3.1)
+melody.motif_recurrence	low	no recurring figure
+melody.contour_variety	low	static line
+melody.range_usage	high	lead leaps across implausible spans
+melody.pitch_entropy	low	lead stuck on few pitches
+melody.interval_entropy	none	no defect side declared (style-dependent or length-dependent); not eligible
+melody.phrase_development	excluded	known gameable (3.1)
+rhythm.syncopation	high	onsets scattered off the beat
+rhythm.meter_coherence	low	metre not audible
+rhythm.diversity	high	erratic onset spacing
+rhythm.density_consistency	low	bar densities jump
+rhythm.groove_consistency	low	no repeating groove
+rhythm.accent_alignment	excluded	known gameable (3.1)
+arrangement.register_collisions	high	parts collide in register
+arrangement.role_separation	excluded	known gameable (3.1)
+arrangement.density_balance	none	no defect side declared (style-dependent or length-dependent); not eligible
+arrangement.instrumentation_coverage	low	declared parts silent
+arrangement.section_contrast	low	sections indistinguishable
+arrangement.polyphony	none	no defect side declared (style-dependent or length-dependent); not eligible
+longform.energy_arc_fit	excluded	planned arc, chart-only (3.7)
+longform.theme_recurrence	low	theme never returns
+longform.final_resolution	low	song does not end on the tonic
+longform.repetition_balance	high	copy-paste bar loops
+longform.transition_smoothness	low	abrupt section jumps
+longform.tension_resolution	low	sections never release
+longform.form_balance	low	one section dominates
+expression.velocity_range	excluded	velocity/expression (233/242; 3.8)
+expression.velocity_arc	excluded	velocity/expression (233/242; 3.8)
+expression.microtiming	excluded	velocity/expression (233/242; 3.8)
+expression.articulation_variety	excluded	velocity/expression (233/242; 3.8)
+expression.dynamic_arc_fit	excluded	velocity/expression (233/242; 3.8)
+pitch.range_semitones	high	texture spread beyond plausible registers
+pitch.class_entropy_weighted	high	pitch classes flat: no tonal centre
+pitch.class_transition_entropy	high	random-walk pitch sequence
+pitch.unique_count	none	no defect side declared (style-dependent or length-dependent); not eligible
+pitch.repeated_ratio	high	stuck repeated notes
+pitch.register_shift_jsd	high	register lurches between sections
+interval.mean_abs	high	lead motion erratic
+interval.leap_ratio	high	mostly leaps
+interval.contour_reversal_rate	high	zigzag line
+interval.longest_repeat	low	no recurring figure
+interval.gap_fill	excluded	known gameable (3.1)
+interval.transition_entropy	high	random interval sequence
+harmony.chord_tone_duration	low	sounding time off the chords
+harmony.accented_nct_resolution	low	accented dissonances left hanging
+harmony.change_rate	high	chaotic harmonic rhythm
+harmony.common_tone_retention	low	disconnected chord changes
+harmony.progression_entropy	high	random root motion
+harmony.cadence_coverage	low	phrases never close
+voice.assignment_cost	high	large voice jumps
+voice.outer_contrary_motion	none	no defect side declared (style-dependent or length-dependent); not eligible
+voice.crossing_rate	high	parts tangled
+voice.spacing_wide_rate	none	no defect side declared (style-dependent or length-dependent); not eligible
+voice.unresolved_tendency	high	tendency tones left unresolved
+voice.parallel_perfect_rate	none	no defect side declared (style-dependent or length-dependent); not eligible
+tension.pc_dispersion	high	no tonal centre
+tension.centroid_motion	high	tonal centre wanders bar to bar
+tension.key_distance	high	far from the local tonic throughout
+tension.curve_correlation	excluded	planned arc, chart-only (3.7)
+tension.resolution_lag	high	tension never released
+rhythm.onset_entropy	high	onsets everywhere in the bar
+rhythm.ioi_median	none	no defect side declared (style-dependent or length-dependent); not eligible
+rhythm.duration_entropy	none	no defect side declared (style-dependent or length-dependent); not eligible
+rhythm.lhl_syncopation	high	syncopation everywhere
+rhythm.pattern_similarity	low	no shared bar patterns
+rhythm.metric_accent_alignment	low	accents off the strong beats
+groove.kick_bass_alignment	low	kick and bass unrelated
+groove.complementary_coverage	low	parts do not interlock
+groove.accent_agreement	low	parts accent different positions
+groove.onset_collision_density	none	no defect side declared (style-dependent or length-dependent); not eligible
+groove.timing_deviation	high	parts out of time with each other
+texture.polyphony_mean	high	muddy clusters
+texture.polyphony_variance	none	no defect side declared (style-dependent or length-dependent); not eligible
+texture.empty_beat_rate	high	long silences
+texture.sustained_overlap	none	no defect side declared (style-dependent or length-dependent); not eligible
+texture.register_occupancy	none	no defect side declared (style-dependent or length-dependent); not eligible
+texture.active_track_variance	low	no layering change
+texture.density_arc	none	no defect side declared (style-dependent or length-dependent); not eligible
+form.self_similarity_mean	high	every bar alike
+form.repeated_block_coverage	low	no repeated blocks
+form.section_contrast	low	sections share all material
+form.motif_recurrence	low	no bar recurs
+form.boundary_novelty	low	boundaries do not change material
+form.phrase_length_entropy	none	no defect side declared (style-dependent or length-dependent); not eligible
+development.motif_edit_distance	none	no defect side declared (style-dependent or length-dependent); not eligible
+development.transformation_diversity	low	motif never transformed
+development.thematic_return_timing	none	no defect side declared (style-dependent or length-dependent); not eligible
+development.novelty_ratio	high	nothing repeats
+development.repetition_balance	none	no defect side declared (style-dependent or length-dependent); not eligible
+expressive.velocity_contour_correlation	excluded	velocity/expression (233/242; 3.8)
+expressive.dynamic_range	excluded	velocity/expression (233/242; 3.8)
+expressive.articulation_ratio	excluded	velocity/expression (233/242; 3.8)
+expressive.tempo_deviation	excluded	velocity/expression (233/242; 3.8)
+expressive.phrase_end_lengthening	excluded	velocity/expression (233/242; 3.8)
+expressive.accent_consistency	excluded	velocity/expression (233/242; 3.8)
+audio.rms_dbfs	excluded	audio preview (3.1)
+audio.peak_dbfs	excluded	audio preview (3.1)
+audio.clipping_ratio	excluded	audio preview (3.1)
+audio.crest_factor_db	excluded	audio preview (3.1)
+audio.silence_fraction	excluded	audio preview (3.1)
+audio.transient_density	excluded	audio preview (3.1)
+audio.spectral_centroid_hz	excluded	audio preview (3.1)
+song.hook_recurrence	excluded	needs labelled chorus (3.7)
+song.hook_distinctiveness	excluded	needs labelled chorus (3.7)
+song.melody_chord_tone_time	low	melody off the chords
+song.melody_strong_beat_chord_tones	low	strong beats off the chords
+song.melody_in_scale_time	low	melody out of key
+song.melody_fit_section_min	low	one section's melody off the chords
+song.section_contrast	low	sections indistinguishable
+song.energy_curve_fit	excluded	planned arc, chart-only (3.7)
+seam.pitch_jump	high	large leaps at section joins
+seam.density_step	none	no defect side declared (style-dependent or length-dependent); not eligible
+seam.harmonic_continuity	low	section joins share nothing
+seam.cadence_at_boundary	excluded	by construction in the generator
+seam.closing_long_note	excluded	by construction in the generator
+seam.closing_tonic	excluded	by construction in the generator
+harmony.melody_onset_chord_tone_ratio	low	melody onsets off the chords
+harmony.melodic_anchoring_index	low	structural notes unanchored
+form.structureness_short	low	no short-segment repetition
+form.structureness_mid	low	no mid-segment repetition
+form.structureness_long	low	no long-segment repetition
+rhythm.cross_track_beat_sync	low	parts never share beats
+rhythm.cross_track_beat_dispersion	high	shared beats smeared
+rhythm.measured_swing_ratio	none	no defect side declared (style-dependent or length-dependent); not eligible
+form.section_exact_repeat_share	high	sections copied verbatim
