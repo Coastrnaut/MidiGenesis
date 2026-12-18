@@ -55,7 +55,7 @@ src/cli/studio/studio_branch.cpp                  # output schema
 src/mcp/tools/song_workspace_tools.cpp            # output schema
 src/gui/merge_dialog.cpp                          # status line
 tests/core_standalone/merge_song_parts_check.cpp  # planted versions
-tests/cli/CMakeLists.txt                          # registration
+tests/workspace_alternatives.cmake                # registration
 ```
 
 **Structure Decision**: everything happens in the one merge that every door uses, so the doors only show the list.

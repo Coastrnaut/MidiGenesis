@@ -37,6 +37,13 @@ mg_apply_flags(workspace_selective_merge_core_check)
 add_test(NAME core.workspace_selective_merge_standalone COMMAND mg_core_tests workspace_selective_merge_core_check)
 set_tests_properties(core.workspace_selective_merge_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_selective_merge_check: OK")
 
+# MG-3563: a merge brings the tempo, key and motifs that only the other version changed and names every song-wide part it leaves out.
+mg_test_program(mg_core_tests merge_song_parts_check core_standalone/merge_song_parts_check.cpp)
+target_link_libraries(merge_song_parts_check PRIVATE mg_core)
+mg_apply_flags(merge_song_parts_check)
+add_test(NAME ws.merge_song_parts COMMAND mg_core_tests merge_song_parts_check)
+set_tests_properties(ws.merge_song_parts PROPERTIES PASS_REGULAR_EXPRESSION "merge_song_parts_check: OK")
+
 # MG-385: three-way conflict contract - rows with base/current/incoming text and allowed options, deterministic over
 # repeats and seeded merges, every choice applied exactly, invalid resolution sets refused, locked rows keep current,
 # no rows without a common ancestor (pure call and a separate-root branch), resolving writes nothing, merge commit.

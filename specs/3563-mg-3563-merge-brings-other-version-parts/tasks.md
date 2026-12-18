@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the check program `merge_song_parts_check` and the test `ws.merge_song_parts` (PASS_REGULAR_EXPRESSION `merge_song_parts_check: OK`) in tests/cli/CMakeLists.txt
+- [ ] T001 Register the check program `merge_song_parts_check` and the test `ws.merge_song_parts` (PASS_REGULAR_EXPRESSION `merge_song_parts_check: OK`) in tests/workspace_alternatives.cmake
 
 ## Phase 2: Foundational
 
