@@ -28,7 +28,7 @@
 
 ## Phase 6: Planted faults and registration
 
-- [ ] T006 Planted mode in tests/evidence/mg3587_validity_cards/mg3587_validity_cards.cmake (FR-006): copy the three governed paths into WORK/planted/<case>/ and run check mode with DATA there; cases cards (one card page number edited), index_files (an unlisted E-99.json), index_files (the listed E-41.json removed), previous_version (version.json edited), summary (a verdict changed), summary (the untested count changed); each must fail naming its hold; print "mg3587_validity_cards_planted: OK (6 of 6)"
+- [ ] T006 Planted mode in tests/evidence/mg3587_validity_cards/mg3587_validity_cards.cmake (FR-006): copy the three governed paths into WORK/planted/<case>/ and run check mode with DATA there; cases cards (one card page number edited), index_files (an unlisted E-99.json), index_files (the listed E-41.json removed), previous_version (version.json edited), summary (a verdict changed), summary (the untested count changed), index_files (one listed sha256 changed in index.json); each must fail naming its hold; print "mg3587_validity_cards_planted: OK (7 of 7)"
 - [ ] T007 Register evidence.mg3587_validity_cards and evidence.mg3587_validity_cards_planted in tests/evidence/CMakeLists.txt inside if(TARGET midigenesis_ws) (label evidence, TIMEOUT 300, exit-code judged)
 
 ## Phase 7: Polish
