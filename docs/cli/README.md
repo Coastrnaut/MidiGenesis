@@ -2100,7 +2100,9 @@ decision 200). For each row of a harness status table (columns found by name: `n
 with the post-step (`factory post`, rule set `judge-400` by default) in a scratch song folder beside the report, with
 no model call. Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
 `override` (listed in `--overrides`: number, rule, author, reason, tab separated), `import` (override rule `import`, not
-judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`. With
+judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
+that differ only in the conductor's text events (the harness's credit line) count as equal, with the note
+`midi_credit_text_only`. With
 `--reason-map` (JSON, harness reason prefix to rule code) a held song's reasons are compared too. `--fake-run` counts an
 MG-3656 run folder (cells, states, joins, seam kinds, attempts, reruns, mock and real records) against an
 `mg.factory.parity.expected/1` record. The report `mg.factory.parity/1` holds rows, totals per profile, the run counts

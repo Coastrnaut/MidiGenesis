@@ -137,6 +137,53 @@ Json strings(const std::set<std::string>& s) {
     return a;
 }
 
+// The SMF bytes with the conductor track's text events (FF 01: the credit line, "MG Chart") left out, every other
+// conductor event kept at its absolute tick; "" when the bytes are not a plain SMF. Two files equal under this form
+// differ at most in credit text.
+std::string withoutConductorText(const std::string& b) {
+    auto u = [&](std::size_t i) { return static_cast<unsigned char>(b[i]); };
+    auto be32 = [&](std::size_t i) { return (std::size_t(u(i)) << 24) | (std::size_t(u(i + 1)) << 16) | (std::size_t(u(i + 2)) << 8) | u(i + 3); };
+    if (b.size() < 22 || b.compare(0, 4, "MThd") != 0 || be32(4) != 6 || b.compare(14, 4, "MTrk") != 0) return {};
+    const std::size_t start = 22, end = start + be32(18);
+    if (end > b.size()) return {};
+    std::string out = b.substr(0, 14);
+    std::size_t i = start;
+    std::uint64_t tick = 0;
+    auto varint = [&](std::uint64_t& v) {
+        v = 0;
+        for (int n = 0; n < 4 && i < end; ++n) {
+            const unsigned char c = u(i++);
+            v = (v << 7) | (c & 0x7f);
+            if (!(c & 0x80)) return true;
+        }
+        return false;
+    };
+    while (i < end) {
+        std::uint64_t delta = 0, len = 0;
+        if (!varint(delta)) return {};
+        tick += delta;
+        if (i >= end) return {};
+        const unsigned char status = u(i);
+        std::size_t from = i;
+        if (status == 0xff) {
+            if (i + 2 > end) return {};
+            const unsigned char type = u(i + 1);
+            i += 2;
+            if (!varint(len) || i + len > end) return {};
+            i += static_cast<std::size_t>(len);
+            if (type == 0x01) continue;
+        } else if (status == 0xf0 || status == 0xf7) {
+            ++i;
+            if (!varint(len) || i + len > end) return {};
+            i += static_cast<std::size_t>(len);
+        } else {
+            return {};  // a channel event in the conductor: compare raw bytes instead
+        }
+        out += std::to_string(tick) + ":" + b.substr(from, i - from) + "|";
+    }
+    return out + b.substr(end);
+}
+
 // Re-judges one chart: a fresh scratch song folder with an MG-3659 record, then the post-step. Returns {state, reasons,
 // midi_sha256} or the post-step's error.
 Result<Json> rejudge(const std::string& chartPath, const std::string& profile, const std::string& songDir, const std::string& rules,
@@ -178,6 +225,7 @@ Result<Json> rejudge(const std::string& chartPath, const std::string& profile, c
     out["rules"] = strings(reasons);
     auto midi = fileSha256(pathToUtf8(pathFromUtf8(songDir) / ("attempt-" + std::to_string(post.value().attempt)) / "song.mid"));
     out["midi_sha256"] = midi.ok() ? Json(midi.value()) : Json();
+    out["midi_path"] = pathToUtf8(pathFromUtf8(songDir) / ("attempt-" + std::to_string(post.value().attempt)) / "song.mid");
     return out;
 }
 
@@ -372,7 +420,19 @@ Result<ParityResult> parity(const ParityOptions& o) {
                         }
                         const std::string mid = newest(folder, ".mid", false);
                         if (!mid.empty() && r.value()["midi_sha256"].isString()) {
-                            const bool eq = fileSha256(mid).value() == r.value()["midi_sha256"].asString();
+                            bool eq = fileSha256(mid).value() == r.value()["midi_sha256"].asString();
+                            if (!eq) {
+                                // The harness wrote its credit line into the conductor; the re-judge writes none. Equal
+                                // apart from conductor text counts as equal, with a note.
+                                auto a = readText(pathFromUtf8(mid));
+                                auto b = readText(pathFromUtf8(r.value()["midi_path"].asString()));
+                                const std::string na = a.ok() ? withoutConductorText(a.value()) : "";
+                                const std::string nb = b.ok() ? withoutConductorText(b.value()) : "";
+                                if (!na.empty() && na == nb) {
+                                    eq = true;
+                                    notes.push("midi_credit_text_only");
+                                }
+                            }
                             row["midi_equal"] = eq;
                             ++t[eq ? "midi_equal" : "midi_differ"];
                             if (!eq) notes.push("midi_mismatch");
