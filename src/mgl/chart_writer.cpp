@@ -140,6 +140,36 @@ std::string scopeHash(const Json& r) {
                      (r.contains("boundary_policy") ? ":preserve:" + r["locked_notes"].dump() : ""));
 }
 
+// MG-3683 amendment 002: the opt-in legacy reader (legacy_reader: true). It reads a chart as chart analyze does (the
+// builder's reading and expansion, refusing only a fatal reading or a missing END OF SONG) instead of requiring a chart
+// the checker accepts, so the archived industrial charts of the 400 can be extracted, written and replaced. A write may
+// add no checker error the base did not already have. Every result names the mode. Without the field nothing changes.
+Status legacyField(const Json& request, const char* code) {
+    if (request.contains("legacy_reader") && (!request["legacy_reader"].isBool() || !request["legacy_reader"].asBool()))
+        return Status::fail(code, "legacy_reader must be true; leave it out for the strict reader");
+    return Status::ok();
+}
+std::multiset<std::pair<std::string, std::string>> checkerErrors(std::string_view text, Dialect dialect) {
+    std::multiset<std::pair<std::string, std::string>> out;
+    for (const auto& d : checkChart(text, dialect).findings)
+        if (d.severity == Severity::Error) out.emplace(d.code, d.excerpt);
+    return out;
+}
+Json legacyRecord(std::size_t tolerated) {
+    return JsonObject{{"mode", "legacy"}, {"amendment", "MG-3683/002"}, {"tolerated_errors", static_cast<std::int64_t>(tolerated)}};
+}
+// The candidate's checker errors (code and line text) must all be errors of the base: the legacy reader tolerates the
+// archive's own errors, never a new one.
+Status noNewErrors(std::string_view base, std::string_view candidate, Dialect dialect, const char* code) {
+    auto had = checkerErrors(base, dialect);
+    for (const auto& e : checkerErrors(candidate, dialect)) {
+        const auto it = had.find(e);
+        if (it == had.end()) return Status::fail(code, "the edit adds a checker error (" + e.first + ": " + e.second + ")");
+        had.erase(it);
+    }
+    return Status::ok();
+}
+
 Json noteJson(const Row& row, int begin) {
     return JsonObject{{"start",row[0]-begin},{"duration",row[1]},{"pitch",row[2]},{"velocity",row[3]}};
 }
@@ -261,11 +291,14 @@ Result<Json> extractChart(const Json& input) {
     const auto& info = dialectInfo(*dialect);
     if (input.contains("lane") == input.contains("track"))
         return R::fail("chart.extract.lane", "Choose one lane code or one exact track name");
+    if (auto st = legacyField(input, "chart.extract.legacy_reader"); !st) return st.error();
+    const bool legacy = input.contains("legacy_reader");
     const auto built = compileChart(source, *dialect);
     if (!built) return built.error();
     const auto& doc = built->doc;
     const auto si = static_cast<std::size_t>(input["section"].asInt() - 1);
-    if (si >= doc.sections.size() || !doc.finished || !checkChart(source, *dialect).accepted)
+    if (si >= doc.sections.size() || !doc.finished ||
+        (legacy ? !doc.fatal.empty() : !checkChart(source, *dialect).accepted))
         return R::fail("chart.extract.base", "Check the section, source dialect and END OF SONG");
     const auto score = toComposition(built->song, doc);
     std::size_t target = 0;
@@ -308,9 +341,11 @@ Result<Json> extractChart(const Json& input) {
         req["locked_notes"] = std::move(locked);
     }
     req["scope_sha256"] = scopeHash(req);
-    return Json(JsonObject{{"request",std::move(req)},{"context",std::move(context)},{"section_name",sec.name},{"track",lane.trackName},
+    Json extracted = JsonObject{{"request",std::move(req)},{"context",std::move(context)},{"section_name",sec.name},{"track",lane.trackName},
                            {"track_id",static_cast<std::int64_t>(score.tracks[target].id)},
-                           {"ppq",480},{"begin_tick",begin},{"end_tick",end},{"has_take",sec.takes.count(lane.code) != 0}});
+                           {"ppq",480},{"begin_tick",begin},{"end_tick",end},{"has_take",sec.takes.count(lane.code) != 0}};
+    if (legacy) extracted["reader"] = legacyRecord(checkerErrors(source, *dialect).size());
+    return extracted;
 }
 
 Result<Json> morphChart(const Json& request) {
@@ -805,7 +840,9 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
         return R::fail("chart.write.notes", "Supply 1 to 4096 note records");
     static const std::set<std::string> fields{"empty","dialect","lane","notes","source","source_sha256","scope_sha256","section","bars","tempo",
                                                "boundary_policy","locked_notes","transpose","transpose_degrees","pitch_range","note_indices",
-                                               "protection"};
+                                               "protection","legacy_reader"};
+    if (auto st = legacyField(request, "chart.write.legacy_reader"); !st) return st.error();
+    const bool legacy = request.contains("legacy_reader");
     const bool preserve = request.contains("boundary_policy");
     if (preserve != request.contains("locked_notes") ||
         (preserve && (!revision || request["boundary_policy"].asString() != "preserve" ||
@@ -864,7 +901,8 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
     if (!original) return original.error();
     const auto& doc = original.value().doc;
     if (!doc.finished || section >= doc.sections.size() ||
-        std::any_of(doc.problems.begin(), doc.problems.end(), [](const auto& d) { return d.severity == Severity::Error; }))
+        (legacy ? !doc.fatal.empty()
+                : std::any_of(doc.problems.begin(), doc.problems.end(), [](const auto& d) { return d.severity == Severity::Error; })))
         return R::fail("chart.write.base", "Check the source, section number and END OF SONG first");
     if (emptyTake && doc.version < 3)
         return R::fail("chart.write.version", "An empty take needs a CHART 3 (or later) source");
@@ -988,8 +1026,13 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
     if (text.size() > 262144) return R::fail("chart.write.size", "Candidate exceeds the chart reader limit");
     const auto built = compileChart(text, *dialect);
     if (!built) return built.error();
-    const auto check = checkChart(text, *dialect);
-    if (!check.accepted) return R::fail("chart.write.check", firstErrorText(check));
+    if (legacy) {
+        if (!built->doc.fatal.empty()) return R::fail("chart.write.check", "the candidate cannot be read");
+        if (auto st = noNewErrors(base, text, *dialect, "chart.write.check"); !st) return st.error();
+    } else {
+        const auto check = checkChart(text, *dialect);
+        if (!check.accepted) return R::fail("chart.write.check", firstErrorText(check));
+    }
     const auto& a = original.value().song;
     const auto& b = built.value().song;
     const auto after = toComposition(b, built.value().doc);
@@ -1118,6 +1161,7 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
                            {"lane",lane},{"section",static_cast<int>(section + 1)},{"begin_tick",begin},{"end_tick",begin+length},
                            {"replaced",static_cast<int>(replaced)},{"note_count",static_cast<int>(wanted.size())},
                            {"line",anchor + (old == sec.takes.end() ? 1 : 0)}});
+    if (legacy) out["reader"] = legacyRecord(checkerErrors(base, *dialect).size());
     {  // MG-3649: the write's trace (one `write` directive; notes paired by the events pairing)
         TraceRequest t;
         t.dialect = *dialect;
@@ -1155,7 +1199,7 @@ Result<Json> writeChart(const Json& request) {
 // write check still runs; before any write, one check runs on the final notes of every touched lane. The caller gets
 // either the complete result or an error, never a partial chart.
 Result<Json> replaceChart(const Json& request) {
-    static const std::set<std::string> fields{"schema", "dialect", "source", "source_sha256", "lanes", "scopes"};
+    static const std::set<std::string> fields{"schema", "dialect", "source", "source_sha256", "lanes", "scopes", "legacy_reader"};
     if (!request.isObject() || request["schema"].asString() != "mg.chart.replace/1")
         return R::fail("chart.replace.request", "Expected schema mg.chart.replace/1");
     for (const auto& [name, value] : request.asObject()) {
@@ -1178,7 +1222,10 @@ Result<Json> replaceChart(const Json& request) {
     const auto original = compileChart(base, *dialect);
     if (!original) return original.error();
     const auto& doc = original.value().doc;
-    if (!doc.finished || std::any_of(doc.problems.begin(), doc.problems.end(), [](const auto& d) { return d.severity == Severity::Error; }))
+    if (auto st = legacyField(request, "chart.replace.legacy_reader"); !st) return st.error();
+    const bool legacy = request.contains("legacy_reader");
+    if (!doc.finished || (legacy ? !doc.fatal.empty()
+                                 : std::any_of(doc.problems.begin(), doc.problems.end(), [](const auto& d) { return d.severity == Severity::Error; })))
         return R::fail("chart.replace.base", "Check the parent chart and END OF SONG first");
     const auto& info = dialectInfo(*dialect);
     const auto before = toComposition(original->song, doc);
@@ -1323,6 +1370,7 @@ Result<Json> replaceChart(const Json& request) {
                                   {"source", text}, {"source_sha256", sha256Hex(text)}, {"boundary_policy", "preserve"},
                                   {"locked_notes", std::move(locked)}};
             req["scope_sha256"] = scopeHash(req);
+            if (legacy) req["legacy_reader"] = true;
             JsonArray notes;
             for (const auto& r : rows) notes.push_back(noteJson(r, begin));
             req["notes"] = std::move(notes);
@@ -1354,7 +1402,9 @@ Result<Json> replaceChart(const Json& request) {
         const auto rendered = midi::readSmf(original->smf);
         midiTracks = rendered ? static_cast<int>(rendered->tracks.size()) : 0;
     }
-    return Json(JsonObject{{"schema", "mg.chart.replace.result/1"}, {"source", text}, {"source_sha256", sha256Hex(text)},
-                           {"base_sha256", sha256Hex(base)}, {"midi_tracks", midiTracks}, {"scopes", std::move(written)}});
+    Json replaced = JsonObject{{"schema", "mg.chart.replace.result/1"}, {"source", text}, {"source_sha256", sha256Hex(text)},
+                           {"base_sha256", sha256Hex(base)}, {"midi_tracks", midiTracks}, {"scopes", std::move(written)}};
+    if (legacy) replaced["reader"] = legacyRecord(checkerErrors(base, *dialect).size());
+    return replaced;
 }
 }  // namespace mg::chart
