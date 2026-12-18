@@ -33,7 +33,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T008 Reconfigure, build, run the two tests and ctest --preset agent-ninja-product; record the results in specs/3587-mg-3587-validity-cards-summary-version/quickstart.md; confirm git status shows no change under docs/lab/engineering/rounds/round6 or metric-cards (FR-005)
+- [X] T008 Reconfigure, build, run the two tests and ctest --preset agent-ninja-product; record the results in specs/3587-mg-3587-validity-cards-summary-version/quickstart.md; confirm git status shows no change under docs/lab/engineering/rounds/round6 or metric-cards (FR-005)
 
 ## Dependencies
 
