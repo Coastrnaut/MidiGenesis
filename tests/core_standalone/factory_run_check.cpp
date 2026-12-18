@@ -278,8 +278,10 @@ MG_TEST_MAIN(factory_run_check) {
         (void)writeUsage(r.run, 10, 20, r.clock);
         r.clock += 1;
         auto one = r.go(arm, pool(3));
-        check(one.ok() && one.value().code == "factory.usage_unsettled" && r.planted.sends == 1,
-              "one fresh reading allows one send, then pauses (MG-3675: a typed-in reading never settles the receipt)");
+        check(one.ok() && one.value().code == "factory.usage_stale" && r.planted.sends == 1,
+              "one fresh reading allows one send; the parallel start is refused stale (MG-3675: sequence, not wall time)");
+        check(!readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["budget"]["settled"].asBool(true),
+              "a typed-in reading never settles the receipt");
         r.clock += 5;
         (void)writeUsage(r.run, 96, 20, r.clock);
         r.clock += 1;

@@ -136,8 +136,8 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(run(ws, {"factory", "usage", "--run", run1, "--five-hour", "10", "--weekly", "20"}).code == 0, "reading recorded");
     Out one = run(ws, base, "success.jsonl");
     const QJsonObject r1 = record(run1, 1, 1);
-    check(one.code == 4 && one.out.contains("factory.usage_unsettled"),
-          "one typed-in reading, one send, then paused: the typed-in reading never settles the receipt (MG-3675)");
+    check(one.code == 4 && one.out.contains("factory.usage_stale"),
+          "one typed-in reading, one send; the parallel start is refused stale (MG-3675: by send count)");
     check(!r1.value("budget").toObject().value("settled").toBool(true), "the receipt records settled false");
     check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route_actual").toString() == "cli",
           "cell 1 replied through the cli route, recorded as a mock");
@@ -151,6 +151,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(record(run1, 2, 1).value("state").toString() == "refused" && !QDir(run1 + "/cells/003/attempt-1").exists(),
           "cell 2 refused, cell 3 never started");
 
+    write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
     // MG-3675: consent that no longer matches the running program is refused before any start; a bad age limit is refused
     {
         const QString runC = d + "/runC";
@@ -172,14 +173,13 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
 
     // a two-turn reply is flagged and joined
     const QString run2 = d + "/run2";
-    write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
     QStringList two = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2, "--fake-claude", fake};
     Out plan2 = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2});
     (void)run(ws, {"factory", "consent", "--run", run2, "--plan-sha256", planSha(plan2.out)});
     (void)run(ws, {"factory", "usage", "--run", run2, "--five-hour", "10", "--weekly", "20"});
     Out joined = run(ws, two, "factory_two_turns.jsonl");
     const QJsonObject r2 = record(run2, 1, 1);
-    check(joined.code == 0 && r2.value("turns").toInt() == 2 && r2.value("joined").toObject().value("resolved").toBool(),
+    check(joined.code == 4 && joined.out.contains("factory.usage_unsettled") && r2.value("turns").toInt() == 2 && r2.value("joined").toObject().value("resolved").toBool(),
           "two-turn reply flagged and joined");
     check(read(run2 + "/cells/001/attempt-1/joined.txt") == "SONG \"Two\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
 
