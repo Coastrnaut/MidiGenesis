@@ -1,0 +1,26 @@
+# Contract: mg_evidence lakh-select and lakh-summary
+
+## lakh-select
+
+`mg_evidence lakh-select --root LAKH --out-dir DIR [--overwrite] [--json]`
+
+- Reads only the inputs in data-model.md. Checks three input sha256 values first (FR-002).
+- Writes `DIR/corpus.tsv`, `DIR/sample1000.tsv`, `DIR/rest.tsv`, `DIR/selection.json` via temp files renamed into place.
+- Prints the selection.json document (in the mg_evidence envelope with `--json`).
+- Exit: 0 written; 2 usage; 3 I/O (missing input, unwritable DIR); 5 validation (sha256 mismatch or missing entry,
+  malformed match_scores.json); 7 an output exists without `--overwrite`.
+
+## lakh-summary
+
+`mg_evidence lakh-summary --selection selection.json --table table.tsv [--rest-table rest-table.tsv] --out summary.json
+[--overwrite] [--json]`
+
+- Reads the MG-3703 table format (header `file, sha256, scorer_sha256, lead_track, row_status, <metric ids>,
+  status:<metric ids>`). Refuses (5) a table whose header does not have that form or whose scorer_sha256 differs between
+  rows.
+- Writes summary.json (data-model.md). Output never contains a path, md5, track id or artist.
+- Exit codes as above.
+
+## Studio command used unchanged (MG-3703)
+
+`studio metrics batch --list corpus.tsv --all --out table.tsv --jobs N`
