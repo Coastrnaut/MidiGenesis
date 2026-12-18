@@ -39,8 +39,8 @@ an MG-3608 receipt or probe is missing: a newly silent, unprobed or unresolved n
 shorter than O's lane minimum by more than 1 tick under decision 141),
 "inconclusive" (verified inputs but
 not comparable: lost or gained terms, a different lead, a failed hard gate, changed chunks, bytes outside the recorded
-spans; decision 171: added or removed notes and source lines are allowed, attack counts are reported only, and added or
-removed lines are aligned against the spans), "retained reference" (comparable but a threshold or a gain fails, or the RG7 register guard:
+spans; decision 171: added or removed source lines are aligned against the spans; added or removed notes against the
+parent are allowed only on lanes proven to carry generator output, see MG-3691 below; against O counts are reported), "retained reference" (comparable but a threshold or a gain fails, or the RG7 register guard:
 a non-drum lane, codes 01-07 exempt, with a note outside O's lane [min-7, max+7] or a median shift above 7
 semitones; codes register_out_of_range, register_median_shift; and decision 154's sound rules against O, each
 blocking unless its --<rule>-report-only switch is given: HD1 harmony_same_interval, pcset30 harmony_pcset,
@@ -64,6 +64,14 @@ With --hookmap (Music's frozen hookmaps/maps/<id>.json, decision 161) the verdic
 hook occurrences in the final lead, labelled "lead/hook replaced" at 0 (decision 163); report only, never a cause.
 The verdict's `states` keeps the title's five states apart (FR-7): private, reversed and installed are never written
 here, strict is the verdict, and audio_qualified is the sound decision (pending, not_required, or not judged on an error).
+MG-3691: the decision-171 label comes from the step's MG-3649 edit traces (contract "traces": [{path, sha256}], oldest
+edit first, else --trace FILE), never from a registration flag. The traces must join the parent's chart source to the
+final's by their before/after source hashes. A directive whose op is not write, replace, changes, policy or
+input_policy is a catalogue generator; a later non-generator change of a generator note's pitch or duration, or its
+removal, is a post edit. Labels: gen171, gen171+post-edit, none, refused (no, unreadable, mismatched or non-joining
+trace; never an error verdict). A lane whose note count differs from the parent's makes the verdict inconclusive unless
+a generator edited that lane and the label is gen171 (or gen171+post-edit with --post-edit-policy allow; the default
+keep-attack-count keeps the rule). The verdict's gen171 section lists the label, reason, generators and post edits.
 Exit code 0 for strict pass, 3 for any other verdict, 2 for a usage error.
 
 MG-3641 batch mode: python -I accept.py --batch BATCH.json --bin-dir DIR [--guard-first] [the switches above]
@@ -424,21 +432,24 @@ def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=Non
             "E1": (True, e1_blocking), "silent_140": (keymap is not None, keymap is not None and not silent_report_only),
             "lengths_141": (True, not silent_report_only), "chain_revoked": (bool(revoked), bool(revoked)),
             "hook_161": (hookmap is not None, False),
-            "velocity_3628": (True, False)}   # MG-3628 T014: the sound decision only, never a verdict cause
+            "velocity_3628": (True, False),   # MG-3628 T014: the sound decision only, never a verdict cause
+            "gen171_3691": (True, True)}      # MG-3691: the trace-derived decision-171 label and attack-count rule
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
            runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
-           grandfathered=(), hookmap=None, receipt_build_sha=None):
+           grandfathered=(), hookmap=None, receipt_build_sha=None, trace=None, post_edit_policy=None):
     contract_path = Path(contract_path).resolve()
     return verdict(json.loads(contract_path.read_text(encoding="utf-8")), contract_path.parent, bin_dir, keymap,
                    silent_report_only, receipts, setup, studio, runner, edit_sizes, register, harmony, revoked, legato,
-                   e1, grandfathered, hookmap, receipt_build_sha=receipt_build_sha)
+                   e1, grandfathered, hookmap, receipt_build_sha=receipt_build_sha, trace=trace,
+                   post_edit_policy=post_edit_policy)
 
 
 def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
             runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
-            grandfathered=(), hookmap=None, scored=None, guards=None, cache=None, receipt_build_sha=None):
+            grandfathered=(), hookmap=None, scored=None, guards=None, cache=None, receipt_build_sha=None, trace=None,
+            post_edit_policy=None):
     """The strict verdict of one contract (folder: where its paths resolve). The MG-3641 batch calls this same code
     per candidate (decision 146), passing what it already has: scored ((source sha, midi sha) -> the scorer's suggest
     document from its one score-batch start), guards (the guard_sections result for these bytes) and cache (analyze
@@ -504,7 +515,8 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
                 inconclusive.append("%s known terms differ from %s: %s" % (side, ref, ", ".join(diff)))
         if full_diff and ref == "original":
             inconclusive.append("analyze --all known set differs from O (ruling 134): %s" % ", ".join(full_diff[:5]))
-        # Decision 171: added or removed notes are allowed; attack_count_changed is reported, never a refusal.
+        # Decision 171: added or removed notes are allowed only for generator output proven by the edit traces
+        # (MG-3691, below); against O attack_count_changed is reported, never a refusal.
         if not r["chunks_equal"]:
             inconclusive.append("MIDI chunk layout differs from " + ref)
         if not r["strict_gain"]:
@@ -513,6 +525,17 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     label = category(files["final"]["midi"].read_bytes(), files[records[0]["reference"]]["midi"].read_bytes())
     out["category"], out["category_added"], out["category_removed"] = label["category"], label["added"], label["removed"]
     out["category_matcher"] = label["matcher"]   # MG-3676
+    # MG-3691: the decision-171 label from the edit traces; a count change against the parent on a lane no proven
+    # generator output covers makes the verdict inconclusive. Counts against O stay report only.
+    out["gen171"] = gen171_check(c, folder, exe, files, out["hashes"], trace, post_edit_policy)
+    changed = records[0]["attack_count_changed"]
+    blocked = [l for l in changed if l not in out["gen171"]["exempt_lanes"]]
+    out["gen171"]["attack_count"] = dict(parent=changed, original=records[1]["attack_count_changed"], blocking=blocked)
+    if blocked:
+        g171 = out["gen171"]
+        inconclusive.append("attack count changed against parent on %s (MG-3691 label %s: %s)" % (
+            ", ".join(blocked), g171["label"], (g171["reason"] or "post-edit policy " + g171["policy"])
+            if g171["label"] == "gen171+post-edit" else (g171["reason"] or "lane not edited by a generator")))
     # The real parent chain, O first: every step against its own parent (lead reproof method).
     walk = [("O", files["original"])] + list(zip(step_ids, steps))
     if out["hashes"]["parent"] != out["hashes"]["original"]:
@@ -869,7 +892,7 @@ def guard_verdicts(g):
 
 def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_only=False, receipts=None, setup=None,
           studio=None, register=None, harmony=None, legato=None, revoked=None, e1=None, grandfathered=(), hookmap=None,
-          edit_sizes=True, receipt_build_sha=None):
+          edit_sizes=True, receipt_build_sha=None, post_edit_policy=None):
     """MG-3641: N candidates against one O; the guards in-process, the scorer started once (contract in
     specs/3641-mg-3641-chart-batch-scorer/contracts/score-batch.md). Each scored candidate's strict verdict is
     verdict() on the contract {final: the candidate, parent: O, original: O, no chain} (decision 146), so it equals
@@ -981,14 +1004,16 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             files, ref = rec["_files"], rec["_ref"]
             contract = dict(schema="mg.accept.contract/1", title=title, weights=b["weights"], dialect=b["dialect"],
                             lead=b["lead"], final=ref, original=b["original"],
-                            parent=dict(b["original"], **({"spans": ref["spans"]} if "spans" in ref else {})))
+                            parent=dict(b["original"], **({"spans": ref["spans"]} if "spans" in ref else {})),
+                            **({"traces": ref["traces"]} if "traces" in ref else {}))   # MG-3691
             try:
                 v = verdict(contract, folder, bin_dir, keymap, silent_report_only, receipts, setup, studio, runner,
                             edit_sizes, register, harmony, revoked, legato, e1, grandfathered, hookmap,
                             scored={**scored, (sha(files["source"]), sha(files["midi"])): sg},
-                            guards=rec["_guards"], cache=cache, receipt_build_sha=receipt_build_sha)
+                            guards=rec["_guards"], cache=cache, receipt_build_sha=receipt_build_sha,
+                            post_edit_policy=post_edit_policy)
                 rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"], category=v["category"],
-                                     witness=v["witness"],
+                                     witness=v["witness"], gen171=v["gen171"],
                                      e1_flags=v["e1"]["flags"], e1_registration=v["e1"]["registration"]["status"])
             except (Error, ValueError, OSError, KeyError) as e:
                 rec["strict"] = dict(verdict="error", causes=[str(e)])
@@ -1008,6 +1033,41 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
     return out
 
 
+def track_of_lane(exe, c, source):
+    """MG-3691: a trace lane code and section -> the MIDI track name, from the reader's chart-extract of the final
+    source (None when it cannot extract that lane)."""
+    def track(lane, section):
+        p = subprocess.run([str(exe), "chart-extract", str(source), "--dialect", c["dialect"], "--section", str(section),
+                            "--lane", str(lane), "--boundary-policy", "preserve"], capture_output=True, timeout=300,
+                           stdin=subprocess.DEVNULL)
+        try:
+            return json.loads(p.stdout)["track"] if p.returncode == 0 else None
+        except (ValueError, KeyError, TypeError):
+            return None
+    return track
+
+
+def gen171_check(c, folder, exe, files, hashes, trace=None, policy=None):
+    """MG-3691: the gen171 section. Traces come from the contract's pinned `traces`, else --trace; a missing,
+    unreadable, mismatched or non-joining trace refuses the label (never an error verdict)."""
+    refs = c.get("traces")
+    if refs is not None and not isinstance(refs, list):
+        raise Error("contract traces must be a list of {path, sha256}")
+    source = "contract" if refs else "--trace" if trace else None
+    refs = refs or ([trace] if trace else [])
+    policy = policy or ev.GEN171_RULE["default_policy"]
+    traces, shas, why = ev.read_traces(refs, folder)
+    edits, res = [], None
+    if why is None:
+        edits, why = ev.join_edits(traces, hashes["parent"]["source"], hashes["final"]["source"])
+    if why is None:
+        res, why = ev.gen171_provenance(edits, track_of_lane(exe, c, files["final"]["source"]), policy)
+    res = res or dict(label="refused", generators=[], post_edits=[], post_edit_count=0, exempt_lanes=[],
+                      generator_lanes=[], policy=policy)
+    return dict(res, reason=why, source=source, traces=shas, edits=len(edits) if res["label"] != "refused" else 0,
+                rule=ev.GEN171_RULE)
+
+
 def rule_table():
     """Rule id -> the functions that implement it (128-142 and chain_revoked live in accept() and verdict())."""
     return {"128-142": [accept, verdict, pinned, suggest, analyze_known, lanes, count_changed, source_bytes], "chain_revoked": [accept, verdict],
@@ -1016,7 +1076,9 @@ def rule_table():
             "E1": [ev.entropy_check, registration, suggest, analyze_known, moving_intervals],
             "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check],
             "hook_161": [ev.lead_top_line, ev.hook_survival],
-            "velocity_3628": [ev.velocity_receipts, ev.receipt_matches, cells_of, receipt_build]}
+            "velocity_3628": [ev.velocity_receipts, ev.receipt_matches, cells_of, receipt_build],
+            "gen171_3691": [ev.trace_objects, ev.read_traces, ev.join_edits, ev.gen171_provenance, track_of_lane,
+                            gen171_check]}
 
 
 def rule_constants(grandfathered=()):
@@ -1139,7 +1201,11 @@ def main():
                    "report only")
     p.add_argument("--out", type=Path, help="MG-3652: write verdict.json and binding.json (mg.binding/1) here together")
     p.add_argument("--coverage", type=Path, help="with --out: the coverage receipt to bind")
-    p.add_argument("--trace", type=Path, help="with --out: the edit trace to bind")
+    p.add_argument("--trace", type=Path, help="the edit trace: read for the decision-171 label when the contract names "
+                   "no traces (MG-3691), and bound with --out")
+    p.add_argument("--post-edit-policy", choices=ev.GEN171_RULE["policies"], default=None,
+                   help="MG-3691: keep-attack-count (default) keeps the attack-count rule for generator output that a "
+                   "later tool re-pitched, shortened or removed; allow treats it like pure generator output")
     p.add_argument("--build-id", default="", help="with --out: the prototype or build identity")
     p.add_argument("--credit-label", default="none", choices=CREDIT_LABELS, help="with --out: none unless a strict pass")
     p.add_argument("--drop-sha", default=None, help="with --out and --credit-label prototype: the drop sha")
@@ -1176,11 +1242,11 @@ def main():
         common = dict(keymap=km, silent_report_only=a.silent_report_only, receipts=a.receipts, setup=a.setup,
                       studio=a.studio, register=register, harmony=harmony, revoked=rv, legato=legato,
                       e1=dict(report_only=a.e1_report_only), grandfathered=listed, hookmap=hm,
-                      receipt_build_sha=a.receipt_build)
+                      receipt_build_sha=a.receipt_build, post_edit_policy=a.post_edit_policy)
         if a.batch is not None:
             result = batch(a.batch, a.bin_dir, a.guard_first, edit_sizes=not a.no_edit_size, **common)
         else:
-            result = accept(a.contract, a.bin_dir, edit_sizes=not a.no_edit_size, **common)
+            result = accept(a.contract, a.bin_dir, edit_sizes=not a.no_edit_size, trace=a.trace, **common)
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.batch/1" if a.batch is not None else "mg.accept.verdict/1", verdict="error",
                       causes=[str(e)], rules_stamp=RULES_STAMP,

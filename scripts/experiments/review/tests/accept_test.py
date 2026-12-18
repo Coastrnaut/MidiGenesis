@@ -58,6 +58,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert v["sound"]["decision"] == "not_required" and v["silent"].startswith("not measured")
     assert v["states"]["installed"].startswith("unchanged") and v["hook"].startswith("not judged")
     assert all(r["full_terms_changed"] == [] and r["attack_count_changed"] == [] for r in v["records"])
+    # MG-3691: no trace refuses the gen171 label, but unchanged counts give no attack-count cause.
+    assert (v["gen171"]["label"], v["gen171"]["reason"]) == ("refused", "no edit trace")
+    assert v["gen171"]["attack_count"]["blocking"] == [] and not any("attack count" in x for x in v["causes"])
     # The parent chain is walked from O: the final step does not beat its parent (a tie), the first failure.
     assert v["chain"]["first_failure"] == {"step": "final", "codes": ["chain_not_improving"]}
     assert [r["step"] for r in v["chain"]["steps"]] == ["final"] and "chain_not_improving at final" in v["causes"]
@@ -326,6 +329,108 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(asked) == n and u["asked"] == 0
     rh = {r["id"]: r for r in ok["rule_hashes"]["rules"]}
     assert rh["velocity_3628"]["enabled"] and not rh["velocity_3628"]["blocking_mode"]
+def lane_notes(chart, lane):
+    """A lane's full notes in absolute ticks from the per-section extracts (crossing notes once)."""
+    notes = []
+    count = sum(l.startswith("SECTION ") for l in Path(chart).read_text(encoding="utf-8").splitlines())
+    for section in range(1, count + 1):
+        p = subprocess.run([str(cli), "chart-extract", str(chart), "--dialect", "funk", "--lane", lane, "--section",
+                            str(section), "--boundary-policy", "preserve"], capture_output=True)
+        if p.returncode == 0:
+            part = json.loads(p.stdout)
+            notes += [dict(n, start=n["start"] + part["begin_tick"]) for n in part["request"]["notes"]]
+            notes += [n for n in part["request"]["locked_notes"] if n not in notes]
+    return notes
+
+
+# MG-3691: the decision-171 label from the edit traces. Planted generator output: a chart-replace of the BASS lane that
+# adds one note, its directive op set to a catalogue generator id (no strategy changes the fixture's note counts).
+with tempfile.TemporaryDirectory(prefix="mg-3691-") as tmp:
+    tmp = Path(tmp)
+    call = lambda *a: json.loads(subprocess.check_output([str(cli)] + [str(x) for x in a], stderr=subprocess.DEVNULL))
+    src, mid = tmp/"parent.mgchart", tmp/"parent.mid"
+    shutil.copyfile(root/"tests/fixtures/chart/funk-002.mgchart", src)
+    subprocess.check_call([cli, "midi-export", src, "--out", mid, "--dialect", "funk"], stderr=subprocess.DEVNULL)
+    bass = lane_notes(src, "BASS")
+    s3 = call("chart-extract", src, "--dialect", "funk", "--lane", "BASS", "--section", "3", "--boundary-policy", "preserve")
+    track = s3["track"]
+    gen = dict(start=s3["begin_tick"] + 7, duration=30, pitch=45, velocity=90)
+
+    def replace(base, notes, name, op=None):
+        req = tmp/(name + ".req.json")
+        req.write_text(json.dumps(dict(schema="mg.chart.replace/1", dialect="funk", source_sha256=sha(base),
+                                       lanes=[dict(lane="BASS", notes=notes)])), encoding="utf-8")
+        out, m, trace = tmp/(name + ".mgchart"), tmp/(name + ".mid"), tmp/(name + ".trace.json")
+        answer = call("chart-replace", req, "--base", base, "--out", out)
+        for s in answer["scopes"] if op else []:
+            for d in s["edit_trace"]["directives"]:
+                d["op"] = op
+        trace.write_text(json.dumps(answer), encoding="utf-8")
+        subprocess.check_call([cli, "midi-export", out, "--out", m, "--dialect", "funk"], stderr=subprocess.DEVNULL)
+        return out, m, trace
+
+    def contract(final, traces, name):
+        two = lambda s, m: {"source": {"path": s.name, "sha256": sha(s)}, "midi": {"path": m.name, "sha256": sha(m)}}
+        c = dict(schema="mg.accept.contract/1", title="fixture", weights="funk", dialect="funk", lead="CLAV",
+                 final=two(*final[:2]), parent=two(src, mid), original=two(src, mid))
+        if traces is not None:
+            c["traces"] = [t if isinstance(t, dict) else {"path": t.name, "sha256": sha(t)} for t in traces]
+        (tmp/(name + ".c.json")).write_text(json.dumps(c), encoding="utf-8")
+        return tmp/(name + ".c.json")
+    cause = lambda v: [x for x in v["causes"] if x.startswith("attack count changed against parent")]
+    g = replace(src, bass + [gen], "gen", op="bass_walking")
+    # Pure generator output: gen171, the lane exempt, no attack-count cause; counts against O reported only.
+    rc, v = run(contract(g, [g[2]], "pure"))
+    g1 = v["gen171"]
+    assert (g1["label"], g1["generators"], g1["reason"], g1["source"]) == ("gen171", ["bass_walking"], None, "contract"), g1
+    assert g1["exempt_lanes"] == [track] and g1["attack_count"]["parent"] == [track] and not cause(v), v["causes"]
+    assert g1["attack_count"]["original"] == [track] and g1["edits"] == 1 and g1["traces"] == [sha(g[2])]
+    assert v["rules_stamp"] == accept.RULES_STAMP + "+E1", "the stamp is unchanged (FR-012)"
+    rh = {r["id"]: r for r in v["rule_hashes"]["rules"]}
+    assert rh["gen171_3691"]["enabled"] and rh["gen171_3691"]["blocking_mode"]
+    # The same trace through --trace when the contract names none.
+    rc, v = run(contract(g, None, "flag"), "--trace", str(g[2]))
+    assert (v["gen171"]["label"], v["gen171"]["source"]) == ("gen171", "--trace") and not cause(v)
+    # Post edits after generation (a later non-generator replace of the generated note): re-pitched and shortened keep
+    # the attack-count rule by default and not under --post-edit-policy allow; a velocity change is not a post edit.
+    for name, change, field in (("repitch", dict(pitch=47), "pitch"), ("shorten", dict(duration=20), "duration")):
+        later = replace(g[0], bass + [dict(gen, **change)], name)
+        c2 = contract(later, [g[2], later[2]], name)
+        rc, v = run(c2)
+        g1 = v["gen171"]
+        assert g1["label"] == "gen171+post-edit" and g1["post_edit_count"] == 1 and g1["exempt_lanes"] == [], (name, g1)
+        pe = g1["post_edits"][0]
+        assert (pe["fields"], pe["op"], pe["kind"], pe["track"]) == ([field], "replace", "changed", track), pe
+        assert pe["before"][field] == gen["duration" if field == "duration" else "pitch"] and v["verdict"] == "inconclusive"
+        assert cause(v) == ["attack count changed against parent on %s (MG-3691 label gen171+post-edit: post-edit "
+                            "policy keep-attack-count)" % track], cause(v)
+        rc, v = run(c2, "--post-edit-policy", "allow")
+        assert (v["gen171"]["label"], v["gen171"]["policy"], v["gen171"]["post_edit_count"]) == (
+            "gen171+post-edit", "allow", 1) and not cause(v), v["gen171"]
+    louder = replace(g[0], bass + [dict(gen, velocity=100)], "louder")
+    rc, v = run(contract(louder, [g[2], louder[2]], "louder"))
+    assert v["gen171"]["label"] == "gen171" and v["gen171"]["edits"] == 2 and not cause(v), v["gen171"]
+    # No generator directive: label none, the attack-count rule applies.
+    plain = replace(src, bass + [gen], "plain")
+    rc, v = run(contract(plain, [plain[2]], "plain"))
+    assert v["gen171"]["label"] == "none" and cause(v) == ["attack count changed against parent on %s (MG-3691 label "
+                                                            "none: lane not edited by a generator)" % track], cause(v)
+    # No trace, a wrong hash, an unreadable file, a non-joining trace: refused with the reason, never an error verdict.
+    junk = tmp/"junk.json"
+    junk.write_text("{not json", encoding="utf-8")
+    other = replace(src, bass + [dict(gen, pitch=40)], "other", op="bass_walking")
+    for name, traces, reason in (
+            ("missing", None, "no edit trace"),
+            ("hash", [{"path": g[2].name, "sha256": "0" * 64}], "trace gen.trace.json does not match its recorded sha256"),
+            ("gone", [{"path": "nope.json", "sha256": "0" * 64}], "trace nope.json missing"),
+            ("junk", [junk], "trace junk.json is not an edit trace"),
+            ("apart", [other[2]], "the traces do not join the parent to the final"),
+            ("extra", [g[2], other[2]], "the traces do not join the parent to the final")):
+        rc, v = run(contract(g, traces, name))
+        assert v["verdict"] == "inconclusive" and (v["gen171"]["label"], v["gen171"]["reason"]) == ("refused", reason), \
+            (name, v["gen171"])
+        assert cause(v) == ["attack count changed against parent on %s (MG-3691 label refused: %s)" % (track, reason)]
+    print("MG-3691 gen171 label from edit traces: pure, flag, post edits, policy, none, refusals OK", flush=True)
 # The E1 measure, its fixtures and the registration order (run here so cli.chart_accept covers it in CTest).
 subprocess.check_call([sys.executable, "-I", "-B", str(here/"tests"/"entropy_rule_test.py"), "--bin-dir", str(folder)])
 print("accept_test: OK")

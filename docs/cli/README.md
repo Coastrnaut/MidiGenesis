@@ -2956,7 +2956,7 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
 - Rule versions (MG-3676 amendment 001): each step result names the accept.py rule version of its archived and reproved
   verdicts in `rule_versions` {archived, reproved}, read from the verdict's `rule_hashes` (rule 128-142's code hash, and
   chain_revoked's where known): `pre-MG-3678` (851e406c…), `MG-3678` (47f9e17c… with c06bf6c9…), `MG-3676` (6e6dd77c…
-  with 638b6147…), `MG-3628` (ddf3b79d… with 8ab51a76…, MG-3628 amendment 006: exact velocity receipts), `unknown` for any other hash or a mixed pair, `none` without a rule list. Versions are separate, never
+  with 638b6147…), `MG-3628` (ddf3b79d… with 8ab51a76…, MG-3628 amendment 006: exact velocity receipts), `MG-3691` (79e1b39d… with 58cbfb07…: the decision-171 label from the edit traces), `unknown` for any other hash or a mixed pair, `none` without a rule list. Versions are separate, never
   equivalents: a verdict keeps the stamp and version it was judged under, and the report counts step results per version
   (`rule_versions` {archived: {VERSION: n}, reproved: {VERSION: n}}).
 - Every result names its builds as `{id: version@commit, program_sha256}`: `made` (the song record header, or the step's

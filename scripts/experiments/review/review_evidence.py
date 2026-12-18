@@ -2112,3 +2112,130 @@ def hook_survival(hookmap, child_raw, o_midi_sha256):
                survival=(out["exact"] + out["transposed"]) / len(occ))
     out["label"] = HOOK_LABEL if out["survival"] == 0 else None
     return out
+
+
+# MG-3691: the decision-171 label from the step's MG-3649 edit traces (mg.edit.trace/1), never from a registration flag.
+GEN171_RULE = dict(version="MG-3691", non_generator_ops=["changes", "input_policy", "policy", "replace", "write"],
+                   post_edit_fields=["duration", "pitch"], policies=["keep-attack-count", "allow"],
+                   default_policy="keep-attack-count", post_edit_list=20,
+                   note="a generator op is any other op (a catalogue strategy id); attack counts are checked against "
+                        "the parent; a lane is exempt only when a generator edited it")
+TRACE_KEYS = ("lane", "section", "before_sha256", "after_sha256", "directives", "occurrences")
+
+
+def trace_objects(doc):
+    """The traces in one file: a trace, a list of traces, or a chart-tool result (edit_trace or scopes[].edit_trace)."""
+    if isinstance(doc, list):
+        items = doc
+    elif isinstance(doc, dict) and "edit_trace" in doc:
+        items = [doc["edit_trace"]]
+    elif isinstance(doc, dict) and isinstance(doc.get("scopes"), list):
+        items = [s.get("edit_trace") if isinstance(s, dict) else None for s in doc["scopes"]]
+    else:
+        items = [doc]
+    ok = items and all(isinstance(t, dict) and t.get("schema") == "mg.edit.trace/1" and all(k in t for k in TRACE_KEYS)
+                       for t in items)
+    return items if ok else None
+
+
+def read_traces(refs, folder):
+    """refs: the contract's [{path, sha256}] (paths relative to folder) or plain paths (--trace). Returns
+    (traces, sha256 list, refusal reason or None)."""
+    traces, shas = [], []
+    if not refs:
+        return [], [], "no edit trace"
+    for r in refs:
+        name = r.get("path") if isinstance(r, dict) else str(r)
+        path = Path(folder) / str(name) if isinstance(r, dict) else Path(r)
+        if not name or not path.is_file():
+            return [], shas, "trace %s missing" % name
+        got = file_hash(path)
+        shas.append(got)
+        if isinstance(r, dict) and r.get("sha256") != got:
+            return [], shas, "trace %s does not match its recorded sha256" % name
+        try:
+            items = trace_objects(json.loads(path.read_text(encoding="utf-8")))
+        except (ValueError, OSError, UnicodeDecodeError):
+            items = None
+        if items is None:
+            return [], shas, "trace %s is not an edit trace" % name
+        traces += items
+    return traces, shas, None
+
+
+def join_edits(traces, parent_sha, final_sha):
+    """Edits (traces with the same before and after source hash) ordered from the parent's source to the final's; a
+    trace off that path, a fork or a gap refuses. Returns (edits, reason)."""
+    if parent_sha == final_sha:
+        return [], "no edit between the parent and the final source"
+    groups = {}
+    for t in traces:
+        groups.setdefault((t["before_sha256"], t["after_sha256"]), []).append(t)
+    edits, at, used = [], parent_sha, set()
+    while at != final_sha:
+        nxt = [k for k in groups if k[0] == at and k not in used]
+        if len(nxt) != 1:
+            return [], "the traces do not join the parent to the final"
+        used.add(nxt[0])
+        edits.append(groups[nxt[0]])
+        at = nxt[0][1]
+    if len(used) != len(groups):
+        return [], "the traces do not join the parent to the final"
+    return edits, None
+
+
+def gen171_provenance(edits, track_of, policy=None):
+    """Label (gen171, gen171+post-edit, none), generator ids, post edits and the lanes exempt from the attack-count
+    rule. track_of(lane, section) gives the MIDI track name or None. A generator note is the after note of a generator
+    directive's added, changed or trimmed occurrence (reverted ones leave the note as it was), followed through later
+    edits by (lane, section, onset, duration, pitch). A post edit is a later non-generator change of a generator note's
+    pitch or duration, or its removal; inside a trace that also has a generator directive the order is not visible, so
+    every such change by a non-generator directive counts (conservative). Onset and velocity changes never count."""
+    rule = GEN171_RULE
+    policy = policy or rule["default_policy"]
+    if policy not in rule["policies"]:
+        raise ValueError("post-edit policy must be one of %s" % ", ".join(rule["policies"]))
+    gen = Counter()
+    generators, post, gen_lanes, other_lanes, tracks = set(), [], set(), set(), {}
+    key = lambda t, n: (t["lane"], t["section"], n["onset"], n["duration"], n["pitch"])
+    for edit in edits:
+        for t in edit:
+            lane = (t["lane"], t["section"])
+            if lane not in tracks:
+                tracks[lane] = track_of(*lane)
+                if tracks[lane] is None:
+                    return None, "trace lane %s section %s names no track" % lane
+            ops = {d["index"]: d["op"] for d in t["directives"]}
+            gdirs = {i for i, op in ops.items() if op not in rule["non_generator_ops"]}
+            mixed = bool(gdirs) and len(gdirs) < len(ops)
+            for o in t["occurrences"]:
+                b, a, kind = o.get("before"), o.get("after"), o["kind"]
+                if kind == "reverted":
+                    continue
+                on_gen = b is not None and gen[key(t, b)] > 0
+                if o["directive"] in gdirs or (kind == "removed" and o.get("reason") == "strategy" and gdirs):
+                    generators.add(ops.get(o["directive"]) if o["directive"] in gdirs else ops[min(gdirs)])
+                    gen_lanes.add(tracks[lane])
+                    if on_gen:
+                        gen[key(t, b)] -= 1
+                    if a is not None and kind in ("added", "changed", "trimmed"):
+                        gen[key(t, a)] += 1
+                    continue
+                fields = sorted(set(o.get("changed_fields") or []) & set(rule["post_edit_fields"]))
+                edited = kind == "removed" or (kind in ("changed", "trimmed") and fields)
+                if edited and (on_gen or (mixed and b is not None)):
+                    post.append(dict(lane=t["lane"], section=t["section"], track=tracks[lane], op=ops.get(o["directive"]),
+                                     kind=kind, fields=["removed"] if kind == "removed" else fields, before=b,
+                                     after=None if kind == "removed" else a))
+                elif kind in ("added", "removed"):
+                    other_lanes.add(tracks[lane])
+                if on_gen:   # follow the note to its new values (or drop it)
+                    gen[key(t, b)] -= 1
+                    if a is not None and kind != "removed":
+                        gen[key(t, a)] += 1
+    label = "none" if not generators else "gen171+post-edit" if post else "gen171"
+    allowed = label == "gen171" or (label == "gen171+post-edit" and policy == "allow")
+    exempt = sorted(gen_lanes - other_lanes) if allowed else []
+    return dict(label=label, generators=sorted(generators), post_edits=post[:rule["post_edit_list"]],
+                post_edit_count=len(post), exempt_lanes=exempt, generator_lanes=sorted(gen_lanes),
+                policy=policy), None
