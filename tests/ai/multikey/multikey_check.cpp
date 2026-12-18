@@ -647,7 +647,7 @@ int terms(const fs::path& dir) {
         Double d(*rig.session, {okReply(10)});
         ai::KeyRolloverProvider p(d, *rig.session, prices());
         const auto r = p.send(request(1000));
-        CHECK(!r.ok && r.failure.code == "keyring.terms_missing" && r.failure.kind == K::PolicyRefused && d.calls == 0);
+        CHECK(!r.ok && r.failure.code == "keyring.terms_missing" && r.failure.kind == ai::FailureKind::PolicyRefused && d.calls == 0);
         CHECK(r.failure.message.find("studio keys terms k1 --version ... --source ...") != std::string::npos);
         const auto s = rig.session->snapshot();
         CHECK(s.active == "k1" && s.find("k1")->reservedMicros == 0 && s.rollovers.empty() && rig.journalCount() == 0);
