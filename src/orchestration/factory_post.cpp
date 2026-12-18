@@ -384,11 +384,11 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     }
 
 
-    ComputedAttempt out;
+    ComputedAttempt result;
     Json files = Json::object(), outputs = Json::object();
     auto put = [&](const std::string& name, const std::string& bytes) -> Status {
         files[name] = sha256Hex(bytes);
-        out.files.emplace_back(name, bytes);
+        result.files.emplace_back(name, bytes);
         return okStatus();
     };
     if (auto st = put("reply.txt", replyBytes); !st.ok()) return st.error();
@@ -574,10 +574,10 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     record["files"] = files;
     record["reasons"] = reasons;
     record["state"] = reasons.size() ? "held" : "ready";
-    out.files.emplace_back("post.json", record.dump(1) + "\n");
-    out.record = record;
-    out.midiSha = midiSha;
-    return out;
+    result.files.emplace_back("post.json", record.dump(1) + "\n");
+    result.record = record;
+    result.midiSha = midiSha;
+    return result;
 }
 
 Result<PostResult> postReply(const PostOptions& o) {
