@@ -1,6 +1,7 @@
 # Contract: `mg_evidence lakh-stats`
 
-(Amendment 001: one combined corpus; see amendments/001.md.)
+(Amendment 001: one combined corpus; see amendments/001.md. Amendment 002: artist concentration, genre fields
+`top3_artist_share`, `concentration` and `single_source_dominated`; see amendments/002.md.)
 
 ```
 mg_evidence lakh-stats --rules RULES.md --corpus combined_corpus.tsv
@@ -23,7 +24,7 @@ mg_evidence lakh-stats --rules RULES.md --corpus combined_corpus.tsv
 | 0 | - | The file is written. |
 | 2 | lakh.usage | An argument is missing or unknown. `--selection` and `--table` are given a different number of times. More than two sources are given. `--computed-utc` is not in `YYYY-MM-DDTHH:MM:SSZ` form. |
 | 3 | lakh.io | An input is unreadable, or the output folder is not writable. |
-| 5 | lakh.rules | The rules file's pinned part does not hash to `0a62bada…eb26f28be`. |
+| 5 | lakh.rules | The rules file's pinned part does not hash to `c9cba21e…edc3209f4a`. |
 | 5 | lakh.columns | A required column is missing. A selection is not `mg.lakh.selection.v1` or `mg.giga.selection.v1`. A source is neither lakh nor giga. A giga row has no G1/G2/G3 tier or no genre. A metric cell is not a number. The metric columns differ between the sources. |
 | 5 | lakh.join | A path or file sha256 repeats in the corpus. A corpus row has no table row. A source kind is given twice, or the lakh source is missing. Corpus rows exist for a source that has no selection and table. A file sha256 appears twice. |
 | 5 | lakh.scorer | `scorer_sha256` differs between the selected rows of a table, or between the sources. |
