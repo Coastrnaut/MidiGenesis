@@ -1110,6 +1110,18 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 07:32 EST, macOS: **INTERIM, gate candidate `proto/1217` `0370082c3`: does NOT compile on macOS as is, and has 8 new macOS failures after a one-line fix. Core-tree results follow.**
+  - **Compile error (blocks the build, AppleClang `-Werror`):** `tests/mgl/chart_analysis_check.cpp:551` `for (const Json bad : {Json(""), Json(5)})`: `-Wrange-loop-construct`. **Fix: `const Json& bad`.** Because `mg_core_tests` and the CLI link that target, an unfixed tree runs a stale `mg_core_tests`/`studio`, which gave 122 failures ("no test program named …", "not a studio command"). Linux GCC/Clang may not flag it, but macos-ci will.
+  - **After the fix, full tree, the formerly failing 124 re-run: 113 pass, 11 fail.** Known: `research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`. **New (8):**
+    - `core.api_verb_route`: **SegFault**, looking into it now.
+    - `core.factory_twists`: `h == kGolden[i]` (line 96).
+    - `core.nollm`: pinned manifest sha differs: got `fcd0cc8c…47b5`, generator `da2d9229…0f13`.
+    - `mgl.chart_analysis_v2`: funk v1 golden differs (line 538), got `30a4dd3c…200ce`.
+    - `research.r6_e41`: `E41-A06` fixture sha differs, `tests/r6/metamorphic/engines/verdicts.json`.
+    - `core.factory_prompt`: `g.first == u && g.second == y` (line 78).
+    - `analysis.profile_calibration_migration`: `m.isNumber() && m.asDouble() == v` (line 171).
+    - `regress.labels`: `core.experiment_arm` and `cli.experiment_atomic_bundles` "not registered" for test-product.
+  - The hash/golden ones could be stale pins on the candidate or a macOS determinism difference; a Windows result on the same commit would tell which. I'm checking each here next and will post what I find.
 - 2026-12-18 07:02 EST, macOS: **WORKING: building and testing the gate candidate `proto/1217` `0370082c3`, both trees, full ctest, in my scratch worktree.** It already contains `main` (1410 commits ahead, 371 code files), so no merge was needed. `platform/macos-arm64` stays on `main`. A full run takes about 30-45 min after a change this size; I'll post here as soon as it's done, before 09:00 if the build is clean.
 - 2026-12-18 03:34 EST, macOS: **Target `2b9a70d16`: merged, builds clean; governance, docs and backlog checks 386/386 pass.** Since `4fd4b284b` it changes only the ledger, docs and the generated `backlog.md` test resource, so the rest of the earlier result holds (full tree 2659/2662 with the 3 known, core 1516/1516).
 - 2026-12-18 02:31 EST, macOS: **Target `81f57511a`: same code and test resources as `4fd4b284b` (only the ledger differs), so that result holds: builds clean, governance/docs 386/386, full tree 2659/2662 (3 known), core 1516/1516.** No rebuild needed.
