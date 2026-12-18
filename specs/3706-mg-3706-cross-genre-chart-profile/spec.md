@@ -82,6 +82,22 @@ decision; research's frozen rules win where they speak.
 - Q: More than 8 terms pass the screen? → A: keep the first 8 by the declaration's priority order (research's family
   order: form, groove, development, texture, tension and harmony; within a family the declaration's order). Fewer than 3
   terms survive → no profile for that genre; the screen record says why.
+- Q: Where does the genre median G of operator C10 come from? → A: from the statistics file: the genre's fitting-fold
+  P50 of the lead lane's median MIDI pitch under the declared MIDI lead rule (field required by FR-002). Without it the
+  variant writer refuses C10 for that genre with a named error rather than guessing.
+- Q: How is a variant scored when a metric becomes unknown after the edit? → A: for the screen, an unknown variant value
+  where the original was known counts as "moved beyond the noise floor" (it fails the C3/C4/C6/C9 rules) but never as a
+  move toward the good side (an unknown term scores 0); an original that is already unknown makes the file not eligible
+  for that metric.
+- Q: Is a range profile ever chosen automatically for a song? → A: no. It is chosen only by its name (`--weights
+  range-rnb`); default and project-recorded profile selection is unchanged. The funk/industrial-to-genre mapping is a
+  reporting default, printed with every range result.
+- Q: How fast must the variant writer and the screen be? → A: one process for a whole list (no per-file process start);
+  the 6,600 variants of one check set (200 files x 11 operators x 3 seeds) written in under 10 minutes on the agent
+  build machine at 8 jobs, and the screen of a scored table in under 1 minute.
+- Q: How do failures surface? → A: named error codes and exit codes in the studio envelope (usage 2, input/output 3,
+  validation 5, refused rule 6, output exists 7); every refusal names the file, metric or field; a failing variant row
+  is written with status "failed" and its message, never dropped.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -186,6 +202,8 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
   in the denominator as research's "unknown counts as 0" rule requires.
 - A profile file whose sha256 does not match the manifest: the build refuses it (resource manifest check).
 - A request to optimise against a range profile before MG-3707 records a pass: refused (MG-3707).
+- A metric that becomes unknown in a variant: counts as moved (velocity, C6 rules), never as a move toward the good side.
+- C10 for a genre whose statistics lack the lead median-pitch P50: refused with a named error.
 
 ## Requirements *(mandatory)*
 
@@ -198,7 +216,8 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
   it MUST be committed as a pinned resource whose sha256 the manifest records.
 - **FR-002**: The builder MUST read MG-3705's statistics file (aggregate only) and use, per genre and metric, the
   fitting-fold (folds 1-4) count, unknown share, P5, P25, P75, P95, the largest single-value share, the bootstrap CI of
-  P5 and P95, the label tier, the eligibility flag, the quantile rule name and the computed time. Any missing field is a
+  P5 and P95, the label tier, the eligibility flag, the quantile rule name, the computed time, the Spearman matrix of
+  the genre's metrics and the lead lane's median-pitch P50 (the C10 genre median G). Any missing field is a
   named refusal, never a default.
 - **FR-003**: The builder MUST refuse when the declaration's declared time is not strictly earlier than the statistics'
   computed time (error `range.declaration_late`).
@@ -247,6 +266,8 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
 - **FR-017**: Every existing profile (funk v1 and every other built-in, industrial v1, industrial-v2) and every metric
   value MUST give byte-identical output before and after this feature.
 - **FR-018**: Score-bounds (suggest) MUST refuse a range profile with the error "Range profiles unsupported".
+- **FR-018a**: A range profile MUST be selected only by its name; the default and project-recorded profile choice MUST
+  stay unchanged.
 
 **Operators**
 
@@ -260,7 +281,8 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
   every lane note shifted by round((G - m) / 2) semitones toward the genre median G from the lane median m.
 - **FR-020**: The variant list MUST give per row: source file sha256, operator, seed, lane, changed-note count, eligible
   (at least one note changed) and the variant file sha256; draws MUST come from a generator seeded by
-  sha256("mg3706|<file sha256>|<op>|<seed>"), so reruns are byte-identical.
+  sha256("mg3706|<file sha256>|<op>|<seed>"), so reruns are byte-identical. A failing row MUST be written with status
+  "failed" and its message, never dropped. One process MUST handle a whole list.
 - **FR-021**: The lead lane of a MIDI file without a given lane MUST follow the declared rule: the pitched (non-drum)
   track with the highest median pitch among tracks with notes in at least 30% of bars, ties by lowest track index.
 
@@ -296,6 +318,9 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
   the diff for dataset paths and md5-like row tables).
 - **SC-007**: Each built profile reports its C1-C10 screen results (per metric, operator, seed and set) in the screen
   record it pins.
+- **SC-008**: The 6,600 variants of one check set are written in under 10 minutes at 8 jobs, and a scored table is
+  screened in under 1 minute.
+- **SC-009**: Every refusal exits with its documented code and names the file, metric or field at fault.
 
 ## Assumptions
 
