@@ -93,20 +93,21 @@ show a value that looks like a measurement.
 **Acceptance Scenarios**:
 
 1. **Given** a song with one pitched track, **When** it is analysed, **Then** arrangement.role_separation is unknown
-   with the reason "fewer than two pitched tracks", and its value is not used in any composite.
-2. **Given** a melody with only steps, **When** it is analysed, **Then** melody.leap_recovery is unknown with its
-   reason.
+   with the reason "fewer than two pitched tracks with notes", and its value is not used in any composite.
+2. **Given** a melody with only steps, **When** it is analysed, **Then** melody.leap_recovery is unknown with the
+   reason "no leaps larger than a major third".
 3. **Given** a song with no two different pitches sounding together, **When** it is analysed, **Then**
-   harmony.dissonance_rate is unknown with its reason.
+   harmony.dissonance_rate is unknown with the reason "no two different pitches sound together".
 4. **Given** a song whose onsets all fall on beats, **When** it is analysed, **Then** rhythm.accent_alignment is
-   unknown with its reason.
+   unknown with the reason "onsets only on or only off beats".
 
 ### User Story 2 - A combined score says what it left out (Priority: P1)
 
 **Acceptance Scenarios**:
 
 1. **Given** a planted song where two weighted metrics are unknown, **When** a composite is computed, **Then** it
-   lists both as left out, with their reasons, and the remaining weights are renormalised as today.
+   lists both ids in its `excluded` list, and the remaining weights are renormalised as today. Each metric's own
+   detail carries its reason.
 2. **Given** a diversity search over candidates where a descriptor is unknown, **When** descriptors are built,
    **Then** the descriptor follows the single stated rule of FR-004, and the record names it as unknown.
 
@@ -123,6 +124,8 @@ show a value that looks like a measurement.
 - A metric that is unknown for one reason (too few onsets) keeps that reason; the new reasons apply only to the four
   listed cases.
 - The chart scorer's own overrides stay in force (FR-006).
+- When every weighted metric of a composite is unknown, the composite keeps today's rule: coverage 0, value
+  "unknown", and all ids in `excluded`.
 
 ## Requirements *(mandatory)*
 
@@ -131,10 +134,14 @@ show a value that looks like a measurement.
 - **FR-001**: The four metrics in the table MUST report unknown, with a reason naming the missing input, in exactly
   the conditions listed. No output may show a default value for them as a measurement; the stored legacy value is
   kept only for the version-1 readers in Clarifications.
-- **FR-002**: Every weighted composite MUST leave unknown metrics out and list them by id with their reason. The
-  engine's profile composite already does this, and keeps its current format.
-- **FR-003**: A metric limited by a cap (256 bars, 4096 intervals or samples, 65536 beats) MUST state the measured
-  scope in its detail when the cap applied. Its value MUST NOT change.
+- **FR-002**: Every weighted composite MUST leave unknown metrics out and list their ids in its `excluded` list, in
+  the format it has today. The reason is read from the metric's own detail ("unknown: <reason>").
+- **FR-003**: A metric limited by a cap MUST state the measured scope in its detail when the cap applied, as a
+  suffix "(first N of M <unit>)", for example "(first 256 of 300 bars)". Its value MUST NOT change. The caps are:
+  - 256 bars: form, literature and rhythm-pattern metrics;
+  - 4096 intervals: interval repetition;
+  - 4096 samples: arrangement.polyphony;
+  - 65536 beats: the texture metrics.
 - **FR-004**: Diversity search MUST offer a version 2 descriptor rule that handles absent and unknown descriptors one
   way, and names each unknown descriptor in the search record. Version 1 (an absent descriptor reads 0.5, an unknown
   one its stored value) MUST stay, unchanged and the default, with its goldens. The output MUST record the rule
