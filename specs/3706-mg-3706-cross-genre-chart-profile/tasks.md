@@ -21,7 +21,7 @@ Lakh dataset.
 
 ## Phase 2: Foundational (blocking)
 
-- [ ] T003 Capture pre-feature goldens: run analyze and chart analysis with `funk`, every other built-in profile, `industrial` and `industrial-v2` on the existing planted funk and industrial fixtures and store the outputs under `tests/resources/analysis/range/goldens/` BEFORE any change to `src/analysis/analysis.cpp`
+- [ ] T003 Capture pre-feature goldens: run analyze and chart analysis with `funk`, every other built-in profile, `industrial` and `industrial-v2` on the funk and industrial fixtures of the MG-3683 migration pins (`tests/analysis/profile_calibration_check.cpp`) and store the outputs under `tests/resources/analysis/range/goldens/` BEFORE any change to `src/analysis/analysis.cpp`
 - [ ] T004 Write `tests/analysis/range_migration_check.cpp`: re-run T003's commands and compare byte for byte (SC-001, FR-017)
 - [ ] T005 Add the counter-based generator (research.md R2: block i = sha256("mg3706|<file sha256>|<op>|<seed>|" + i), 64-bit words, rejection sampling for choice, Fisher-Yates permutation) in `src/analysis/edit_operators.cpp` with its declaration in `include/midigenesis/analysis/edit_operators.h`
 - [ ] T006 Extend `WeightProfile` in `include/midigenesis/analysis/analysis.h` with `sides`, `bounds`, `widths` maps and `rangeProfile(p)`; existing profiles leave them empty
@@ -64,7 +64,7 @@ Lakh dataset.
 - [ ] T026 [US1] Implement the builder (FR-012..FR-015: bound = P5 lower / P95 upper, width = P75 - P25 > 0, terms 3..8 from the screen's kept_order, attribution, disclaimer, input sha256 pins, quantile rule copied; refusals `range.declaration_late`, `range.genre_ineligible`, `range.too_few_terms`, `range.screen_pins`, `range.declaration`) in `src/analysis/range_profile.cpp`
 - [ ] T027 [US1] Implement `readRangeProfileDocument` and lookup by name `range-<genre>` from manifest resources `analysis.profile.range-<genre>-v1` in `src/analysis/range_profile.cpp` and `weightProfileFor` (`src/analysis/analysis.cpp`), malformed → `score.unknown_profile` naming the reason
 - [ ] T028 [US1] Add `studio range build` in `src/cli/studio/studio_range.cpp` (exit codes per contracts/cli.md)
-- [ ] T029 [US1] Write the build cases in `tests/analysis/range_profile_check.cpp`: bounds vs hand values, every refusal, non-declared metric never a term, byte-identical rerun
+- [ ] T029 [US1] Write the build cases in `tests/analysis/range_profile_check.cpp`: bounds vs hand values, every refusal, non-declared metric never a term, byte-identical rerun, and the `studio range` exit codes 2, 3, 5, 6 and 7 of contracts/cli.md (SC-009)
 
 ## Phase 6: User Story 4 - Score with a range profile, existing numbers unchanged (P2)
 
@@ -75,7 +75,7 @@ Lakh dataset.
 
 ## Phase 7: Real data (after MG-3705 passes; outputs in MidiGenesis-tmp, aggregates committed)
 
-- [ ] T032 Write variants of the funk 200 (v3-best frame, status.tsv sha256 ad54fd92…) and the genre's 200 fold-0 Lakh files (lowest sha256("3706:" + md5)), seeds 1-3, into MidiGenesis-tmp; score them with `studio metrics batch` (MG-3703); record the commands and table sha256 in the ledger note only
+- [ ] T032 Write variants of the funk 200 (v3-best frame, status.tsv sha256 ad54fd92…) and the genre's 200 fold-0 Lakh files (lowest sha256("3706:" + md5)), seeds 1-3, into MidiGenesis-tmp; score them with `studio metrics batch` (MG-3703); produce the determinism record (two batch runs on 20 files of each set, compared per metric, S4); record the commands and table sha256 in the ledger note only
 - [ ] T033 Run `studio range screen` per eligible genre and commit each record as `resources/analysis/range/screen-<genre>-v1.json`
 - [ ] T034 Run `studio range build` per genre with at least 3 kept terms; commit `resources/analysis/profiles/range-<genre>-v1.json` and its manifest entries; add the range resources to the release-packaging exclusion until research clears the label licence (research.md R8)
 - [ ] T035 Hand each profile sha256 and screen record (with its C1-C10 results, SC-007) to MG-3707 and research

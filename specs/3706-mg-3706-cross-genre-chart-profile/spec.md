@@ -193,7 +193,8 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
 ### Edge Cases
 
 - A declared metric missing from the statistics file: excluded, reason "no statistics".
-- Statistics for a genre with fewer than 5 fold rotations, or fitting-fold n under 200: refused as descriptive-only.
+- A genre the statistics do not mark eligible (fewer than 200 files in total after the section 1 filters, research-lakh.md
+  2.3): refused as descriptive-only; the fitting-fold count is reported, never used as the threshold.
 - A width W of 0 reaching the builder (screen bypassed by a bad input): refused, never divided.
 - A variant whose operator empties a lane (C5, C7 on a short lane): written as a valid MIDI file with the lane empty.
 - C8 at a note where no other pitched track sounds: the note is kept; C10 when the lane is already at the genre median:
