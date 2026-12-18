@@ -12,6 +12,22 @@ backlog.cap_0001.ac01_audition_section_local_render_within [fail: planted: a/b-p
 render within memory budget step is skipped, so 'selected passage auditioned; peak and steady memory reported' does not
 hold]."
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: Is a passage exactly at the memory limit allowed? → A: Yes; only a passage strictly larger than the limit is
+  refused (FR-004).
+- Q: What happens to the passage audio when no render cache is given? → A: It is rendered every time and only the
+  returned audio holds it; the kept bytes are reported as 0 (FR-007).
+- Q: Does the passage include the lead-in or release tail beyond the last bar? → A: No; the passage is exactly the frames
+  from the first bar's first beat to the end of the last bar (clamped to the side's render end); loop lead-ins are the
+  MG-501 loop's business (FR-001).
+- Q: Where does the musician start the audition? → A: Through the A/B player's audition step (the core operation used by
+  the player); the existing A/B transport plays the returned audio. No new window is added by this item.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Audition only the selected passage of one side (Priority: P1)
