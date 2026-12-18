@@ -18,7 +18,8 @@ Per file: 1 parse, then 2 refusal. Then the note level per matched part: count d
 - **Rationale**: this is a deterministic and testable reading of "first that applies". Each difference is counted once.
 
 ## R5. Lossless verdict
-- **Decision**: a file is lossless when categories 1-12 are all zero. Categories 13-15 are reported only, by the definition. Category 16 is a loss.
+- **Decision**: a file is lossless when categories 1-12 are all zero. These cover the note, track and meta levels the definition requires. Categories 13-15 are reported only, by the definition. Category 16 (sysex and other meta) is reported with its description and is outside the three required levels.
+- **Default values**: a file with no tempo event at tick 0 reads as 500,000 µs per quarter at tick 0, and one with no time signature at tick 0 reads as 4/4 at tick 0 (SMF defaults). Writing the default explicitly is therefore not a change.
 
 ## R6. Wilson bound
 - **Decision**: the 95% Wilson score lower bound with z = 1.959963984540054, printed to 6 decimals.
