@@ -96,10 +96,24 @@ with tempfile.TemporaryDirectory() as tmp:
         return d
     key = lambda n: (pairs[n]["source"]["sha256"], pairs[n]["midi"]["sha256"])
 
-    def run(step_vr, step_chart):
+    def run(step_vr, step_chart, parents=None):
         scored = {key("O"): planted("O", 0.893, 0.80, 0.55), key("step"): planted("step", step_chart, 0.81, step_vr)}
-        return accept.verdict(c, tmp, folder, scored=scored, edit_sizes=False)
+        return accept.verdict(c, tmp, folder, scored=scored, edit_sizes=False, parents=parents)
     held = run(0.70, 0.905)
+    assert held["official"]["o_registered"] == dict(checked=False, note="not checked (no --parents)")
+    # O is the title's registered parent (parents.json, its v2): matched by title id and both sha256s.
+    row = lambda n: dict(id="fixture", lead="CLAV", source_sha256=pairs[n]["source"]["sha256"],
+                         midi_sha256=pairs[n]["midi"]["sha256"])
+    (tmp / "parents.json").write_text(json.dumps([row("O")]), encoding="utf-8")
+    reg = run(0.70, 0.905, accept.load_parents(tmp / "parents.json"))["official"]["o_registered"]
+    assert reg["checked"] and reg["id"] == "fixture" and reg["parents_sha256"] == sha(tmp / "parents.json"), reg
+    for rows, words in (([row("step")], "not title fixture's registered parent O"), ([dict(row("O"), id="001")], "not in")):
+        (tmp / "p2.json").write_text(json.dumps(rows), encoding="utf-8")
+        try:
+            run(0.70, 0.905, accept.load_parents(tmp / "p2.json"))
+            raise AssertionError("an unregistered O was accepted")
+        except accept.Error as e:
+            assert words in str(e), str(e)
     off = held["official"]
     assert off["status"] == "held at O" and abs(off["chart"] - (0.905 - w * 0.15)) < 1e-15 and not off["above_goal"]
     assert held["scores"]["final"]["chart"] == 0.905 and off["raw_chart"] == 0.905 and off["o_scorer_sha256"] == sha(cli)

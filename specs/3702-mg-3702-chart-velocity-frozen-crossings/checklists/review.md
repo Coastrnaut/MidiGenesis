@@ -10,7 +10,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 
 - [x] CHK001 Is the single held term named exactly, with every other term stated as unchanged? [Completeness, Spec §FR-001]
 - [x] CHK002 Is the formula given with its scale (0..1 and points), the source of w and the one-sided min? [Completeness, Spec §FR-002]
-- [x] CHK003 Is O defined as the trusted original, never the immediate parent, scored in the same invocation with the same binary and switches, with no cache? [Completeness, Spec §FR-003]
+- [x] CHK003 Is O defined as the title's registered parent O (parents.json, v2), never the immediate parent, scored in the same invocation with the same binary and switches, with no cache? [Completeness, Spec §FR-003]
 - [x] CHK004 Is the scorer sha256 printed beside the reading required? [Completeness, Spec §FR-003]
 - [x] CHK005 Are both record-only readings defined with their formulas, labels and above-goal flags? [Completeness, Spec §FR-006]
 - [x] CHK006 Is every output that reports a crossing verdict listed (single, batch rows and strict, witness, rule record, runner row)? [Completeness, Spec §FR-007]

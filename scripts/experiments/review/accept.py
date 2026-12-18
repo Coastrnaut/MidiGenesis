@@ -558,16 +558,16 @@ def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=Non
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
            runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
-           grandfathered=(), hookmap=None, receipt_build_sha=None):
+           grandfathered=(), hookmap=None, receipt_build_sha=None, parents=None):
     contract_path = Path(contract_path).resolve()
     return verdict(json.loads(contract_path.read_text(encoding="utf-8")), contract_path.parent, bin_dir, keymap,
                    silent_report_only, receipts, setup, studio, runner, edit_sizes, register, harmony, revoked, legato,
-                   e1, grandfathered, hookmap, receipt_build_sha=receipt_build_sha)
+                   e1, grandfathered, hookmap, receipt_build_sha=receipt_build_sha, parents=parents)
 
 
 def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
             runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
-            grandfathered=(), hookmap=None, scored=None, guards=None, cache=None, receipt_build_sha=None):
+            grandfathered=(), hookmap=None, scored=None, guards=None, cache=None, receipt_build_sha=None, parents=None):
     """The strict verdict of one contract (folder: where its paths resolve). The MG-3641 batch calls this same code
     per candidate (decision 146), passing what it already has: scored ((source sha, midi sha) -> the scorer's suggest
     document from its one score-batch start), guards (the guard_sections result for these bytes) and cache (analyze
@@ -712,6 +712,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     off = official_reading(s["final"], s["original"], c["final"].get("id"), out["reader_sha256"],
                            registration(c["final"], files["final"]["midi"], grandfathered)["status"])
     out["official"] = off
+    off["o_registered"] = registered_o(parents, c["title"], out["hashes"]["original"])
     if not off["above_goal"]:
         causes.append("CHART %.15f is not above %.2f" % (off["chart"], GOAL) if off["chart"] == off["raw_chart"] else
                       "CHART %.15f is not above %.2f (official reading, velocity_range held at O; raw %.15f)"
@@ -955,6 +956,31 @@ def witness(v, g, e, rules):
     return w
 
 
+def load_parents(path):
+    """MG-3702: parents.json (a list of {id, source_sha256, midi_sha256, ...}) as rows by id, with its name and sha256."""
+    if path is None:
+        return None
+    rows = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("id"), str) for r in rows):
+        raise Error("parents list %s is not a list of rows with an id" % Path(path).name)
+    return dict(rows={r["id"]: r for r in rows}, name=Path(path).name, sha256=sha(path))
+
+
+def registered_o(parents, title, o_hashes):
+    """MG-3702 (research's correction of item 3, relayed by the lead 2026-12-18): the official reading's O is the
+    title's registered parent in parents.json (its v2), never the immediate parent. With --parents the contract's
+    original must be that registered pair, matched by title id and both sha256s, else the verdict is an error. Without
+    it the check is reported as not made."""
+    if parents is None:
+        return dict(checked=False, note="not checked (no --parents)")
+    row = parents["rows"].get(title)
+    if row is None:
+        raise Error("title %s is not in the registered parent list %s" % (title, parents["name"]))
+    if (row.get("source_sha256"), row.get("midi_sha256")) != (o_hashes["source"], o_hashes["midi"]):
+        raise Error("the contract's original is not title %s's registered parent O in %s" % (title, parents["name"]))
+    return dict(checked=True, id=title, parents=parents["name"], parents_sha256=parents["sha256"])
+
+
 def official_reading(final_doc, o_doc, step_id=None, o_scorer_sha256=None, registration_status=None):
     """MG-3702 (owner decision 242; research's rule relayed by the lead 2026-12-18): the official CHART with
     expression.velocity_range held at O: vr_eff = min(vr_step, vr_O), official = chart - w * (vr_step - vr_eff), w the
@@ -1043,7 +1069,7 @@ def guard_verdicts(g):
 
 def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_only=False, receipts=None, setup=None,
           studio=None, register=None, harmony=None, legato=None, revoked=None, e1=None, grandfathered=(), hookmap=None,
-          edit_sizes=True, receipt_build_sha=None):
+          edit_sizes=True, receipt_build_sha=None, parents=None):
     """MG-3641: N candidates against one O; the guards in-process, the scorer started once (contract in
     specs/3641-mg-3641-chart-batch-scorer/contracts/score-batch.md). Each scored candidate's strict verdict is
     verdict() on the contract {final: the candidate, parent: O, original: O, no chain} (decision 146), so it equals
@@ -1160,7 +1186,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
                 v = verdict(contract, folder, bin_dir, keymap, silent_report_only, receipts, setup, studio, runner,
                             edit_sizes, register, harmony, revoked, legato, e1, grandfathered, hookmap,
                             scored={**scored, (sha(files["source"]), sha(files["midi"])): sg},
-                            guards=rec["_guards"], cache=cache, receipt_build_sha=receipt_build_sha)
+                            guards=rec["_guards"], cache=cache, receipt_build_sha=receipt_build_sha, parents=parents)
                 rec["official"] = v["official"]   # MG-3702: the official reading beside the row's scores
                 rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"], category=v["category"],
                                      witness=v["witness"],
@@ -1192,7 +1218,7 @@ def rule_table():
             "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check],
             "hook_161": [ev.lead_top_line, ev.hook_survival],
             "velocity_3628": [ev.velocity_receipts, ev.receipt_matches, cells_of, receipt_build],
-            "VRO_242": [official_reading]}
+            "VRO_242": [official_reading, registered_o, load_parents]}
 
 
 def rule_constants(grandfathered=()):
@@ -1312,6 +1338,8 @@ def main():
     p.add_argument("--harmony-rule", choices=["pcset30"], help="no-op (kept for old commands; pcset30 blocks)")
     p.add_argument("--revoked", type=Path, help="revoked.tsv (first column: step id); a listed step is chain_revoked")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
+    p.add_argument("--parents", type=Path, help="MG-3702: the registered parent list (parents.json: id, source_sha256, "
+                   "midi_sha256); the contract's original must be the title's registered O, else an error verdict")
     p.add_argument("--grandfathered", type=Path, help="step ids (one per line, # comments) reported only under E1")
     p.add_argument("--hookmap", type=Path, help="Music's frozen hook map (hookmaps/maps/<id>.json): report hook "
                    "survival 0..1 and the 'lead/hook replaced' label (report only)")
@@ -1384,7 +1412,7 @@ def main():
         common = dict(keymap=km, silent_report_only=a.silent_report_only, receipts=a.receipts, setup=a.setup,
                       studio=a.studio, register=register, harmony=harmony, revoked=rv, legato=legato,
                       e1=dict(report_only=a.e1_report_only), grandfathered=listed, hookmap=hm,
-                      receipt_build_sha=a.receipt_build)
+                      receipt_build_sha=a.receipt_build, parents=load_parents(a.parents))
         if a.batch is not None:
             result = batch(a.batch, a.bin_dir, a.guard_first, edit_sizes=not a.no_edit_size, **common)
         else:

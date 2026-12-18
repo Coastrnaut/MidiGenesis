@@ -122,11 +122,13 @@ reading. Its row carries the official block.
   - w is the term's weight as the scorer reports it in its CHART terms (funk v1: 1/13).
   - The reading is one-sided: widening gets no credit, and narrowing keeps its loss. The "min" is research's
     reversible default.
-- **FR-003 (O)**: O is the contract's original pair (the title's original song from the 400's parent list), never the
-  immediate parent.
+- **FR-003 (O)**: O is the title's registered parent O in the registered parent list (parents.json, its v2), never
+  the immediate parent and not the 400 original.
   - O is scored in the same invocation as the step, with the same binary, dialect, weights and lead.
   - No O score is read from a cache made by another build.
-  - The verdict prints O's scorer sha256 beside the official reading.
+  - When the registered parent list is given, the contract's original must be the title's registered pair (same id,
+    same source and MIDI sha256), else the verdict is "error". Without the list the check is reported as not made.
+  - The verdict prints O's scorer sha256 and the registered-parent check beside the official reading.
 - **FR-004 (absent term)**: When the step's or O's CHART has no velocity_range term (or no weight for it),
   chart_official = chart_step and the reading's status is "velocity_range absent". There is no error.
 - **FR-005 (guards)**: The binding guards are unchanged: RG7, HD1, pcset30, bass_line, legato, held_ratio, length,
@@ -190,6 +192,9 @@ reading. Its row carries the official block.
 
 - Q: Which term, which formula, which O? → A: Research's rule as relayed by the lead (FR-001..FR-004, FR-006). "min" is
   research's reversible default.
+- Q: Is O the 400 original or the registered parent? → A: Research corrected item 3 (relayed by the lead, 2026-12-18):
+  O is the title's registered parent O in parents.json (its v2), scored with the same binary and flags. The velterm
+  data and the 0/13 already used v2, so the expected numbers are unchanged. accept.py checks it with --parents.
 - Q: Research wrote "chart_official >= 90.0". The acceptance goal today is strictly above 0.90, and a score equal to
   the goal fails. Which comparator applies? → A: The existing strictly-above comparator. Research's item 5 says the
   reading changes only the composite compared with 90, so the comparator stays as it is. The two differ only at

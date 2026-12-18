@@ -10,4 +10,6 @@ The keys and labels are listed in [data-model.md](../data-model.md). Invariants:
 4. witness.margins.goal[0].observed is repr(official.chart). Its slack is official.chart - 0.90.
 5. scores.*.chart and every other existing key are unchanged.
 6. rule_hashes.rules contains id "VRO_242" with enabled true and blocking_mode true.
-7. The experiment runner's acceptance row carries `official` = {chart, raw_chart, above_goal, status} beside the verdict.
+7. With --parents PARENTS.json, the contract's original must equal the title's registered row (id = title, source_sha256,
+   midi_sha256); otherwise the verdict is "error". official.o_registered records the check.
+8. The experiment runner's acceptance row carries `official` = {chart, raw_chart, above_goal, status} beside the verdict.

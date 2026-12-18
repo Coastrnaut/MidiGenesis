@@ -11,6 +11,7 @@
 | status | "held at O" \| "not widened" \| "velocity_range absent" | how the term was treated |
 | term | "expression.velocity_range" | the only held term |
 | vr_step, vr_o, vr_eff, weight | number or null | null when absent |
+| o_registered | object | {checked: false, note} without --parents; {checked: true, id, parents, parents_sha256} when the contract's original is the title's registered parent (else the verdict is an error) |
 | o_scorer_sha256 | hex | sha256 of the binary that scored O (the same binary that scored the step) |
 | record_only | object | {decision_184, cap05}, never read by the verdict |
 

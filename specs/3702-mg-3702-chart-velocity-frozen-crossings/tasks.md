@@ -52,6 +52,8 @@
 
 - [ ] T010 [US4] In batch() in scripts/experiments/review/accept.py, give each scored row `official` (from its strict verdict). In experiment.py's acceptance row, add official {chart, raw_chart, above_goal, status} beside the verdict.
 
+- [ ] T013 [US1] Add `--parents` (load_parents, registered_o) to scripts/experiments/review/accept.py, after research's correction of item 3: O is the title's registered parent in parents.json (v2). A mismatch or a missing title is an error; without --parents, o_registered reads "not checked". Thread it through accept(), verdict() and batch(), and test it in velocity_official_test.py.
+
 ## Phase 8: Polish and verification
 
 - [ ] T011 Re-run cmake configure, then build Release through the build token. Run the targeted tests through the test token: `^cli\.chart_(velocity_official|accept|score_batch)$|^core\.experiment_(witness|runner_fixes|arm)$`, plus `ctest --preset agent-ninja-product` because tests/ CMake changed.
