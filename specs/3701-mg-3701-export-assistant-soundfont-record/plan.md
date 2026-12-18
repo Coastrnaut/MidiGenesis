@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Export assistant audio previews record their SoundFont and licence
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3701-preview-soundfont-record` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/3701-mg-3701-export-assistant-soundfont-record/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The export assistant (MG-524, Qt-free core in src/export/export_assistant.cpp) learns which instrument source will play
+the previews already when it plans. `planAssistantExport` gets an optional instrument-source argument (default none, so
+every existing caller and test is unchanged); when audio previews are selected and that source plays a SoundFont
+(`SynthBackend::soundFont()`, MG-3522), each planned preview is followed by its record entry of a new kind
+`AssistantKind::SoundFontRecord`. `runAssistantExport` plans with the backend it was given, places each preview and then
+its record (MG-3522 `soundFontRecordText`, renderer name from `nameFor` for that preview's song). The studio dialog
+passes the same backend to the plan it shows, so the changed-target check (MG-1529) compares like with like.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang presets)
+**Primary Dependencies**: mg_core export library (MG-3522 soundfont_record), Qt Widgets only in the dialog
+**Storage**: files in the export destination folder
+**Testing**: CTest standalone checks (`core.soundfont_record`, `core.export_assistant_standalone`, `core.audio_integration`,
+export guard round-trip tests), Qt dialog tests touched only if they exist for the assistant dialog
+**Target Platform**: Windows x64 (record), Linux and macOS dev
+**Project Type**: desktop application with a Qt-free core
+**Performance Goals**: none new (one small JSON per preview)
+**Constraints**: core Qt-free; oscillator plans and files byte-identical; no time stamp or path in records
+**Scale/Scope**: about 40 lines in the assistant, 2 in the dialog, 1 enum value, tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core (Principle I/II): the change in src/export stays Qt-free; the dialog is GUI code. PASS.
+- Offline default, no network: no network. PASS.
+- Preserve historical fixtures: oscillator paths unchanged; no fixture hash changes. PASS.
+- Locks/transactions: the assistant never changes the song. PASS.
+- No Music-lane numbers touched. PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3701-mg-3701-export-assistant-soundfont-record/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/assistant-plan.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/export/export_assistant.h   # AssistantKind::SoundFontRecord; planAssistantExport(..., const SynthBackend* = nullptr)
+src/export/export_assistant.cpp                 # plan entries; record after each placed preview
+src/gui/export_assistant_dialog.cpp             # plan built with backend_()
+tests/core_standalone/soundfont_record_check.cpp  # assistant cases (SoundFont, planted wrong pair)
+tests/core_standalone/export_assistant_check.cpp  # oscillator plan unchanged with a non-SoundFont backend argument
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the existing export assistant and MG-3522 test; no new target or test registration.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
