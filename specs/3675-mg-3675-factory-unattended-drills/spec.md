@@ -12,6 +12,16 @@ consent without age or version checks, no usage settlement after a send, recover
 uncertain result counted as failed in the per-song record, no wait for quiet windows) and prove each with a fault
 drill on dev fixtures with the fake claude and the scripted mock. Amends MG-3656 (R9-3) and MG-3669 (the claim fix).
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Which program's hash does consent pin as the binary? → A: The running factory program's own executable file (sha256), `midigenesis_ws` or `midigenesis`.
+- Q: Which CLI version is compared with the consent at send time? → A: The version the route reports in its identity for that send; the arm's pinned version when the route reports none.
+- Q: Does a quiet-window wait have a time limit? → A: No; it waits while QUIET or gate.lock exists, and STOP or PAUSE ends it.
+- Q: What happens to calls already running when a runner is superseded? → A: They finish and record; no new send starts; the run ends `stopped` with `factory.runner_superseded` (exit 5).
+- Q: How is a usage reading judged fresh when sends run in parallel? → A: By a per-send sequence number, not wall time: a reading records how many sends had started when it was taken, and it allows a start only when no send has started since (lead ruling relayed from slot-3).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Exactly one runner owns a run (Priority: P1)
@@ -104,7 +114,8 @@ After each subscription send the runner reads usage again and records it on the 
 Each drill runs on dev fixtures with the fake claude (by absolute path) or the mock route: ownership race, superseded
 runner, stale consent (age, version, plan, binary), changed inputs, failed settlement, uncertain restart, kill after the
 reply before the record is final, disk full (a write seam), malformed reply, fake usage limit, fake refusal, and the
-Windows job-object start window (a hung call whose child starts at once still ends with its whole tree).
+Windows job-object start window (a hung call whose child starts at once still ends with its whole tree), and a
+usage reader answering in the same second as a parallel send (no `factory.usage_stale`).
 
 ### Edge Cases
 
@@ -145,6 +156,11 @@ Windows job-object start window (a hung call whose child starts at once still en
   events with the US Eastern time (`YYYY-MM-DD HH:MM EST`), and STOP or PAUSE ends the wait as usual.
 - **FR-008**: A write seam (test only) makes the Nth record write fail; drills prove: first write fails → nothing sent;
   final write fails → run stopped and the restart leaves the attempt uncertain.
+- **FR-010** (slot-3 finding): A usage reading is fresh only when it is under 10 minutes old and no send has started
+  since it was taken, judged by a per-send sequence number (`sends_seen`, the number of sends started in the run
+  folder when the reading was taken), never by whole-second wall times. A reader answering in the same second as a
+  parallel send no longer pauses the run with `factory.usage_stale`; a reading taken before a send started never
+  allows another start.
 - **FR-009**: Drills (User Story 6) are automated tests using only the fake claude by absolute path and the mock route:
   zero real calls, zero outbound connections. mg_core stays Qt-free.
 
