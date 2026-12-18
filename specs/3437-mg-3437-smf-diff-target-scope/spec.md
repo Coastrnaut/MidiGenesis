@@ -1,131 +1,88 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: smf diff --target TRACK:BARS out-of-scope change count (MG-3437)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3437-3462-cli-messages`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-3437 (research ask RP-335): "smf diff --target TRACK:BARS reports the number of note changes
+outside the edited bars" (AC-1); "0 on a scoped edit fixture; greater than 0 on a planted out-of-scope change" (AC-2).
+The cell scope is the one MG-3436 defined (specs/3436-mg-3436-plan-cell-edit-isolation/contracts/cell-scope.md).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A researcher checks that an edit stayed in its bars (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A researcher asked a model (or a person) to change bars 5-8 of the track "Lead". They compare the song before and after
+with `studio smf diff --a BEFORE.mid --b AFTER.mid --target Lead:5-8`. The result says how many notes changed outside
+those bars, so a leaking edit is a number, not a guess.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the whole ledger row.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: diff a fixture pair whose only change is inside the target bars (expect 0), and a pair with one
+planted change in another bar (expect more than 0).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** two files that differ only in notes of track "Lead" starting in bars 5-8, **When** they are compared with
+   `--target Lead:5-8`, **Then** the result reports `out_of_scope_changes` 0 and `in_scope_changes` greater than 0.
+2. **Given** the same pair plus one note changed in bar 2 of "Lead", **When** compared with the same target, **Then**
+   `out_of_scope_changes` is greater than 0.
+3. **Given** a planted change on another track inside bars 5-8, **When** compared, **Then** it counts as out of scope
+   (the target is one track and its bars).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 2 - Bad targets are refused clearly (Priority: P2)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a target with bad syntax, an unknown track or a track name used twice, **When** compared, **Then** the
+   command refuses with the MG-3436 code (`smf.scope.syntax`, `smf.scope.unknown_track`, `smf.scope.ambiguous_track`)
+   under the command's validation prefix and prints no counts.
+2. **Given** two files with different ticks per quarter note, **When** compared with a target, **Then** the command
+   refuses with a usage error naming the reason.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A note counts by its note-on bar; a note starting in bar 8 and ending in bar 9 is in scope (MG-3436 rule).
+- The target track is found in each file by its exact name; the cell is located in each file separately.
+- A changed note is counted once per side: a moved note outside the target counts 2 (one lost, one added).
+- Without `--target`, the output is byte-identical to today's.
+- `--target` applies to every `--what` choice; the counts are always of notes.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `studio smf diff` MUST accept `--target TRACK:N` or `TRACK:N-M` with the MG-3436 cell-scope syntax.
+- **FR-002**: With `--target`, the result MUST add `target` (the normalised text), `out_of_scope_changes` and
+  `in_scope_changes`: the number of notes (track, onset, pitch, duration, velocity, channel) present in one file and
+  not the other, outside and inside the cell.
+- **FR-003**: A note is inside the cell when it is on the target track and its note-on lies in the target bars of its
+  own file.
+- **FR-004**: Bad targets MUST be refused with the MG-3436 codes, and files with different ticks per quarter note with
+  `studio.usage.target`; nothing else is printed.
+- **FR-005**: Without `--target`, every existing field and value is unchanged.
+- **FR-006**: The command catalogue and help name the new option.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Target cell**: one track and a bar range, located per file as MG-3436 defines.
+- **Note change**: a note in the multiset of one file and not the other.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The scoped-edit fixture reports `out_of_scope_changes` 0 (1 of 1 runs).
+- **SC-002**: Each planted out-of-scope fixture (same track other bar; other track same bars) reports more than 0.
+- **SC-003**: 3 of 3 bad-target cases are refused with their code.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The counts are new research output fields; no existing score, metric or chart number changes, so Music's numbers are
+  untouched.
+- Files with different ticks per quarter note are refused rather than rescaled (keeps the rule simple; researchers
+  compare a song with its own edit).
