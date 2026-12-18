@@ -10,9 +10,11 @@
 #include <set>
 
 #include "midigenesis/analysis/corpus.h"
+#include "midigenesis/analysis/factory_judge.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_post.h"
@@ -20,6 +22,7 @@
 namespace mg::orch::factory {
 
 namespace fs = std::filesystem;
+namespace judge = mg::analysis::factory;
 
 bool Comparison::scoreDiffers() const {
     return std::any_of(differences.begin(), differences.end(), [](const Difference& d) { return d.kind == "score"; });
@@ -204,6 +207,92 @@ std::string resolve(const fs::path& base, const Json& v) {
     return pathToUtf8(p.is_absolute() ? p : base / p);
 }
 
+// Amendment 001 (US4): a path of an item that names a `folder` is relative to that folder (itself relative to the plan).
+std::string itemPath(const fs::path& base, const Json& it, const char* field) {
+    if (it["folder"].isString() && !it["folder"].asString().empty()) return resolve(pathFromUtf8(resolve(base, it["folder"])), it[field]);
+    return resolve(base, it[field]);
+}
+
+std::vector<std::string> splitOn(const std::string& s, char sep) {
+    std::vector<std::string> out;
+    std::string cur;
+    for (char c : s) {
+        if (c == sep) {
+            out.push_back(cur);
+            cur.clear();
+        } else {
+            cur += c;
+        }
+    }
+    out.push_back(cur);
+    return out;
+}
+
+Json stringList(const std::string& joined) {
+    Json a = Json::array();
+    if (joined.empty()) return a;
+    for (auto& x : splitOn(joined, ',')) {
+        while (!x.empty() && x.front() == ' ') x.erase(x.begin());
+        while (!x.empty() && x.back() == ' ') x.pop_back();
+        if (!x.empty()) a.push(Json(x));
+    }
+    return a;
+}
+
+// Amendment 001 (US4): the rows of one harness list as plan items. Errors: factory.io, factory.usage.
+Result<std::vector<Json>> harnessListItems(const fs::path& base, const Json& entry) {
+    using R = Result<std::vector<Json>>;
+    if (!entry.isObject() || !entry["file"].isString() || entry["file"].asString().empty() || !entry["dialect"].isString())
+        return R::fail("factory.usage", "every harness list is {file, dialect}");
+    const std::string file = resolve(base, entry["file"]);
+    if (auto g = guardPath(file); !g.ok()) return g.error();
+    auto text = readFile(file, kReproveMaxPlanBytes);
+    if (!text.ok()) return R::fail("factory.usage", "cannot read the harness list " + file);
+    std::vector<std::string> lines;
+    for (auto& l : splitOn(text.value(), '\n')) {
+        if (!l.empty() && l.back() == '\r') l.pop_back();
+        if (!l.empty()) lines.push_back(l);
+    }
+    if (lines.empty()) return R::fail("factory.usage", "the harness list " + file + " has no header row");
+    const auto header = splitOn(lines[0], '\t');
+    std::map<std::string, std::size_t> col;
+    for (std::size_t i = 0; i < header.size(); ++i) col[header[i]] = i;
+    for (const char* c : {"id", "folder", "midi", "midi_sha256", "prompt_sha256", "arm"})
+        if (!col.count(c)) return R::fail("factory.usage", "the harness list " + file + " has no column " + c);
+    std::vector<Json> items;
+    for (std::size_t n = 1; n < lines.size(); ++n) {
+        const auto cells = splitOn(lines[n], '\t');
+        auto cell = [&](const char* name) -> std::string {
+            auto f = col.find(name);
+            return f == col.end() || f->second >= cells.size() ? std::string() : cells[f->second];
+        };
+        Json it = Json::object();
+        const std::string kind = cell("kind").empty() ? "harness" : cell("kind");
+        if (kind != "harness" && kind != "reexport")
+            return R::fail("factory.usage", "the harness list " + file + " row " + std::to_string(n) + ": kind is harness or reexport");
+        it["id"] = cell("id");
+        it["kind"] = kind;
+        it["dialect"] = entry["dialect"];
+        for (const char* f : {"folder", "midi", "midi_sha256", "prompt_sha256", "arm", "source", "prompt", "chart", "credit", "purpose"})
+            if (!cell(f).empty()) it[f] = cell(f);
+        if (!cell("state").empty() || !cell("reasons").empty()) {
+            Json a = Json::object();
+            a["state"] = cell("state");
+            a["reasons"] = stringList(cell("reasons"));
+            it["archived"] = a;
+        }
+        if (!cell("census").empty()) it["census"] = stringList(cell("census"));
+        if (!cell("maker").empty() || !cell("scorer").empty()) {
+            Json h = Json::object();
+            h["maker"] = cell("maker").empty() ? Json() : Json(cell("maker"));
+            h["scorer"] = cell("scorer").empty() ? Json() : Json(cell("scorer"));
+            it["historical"] = h;
+        }
+        items.push_back(it);
+    }
+    return items;
+}
+
 Result<Plan> readPlan(const std::string& path) {
     using R = Result<Plan>;
     if (auto g = guardPath(path); !g.ok()) return g.error();
@@ -217,13 +306,33 @@ Result<Plan> readPlan(const std::string& path) {
     if (!j.ok() || !j.value().isObject()) return R::fail("factory.usage", "the plan is not a JSON object");
     const Json& doc = j.value();
     if (doc["schema"].asString() != kReprovePlanSchema) return R::fail("factory.usage", std::string("the plan schema must be ") + kReprovePlanSchema);
-    if (!doc["items"].isArray() || doc["items"].size() == 0) return R::fail("factory.usage", "the plan needs a non-empty items list");
-    if (doc["items"].size() > kReproveMaxItems) return R::fail("factory.usage", "the plan has more than 10000 items");
     Plan plan;
     plan.sha256 = sha256Hex(bytes.value());
     plan.base = pathFromUtf8(path).parent_path();
+    // Amendment 001 (US4): items, then the rows of every harness list, all validated alike.
+    std::vector<Json> all;
+    if (doc.contains("items")) {
+        if (!doc["items"].isArray()) return R::fail("factory.usage", "items is a list");
+        for (const auto& it : doc["items"].asArray()) all.push_back(it);
+    }
+    if (doc.contains("harness_lists")) {
+        if (!doc["harness_lists"].isArray()) return R::fail("factory.usage", "harness_lists is a list of {file, dialect}");
+        for (const auto& e : doc["harness_lists"].asArray()) {
+            auto rows = harnessListItems(plan.base, e);
+            if (!rows.ok()) return rows.error();
+            for (auto& r : rows.value()) all.push_back(std::move(r));
+            if (all.size() > kReproveMaxItems) break;
+        }
+    }
+    if (all.empty()) return R::fail("factory.usage", "the plan needs a non-empty items list");
+    if (all.size() > kReproveMaxItems) return R::fail("factory.usage", "the plan has more than 10000 items");
     std::set<std::string> ids;
-    for (const auto& it : doc["items"].asArray()) {
+    auto safeId = [](const std::string& id) {
+        return id.size() <= 128 && id != "." && id != ".." && std::all_of(id.begin(), id.end(), [](char c) {
+                   return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
+               });
+    };
+    for (const auto& it : all) {
         if (!it.isObject()) return R::fail("factory.usage", "every plan item is an object");
         const std::string id = it["id"].asString();
         if (id.empty()) return R::fail("factory.usage", "every plan item needs an id");
@@ -250,17 +359,29 @@ Result<Plan> readPlan(const std::string& path) {
             for (const char* f : {"dialect", "chart", "midi", "credit"})
                 if (auto st = need(f); !st.ok()) return st.error();
             if (!chart::dialectFromName(it["dialect"].asString())) return R::fail("factory.usage", "item " + id + ": dialect is funk or industrial");
-            const bool safe = id.size() <= 128 && id != "." && id != ".." &&
-                              std::all_of(id.begin(), id.end(), [](char c) {
-                                  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
-                              });
-            if (!safe) return R::fail("factory.usage", "item " + id + ": a reexport id is letters, digits, '.', '_' or '-' (at most 128, not . or ..)");
+            if (!safeId(id)) return R::fail("factory.usage", "item " + id + ": a reexport id is letters, digits, '.', '_' or '-' (at most 128, not . or ..)");
             if (it.contains("made_build") && !it["made_build"].isObject())
                 return R::fail("factory.usage", "item " + id + ": made_build is {id, program_sha256}");
         } else if (kind == "record") {  // amendment 001
             if (auto st = need("reason"); !st.ok()) return st.error();
+        } else if (kind == "harness") {  // amendment 001, lead addition (US4)
+            for (const char* f : {"dialect", "folder", "midi", "arm"})
+                if (auto st = need(f); !st.ok()) return st.error();
+            if (!chart::dialectFromName(it["dialect"].asString())) return R::fail("factory.usage", "item " + id + ": dialect is funk or industrial");
+            if (!safeId(id)) return R::fail("factory.usage", "item " + id + ": a harness id is letters, digits, '.', '_' or '-' (at most 128, not . or ..)");
+            for (const char* f : {"archived_rules", "current_rules"})
+                if (it.contains(f) && !judge::ruleSetFromName(it[f].asString()))
+                    return R::fail("factory.usage", "item " + id + ": " + f + " is judge-400 or judge-strict");
+            if (it.contains("archived")) {
+                const Json& a = it["archived"];
+                const std::string st = a["state"].asString();
+                bool ok = a.isObject() && (st == "ready" || st == "held") && (!a.contains("reasons") || a["reasons"].isArray());
+                if (ok && a["reasons"].isArray())
+                    for (const auto& x : a["reasons"].asArray()) ok = ok && x.isString();
+                if (!ok) return R::fail("factory.usage", "item " + id + ": archived is {state: ready or held, reasons: [codes]}");
+            }
         } else {
-            return R::fail("factory.usage", "item " + id + ": kind must be song, step, reexport or record");
+            return R::fail("factory.usage", "item " + id + ": kind must be song, step, reexport, record or harness");
         }
         // Amendment 001: census labels from the fixed set, each once; historical maker and scorer are strings or null.
         if (it.contains("census")) {
@@ -282,8 +403,10 @@ Result<Plan> readPlan(const std::string& path) {
                     return R::fail("factory.usage", "item " + id + ": historical holds maker and scorer, each a string or null");
         }
         // Every path of the item passes the holdout guard.
-        for (const char* f : {"dir", "chart", "midi", "binding", "verdict", "reverdict", "parent_chart", "coverage", "keymap"})
+        for (const char* f : {"dir", "binding", "verdict", "reverdict", "parent_chart", "coverage", "keymap", "folder"})
             if (auto g = guardPath(resolve(plan.base, it[f])); !g.ok()) return g.error();
+        for (const char* f : {"chart", "midi", "source", "prompt"})
+            if (auto g = guardPath(itemPath(plan.base, it, f)); !g.ok()) return g.error();
         if (it["catalogues"].isArray())
             for (const auto& c : it["catalogues"].asArray())
                 if (auto g = guardPath(resolve(plan.base, c)); !g.ok()) return g.error();
@@ -765,10 +888,17 @@ void reproveReexport(const Plan& plan, const Json& it, const Json& reprovedBy, J
                                                  : build("unknown", "unknown");
     builds["reproved"] = reprovedBy;
     r["builds"] = builds;
-    auto chartText = readFile(resolve(plan.base, it["chart"]), 16u * 1024u * 1024u);
-    auto archived = readFile(resolve(plan.base, it["midi"]));
+    auto chartText = readFile(itemPath(plan.base, it, "chart"), 16u * 1024u * 1024u);
+    auto archived = readFile(itemPath(plan.base, it, "midi"));
     if (!chartText.ok() || !archived.ok()) {
         addCode(r, "reprove.input_mismatch", !chartText.ok() ? chartText.error().message : archived.error().message);
+        results.push(r);
+        return;
+    }
+    // Amendment 001 (US4, FR-A19): a listed MIDI hash must match before anything is rebuilt.
+    if (it["midi_sha256"].isString() && !it["midi_sha256"].asString().empty() &&
+        asciiLower(it["midi_sha256"].asString()) != sha256Hex(archived.value())) {
+        addCode(r, "reprove.harness_hash", "midi: listed " + it["midi_sha256"].asString() + ", file " + sha256Hex(archived.value()));
         results.push(r);
         return;
     }
@@ -823,6 +953,132 @@ void reproveReexport(const Plan& plan, const Json& it, const Json& reprovedBy, J
     else if (rebuilt != archived.value())
         addCode(r, "reprove.reexport_differs", "the re-export differs from the archived V2 MIDI");
     if (!rebuilt.empty()) bytesOut[id] = rebuilt;
+    results.push(r);
+}
+
+// ---------------- amendment 001, lead addition (US4): harness song folders ----------------
+
+Json judgeOf(const ComputedAttempt& c, const std::string& rules) {
+    Json j = Json::object();
+    j["rules"] = rules;
+    j["state"] = c.record["state"];
+    std::set<std::string> codes;
+    for (const auto& x : c.record["reasons"].asArray()) codes.insert(x.isObject() ? x["code"].asString(x["rule"].asString()) : x.asString());
+    Json list = Json::array();
+    for (const auto& x : codes) list.push(Json(x));
+    j["reasons"] = list;
+    j["midi_sha256"] = c.midiSha.empty() ? Json() : Json(c.midiSha);
+    return j;
+}
+
+void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Json& results) {
+    const std::string id = it["id"].asString();
+    Json r = newResult(id, "harness");
+    r["purpose"] = it["purpose"].asString("unstated");
+    r["arm"] = it["arm"].asString();
+    Json builds = Json::object();
+    builds["made"] = build("unknown", "unknown");
+    builds["reproved"] = reprovedBy;
+    r["builds"] = builds;
+    struct F {
+        const char* name;
+        std::string path, listed;
+    };
+    std::vector<F> files = {{"source", itemPath(plan.base, it, "source"), ""},
+                            {"midi", itemPath(plan.base, it, "midi"), it["midi_sha256"].asString()},
+                            {"prompt", itemPath(plan.base, it, "prompt"), it["prompt_sha256"].asString()}};
+    const fs::path folder = pathFromUtf8(resolve(plan.base, it["folder"]));
+    if (!it["source"].isString() || it["source"].asString().empty()) files[0].path = pathToUtf8(folder / "source.txt");
+    if (!it["prompt"].isString() || it["prompt"].asString().empty()) files[2].path = pathToUtf8(folder / "prompt.txt");
+    // FR-A15: every file exists and every hash is listed, before anything is read or re-judged.
+    std::string missing;
+    std::error_code ec;
+    for (const auto& f : files)
+        if (!fs::is_regular_file(pathFromUtf8(f.path), ec)) missing += (missing.empty() ? "" : ", ") + std::string(f.name) + " file " + f.path;
+    for (const char* h : {"midi_sha256", "prompt_sha256"})
+        if (!it[h].isString() || it[h].asString().empty()) missing += (missing.empty() ? "" : ", ") + std::string(h);
+    if (!missing.empty()) {
+        addCode(r, "reprove.harness_missing", "missing: " + missing);
+        results.push(r);
+        return;
+    }
+    std::map<std::string, std::string> bytes;
+    Json hf = Json::object();
+    std::string differs;
+    for (const auto& f : files) {
+        auto b = readFile(f.path, 64u * 1024u * 1024u);
+        if (!b.ok()) {
+            addCode(r, "reprove.harness_missing", "cannot read " + f.path);
+            results.push(r);
+            return;
+        }
+        const std::string sha = sha256Hex(b.value());
+        Json e = Json::object();
+        e["path"] = f.path;
+        e["sha256"] = sha;
+        hf[f.name] = e;
+        if (!f.listed.empty() && asciiLower(f.listed) != sha)
+            differs += (differs.empty() ? "" : "; ") + std::string(f.name) + ": listed " + f.listed + ", file " + sha;
+        bytes[f.name] = b.value();
+    }
+    r["harness_files"] = hf;
+    r["archived_midi_sha256"] = hf["midi"]["sha256"];
+    if (!differs.empty()) {
+        addCode(r, "reprove.harness_hash", differs);
+        results.push(r);
+        return;
+    }
+    // FR-A16: the same in-memory post-step computation as a factory record's re-proof, under both rule sets.
+    auto judgeUnder = [&](const std::string& rules) -> Result<Json> {
+        PostOptions o;
+        o.dialect = *chart::dialectFromName(it["dialect"].asString());
+        o.kind = "first";
+        o.rules = rules;
+        o.credit = it["credit"].asString("MG Chart");
+        o.number = it["number"].asString(id);
+        o.joinedReply = false;
+        auto c = computeAttempt(o, bytes["source"], 1, std::nullopt, o.number);
+        if (!c.ok()) return c.error();
+        return judgeOf(c.value(), rules);
+    };
+    const std::string archivedRules = it["archived_rules"].asString("judge-400"), currentRules = it["current_rules"].asString("judge-strict");
+    auto aj = judgeUnder(archivedRules);
+    auto cj = aj.ok() ? judgeUnder(currentRules) : aj;
+    if (!aj.ok() || !cj.ok()) {
+        const auto& e = !aj.ok() ? aj.error() : cj.error();
+        addCode(r, "reprove.input_mismatch", e.code + ": " + e.message);
+        results.push(r);
+        return;
+    }
+    r["archived_judge"] = aj.value();
+    r["current_judge"] = cj.value();
+    r["rule_change"] = aj.value()["state"].asString() != cj.value()["state"].asString() ||
+                       aj.value()["reasons"].dump() != cj.value()["reasons"].dump();
+    // FR-A17: the archived-rules MIDI is the archived MIDI; a listed archived judgement agrees.
+    if (aj.value()["midi_sha256"].asString() != hf["midi"]["sha256"].asString())
+        addCode(r, "reprove.midi_differs", "archived " + hf["midi"]["sha256"].asString() + ", re-judged " +
+                                              (aj.value()["midi_sha256"].isString() ? aj.value()["midi_sha256"].asString() : std::string("none built")));
+    if (it["archived"].isObject()) {
+        Json diffs = Json::array();
+        auto diff = [&](const char* field, const Json& a, const Json& b) {
+            Json d = Json::object();
+            d["path"] = std::string("/") + field;
+            d["archived"] = a;
+            d["reproved"] = b;
+            diffs.push(d);
+        };
+        if (it["archived"]["state"].asString() != aj.value()["state"].asString()) diff("state", it["archived"]["state"], aj.value()["state"]);
+        std::set<std::string> listed;
+        if (it["archived"]["reasons"].isArray())
+            for (const auto& x : it["archived"]["reasons"].asArray()) listed.insert(x.asString());
+        Json listedJson = Json::array();
+        for (const auto& x : listed) listedJson.push(Json(x));
+        if (listedJson.dump() != aj.value()["reasons"].dump()) diff("reasons", listedJson, aj.value()["reasons"]);
+        if (diffs.size() > 0) {
+            addCode(r, "reprove.decision_differs", "the listed archived judgement differs from the archived-rules re-judge");
+            r["differences"] = diffs;
+        }
+    }
     results.push(r);
 }
 
@@ -944,12 +1200,13 @@ Result<ReproveResult> reprove(const ReproveOptions& o) {
         if (kind == "song") reproveSong(plan.value(), it, o.reprovedBy, results, splits);
         else if (kind == "step") reproveStep(plan.value(), it, o.reprovedBy, results, splits);
         else if (kind == "reexport") reproveReexport(plan.value(), it, o.reprovedBy, results, reexported);
+        else if (kind == "harness") reproveHarness(plan.value(), it, o.reprovedBy, results);
         else reproveRecord(it, o.reprovedBy, results);
     }
     ReproveResult rr;
     Json finalResults = Json::array();
     Json census = Json::object();
-    std::int64_t reexports = 0, reexportsDiffer = 0, records = 0;
+    std::int64_t reexports = 0, reexportsDiffer = 0, records = 0, harness = 0;
     for (const auto& r0 : results.asArray()) {
         Json r = r0;
         r["state"] = hasCodes(r) ? "quarantined" : "reproved";
@@ -974,6 +1231,7 @@ Result<ReproveResult> reprove(const ReproveOptions& o) {
             if (hasCodes(r)) ++reexportsDiffer;
         }
         if (r["kind"].asString() == "record") ++records;
+        if (r["kind"].asString() == "harness") ++harness;
         finalResults.push(r);
     }
     rr.splits = static_cast<int>(splits.size());
@@ -993,6 +1251,7 @@ Result<ReproveResult> reprove(const ReproveOptions& o) {
     totals["reexports"] = reexports;
     totals["reexports_differ"] = reexportsDiffer;
     totals["records"] = records;
+    totals["harness"] = harness;
     report["totals"] = totals;
     report["census"] = census;
     report["census_file"] = kReproveCensusFile;

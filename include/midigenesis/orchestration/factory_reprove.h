@@ -32,6 +32,12 @@ inline constexpr std::size_t kReproveMaxDifferences = 200;
 // Amendment 001: the census labels of the handoff's action 27, and the census file written beside the report.
 inline constexpr const char* kReproveCensusLabels[] = {"invalid", "pending", "revoked", "copy", "broad", "mismatch", "historical", "cited"};
 inline constexpr const char* kReproveCensusFile = "census.tsv";
+// Amendment 001, lead addition (US4): item kind `harness` re-proves a harness song folder (chart source, delivered MIDI,
+// prompt; no song record). It checks files and listed hashes (reprove.harness_missing, reprove.harness_hash), then re-judges
+// the source in memory with computeAttempt under the archived rule set (default judge-400) and the current one (default
+// judge-strict); the archived-rules MIDI must equal the archived MIDI (reprove.midi_differs) and a listed archived judgement
+// must agree (reprove.decision_differs); a rule change is disclosed and never quarantines. Plan field `harness_lists`
+// [{file, dialect}] turns the rows of tab-separated folder lists into items (harness or reexport). Folders are only read.
 
 struct Difference {
     std::string path;  // JSON pointer
