@@ -43,7 +43,7 @@ references are refused, each naming its id.
 
 ## Phase 6: Polish
 
-- [ ] T016 Build mg_core_tests and run core.chart_reference, the nollm, chart, factory_prompt and factory_harness suites, then the product guards (tests/ changed). Logs go in MidiGenesis-tmp/f-programme/slot7-*.log
+- [x] T016 Build mg_core_tests and run core.chart_reference, the nollm, chart, factory_prompt and factory_harness suites, then the product guards (tests/ changed). Logs go in MidiGenesis-tmp/f-programme/slot7-*.log
 - [x] T017 Record any further guide or FORMAT-v2 differences found while writing in specs/3682-mg-3682-mgchart-format-reference/research.md R4
 
 ## Dependencies
