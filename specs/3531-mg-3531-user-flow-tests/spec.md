@@ -106,7 +106,7 @@ person's previous real edit, not an empty step created by the refusal.
 1. **Given** one real edit followed by a refused move of a locked note, **When** the undo steps are counted, **Then**
    the count is the same as before the refused move.
 2. **Given** the same, **When** the person presses Undo once, **Then** the song is exactly as before the real edit.
-3. **Given** the planted fault (an empty step recorded after the refusal), **When** the test runs, **Then** it fails.
+3. **Given** the planted fault (an extra undo step recorded after the refusal), **When** the test runs, **Then** it fails.
 
 ---
 
@@ -151,7 +151,9 @@ section in the troubleshooting guide that says what happened and what to do.
   check accepts a test that is registered in the configured build, and a test missing from the build is refused.
 - The fuzz run must not depend on the time or the machine: a fixed seed and a fixed case count; a run on any machine gives
   the same cases.
-- The fuzz meets a proposal larger than the tool's limits: it must be refused, never cut and staged.
+- The fuzz meets a proposal larger than the tool's limits (thousands of operations, or a reason over the 500-byte line
+  the tool keeps): whatever the tool does with it (refuses it, or cuts the reason as it documents), the song never changes
+  and a staged result keeps the locked track.
 - The workspace smoke run on a machine where the studio program is not built (core-only build): the test is not
   registered there.
 - W7-57 is a known product gap (File > New on an unsaved file song does not ask). The table names it open with the
@@ -175,7 +177,7 @@ section in the troubleshooting guide that says what happened and what to do.
   that mode the run MUST report that it caught the change and fail the invariant.
 - **FR-005**: A piano-roll test MUST show that a refused move of a locked note adds no undo step and that one Undo
   afterwards restores the song before the last real edit, in a classic song and in a song workspace, with a planted mode
-  that records an empty step and must fail.
+  that records an extra undo step after the refusal and must fail.
 - **FR-006**: A test MUST start the real studio program offscreen on a workspace made by the workspace command line,
   require the window shown and exit code 0, and then require the lock description to read released and a successful
   write to that workspace by the workspace command line; a planted mode that leaves the description reading held MUST

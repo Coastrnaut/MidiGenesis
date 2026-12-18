@@ -30,7 +30,7 @@ Independent test: core.propose_change_fuzz prints `propose_change_fuzz_check: OK
 
 Independent test: `mg_studio_tests test_layered_roll_move lockedRefusalAddsNoUndoStep` passes; with MG_3531_PLANT=phantom it fails.
 
-- [ ] T008 [US3] Add slot lockedRefusalAddsNoUndoStep to tests/gui/test_layered_roll_move.cpp (classic song and song workspace; one real edit, one refused locked move, undo count unchanged, one Undo restores the pre-edit song; MG_3531_PLANT=phantom records an empty step)
+- [ ] T008 [US3] Add slot lockedRefusalAddsNoUndoStep to tests/gui/test_layered_roll_move.cpp (classic song and song workspace; one real edit, one refused locked move, undo count unchanged, one Undo restores the pre-edit song; MG_3531_PLANT=phantom records an extra undo step after the refusal)
 
 ## Phase 6: User Story 4 - the studio program opens an existing workspace and lets go of it (P2)
 
