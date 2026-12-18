@@ -10,6 +10,16 @@
 
 Ledger scope: "After the 1000 features in order. The comparison study itself will not run."
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: How is the share mode turned on? → A: By the caller of the parallel role batch (a batch option); no new CLI flag or setting in this feature, and no caller turns it on by default.
+- Q: When is a call counted as used? → A: When its reservation is granted (a call is never given back); tokens count as used when the request settles (reported tokens, or the whole reservation when none are reported).
+- Q: What happens to the unused part of a reservation that settles after its role has ended? → A: It is not moved and not given back to any role; it stays unused under the total. (Within this batch a role's requests settle before the role ends, so this only covers a request left open by a failure.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Unused budget moves to the roles still working (Priority: P1)
@@ -80,6 +90,8 @@ After the batch, the person sees for each role its first share, what it used, wh
 - **FR-006**: The rule and the order of FR-002 and FR-005 MUST be written into the batch's report as text and as the plan order of roles.
 - **FR-007**: The batch report MUST carry, with shares on, one entry per role and limited dimension: key, role, first share, used, moved in, moved out, final share; first share + moved in - moved out MUST equal the final share.
 - **FR-008**: The share mode MUST add no outbound path, resend nothing and never switch provider or key; a refused request is not retried by the mode.
+- **FR-009**: The mode MUST be turned on only by the caller of the batch; no caller turns it on by default and no CLI flag or setting is added.
+- **FR-010**: A call MUST count as used when its reservation is granted; tokens MUST count as used when the request settles (reported tokens, or the whole reservation when none are reported). The unused part of a reservation that settles after its role ended MUST NOT be moved to any role.
 
 ### Key Entities
 
