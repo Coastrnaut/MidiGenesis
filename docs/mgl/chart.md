@@ -282,6 +282,7 @@ directive entries name.
 | `chart.expand.unknown_drum_pitch` | error | a KIT pitch that is no drum; no MIDI |
 | `chart.count.metre_mismatch` | warning | a pattern's bars are longer than the section's bars where it is used |
 | `chart.reference.unused_pattern` | warning | a pattern no section uses |
+| `chart.directive.no_effect` | warning | CHART 3: a SOUND line that reads cleanly, or a PROGRAM line; it writes nothing into the MIDI |
 | `chart.control.outside`, `chart.control.ramp_past_end`, `chart.clear.open_end`, `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only` | warning | see the entries that name them |
 | `chart.syntax.exact` | (reserved) | reserved and never produced: a bad step or length on an `N` line gives `chart.syntax.note` |
 | `chart.note.overlap`, `chart.note.empty_bars`, `chart.note.program`, `chart.note.key_scale`, `chart.note.own_part_lane`, `chart.check.chord_fit` | note | observations |
@@ -428,7 +429,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Effect**: none. The line is checked and then forgotten. No program, volume or pan event is written.
 - **Precedence**: none.
 - **Refusals**: an unknown lane gives `chart.lane.unknown` (error). A value outside 0..127 gives `chart.range.value`
-  (error). An unknown option gives `chart.syntax.option` (error).
+  (error). An unknown option gives `chart.syntax.option` (error). In CHART 3 a line that reads cleanly gives
+  `chart.directive.no_effect` (warning).
 
 ### `header.layer`
 
@@ -610,7 +612,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Units and ranges**: not read.
 - **Effect**: none. No program change is written.
 - **Precedence**: none.
-- **Refusals**: none. The note `chart.note.program` says the line is not used.
+- **Refusals**: none. The note `chart.note.program` says the line is not used. In CHART 3 the line also gives
+  `chart.directive.no_effect` (warning).
 
 ### `pattern.grid`
 
