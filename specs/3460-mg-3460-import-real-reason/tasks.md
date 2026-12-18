@@ -6,14 +6,14 @@
 
 **Independent test**: `backlog.mg_3460.import_message_gives_real_reason` (refused fixtures).
 
-- [ ] T001 [US1] In MainWindow::importMidiFile (src/gui/mainwindow.cpp), when the lenient open refuses a file whose first four bytes are `MThd`, refuse with code `import.refused` and the text "was refused by the MIDI reader: <code>: <text>"
-- [ ] T002 [US1] Add `import.refused` to the import code comment in src/gui/mainwindow.h
-- [ ] T003 [US1] Add slot refusalGivesTheReadersReason to tests/gui/test_import_damaged.cpp: SMPTE division and format 2 headers give `import.refused`, the status bar shows `midi.smpte_division` / `midi.unsupported_format`, the song hash is unchanged
+- [X] T001 [US1] In MainWindow::importMidiFile (src/gui/mainwindow.cpp), when the lenient open refuses a file whose first four bytes are `MThd`, refuse with code `import.refused` and the text "was refused by the MIDI reader: <code>: <text>"
+- [X] T002 [US1] Add `import.refused` to the import code comment in src/gui/mainwindow.h
+- [X] T003 [US1] Add slot refusalGivesTheReadersReason to tests/gui/test_import_damaged.cpp: SMPTE division and format 2 headers give `import.refused`, the status bar shows `midi.smpte_division` / `midi.unsupported_format`, the song hash is unchanged
 
 ## Phase 2: User Story 2 - A file that is not MIDI still says so (P1)
 
-- [ ] T004 [US2] In the same slot, a text file gives `import.not_midi` and "is not a standard MIDI file" in tests/gui/test_import_damaged.cpp
-- [ ] T005 [US2] Register `backlog.mg_3460.import_message_gives_real_reason` (mg_studio_tests test_import_damaged refusalGivesTheReadersReason, RESOURCE_LOCK qt-offscreen) in tests/qt/CMakeLists.txt
+- [X] T004 [US2] In the same slot, a text file gives `import.not_midi` and "is not a standard MIDI file" in tests/gui/test_import_damaged.cpp
+- [X] T005 [US2] Register `backlog.mg_3460.import_message_gives_real_reason` (mg_studio_tests test_import_damaged refusalGivesTheReadersReason, RESOURCE_LOCK qt-offscreen) in tests/qt/CMakeLists.txt
 
 ## Phase 3: Polish
 

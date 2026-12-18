@@ -218,7 +218,8 @@ public:
     // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (MG-1657: title from the
     // name inside the file, else from the file name). Asks first when an unsaved legacy song would be replaced (Save /
     // Discard / Cancel). Refusals, in words with the file name only: import.cancelled (no file chosen or the question
-    // cancelled), import.not_midi, import.empty, import.over_limit (with the actual value and the limit, MG-1601).
+    // cancelled), import.not_midi (no MIDI signature), import.refused (the MIDI reader's code and text, MG-3460), import.empty,
+    // import.over_limit (with the actual value and the limit, MG-1601).
     // A song text (.txt, MG-3545) is read by importSongText.
     Status importMidiFile(const QString& path, midi::OpenOptions options = {});
     bool setSongTuning(const std::string& id);  // MG-3549: drop_d | drop_c_sharp | drop_c | standard; one undo step
