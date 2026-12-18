@@ -1,131 +1,85 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Import messages give the real reason (MG-3460)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3437-3462-cli-messages`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-3460: "src/gui/mainwindow.cpp says 'is not a standard MIDI file' for every refusal of the MIDI
+reader or the importer and drops the reader's own error." AC-1: a file refused by the reader or the importer shows the
+code and text of that error, for example a track that ends too early; the song is unchanged [fail: every refusal says "is
+not a standard MIDI file"]. AC-2: a file that is not MIDI at all still says "is not a standard MIDI file".
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A refused MIDI file says why (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person imports a file that is a MIDI file but that the studio cannot open even in its lenient mode (for example a
+format the studio does not support, or a time division it does not support). Today the status bar says the file "is not
+a standard MIDI file", which is wrong and hides the reason. Instead the status bar names the file, gives the reader's
+error code and its text, and says the song is unchanged.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the ledger row's core; the person cannot act on a wrong reason.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: import a file with a MIDI header that declares an unsupported time division; read the status bar
+and the returned error.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a MIDI file whose header declares a time division the reader refuses, **When** it is imported, **Then**
+   the status bar says it was refused by the MIDI reader and shows the reader's code and text, the returned refusal code
+   is `import.refused`, and the song's content is unchanged.
+2. **Given** a MIDI file of a format the reader refuses (format 2), **When** it is imported, **Then** the same holds with
+   that error's code and text.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A file that is not MIDI still says so (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: import a text file.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a file that does not start with the MIDI file signature, **When** it is imported, **Then** the status bar
+   says it "is not a standard MIDI file", the refusal code stays `import.not_midi`, and the song is unchanged.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A damaged file that the lenient reader can open keeps today's question dialog (MG-1604) and today's "no note can be
+  read" refusal; neither changes.
+- A file over a reader limit keeps today's over-limit message (MG-1601).
+- A file that cannot be read from disk keeps "could not be read".
+- The reader's text never holds the file's folder; the message names only the file (as today).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: When both the strict and the lenient open refuse a file that starts with the MIDI file signature, the
+  status bar MUST show the file name, the reader's error code and the reader's error text, and say the song is unchanged.
+- **FR-002**: That refusal MUST return the code `import.refused` with the reader's code and text in its message.
+- **FR-003**: A file that does not start with the MIDI file signature MUST still say "is not a standard MIDI file" and
+  return `import.not_midi`.
+- **FR-004**: The song, its revision and its unsaved state MUST be unchanged by any refusal.
+- **FR-005**: Every other import path (damaged-file question, no notes, over limit, unreadable file, song text) is
+  unchanged.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Reader error**: a code (for example `midi.smpte_division`) and a plain text, given by the MIDI reader.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 2 of 2 refused-MIDI fixtures (unsupported division, format 2) show their own reader code in the status bar.
+- **SC-002**: 1 of 1 non-MIDI fixture still shows "is not a standard MIDI file".
+- **SC-003**: 0 refusals change the song (canonical content hash equal before and after).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Not MIDI at all" means the file does not begin with the four signature bytes of a standard MIDI file.
+- The lenient open's error is the one shown, because it is the final reason the file could not be opened.
+- The new code `import.refused` is a product-facing diagnostic code; callers that only test for failure are unaffected.
+- No score, metric or chart number changes.
