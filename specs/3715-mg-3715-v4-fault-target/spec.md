@@ -8,8 +8,9 @@
 
 **Input**: User description: MG-3715 "Located fault count (F) and v4 per-title pass check" (owner decision 268: "when its
 finished we need to implemenet a plan to target the metric like we did with the 90 for the edits before for v3"). The
-lead's steer of 2026-12-18 makes G, research's damage-validated graded tail, the pass target and keeps F as an optional,
-report-only family set. Background: the target dialogue rounds 1-6 (outside the repository).
+lead's steer of 2026-12-18 makes G, research's damage-validated graded tail, the pass target. Research's ruling of
+2026-12-18: F is not a target; each F family is a guard (its v4 count may not rise above v1's), and range and parse
+faults must be 0 on v4. Background: the target dialogue rounds 1-6 (outside the repository).
 
 ## Clarifications
 
@@ -24,6 +25,9 @@ Autonomous run (CLAUDE.md: reversible choices take the recommended option and ar
   chart_floor or chart_floor_missing).
 - Q: Does a term that is unknown on v1 but known on v4 count as a drop? → A: No; an unknown v1 term scores 0, so only
   v4's unknown is a failure (target.term_unknown).
+- Q: How does F enter the verdict (research ruling, relayed by the lead)? → A: F is not a target. Each family's v4 count
+  may not rise above v1's, and v4's range and parse counts must be 0; F rules stay optional (without them these guards
+  are not_measured).
 - Q: How fast must one title's check be? → A: Under 10 seconds for a typical title (about 3 minutes, 27 lanes) on the
   Windows development machine; the check makes no network access and starts no other program.
 
@@ -75,14 +79,16 @@ identical edit inside the limit is not.
 
 ---
 
-### User Story 3 - Report located faults F (Priority: P2)
+### User Story 3 - Located faults F as no-rise guards (Priority: P2)
 
 With an F rules file, the check also lists located faults per lane and bar on v1 and v4 (pitch-class clash, hook-return
-break, wrong-chord note, shared-onset clutter, horn stab written as a line, out-of-range note, parse failure). F is
-reported only and never changes the verdict; v1's located faults mark the cells where edits are "located".
+break, wrong-chord note, shared-onset clutter, horn stab written as a line, out-of-range note, parse failure). F is not
+a target (research ruling, 2026-12-18): each family's v4 count may not rise above v1's (`target.guard.fault_rise`), and
+v4 must have no out-of-range note (`target.guard.range`) and no parse failure (`target.guard.parse`). v1's located
+faults mark the cells where edits are "located".
 
 **Why this priority**: the prototype showed the drafted clash, clutter and stab rules fire on most released songs; the
-families may change in round 10, so they stay pluggable and report-only.
+families may change in round 10, so they stay pluggable, rule-defined and used only as no-rise guards.
 
 **Independent Test**: one planted fixture per fault kind and per exemption gives an exact count.
 
@@ -102,6 +108,10 @@ families may change in round 10, so they stay pluggable and report-only.
    undeclared lane, **Then** none.
 6. **Given** a note outside its instrument's catalogued range, **Then** one range fault; **Given** a chart with a
    reading error, **Then** one parse fault per error.
+7. **Given** F rules and a v4 with one more clash fault than v1 (all else equal), **Then** FAIL with
+   `target.guard.fault_rise` naming clash; **Given** the same count as v1, **Then** that guard holds.
+8. **Given** F rules and one out-of-range note in v4, **Then** FAIL with `target.guard.range` even when v1 had the same
+   note; **Given** a v4 chart with a reading error, **Then** FAIL with `target.guard.parse`.
 
 ---
 
@@ -153,7 +163,8 @@ adds a cause.
   measured and not required). Otherwise FAIL, with every failing code listed in this order: target.term_unknown,
   target.below_threshold, target.term_drop, target.guard.unlocated_edits, target.guard.chord_track, target.guard.lanes,
   target.guard.register, target.guard.note_count, target.guard.onset_shift, target.guard.chart_floor (or
-  target.guard.chart_floor_missing). An unknown v1 term scores 0 and never causes target.term_drop.
+  target.guard.chart_floor_missing), target.guard.fault_rise, target.guard.range, target.guard.parse. An unknown v1
+  term scores 0 and never causes target.term_drop.
 - **FR-006**: Located cells MUST be the union of the (lane, bar) cells of v1's located faults (when F rules are given)
   and of an optional located-cells file (`mg.target.located/1`: lane name, first and last bar). With neither, no cell
   is located.
@@ -176,7 +187,11 @@ adds a cause.
 - **FR-014**: With an F rules file (`mg.target.f-rules/1`), the check MUST report located faults (kind, bar, lanes,
   detail) for v1 and v4, with counts per kind, from detectors whose parameters, lane classes and on/off switches come
   only from that file: pitch-class clash, hook-return break (from an MG-3687 `mg.chart.lock-check/1` record), wrong-chord
-  note, shared-onset clutter, stab written as a line, out-of-range note and parse failure. F never changes the verdict.
+  note, shared-onset clutter, stab written as a line, out-of-range note and parse failure. With F rules, three more
+  guards apply: `target.guard.fault_rise` refuses when any family's v4 count (clash, wrong-chord, clutter, stab,
+  hook-return) is above v1's; `target.guard.range` and `target.guard.parse` refuse when v4 has any out-of-range or parse
+  fault. A family switched off in the rules file is `not_measured`. Without F rules the three guards are
+  `not_measured` and never refuse. F is never a target: fewer faults than v1 earn nothing.
 - **FR-015**: The clash, wrong-chord, clutter and stab detectors MUST apply the exemptions of User Story 3 when the rules
   file switches them on, and the stab detector MUST count only lanes declared as stab lanes in an optional plan file
   (`mg.target.plan/1`, which may also name blues or dorian sections).
@@ -206,7 +221,7 @@ adds a cause.
 - **SC-001**: Every planted term shape (lower, upper, below the bad bound, flat past the good bound, in between) gives
   its exact score to 1e-12.
 - **SC-002**: The threshold boundary test passes at exactly the threshold and fails just below it.
-- **SC-003**: Each of the 7 guards refuses its planted gaming edit with its own code, and the matching in-limit edit
+- **SC-003**: Each of the 10 guards (7 diff guards and the 3 F guards) refuses its planted gaming edit with its own code, and the matching in-limit edit
   passes that guard.
 - **SC-004**: Each fault kind and each exemption gives its exact planted count.
 - **SC-005**: Two runs on the same inputs give byte-identical reports; every report names each rules file's sha256.
