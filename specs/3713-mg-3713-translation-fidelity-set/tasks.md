@@ -51,7 +51,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T014 Run the targeted tests (`ctest -R "^evidence\."`) and `ctest --preset agent-ninja-product`.
+- [x] T014 Run the targeted tests (`ctest -R "^evidence\."`) and `ctest --preset agent-ninja-product`.
 - [ ] T015 Run of record. It is deferred: only on a gated drop containing MG-3712 and MG-3714. Record the binary sha256 first, and commit aggregates and hashes only.
 
 ## Dependencies
