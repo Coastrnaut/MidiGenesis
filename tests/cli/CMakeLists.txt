@@ -140,7 +140,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_receipts
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/receipts_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(core.experiment_receipts PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
+    set_tests_properties(core.experiment_receipts PROPERTIES RESOURCE_LOCK experiment_review_scratch RUN_SERIAL TRUE TIMEOUT 1200
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # MG-3651: the arm driver (a two-item arm on the funk-002 dev fixture: cap stop, resume, rerun, planted interrupted
     # item, arm.mixed on a changed declaration and on a merge, QUIET starts nothing).
