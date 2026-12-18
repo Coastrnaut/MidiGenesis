@@ -36,7 +36,7 @@ Invariant: `matched_md5` kept = sum of every removed count + stage1_rows.
 
 ## Aggregate summary (summary.json, schema mg.lakh.summary.v1)
 
-- `selection`: the selection summary minus nothing (it holds counts and input hashes only).
+- `selection`: the whole selection summary (counts and input hashes only).
 - `stages`: {stage1: StageSummary, stage2?: StageSummary}; StageSummary = `scorer_sha256`, `rows`, `scored`, `failed`,
   `failed_by_reason` {io, parse, melody-track, other}, `metrics` {id: {known, unknown}}.
 - `attribution`: fixed text naming S1261-S1264.

@@ -45,11 +45,11 @@ Tests are requested by the spec (SC-001, synthetic folder only; FR-014: no test 
 
 - [ ] T015 [US3] Implement `lakh-summary` in tools/evidence/lakh.cpp and tools/evidence/lakh_commands.cpp: options `--selection --table [--rest-table] --out --overwrite --json`; per stage scorer_sha256, rows, scored, failed, failed_by_reason (io, parse, melody-track, other), per metric known/unknown counts; refuse (exit 5) a header not in the MG-3703 form or differing scorer_sha256 values; attribution text S1261-S1264; no path, md5, track id or artist in the output
 - [ ] T016 [US3] Add case `summary` to tests/evidence/lakh/test_lakh.cpp (synthetic table with ok and error rows, bad header refused, mixed scorer hash refused, output searched for 32-hex strings and `TR` ids: none) and register `evidence.lakh_summary` in tests/evidence/CMakeLists.txt
-- [ ] T017 [US3] Run quickstart step 6 after stage 1 (and again after stage 2) and commit specs/3704-mg-3704-lakh-metric-scoring/evidence/summary.json and evidence/run.md (input sha256s, both sample sha256s, commit, counts, attribution); check SC-005 over the committed files
+- [ ] T017 [US3] Run quickstart step 6 after stage 1 (and again after stage 2) and commit specs/3704-mg-3704-lakh-metric-scoring/evidence/summary.json and evidence/run.md (input sha256s, both sample sha256s, commit, counts, attribution, the scorer_sha256 and `git diff --stat main...` showing no file under src/analysis or other metric code changed, SC-006); check SC-005 over the committed files
 
 ## Phase 7: Polish
 
-- [ ] T018 Build Release through the build token, run `ctest -R "^evidence\.lakh_"` and the touched-area evidence tests plus `ctest --preset agent-ninja-product` (tests/ and CMake changed), and regenerate any generated command catalogue that lists mg_evidence commands if a check requires it
+- [ ] T018 Build Release through the build token, run `ctest -R "^evidence\.lakh_"` and the touched-area evidence tests plus `ctest --preset agent-ninja-product` (tests/ and CMake changed), confirm the new sources hold no network or process-start call (FR-011), and regenerate any generated command catalogue that lists mg_evidence commands if a check requires it
 - [ ] T019 Update quickstart.md with the measured evidence and tick tasks; restore .specify/feature.json to main's version before handing over
 
 ## Dependencies
