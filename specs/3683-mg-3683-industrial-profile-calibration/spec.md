@@ -60,6 +60,11 @@ Autonomous run: each answer is the recommended default, recorded as a reversible
   a profile with tolerance bands with a named error until a later feature adds the bound.
 - Q: Is v2 selected for industrial songs by default? → A: no. `industrial` stays v1. v2 is chosen by name
   (`industrial-v2`). Selection by genre is MG-3688, and v2 is provisional until research signs the freeze.
+- Q: How are the median and quartiles computed? → A: linear interpolation between order statistics (the common
+  "type 7" rule: position (n-1)p on the sorted known values), so hand checks are simple and the result is unique.
+- Q: How is the seeded split drawn? → A: each included title gets the key sha256("<seed>:<title>"); titles sorted by key
+  (ties by title) and the first ceil(n/2) go to calibrate, the rest to check. The rule depends only on the seed and the
+  names, and research can recompute it by hand.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -131,12 +136,12 @@ unchanged.
 - **FR-001**: A calibration command MUST take a list of (title, chart path) pairs, the dialect `industrial`, the base
   profile `industrial`, a seed and an optional exclusion list, and write three outputs: the profile document, the split
   and the calibration report.
-- **FR-002**: The split MUST be a deterministic function of the seed and the sorted title names only: each included
-  title is placed in exactly one half; the halves differ in size by at most one.
+- **FR-002**: The split MUST be a deterministic function of the seed and the title names only (sha256 of
+  "<seed>:<title>", ascending, first ceil(n/2) to calibrate): each included title is placed in exactly one half.
 - **FR-003**: The lead lane of each title MUST come from the pinned lead-lane map (MG-3684); a title the map marks
   unknown is measured without a lead and listed as such in the report.
 - **FR-004**: For each of v1's positive-weight terms, the report MUST give the calibration split's known count, unknown
-  count, median, first and third quartile and IQR; a term unknown on more than half of the calibration split MUST be
+  count, median, first and third quartile (linear interpolation, position (n-1)p) and IQR; a term unknown on more than half of the calibration split MUST be
   excluded and listed.
 - **FR-005**: Each kept term MUST get equal weight, its target set to the median, its tolerance band to the middle half
   (IQR) and its scale to max(IQR, 0.01); each term records its origin as "typicality vs the historical industrial
