@@ -6,3 +6,5 @@
   counted)`; one table line per contrary entry, with each text whole, whitespace joined and `|` shown as `/`.
 - Validation: every JSON title equals its claim-file title; every folded title and verdict appears in the Markdown;
   two runs give identical bytes.
+- **Finding text**: kept whole in the register's per-claim "Findings without an answer type" list (empty on the
+  current inputs, since every finding has an answer type).
