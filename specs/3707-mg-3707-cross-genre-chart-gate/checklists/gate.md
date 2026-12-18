@@ -11,42 +11,48 @@ refusal coverage, privacy of the owner's picks, data boundaries and determinism
 
 ## Rule Fidelity (research-lakh.md section 9)
 
-- [ ] CHK001 Are the check sets, their selection rules and the reuse disclosure stated exactly as section 9 gives them? [Completeness, Spec §Clarifications, Data model]
-- [ ] CHK002 Are operator classes (destructive C1/C2/C5/C7/C8, velocity C3/C4/C9, jitter C6, typicality C10) and their thresholds stated without change? [Consistency, Spec §FR-003..FR-006]
-- [ ] CHK003 Is "raise" defined relative to the C0 noise floor, and is the floor's computation and minimum stated? [Clarity, Spec §FR-002, §Clarifications]
-- [ ] CHK004 Is "eligible title" defined, and is the zero-eligible case handled? [Clarity, Spec §Edge Cases]
-- [ ] CHK005 Is the unknown/failed-scoring rule (term at 0) stated for originals and variants? [Completeness, Spec §FR-002, §Edge Cases]
-- [ ] CHK006 Is C10 restricted to titles inside every bound, with outside titles reported? [Clarity, Spec §FR-006]
-- [ ] CHK007 Is "no rule change after results" stated with the amendment and new-version procedure? [Completeness, Spec §FR-017, Input]
-- [ ] CHK008 Is the operator lane for each set (parents.json, MG-3684 fallback, MIDI lead rule) specified? [Completeness, Spec §FR-018a]
+- [x] CHK001 Are the check sets, their selection rules and the reuse disclosure stated exactly as section 9 gives them? [Completeness, Spec §Clarifications, Data model]
+- [x] CHK002 Are operator classes (destructive C1/C2/C5/C7/C8, velocity C3/C4/C9, jitter C6, typicality C10) and their thresholds stated without change? [Consistency, Spec §FR-003..FR-006]
+- [x] CHK003 Is "raise" defined relative to the C0 noise floor, and is the floor's computation and minimum stated? [Clarity, Spec §FR-002, §Clarifications]
+- [x] CHK004 Is "eligible title" defined, and is the zero-eligible case handled? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Is the unknown/failed-scoring rule (term at 0) stated for originals and variants? [Completeness, Spec §FR-002, §Edge Cases]
+- [x] CHK006 Is C10 restricted to titles inside every bound, with outside titles reported? [Clarity, Spec §FR-006]
+- [x] CHK007 Is "no rule change after results" stated with the amendment and new-version procedure? [Completeness, Spec §FR-017, Input]
+- [x] CHK008 Is the operator lane for each set (parents.json, MG-3684 fallback, MIDI lead rule) specified? [Completeness, Spec §FR-018a]
 
 ## Agreement Method
 
-- [ ] CHK009 Is "beats the trivial baselines" defined with a measurable decision rule? [Measurability, Spec §FR-011]
-- [ ] CHK010 Is every baseline named, with the pool for the best-metric baseline defined? [Completeness, Spec §FR-009]
-- [ ] CHK011 Are folds, repeats and CI method specified enough to reproduce? [Clarity, Spec §FR-009, Plan R3]
-- [ ] CHK012 Are the research.md section 3 fallbacks specified, including what happens to C over three levels when a class is small? [Clarity, Spec §FR-010]
-- [ ] CHK013 Is pair agreement defined, including composite ties within a pair? [Clarity, Spec §FR-010]
-- [ ] CHK014 Is the retest ceiling defined with its statistics? [Clarity, Spec §FR-010]
-- [ ] CHK015 Are agreement states (pass, fail, pending, not_available) and their causes defined? [Completeness, Spec §FR-011]
+- [x] CHK009 Is "beats the trivial baselines" defined with a measurable decision rule? [Measurability, Spec §FR-011]
+- [x] CHK010 Is every baseline named, with the pool for the best-metric baseline defined? [Completeness, Spec §FR-009]
+- [x] CHK011 Are folds, repeats and CI method specified enough to reproduce? [Clarity, Spec §FR-009, Plan R3]
+- [x] CHK012 Are the research.md section 3 fallbacks specified, including what happens to C over three levels when a class is small? [Clarity, Spec §FR-010]
+- [x] CHK013 Is pair agreement defined, including composite ties within a pair? [Clarity, Spec §FR-010]
+- [x] CHK014 Is the retest ceiling defined with its statistics? [Clarity, Spec §FR-010]
+- [x] CHK015 Are agreement states (pass, fail, pending, not_available) and their causes defined? [Completeness, Spec §FR-011]
 
 ## Target Refusal
 
-- [ ] CHK016 Is the guard's decision rule (exact sha256 match, verdict pass) specified for every record state? [Clarity, Spec §FR-015]
-- [ ] CHK017 Are all guarded paths enumerated, including the score-bounds and headroom aids? [Coverage, Spec §FR-016]
-- [ ] CHK018 Is it stated that non-range profiles are unaffected and analysis stays allowed? [Consistency, Spec §FR-015, §FR-016]
-- [ ] CHK019 Is the limit of enforcement for scripts outside the repository stated, with the `target_allowed` signal? [Assumption, Spec §Clarifications, §FR-016]
+- [x] CHK016 Is the guard's decision rule (exact sha256 match, verdict pass) specified for every record state? [Clarity, Spec §FR-015]
+- [x] CHK017 Are all guarded paths enumerated, including the score-bounds and headroom aids? [Coverage, Spec §FR-016]
+- [x] CHK018 Is it stated that non-range profiles are unaffected and analysis stays allowed? [Consistency, Spec §FR-015, §FR-016]
+- [x] CHK019 Is the limit of enforcement for scripts outside the repository stated, with the `target_allowed` signal? [Assumption, Spec §Clarifications, §FR-016]
 
 ## Privacy and Data Boundaries
 
-- [ ] CHK020 Is it explicit that no title, reason, per-song pick or Lakh row enters the repository or the record? [Completeness, Spec §FR-013, §FR-018, §SC-005]
-- [ ] CHK021 Is the sealing requirement for the picks defined with its refusal? [Completeness, Spec §FR-008]
-- [ ] CHK022 Do error messages avoid titles (item numbers only)? [Coverage, Spec §FR-018b, §Edge Cases]
+- [x] CHK020 Is it explicit that no title, reason, per-song pick or Lakh row enters the repository or the record? [Completeness, Spec §FR-013, §FR-018, §SC-005]
+- [x] CHK021 Is the sealing requirement for the picks defined with its refusal? [Completeness, Spec §FR-008]
+- [x] CHK022 Do error messages avoid titles (item numbers only)? [Coverage, Spec §FR-018b, §Edge Cases]
 
 ## Determinism, Measurability and Dependencies
 
-- [ ] CHK023 Is byte-identical output required, with number formatting fixed? [Measurability, Spec §SC-004, Contracts]
-- [ ] CHK024 Are rule boundaries testable at exact values (5.0% vs 5.5%; floor vs floor + 1e-9)? [Measurability, Spec §SC-001]
-- [ ] CHK025 Is the performance target quantified? [Measurability, Spec §SC-006]
-- [ ] CHK026 Are dependencies on MG-3703, MG-3705 (all five rotations), MG-3706 and Music's picks documented with fallbacks? [Dependency, Spec §Assumptions]
-- [ ] CHK027 Is the gate record's pinning (resource, manifest) and the fate of failed records specified? [Completeness, Spec §FR-014, Contracts]
+- [x] CHK023 Is byte-identical output required, with number formatting fixed? [Measurability, Spec §SC-004, Contracts]
+- [x] CHK024 Are rule boundaries testable at exact values (5.0% vs 5.5%; floor vs floor + 1e-9)? [Measurability, Spec §SC-001]
+- [x] CHK025 Is the performance target quantified? [Measurability, Spec §SC-006]
+- [x] CHK026 Are dependencies on MG-3703, MG-3705 (all five rotations), MG-3706 and Music's picks documented with fallbacks? [Dependency, Spec §Assumptions]
+- [x] CHK027 Is the gate record's pinning (resource, manifest) and the fate of failed records specified? [Completeness, Spec §FR-014, Contracts]
+
+## Notes
+
+- Reviewed 2026-12-18 against spec, plan, data model and contracts. Fixed before ticking: CHK012 (C dropped when a
+  class is small; keep vs pass fallback, FR-010), CHK013 (pair ties = no call, FR-010), CHK014 (retest statistics,
+  FR-010), CHK017 (headroom named in FR-016). All 27 met.

@@ -211,10 +211,13 @@ the overfit flag below 0.90.
   AUC (keep vs not keep) of the profile and of each baseline (chance 0.5, CHART v1 composite, note count, song length,
   tempo, lane count, and the single best metric among MG-3706's screen survivors for the genre, chosen inside the training
   folds), with bootstrap 95% CIs.
-- **FR-010**: It MUST report C over the three levels, the fallbacks of research.md section 3 (keep vs not when an end class
-  has fewer than 40; keep vs pass when "maybe" exceeds 60%), the sensitivity result without picks tagged "sound/patch"
-  or "mix", the pair agreement with the two-sided sign test (descriptive under 40 decided pairs), and the retest ceiling
-  when present.
+- **FR-010**: It MUST report C over the three levels (not reported when an end class has fewer than 40 picks, where the
+  outcome collapses to keep vs not; with "maybe" above 60% the primary outcome is keep vs pass, maybe excluded, as
+  research.md section 3 declares), the sensitivity result without picks tagged "sound/patch" or "mix", the pair agreement
+  (a decided pair agrees when the owner's pick has the higher composite; a composite difference within the C0 noise floor
+  is "no call", counted and excluded) with the two-sided sign test (descriptive under 40 decided pairs), and, when a retest
+  set is present, the retest ceiling: linear-weighted kappa and Spearman on the retested items and exact agreement on
+  retested pairs.
 - **FR-011**: Agreement MUST be "pass" only when the profile's mean outer-fold AUC exceeds every baseline's; otherwise
   "fail"; "pending" when no sealed picks are given; "not_available" when the profile's genre has no picks.
 
@@ -238,7 +241,7 @@ the overfit flag below 0.90.
   sha mismatch).
 - **FR-016**: Every product path that raises, ranks, selects or accepts by a composite MUST call the guard before work
   starts: evolution campaigns, staged campaigns, evolve search/refine/rank/mutate (CLI and MCP), score-bounds (suggest),
-  and factory and chart commands that rank or accept by a weight profile. Plain analysis and reports MUST stay allowed
+  `studio chart headroom` (room to raise), and factory and chart commands that rank or accept by a weight profile. Plain analysis and reports MUST stay allowed
   and print "not gated" for an ungated range profile; every range-profile analysis result MUST carry `target_allowed`
   and the gate state (none, fail, pending, sha mismatch, pass).
 - **FR-017**: The rule MUST NOT change after results are seen; a profile that fails gets a new version from MG-3706 and a
