@@ -1712,3 +1712,9 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - Exclusions: 067 098 114 148 154 192 (pilot candidates). Split seed 3683, 97/97, recomputed by hand. Profile 55657830…, split b4d4d643….
 - Check half: v2 median 0.817 (q3 0.944); 32/97 at >= 0.90, 7 at 1.0; v1 had none at 0.90+. Spearman v1/v2 0.48.
 - Ruling in advance: 90 is not a target on v2. The gate verdict uses rows below 1.0 at baseline, and the ceiling share is reported per operator. Lead-unknown titles are report-only. The freeze is signed only after C1-C8 on a prototype drop.
+
+### 2026-12-18 ~04:40 EST: Music a61 pre-declared screen (24 funk titles at 88.6-89.0)
+- 0 crossed. Velocity is at its floor on all 24. Only 185 screened above 90 (90.09); corrected for motif 0.976 it is about 89.72. 12 candidates, all on 185. 185-s005 banked at 89.378 (provisional, lead/hook replaced; not a crossing).
+- Cumulative octave-method record: 55 titles screened or worked, about 114 candidates, 1 crossing (025-s009).
+- How the paper counts: 23 of the 24 titles were screened out before any candidate was made. They count in the screen denominator, not as attempts. The nearest ceilings (096 89.99, 071 89.95, 062 89.92) need 1-2 velocity points below a floor lane, so they are receipt-bound (MG-3608) and unproven. No ceiling is stated as a bound.
+- Research reads this as in-place headroom at the velocity floor being exhausted for the octave method. Any further crossing depends on the owner's ruling on velocity receipts or relaxation, not on more search.
