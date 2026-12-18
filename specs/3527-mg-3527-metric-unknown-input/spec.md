@@ -132,8 +132,8 @@ show a value that looks like a measurement.
 ### Functional Requirements
 
 - **FR-001**: The four metrics in the table MUST report unknown, with a reason naming the missing input, in exactly
-  the conditions listed. No output may show a default value for them as a measurement; the stored legacy value is
-  kept only for the version-1 readers in Clarifications.
+  the conditions listed. No output may show a default value for them as a measurement; the stored legacy value and its
+  legacy confidence are kept only for the version-1 readers in Clarifications.
 - **FR-002**: Every weighted composite MUST leave unknown metrics out and list their ids in its `excluded` list, in
   the format it has today. The reason is read from the metric's own detail ("unknown: <reason>").
 - **FR-003**: A metric limited by a cap MUST state the measured scope in its detail when the cap applied, as a

@@ -23,6 +23,16 @@ to the lead. Never re-record the baseline after T002.
 - [ ] T004 Record the baseline with the T001 binaries at the base revision, register core.chart_bytes_mg3527 in
   tests/cli/CMakeLists.txt (gate scope and honesty reason), and commit the recording before T006.
 
+## Open question for the lead (analyze finding C1, blocks T006, T007 and T010)
+
+The frozen metric baseline tests/fixtures/metrics/baseline_v1.txt prints the unknown flag of all 39 baseline metrics
+on 7 reference fixtures, and `metric_tool freeze` refuses to overwrite it: "baseline changes require a schema bump".
+This feature flips the unknown flag on 8 of its lines (values unchanged). So the clarified versioning (registry
+definitions plus a migration test) is not enough under the repository's own rule. A schema bump to mg.metrics.v2
+means a new baseline_v2.txt, new runtime-pin files for glibc-2.39, glibc-2.43 and macOS 27 (recorded on those
+runtimes), and a new schema string in MCP outputs, compare records and the variant ranking inputs hash. Reported to the
+lead before any engine edit.
+
 ## Phase 3: User Story 1 - A missing input reads as unknown (P1)
 
 Independent test: core.metric_unknown_inputs passes; core.chart_bytes_mg3527 still matches.
