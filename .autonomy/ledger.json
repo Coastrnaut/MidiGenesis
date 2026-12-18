@@ -181058,9 +181058,94 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3697",
+      "name": "Experiment runner loop run() into C++ behind studio commands (MG-3696 split, slice 2)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3696"
+      ],
+      "slug": "mg-3697-experiment-runner-loop-cpp",
+      "spec_path": "specs/3697-mg-3697-experiment-runner-loop-cpp",
+      "scope": "The run() loop of scripts/experiments/review/experiment.py (pool, deadlines, cancel, capacity waits, reprove) moves into Qt-free C++ behind a studio command; experiment.py keeps importable names for its tests",
+      "acceptance": "AC-1: byte-identical outputs on planted inputs including pressure and cancel cases, time fields listed by name. AC-2: every review test and arm.py pass unchanged. AC-3: no Music-lane number moves",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T08:08:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-18, cycle-time rule 7 split of MG-3696 (slot-3 specify finding)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3698",
+      "name": "morph_stdio schemas and argument checks behind studio commands (MG-3696 split, slice 3)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3696"
+      ],
+      "slug": "mg-3698-morph-stdio-schemas-cpp",
+      "spec_path": "specs/3698-mg-3698-morph-stdio-schemas-cpp",
+      "scope": "scripts/experiments/review/morph_stdio.py tool schemas and argument checks move behind studio commands; it keeps only the stdio loop",
+      "acceptance": "AC-1: mcp.chart_cli_parity and the stdio tests pass unchanged. AC-2: byte-identical tool listing and refusals on planted inputs. AC-3: no Music-lane number moves",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T08:08:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-18, cycle-time rule 7 split of MG-3696."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3699",
+      "name": "Review modules morph, chart_review, catalog_review and deliver_review thinned (MG-3696 split, slice 4)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3697",
+        "MG-3698"
+      ],
+      "slug": "mg-3699-review-modules-thinning",
+      "spec_path": "specs/3699-mg-3699-review-modules-thinning",
+      "scope": "The four review modules move their logic into Qt-free C++ behind studio commands, one module per amendment or slice, each byte-identical on planted inputs before its Python goes",
+      "acceptance": "AC-1: each module is a short step script. AC-2: all review tests pass unchanged; outputs byte-identical. AC-3: no Music-lane number moves",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T08:08:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-18, cycle-time rule 7 split of MG-3696."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T08:04:23+00:00",
+  "updated_utc": "2026-12-18T08:08:44+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -181276,7 +181361,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2410,
+    "count": 2413,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
