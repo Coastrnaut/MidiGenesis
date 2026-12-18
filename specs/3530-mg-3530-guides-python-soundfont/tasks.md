@@ -18,9 +18,9 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Reconfigure, build Release and run the quickstart checks through the tokens; record the result in
+- [x] T006 Reconfigure, build Release and run the quickstart checks through the tokens; record the result in
   quickstart.md (SC-002, SC-003).
-- [ ] T007 Confirm the docs count is unchanged and no product source changed (FR-006, SC-004).
+- [x] T007 Confirm the docs count is unchanged and no product source changed (FR-006, SC-004).
 
 ## Dependencies
 

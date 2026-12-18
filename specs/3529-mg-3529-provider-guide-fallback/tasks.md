@@ -19,9 +19,9 @@
 
 ## Phase 2: Polish
 
-- [ ] T005 Build Release and run the quickstart checks through the test token; record the result in quickstart.md
+- [x] T005 Build Release and run the quickstart checks through the test token; record the result in quickstart.md
   (SC-002, SC-004).
-- [ ] T006 Confirm the docs count is unchanged and no file outside `docs/guides/ai-composer.md` and this spec folder
+- [x] T006 Confirm the docs count is unchanged and no file outside `docs/guides/ai-composer.md` and this spec folder
   changed (FR-006).
 
 ## Dependencies

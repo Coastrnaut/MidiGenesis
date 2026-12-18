@@ -17,7 +17,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T007 Build Release and run the quickstart tests through the tokens; on a hit after deletion stop and report the
+- [x] T007 Build Release and run the quickstart tests through the tokens; on a hit after deletion stop and report the
   file to the lead (FR-007); record the result in quickstart.md (SC-002..SC-004).
 
 ## Dependencies
