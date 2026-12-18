@@ -19,6 +19,28 @@ Comparing two arms means two run folders. Today the person runs them one after t
 provider's load and the usage window differ between the arms. An **interleaved run** sends the cells of several run
 folders in one seeded, mixed order, so no arm gets all the early or all the late sends.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each answer is the recommended default, recorded as a reversible decision.
+
+- Q: Which exit code does `factory interleave` return? → A: The same codes as `factory run`: 0 when every position
+  is done, 3 when a cell is open (pending, uncertain or failed), 4 when paused (including the cap), 5 when stopped, and 2
+  when refused. A halt returns the halting run's code.
+- Q: Which programs offer the command? → A: Every program that offers `factory run` (midigenesis, with the mock route,
+  and midigenesis_ws, with the CLI route). Each run resolves its own arm's route there. A route the host lacks is
+  refused with `factory.route_unavailable` at that run's first position.
+- Q: When does a resume move past a cell that was left uncertain? → A: At once. Its position counts as handled (it
+  has an attempt), and it is never resent. The exit code is 3 while it stays open; `factory rerun` on its run settles
+  it.
+- Q: What does the order hash cover? → A: The canonical JSON of `{order_seed, positions}`, where positions are
+  `[{position, run, cell}]`, so two plans with the same runs, cells and seed share the hash. The plan's sha256 is
+  recorded beside it.
+- Q: Can a run folder of an interleave be run alone with `factory run`? → A: Yes. Its pin keeps the interleave facts,
+  and each record still gets its order stamp. The interleave then skips that cell's position, because the cell already
+  has an attempt. The person loses the mixed order for those cells, and the records show that.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Plan an interleaved order and see it before anything is sent (Priority: P1)
