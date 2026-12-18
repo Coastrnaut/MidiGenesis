@@ -1811,3 +1811,7 @@ Engineering built MG-3702 (slot-2 4d762fc31) and checked it on the 13: official 
 - Status: an **informal observation**, unblinded, on an unstated subset of songs. It is not a measured result and is never cited as evidence of quality. It is relevant to the gameability section as a motivating report, alongside the measured findings: velocity-range crediting (0/13 under decision 242), v2 widening velocity on 200/200 titles, and the MG-3683 failure.
 - Measurement that addresses it: the blind pairs session (orig400 vs v3best, about 60 pairs, labels hidden) and the 220-item listening set. Disclosure: the owner heard some v3 renders unblinded before the pairs session, and now states an expectation that v3 is sometimes worse. The pairs stay blind on version labels, but this prior is reported with the result.
 - v4 is "based on v1", meaning the 400 originals (not the velocity-widened v2), and aims at the new CHART metrics only after the MG-3707 gate passes. Research reviews Music's v4 plan when it arrives.
+
+### 2026-12-18 12:43 EST Decision 245 and v4 baseline (research)
+
+Owner via the PM: "The original 400 (Recommended)". v4 starts from the 400 originals (v1), and its O is v1 (parents-v4.json, sha256 ae3418de…: 165 titles re-exported and note-equal to the original, 35 with no v1 CHART: 31 range-gate failures and 4 that no longer parse). v1 official = raw on all 165 (median 67.09; v2 median 80.10). The v1-to-v2 gap is reported without attribution.
