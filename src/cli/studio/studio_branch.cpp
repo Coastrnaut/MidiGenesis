@@ -460,6 +460,7 @@ const char* kMergeReportOutput = R"({"type": "object", "required": ["operation",
     "conflicts": {"type": "array", "items": {"type": "object", "required": ["kind", "identity", "reason"], "properties": {
         "kind": {"type": "string"}, "identity": {"type": "string"}, "reason": {"type": "string"}}}},
     "renumbered": {"type": "array", "items": {"type": "object", "properties": {"from": {"type": "integer"}, "to": {"type": "integer"}}}},
+    "left_out": {"type": "array", "items": {"type": "object", "required": ["part", "reason"], "properties": {"part": {"type": "string"}, "reason": {"type": "string"}}}},
     "semantic": {"type": "array", "items": {"type": "object", "required": ["kind", "rule", "key", "tick", "bar", "beat", "tracks", "track_names", "evidence"],
         "properties": {"kind": {"type": "string", "enum": ["register_collision", "parallel_fifths", "parallel_octaves", "chord_fit_drop"]},
         "rule": {"type": "string"}, "key": {"type": "string"}, "tick": {"type": "integer"}, "bar": {"type": "integer"}, "beat": {"type": "number"},

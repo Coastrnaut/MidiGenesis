@@ -41,6 +41,14 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
         ren.push_back(std::move(o));
     }
     j["renumbered"] = Json(std::move(ren));
+    JsonArray left;  // MG-3563: song-wide parts of the other version that the merge does not bring
+    for (const auto& l : s.leftOut) {
+        Json o = Json::object();
+        o["part"] = Json(l.part);
+        o["reason"] = Json(l.reason);
+        left.push_back(std::move(o));
+    }
+    j["left_out"] = Json(std::move(left));
     if (!promote) {  // MG-745
         JsonArray sem;
         for (const auto& f : semanticFindings(s)) sem.push_back(semanticFindingJson(f));

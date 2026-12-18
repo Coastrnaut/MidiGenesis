@@ -1766,6 +1766,8 @@ void printStaged(std::ostream& o, const Json& r) {
       << r["taken"].size() << " change(s) taken, " << r["conflicts"].size() << " conflict(s)\n";
     for (const auto& cf : r["conflicts"].asArray())
         o << "  conflict " << cf["kind"].asString() << " " << cf["identity"].asString() << ": " << cf["reason"].asString() << "\n";
+    for (const auto& l : r["left_out"].asArray())  // MG-3563
+        o << "  left out " << l["part"].asString() << ": " << l["reason"].asString() << "\n";
 }
 
 bool isRevisionToken(const std::string& t) { return RevisionToken::parse(t).ok(); }
