@@ -12,7 +12,7 @@
 ## Phase 3: US1+US2 - Acceptance by genre (P1)
 
 - [ ] T004 [US1] accept.py: --genre (single and --batch), select_genre() reading the MANIFEST-checked table, contract weights/dialect check, keymap from the table, verdict["selection"]; conflicts with --keymap/--keymap-profile are usage errors, in scripts/experiments/review/accept.py
-- [ ] T005 [US1] accept_test.py cases: industrial selection equals the expected file; funk refused; weights mismatch error; flag conflict, in scripts/experiments/review/tests/accept_test.py
+- [ ] T005 [US1] accept_test.py cases: industrial selection equals the expected file; funk refused; weights mismatch error; flag conflict; one --batch case carrying selection, in scripts/experiments/review/tests/accept_test.py
 
 ## Phase 4: US3 - Factory post by genre (P1)
 
