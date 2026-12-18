@@ -31,6 +31,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/catalog_metadata.h"
+#include "midigenesis/generators/control_response.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/inplace_repitch.h"
 #include "midigenesis/generators/performance_edit.h"
@@ -344,6 +345,23 @@ std::string effectTable(const GeneratorRegistry& reg) {
                     effect = "changes output at an interior value";
                 else
                     effect = "no observable effect on the fixture";
+                // MG-1545 / Music P9: a declared control effect set is checked against the measurement over the whole
+                // range (catalog --control's default values); a change outside the declaration is written UNDECLARED.
+                if (const auto fx = declaredControlEffects(s.id, p.name); !fx.empty()) {
+                    std::vector<double> probe{p.min, p.max};
+                    if (p.integer)
+                        for (double v = p.min + 1; v < p.max && v - p.min <= 8; v += 1) probe.push_back(v);
+                    const auto rep = controlResponse(reg, s.id, base, p.name, probe, fx, kCatalogFixtureSeed);
+                    std::string declaredList;
+                    for (const auto& f : fx) declaredList += (declaredList.empty() ? "" : ",") + f;
+                    effect += "; declares " + declaredList;
+                    if (!rep) effect += "; control check refused " + rep.error().code;
+                    else if (!rep.value().undeclaredEffects.empty()) {
+                        std::string u;
+                        for (const auto& f : rep.value().undeclaredEffects) u += (u.empty() ? "" : ",") + f;
+                        effect += "; UNDECLARED " + u;
+                    }
+                }
             }
             tsv += s.id + "\t" + p.name + "\t" + paramUnit(s.id, p.name) + "\t" + num(p.min) + "\t" + num(p.max) + "\t" + num(p.def) +
                    "\t" + (p.integer ? "true" : "false") + "\t" + (enabled ? "true" : "false") + "\t" + fmin + "\t" + fdef + "\t" + fmax +
@@ -542,6 +560,10 @@ int params(const std::string& outPath, const std::string& root = {}, bool write 
         if (table != effectTable(reg)) {
             effectsOk = false;
             std::printf("params: the contract and effect table differs between two derivations (nondeterministic)\n");
+        }
+        if (table.find("; UNDECLARED ") != std::string::npos || table.find("; control check refused ") != std::string::npos) {
+            effectsOk = false;
+            std::printf("params: a parameter changes a field its contract does not declare (see the effect column)\n");
         }
         const auto file = fs::path(root) / "tests" / "catalog" / "parameter-contracts.tsv";
         if (write && !writeFile(file, table)) return 1;

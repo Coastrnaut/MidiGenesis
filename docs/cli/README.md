@@ -467,12 +467,12 @@ a second runner (`factory.runner_busy`) until its holder is gone (process ended,
 is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
 resent, only `factory rerun --cell N` sends it again. `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
-detached runner. The runner appends `events.log` (UTC, kind, cell, attempt, state, code) and rewrites `status.tsv`
+detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`
 (cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
 every 5 s, and ends with 0 done, 3 needs a person, 4 paused or waiting for release, 5 stopped, 6 stalled: when work waits
 and no attempt started or ended for the stall limit (default 10 minutes) it prints one `STALL` line and writes
 `stall.json`; it never ends, restarts or resends anything. `status --attention` lists every held, uncertain, refused or
-failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, PAUSE or STOP,
+failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, the `PAUSE` or `STOP` file,
 a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
 them.
 
@@ -2173,6 +2173,34 @@ Refusals exit with code 5:
 | `factory.pick_empty` | No song is eligible. |
 
 An I/O failure exits with code 3.
+
+### No-LLM conformance companion (MG-3674)
+
+These commands generate synthetic, non-musical charts that use every chart directive type in both dialects and in
+chart versions 1, 2 and 3. They then record what the product itself reports for each chart.
+
+```text
+midigenesis nollm generate --seed S --count N --out DIR
+midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR
+```
+
+- **generate** writes `F0001.chart` .. and `manifest.json` (`mg.nollm.fixtures/1`). For each chart the manifest gives
+  its seed, sha256, dialect, version, directives with their line numbers, and seeded edit plans (repitch, add, remove,
+  replace, empty). The output is byte-identical for the same seed and count.
+- **run** needs research's posted sha256 of its frozen expected outcomes. For each chart it records:
+  - the chart check verbatim;
+  - the MIDI export sha256, or the product's refusal;
+  - each edit's extract and write result.
+  Where a stage did not run, it records `no product report`.
+- `--class take-bounds` (amendment 001) writes the single-directive TAKE-bounds class instead. It has 29 fixed cases,
+  T0001 onward: ticks just inside, at and past the section end, and the reader's 0..1e8 bounds. The default class is
+  `mixed`.
+- No file states an expected effect. Research owns the expected outcomes and their adjudication (decision 209).
+- Both commands refuse, with exit 5, a folder that is not empty (`nollm.out_not_empty`) or that lies inside
+  MidiGenesis-out (`nollm.out_repo`).
+- Other refusals, also exit 5: `nollm.count` (count outside 1..5000), `nollm.outcomes_hash`, `nollm.manifest` and
+  `nollm.fixture_digest`.
+- Usage errors exit 2.
 
 ### Production MIDI export
 

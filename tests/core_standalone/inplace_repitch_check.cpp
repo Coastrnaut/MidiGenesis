@@ -432,12 +432,12 @@ int caseParams(const std::string& dir) {
             const Json high = JsonObject{{p.name, p.max + 1}};
             const auto r = run(scopes.front().second, id, 1, &high);
             ++t4;
-            if (r || r.error().code != "chart.morph.params_range") fail(id + "." + p.name + ": out of range not refused by name");
+            if (r || r.error().code != "params.range") fail(id + "." + p.name + ": out of range not refused by name");
         }
         const Json unknown = JsonObject{{"zz_unknown", 1}};
         const auto r = run(scopes.front().second, id, 1, &unknown);
         ++t4;
-        if (r || r.error().code != "chart.morph.params_unknown") fail(id + ": unknown parameter not refused by name");
+        if (r || r.error().code != "params.unknown") fail(id + ": unknown parameter not refused by name");
         const Json text = JsonObject{{info.params.empty() ? "zz" : info.params.front().name, "x"}};
         const auto r2 = run(scopes.front().second, id, 1, &text);
         if (r2) fail(id + ": a non-number parameter was accepted");
@@ -461,7 +461,7 @@ int caseParams(const std::string& dir) {
             const Json half = JsonObject{{"variant", 0.5}}, zero = JsonObject{{"variant", 0}};
             const auto f = run(request, "rg_hemiola", 1, &half);
             ++t4;
-            if (f || f.error().code != "chart.morph.params_range") fail("rg_hemiola variant 0.5 " + lane + ": not refused as params_range");
+            if (f || f.error().code != "params.integer") fail("rg_hemiola variant 0.5 " + lane + ": not refused as params.integer");
             const auto plain = run(request, "rg_hemiola", 1, nullptr), def = run(request, "rg_hemiola", 1, &zero);
             if (static_cast<bool>(plain) != static_cast<bool>(def) || (plain && plain.value().dump() != def.value().dump()))
                 fail("rg_hemiola " + lane + ": the default variant differs from no parameter");

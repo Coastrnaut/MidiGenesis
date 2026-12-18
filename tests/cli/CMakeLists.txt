@@ -298,6 +298,12 @@ add_test(NAME cli.factory_pick
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pick"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pick.cmake")
 set_tests_properties(cli.factory_pick PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pick: OK" TIMEOUT 300)
+# MG-3674: no-LLM conformance companion commands (specs/3674-*).
+add_test(NAME cli.nollm
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/nollm"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/nollm.cmake")
+set_tests_properties(cli.nollm PROPERTIES PASS_REGULAR_EXPRESSION "cli.nollm: OK" TIMEOUT 300)
 # MG-3667: twists as sheet variants through factory prompt (specs/3667-*).
 add_test(NAME cli.factory_twists
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
