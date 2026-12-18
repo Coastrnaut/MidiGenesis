@@ -43,7 +43,7 @@
 ## Phase 6: Polish
 
 - [x] T017 Docs: command index and counts (docs/cli/README.md), audit goldens if the studio audit lists commands
-- [ ] T018 Build Release and run targeted tests plus agent-ninja-product through the token
+- [x] T018 Build Release and run targeted tests plus agent-ninja-product through the token
 - [x] T019 Credited-steps parity local run (if the private steps are present) summarised in specs/3678-mg-3678-core-must-sound/credited-parity.md (counts and hashes only)
 
 ## Dependencies
