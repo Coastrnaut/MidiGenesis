@@ -474,8 +474,8 @@ Result<Json> analyzeChartReport(std::string_view source, Dialect dialect, const 
     // MG-3706 FR-024: --profile range-<genre>-v<N> adds the range report (every term, the terms out of bounds, the
     // owner-suspect labels) beside the unchanged analysis; report only, never a target.
     if (!analysis::rangeProfileName(profileName))
-        return Report::fail("chart.analysis.profile", "--profile names a range profile (range-<genre>-v<N>)");
-    auto range = analysis::embeddedRangeProfile(profileName);
+        return Report::fail("chart.analysis.profile", "--profile names a range profile (range-<genre>)");
+    auto range = analysis::rangeReportProfile(profileName);
     if (!range) return range.error();
     JsonObject opts;
     if (options.isObject())

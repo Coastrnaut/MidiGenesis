@@ -53,11 +53,16 @@ decision; research's frozen rules win where they speak.
   + Giga G1/G2; B = A + Lakh T2; C = B + Lakh T3 + Giga G3; the smallest level reaching 200 files is used, 100-199 is
   descriptive only, under 100 reports n only. In section 3.5 and section 9(c), "Lakh files" now reads "corpus files from
   fold 0". Proxies: funk -> range-rnb; industrial -> range-metal when Metal reaches 200 files, else range-electronic.
-  Names are `range-<genre>-v4` and gate records `analysis.gate.range-<genre>-v4` (amendment 13, research-lakh.md
-  section 25, sha256 `3571c0c1e1ac5c245b20b0d24a87a7c86918146900d0f00f0e4925f8ceb687bc`: the combined target is
-  "CHART v4", skipping v3; these names replace every earlier -v1 and -v2 range name, and "CHART v1 funk" keeps its name).
-  A profile is **locked** when its section 9 gate has passed and its files' sha256 values are recorded; any change after
-  that needs a new version name. The version suffix is a build parameter (default `v4`), never a literal in the code. Per decision 251, MG-3707's gate run on the combined corpus is
+  Names (amendment 14, research-lakh.md sha256 `54efe3f81fc0fe124c2edb0b0ba245791d8459eb405d5a767f486b7ba18ed135`,
+  superseding amendment 13's "-v4"; owner: one CHART, always the latest): profiles are `range-<genre>` and gate records
+  `analysis.gate.range-<genre>`, with no suffix ("CHART v1 funk" keeps its name). Each lock records the profile sha256
+  and its date (`locked_utc`); the gate record and every score name the sha256 used. A gate resource holds its records in
+  lock order; `weightProfileFor` resolves the latest lock, the last record with verdict "pass" whose embedded profile
+  document (`profile_resource`, default `analysis.profile.range-<genre>`) has exactly that sha256. A new profile replaces
+  the old one only after its own section 9 pass; a latest lock with agreement "fail" refuses (`range.agreement_failed`)
+  with no fall back to an older lock. Reports name a profile by lock date and sha prefix
+  (`range-rnb locked <date> sha256 <12 hex>` or `range-rnb unlocked sha256 <12 hex>`), never as "current". The suffix
+  machinery stays a build parameter (`kRangeDefaultVersion`, now empty). Per decision 251, MG-3707's gate run on the combined corpus is
   the single record (MG-3710 is merged into MG-3707).
 - Q: Does amendment 11 (research-lakh.md sha256 `dc52aa8815d084bcba90f41d0c3893df0bf103871bbffdff53c5eb0fd1899a8f`;
   owner: "let v4 start once the gaming check passes") change the guard? → A: Yes. A range profile becomes a target once
@@ -67,7 +72,7 @@ decision; research's frozen rules win where they speak.
   Every output from a range profile whose agreement is not "pass" carries the label "distance to the range profile, a
   score not yet validated against listening". Planted tests cover each state.
 - Q: What does the reporting-only range report show (lead, for Music, 2026-12-18)? → A: FR-024. `studio chart analyze
-  --profile range-<genre>-v4 --json` keeps the dialect's own analysis and adds `range_report`: every term (metric, side,
+  --profile range-<genre> --json` keeps the dialect's own analysis and adds `range_report`: every term (metric, side,
   bound, width, value or null, score, tag), the terms out of bounds (metric, value, side, bound, owner-suspect tag), the
   composite and coverage, the gate state and agreement, the label above, and, until MG-3707 records the profile, the
   note that it is not gated. It works before the gate and is never a target.
@@ -109,10 +114,10 @@ decision; research's frozen rules win where they speak.
 - Q: Which genres get a profile, and which profile do funk and industrial charts use? → A: only genres the statistics
   file marks profile-eligible (at least 200 files after the section 1 filters, at the tier section 2.4 picks). Funk and
   industrial never get a profile (Last.fm counts under 100). Mapping (fixed by research-lakh.md section 13): funk charts use
-  `range-rnb-v4`; industrial charts use `range-electronic-v4`, with Metal descriptive only. The mapping is stated in every
+  `range-rnb`; industrial charts use `range-electronic`, with Metal descriptive only. The mapping is stated in every
   report.
 - Q: Names and versions? → A: one profile per genre, named `range-<genre>` (lower-case CD2C label, e.g. `range-rnb`),
-  version `range-<genre>-v4`, schema `mg.range_profile/1`. A new fit, a new declaration or new statistics give a new
+  version `range-<genre>`, schema `mg.range_profile/1`. A new fit, a new declaration or new statistics give a new
   version, never an in-place change.
 - Q: Does the score-bounds search (suggest), the headroom report or the evolution critic accept a range profile? → A:
   analysis and chart analysis score it; suggest refuses it with "Range profiles unsupported" (as MG-3683 refuses banded
@@ -182,7 +187,7 @@ decision; research's frozen rules win where they speak.
   - **Tier recount** on 13,733 files:
     - profiles: Rock, Pop and Country (T1); Electronic and RnB (T1+T2); Latin and Jazz (T1+T2+T3);
     - descriptive only: Metal and Rap.
-  - **Mapping, fixed.** Funk charts map to `range-rnb-v4`. Industrial charts map to `range-electronic-v4`, and Metal is
+  - **Mapping, fixed.** Funk charts map to `range-rnb`. Industrial charts map to `range-electronic`, and Metal is
     reported descriptively only. This replaces the earlier "Metal if eligible" default.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -273,7 +278,7 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
 2. **Given** a chart inside every bound, **When** one metric is moved toward its median, **Then** the composite does not
    rise.
 3. **Given** a chart outside a lower bound by half the width, **When** scored, **Then** that term is 0.5.
-4. **Given** any range-profile result, **When** read, **Then** it names `range-<genre>-v4`, the profile sha256, the genre
+4. **Given** any range-profile result, **When** read, **Then** it names `range-<genre>`, the profile sha256, the genre
    mapping and the words "outside the human range, not a quality measure".
 
 ### Edge Cases
@@ -398,7 +403,7 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
   matrix, tier, eligibility, computed time.
 - **Variant list**: one row per (file, operator, seed) with eligibility and hashes.
 - **Screen record**: per metric, rule outcomes and the first failure with its evidence; input hashes.
-- **Range profile (`range-<genre>-v4`)**: terms with side, bound, width and reason; hashes; attribution; disclaimer.
+- **Range profile (`range-<genre>`)**: terms with side, bound, width and reason; hashes; attribution; disclaimer.
 
 ## Success Criteria *(mandatory)*
 

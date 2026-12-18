@@ -772,17 +772,13 @@ Result<WeightProfile> weightProfileFor(const std::string& genre) {
     for (const auto& p : extraWeightProfiles()) if (p.name == genre) return p;  // MG-3636: industrial
     if (genre == kIndustrialV2Profile) return industrialV2Profile();  // MG-3683: the calibrated resource profile
     if (rangeProfileName(genre)) {  // MG-3706: a target only after MG-3707's gate passes (no override)
-        auto range = embeddedRangeProfile(genre);
-        if (!range) return Result<WeightProfile>::fail("range.not_gated", "range profile " + genre + " is not an optimisation target: " + range.error().message);
-        auto allowed = optimisationTargetAllowed(range.value());
-        if (!allowed) return allowed.error();
-        return range;
+        return rangeLatestLocked(genre);  // amendment 14: the latest lock (its own section 9 pass), never an unlocked file
     }
     return Result<WeightProfile>::fail("score.unknown_profile", "no weight profile for '" + genre + "'");
 }
 
 Result<WeightProfile> scoringProfileFor(const std::string& genre) {
-    if (rangeProfileName(genre)) return embeddedRangeProfile(genre);  // MG-3706: reporting only
+    if (rangeProfileName(genre)) return rangeReportProfile(genre);  // MG-3706: reporting only
     return weightProfileFor(genre);
 }
 

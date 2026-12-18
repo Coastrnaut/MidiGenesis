@@ -36,12 +36,13 @@ inline constexpr const char* kRangeRulesSha256 = "4478ee85f546857cac1aff453ad07e
 // A/B/C, "corpus files from fold 0"); the frozen part (sections 1-9) keeps kRangeRulesSha256.
 inline constexpr const char* kRangeAmendedRulesSha256 = "f631e2c2dde8ca41f142c8e38d1290f6472680f3a4fd892f73e886a44e700c6b";
 // The profile version suffix when none is given (research's amendment sets it; a parameter, never a literal elsewhere).
-inline constexpr const char* kRangeDefaultVersion = "v4";  // CHART v4 (amendment 13)
+inline constexpr const char* kRangeDefaultVersion = "";  // amendment 14: no suffix (one CHART, the latest lock)
 // Amendment 11 (research-lakh.md sha256 dc52aa88..., owner: "let v4 start once the gaming check passes").
 inline constexpr const char* kRangeAmendment11Sha256 = "dc52aa8815d084bcba90f41d0c3893df0bf103871bbffdff53c5eb0fd1899a8f";
-// Amendment 13 (research-lakh.md section 25): names range-<genre>-v4 / analysis.gate.range-<genre>-v4 ("CHART v4");
-// a profile is locked once its section 9 gate passed and its file sha256 values are recorded.
-inline constexpr const char* kRangeAmendment13Sha256 = "3571c0c1e1ac5c245b20b0d24a87a7c86918146900d0f00f0e4925f8ceb687bc";
+// Amendment 14 (research-lakh.md, owner: one CHART, always the latest): names range-<genre> and analysis.gate.range-<genre>
+// with no version suffix; each lock records the profile sha256 and its date; a new profile replaces the old one only after
+// its own section 9 pass; reports name a profile by lock date and sha prefix, never as "current".
+inline constexpr const char* kRangeAmendment14Sha256 = "54efe3f81fc0fe124c2edb0b0ba245791d8459eb405d5a767f486b7ba18ed135";
 inline constexpr const char* kRangeUnvalidatedLabel = "distance to the range profile, a score not yet validated against listening";
 inline constexpr const char* kRangeNotGatedNote =
     "report only: this range profile is not gated until MG-3707 records it, and it is never an optimisation target";
@@ -207,7 +208,7 @@ struct RangeBuildInput {
     std::string screenText;
     std::string e41Sha256;
     std::string genre;
-    std::string version = kRangeDefaultVersion;  // the profile is range-<genre>-<version>
+    std::string version = kRangeDefaultVersion;  // the profile is range-<genre>, or range-<genre>-<version> when set
 };
 // The mg.range_profile/1 document text. Refusals: range.declaration_late, range.genre_ineligible, range.too_few_terms,
 // range.screen_pins, range.declaration, range.statistics_field.
@@ -216,8 +217,7 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in);
 // A mg.range_profile/1 document as a weight profile (weights 1, sides, bounds, widths; name and version from the
 // document; sha256 of the text). score.unknown_profile naming the reason when malformed.
 Result<WeightProfile> readRangeProfileDocument(std::string_view text);
-// The manifest id of a range profile name: "range-<genre>-v<N>" -> analysis.profile.range-<genre>-v<N>; "range-<genre>"
-// -> analysis.profile.range-<genre>-<kRangeDefaultVersion>.
+// The manifest id of a range profile name: analysis.profile.<name> (with kRangeDefaultVersion appended when it is set).
 std::string rangeProfileResourceId(const std::string& name);
 // The embedded profile (rangeProfileResourceId); score.unknown_profile when absent.
 Result<WeightProfile> embeddedRangeProfile(const std::string& name);
@@ -248,11 +248,26 @@ struct RangeGateState {
     bool gated = false;
     std::string agreement;
     std::string why;  // why not gated, when not
+    std::string lockedUtc;  // the lock date of a gated record
     // Every output from a range profile carries kRangeUnvalidatedLabel unless agreement is "pass".
     bool labelled() const { return agreement != "pass"; }
 };
 RangeGateState rangeGateStateBy(const WeightProfile& profile, const std::optional<std::string>& gateRecordText);
 RangeGateState rangeGateState(const WeightProfile& profile);
+// How a report names a profile (amendment 14): "<name> locked <date> sha256 <first 12>" or "<name> unlocked sha256 <12>".
+std::string rangeProfileLabel(const WeightProfile& profile, const RangeGateState& gate);
+
+// The gate record resource analysis.gate.<name> holds one mg.range_gate/1 record or {"schema": "mg.range_gate/1",
+// "records": [...]} in lock order. Each record names profile_sha256, verdict, agreement, locked_utc and optionally
+// profile_resource (the embedded profile document it locks; default analysis.profile.<name>). The latest lock of a name is
+// the last record with verdict "pass" whose profile document is embedded with exactly that sha256 (amendment 14: a new
+// profile replaces the old one only after its own pass). No lock: range.not_gated; the latest lock's agreement "fail":
+// range.agreement_failed (never a silent fall back to an older lock).
+Result<WeightProfile> rangeLatestLockedBy(const std::string& name, const std::optional<std::string>& gateText,
+                                          const std::map<std::string, std::string>& documents);
+Result<WeightProfile> rangeLatestLocked(const std::string& name);
+// The profile a report reads: the latest lock, else the embedded document analysis.profile.<name> (reporting only).
+Result<WeightProfile> rangeReportProfile(const std::string& name);
 
 // Optimisation guard (MG-3707 FR-015, amendment 11): a range profile may be an optimisation target only when its gate
 // state is gated (range.not_gated otherwise) and its agreement is not "fail" (range.agreement_failed, until a new owner

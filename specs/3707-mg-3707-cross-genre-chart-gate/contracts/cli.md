@@ -31,7 +31,7 @@ All three sets are required. Without `--agreement` the record says `pending`. Ou
 ## Target guard
 
 Every guarded path (research.md R5) refuses an ungated range profile before any work, exit 6 on the CLI and a tool error
-on MCP: `range.not_gated: range-<genre>-v4 (sha256 <hex>) has no passing MG-3707 gate record (state: none|fail|pending|
+on MCP: `range.not_gated: range-<genre> (sha256 <hex>) has no passing MG-3707 gate record (state: none|fail|pending|
 sha_mismatch); it is description only`.
 
 ## Exit codes

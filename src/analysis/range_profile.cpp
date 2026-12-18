@@ -596,10 +596,10 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
     std::string slug;
     for (char c : in.genre) slug += static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : (c == ' ' || c == '_' ? '-' : c));
     const std::string name = "range-" + slug;
-    if (in.version.empty() || in.version.find_first_of("/\\ \t") != std::string::npos) return declarationError("the profile version suffix is empty or malformed");
+    if (in.version.find_first_of("/\\ \t.") != std::string::npos) return declarationError("the profile version suffix is malformed");
     JsonObject doc{{"schema", kRangeProfileSchema},
                    {"name", name},
-                   {"version", name + "-" + in.version},
+                   {"version", in.version.empty() ? name : name + "-" + in.version},
                    {"genre", in.genre},
                    {"tier", stats->tier},
                    {"fit_folds", JsonArray{1, 2, 3, 4}},
@@ -609,7 +609,7 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
                    {"terms", terms},
                    {"inputs", JsonObject{{"declaration_sha256", decl->sha256}, {"statistics_sha256", stats->sha256},
                                          {"screen_sha256", sha256Hex(in.screenText)}, {"e41_sha256", in.e41Sha256},
-                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment13Sha256}}},
+                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment14Sha256}}},
                    {"attribution", stats->attribution},
                    {"disclaimer", kRangeDisclaimer}};
     return canonical(Json(std::move(doc)));
@@ -654,10 +654,8 @@ std::string rangeOwnerSuspectTag(const std::string& metric) {
 bool rangeProfileName(const std::string& name) { return startsWith(name, "range-") && name.size() > 6; }
 
 std::string rangeProfileResourceId(const std::string& name) {
-    const auto dash = name.rfind("-v");
-    const bool versioned = dash != std::string::npos && dash + 2 < name.size() && dash > 6 &&
-                           name.find_first_not_of("0123456789", dash + 2) == std::string::npos;
-    return "analysis.profile." + (versioned ? name : name + "-" + kRangeDefaultVersion);
+    const std::string v = kRangeDefaultVersion;
+    return "analysis.profile." + (v.empty() ? name : name + "-" + v);
 }
 
 Result<WeightProfile> embeddedRangeProfile(const std::string& name) {
@@ -670,10 +668,11 @@ Result<WeightProfile> embeddedRangeProfile(const std::string& name) {
 }
 
 std::string rangeProfileForDialect(const std::string& dialect, const std::string& version) {
-    if (dialect == "funk") return "range-rnb-" + version;
+    const std::string suffix = version.empty() ? std::string() : "-" + version;
+    if (dialect == "funk") return "range-rnb" + suffix;
     if (dialect == "industrial") {
-        const std::string metal = "range-metal-" + version;
-        return embeddedResource(rangeProfileResourceId(metal)).empty() ? "range-electronic-" + version : metal;
+        const std::string metal = "range-metal" + suffix;
+        return embeddedResource("analysis.profile." + metal).empty() ? "range-electronic" + suffix : metal;
     }
     return {};
 }
@@ -713,29 +712,102 @@ Json rangeTermReport(const Json& metrics, const WeightProfile& profile, const Ra
                         {"terms", terms}, {"out_of_bounds", out}, {"unknown_terms", unknown}, {"composite", acc / n},
                         {"coverage", known / n}, {"gated", gated}, {"disclaimer", kRangeDisclaimer}};
     r["agreement"] = gate.agreement.empty() ? Json() : Json(gate.agreement);
+    r["profile_label"] = rangeProfileLabel(profile, gate);  // amendment 14: lock date and sha prefix, never "current"
+    if (!gate.lockedUtc.empty()) r["locked_utc"] = gate.lockedUtc;
     if (!gated) r["note"] = kRangeNotGatedNote;
     if (gate.labelled()) r["label"] = kRangeUnvalidatedLabel;
     return r;
 }
 
-RangeGateState rangeGateStateBy(const WeightProfile& profile, const std::optional<std::string>& gateRecordText) {
+namespace {
+// The records of a gate resource in lock order (a single record or a "records" list); empty when malformed.
+std::vector<Json> gateRecords(const std::optional<std::string>& text) {
+    std::vector<Json> out;
+    if (!text || text->empty()) return out;
+    auto g = Json::parse(*text);
+    if (!g.ok() || g.value()["schema"].asString() != kRangeGateSchema) return out;
+    if (g.value()["records"].isArray()) {
+        for (const auto& r : g.value()["records"].asArray()) out.push_back(r);
+    } else {
+        out.push_back(g.value());
+    }
+    return out;
+}
+
+RangeGateState stateOfRecord(const WeightProfile& profile, const Json& r) {
     RangeGateState st;
-    if (!gateRecordText || gateRecordText->empty()) { st.why = "no MG-3707 gate record"; return st; }
-    auto g = Json::parse(*gateRecordText);
-    if (!g.ok() || g.value()["schema"].asString() != kRangeGateSchema) { st.why = "the gate record is not mg.range_gate/1"; return st; }
-    const Json& r = g.value();
     const std::string agreement = r["agreement"].asString();
     if (agreement != "not run" && agreement != "pass" && agreement != "fail") { st.why = "the gate record has no agreement field"; return st; }
     if (profile.sha256.empty() || r["profile_sha256"].asString() != profile.sha256) { st.why = "the gate record names another profile sha256"; return st; }
     st.agreement = agreement;
     if (r["verdict"].asString() != "pass") { st.why = "the gate record's C0-C10 verdict is " + r["verdict"].asString(); return st; }
     st.gated = true;
+    st.lockedUtc = r["locked_utc"].asString();
     return st;
+}
+}  // namespace
+
+RangeGateState rangeGateStateBy(const WeightProfile& profile, const std::optional<std::string>& gateRecordText) {
+    const auto records = gateRecords(gateRecordText);
+    if (records.empty()) {
+        RangeGateState st;
+        st.why = gateRecordText && !gateRecordText->empty() ? "the gate record is not mg.range_gate/1" : "no MG-3707 gate record";
+        return st;
+    }
+    // The last record naming this profile's sha256 decides; with none, report why the last record does not apply.
+    for (auto it = records.rbegin(); it != records.rend(); ++it)
+        if (!profile.sha256.empty() && (*it)["profile_sha256"].asString() == profile.sha256) return stateOfRecord(profile, *it);
+    return stateOfRecord(profile, records.back());
 }
 
 RangeGateState rangeGateState(const WeightProfile& profile) {
-    const auto text = embeddedResource("analysis.gate." + profileVersion(profile));
+    const auto text = embeddedResource("analysis.gate." + profile.name);
     return rangeGateStateBy(profile, text.empty() ? std::nullopt : std::optional<std::string>(text));
+}
+
+std::string rangeProfileLabel(const WeightProfile& profile, const RangeGateState& gate) {
+    const std::string prefix = profile.sha256.substr(0, 12);
+    return gate.gated ? profile.name + " locked " + (gate.lockedUtc.empty() ? std::string("(no date)") : gate.lockedUtc) + " sha256 " + prefix
+                      : profile.name + " unlocked sha256 " + prefix;
+}
+
+Result<WeightProfile> rangeLatestLockedBy(const std::string& name, const std::optional<std::string>& gateText,
+                                          const std::map<std::string, std::string>& documents) {
+    if (!rangeProfileName(name)) return profileError("'" + name + "' is not a range profile name");
+    const auto records = gateRecords(gateText);
+    for (auto it = records.rbegin(); it != records.rend(); ++it) {
+        const Json& r = *it;
+        if (r["verdict"].asString() != "pass") continue;
+        const std::string res = r["profile_resource"].isString() ? r["profile_resource"].asString() : rangeProfileResourceId(name);
+        const auto doc = documents.find(res);
+        if (doc == documents.end() || doc->second.empty()) continue;
+        auto p = readRangeProfileDocument(doc->second);
+        if (!p || p->name != name || p->sha256 != r["profile_sha256"].asString()) continue;
+        const RangeGateState st = stateOfRecord(p.value(), r);
+        if (!st.gated) continue;  // a record without a valid agreement field does not lock
+        if (st.agreement == "fail")
+            return Error{"range.agreement_failed", "the latest lock of " + name + " (" + rangeProfileLabel(p.value(), st) +
+                                                       ") failed the listening agreement; refused as a target until a new owner decision"};
+        if (st.labelled()) p.value().basis += "; " + std::string(kRangeUnvalidatedLabel);
+        return p;
+    }
+    return Error{"range.not_gated", "range profile " + name + " has no MG-3707 lock (no gate record with verdict pass names an embedded profile sha256)"};
+}
+
+Result<WeightProfile> rangeLatestLocked(const std::string& name) {
+    const auto text = embeddedResource("analysis.gate." + name);
+    std::map<std::string, std::string> docs;
+    const std::string def = rangeProfileResourceId(name);
+    docs[def] = embeddedResource(def);
+    for (const auto& r : gateRecords(text.empty() ? std::nullopt : std::optional<std::string>(text)))
+        if (r["profile_resource"].isString() && startsWith(r["profile_resource"].asString(), "analysis.profile." + name))
+            docs[r["profile_resource"].asString()] = embeddedResource(r["profile_resource"].asString());
+    return rangeLatestLockedBy(name, text.empty() ? std::nullopt : std::optional<std::string>(text), docs);
+}
+
+Result<WeightProfile> rangeReportProfile(const std::string& name) {
+    if (auto locked = rangeLatestLocked(name)) return locked;
+    return embeddedRangeProfile(name);
 }
 
 namespace {

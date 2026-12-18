@@ -255,7 +255,7 @@ int build() {
     RP_CHECK(doc.ok());
     RP_CHECK(an::buildRangeProfile(in).value() == doc.value());  // byte-identical rerun
     Json j = Json::parse(doc.value()).value();
-    RP_CHECK(j["schema"].asString() == "mg.range_profile/1" && j["name"].asString() == "range-rock" && j["version"].asString() == "range-rock-" + std::string(an::kRangeDefaultVersion));
+    RP_CHECK(j["schema"].asString() == "mg.range_profile/1" && j["name"].asString() == "range-rock" && j["version"].asString() == "range-rock");
     RP_CHECK(j["disclaimer"].asString() == an::kRangeDisclaimer && j["terms"].size() == 4 && j["quantile_rule"].asString() == "hyndman_fan_7");
     const Json& t0 = j["terms"].asArray()[0];  // form.a lower: bound P5 0.2, width 0.6 - 0.4
     RP_CHECK(t0["metric"].asString() == "form.a" && t0["side"].asString() == "lower" && t0["bound"].asDouble() == 0.2);
@@ -277,17 +277,14 @@ int build() {
     an::RangeBuildInput pins = in;
     pins.e41Sha256 = std::string(64, 'f');
     RP_CHECK(an::buildRangeProfile(pins).error().code == "range.screen_pins");
-    // The version is a parameter (default kRangeDefaultVersion); nothing here depends on its value.
+    // Amendment 14: no suffix by default; the suffix stays a parameter.
     an::RangeBuildInput v7 = in;
     v7.version = "v7";
     RP_CHECK(Json::parse(an::buildRangeProfile(v7).value()).value()["version"].asString() == "range-rock-v7");
-    RP_CHECK(j["inputs"]["amended_rules_sha256"].asString() == an::kRangeAmendment13Sha256);
-    const std::string dv = an::kRangeDefaultVersion;
-    RP_CHECK(Json::parse(an::buildRangeProfile(in).value()).value()["version"].asString() == "range-rock-" + dv);
-    RP_CHECK(an::rangeProfileResourceId("range-rock") == "analysis.profile.range-rock-" + dv);
-    RP_CHECK(an::rangeProfileResourceId("range-rock-v3") == "analysis.profile.range-rock-v3");
-    RP_CHECK(an::rangeProfileResourceId("range-rock-v12") == "analysis.profile.range-rock-v12");
-    RP_CHECK(an::rangeProfileResourceId("range-hip-hop") == "analysis.profile.range-hip-hop-" + dv);
+    RP_CHECK(std::string(an::kRangeDefaultVersion).empty());
+    RP_CHECK(an::rangeProfileResourceId("range-rock") == "analysis.profile.range-rock");
+    RP_CHECK(an::rangeProfileResourceId("range-hip-hop") == "analysis.profile.range-hip-hop");
+    RP_CHECK(j["inputs"]["amended_rules_sha256"].asString() == an::kRangeAmendment14Sha256);
     RP_CHECK(!j["terms"].asArray()[0].contains("by_source"));  // no per-source block without per-source statistics
     an::RangeBuildInput undeclared = in;
     undeclared.screenText = screenDoc(decl, st, {"form.a", "texture.a", "pitch.a", "harmony.h"});
@@ -383,6 +380,9 @@ int report(const std::string& funkPath) {
     Json metrics = JsonObject{{"a.lo", 0.3}, {"harmony.scale_alignment", 0.9}, {"b.hi", 0.5}, {"c.lo", "unknown"}};
     Json r = an::rangeTermReport(metrics, p, an::RangeGateState{});
     RP_CHECK(r["version"].asString() == "range-test-v9" && !r["gated"].asBool() && r["note"].asString() == an::kRangeNotGatedNote);
+    RP_CHECK(r["profile_label"].asString() == "range-test unlocked sha256 " + p.sha256.substr(0, 12));
+    RP_CHECK(an::rangeTermReport(metrics, p, an::RangeGateState{true, "not run", "", "2026-12-20"})["profile_label"].asString() ==
+             "range-test locked 2026-12-20 sha256 " + p.sha256.substr(0, 12));
     RP_CHECK(r["label"].asString() == an::kRangeUnvalidatedLabel && r["agreement"].isNull());
     RP_CHECK(an::rangeTermReport(metrics, p, an::RangeGateState{true, "not run", ""})["label"].asString() == an::kRangeUnvalidatedLabel);
     RP_CHECK(r["out_of_bounds"].size() == 2 && r["terms"].size() == 4 && r["unknown_terms"].size() == 1);
@@ -396,7 +396,7 @@ int report(const std::string& funkPath) {
     // The chart report path: a range profile is accepted by name for reporting only; none is built yet.
     const std::string funk = readFile(funkPath);
     RP_CHECK(!funk.empty());
-    auto noProfile = mg::chart::analyzeChartReport(funk, mg::chart::Dialect::Funk, JsonObject{{"profile", "range-rnb-" + std::string(an::kRangeDefaultVersion)}});
+    auto noProfile = mg::chart::analyzeChartReport(funk, mg::chart::Dialect::Funk, JsonObject{{"profile", "range-rnb"}});
     RP_CHECK(!noProfile.ok() && noProfile.error().code == "score.unknown_profile");
     auto bad = mg::chart::analyzeChartReport(funk, mg::chart::Dialect::Funk, JsonObject{{"profile", "funk"}});
     RP_CHECK(!bad.ok() && bad.error().code == "chart.analysis.profile");
@@ -409,8 +409,7 @@ int report(const std::string& funkPath) {
     Json rr = an::rangeTermReport(base.value()["metrics"], rp, an::RangeGateState{});
     RP_CHECK(rr["terms"].asArray()[3]["metric"].asString() == "rhythm.syncopation" &&
              rr["terms"].asArray()[3]["value"].asDouble() == base.value()["metrics"]["rhythm.syncopation"].asDouble());
-    const std::string dv = an::kRangeDefaultVersion;
-    RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb-" + dv && an::rangeProfileForDialect("industrial") == "range-electronic-" + dv);
+    RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb" && an::rangeProfileForDialect("industrial") == "range-electronic");
     RP_CHECK(an::rangeProfileForDialect("industrial", "v3") == "range-electronic-v3" && an::rangeProfileForDialect("jazz").empty());
     return 0;
 }
@@ -441,6 +440,47 @@ int guard() {
     RP_CHECK(an::rangeGateStateBy(p, std::nullopt).labelled() && !an::rangeGateStateBy(p, std::nullopt).gated);
     RP_CHECK(an::optimisationTargetAllowedBy(p, std::nullopt).error().code == "range.not_gated");
     RP_CHECK(an::optimisationTargetAllowedBy(p, std::string("not json")).error().code == "range.not_gated");
+
+    // Amendment 14: the latest lock. Two profile documents of one name (old, new); records in lock order.
+    std::string newer = kProfile;
+    newer.replace(newer.find("\"bound\": 0.4"), 12, "\"bound\": 0.45");
+    auto q = an::readRangeProfileDocument(newer).value();
+    RP_CHECK(q.sha256 != p.sha256);
+    const std::map<std::string, std::string> docs{{"analysis.profile.range-test", kProfile}, {"analysis.profile.range-test.next", newer}};
+    auto rec = [&](const std::string& sha, const std::string& verdict, const std::string& agreement, const std::string& date, const char* res) {
+        JsonObject o{{"profile_sha256", sha}, {"verdict", verdict}, {"agreement", agreement}, {"locked_utc", date}};
+        if (res) o["profile_resource"] = res;
+        return Json(std::move(o));
+    };
+    auto gate = [](std::vector<Json> rs) {
+        Json a = Json::array();
+        for (auto& r : rs) a.push(std::move(r));
+        return Json(JsonObject{{"schema", "mg.range_gate/1"}, {"records", a}}).dump();
+    };
+    // No record, or only failing records: refused.
+    RP_CHECK(an::rangeLatestLockedBy("range-test", std::nullopt, docs).error().code == "range.not_gated");
+    RP_CHECK(an::rangeLatestLockedBy("range-test", gate({rec(p.sha256, "fail", "not run", "2026-12-20", nullptr)}), docs).error().code == "range.not_gated");
+    // The old profile locked: it is the latest, with the not-validated label.
+    const auto one = gate({rec(p.sha256, "pass", "not run", "2026-12-20", nullptr)});
+    auto l1 = an::rangeLatestLockedBy("range-test", one, docs);
+    RP_CHECK(l1.ok() && l1->sha256 == p.sha256 && l1->basis.find(an::kRangeUnvalidatedLabel) != std::string::npos);
+    // A new profile whose gate failed does not replace it.
+    auto l2 = an::rangeLatestLockedBy("range-test", gate({rec(p.sha256, "pass", "not run", "2026-12-20", nullptr),
+                                                           rec(q.sha256, "fail", "not run", "2026-12-22", "analysis.profile.range-test.next")}), docs);
+    RP_CHECK(l2.ok() && l2->sha256 == p.sha256);
+    // Its own pass replaces it.
+    auto l3 = an::rangeLatestLockedBy("range-test", gate({rec(p.sha256, "pass", "not run", "2026-12-20", nullptr),
+                                                           rec(q.sha256, "pass", "pass", "2026-12-23", "analysis.profile.range-test.next")}), docs);
+    RP_CHECK(l3.ok() && l3->sha256 == q.sha256 && l3->basis.find(an::kRangeUnvalidatedLabel) == std::string::npos);
+    // A record naming a sha256 no embedded document has never locks.
+    RP_CHECK(an::rangeLatestLockedBy("range-test", gate({rec(std::string(64, 'a'), "pass", "pass", "2026-12-20", nullptr)}), docs).error().code == "range.not_gated");
+    // The latest lock failing agreement refuses again; no silent fall back to the older lock.
+    RP_CHECK(an::rangeLatestLockedBy("range-test", gate({rec(p.sha256, "pass", "not run", "2026-12-20", nullptr),
+                                                          rec(q.sha256, "pass", "fail", "2026-12-23", "analysis.profile.range-test.next")}), docs)
+                 .error().code == "range.agreement_failed");
+    // Gate state of a profile in a list is decided by its own record, with its lock date.
+    auto st = an::rangeGateStateBy(p, one);
+    RP_CHECK(st.gated && st.lockedUtc == "2026-12-20");
     return 0;
 }
 

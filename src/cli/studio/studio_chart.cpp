@@ -267,7 +267,7 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
     const auto dialect = chart::dialectFromName(inv.params["dialect"].asString());
     const bool rangeReport = inv.params.contains("profile");  // MG-3706 FR-024: the dialect's weights default
     if (!dialect || !args.isArray() || args.size() != 1 || (!rangeReport && inv.params["weights"].asString().empty()))
-        return R::fail("studio.usage.chart", "give a chart file, --dialect industrial|funk and --weights PROFILE (or --profile range-<genre>-v<N>)");
+        return R::fail("studio.usage.chart", "give a chart file, --dialect industrial|funk and --weights PROFILE (or --profile range-<genre>)");
     const auto file = args.asArray().front().asString();
     if (auto e = holdout(file)) return R(*e);
     auto source = readText(file, 262144);
@@ -657,7 +657,7 @@ CatalogInfo analysisCatalog() {
         "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
         "lead_title":{"type":"string","pattern":"^[0-9]{3}$","description":"industrial title id: take the lead lane from the pinned MG-3684 map (unknown titles score no lead); not with lead_lane"},
         "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
-        "profile":{"type":"string","pattern":"^range-[a-z0-9-]+-v[0-9]+$","description":"MG-3706: add the reporting-only range report of this profile (every term, the terms out of bounds, labels); never a target"},
+        "profile":{"type":"string","pattern":"^range-[a-z0-9-]+$","description":"MG-3706: add the reporting-only range report of this profile (every term, the terms out of bounds, labels); never a target"},
         "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"},
         "original":{"type":"string","minLength":1,"maxLength":4096,"description":"original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)"}}})json");
     c.output = chart::analysisOutputSchema();

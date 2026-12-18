@@ -26,7 +26,7 @@ Lakh dataset.
 - [ ] T005 Add the counter-based generator (research.md R2: block i = sha256("mg3706|<file sha256>|<op>|<seed>|" + i), 64-bit words, rejection sampling for choice, Fisher-Yates permutation) in `src/analysis/edit_operators.cpp` with its declaration in `include/midigenesis/analysis/edit_operators.h`
 - [ ] T006 Extend `WeightProfile` in `include/midigenesis/analysis/analysis.h` with `sides`, `bounds`, `widths` maps and `rangeProfile(p)`; existing profiles leave them empty
 - [ ] T007 Add the range branch to `termFit` and `compositeScore` in `src/analysis/analysis.cpp`: lower `v >= b ? 1 : max(0, 1 - (b - v)/w)`, upper `v <= b ? 1 : max(0, 1 - (v - b)/w)`, unknown → 0 and listed, composite = mean over all terms; built-in and banded branches untouched (FR-012, FR-013)
-- [ ] T008 Make `profileVersion` return the resource version for range profiles (`range-<genre>-v4`) in `src/analysis/analysis.cpp`
+- [ ] T008 Make `profileVersion` return the resource version for range profiles (`range-<genre>`) in `src/analysis/analysis.cpp`
 - [ ] T009 Convert research's side declaration (research/paper 8dab39e11a `docs/lab/research-review-audit/lakh-range-sides-v1.tsv`, sha256 205798698a477698d1dd7de9166ad575371e5f4e2993b5aee6f2fb30ea08cc62, declared 2026-12-18T16:44Z) into `resources/analysis/range/declaration-v1.json` (`mg.range_declaration/1`: low → "lower", high → "upper", excluded/none recorded but never terms, "reason non-empty" verbatim, family by id prefix per research-lakh.md section 12, terms in row order, `declared_utc`, source sha256 and commit) with manifest entry `analysis.range.declaration-v1` in `resources/MANIFEST.json`; refuse the conversion when the source sha256 differs (FR-001, FR-003)
 
 **Checkpoint**: migration test passes; range arithmetic available.
@@ -62,7 +62,7 @@ Lakh dataset.
 
 - [ ] T025 [P] [US1] Planted declaration (early and late `declared_utc`), statistics (eligible and descriptive-only genres) and expected profile golden in `tests/resources/analysis/range/build/`
 - [ ] T026 [US1] Implement the builder (FR-012..FR-015: bound = P5 lower / P95 upper, width = P75 - P25 > 0, terms 3..8 from the screen's kept_order, attribution, disclaimer, input sha256 pins, quantile rule copied; refusals `range.declaration_late`, `range.genre_ineligible`, `range.too_few_terms`, `range.screen_pins`, `range.declaration`) in `src/analysis/range_profile.cpp`
-- [ ] T027 [US1] Implement `readRangeProfileDocument` and lookup by name `range-<genre>` from manifest resources `analysis.profile.range-<genre>-v4` in `src/analysis/range_profile.cpp` and `weightProfileFor` (`src/analysis/analysis.cpp`), malformed → `score.unknown_profile` naming the reason
+- [ ] T027 [US1] Implement `readRangeProfileDocument` and lookup by name `range-<genre>` from manifest resources `analysis.profile.range-<genre>` in `src/analysis/range_profile.cpp` and `weightProfileFor` (`src/analysis/analysis.cpp`), malformed → `score.unknown_profile` naming the reason
 - [ ] T028 [US1] Add `studio range build` in `src/cli/studio/studio_range.cpp` (exit codes per contracts/cli.md)
 - [ ] T029 [US1] Write the build cases in `tests/analysis/range_profile_check.cpp`: bounds vs hand values, every refusal, non-declared metric never a term, byte-identical rerun, and the `studio range` exit codes 2, 3, 5, 6 and 7 of contracts/cli.md (SC-009)
 
@@ -70,14 +70,14 @@ Lakh dataset.
 
 **Goal**: analysis reports range terms; suggest refuses. **Independent test**: planted profile term values; migration test.
 
-- [ ] T030 [US4] Report range terms in analysis and chart analysis (`src/analysis/chart_analysis.cpp`, the analyze composite writer): per term metric, side, bound, width, value or null, unknown, score; composite; version; sha256; genre mapping (funk → range-rnb-v4; industrial → range-electronic-v4, Metal descriptive only; research-lakh.md section 13); disclaimer "outside the human range of transcriptions in this genre; not a quality measure" (FR-016); selection only by name (FR-018a)
+- [ ] T030 [US4] Report range terms in analysis and chart analysis (`src/analysis/chart_analysis.cpp`, the analyze composite writer): per term metric, side, bound, width, value or null, unknown, score; composite; version; sha256; genre mapping (funk → range-rnb; industrial → range-electronic, Metal descriptive only; research-lakh.md section 13); disclaimer "outside the human range of transcriptions in this genre; not a quality measure" (FR-016); selection only by name (FR-018a)
 - [ ] T031 [US4] Refuse range profiles in `src/cli/suggest.cpp` with "Range profiles unsupported" (FR-018); write the scoring cases in `tests/analysis/range_profile_check.cpp`: hand values to 1e-12 (SC-002), half-width outside → 0.5, 1,000-move "toward the median" sweep with 0 rises (SC-003), unknown → 0, suggest refusal; rerun `analysis.range_migration`
 
 ## Phase 7: Real data (after MG-3705 passes; outputs in MidiGenesis-tmp, aggregates committed)
 
 - [ ] T032 Write variants of the funk 200 (v3-best frame, status.tsv sha256 ad54fd92…) and the genre's 200 fold-0 Lakh files (lowest sha256("3706:" + md5)), seeds 1-3, into MidiGenesis-tmp; score them with `studio metrics batch` (MG-3703); produce the determinism record (two batch runs on 20 files of each set, compared per metric, S4); record the commands and table sha256 in the ledger note only
 - [ ] T033 Run `studio range screen` per eligible genre and commit each record as `resources/analysis/range/screen-<genre>-v1.json`
-- [ ] T034 Run `studio range build` per genre with at least 3 kept terms; commit `resources/analysis/profiles/range-<genre>-v4.json` and its manifest entries; add the range resources to the release-packaging exclusion until research clears the label licence (research.md R8)
+- [ ] T034 Run `studio range build` per genre with at least 3 kept terms; commit `resources/analysis/profiles/range-<genre>.json` and its manifest entries; add the range resources to the release-packaging exclusion until research clears the label licence (research.md R8)
 - [ ] T035 Hand each profile sha256 and screen record (with its C1-C10 results, SC-007) to MG-3707 and research
 
 ## Phase 8: Polish
