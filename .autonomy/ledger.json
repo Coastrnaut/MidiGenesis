@@ -182927,13 +182927,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-18T16:05:18+00:00",
+      "updated_utc": "2026-12-18T18:01:36+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner amendment 2026-12-18 (lead session). Full Spec Kit."
+        "Owner amendment 2026-12-18 (lead session). Full Spec Kit.",
+        "Stage 2 (164,828 unmatched files) is not run: research-lakh.md section 21 under owner decision 248 (good data only); unmatched files are counted, never scored."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -183011,13 +183012,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-18T16:05:18+00:00",
+      "updated_utc": "2026-12-18T18:01:36+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner amendment 2026-12-18. Full Spec Kit."
+        "Owner amendment 2026-12-18. Full Spec Kit.",
+        "Scope widened by owner decisions 250-251 and research amendment 10 (research-lakh.md sha256 f631e2c2dde8ca41f142c8e38d1290f6472680f3a4fd892f73e886a44e700c6b): the single gameability gate runs once on the combined Lakh + GigaMIDI corpus (MG-3709 selection); profiles keep the names range-<genre>-v1; MG-3710 merged here; no Lakh-only record."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -183137,7 +183139,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T17:43:59+00:00",
+  "updated_utc": "2026-12-18T18:01:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
