@@ -90,9 +90,9 @@ Independent test: the composite cases of metric_unknown_inputs pass; the migrati
 
 ## Phase 6: Polish
 
-- [ ] T015 Run the metric, chart, evaluation, MCP and evolution suites and `ctest --preset agent-ninja-product`;
+- [x] T015 Run the metric, chart, evaluation, MCP and evolution suites and `ctest --preset agent-ninja-product`;
   list every golden that moved, with its reason, below.
-- [ ] T016 Converge: every FR and SC has a task and a passing test.
+- [x] T016 Converge: every FR and SC has a task and a passing test.
 
 ## Baseline record (T004)
 
@@ -129,6 +129,14 @@ follow-up candidate in spec.md.
 - [x] T008b Mask reader.executable_sha256, fixed_timing.proof.inputs.reader_sha256 and proof_sha256 in
   tests/cli/chart_bytes_mg3527.cmake; cli.chart_bytes_mg3527 passes against the base recording (every other byte,
   including funk-002's role_separation deviations and the planted `midi` blocks).
+
+## Suite results (T015, 2026-12-18)
+
+- Metric, chart, suggest, diversity, evolution, evaluation, MCP, localization, identity, analyze, regression,
+  validity, catalog and honesty suites: 271 of 271 passed (after the option (a) change).
+- `ctest --preset agent-ninja-product`: 2373 of 2377 passed. The failures were core.regression_library and
+  core.regression_selftest (fixed by library_v6), cli.r6_studio_analyze_seeds (fixed by making `analyze` a legacy
+  reader) and daw.reaper_schema2_exact (passed on rerun, unrelated to this change). All four pass now.
 
 ## Moved goldens
 
