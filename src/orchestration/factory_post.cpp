@@ -22,6 +22,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/note_events.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/edit_trace.h"
 #include "midigenesis/orchestration/factory_record.h"
 
 namespace mg::orch::factory {
@@ -650,6 +651,20 @@ Result<PostResult> postReply(const PostOptions& o) {
     // Every input is read and hashed before anything is written.
     auto reply = readFile(o.reply, 16u * 1024u * 1024u);
     if (!reply.ok()) return reply.error();
+    // MG-3689: the edit trace (MG-3649) of this chart, checked before anything is written.
+    std::string traceSha;
+    if (!o.trace.empty()) {
+        if (auto g = guardPath(o.trace); !g.ok()) return g.error();
+        auto tb = readFile(o.trace, 16u * 1024u * 1024u);
+        if (!tb.ok()) return tb.error();
+        auto tj = Json::parse(tb.value());
+        bool ok = tj.ok() && (tj.value().isObject() || (tj.value().isArray() && tj.value().size() > 0));
+        if (ok && tj.value().isObject()) ok = tj.value()["schema"].asString() == chart::kEditTraceSchema;
+        if (ok && tj.value().isArray())
+            for (const auto& t : tj.value().asArray()) ok = ok && t["schema"].asString() == chart::kEditTraceSchema;
+        if (!ok) return R::fail("factory.post_trace", o.trace + " is not an mg.edit.trace/1 trace (or a list of them)");
+        traceSha = sha256Hex(tb.value());
+    }
 
     const fs::path dir = pathFromUtf8(o.songDir);
     std::error_code ec;
@@ -657,6 +672,9 @@ Result<PostResult> postReply(const PostOptions& o) {
     const std::string number = o.number.empty() ? pathToUtf8(dir.filename().empty() ? dir.parent_path().filename() : dir.filename()) : o.number;
 
     if (auto st = recordReady(o.songDir); !st.ok()) return st.error();
+    bool v2 = false;  // MG-3689: version 2 records carry the trace state on the chart event
+    if (auto hb = readFile(pathToUtf8(dir / frec::kRecordFile)); hb.ok())
+        if (auto hj = Json::parse(hb.value()); hj.ok()) v2 = hj.value()["schema"].asString() == frec::kSongSchemaV2;
     const auto have = attempts(dir);
     const int attempt = have.empty() ? 1 : have.back() + 1;
     std::optional<int> parent;
@@ -689,6 +707,7 @@ Result<PostResult> postReply(const PostOptions& o) {
     // MG-3659 record events: the attempt's chart (as a step, or as the join, repair, hand edit or rebuild it is), its MIDI,
     // its scores, and a held state with the reasons.
     const std::map<std::string, std::string> firstKind = {{"first", "step"}, {"join", "join"}, {"repair", "repair"}, {"hand", "hand_edit"}, {"rebuild", "rebuild"}};
+    bool withTrace = true;  // the first event below is the chart's
     auto event = [&](const std::string& kind, const std::string& step, const std::vector<std::string>& names, const std::string& in,
                      const std::string& out, const std::string& why) -> Status {
         frec::EventInput ev = authorInput(author);
@@ -705,6 +724,13 @@ Result<PostResult> postReply(const PostOptions& o) {
             d["name"] = step;
             d["input_sha256"] = in;
             d["output_sha256"] = out;
+        }
+        if (v2 && withTrace) {  // MG-3689 FR-007
+            Json t = Json::object();
+            t["state"] = !traceSha.empty() ? "recorded" : (o.kind == "first" ? "none" : "pending");
+            if (!traceSha.empty()) t["sha256"] = traceSha;
+            d["trace"] = t;
+            withTrace = false;
         }
         ev.data = d;
         auto r = frec::appendEvent(o.songDir, ev);

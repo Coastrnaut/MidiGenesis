@@ -4,10 +4,12 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <sstream>
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_notes.h"
@@ -36,7 +38,7 @@ int factoryUsage() {
                  "        [--x1-brief-sha256 HEX [--sent-brief FILE] [--x1-twist 0-3]]\n"
                  "  midigenesis factory record init DIR --header FILE.json\n"
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
-                 "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]\n"
+                 "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json | --attempt ATTEMPT.json]\n"
                  "  midigenesis factory record check DIR [--study]\n"
                  "  midigenesis factory record show DIR\n"
                  "  midigenesis factory rebuild DIR --chart REL --midi REL --dialect funk|industrial --builder ID\n"
@@ -306,7 +308,7 @@ int cmdRecord(const std::vector<std::string>& args) {
     cli::OptionTable t;
     if (action == "init") t.valued = {"header"};
     else if (action == "event")
-        t.valued = {"kind", "author-kind", "author", "author-version", "session", "reason", "file", "data"};
+        t.valued = {"kind", "author-kind", "author", "author-version", "session", "reason", "file", "data", "attempt"};
     else if (action == "check") t.flags = {"study"};
     else if (action == "show") t.valued = {};
     else return factoryUsage();
@@ -339,7 +341,27 @@ int cmdRecord(const std::vector<std::string>& args) {
         if (o.values.count("session")) in.session = o.values.at("session");
         if (o.values.count("reason")) in.reason = o.values.at("reason");
         in.files = files;
-        if (o.values.count("data")) {
+        if (o.values.count("attempt")) {  // MG-3689: a result from the runner's attempt record
+            if (in.kind != "result" || o.values.count("data")) return factoryFail(2, "cli.usage", "--attempt goes with --kind result and without --data");
+            Json header, attempt;
+            if (int rc = readJson((std::filesystem::path(dir) / factory::kRecordFile).string(), header)) return rc;
+            if (header["schema"].asString() != factory::kSongSchemaV2)
+                return factoryFail(2, "cli.usage", "--attempt needs a mg.factory.song/2 record");
+            std::string bytes;
+            int rc = 0;
+            if (!readSmall(o.values.at("attempt"), bytes, rc)) return rc;
+            auto parsed = Json::parse(bytes);
+            if (!parsed) return factoryFail(4, "cli.parse", o.values.at("attempt") + ": " + parsed.error().message);
+            attempt = parsed.value();
+            std::vector<std::pair<std::string, std::string>> named;
+            for (const auto& f : files) {
+                std::ifstream fin(std::filesystem::path(dir) / std::filesystem::path(f), std::ios::binary);
+                if (fin) named.emplace_back(f, sha256Hex(std::string(std::istreambuf_iterator<char>(fin), {})));
+            }
+            auto d = factory::resultFromAttempt(header, attempt, named, sha256Hex(bytes));
+            if (!d) return factoryFail(5, d.error().code, d.error().message);
+            in.data = d.value();
+        } else if (o.values.count("data")) {
             if (int rc = readJson(o.values.at("data"), in.data)) return rc;
         }
         auto e = factory::appendEvent(dir, in);
@@ -348,6 +370,7 @@ int cmdRecord(const std::vector<std::string>& args) {
         return 0;
     }
     const auto c = factory::checkRecord(dir, o.flags.count("study") > 0);
+    for (const auto& f : c.flags) std::cout << "flag " << f.code << ": " << f.detail << "\n";  // MG-3689
     if (action == "check") {
         for (const auto& p : c.problems) std::cout << "record " << p.code << ": " << p.detail << "\n";
         std::cout << "check: " << c.events << " events, " << c.problems.size() << " problems, state " << c.state << "\n";
