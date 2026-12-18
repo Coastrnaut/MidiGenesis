@@ -11,6 +11,20 @@ unknown licence it says unknown" (AC-1) and "The record names the sound file by 
 Scope note: after the 1000 features in order; MG-1247 covers the release statement and MG-2925 the preview label.
 Research source: RP-524 finding i21505 ("each SoundFont under its own licence").
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run; each answer is a reversible lead decision with the conservative option.
+
+- Q: Does this item add a command-line verb to check a record against a sound file? → A: No. The check is a product
+  function in the core, covered by the test (FR-006); a person can also compare the sound file's SHA-256 with the
+  record by hand. A CLI verb would be a new public contract and is left for a later id.
+- Q: Is the record's text deterministic, so the same render gives the same record bytes? → A: Yes. Fixed key order,
+  one-space indent, a final newline, no time stamp (FR-003, FR-005); two equal renders give byte-identical records.
+- Q: Which renderer name goes into the record, and may it hold a path? → A: The name recorded with the render
+  (for FluidSynth "fluidsynth-<version>/<SoundFont file name>#<12 hex>"); it holds a file name, never a folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A sound file says which SoundFont made it and under which licence (Priority: P1)
@@ -96,11 +110,12 @@ this change.
   `preview.wav`, listed in the bundle's file list and manifest like every other bundle file.
 - **FR-003**: The record MUST hold: a schema id `midigenesis.soundfont_record/1`; the sound file's name, SHA-256 and size
   in bytes; the SoundFont's file name (no folder) and SHA-256; the licence text as recorded, or `unknown`; a flag saying
-  whether the licence is known; and the renderer name recorded with the render.
+  whether the licence is known; and the renderer name recorded with the render. The text is deterministic: fixed key order, a final newline, no
+  time stamp, so equal renders give byte-identical records.
 - **FR-004**: A licence that is empty or only white space MUST be written as `unknown` with the known flag false.
 - **FR-005**: The record MUST NOT hold a folder path, a user name, a time stamp or the approver's name (privacy; the
   record travels with the sound).
-- **FR-006**: The product MUST offer a check of a record against sound bytes: it passes when the sound's SHA-256 and size
+- **FR-006**: The core MUST offer a check (no new command-line verb) of a record against sound bytes: it passes when the sound's SHA-256 and size
   equal the record's, fails with `soundfont_record.mismatch` naming both hashes otherwise, and fails with
   `soundfont_record.invalid` when the text is not a record of this schema.
 - **FR-007**: Renders without a SoundFont (the oscillator) MUST write no record, and every file they write MUST keep its
