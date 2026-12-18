@@ -13,7 +13,7 @@ folder = Path(sys.argv[1]).resolve()
 os.environ.setdefault("MG_BIN_DIR", str(folder))
 here = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(here))
-from review_evidence import bytes_hash as sha  # noqa: E402
+from review_evidence import bytes_hash as sha, fingerprint  # noqa: E402
 
 src = (here.parents[2]/"tests/fixtures/chart/funk-002.mgchart").resolve()
 original = src.read_bytes()
@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
     deep, deep_s = trial("--batch-score", "--deep", "--emit-edits", str(tmp/"deep.json"))
     assert deep["requested"] == 200 and deep["budget_seconds"] == 300 and 50 < deep["proposed"] <= 200, deep["proposed"]
     assert deep["scorer_starts"] == 1 and deep["scored"] == deep["proposed"]
-    assert len({json.dumps(d["setting"], sort_keys=True) for d in deep["decisions"]}) == deep["proposed"]
+    assert len({fingerprint(d["setting"]) for d in deep["decisions"]}) == deep["proposed"]
     assert deep["emitted_edits"]["count"] == deep["scored"]
     print("morph_score_batch_test: --deep %d settings in %.1f s" % (deep["proposed"], deep_s))
     err, _ = trial("--deep", "--edits", str(tmp/"edits.json"), code=2)

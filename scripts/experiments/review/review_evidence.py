@@ -1219,7 +1219,7 @@ MATCH_INDEX = dict(schema="mg.edit.pair/1", mode="index")   # a morph trace pair
 
 def matchers_of(objs):
     """The distinct matcher descriptors in `objs`, sorted by their JSON form (None entries dropped)."""
-    seen = {json.dumps(o, sort_keys=True): o for o in objs if isinstance(o, dict)}
+    seen = {canonical(o, "spaced"): o for o in objs if isinstance(o, dict)}
     return [seen[k] for k in sorted(seen)]
 
 
