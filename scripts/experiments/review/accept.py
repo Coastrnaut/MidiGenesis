@@ -21,7 +21,10 @@ CONTRACT (mg.accept.contract/1) names the title, profile, dialect, lead lane, an
 parent "spans" (1-based [first, last] source lines the step was allowed to change) and "recorded" {chart, midi}
 (the proposing run's scores, compared, never used), and "chain": the pinned pairs (each {"id", "source", "midi"})
 of the steps between O and the parent in real parent-chain order (from the step records, never by step number);
-final and parent may carry their step "id". With --revoked TSV (Music's ledger/revoked.tsv, first column the step id)
+final and parent may carry their step "id". MG-3686: parent may name "provenance" (a mg.provenance.forward/1 record,
+checked by `factory provenance check`; provenance_mismatch refuses) and "cohort" ("factory": a missing record refuses,
+provenance_missing; --require-provenance makes that so for every parent that is not O). The verdict's provenance
+section reads historical, forward, legacy_step_record or missing. With --revoked TSV (Music's ledger/revoked.tsv, first column the step id)
 a listed step on the chain is refused (chain_revoked).
 Every step from O to the final pair must beat its own parent by more than 1e-9 on CHART and MIDI
 (chain_not_improving), pass the hard gate (chain_gate_false) and keep O's full analyze --all term set
@@ -121,6 +124,44 @@ def pinned(folder, pair, name):
             raise Error("%s %s does not match its recorded sha256" % (name, part))
         out[part] = path
     return out
+
+
+def parent_provenance(c, folder, exe, parent, require):
+    """MG-3686: the parent's provenance class. historical: the parent pair is O's (O's provenance is the historical
+    V1->V2 record); forward: the contract's parent "provenance" record, checked by `factory provenance check` (the
+    hashing stays in C++); legacy_step_record: a step id outside the factory cohort; missing otherwise. A record that does
+    not credit the parent pair is refused (provenance_mismatch). A missing record is refused (provenance_missing) for a
+    factory-cohort parent or with --require-provenance; otherwise it is reported, never blocking."""
+    par, orig = c["parent"], c["original"]
+    if all(par[p]["sha256"] == orig[p]["sha256"] for p in ("source", "midi")):
+        return {"class": "historical", "code": None, "record_sha256": None}
+    if par.get("provenance"):
+        path = (folder / par["provenance"]).resolve()
+        if not path.is_file():
+            raise Error("provenance_missing: the parent's provenance record is missing: %s" % path.name)
+        p = subprocess.run([str(exe), "factory", "provenance", "check", str(path), "--chart", str(parent["source"]),
+                            "--midi", str(parent["midi"]), "--json"], capture_output=True, timeout=300,
+                           stdin=subprocess.DEVNULL)
+        if p.returncode not in (0, 5):
+            raise Error("reader failed: " + (p.stdout + p.stderr).decode(errors="replace")[:300])
+        r = json.loads(p.stdout.decode())
+        if p.returncode == 5:
+            raise Error("provenance_mismatch: %s (%s)" % (r["code"], r["message"]))
+        return {"class": "forward", "code": None, "record_sha256": r["record_sha256"]}
+    if par.get("cohort") == "factory" or require:
+        raise Error("provenance_missing: the parent is not O and names no provenance record")
+    return {"class": "legacy_step_record" if par.get("id") else "missing", "code": None, "record_sha256": None}
+
+
+def contract_provenance(contract_path, bin_dir, require=False):
+    """MG-3686: parent_provenance() for a contract file (paths relative to it; the parent pair is pinned first)."""
+    contract_path = Path(contract_path).resolve()
+    c = json.loads(contract_path.read_text(encoding="utf-8"))
+    if not isinstance(c.get("parent"), dict) or not isinstance(c.get("original"), dict):
+        raise Error("contract needs parent and original")
+    parent = pinned(contract_path.parent, c["parent"], "parent")
+    pinned(contract_path.parent, c["original"], "original")
+    return parent_provenance(c, contract_path.parent, Path(bin_dir) / "midigenesis.exe", parent, require)
 
 
 def run(exe, args, timeout=300):
@@ -1137,6 +1178,8 @@ def main():
                    "survival 0..1 and the 'lead/hook replaced' label (report only)")
     p.add_argument("--e1-report-only", action="store_true", help="E1 (lead interval entropy drop over 0.2 bits) as a "
                    "report only")
+    p.add_argument("--require-provenance", action="store_true", help="MG-3686: refuse a parent that is not O and names "
+                   "no provenance record (provenance_missing); without it only a factory-cohort parent is refused")
     p.add_argument("--out", type=Path, help="MG-3652: write verdict.json and binding.json (mg.binding/1) here together")
     p.add_argument("--coverage", type=Path, help="with --out: the coverage receipt to bind")
     p.add_argument("--trace", type=Path, help="with --out: the edit trace to bind")
@@ -1180,7 +1223,11 @@ def main():
         if a.batch is not None:
             result = batch(a.batch, a.bin_dir, a.guard_first, edit_sizes=not a.no_edit_size, **common)
         else:
+            # MG-3686: the parent's provenance is classified (and a refusal raised) before any score. It runs here,
+            # outside accept() and verdict(), so the 128-142 rule code hash and Music's rule versions stay unchanged.
+            prov = contract_provenance(a.contract, a.bin_dir, a.require_provenance)
             result = accept(a.contract, a.bin_dir, edit_sizes=not a.no_edit_size, **common)
+            result["provenance"] = prov
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.batch/1" if a.batch is not None else "mg.accept.verdict/1", verdict="error",
                       causes=[str(e)], rules_stamp=RULES_STAMP,
