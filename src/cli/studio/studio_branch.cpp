@@ -232,6 +232,27 @@ Result<Json> mergeOrPromote(Invocation& inv, bool promote) {
         req.from = str(inv.params, "from");
         req.label = "Merge from " + req.from + " (studio cli)";
         req.acceptSemantic = inv.params["accept_semantic"].asBool(false);  // MG-745: --accept-semantic
+        // MG-3564: the window's questions: --track, --bars, --answers.
+        auto usage = [](const Error& e) { return Result<Json>::fail("studio.usage.merge_options", e.message); };
+        if (inv.params["track"].isString()) {  // a digit string (intProp)
+            const std::string t = inv.params["track"].asString();
+            const bool digits = !t.empty() && t.size() <= 19 && t.find_first_not_of("0123456789") == std::string::npos;
+            if (!digits || std::stoull(t) == 0) return Result<Json>::fail("studio.usage.merge_options", "--track needs a track number; nothing was written");
+            req.track = static_cast<StableId>(std::stoull(t));
+        }
+        if (inv.params["bars"].isString()) {
+            auto bars = parseMergeBars(inv.params["bars"].asString());
+            if (!bars.ok()) return usage(bars.error());
+            req.bars = bars.value();
+        }
+        if (req.track && req.bars)
+            return Result<Json>::fail("studio.usage.merge_options", "give --track or --bars, not both (the window offers one scope at a time); nothing was written");
+        if (inv.params["answers"].isString()) {
+            auto answers = parseMergeAnswers(inv.params["answers"].asString());
+            if (!answers.ok()) return usage(answers.error());
+            req.answers = answers->named;
+            req.answerRest = answers->rest;
+        }
     }
     MergeActionOutcome act = runMergeAction(inv.service, req);
     if (act.error) {
@@ -467,6 +488,7 @@ const char* kMergeReportOutput = R"({"type": "object", "required": ["operation",
         "tracks": {"type": "array", "items": {"type": "integer"}}, "track_names": {"type": "array", "items": {"type": "string"}},
         "evidence": {"type": "object"}}}},
     "accept_semantic": {"type": "boolean"},
+    "answered": {"type": "array", "items": {"type": "string"}},
     "candidate": {"type": "object", "properties": {"revision": {"type": "string"}, "hash": {"type": "string"}, "author": {"type": "string"}}},
     "result": {"type": "object", "required": ["revision", "token", "sequence", "envelope_hash", "score_hash"], "properties": {
         "revision": {"type": "string"}, "token": {"type": "string"}, "sequence": {"type": "integer"},
@@ -530,7 +552,10 @@ void addBranchCommands(Registry& r) {
         "musical clashes: exit 7 unless --accept-semantic)",
         true, {0, 1, 2, 3, 4, 5, 7}, cmdBranchMerge,
         info(closed(branch + ", " + strProp("from", 256, kRefDesc) +
-                        R"js(, "accept_semantic": {"type": "boolean", "description": "explicit approval of the merge's semantic findings (--accept-semantic)"})js",
+                        R"js(, "accept_semantic": {"type": "boolean", "description": "explicit approval of the merge's semantic findings (--accept-semantic)"})js" +
+                        ", " + intProp("track", "merge only this track (the window's active track): its number in the target version") + ", " +
+                        strProp("bars", 32, "merge only bars FROM-TO (from 1, both included, with chords and sections), as the window's bar range") + ", " +
+                        strProp("answers", 4096, "answers to the conflicts: KEY=CHOICE,... (keep_current, take_incoming, take_base); *=CHOICE for the rest"),
                     "\"from\""),
              kMergeReportOutput, "write",
              {{{"studio", "branch", "merge", "--branch", "main", "--from", "main", "--input", "{song}", "--dry-run", "--json"}, 7,

@@ -1,7 +1,10 @@
 // The one merge-and-promote action (MG-690, R6-068; extracted from MG-654). See merge_action.h.
 #include "midigenesis/workspace/merge_action.h"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdint>
+#include <set>
 
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -65,6 +68,54 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
     return j;
 }
 
+namespace {
+std::string trimmed(std::string_view s) {
+    while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front()))) s.remove_prefix(1);
+    while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back()))) s.remove_suffix(1);
+    return std::string(s);
+}
+std::optional<int> wholeNumber(const std::string& s) {
+    if (s.empty() || s.size() > 6 || !std::all_of(s.begin(), s.end(), [](unsigned char ch) { return std::isdigit(ch) != 0; })) return std::nullopt;
+    return std::stoi(s);
+}
+Error optionsError(const std::string& message) { return Error{"ws.merge.options", message + "; nothing was written"}; }
+}  // namespace
+
+Result<std::pair<int, int>> parseMergeBars(std::string_view text) {
+    const std::string t = trimmed(text);
+    const auto dash = t.find('-');
+    const auto from = dash == std::string::npos ? std::nullopt : wholeNumber(trimmed(std::string_view(t).substr(0, dash)));
+    const auto to = dash == std::string::npos ? std::nullopt : wholeNumber(trimmed(std::string_view(t).substr(dash + 1)));
+    if (!from || !to || *from < 1 || *to < 1) return optionsError("the bar range must be FROM-TO with whole bar numbers from 1, such as 5-8");
+    return std::make_pair(std::min(*from, *to), std::max(*from, *to));
+}
+
+Result<MergeAnswers> parseMergeAnswers(std::string_view text) {
+    MergeAnswers out;
+    std::string all(text);
+    if (trimmed(all).empty()) return optionsError("the answers are empty; give KEY=CHOICE, such as note:42=take_incoming");
+    std::size_t start = 0;
+    while (start <= all.size()) {
+        const auto comma = all.find(',', start);
+        const std::string item = trimmed(std::string_view(all).substr(start, comma == std::string::npos ? std::string::npos : comma - start));
+        start = comma == std::string::npos ? all.size() + 1 : comma + 1;
+        const auto eq = item.find('=');
+        if (eq == std::string::npos) return optionsError("the answer '" + item + "' is not KEY=CHOICE");
+        const std::string key = trimmed(std::string_view(item).substr(0, eq)), name = trimmed(std::string_view(item).substr(eq + 1));
+        std::optional<ConflictChoice> choice;
+        for (ConflictChoice c : {ConflictChoice::KeepCurrent, ConflictChoice::TakeIncoming, ConflictChoice::TakeBase})
+            if (name == conflictChoiceName(c)) choice = c;
+        if (key.empty() || !choice) return optionsError("the answer '" + item + "' needs a key and one of keep_current, take_incoming, take_base");
+        if (key == "*") {
+            if (out.rest) return optionsError("'*' is answered twice");
+            out.rest = choice;
+        } else {
+            out.named.emplace_back(key, *choice);
+        }
+    }
+    return out;
+}
+
 MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionRequest& r) {
     MergeActionOutcome out;
     std::optional<StagedPromotion> promotion;
@@ -78,14 +129,68 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
         promotion = std::move(s).take();
         staged = promotion->merge;
     } else {
-        auto s = stageMerge(svc, r.into, r.from, MergeScope{});
+        // MG-3564: the window's scope.
+        MergeScope scope;
+        if (r.track && r.bars) {
+            out.error = optionsError("give a track or a bar range, not both (the window offers one scope at a time)");
+            return out;
+        }
+        if (r.track) scope.tracks = {*r.track};
+        if (r.bars) {
+            auto head = svc.snapshot(r.into);
+            if (!head.ok()) {
+                out.error = head.error().code == "ws.service.branch" ? Error{"ws.merge.unknown", head.error().message} : head.error();
+                return out;
+            }
+            const auto& map = head->envelope.score.timeMap;
+            scope.begin = map.barToTick(r.bars->first - 1);
+            scope.end = map.barToTick(r.bars->second);
+            scope.chords = scope.sections = true;
+        }
+        auto s = stageMerge(svc, r.into, r.from, scope);
         if (!s.ok()) {
             out.error = s.error();
             return out;
         }
         staged = std::move(s).take();
     }
-    out.report = mergeActionReport(staged, promotion ? &*promotion : nullptr, r.promote, r.acceptSemantic);
+    // MG-3564: the answers to the conflicts, as the window gives them (every conflict once; plan and lock questions keep current).
+    if (!r.promote && (!r.answers.empty() || r.answerRest)) {
+        const auto rows = conflictRows(staged);
+        std::set<std::string> keys, named;
+        for (const auto& row : rows) keys.insert(row.key);
+        for (const auto& [key, choice] : r.answers) {
+            if (!keys.count(key) || !named.insert(key).second) {
+                out.report = mergeActionReport(staged, nullptr, false, r.acceptSemantic);
+                out.error = Error{"ws.merge.resolution", (keys.count(key) ? "the conflict " + key + " is answered twice" : key + " is not a conflict of this merge") +
+                                                             "; nothing was written"};
+                return out;
+            }
+        }
+        std::vector<ConflictResolution> resolutions;
+        JsonArray answered;
+        for (const auto& row : rows) {
+            std::optional<ConflictChoice> choice = r.answerRest;
+            for (const auto& [key, c] : r.answers)
+                if (key == row.key) choice = c;
+            if (!choice) continue;
+            resolutions.push_back({row.key, *choice, std::nullopt});
+            answered.emplace_back(row.key + "=" + std::string(conflictChoiceName(*choice)));
+        }
+        if (resolutions.size() == rows.size() && !rows.empty()) {
+            auto resolved = resolveConflicts(staged, resolutions);
+            if (!resolved.ok()) {
+                out.report = mergeActionReport(staged, nullptr, false, r.acceptSemantic);
+                out.error = resolved.error();
+                return out;
+            }
+            staged = std::move(resolved).take();
+        }
+        out.report = mergeActionReport(staged, nullptr, false, r.acceptSemantic);
+        (*out.report)["answered"] = Json(std::move(answered));
+    } else {
+        out.report = mergeActionReport(staged, promotion ? &*promotion : nullptr, r.promote, r.acceptSemantic);
+    }
     if (!r.apply) return out;
     if (!staged.clean()) {
         out.error = Error{"ws.merge.conflicts", std::to_string(staged.conflicts.size()) +
