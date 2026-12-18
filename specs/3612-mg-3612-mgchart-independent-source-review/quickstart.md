@@ -13,3 +13,15 @@
 3. second_review.tsv: every defect and claim-overstated ID present with a verdict.
 4. `ctest --preset agent-ninja-release -R "^catalog\.(f05_defect_regressions|f09_matrix)$"` passes;
    `defects` reports 30 checks, 0 failures; tests/catalog/verification-exceptions.json has `"exceptions": []`.
+
+## Re-verification (2026-12-18, slot-6, feat/mg-3612-3614)
+
+Base: proto/1217 04e217e1b, Release build. `/speckit-converge` found no gaps, and tasks.md is unchanged (T001-T014 hold).
+
+Results:
+- `catalog.f05_defect_regressions` passes: 30 checks, 0 failures.
+- `catalog.f09_matrix` passes, and the matrix is fresh.
+- tests/catalog/verification-exceptions.json has an empty `exceptions` list.
+- The private F05 files (slices, second review, summary) exist under MidiGenesis-tmp/f-programme/F05. None of them is tracked in git.
+
+Since the F04 census, MG-3643 added seq_recurrence. It is outside this review's 292 IDs and has no independent review row.

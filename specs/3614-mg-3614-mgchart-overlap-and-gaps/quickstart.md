@@ -10,3 +10,18 @@
    F07/overlap.py c06ce18203a3981f4bfcd3d7d7636f74522a426b1a055f4ac989c12a18e7d515 (gated). After the 2026-12-17 gap
    fix: overlap.tsv 9d77c9246e58f861380267d1ad58809209294079d402cfac1995fcae7cecd8d2, overlap.py
    83327439face4e84805a3b09ef1407424957865fbf72ee74e991377776d56bcc.
+
+## Re-verification (2026-12-18, slot-6, feat/mg-3612-3614)
+
+Base: proto/1217 04e217e1b. `/speckit-converge` found no gaps, and tasks.md is unchanged (T001-T009 hold).
+
+Results:
+- tests/catalog/overlap.tsv equals the private twin F07/overlap.tsv byte for byte.
+- It has 292 rows:
+  - 220 distinct function, 48 shared code, 14 defect fixed, 10 claim corrected;
+  - 13 no-change gaps and 103 untested-claim gaps;
+  - 266 keep and 26 "consolidate: no (no differential proof)".
+- No private input is tracked.
+
+The live registry now has 293 ids. seq_recurrence (MG-3643) came after the F04 census and has no row. Adding it would
+need its own independent review row, so it belongs to a later item, not this one.
