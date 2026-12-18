@@ -160,8 +160,26 @@ add_test(NAME catalog.mg3645_params COMMAND mg_core_tests inplace_repitch_check 
 set_tests_properties(catalog.mg3645_params PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check params: OK" TIMEOUT 900)
 add_test(NAME catalog.mg3645_policy_noop COMMAND mg_core_tests inplace_repitch_check policy_noop "${MG_FIXTURE_DIR}/chart")
 set_tests_properties(catalog.mg3645_policy_noop PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check policy_noop: OK" TIMEOUT 300)
+# Music P9: catalog --control shares the op-parameter validator with chart-morph --params; a fraction of rg_hemiola's
+# whole-number variant is refused by name and nothing runs (no "control:" line).
+add_test(NAME catalog.mg3645_control_fraction COMMAND midigenesis catalog rg_hemiola --control variant --values 0.5)
+set_tests_properties(catalog.mg3645_control_fraction PROPERTIES
+    PASS_REGULAR_EXPRESSION "\\[params\\.integer\\] parameter 'variant' = 0\\.5 must be a whole number; use 0 or 1"
+    FAIL_REGULAR_EXPRESSION "control: " TIMEOUT 120)
+# Music P9: with no --declares the contract's declared control effects are used; rg_hemiola.variant declares what the
+# generated figure really changes, so nothing is reported undeclared.
+add_test(NAME catalog.mg3645_control_declared COMMAND midigenesis catalog rg_hemiola --control variant)
+set_tests_properties(catalog.mg3645_control_declared PROPERTIES
+    PASS_REGULAR_EXPRESSION "rg_hemiola variant changes: duration,onset,pitch,velocity\n" FAIL_REGULAR_EXPRESSION "undeclared" TIMEOUT 120)
 add_test(NAME catalog.mg3645_clavinet_noops COMMAND mg_core_tests inplace_repitch_check clavinet_noops)
 set_tests_properties(catalog.mg3645_repitch_fields PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check fields: OK" TIMEOUT 300)
 set_tests_properties(catalog.mg3645_repitch_replay PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check replay: OK" TIMEOUT 300)
 set_tests_properties(catalog.mg3645_chart_morph PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check chart_morph: OK" TIMEOUT 300)
 set_tests_properties(catalog.mg3645_clavinet_noops PROPERTIES PASS_REGULAR_EXPRESSION "inplace_repitch_check clavinet_noops: OK" TIMEOUT 300)
+
+# MG-3649: mg.edit.trace/1 on planted edits (specs/3649-mg-3649-edit-trace).
+mg_test_program(mg_core_tests edit_trace_check core_standalone/edit_trace_check.cpp)
+target_link_libraries(edit_trace_check PRIVATE mg_core)
+mg_apply_flags(edit_trace_check)
+add_test(NAME core.edit_trace COMMAND mg_core_tests edit_trace_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(core.edit_trace PROPERTIES PASS_REGULAR_EXPRESSION "edit_trace_check: OK" TIMEOUT 300)

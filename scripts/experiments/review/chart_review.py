@@ -605,6 +605,20 @@ def directed_step(runner, base, scope, step):
     return {"morph":{**op,"changes":resolved}}
 
 
+def with_trace(block, trace):
+    """MG-3649: embed the result's mg.edit.trace/1 in a review block and give each indexed event and omission its
+    occurrence id (joined by scope index). Blocks of results without a trace are returned unchanged."""
+    if not isinstance(trace, dict):
+        return block
+    by_index = {o["ids"]["scope_index"]: o["occurrence_id"] for o in trace["occurrences"]
+                if o["ids"].get("scope_index") is not None and o.get("occurrence_id")}
+    for item in block.get("events", []) + block.get("omissions", []):
+        if item.get("index") in by_index:
+            item["occurrence_id"] = by_index[item["index"]]
+    block["edit_trace"] = trace
+    return block
+
+
 def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile):
     current = base
     lane = part["request"]["lane"]
@@ -630,9 +644,9 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
                     dict(index=None, after=n) for n in scope["added"]], omissions=[], policy_targets=0,
                     before=ev.describe([]), after=ev.describe(after))
                 locked = before = 0
-            changes.append(dict(section=number_, lane=code, added=scope["added"], removed=scope["removed"],
+            changes.append(with_trace(dict(section=number_, lane=code, added=scope["added"], removed=scope["removed"],
                                 locked_count=locked, cost=match_cost(scope["removed"], scope["added"]),
-                                before_count=before, after_count=len(after), **record))
+                                before_count=before, after_count=len(after), **record), scope.get("edit_trace")))
         # The replace was computed without scoring; refuse an over-cap diff before any scoring or credit.
         require_cap(expanded_cost(changes), "the lane replace")
     if isinstance(edit,dict) and "alternative" in edit:
@@ -682,6 +696,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
                             **ev.detail(original, after, proposal, runner.plan, step)))
         changes[-1].update(before_count=len(original["request"]["notes"]), after_count=len(after))
         changes[-1]["cost"] = scope_cost(changes[-1])
+        with_trace(changes[-1], proposal.get("edit_trace"))
         op=step.get("morph",{})
         if op.get("strategy")=="ax_rhythmic_mask":
             notes=original["request"]["notes"]

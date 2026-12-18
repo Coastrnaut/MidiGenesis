@@ -13,8 +13,9 @@
 namespace mg::factory {
 
 // sha and schema receive the file's sha256 and schema (pinned in run.json). Any other schema is refused
-// (factory.pool_schema); a shape is never guessed.
+// (factory.pool_schema); a shape is never guessed. For a brief pool, dialect receives MG-3679's envelope label dialect
+// from the briefs' profiles (funk, industrial, mixed or unknown); for a cell list it is left as the caller set it.
 Result<std::vector<ai::factory::Cell>> readCellsOrBriefPool(const std::filesystem::path& file, std::string& sha,
-                                                            std::string& schema);
+                                                            std::string& schema, std::string& dialect);
 
 }  // namespace mg::factory

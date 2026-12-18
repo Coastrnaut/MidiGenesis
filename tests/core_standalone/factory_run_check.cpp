@@ -13,6 +13,7 @@
 #include <string>
 #include <thread>
 
+#include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -160,6 +161,56 @@ MG_TEST_MAIN(factory_run_check) {
         check(res.ok() && res.value().state == "planned", "dry run plans");
         check(r.planted.senders == 0 && r.planted.sends == 0, "dry run creates no route and sends nothing");
         check(readFile(r.run / "cells" / "001" / "request.txt") == res.value().cell1Text, "cell 1 bytes are frozen in request.txt");
+    }
+
+    // --- MG-3679: the run envelope, and a study needs its protocol and pin-lock hashes
+    {
+        check(!fs::exists(root / "dry" / "envelope.json"), "a dry run writes no envelope");
+        Runner r;
+        r.run = root / "envelope";
+        r.planted.answer = [](int n) { return n == 2 ? failed(FailureKind::MalformedResponse, "cli.malformed", "no result event") : ok("SONG \"x\"\n"); };
+        auto res = r.go(arm, pool(3));
+        check(res.ok(), "envelope run ran");
+        auto e = envelope::readEnvelope(r.run / "envelope.json");
+        check(e.ok() && envelope::checkEnvelope(e.value()).empty(), "every run invocation writes a valid envelope");
+        if (e.ok()) {
+            const Json& v = e.value();
+            check(v["driver"].asString() == "factory" && v["treatment"].asString() == "gen" && v["label"].size() == 9 &&
+                      v["label"]["route"].asString() == "mock" && v["label"]["judge_version"].asString() == "none" &&
+                      v["label"]["dialect"].asString() == "unknown",
+                  "factory envelope: gen, nine label fields");
+            check(v["cells"].size() == 3 && v["outcomes"].size() == 3 && v["outcomes"].asArray()[0]["state"].asString() == "delivered" &&
+                      v["outcomes"].asArray()[0]["output_sha256"].size() == 1 && v["outcomes"].asArray()[1]["state"].asString() == "failed" &&
+                      v["outcomes"].asArray()[1]["code"].asString() == "cli.malformed",
+                  "one outcome per intended cell: delivered with its output hash, failed with its code");
+            check(!v["study_eligible"].asBool() && !envelope::checkStudy(v).empty(), "a dev run is not a study");
+        }
+        Runner s;
+        s.run = root / "study";
+        RunOptions o;
+        o.purpose = "study";
+        auto refusedStudy = s.go(arm, pool(2), o);
+        check(!refusedStudy.ok() && refusedStudy.error().code == "study.unpinned" && !fs::exists(s.run) && s.planted.sends == 0,
+              "a study without protocol and pin-lock hashes is refused before anything is written or sent");
+        o.purpose = "dev";
+        o.protocolSha256 = std::string(64, 'a');
+        auto stray = s.go(arm, pool(2), o);
+        check(!stray.ok() && stray.error().code == "study.purpose", "study hashes on a dev run are refused");
+        o.purpose = "study";
+        o.pinLockSha256 = std::string(64, 'b');
+        o.dialect = "funk";
+        s.planted.answer = [](int) { return ok("SONG \"x\"\n"); };
+        auto pinned = s.go(arm, pool(2), o);
+        auto se = envelope::readEnvelope(s.run / "envelope.json");
+        check(pinned.ok() && se.ok() && se.value()["study"]["pin_lock_sha256"].asString() == o.pinLockSha256 &&
+                  se.value()["study_eligible"].asBool() && envelope::checkStudy(se.value()).empty(),
+              "a pinned study with a known dialect is study eligible");
+        auto pin = Json::parse(readFile(s.run / "run.json"));
+        check(pin.ok() && pin.value()["study"]["protocol_sha256"].asString() == o.protocolSha256, "the study hashes are pinned in run.json");
+        RunOptions other = o;
+        other.protocolSha256 = std::string(64, 'c');
+        auto mixed = s.go(arm, pool(2), other);
+        check(!mixed.ok() && mixed.error().code == "factory.mixed", "other study hashes on the same folder are refused");
     }
 
     // --- four cells, jobs 2: bound, records before display, done

@@ -94,7 +94,7 @@ listening, perceptual or quality judgements (S063).
 | `vl_assignment_motion` | limited | 3 | 7 | The seed picks the first voicing from a short ranked pool of best candidates; the rest follows deterministically. |
 | `hp_pedal_point` | limited | 3 | 6 | The seed picks the first voicing from a short ranked pool of best candidates; the rest follows deterministically. |
 | `hp_secondary_dominant_chain` | limited | 3 | 6 | The chain is fixed; the seed only chooses the first voicing. |
-| `rg_hemiola` | limited | 2 | 2 | With the default variant the seed only chooses which grouping comes first (metric or hemiola): two variants. |
+| `rg_hemiola` | limited | 2 | 2 | With the default variant the seed only chooses which grouping comes first (metric or hemiola): two variants. variant 1 fixes metric first and 2 hemiola first, so 2 matches the default on a seed that picks hemiola first. |
 | `rg_cross_rhythm` | limited | 3 | 3 | With the default variant the seed chooses one ratio from a short list of allowed cross-rhythms. |
 | `gv_laid_back_bass` | independent | 1 | 1 | Deterministic timing or accent transform of a fixed pattern; the amount parameter sets the feel. |
 | `gv_push_pull` | independent | 1 | 1 | Deterministic timing or accent transform of a fixed pattern; the amount parameter sets the feel. |

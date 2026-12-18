@@ -437,12 +437,14 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     // Parity: the runner called directly (as `factory plan`, `consent`, `run`) makes the same plan and the same folder.
     const fs::path cliRun = root / "cli-run";
     std::string sha, schema;
-    auto cells = mg::factory::readCellsOrBriefPool(root / "cells.json", sha, schema);
+    std::string dialect = "unknown";
+    auto cells = mg::factory::readCellsOrBriefPool(root / "cells.json", sha, schema, dialect);
     auto arm = fac::readArm(root / "arm.json");
     QVERIFY(cells.ok() && arm.ok());
     fac::RunOptions ro;
     ro.runDir = cliRun;
     ro.poolSchema = schema;
+    ro.dialect = dialect;
     ro.dryRun = true;
     auto planned = fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro);
     QVERIFY(planned.ok());

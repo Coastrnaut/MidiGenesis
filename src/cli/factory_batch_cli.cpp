@@ -2,6 +2,8 @@
 // cell pending, uncertain or failed, 4 paused, 5 stopped, 2 refused or usage error, 7 route not in this host.
 #include "factory_batch_cli.h"
 
+#include "midigenesis/ai/arm_envelope.h"
+
 #include <chrono>
 #include <ctime>
 #include <map>
@@ -24,6 +26,11 @@ namespace fs = std::filesystem;
 
 namespace {
 
+fs::path& factoryProgram() {
+    static fs::path p;
+    return p;
+}
+
 int refuse(std::ostream& err, const std::string& code, const std::string& message) {
     err << Json(JsonObject{{"error", Json(JsonObject{{"code", Json(code)}, {"message", Json(message)}})}}).dump() << "\n";
     if (code == "factory.route_unavailable") return 7;
@@ -33,6 +40,7 @@ int refuse(std::ostream& err, const std::string& code, const std::string& messag
 const char* kUsage =
     "usage: factory ask --arm ARM.json --run NEW_DIR --sentence \"make 12 funk songs ...\" [--seed S]\n"
     "       factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
+    "            [--protocol-sha256 H --pin-lock-sha256 H (study only)] [--dialect funk|industrial|mixed]\n"
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH]\n"
     "       factory release --run DIR --author NAME\n"
@@ -118,7 +126,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
-                                                 "--stall-minutes", "--stall-seconds", "--sentence", "--seed"};
+                                                 "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -206,7 +214,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         } else {
             for (const auto& c : st.value()["cells"].asArray())
                 out << c["number"].asInt() << " " << c["state"].asString() << " attempt " << c["attempt"].asInt()
-                    << (c["code"].asString().empty() ? "" : " " + c["code"].asString()) << "  " << c["title"].asString()
+                    << (c["code"].asString().empty() ? "" : " " + c["code"].asString())
+                    << (c["class"].asString().empty() ? "" : " class " + c["class"].asString()) << "  " << c["title"].asString()
                     << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString()) << "\n";
             out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
         }
@@ -216,8 +225,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (!has("--arm") || !has("--pool")) return refuse(err, "cli.usage", "--arm and --pool are required");
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
-    std::string poolSha, poolSchema;
-    auto pool = mg::factory::readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema);
+    std::string poolSha, poolSchema, dialect = "unknown";
+    auto pool = mg::factory::readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema, dialect);
     if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
 
     fac::RunOptions ro;
@@ -242,6 +251,16 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (has("--purpose")) {
         ro.purpose = opt["--purpose"];  // checked by the plan (factory.purpose)
     }
+    ro.protocolSha256 = opt["--protocol-sha256"];  // MG-3679: checked by the plan (study.unpinned, study.purpose)
+    ro.pinLockSha256 = opt["--pin-lock-sha256"];
+    if (has("--dialect")) {
+        if (dialect != "unknown") return refuse(err, "cli.usage", "--dialect is for a cell list; a brief pool names its dialect by its profiles");
+        static const std::set<std::string> kDialects{"funk", "industrial", "mixed"};
+        if (!kDialects.count(opt["--dialect"])) return refuse(err, "cli.usage", "--dialect is funk, industrial or mixed");
+        dialect = opt["--dialect"];
+    }
+    ro.dialect = dialect;
+    ro.programSha256 = mg::envelope::programSha256(factoryProgram());
     if (sub == "rerun") {
         auto c = number(opt["--cell"]);
         if (!c) return refuse(err, "cli.usage", "rerun needs --cell N");
@@ -251,7 +270,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (!detach)
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
-        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema); !pin.ok())
+        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
         std::vector<std::string> again{"factory"};
         for (const auto& a : args)
@@ -282,6 +301,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (auto c = fac::completion(run); c.ok()) out << fac::completionLine(c.value()) << "\n";
     return r.exitCode;
 }
+
+void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 
 bool isFactoryBatchCommand(const std::string& sub) {
     static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release",

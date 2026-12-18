@@ -81,6 +81,11 @@ using StrategyFn = std::function<Result<std::vector<Note>>(const StrategyInput&,
 // [min, max] or not finite, registry.param_integer for a fractional value of an integer parameter. registry.run keeps
 // its range check only, so internal samplers (discovery lab, evolution) keep their documented truncation.
 Status checkParamValue(const ParamSpec& spec, double value);
+// The one op-parameter validator against the catalogue contract, shared by every surface that takes a strategy's
+// parameters by name (chart-morph --params and MCP chart.morph, catalog --control --values and MCP generator control).
+// Errors: params.unknown (the strategy has no such parameter), params.number (not a finite number), params.range
+// (outside min..max), params.integer (a fraction for a whole-number parameter; the message names the two neighbours).
+Status checkStrategyParam(const StrategyInfo& info, const std::string& name, double value);
 // MG-621 strong-beat chord snap shared by the motif and phrase engines (parameter chord_snap, integer 0..1, default 0).
 ParamSpec chordSnapParam();
 // Strong beat: beat 1 of the bar, beat 3 in 4/4, beat 4 in 6/x (the onset must fall exactly on the beat).

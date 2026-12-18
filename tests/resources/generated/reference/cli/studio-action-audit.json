@@ -989,14 +989,6 @@
     },
     {
       "coverage": "none",
-      "id": "dialog:QFileDialog:Run folder",
-      "kind": "dialog",
-      "name": "Run folder",
-      "task": "create",
-      "value": "studio commands open a song with --project DIR or --input FILE"
-    },
-    {
-      "coverage": "none",
       "id": "dialog:QFileDialog:Save alternative as new song",
       "kind": "dialog",
       "name": "Save alternative as new song",
@@ -1089,14 +1081,6 @@
       "kind": "dialog",
       "name": "Confirmations (general)",
       "task": "edit",
-      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
-    },
-    {
-      "coverage": "none",
-      "id": "dialog:QMessageBox:A factory run is going",
-      "kind": "dialog",
-      "name": "A factory run is going",
-      "task": "create",
       "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
@@ -1442,6 +1426,12 @@
       "value": "MG-691"
     },
     {
+      "command": "factory binding-check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "factory brief",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1454,7 +1444,25 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "factory deliver",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "factory pool",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory post",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory state",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
@@ -2508,12 +2516,12 @@
         "studio": 17
       },
       "ia": {
-        "none": 99,
+        "none": 97,
         "planned": 15,
         "studio": 31
       },
       "legacy": {
-        "legacy": 77,
+        "legacy": 81,
         "planned": 13,
         "studio": 12
       },
@@ -2524,8 +2532,8 @@
       }
     },
     "experiments": 18,
-    "ia": 145,
-    "legacy": 102,
+    "ia": 143,
+    "legacy": 106,
     "mcp": 96,
     "unmapped": 0,
     "violations": 0

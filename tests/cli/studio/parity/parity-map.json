@@ -2080,6 +2080,18 @@
           ]
         }
       ]
+    },
+    "sound check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_sound.cpp",
+          "calls": [
+            "snd::silentNew(",
+            "snd::lengthCheck("
+          ]
+        }
+      ]
     }
   },
   "ia": {

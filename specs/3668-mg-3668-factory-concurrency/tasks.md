@@ -10,3 +10,7 @@
 - [x] T008 Tests: classes, jobs 12 with a planted source and 96% plant in tests/core_standalone/factory_run_check.cpp; hang_tree at a 2 s limit, refusal and malformed fixtures in tests/cli/factory/test_factory_cli_route.cpp
 - [x] T009 docs/cli/README.md: wall limit, classes
 - [x] T010 Build Release; targeted tests core.factory_run, cli.factory_cli_route, the claude cli Qt tests, core.threat_model; record results here
+
+## Phase 2: Convergence
+
+- [x] T011 Print each cell's class in the plain `factory status` lines (src/cli/factory_batch_cli.cpp) and check it in tests/cli/factory/test_factory_cli_route.cpp per FR-005 (partial)

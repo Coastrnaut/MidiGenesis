@@ -63,6 +63,7 @@ public:
     Builder(ChartDocument& doc, const ExpandOptions& opt)
         : d_(doc), info_(dialectInfo(doc.dialect)), rng_(static_cast<std::uint64_t>(doc.seed < 0 ? -doc.seed : doc.seed)) {
         song_.title = doc.title;
+        grid_ = opt.writtenGrid;
         song_.credit = !opt.credit.empty() ? opt.credit : creditText(info_, opt.model, opt.buildDate);
         if (doc.declaredKey && !opt.legacyKeylessSmf) {
             midi::RawTrack conductor;
@@ -84,6 +85,7 @@ private:
     ChartDocument& d_;
     const DialectInfo& info_;
     pyrandom::PyRandom rng_;
+    bool grid_ = false;  // MG-3671: the written grid (no swing, no late=, no looseness)
     BuiltSong song_;
     std::optional<Metre> metre_;
     std::vector<std::vector<std::pair<double, int>>> begins_;  // per lane: (written start, real start)
@@ -135,7 +137,7 @@ private:
     // kit.Part
     void note(int li, double t, double steps, const std::vector<int>& ps, int vel, const Placed& src) {
         BuiltLane& l = song_.lanes[static_cast<std::size_t>(li)];
-        const int dt = l.info.loose ? randint(-l.info.loose, l.info.loose) : 0;
+        const int dt = l.info.loose && !grid_ ? randint(-l.info.loose, l.info.loose) : 0;
         for (std::size_t pi = 0; pi < ps.size(); ++pi) {
             const int p = ps[pi];
             const int v = clampInt(vel + (l.info.spread ? randint(-l.info.spread, l.info.spread) : 0), 1, 127);
@@ -306,7 +308,7 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 if (e.bar != sp.b) continue;
                 double at = sp.t + e.step * kStep;
                 if (at >= stop - 1 || !inside(at, u, starts, ends)) continue;
-                if (info_.funk() || d_.version >= 3) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
+                if ((info_.funk() || d_.version >= 3) && !grid_) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
                 const double f = (u.fade0 + (u.fade1 - u.fade0) * (at - lo) / std::max(1, hi - lo)) / 100;
                 std::vector<int> ps = e.pitches;
                 if (p.kind != "drums" && p.kind != "anvil")

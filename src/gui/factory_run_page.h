@@ -77,7 +77,7 @@ private:
     struct Inputs {
         ai::factory::Arm arm;
         std::vector<ai::factory::Cell> cells;
-        std::string poolSha, poolSchema;
+        std::string poolSha, poolSchema, dialect = "unknown";  // dialect: MG-3679 envelope label, as the CLI reads it
     };
     std::optional<Inputs> readInputs();
     ai::factory::RunOptions options();

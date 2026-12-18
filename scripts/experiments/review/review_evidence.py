@@ -1675,7 +1675,7 @@ def lane_presence(o_lanes, cand_lanes, skip=lambda name: False):
 
 
 def register_check(child_raw, original_raw, rule=None):
-    """RG7 per lane against O: o_min/o_max/o_median, cand_median, shift (semitones), out (notes outside O's range
+    """RG7 per lane against O: o_min/o_max/o_median, cand_min/cand_max/cand_median (MG-3641 witness, report only), shift (semitones), out (notes outside O's range
     +/- margin), share, codes. A lane O does not play is reported with codes [] and o_min null."""
     rule = dict(REGISTER_RULE, **(rule or {}))
     o, cand = pitched_lanes(original_raw), pitched_lanes(child_raw)
@@ -1683,7 +1683,7 @@ def register_check(child_raw, original_raw, rule=None):
     for name, ps in sorted(cand.items()):
         if name.split(" ")[0] in rule["exempt_lane_codes"]:
             continue
-        row = dict(total=len(ps), cand_median=statistics.median(ps), o_min=None, o_max=None, o_median=None,
+        row = dict(total=len(ps), cand_min=min(ps), cand_max=max(ps), cand_median=statistics.median(ps), o_min=None, o_max=None, o_median=None,
                    shift=None, out=0, share=0.0, codes=[])
         if name in o:
             lo, hi = min(o[name]), max(o[name])

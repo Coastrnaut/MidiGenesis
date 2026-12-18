@@ -2,6 +2,7 @@
 #include "factory_run_page.h"
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QCloseEvent>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
@@ -21,6 +22,7 @@
 #include <ctime>
 
 #include "factory_panel.h"
+#include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -266,7 +268,7 @@ std::optional<FactoryRunPage::Inputs> FactoryRunPage::readInputs() {
     }
     Inputs in;
     in.arm = arm.value();
-    auto cells = mg::factory::readCellsOrBriefPool(pathFromUtf8(pool_->text().trimmed().toStdString()), in.poolSha, in.poolSchema);
+    auto cells = mg::factory::readCellsOrBriefPool(pathFromUtf8(pool_->text().trimmed().toStdString()), in.poolSha, in.poolSchema, in.dialect);
     if (!cells.ok()) {
         refuse(cells.error().code, cells.error().message);
         return std::nullopt;
@@ -286,6 +288,8 @@ fac::RunOptions FactoryRunPage::options() {
     if (cap_->value() > 0) ro.capCells = cap_->value();
     ro.pilot = pilot_->value();
     if (clock_) ro.clock = clock_;
+    // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
+    ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
     return ro;
 }
 
@@ -296,6 +300,7 @@ bool FactoryRunPage::plan() {
     auto ro = options();
     ro.dryRun = true;  // as `factory plan`: plan (or check the pin) and send nothing
     ro.poolSchema = in->poolSchema;
+    ro.dialect = in->dialect;
     auto r = fac::runFactory(in->arm, in->cells, in->poolSha, routes_, ro);
     if (!r.ok()) return refuse(r.error().code, r.error().message);
     planSha_ = qs(r.value().planSha256);
@@ -391,6 +396,7 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
     if (!in) return false;
     auto ro = options();
     ro.poolSchema = in->poolSchema;
+    ro.dialect = in->dialect;
     ro.rerunCell = rerunCell;
     ro.attended = true;  // a person is at the studio (owner decision 207)
     QPointer<FactoryRunPage> self(this);

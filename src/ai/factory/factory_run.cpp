@@ -11,6 +11,7 @@
 #include <chrono>
 #include <condition_variable>
 
+#include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/build_provenance.h"
@@ -147,7 +148,8 @@ Outcome classify(const StructuredResponse& r, int cell) {
 }
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
-                     int pilot, const std::string& purpose, const std::string& poolSchema) {
+                     int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
+                     const std::string& pinLockSha256) {
     static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
     if (!kPurposes.count(purpose))
         return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
@@ -165,6 +167,20 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
                         {"pool_sha256", Json(poolSha256)}, {"pool_schema", Json(poolSchema)}, {"cells", Json(rows)}, {"pilot", Json(pilot)},
                         {"purpose", Json(purpose)}});
+    // MG-3679: a study names its protocol and pin-lock record, both pinned; nothing is written without them.
+    const auto hex64 = [](const std::string& h) {
+        return h.size() == 64 && std::all_of(h.begin(), h.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+    };
+    if (purpose == "study") {
+        if (!hex64(protocolSha256) || !hex64(pinLockSha256))
+            if (!loadJson(runDir / "run.json"))
+                return Result<Json>::fail("study.unpinned", "a study needs --protocol-sha256 and --pin-lock-sha256 (64 lower-case hex "
+                                                            "characters each); nothing was planned or sent");
+        if (hex64(protocolSha256) && hex64(pinLockSha256))
+            pin["study"] = Json(JsonObject{{"protocol_sha256", Json(protocolSha256)}, {"pin_lock_sha256", Json(pinLockSha256)}});
+    } else if (!protocolSha256.empty() || !pinLockSha256.empty()) {
+        return Result<Json>::fail("study.purpose", "--protocol-sha256 and --pin-lock-sha256 belong to --purpose study only");
+    }
     for (const auto& part : fs::absolute(runDir)) {  // owner decision 208: the app writes nothing into MidiGenesis-out
         std::string name = part.generic_string();
         std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
@@ -176,6 +192,10 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         Json again = pin;
         again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot and purpose
         again["purpose"] = (*old)["purpose"];
+        // A later run without the hashes keeps the planned study pin; other hashes are another run (factory.mixed).
+        if (old->contains("study") && protocolSha256.empty() && pinLockSha256.empty()) again["study"] = (*old)["study"];
+        if ((*old)["purpose"].asString() == "study" && !old->contains("study"))
+            return Result<Json>::fail("study.unpinned", "this study run was planned without a protocol and pin-lock record; it is not a study");
         if (!(*old == again))
             return Result<Json>::fail("factory.mixed", "this run folder belongs to another factory arm label or pool; runs never pool");
         return *old;
@@ -293,7 +313,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (opt.capCells && *opt.capCells < 1) return R::fail("factory.cap", "--cap-cells is at least 1");
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
-    auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema);
+    auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256);
     if (!pin.ok()) return R(pin.error());
     std::map<int, std::string> texts;  // FR-018: the frozen bytes, checked against the pin
     for (const auto& row : pin.value()["cells"].asArray()) {
@@ -545,9 +565,77 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                         {"message", Json(res.message)}, {"updated_at", Json(now())},
                                                         {"attended", Json(opt.attended)}}));
     (void)writeStatusTsv(run);
+    (void)writeRunEnvelope(arm, opt, rt.identity(), now());  // MG-3679: facts only; changes no record and sends nothing
     return res;
 }
 
 std::filesystem::path attemptFolder(const std::filesystem::path& runDir, int cell, int attempt) { return attemptDir(runDir, cell, attempt); }
+
+Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now) {
+    namespace env = mg::envelope;
+    const fs::path& run = opt.runDir;
+    auto pin = loadJson(run / "run.json");
+    if (!pin) return Status::fail("factory.run", "not a factory run folder");
+    auto states = cellStates(run);
+    if (!states.ok()) return Status(states.error());
+    const std::string purpose = (*pin)["purpose"].asString("dev");
+    Json label = Json::object();
+    label["dialect"] = Json(opt.dialect.empty() ? std::string("unknown") : opt.dialect);
+    label["route"] = Json(arm.route);
+    label["model"] = Json(arm.model);
+    label["cli_version"] = Json(routeIdentity["cli_version"].asString(arm.cliVersion));
+    label["effort"] = Json(arm.effort);
+    label["flags"] = Json(routeIdentity["flags_sha256"].asString());
+    label["format_version"] = Json(arm.sheet);
+    label["judge_version"] = Json("none");
+    label["brief_pool_sha256"] = (*pin)["pool_sha256"];
+    JsonArray cells, outcomes;
+    for (const auto& row : (*pin)["cells"].asArray())
+        cells.push_back(Json(JsonObject{{"cell", Json(std::to_string(row["number"].asInt()))}, {"title", row["title"]}, {"parent_sha256", Json("")}}));
+    for (const auto& s : states.value()) {
+        std::string state = "pending", code = s.code;
+        JsonArray out;
+        if (s.state == "replied") {
+            state = "delivered";
+            if (auto r = loadJson(attemptDir(run, s.number, s.attempt) / "record.json")) {
+                const std::string joined = (*r)["joined"]["sha256"].asString();
+                out.push_back(Json(joined.empty() ? (*r)["reply_sha256"].asString() : joined));
+            }
+        } else if (s.state == "refused" || s.state == "failed") {
+            state = s.state;
+            if (code.empty()) code = "factory." + s.state;
+        } else if (s.state == "held") {
+            state = "failed";
+            if (code.empty()) code = "factory.held";
+        }
+        if (state == "pending") code.clear();
+        outcomes.push_back(Json(JsonObject{{"cell", Json(std::to_string(s.number))}, {"state", Json(state)}, {"code", Json(code)},
+                                           {"reason", Json(s.state == "held" || s.state == "uncertain" ? s.state : std::string())},
+                                           {"attempt", Json(s.attempt)}, {"output_sha256", Json(out)}, {"alias_of", Json("")}}));
+    }
+    bool anyOpen = false;
+    for (const auto& o : outcomes)
+        if (o["state"].asString() == "pending") anyOpen = true;
+    const Json build = env::thisBuild(opt.programSha256.empty() ? std::string("unknown") : opt.programSha256);
+    auto comp = completion(run);
+    Json draft(JsonObject{
+        {"driver", Json("factory")},
+        {"treatment", Json(purpose == "conformance" ? "conformance" : "gen")},
+        {"purpose", Json(purpose)},
+        {"study", pin->contains("study") ? (*pin)["study"] : Json()},
+        {"label", label},
+        {"cells", Json(cells)},
+        {"outcomes", Json(outcomes)},
+        {"scope", Json(JsonObject{{"factory_arm_label", Json(arm.label)}, {"pilot", (*pin)["pilot"]}, {"pool_schema", (*pin)["pool_schema"]}})},
+        {"parameters", Json(JsonObject{{"max_tokens", Json(arm.maxTokens)}, {"wall_limit_s", Json(arm.wallLimitS)},
+                                       {"seeds", Json(static_cast<std::int64_t>(cells.size()))}, {"plan_sha256", Json(planSha256(*pin))}})},
+        {"builds", Json(JsonObject{{"made", build}, {"scored", build}})},
+        {"coverage", Json(JsonObject{{"state", Json(anyOpen ? "INCOMPLETE" : "COMPLETE")}, {"receipt_sha256", Json("")}})},
+        {"verdict", Json(JsonObject{{"value", Json(comp.ok() ? completionLine(comp.value()) : std::string("completion unknown"))},
+                                    {"reasons", Json::array()}})}});
+    auto done = env::completeDraft(draft, now);
+    if (!done.ok()) return Status(done.error());
+    return env::writeEnvelope(run, done.value());
+}
 
 }  // namespace mg::ai::factory

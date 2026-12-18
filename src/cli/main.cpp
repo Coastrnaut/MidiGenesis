@@ -85,6 +85,7 @@
 #include "midigenesis/theory/opened_song.h"
 #include "midigenesis/workspace/experiment_monitor.h"
 #include "brief_options.h"
+#include "envelope_cli.h"
 #include "factory_batch_cli.h"
 #include "option_table.h"
 #include "param_parse.h"
@@ -97,6 +98,7 @@ int runChartCommand(const std::vector<std::string>&, const std::map<std::string,
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runFactoryCommand(int argc, char** argv);  // src/cli/factory_cli.cpp (MG-3653)
+int runNollmCommand(int argc, char** argv);    // src/cli/nollm_cli.cpp (MG-3674)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 Json reviewReader(const chart::ChartDocument& doc);
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
@@ -106,6 +108,7 @@ int runLanesCommand(int argc, char** argv);  // src/cli/lanes_cli.cpp (MG-3539, 
 int runMemoryCommand(int argc, char** argv);  // src/cli/memory_cli.cpp (MG-3609)
 int runLifecycleCommand(int argc, char** argv);  // src/cli/lifecycle_cli.cpp (MG-3629..3633)
 int runRevisionsCommand(int argc, char** argv);  // src/cli/revision_cli.cpp (MG-3632 store, MG-3634 CLI)
+int runFactoryPostCommand(int argc, char** argv);  // src/cli/factory_post_cli.cpp (MG-3657 post-step, events, checker)
 
 namespace {
 struct Args {
@@ -205,6 +208,7 @@ int usage() {
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis lifecycle run|status|cancel|inspect|credit|report ...   (experiment lifecycle, replay cache and report; run: midigenesis lifecycle)\n"
                  "  midigenesis revisions STORE scan|show|pointer|trusted|journal|recover|lease|release|promote|rollback ...   (the revision store; run: midigenesis revisions)\n"
+                 "  midigenesis factory post|state|deliver|binding-check ...   (song factory post-step, state, delivery, binding check; run: midigenesis factory)\n"
                  "  midigenesis memory check|open|complete|close|original|step|revoke|show|rebuild|import-steps ...   (per-title controller memory and 9A rotation; run: midigenesis memory)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
@@ -220,6 +224,7 @@ int usage() {
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
+                 "  midigenesis envelope write|check|pool ...   (arm evidence envelope, MG-3679)\n"
                  "  midigenesis factory brief|pool|check-pool ...   (song factory briefs and pools; run: midigenesis factory)\n"
                  "  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)\n"
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
@@ -1300,7 +1305,8 @@ int cmdCatalog(const Args& a) {
                 values.push_back(*v);
             }
         }
-        std::set<std::string> declared;
+        // No --declares: the contract's declared control effects (empty when it declares none).
+        std::set<std::string> declared = a.has("declares") ? std::set<std::string>{} : gen::declaredControlEffects(s.id, a.get("control"));
         if (a.has("declares")) {
             std::stringstream ss(a.get("declares"));
             std::string item;
@@ -2547,7 +2553,12 @@ int main(int argc, char** argv) {
         // MG-3656: the song factory batch runner (mock route here; cli in midigenesis_ws). Other factory commands
         // (brief, pool, record, ...) go to MG-3653's runFactoryCommand below.
         std::vector<std::string> rest(argv + 2, argv + argc);
+        mg::cli::setFactoryProgram(mg::pathFromUtf8(argv[0]));  // MG-3679: hashed into the run envelope
         return mg::cli::runFactoryCommand(rest, std::cout, std::cerr, mg::cli::mockOnlyRoutes());
+    }
+    if (cmd == "envelope") {  // MG-3679: envelope write | check | pool
+        std::vector<std::string> rest(argv + 2, argv + argc);
+        return mg::cli::runEnvelopeCommand(rest, std::cout, std::cerr);
     }
     if (cmd == "--version") return runVersionCommand(argc, argv);
     if (cmd == "mgl") {
@@ -2557,8 +2568,17 @@ int main(int argc, char** argv) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }
     }
-    if (cmd == "factory") {  // MG-3653: factory brief | pool | check-pool
+    if (cmd == "nollm") {  // MG-3674: nollm generate | run
         try {
+            return runNollmCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "factory") {  // MG-3653: factory brief | pool | check-pool | record ...; MG-3657: post | state | deliver | binding-check
+        try {
+            const std::string sub = argc > 2 ? argv[2] : "";
+            if (sub == "post" || sub == "state" || sub == "deliver" || sub == "binding-check") return runFactoryPostCommand(argc, argv);
             return runFactoryCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());

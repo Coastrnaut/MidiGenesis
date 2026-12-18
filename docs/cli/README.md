@@ -156,9 +156,34 @@ Notes that cross a section boundary must equal the parent's crossing notes.
 One check runs on the final notes of every lane: a same-pitch note that starts
 before an earlier one is released is refused with both notes named
 (`chart.replace.overlap`) when either is new. Every changed section is then
-written as a preserved TAKE through `chart-write`, so its checks still run.
+written as a preserved `TAKE` through `chart-write`, so its checks still run.
 `--out` is written only when every check passes. The answer lists, per
 written section, the `added` and `removed` notes and the new `note_count`.
+
+**Edit trace (MG-3649).** Every `chart-morph`, `chart-write` and `chart-replace`
+result (and each `chart-replace` scope) carries `edit_trace`, an
+`mg.edit.trace/1` object for its lane and section: `dialect`, `lane`,
+`section`, `begin_tick`, `end_tick`, `scope_sha256` (null for a new lane),
+`before_sha256`, `after_sha256`, `directives` and `occurrences`, and `counts`
+(`unchanged`, `added`, `removed`, `changed`, `reverted`, `trimmed`). A
+directive is `{index, op, request_index, lane, section}`: a morph's strategy,
+`input_policy` or `policy` is one directive and each explicit change is one
+more; a write is `write` and a replace scope is `replace`, with the position of
+its request entry. Each occurrence names one note the edit touched:
+`{occurrence_id, kind, directive, before, after, changed_fields, paired,
+reason, ids}`, kind `added`, `removed`, `changed`, `reverted` (a re-pitch undone
+for a locked overlap; `after` is the attempted note) or `trimmed` (a re-pitch
+whose duration a same-pitch trim cut). `before` and `after` hold absolute
+`onset`, `duration`, `pitch` and `velocity`. `ids` joins the four id schemes:
+`scope_index` (the note's 1-based position in `chart-extract`, which the review
+evidence id hashes with `scope_sha256`), `trace_key` (the MG-3595 note trace),
+and `midi_before` and `midi_after` (`midigenesis events` ids of the old and new
+bytes). The `occurrence_id` is `midi_before`, else `midi_after`. Unchanged notes
+are counted, not listed. A morph pairs notes by request index; a write or
+replace pairs them as `events pair` does, and a note left unpaired is listed
+with `paired: false`. The trace repeats byte for byte. Review rows embed it and
+coverage receipts count from it, gross; a reverted note is never counted as
+changed.
 
 ```powershell
 $sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
@@ -380,7 +405,7 @@ prompt-sheet version; `prototype`; and the call settings the songs were made wit
 `choices`), `lanes` (the eligible lanes) and `settings` (`workers`, `seconds`, `max_wait`, `cap`). Each item is an
 ordinary experiment in `items/<id>/run-<attempt>`; its record `items/<id>/item.json` is written before its line is
 printed. `arm-receipt.json` (`mg.experiment.arm_receipt/1`) merges the items' coverage receipts per parent chart and lead
-and reads COMPLETE only when every item is finished, every merged receipt is COMPLETE and every declared lane is
+and reads `COMPLETE` only when every item is finished, every merged receipt is `COMPLETE` and every declared lane is
 accounted for. The workspace pins the declaration: any other declaration is refused `arm.mixed`, and receipts of two
 arms (other identity) never merge. A second run skips finished items and continues an interrupted one in its own
 folder; `--rerun ITEM` makes a new attempt and keeps the old one. QUIET stops the arm before the next item, pressure
@@ -392,7 +417,8 @@ when every item is finished, 3 when the arm stopped early, 2 on a refusal.
 The factory sends one Create request per pool cell and keeps every attempt:
 
 ```text
-midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N]
+midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose P]
+                            [--protocol-sha256 H --pin-lock-sha256 H] [--dialect funk|industrial|mixed]
 midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run]
 midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
 midigenesis factory release --run DIR --author NAME
@@ -442,12 +468,12 @@ a second runner (`factory.runner_busy`) until its holder is gone (process ended,
 is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
 resent, only `factory rerun --cell N` sends it again. `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
-detached runner. The runner appends `events.log` (UTC, kind, cell, attempt, state, code) and rewrites `status.tsv`
+detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`
 (cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
 every 5 s, and ends with 0 done, 3 needs a person, 4 paused or waiting for release, 5 stopped, 6 stalled: when work waits
 and no attempt started or ended for the stall limit (default 10 minutes) it prints one `STALL` line and writes
 `stall.json`; it never ends, restarts or resends anything. `status --attention` lists every held, uncertain, refused or
-failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, PAUSE or STOP,
+failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, the `PAUSE` or `STOP` file,
 a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
 them.
 
@@ -2000,9 +2026,9 @@ like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`
 
 **Key and chords (MG-3646).** `preview ID --key A:minor [--chords i,iv,v,i]` runs the strategy in that key over that
 chord plan instead of the fixed context (roman numerals in the key or chord symbols, one per bar, cycled; without
-`--chords` the key's own triads on degrees 1, 6, 3 and 7). `preview ID --fit-parent CHART --dialect funk --section N
-[--lane CODE]` takes the key, the tempo, the metre and the length of section N of a chart, and its chords: the
-section's CHORDS lines, or else one triad per bar estimated from the section's other pitched lanes (`--lane` names the
+`--chords` the key's own triads on degrees 1, 6, 3 and 7).
+`preview ID --fit-parent CHART --dialect funk --section N [--lane CODE]` takes the key, the tempo, the metre and the length of section N of a chart, and its chords: the
+section's `CHORDS` lines, or else one triad per bar estimated from the section's other pitched lanes (`--lane` names the
 lane the output is for, left out of the estimate). Output starts at the section's first tick, ready for a
 `chart-replace` scope. The pitched output is then fitted: a note on a strong beat (beat 1, beat 3 in 4/4, beat 4 in
 6/x) that is not a tone of its bar's chord moves to the nearest chord tone; any other note outside the key's scale moves
@@ -2086,7 +2112,7 @@ midigenesis factory record check DIR [--study]
 midigenesis factory record show DIR
 ```
 
-A song folder holds `record.json` (`mg.factory.song/1`), written once before the first send, and `events.jsonl`, one hash-chained `mg.factory.event/1` line per event, append only. The header names the run, cell, purpose (study, pilot, smoke or dev), mock flag, build, brief, prompt manifest, arm and route (CLI version and flags, or API model and key label), and consent. Each event names its kind (send, result, join, repair, revise, hand_edit, rebuild, rerender, step, override, decision, state), its author, reason and time (UTC and EST), and the sha256 of every file it touched before and after.
+A song folder holds `record.json` (`mg.factory.song/1`), written once before the first send, and `events.jsonl`, one hash-chained `mg.factory.event/1` line per event, append only. The header names the run, cell, purpose (study, pilot, smoke or dev), mock flag, build, brief, prompt manifest, arm and route (CLI version and flags, or API model and key label), and consent. Each event names its kind (send, result, join, repair, revise, hand_edit, rebuild, rerender, step, override, decision, state), its author, reason, the time in Coordinated Universal Time (UTC) and in US Eastern time (EST), and the sha256 of every file it touched before and after.
 
 `check` reports each problem as `record <code>: <detail>` and exits 5 when there is any:
 - `factory.record_chain`: an event deleted, reordered, edited or cut, or a send while another is open;
@@ -2127,6 +2153,97 @@ any overrides. A held song's notes start with `HELD BACK:` and its reasons. `che
 Tool-written text with a quality phrase such as "sounds good" is refused (`factory.notes_quality`). A person records
 listening with `factory record event DIR --kind listen --author-kind person --author NAME --data LISTEN.json`, where
 the data is `{"text": "...", "where": "bar 33"}`.
+
+### Song factory listen-first picks (MG-3664)
+
+```text
+midigenesis factory pick RUN [--count N]      # N from 1 to 200, default 20
+```
+
+Chooses up to N songs to play first from a run folder of song records. It considers only delivered songs whose
+record check is clean and whose recorded MIDI file still matches its hash. It picks the songs that differ most
+from each other: it starts with the lowest song number, then repeatedly adds the song farthest from those already
+picked. Tempo counts up to 1 point (a full point at 40 bpm apart), and each different family, metre, scale or feel
+counts 1 point. Ties go to the lower song number. No score ranks the songs.
+
+The pick writes copies named `NN - song CCCC - TITLE.mid` into `RUN/0 Play first/`, together with:
+
+- `READ ME.txt`, which says the songs differ most, that nobody has listened to them yet, and that the numbers are
+  guards rather than quality judgements;
+- `0 Play first.m3u8`;
+- `picks.json` (`mg.factory.picks/1`: the rule, every candidate's facts, the skipped songs with their reasons and
+  the picks).
+
+When you pick again, the earlier contents move to `earlier picks/K`. Nothing is deleted.
+
+Refusals exit with code 5:
+
+| Code | When |
+|------|------|
+| `factory.pick_count` | N is outside 1 to 200. |
+| `factory.pick_out_repo` | The run path is inside `MidiGenesis-out`. |
+| `factory.pick_empty` | No song is eligible. |
+
+An I/O failure exits with code 3.
+
+### No-LLM conformance companion (MG-3674)
+
+These commands generate synthetic, non-musical charts that use every chart directive type in both dialects and in
+chart versions 1, 2 and 3. They then record what the product itself reports for each chart.
+
+```text
+midigenesis nollm generate --seed S --count N --out DIR
+midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR
+```
+
+- **generate** writes `F0001.chart` .. and `manifest.json` (`mg.nollm.fixtures/1`). For each chart the manifest gives
+  its seed, sha256, dialect, version, directives with their line numbers, and seeded edit plans (repitch, add, remove,
+  replace, empty). The output is byte-identical for the same seed and count.
+- **run** needs research's posted sha256 of its frozen expected outcomes. For each chart it records:
+  - the chart check verbatim;
+  - the MIDI export sha256, or the product's refusal;
+  - each edit's extract and write result.
+  Where a stage did not run, it records `no product report`.
+- `--class take-bounds` (amendment 001) writes the single-directive TAKE-bounds class instead. It has 29 fixed cases,
+  T0001 onward: ticks just inside, at and past the section end, and the reader's 0..1e8 bounds. The default class is
+  `mixed`.
+- No file states an expected effect. Research owns the expected outcomes and their adjudication (decision 209).
+- Both commands refuse, with exit 5, a folder that is not empty (`nollm.out_not_empty`) or that lies inside
+  MidiGenesis-out (`nollm.out_repo`).
+- Other refusals, also exit 5: `nollm.count` (count outside 1..5000), `nollm.outcomes_hash`, `nollm.manifest` and
+  `nollm.fixture_digest`.
+- Usage errors exit 2.
+
+### Arm evidence envelope (MG-3679)
+
+Every factory run or rerun (not plan or a dry run) and every experiment arm (MG-3651) writes `envelope.json` in its
+folder (`mg.arm.envelope/1`): the treatment (`gen`, `morph` or `conformance`), purpose, the nine label fields (dialect,
+route, model, cli_version, effort, flags, format_version, judge_version, brief_pool_sha256), the intended cells with
+their parent hashes, one outcome per cell (`delivered` with its output sha256, `refused`/`failed` with a code, `alias`,
+`omitted` with a reason, `pending`), scope, parameters, the builds that made and scored the items, the declared controls,
+coverage, the verdict and its reasons, and its own sha256. It holds facts and hashes only.
+
+```text
+midigenesis envelope write --draft DRAFT.json --dir ARM_DIR
+midigenesis envelope check ENVELOPE.json [--study]
+midigenesis envelope pool A.json B.json ... [--out POOL.json]
+```
+
+- **write** completes a draft (the writer fills `schema`, `state`, `study_eligible`, `written_at`, `envelope_sha256`
+  and the control reasons) and refuses a draft that sets any of them (`envelope.override`).
+- **check** exits 0 when valid, 3 when the controls are flagged (`controls.disagreement`: repeats of one kind, fixture
+  and build differ; `controls.incomplete`: a morph or conformance arm has fewer than 3 `unchanged` and 3 `same_seed`
+  controls per fixture and build), 2 when refused: `envelope.schema`, `envelope.override` (an unknown field, or an
+  `override`/`overrides` key anywhere), `envelope.edited` (the content does not match its hash or its derived values),
+  `envelope.reconcile` (an outcome for an unknown cell, two outcomes for one cell, a cell without one, an alias of a
+  cell that was not delivered). `--study` also refuses `study.purpose`, `study.unpinned`, `study.label` (dialect
+  unknown) and `study.controls`.
+- **pool** joins envelopes of one treatment and one label only (`envelope.treatment_mixed`, `envelope.label_mixed`).
+- `factory plan|run --purpose study` needs `--protocol-sha256` and `--pin-lock-sha256` (pinned in `run.json`);
+  without them nothing is planned or sent (`study.unpinned`). The hashes on another purpose are refused
+  (`study.purpose`). The dialect comes from an MG-3653 pool's profiles or from `--dialect` for a cell list.
+- An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
+  parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
 
 ### Production MIDI export
 
@@ -2548,12 +2665,14 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio audibility plan` | check the operator permit and pinned setup, then write the REAPER probe jobs of a cell list | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-plan) |
 | `studio audibility probe-cells` | list probe cells of existing notes at any velocity 1..127, with a control velocity | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-probe-cells) |
 | `studio audibility receipt` | turn each rendered probe measurement into one immutable receipt: pass, fail or unavailable | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-receipt) |
+| `studio sound check` | decisions 140 and 141 in the product: newly silent, unknown or unresolved notes against a kit key map (mg.kit.keymap/1, hashed into the result) and notes shorter than O's lane minimum; outcome pass, fail or pending (never pass without a key map) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-sound-check) |
 | `studio chart analyze` | inspect an MG Chart score with explicit weights and optional comparison charts | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-analyze) |
 | `studio chart check` | check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check) |
 | `studio chart from-score` | the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-from-score) |
 | `studio chart format` | preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-format) |
 | `studio chart patch` | stage one pattern or section block patch of the song's kept MG Chart source as a kept candidate, checked against its base, block, scope and fields; never applies; the same result as the MCP tool chart.patch | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-patch) |
 | `studio chart repair` | repair the chart check errors of the song's kept MG Chart source, or revise named blocks (--revise, --block), over captured replies only (no provider): at most 2 attempts, one byte budget per run, every send recorded before it goes and an open send closed only by --close-uncertain; the last valid candidate kept; never applies | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-repair) |
+| `studio chart headroom` | per-title headroom under the current guards: per weighted CHART term the value, the best passing witness's value and the points still needed for 90, where they sit, and the guard numbers per witness (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-headroom) |
 | `studio chart check-corpus` | run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check-corpus) |
 | `studio branch list` | every branch with id, name, kind, head, archived flag and head sequence | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-list) |
 | `studio branch create` | new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-create) |
@@ -2634,6 +2753,70 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio stats power` | power, MDE, design analysis and entry sizing equal to stats.py size_entry and freeze_problem (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-power) |
 | `studio stats multiverse` | specification curve and SVG of a frozen primary from its raw table, equal to stats.py (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-multiverse) |
 | `studio stats validate` | validates every stats method id against its reference file with the C++ functions; writes validated_methods.json only with --out | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-validate) |
+
+## Song factory post-step (`factory post|state|deliver|binding-check`, MG-3657)
+
+One model reply becomes a numbered attempt folder of a song folder. The post-step makes no model call, opens no network
+connection and starts no other program.
+
+```
+midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN] [--kind first|join|repair|hand|rebuild]
+    [--parent-attempt N] [--author AUTHOR] [--reason TEXT] [--owner-order REF] [--catalogue FILE_OR_DIR]...
+    [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]...
+    [--keymap KIT.json [--require-sound]] [--json]
+midigenesis factory state DIR [--json]
+```
+
+- DIR is a song record made first with `factory record init DIR --header FILE` (above); `post` refuses a folder without
+  one (`factory.record_missing`), a record that does not check clean, or one with an open send.
+- `post` takes the chart between `BEGIN CHART` and `END CHART` (or the whole reply), runs the product chart check, writes
+  the MIDI with every named lane (the bytes of `midi-export`), runs the factory judge (`mg.factory.judge/1`: guards that
+  hold, read-back metrics that never hold) and compares riff and hook fingerprints with the catalogue (riff 0.85, hook 8).
+  `attempt-N/post.json` (`mg.factory.post/1`) names the sha256 of every input and output, says `credit: none` (credit
+  comes only from an `mg.binding/1` record written by `accept.py --out`) and lists every hold reason. Exit 0 ready, 5 held.
+- `--rules judge-strict` (default) holds on any unreadable chart line; `--rules judge-400` reproduces the rules the 400
+  were delivered under (more than 4 unreadable lines hold, 1-4 are a remark and the song is still built, recorded as
+  `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
+  guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
+  tuning) (MG-3670).
+- `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
+  `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
+  pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
+  (`factory.sound_silent`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
+  pass; `--require-sound` then holds the song (`factory.sound_pending`).
+- Attempt 1 is the first reply; later attempts name their kind and parent and are never first-pass. A `repair` or `hand`
+  attempt without `--owner-order` is held with `factory.repair.no_owner_order`, which no override clears.
+- A song made from a parent needs its binding (`factory.accept.missing`, `.mismatch`, `.not_strict`); the coverage
+  receipt is recorded by hash. `accept.py` and `coverage.py` stay the independent acceptance tools; the post-step reads
+  their outputs and never runs them.
+- Every change after the reply is a record event: `post` appends `step` events (chart, midi, scores; or the `join`,
+  `repair`, `hand_edit` or `rebuild` event of the attempt) and a `state held` event with the reason codes. Overrides and
+  hand edits are recorded with `factory record event DIR --kind override|hand_edit ...`; an override's data names `rule`
+  and `attempt`, is shown as an override, never as a pass, and a riff likeness above 0.90 stays held.
+- `deliver SONGDIR --album DIR --run RUNDIR [--idea TEXT] [--index FILE [--index-root DIR] [--label] [--workflow] [--model] [--arm]]`
+  `[--prints FILE] [--prompt FILE]` (MG-3658) copies the latest ready attempt into `NNN Title - BPM bpm, IDEA` (title cut at 40, idea at
+  34, illegal file-name characters removed): "Title - 27 tracks.mid" (26 for industrial), source.txt, post.json,
+  fingerprint.json, reply-original.txt when the reply held more than the chart, and delivery.json (`mg.factory.delivery/1`,
+  sha256 of every file, `credit: none`). Files are written once: the same MIDI again changes nothing, a different one adds
+  "Title - version N.mid" beside it. A held or hand-changed song, a folder of the same number the factory did not create
+  (`factory.folder_foreign`) and a different print under the same number (`factory.prints.duplicate`) are refused. The
+  index row uses the index's own header, line endings and BOM, never twice for one path, with the note "not listened to"
+  plus every likeness exemption. `--prompt` adds prompt.txt when its hash is the post's `pin:prompt`. The delivery is a
+  record `state` event `delivered`. Delivery writes only inside the arm's run folder `--run` (owner decision 208): a song,
+  album, index or print store outside it is refused (`factory.deliver.outside_run`), and nothing is ever written into
+  `MidiGenesis-out` (`factory.deliver.out_repo`); copying and pushing there stays outside the app. No preview is rendered;
+  no DAW is needed.
+- `binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX] [--coverage RECEIPT]`
+  `[--require-coverage] [--verdict FILE]` (MG-3652) checks an `mg.binding/1` record, written with the verdict by
+  `scripts/experiments/review/accept.py --out DIR` (verdict.json and binding.json together, binding last; credit label
+  none unless the verdict is a strict pass). It refuses with `binding.schema`, `binding.label_invalid`,
+  `binding.chart_mismatch`, `binding.midi_mismatch`, `binding.verdict_mismatch`, `binding.not_strict`,
+  `binding.stamp_mismatch`, `binding.constants_changed`, `binding.receipt_missing` or `binding.receipt_mismatch` (exit 5).
+  Any credit step (the F29 aggregate, re-proof reports) gives credit only when this command exits 0 with the rules stamp
+  and constants hash in force; the factory post-step's `--binding` runs the same check.
+- `state` prints the song's state (ready, held, delivered) with the record check: exit 5 for a held song or a record
+  problem (`factory.record_mismatch`, `factory.record_unrecorded`, `factory.record_chain`). Every path passes the holdout
+  guard.
 
 ## Campaigns
 

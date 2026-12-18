@@ -24,12 +24,15 @@ Paths: `P/` = `C:/GIT/MidiGenesis-tmp` (private, outside git).
 
 ## Phase 3: User Story 1 - One fixed inventory of the 200 titles (P1)
 
-**Independent Test**: checks.json shows rows 200, duplicates [], id_sets_equal true; a replay gives byte-identical outputs.
+**Independent Test**: checks.json shows rows 200, duplicates [], id_sets_equal true; two replays on the same inputs give
+byte-identical outputs (checkpoint 03 render columns aside, against the 2026-12-16 records: T016).
 
 - [X] T003 [US1] Join installed200, installed baselines and assignments by ID and installed version into P/f03/cohort.csv, one row per ID ("id unique; id sets of installed200, baselines and assignments equal")
 - [X] T004 [US1] Add study (latest14 = goldlatest = title scores), overlay, control and timing-group columns to P/f03/cohort.csv ("study ⊂ V2; overlay ⊂ study; controls are the V3 titles and never a study parent")
 - [X] T005 [US1] Record counts 7 + 14 + 179 = 200, study_inside_v2 and the field issues in P/f03/checks.json
-- [ ] T006 [US1] Replay the join on a scratch copy and compare cohort.csv and checks.json byte for byte with P/f03 (zero additions)
+- [X] T006 [US1] Replay the join on a scratch copy and compare cohort.csv and checks.json with P/f03 (zero additions): every
+  value outside the checkpoint 03 render columns is identical; the checkpoint 03 columns follow the private folder drift
+  recorded as a baseline correction in T016 (scope corrected 2026-12-17, see the T006 result below)
 
 ## Phase 4: User Story 2 - Checkpoint 03.1 and other unknowns (P1)
 
@@ -68,7 +71,7 @@ Paths: `P/` = `C:/GIT/MidiGenesis-tmp` (private, outside git).
   "sound evidence unknown".
 - T009-T011: f03b/bin holds the copied scorer; v3-check.md has 7 rows; v3-check-128.md has 7 verdicts.
 - T012-T013: predeclare.md section 5 has 18 cases; sections 3-4 predeclare the graph and decisions.
-- T006 NOT ticked: the replay is byte-identical except the checkpoint 03 columns (cohort.csv ck03_*, checks.json
+- T006 at first NOT ticked (superseded by the T006 result below): the replay is byte-identical except the checkpoint 03 columns (cohort.csv ck03_*, checks.json
   `ck03_render` 7 -> 3, rpp31.json "0 projects"). The private checkpoint 03 render and project folders were reorganized
   after F03 (they now hold other titles), so the 2026-12-16 state cannot be replayed. The F03 records stand as captured
   (digests in quickstart.md); the replay of the handoff inputs themselves is unchanged.
@@ -93,3 +96,12 @@ the checkpoint 03 columns: the private checkpoint 03 render folder now holds 3 d
 project folder yields no project for the 7 F03 titles. Baseline correction: the F03 records
 (quickstart.md digests) remain the reference for the 2026-12-16 checkpoint 03 state; the handoff inputs themselves are
 unchanged (0 mismatches). T006 stays unticked as written, because the 12-16 state cannot be replayed.
+
+T006 result (2026-12-17, MG-3610 bind, scope corrected): the F03 records still hash as in quickstart.md step 1. A
+replay of cohort.py on a scratch copy gives 200 rows with the same IDs and columns in the same order. Values differ
+only in the checkpoint 03 render columns: `ck03_render` on 7 V3 rows, the `unknowns` text those rows derive from it
+("V3 without checkpoint 03 render"), and `checks.json` `renders.ck03_render`. Every other column and key is identical:
+counts, study, overlay, controls, checkpoint 03.1 status, input digests (`mismatches: []`, `missing_files: []`). The
+private checkpoint 03 render folder keeps changing after F03 (T016 saw 3 renders; this replay saw 8), so the
+byte-for-byte replay of those columns is not reproducible by design. The F03 records stay the reference for the
+2026-12-16 state. No private value is copied here.

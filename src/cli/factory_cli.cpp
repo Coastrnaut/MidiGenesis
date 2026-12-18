@@ -11,6 +11,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_notes.h"
+#include "midigenesis/orchestration/factory_picks.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
 #include "option_table.h"
@@ -30,7 +31,7 @@ int factoryUsage() {
                  "  midigenesis factory pool --profile ID --count N --seed S --out POOL.json\n"
                  "  midigenesis factory check-pool POOL.json\n"
                  "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n"
-                 "  midigenesis factory sheets\n"
+                 "  midigenesis factory sheets [--set fresh|legacy|all]\n"
                  "  midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]\n"
                  "  midigenesis factory record init DIR --header FILE.json\n"
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
@@ -42,7 +43,8 @@ int factoryUsage() {
                  "  midigenesis factory decision add RUN --rule R --value V --author-kind K --author NAME\n"
                  "        [--author-version V] [--session S] --reason TEXT [--ref TEXT]\n"
                  "  midigenesis factory decision check|show RUN\n"
-                 "  midigenesis factory notes write|check|show DIR\n";
+                 "  midigenesis factory notes write|check|show DIR\n"
+                 "  midigenesis factory pick RUN [--count N]\n";
     return 2;
 }
 
@@ -203,8 +205,10 @@ int cmdCheckPool(const cli::ParsedOptions& o) {
     return problems.empty() ? 0 : 5;
 }
 
-int cmdSheets() {
-    for (const auto& s : factory::builtinSheets())
+int cmdSheets(const cli::ParsedOptions& o) {
+    const auto set = factory::sheetSet(o.values.count("set") ? o.values.at("set") : std::string("fresh"));
+    if (!set) return factoryFail(2, set.error().code, set.error().message);
+    for (const auto& s : set.value())
         std::cout << s.name() << "  " << s.dialect << "  chart " << s.chartVersion << "  " << s.placement << "  "
                   << factory::sheetHash(s) << "\n";
     return 0;
@@ -443,6 +447,33 @@ int cmdNotes(const std::vector<std::string>& args) {
     return factoryUsage();
 }
 
+// MG-3664: the listen-first picks of a run folder ("0 Play first").
+int cmdPick(const std::vector<std::string>& args) {
+    if (args.size() != 4 && args.size() != 6) return factoryUsage();
+    const std::string run = args[3];
+    if (run.rfind("--", 0) == 0) return factoryUsage();
+    int count = factory::kDefaultPickCount;
+    if (args.size() == 6) {
+        if (args[4] != "--count") return factoryUsage();
+        try {
+            std::size_t used = 0;
+            count = std::stoi(args[5], &used);
+            if (used != args[5].size()) return factoryUsage();
+        } catch (...) {
+            return factoryUsage();
+        }
+    }
+    auto r = factory::pickPlayFirst(run, count);
+    if (!r) return factoryFail(r.error().code.rfind("io.", 0) == 0 ? 3 : 5, r.error().code, r.error().message);
+    const Json& doc = r.value();
+    for (const auto& p : doc["picks"].asArray()) {
+        const auto n = p["order"].asInt();
+        std::cout << (n < 10 ? "0" : "") << n << " cell " << p["cell"].asInt() << " dir " << p["dir"].asString() << "\n";
+    }
+    std::cout << "picked " << doc["picked"].asInt() << " of " << doc["candidates"].size() << " delivered\n";
+    return 0;
+}
+
 }  // namespace
 
 int runFactoryCommand(int argc, char** argv) {
@@ -453,6 +484,7 @@ int runFactoryCommand(int argc, char** argv) {
     if (sub == "rebuild") return cmdRebuild(args);
     if (sub == "decision") return cmdDecision(args);
     if (sub == "notes") return cmdNotes(args);
+    if (sub == "pick") return cmdPick(args);
     cli::OptionTable t;
     if (sub == "brief")
         t.valued = {"profile", "seed", "title", "tempo", "metre", "swing", "scale", "family", "front", "grid", "hook", "form",
@@ -460,7 +492,7 @@ int runFactoryCommand(int argc, char** argv) {
     else if (sub == "pool") t.valued = {"profile", "count", "seed", "out"};
     else if (sub == "check-pool") t.valued = {};
     else if (sub == "import") t.valued = {"profile", "out"};
-    else if (sub == "sheets") t.valued = {};
+    else if (sub == "sheets") t.valued = {"set"};
     else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir"};
     else return factoryUsage();
     const auto o = cli::parseOptions(args, 3, t, "factory " + sub);
@@ -469,7 +501,7 @@ int runFactoryCommand(int argc, char** argv) {
     if (sub == "brief") return o.positional.empty() ? cmdBrief(o) : factoryUsage();
     if (sub == "pool") return o.positional.empty() ? cmdPool(o) : factoryUsage();
     if (sub == "import") return cmdImport(o);
-    if (sub == "sheets") return o.positional.empty() ? cmdSheets() : factoryUsage();
+    if (sub == "sheets") return o.positional.empty() ? cmdSheets(o) : factoryUsage();
     if (sub == "prompt") return cmdPrompt(o);
     return cmdCheckPool(o);
 }

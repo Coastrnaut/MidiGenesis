@@ -9,21 +9,28 @@ workspace pins the declaration, and receipts of two arms merge only when their l
 offline: no provider is called, so nothing is ever resent. (The song factory's "arm label", route x prompt sheet, is
 MG-3656's; songs from two factory labels are two experiment arms here.)
 
+MG-3679: after the items the arm runs its declared controls (`unchanged`: the parent chart exported again; `same_seed`:
+the item's plan run again in controls/; 3 of each by default), never as item attempts, and writes envelope.json (the
+common arm evidence envelope, treatment morph) through `midigenesis envelope write`. A study purpose needs
+study.protocol_sha256 and study.pin_lock_sha256 (study.unpinned).
+
     midigenesis experiment arm ARM.json --workspace DIR [--rerun ITEM] [--max-wait S]
     midigenesis experiment arm --status --workspace DIR
     midigenesis experiment arm merge A.json B.json --out OUT.json
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coverage as cov  # noqa: E402
 import experiment as ex  # noqa: E402
-from review_queue import atomic, load, safe, require, fingerprint  # noqa: E402
+from review_queue import atomic, digest, load, safe, require, fingerprint, HERE  # noqa: E402
 
 SCHEMA = "mg.experiment.arm/1"
 RECEIPT = "mg.experiment.arm_receipt/1"
@@ -42,7 +49,8 @@ def check(arm):
         if not ok:
             refuse("arm.declaration", message)
     need(isinstance(arm, dict) and arm.get("schema") == SCHEMA, "expected schema " + SCHEMA)
-    need(set(arm) <= {"schema", "identity", "template", "items", "lanes", "settings"}, "unknown field")
+    need(set(arm) <= {"schema", "identity", "template", "items", "lanes", "settings", "controls", "purpose", "study"},
+         "unknown field")
     who = arm.get("identity")
     need(isinstance(who, dict) and set(who) <= {"route", "sheet", "prototype", "note"} | set(CALL), "identity needs route, sheet, prototype")
     need(who.get("route") in ("offline", "cli", "api"), "identity.route is offline, cli or api")
@@ -66,6 +74,17 @@ def check(arm):
     need(isinstance(s, dict) and set(s) <= {"workers", "seconds", "max_wait", "cap"}, "unknown setting")
     need(all(type(s[k]) is int and s[k] >= 1 for k in ("workers", "seconds", "cap") if k in s), "workers, seconds and cap are >= 1")
     need(type(s.get("max_wait", 0)) in (int, float) and 0 <= s.get("max_wait", 0) <= 86400, "max_wait is 0..86400")
+    for c in arm.get("controls", []):  # MG-3679: declared controls, never attempts
+        need(isinstance(c, dict) and set(c) <= {"kind", "item", "repeats"} and c.get("kind") in CONTROL_KINDS
+             and c.get("item") in seen and type(c.get("repeats", 3)) is int and 1 <= c.get("repeats", 3) <= 10,
+             "controls are {kind unchanged|same_seed, item, repeats 1..10}")
+    need(arm.get("purpose", "exploratory") in ("study", "pilot", "smoke", "dev", "exploratory"),
+         "purpose is study, pilot, smoke, dev or exploratory")
+    hexes = [arm.get("study", {}).get(k, "") for k in ("protocol_sha256", "pin_lock_sha256")]
+    if arm.get("purpose") == "study" and not all(isinstance(h, str) and re.fullmatch("[0-9a-f]{64}", h) for h in hexes):
+        refuse("study.unpinned", "a study needs study.protocol_sha256 and study.pin_lock_sha256")
+    need("study" not in arm or arm.get("purpose") == "study" and set(arm["study"]) == {"protocol_sha256", "pin_lock_sha256"},
+         "study names protocol_sha256 and pin_lock_sha256 of a study purpose")
     return arm
 
 
@@ -75,6 +94,9 @@ CALL = {"model": lambda v: isinstance(v, str) and v.startswith("claude-"),
         "effort": lambda v: v in ("low", "medium", "high", "xhigh", "max"),
         "output_ceiling": lambda v: type(v) is int and 1 <= v <= 128000,
         "wall_limit_s": lambda v: type(v) is int and 1 <= v <= 86400}
+
+
+CONTROL_KINDS = ("unchanged", "same_seed")
 
 
 def label(identity):
@@ -217,9 +239,86 @@ def run_arm(arm, base, root, rerun=None, max_wait=None):
         if now.get("stop") in ex.STOPS.values():
             stop = now["stop"]
             break
+    build = this_build()
+    controls = run_controls(root, arm, base, settings, max_wait, build) if stop == "done" else []
     receipt = build_receipt(pinned, arm.get("lanes", []), receipt_of(root, arm.get("lanes", []), names, stop), stop)
     atomic(root / "arm-receipt.json", receipt)
+    write_envelope(root, arm, base, pinned, receipt, controls, build)
     return receipt
+
+
+def tool(*args):
+    p = subprocess.run([str(HERE / "midigenesis.exe"), *args], capture_output=True, text=True, timeout=900)
+    return p.returncode, p.stdout, p.stderr
+
+
+def outputs(result):
+    """The sha256 of each verified MIDI file of an experiment result, sorted."""
+    return sorted({v["midi_sha256"] for v in result.get("verified", []) if v.get("midi_sha256")})
+
+
+def run_controls(root, arm, base, settings, max_wait, build):
+    """MG-3679: the declared controls, each in controls/<kind>-<item>-<n> and recorded in its control.json (resumable)."""
+    rows = []
+    items = {i["id"]: i for i in arm["items"]}
+    for c in arm.get("controls", []):
+        plan = item_plan(arm, items[c["item"]])
+        ref = plan["reference"]
+        for n in range(1, c.get("repeats", 3) + 1):
+            folder = root / "controls" / ("%s-%s-%d" % (c["kind"], c["item"], n))
+            if not (folder / "control.json").exists():
+                folder.mkdir(parents=True, exist_ok=True)
+                if c["kind"] == "unchanged":   # the parent, exported again by this build
+                    rc, _, err = tool("midi-export", str(base / ref["source"]["path"]), "--dialect", ref.get("dialect", "funk"),
+                                      "--out", str(folder / "parent.mid"))
+                    require(rc == 0, "control export failed: " + err[:300])
+                    out = digest(folder / "parent.mid")
+                else:                          # the item's plan again, in its own workspace
+                    result = ex.run(plan, base, folder / "run", settings.get("workers"), settings.get("seconds"), max_wait=max_wait)
+                    out = hashlib.sha256("\n".join(outputs(result)).encode()).hexdigest()
+                atomic(folder / "control.json", dict(kind=c["kind"], fixture=ref["source"]["sha256"], build=build["id"],
+                                                     repeat=n, output_sha256=out))
+            rows.append(load(folder / "control.json"))
+    return rows
+
+
+def write_envelope(root, arm, base, pinned, receipt, controls, build):
+    """MG-3679: the arm's envelope draft (facts and hashes only), completed and checked by `midigenesis envelope write`."""
+    who, ref = arm["identity"], arm["template"]["reference"]
+    cells, outcomes = [], []
+    for item in arm["items"]:
+        plan = item_plan(arm, item)
+        cells.append(dict(cell=item["id"], title=item.get("title", ""), parent_sha256=plan["reference"]["source"]["sha256"]))
+        rec = record_of(root, item["id"])
+        state, last = state_of(rec), rec["attempts"][-1] if rec else {}
+        out = []
+        if state == "finished":
+            out = outputs(load(root / "items" / item["id"] / ("run-%d" % last["attempt"]) / "result.json", 64 << 20))
+        outcomes.append(dict(cell=item["id"], state=dict(finished="delivered", failed="failed").get(state, "pending"),
+                             code="arm.item_failed" if state == "failed" else "", reason=last.get("reason", "")[:300],
+                             attempt=last.get("attempt", 0), output_sha256=out, alias_of=""))
+    dialect = ref.get("dialect", "unknown")
+    draft = dict(driver="experiment_arm", treatment="morph", purpose=arm.get("purpose", "exploratory"), study=arm.get("study"),
+                 label=dict(dialect=dialect if dialect in ("funk", "industrial") else "unknown", route=who["route"],
+                            model=who.get("model", ""), cli_version="", effort=who.get("effort", ""), flags="",
+                            format_version=who["sheet"], judge_version="none", brief_pool_sha256=fingerprint(arm["items"])),
+                 cells=cells, outcomes=outcomes, scope=dict(arm_label=pinned["label"], lanes=arm.get("lanes", [])),
+                 parameters=dict(settings=arm.get("settings", {}), declaration_sha256=pinned["declaration"]),
+                 builds=dict(made=build, scored=build), controls=controls,
+                 coverage=dict(state=receipt["status"], receipt_sha256=receipt["sha256"]),
+                 verdict=dict(value=receipt["summary"], reasons=[]))
+    atomic(root / "envelope-draft.json", draft)
+    rc, _, err = tool("envelope", "write", "--draft", str(root / "envelope-draft.json"), "--dir", str(root))
+    if rc == 2:
+        refuse("arm.envelope", err.strip()[:500])
+    return load(root / "envelope.json", 64 << 20)
+
+
+def this_build():
+    rc, out, err = tool("--version", "--json")
+    require(rc == 0, "midigenesis --version failed: " + err[:200])
+    v = json.loads(out)
+    return dict(id=v["engineVersion"] + "@" + v["sourceCommit"], program_sha256=digest(HERE / "midigenesis.exe"))
 
 
 def merge_receipts(receipts, names):

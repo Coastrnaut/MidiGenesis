@@ -1,0 +1,88 @@
+# MG-3679: midigenesis envelope write | check | pool and the factory's study refusal. A four-cell mock factory run writes
+# an envelope that passes; an edited byte is refused (envelope.edited); a draft with an override is refused; a gen and a
+# morph envelope never pool; a study is refused without its hashes and passes the study check with them. Synthetic only.
+cmake_minimum_required(VERSION 3.25)
+file(REMOVE_RECURSE "${DIR}")
+file(MAKE_DIRECTORY "${DIR}")
+function(run expected)
+    execute_process(COMMAND "${EXE}" ${ARGN} RESULT_VARIABLE status OUTPUT_VARIABLE reply ERROR_VARIABLE err)
+    if(NOT status STREQUAL "${expected}")
+        message(FATAL_ERROR "Expected exit ${expected}, got ${status} for ${ARGN}: ${err}${reply}")
+    endif()
+    set(out "${reply}" PARENT_SCOPE)
+    set(err "${err}" PARENT_SCOPE)
+endfunction()
+function(expect text pattern what)
+    if(NOT text MATCHES "${pattern}")
+        message(FATAL_ERROR "${what}: ${text}")
+    endif()
+endfunction()
+
+file(WRITE "${DIR}/mock.json" "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"}}")
+file(WRITE "${DIR}/arm.json" "{\"schema\":\"mg.factory.arm/1\",\"route\":\"mock\",\"model\":\"mock-model\",\"mock\":\"mock.json\"}")
+set(cells "")
+foreach(n 1 2 3 4)
+    string(APPEND cells "{\"number\":${n},\"title\":\"Song ${n}\",\"brief\":\"A short funk song number ${n}.\",\"seed\":${n}},")
+endforeach()
+string(REGEX REPLACE ",$" "" cells "${cells}")
+file(WRITE "${DIR}/pool.json" "{\"schema\":\"mg.factory.cells/1\",\"cells\":[${cells}]}")
+
+# 1. A four-cell mock run writes an envelope that passes; plan and dry run write none.
+run(0 factory plan --arm "${DIR}/arm.json" --pool "${DIR}/pool.json" --run "${DIR}/run")
+if(EXISTS "${DIR}/run/envelope.json")
+    message(FATAL_ERROR "plan wrote an envelope")
+endif()
+run(0 factory run --arm "${DIR}/arm.json" --pool "${DIR}/pool.json" --run "${DIR}/run" --jobs 2)
+run(0 envelope check "${DIR}/run/envelope.json")
+expect("${out}" "envelope ok gen complete cells 4 delivered 4" "check summary")
+file(READ "${DIR}/run/envelope.json" env)
+string(JSON sha GET "${env}" envelope_sha256)
+string(JSON made GET "${env}" builds made program_sha256)
+string(LENGTH "${made}" n)
+if(NOT n EQUAL 64)
+    message(FATAL_ERROR "the program file was not hashed: ${made}")
+endif()
+run(2 envelope check "${DIR}/run/envelope.json" --study)
+expect("${err}" "study.purpose" "a dev run is not a study")
+
+# 2. Hand edits: one changed value is refused, the hash still in place.
+string(REPLACE "\"delivered\"" "\"refused\"" edited "${env}")
+file(WRITE "${DIR}/edited.json" "${edited}")
+run(2 envelope check "${DIR}/edited.json")
+expect("${err}" "envelope\\.(edited|reconcile)" "edited envelope")
+
+# 3. A morph draft through `envelope write`; an override is refused; two treatments never pool.
+string(JSON label GET "${env}" label)
+set(build "{\"id\":\"x@y\",\"program_sha256\":\"unknown\"}")
+set(pa "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+set(draft "{\"driver\":\"experiment_arm\",\"treatment\":\"morph\",\"purpose\":\"exploratory\",\"label\":${label},\
+\"cells\":[{\"cell\":\"a\",\"title\":\"A\",\"parent_sha256\":\"${pa}\"}],\
+\"outcomes\":[{\"cell\":\"a\",\"state\":\"omitted\",\"code\":\"\",\"reason\":\"not run\",\"attempt\":0,\"output_sha256\":[],\"alias_of\":\"\"}],\
+\"builds\":{\"made\":${build},\"scored\":${build}},\"verdict\":{\"value\":\"none\",\"reasons\":[]}}")
+file(WRITE "${DIR}/draft.json" "${draft}")
+file(MAKE_DIRECTORY "${DIR}/morph")
+run(3 envelope write --draft "${DIR}/draft.json" --dir "${DIR}/morph")
+expect("${out}" "flag controls.incomplete" "a morph arm without controls is flagged")
+string(JSON over SET "${draft}" parameters "{\"override\":true}")
+file(WRITE "${DIR}/over.json" "${over}")
+run(2 envelope write --draft "${DIR}/over.json" --dir "${DIR}/morph")
+expect("${err}" "envelope.override" "override")
+run(2 envelope pool "${DIR}/run/envelope.json" "${DIR}/morph/envelope.json")
+expect("${err}" "envelope.treatment_mixed" "gen and morph pooled")
+run(0 envelope pool "${DIR}/run/envelope.json" "${DIR}/run/envelope.json" --out "${DIR}/pool-out.json")
+expect("${out}" "pooled 2 gen cells 8 delivered 8" "pool")
+
+# 4. Study: refused without its hashes (nothing planned), pinned and study eligible with them.
+run(2 factory plan --arm "${DIR}/arm.json" --pool "${DIR}/pool.json" --run "${DIR}/study" --purpose study)
+expect("${err}" "study.unpinned" "study without hashes")
+if(EXISTS "${DIR}/study")
+    message(FATAL_ERROR "a refused study left a folder")
+endif()
+set(h1 "1111111111111111111111111111111111111111111111111111111111111111")
+set(h2 "2222222222222222222222222222222222222222222222222222222222222222")
+run(0 factory run --arm "${DIR}/arm.json" --pool "${DIR}/pool.json" --run "${DIR}/study" --purpose study
+    --protocol-sha256 ${h1} --pin-lock-sha256 ${h2} --dialect funk)
+run(0 envelope check "${DIR}/study/envelope.json" --study)
+run(2 factory run --arm "${DIR}/arm.json" --pool "${DIR}/pool.json" --run "${DIR}/other" --protocol-sha256 ${h1})
+expect("${err}" "study.purpose" "hashes on a dev run")
+message(STATUS "cli.envelope: OK")
