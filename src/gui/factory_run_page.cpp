@@ -268,7 +268,9 @@ std::optional<FactoryRunPage::Inputs> FactoryRunPage::readInputs() {
     }
     Inputs in;
     in.arm = arm.value();
-    auto cells = mg::factory::readCellsOrBriefPool(pathFromUtf8(pool_->text().trimmed().toStdString()), in.poolSha, in.poolSchema, in.dialect);
+    // MG-3654 amendment 006: a sheet arm's cells carry its pinned sheet's assembled texts
+    auto cells = mg::factory::readArmCells(in.arm, pathFromUtf8(arm_->text().trimmed().toStdString()),
+                                           pathFromUtf8(pool_->text().trimmed().toStdString()), in.poolSha, in.poolSchema, in.dialect);
     if (!cells.ok()) {
         refuse(cells.error().code, cells.error().message);
         return std::nullopt;
