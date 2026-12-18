@@ -1720,6 +1720,14 @@ target_link_libraries(nollm_check PRIVATE mg_core)
 mg_apply_flags(nollm_check)
 add_test(NAME core.nollm COMMAND mg_core_tests nollm_check)
 set_tests_properties(core.nollm PROPERTIES PASS_REGULAR_EXPRESSION "nollm_check: OK" TIMEOUT 300)
+# MG-3682: the MGChart format reference (docs/mgl/chart.md) agrees with the MG-3674 catalogue; planted references are
+# refused; its labelled examples build with the stated facts (specs/3682-*).
+mg_test_program(mg_core_tests chart_reference_check core/test_chart_reference.cpp)
+target_link_libraries(chart_reference_check PRIVATE mg_core)
+mg_apply_flags(chart_reference_check)
+add_test(NAME core.chart_reference COMMAND mg_core_tests chart_reference_check "${PROJECT_SOURCE_DIR}/docs/mgl/chart.md"
+         "${CMAKE_CURRENT_BINARY_DIR}/chart_reference")
+set_tests_properties(core.chart_reference PROPERTIES PASS_REGULAR_EXPRESSION "chart_reference_check: OK" TIMEOUT 300)
 
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).
