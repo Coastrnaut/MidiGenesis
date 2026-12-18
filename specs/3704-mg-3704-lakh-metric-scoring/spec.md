@@ -51,6 +51,10 @@ MidiGenesis-tmp. Genre labels and genre statistics belong to MG-3705 and are out
   the highest-median-pitch pitched (non-drum) track with at least 30% bar coverage; ties go to the lower track index; no
   qualifying track means no lead. corpus.tsv gains `lead_track` and `lead_median_pitch` (empty when there is no lead);
   stage 1 is scored with that lead map (`--lead-lane-from`) and its summary records `lead_rule`.
+- Q: Is a "pitched track" an SMF chunk or a part? → A (agent decision at implement, reversible, reported to the lead
+  and research): a (chunk, channel) pair. On the real data the chunk reading dropped 7,144 of 18,110 files as "fewer than
+  3 pitched tracks", because 16,336 of the 45,129 matched files are format 0 (one chunk holding every channel); the
+  rule's intent (instrument parts, with drums named by channel 10) needs the pair.
 - Q: In a multi-track file, which tempo and time-signature events count? → A: events from every track chunk, merged by
   tick; at equal ticks the event of the later track chunk (then the later event in that chunk) wins.
 - Q: What does the 1,000-file determinism check compare? → A: two stage 1 batch runs over sample1000.tsv, the first with
@@ -179,8 +183,8 @@ MSD track id, artist name or per-file value, only counts.
   smallest MD5; (5) artist: remove tracks with no track-list entry; (6) validity, per file, first failing check counted:
   missing file, parse failure, length outside 60-600 s, fewer than 3 pitched tracks, no drum track, 4/4 for less than 90%
   of the length.
-- **FR-004**: A pitched track is an SMF track chunk holding at least one note on a channel other than 10 (channel index
-  9); a drum track is a track chunk holding at least one note on channel 10. A chunk holding both counts as both.
+- **FR-004**: A pitched track is a (track chunk, channel) pair holding at least one note on a channel other than 10
+  (channel index 9), so a format 0 file counts its channels as tracks; a drum track is any note on channel 10.
 - **FR-004b**: Tempo and time-signature events are read from every track chunk and merged by tick; at equal ticks the
   later track chunk's event (then the later event within it) wins.
 - **FR-005**: The 4/4 share is the share of the file's length in ticks (from 0 to the end used in FR-006's length)

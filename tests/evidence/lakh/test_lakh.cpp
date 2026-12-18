@@ -254,6 +254,30 @@ void selectCase(const fs::path& tmp) {
     }());
     check(facts.parsed && facts.seconds > 74.9 && facts.seconds < 75.1, "seconds follow the tempo map (75 s)");
     check(facts.pitchedTracks == 3 && facts.drumTrack && facts.share44 == 1.0, "track counts and 4/4 share");
+    {
+        // Format 0: one chunk with three pitched channels and drums counts three pitched parts.
+        mg::midi::SmfFile f0;
+        f0.format = 0;
+        f0.division = 480;
+        mg::midi::RawTrack t;
+        for (int ch : {0, 1, 2, 9}) {
+            mg::midi::RawEvent on;
+            on.tick = 0;
+            on.status = static_cast<std::uint8_t>(0x90 | ch);
+            on.data = {static_cast<std::uint8_t>(60 + ch), 90};
+            mg::midi::RawEvent off = on;
+            off.tick = 960 * 90;
+            off.status = static_cast<std::uint8_t>(0x80 | ch);
+            off.data[1] = 0;
+            t.events.push_back(on);
+            t.events.push_back(off);
+        }
+        f0.tracks.push_back(t);
+        const auto b0 = mg::midi::writeSmf(f0);
+        const auto f0facts = lakh::fileFacts(b0);
+        check(f0facts.pitchedTracks == 3 && f0facts.drumTrack && lakh::validityReason(f0facts).empty(),
+              "a format 0 file counts its pitched channels as tracks");
+    }
 
     const Lakh l = plant(tmp / "lakh");
     const Run r = select(l.root, tmp / "out");

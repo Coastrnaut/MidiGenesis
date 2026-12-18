@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <set>
 
 namespace mgevidence::lakh {
 
@@ -151,8 +152,9 @@ FileFacts fileFacts(const std::vector<std::uint8_t>& bytes) {
     std::vector<std::pair<std::int64_t, std::int64_t>> tempos;  // tick, usec per quarter
     std::vector<std::pair<std::int64_t, bool>> metres;          // tick, is 4/4
     std::int64_t end = 0;
-    for (const auto& t : smf.tracks) {
-        bool pitched = false;
+    std::set<std::pair<std::size_t, int>> pitchedParts;  // (chunk, channel) with a note off channel index 9
+    for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
+        const auto& t = smf.tracks[ti];
         for (const auto& e : t.events) {
             const std::int64_t tick = static_cast<std::int64_t>(e.tick);
             if (e.isMeta()) {
@@ -170,11 +172,11 @@ FileFacts fileFacts(const std::vector<std::uint8_t>& bytes) {
             if (off) end = std::max(end, tick);
             if (on) {
                 if (e.channel() == kDrumChannel) f.drumTrack = true;
-                else pitched = true;
+                else pitchedParts.insert({ti, e.channel()});
             }
         }
-        if (pitched) ++f.pitchedTracks;
     }
+    f.pitchedTracks = static_cast<int>(pitchedParts.size());
     // Seconds: integrate the merged tempo map over [0, end).
     const auto tmap = mergeByTick(std::move(tempos));
     double usec = 0.0;

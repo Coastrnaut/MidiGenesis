@@ -18,7 +18,7 @@ namespace mgevidence::lakh {
 struct FileFacts {
     bool parsed = false;
     double seconds = 0.0;      // end tick under the merged tempo map (500,000 us per quarter before the first tempo)
-    int pitchedTracks = 0;     // chunks with a note on a channel other than index 9
+    int pitchedTracks = 0;     // pitched parts: (chunk, channel) pairs with a note on a channel other than index 9
     bool drumTrack = false;    // a chunk with a note on channel index 9
     double share44 = 0.0;      // share of [0, end tick) under a 4/4 signature (none = 4/4)
 };
