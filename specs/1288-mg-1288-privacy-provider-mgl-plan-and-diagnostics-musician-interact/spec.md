@@ -11,6 +11,19 @@ metre unset unless stated: no default tempo or metre sent to the planner. Test
 backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state [fail: Request always carries tempo 120 and 4/4.; Today's
 behaviour: unstated defaults 120 BPM and 4/4 sent unmarked (plan_editing.cpp:438-439).]"
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: Should an unstated tempo be left out of the request or sent as "not stated"? → A: Left out entirely; the request
+  never names a tempo or metre value nobody chose (FR-001, FR-002).
+- Q: Does the rule apply to the registered-run client that keeps the earlier behaviour? → A: No; that client (the plan
+  does not decide unchosen values) keeps its exact request bytes (FR-004).
+- Q: Do the plan card and plan preview change? → A: No; they keep showing the draft's values with the default marks
+  (FR-005). Only the text sent to the planner and stored as the session brief changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The planner hears only what the musician said (Priority: P1)
