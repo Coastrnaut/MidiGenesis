@@ -1,0 +1,42 @@
+#pragma once
+// MG-3677: the export occurrence sidecar (mg.export.occurrences/1), lineage-stable logical ids and the trace join
+// (mg.occurrences.join/1). See specs/3677-mg-3677-export-occurrence-sidecar/contracts/occurrences.md. Qt-free, offline,
+// deterministic: the same inputs give the same bytes.
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/mgl/chart.h"
+
+namespace mg::chart {
+
+inline constexpr const char* kOccurrencesSchema = "mg.export.occurrences/1";
+inline constexpr const char* kOccurrencesJoinSchema = "mg.occurrences.join/1";
+inline constexpr const char* kOccurrenceIdScheme = "mg.occurrence.id/1";
+inline constexpr const char* kLineageScheme = "mg.lineage/1";
+
+// A recorded lineage: the previous export's sidecar and the edit trace(s) that turned its chart into this one.
+struct Lineage {
+    Json previous;             // an mg.export.occurrences/1 object
+    std::string previousText;  // its bytes (for the lineage hash)
+    std::vector<Json> traces;  // mg.edit.trace/1 objects
+    std::string traceText;     // the trace file's bytes (for the lineage hash)
+};
+
+// The traces inside a trace file: a bare mg.edit.trace/1, a result with `edit_trace`, or a chart-replace result with
+// `scopes[].edit_trace`. Refused (occurrences.trace) when none is found.
+Result<std::vector<Json>> tracesOf(const Json& file);
+
+// The sidecar of one compiled chart (`smf` must be the compile's bytes). With a lineage, logical ids are inherited
+// along it; refusals: occurrences.lineage_missing, occurrences.lineage_duplicate, occurrences.schema.
+Result<Json> occurrenceSidecar(const CompileOutput& compiled, const std::string& chartText, Dialect dialect,
+                               const std::optional<Lineage>& lineage = std::nullopt);
+
+// Each trace occurrence with the logical ids of its before and after notes. Refusals: occurrences.schema,
+// occurrences.lineage_missing (a sidecar lacks a note the trace names on its side).
+Result<Json> joinTrace(const std::vector<Json>& traces, const std::string& traceText, const Json& before,
+                       const std::string& beforeText, const Json& after, const std::string& afterText);
+
+}  // namespace mg::chart
