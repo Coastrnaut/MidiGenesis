@@ -38,6 +38,8 @@ struct Liveness {
     std::function<bool(long long pid, const std::string& startTime)> alive;
     std::string host;  // default: this host's name
 };
+inline constexpr const char* kRecoverySchema = "mg.factory.recovery/1";  // MG-3675: recovery is a new file
+inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
 inline constexpr int kMaxJobs = 16;      // owner decision 200 parity (MG-3668): funk ran 12, industrial peaked at 25
@@ -145,6 +147,13 @@ struct RunOptions {
     Liveness liveness;
     // Owner decision 207: a detached runner is unattended (target 80% delivered), any other run attended (95%).
     bool attended = true;
+    // MG-3675: the consent age limit (the running program's sha256 compared with consent is programSha256 below), the
+    // quiet folder (QUIET or gate.lock there hold every start) and its poll interval, and a test-only write seam (the
+    // Nth record.json write fails; 0 off).
+    std::int64_t consentMaxAgeSeconds = kConsentMaxAgeSeconds;
+    std::filesystem::path quietDir;
+    int quietPollMs = 30000;
+    int failWriteAt = 0;
     // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
     std::string protocolSha256;
     std::string pinLockSha256;
@@ -184,7 +193,13 @@ Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double w
 // Owner decision 201 ("Approve the plan once"): consent names the sha256 of the recorded plan (run.json: the arm, every
 // cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
 std::string planSha256(const Json& pin);
-Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now);
+Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now,
+                    const std::string& binarySha256 = "unknown");
+// MG-3675 FR-003: "" when the consent still covers a send, else the reason: plan, cli_version, age or binary.
+std::string consentStale(const Json& consent, const std::string& planSha, const std::string& cliVersion,
+                         const std::string& binarySha256, std::int64_t now, std::int64_t maxAgeSeconds);
+// MG-3675 FR-010: sends started in the run folder (attempt records).
+std::int64_t startedSends(const std::filesystem::path& runDir);
 // PAUSE / STOP files.
 Status setFlag(const std::filesystem::path& runDir, const std::string& name, bool on);
 
@@ -228,9 +243,15 @@ std::string completionLine(const Completion& c);  // "completion: delivered D of
 // ---- MG-3669: single runner, restart, events, status table, watch, stall alarm, needs-a-person list -------------------
 // Takes runner.lock (FR-002). Returns the takeover note ({old_pid, reason not_alive|heartbeat_old}) or null.
 // Errors: factory.runner_busy (a live runner holds it, or the lock cannot be read).
-Result<Json> takeRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
-Status heartbeatRunnerLock(const std::filesystem::path& runDir, std::int64_t now);
-void releaseRunnerLock(const std::filesystem::path& runDir);
+// MG-3675: the lock holds `owner` (a token unique to this take) and `epoch` (previous + 1); `ownerOut` receives the
+// token. The lock is read back after writing; a mismatch is factory.runner_busy.
+Result<Json> takeRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {},
+                            std::string* ownerOut = nullptr);
+// True while runner.lock still names this owner token (MG-3675 FR-002).
+bool ownsRunnerLock(const std::filesystem::path& runDir, const std::string& owner);
+// With an owner token: factory.runner_superseded when the lock names another owner (the lock is left untouched).
+Status heartbeatRunnerLock(const std::filesystem::path& runDir, std::int64_t now, const std::string& owner = "");
+void releaseRunnerLock(const std::filesystem::path& runDir, const std::string& owner = "");
 // Is runner.lock held by a live runner (this host: process and heartbeat; another host: heartbeat)? nullopt: no lock.
 std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-003: every last attempt left `sending` becomes uncertain (never resent). Returns the cells marked.

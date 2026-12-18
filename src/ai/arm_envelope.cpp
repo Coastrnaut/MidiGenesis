@@ -344,8 +344,11 @@ Json thisBuild(const std::string& programSha) {
 
 std::string programSha256(const std::filesystem::path& program) {
     std::error_code ec;
-    if (program.empty() || !std::filesystem::is_regular_file(program, ec)) return "unknown";
-    auto h = sha256File(pathToUtf8(program));
+    if (program.empty()) return "unknown";
+    std::filesystem::path p = program;  // argv[0] may name the program without its suffix
+    if (!std::filesystem::is_regular_file(p, ec)) p += std::string(platform::kExecutableSuffix);
+    if (!std::filesystem::is_regular_file(p, ec)) return "unknown";
+    auto h = sha256File(pathToUtf8(p));
     return h.ok() ? h.value().first : "unknown";
 }
 

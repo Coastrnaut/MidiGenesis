@@ -72,7 +72,7 @@ MG_TEST_MAIN(factory_watch_check) {
         const fs::path d = root / "lock";
         fs::create_directories(d);
         auto first = takeRunnerLock(d, t0, kAlive);
-        check(first.ok() && first.value().isNull(), "a free folder: the lock is taken, no takeover");
+        check(first.ok() && first.value()["reason"].asString().empty() && first.value()["epoch"].asInt() == 1, "a free folder: the lock is taken, no takeover");
         auto busy = takeRunnerLock(d, t0 + 10, kAlive);
         check(!busy.ok() && busy.error().code == "factory.runner_busy", "a live holder: busy");
         auto gone = takeRunnerLock(d, t0 + 10, kDead);
