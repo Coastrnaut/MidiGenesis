@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Thin experiment.py and morph_stdio.py
+# Specification Quality Checklist: MG-3696 slice 1, row helpers behind the review server
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-18
@@ -33,4 +33,4 @@
 
 - The constitution requires the Python names, the CLI flags and the Qt-free rule to be named, so they are named here.
   They are product-facing, not implementation details (CLAUDE.md, "Generic requirements.md items").
-- The slice split (US1-US4 as separate MG ids) is the lead's decision. Specify stops here until it is made.
+- Rescoped to slice 1 (lead, main 2b9a70d16): MG-3697..3699 hold the rest.

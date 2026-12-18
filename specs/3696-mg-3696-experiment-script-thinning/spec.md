@@ -1,118 +1,104 @@
-# Feature Specification: Thin experiment.py and morph_stdio.py into step scripts
+# Feature Specification: experiment.py row helpers move behind the review server (MG-3696, slice 1)
 
 **Feature Branch**: `feat/mg-3696-thin-experiment`
 
 **Created**: 2026-12-18
 
-**Status**: Draft (scoping; stopped at specify for the lead's slice decision)
+**Status**: Draft
 
-**Input**: Ledger MG-3696 (MG-3618 follow-up; MG-3629 T007 moved here by amendment 003). Make
-`scripts/experiments/review/experiment.py` (1226 lines) and `morph_stdio.py` (426 lines) plain step scripts of about
-50-120 lines that call studio commands. Move their logic into Qt-free C++. Ledger acceptance:
-- AC-1: each script is a plain step script within the readable-Python limit.
-- AC-2: mcp.chart_cli_parity and the experiment tests pass unchanged, and outputs are byte-identical on planted inputs.
-- AC-3: no Music-lane number moves.
+**Input**: Ledger MG-3696, rescoped as slice 1 of the four-way split the lead approved under cycle-time rule 7 (main
+2b9a70d16). The other slices are separate ids:
+- MG-3697: the runner loop `run()`;
+- MG-3698: the morph_stdio schemas and argument checks;
+- MG-3699: the four review modules.
 
-## Scoping findings (read before planning)
+Slice 1 moves the pure row helpers of `scripts/experiments/review/experiment.py` into Qt-free C++ behind the review server. Every name stays importable from experiment.py as a thin wrapper. Outputs must be byte-identical on planted inputs, and no Music-lane number may move.
 
-- **Size.** The two scripts depend on four more review modules that do the real work:
-  - morph.py, 658 lines;
-  - catalog_review.py, 323 lines;
-  - deliver_review.py, 342 lines;
-  - chart_review.py, 1330 lines.
+## Why the work was split
 
-  morph_stdio.py is mostly an MCP stdio router over those modules. Thinning it alone moves little logic.
-- **Tests reach inside.** Twelve review test files and arm.py import about 30 names from experiment.py. Among them:
-  - run, expand, conditions, record, audibility_guard and keymap_report;
-  - conditional_limit, wait_for_capacity, capacity_block and reprove;
-  - observed, low_notes, link_records, group_results, check_groups and chart_notes;
-  - scaffold, normalized, entry, bundle_fields and acceptance;
-  - the constants STOPS, MAX_WAIT and GUARDS_NOT_RUN.
-
-  The tests also replace `ex.subprocess` and `ex.q` with test doubles. So "tests pass unchanged" means each of these names has to stay importable from experiment.py and behave the same, including the replaced modules.
-- **Music's lane.** Music runs morphs and experiments through these scripts every night. Any output byte change can move a Music number (AC-3).
-- **Estimate.** Moving all of this with side-by-side equivalence proofs is several days of work. Cycle-time rule 7 splits features over 3 h, and the lead's brief splits past about 4 h. The work is therefore delivered in slices (US1-US4). Each slice is its own MG id, proven byte-identical before its Python goes.
+- The full MG-3696 scope (experiment.py, morph_stdio.py and the review modules behind them) is several days of work.
+- Twelve review test files and arm.py import about 30 experiment.py names. Some of them swap in test doubles for `ex.subprocess`, `ex.q` and `Pressure.busy`. Each name must therefore stay importable and behave the same.
+- Music runs morphs and experiments through these scripts every night.
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Scaffold and the read-only helpers move first (Priority: P1)
+### User Story 1 - Pure row helpers run in C++ (Priority: P1)
 
-The experiment scaffold (`experiment scaffold`) and the helpers that calculate without starting anything move behind a studio command. Python keeps the old names as one-line calls. Examples: observed, conditions, choose, account, check_groups, group_results, record, link_records, category, term_values, term_points, edit_fields and bundle_fields.
+A maintainer reads experiment.py and sees one-line wrappers where the row bookkeeping used to be. The bookkeeping covers choice ordering, observed flags, branch conditions, ranking, progress counts, group checks and results, and the 10A comparison records. A Music or research run that goes through experiment.py gets exactly the same bytes as before.
 
-**Why this priority**: These parts have no processes, no clock and no pressure checks, so byte-identity is easy to show on planted inputs, and they are about a third of experiment.py.
+**Why this priority**: These helpers start no processes, read no clock and touch no files, so equivalence can be shown exactly. They are the first part of experiment.py that can move without changing the runner.
 
-**Independent Test**: Run each planted input through the old Python and the new command, and compare the two outputs byte for byte. Record both outputs side by side. The scaffold and test_experiment tests pass with no edits.
-
-**Acceptance Scenarios**:
-
-1. **Given** the planted scaffold inputs of scaffold_test, **When** the old and new paths run, **Then** the written files are byte-identical.
-2. **Given** each moved helper's planted rows, **When** the old and new paths run, **Then** the JSON answers are byte-identical, and every test that imports the name passes unchanged.
-
-### User Story 2 - The runner loop moves (Priority: P2)
-
-`run()` moves into the C++ experiment command. This includes the worker pool, deadlines, checkpoints, cancel, capacity waits, reprove and quarantine. experiment.py keeps argument parsing and one call.
-
-**Why this priority**: This is the largest block. Its behaviour depends on processes and clocks, so it needs its own proof design (planted pressure, cancel and timeout cases).
-
-**Independent Test**: runner_fixes, atomic_bundles, coverage, arm and differential tests pass unchanged. On planted plans, result.json and the row files are byte-identical to the old runner's, apart from fields that record time. Those fields are listed by name.
+**Independent Test**: Planted inputs go through each helper, once in the old Python and once in the new path. The answers are recorded side by side in a committed fixture and compared byte for byte, as JSON text with insertion order kept. test_experiment.py, card_test.py and the other review tests pass unedited.
 
 **Acceptance Scenarios**:
 
-1. **Given** a planted plan, **When** the old and new runners run with the same seed and a fixed clock, **Then** every output file is byte-identical apart from the listed time fields.
-2. **Given** a test that replaces `ex.subprocess` or `ex.q`, **When** it runs against the new path, **Then** it either passes unchanged or that path stays in Python and is listed (FR-006).
-
-### User Story 3 - morph_stdio becomes a step router (Priority: P3)
-
-The MCP schemas and the inline argument checks move to the studio side, and morph_stdio.py keeps the stdio loop. The schemas are PARAMS, CATALOG_TOOL and SUGGEST. The inline checks are invoke, suggest_inline and the experiment_call argument checks. Its calls into morph, catalog_review and deliver_review stay until those modules move (US4).
-
-**Independent Test**: mcp.chart_cli_parity and review_stdio_test pass unchanged. On planted requests, tools/list and every tools/call answer are byte-identical.
-
-### User Story 4 - The review modules behind morph_stdio (Priority: P4)
-
-morph.py, catalog_review.py, deliver_review.py and chart_review.py move under the same rule. This story only records them; each one is planned as its own later slice.
+1. **Given** the planted rows of each helper, including the error cases, **When** the new wrappers run, **Then** every answer is byte-identical to the recorded old answer. Each error case raises the same exception type with the same message.
+2. **Given** the review tests that import these names, **When** they run against the new experiment.py, **Then** they pass with no edit.
+3. **Given** a planted experiment run on the funk-002 dev fixture, **When** it runs before and after the change, **Then** its result.json and stdout are byte-identical, apart from the time fields listed in FR-006.
 
 ### Edge Cases
 
-- A test replaces a module-level object, such as `ex.subprocess`, `ex.q` or `Pressure.busy`, that the new C++ path never calls. That path stays in Python and is listed under FR-006 rather than editing the test.
-- An output carries a time or path field that differs between runs. The comparison drops only fields listed by name; every other byte must match.
-- A floating-point value prints differently. Python's `json.dumps` and the C++ writer must agree on the shortest round-trip form. If they cannot be shown to agree, the helper stays in Python.
-- The QUIET file or memory pressure appears in the middle of a run. The new runner behaves the same way: the same stop reason and the same files.
+- **Python equality and truth.** Python treats 1, 1.0 and true as equal, and treats 0, 0.0, "", [], {} and null as false. The C++ follows Python's rules wherever the old code compared or tested values, for example the `terms` equality in `record` and the truthiness of `strict`, `dual`, `contacts` and `lost`.
+- **Identity checks.** `comparable is True` and `hard_gate is True` accept only the JSON value true. They do not accept 1.
+- **Number types.** An integer minus an integer stays an integer, and any float makes the result a float. Floats print in Python's shortest round-trip form.
+- **Key order.** Python dicts keep insertion order, and results are printed with `json.dumps` without sorting. Each answer therefore keeps the old code's key order, including the per-member map in `group_results`, which follows the members list.
+- **Bad input.** A missing key raises KeyError naming the key, as Python's subscript does. A failed `require` raises ValueError with the old message, word for word.
+- **Server failure.** If the review server is missing or stops, the wrapper raises the same RuntimeError that review_evidence already raises ("mg_evidence not found" or "review-serve stopped"). It never falls back to the old Python.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Each slice MUST keep every CLI flag of `midigenesis experiment` and of experiment.py. That covers the plan argument, `--workspace`, `--workers`, `--seconds`, `--deep`, `--top`, `--max-wait`, `--keymap`, `--silent-report-only`, `--status`, `--cancel` and the `arm` and `scaffold` subcommands. The exit codes 0, 2 and 3 MUST keep their meaning.
-- **FR-002**: Each moved path MUST produce byte-identical output to the old Python on planted dev inputs. Old and new outputs are recorded side by side in the slice's evidence folder before the old Python is removed.
-- **FR-003**: Every name that tests or arm.py import from experiment.py MUST stay importable and keep the same behaviour.
-- **FR-004**: The MCP stdio lifecycle MUST stay unchanged. This covers initialize, ping, tools/list, tools/call and the error codes -32600 and -32601. The tool names, schemas and answer shapes of morph_stdio.py MUST also stay the same.
-- **FR-005**: The moved logic MUST live in the Qt-free core or the CLI and MUST NOT link Qt.
-- **FR-006**: Any path whose equivalence cannot be shown stays in Python. It is listed in this spec's "Kept in Python" table with the reason.
-- **FR-007**: When the work is finished, experiment.py and morph_stdio.py are each a plain step script of about 50-120 lines. The final slice measures this.
-- **FR-008**: No Music-lane number moves: acceptance, morph and score-batch results, census and re-prove. A slice that would change any of these bytes stops and goes back to the lead.
+- **FR-001**: These experiment.py helpers MUST compute in C++ behind the existing `mg_evidence review-serve` process:
+  routes, observed, conditions, choose, account, check_groups, group_results, record, link_records, key_status,
+  term_values, term_points and bundle_fields. Each MUST stay importable from experiment.py under its old name and
+  signature.
+- **FR-002**: Each wrapper MUST give the old return type: set for observed and bundle_fields, tuple for conditions and
+  choose, list or dict elsewhere. Values MUST be equal, and dict key order MUST match the old code's insertion order.
+- **FR-003**: Error behaviour MUST match. Every `require` failure raises ValueError with the same message, and a
+  missing key raises KeyError with that key.
+- **FR-004**: `routes` MUST return the caller's own choice objects in the old order (round, then id). Callers keep
+  their object identity.
+- **FR-005**: Equivalence MUST be recorded before the old Python is removed. The old functions' answers on planted
+  inputs are written to a committed fixture, and a test checks the new path against it byte for byte.
+- **FR-006**: A planted experiment run on a dev fixture MUST give byte-identical result.json and stdout before and
+  after the change. The only exceptions are the time fields that already differ between runs: `seconds`,
+  `first_gain_seconds`, the checkpoint names, `cpu_seconds` and the run's start and end times. These are listed in the
+  test by name.
+- **FR-007**: The C++ MUST be Qt-free and MUST sort with `std::stable_sort`, so equal keys keep their input order as
+  Python's sort does.
+- **FR-008**: These stay in Python in this slice: scaffold and step_edits, edit_fields, category, expand and the
+  runner. They are listed in "Kept in Python" with their reason and the slice that takes them.
 
 ### Key Entities
 
-- **Slice**: a group of functions moved together, with its own MG id, planted inputs, side-by-side evidence and kept-in-Python list.
-- **Planted input**: a dev or synthetic fixture under tests/. No private MidiGenesis-tmp or MidiGenesis-out data is used.
+- **Row**: one choice's record in a run, the dict the runner builds per choice id (state, scores, delta, strict and
+  related fields).
+- **Planted case**: one helper call with its inputs and the old answer, kept in the equivalence fixture.
 
-### Kept in Python (filled per slice)
+### Kept in Python
 
 | Path | Reason | Slice |
 |------|--------|-------|
-| (none yet) | | |
+| scaffold, step_edits, scaffold_main | Verification calls `run()`; note reading runs midi-export and chart-extract processes | MG-3697 |
+| edit_fields | Uses review_queue.signature, a review module | MG-3699 |
+| category | One line that returns a review_evidence constant | stays |
+| expand | Reads pinned edit files through review_queue.binding | MG-3697 |
+| run and its process, clock and file helpers | Runner loop | MG-3697 |
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: For each slice, 100% of its planted inputs give byte-identical outputs on the old and new paths. Time fields are excepted only where listed by name.
-- **SC-002**: mcp.chart_cli_parity and every core.experiment_* and review test pass with zero test edits.
-- **SC-003**: After the final slice, experiment.py and morph_stdio.py are each within the readable-Python limit, measured as non-blank lines of 120 or fewer.
-- **SC-004**: Music's nightly morph and experiment runs give the same output bytes before and after each slice on a planted dev song.
+- **SC-001**: 100% of the planted helper cases give byte-identical answers, including the error cases.
+- **SC-002**: test_experiment, card_test and every core.experiment_* test pass with zero test edits.
+- **SC-003**: The planted dev-fixture experiment run is byte-identical before and after, apart from the listed time
+  fields.
+- **SC-004**: The moved helpers take at least 150 lines out of experiment.py.
+- **SC-005**: No Music-lane number moves. The planted run of SC-003 stands for Music's nightly path.
 
 ## Assumptions
 
-- The lead allocates the slice ids (US1-US4) by splitting the MG-3696 ledger row. This agent does not allocate ids.
-- Byte-identity covers files and stdout JSON. Stderr wording is not compared unless a test reads it.
-- Owner amendment 2026-12-06 (CLAUDE.md, "add more c++ code to simplify the python scripting") governs. It requires each move to be proven equivalent on dev, synthetic and planted inputs before the old Python goes.
+- `mg_evidence review-serve` is already started once per Python process by review_evidence (MG-3618). Calling it per
+  helper costs one pipe round trip, not a process start.
+- The equivalence fixture is generated once from the pre-change experiment.py at the branch's base revision and committed with that revision named.
