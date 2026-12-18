@@ -1,113 +1,46 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Length-stop messages that state reasoning only when it was reported
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/w1-g001-provider` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`ai::TokenUsage` gains `reasoningReported` (false = the provider gave no breakdown). The OpenAI-compatible adapter sets
+it when its usage carries `completion_tokens_details.reasoning_tokens`. The shared normalisation (`normalizeResponse`)
+keeps the typed reason of a no-answer cut-off (`response.truncated`, limit exceeded, stop reason max_tokens) and builds
+its message from the usage: known breakdown -> the counts; unknown -> "did not report", no cause asserted.
+`adviseFailure` for `response.truncated` recommends raising the output limit without naming a cause. Every surface
+(studio, `mg_evidence` cells, CLI) shows these strings.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20
+**Primary Dependencies**: mg_core `ai` module (Qt-free); the Qt OpenAI-compatible adapter (src/qt/llm.cpp) sets the mark
+**Storage**: none (no record schema change)
+**Testing**: `backlog.cap_0007.ac01_length_stop_reasoning_breakdown` (mg_core_tests); existing test_resilience,
+test_local_compatible and test_streaming_claude keep passing
+**Target Platform**: all three
+**Constraints**: Qt-free core; messages carry no prompt, reply or credential text
+**Scale/Scope**: one field, two functions, one adapter line, one test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Principle II (Qt-free core): pass; the logic is in the core ai module.
+- Principle VI (honest quality, no unsupported claims): pass; this is its purpose.
+- Principle VII (privacy, redacted logs): pass; only counts are added to messages.
 
-[Gates determined based on constitution file]
+Re-check after design: pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/ai/provider.h               # TokenUsage::reasoningReported
+src/ai/provider/resilience.cpp                  # normalizeResponse message, adviseFailure remediation
+src/qt/llm.cpp                                  # sets reasoningReported
+tests/core_standalone/length_stop_reason_check.cpp   # new
+tests/ai/CMakeLists.txt or the ai cmake file    # registration
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase 0/1 artifacts
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+[research.md](research.md), [data-model.md](data-model.md), [contracts/length-stop.md](contracts/length-stop.md),
+[quickstart.md](quickstart.md)
