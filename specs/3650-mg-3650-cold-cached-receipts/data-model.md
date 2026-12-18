@@ -5,7 +5,6 @@
 | Field | Meaning |
 |-------|---------|
 | schema, kind | `mg.run.receipt/1`; `experiment` or `morph` |
-| number | the NNNN in its file name |
 | started_utc, started_ns | when the run began |
 | stop | the run's stop or completion reason |
 | wall_seconds | elapsed wall time |
