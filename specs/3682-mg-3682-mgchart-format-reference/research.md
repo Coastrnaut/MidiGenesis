@@ -59,3 +59,19 @@
 
 - **Decision**: The reference uses plain words, tables of values, and placeholder forms such as `<bar>-<bar>:<step>`.
   It uses no regular expressions, as the CLAUDE.md readability rule requires.
+
+## R7. Facts found while writing (recorded in the reference; no product change)
+
+- The funk dialect has no guitar lanes. Funk GTL, GTR and GTS are notes lanes, so a `G` line on them is a notes grid:
+  `X` and `x` are loudness letters there, not mutes. `pattern.guitar_grid` says so.
+- On N lines, a step below 1 or a length of 0 or less is reported as `chart.syntax.note`. The wording "step or
+  length" is caught by the item's own refusal, so `chart.syntax.exact` is never produced. The reference names only
+  `chart.syntax.note`.
+- A second `PART` line with the same name keeps the lane the first one chose.
+- `DROP <drum>` also removes single notes of that drum's pitch in a notes pattern.
+- An unknown word in a drum or KIT pattern is read as a drum row, so it gives `chart.instrument.unknown_drum`, not
+  `chart.syntax.unknown_word`.
+- Spot checks with a built `studio chart check` on dev charts (slot7-bin-3682, t1..t3) matched the reference. They
+  covered N step 0, `up=+12` on a derived lane, CHORDS before CHART 2, `vel=+10` on PAT, `@` not carried, CHART 1,
+  industrial SWING outside and inside a section, SOUND 200, funk ANVIL, PROGRAM, the five TAKE refusals,
+  `CLEAR a:s` in CHART 3, an unknown LAYER section, a KIT pitch that is no drum, and a TAKE past its section's end.
