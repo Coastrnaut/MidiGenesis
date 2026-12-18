@@ -180887,9 +180887,39 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3691",
+      "name": "Review checks generator-171 provenance from the edit trace",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3640",
+        "MG-3644",
+        "MG-3649"
+      ],
+      "slug": "mg-3691-accept-gen171-provenance",
+      "spec_path": "specs/3691-mg-3691-accept-gen171-provenance",
+      "scope": "review scripts (scripts/experiments/review accept.py, review_evidence.py), tests",
+      "acceptance": "accept.py derives the decision-171 category from the MG-3649 edit trace (generator id; no later tool changed pitch or duration of those notes) instead of trusting the --gen171 registration; a step whose trace shows a later pitch or duration edit is labelled gen171+post-edit and keeps the attack-count rule; a missing or unreadable trace refuses the gen171 label; planted tests for pure generator output, re-pitched and shortened cases; the rule hash moves and is listed as a new rule version",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T04:05:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research proposal 12-18 after the 163-s008 split diagnosis (f-programme/diag-163-s008.md); lead allocation under 231; scope of 171 itself waits for the owner ruling"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T03:16:41+00:00",
+  "updated_utc": "2026-12-18T04:05:40+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -181087,7 +181117,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2404,
+    "count": 2405,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

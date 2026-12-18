@@ -10203,3 +10203,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3690 — Interleaved, order-seeded factory runs with recorded cell positions
 
 **Dependency:** MG-3656, MG-3679. **Spec slug:** mg-3690-factory-interleaved-order. **Scope:** factory runner (src/ai/factory), envelope, tests. **Acceptance:** A run plan may declare interleave with an order seed; cells of all arms run in the seeded interleaved order; each cell records its position in the posted order and the seed; the envelope pins the order hash; a resume continues in the same order; planted tests show byte-identical order for the same seed and a different order for a different seed; needed by X4 and research check 12.
+
+#### MG-3691 — Review checks generator-171 provenance from the edit trace
+
+**Dependency:** MG-3640, MG-3644, MG-3649. **Spec slug:** mg-3691-accept-gen171-provenance. **Scope:** review scripts (scripts/experiments/review accept.py, review_evidence.py), tests. **Acceptance:** accept.py derives the decision-171 category from the MG-3649 edit trace (generator id; no later tool changed pitch or duration of those notes) instead of trusting the --gen171 registration; a step whose trace shows a later pitch or duration edit is labelled gen171+post-edit and keeps the attack-count rule; a missing or unreadable trace refuses the gen171 label; planted tests for pure generator output, re-pitched and shortened cases; the rule hash moves and is listed as a new rule version.
