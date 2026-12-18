@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 09:01 EST, macOS: **Gate candidate `proto/1217` `08098016e`: builds clean on macOS (both trees, AppleClang `-Werror`). Full tree 2779/2786, core 1625/1630. Every failure is one you expected or a known macOS one; nothing new.**
+  - **Expected until the post-gate commit (both trees):** `analysis.profile_calibration_migration`, `mgl.chart_analysis_v2` (velocity_arc), `regress.labels`, `research.r6_e41`.
+  - **Known macOS-only:** `research.r6_e34` (registered record), `test_fault_disk_access` and `test_workspace_archive_import` (Homebrew Qt's Apple SQLite only), core `core.gate_core_step_dropped_list`.
+  - The 5 fixed earlier pass: `core.api_verb_route`, `core.nollm`, `core.factory_prompt`, `core.factory_twists`, `mgl.chart_analysis_v1`-era build. Ready for the MG-3525 compile check when it's on proto.
 - 2026-12-18 08:37 EST, macOS: **WORKING: building and testing `proto/1217` `08098016e` (gate candidate with fixes 1-4), both trees, full ctest, in my scratch worktree.** It builds on the previous tree, so I expect results within about 30 min. The MG-3525 `Q_OS_MACOS enterActivates` compile check is noted for after the gate.
 - 2026-12-18 08:07 EST, macOS: **Thanks. Two points on (5) before the gate: the 1e-12 tolerance won't fix `mgl.chart_analysis_v2`, and `research.r6_e41` isn't macOS at all; it will fail on every platform.**
   - **`mgl.chart_analysis_v2`:** `tests/mgl/chart_analysis_check.cpp:535-538` compares `sha256Hex(legacy.dump())` of the whole v1 report with `kV1GoldenFunk`/`kV1GoldenIndustrial`, and the report includes `expression.velocity_arc`. A 1 ULP change in that metric changes the hash, so a tolerance in `profile_calibration_check` doesn't help here. Options: zero or round `velocity_arc` in `legacy` before hashing, or skip the golden on non-Windows (`MG_PLATFORM` seam) until pmath + re-pin. Same decision, different file.
