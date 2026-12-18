@@ -162,6 +162,28 @@ Json buildForward(const ForwardInput& in) {
     return sealed(out);
 }
 
+Json buildConformance(const ConformanceInput& in) {
+    Json out = Json::object();
+    out["schema"] = Json(kForwardSchema);
+    out["cohort"] = Json("conformance");
+    out["operation"] = Json("nollm run");
+    out["title"] = Json(in.fixture);
+    out["anchor"] = Json("none");
+    out["send"] = Json();  // no send: no brief, request, arm or reply exists
+    Json steps = Json::array();
+    if (!in.midiSha.empty()) steps.push(pairJson("chart->midi", in.chartSha, in.midiSha));
+    out["transformations"] = steps;
+    out["credited"] = Json(JsonObject{{"chart_sha256", Json(in.chartSha)},
+                                      {"midi_sha256", in.midiSha.empty() ? Json() : Json(in.midiSha)},
+                                      {"credit", Json("")}});
+    out["parent"] = Json();
+    out["parent_record_sha256"] = Json();
+    out["conformance"] = in.conformance;
+    out["flags"] = Json::array();
+    out["unknown"] = Json::array();
+    return sealed(out);
+}
+
 Result<Json> buildStep(const Json& parent, const std::string& operation, const std::string& beforeChart,
                        const std::string& afterChart, const std::string& beforeMidi, const std::string& afterMidi) {
     using R = Result<Json>;

@@ -12,9 +12,12 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/nollm.h"
+#include "midigenesis/orchestration/nollm_records.h"
 #include "option_table.h"
 
 using namespace mg;
+
+std::string runningProgramSha256();  // factory_post_cli.cpp
 namespace fs = std::filesystem;
 
 namespace {
@@ -119,6 +122,20 @@ int cmdRun(const cli::ParsedOptions& o) {
     const std::string record = run.value().run.dump(2) + "\n";
     files.emplace_back("run.json", record);
     if (const int rc = writeAll(out, files)) return rc;
+    // Amendment 002: one mg.factory.song/2 conformance record per fixture under songs/, beside the unchanged outputs.
+    orch::nollm::RecordsInput ri;
+    ri.outDir = out;
+    ri.manifest = manifest.value();
+    ri.manifestSha256 = sha256Hex(text);
+    ri.run = run.value().run;
+    ri.runSha256 = sha256Hex(record);
+    ri.charts = charts;
+    for (const auto& [rel, bytes] : run.value().files) ri.files[rel] = bytes;
+    ri.binarySha256 = runningProgramSha256();
+    ri.engine = "midigenesis " MIDIGENESIS_VERSION;
+    auto recs = orch::nollm::writeRecords(ri);
+    if (!recs) return nollmFail(3, recs.error().code, recs.error().message);
+    std::cout << "recorded " << recs.value() << " songs under songs/\n";
     std::cout << "ran " << run.value().run["rows"].size() << " charts sha256 " << sha256Hex(record) << "\n";
     return 0;
 }
