@@ -16,7 +16,7 @@
 ## Phase 3: Polish
 
 - [x] T004 Confirm that tests/ledger_cpp/CMakeLists.txt is unchanged and that the search for `PARITY` in tests/ledger_cpp finds nothing (FR-005, SC-001, SC-003)
-- [ ] T005 Run `governance.ci_evidence` _[run deferred to the final test run]_
+- [X] T005 Run `governance.ci_evidence` _[run deferred to the final test run]_
 
 **Order**: T001, T002, T003, T004; T005 in the full run. One file, nothing in parallel. The MVP is the whole feature.
 

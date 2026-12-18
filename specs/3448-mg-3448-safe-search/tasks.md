@@ -24,7 +24,7 @@
 ## Phase 4: Registration and evidence
 
 - [X] T005 Register `governance.repo_search_selftest` in `tests/repo_check/batches/repo-search.cmake`, add `tests/repo_check/parity/repo-search.json`, and the rows in `tests/governance/dispositions.json` and `tests/test-audit.tsv` (same form as the neighbouring mg_repo_check rows). (written, not run)
-- [ ] T006 Run quickstart.md steps 1-5 and `^(governance|docs)\.` in the slot; note the time of step 5 in `specs/3448-mg-3448-safe-search/quickstart.md`. (run deferred to the final test run)
+- [X] T006 Run quickstart.md steps 1-5 and `^(governance|docs)\.` in the slot; note the time of step 5 in `specs/3448-mg-3448-safe-search/quickstart.md`. (run deferred to the final test run)
 
 ## Phase 5: Code review fixes (replace the behaviour of T002-T004 where they differ)
 
