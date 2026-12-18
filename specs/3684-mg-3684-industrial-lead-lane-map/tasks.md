@@ -20,7 +20,7 @@
 - [ ] T005 [US1] Option `lead_title` in chart::analyzeChart (src/analysis/chart_analysis.cpp): industrial only, exclusive with lead_lane (`chart.analysis.lead_title`), resolve via the embedded map, mapped -> the lane path as for lead_lane, add the `lead_map` section (title, lane, state, source_sha256, map_sha256, source_matches); the output schema allows `lead_map`
 - [ ] T006 [US1] `--lead-title` param (lead_title, pattern three digits) in src/cli/studio/studio_chart.cpp analyze catalog and pass-through; CLI refusal of title+lane and funk as studio.usage.chart
 - [ ] T007 [P] [US1] Core test tests/analysis/lead_map_check.cpp (planted maps: every refusal; embedded map 200 rows, 196 LEAD, 4 unknown, sha256 equals the manifest row) registered in tests/analysis/CMakeLists.txt as analysis.lead_map
-- [ ] T008 [US1] CLI test tests/cli/chart_lead_title.cmake: synthetic industrial chart, `--lead-title 001` vs `--lead-lane LEAD` equal metrics and composite, lead_map mapped, source_matches false
+- [ ] T008 [US1] CLI test tests/cli/chart_lead_title.cmake: synthetic industrial chart, `--lead-title 001` vs `--lead-lane LEAD` equal metrics and composite, lead_map mapped, source_matches false; a mapped title on a chart whose LEAD lane is silent is refused (chart.analysis.lead, US1 scenario 3)
 
 ## Phase 4: User Story 2 - unknown titles unscored (P1)
 
