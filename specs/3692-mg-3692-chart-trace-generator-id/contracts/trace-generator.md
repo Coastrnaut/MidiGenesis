@@ -7,7 +7,8 @@
 ```
 
 Refusals (`chart.write.generator`, nothing written): not a list; an entry that is not `{strategy, notes}`; an id that is
-not a registered enabled catalogue strategy (unknown, disabled, a chart-morph policy editor, or one of `write`,
+not a registered enabled catalogue strategy (unknown, disabled, a chart-morph policy editor that is not a
+catalogue strategy, or one of `write`,
 `replace`, `changes`, `policy`, `input_policy`); empty `notes`; a position outside 1..N; a position repeated in or
 across entries.
 

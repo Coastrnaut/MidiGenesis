@@ -41,9 +41,10 @@ cannot tell which catalogue produced a note.
 - Q: What is a "generated note span"? → A: The set of occurrences one generator directive produced in one lane and
   section. Each such directive carries the generator object, and each occurrence it produced (added, changed, trimmed,
   or removed as the generator's omission) carries the generator id text `strategy@version`.
-- Q: Which ids may be declared? → A: Only registered, enabled catalogue strategies. Policy editors (`silence` and the
-  other chart-morph policy editors), the non-generator ops (`write`, `replace`, `changes`, `policy`, `input_policy`) and
-  unknown ids are refused with `chart.write.generator` (chart-replace: `chart.replace.generator`).
+- Q: Which ids may be declared? → A: Only registered, enabled catalogue strategies. Policy editors that are not catalogue
+  strategies (`silence`, `transpose` and the like), the non-generator ops (`write`, `replace`, `changes`, `policy`, `input_policy`) and
+  unknown ids are refused with `chart.write.generator` (chart-replace: `chart.replace.generator`). A name that is both a policy
+  editor action and a registered catalogue strategy (for example `ax_register_exchange`) is a catalogue strategy.
 - Q: Does a trace with no generator change? → A: No. A trace with no generator directive is byte-identical to today's;
   the new fields appear only on generator directives and their occurrences. Old trace files are never rewritten.
 - Q: In a write where every note is declared generator output, what produced the removed parent notes? → A: The
@@ -160,7 +161,7 @@ branch) and get gen171; feed a write trace without a declaration and get none.
 - **FR-001**: chart-write MUST accept an optional `generated` list of `{strategy, notes}` entries; `notes` is a
   non-empty list of distinct 1-based indices into the request's `notes`, and no index may appear in two entries. A
   request (or replace entry) holds at most 64 entries.
-- **FR-002**: A declared strategy MUST be a registered, enabled catalogue strategy. Unknown ids, policy editors, the
+- **FR-002**: A declared strategy MUST be a registered, enabled catalogue strategy. Unknown ids, policy editors that are not catalogue strategies, the
   non-generator ops and disabled strategies MUST be refused (`chart.write.generator`, `chart.replace.generator`) with
   nothing written.
 - **FR-003**: Each declared entry MUST become its own trace directive whose op is the strategy id and which carries
