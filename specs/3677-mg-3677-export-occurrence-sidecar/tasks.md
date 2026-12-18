@@ -43,3 +43,9 @@
 
 T001 → T002 → T003 → T004 → T005/T006; T007 → T008/T009; T010 → T011; T012 → T013 any time after T001; T014 any time; T015 last.
 MVP: US1 (T001-T006). Parallel: T006, T012 and T014 touch different files.
+
+## Analyze (17 Dec)
+
+16 of 16 requirements map to tasks; no critical, high or medium findings. Low: Qt-free and offline are covered by the
+module's place in mg_core and the product guards (T015); the derived-note span is one line named `derived_line`
+(data model wins); T012 touches the MCP schema only if it lists trace fields.
