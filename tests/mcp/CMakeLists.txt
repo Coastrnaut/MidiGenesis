@@ -199,3 +199,20 @@ add_test(NAME mcp.chart_cli_parity
             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_cli_parity" "-DPYTHON=${MG_EXPERIMENT_PYTHON}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_cli_parity.cmake")
 set_tests_properties(mcp.chart_cli_parity PROPERTIES PASS_REGULAR_EXPRESSION "chart_cli_parity_check: OK" TIMEOUT 600)
+
+# MG-3694: the interface index (tests/resources/generated/reference/interfaces/interface-index.json). The driver captures
+# the chart parity map above (chart_cli_parity_check --print-json) and runs `mg_repo_check interface-index`, which joins
+# it with the studio action audit, the CLI-GUI parity map, the matcher registry, the schema literals and the ledger.
+if(TARGET mg_repo_check)
+    add_test(NAME governance.interface_index
+        COMMAND ${CMAKE_COMMAND} "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DRC_EXE=$<TARGET_FILE:mg_repo_check>"
+                "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/interface_index" -DMODE=check
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/interface_index/interface_index.cmake")
+    set_tests_properties(governance.interface_index PROPERTIES TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "interface index: [0-9]+ rows .*, 0 defects" LABELS generated-staleness)
+    add_test(NAME governance.interface_index_selftest
+        COMMAND ${CMAKE_COMMAND} "-DRC_EXE=$<TARGET_FILE:mg_repo_check>" "-DROOT=${PROJECT_SOURCE_DIR}" -DMODE=selftest
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/interface_index/interface_index.cmake")
+    set_tests_properties(governance.interface_index_selftest PROPERTIES TIMEOUT 120
+        PASS_REGULAR_EXPRESSION "interface-index self-test: OK")
+endif()

@@ -15,6 +15,7 @@
 # MG-3459: note-marks added.
 # MG-1123: removed-pages added.
 # Gate prep 2026-12-14: portable-math-calls (MG-1246) and python-policy (MG-1084) added (registered by build-1000 features).
+# MG-3694: interface-index added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -57,6 +58,7 @@ guide-facts
 handoff
 holdout-sealed
 ia-catalogue
+interface-index
 interaction-latency
 jargon
 journey-record-hygiene

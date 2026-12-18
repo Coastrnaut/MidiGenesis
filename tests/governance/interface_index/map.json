@@ -1,0 +1,17 @@
+{
+  "schema": "mg.interface.index.map/1",
+  "comment": "MG-3694: the one hand-edited input of the interface index (tests/resources/generated/reference/interfaces/interface-index.json). Keys are '<kind> [<program>] <name>' as the index prints them. owners: MG id where derivation finds none or a wrong one. families: schema-id prefix to kind (sidecar, binding, trace). support: read-only (read for old records, never written) or unsupported (exists, refused or no route), each with its reason. Regenerate after editing: cmake -DMODE=write -P tests/governance/interface_index/interface_index.cmake (see the script header).",
+  "families": {
+    "mg.auto_trace/": "trace",
+    "mg.binding/": "binding",
+    "mg.edit.trace/": "trace",
+    "mg.export.occurrences/": "sidecar"
+  },
+  "owners": {},
+  "support": {
+    "schema mg.memory.event/1": {
+      "support": "read-only",
+      "reason": "title memory reads version 1 events of old titles (no rules stamp); new events are written as mg.memory.event/2 (src/workspace/title_memory.cpp)"
+    }
+  }
+}
