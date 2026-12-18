@@ -33,6 +33,8 @@ Autonomous run (CLAUDE.md: reversible choices take the recommended option and ar
   to the lead for confirmation.
 - Q: Is the external CHART floor (v4 not below v1's CHART) kept? → A: No; the CHART is now this score, and PASS is the
   threshold. The old range terms survive only as the range_term gate (P5/P95).
+- Q: How is the genre chosen (owner, relayed by the lead: every genre, not just funk)? → A: One rules file per genre with
+  its genre, terms and genre-character exclusions; `--genre` must match the file; nothing genre-specific in code.
 - Q: How fast must one title's check be? → A: Under 10 seconds for a typical title (about 3 minutes, 27 lanes) on the
   Windows development machine; the check makes no network access and starts no other program.
 
@@ -142,10 +144,15 @@ cause when it does not pass. Without the switch its output and verdicts are unch
 
 ### Functional Requirements
 
-- **FR-001**: The check MUST read one versioned rules file (schema `mg.target.chart/1`) holding an id, a version, a
-  provenance note, the threshold, 1 to 16 graded terms (metric id, side `lower` or `upper`, P5, P25, P75, P95), optional
+- **FR-001**: The check MUST read one versioned rules file (schema `mg.target.chart/1`), one per genre, holding an id,
+  a version, the genre it is for, a provenance note, the genre-character exclusions (metric and reason: metrics the file
+  says must not be graded for this genre, refused as terms and listed in the report), the threshold, 1 to 16 graded terms (metric id, side `lower` or `upper`, P5, P25, P75, P95), optional
   old range terms (metric, side, P5, P95), optional gate limits and optional located fault families. Every percentile,
   threshold and limit comes only from this file; nothing is computed from any corpus at check time.
+- **FR-001a**: Nothing genre-specific is built into the check: no genre, term list, side, percentile, exclusion or lane
+  name is in the code. The genre is named by the rules file; `--genre G` on the command line, when given, must equal the
+  file's genre (else `target.rules.genre_mismatch`, exit 3). Chart headers carry no genre (the dialect only selects how the
+  chart is read), so the file or the command line names it.
 - **FR-002**: A lower-side term MUST score 0 at or below P5, 1 at or above P75 and (value − P5)/(P75 − P5) between; an
   upper-side term MUST score 0 at or above P95, 1 at or below P25 and (P95 − value)/(P95 − P25) between. An unknown value
   scores 0 and is listed.
@@ -207,6 +214,8 @@ cause when it does not pass. Without the switch its output and verdicts are unch
 - **SC-004**: Each fault family and each exemption gives its exact planted count.
 - **SC-005**: Two runs on the same inputs give byte-identical reports; every report names the rules file's sha256.
 - **SC-006**: The core stays free of Qt and of network access; no check step reads a corpus.
+- **SC-008**: Two synthetic genres with different term lists, sides and exclusions give their own CHART on the same song, and
+  a genre mismatch is refused.
 - **SC-007**: One title's check finishes in under 10 seconds for a typical title (about 3 minutes, 27 lanes).
 
 ## Assumptions

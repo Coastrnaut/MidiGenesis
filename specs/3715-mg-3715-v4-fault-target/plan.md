@@ -9,7 +9,8 @@ Owner decision 270: one CHART = equal-weight mean of graded terms × gate; PASS 
   loading (chart or MIDI), note matching, the eleven gate reasons, the located fault families (pluggable, rule-defined,
   gate-only), and the report JSON (`mg.target.check/1`, `mg.target.score/1`).
 - **CLI**: a new `midigenesis target` command, `target check V1 V4` and `target score FILE`.
-- **Rules**: a synthetic default `resources/target/chart-synthetic.json`, labelled synthetic, in `resources/MANIFEST.json`.
+- **Rules**: one file per genre; synthetic defaults `resources/target/chart-synthetic-funk.json` and
+  `chart-synthetic-metal.json`, labelled synthetic, in `resources/MANIFEST.json`. No genre data in code (owner: every genre).
 - **Acceptance step**: accept.py gains `--target-rules FILE` (with `--target-plan`, `--target-hook-check`), which runs
   `target check` on O and the final chart in `main()`, outside `accept()` and `verdict()`, so the rule code hashes stay
   unchanged (as MG-3686 did). Without the switch nothing changes.
@@ -60,8 +61,8 @@ src/analysis/v4_target_faults.cpp            new (fault detectors)
 src/cli/target_cli.cpp                       new (target check | score)
 src/cli/main.cpp                             dispatch + usage line
 src/CMakeLists.txt                           sources
-resources/target/chart-synthetic.json        new
-resources/MANIFEST.json                      one row
+resources/target/chart-synthetic-*.json      new (two genres)
+resources/MANIFEST.json                      two rows
 tests/analysis/v4_target_check.cpp           new (analysis.fault_*)
 tests/analysis/CMakeLists.txt                registration
 tests/cli/fault_check.cmake                  new (cli.fault_check)

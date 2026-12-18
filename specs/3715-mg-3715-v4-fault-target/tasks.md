@@ -11,8 +11,8 @@ Rewritten 2026-12-18 for owner decision 270 before any implementation task was t
 ## Phase 1: Setup
 
 - [ ] T001 Add `src/analysis/v4_target.cpp`, `src/analysis/v4_target_faults.cpp` and `include/midigenesis/analysis/v4_target.h` (mg_core globs src/analysis; re-run the configure preset)
-- [ ] T002 [P] Write the synthetic rules `resources/target/chart-synthetic.json` (schema `mg.target.chart/1`, provenance "synthetic", threshold, terms with "p5 ≤ p25 ≤ p75 ≤ p95", range_terms, gate limits 0.05 / 5 / 0.15 / 1 / 0.125, the funk lane names with class, role and program, program ranges, the six families of data-model.md)
-- [ ] T003 Add the rules file to `resources/MANIFEST.json` with its sha256 (LF-folded, as the manifest records)
+- [ ] T002 [P] Write the synthetic rules `resources/target/chart-synthetic-funk.json` and `resources/target/chart-synthetic-metal.json` (two genres, different term lists, sides and exclusions; schema `mg.target.chart/1`, provenance "synthetic", threshold, terms with "p5 ≤ p25 ≤ p75 ≤ p95", range_terms, gate limits 0.05 / 5 / 0.15 / 1 / 0.125, the funk lane names with class, role and program, program ranges, the six families of data-model.md)
+- [ ] T003 Add the rules files to `resources/MANIFEST.json` with its sha256 (LF-folded, as the manifest records)
 
 ## Phase 2: Foundational
 
@@ -27,7 +27,7 @@ Rewritten 2026-12-18 for owner decision 270 before any implementation task was t
 - [ ] T009 [US1] Implement the per-song CHART (terms, mean, range_terms, gate reasons that need no v1) and `checkTarget` (v1 and v4 songs, verdict CHART ≥ threshold) in src/analysis/v4_target.cpp
 - [ ] T010 [US1] Implement the report JSON `mg.target.check/1` and `mg.target.score/1` (sorted keys, gate reasons in FR-008 order, rules id/version/sha256, input sha256) in src/analysis/v4_target.cpp
 - [ ] T011 [US1] Add `src/cli/target_cli.cpp` (`target check V1 V4`, `target score FILE`, options of contracts/target.md, exit 0/5/2/3, `--out` refused when the file exists) and wire it into src/cli/main.cpp (dispatch, usage line) and the midigenesis sources in src/CMakeLists.txt
-- [ ] T012 [P] [US1] Core tests in tests/analysis/v4_target_check.cpp: cases `rules`, `term_shapes`, `threshold`, registered as `analysis.fault_<case>` in tests/analysis/CMakeLists.txt
+- [ ] T012 [P] [US1] Core tests in tests/analysis/v4_target_check.cpp: cases `rules`, `term_shapes`, `threshold`, `genres` (two synthetic genres, exclusions refused as terms, genre mismatch), registered as `analysis.fault_<case>` in tests/analysis/CMakeLists.txt
 
 ## Phase 4: User Story 2 - Gate (P1)
 

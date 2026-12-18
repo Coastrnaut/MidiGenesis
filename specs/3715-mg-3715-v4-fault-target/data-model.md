@@ -3,7 +3,8 @@
 ## CHART rules `mg.target.chart/1`
 
 ```json
-{"schema": "mg.target.chart/1", "id": "chart-synthetic", "version": "1", "provenance": "synthetic ...",
+{"schema": "mg.target.chart/1", "id": "chart-synthetic-funk", "version": "1", "genre": "funk", "provenance": "synthetic ...",
+ "excluded": [{"metric": "rhythm.syncopation", "reason": "genre character"}],
  "threshold": 0.9,
  "terms": [{"metric": "melody.pitch_entropy", "side": "lower", "p5": 0.1, "p25": 0.2, "p75": 0.4, "p95": 0.5}],
  "range_terms": [{"metric": "harmony.dissonance_rate", "side": "upper", "p5": 0.0, "p95": 0.4}],
@@ -22,7 +23,8 @@
    "parse":       {}}}
 ```
 
-Validation (`target.rules.invalid`): schema; non-empty id and version; threshold in [0, 1]; 1..16 terms; unique metrics
+Validation (`target.rules.invalid`): schema; non-empty id, version and genre; excluded metrics unique, each with a
+reason, and never also a term or range term; threshold in [0, 1]; 1..16 terms; unique metrics
 within terms and within range_terms; side lower|upper; p5 ≤ p25 ≤ p75 ≤ p95 with p5 < p75 (lower) or p25 < p95 (upper);
 range terms p5 ≤ p95; gate values ≥ 0, shares ≤ 1; family names from the list above; unknown keys refused. A family
 absent from `families` is not configured (its count is null, its gate reason not_measured).

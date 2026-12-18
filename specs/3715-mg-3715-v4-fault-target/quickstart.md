@@ -7,9 +7,9 @@ Run the tests: `ctest --preset agent-ninja-release -R "^(analysis\.fault_|cli\.f
 By hand, with the synthetic rules:
 
 ```text
-midigenesis target score tests/fixtures/target/v1.mgchart --dialect funk --rules resources/target/chart-synthetic.json
+midigenesis target score tests/fixtures/target/v1.mgchart --dialect funk --rules resources/target/chart-synthetic-funk.json
 midigenesis target check tests/fixtures/target/v1.mgchart tests/fixtures/target/v4-pass.mgchart --dialect funk \
-    --rules resources/target/chart-synthetic.json --json
+    --rules resources/target/chart-synthetic-funk.json --json
 ```
 
 Expected: exit 0 and `"verdict": "PASS"`; the gaming fixtures (`v4-*.mgchart`) exit 5 with their codes; a second run

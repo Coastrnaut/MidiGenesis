@@ -51,6 +51,12 @@ agent at the lead's request (autonomous run).
 - [x] CHK024 - Is the Qt-free, network-free core stated as a requirement (constitution-mandated)? [Constraint, Spec §SC-006]
 - [x] CHK025 - Is the shipped rules file required to be labelled synthetic and free of corpus values? [Assumption, Spec §FR-014]
 
+## Genre independence
+
+- [x] CHK026 - Is it required that no genre, term, exclusion or lane name is built into the check? [Completeness, Spec §FR-001a]
+- [x] CHK027 - Is the genre's source (rules file, `--genre`) and the mismatch refusal specified? [Clarity, Spec §FR-001a]
+- [x] CHK028 - Is a measurable outcome given for two genres with different term lists? [Measurability, Spec §SC-008]
+
 ## Notes
 
 - Re-reviewed after owner decision 270 (one CHART = graded mean × gate); every item re-read against the rewritten spec.

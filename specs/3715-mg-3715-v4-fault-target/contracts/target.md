@@ -1,9 +1,9 @@
 # Contract: `midigenesis target` (MG-3715)
 
 ```text
-midigenesis target check V1 V4 --rules RULES.json [--dialect funk|industrial] [--plan PLAN.json]
+midigenesis target check V1 V4 --rules RULES.json [--genre G] [--dialect funk|industrial] [--plan PLAN.json]
     [--located CELLS.json] [--hook-check LOCKCHECK.json] [--json] [--out FILE.json]
-midigenesis target score FILE --rules RULES.json [--dialect D] [--plan PLAN.json] [--json] [--out FILE.json]
+midigenesis target score FILE --rules RULES.json [--genre G] [--dialect D] [--plan PLAN.json] [--json] [--out FILE.json]
 ```
 
 - V1, V4, FILE: `.mgchart` (needs `--dialect`) or a MIDI file.
@@ -11,6 +11,7 @@ midigenesis target score FILE --rules RULES.json [--dialect D] [--plan PLAN.json
   `--json` prints the report; `--out` writes it (refused when the file exists).
 
 Exit codes: 0 PASS (score: written); 5 FAIL; 2 usage; 3 input or rules error (`target.rules.invalid`,
+`target.rules.genre_mismatch` (`--genre` differs from the file's genre),
 `target.input.unreadable`, `target.input.not_built`, `target.plan.invalid`, `target.located.invalid`,
 `target.hook.invalid`).
 
