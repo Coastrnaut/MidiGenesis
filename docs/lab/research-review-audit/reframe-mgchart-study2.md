@@ -1509,3 +1509,12 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - The earlier formula "092/093-200 mod 4" is wrong: 186-199 were sent 22:58-23:14 EST on 12-12, before twists.py wrote twists.tsv at 23:16, and carry no twist.
 - **Side finding:** industrial prompts/09.txt was edited after sending and differs from the sent replies/09/prompt.txt. The other 399 sent prompts equal their prompts/ files.
 - The TSV governs X1's exceptions and the manuscript's twist wording.
+
+**Per-song sent provenance of the 400** (steer-dialogue/eng-sent-provenance.tsv, sha db6f82ee…).
+- **Funk:** one guide, template and system text for all 200 (8d6a0d9b, fadea27c, 557edda8).
+- **Industrial 015-200:** 0af58319, c1c4fd74, 1ee6769d; 70 twist.
+- **Industrial 01-14:** two unpinned guide variants.
+  - 13 songs with 68140447…, an earlier LANE-form state of the 1212 guide, with template 4fe1581d;
+  - 09 with 2f8b42ab…, a FIXED LANES block and no template.
+- The example sent to industrial was 1957246d (the older file); the current example.txt was never sent.
+- So the arm byte lock is guide + system + template + example.
