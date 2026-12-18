@@ -220,6 +220,9 @@ Result<Json> occurrenceSidecar(const CompileOutput& compiled, const std::string&
             }
         lineageJson = JsonObject{{"sidecar_sha256", Json(sha256Hex(lineage->previousText))}, {"trace_sha256", Json(sha256Hex(lineage->traceText))}};
     }
+    // New ids root at the chart, or under a lineage at the chart and the trace, so a note removed and added again in an
+    // unchanged chart never gets its removed id back.
+    const std::string root = lineage ? sha256Hex(chartSha + "\x1f" + sha256Hex(lineage->traceText)) : chartSha;
     std::map<std::string, std::int64_t> counts{{"notes", 0}, {"inherited", 0}, {"new", 0}, {"untraced", 0}};
     std::set<std::string> given;
     Json list = Json::array();
@@ -233,7 +236,7 @@ Result<Json> occurrenceSidecar(const CompileOutput& compiled, const std::string&
             id = p->second;
             origin = "inherited";
         } else if (!r.key.empty()) {
-            id = logicalId(chartSha, r.key);
+            id = logicalId(root, r.key);
             origin = "new";
         } else {
             origin = "untraced";

@@ -102,6 +102,9 @@ int run(const std::string& dir) {
             const auto& t = r.value()["edit_trace"];
             if (t["schema"].asString() != "mg.edit.trace/1") fail("write: no trace");
             if (t["directives"].asArray()[0]["op"].asString() != "write") fail("write: directive op");
+            if (t["matcher"]["schema"].asString() != "mg.edit.pair/1" || t["matcher"]["mode"].asString() != "events-pair" ||
+                t["id_scheme"]["schema"].asString() != "mg.occurrence.id/1")
+                fail("write: markers " + t["matcher"].dump() + t["id_scheme"].dump());
             if (count(t, "removed") != 1 || count(t, "added") != 1 || count(t, "changed") != 2)
                 fail("write: counts " + t["counts"].dump());
             if (!find(t, "changed", "pitch") || !find(t, "changed", "onset")) fail("write: repitch or move not traced");
@@ -124,6 +127,7 @@ int run(const std::string& dir) {
             const auto& t = r.value()["edit_trace"];
             morphed = r.value()["source"].asString();
             if (t["directives"].size() != 2) fail("morph: directives " + t["directives"].dump());
+            if (t["matcher"]["mode"].asString() != "index") fail("morph: matcher " + t["matcher"].dump());
             if (count(t, "changed") != 2) fail("morph: counts " + t["counts"].dump());
             const Json* p = find(t, "changed", "pitch");
             const Json* v = find(t, "changed", "velocity");

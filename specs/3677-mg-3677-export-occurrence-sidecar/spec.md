@@ -25,7 +25,9 @@ Autonomous run; each answer is the recommended default, recorded as a reversible
   NEW.json`.
 - Q: What exactly is the logical id? → A: "L" followed by the first 16 hex of sha256(lineage root chart sha256, a unit
   separator, the expanded occurrence key). The root is the chart sha256 of the export that first gave the id; a
-  lineage export copies inherited ids unchanged and roots new ones at its own chart. Pitch and time are never inputs.
+  lineage export copies inherited ids unchanged and roots new ones at sha256(its chart sha256, a unit
+  separator, the trace file's sha256), so a note removed and added again in an unchanged chart gets a fresh id (implement
+  refinement). Pitch and time are never inputs.
 - Q: What is the source span? → A: the first and last chart line of the statement that placed the root written event
   (MG-3595 placement), from 1; for a derived note the span of the deriving statement is added. Columns are not
   recorded.
