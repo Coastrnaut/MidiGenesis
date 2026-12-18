@@ -1612,3 +1612,13 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - **Caveat:** the generator supplied onsets and velocities, but Music's cellfill re-pitched every lead note and shortened 20 hook notes. accept.py trusts the --gen171 registration without checking provenance.
   - **Research's position:** a generator output re-pitched or shortened afterwards by another tool is a hybrid, not "catalogue-generator output". Until the owner rules, 163-s008 and 166-s006 (if cellfill touched it) stay in the split band, marked "gen171 + post-edit".
   - **Proposed:** accept.py verifies gen171 provenance from the trace (MG-3649), never from a registration flag alone.
+- **Crossing denominators** (steer-dialogue/music-crossing-denominators.tsv, sha 2b8ccd4e5f87…). These are lower bounds where an agent logged no candidates:
+
+  | Title | Steps (revoked) | Candidates logged | Unlogged agents |
+  |---|---|---|---|
+  | 017 | 11 (1) | 15 | 2 agents, 8 steps |
+  | 124 | 4 (1) | 169 (arm-level) | 2 agents, 3 steps |
+  | 163 (split) | 8 (1) | 153,656 (mostly a50's grid) | 1 agent, 2 steps |
+  | 166 (split) | 6 (1) | 18 | 1 agent, 4 steps |
+
+  The paper reports these beside each crossing, as lower bounds.
