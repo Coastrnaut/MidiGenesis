@@ -658,10 +658,10 @@ Result<AssembledPrompt> assembleWith(const PromptSheet& sheet, const FactoryBrie
     if (x1 && x1->twist > 0) {
         twistBlock = embeddedText("factory.harness.industrial-twist-" + std::to_string(x1->twist));
         const std::string anchor = "HOW TO WORK";
-        const auto at = user.find(anchor);
-        if (at == std::string::npos || user.find(anchor, at + 1) != std::string::npos || user.find(kHarnessTwistMarker) != std::string::npos)
+        const auto howAt = user.find(anchor);
+        if (howAt == std::string::npos || user.find(anchor, howAt + 1) != std::string::npos || user.find(kHarnessTwistMarker) != std::string::npos)
             return R::fail("factory.continuity_brief", "the twist goes before the one HOW TO WORK line, and the text must hold exactly one and no twist yet");
-        user.insert(at, twistBlock);
+        user.insert(howAt, twistBlock);
     } else if (isHarnessSheet(sheet) && user.find(kHarnessTwistMarker) != std::string::npos) {
         return R::fail("factory.harness_twist", "a harness sheet sends no twist block outside X1 (the continuity re-assembly)");
     }
