@@ -1773,3 +1773,9 @@ Limits:
 - **Smallest sample:** "Raise to 155". The D40->N table floor rises from 120 to 155 (D40 0-14 -> 155; the rest unchanged; maximum 220). Adaptive power at pd .40 rises from 0.779 to 0.801 (research-r2-power-check.md).
 - **Budget slack:** "Raise to about $1,700". The R2 cap rises from about 1,550 to about 1,700 USD-eq, giving a margin over the 220-pair point cost (about 1,545). The clamp clause stays as the fallback if a cell's sub-cap still binds. Per-cell sub-caps are to be re-derived from 1,700 when the prereg is pinned.
 - Still open for the owner: the API arm's cap and size. The blind loudness A/B is the owner's listening.
+
+### 2026-12-18 ~10:26 EST: blind loudness A/B result: the 0.5 cap stays
+- Owner, verbatim via Music: "ok, listening now, i cant hear any difference between them all, some of the songs are good, some are bad".
+- Answers: "no difference" on all 15 items (13 pairs and 2 catches). answers.tsv sha256 11e9c687…f2cf1b. Research checked it, and it matches the hash Music sent before unblinding. key.tsv (43c4b5b4…), key2.tsv (96354b16…) and RULE.txt (1911c615…) match research's own pre-listen hashes (research-r/velterm/a64-prelisten-research.sha256). The keys were therefore not changed after the answers were given.
+- Under RULE.txt the widened step is preferred in 0 of 13 pairs (9 needed), so **the 0.5 cap on loudness-spread credit stays.** No unblinding is needed for the verdict, because "no difference" carries no direction.
+- Reading: this is informal, unblinded-to-design listening by one listener and is not evidence. It is consistent with the velocity-range finding: on loudness-matched renders, the spread widening that carries all 13 crossings over 90 was not audible to the owner. The paper cites no listening, and the gameability case rests on the scorer arithmetic (velterm.tsv) alone.
