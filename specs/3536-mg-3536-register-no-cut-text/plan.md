@@ -1,113 +1,65 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: The generated red-team register shows whole verdicts and titles
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3536-3537` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The change itself was made by research in its own generator on research/paper (7593af560, RP-650): the three cuts
+(finding text at 160 characters, title at 90, verdict at 80 in the Markdown table) are removed, and a small `cell`
+helper keeps a whole text on one table line. Engineering does not copy or re-implement research-owned files (lead
+decision 2026-12-18). This feature verifies the delivery offline against the spec's acceptance criteria on a scratch
+checkout of research/paper and records the result, so the lead can record MG-3536 from a gate whose revision
+contains 7593af560.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3 (`python -I`), research-owned generator; no product code.
+**Primary Dependencies**: none beyond the standard library.
+**Storage**: generated files under docs/lab/paper on research/paper (not on engineering branches).
+**Testing**: scratch comparison scripts outside the repository; research's own self-check
+`docs/lab/paper/tools/test_integrate_redteam.py`; no registered CTest (Clarifications).
+**Target Platform**: Windows dev machine, offline.
+**Project Type**: verification and record.
+**Performance Goals**: one generator run takes about 3.5 s.
+**Constraints**: no network, no spend, no repository writes from the runs (the scratch checkout is restored with
+`git checkout -- .` after each run); never touch out/r6-holdout.
+**Scale/Scope**: 20 claims, 547 contrary entries.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: untouched (no code). Pass.
+- Tooling in C++/CMake, Python only in the named exceptions: nothing is added; the generator is research's
+  paper-evidence Python; scratch helpers stay outside the repository and run with `python -I`. Pass.
+- Research boundary: research owns the generator; engineering only verifies and records. Pass.
+- Historical freezes: the counted outputs are byte-identical before and after (SC-004); the register is report only.
+  Pass.
+- Offline default: no outbound connection. Pass.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3536-mg-3536-register-no-cut-text/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md      # commands and the recorded result
+├── checklists/
+├── tasks.md
+└── analysis.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+No engineering source changes. The delivering change is on research/paper:
+`docs/lab/paper/tools/integrate.py` (7593af560) and the regenerated `docs/lab/paper/redteam-register.md` and `.json`.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: spec folder only on the engineering branch.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
