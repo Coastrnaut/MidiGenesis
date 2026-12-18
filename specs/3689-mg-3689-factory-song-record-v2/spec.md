@@ -15,6 +15,23 @@ purpose conformance; the MG-3649 edit-trace digest from the post-step with an ex
 sha256 plus a gated/ungated flag, and the protocol hash; hand edits and overrides refused or flagged; /1 records read
 unchanged; a /2 record with no served model refused for study arms; the MG-3690 order fields carried over.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each question was resolved with the recommended default (reversible lead decision).
+
+- Q: What exit codes does `factory record event --attempt` use? → A: 2 for usage errors (with `--data`, another kind, a
+  version 1 record), 5 for every refusal code, 3 for an unreadable file; the same scheme as the other record commands.
+- Q: How must the reply named by an imported attempt be tied to the song folder? → A: at least one `--file` must be
+  named and one of the named files must hash to the attempt's reply_sha256; otherwise `factory.record_attempt_mismatch`.
+- Q: Is a gated flag of true taken on trust? → A: no; `build.gated` true needs `build.gate_ref` (non-empty text naming
+  the gate record); false needs nothing more. The record states the claim and its reference, it does not verify gates.
+- Q: Which pending trace does a later trace step event resolve? → A: the trace state of the latest chart event before
+  it; a chart event after the trace step starts a new state. The study check reads only the latest chart event's state.
+- Q: Does a mock route's reported model count as a served model? → A: yes, it is recorded as reported; a mock record is
+  refused for study by the existing purpose and mock rule, so no mock model can enter a study sample.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A study song names the model that really answered (Priority: P1)
@@ -149,7 +166,7 @@ a repair with a trace file (recorded with its sha256).
 - **FR-001**: The record accepts schema `mg.factory.song/2` beside `mg.factory.song/1`. Version 1 validation, events,
   check and show are unchanged.
 - **FR-002**: A version 2 header requires everything version 1 requires plus `build.binary_sha256` (sha256),
-  `build.gated` (true or false) and `protocol_sha256` (sha256 or null). Purpose may also be `conformance`. Route may also
+  `build.gated` (true or false; true also needs `build.gate_ref` text) and `protocol_sha256` (sha256 or null). Purpose may also be `conformance`. Route may also
   be `none`; route none needs no `cli` or `api` block and refuses one; purpose study refuses route none.
 - **FR-003**: A version 2 header may hold `order {seed, position, order_sha256}` (the MG-3690 stamp), validated as in
   User Story 6.
@@ -159,13 +176,14 @@ a repair with a trace file (recorded with its sha256).
   runner attempt record (`mg.factory.attempt/1`): outcome ok, reply_sha256, served_model and served_by when reported,
   the requested model, the attempt record's sha256 and its order stamp. It refuses (exit 5, nothing appended) a schema or
   state that is not a reply (`factory.record_attempt`), and a mock flag, cell, order or reply hash that disagrees with the
-  song record or its named files (`factory.record_attempt_mismatch`). It needs a version 2 record.
+  song record or its named files (`factory.record_attempt_mismatch`); one named file must hash to the reply. It needs a
+  version 2 record. Exit codes: 2 usage, 3 unreadable file, 5 refusal.
 - **FR-006**: A send event in a route none record is refused at append and reported by check (`factory.record_route_none`).
 - **FR-007**: For a version 2 record the post-step's chart event (step chart, join, repair, hand edit or rebuild) holds
   `trace {state none|pending|recorded, sha256?}`: none for a first reply with no trace file, recorded with the file's
   sha256 when a trace file of schema `mg.edit.trace/1` is given, pending otherwise. A trace file of another schema is
   refused (`factory.post_trace`) before anything is written. A later step event named trace with `output_sha256`
-  resolves pending. The study check refuses a record whose latest chart trace is pending
+  resolves the latest chart event before it. The study check refuses a record whose latest chart trace is pending
   (`factory.record_trace_pending`).
 - **FR-008**: In a version 2 study record, hand_edit and override events are refused at append and reported by check
   (`factory.record_study_edit`). In other version 2 records they are accepted and listed as flags by check and show.
