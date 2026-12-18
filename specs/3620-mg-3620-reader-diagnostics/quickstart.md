@@ -10,7 +10,13 @@ ctest --preset agent-ninja-release -R "^(core\.chart_diagnose|cli\.chart_diagnos
   fixture none (expected.tsv, SC-1); the CHART 3 fixtures under v3/ against their version-1 twins (SC-5).
 - `cli.chart_diagnostics`: midi-export writes the bytes of chart_diag/midi-golden.tsv for every repository chart fixture
   and prints the expected `<severity> <code>: line N:` lines (SC-2, FR-8).
-- `core.chart_lossless`: the F13 sweep (SC-6); `core.chart_proposal`: the selector and the dev chains (amendment 001).
+- `core.chart_lossless`: the F13 sweep over every repository chart fixture (SC-6); with `cli.chart_diagnostics` it keeps
+  the repository MIDI golden (SC-7).
+- `core.chart_proposal`: the selector's four reasons and the linked-returns case (SC-8), the two dev chains and the
+  cross-chain refusal (SC-9), and identical selection bytes on a second run (SC-10) (amendment 001).
+
+Local only, never committed: the counts over the 200 installed funk charts (SC-3) and their byte-identical export before
+and after step 2 and in the F13 sweep (SC-4, SC-6, SC-7) are run by hand; only counts and the aggregate hash are recorded.
 
 By hand, on a fire fixture:
 
