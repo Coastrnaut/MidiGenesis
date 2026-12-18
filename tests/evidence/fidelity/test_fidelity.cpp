@@ -109,8 +109,8 @@ Song song(const Base& b, int scale = 1) {
     c.events.push_back(meta(0, 0x51, {static_cast<std::uint8_t>(b.tempo >> 16), static_cast<std::uint8_t>(b.tempo >> 8), static_cast<std::uint8_t>(b.tempo)}));
     c.events.push_back(meta(0, 0x58, {static_cast<std::uint8_t>(b.tsNum), 2, 24, 8}));
     c.events.push_back(meta(0, 0x59, {static_cast<std::uint8_t>(b.keySf), 0}));
-    if (b.marker) c.events.push_back(meta(960 * scale, 0x06, {'A'}));
     if (b.sysex) c.events.push_back({0, {0xF0, 3, 0x7E, 0x7F, 0xF7}});
+    if (b.marker) c.events.push_back(meta(960 * scale, 0x06, {'A'}));  // last: conductor events stay in tick order
     s.tracks.push_back(c);
     for (int ch : {0, 1, 9}) {
         Track t;
