@@ -1,0 +1,100 @@
+# Tasks: Cross-genre CHART profile from human-song ranges (MG-3706)
+
+**Input**: Design documents from `specs/3706-mg-3706-cross-genre-chart-profile/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
+**Predecessor**: MG-3705 (statistics). T001-T031 may be implemented on synthetic inputs before MG-3705 lands; T032-T035
+need the real statistics and run only after MG-3705 passes. T009 (declaration resource) must land before MG-3705
+computes its statistics.
+
+**Tests**: requested by the spec (independent tests per story, SC-001..SC-009); all inputs synthetic, none read the
+Lakh dataset.
+
+**Story order**: all three P1 stories are needed; they are implemented in dependency order US3 (operators) → US2
+(screen) → US1 (build), then US4 (P2, scoring and guard).
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+- [ ] T001 Create `tests/resources/analysis/range/` with a README line stating "synthetic inputs only; no Lakh content" and register check executables `analysis.range_profile`, `analysis.edit_operators` and `analysis.range_migration` in `tests/analysis/CMakeLists.txt` (labels as the neighbouring analysis checks; not `history`/`full`)
+- [ ] T002 [P] Add empty headers `include/midigenesis/analysis/edit_operators.h` and `include/midigenesis/analysis/range_profile.h` and sources `src/analysis/edit_operators.cpp`, `src/analysis/range_profile.cpp` to the mg_core target in `src/analysis/CMakeLists.txt` (or the core source list that holds `profile_calibration.cpp`)
+
+## Phase 2: Foundational (blocking)
+
+- [ ] T003 Capture pre-feature goldens: run analyze and chart analysis with `funk`, every other built-in profile, `industrial` and `industrial-v2` on the existing planted funk and industrial fixtures and store the outputs under `tests/resources/analysis/range/goldens/` BEFORE any change to `src/analysis/analysis.cpp`
+- [ ] T004 Write `tests/analysis/range_migration_check.cpp`: re-run T003's commands and compare byte for byte (SC-001, FR-017)
+- [ ] T005 Add the counter-based generator (research.md R2: block i = sha256("mg3706|<file sha256>|<op>|<seed>|" + i), 64-bit words, rejection sampling for choice, Fisher-Yates permutation) in `src/analysis/edit_operators.cpp` with its declaration in `include/midigenesis/analysis/edit_operators.h`
+- [ ] T006 Extend `WeightProfile` in `include/midigenesis/analysis/analysis.h` with `sides`, `bounds`, `widths` maps and `rangeProfile(p)`; existing profiles leave them empty
+- [ ] T007 Add the range branch to `termFit` and `compositeScore` in `src/analysis/analysis.cpp`: lower `v >= b ? 1 : max(0, 1 - (b - v)/w)`, upper `v <= b ? 1 : max(0, 1 - (v - b)/w)`, unknown → 0 and listed, composite = mean over all terms; built-in and banded branches untouched (FR-012, FR-013)
+- [ ] T008 Make `profileVersion` return the resource version for range profiles (`range-<genre>-v1`) in `src/analysis/analysis.cpp`
+- [ ] T009 Commit research's declaration as `resources/analysis/range/declaration-v1.json` (`mg.range_declaration/1`: "side lower or upper", "reason non-empty", priority order, `declared_utc`) with manifest entry `analysis.range.declaration-v1` in `resources/MANIFEST.json`; content comes from research and must be committed before MG-3705 computes statistics (FR-001, FR-003)
+
+**Checkpoint**: migration test passes; range arithmetic available.
+
+## Phase 3: User Story 3 - Produce the damaging-edit variants (P1)
+
+**Goal**: C0-C10 variants of a MIDI list, with eligibility rows. **Independent test**: planted MIDI vs hand-derived notes; byte-identical reruns.
+
+- [ ] T010 [P] [US3] Planted MIDI fixtures and hand-derived expected notes for each operator in `tests/resources/analysis/range/ops/` (one lead lane, one other pitched lane, one drum lane; a lane with one velocity; a lane at the genre median; a drum-only file)
+- [ ] T011 [US3] Implement the lead-lane rule (FR-021, research.md R4: non-drum tracks with notes in >= 30% of bars, highest type-7 median pitch, ties by lowest track index, else "no lead lane") in `src/analysis/edit_operators.cpp`
+- [ ] T012 [US3] Implement C0-C10 per FR-019 and research.md R3 (out-of-range notes kept; C6 tick-0 rule; C7 four bars from the first note's bar on the meter map; C8 pitch classes sounding in other pitched non-drum tracks at the onset; C9 P5/P95 ±10 within 1..127; C10 round-half-away-from-zero((G - m)/2)) in `src/analysis/edit_operators.cpp`
+- [ ] T013 [US3] Implement the variant writer (one process for a list, `--jobs`, rows sorted by source sha256, op, seed; status ok|failed|no_lead; eligible = at least one note changed; header comments naming R2, R3, R4 and G) in `src/analysis/edit_operators.cpp`
+- [ ] T014 [US3] Add `studio range variants` (contracts/cli.md; C10 without `--genre-median` → exit 2 `studio.usage.range`) in `src/cli/studio/studio_range.cpp` and register the command group with the studio dispatcher
+- [ ] T015 [US3] Write `tests/analysis/edit_operators_check.cpp`: each operator vs expected notes, C0 identity, not-eligible rows, failed row for a truncated MIDI, byte-identical reruns, lead rule ties
+- [ ] T016 [US3] Time 6,600 synthetic variants at `--jobs 8` and record the result in `specs/3706-mg-3706-cross-genre-chart-profile/evidence/timing.md` (SC-008)
+
+## Phase 4: User Story 2 - Screen candidate metrics (P1)
+
+**Goal**: one aggregate screen record per genre. **Independent test**: planted inputs where each metric fails exactly one rule.
+
+- [ ] T017 [P] [US2] Planted inputs in `tests/resources/analysis/range/screen/`: a statistics file with the FR-002 fields (one genre, metrics each built to fail one of S1..S9), a planted E-41 subset, a determinism table, scored variant tables for sets `funk` and `lakh0` (synthetic rows only)
+- [ ] T018 [US2] Implement the statistics reader (FR-002 fields for rotation 0; missing → `range.statistics_field` naming genre, metric, field) in `src/analysis/range_profile.cpp`
+- [ ] T019 [US2] Implement rules S1, S8 and S9 (FR-004, FR-005: excluded list, velocity-dependent = E-41 velocity_scale not "invariant"+"holds", time_shift "fails", transpose and tempo_scale must be "holds") and S7 (FR-007 preconditions) in `src/analysis/range_profile.cpp`
+- [ ] T020 [US2] Implement S2, S3 (unknown share <= 10%, IQR > 0, mode share <= 80%) and S4 (determinism) in `src/analysis/range_profile.cpp`
+- [ ] T021 [US2] Implement S5 edit robustness (FR-009: C0 noise floor = max |diff| over C0 reruns, floor 1e-6; destructive C1/C2/C5/C7/C8 toward the good side on > 5% → fail; C3/C4/C9 beyond floor on any eligible file → fail; C6 beyond floor on > 5% → fail; unknown-after-edit counts as moved, never as toward the good side; denominators = eligible files with known original; per set and seed) in `src/analysis/range_profile.cpp`
+- [ ] T022 [US2] Implement S6 (connected components of |Spearman| > 0.8 among survivors; keep earliest by priority; missing pair = no edge, listed), the cap of 8 and the floor of 3 (`no_profile` with reason) in `src/analysis/range_profile.cpp`
+- [ ] T023 [US2] Write the `mg.range_screen/1` record (aggregate only; sorted keys; every declared metric once in declaration order; input pins) and add `studio range screen` in `src/cli/studio/studio_range.cpp`
+- [ ] T024 [US2] Write the screen cases in `tests/analysis/range_profile_check.cpp`: each planted metric fails its intended rule with the right first_failure (operator, seed, set, count/denominator), byte-identical rerun, screen time under 1 minute (SC-008)
+
+## Phase 5: User Story 1 - Build a genre profile (P1)
+
+**Goal**: pinned `mg.range_profile/1`. **Independent test**: planted declaration + statistics + screen → hand-computed bounds, byte-identical.
+
+- [ ] T025 [P] [US1] Planted declaration (early and late `declared_utc`), statistics (eligible and descriptive-only genres) and expected profile golden in `tests/resources/analysis/range/build/`
+- [ ] T026 [US1] Implement the builder (FR-012..FR-015: bound = P5 lower / P95 upper, width = P75 - P25 > 0, terms 3..8 from the screen's kept_order, attribution, disclaimer, input sha256 pins, quantile rule copied; refusals `range.declaration_late`, `range.genre_ineligible`, `range.too_few_terms`, `range.screen_pins`, `range.declaration`) in `src/analysis/range_profile.cpp`
+- [ ] T027 [US1] Implement `readRangeProfileDocument` and lookup by name `range-<genre>` from manifest resources `analysis.profile.range-<genre>-v1` in `src/analysis/range_profile.cpp` and `weightProfileFor` (`src/analysis/analysis.cpp`), malformed → `score.unknown_profile` naming the reason
+- [ ] T028 [US1] Add `studio range build` in `src/cli/studio/studio_range.cpp` (exit codes per contracts/cli.md)
+- [ ] T029 [US1] Write the build cases in `tests/analysis/range_profile_check.cpp`: bounds vs hand values, every refusal, non-declared metric never a term, byte-identical rerun
+
+## Phase 6: User Story 4 - Score with a range profile, existing numbers unchanged (P2)
+
+**Goal**: analysis reports range terms; suggest refuses. **Independent test**: planted profile term values; migration test.
+
+- [ ] T030 [US4] Report range terms in analysis and chart analysis (`src/analysis/chart_analysis.cpp`, the analyze composite writer): per term metric, side, bound, width, value or null, unknown, score; composite; version; sha256; genre mapping (funk → rnb; industrial → metal if eligible else electronic); disclaimer "outside the human range of transcriptions in this genre; not a quality measure" (FR-016); selection only by name (FR-018a)
+- [ ] T031 [US4] Refuse range profiles in `src/cli/suggest.cpp` with "Range profiles unsupported" (FR-018); write the scoring cases in `tests/analysis/range_profile_check.cpp`: hand values to 1e-12 (SC-002), half-width outside → 0.5, 1,000-move "toward the median" sweep with 0 rises (SC-003), unknown → 0, suggest refusal; rerun `analysis.range_migration`
+
+## Phase 7: Real data (after MG-3705 passes; outputs in MidiGenesis-tmp, aggregates committed)
+
+- [ ] T032 Write variants of the funk 200 (v3-best frame, status.tsv sha256 ad54fd92…) and the genre's 200 fold-0 Lakh files (lowest sha256("3706:" + md5)), seeds 1-3, into MidiGenesis-tmp; score them with `studio metrics batch` (MG-3703); record the commands and table sha256 in the ledger note only
+- [ ] T033 Run `studio range screen` per eligible genre and commit each record as `resources/analysis/range/screen-<genre>-v1.json`
+- [ ] T034 Run `studio range build` per genre with at least 3 kept terms; commit `resources/analysis/profiles/range-<genre>-v1.json` and its manifest entries; add the range resources to the release-packaging exclusion until research clears the label licence (research.md R8)
+- [ ] T035 Hand each profile sha256 and screen record (with its C1-C10 results, SC-007) to MG-3707 and research
+
+## Phase 8: Polish
+
+- [ ] T036 [P] Scan the feature diff per SC-006 (no MIDI outside `tests/resources/analysis/range/`, no MidiGenesis-tmp or Lakh path, no md5/sha256-led tab rows) and record the result in `specs/3706-mg-3706-cross-genre-chart-profile/evidence/data-boundary.md`
+- [ ] T037 Targeted tests after the final `git merge main`: `ctest -R "^analysis\.(range_|edit_operators)"`, the analysis, CLI and studio suites, and `ctest --preset agent-ninja-product` (CMake and tests changed)
+
+## Dependencies
+
+- Setup → Foundational → US3 → US2 → US1 → US4 → Real data → Polish. T003 precedes T006-T008. T009 must precede MG-3705's statistics run (independent of code).
+- US2 depends on US3's variant list format; US1 depends on US2's screen record; US4 depends on T006-T008 and T027.
+
+## Parallel Opportunities
+
+- T001/T002; fixtures T010, T017, T025 alongside code in their phases; T036 alongside T037 preparation.
+
+## Implementation Strategy
+
+MVP = Phases 1-3 + T018-T023 + T026-T027 on synthetic inputs (a planted profile can be built and scored). Real
+profiles (Phase 7) wait for MG-3705. Commit after each task.
