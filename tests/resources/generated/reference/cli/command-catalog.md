@@ -19479,6 +19479,10 @@ Output schema (`result`):
     "lead_map": {
       "description": "MG-3684: present only with lead_title; the industrial lead-lane map entry used; also lane (a string, or null when the title is unknown or absent) and source_sha256 (a string, or null when the title is absent)",
       "properties": {
+        "label": {
+          "description": "lead LEAD, lead unknown (no SOUND LEAD) or lead absent (title not in the map)",
+          "type": "string"
+        },
         "map_sha256": {
           "type": "string"
         },
@@ -20880,7 +20884,7 @@ Parameter schema:
       "type": "string"
     },
     "keymap_profile": {
-      "description": "MG-3685: the pinned key map of a genre profile (industrial: kit full4), instead of --keymap",
+      "description": "MG-3685: the pinned key map of a genre profile (industrial: kit full5, the album-1 render kit), instead of --keymap",
       "enum": [
         "industrial"
       ],
