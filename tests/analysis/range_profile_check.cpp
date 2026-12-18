@@ -16,6 +16,10 @@
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/chart_analysis.h"
+#include "midigenesis/analysis/chart_headroom.h"
+#include "midigenesis/evolution/campaign.h"
+#include "midigenesis/evolution/staged_campaign.h"
 #include "midigenesis/analysis/lead_map.h"
 #include "midigenesis/analysis/range_profile.h"
 #include "midigenesis/core/project.h"
@@ -300,8 +304,11 @@ int scoring() {
     std::string zero = kProfile;
     zero.replace(zero.find("\"width\": 0.5"), 12, "\"width\": 0.0");
     RP_CHECK(an::readRangeProfileDocument(zero).error().message.find("width") != std::string::npos);
-    // Selection only by name: no built range profile is embedded yet, so the lookup names the missing profile.
-    RP_CHECK(an::weightProfileFor("range-rnb").error().code == "score.unknown_profile");
+    // Selection only by name. No range profile is built yet: reporting lookups name the missing profile, target lookups
+    // refuse with range.not_gated.
+    RP_CHECK(an::scoringProfileFor("range-rnb").error().code == "score.unknown_profile");
+    RP_CHECK(an::weightProfileFor("range-rnb").error().code == "range.not_gated");
+    RP_CHECK(an::scoringProfileFor("funk").ok() && an::scoringProfileFor("funk").value().weights == an::weightProfileFor("funk").value().weights);
     RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb" && an::rangeProfileForDialect("industrial") == "range-electronic");
     return 0;
 }
@@ -319,6 +326,41 @@ int guard() {
     RP_CHECK(an::optimisationTargetAllowedBy(p, record(std::string(64, 'a'), "pass")).error().code == "range.not_gated");
     RP_CHECK(an::optimisationTargetAllowedBy(p, std::nullopt).error().code == "range.not_gated");
     RP_CHECK(an::optimisationTargetAllowedBy(p, std::string("not json")).error().code == "range.not_gated");
+    return 0;
+}
+
+// Owner decisions 243/244: every optimisation path refuses an ungated range profile as its target with range.not_gated
+// (no override); reporting-only chart analysis names the missing profile instead. suggest is checked by cli.range_guard.
+int paths() {
+    for (const char* name : {"range-rnb", "range-electronic", "range-rock"})
+        RP_CHECK(an::weightProfileFor(name).error().code == "range.not_gated");
+    // Headroom (chart_headroom.h): the profile is resolved before any input is read.
+    auto headroom = mg::chart::headroomReport(JsonObject{{"weights", "range-rnb"}, {"dialect", "funk"}});
+    RP_CHECK(!headroom.ok() && headroom.error().code == "range.not_gated");
+    // Campaign and staged campaign validation.
+    mg::evo::CampaignConfig cfg;
+    mg::evo::CampaignJob job;
+    job.id = "j1";
+    job.request.preset = "progressive_trance";
+    job.weightProfile = "range-rnb";
+    cfg.jobs.push_back(job);
+    auto v = mg::evo::validateCampaign(cfg);
+    RP_CHECK(!v.ok() && v.error().code == "range.not_gated");
+    cfg.jobs[0].weightProfile = "funk";
+    RP_CHECK(mg::evo::validateCampaign(cfg).ok() || mg::evo::validateCampaign(cfg).error().code != "range.not_gated");
+    mg::evo::StagedCampaignConfig staged;
+    mg::evo::StagedJob sj;
+    sj.id = "s1";
+    sj.request.preset = "progressive_trance";
+    sj.weightProfile = "range-electronic";
+    staged.jobs.push_back(sj);
+    staged.evolution.population = 4;
+    staged.evolution.generations = 1;
+    auto sv = mg::evo::validateStagedCampaign(staged);
+    RP_CHECK(!sv.ok() && sv.error().code == "range.not_gated");
+    // Reporting only: chart analysis may name a range profile; none is built, so it is an unknown profile, not a target.
+    auto report = mg::chart::analyzeChart("", mg::chart::Dialect::Funk, JsonObject{{"weights", "range-rnb"}});
+    RP_CHECK(!report.ok() && report.error().code == "score.unknown_profile");
     return 0;
 }
 
@@ -353,6 +395,7 @@ MG_TEST_MAIN_ARGS(range_profile_check, int argc, char** argv) {
     if (wanted == "build") failed = build();
     if (wanted == "scoring") failed = scoring();
     if (wanted == "guard") failed = guard();
+    if (wanted == "paths") failed = paths();
     if (wanted == "resource") failed = resource(argc > 2 ? argv[2] : "");
     if (failed == 0) std::printf("range_profile_check %s: OK\n", wanted.c_str());
     return failed;

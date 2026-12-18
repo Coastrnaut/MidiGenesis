@@ -127,6 +127,57 @@ std::vector<RuleOutcome> rangeDistributionRules(const std::string& metric, const
 // chord map, sections, a labelled chorus or planned energy/tension fail.
 RuleOutcome rangeChartOnlyRule(const std::string& metric, const RangeGenreStats& stats);
 
+// A MG-3703 metrics table (`studio metrics batch`), read by row sha256: the value per metric, nullopt when unknown or
+// not scored. Refusal studio.validation.list when the header is not a metrics batch header.
+struct MetricsTable {
+    std::vector<std::string> metrics;                                         // column order
+    std::map<std::string, std::vector<std::optional<double>>> bySha;         // row sha256 -> values (column order)
+    std::optional<double> value(const std::string& sha, const std::string& metric) const;
+    bool has(const std::string& sha) const { return bySha.count(sha) > 0; }
+    std::map<std::string, std::size_t> column;
+};
+Result<MetricsTable> readMetricsTable(std::string_view text);
+
+// variants.tsv rows (edit_operators.h).
+struct VariantListRow {
+    std::string source, op, variant, status;
+    int seed = 0;
+    bool eligible = false;
+};
+Result<std::vector<VariantListRow>> readVariantsList(std::string_view text);
+
+struct ScreenSet {
+    std::string name;  // funk | lakh0
+    MetricsTable scored;
+    std::vector<VariantListRow> variants;
+    std::string scoredSha256, variantsSha256;
+};
+
+// S5 (FR-009) for one metric and side over every set and seed. Per (set, seed): the original is the C0 variant of the
+// same seed; the C0 noise floor is the largest |C0 - source| over the sources the scored table also holds (at least
+// 1e-6); a move is |variant - original| above the floor or an unknown variant of a known original (moved, never toward
+// the good side). Fail when a destructive operator (C1, C2, C5, C7, C8) moves it toward the good side on more than 5%
+// of eligible files, C3, C4 or C9 move it on any eligible file, or C6 moves it on more than 5%. Denominators: eligible
+// variants whose original is known. `firstFailure` = {rule, set, seed, operator, count, denominator, share} or null;
+// `floors` = {set: {seed: floor}}.
+struct RobustnessResult {
+    RuleOutcome outcome;
+    Json firstFailure;
+    Json floors;
+};
+RobustnessResult rangeEditRobustness(const std::string& metric, const std::string& side, const std::vector<ScreenSet>& sets);
+// S4 (FR-008): two scored runs of the same files must agree on the metric for every file both hold.
+RuleOutcome rangeDeterminism(const std::string& metric, const MetricsTable& run1, const MetricsTable& run2);
+
+struct ScreenInput {
+    std::string declarationText, statisticsText, e41Text, genre;
+    std::vector<ScreenSet> sets;
+    MetricsTable determinism1, determinism2;
+    std::string determinismSha256;  // sha256 of the two runs' texts joined
+};
+// The mg.range_screen/1 record text (aggregate only).
+Result<std::string> rangeScreenRecord(const ScreenInput& in);
+
 // ---- profile ----
 
 struct RangeBuildInput {

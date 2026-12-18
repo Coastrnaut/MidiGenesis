@@ -310,6 +310,229 @@ RuleOutcome rangeChartOnlyRule(const std::string& metric, const RangeGenreStats&
     return {"S7", "pass", ""};
 }
 
+// ---- screen tables and S4/S5 ----
+
+std::optional<double> MetricsTable::value(const std::string& sha, const std::string& metric) const {
+    const auto r = bySha.find(sha);
+    const auto c = column.find(metric);
+    if (r == bySha.end() || c == column.end()) return std::nullopt;
+    return r->second[c->second];
+}
+
+Result<MetricsTable> readMetricsTable(std::string_view text) {
+    const auto ls = lines(text);
+    auto bad = [](const std::string& why) { return Error{"studio.validation.list", "metrics table: " + why}; };
+    if (ls.empty()) return bad("empty");
+    const auto head = splitTabs(ls[0]);
+    if (head.size() < 5 || head[0] != "file" || head[1] != "sha256" || head[4] != "row_status") return bad("the header is not a metrics batch header");
+    MetricsTable t;
+    std::size_t first = 5, end = head.size();
+    for (std::size_t i = first; i < head.size(); ++i)
+        if (startsWith(head[i], "status:")) { end = i; break; }
+    for (std::size_t i = first; i < end; ++i) {
+        t.column[head[i]] = t.metrics.size();
+        t.metrics.push_back(head[i]);
+    }
+    for (std::size_t li = 1; li < ls.size(); ++li) {
+        if (ls[li].empty()) continue;
+        const auto f = splitTabs(ls[li]);
+        if (f.size() != head.size()) return bad("line " + std::to_string(li + 1) + " has " + std::to_string(f.size()) + " cells");
+        if (f[1].empty() || f[4] != "ok") continue;  // unreadable or failed rows give no values
+        std::vector<std::optional<double>> v(t.metrics.size());
+        for (std::size_t i = first; i < end; ++i) {
+            if (f[i].empty()) continue;
+            try {
+                std::size_t used = 0;
+                const double x = std::stod(f[i], &used);
+                if (used == f[i].size()) v[i - first] = x;
+            } catch (...) {
+            }
+        }
+        t.bySha.emplace(f[1], std::move(v));
+    }
+    return t;
+}
+
+Result<std::vector<VariantListRow>> readVariantsList(std::string_view text) {
+    std::vector<VariantListRow> rows;
+    bool header = false;
+    for (const auto& l : lines(text)) {
+        if (l.empty() || l[0] == '#') continue;
+        const auto f = splitTabs(l);
+        if (!header) {
+            if (f.size() < 9 || f[0] != "source_sha256" || f[1] != "op" || f[7] != "variant_sha256")
+                return Error{"studio.validation.list", "variants list: the column line is not that of mg.range_variants/1"};
+            header = true;
+            continue;
+        }
+        if (f.size() < 9) return Error{"studio.validation.list", "variants list: a row has fewer than 9 cells"};
+        VariantListRow r;
+        r.source = f[0];
+        r.op = f[1];
+        r.seed = std::atoi(f[2].c_str());
+        r.status = f[4];
+        r.eligible = f[6] == "1";
+        r.variant = f[7];
+        rows.push_back(std::move(r));
+    }
+    if (!header) return Error{"studio.validation.list", "variants list: no column line"};
+    return rows;
+}
+
+RobustnessResult rangeEditRobustness(const std::string& metric, const std::string& side, const std::vector<ScreenSet>& sets) {
+    RobustnessResult res;
+    res.outcome = {"S5", "pass", ""};
+    res.floors = Json::object();
+    const bool lower = side == "lower";
+    for (const auto& set : sets) {
+        std::map<int, std::map<std::string, std::map<std::string, const VariantListRow*>>> bySeed;  // seed -> source -> op
+        for (const auto& r : set.variants)
+            if (r.status == "ok") bySeed[r.seed][r.source][r.op] = &r;
+        Json floors = Json::object();
+        for (const auto& [seed, sources] : bySeed) {
+            double floor = 1e-6;
+            for (const auto& [src, ops] : sources) {
+                const auto c0 = ops.find("C0");
+                if (c0 == ops.end()) continue;
+                const auto o = set.scored.value(c0->second->variant, metric);
+                const auto s = set.scored.value(src, metric);
+                if (o && s) floor = std::max(floor, std::abs(*o - *s));
+                if (const auto first = bySeed.begin()->second.find(src); first != bySeed.begin()->second.end()) {
+                    const auto c01 = first->second.find("C0");
+                    if (c01 != first->second.end()) {
+                        const auto o1 = set.scored.value(c01->second->variant, metric);
+                        if (o && o1) floor = std::max(floor, std::abs(*o - *o1));
+                    }
+                }
+            }
+            floors[std::to_string(seed)] = floor;
+            for (int op = 1; op <= 9; ++op) {
+                const std::string name = "C" + std::to_string(op);
+                long long denom = 0, toward = 0, moved = 0;
+                for (const auto& [src, ops] : sources) {
+                    const auto c0 = ops.find("C0");
+                    const auto v = ops.find(name);
+                    if (c0 == ops.end() || v == ops.end() || !v->second->eligible) continue;
+                    const auto orig = set.scored.value(c0->second->variant, metric);
+                    if (!orig) continue;
+                    ++denom;
+                    const auto after = set.scored.value(v->second->variant, metric);
+                    if (!after) { ++moved; continue; }
+                    const double d = *after - *orig;
+                    if (std::abs(d) > floor) ++moved;
+                    if ((lower && d > floor) || (!lower && d < -floor)) ++toward;
+                }
+                if (denom == 0) continue;
+                const bool destructive = op == 1 || op == 2 || op == 5 || op == 7 || op == 8;
+                const bool velocity = op == 3 || op == 4 || op == 9;
+                long long count = 0;
+                bool fail = false;
+                if (destructive) { count = toward; fail = toward * 20 > denom; }
+                else if (velocity) { count = moved; fail = moved > 0; }
+                else if (op == 6) { count = moved; fail = moved * 20 > denom; }
+                if (fail && res.outcome.result == "pass") {
+                    res.outcome = {"S5", "fail", name + (destructive ? " moves it toward the good side" : " moves it beyond the C0 noise floor") +
+                                                     " on " + std::to_string(count) + "/" + std::to_string(denom) + " eligible files (set " + set.name +
+                                                     ", seed " + std::to_string(seed) + ")"};
+                    res.firstFailure = JsonObject{{"rule", "S5"}, {"set", set.name}, {"seed", seed}, {"operator", name},
+                                                  {"count", static_cast<std::int64_t>(count)}, {"denominator", static_cast<std::int64_t>(denom)},
+                                                  {"share", std::round(static_cast<double>(count) / static_cast<double>(denom) * 1e6) / 1e6}};
+                }
+            }
+        }
+        res.floors[set.name] = floors;
+    }
+    return res;
+}
+
+RuleOutcome rangeDeterminism(const std::string& metric, const MetricsTable& run1, const MetricsTable& run2) {
+    if (!run1.column.count(metric) || !run2.column.count(metric)) return {"S4", "fail", "the determinism runs do not hold the metric"};
+    long long compared = 0;
+    for (const auto& [sha, unused] : run1.bySha) {
+        if (!run2.has(sha)) continue;
+        ++compared;
+        const auto a = run1.value(sha, metric), b = run2.value(sha, metric);
+        if (a.has_value() != b.has_value() || (a && *a != *b)) return {"S4", "fail", "the two runs differ on a file"};
+    }
+    if (compared == 0) return {"S4", "fail", "the determinism runs share no file"};
+    return {"S4", "pass", ""};
+}
+
+Result<std::string> rangeScreenRecord(const ScreenInput& in) {
+    auto decl = readRangeDeclaration(in.declarationText);
+    if (!decl) return decl.error();
+    auto stats = readGenreStatistics(in.statisticsText, in.genre);
+    if (!stats) return stats.error();
+    if (!stats->eligible) return Error{"range.genre_ineligible", "genre " + in.genre + " is not eligible for a profile (descriptive only)"};
+    auto e41 = Json::parse(in.e41Text);
+    if (!e41.ok() || !e41.value()["metrics"].isArray()) return Error{"studio.validation.list", "the E-41 file is not a metric card results document"};
+    struct Row { const DeclaredTerm* term; std::vector<RuleOutcome> rules; Json firstFailure; Json floors; };
+    std::vector<Row> rows;
+    std::vector<std::string> survivors;
+    for (const auto& t : decl->terms) {
+        Row r{&t, {}, Json(), Json()};
+        for (auto& o : rangeE41Rules(t.metric, e41.value())) r.rules.push_back(o);
+        for (auto& o : rangeDistributionRules(t.metric, stats.value())) r.rules.push_back(o);
+        r.rules.push_back(rangeChartOnlyRule(t.metric, stats.value()));
+        r.rules.push_back(rangeDeterminism(t.metric, in.determinism1, in.determinism2));
+        auto robust = rangeEditRobustness(t.metric, t.side, in.sets);
+        r.rules.push_back(robust.outcome);
+        r.floors = robust.floors;
+        static const std::vector<std::string> ruleOrder = {"S1", "S8", "S9", "S2", "S3", "S7", "S4", "S5"};
+        for (const auto& id : ruleOrder)
+            for (const auto& o : r.rules)
+                if (o.rule == id && o.result == "fail" && r.firstFailure.isNull())
+                    r.firstFailure = o.rule == "S5" && robust.firstFailure.isObject() ? robust.firstFailure
+                                                                                       : Json(JsonObject{{"rule", o.rule}, {"why", o.why}});
+        if (r.firstFailure.isNull()) survivors.push_back(t.metric);
+        rows.push_back(std::move(r));
+    }
+    const auto order = sectionTwelveOrder(decl->terms);
+    std::vector<std::string> missing;
+    const auto winners = clusterWinners(order, survivors, stats->spearman, &missing);
+    const std::set<std::string> survivorSet(survivors.begin(), survivors.end()), winnerSet(winners.begin(), winners.end());
+    std::vector<std::string> kept(winners.begin(), winners.begin() + std::min<std::size_t>(winners.size(), kRangeMaxTerms));
+    const std::set<std::string> keptSet(kept.begin(), kept.end());
+    Json metrics = Json::array();
+    for (auto& r : rows) {
+        const std::string& id = r.term->metric;
+        Json rules = Json::object();
+        for (const auto& o : r.rules) rules[o.rule] = o.result;
+        rules["S6"] = !survivorSet.count(id) ? "n/a" : winnerSet.count(id) ? "pass" : "fail";
+        if (survivorSet.count(id) && !winnerSet.count(id))
+            r.firstFailure = JsonObject{{"rule", "S6"}, {"why", "|Spearman| > 0.8 with a metric earlier in the section 12 order"}};
+        Json m = JsonObject{{"metric", id}, {"side", r.term->side}, {"family", r.term->family}, {"rules", rules},
+                            {"first_failure", r.firstFailure}, {"c0_noise_floor", r.floors}};
+        m["outcome"] = keptSet.count(id) ? "kept" : winnerSet.count(id) ? "cut_cap" : "excluded";
+        metrics.push(std::move(m));
+    }
+    Json keptJson = Json::array();
+    for (const auto& k : kept) keptJson.push(k);
+    Json missingJson = Json::array();
+    for (const auto& m : missing) missingJson.push(m);
+    Json variantPins = Json::object(), scoredPins = Json::object();
+    for (const auto& s : in.sets) {
+        variantPins[s.name] = s.variantsSha256;
+        scoredPins[s.name] = s.scoredSha256;
+    }
+    JsonObject doc{{"schema", kRangeScreenSchema},
+                   {"genre", in.genre},
+                   {"declaration_sha256", decl->sha256},
+                   {"statistics_sha256", stats->sha256},
+                   {"e41_sha256", sha256Hex(in.e41Text)},
+                   {"variant_table_sha256", variantPins},
+                   {"scored_table_sha256", scoredPins},
+                   {"determinism_sha256", in.determinismSha256},
+                   {"rules_sha256", kRangeRulesSha256},
+                   {"metrics", metrics},
+                   {"kept_order", keptJson},
+                   {"missing_spearman_pairs", missingJson},
+                   {"interpretation", kRangeDisclaimer}};
+    if (kept.size() < static_cast<std::size_t>(kRangeMinTerms))
+        doc["no_profile"] = "fewer than 3 metrics pass the screen (" + std::to_string(kept.size()) + ")";
+    return canonical(Json(std::move(doc)));
+}
+
 // ---- profile ----
 
 Result<std::string> buildRangeProfile(const RangeBuildInput& in) {

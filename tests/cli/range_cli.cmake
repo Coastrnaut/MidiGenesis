@@ -1,0 +1,61 @@
+# MG-3706 cli.range: the range guard on every CLI optimisation path and the `studio range` exit codes (synthetic inputs).
+#  - owner decisions 243/244: `midigenesis suggest` (single, --batch, --score-batch) refuses a range profile with
+#    "Range profiles unsupported" (exit 5); `studio chart headroom --weights range-rnb` refuses with range.not_gated (7);
+#  - studio range variants: no --seeds and C10 without --genre-median are usage errors (2); an unreadable list is
+#    studio.io.range (3); an empty list is studio.validation.list (5); an existing variants.tsv without --overwrite is
+#    studio.output.exists (7); a list naming a missing file writes variants.tsv with failed rows (0);
+#  - studio range build and screen without inputs are usage errors (2); build on unreadable inputs is studio.io.range (3).
+# Inputs: -DCORE= (midigenesis_studio_core) -DCLI= (midigenesis) -DCHART= (the funk fixture chart) -DWORK=
+cmake_minimum_required(VERSION 3.25)
+set(_failures 0)
+macro(fail msg)
+    message(STATUS "FAIL: ${msg}")
+    math(EXPR _failures "${_failures} + 1")
+endmacro()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}/out")
+set(ENV{QT_QPA_PLATFORM} offscreen)
+function(studio want_rc want_text)
+    execute_process(COMMAND "${CORE}" studio ${ARGN} --json OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+    if(NOT _rc EQUAL want_rc OR NOT "${_out}${_err}" MATCHES "${want_text}")
+        message(STATUS "FAIL: exit ${_rc}, want ${want_rc} and '${want_text}': ${ARGN}\n${_out}\n${_err}")
+        set(_failures 1 PARENT_SCOPE)
+    endif()
+endfunction()
+function(suggest)
+    execute_process(COMMAND "${CLI}" suggest ${ARGN} --json OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+    if(NOT _rc EQUAL 5 OR NOT _err MATCHES "Range profiles unsupported")
+        message(STATUS "FAIL: suggest ${ARGN}: exit ${_rc} ${_err}")
+        set(_failures 1 PARENT_SCOPE)
+    endif()
+endfunction()
+
+file(COPY_FILE "${CHART}" "${WORK}/song.mgchart")
+suggest("${WORK}/song.mgchart" --dialect funk --weights range-rnb --lead LEAD --reference-midi "${WORK}/none.mid")
+file(WRITE "${WORK}/batch.txt" "song.mgchart\n")
+suggest(--batch "${WORK}/batch.txt" --out "${WORK}/batch.json" --dialect funk --weights range-rnb)
+file(WRITE "${WORK}/score.json" "{\"schema\": \"mg.suggest.score_batch.input/1\", \"dialect\": \"funk\", \"weights\": \"range-electronic\", \"lead\": \"LEAD\"}\n")
+suggest(--score-batch "${WORK}/score.json" --out "${WORK}/score-out.json")
+studio(7 "range.not_gated" chart headroom "${WORK}/song.mgchart" --original "${WORK}/song.mgchart" --dialect funk --weights range-rnb)
+
+file(WRITE "${WORK}/list.txt" "# planted\nmissing.mid\n")
+file(WRITE "${WORK}/empty.txt" "# nothing\n")
+studio(2 "studio.usage.range" range variants --list "${WORK}/list.txt" --out "${WORK}/out")
+studio(2 "studio.usage.range" range variants --list "${WORK}/list.txt" --seeds 1 --ops C10 --out "${WORK}/out")
+studio(3 "studio.io.range" range variants --list "${WORK}/nolist.txt" --seeds 1 --out "${WORK}/out")
+studio(5 "studio.validation.list" range variants --list "${WORK}/empty.txt" --seeds 1 --out "${WORK}/out")
+studio(0 "mg.range_variants/1" range variants --list "${WORK}/list.txt" --seeds 1,2 --ops C0,C1 --out "${WORK}/out")
+file(READ "${WORK}/out/variants.tsv" _table)
+if(NOT _table MATCHES "unreadable:1\tC1\t2\t\tfailed")
+    fail("variants.tsv lacks the failed row of the missing file:\n${_table}")
+endif()
+studio(7 "studio.output.exists" range variants --list "${WORK}/list.txt" --seeds 1 --out "${WORK}/out")
+studio(2 "studio.usage.range" range build --genre Rock --out "${WORK}/p.json")
+studio(2 "studio.usage.range" range screen --genre Rock --out "${WORK}/s.json")
+studio(3 "studio.io.range" range build --declaration "${WORK}/none.json" --statistics "${WORK}/none.json" --screen "${WORK}/none.json"
+       --e41 "${WORK}/none.json" --genre Rock --out "${WORK}/p.json")
+
+if(_failures)
+    message(FATAL_ERROR "range_cli: ${_failures} failure(s)")
+endif()
+message(STATUS "range_cli: OK")
