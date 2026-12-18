@@ -358,8 +358,11 @@ int paths() {
     staged.evolution.generations = 1;
     auto sv = mg::evo::validateStagedCampaign(staged);
     RP_CHECK(!sv.ok() && sv.error().code == "range.not_gated");
-    // Reporting only: chart analysis may name a range profile; none is built, so it is an unknown profile, not a target.
-    auto report = mg::chart::analyzeChart("", mg::chart::Dialect::Funk, JsonObject{{"weights", "range-rnb"}});
+    // Chart analysis as used by suggest, morph and the MCP inspect tool refuses; the reporting-only entry
+    // (studio chart analyze) may name a range profile: none is built, so it is an unknown profile, not a target.
+    auto strict = mg::chart::analyzeChart("", mg::chart::Dialect::Funk, JsonObject{{"weights", "range-rnb"}});
+    RP_CHECK(!strict.ok() && strict.error().code == "range.not_gated");
+    auto report = mg::chart::analyzeChartReport("", mg::chart::Dialect::Funk, JsonObject{{"weights", "range-rnb"}});
     RP_CHECK(!report.ok() && report.error().code == "score.unknown_profile");
     return 0;
 }
