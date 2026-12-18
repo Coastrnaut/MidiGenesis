@@ -182911,9 +182911,121 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3704",
+      "name": "Score the Lakh MIDI Dataset with every metric (statistics only, files stay in MidiGenesis-tmp)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3703"
+      ],
+      "slug": "mg-3704-lakh-metric-scoring",
+      "spec_path": "specs/3704-mg-3704-lakh-metric-scoring",
+      "scope": "Offline run of studio metrics batch over the Lakh MIDI Dataset in MidiGenesis-tmp; per-file tables stay in MidiGenesis-tmp; failures and unparseable files counted; nothing from the dataset enters any repository",
+      "acceptance": "All parseable files scored with all registered metrics, deterministic rerun on a 1,000-file sample, counts of refused/unparseable files reported; no dataset file, path list or per-song row committed; dataset attribution recorded",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T16:05:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner amendment 2026-12-18 (lead session). Full Spec Kit."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3705",
+      "name": "Per-genre and all-genre metric statistics from the Lakh scores",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3704"
+      ],
+      "slug": "mg-3705-lakh-genre-statistics",
+      "spec_path": "specs/3705-mg-3705-lakh-genre-statistics",
+      "scope": "Join Lakh scores to genre tags (Lakh-MSD match plus tag source research approves); compute per-genre and all-genre percentile ranges (P5/P25/P50/P75/P95) per metric with counts; aggregate statistics only",
+      "acceptance": "Versioned statistics file (aggregate only, with attribution and genre counts) committed; genres below a minimum count flagged thin; byte-identical recompute; no per-song data",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T16:05:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner amendment 2026-12-18. Full Spec Kit. Research owns the genre tag choice."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3706",
+      "name": "Cross-genre CHART profile from human-song ranges (one-sided range terms)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3705"
+      ],
+      "slug": "mg-3706-cross-genre-chart-profile",
+      "spec_path": "specs/3706-mg-3706-cross-genre-chart-profile",
+      "scope": "New versioned CHART profile: per metric and genre, a one-sided range term penalising values outside the human P5..P95 range, with no credit for moving toward the median; metrics screened by research (determinism, coverage, redundancy)",
+      "acceptance": "Profile versioned and hash-pinned; no typicality-band reward (a move toward the median inside the range never raises the score); existing funk v1 and industrial outputs byte-identical; research's C1-C10 damaging-edit check run and reported",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T16:05:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner amendment 2026-12-18. Full Spec Kit. Not an optimisation target until MG-3707 passes."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3707",
+      "name": "Cross-genre CHART gameability gate and listening check before it is optimised against",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3706"
+      ],
+      "slug": "mg-3707-cross-genre-chart-gate",
+      "spec_path": "specs/3707-mg-3707-cross-genre-chart-gate",
+      "scope": "Run research's C1-C10 damaging-edit gate on the cross-genre profile; compare against the owner's 200 picks and pairs; only after both does the factory/morph optimiser accept it as a target",
+      "acceptance": "Gate report with each operator's raise rate (at most 5% of titles), agreement with the owner's picks reported; the optimiser refuses the profile as a target until the gate record exists",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T16:05:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner amendment 2026-12-18. Full Spec Kit."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T15:52:23+00:00",
+  "updated_utc": "2026-12-18T16:05:31+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -183129,7 +183241,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2417,
+    "count": 2421,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
