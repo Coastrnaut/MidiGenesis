@@ -136,6 +136,7 @@
         "baseline_negative.cmake",
         "bind_diff.cmake",
         "bind_start_failure.cmake",
+        "bind_quotes.cmake",
         "four_digit.cmake",
         "build_token_test.cmake",
         "regen_generated.cmake",
