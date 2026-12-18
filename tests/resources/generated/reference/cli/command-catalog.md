@@ -7303,7 +7303,7 @@ Parameter schema:
       "type": "string"
     },
     "lead_lane_from": {
-      "description": "text file of FILE<TAB>TRACK NAME lines: the lead track of a listed file, as analyze --melody-track",
+      "description": "text file of FILE<TAB>TRACK NAME (or FILE<TAB>#INDEX) lines: the lead track of a listed file, as analyze --melody-track",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
