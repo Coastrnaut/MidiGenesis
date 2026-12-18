@@ -9,7 +9,7 @@
 #include <string>
 
 #include "midigenesis/core/json.h"
-#include "midigenesis/orchestration/arm_envelope.h"
+#include "midigenesis/ai/arm_envelope.h"
 
 namespace {
 int failures = 0;

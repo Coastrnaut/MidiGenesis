@@ -1,5 +1,5 @@
 // MG-3679: the common arm evidence envelope (see arm_envelope.h).
-#include "midigenesis/orchestration/arm_envelope.h"
+#include "midigenesis/ai/arm_envelope.h"
 
 #include <algorithm>
 #include <map>

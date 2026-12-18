@@ -64,8 +64,9 @@ specs/3679-mg-3679-arm-evidence-envelope/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/orchestration/arm_envelope.h   # entities, build, hash, check, study check, pool, controls
-src/orchestration/arm_envelope.cpp
+include/midigenesis/ai/arm_envelope.h   # entities, build, hash, check, study check, pool, controls
+src/ai/arm_envelope.cpp
+# (in src/ai, not src/orchestration: the factory runner in src/ai writes it, and orchestration already depends on ai)
 src/cli/envelope_cli.cpp (+ .h)                    # midigenesis envelope write|check|pool
 src/cli/main.cpp                                   # dispatch "envelope"
 src/ai/factory/factory_run.cpp                     # study refusal at plan; envelope at the end of each invocation
