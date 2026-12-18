@@ -106,7 +106,10 @@ did.
 - A tool name containing `rank` anywhere (for example a guard-metric ranker) fails the check even if it is marked
   read-only.
 - `--comparison no` (or the option absent) is exactly the current behaviour.
-- The CLI backend's tool loop receives the same checked list (the check runs before the loop runner, whichever backend).
+- The CLI backend's tool loop receives the same checked list (the check runs before the loop runner, whichever backend),
+  so "before any send" holds on the API and the CLI backend alike.
+- With `--repairs N`, every repair attempt of a refused window is checked again and refused the same way; the window sends
+  nothing at all.
 - Windows composed by the native engine (no provider) are not affected and record `stopped_at_tool_limit: 0`.
 
 ## Requirements *(mandatory)*
@@ -114,7 +117,8 @@ did.
 ### Functional Requirements
 
 - **FR-001**: fullsong MUST accept `--comparison yes|no` (default `no`), checked with the other options before anything is
-  built or written; `yes` needs `--variant tool_use` and is refused (usage, exit 2) with any GEN route option.
+  built or written; `yes` needs `--variant tool_use` and is refused (usage, exit 2) with any GEN route option
+  (`--tool-subset`, `--request-bytes`, `--tool-result-bytes`, `--guard-families`, `--guard-families-sha256`).
 - **FR-002**: With `--comparison yes`, each window's whole tool set MUST be the five read-only score readers
   (`score_summary`, `score_sections`, `score_notes`, `score_harmony`, `score_motifs`), bound to the window job's validated
   snapshot; the three evaluation tools, `metrics_catalog` and `window_check_draft` MUST NOT be offered. `--rich-tools`
@@ -126,8 +130,8 @@ did.
   refused names in offer order, comma separated) with no request sent for that window.
 - **FR-004**: With `--comparison yes --check-draft yes`, the system text MUST carry the shared check-draft sentence and
   MUST NOT carry the tools-only sentence (it names `window_check_draft`).
-- **FR-005**: The result MUST record `comparison` (true or false) and, in a comparison run, `offered_tools`: the names of
-  the comparison set in offer order.
+- **FR-005**: The result MUST record `comparison` (true or false) and, in a comparison run (with or without
+  `--rich-tools yes`), `offered_tools`: the names of the comparison set in offer order.
 - **FR-006**: A mock script `comparison_planted` MUST exist only for tests: it is accepted only with `--mock yes` and
   `--comparison yes`, and adds `window_check_draft` to every window's comparison set so that FR-003 can be shown.
 - **FR-007**: Every window outcome row of a fullsong result MUST carry `stopped_at_tool_limit`: the number of that
