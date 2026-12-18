@@ -2,7 +2,11 @@
 // factory post-step over one model reply, the song's append-only change events and the record checker. Offline: no
 // provider, network or child process. Exit codes: 0 ready (or clean), 5 held (or a record mismatch), 2 usage, 3 input or
 // output problem. The brief and pool commands of the factory (MG-3653) live in their own file.
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <sstream>
 #include <map>
 #include <set>
 #include <string>
@@ -15,6 +19,15 @@
 #include "midigenesis/orchestration/factory_parity.h"
 #include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/orchestration/factory_reprove.h"
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
 
 using namespace mg;
 namespace fp = mg::orch::factory;
@@ -292,6 +305,31 @@ int cmdReprove(int argc, char** argv) {
 // Dispatched from main.cpp for `factory post|state|deliver|binding-check`.
 // MG-3666: factory parity. Each --catalogue starts a group; --status, --profile, --overrides, --reason-map and --prints
 // that follow it belong to that group.
+// The running program's sha256 for the parity report's build identity ("" when unreadable).
+static std::string programSha256() {
+    std::filesystem::path image;
+#ifdef _WIN32
+    std::wstring buf(32768, L'\0');
+    const auto n = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
+    if (n == 0 || n >= buf.size()) return std::string();
+    buf.resize(n);
+    image = buf;
+#elif defined(__APPLE__)
+    std::uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string path(size, '\0');
+    if (size == 0 || _NSGetExecutablePath(path.data(), &size) != 0) return std::string();
+    image = path.c_str();
+#else
+    image = "/proc/self/exe";
+#endif
+    std::ifstream f(image, std::ios::binary);
+    if (!f) return std::string();
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    return sha256Hex(ss.str());
+}
+
 int cmdParity(int argc, char** argv) {
     fp::ParityOptions o;
     bool json = false;
@@ -314,6 +352,7 @@ int cmdParity(int argc, char** argv) {
         else if (a == "--prints") c.prints = v;
         else { std::cerr << "error: [factory.usage] unknown option " << a << "\n"; return usageFactory(); }
     }
+    o.binarySha256 = programSha256();
     auto r = fp::parity(o);
     if (!r.ok()) {
         std::cerr << "error: [" << r.error().code << "] " << r.error().message << "\n";
@@ -325,7 +364,8 @@ int cmdParity(int argc, char** argv) {
         for (const auto& [profile, t] : rep["totals"].asObject())
             std::cout << profile << ": " << t["songs"].asInt() << " songs, " << t["agree"].asInt() << " agree, " << t["differ"].asInt()
                       << " differ, " << t["override"].asInt() << " override, " << t["import"].asInt() << " import, " << t["missing"].asInt()
-                      << " missing, MIDI equal " << t["midi_equal"].asInt() << ", MIDI differ " << t["midi_differ"].asInt() << "\n";
+                      << " missing, MIDI equal " << t["midi_equal"].asInt() << ", MIDI differ " << t["midi_differ"].asInt()
+                      << ", MIDI not built " << t["midi_not_built"].asInt() << "\n";
         if (rep["fake_run"].isObject())
             std::cout << "fake run: " << rep["fake_run"]["counts"]["cells"].asInt() << " cells, "
                       << rep["fake_run"]["differences"].size() << " differences, real calls " << rep["real_calls"].asInt() << "\n";
