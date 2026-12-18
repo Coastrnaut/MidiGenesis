@@ -53,8 +53,10 @@ Resolved with documented defaults (autonomous run; reversible lead-agent decisio
   its new values.
 - Q: What is a post edit? → A: An occurrence of a later non-generator directive whose `before` note is a generator note
   and that changes its pitch or duration or removes it. A later generator directive is generator output itself, not a
-  post edit. Changes to onset or velocity only are not post edits. "Later" means a later edit on the path, or a later
-  directive (higher directive index) in the same trace.
+  post edit. Changes to onset or velocity only are not post edits. "Later" means a later edit on the path. Inside one
+  trace the order of a generator directive and a non-generator directive is not visible (one morph may carry a strategy
+  and explicit changes), so every pitch or duration change or removal by a non-generator directive in a trace that also
+  has a generator directive counts as a post edit (conservative).
 - Q: Which counts does the attack-count rule compare? → A: The final against its immediate parent, per lane (the
   step's own edit, which the traces cover). Counts against O are reported, never blocking. Earlier steps were judged
   when they were made, and a chain of generator steps would otherwise refuse every later edit.
@@ -70,6 +72,18 @@ Resolved with documented defaults (autonomous run; reversible lead-agent decisio
 - Q: Does the MG-3641 batch use it? → A: Yes. The batch calls the same verdict code. A batch candidate carries no
   trace, so its label is `refused`, and a count change makes it inconclusive unless the batch input names traces per
   candidate (the same `traces` field).
+
+### Session 2026-12-18 (checklist review)
+
+- Q: Does the exemption cover every lane of a gen171 step? → A: No, only generator lanes. A lane is exempt from the
+  attack-count rule only when a generator directive edited it and every note added to or removed from it by a
+  non-generator directive is a post edit (which the policy then decides). A count change on any other lane keeps the
+  attack-count rule, whatever the step's label.
+- Q: What is a "lane" here? → A: The trace's lane code (for example `BASS`), mapped to the MIDI track name that the
+  verdict's attack counts use (for example `08 Electric bass, finger and slap`) by the reader it already runs: the
+  chart-extract command of the same midigenesis program on the final chart source, for that lane and section, gives
+  the track. One start per distinct lane and section. A lane the reader cannot extract refuses the label ("trace lane
+  <code> section <n> names no track").
 
 ### Session 2026-12-18 (clarify)
 
@@ -164,6 +178,8 @@ reprover names the new version.
 
 - A trace with no generator directive (only explicit changes or a write): label `none`, and the attack-count rule
   applies.
+- A gen171 step whose count also changed on a lane no generator touched: that lane keeps the attack-count rule.
+- One morph with a strategy and explicit changes: the explicit pitch or duration changes count as post edits.
 - Two generator directives in a row: the second one's output is generator output, and no post edit is recorded.
 - A generator note removed by a later explicit change: a post edit (kind removed).
 - A trace from chart-replace (a list of scopes): every scope's trace counts as part of one edit.
@@ -190,8 +206,8 @@ reprover names the new version.
 - **FR-006**: The label MUST be `gen171` (generator directive, no post edit), `gen171+post-edit` (generator directive and
   at least one post edit), `none` (traces join but no generator directive) or `refused`.
 - **FR-007**: The attack-count rule MUST make the verdict inconclusive when a lane's note count differs from the
-  parent's. It applies unless the label is `gen171`, or the label is `gen171+post-edit` and the post-edit policy is
-  `allow`. The cause MUST name the lanes and the label.
+  parent's. A lane is exempt only when the label is `gen171` (or `gen171+post-edit` with the post-edit policy `allow`)
+  and the lane is a generator lane (see Clarifications). The cause MUST name the lanes and the label.
 - **FR-008**: The post-edit policy MUST be a switch with values `keep-attack-count` (default) and `allow`, recorded in
   the verdict.
 - **FR-009**: Note-count differences against O MUST be reported and never block.
@@ -201,7 +217,8 @@ reprover names the new version.
   MUST gain a row "MG-3691" for the new 128-142 and chain_revoked hashes. Earlier rows and stamps stay.
 - **FR-012**: The rules stamp MUST NOT change.
 - **FR-013**: The batch path (MG-3641) MUST use the same rule, reading `traces` per candidate when given.
-- **FR-014**: The feature MUST stay offline, start no new program, and leave the Qt-free core unchanged.
+- **FR-014**: The feature MUST stay offline, start no program other than the midigenesis reader it already runs, and
+  leave the Qt-free core unchanged.
 
 ### Key Entities
 
