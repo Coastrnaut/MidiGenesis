@@ -7,7 +7,7 @@ mg_test_program(mg_core_tests r6_multikey_check "${_mg871_dir}/multikey_check.cp
 target_link_libraries(r6_multikey_check PRIVATE mg_core)
 mg_apply_flags(r6_multikey_check)
 # MG-1034: one family declaration (hard_stop: chore C32), each case its own test and TEMP folder.
-mg_param_tests(FAMILY multikey NAME core.r6_multikey_@CASE@ CASES rollover caps no_resend hard_stop failure_costs
+mg_param_tests(FAMILY multikey NAME core.r6_multikey_@CASE@ CASES rollover caps no_resend hard_stop failure_costs terms
     COMMAND mg_core_tests r6_multikey_check @CASE@ "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/@CASE@"
     PASS_REGULAR_EXPRESSION "r6_multikey_check: OK @CASE@")
 

@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <set>
 #include <string>
@@ -29,6 +30,7 @@ namespace fs = std::filesystem;
 namespace ai = mg::ai;
 namespace ws = mg::ws;
 using mg::Json;
+using mg::JsonObject;
 
 namespace {
 
@@ -43,6 +45,11 @@ ai::PriceTable prices() {
     p.outputPerMTok = 1.0;
     (void)t.set(p);
     return t;
+}
+
+std::string slurp(const std::string& pathUtf8) {
+    std::ifstream in(mg::pathFromUtf8(pathUtf8), std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 }
 
 ai::StructuredRequest request(int maxTokens) {
@@ -133,6 +140,7 @@ ai::KeyRingLedger ring(std::initializer_list<std::pair<const char*, std::int64_t
     for (const auto& [label, s] : spent) {
         (void)ai::addKey(l, label);
         l.find(label)->spentMicros = s;
+        l.find(label)->terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-18T00:00:00.000Z"};  // MG-3528
     }
     return l;
 }
@@ -587,9 +595,84 @@ int failureCosts(const fs::path& dir) {
     return 0;
 }
 
+// ---------------- core.r6_multikey_terms (MG-3528) ----------------
+int terms(const fs::path& dir) {
+    // 1. A pre-feature ledger (no terms) loads and saves with the same bytes; malformed terms are a damaged ledger.
+    {
+        auto old = ring({{"k1", 5}, {"k2", 0}});
+        for (auto& k : old.keys) k.terms.reset();
+        const std::string file = mg::pathToUtf8(dir / "old.json");
+        CHECK(ai::saveKeyRingLedger(file, old).ok());
+        const std::string before = slurp(file);
+        CHECK(before.find("terms") == std::string::npos);
+        auto loaded = ai::loadKeyRingLedger(file);
+        CHECK(loaded.ok() && !loaded.value().find("k1")->terms);
+        CHECK(ai::saveKeyRingLedger(file, loaded.value()).ok() && slurp(file) == before);
+        Json j = ai::ledgerToJson(old);
+        Json bad = j;
+        Json k0 = bad["keys"].asArray()[0];
+        k0["terms"] = Json(JsonObject{{"version", Json("2026-11-01")}});  // source and recorded_at missing
+        bad["keys"].mutArray()[0] = k0;
+        CHECK(ai::ledgerFromJson(bad).error().code == "keyring.ledger_corrupt");
+    }
+    // 2. Recording: round trip, replace, unknown label, invalid and key-shaped values refused without repeating them.
+    {
+        Rig rig(dir, "record", ring({{"k1", 0}}));
+        CHECK(rig.session->recordTerms("k1", "2026-11-01", "https://example.invalid/terms").ok());
+        auto l = ai::loadKeyRingLedger(rig.ledgerPath).value();
+        CHECK(l.find("k1")->terms && l.find("k1")->terms->version == "2026-11-01" &&
+              l.find("k1")->terms->source == "https://example.invalid/terms" && !l.find("k1")->terms->recordedAt.empty());
+        CHECK(rig.session->recordTerms("k1", "v2", "commercial terms PDF").ok());
+        CHECK(ai::loadKeyRingLedger(rig.ledgerPath).value().find("k1")->terms->version == "v2");
+        const Json view = ai::keyRingView(rig.session->snapshot(), {});
+        CHECK(view["keys"].asArray()[0]["terms"]["source"].asString() == "commercial terms PDF");
+        CHECK(rig.session->recordTerms("nosuch", "v", "s").error().code == "keyring.unknown_label");
+        const std::string planted = std::string("sk-") + "ant-planted-not-a-key";
+        const std::string longRun(48, 'Q');
+        for (const std::string& badValue : {planted, longRun, std::string(), std::string("   "), std::string(201, 'x'), std::string("a\tb")}) {
+            auto r = rig.session->recordTerms("k1", badValue, "s");
+            CHECK(!r.ok() && r.error().code == "keyring.terms_invalid");
+            CHECK(badValue.empty() || r.error().message.find(badValue) == std::string::npos);
+            auto r2 = rig.session->recordTerms("k1", "v", badValue);
+            CHECK(!r2.ok() && r2.error().code == "keyring.terms_invalid");
+        }
+        CHECK(ai::loadKeyRingLedger(rig.ledgerPath).value().find("k1")->terms->version == "v2");  // nothing saved
+        CHECK(slurp(rig.ledgerPath).find(planted) == std::string::npos);
+    }
+    // 3. Preflight on a key without terms (stay and rollover): refused before anything changes, naming the fix.
+    {
+        auto l = ring({{"k1", 0}, {"k2", 0}});
+        l.find("k1")->terms.reset();
+        Rig rig(dir, "stay", l);
+        Double d(*rig.session, {okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        const auto r = p.send(request(1000));
+        CHECK(!r.ok && r.failure.code == "keyring.terms_missing" && r.failure.kind == K::PolicyRefused && d.calls == 0);
+        CHECK(r.failure.message.find("studio keys terms k1 --version ... --source ...") != std::string::npos);
+        const auto s = rig.session->snapshot();
+        CHECK(s.active == "k1" && s.find("k1")->reservedMicros == 0 && s.rollovers.empty() && rig.journalCount() == 0);
+        CHECK(rig.session->recordTerms("k1", "2026-11-01", "console terms page").ok());
+        CHECK(p.send(request(1000)).ok && d.calls == 1);
+    }
+    {
+        auto l = ring({{"k1", 199'990'000}, {"k2", 0}});
+        l.find("k2")->terms.reset();
+        Rig rig(dir, "roll", l);
+        Double d(*rig.session, {okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        const auto r = p.send(request(50'000));
+        CHECK(!r.ok && r.failure.code == "keyring.terms_missing" && d.calls == 0);
+        CHECK(r.failure.message.find("key k2 ") != std::string::npos);
+        const auto s = rig.session->snapshot();
+        CHECK(s.active == "k1" && s.rollovers.empty() && s.find("k2")->reservedMicros == 0);
+    }
+    std::printf("r6_multikey_check: OK terms\n");
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend|hard_stop|failure_costs <scratch dir>\n");
+        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend|hard_stop|failure_costs|terms <scratch dir>\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -601,6 +684,7 @@ MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (mode == "no_resend") return noResend(dir);
     if (mode == "hard_stop") return hardStop(dir);
     if (mode == "failure_costs") return failureCosts(dir);
+    if (mode == "terms") return terms(dir);
     std::fprintf(stderr, "unknown mode %s\n", mode.c_str());
     return 2;
 }
