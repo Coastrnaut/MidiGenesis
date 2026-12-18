@@ -1661,3 +1661,9 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
     2. Silence-input chart-morph counts only if it is a registered catalogue generator op recorded in the trace.
     3. Merge after the owner rules: default policy refuse post-edit, going forward only, and a follow-up so chart-write/replace record the generator id.
 - **MG-3691 conditions applied** (ea5743f84). Ancestors are listed with their rule version. chart-morph silence is a policy editor, not a catalogue generator, so it is not 171 output. The default keeps the attack-count rule. Going forward only, by a cut constant against step.json utc; history shows 0 changes over 1,080 steps, with 5 would-be notes. The follow-up id is allocated in the morning. The merge waits for the owner's 163-s008 answer, and the cut moves to when the rule reaches Music's binaries.
+- **a60's pre-declared octave sweep: 0/23 titles crossed** (61 candidates: 52 octave, 9 lead49 seeds; music-work/a60-new/README.md).
+  - It went over plan on 094, 037 and 132; the overruns are reported.
+  - Best results: 188 at 89.84, 186 at 89.83, 132 at 89.81.
+  - The cause given: velocity spans at their floor cap the ceilings near 89.9. The three titles with ceilings above 90 are blocked on role (HD1, no octave room, contour unknown).
+  - **Research's reading:** the octave method yields 1 crossing in 31 titles (≥102 candidates). 025-s009 is reported with that combined search, as a winner's-curse-exposed result.
+  - **Also reported:** the pre-declared sweep was a null (0/23). The near-90 pool is floor-bound, so further in-place crossings need a velocity-floor relaxation, which is the owner's call. Music has stopped near-90 agents.
