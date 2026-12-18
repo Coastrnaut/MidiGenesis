@@ -16,6 +16,11 @@ One request per line, one reply per line, on the same process as the sha256 and 
 | {"op":"rows.key_status","scores":S} / "rows.term_values" / "rows.term_points" | value / {metric: value} |
 | {"op":"rows.bundle_fields","bundle":[...]} | [field, ...] |
 
-There are two error replies:
-- {"error":MESSAGE,"kind":"value"}: ValueError with the old require message;
-- {"error":KEY,"kind":"key"}: KeyError(KEY).
+What the old helper raised comes back as an answer, not a protocol error:
+- {"raises":"ValueError","message":M} for a failed require, with the old message;
+- {"raises":"KeyError","key":K} for a missing subscript;
+- {"raises":"TypeError","message":M} for a str concatenation with a non-str, or arithmetic on a non-number.
+
+The experiment.py wrapper raises it. A malformed request or an unknown op stays a protocol error,
+{"error":REASON,"kind":"value"}, which review_evidence._ask raises as ValueError. review_evidence.py is not changed:
+accept.rule_hashes records its sha256 in every result.json.

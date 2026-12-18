@@ -26,9 +26,14 @@ SCORES=("chart","midi","midi_sha256","hard_gate")
 
 def _rows(op,**args):
     """MG-3696: the row helpers run in mg_evidence review-serve (tools/evidence/experiment_rows.cpp). The answer comes
-    back as JSON text in the old key order; the wrappers below only restore the old types (set, tuple, own objects)."""
+    back as JSON text in the old key order, or as the exception the old code raised; the wrappers below only restore
+    the old types (set, tuple, own objects)."""
     import review_evidence
-    return json.loads(review_evidence._ask(dict(args,op="rows."+op))["text"])
+    reply=review_evidence._ask(dict(args,op="rows."+op))
+    if "raises" in reply:
+        raise KeyError(reply["key"]) if reply["raises"]=="KeyError" else \
+            (TypeError if reply["raises"]=="TypeError" else ValueError)(reply["message"])
+    return json.loads(reply["text"])
 
 
 def _slim(row):

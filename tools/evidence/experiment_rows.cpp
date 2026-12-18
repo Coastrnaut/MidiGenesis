@@ -1,9 +1,9 @@
 // The pure row helpers of scripts/experiments/review/experiment.py (MG-3696, slice 1 of the experiment-script
 // thinning). Each op keeps the Python helper's answer byte for byte (rows_equiv_test.py checks the recorded answers):
 //   - values follow Python's rules: 1 == 1.0 == True, truth of empty values, `is True`, int op int stays int;
-//   - checks run in the old evaluation order, so the first error is the one the old code raised: a failed require
-//     is kind "value" with the old message, a missing subscript kind "key" with the key, a str concatenation with a
-//     non-str kind "type";
+//   - checks run in the old evaluation order, so the first error is the one the old code raised, answered as
+//     {"raises": "ValueError"|"TypeError", "message"} (a failed require keeps its old message) or
+//     {"raises": "KeyError", "key"} for a missing subscript; the experiment.py wrapper raises it;
 //   - the answer is JSON text written in the old insertion order (mg::Json objects are sorted maps). A sub-object
 //     copied from an input (delta, role) is written in sorted key order; every producer writes those sorted already.
 // Not reproduced (no producer creates them): TypeError from unhashable or incomparable values, iteration over a
@@ -722,13 +722,10 @@ Json rowsAnswer(const std::string& op, const JsonObject& request) {
         else return Json(JsonObject{{"error", "unknown op rows." + op}, {"kind", "value"}});
         return Json(JsonObject{{"text", std::move(text)}});
     } catch (const PyError& e) {
-        JsonObject reply{{"error", e.message}, {"kind", e.kind}};
-        if (e.kind == "key") reply.emplace("key", e.key);
-        return Json(std::move(reply));
-    } catch (const CanonError& e) {
-        return Json(JsonObject{{"error", e.what()}, {"kind", "value"}});
-    } catch (const std::exception& e) {  // a malformed request (asArray on a non-array and the like)
-        return Json(JsonObject{{"error", std::string("invalid rows request: ") + e.what()}, {"kind", "type"}});
+        if (e.kind == "key") return Json(JsonObject{{"raises", "KeyError"}, {"key", e.key}});
+        return Json(JsonObject{{"raises", e.kind == "type" ? "TypeError" : "ValueError"}, {"message", e.message}});
+    } catch (const std::exception& e) {  // a malformed request or a non-finite number: a protocol error
+        return Json(JsonObject{{"error", std::string("invalid rows request: ") + e.what()}, {"kind", "value"}});
     }
 }
 

@@ -13,7 +13,7 @@ contracts/review-serve-rows.md, quickstart.md)
 ## Phase 2: Foundational
 
 - [ ] T003 Add the Python-semantics utilities (truthy, pyEqual, isTrue, number arithmetic, pyStr) and an ordered answer writer to tools/evidence/experiment_rows.cpp, declared in tools/evidence/experiment_rows.h, and add the file to tools/evidence/CMakeLists.txt (D2, D3, FR-007).
-- [ ] T004 Dispatch the `rows.*` ops in tools/evidence/review_serve.cpp, with error kind "key". Teach review_evidence._ask in scripts/experiments/review/review_evidence.py to raise KeyError for kind "key" (D4).
+- [ ] T004 Dispatch the `rows.*` ops in tools/evidence/review_serve.cpp. The old exceptions come back as {"raises": ...} answers, which the experiment.py wrapper raises, so review_evidence.py stays unchanged (its sha256 is in result.json's rule_hashes) (D4).
 
 ## Phase 3: User Story 1 - pure row helpers run in C++ (P1)
 

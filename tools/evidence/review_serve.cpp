@@ -11,9 +11,8 @@
 // trailing LF, as json.dumps(v, indent=2, sort_keys=True) writes it).
 //   {"op":"rows.NAME",...}             -> {"text":T}         MG-3696: an experiment.py row helper's answer, T the JSON
 //                                                             text in the old key order (experiment_rows.cpp)
+//                                                             or {"raises":...}, the exception the old helper raised
 // A request that cannot be served gets {"error":REASON,"kind":"missing"|"io"|"value"}; the process keeps serving.
-// A rows op may also reply kind "key" (with "key": the missing key) or "type", which the client raises as KeyError
-// and TypeError.
 #include "canonjson.h"
 #include "cli.h"
 #include "experiment_rows.h"

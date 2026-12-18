@@ -8,7 +8,8 @@
 
 namespace mgevidence {
 
-// The reply to one rows op: {"text": JSON in the old helper's key order} or {"error", "kind"[, "key"]}.
+// The reply to one rows op: {"text": JSON in the old helper's key order}, {"raises": "ValueError"|"TypeError",
+// "message"} or {"raises": "KeyError", "key"} for what the old helper raised, or {"error", "kind": "value"}.
 mg::Json rowsAnswer(const std::string& op, const mg::JsonObject& request);
 
 }  // namespace mgevidence

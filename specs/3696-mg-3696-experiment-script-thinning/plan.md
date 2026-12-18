@@ -65,9 +65,8 @@ their alias targets.
 ```text
 tools/evidence/experiment_rows.cpp          new: the 13 helpers, Python-semantics utilities, ordered answer writer
 tools/evidence/experiment_rows.h            new: Json rowsAnswer(op, request)
-tools/evidence/review_serve.cpp             dispatch "rows.*" ops; error kind "key"
+tools/evidence/review_serve.cpp             dispatch "rows.*" ops
 tools/evidence/CMakeLists.txt               add experiment_rows.cpp
-scripts/experiments/review/review_evidence.py  _ask raises KeyError for kind "key"
 scripts/experiments/review/experiment.py    13 helpers become wrappers over _rows(op, ...)
 scripts/experiments/review/tests/rows_equiv_test.py         new: planted cases, --record mode, comparison
 scripts/experiments/review/tests/rows_equiv.expected.json   new: old answers (base revision named)
@@ -79,7 +78,8 @@ tests/cli/CMakeLists.txt                    register core.experiment_rows_equiv
 See [research.md](research.md). In short:
 1. The answer is carried as text written in insertion order.
 2. Python's equality, truth and number rules are reproduced.
-3. A missing key comes back as error kind "key" and becomes KeyError.
+3. What the old helper raised comes back as a {"raises": ...} answer, and the wrapper raises it.
+   review_evidence.py stays unchanged, because its sha256 is in every result.json.
 4. `conditions` and `routes` send order-carrying lists instead of dicts.
 5. Sub-objects copied from inputs (delta, base.role) are written in sorted key order. Every producer already writes
    them sorted (chart before midi), so this matches.

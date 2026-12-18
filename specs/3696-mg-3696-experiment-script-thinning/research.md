@@ -27,9 +27,12 @@
 - **Rationale**: the old code relies on all of these (`terms` equality, `is True`, sums of bools).
 
 ## D4 Errors
-- **Decision**: a failed `require` returns {"error": MESSAGE, "kind": "value"}, and the wrapper raises ValueError, as
-  today. A missing subscript returns {"error": KEY, "kind": "key"}, and review_evidence._ask raises KeyError(KEY).
-  Checks run in the old evaluation order, so the first error is the same one the old code would raise.
+- **Decision**: the old exception comes back as an answer: {"raises": "ValueError", "message": ...} for a failed
+  `require`, {"raises": "KeyError", "key": K} for a missing subscript, and {"raises": "TypeError", "message": ...}
+  for a str concatenation or arithmetic on a non-number. The experiment.py wrapper `_rows` raises it. Checks run in
+  the old evaluation order, so the first error is the same one the old code would raise.
+- **Why not a new protocol error kind**: review_evidence.py would change, and accept.rule_hashes writes its sha256
+  into every result.json, so a planted run would no longer be byte-identical.
 - **Scope**: TypeError paths (unhashable or incomparable values) are not reproduced. Planted and real inputs never reach
   them, and they are listed as a limit.
 
