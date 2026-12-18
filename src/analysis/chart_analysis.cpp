@@ -2,6 +2,7 @@
 #include "midigenesis/analysis/chart_headroom.h"
 
 #include <algorithm>
+#include <iterator>
 #include <cmath>
 #include <map>
 #include <optional>
@@ -558,9 +559,9 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         {"profile_version", analysis::profileVersion(profile.value())}};  // MG-3683: every CHART result names it
     if (!profile.value().sha256.empty()) out["composite"]["profile_sha256"] = profile.value().sha256;
     if (anchored) {  // MG-3683 amendment 002 (FR-021), with amendment 003's lost terms counted as missing (FR-026)
-        auto missingIds = composite.excluded;
-        missingIds.insert(missingIds.end(), anchored->lost.begin(), anchored->lost.end());
-        std::sort(missingIds.begin(), missingIds.end());
+        std::vector<std::string> missingIds;  // both lists are sorted and disjoint: merge keeps the order
+        std::merge(composite.excluded.begin(), composite.excluded.end(), anchored->lost.begin(), anchored->lost.end(),
+                   std::back_inserter(missingIds));
         Json missing = Json::array(), capped = Json::array(), lost = Json::array();
         for (const auto& id : missingIds) missing.push(id);
         for (const auto& id : anchored->capped) capped.push(id);
