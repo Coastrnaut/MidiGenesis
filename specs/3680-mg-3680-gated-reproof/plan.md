@@ -1,113 +1,74 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Re-proof of prototype factory songs and title steps on the gated build (MG-3680)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3680-gated-reproof` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`midigenesis factory reprove --plan FILE --out DIR` re-runs the MG-3657 post-step computation in memory on each archived
+reply (songs) and re-builds each title step's MIDI from its chart (steps), compares the results with the archived records
+(numbers at 1e-12 relative to size, everything else exactly), records the made, scored and re-proving builds with their
+binary hashes, keeps each source's purpose, lists made/scored build splits, and writes one write-once report
+`reprove.json` (`mg.factory.reprove/1`). Nothing is sent to a model and no song folder is written.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang)
+**Primary Dependencies**: mg_core only (chart check and builder MG-3593/MG-3571, factory judge, MG-3659 record, MG-3652
+binding check); no Qt, no network
+**Storage**: files: the plan JSON, song folders (read only), the report folder (write once)
+**Testing**: core standalone check `core.factory_reprove` (mg_core_tests), CLI script test `cli.factory_reprove`
+**Target Platform**: Windows x64 (record), Linux and macOS (development)
+**Project Type**: CLI and core library
+**Performance Goals**: a song re-proof costs about one post-step (well under a second per attempt on dev fixtures)
+**Constraints**: Qt-free core; deterministic; no child process; std::stable_sort only in new code
+**Scale/Scope**: plans up to 10000 items, 16 MiB
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I. Native toolchains: plain C++20 in mg_core, no new `_WIN32`. PASS.
+- II. Offline, deterministic core: re-runs pure computations on archived bytes; no provider, network or child process.
+  PASS.
+- III. Modular: the post computation is extracted into one shared in-memory function used by both `postReply` and the
+  re-proof (no copy); the re-proof module sits in src/orchestration beside the post-step; the CLI only parses and prints.
+  PASS.
+- V. Honest verification: planted fixtures for every quarantine code; dev and synthetic fixtures only. PASS.
+- VI. No unsupported claims: the report states reproved or quarantined with differences; it never grants credit or changes
+  a purpose. PASS.
+- VII. Provenance: build identity is `version@commit` plus executable sha256; no user paths are added beyond the plan's
+  relative paths. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3680-mg-3680-gated-reproof/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/reprove-cli.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/orchestration/factory_post.h     # + computeAttempt (shared in-memory post computation)
+src/orchestration/factory_post.cpp                   # postReply split: compute, then write files and events
+include/midigenesis/orchestration/factory_reprove.h  # plan, compare, reprove API (new)
+src/orchestration/factory_reprove.cpp                # (new)
+src/cli/factory_post_cli.cpp                         # `factory reprove` subcommand
+src/cli/main.cpp                                     # dispatch `factory reprove` to the post CLI
+tests/core_standalone/factory_reprove_check.cpp      # core.factory_reprove (new)
+tests/core/CMakeLists.txt                            # registration
+tests/cli/factory_reprove.cmake                      # cli.factory_reprove (new)
+tests/cli/CMakeLists.txt                             # registration
+docs/cli/README.md                                   # section "Factory re-proof (MG-3680)"
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the shared computation stays in factory_post.cpp (it owns the post record layout); the re-proof
+module only orchestrates and compares, so a change to the post record changes both paths at once.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
