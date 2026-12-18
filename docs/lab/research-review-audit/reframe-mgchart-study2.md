@@ -1502,3 +1502,10 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - Industrial: 193 agree and 7 differ (held by today's judge); MIDI equal 17, conductor-only 182, not built 1 (067, refused).
 - No note-level difference remains.
 - The report carries the build identity. MG-3666 goes to the 09:00 gate.
+
+**The twist rows, derived from the sent prompts** (steer-dialogue/eng-twist-flags.tsv, sha256 9b1ff2c5…, 400 rows).
+- 70 twist songs, all industrial; funk has none. Twist types split 24/23/23.
+- The set is industrial 093..183 with id mod 4 ∈ {1,2,3} (69 songs), plus 185.
+- The earlier formula "092/093-200 mod 4" is wrong: 186-199 were sent 22:58-23:14 EST on 12-12, before twists.py wrote twists.tsv at 23:16, and carry no twist.
+- **Side finding:** industrial prompts/09.txt was edited after sending and differs from the sent replies/09/prompt.txt. The other 399 sent prompts equal their prompts/ files.
+- The TSV governs X1's exceptions and the manuscript's twist wording.
