@@ -354,11 +354,12 @@ set_tests_properties(workspace.title_memory PROPERTIES PASS_REGULAR_EXPRESSION "
 # MG-3629 (F20) and MG-3630 (F21): the experiment lifecycle controller on synthetic fixtures (plan validation, 124 linked
 # drill serial = parallel = interrupted and resumed, roles-124, cancel, stale plan and parent, unknown predicates, required
 # controls, limits, proposal and credit, title lease; 9A through MG-3609 title memory; admission, QUIET, disk pressure,
-# the exclusive audio lease, 30/90/300 s budgets and the 001 interruption after 53 of 54). Qt-free, offline.
+# the exclusive audio lease, 30/90/300 s budgets and the 001 interruption after 53 of 54; the FR-8 forced-overload drill,
+# core.experiment_overload). Qt-free, offline.
 mg_test_program(mg_core_tests experiment_controller_check workspace/experiment/experiment_controller_check.cpp)
 target_link_libraries(experiment_controller_check PRIVATE mg_core)
 mg_apply_flags(experiment_controller_check)
-foreach(_mg_section controller rotation_9a limits)
+foreach(_mg_section controller rotation_9a limits overload)
     string(REPLACE "_9a" "" _mg_arg "${_mg_section}")
     if(_mg_arg STREQUAL "rotation")
         set(_mg_arg rotation)

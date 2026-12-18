@@ -682,7 +682,7 @@ midigenesis lifecycle report DIR... --engineer-hours 3 --elapsed-hours 1.5 [--qa
 A verified true condition runs its child, a verified false one skips it with the reason, and an unknown one (a failed,
 timed-out, cancelled or malformed parent) leaves it unresolved; a failure is never a measured loss. Receipts make resume
 exact: rerunning the same plan reuses every valid receipt and runs only what is pending, and a changed plan or parent in
-the same workspace is refused (`experiment.stale_plan`, `experiment.stale_parent`). `result.json` has no times, so one
+the same workspace is refused (`experiment.stale_plan`, `experiment.stale_parent`). `run.json` names the last good pointer, `last_good`: the newest step whose receipt was written, read back and verified. After a pause, an overload or a crash, the resume restores from it (`restored_from`); if that receipt no longer verifies, it falls back to the latest step in declared order whose receipt still does. `result.json` has no times, so one
 and two workers give the same bytes; times, CPU and cache use go to `metrics-<n>.json`. `inspect` decides completion from
 the records, never from the exit code. `--catalogue` holds one lease per title, so a second workspace cannot write the
 same title; `--memory-root` applies the MG-3609 9A rotation (a resumed run does not spend the follow-up twice). The run
