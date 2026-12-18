@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 
 #include "midigenesis/core/json.h"
@@ -38,6 +39,27 @@ Json build() { return parse(R"({"id":"0.0.0-test@0000000","program_sha256":"unkn
 }  // namespace
 
 MG_TEST_MAIN(factory_reprove_check) {
+    // --- MG-3676 amendment 001: rule versions are separate, named by rule 128-142's (and chain_revoked's) code hash
+    {
+        auto verdictWith = [](const std::string& main, const std::string& chain) {
+            return parse(R"({"rule_hashes":{"rules":[{"id":"128-142","code_sha256":")" + main +
+                         R"("},{"id":"chain_revoked","code_sha256":")" + chain + R"("}]}})");
+        };
+        const std::string v3676 = "6e6dd77c264273f8e206ed13fb0420410d150626808c32e0553ebff0b8e85653",
+                          c3676 = "638b614750ffa35d8f7bb70311e14b4b54671995e93610fb3b740608453f0fe6",
+                          v3678 = "47f9e17ca0574006e2f98a02639c2abd5059c150b80143d6585d3e135c7f3269",
+                          c3678 = "c06bf6c92f8f96b33273bbbc1beb0ccf1a5531c4c0a174273bce8f5af7619cc3",
+                          vPre = "851e406cad382b7b13d5083e9a57fe3a31fe60dc9c4d533d6b43288da71e833e";
+        check(std::size(fp::kRuleVersions) == 3, "three 128-142 versions are known");
+        check(fp::ruleVersionOf(verdictWith(v3676, c3676)) == "MG-3676", "the MG-3676 pair names version MG-3676");
+        check(fp::ruleVersionOf(verdictWith(v3678, c3678)) == "MG-3678", "the MG-3678 pair names version MG-3678");
+        check(fp::ruleVersionOf(verdictWith(vPre, std::string(64, 'a'))) == "pre-MG-3678", "pre-MG-3678 by 128-142 alone");
+        check(fp::ruleVersionOf(verdictWith(v3676, c3678)) == "unknown", "a mixed pair is no version (never an equivalent)");
+        check(fp::ruleVersionOf(verdictWith(std::string(64, 'b'), c3676)) == "unknown", "an unlisted 128-142 hash is unknown");
+        check(fp::ruleVersionOf(parse(R"({"rule_hashes":{"constants_sha256":"x"}})")) == "none", "no rule list is none");
+        check(fp::compareRecords(verdictWith(v3678, c3678), verdictWith(v3676, c3676)).decisionDiffers(),
+              "a re-proof under another version still differs");
+    }
     // --- the comparison rule
     {
         const Json a = parse(R"({"state":"held","judge":{"value":0.5,"n":3},"reasons":[{"code":"x"}]})");
