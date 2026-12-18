@@ -38,7 +38,7 @@
 
 ## Phase 6: Polish and real run
 
-- [ ] T015 Regenerate the catalogue, CLI reference, parity report, action audit, studio.py client and interface index (cmake/regen_generated.cmake) and add the honesty reasons for new pass-regex tests
+- [X] T015 Regenerate the catalogue, CLI reference, parity report, action audit, studio.py client and interface index (cmake/regen_generated.cmake) and add the honesty reasons for new pass-regex tests
 - [ ] T016 Build, run the targeted tests (metrics_batch, groove_reference, studio catalogue and generated checks) and agent-ninja-product
 - [ ] T017 Real offline run in MidiGenesis-tmp/groove-run (list, both batches, stats), rerun byte-identity, scan the statistics file for paths and file names, commit resources/analysis/statistics/groove-drum-reference-v1.json and record counts and timings in specs/3708-mg-3708-groove-drum-reference/evidence/run.md
 
