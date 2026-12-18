@@ -15,7 +15,10 @@
 ## Phase 3: Finish
 
 - [x] T007 Register the case and its row in `tests/test-audit.tsv`; compile
-- [ ] T008 Run the three tests (quickstart.md). Run deferred to the final test run.
+- [x] T008 Run the three tests (quickstart.md). Run deferred to the final test run.
+  - Run 2026-12-18 on origin/proto/1217 25c2cb062 (Release, Ninja): ai.song_specialists_said, test_ai_song_flow and
+    test_role_catalog_panel passed. The areas they touch passed too: 87 of 87 (song flow, studio song CLI, command
+    catalog and CLI reference checks, role catalog, MCP) and 34 of 34 (ai.*, core.ai_*, mgl.*).
 
 T002 before T003 to T005. MVP: Phase 1.
 
