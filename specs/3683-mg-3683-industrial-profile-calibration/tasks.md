@@ -45,3 +45,7 @@ T001 before T003. T002-T005 before US1-US3. T006-T008 before T013. T013 before T
 ## Implementation Strategy
 
 MVP is US1+US2 (the guard rail and the profile). Parallel: T004, T009, T010.
+
+## Amendment 003 (attempt 2)
+
+Tasks T025-T034 live in [amendments/003.md](amendments/003.md).
