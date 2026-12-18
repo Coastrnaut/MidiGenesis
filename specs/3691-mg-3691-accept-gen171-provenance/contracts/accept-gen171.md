@@ -7,6 +7,8 @@
   `attack count changed against parent on <lanes> (MG-3691 label <label>: <reason or policy>)`.
 - Label reasons (refused): `no edit trace`, `trace <path> missing`, `trace <path> does not match its recorded sha256`,
   `trace <path> is not an edit trace`, `the traces do not join the parent to the final`,
-  `no edit between the parent and the final source`.
+  `no edit between the parent and the final source`, `trace lane <code> section <n> names no track`.
 - rule_hashes: rule `gen171_3691` (enabled, blocking). The 128-142 and chain_revoked hashes move to version "MG-3691".
 - rules_stamp: unchanged. Exit codes unchanged (0 strict pass, 3 other, 2 usage).
+- Exemption: only lanes a generator directive edited, and only when every non-generator addition or removal on the lane
+  is a post edit; other lanes with a count change keep the rule.
