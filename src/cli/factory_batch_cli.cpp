@@ -29,7 +29,8 @@ namespace {
 // MG-3653 brief pool (mg.factory.pool/1). A brief becomes a cell: its number, title and seed, and as the Create
 // sentence MG-3654's generated brief block. The file's sha256 and schema are pinned in run.json. Any other schema is
 // refused (factory.pool_schema); a shape is never guessed.
-Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::string& sha, std::string& schema, std::string& dialect) {
+Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::string& sha, std::string& schema, std::string& dialect,
+                                                    std::map<int, mg::factory::FactoryBrief>* briefsOut = nullptr) {
     using R = Result<std::vector<fac::Cell>>;
     auto text = platform::readLimited(file, std::size_t{64} << 20);
     if (!text.ok()) return R(text.error());
@@ -52,12 +53,46 @@ Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::s
         auto brief = mg::factory::briefFromJson(b);
         if (!brief.ok()) return R::fail("factory.pool", "an MG-3653 brief cannot be read: " + brief.error().message);
         const auto& fb = brief.value();
+        if (briefsOut) (*briefsOut)[fb.number] = fb;
         cells.push_back(Json(JsonObject{{"number", Json(fb.number)}, {"title", Json(fb.title)},
                                         {"brief", Json("Create a song from this brief.\n" + mg::factory::briefBlock(fb))},
                                         {"seed", Json(static_cast<std::int64_t>(fb.seed & 0x7fffffffffffffffULL))}}));
     }
     dialect = dialects.count("unknown") ? "unknown" : dialects.size() > 1 ? "mixed" : *dialects.begin();
     return fac::parsePool(Json(JsonObject{{"schema", Json(fac::kCellsSchema)}, {"cells", Json(cells)}}));
+}
+
+// MG-3654 amendment 003: a sheet arm. The sheet is a built-in or legacy sheet ("id@version") or a sheet file (relative to
+// the arm file); its sheetHash must equal the arm's sheet_sha256 (factory.sheet_pin). Each brief of an MG-3653 pool is
+// assembled with it (factory.sheet_pool for a cell list); the cells carry the user and system texts, so the run's pin and
+// frozen request bytes cover them. One arm names one sheet, and the arm label covers its hash, so a run folder never
+// mixes sheets (factory.mixed).
+Status applySheet(const fac::Arm& arm, const fs::path& armFile, const std::string& poolSchema,
+                  const std::map<int, mg::factory::FactoryBrief>& briefs, std::vector<fac::Cell>& cells) {
+    if (arm.sheetSha256.empty()) return okStatus();
+    Result<mg::factory::PromptSheet> sheet = mg::factory::findSheet(arm.sheet);
+    if (!sheet.ok()) {
+        auto text = platform::readLimited(armFile.parent_path() / pathFromUtf8(arm.sheet), std::size_t{1} << 20);
+        if (!text.ok()) return Status::fail("factory.sheet_pin", "sheet " + arm.sheet + " is neither a built-in sheet nor a readable sheet file");
+        auto j = Json::parseStrict(text.value());
+        if (!j.ok()) return Status::fail("factory.sheet_pin", "sheet file " + arm.sheet + " is not JSON");
+        sheet = mg::factory::sheetFromJson(j.value());
+        if (!sheet.ok()) return Status(sheet.error());
+    }
+    const std::string hash = mg::factory::sheetHash(sheet.value());
+    if (hash != arm.sheetSha256)
+        return Status::fail("factory.sheet_pin", "sheet " + arm.sheet + " has sha256 " + hash + ", not the pinned " + arm.sheetSha256 + "; nothing was planned or sent");
+    if (poolSchema != mg::factory::kPoolSchema)
+        return Status::fail("factory.sheet_pool", "a sheet arm assembles each MG-3653 brief (mg.factory.pool/1); a cell list has no briefs to assemble");
+    for (auto& c : cells) {
+        const auto b = briefs.find(c.number);
+        if (b == briefs.end()) return Status::fail("factory.sheet_pool", "cell " + std::to_string(c.number) + " has no brief");
+        auto p = mg::factory::assemblePrompt(sheet.value(), b->second);
+        if (!p.ok()) return Status(p.error());
+        c.request = p.value().user;
+        c.system = p.value().system;
+    }
+    return okStatus();
 }
 
 fs::path& factoryProgram() {
@@ -116,6 +151,8 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
     const auto& b = *req.value();
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
+    if (!arm.value().sheetSha256.empty())  // MG-3654 amendment 003: ask plans create-v1 cells only
+        return refuse(err, "factory.sheet_ask", "factory ask plans create-v1 requests; give a sheet arm an MG-3653 brief pool with factory plan");
     std::uint64_t seed = static_cast<std::uint64_t>(now);
     if (opt.count("--seed")) {
         auto s = number(opt["--seed"]);
@@ -260,8 +297,11 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
     std::string poolSha, poolSchema, dialect = "unknown";
-    auto pool = readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema, dialect);
+    std::map<int, mg::factory::FactoryBrief> briefs;
+    auto pool = readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema, dialect, &briefs);
     if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
+    if (auto st = applySheet(arm.value(), pathFromUtf8(opt["--arm"]), poolSchema, briefs, pool.value()); !st.ok())
+        return refuse(err, st.error().code, st.error().message);
 
     fac::RunOptions ro;
     ro.runDir = run;

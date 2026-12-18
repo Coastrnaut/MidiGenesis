@@ -58,9 +58,10 @@ int lastAttempt(const fs::path& run, int n) {
     return k;
 }
 
-StructuredRequest requestFor(const Arm& arm, const std::string& text) {
+StructuredRequest requestFor(const Arm& arm, const std::string& text, const std::string& system = std::string()) {
     StructuredRequest r;
     r.model = arm.model;
+    r.system = system;  // MG-3654 amendment 003: a sheet's system text ("" for create-v1)
     r.turns.push_back(ChatTurn{"user", text, {}, {}, {}});
     r.maxTokens = arm.maxTokens;
     r.role = "factory";
@@ -161,8 +162,10 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         auto t = cellRequestText(c);
         if (!t.ok()) return Result<Json>(t.error());
         texts.push_back(t.value());
-        rows.push_back(Json(JsonObject{{"number", Json(c.number)}, {"title", Json(c.title)}, {"seed", Json(c.seed)},
-                                       {"brief_sha256", Json(sha256Hex(c.brief))}, {"request_sha256", Json(sha256Hex(t.value()))}}));
+        Json row(JsonObject{{"number", Json(c.number)}, {"title", Json(c.title)}, {"seed", Json(c.seed)},
+                            {"brief_sha256", Json(sha256Hex(c.brief))}, {"request_sha256", Json(sha256Hex(t.value()))}});
+        if (!c.system.empty()) row["system_sha256"] = Json(sha256Hex(c.system));  // MG-3654 amendment 003
+        rows.push_back(std::move(row));
     }
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
                         {"pool_sha256", Json(poolSha256)}, {"pool_schema", Json(poolSchema)}, {"cells", Json(rows)}, {"pilot", Json(pilot)},
@@ -204,7 +207,11 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     if (fs::exists(runDir) && !fs::is_empty(runDir, ec))
         return Result<Json>::fail("factory.mixed", "use a new folder or the run's own folder");
     for (std::size_t i = 0; i < cells.size(); ++i)  // FR-018: the frozen outbound bytes of every cell
+    {
         if (auto s = saveText(cellDir(runDir, cells[i].number) / "request.txt", texts[i]); !s.ok()) return Result<Json>(s.error());
+        if (!cells[i].system.empty())
+            if (auto s = saveText(cellDir(runDir, cells[i].number) / "system.txt", cells[i].system); !s.ok()) return Result<Json>(s.error());
+    }
     if (auto s = saveJson(p, pin); !s.ok()) return Result<Json>(s.error());
     if (auto s = saveJson(runDir / "status.json", Json(JsonObject{{"state", Json("planned")}})); !s.ok()) return Result<Json>(s.error());
     return pin;
@@ -316,12 +323,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256);
     if (!pin.ok()) return R(pin.error());
     std::map<int, std::string> texts;  // FR-018: the frozen bytes, checked against the pin
+    std::map<int, std::string> systems;  // MG-3654 amendment 003: a sheet's frozen system text per cell
     for (const auto& row : pin.value()["cells"].asArray()) {
         const int n = static_cast<int>(row["number"].asInt());
         auto t = platform::readLimited(cellDir(run, n) / "request.txt", std::size_t{1} << 20);
         if (!t.ok() || sha256Hex(t.value()) != row["request_sha256"].asString())
             return R::fail("factory.request_changed", "cell " + std::to_string(n) + ": the planned request bytes are missing or changed; nothing was sent");
         texts[n] = t.value();
+        if (row.contains("system_sha256")) {  // MG-3654 amendment 003: the sheet's system text, frozen like the request
+            auto sys = platform::readLimited(cellDir(run, n) / "system.txt", std::size_t{1} << 20);
+            if (!sys.ok() || sha256Hex(sys.value()) != row["system_sha256"].asString())
+                return R::fail("factory.request_changed", "cell " + std::to_string(n) + ": the planned system text is missing or changed; nothing was sent");
+            systems[n] = sys.value();
+        }
     }
     const int pilot = static_cast<int>(pin.value()["pilot"].asInt(0));
     const bool held = pilot > 0 && !fs::exists(run / "release.json");
@@ -456,7 +470,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 ++res.sends;
             }
             if (!sender) sender = rt.makeSender();
-            SendOutcome out = sender->send(requestFor(arm, texts[cell->number]), dir);
+            SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
             const StructuredResponse& resp = out.response;
             if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
             const Outcome oc = classify(resp, cell->number);
@@ -588,7 +602,8 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
     label["cli_version"] = Json(routeIdentity["cli_version"].asString(arm.cliVersion));
     label["effort"] = Json(arm.effort);
     label["flags"] = Json(routeIdentity["flags_sha256"].asString());
-    label["format_version"] = Json(arm.sheet);
+    // MG-3654 amendment 003: a pinned sheet names its sha256 in the label (create-v1 stays the bare name).
+    label["format_version"] = Json(arm.sheetSha256.empty() ? arm.sheet : arm.sheet + " sha256:" + arm.sheetSha256);
     label["judge_version"] = Json("none");
     label["brief_pool_sha256"] = (*pin)["pool_sha256"];
     JsonArray cells, outcomes;

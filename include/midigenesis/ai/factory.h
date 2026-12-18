@@ -46,6 +46,10 @@ inline constexpr int kDefaultJobs = 8;
 struct Arm {
     std::string route;            // cli | api | mock
     std::string sheet = kSheetCreateV1;
+    // MG-3654 amendment 003: a pinned mg.factory.sheet/1 sheet instead of create-v1: `sheet` names a built-in or legacy
+    // sheet ("id@version") or a sheet file (relative to the arm file), and sheet_sha256 pins its sheetHash. The host
+    // resolves, checks and assembles it (ai never reads orchestration); "" with create-v1.
+    std::string sheetSha256;
     std::string model;            // pinned model id (mock: a label)
     std::string effort;           // "" or low | medium | high | xhigh | max
     int maxTokens = 8192;         // 1..128000
@@ -64,6 +68,10 @@ struct Cell {
     std::string title;  // unique, not empty
     std::string brief;  // the Create sentence, 1..4000 characters
     std::int64_t seed = 0;
+    // MG-3654 amendment 003: with a sheet arm, the host's assembled user text and system text ("" = the create-v1
+    // request of `brief`, no system text).
+    std::string request;
+    std::string system;
 };
 
 // Errors: factory.arm (and io.*). The mock file is read and hashed when route is mock.
