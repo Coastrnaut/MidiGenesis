@@ -335,6 +335,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     auto route = resolve(arm, run);
     if (!route.ok()) return R(route.error());
     Route& rt = *route.value();
+    // MG-3681 follow-up (route fallback): a real route other than the arm's never serves the arm's cells; nothing is sent.
+    if (!rt.isMock() && rt.name() != arm.route)
+        return R::fail("factory.route_mismatch", "the arm names route " + arm.route + " but the host resolved route " + rt.name() +
+                                                     "; a fallback route is never used for the arm's cells; nothing was sent");
     if (rt.usesSubscriptionGuard()) {  // FR-014
         auto consent = loadJson(run / "consent.json");
         if (!consent || (*consent)["plan_sha256"].asString() != res.planSha256)  // owner decision 201: the plan once

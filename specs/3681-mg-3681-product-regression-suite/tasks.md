@@ -21,3 +21,12 @@ The build and run of T006 and T007:
   and the silent-lead refusal. A failing terms_equal_O cannot be planted from a chart edit.
 
 No unbuilt work remains.
+
+## Follow-up (2026-12-17, lead brief after the MG-3678 merge)
+
+- [x] T008 regress.silent_140 and regress.length_141 run MG-3678's core guards (silentNew and lengthCheck, the guards
+  behind `studio sound check`). The case table marks silent_140 and 141 as guarded.
+- [x] T009 Route fallback: runFactory refuses a real route other than the arm's with `factory.route_mismatch`
+  before any sender exists. regress.route_fallback checks this. With the refusal disabled, the test fails because
+  the fallback route ran.
+- [x] T010 The targeted tests pass, 37 of 37: regress.*, core and cli factory_*, and analysis.must_sound_*.
