@@ -12,6 +12,19 @@ arrives broken and the run ends with exit 2 "No mapping for the Unicode characte
 as UTF-8. midigenesis_ws already reads the full command line; mg_repo_check already runs with UTF-8 as its code page
 (MG-3448). Source: row T of converge pass A, finding F-1020-1.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which programs are in scope: only the four named, or every Windows program of the repository? → A: Only
+  midigenesis, midigenesis_mcp, midigenesis_visualhost and mg_repo_check (the ledger's scope); midigenesis_ws already
+  works; other programs (studio, mg_ledger, mg_evidence) are left for a later id if a fault is found.
+- Q: Does the console text encoding change? → A: No. The programs keep writing the same bytes; only how arguments are
+  read changes, so ASCII output stays byte-identical.
+- Q: What does the test do on a Windows version that cannot run a program with UTF-8 as its code page? → A: Nothing
+  special: such versions are not supported (Windows 10 1903 or later is), and the test fails there as it would show the
+  fault.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song folder with a non-English name works in the command-line program (Priority: P1)
@@ -80,7 +93,7 @@ its own output naming the folder, or by its normal answer for that input) and no
   same test.
 - **FR-004**: For arguments made only of ASCII characters, every program's output and exit code MUST stay byte-for-byte
   as before.
-- **FR-005**: midigenesis_ws, which already reads the full command line, MUST stay unchanged.
+- **FR-005**: Other programs are out of scope (Clarifications); midigenesis_ws, which already reads the full command line, MUST stay unchanged.
 - **FR-006**: A CTest MUST plant a temporary folder whose name holds Polish and Japanese letters under the build tree,
   run validate, generate --out and midi-export --dir of midigenesis, midigenesis_mcp --root, midigenesis_visualhost and
   mg_repo_check against it, and fail on any exit code, missing file or Unicode mapping error that differs from the
