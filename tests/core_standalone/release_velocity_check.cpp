@@ -113,6 +113,16 @@ MG_TEST_MAIN(release_velocity_check) {
     for (const auto& n : j["tracks"].asArray()[0]["notes"].asArray()) CHECK(n.asArray().size() == 8);
     for (const auto& [pitch, value] : releases(compositionToSmf(none))) CHECK(value == 64);
 
+    // A stored value outside 1..127 is refused when the song is opened (0 is never stored; 128 and -1 are out of range).
+    for (const int wrong : {0, 128, -1}) {
+        mg::Json bad = stored;
+        auto& notes = bad["tracks"].mutArray()[0]["notes"].mutArray();
+        for (auto& n : notes)
+            if (n.asArray().size() == 9) n.mutArray()[8] = mg::Json(wrong);
+        auto refused = mg::compositionFromJson(bad);
+        CHECK(!refused.ok() && refused.error().code == "schema.note");
+    }
+
     std::printf("release_velocity_check: OK\n");
     return 0;
 }
