@@ -352,10 +352,7 @@ def term_points(scores):
 
 def edit_fields(result):
     """The event fields a choice actually changed (start, release, pitch, velocity), from its review evidence."""
-    names={"duration":"release","end":"release","release":"release","start":"start","pitch":"pitch","velocity":"velocity"}
-    if "evidence" not in result:
-        return []
-    return sorted({names.get(f,f) for lane,section,f,_ in q.signature(result) if f not in ("removed","contact")})
+    return _rows("edit_fields",result=_pick(result,"evidence","semitones"))
 
 
 def bundle_fields(bundle):

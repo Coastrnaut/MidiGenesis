@@ -11,6 +11,7 @@
 #include "experiment_rows.h"
 
 #include "canonjson.h"
+#include "py_values.h"
 
 #include <algorithm>
 #include <cmath>
@@ -25,231 +26,8 @@ namespace mgevidence {
 
 namespace {
 
-using mg::Json;
-using mg::JsonArray;
-using mg::JsonObject;
-using Type = mg::Json::Type;
+using namespace mgevidence::pysem;
 
-struct PyError {
-    std::string kind;     // value | key | type
-    std::string message;
-    Json key;             // the missing key (kind key)
-};
-
-[[noreturn]] void raiseValue(const std::string& message) { throw PyError{"value", message, Json()}; }
-[[noreturn]] void raiseType(const std::string& message) { throw PyError{"type", message, Json()}; }
-void require(bool ok, const char* message) {
-    if (!ok) raiseValue(message);
-}
-
-const char* typeName(const Json& v) {
-    switch (v.type()) {
-        case Type::Null: return "NoneType";
-        case Type::Bool: return "bool";
-        case Type::Int: return "int";
-        case Type::Double: return "float";
-        case Type::String: return "str";
-        case Type::Array: return "list";
-        case Type::Object: return "dict";
-    }
-    return "object";
-}
-
-// --- Python value semantics -------------------------------------------------------------------------------------
-
-bool isNum(const Json& v) { return v.type() == Type::Bool || v.type() == Type::Int || v.type() == Type::Double; }
-bool isIntLike(const Json& v) { return v.type() == Type::Bool || v.type() == Type::Int; }
-std::int64_t intOf(const Json& v) { return v.type() == Type::Bool ? (v.asBool() ? 1 : 0) : v.asInt(); }
-double numOf(const Json& v) { return v.type() == Type::Double ? v.asDouble() : static_cast<double>(intOf(v)); }
-
-bool truthy(const Json& v) {
-    switch (v.type()) {
-        case Type::Null: return false;
-        case Type::Bool: return v.asBool();
-        case Type::Int: return v.asInt() != 0;
-        case Type::Double: return v.asDouble() != 0.0;
-        case Type::String: return !v.asString().empty();
-        case Type::Array: return !v.asArray().empty();
-        case Type::Object: return !v.asObject().empty();
-    }
-    return false;
-}
-
-bool pyEq(const Json& a, const Json& b) {
-    if (isNum(a) && isNum(b)) {
-        if (isIntLike(a) && isIntLike(b)) return intOf(a) == intOf(b);
-        return numOf(a) == numOf(b);
-    }
-    if (a.type() != b.type()) return false;
-    switch (a.type()) {
-        case Type::Null: return true;
-        case Type::String: return a.asString() == b.asString();
-        case Type::Array: {
-            const auto &x = a.asArray(), &y = b.asArray();
-            if (x.size() != y.size()) return false;
-            for (std::size_t i = 0; i < x.size(); ++i)
-                if (!pyEq(x[i], y[i])) return false;
-            return true;
-        }
-        case Type::Object: {
-            const auto &x = a.asObject(), &y = b.asObject();
-            if (x.size() != y.size()) return false;
-            for (const auto& [k, v] : x) {
-                const auto it = y.find(k);
-                if (it == y.end() || !pyEq(v, it->second)) return false;
-            }
-            return true;
-        }
-        default: return false;
-    }
-}
-bool pyEq(const Json& a, const char* s) { return a.isString() && a.asString() == s; }
-
-bool isTrue(const Json* v) { return v != nullptr && v->type() == Type::Bool && v->asBool(); }
-
-// a < b for numbers (Python's exact int-int comparison; floats as double).
-bool numLess(const Json& a, const Json& b) {
-    if (!isNum(a) || !isNum(b))
-        raiseType(std::string("'<' not supported between instances of '") + typeName(a) + "' and '" + typeName(b) + "'");
-    if (isIntLike(a) && isIntLike(b)) return intOf(a) < intOf(b);
-    return numOf(a) < numOf(b);
-}
-
-Json numAdd(const Json& a, const Json& b, const char* op = "+") {
-    if (!isNum(a) || !isNum(b))
-        raiseType(std::string("unsupported operand type(s) for ") + op + ": '" + typeName(a) + "' and '" + typeName(b) + "'");
-    if (isIntLike(a) && isIntLike(b)) return Json(intOf(a) + intOf(b));
-    return Json(numOf(a) + numOf(b));
-}
-Json numSub(const Json& a, const Json& b) {
-    if (!isNum(a) || !isNum(b))
-        raiseType(std::string("unsupported operand type(s) for -: '") + typeName(a) + "' and '" + typeName(b) + "'");
-    if (isIntLike(a) && isIntLike(b)) return Json(intOf(a) - intOf(b));
-    return Json(numOf(a) - numOf(b));
-}
-Json numAbs(const Json& a) {
-    if (!isNum(a)) raiseType(std::string("bad operand type for abs(): '") + typeName(a) + "'");
-    if (isIntLike(a)) return Json(intOf(a) < 0 ? -intOf(a) : intOf(a));
-    return Json(std::fabs(a.asDouble()));
-}
-
-const JsonObject& dictOf(const Json& v) {
-    if (!v.isObject()) raiseType(std::string("'") + typeName(v) + "' object is not a dict");
-    return v.asObject();
-}
-// d.get(key): nullptr when missing.
-const Json* get(const Json& d, const std::string& key) {
-    const auto& o = dictOf(d);
-    const auto it = o.find(key);
-    return it == o.end() ? nullptr : &it->second;
-}
-// d[key]: KeyError when missing.
-const Json& at(const Json& d, const Json& key) {
-    const auto& o = dictOf(d);
-    if (key.isString()) {
-        const auto it = o.find(key.asString());
-        if (it != o.end()) return it->second;
-    }
-    throw PyError{"key", "missing key", key};
-}
-const Json& at(const Json& d, const char* key) { return at(d, Json(key)); }
-bool has(const Json& d, const char* key) { return get(d, key) != nullptr; }
-
-// d.values() in iteration order (sorted keys).
-std::vector<const Json*> values(const Json& d) {
-    std::vector<const Json*> out;
-    for (const auto& [k, v] : dictOf(d)) out.push_back(&v);
-    return out;
-}
-
-bool contains(const std::vector<Json>& seen, const Json& v) {
-    return std::any_of(seen.begin(), seen.end(), [&](const Json& s) { return pyEq(s, v); });
-}
-
-// The elements iter(v) yields: list items, string characters, dict keys (sorted).
-std::vector<Json> iterate(const Json& v) {
-    std::vector<Json> out;
-    if (v.isArray()) {
-        out = v.asArray();
-    } else if (v.isString()) {
-        const std::string& s = v.asString();
-        for (std::size_t i = 0; i < s.size();) {
-            std::size_t n = 1;
-            const auto c = static_cast<unsigned char>(s[i]);
-            if (c >= 0xF0) n = 4;
-            else if (c >= 0xE0) n = 3;
-            else if (c >= 0xC0) n = 2;
-            out.emplace_back(s.substr(i, n));
-            i += n;
-        }
-    } else if (v.isObject()) {
-        for (const auto& [k, x] : v.asObject()) out.emplace_back(k);
-    } else {
-        raiseType(std::string("'") + typeName(v) + "' object is not iterable");
-    }
-    return out;
-}
-std::vector<Json> distinctOf(const std::vector<Json>& items) {
-    std::vector<Json> out;
-    for (const auto& x : items)
-        if (!contains(out, x)) out.push_back(x);
-    return out;
-}
-
-std::string concat(const Json& a, const std::string& middle, const Json& b) {
-    if (!a.isString()) raiseType(std::string("unsupported operand type(s) for +: '") + typeName(a) + "' and 'str'");
-    if (!b.isString()) raiseType(std::string("can only concatenate str (not \"") + typeName(b) + "\") to str");
-    return a.asString() + middle + b.asString();
-}
-
-// str(v) as far as an ID pattern can match it: floats, lists and dicts always contain a character outside the pattern.
-std::string pyStr(const Json& v) {
-    switch (v.type()) {
-        case Type::Null: return "None";
-        case Type::Bool: return v.asBool() ? "True" : "False";
-        case Type::Int: return std::to_string(v.asInt());
-        case Type::String: return v.asString();
-        default: return ".";
-    }
-}
-bool idMatch(const std::string& s) {  // [a-zA-Z0-9_-]{1,48}
-    if (s.empty() || s.size() > 48) return false;
-    return std::all_of(s.begin(), s.end(), [](char c) {
-        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
-    });
-}
-
-// --- ordered answer text ----------------------------------------------------------------------------------------
-
-std::string lit(const Json& v) { return dumps(v, Form::CompactAscii); }
-std::string obj(const std::vector<std::pair<std::string, std::string>>& fields) {
-    std::string out = "{";
-    for (const auto& [k, v] : fields) {
-        if (out.size() > 1) out += ",";
-        out += lit(Json(k)) + ":" + v;
-    }
-    return out + "}";
-}
-std::string arr(const std::vector<std::string>& items) {
-    std::string out = "[";
-    for (const auto& v : items) {
-        if (out.size() > 1) out += ",";
-        out += v;
-    }
-    return out + "]";
-}
-std::string strings(const std::vector<std::string>& items) {
-    std::vector<std::string> quoted;
-    for (const auto& s : items) quoted.push_back(lit(Json(s)));
-    return arr(quoted);
-}
-std::string boolText(bool b) { return b ? "true" : "false"; }
-
-const Json& field(const JsonObject& r, const char* name) {
-    static const Json none;
-    const auto it = r.find(name);
-    return it == r.end() ? none : it->second;
-}
 
 // --- the helpers --------------------------------------------------------------------------------------------------
 
@@ -701,6 +479,60 @@ std::string observedOp(const JsonObject& r) {
     return strings(std::vector<std::string>(flags.begin(), flags.end()));
 }
 
+// edit_fields (MG-3699): the event fields a choice changed, through review_queue.signature's walk, which raises on the
+// same keys in the same order (a block's lane and section are read after each changed field's delta).
+std::string editFields(const JsonObject& r) {
+    const Json& result = field(r, "result");
+    if (!has(result, "evidence")) return "[]";
+    std::vector<Json> fields;
+    auto keep = [&](const Json& f) {
+        if (pyEq(f, "removed") || pyEq(f, "contact")) return;
+        static const std::vector<std::pair<std::string, std::string>> names = {
+            {"duration", "release"}, {"end", "release"}, {"release", "release"}};
+        Json name = f;
+        for (const auto& [from, to] : names)
+            if (pyEq(f, from.c_str())) name = Json(to);
+        if (!contains(fields, name)) fields.push_back(name);
+    };
+    for (const Json& block : iterate(at(result, "evidence"))) {
+        for (const Json& ev : iterate(at(block, "events"))) {
+            const Json* changed = get(ev, "changed_fields");
+            if (changed == nullptr) continue;
+            const Json* before = get(ev, "before");
+            const Json* after = get(ev, "after");
+            for (const Json& f : iterate(*changed)) {
+                auto value = [&](const Json* side) {
+                    const Json* v = side != nullptr && f.isString() ? get(*side, f.asString()) : nullptr;
+                    return v != nullptr ? *v : Json(std::int64_t{0});
+                };
+                numSub(value(after), value(before));
+                at(block, "lane");
+                at(block, "section");
+                keep(f);
+            }
+        }
+        const Json* omissions = get(block, "omissions");
+        if (omissions != nullptr && truthy(*omissions)) {
+            at(block, "lane");
+            at(block, "section");
+        }
+    }
+    const Json* semitones = get(result, "semitones");
+    const Json* examples = semitones != nullptr ? get(*semitones, "examples") : nullptr;
+    if (examples != nullptr)
+        for (const Json& contact : iterate(*examples)) {
+            at(contact, "lower_track");
+            at(contact, "upper_track");
+        }
+    std::stable_sort(fields.begin(), fields.end(), [](const Json& a, const Json& b) {
+        if (a.isString() && b.isString()) return a.asString() < b.asString();
+        return numLess(a, b);
+    });
+    std::vector<std::string> out;
+    for (const Json& f : fields) out.push_back(lit(f));
+    return arr(out);
+}
+
 }  // namespace
 
 Json rowsAnswer(const std::string& op, const JsonObject& request) {
@@ -719,6 +551,7 @@ Json rowsAnswer(const std::string& op, const JsonObject& request) {
         else if (op == "term_values") text = terms(request, false);
         else if (op == "term_points") text = terms(request, true);
         else if (op == "bundle_fields") text = bundleFields(request);
+        else if (op == "edit_fields") text = editFields(request);
         else return Json(JsonObject{{"error", "unknown op rows." + op}, {"kind", "value"}});
         return Json(JsonObject{{"text", std::move(text)}});
     } catch (const PyError& e) {
