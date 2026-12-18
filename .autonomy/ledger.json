@@ -180626,9 +180626,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3682",
+      "name": "Normative MGChart format reference (all directives, both dialects)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3674"
+      ],
+      "slug": "mg-3682-mgchart-format-reference",
+      "spec_path": "specs/3682-mg-3682-mgchart-format-reference",
+      "scope": "docs (format reference), resources/factory/guides, tests",
+      "acceptance": "One normative document states every catalogue directive id (SEED, PART, SOUND, LAYER, PUMP, PROGRAM, BEND incl. the place form, DIP, SWELL, CC, section mute, CHORDS, TAKE incl. empty/preserve/order, swing forms, unknown words, repeated TEMPO in one bar) for funk and industrial: syntax, units (TAKE ticks at 480 PPQ, section-local), precedence (TAKE KICK vs KIT kick) and refusals; a test checks that every id in the manifest has exactly one reference entry and that the reference names no id the reader lacks; research can re-derive its MG-3674 oracle from the document alone (no code reading)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:19:55+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask 17 Dec (MG-3674 oracle: 17 directive ids undefined in the FORMAT documents); lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T02:02:47+00:00",
+  "updated_utc": "2026-12-18T02:20:14+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -180826,7 +180854,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2395,
+    "count": 2396,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
