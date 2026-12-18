@@ -9331,8 +9331,8 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004). MG-1215..1217: the CLI backend options.
-        {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "checkpoint", "cli-bridge-args", "cli-bridge-program",
+        // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004). MG-1215..1217: the CLI backend options. MG-3518: comparison.
+        {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
                       "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "critique", "effort",
                       "guard-families", "guard-families-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
                       "pause-file", "repairs",

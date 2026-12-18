@@ -416,6 +416,19 @@ void TestFsaRoute::comparison() {
         for (const auto& w : r["window_outcomes"].asArray()) QCOMPARE(w["stopped_at_tool_limit"].asInt(-1), std::int64_t(0));
         QVERIFY(noTransport());
     }
+    {  // The dry run builds the comparison set (smaller first request than the default tool-use set); nothing is sent.
+        auto first = [&](const QStringList& extra) {
+            const QString out = fresh("cmp-dry");
+            const QString spend = fresh("cmp-dry-spend.jsonl");
+            const int rc = run(QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--variant", "tool_use", "--windows",
+                                           oneKey(), "--out", out, "--spend-file", spend} + extra);
+            [&] { QCOMPARE(rc, 0); }();
+            [&] { QVERIFY(spyZero() && !QFileInfo::exists(spend)); }();
+            return readJson(out + "/dry-run.json")["cells"].asArray().front()["first_input_tokens"].asInt();
+        };
+        const std::int64_t plain = first({}), cmp = first({"--comparison", "yes"});
+        QVERIFY(cmp > 0 && cmp != plain);
+    }
     {  // A run without --comparison records comparison false and keeps the MG-374 tools.
         const QString out = fresh("nocmp");
         mgrv::testing::recordRequests(true);
