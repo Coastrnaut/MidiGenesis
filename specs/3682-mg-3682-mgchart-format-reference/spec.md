@@ -171,8 +171,10 @@ entry's effect matches the built MIDI of the guide's example chart.
 - **FR-007**: The reference MUST state how refusals work:
   - a refused line is reported with a code and severity and then skipped, and reading goes on;
   - error-level codes hold delivery, and warnings and notes never do (FORMAT-v2 item 8);
-  - the build-stopping conditions (`chart.expand.reader_stopped`, `chart.expand.incompatible_reader`,
-    `chart.expand.unknown_drum_pitch`, `chart.expand.builder_stopped`) produce no MIDI.
+  - the stopping conditions produce no MIDI. These are a reading the reader cannot finish (`chart.fatal` in the check;
+    `chart.expand.reader_stopped` when building), an unknown CHART version (`chart.version.unknown`; building
+    returns `chart.expand.incompatible_reader`), a KIT pitch that is no drum (`chart.expand.unknown_drum_pitch`) and
+    a build stop (`chart.expand.builder_stopped`).
   
   Diagnostic codes named in entries MUST be the codes `chart check` reports for that line. These are the reader's table
   codes after the MG-3620 substitutions, or `chart.read.other` for wordings outside the table (the TAKE refusals).
@@ -192,6 +194,10 @@ entry's effect matches the built MIDI of the guide's example chart.
   three placement contexts of an unknown word. The test checks that each example's text appears exactly in the
   reference. It then builds and checks the example through the product and compares the notes, events or codes with
   what the entry states.
+
+- **FR-012**: The reference MUST read plainly. It uses everyday words, value tables and placeholder forms such as
+  `<bar>-<bar>:<step>`, and no regular expressions (CLAUDE.md readability rule). Each numeric bound is inclusive and
+  stated with both ends.
 
 ### Key Entities
 
