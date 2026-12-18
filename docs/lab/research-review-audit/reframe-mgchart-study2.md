@@ -1547,3 +1547,10 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - **Sensitivity rows.** A threshold one span unit higher (CHART > 90.061) gives 0 crossings, and E1 at -0.19 gives 0.
 - **Search denominator.** The steps and candidates searched to find them (winner's curse, threshold search) are stated.
 - **The count.** Strict is reported as 8 grandfathered + 2 prospective, never merged, stamped with the rule version and build. It is an attainment secondary (decisions 183/185), with no quality claim.
+- **Music's follow-up on the two crossings.**
+  - **Hook:** both crossings lose EVERY hook occurrence. 017-s011 keeps 0 of 14 (map ac50afb6…) and 124-s004 keeps 0 of 5 (map 0982c491…). So the decision-163 label "lead/hook replaced" applies.
+  - **E1:** 017 interval entropy is 0.2946 against O's 0.4916; 124 is 0.4517 against 0.6490.
+  - **Research ruling:** the paper states each crossing with "lead/hook replaced (0/14; 0/5)" beside the margin. A crossing reached by replacing the hook is not evidence that the song improved while keeping its identity.
+  - **Search denominator:** lower bounds only (017: 11 steps, 33 candidates for a58 across 8 titles; 124: 4 steps, 169 candidates in its arms). The full per-title denominator, all agents included, is owed before publication.
+  - **MG-3676:** not tested yet; Music runs accproto on the first drop that carries it.
+  - v3-best now reports "8 STRICT + 2 PROSPECTIVE STRICT" in separate bands.
