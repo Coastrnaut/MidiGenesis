@@ -193,6 +193,8 @@ reading. Its row carries the official block.
   exact equality. This is a reversible lead decision, reported to the lead.
 - Q: Does the rules stamp change? → A: Yes, "+VRO" is appended, because the rule changes which steps pass. A verdict
   without it was made under the older raw reading. This is a reversible lead decision.
+- Q: Does a grandfathered strict step keep its crossing under the official reading? → A: No. The official reading applies to every step, so the verdict follows the official value; the decision 184 line keeps its credit visible as record-only. Revoking or keeping past credit in Music's records is outside this tool.
+- Q: Are the printed values rounded? → A: No. Every value in the official and record-only readings is the unrounded double (JSON number), as the scores block prints them; only the human cause text uses %.15f like the existing goal cause.
 - Q: Where is O taken from in batch mode? → A: From the batch's pinned original, the same O that every candidate is
   judged against.
 
