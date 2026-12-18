@@ -1694,3 +1694,4 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   4. **section.derive and LAYER `min=`:** the parser uses L ≥ min−0.4.
   - Borderline: lines under a pattern copy with no BAR line (no dev chart does this).
   - **For the paper:** a documented fidelity gap between what the model is told and what the MIDI contains. Sent to engineering to confirm against the parser.
+- **The format gap:** slot-7 confirms the 4 cases (+ copy) against P16 MIDI ticks in f-programme/format-gap-check.md. No CHART 2 or legacy-byte change. X4 stays frozen (research's choice: one treatment per contrast). An accurate-guide-wording experiment becomes a separate candidate for the next round.
