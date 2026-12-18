@@ -16,6 +16,19 @@ The interaction latency bench (MG-545) times the drag preview and the commit of 
 untimed. A song where the preview is fast but storing the edit or undoing it takes seconds would pass it. The
 musician's edit is only safe once it is stored, and Undo must bring the song back exactly.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: Which note is moved? → A: The first note of the third track, one semitone up (deterministic; notes1m is seeded).
+- Q: How are the planted delays tested without waiting 15 s? → A: The verdict logic is checked on a small song with
+  small budgets (50 ms) and planted stages slowed by 120 ms; the notes1m run checks the real figures (FR-003, FR-004).
+- Q: Is the bench a product command or a test? → A: A Qt-free library function in the workspace module used by the
+  CTest check; no new CLI command in this item.
+- Q: Are the figures written anywhere? → A: Printed by the check (one line with the three figures); no evidence file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Store and Undo are measured on their own (Priority: P1)
