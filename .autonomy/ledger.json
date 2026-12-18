@@ -181031,7 +181031,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T06:02:06+00:00",
+  "updated_utc": "2026-12-18T07:10:38+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -181212,6 +181212,24 @@
       "to": "paper/archive/reread-audit",
       "note": "owner 2026-12-07 paper archive move (lab-archive-moves decision); research step 2 at 222bde1bd",
       "utc": "2026-12-07T20:57:33+00:00"
+    },
+    {
+      "from": "specs/3640-mg-3640-e1-rule-hashes",
+      "to": "specs/3640-mg-3640-entropy-rule-and-rule-hashes",
+      "note": "lead: folder name on proto/1217 (pre-gate sweep)",
+      "utc": "2026-12-18T07:10:33+00:00"
+    },
+    {
+      "from": "specs/3662-mg-3662-factory-usage",
+      "to": "specs/3662-mg-3662-usage-reader",
+      "note": "lead: folder name on proto/1217 (pre-gate sweep)",
+      "utc": "2026-12-18T07:10:36+00:00"
+    },
+    {
+      "from": "specs/3665-mg-3665-factory-ask-n",
+      "to": "specs/3665-mg-3665-ask-for-n",
+      "note": "lead: folder name on proto/1217 (pre-gate sweep)",
+      "utc": "2026-12-18T07:10:38+00:00"
     }
   ],
   "round8": {
