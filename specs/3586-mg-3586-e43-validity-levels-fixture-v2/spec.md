@@ -12,6 +12,15 @@
 
 E43's real capture `tests/evidence/entries/e43/real/validity_levels.json` (the output of `studio validity levels` on the pop development song, seed 11, construct repetition) is pinned by `manifest.json` in the same folder. MG-1253 added one metric, so the capture was re-versioned: the manifest now pins the new file and keeps the old file's hash under `superseded`, with the reason and "until MG-3586". Research ruled that only MG-1253's three changes may differ. Nothing holds those facts yet, so a later edit could drop the old hash or slip a changed number into the fixture unnoticed.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: recommended defaults taken and recorded.
+
+- Q: Should the check take the old version from a fixed commit (3c7357583) or search the history for the last commit before the new version? → A: The fixed commit 3c7357583, the first parent of the merge that landed the new version.
+- Q: Should the check fail or skip when that commit is not in the clone? → A: Fail with "history missing".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The new version is registered beside the old one (Priority: P1)
@@ -51,7 +60,7 @@ Research needs proof that the new version differs from the old only by MG-1253's
 
 - **FR-001**: A check MUST fail unless the manifest's pinned digest for `validity_levels.json` equals the fixture's LF-content digest.
 - **FR-002**: The check MUST fail unless the manifest's superseded list for `validity_levels.json` has an entry with digest 23440ee8c0d20968ae0f85241e9766621d96bc19cca2afc7518f06d495e0091e, "until" MG-3586 and a non-empty reason.
-- **FR-003**: The check MUST fail unless the fixture at 3c7357583 has that digest.
+- **FR-003**: The check MUST fail unless the fixture at the fixed commit 3c7357583 has that digest; a clone without that commit fails with "history missing".
 - **FR-004**: The check MUST fail unless the new version, with MG-1253's three changes undone, equals the old version as JSON data, and the added column is `form.section_exact_repeat_share` with 0.0 at every level.
 - **FR-005**: The check MUST NOT change the fixture or the manifest.
 - **FR-006**: Planted copies (a manifest pinning another digest, a manifest without the old hash, a wrong commit for the old version, a new version with one changed float) MUST each make the check fail with its field named.
