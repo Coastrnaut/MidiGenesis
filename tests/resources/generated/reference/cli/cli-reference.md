@@ -1188,7 +1188,7 @@ compare two Standard MIDI Files: the first differing event (--what events), the 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `added`, `diffs`, `drop_items`, `exact`, `f1`, `identical`, `inputs`, `lost`, `metre_identical`, `notes_a`, `notes_b`, `outcome`, `reported`, `schema`, `tempo_identical`, `unreported`, `what`
+- Answer fields: `added`, `diffs`, `drop_items`, `exact`, `f1`, `identical`, `in_scope_changes`, `inputs`, `lost`, `metre_identical`, `notes_a`, `notes_b`, `out_of_scope_changes`, `outcome`, `reported`, `schema`, `target`, `tempo_identical`, `unreported`, `what`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio smf write

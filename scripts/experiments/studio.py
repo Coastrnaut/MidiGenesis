@@ -1354,7 +1354,7 @@ class api:
 
     @staticmethod
     def smf_diff(client, *words, a: str = None, b: str = None, branch: str = None, drop_report: str = None,
-                 what: str = None, **host) -> Result:
+                 target: str = None, what: str = None, **host) -> Result:
         return client.call("smf diff", *words, **given(locals()))
 
     @staticmethod

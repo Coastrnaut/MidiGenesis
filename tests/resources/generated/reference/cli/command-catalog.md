@@ -17337,6 +17337,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "target": {
+      "description": "TRACK:N or TRACK:N-M (MG-3436 cell scope): also count the note changes outside and inside those bars of that track",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "what": {
       "description": "what to compare (default events)",
       "enum": [
@@ -17382,6 +17388,9 @@ Output schema (`result`):
     "identical": {
       "type": "boolean"
     },
+    "in_scope_changes": {
+      "type": "integer"
+    },
     "inputs": {
       "type": "object"
     },
@@ -17395,6 +17404,9 @@ Output schema (`result`):
       "type": "integer"
     },
     "notes_b": {
+      "type": "integer"
+    },
+    "out_of_scope_changes": {
       "type": "integer"
     },
     "outcome": {
@@ -17414,6 +17426,9 @@ Output schema (`result`):
       "enum": [
         "mg.smf.diff/1"
       ],
+      "type": "string"
+    },
+    "target": {
       "type": "string"
     },
     "tempo_identical": {
