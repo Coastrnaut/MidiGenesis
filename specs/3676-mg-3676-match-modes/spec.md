@@ -53,6 +53,15 @@ Resolved with documented defaults (autonomous run; reversible lead-agent decisio
   MIDI, key map and hook map paths) that the operator writes; the product reads the files in place. The registered
   steps are Music's private data: the comparison on them is a local run whose summary (counts and hashes only) is
   recorded; tests use dev fixtures only.
+- Q: Through which commands are the modes and the comparison used? → A: `midigenesis events pair A B [--match
+  identity|edit-2tick]` (default edit-2tick); `midigenesis events hook MIDI --map MAP.json --o-sha256 HEX` for
+  hook-legacy-ppq8; `midigenesis events compare STEPS.tsv` for the side-by-side run. All write JSON with `--json`.
+- Q: What do the comparison's exit codes mean? → A: 0 when the steps file was read and every step was compared or
+  listed as failed (changed steps are listed, not refused); 2 for a usage error or a malformed steps file; 3 when the
+  steps file cannot be read. A changed step never fails the run: the list is the deliverable.
+- Q: How do the review scripts name a matcher, given they use their own mirror of the pairing? → A: They name
+  `edit-2tick` version 1 for the mirror and `hook-legacy-ppq8` version 1 for hook survival, from one shared descriptor
+  constant; a parity test pins the mirror's pairs to the product's edit-2tick pairs on the planted fixtures.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -154,15 +163,16 @@ re-pitch) lists exactly the steps whose numbers differ, with old and new values 
   ids, the track and the onset span; ambiguous notes remain unresolved and are counted separately.
 - **FR-004**: `hook-legacy-ppq8` version 1 MUST give the same hook survival section as the review scripts' hook
   survival (status, occurrences, exact, transposed, lost, the first five lost lines, survival and label).
-- **FR-005**: `midigenesis events pair` MUST accept a matcher mode (default edit-2tick) and report `matcher` and the
-  ambiguous groups; an unknown mode is a usage error (exit 2).
+- **FR-005**: `midigenesis events pair` MUST accept `--match identity|edit-2tick` (default edit-2tick) and report
+  `matcher` and the ambiguous groups; `midigenesis events hook` MUST run hook-legacy-ppq8 on one MIDI and hook map; an
+  unknown mode or a missing argument is a usage error (exit 2) and nothing runs.
 - **FR-006**: mg.edit.trace/1 results MUST name their matcher (event pairing for chart-write and chart-replace; request
   index for chart-morph).
 - **FR-007**: The review tools' results that depend on matching (coverage receipts, chart review rows, the acceptance
   verdict's silent, change-count and hook sections) MUST name their matcher; their numbers MUST NOT change.
 - **FR-008**: A comparison command MUST run edit-2tick version 1 and identity version 1 side by side over a steps
-  file and list, per step, both modes' verdict numbers (Clarifications) and every differing field, plus a summary; it
-  replaces nothing.
+  file (`midigenesis events compare`) and list, per step, both modes' verdict numbers (Clarifications) and every
+  differing field, plus a summary; it replaces nothing; exit codes as in the Clarifications.
 - **FR-009**: The matcher and comparison code MUST stay in the Qt-free core, be deterministic (same input, same
   bytes) and make no network connection.
 - **FR-010**: Tests MUST cover User Stories 1-4 on dev fixtures only; the eight-step hook reproduction and the
