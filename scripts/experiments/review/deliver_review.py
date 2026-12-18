@@ -14,6 +14,18 @@ import review_evidence as ev
 from review_evidence import require
 
 
+def rename(source, target):
+    """Folder rename inside the private stage. On Windows a scanner or indexer can hold a just-written file for a moment,
+    so access denied (WinError 5) is retried a few times; any other error, or a lasting denial, still fails."""
+    for attempt in range(8):
+        try:
+            return source.rename(target)
+        except PermissionError as error:
+            if getattr(error, "winerror", None) != 5 or attempt == 7:
+                raise
+            time.sleep(0.25 * (attempt + 1))
+
+
 def load(path, limit=524288):
     return json.loads(cr.bounded_file(ev.safe(path),limit),object_pairs_hook=cr.unique)
 
@@ -199,7 +211,7 @@ def execute(args):
                 if i in chosen or i not in canonical.values():
                     continue
                 label=f"comparison-{i:03d}"
-                (root/f"take-{physical[i]:03d}").rename(root/label)
+                rename(root/f"take-{physical[i]:03d}",root/label)
                 report["comparisons"].append(dict(index=i,aliases=aliases.get(i,[]),minimum_reader=report["results"][i-1]["scores"]["minimum_reader"],
                                                   chart=label+"/take.mgchart",midi=label+"/take.mid"))
         handoff=[]
@@ -209,7 +221,7 @@ def execute(args):
             require(ev.file_hash(folder/"take.mgchart")==row["source_sha256"] and
                     ev.file_hash(folder/"take.mid")==row["scores"]["midi_sha256"],"stored pair mismatch")
             label="recommended" if k==0 else f"alternative-{i:03d}"
-            folder.rename(root/label)
+            rename(folder,root/label)
             handoff.append(dict(index=i,aliases=aliases.get(i,[]),minimum_reader=row["scores"]["minimum_reader"],
                                 ordered_lanes=row["scores"]["ordered_lanes"],chart=label+"/take.mgchart",midi=label+"/take.mid",
                                 source_sha256=row["source_sha256"],midi_sha256=row["scores"]["midi_sha256"],
