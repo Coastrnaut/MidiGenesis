@@ -70,3 +70,7 @@
 ## Dependencies
 
 T001 -> T002 and T003 -> T004 to T008. T009 -> T010 -> T011. T012 is independent. MVP: US1 and US2 through T008.
+
+## Phase 6: Convergence
+
+- [x] T014 Add planted cases for the runner's `chart.lock.untraced` refusal and for the pass of an unchanged step with no trace to scripts/experiments/review/tests/occurrence_lock_test.py per SC-001/FR-004 (partial)

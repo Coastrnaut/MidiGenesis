@@ -93,6 +93,27 @@ with tempfile.TemporaryDirectory(prefix="mg-lock-review-") as temp:
     error = review(stale, code=2)
     check("stale occurrence lock" in json.dumps(error), "a wrong pin is refused: %s" % error)
 
+# A step without an edit trace: unchanged bytes pass, changed bytes are refused (chart.lock.untraced).
+import chart_review as cr  # noqa: E402
+with tempfile.TemporaryDirectory(prefix="mg-lock-untraced-") as temp:
+    temp = Path(temp)
+    same, other = temp / "same.mgchart", temp / "other.mgchart"
+    same.write_bytes(FIXTURE.read_bytes())
+    other.write_bytes(FIXTURE.read_bytes() + b"\n")
+
+    class Stub:
+        work = temp
+        lock = dict(sidecar=temp / "unused.json", chart=ev.file_hash(FIXTURE), path=temp / "unused.lock.json")
+    chain = cr.LockChain(Stub())
+    chain.step(same, None)
+    check(chain.joins == [], "an unchanged step without a trace passes and adds no join")
+    try:
+        chain.step(other, None)
+        check(False, "a changed step without a trace must be refused")
+    except ValueError as error:
+        check(str(error).startswith("chart.lock.untraced"), "untraced code: %s" % error)
+    chain.check()   # no joins: nothing to check
+
 if failures:
     sys.exit(1)
 print("occurrence_lock_test: OK")
