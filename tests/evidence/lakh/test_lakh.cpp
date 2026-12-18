@@ -384,7 +384,7 @@ void selectCase(const fs::path& tmp) {
     const std::string keys = read(tmp / "out" / "artist_keys.tsv");
     check(keys.find("TRA2\tthe band\n") != std::string::npos && keys.find("TRA9\tartist tra9\n") != std::string::npos,
           "artist_keys.tsv covers every track line");
-    check(rows(read(tmp / "out" / "sample1000.tsv")).size() == 4, "sample holds the first (up to 1,000) rows");
+    check(rows(read(tmp / "out" / "sample1000.tsv")).size() == 5, "sample holds the first (up to 1,000) rows");
 
     // Determinism.
     check(select(l.root, tmp / "out2").exit == 0, "second run passes");
