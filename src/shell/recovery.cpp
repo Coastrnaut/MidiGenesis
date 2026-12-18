@@ -188,7 +188,7 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
         set(f.putBack ? "The export was cancelled; the copy left by an earlier export was renamed back to " + (name.empty() ? "the song's name" : name) + "."
                       : std::string("The export was cancelled, so nothing was written and the existing folder was not changed."),
             "Choose another folder, or export again and confirm replacing it.");
-    else if (const auto* t = std::find_if(kNetTexts.begin(), kNetTexts.end(), [&](const NetText& n) { return n.code == code; }); t != kNetTexts.end())
+    else if (const auto t = std::find_if(kNetTexts.begin(), kNetTexts.end(), [&](const NetText& n) { return n.code == code; }); t != kNetTexts.end())
         set(std::string(t->cause), std::string(t->action));
     else {
         m.generic = true;
