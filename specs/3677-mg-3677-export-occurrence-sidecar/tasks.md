@@ -49,3 +49,12 @@ MVP: US1 (T001-T006). Parallel: T006, T012 and T014 touch different files.
 16 of 16 requirements map to tasks; no critical, high or medium findings. Low: Qt-free and offline are covered by the
 module's place in mg_core and the product guards (T015); the derived-note span is one line named `derived_line`
 (implement: the chart records no line for a derivation, so derived notes carry their root's span); T012 touches the MCP schema only if it lists trace fields.
+
+## Converge (17 Dec)
+
+Every FR is built: sidecar rows (FR-001..004), logical ids never from pitch or time (FR-005), lineage inheritance with
+missing and duplicate refusals that write nothing (FR-006..009), the open matcher and id_scheme markers on every trace
+(FR-010, MG-3649 amendment 001) and the join (FR-011). Implement refinements, recorded in spec and data model: new ids
+under a lineage are rooted at the chart and the trace, so a removed and re-added note gets a fresh id; derived notes carry
+their root's span; counts add `untraced`; join rows add the trace's lane and section. The MCP edit_trace schema is a plain
+object, so it is unchanged. No new tasks.
