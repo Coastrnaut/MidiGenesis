@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -49,6 +50,7 @@ struct FluidSynthConfig {
     std::string libraryPath;    // absolute path of the user-installed library (informational in the core)
     std::string soundFontPath;  // absolute path of the approved SoundFont
     double gain = 0.6;          // synth.gain, clamped to 0.05..2.0
+    std::string soundFontLicence;  // MG-3522: the licence text of the approval that admitted the SoundFont; "" = unknown
 };
 
 struct SoundFontInfo { std::string path; std::uint64_t bytes = 0; std::string sha256; };
@@ -77,6 +79,8 @@ public:
     // soundfont.load_failed, audio.bad_rate, audio.too_long.
     Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const override;
     std::string version() const;
+    // MG-3522: the SoundFont's file name (no folder), its SHA-256 and the configured licence text.
+    std::optional<SoundFontUse> soundFont() const override;
     const FluidSynthConfig& config() const { return cfg_; }
 
 private:
