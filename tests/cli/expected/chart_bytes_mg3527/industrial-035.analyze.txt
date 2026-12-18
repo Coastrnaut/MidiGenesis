@@ -1,0 +1,1050 @@
+exit 0
+--- stdout
+{
+ "command": "chart analyze",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "composite": {
+   "basis": "authored:industrial-v1 (research proposal 2026-12-16; genre sources open)",
+   "coverage": 0.5999999999999999,
+   "excluded": [
+    "harmony.chord_tone_ratio",
+    "longform.energy_arc_fit",
+    "longform.theme_recurrence"
+   ],
+   "name": "C_W",
+   "profile_version": "industrial-v1",
+   "value": 0.7142943253745143,
+   "weights": "industrial"
+  },
+  "diagnostics": 0,
+  "dialect": "industrial",
+  "interpretation": "Observations only. Melody and loop flags are hypotheses. Likeness is limited to the selected references.",
+  "key_estimate": {
+   "scale": "phrygian",
+   "status": "declared",
+   "tonic_pc": 1
+  },
+  "leads": [
+   {
+    "lane": "GTS",
+    "moves": 144,
+    "onsets": 167,
+    "possible_arpeggio_only": false,
+    "stepwise_share": 0.5902777777777778
+   },
+   {
+    "lane": "LEAD",
+    "moves": 125,
+    "onsets": 153,
+    "possible_arpeggio_only": false,
+    "stepwise_share": 0.736
+   },
+   {
+    "lane": "LEAD2",
+    "moves": 49,
+    "onsets": 61,
+    "possible_arpeggio_only": false,
+    "stepwise_share": 0.7551020408163265
+   }
+  ],
+  "likeness": {
+   "maximum_reference_overlap": "unknown",
+   "references": []
+  },
+  "loop_bars": {
+   "status": "unknown"
+  },
+  "metrics": {
+   "arrangement.density_balance": 0.0,
+   "arrangement.instrumentation_coverage": 1.0,
+   "arrangement.polyphony": 0.6390481651376146,
+   "arrangement.register_collisions": 0.5496720913286374,
+   "arrangement.role_separation": 0.7233115468409586,
+   "arrangement.section_contrast": 0.4135862759642564,
+   "expression.articulation_variety": 1.0,
+   "expression.dynamic_arc_fit": "unknown",
+   "expression.microtiming": 1.0,
+   "expression.velocity_arc": 0.028551504557256017,
+   "expression.velocity_range": 0.2440944881889764,
+   "harmony.cadence_strength": "unknown",
+   "harmony.chord_tone_ratio": "unknown",
+   "harmony.chromaticism": 1.0,
+   "harmony.dissonance_rate": 0.08696687237899903,
+   "harmony.harmonic_rhythm_regularity": "unknown",
+   "harmony.scale_alignment": 0.9817335243553008,
+   "harmony.voice_leading_smoothness": "unknown",
+   "longform.energy_arc_fit": "unknown",
+   "longform.final_resolution": "unknown",
+   "longform.form_balance": 0.963302752293578,
+   "longform.repetition_balance": 0.40096618357487923,
+   "longform.tension_resolution": "unknown",
+   "longform.theme_recurrence": "unknown",
+   "longform.transition_smoothness": 0.8060980998674325,
+   "melody.contour_variety": 0.18698125836680055,
+   "melody.interval_entropy": 0.6384643527646326,
+   "melody.leap_recovery": 0.05555555555555555,
+   "melody.motif_recurrence": 0.7366706661109341,
+   "melody.phrase_development": 0.0744047619047619,
+   "melody.pitch_entropy": 0.7395344273630826,
+   "melody.range_usage": 0.8055555555555557,
+   "melody.stepwise_ratio": 0.6937932728647015,
+   "rhythm.accent_alignment": 0.5753345498166655,
+   "rhythm.density_consistency": 0.6028120001929272,
+   "rhythm.diversity": 0.6165039682409849,
+   "rhythm.groove_consistency": 0.8741228678728677,
+   "rhythm.meter_coherence": 0.19993423216047354,
+   "rhythm.syncopation": 0.6630220322262734
+  },
+  "patterns": [
+   {
+    "bars": 31,
+    "loop_drift": "unknown",
+    "pattern": "gf"
+   },
+   {
+    "bars": 31,
+    "loop_drift": "unknown",
+    "pattern": "bf"
+   },
+   {
+    "bars": 31,
+    "loop_drift": "unknown",
+    "pattern": "kf"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "riffA"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "riffB"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "vA"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "vB"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "pre1G"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "pre2G"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "hk1"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "hk2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "hk3"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "riffH"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "burstG"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "solR"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "solR2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "halfG"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "stabG"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bld"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "bldB"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "outB"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "answA"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "answV"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "riffHR"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "hk3R"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gwH"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gwFd"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gwSol"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gwSol2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gtsSq"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gtsDive"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gtsTalk"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gtsV"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gtsV2"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "gtsPU"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gtsHook"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "soloA"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "soloB"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gtsCnt"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gtsCnt2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "gtsOut"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "hookL"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "hookLx"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "hookFd"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "leadPU"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "cleanH"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "cleanPU"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "pianoM"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "pianoH"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "pianoEnd"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "padV"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "padV2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "choirH"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "choirF"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "choirHalf"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "choirBb"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "strHalf"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "strBld"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "strBb"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "strSpic"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "strSpicD"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "stabV"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "stabP2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "stabS"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "arpP"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "arpP2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "arpH"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "arpS"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "seqA"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "seqV"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "seqV2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "seqH"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "seqF"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "seqFd"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "seqM"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "seqSt"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "seqBa"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "seqBb"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassA"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassB"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassV"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassV2"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "bassPre"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "bassP2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassH"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassH2"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "bassBurst"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassSol"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassSol2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassHalf"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassSt"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "bassBld"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "bassBb"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "subR"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "subR4"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "subV"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "subV2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "subH"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "subHalf"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "subFd"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "hiss1"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "hissOut"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "hissIn"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "hiss2"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "hissEnd"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "riseA"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "riseB1"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "riseB2"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "anvA"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "anvV"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "anvH"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "anvBurst"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "anvS"
+   },
+   {
+    "bars": 4,
+    "loop_drift": "unknown",
+    "pattern": "anvF"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gR"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gR2"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "dbl"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gV1"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gV2"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "gP"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gH"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gH2"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "gB"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "gM"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gV3"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gV4"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "gP2"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gH3"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gH4"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gSa"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gSb"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gHa"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gHb"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gSt"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "gHs"
+   },
+   {
+    "bars": 3,
+    "loop_drift": "unknown",
+    "pattern": "gBa"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "gBb"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gFa"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gFb"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gFc"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gFd"
+   },
+   {
+    "bars": 1,
+    "loop_drift": "unknown",
+    "pattern": "gO"
+   },
+   {
+    "bars": 2,
+    "loop_drift": "unknown",
+    "pattern": "gEnd"
+   }
+  ],
+  "schema": "mg.chart.analysis/1",
+  "sections": [
+   {
+    "bars": 1,
+    "first_bar": 1,
+    "notes_per_bar": 29.0,
+    "onsets": 29,
+    "section": "Fuse"
+   },
+   {
+    "bars": 4,
+    "first_bar": 2,
+    "notes_per_bar": 33.5,
+    "onsets": 134,
+    "section": "Riff 1"
+   },
+   {
+    "bars": 4,
+    "first_bar": 6,
+    "notes_per_bar": 49.25,
+    "onsets": 197,
+    "section": "Riff 2"
+   },
+   {
+    "bars": 4,
+    "first_bar": 10,
+    "notes_per_bar": 54.5,
+    "onsets": 218,
+    "section": "Verse 1a"
+   },
+   {
+    "bars": 4,
+    "first_bar": 14,
+    "notes_per_bar": 51.75,
+    "onsets": 207,
+    "section": "Verse 1b"
+   },
+   {
+    "bars": 2,
+    "first_bar": 18,
+    "notes_per_bar": 43.5,
+    "onsets": 87,
+    "section": "Pre 1"
+   },
+   {
+    "bars": 4,
+    "first_bar": 20,
+    "notes_per_bar": 66.5,
+    "onsets": 266,
+    "section": "Hook 1a"
+   },
+   {
+    "bars": 4,
+    "first_bar": 24,
+    "notes_per_bar": 71.75,
+    "onsets": 287,
+    "section": "Hook 1b"
+   },
+   {
+    "bars": 4,
+    "first_bar": 28,
+    "notes_per_bar": 52.75,
+    "onsets": 211,
+    "section": "Riff 3"
+   },
+   {
+    "bars": 2,
+    "first_bar": 32,
+    "notes_per_bar": 41.0,
+    "onsets": 82,
+    "section": "Burst"
+   },
+   {
+    "bars": 2,
+    "first_bar": 34,
+    "notes_per_bar": 39.0,
+    "onsets": 78,
+    "section": "Machine"
+   },
+   {
+    "bars": 4,
+    "first_bar": 36,
+    "notes_per_bar": 59.75,
+    "onsets": 239,
+    "section": "Verse 2a"
+   },
+   {
+    "bars": 4,
+    "first_bar": 40,
+    "notes_per_bar": 47.75,
+    "onsets": 191,
+    "section": "Verse 2b"
+   },
+   {
+    "bars": 2,
+    "first_bar": 44,
+    "notes_per_bar": 55.0,
+    "onsets": 110,
+    "section": "Pre 2"
+   },
+   {
+    "bars": 4,
+    "first_bar": 46,
+    "notes_per_bar": 63.0,
+    "onsets": 252,
+    "section": "Hook 2a"
+   },
+   {
+    "bars": 4,
+    "first_bar": 50,
+    "notes_per_bar": 59.75,
+    "onsets": 239,
+    "section": "Hook 2b"
+   },
+   {
+    "bars": 4,
+    "first_bar": 54,
+    "notes_per_bar": 51.75,
+    "onsets": 207,
+    "section": "Riff 4"
+   },
+   {
+    "bars": 4,
+    "first_bar": 58,
+    "notes_per_bar": 59.5,
+    "onsets": 238,
+    "section": "Solo a"
+   },
+   {
+    "bars": 4,
+    "first_bar": 62,
+    "notes_per_bar": 72.0,
+    "onsets": 288,
+    "section": "Solo b"
+   },
+   {
+    "bars": 4,
+    "first_bar": 66,
+    "notes_per_bar": 18.5,
+    "onsets": 74,
+    "section": "Half a"
+   },
+   {
+    "bars": 4,
+    "first_bar": 70,
+    "notes_per_bar": 29.0,
+    "onsets": 116,
+    "section": "Half b"
+   },
+   {
+    "bars": 4,
+    "first_bar": 74,
+    "notes_per_bar": 83.5,
+    "onsets": 334,
+    "section": "Stab"
+   },
+   {
+    "bars": 2,
+    "first_bar": 78,
+    "notes_per_bar": 13.0,
+    "onsets": 26,
+    "section": "Hiss"
+   },
+   {
+    "bars": 4,
+    "first_bar": 80,
+    "notes_per_bar": 58.25,
+    "onsets": 233,
+    "section": "Build a"
+   },
+   {
+    "bars": 2,
+    "first_bar": 84,
+    "notes_per_bar": 86.0,
+    "onsets": 172,
+    "section": "Build b"
+   },
+   {
+    "bars": 4,
+    "first_bar": 86,
+    "notes_per_bar": 75.0,
+    "onsets": 300,
+    "section": "Final a"
+   },
+   {
+    "bars": 4,
+    "first_bar": 90,
+    "notes_per_bar": 80.25,
+    "onsets": 321,
+    "section": "Final b"
+   },
+   {
+    "bars": 4,
+    "first_bar": 94,
+    "notes_per_bar": 86.5,
+    "onsets": 346,
+    "section": "Final c"
+   },
+   {
+    "bars": 4,
+    "first_bar": 98,
+    "notes_per_bar": 91.25,
+    "onsets": 365,
+    "section": "Final d"
+   },
+   {
+    "bars": 4,
+    "first_bar": 102,
+    "notes_per_bar": 47.5,
+    "onsets": 190,
+    "section": "Outro"
+   },
+   {
+    "bars": 2,
+    "first_bar": 106,
+    "notes_per_bar": 10.5,
+    "onsets": 21,
+    "section": "Outro b"
+   },
+   {
+    "bars": 2,
+    "first_bar": 108,
+    "notes_per_bar": 12.0,
+    "onsets": 24,
+    "section": "Fuse end"
+   }
+  ]
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
+--- stderr

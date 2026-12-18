@@ -262,6 +262,10 @@ std::string FluidSynthBackend::name() const {
     return "fluidsynth-" + version() + "/" + file + "#" + sha_.substr(0, 12);
 }
 
+std::optional<SoundFontUse> FluidSynthBackend::soundFont() const {
+    return SoundFontUse{pathToUtf8(pathFromUtf8(cfg_.soundFontPath).filename()), sha_, cfg_.soundFontLicence};
+}
+
 std::string FluidSynthBackend::nameFor(const Composition& c, const audio::RenderOptions& opt) const {
     const std::vector<bool> heard = heardTracks(c, opt.respectMute);
     const std::vector<int> channels = playedChannels(c, opt.respectMute);

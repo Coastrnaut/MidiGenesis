@@ -8,11 +8,11 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 |---|---|
 | family | baseline.harmony |
 | kind | descriptor |
-| formula | at every distinct pitched onset t, pairs of distinct pitches sounding at t; dissonant if \|a-b\| mod 12 in {1,2,6,10,11}; dissonant pairs / pairs (0 with confidence 0.2 when there are no pairs) |
+| formula | at every distinct pitched onset t, pairs of distinct pitches sounding at t; dissonant if \|a-b\| mod 12 in {1,2,6,10,11}; dissonant pairs / pairs (v2, MG-3527: unknown when there are no pairs; the legacy 0 with confidence 0.2 stays stored) |
 | units | ratio 0..1 (normalized; raw = value) |
 | scope | song (all pitched tracks) |
 | direction | more dissonant simultaneities (may be intentional) |
-| unknown when | no pitched notes |
+| unknown when | no pitched notes, or no two different pitches sound together |
 | source | round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031 |
 
 ## Validity record

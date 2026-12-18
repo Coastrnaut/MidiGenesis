@@ -637,7 +637,8 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         Tick trackEnd = 0;
         for (const auto& n : notes) {
             tr.events.push_back(chan(n.start, 0x90, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), static_cast<std::uint8_t>(std::clamp(n.velocity, 1, 127))}));
-            tr.events.push_back(chan(n.end(), 0x80, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), 64}));
+            const int release = n.releaseVelocity >= 1 && n.releaseVelocity <= 127 ? n.releaseVelocity : 64;  // MG-3556
+            tr.events.push_back(chan(n.end(), 0x80, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), static_cast<std::uint8_t>(release)}));
             trackEnd = std::max(trackEnd, n.end());
         }
         tr.events.push_back(meta(std::max(trackEnd, end), 0x2F, {}));
@@ -910,7 +911,10 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
                 n.pitch = e.data[0];
                 n.velocity = vel;
                 tr.notes.push_back(n);
-                if (kind == 0x80 && e.data[1] != 0 && e.data[1] != 64) ++rep.releaseVelocities;
+                if (kind == 0x80 && e.data[1] != 0 && e.data[1] != 64) {
+                    if (options.keepReleaseVelocity) tr.notes.back().releaseVelocity = e.data[1];  // MG-3556
+                    else ++rep.releaseVelocities;
+                }
             } else if (kind == 0xC0) {
                 // F3-05: the first tick-0 program is the track program even after tick-0 controls (bank select).
                 const bool firstProgram = hasProgram.insert(ch).second;

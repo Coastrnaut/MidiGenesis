@@ -20,7 +20,9 @@
 
 namespace mg::analysis {
 
-inline constexpr const char* kMetricSchemaVersion = "mg.metrics.v1";
+// MG-3527: v2 turned the missing-input fallbacks of four baseline metrics into unknown (values kept as stored legacy
+// values). tests/fixtures/metrics/baseline_v1.txt stays frozen as the v1 record; baseline_v2.txt is the current oracle.
+inline constexpr const char* kMetricSchemaVersion = "mg.metrics.v2";
 inline constexpr std::size_t kBaselineMetricCount = 39;
 
 // Descriptor: neutral measurement ("more of X", not better). Conformance: high values encode a

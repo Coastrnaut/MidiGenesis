@@ -25,7 +25,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T009 Docs/help text, catalogs/goldens if changed; targeted tests and agent-ninja-product; commit
+- [X] T009 Docs/help text, catalogs/goldens if changed; targeted tests and agent-ninja-product; commit. Evidence: the batch gate at 08098016e, run 20261218T135429Z (`.autonomy/evidence/MG-3696/20261218T135429Z/manifest.json`, `test-product.log` beside it): configure, build-release and test-product, 2394 of 2394 passed with no flaky reruns, including `analysis.genre_selection_parity` and `cli.factory_post`.
 
 ## Dependencies
 

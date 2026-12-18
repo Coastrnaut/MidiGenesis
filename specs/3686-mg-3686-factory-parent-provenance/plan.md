@@ -104,3 +104,9 @@ docs/cli/README.md                                       the three subcommands
 ## Complexity Tracking
 
 None. There is no new module edge: orchestration already reads ai factory types.
+
+## Phase 0/1 artifacts (backfilled 2026-12-18)
+
+[research.md](research.md) (index of R1-R9 and the 12-18 clarifications), [data-model.md](data-model.md),
+[contracts/provenance.md](contracts/provenance.md), [quickstart.md](quickstart.md). Constitution re-check: unchanged,
+pass.

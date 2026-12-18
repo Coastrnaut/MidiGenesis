@@ -574,6 +574,23 @@ the same request. A reply in several turns is flagged; `joined.txt` joins it by 
 every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
 the route is not in this program.
 
+#### Song factory: cell charge, estimate and settings (MG-3526)
+
+```text
+midigenesis factory cells --run DIR        (one JSON line per planned cell, in cell order)
+midigenesis factory cells --check FILE     (checks such lines)
+```
+
+Each attempt record carries a `bench` part (`mg.bench_cell/1`), written before the send and again with the outcome:
+`state` (done, stopped, refused, not_run), `charge` (`billed_usd` and its `source`: 0 for the mock, null for the CLI on
+the subscription, which bills no single call, null for a route that reports no bill), `estimate_usd` (that one call's
+estimate from the route, else null), `settings` (route, model, effort, max_tokens, wall_limit_s, cli_version, sheet,
+sheet_sha256, binary_sha256) and `reached_model`. `cells --run` lists every planned cell: a cell with no attempt is
+not_run, and a record written before this part existed is read and marked `old` (its state only). `cells --check`
+refuses a line missing a field (`factory.cell_incomplete`, naming the line and field) and a cut file (no final newline,
+a line that does not parse, or an empty file: `factory.cell_cut_line`); old lines are counted. Neither prints request,
+reply or system text, and neither changes the run.
+
 #### Song factory: detach, watch and the needs-a-person list (MG-3669)
 
 ```text
@@ -675,7 +692,7 @@ midigenesis lifecycle report DIR... --engineer-hours 3 --elapsed-hours 1.5 [--qa
 A verified true condition runs its child, a verified false one skips it with the reason, and an unknown one (a failed,
 timed-out, cancelled or malformed parent) leaves it unresolved; a failure is never a measured loss. Receipts make resume
 exact: rerunning the same plan reuses every valid receipt and runs only what is pending, and a changed plan or parent in
-the same workspace is refused (`experiment.stale_plan`, `experiment.stale_parent`). `result.json` has no times, so one
+the same workspace is refused (`experiment.stale_plan`, `experiment.stale_parent`). `run.json` names the last good pointer, `last_good`: the newest step whose receipt was written, read back and verified. After a pause, an overload or a crash, the resume restores from it (`restored_from`); if that receipt no longer verifies, it falls back to the latest step in declared order whose receipt still does. `result.json` has no times, so one
 and two workers give the same bytes; times, CPU and cache use go to `metrics-<n>.json`. `inspect` decides completion from
 the records, never from the exit code. `--catalogue` holds one lease per title, so a second workspace cannot write the
 same title; `--memory-root` applies the MG-3609 9A rotation (a resumed run does not spend the follow-up twice). The run
@@ -2877,6 +2894,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio keys import` | import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-import) |
 | `studio keys remove` | remove a Claude key: its credential is deleted, its spend stays in the ledger; the next key becomes active | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-remove) |
 | `studio keys caps` | set a key's cap (--cap-usd, above 200 US dollars only with --owner-override) or clear its exhausted mark; the combined cap is fixed | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-caps) |
+| `studio keys terms` | record the provider terms that apply to a key: --version (version or date) and --source (where they were read); a paid request on the key ring refuses a key without terms (keyring.terms_missing). Never key text | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-terms) |
 | `studio role list` | the 20 role profiles with their curated tool counts (no new role) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-role-list) |
 | `studio role show` | one role: its curated propose-only tool subset (at most 20 strict tools) with each tool's class | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-role-show) |
 | `studio role run` | run one role task (--task TEXT) on the in-process mock or replay provider (--provider); every change is a staged proposal, main never changes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-role-run) |
@@ -3594,7 +3612,7 @@ exit 0; a script tests the JSON field, not the exit code.
 | `info` | workspace identity, branches and the head of the addressed branch |
 | `snapshot [--branch B or --revision ID] [--out FILE [--format F] [--overwrite]]` | revision, sequence, score hash, content hash, track and note counts; `--out` realises the song as a standard MIDI file, the canonical score JSON or a project file and adds `output: {format, bytes, sha256, written}` |
 | `do <workspace command> [--params JSON]` | runs one `mg.workspace.command/1` command (`workspace.info`, `branch.list`, `branch.create`, `snapshot.read`, `change.stage`, `change.commit`, `revision.restore`, `history.list`, `checkpoint.create`, `checkpoint.latest`) as the person and returns its result |
-| `adherence --plan PLAN [--brief BRIEF.json] --score FILE` | MG-668: per-field adherence of the plan to the brief (tempo, metre, key, length, sections) and of the song to the plan (tempo, metre, key, length, sections, chords), each `{given, requested, actual, pass, margin (actual - requested), unit, tolerance}`; the song's key is judged only by the notes-only realised estimate (`realised_key`), the shipped estimate is shown beside it labelled `shipped`; chord fit per track (threshold 0.5, uncalibrated, not in the outcome). `result.outcome` pass or fail (exit 0) with `failed_fields`. `--brief` is a `midigenesis.r6.brief_targets.v1` sidecar or a `midigenesis.brief/1` object; `--score FILE` opens the song like `--input` (refused with `--project`/`--input`: `studio.usage.song`). Errors `studio.usage.params`, `studio.usage.song` (2), `studio.io.plan`, `studio.io.brief` (3), `studio.parse.brief` (4), `studio.validation.plan` (5). Contract: docs/lab/engineering/rounds/round6/contracts/adherence.md |
+| `adherence --plan PLAN [--brief BRIEF.json] --score FILE` | MG-668: per-field adherence of the plan to the brief (tempo, metre, key, length, sections) and of the song to the plan (tempo, metre, key, length, sections, chords), each `{given, requested, actual, pass, margin (actual - requested), unit, tolerance}`; the song's key is judged only by the notes-only realised estimate (`realised_key`), the shipped estimate is shown beside it labelled `shipped`; when no pitched note sounds (or the pitch classes are flat) both say `cannot be estimated (...)` with null confidence and the key field's `pass` and `margin` are null, the check did not run (MG-3519); chord fit per track (threshold 0.5, uncalibrated, not in the outcome). `result.outcome` pass or fail (exit 0) with `failed_fields`. `--brief` is a `midigenesis.r6.brief_targets.v1` sidecar or a `midigenesis.brief/1` object; `--score FILE` opens the song like `--input` (refused with `--project`/`--input`: `studio.usage.song`). Errors `studio.usage.params`, `studio.usage.song` (2), `studio.io.plan`, `studio.io.brief` (3), `studio.parse.brief` (4), `studio.validation.plan` (5). Contract: docs/lab/engineering/rounds/round6/contracts/adherence.md |
 | `screen --references REFS.json [--threshold X] --score FILE` | MG-669: the near-literal originality screen (shipped MG-085 detector `near_literal_ngram`, version `mg-085/1`, 6-grams of pitch intervals and duration ratios on the top line of each pitched track, so transposition-invariant) against the sources the manifest (`midigenesis.screen_references/1`, `sources: [{label, provenance, file}]`, files relative to the manifest, MGL realised with seed 1) lists. Reports the detector, the threshold (`--threshold`, default 0.35 `uncalibrated` until E04; a given value is `caller_set`), every source with its label and declared provenance (`original` or `approved:<note>`), every match with its overlap, and states that it is a near-literal screen, not a judgement of overlap risk or merit. `result.outcome` hit or clear (exit 0). Errors `studio.usage.params`, `studio.usage.threshold`, `studio.usage.references` (2), `studio.io.references`, `studio.io.reference` (3), `studio.parse.references`, `studio.parse.reference` (4), `studio.validation.source` (5). Contract: specs/669-mg-669-originality-screen-as-a-product-command/contracts/screen.md |
 | `analyze seeds --spec PLAN --n N` | MG-667: realises the MGL plan PLAN (`.mgl`/`.json`) with seeds 1..N (N 1..100) and reports, per registered metric in registry order, known/unknown counts, mean, sample SD and a 95% percentile bootstrap interval of the mean (seed 20261203, 10,000 resamples, quantile type 7); unknown values are `null`, never 0; `--spec` also opens the song when `--project`/`--input` are absent; errors `studio.usage.params` (missing `--spec` or `--n`), `studio.usage.n`, `studio.usage.spec_format` (2), `ws.import.read` (3), `ws.import.plan` (5). Contract: docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md |
 | `audit export <audit file> --out FILE [--overwrite] [--params '{"prices":[...]}']` | needs no song (`--project`/`--input` optional; `revision` and `content_hash` are null without one). Writes the session audit (raw JSON or an `MGAUDIT1 plain` file; an encrypted audit exits 3 with `studio.io.audit_encrypted`) as content-free JSON lines: one line per call (`line: call`, provider, class, model, runtime, weight format, quantisation, stop reason, failure code, tokens, `usd`, `millis`) sorted by sequence, then one `line: summary` per configuration sorted by configuration. Counts, codes and identities only: no prompt or answer text, tool names or arguments, transcript, request id or hash. `usd` is 0 for mock and replay calls and null when no price is given (`params.prices`: `[{model, input_per_mtok, output_per_mtok, cache_write_per_mtok, cache_read_per_mtok}]`). Result: `{outcome: "exported", records, overflow, calls, summary, output}`; the same audit gives byte-identical output. Errors: `studio.usage.audit`, `studio.usage.params` (no `--out`, invalid prices), `studio.usage.prices` (2), `studio.io.audit`, `studio.io.audit_encrypted`, `studio.io.output` (3), `studio.parse.audit` (4), `studio.output.exists` (7) |
@@ -3873,6 +3891,11 @@ the options above win over it. What to expect:
 Without `--title` the song is named after the brief, else after its preset. `compose`
 needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
 leaves `workspace.sqlite` and `workspace.lock` behind; delete that folder and run `create`).
+
+`compose` writes a whole new song, so on a song with locked material (a locked chord, track, note, section or region)
+it stops before writing anything with `ws.service.locked` (exit 7). The message names the first locked item the new
+song would change, for example `the locked chord Am of bar 2 (the new song puts Dm there)`, and how many more there are.
+Unlock it in the studio, or compose into a new song folder.
 
 ```
 midigenesis_ws create out/song1 --title "Song 1"

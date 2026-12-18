@@ -49,6 +49,11 @@ struct MetricResult {
 struct MetricInfo { std::string id; MetricCategory category; std::string description; };
 const std::vector<MetricInfo>& metricCatalog();  // the 39 named baseline metrics; the metric registry (metricRegistry(), metric_registry.h) holds every registered metric
 std::vector<MetricResult> computeMetrics(const Composition& c);
+// MG-3527 (lead 2026-12-18, option a): the four metrics whose missing input became unknown in mg.metrics.v2, reported
+// exactly as v1 did (known, the legacy value and v1 detail); every other metric equals computeMetrics. Only the chart
+// scorer, the MIDI scorer of suggest, metric localization (suggest's slices), the chart identity check and the
+// `analyze` CLI read it.
+std::vector<MetricResult> computeMetricsLegacyV1(const Composition& c);
 std::optional<MetricResult> findMetric(const std::vector<MetricResult>& r, const std::string& id);
 // MG-3606: the 5th and 95th percentile pitched velocities behind expression.velocity_range, by the same rule;
 // nullopt below four pitched notes (where the metric is unknown).

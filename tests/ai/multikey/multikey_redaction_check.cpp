@@ -136,6 +136,7 @@ MG_TEST_MAIN_ARGS(r6_multikey_redaction_check, int argc, char** argv) {
         CHECK(ai::addKey(l, "first", 2'000).ok());  // 0.002 USD cap: the second request rolls over
         CHECK(ai::addKey(l, "second").ok());
         CHECK(ai::addKey(l, "third").ok());
+        for (auto& k : l.keys) k.terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-01T00:00:00.000Z"};  // MG-3528
         l.combinedCapMicros = 5'000;  // the sixth request meets the combined cap
         const std::string ledgerPath = mg::pathToUtf8(dir / "ledger" / "keyring-ledger.json");
         ws::IdGenerator ids;

@@ -241,8 +241,17 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_rows_equiv
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/rows_equiv_test.py")
     set_tests_properties(core.experiment_rows_equiv PROPERTIES TIMEOUT 300)  # exit status decides
+    # MG-3699: the review modules' pure helpers (chart_review, catalog_review, morph, deliver_review) and
+    # experiment.py's edit_fields run in review-serve; planted cases against review_modules_equiv.expected.json.
+    add_test(NAME core.review_modules_equiv
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/review_modules_equiv_test.py")
+    set_tests_properties(core.review_modules_equiv PROPERTIES TIMEOUT 300)  # exit status decides
+    # MG-3697: the runner loop's decisions run in review-serve (runner.* ops); scripted runs replay the old loop's bytes.
+    add_test(NAME core.experiment_runner_equiv
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/runner_equiv_test.py")
+    set_tests_properties(core.experiment_runner_equiv PROPERTIES TIMEOUT 600)  # exit status decides
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
-    set_tests_properties(core.experiment_rows_equiv core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
+    set_tests_properties(core.experiment_rows_equiv core.review_modules_equiv core.experiment_runner_equiv core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
         cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
@@ -331,6 +340,10 @@ add_test(NAME regress.labels
             "-DLIST=${CMAKE_CURRENT_SOURCE_DIR}/cli/regress_cases.txt" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_labels"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
 set_tests_properties(regress.labels PROPERTIES PASS_REGULAR_EXPRESSION "regress.labels: OK" TIMEOUT 300)
+add_test(NAME regress.labels_planted
+    COMMAND ${CMAKE_COMMAND} "-DCASE=labels_planted" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}" "-DCFG=$<CONFIG>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_labels_planted" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
+set_tests_properties(regress.labels_planted PROPERTIES PASS_REGULAR_EXPRESSION "regress.labels_planted: OK" TIMEOUT 300)
 # MG-3673: chart-write --empty writes an explicit empty TAKE (specs/3673-*).
 add_test(NAME cli.chart_empty_take
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -367,6 +380,12 @@ add_test(NAME cli.factory_prompt
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_prompt"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_prompt.cmake")
 set_tests_properties(cli.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_prompt: OK" TIMEOUT 300)
+# MG-3526: factory cells (specs/3526-*).
+add_test(NAME cli.factory_cells
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_cells"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_cells.cmake")
+set_tests_properties(cli.factory_cells PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_cells: OK" TIMEOUT 300)
 # MG-3659: song factory per-song records (specs/3659-*).
 add_test(NAME cli.factory_record
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -673,6 +692,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_migration_note"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/migration_note.cmake")
     set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-3700: compose on a song with a locked bar refuses with ws.service.locked naming the lock and the change, writes
+# nothing; a lock-free song composes; a planted old message fails the check (cmake -P; judged by exit code).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.compose_locked
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/compose_locked" -P "${PROJECT_SOURCE_DIR}/tests/cli/compose_locked.cmake")
+    set_tests_properties(cli.compose_locked PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-879 (RP-178 F3-09): planted implausible SMF files give one named warning each through validate and import.
@@ -1676,4 +1704,13 @@ if(TARGET midigenesis_studio_core AND TARGET midigenesis)
                 "-DCHART=${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_calibrate"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_calibrate.cmake")
     set_tests_properties(cli.chart_calibrate PROPERTIES PASS_REGULAR_EXPRESSION "chart_calibrate: OK" TIMEOUT 300)
+endif()
+# MG-3527: the chart scorer's outputs stay byte-identical to the recording taken before the engine's missing-input
+# fallbacks became unknown (fixture and planted charts, no private data). A failure exits non-zero (FATAL_ERROR).
+if(TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.chart_bytes_mg3527
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DEXE=$<TARGET_FILE:midigenesis>"
+                "-DSRC=${PROJECT_SOURCE_DIR}" "-DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/chart_bytes_mg3527"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_bytes_mg3527" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_bytes_mg3527.cmake")
+    set_tests_properties(cli.chart_bytes_mg3527 PROPERTIES TIMEOUT 600)
 endif()

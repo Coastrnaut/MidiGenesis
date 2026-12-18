@@ -128,7 +128,8 @@ private slots:
         QVERIFY(std::abs(raw(m, "rhythm.metric_accent_alignment") - 1.5 / std::sqrt(2.75)) < 1e-12);
         QVERIFY(std::abs(raw(m, "rhythm.metric_accent_alignment") - 0.904534) < 1e-6);
         QVERIFY(std::abs(val(m, "rhythm.metric_accent_alignment") - (1.5 / std::sqrt(2.75) + 1) / 2) < 1e-12);
-        QCOMPARE(val(m, "rhythm.accent_alignment"), 0.5);
+        // MG-3527 (mg.metrics.v2): all onsets on the beat, so accent alignment is unknown (legacy 0.5 stays stored)
+        QVERIFY(unknown(m, "rhythm.accent_alignment"));
     }
     void onsetEntropy() {
         // quarters in one bar: four equiprobable slots -> 2 bits, normalized 2 / log2(16) = 0.5; a second identical bar changes nothing

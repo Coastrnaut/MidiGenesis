@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 102,
     "mcp-route": 3,
-    "schema": 327,
+    "schema": 329,
     "sidecar": 1,
-    "studio": 166,
+    "studio": 167,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -175,11 +175,11 @@
     {
       "kind": "cli",
       "name": "chart-write",
-      "owner": "MG-3634",
+      "owner": "MG-3487",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/3634-mg-3634-mgchart-cli-mcp-parity",
+      "spec_path": "specs/3487-mg-3487-arpeggio-minor-fallback",
       "support": "supported"
     },
     {
@@ -3926,6 +3926,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.bench_cell/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.brief/1",
       "owner": "MG-3602",
       "owner_source": "source-header",
@@ -5754,6 +5763,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.role_shares/1",
+      "owner": "MG-373",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/373-mg-373-parallel-role-execution",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.run.policy/1",
       "owner": "MG-458",
       "owner_source": "source-header",
@@ -7226,6 +7244,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/872-mg-872-multi-key-ui-and-cli-key-list-caps-and-rollover",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "keys terms",
+      "owner": "MG-3528",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3528-mg-3528-provider-terms-version",
       "support": "supported"
     },
     {

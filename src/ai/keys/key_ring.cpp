@@ -3,6 +3,7 @@
 #include "midigenesis/ai/key_ring.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -204,6 +205,47 @@ Status clearExhausted(KeyRingLedger& l, std::string_view label) {
     return okStatus();
 }
 
+Status validateKeyTerms(std::string_view text, std::string_view what) {
+    const std::string name(what);
+    auto invalid = [&](const std::string& why) { return bad("keyring.terms_invalid", "the terms " + name + " " + why + "; nothing was saved"); };
+    if (text.empty() || text.size() > kMaxTermsText) return invalid("must be 1 to 200 characters");
+    bool blank = true, keyAlphabet = true;
+    for (unsigned char c : text) {
+        if (c < 0x20 || c == 0x7f) return invalid("contains control characters");
+        if (c != ' ') blank = false;
+        if (!(std::isalnum(c) || c == '-' || c == '_')) keyAlphabet = false;
+    }
+    if (blank) return invalid("is blank");
+    if (text.substr(0, 3) == "sk-" || (keyAlphabet && text.size() >= 40))
+        return invalid("looks like an API key; record the terms version or date and where they were read, never a key");
+    return okStatus();
+}
+
+Status setKeyTerms(KeyRingLedger& l, std::string_view label, std::string_view version, std::string_view source, std::string recordedAt) {
+    RingKey* k = l.find(label);
+    if (!k || k->removed) return bad("keyring.unknown_label", "no key with this label is in the ring");
+    if (auto s = validateKeyTerms(version, "version"); !s.ok()) return s;
+    if (auto s = validateKeyTerms(source, "source"); !s.ok()) return s;
+    k->terms = KeyTerms{std::string(version), std::string(source), std::move(recordedAt)};
+    return okStatus();
+}
+
+std::string termsMissingText(std::string_view label) {
+    const std::string l(label);
+    return "key " + l + " has no provider terms recorded; run `studio keys terms " + l + " --version ... --source ...` first; nothing was sent";
+}
+
+namespace {
+Json termsJson(const std::optional<KeyTerms>& t) {
+    if (!t) return Json();
+    Json o = Json::object();
+    o["version"] = Json(t->version);
+    o["source"] = Json(t->source);
+    o["recorded_at"] = Json(t->recordedAt);
+    return o;
+}
+}  // namespace
+
 Json ledgerToJson(const KeyRingLedger& l) {
     Json j = Json::object();
     j["format"] = Json(kKeyRingLedgerFormat);
@@ -218,6 +260,7 @@ Json ledgerToJson(const KeyRingLedger& l) {
         o["reserved_micros"] = Json(k.reservedMicros);
         o["exhausted"] = Json(k.exhausted);
         o["removed"] = Json(k.removed);
+        if (k.terms) o["terms"] = termsJson(k.terms);  // MG-3528: only when set (old ledgers keep their bytes)
         keys.push(o);
     }
     j["keys"] = keys;
@@ -242,6 +285,7 @@ Json keyRingView(const KeyRingLedger& l, const std::function<bool(const std::str
         o["exhausted"] = Json(k.exhausted);
         o["removed"] = Json(k.removed);
         o["credential_present"] = Json(!k.removed && has && has(k.label));
+        if (k.terms) o["terms"] = termsJson(k.terms);  // MG-3528: absent when none
         keys.push(o);
     }
     j["keys"] = keys;
@@ -279,7 +323,10 @@ Result<KeyRingLedger> ledgerFromJson(const Json& j) {
     if (l.combinedCapMicros == kLegacyCombinedCapMicros) l.combinedCapMicros = kCombinedCapMicros;  // chore C32 (owner 2026-12-07)
     std::set<std::string> seen;
     for (const auto& o : j["keys"].asArray()) {
-        if (!closedObject(o, {"label", "cap_micros", "spent_micros", "reserved_micros", "exhausted", "removed"})) return corrupt("key fields");
+        const bool withTerms = o.isObject() && o.contains("terms");  // MG-3528
+        if (!(withTerms ? closedObject(o, {"label", "cap_micros", "spent_micros", "reserved_micros", "exhausted", "removed", "terms"})
+                        : closedObject(o, {"label", "cap_micros", "spent_micros", "reserved_micros", "exhausted", "removed"})))
+            return corrupt("key fields");
         RingKey k;
         k.label = o["label"].asString();
         if (!o["label"].isString() || !validateKeyLabel(k.label).ok() || !seen.insert(k.label).second) return corrupt("key label");
@@ -291,6 +338,14 @@ Result<KeyRingLedger> ledgerFromJson(const Json& j) {
         k.reservedMicros = o["reserved_micros"].asInt();
         k.exhausted = o["exhausted"].asBool();
         k.removed = o["removed"].asBool();
+        if (withTerms) {
+            const Json& t = o["terms"];
+            if (!closedObject(t, {"version", "source", "recorded_at"}) || !t["version"].isString() || !t["source"].isString() ||
+                !t["recorded_at"].isString() || !validateKeyTerms(t["version"].asString(), "version").ok() ||
+                !validateKeyTerms(t["source"].asString(), "source").ok())
+                return corrupt("key terms");
+            k.terms = KeyTerms{t["version"].asString(), t["source"].asString(), t["recorded_at"].asString()};
+        }
         l.keys.push_back(k);
     }
     if (l.liveKeys() > kMaxRingKeys) return corrupt("too many live keys");
@@ -546,6 +601,12 @@ Status KeyRingSession::clearKeyExhausted(const std::string& label) {
     return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return clearExhausted(l, label); });
 }
 
+Status KeyRingSession::recordTerms(const std::string& label, const std::string& version, const std::string& source) {
+    std::lock_guard<std::mutex> g(m_);
+    const std::string at = clock_();
+    return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) { return setKeyTerms(l, label, version, source, at); });
+}
+
 Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
     std::lock_guard<std::mutex> g(m_);
     RingKey* k = ledger_.find(label);
@@ -595,6 +656,11 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
         return Result<std::string>::fail("keyring.ledger_unsaved", "the cost of an earlier request could not be recorded: " + unsaved_ +
                                                                        "; nothing was sent. Start again, so that the ledger is read again");
     const RolloverDecision d = decideRollover(ledger_, RolloverTrigger::Preflight, worst, has_);
+    if (d.action != RolloverDecision::Action::Stop) {  // MG-3528: the key to reserve on needs its terms; nothing changes
+        const std::string target = d.action == RolloverDecision::Action::Rollover ? d.to : ledger_.active;
+        const RingKey* k = ledger_.find(target);
+        if (k && !k->terms) return Result<std::string>::fail("keyring.terms_missing", termsMissingText(target));
+    }
     std::optional<RolloverRecord> rec;
     std::vector<KeyRingNotice> skipped;
     if (d.action == RolloverDecision::Action::Rollover) {
@@ -695,7 +761,9 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
         if (auto hs = session_.checkHardStop(); !hs.ok()) return failedResponse(*this, makeFailure(FailureKind::SpendLimit, hs.error().code, hs.error().message));
     const std::int64_t worst = std::max<std::int64_t>(0, worstMicros(pre.cost.amount));
     auto label = session_.preflight(worst);
-    if (!label.ok()) return failedResponse(*this, makeFailure(FailureKind::SpendLimit, label.error().code, label.error().message));
+    if (!label.ok())  // MG-3528: missing terms is a policy refusal, never a spend refusal (no key switch follows it)
+        return failedResponse(*this, makeFailure(label.error().code == "keyring.terms_missing" ? FailureKind::PolicyRefused : FailureKind::SpendLimit,
+                                                 label.error().code, label.error().message));
     StructuredResponse resp = inner_.send(req);  // exactly one call; never repeated here
     // Every key loaded in this process is a registered session secret; a failure text never carries one onward.
     if (!resp.ok) resp.failure.message = redactText(resp.failure.message, PrivacyPolicy{});

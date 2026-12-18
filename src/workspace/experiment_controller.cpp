@@ -339,6 +339,12 @@ Json receiptBody(const Plan& p, const Node& n, const Observation& o) {
     return r;
 }
 
+// A receipt is complete and verified when it reads back, its own digest matches and it belongs to this plan and input.
+bool receiptVerifies(const Result<Json>& r, const Plan& p, const Node& n) {
+    return r.ok() && r.value()["receipt_sha256"].asString() == digestOf(without(r.value(), "receipt_sha256")) &&
+           r.value()["plan_sha256"].asString() == p.digest && r.value()["input_sha256"].asString() == n.inputDigest;
+}
+
 }  // namespace
 
 Status Controller::plan(const Plan& p) {
@@ -435,8 +441,7 @@ Result<RunSummary> Controller::run(const Plan& p) {
         const auto file = ws_ / "receipts" / (n.id + ".json");
         if (!fs::exists(file, ec)) continue;
         auto r = readJson(file);
-        bool good = r.ok() && r.value()["receipt_sha256"].asString() == digestOf(without(r.value(), "receipt_sha256")) &&
-                    r.value()["plan_sha256"].asString() == p.digest && r.value()["input_sha256"].asString() == n.inputDigest;
+        const bool good = receiptVerifies(r, p, n);
         if (!good) {
             fs::create_directories(ws_ / "quarantine", ec);
             fs::rename(file, ws_ / "quarantine" / (n.id + "." + std::to_string(static_cast<long long>(clock() * 1000)) + ".json"), ec);
@@ -449,6 +454,21 @@ Result<RunSummary> Controller::run(const Plan& p) {
         c.st[n.id].reason = o.cause;
         c.st[n.id].reused = true;
         ++sum.reused;
+    }
+    // FR-8, SC-4: the last good pointer. run.json names the newest step whose receipt is complete and verified
+    // (`last_good`). A resume restores from it: when its receipt still verifies the run restarts there; when it no
+    // longer does (it was moved aside above), the pointer falls back to the latest step in declared order whose receipt
+    // verifies, or to none. `restored_from` records the restore point; result.json is unaffected.
+    if (const std::string priorGood = runRec["last_good"].asString(); !priorGood.empty()) {
+        std::string restored;
+        if (c.st.count(priorGood) && c.st[priorGood].reused) {
+            restored = priorGood;
+        } else {
+            for (auto it = p.nodes.rbegin(); it != p.nodes.rend(); ++it)
+                if (c.st[it->id].reused) { restored = it->id; break; }
+        }
+        runRec["last_good"] = restored;
+        runRec["restored_from"] = restored;
     }
 
     std::mutex mu;
@@ -615,10 +635,16 @@ Result<RunSummary> Controller::run(const Plan& p) {
                 std::lock_guard<std::mutex> g(mu);
                 --active;
                 if (terminalOk(o.state)) {
-                    auto w = writeJsonOnce(ws_ / "receipts" / (id + ".json"), receiptBody(p, n, o));
+                    const fs::path receipt = ws_ / "receipts" / (id + ".json");
+                    auto w = writeJsonOnce(receipt, receiptBody(p, n, o));
                     if (!w.ok()) {
                         o.state = "failed";
                         o.cause = "receipt write: " + w.error().code;
+                    } else if (receiptVerifies(readJson(receipt), p, n)) {
+                        runRec["last_good"] = id;  // FR-8: moves only after the receipt reads back and verifies
+                    } else {
+                        o.state = "failed";
+                        o.cause = "receipt readback: the written receipt does not verify";
                     }
                 } else {
                     // Failure records are kept beside the receipts and never reused.

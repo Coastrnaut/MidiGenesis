@@ -13,6 +13,8 @@
 #include <QStringList>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <array>
+#include <string_view>
 #include <limits>
 
 #include "accessible_naming.h"
@@ -61,6 +63,9 @@ FairPairPanel::FairPairPanel(QWidget* parent) : QWidget(parent) {
     setting_->setObjectName("fairPairSetting");
     setting_->addItem(tr("Joins the bars around it"), int(orch::FairSetting::JoinsBars));
     setting_->addItem(tr("Repeats the motif of the bar before (both sides join the bars around them)"), int(orch::FairSetting::JoinsBarsMotif));
+    // MG-3560: settings that listen to the other tracks over all the chosen bars, the whole song included.
+    setting_->addItem(tr("Fits the other tracks (no new note clashes with them)"), int(orch::FairSetting::Listens));
+    setting_->addItem(tr("Repeats the song's motif at every section (both sides fit the other tracks)"), int(orch::FairSetting::ListensMotif));
     setting_->setAccessibleName(tr("What side B does differently"));
     setting_->setAccessibleDescription(tr("Side A is made without it; everything else is the same"));
     form->addRow(tr("What side B does differently"), setting_);
@@ -120,7 +125,8 @@ void FairPairPanel::updateChoices() {
     auto why = [this](orch::FairPairRequest r, orch::FairSetting setting) -> QString {
         r.setting = setting;
         const Status can = orch::checkFairRequest(*song_, r);
-        if (can.ok() || (can.error().code != "fair_ab.no_bars_around" && can.error().code != "fair_ab.no_motif")) return {};
+        static const std::array<std::string_view, 4> told{"fair_ab.no_bars_around", "fair_ab.no_motif", "fair_ab.drum_track", "fair_ab.no_other_tracks"};
+        if (can.ok() || std::find(told.begin(), told.end(), can.error().code) == told.end()) return {};
         QString text = QString::fromStdString(can.error().message);
         text[0] = text[0].toUpper();
         return text + QLatin1Char('.');

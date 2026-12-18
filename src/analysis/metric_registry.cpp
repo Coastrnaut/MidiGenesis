@@ -70,7 +70,9 @@ MetricSpec baselineSpec(const std::string& id, K kind, std::string formula, std:
     s.id = id;
     for (const auto& mi : metricCatalog()) if (mi.id == id) s.category = mi.category;
     s.family = "baseline." + categoryName(s.category);
-    s.version = 1;
+    // MG-3527 (mg.metrics.v2): the four metrics whose missing-input fallback became unknown are at version 2.
+    s.version = (id == "harmony.dissonance_rate" || id == "melody.leap_recovery" || id == "rhythm.accent_alignment" ||
+                 id == "arrangement.role_separation") ? 2 : 1;
     s.baseline = true;
     s.kind = kind;
     s.formula = std::move(formula);
@@ -96,8 +98,8 @@ std::vector<MetricSpec> baselineSpecs() {
         baselineSpec("harmony.chord_tone_ratio", K::Conformance, "on-beat pitched notes (start % beat == 0) inside a chord span whose pitch class belongs to that chord / on-beat pitched notes inside chord spans",
                      "more on-beat notes are chord tones", 0.6, 0.95, "song (all pitched tracks)", "min(1, counted on-beat notes / 64)", "no pitched notes, no chord map, or no on-beat note inside a chord span",
                      "shared-input: harmony.scale_alignment", "c_major_song, dissonant_cluster"),
-        baselineSpec("harmony.dissonance_rate", K::Descriptor, "at every distinct pitched onset t, pairs of distinct pitches sounding at t; dissonant if |a-b| mod 12 in {1,2,6,10,11}; dissonant pairs / pairs (0 with confidence 0.2 when there are no pairs)",
-                     "more dissonant simultaneities (may be intentional)", 0.05, 0.35, "song (all pitched tracks)", "min(1, pairs / 64); 0.2 when no pairs", "no pitched notes",
+        baselineSpec("harmony.dissonance_rate", K::Descriptor, "at every distinct pitched onset t, pairs of distinct pitches sounding at t; dissonant if |a-b| mod 12 in {1,2,6,10,11}; dissonant pairs / pairs (v2, MG-3527: unknown when there are no pairs; the legacy 0 with confidence 0.2 stays stored)",
+                     "more dissonant simultaneities (may be intentional)", 0.05, 0.35, "song (all pitched tracks)", "min(1, pairs / 64); 0.2 when no pairs", "no pitched notes, or no two different pitches sound together",
                      "independent", "dissonant_cluster, c_major_song"),
         baselineSpec("harmony.cadence_strength", K::Conformance, "sections whose chord sounding at the section's last tick has root == key tonic / sections ending inside a chord span",
                      "more sections end on a tonic-rooted chord", 0.3, 0.8, "section", "min(1, counted sections / 6)", "no chord map, or no section ends inside a chord span",
@@ -114,8 +116,8 @@ std::vector<MetricSpec> baselineSpecs() {
         baselineSpec("melody.stepwise_ratio", K::Descriptor, "intervals iv of the " + ml + "; count(|iv| in 1..2) / count(iv != 0)",
                      "more stepwise motion among moving intervals", 0.4, 0.8, "melody line", "min(1, intervals / 64)", melUnknown,
                      "shared-input: melody.interval_entropy, melody.leap_recovery, melody.contour_variety", "c_major_song, syncopated_expressive"),
-        baselineSpec("melody.leap_recovery", K::Conformance, "leaps |iv| > 4 on the melody line; recovered when the next interval has |iv'| <= 2 and opposite sign; recovered / leaps (1.0 with confidence 0.3 when there are no leaps)",
-                     "more leaps immediately answered by a contrary step", 0.5, 1.0, "melody line", "min(1, leaps / 16); 0.3 when no leaps", melUnknown,
+        baselineSpec("melody.leap_recovery", K::Conformance, "leaps |iv| > 4 on the melody line; recovered when the next interval has |iv'| <= 2 and opposite sign; recovered / leaps (v2, MG-3527: unknown when there are no leaps; the legacy 1.0 with confidence 0.3 stays stored)",
+                     "more leaps immediately answered by a contrary step", 0.5, 1.0, "melody line", "min(1, leaps / 16); 0.3 when no leaps", melUnknown + ", or no leaps larger than a major third",
                      "shared-input: melody.stepwise_ratio", "c_major_song"),
         baselineSpec("melody.motif_recurrence", K::Descriptor, "transposition-invariant interval 4-grams of the melody line; sum of occurrences of grams that occur more than once / all 4-gram occurrences",
                      "more recurring four-interval figures", 0.3, 0.8, "melody line", "min(1, 4-grams / 64)", melUnknown,
@@ -147,14 +149,14 @@ std::vector<MetricSpec> baselineSpecs() {
         baselineSpec("rhythm.groove_consistency", K::Descriptor, "per bar, set of sixteenth-grid positions with onsets; mean Jaccard similarity of consecutive bars (pairs where both bars are empty skipped)",
                      "more similar onset patterns in consecutive bars", 0.4, 0.9, "song (bars)", "min(1, bar pairs / 16)", "fewer than four notes, or no comparable bar pair",
                      "shared-input: rhythm.density_consistency, longform.repetition_balance", "drums_only, c_major_song"),
-        baselineSpec("rhythm.accent_alignment", K::Conformance, "0.5 + (mean velocity of on-beat notes - mean velocity of off-beat notes) / 64, clamped; 0.5 with confidence 0.2 if all notes are on or all off the beat",
-                     "beats louder than off-beats", 0.5, 0.75, "song (all tracks)", "min(1, notes / 64); 0.2 when one side is empty", "fewer than four notes",
+        baselineSpec("rhythm.accent_alignment", K::Conformance, "0.5 + (mean velocity of on-beat notes - mean velocity of off-beat notes) / 64, clamped (v2, MG-3527: unknown if all notes are on or all off the beat; the legacy 0.5 with confidence 0.2 stays stored)",
+                     "beats louder than off-beats", 0.5, 0.75, "song (all tracks)", "min(1, notes / 64); 0.2 when one side is empty", "fewer than four notes, or onsets only on or only off beats",
                      "shared-input: rhythm.meter_coherence", "c_major_song, drums_only"),
         baselineSpec("arrangement.register_collisions", K::Descriptor, "pitched notes overlapping in time a note of another pitched track within 2 semitones / pitched notes",
                      "more cross-track register collisions", 0.0, 0.2, "song (pitched track pairs)", "min(1, pitched notes / 64)", "no pitched notes",
                      "shared-input: arrangement.role_separation", "c_major_song"),
-        baselineSpec("arrangement.role_separation", K::Conformance, "median pitch of each non-empty pitched track; mean pairwise |difference| / 24 (1.0 with confidence 0.2 for a single track)",
-                     "tracks further apart in register", 0.4, 1.0, "song (pitched tracks)", "min(1, tracks / 6); 0.2 for a single track", "no pitched notes",
+        baselineSpec("arrangement.role_separation", K::Conformance, "median pitch of each non-empty pitched track; mean pairwise |difference| / 24 (v2, MG-3527: unknown for fewer than two such tracks; the legacy 1.0 with confidence 0.2 stays stored)",
+                     "tracks further apart in register", 0.4, 1.0, "song (pitched tracks)", "min(1, tracks / 6); 0.2 for a single track", "no pitched notes, or fewer than two pitched tracks with notes",
                      "shared-input: arrangement.register_collisions", "c_major_song"),
         baselineSpec("arrangement.density_balance", K::Conformance, "1 - min(1, CV of note counts across pitched tracks)", "more even note counts across tracks", 0.4, 1.0,
                      "song (pitched tracks)", "min(1, pitched tracks / 6)", "no pitched notes", "independent", "c_major_song, reference_trance"),
