@@ -283,6 +283,7 @@ directive entries name.
 | `chart.count.metre_mismatch` | warning | a pattern's bars are longer than the section's bars where it is used |
 | `chart.reference.unused_pattern` | warning | a pattern no section uses |
 | `chart.control.outside`, `chart.control.ramp_past_end`, `chart.clear.open_end`, `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only` | warning | see the entries that name them |
+| `chart.syntax.exact` | (reserved) | reserved and never produced: a bad step or length on an `N` line gives `chart.syntax.note` |
 | `chart.note.overlap`, `chart.note.empty_bars`, `chart.note.program`, `chart.note.key_scale`, `chart.note.own_part_lane`, `chart.check.chord_fit` | note | observations |
 
 When the check finds `chart.dialect.funk_only` or the error form of `chart.number.plus_sign` on a line, that code
