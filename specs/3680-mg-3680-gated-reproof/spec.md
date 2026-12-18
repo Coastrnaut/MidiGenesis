@@ -46,8 +46,13 @@ build identities; it stays quarantined until parity between them is shown.
   (MG-3657 FR-013). The product re-builds the step's MIDI from its chart and checks the binding; when the plan names a
   verdict produced by accept.py on the gated build (`reverdict`), the product compares it with the archived verdict by the
   same rule. Without it the step reads `not_rescored` and is quarantined.
-- Q: What clears a build-split quarantine? → A: nothing in this feature. The split is listed and bound to both builds; a
-  later decision (an owner order or a parity proof on both builds) clears it outside this command.
+- Q: What clears a build-split quarantine? → A: (revised 2026-12-17, lead relaying Codex round 9 follow-up) only a
+  made/scored parity proof: the plan item gives `made_verdict`, the verdict accept.py made on the made build for the same
+  bytes; it must equal the archived (scored-build) verdict by the FR-005 rule (decisions exactly, numbers within 1e-12 of
+  their size), and the step's own re-proof must pass. Every nonzero number difference, also one within tolerance, is
+  disclosed as drift. Without a proof, or with a failing one, the step stays quarantined with `reprove.build_split`.
+- Q: Which known cases are named? → A: the steps 023-s003, 026-s003 and 131-s003 (made on one build, scored on another)
+  are the named quarantine cases; tests use dev stand-ins with those ids, never the private charts.
 - Q: Where is the report written? → A: to a new output folder named by `--out` that must not exist yet and must not lie
   inside any song folder of the plan, so no song record gains an unrecorded file.
 - Q: Does a missing or unreadable file named by one item stop the whole run? → A: no; that item is quarantined with
@@ -185,7 +190,8 @@ report equals the plan file's sha256.
 - **FR-005** The re-run post record MUST be compared with the archived one: numbers match when
   |a - b| <= 1e-12 x max(1, |a|, |b|); all other values, key sets and list lengths must be equal; catalogue inputs are
   compared as the sorted list of their hashes. A number difference quarantines the attempt with `reprove.score_differs`,
-  any other with `reprove.decision_differs`; each difference records `path` (JSON pointer), `archived` and `reproved`
+  any other with `reprove.decision_differs`; every nonzero number difference within tolerance is disclosed in the
+  result's `drift` list (path, both values), never silently dropped; each difference records `path` (JSON pointer), `archived` and `reproved`
   values and its `kind` (`score`, `decision`, `missing`, `extra`). At most 200 differences are listed per result; beyond that the result says
   `differences_truncated: true` and the counts of each kind.
 - **FR-006** For a `step` item (`dialect`, `chart`, `midi`, `binding`, optional `verdict` defaulting to `verdict.json`
@@ -199,7 +205,9 @@ report equals the plan file's sha256.
   steps, each as `{id, program_sha256}`; an unknown binary hash reads `unknown`. The re-proving build is the running
   program's `version@commit` and the sha256 of its executable.
 - **FR-008** A step whose made build id differs from its scored build id MUST be quarantined with `reprove.build_split` and
-  listed in the report's `build_splits` with both builds; a song whose record header build differs from the build named by
+  listed in the report's `build_splits` with both builds and its parity state (`not_proved`, `failed` or `proved`), until
+  a parity proof clears it: the item's `made_verdict` equals the archived verdict by the FR-005 rule and the step has no
+  other code; then the split stays listed with `parity: proved` and its drift; a song whose record header build differs from the build named by
   its plan item's optional `scored_build` is listed the same way.
 - **FR-009** Each item result MUST record the purpose of its source unchanged (a song's record header `purpose`; a step's
   binding credit label and the plan item's optional `purpose`); the re-proof never writes or changes a purpose, and the
@@ -233,6 +241,9 @@ report equals the plan file's sha256.
 - **SC-003** After a re-proof, every song folder of the plan checks clean and holds exactly the files it held before.
 - **SC-004** 100% of item results name both (songs) or all three (steps) builds with an id and a binary hash or `unknown`.
 - **SC-005** 100% of item results keep their source purpose; a dev record is reported as dev.
+- **SC-006** The dev stand-ins 023-s003, 026-s003 and 131-s003 stay quarantined with `reprove.build_split` without a
+  parity proof or with a failing one; a stand-in with a passing proof is reproved with `parity: proved` and its drift
+  disclosed.
 
 ## Assumptions
 
