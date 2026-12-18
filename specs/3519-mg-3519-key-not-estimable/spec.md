@@ -34,6 +34,16 @@ when the notes-only estimate is undefined (no pitched note sounds, or a flat pit
 a song with a defined estimate stays byte-identical, and the historical estimate the rest of the product reads (the
 legacy key and score) is not changed.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Answered with documented, reversible defaults (autonomous run).
+
+- Q: What exact words do the reports use? → A: "cannot be estimated (no pitched note sounds)" when the reason is empty, and "cannot be estimated (flat pitch-class distribution)" when every pitched note shares one pitch class.
+- Q: Does an undecidable key comparison count as a fail in the studio adherence report? → A: No: its pass value is empty (null), the status stays "not_estimable" and the reason names the cause; the prompt report's key item, which has only satisfied yes or no, is not satisfied and says the check did not run.
+- Q: Which output keeps its shape? → A: Every field stays; only values change in the undefined case (strings to the wording above, numbers to null), so readers of the JSON need no change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The adherence report does not invent a key (Priority: P1)
