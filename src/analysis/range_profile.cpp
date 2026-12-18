@@ -479,10 +479,16 @@ Result<std::string> rangeScreenRecord(const ScreenInput& in) {
         for (auto& o : rangeE41Rules(t.metric, e41.value())) r.rules.push_back(o);
         for (auto& o : rangeDistributionRules(t.metric, stats.value())) r.rules.push_back(o);
         r.rules.push_back(rangeChartOnlyRule(t.metric, stats.value()));
-        r.rules.push_back(rangeDeterminism(t.metric, in.determinism1, in.determinism2));
-        auto robust = rangeEditRobustness(t.metric, t.side, in.sets);
-        r.rules.push_back(robust.outcome);
-        r.floors = robust.floors;
+        RobustnessResult robust;
+        if (in.prototype) {
+            r.rules.push_back({"S4", "not_run", "prototype: no determinism tables"});
+            r.rules.push_back({"S5", "not_run", "prototype: no variant tables"});
+        } else {
+            r.rules.push_back(rangeDeterminism(t.metric, in.determinism1, in.determinism2));
+            robust = rangeEditRobustness(t.metric, t.side, in.sets);
+            r.rules.push_back(robust.outcome);
+            r.floors = robust.floors;
+        }
         static const std::vector<std::string> ruleOrder = {"S1", "S8", "S9", "S2", "S3", "S7", "S4", "S5"};
         for (const auto& id : ruleOrder)
             for (const auto& o : r.rules)
@@ -538,6 +544,7 @@ Result<std::string> rangeScreenRecord(const ScreenInput& in) {
                    {"screened", screenedJson},
                    {"missing_spearman_pairs", missingJson},
                    {"interpretation", kRangeDisclaimer}};
+    if (in.prototype) doc["prototype"] = true;
     if (kept.size() < static_cast<std::size_t>(kRangeMinTerms))
         doc["no_profile"] = "fewer than 3 metrics pass the screen (" + std::to_string(kept.size()) + ")";
     return canonical(Json(std::move(doc)));
@@ -629,6 +636,7 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
                    {"unknown_rule", "term scores 0"},
                    {"terms", terms},
                    {"term_cap", in.termCap},
+                   {"prototype", screen["prototype"].isBool() && screen["prototype"].asBool()},
                    {"diagnostics", diagnostics},
                    {"inputs", JsonObject{{"declaration_sha256", decl->sha256}, {"statistics_sha256", stats->sha256},
                                          {"screen_sha256", sha256Hex(in.screenText)}, {"e41_sha256", in.e41Sha256},
@@ -837,6 +845,7 @@ Result<WeightProfile> rangeLatestLockedBy(const std::string& name, const std::op
         const std::string res = r["profile_resource"].isString() ? r["profile_resource"].asString() : rangeProfileResourceId(name);
         const auto doc = documents.find(res);
         if (doc == documents.end() || doc->second.empty()) continue;
+        if (auto d = Json::parse(doc->second); d.ok() && d.value()["prototype"].isBool() && d.value()["prototype"].asBool()) continue;  // never locks
         auto p = readRangeProfileDocument(doc->second);
         if (!p || p->name != name || p->sha256 != r["profile_sha256"].asString()) continue;
         const RangeGateState st = stateOfRecord(p.value(), r);
@@ -857,6 +866,7 @@ Result<WeightProfile> rangeLockedBySha256By(const std::string& name, const std::
         const std::string res = r["profile_resource"].isString() ? r["profile_resource"].asString() : rangeProfileResourceId(name);
         const auto doc = documents.find(res);
         if (doc == documents.end()) continue;
+        if (auto d = Json::parse(doc->second); d.ok() && d.value()["prototype"].isBool() && d.value()["prototype"].asBool()) continue;
         auto p = readRangeProfileDocument(doc->second);
         if (!p || p->name != name || p->sha256 != sha256 || !stateOfRecord(p.value(), r).gated) continue;
         if (stateOfRecord(p.value(), r).labelled()) p.value().basis += "; " + std::string(kRangeUnvalidatedLabel);

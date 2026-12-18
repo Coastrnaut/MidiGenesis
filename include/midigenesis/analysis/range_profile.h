@@ -204,6 +204,9 @@ struct ScreenInput {
     std::vector<ScreenSet> sets;
     MetricsTable determinism1, determinism2;
     std::string determinismSha256;  // sha256 of the two runs' texts joined
+    // Prototype (lead request 2026-12-18): S4 and S5 are "not_run" (no determinism or variant tables yet); the record
+    // and every profile built from it carry "prototype": true and can never be locked (range.prototype).
+    bool prototype = false;
 };
 // The mg.range_screen/1 record text (aggregate only).
 Result<std::string> rangeScreenRecord(const ScreenInput& in);

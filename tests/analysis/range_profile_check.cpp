@@ -318,6 +318,16 @@ int candidate() {
     RP_CHECK(an::rangeLatestLockedBy("range-rock", gate(two), docs)->sha256 == adoptedSha);  // the adopted lock is latest
     RP_CHECK(an::rangeLockedBySha256By("range-rock", P.sha256, gate(two), docs)->sha256 == P.sha256);
     RP_CHECK(an::rangeLockedBySha256By("range-rock", std::string(64, 'f'), gate(two), docs).error().code == "range.not_gated");
+    // A prototype screen (S4/S5 not run) builds a profile marked prototype that never locks, even with a passing record.
+    Json pscr = scr;
+    pscr["prototype"] = true;
+    an::RangeBuildInput pin = in;
+    pin.screenText = pscr.dump(2) + "\n";
+    const std::string proto = an::buildRangeProfile(pin).value();
+    RP_CHECK(Json::parse(proto).value()["prototype"].asBool() && !a["prototype"].asBool());
+    const std::map<std::string, std::string> pdocs{{"analysis.profile.range-rock", proto}};
+    RP_CHECK(an::rangeLatestLockedBy("range-rock", gate(rec(mg::sha256Hex(proto), nullptr)), pdocs).error().code == "range.not_gated");
+    RP_CHECK(an::rangeLockedBySha256By("range-rock", mg::sha256Hex(proto), gate(rec(mg::sha256Hex(proto), nullptr)), pdocs).error().code == "range.not_gated");
     // Diagnostics: one flag per screened metric on its one side; the composite is unchanged.
     Json metrics = Json::object();
     for (int i = 0; i < 20; ++i) metrics[ids[i]] = i == 0 ? 0.0 : i == 1 ? 0.99 : 0.45;

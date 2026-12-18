@@ -152,22 +152,29 @@ Result<std::map<std::string, std::string>> pairs(const Json& v, const char* opti
 
 Result<Json> cmdScreen(Invocation& inv) {
     const Json& p = inv.params;
-    for (const char* k : {"declaration", "statistics", "genre", "e41", "determinism", "determinism_rerun", "out"})
-        if (text(p, k).empty())
-            return usage("give --declaration, --statistics, --genre, --e41, --determinism, --determinism-rerun, --scored SET=TABLE, "
-                         "--variants SET=LIST and --out");
+    const bool prototype = p["prototype"].isBool() && p["prototype"].asBool();
+    for (const char* k : {"declaration", "statistics", "genre", "e41", "out"})
+        if (text(p, k).empty()) return usage("give --declaration, --statistics, --genre, --e41 and --out");
+    if (prototype && (p.contains("determinism") || p.contains("scored")))
+        return usage("--prototype takes no --determinism or --scored (S4 and S5 are not run)");
+    if (!prototype)
+        for (const char* k : {"determinism", "determinism_rerun"})
+            if (text(p, k).empty())
+                return usage("give --determinism, --determinism-rerun, --scored SET=TABLE and --variants SET=LIST (or --prototype)");
     auto scored = pairs(p["scored"], "scored");
     if (!scored) return scored.error();
     auto variants = pairs(p["variants"], "variants");
     if (!variants) return variants.error();
-    if (scored.value().empty()) return usage("give at least one --scored SET=TABLE with its --variants SET=LIST");
+    if (!prototype && scored.value().empty()) return usage("give at least one --scored SET=TABLE with its --variants SET=LIST");
     analysis::ScreenInput in;
+    in.prototype = prototype;
     in.genre = text(p, "genre");
     for (auto [key, field] : std::vector<std::pair<const char*, std::string*>>{{"declaration", &in.declarationText}, {"statistics", &in.statisticsText}, {"e41", &in.e41Text}}) {
         auto t = readText(text(p, key), key);
         if (!t) return t.error();
         *field = t.value();
     }
+    if (!prototype) {
     auto d1 = readText(text(p, "determinism"), "determinism run");
     if (!d1) return d1.error();
     auto d2 = readText(text(p, "determinism_rerun"), "determinism rerun");
@@ -179,6 +186,7 @@ Result<Json> cmdScreen(Invocation& inv) {
     in.determinism1 = std::move(t1).take();
     in.determinism2 = std::move(t2).take();
     in.determinismSha256 = sha256Hex(sha256Hex(d1.value()) + sha256Hex(d2.value()));
+    }
     for (const auto& [set, file] : scored.value()) {
         const auto vf = variants.value().find(set);
         if (vf == variants.value().end()) return usage("--scored " + set + " has no --variants " + set);
@@ -281,7 +289,8 @@ void addRangeCommands(Registry& r) {
 
     CommandRow screen{"range screen", "aggregate metric screen of one genre for a range profile (MG-3706)", nullptr, false, {0, 1, 2, 3, 5, 7}, cmdScreen};
     screen.catalog = catalog(R"json({"type": "object", "additionalProperties": false,
-        "required": ["declaration", "statistics", "genre", "e41", "determinism", "determinism_rerun", "scored", "variants", "out"], "properties": {
+        "required": ["declaration", "statistics", "genre", "e41", "out"], "properties": {
+        "prototype": {"type": "boolean", "description": "S4 and S5 not run; the record and its profiles are marked prototype and never lock"},
         "declaration": {"type": "string", "minLength": 1, "description": "mg.range_declaration/1 file"},
         "statistics": {"type": "string", "minLength": 1, "description": "MG-3705 genre statistics file"},
         "genre": {"type": "string", "minLength": 1, "description": "genre label"},
