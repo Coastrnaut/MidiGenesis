@@ -51,7 +51,7 @@ set(MG_GATE_RESERVED_DOCS "")
 set(MG_GATE_FULL_DOCS "")
 set(MG_GATE_FULL_GOVERNANCE
     build_token cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
-    gate_core_step_dropped_list_selftest gate_family_parity gate_preset_family_manifest
+    gate_build_manifest gate_core_step_dropped_list_selftest gate_family_parity gate_preset_family_manifest
     gate_quiet gate_unknown_option gate_waiver job_run lab_bin_drop ledger_archived_rows ledger_batch
     ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_cmake r6_agent_slot_refusals
     r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home

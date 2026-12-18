@@ -571,7 +571,13 @@ suite. The configure step checks the Qt-free link boundary. CI also builds the c
 extended and registered-run checks are outside the product suite. Debug compilation runs in CI.
 
 Check the revision, clean-tree flag, step results and log hashes in
-`.autonomy/evidence/<id>/<run>/manifest.json`. Check skips and retries in the product log. Only record a feature
+`.autonomy/evidence/<id>/<run>/manifest.json`. Check skips and retries in the product log. Its `build` block (MG-3693)
+records the compiler banner (`compiler_version`, `unknown` when it cannot be read), the Qt version, the preset, the
+commit, `clean_tree` and the sha256 of every `.exe` and `.dll` in `build/<preset>/Release`. To check that a prototype
+drop holds the binaries a gate tested, run
+`cmake -DDROP=<MidiGenesis-tmp/build-proto-<sha>> [-DCOMMIT=<sha>] [-DEVIDENCE=<folder>] -P cmake/drop_match.cmake`
+from the main checkout. It prints `match` (exit 0), `differs` with each file and both hashes (exit 1), `no gate` (exit 2)
+or a refusal (exit 3). Only passed gate runs of the same commit count. Only record a feature
 when its required tests actually passed at that revision. Use `mg_ledger record` with the manifest and the
 feature's test filter, then validate the ledger. Check hosted CI separately for the same commit. A cancelled job
 gives no verdict. For a file move, use `mg_ledger registration-unchanged --base <pre-move-commit>` to check
