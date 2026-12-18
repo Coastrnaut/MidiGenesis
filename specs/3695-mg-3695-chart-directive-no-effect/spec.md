@@ -44,6 +44,9 @@ Autonomous run. Each answer is the recommended default, recorded as a reversible
   ledger note.
 - Q: Can the warning hold a song in the factory?
   → A: No. A checker warning is a remark (`factory.judge.warnings`) under every rule set, never a hold.
+- Q: Does the warning change acceptance or any command's exit code?
+  → A: No. Acceptance, and the exit codes of the chart commands, depend on errors only. A chart that was accepted stays
+  accepted with the same exit code.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -107,7 +110,7 @@ the warnings.
   condition. The Refusals fields of `header.sound` and `pattern.program` MUST name it, and core.chart_reference MUST
   pass.
 - **FR-007**: A warning MUST never hold a song in the factory. It counts only toward the `factory.judge.warnings`
-  remark.
+  remark. It MUST NOT change a chart's acceptance or any command's exit code.
 
 ### Key Entities
 
