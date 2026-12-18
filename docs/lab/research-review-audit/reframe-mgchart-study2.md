@@ -1679,3 +1679,4 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - **Research's ruling:** document all five and change none of them for CHART 2, to protect reproduction of the 400. An optional CHART 3-only no-effect warning for SOUND/PROGRAM is suggested.
 - **For the paper:** PROGRAM/SOUND is a silent translation-fidelity drop.
 - **The oracle re-derivation from MG-3682 has started** (decision 230). The 17 previously undefined ids become "reference-derived", so agreement on them is consistency, not independent verification.
+- **MG-3682 follow-up:** chart.syntax.exact is marked reserved, never produced. Guide check: no funk guide calls X or x on guitar a mute (all three define them as loudness letters; dead strums are g or h at length 0.3-0.5), so guide and parser agree. The CHART 3-only no_effect warning is on the morning allocation list as optional.
