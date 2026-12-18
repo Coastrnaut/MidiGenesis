@@ -1,113 +1,56 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Key is "cannot be estimated" when no pitched note sounds
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3525-3519-reader-key` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two reports invent "C major" for a song without pitched notes: the prompt adherence key item (`promptAdherence`,
+src/analysis/analysis.cpp) and the studio adherence instrument (`adherenceInstrumentJson`,
+src/analysis/adherence/adherence_instrument.cpp). Both read the legacy estimate (`estimateKey`), which keeps C major for
+an undefined input by contract. Both now also read the notes-only (and shipped) result of `estimateKeyWith`; when it is
+undefined they write the wording of the clarification and null numbers, and the key verdict says it did not run. The
+legacy estimate and every output for a defined estimate stay byte-identical. One Qt-free test holds every surface of the
+survey on an empty and a drums-only song.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 | **Primary Dependencies**: mg_core (analysis, theory), mg_mcp not needed
+**Storage**: none | **Testing**: CTest, a core standalone check on mg_core_tests plus the existing adherence goldens
+**Target Platform**: Windows x64 of record; Linux and macOS compile the same core
+**Constraints**: Qt-free core (Principle II), deterministic, no change for songs with a defined estimate, no change to
+`estimateKey`/`legacyKey`
+**Scale/Scope**: 2 source files, 1 new test, 1 CMake registration
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Plan |
+|---|---|
+| II. Local-first, deterministic core | change inside mg_core analysis; no Qt, no I/O |
+| V. Honest verification | a test on both fixtures for every surface, plus the unchanged goldens for defined songs |
+| VI. No unsupported claims | the reports stop claiming a key the notes do not have |
 
-[Gates determined based on constitution file]
+Gate: pass (re-checked after design: pass).
+
+## Design
+
+- `promptAdherence`: compute `estimateKeyWith(c, NotesOnly)` once. Defined: the existing text and verdict, unchanged.
+  Undefined: actual = (declared key text + " (key cannot be estimated from notes: <cause>)") when `c.keyDeclared`, else
+  "not run: the key cannot be estimated (<cause>)", satisfied = declared comparison when declared, else false.
+- `adherenceInstrumentJson`: compute `estimateKeyWith` for NotesOnly and Shipped. Undefined notes-only: the key field's
+  actual = "cannot be estimated (<cause>)", margin null, pass null (status not_estimable and reason from the existing
+  verdict); `realised_key.key` = that wording, `confidence` null. Undefined shipped: `shipped.key` = the wording,
+  `confidence` null. A not-given key field (no plan key) shows the wording as actual too.
+- Cause text: reason "empty" -> "no pitched note sounds"; "flat_distribution" -> "flat pitch-class distribution".
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/analysis/analysis.cpp                              # promptAdherence key item
+src/analysis/adherence/adherence_instrument.cpp        # key field, realised_key, shipped
+tests/core_standalone/key_not_estimable_check.cpp      # NEW: core.key_not_estimable
+tests/core/CMakeLists.txt                              # register it
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
