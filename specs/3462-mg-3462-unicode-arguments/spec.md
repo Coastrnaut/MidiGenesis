@@ -1,131 +1,110 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Programs accept file paths with any letters on Windows
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3462-unicode-args`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-3462 (ledger). On Windows, midigenesis, midigenesis_mcp and midigenesis_visualhost read their command line
+in the old system code page, so a path whose folder name holds letters outside it (Polish "Zażółć", Japanese "日本語")
+arrives broken and the run ends with exit 2 "No mapping for the Unicode character". The rest of the program reads paths
+as UTF-8. midigenesis_ws already reads the full command line; mg_repo_check already runs with UTF-8 as its code page
+(MG-3448). Source: row T of converge pass A, finding F-1020-1.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A song folder with a non-English name works in the command-line program (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person keeps songs in a folder named in their own language, for example `C:\Muzyka\Zażółć 日本語`. They validate an
+MGL file there, generate a song into it and export its MIDI files into it. Today each of these stops with exit 2 and a
+message about an unmapped Unicode character.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the command-line program is the main way songs are made and exported; a broken path stops the
+work completely and the message does not say why.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: plant a folder with such a name, run the three commands with absolute paths into it, and check the
+exit codes and the files written.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an MGL file in a folder whose name holds Polish and Japanese letters, **When** `midigenesis validate FILE`
+   runs with the file's absolute path, **Then** it ends with exit 0 and the same output as for the same file in an ASCII
+   folder.
+2. **Given** that folder, **When** `midigenesis generate --out FILE` writes a song file there, **Then** it ends with
+   exit 0 and the file exists under that exact name.
+3. **Given** a song in that folder, **When** `midigenesis midi-export --dir DIR` exports into a sub-folder of it,
+   **Then** it ends with exit 0 and the MIDI files exist there.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The MCP server, the visual host and the repository checker accept the same folder (Priority: P2)
 
-[Describe this user journey in plain language]
+The same person points the MCP server at that folder as a project root, runs the visual host with a package under it
+and checks a package with mg_repo_check.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the same fault in the other programs makes the folder usable in one place and broken in another.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the same planted folder is given to each program; each one reads the path as written (shown by
+its own output naming the folder, or by its normal answer for that input) and none ends with the Unicode mapping error.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the planted folder, **When** `midigenesis_mcp --root FOLDER --print-config` runs, **Then** it ends with
+   exit 0 and the printed root is the folder's exact name.
+2. **Given** a path under the planted folder, **When** midigenesis_visualhost receives it, **Then** its answer is the
+   one it gives for that input in an ASCII folder (for example "library could not be loaded" for a missing library),
+   naming the path with its letters intact, never the Unicode mapping error.
+3. **Given** a package under the planted folder, **When** mg_repo_check checks it, **Then** the check reads it as it
+   reads the same package in an ASCII folder.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Plain ASCII paths: all output stays byte-for-byte as before.
+- Linux and macOS already pass arguments as UTF-8 bytes: nothing changes there, and the test still runs there.
+- A name with letters only some code pages hold (Polish "ó" is in the Western code page, "ż" is not) and letters none
+  of them hold (Japanese): both work.
+- Text the programs print (paths in messages, JSON) is written as UTF-8, as it is today for paths read from files.
+- Older Windows versions that cannot switch a program to UTF-8 keep today's behaviour; the supported Windows versions
+  (10 version 1903 and later) all can.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: On Windows, midigenesis, midigenesis_mcp and midigenesis_visualhost MUST receive every command-line
+  argument as UTF-8 text holding exactly the letters the person typed, whatever the system's language settings.
+- **FR-002**: Every path these programs build from an argument MUST name the same file or folder the person gave,
+  including names with letters outside the system code page.
+- **FR-003**: mg_repo_check MUST keep the same behaviour (it already reads arguments as UTF-8) and be covered by the
+  same test.
+- **FR-004**: For arguments made only of ASCII characters, every program's output and exit code MUST stay byte-for-byte
+  as before.
+- **FR-005**: midigenesis_ws, which already reads the full command line, MUST stay unchanged.
+- **FR-006**: A CTest MUST plant a temporary folder whose name holds Polish and Japanese letters under the build tree,
+  run validate, generate --out and midi-export --dir of midigenesis, midigenesis_mcp --root, midigenesis_visualhost and
+  mg_repo_check against it, and fail on any exit code, missing file or Unicode mapping error that differs from the
+  expectation; it removes its folder at the start of each run and touches nothing outside it.
+- **FR-007**: The Qt-free core stays Qt-free; no core code changes are needed for this feature.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Planted folder**: a temporary folder under the test's build folder named with Polish and Japanese letters
+  (`Zażółć 日本語`), holding an MGL file, a generated song, an export sub-folder and a small package.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 6 of 6 program runs against the planted folder (validate, generate, midi-export, MCP root, visual host,
+  repository checker) give the expected exit code; today at least the four midigenesis/MCP/visual-host runs fail.
+- **SC-002**: 0 runs print "No mapping for the Unicode character".
+- **SC-003**: For an ASCII folder the outputs of validate and midi-export are byte-identical before and after the change.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The supported Windows versions can run a program with UTF-8 as its code page (Windows 10 1903 or later, Windows 11).
+- The fix follows the pattern already in the repository for mg_repo_check (MG-3448) or the wide entry point of
+  midigenesis_ws; the plan chooses.
+- The visual host's real rendering needs the projectM library, which tests do not have; the visual host is shown to read
+  the path correctly by its answer for a missing library or package, which names the path.
