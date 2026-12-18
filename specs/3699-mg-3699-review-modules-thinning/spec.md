@@ -18,6 +18,25 @@ experiment.py's `edit_fields`, which MG-3696's "Kept in Python" table gave to th
 from its module as a thin wrapper. Outputs must be byte-identical on planted inputs, and no Music-lane number may move.
 This slice does not touch experiment.py's `run()` (MG-3697) or morph_stdio.py (MG-3698).
 
+## Clarifications
+
+### Session 2026-12-18
+
+Resolved by the agent with documented defaults (autonomous-run rule), following MG-3696's answers:
+
+- Q: How is the old Python's behaviour kept for comparison once it is removed? → A: Before the swap, a one-time
+  recorder runs the old helpers from a snapshot of the base revision (f571f1fe9) on the planted cases and writes their
+  answers to a committed fixture that names that revision. The CTest test `core.review_modules_equiv` checks the new
+  path against it.
+- Q: How is the whole-run byte identity (FR-006) checked? → A: Once, by hand, with MG-3696's planted funk-002 run and
+  comparison script on the same binaries in the same short folder, before and after the swap. Both outcomes are
+  recorded in tasks.md.
+- Q: Where does the shared Python call helper for the four modules live, given review_evidence.py must not change? →
+  A: In chart_review.py, which the other three modules already import; experiment.py's edit_fields uses MG-3696's
+  existing `_rows` helper.
+- Q: Which C++ unit serves the new ops? → A: A new unit for the "review.*" ops beside experiment_rows.cpp; both share
+  one header of Python-semantics helpers and the ordered answer writer, and review_serve.cpp dispatches by prefix.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pure review helpers run in C++ (Priority: P1)
