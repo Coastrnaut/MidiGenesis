@@ -42,6 +42,11 @@ studio(7 "range.not_gated" chart headroom "${WORK}/song.mgchart" --original "${W
 studio(5 "score.unknown_profile" chart analyze "${WORK}/song.mgchart" --dialect funk --profile range-rnb)
 studio(2 "" chart analyze "${WORK}/song.mgchart" --dialect funk --profile funk)
 
+# MG-3707 studio range gate: usage (no profile; a missing set) and an unreadable profile.
+studio(2 "studio.usage.range" range gate --date 2026-12-20 --out "${WORK}/gate.json")
+studio(2 "studio.usage.range" range gate --profile-file "${WORK}/p.json" --set funk200=a,b --date 2026-12-20 --out "${WORK}/gate.json")
+studio(3 "studio.io.range" range gate --profile-file "${WORK}/nothing.json" --set funk200=a,b --set industrial96=a,b --set lakh0=a,b --date 2026-12-20 --out "${WORK}/gate.json")
+
 file(WRITE "${WORK}/list.txt" "# planted\nmissing.mid\n")
 file(WRITE "${WORK}/empty.txt" "# nothing\n")
 studio(2 "studio.usage.range" range variants --list "${WORK}/list.txt" --out "${WORK}/out")

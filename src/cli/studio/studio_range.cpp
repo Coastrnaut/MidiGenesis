@@ -16,6 +16,7 @@
 
 #include "midigenesis/analysis/edit_operators.h"
 #include "midigenesis/analysis/metrics_batch.h"
+#include "midigenesis/analysis/range_gate.h"
 #include "midigenesis/analysis/range_profile.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -270,6 +271,80 @@ CatalogInfo catalog(const char* params, const char* output, const char* descript
 
 }  // namespace
 
+namespace {
+
+// `studio range gate` (MG-3707): the section 9 damaging-edit gate of one profile document over the three check sets.
+Result<Json> cmdGate(Invocation& inv) {
+    const Json& p = inv.params;
+    for (const char* k : {"profile_file", "date", "out"})
+        if (text(p, k).empty()) return usage("give --profile-file, --set funk200=VARIANTS,TABLE (and industrial96, lakh0), --date and --out");
+    auto doc = readText(text(p, "profile_file"), "profile");
+    if (!doc) return doc.error();
+    auto profile = analysis::readRangeProfileDocument(doc.value());
+    if (!profile) return profile.error();
+    analysis::GateInput in;
+    in.profile = profile.value();
+    in.profileResource = text(p, "profile_resource");
+    in.dateUtc = text(p, "date");
+    in.agreement = p.contains("agreement") ? text(p, "agreement") : std::string("not run");
+    if (p.contains("coverage")) {
+        auto c = readText(text(p, "coverage"), "coverage");
+        if (!c) return c.error();
+        auto cj = Json::parse(c.value());
+        if (!cj.ok()) return Result<Json>::fail("range.table", "the coverage file is not JSON");
+        in.coverage = cj.value();
+    }
+    std::map<std::string, std::pair<std::string, std::string>> sets;
+    for (const auto& s : many(p["set"])) {
+        const auto eq = s.find('='), comma = s.find(',', eq == std::string::npos ? 0 : eq);
+        if (eq == std::string::npos || comma == std::string::npos || eq == 0 || comma + 1 >= s.size())
+            return usage("--set takes NAME=VARIANTS,TABLE");
+        sets[s.substr(0, eq)] = {s.substr(eq + 1, comma - eq - 1), s.substr(comma + 1)};
+    }
+    for (const char* need : {"funk200", "industrial96", "lakh0"})
+        if (!sets.count(need)) return usage(std::string("the gate needs --set ") + need + "=VARIANTS,TABLE (all three sets)");
+    for (const auto& [name, files] : sets) {
+        auto vt = readText(files.first, "variant list of " + name);
+        if (!vt) return vt.error();
+        auto st = readText(files.second, "scored table of " + name);
+        if (!st) return st.error();
+        auto list = analysis::readVariantsList(vt.value());
+        if (!list) return list.error();
+        auto table = analysis::readMetricsTable(st.value());
+        if (!table) return table.error();
+        in.sets.push_back({name, std::move(table).take(), std::move(list).take(), sha256Hex(st.value()), sha256Hex(vt.value())});
+    }
+    auto record = analysis::rangeGateRecord(in);
+    if (!record) return record.error();
+    std::string out = record.value();
+    if (p.contains("append")) {  // amendment 14: the gate resource lists records in lock order
+        std::string existing;
+        if (fs::exists(pathFromUtf8(text(p, "append")))) {
+            auto e = readText(text(p, "append"), "gate resource");
+            if (!e) return e.error();
+            existing = e.value();
+        }
+        auto appended = analysis::rangeGateAppend(existing, out, p["replace"].isBool() ? p["replace"].asBool() : p["replace"].asString() == "true");
+        if (!appended) return appended.error();
+        out = appended.value();
+    }
+    auto written = inv.writeOutput(text(p, "out"), out, "json");
+    if (!written) return written;
+    Json rec = Json::parse(record.value()).value();
+    Json r = Json::object();
+    r["schema"] = analysis::kRangeGateSchema;
+    r["profile"] = rec["profile"];
+    r["profile_sha256"] = rec["profile_sha256"];
+    r["robustness"] = rec["robustness"];
+    r["verdict"] = rec["verdict"];
+    r["agreement"] = rec["agreement"];
+    r["failures"] = rec["failures"];
+    r["out"] = written.value();
+    return r;
+}
+
+}  // namespace
+
 void addRangeCommands(Registry& r) {
     CommandRow variants{"range variants", "damaging-edit variants C0-C10 of a MIDI list on the lead lane (MG-3706)", nullptr, false,
                         {0, 1, 2, 3, 5, 7}, cmdVariants};
@@ -337,6 +412,31 @@ void addRangeCommands(Registry& r) {
     build.songOptional = true;
     build.valueOptions = {"declaration", "statistics", "screen", "e41", "genre", "term-cap"};
     r.add(std::move(build));
+
+    CommandRow gate{"range gate", "section 9 damaging-edit gate of a range profile over funk200, industrial96 and lakh0 (MG-3707)", nullptr, false,
+                    {0, 1, 2, 3, 5, 7}, cmdGate};
+    gate.catalog = catalog(R"json({"type": "object", "additionalProperties": false, "required": ["profile_file", "set", "date", "out"], "properties": {
+        "profile_file": {"type": "string", "minLength": 1, "description": "the mg.range_profile/1 document to gate"},
+        "profile_resource": {"type": "string", "minLength": 1, "description": "the embedded resource id the record locks (default analysis.profile.<name>)"},
+        "set": {"description": "NAME=VARIANTS,TABLE for funk200, industrial96 and lakh0 (repeatable; all three required)"},
+        "agreement": {"type": "string", "enum": ["not run", "pass", "fail"], "description": "the listening agreement result (default not run)"},
+        "coverage": {"type": "string", "minLength": 1, "description": "the coverage block (aggregates only)"},
+        "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}", "description": "the record date (the lock date when it passes)"},
+        "append": {"type": "string", "minLength": 1, "description": "the gate resource to append the record to (lock order); the result goes to --out"},
+        "replace": {"type": "boolean", "description": "replace a passing record of the same profile sha256 (a new agreement result)"},
+        "out": {"type": "string", "minLength": 1, "description": "the record (or the appended resource) to write"},
+        "overwrite": {"type": "boolean", "description": "replace an existing output"}}})json",
+                           R"json({"type": "object", "required": ["schema", "profile", "profile_sha256", "robustness", "verdict", "agreement", "failures", "out"], "properties": {
+        "schema": {"type": "string", "enum": ["mg.range_gate/1"]}, "profile": {"type": "string"}, "profile_sha256": {"type": "string"},
+        "robustness": {"type": "string"}, "verdict": {"type": "string"}, "agreement": {"type": "string"}, "failures": {"type": "array"},
+        "out": {"type": "object"}}})json",
+                           "the written mg.range_gate/1 record's verdict, agreement and failures (aggregates only)",
+                           {{{"studio", "range", "gate", "--date", "2026-12-20", "--out", "{outdir}/gate.json", "--json"}, 2,
+                             "without the profile and the three sets the command is refused with studio.usage.range"}});
+    gate.songOptional = true;
+    gate.valueOptions = {"profile-file", "profile-resource", "set", "agreement", "coverage", "date", "append"};
+    gate.flags = {"replace"};
+    r.add(std::move(gate));
 }
 
 }  // namespace mg::studio

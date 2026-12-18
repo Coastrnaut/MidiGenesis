@@ -81,6 +81,14 @@ add_test(NAME analysis.range_migration COMMAND mg_core_tests range_migration_che
     "${PROJECT_SOURCE_DIR}/tests/resources/analysis/range/goldens/composites.txt"
     "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/funk-002.mgchart" "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart")
 set_tests_properties(analysis.range_migration PROPERTIES PASS_REGULAR_EXPRESSION "range_migration_check check: OK" TIMEOUT 600)
+# MG-3707: the damaging-edit gate on planted metric tables (no dataset, no MIDI).
+mg_test_program(mg_core_tests range_gate_check "${CMAKE_CURRENT_LIST_DIR}/range_gate_check.cpp")
+target_link_libraries(range_gate_check PRIVATE mg_core)
+mg_apply_flags(range_gate_check)
+foreach(_rg_case gate candidate)
+    add_test(NAME analysis.range_gate_${_rg_case} COMMAND mg_core_tests range_gate_check ${_rg_case})
+    set_tests_properties(analysis.range_gate_${_rg_case} PROPERTIES PASS_REGULAR_EXPRESSION "range_gate_check ${_rg_case}: OK" TIMEOUT 300)
+endforeach()
 mg_test_program(mg_core_tests edit_operators_check "${CMAKE_CURRENT_LIST_DIR}/edit_operators_check.cpp")
 target_link_libraries(edit_operators_check PRIVATE mg_core)
 mg_apply_flags(edit_operators_check)
