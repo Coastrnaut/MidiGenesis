@@ -76,6 +76,21 @@ decision; research's frozen rules win where they speak.
 - Q: How are the picks read? → A: from Music's sealed pick record (research.md section 6) and its key, in MidiGenesis-tmp,
   only after the picks' sha256 was sent to research (the seal). The gate refuses picks whose sha256 differs from the
   sealed value given on the command line.
+- Q: What is the pool for the "single best metric" baseline? → A: the metrics that passed MG-3706's screen rules S1-S9
+  for the profile's genre (before the 8-term cap), as listed in the screen record; the best by AUC is chosen inside each
+  training fold and scored on the outer fold.
+- Q: Which lane do the operators edit on the industrial 96? → A: the lead lane from parents.json, as for funk (section 9);
+  a title whose parents.json has no lead uses the MG-3684 pinned lead map; a title with neither is not eligible for any
+  operator and is counted.
+- Q: How do external scripts (Music's accept and morph loops) see the gate state? → A: every analysis result for a range
+  profile carries `target_allowed` (true only with a passing record) and the gate state; the product refuses its own
+  optimisation paths, and Music's and research's rules forbid optimising against an output with `target_allowed`
+  false. The product cannot police scripts outside the repository; this is stated in the record and the report.
+- Q: How do failures surface? → A: the studio envelope's exit codes: usage 2, input/output 3, validation 5 (bad table,
+  pins mismatch, picks/key mismatch), refusal 6 (`range.picks_unsealed`, `range.not_gated`), output exists 7; each names
+  the set, operator, seed or item number at fault.
+- Q: Does the gate rescore MIDI itself? → A: no; it reads MG-3703's scored tables (metric values per original and
+  variant) and recomputes only the profile composite, so the gate's time is independent of MIDI analysis.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -194,7 +209,8 @@ the overfit flag below 0.90.
   picks file's sha256 differs from the sealed value given on the command line.
 - **FR-009**: It MUST compute, under stratified 5 x 5 nested cross-validation with 20 recorded repeats, the mean outer-fold
   AUC (keep vs not keep) of the profile and of each baseline (chance 0.5, CHART v1 composite, note count, song length,
-  tempo, lane count, and the single best screened metric chosen inside the training folds), with bootstrap 95% CIs.
+  tempo, lane count, and the single best metric among MG-3706's screen survivors for the genre, chosen inside the training
+  folds), with bootstrap 95% CIs.
 - **FR-010**: It MUST report C over the three levels, the fallbacks of research.md section 3 (keep vs not when an end class
   has fewer than 40; keep vs pass when "maybe" exceeds 60%), the sensitivity result without picks tagged "sound/patch"
   or "mix", the pair agreement with the two-sided sign test (descriptive under 40 decided pairs), and the retest ceiling
@@ -223,7 +239,8 @@ the overfit flag below 0.90.
 - **FR-016**: Every product path that raises, ranks, selects or accepts by a composite MUST call the guard before work
   starts: evolution campaigns, staged campaigns, evolve search/refine/rank/mutate (CLI and MCP), score-bounds (suggest),
   and factory and chart commands that rank or accept by a weight profile. Plain analysis and reports MUST stay allowed
-  and print "not gated" for an ungated range profile.
+  and print "not gated" for an ungated range profile; every range-profile analysis result MUST carry `target_allowed`
+  and the gate state (none, fail, pending, sha mismatch, pass).
 - **FR-017**: The rule MUST NOT change after results are seen; a profile that fails gets a new version from MG-3706 and a
   new record, reported beside the failed one.
 
@@ -231,6 +248,11 @@ the overfit flag below 0.90.
 
 - **FR-018**: No Lakh file, path list, per-file row, owner pick, reason or title MUST enter the repository; tests MUST
   use synthetic inputs only, and no build or test MUST read the dataset or the private picks.
+- **FR-018a**: The gate MUST read MG-3703's scored tables and compute only the profile composites; it MUST NOT re-analyse
+  MIDI. Operators edit the parents.json lead lane for the funk and industrial sets (MG-3684 lead map as fallback;
+  neither → not eligible, counted) and the declared MIDI lead rule for the Lakh set.
+- **FR-018b**: Failures MUST exit with the documented studio codes (2 usage, 3 input/output, 5 validation, 6 refusal, 7
+  output exists), naming the set, operator, seed or item number at fault.
 - **FR-019**: All of it MUST run offline in Qt-free core code with a studio command, with no new Python.
 
 ### Key Entities
