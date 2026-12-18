@@ -25,6 +25,9 @@ Answered with documented, reversible defaults (agent; no questions asked).
   never refuses extra fields.
 - Q: What about a result with no weight field? → A: It is treated like a contrast entry and still needs both values
   (the conservative reading).
+- Q: How are the before and after verdicts taken without writing stored files? → A: "Before" is the
+  `results_complete` line already in each stored `selfcheck.json`. "After" comes from the new check run on a copy of
+  each run folder in a temporary folder; the stored folders are only read and hashed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -75,8 +78,9 @@ compare the printed verdicts; compare the hashes of the stored files before and 
   names the entry and the missing value, exactly as today.
 - **FR-003**: The other rules of the result check (no summary, no result file, no outcome, a not_run or not_estimable
   result without a reason) are unchanged.
-- **FR-004**: The before/after verdicts on the stored offline run folders are recorded in the feature's evidence; the
-  check is run so that no stored file is written.
+- **FR-004**: The before/after verdicts on the stored offline run folders are recorded in the feature's evidence:
+  "before" from each stored self-check record, "after" from the new check on a temporary copy; no stored file is
+  written.
 
 ## Success Criteria *(mandatory)*
 
