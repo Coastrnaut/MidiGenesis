@@ -181,6 +181,14 @@ show a value that looks like a measurement.
   the plan.
 - No new metric is added and no weight profile changes.
 
+## Metric schema version (lead, 2026-12-18, analyze finding C1, option A)
+
+- The metric catalogue moves to `mg.metrics.v2`; the four changed definitions are at registry version 2.
+- tests/fixtures/metrics/baseline_v2.txt is frozen on Windows. baseline_v1.txt stays frozen and is still checked: it
+  may differ from the current snapshot only by the 8 declared unknown-flag flips and the header's schema.
+- Pending, recorded on their own runtimes and never derived: baseline_v2.txt for the glibc-2.39, glibc-2.43 and macOS 27
+  runtime-pin sets. Until then the v2 comparison on those runtimes reports pending (ctest skipped), not passed.
+
 ## Follow-up candidates (not in this feature)
 
 - The export package's metrics.json prints the stored value beside `unknown: true` for every unknown metric. Printing

@@ -485,7 +485,10 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
             const auto lines = [](const std::string& t) {
                 std::vector<std::string> v;
                 std::istringstream in(t);
-                for (std::string l; std::getline(in, l);) v.push_back(l);
+                for (std::string l; std::getline(in, l);) {  // a CRLF checkout is not a difference
+                    if (!l.empty() && l.back() == '\r') l.pop_back();
+                    v.push_back(l);
+                }
                 return v;
             };
             const auto oldL = lines(v1), newL = lines(now);

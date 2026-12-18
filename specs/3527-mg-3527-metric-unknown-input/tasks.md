@@ -24,15 +24,32 @@ to the lead. Never re-record the baseline after T002.
 - [x] T004 Record the baseline with the T001 binaries at the base revision, register cli.chart_bytes_mg3527 in
   tests/cli/CMakeLists.txt, and commit the recording before T006.
 
-## Open question for the lead (analyze finding C1, blocks T006, T007 and T010)
+## Lead ruling on analyze finding C1 (2026-12-18): option A, bump to mg.metrics.v2
 
-The frozen metric baseline tests/fixtures/metrics/baseline_v1.txt prints the unknown flag of all 39 baseline metrics
-on 7 reference fixtures, and `metric_tool freeze` refuses to overwrite it: "baseline changes require a schema bump".
-This feature flips the unknown flag on 8 of its lines (values unchanged). So the clarified versioning (registry
-definitions plus a migration test) is not enough under the repository's own rule. A schema bump to mg.metrics.v2
-means a new baseline_v2.txt, new runtime-pin files for glibc-2.39, glibc-2.43 and macOS 27 (recorded on those
-runtimes), and a new schema string in MCP outputs, compare records and the variant ranking inputs hash. Reported to the
-lead before any engine edit.
+The frozen metric baseline tests/fixtures/metrics/baseline_v1.txt prints the unknown flag of the 39 baseline metrics
+on 7 reference fixtures, and `metric_tool freeze` refuses to overwrite it ("baseline changes require a schema bump").
+This feature flips 8 of its lines. Lead conditions:
+1. First check that the variant ranking inputsHash does not reach Music's lane. Done: in the repository only the
+   GUI variant ranking panel reads it (src/gui/variant_ranking_panel.cpp); scripts/experiments, src/cli (studio, morph,
+   chart paths) never read the hash or the schema string; a read-only search of the private temp folder found it only
+   in source copies, ledgers and test logs, in no Music record.
+2. baseline_v2.txt is frozen on Windows only. The glibc-2.39, glibc-2.43 and macOS 27 pin sets get their v2 files
+   recorded on those runtimes, never derived (pending, below).
+3. baseline_v1.txt and its oracle stay intact: `metric_tool check` verifies that the v1 record differs from the current
+   snapshot only by the 8 declared flips (on every runtime, against that runtime's own v1 record).
+
+### Pending runtime-pin records (recorded on their own runtime, never derived)
+
+- tests/fixtures/runtime-pins/glibc-2.39/metrics/baseline_v2.txt
+- tests/fixtures/runtime-pins/glibc-2.43/metrics/baseline_v2.txt
+- tests/fixtures/runtime-pins/libsystem_m-macos-27/metrics/baseline_v2.txt
+
+Until each exists, on that runtime: core.metric_baseline runs the v1 migration check and the docs check, then exits 77
+(ctest: skipped, "PENDING"); the registry unit test skips its snapshot comparison; core.r7_stats_runtime_pins prints
+"metrics/baseline_v2.txt pending" for the set and still compares its v1 file with the Windows v1 file.
+
+- [ ] T017 Record each pending pin-set baseline_v2.txt on its runtime (`metric_tool freeze`), outside this feature's
+  gate if needed.
 
 ## Phase 3: User Story 1 - A missing input reads as unknown (P1)
 
@@ -83,6 +100,19 @@ Recorded at ff7f8a6d9 (base 1fbff75a1 plus spec commits only; no engine edit) wi
 build: 24 outputs (8 charts x analyze, headroom, suggest). Replayed twice, byte-identical. suggest's
 `elapsed_seconds` (wall time) is the one masked field. industrial-035's suggest is recorded as its refusal (exit 5,
 the reference hard gate's range check on the metal-hits lane); its analyze and headroom outputs are full reports.
+
+## Stop (T008, 2026-12-18): cli.chart_bytes_mg3527 mismatch, reported to the lead
+
+- All 8 `studio chart analyze` and all 8 `studio chart headroom` outputs are byte-identical after the engine change.
+- All 7 recorded `suggest` reports differ:
+  - every suggest report embeds the reader executable's sha256 (`reader.executable_sha256`,
+    `fixed_timing.proof.inputs.reader_sha256` and so `proof_sha256`), which changes with any rebuild: a harness flaw,
+    not a product change;
+  - the `midi` block (the MIDI scorer over the exported reference MIDI) now reports the four metrics as unknown on the
+    planted charts: known_count, coverage, ceilings and blocked_if_held_alone move;
+  - on funk-002 (a real dev fixture), the role_separation question's per-bar slice deviations move (-0.4930555 to
+    -0.4861111, chart and midi), because single-bar slices with one pitched track are now unknown instead of 1.0.
+- Work stopped here; no golden re-recorded.
 
 ## Moved goldens
 
