@@ -1,0 +1,12 @@
+# Contract: official CHART reading (accept.py verdict key `official`)
+
+The keys and labels are listed in [data-model.md](../data-model.md). Invariants:
+
+1. official.chart = raw - w * (vr_step - min(vr_step, vr_o)), when both documents carry the term and its weight.
+2. official.chart <= raw always. It equals raw when vr_step <= vr_o, or when the term is absent.
+3. The goal cause text is "CHART <official, %.15f> is not above 0.90 (official reading, velocity_range held at O)".
+   It appears exactly when official.above_goal is false.
+4. witness.margins.goal[0].observed is repr(official.chart). Its slack is official.chart - 0.90.
+5. scores.*.chart and every other existing key are unchanged.
+6. rule_hashes.rules contains id "VRO_242" with enabled true and blocking_mode true.
+7. The experiment runner's acceptance row carries `official` = {chart, raw_chart, above_goal, status} beside the verdict.

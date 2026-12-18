@@ -1,113 +1,76 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: CHART crossings read with velocity_range held at O (official reading)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3702-velocity-frozen-crossings` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/3702-mg-3702-chart-velocity-frozen-crossings/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The independent acceptance (`scripts/experiments/review/accept.py`) compares the CHART with the 0.90 goal. Under owner
+decision 242 it compares the official CHART instead: expression.velocity_range is held at O's value whenever the step
+widened it.
+
+One pure helper computes the official reading and the two record-only readings (decision_184 and cap05) from the
+scorer documents of the step and O. Those documents are already produced in the same invocation, with the same
+binary, dialect, weights and lead.
+
+The single verdict, the witness goal margin, the batch rows, the rule_hashes record (rule VRO_242) and the experiment runner's
+acceptance row carry the reading. The product C++ is unchanged.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3.12 (the experiment and review exception, run with `python -I`)
+**Primary Dependencies**: the existing review scripts (accept.py, review_evidence.py) and the product `midigenesis suggest` JSON (read only)
+**Storage**: none (verdict JSON on stdout, or the existing `--out` folder)
+**Testing**: a new synthetic test, `scripts/experiments/review/tests/velocity_official_test.py`, registered in CTest
+as `cli.chart_velocity_official` beside cli.chart_accept. accept_test, score_batch_test, runner_fixes_test and
+witness_test are rerun.
+**Target Platform**: Windows of record; the script is platform-neutral
+**Project Type**: review tooling (scripts/experiments/review)
+**Performance Goals**: no extra scorer starts (O is already scored)
+**Constraints**: product scores byte-identical; no private charts in the repository; Qt-free core untouched
+**Scale/Scope**: about 80 lines in accept.py, about 5 in experiment.py, one test of about 150 lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I (native toolchains): no change.
+- II (offline, deterministic core): no network. The helper is a pure function.
+- III (modular engines): the review scripts only; mg_core and Qt are untouched.
+- IV (MIDI correctness): no MIDI is written.
+- V (proportionate verification): synthetic planted tests plus a local real-case check, with the counts committed.
+- VI (honest claims): record-only readings are labelled; the official reading is the only one that decides.
+- VII (provenance and privacy): O's scorer sha256 is printed. Music's private charts and scores stay outside the
+  repository; only a hash and the counts are committed.
 
-[Gates determined based on constitution file]
+Gate: PASS (no violations).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3702-mg-3702-chart-velocity-frozen-crossings/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/official-reading.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+scripts/experiments/review/accept.py          # official_reading(), verdict goal cause, out["official"], witness goal, rule VRO_242, batch rows
+scripts/experiments/review/experiment.py      # acceptance row carries the official reading
+scripts/experiments/review/tests/velocity_official_test.py   # new, synthetic
+tests/cli/CMakeLists.txt                      # register cli.chart_velocity_official (+ MG_BIN_DIR environment list)
+tests/r6/end_user_paths/honesty-reasons.json  # only if the new test uses PASS_REGULAR_EXPRESSION (it does not: exit status decides)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: Extend the existing acceptance script in place. A new test file is needed, because
+accept_test.py is already long and is scoped to MG-3628.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

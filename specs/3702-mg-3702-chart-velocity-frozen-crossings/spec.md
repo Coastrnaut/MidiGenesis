@@ -143,7 +143,8 @@ reading. Its row carries the official block.
   - the single-contract verdict;
   - each scored batch row and its strict section;
   - the witness goal margin;
-  - the rules stamp, which gains "+VRO" so verdicts under this rule are told apart from older ones;
+  - the rule_hashes record, which gains the rule "VRO_242" (enabled, blocking) with the sha256 of the helper's source,
+    so a replay shows the official reading ran;
   - the experiment runner's acceptance row, which carries the official reading next to the verdict and the stamp.
 - **FR-008 (unchanged scores)**: The scores block and every other existing score value stay byte-identical. This
   covers the product's suggest and score-batch output, which this feature does not change. Only new keys are added.
@@ -176,8 +177,8 @@ reading. Its row carries the official block.
 - **SC-002**: In the planted equal and narrowed cases, official CHART equals raw CHART exactly (difference 0).
 - **SC-003**: On a profile without the term, 100% of verdicts read "velocity_range absent" with official = raw, and 0
   errors are caused by the missing term.
-- **SC-004**: The existing acceptance tests pass with the score values unchanged. The only output changes are the new
-  keys and the stamp suffix.
+- **SC-004**: The existing acceptance tests pass with the score values unchanged and the rules stamp unchanged. The
+  only output changes are the new keys and the VRO_242 rule_hashes row.
 - **SC-005**: The local real-case check reproduces 0 of 13 official crossings and 5 cap05 crossings, matching research's
   scores to 1e-6.
 
@@ -191,8 +192,11 @@ reading. Its row carries the official block.
   the goal fails. Which comparator applies? → A: The existing strictly-above comparator. Research's item 5 says the
   reading changes only the composite compared with 90, so the comparator stays as it is. The two differ only at
   exact equality. This is a reversible lead decision, reported to the lead.
-- Q: Does the rules stamp change? → A: Yes, "+VRO" is appended, because the rule changes which steps pass. A verdict
-  without it was made under the older raw reading. This is a reversible lead decision.
+- Q: Does the rules stamp change? → A: No. The stamp string is compared exactly by the product (chart headroom's
+  expected stamp, the experiment controller's default and factory binding-check), so a new suffix would need product
+  C++ changes outside this feature. Instead the verdict's rule_hashes gains the rule VRO_242, and each verdict carries
+  the official block, which tells verdicts under this rule apart from older ones. Adding "+VRO" to the stamp, with the
+  product's expected stamp updated, is left to a follow-up id if the owner wants it. This is a reversible lead decision.
 - Q: Does a grandfathered strict step keep its crossing under the official reading? → A: No. The official reading applies to every step, so the verdict follows the official value; the decision 184 line keeps its credit visible as record-only. Revoking or keeping past credit in Music's records is outside this tool.
 - Q: Are the printed values rounded? → A: No. Every value in the official and record-only readings is the unrounded double (JSON number), as the scores block prints them; only the human cause text uses %.15f like the existing goal cause.
 - Q: Where is O taken from in batch mode? → A: From the batch's pinned original, the same O that every candidate is
