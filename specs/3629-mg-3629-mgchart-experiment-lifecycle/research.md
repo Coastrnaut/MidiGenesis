@@ -61,3 +61,12 @@ src/workspace/experiment_controller.cpp, src/cli/lifecycle_cli.cpp. No requireme
 - **Decision**: the MG-3627 audibility record is read from the observation (`audibility`, else `detail.audibility`); a
   completed step whose record is not `ok` becomes `refused` with cause `experiment.audibility: ...`.
 - **Rationale**: the guard runs in the review pipeline; the controller only reads its record, offline.
+
+## Dependencies and what stays elsewhere
+
+- MG-3605: the `experiment` command and mg.experiment/1 plans, which run unchanged (FR-1).
+- MG-3609: title memory for the 9A route. MG-3626: the target card. MG-3627: the audibility guard record.
+- MG-3628: the acceptance verdict (accept.py, mg.accept.verdict/1). MG-3630: admission and the worker cap.
+- MG-3632: the revision store, which owns pointers and the correction record.
+- Thin Python steps (T007) are not part of this feature: amendment 003 moved them to MG-3696. The scripts were moved to
+  scripts/experiments/review by decision 109, not thinned here.

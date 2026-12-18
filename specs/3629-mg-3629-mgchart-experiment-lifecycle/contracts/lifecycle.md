@@ -15,6 +15,7 @@ midigenesis lifecycle report WORKSPACE... [--engineer-hours H] [--elapsed-hours 
   records alone (FR-12): `{title, state, complete, pending[], unresolved[], failed[], stop}`.
 - `credit` takes an mg.accept.verdict/1 file. The required stamp is `--rules-stamp`, else `MG_RULES_STAMP`, else
   `128-142+RG7`; a verdict passes when its stamp contains every `+` part of it.
+  Credit is written once and never moves a pointer; pointers belong to the revision store (MG-3632).
 - `midigenesis experiment` forwards an mg.experiment.controller/1 plan to `lifecycle run`; mg.experiment/1 plans run as
   before (FR-1). The review stdio `chart.experiment` runs the same (src/mcp/cli_parity.cpp).
 - Exit codes follow core/exit_codes.h; a refusal prints its code and message.

@@ -52,6 +52,8 @@ matches its digest and inputs.
 - leases/<title>.json: title, holder, generation, renewed (clock seconds), released.
 - credits/<title>.json (amendment 001): one credit per title, keyed by title, plan digest and step.
 
+Without `--catalogue` there is no title lease and credit stays workspace-only (credit.json); amendment 001 A2.
+
 ## Verdict (input, mg.accept.verdict/1 from accept.py)
 
 title; verdict (`strict pass`, `retained reference`, `inconclusive`, `pending`, `error`); causes; hashes.final pair;
