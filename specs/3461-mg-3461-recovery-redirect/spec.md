@@ -77,7 +77,8 @@ no network refusal reaches the person as the general text.
 - **FR-004**: A check MUST collect every quoted `net.<name>` code in the network layer's sources, except `net.ok_*`, and
   fail, naming the code, when one has no catalogue entry.
 - **FR-005**: The check MUST have a planted case: an extra source raising `net.planted` makes it fail with that name.
-- **FR-006**: Messages of the codes that already had entries are unchanged.
+- **FR-006**: Messages of the codes that already had entries are unchanged, and the network layer's behaviour is unchanged: a
+  redirect is still refused and never followed; only the text the person reads changes.
 
 ### Key Entities
 
