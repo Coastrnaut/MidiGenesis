@@ -146,7 +146,8 @@ in the synthetic inputs.
   nothing (no partial file).
 - A metric is unknown for every file of a genre: its quantiles are written as `null` with the unknown count; the genre
   status still follows the file count.
-- A metric has fewer than 2 known values in a fold-fit set: that fold row is `null` for the metric.
+- A metric has fewer than 2 known values in any population (genre, T1-only, all-genre, Last.fm set or fold-fit set):
+  its quantiles and CIs are `null` for that population, with n known and n unknown still given.
 - A corpus row without a stage 1 table row, or a table row whose `file` is not in corpus.tsv: the command refuses
   (`lakh.join`), because the two files come from one MG-3704 run.
 - Different artists who share a name share one key (rules 2.4); the track list carries no artist id, so the command
@@ -180,7 +181,7 @@ in the synthetic inputs.
 - **FR-006**: The artist key and the fold of each file MUST be read from corpus.tsv and never recomputed; they are used
   for T3, for the fold rows and for the cluster bootstrap.
 - **FR-007**: The command MUST join corpus.tsv to the stage 1 table on the file entry (corpus path = table `file`) and
-  refuse (`lakh.join`) unless both hold the same set of files.
+  refuse (`lakh.join`) unless both hold the same set of files with no path repeated in either.
 - **FR-008**: A file whose table `row_status` is not `ok` MUST be excluded from every population and counted under
   `score_failed`.
 - **FR-009**: The `selection` block of the output MUST copy selection.json's step and drop counts unchanged, with its
@@ -214,7 +215,8 @@ in the synthetic inputs.
   sha256("3705:" + population name + "|" + metric id), so the result is deterministic.
 - **FR-018**: A `profile` genre MUST give five fold rows: for fold k, the five quantiles (with CIs as FR-017) fitted on
   the other four folds, the held-out n of fold k, and per metric the number of held-out known values below the fitted
-  P5 and above the fitted P95 (the aggregate held-out coverage of rules section 5).
+  P5 and above the fitted P95 (the aggregate held-out coverage of rules section 5). A fold whose fit set holds fewer
+  than 100 files carries counts only and `fit_too_small: true` (FR-022).
 - **FR-019**: The all-genre block MUST cover every kept file, labelled or not, with the same statistics as a `profile`
   genre except fold rows (n known/unknown, quantiles, CIs), plus counts of files per tier and unlabelled. The optional
   `all_lakh_full` block covers the `ok` rows of the stage 1 and stage 2 tables with no filter and no genre; stage 2
@@ -228,20 +230,25 @@ in the synthetic inputs.
 **Output**
 
 - **FR-021**: The command MUST write one versioned file, `resources/analysis/statistics/lakh-genre-statistics-v1.json`,
-  with a schema id and version, the rules-file sha256, every input sha256, the scorer sha from the score table, the
+  with a schema id and version, the interpretation sentence "Distributions of MIDI metrics over human-written Lakh
+  transcriptions matched to the MSD. Not a quality measure.", the rules-file sha256, every input sha256, the scorer sha from the score table, the
   attribution block (S1261 Lakh MIDI Dataset, CC-BY 4.0, Raffel 2016; S1262 Million Song Dataset, Bertin-Mahieux et al.
   2011; S1263 tagtraum genre annotations, Schreiber 2015, research-only and non-commercial; S1264 Last.fm dataset for
   the MSD, licence unverified), the selection block, the per-tier counts, the shared-name proxy count, and the genre,
   all-genre, `all_lakh_full` (when given) and Last.fm blocks.
-- **FR-022**: The output MUST contain no per-file row, file name, path, MD5, MSD track id, song id, title or artist
-  name, and no statistic over fewer than 100 files other than counts.
+- **FR-022**: The output, stdout and every error message MUST contain no per-file row, file name, path, MD5, MSD track
+  id, song id, title, artist name or artist key, and the output no statistic over fewer than 100 files other than
+  counts; an error names only the argument that failed.
 - **FR-023**: The output MUST be byte-identical for identical inputs: canonical JSON (sorted keys, two-space indent, LF,
   final newline), statistics rounded half-away-from-zero to 6 decimal places in fixed notation with trailing zeros
   removed, counts as integers, missing statistics as `null`, no time stamps and no host data.
 - **FR-024**: A later version of the statistics (new inputs, new rules amendment) MUST be a new file version
   (`-v2.json`); `-v1` is never rewritten after it is committed and recorded.
-- **FR-025**: The command MUST refuse, with a named error and no output, when an input is missing, a required column
-  is absent, the rules hash is wrong, or the output path already exists without `--replace`.
+- **FR-025**: The command MUST refuse, with a named error, the exit code of contracts/lakh-stats-command.md and no
+  output file, when an argument is missing (`lakh.usage`), an input is unreadable (`lakh.io`), the rules hash is wrong
+  (`lakh.rules`), a required column or schema is absent (`lakh.columns`), the join fails (`lakh.join`), the scorer sha
+  differs (`lakh.scorer`), a fold is outside 0..4, an artist key is empty or one artist key has two folds (`lakh.fold`),
+  or the output path exists without `--replace` (`lakh.output_exists`).
 
 ### Key Entities
 
