@@ -12,6 +12,17 @@ cut at a fixed length, often mid-word. AC-1: no verdict or title in the generate
 line "report only, never counted" is there; two runs give the same bytes. Research delivered the change on
 research/paper (commit 7593af560, RP-650, "Closes MG-3536"). MG-1116 and MG-1017 later move or replace the script.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: How is "not cut" decided for a title or verdict? → A: Against the source: each register title and verdict text
+  must equal (JSON) or appear whole with only `|` and line breaks folded (Markdown) its text in the claim files; a
+  length limit is not used as the test.
+- Q: Does engineering add a registered CTest for the register? → A: No. The generator and its self-check are
+  research-owned under docs/lab/paper, which engineering's checks no longer read (phase 2 D3); the verification is a
+  recorded offline run kept in quickstart.md, and MG-1116/MG-1017 decide the script's later home and checks.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reviewer reads a whole title and verdict (Priority: P1)
@@ -81,7 +92,7 @@ generator before and after the change on the same inputs and compare.
 - **FR-005**: The change lives in research-owned files on research/paper (delivered in 7593af560). Engineering MUST
   NOT re-implement or cherry-pick those files onto an engineering branch (lead decision 2026-12-18); this feature
   records the delivery and verifies it.
-- **FR-006**: Verification MUST run offline, with `python -I`, on a scratch checkout of research/paper, with no
+- **FR-006**: No registered CTest is added (Clarifications). Verification MUST run offline, with `python -I`, on a scratch checkout of research/paper, with no
   network call, no provider spend and no write to the repository.
 - **FR-007**: MG-3536 is recorded only from a gate whose revision contains research/paper commit 7593af560.
 
