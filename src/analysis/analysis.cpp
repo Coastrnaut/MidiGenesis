@@ -5,6 +5,7 @@
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/profile_calibration.h"
+#include "midigenesis/analysis/range_profile.h"
 
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/preset_alias.h"
@@ -803,7 +804,15 @@ Result<WeightProfile> weightProfileFor(const std::string& genre) {
     for (const auto& p : presetWeightProfiles()) if (p.name == genre) return p;  // MG-634: every catalogued preset
     for (const auto& p : extraWeightProfiles()) if (p.name == genre) return p;  // MG-3636: industrial
     if (genre == kIndustrialV2Profile) return industrialV2Profile();  // MG-3683: the calibrated resource profile
+    if (rangeProfileName(genre)) {  // MG-3706: a target only after MG-3707's gate passes (no override)
+        return rangeLatestLocked(genre);  // amendment 14: the latest lock (its own section 9 pass), never an unlocked file
+    }
     return Result<WeightProfile>::fail("score.unknown_profile", "no weight profile for '" + genre + "'");
+}
+
+Result<WeightProfile> scoringProfileFor(const std::string& genre) {
+    if (rangeProfileName(genre)) return rangeReportProfile(genre);  // MG-3706: reporting only
+    return weightProfileFor(genre);
 }
 
 CompositeChoice chooseCompositeProfile(const Composition& c, const std::optional<std::string>& explicitWeights) {
@@ -817,6 +826,11 @@ CompositeChoice chooseCompositeProfile(const Composition& c, const std::optional
 }
 
 double termFit(const WeightProfile& profile, const std::string& id, double value) {
+    if (const auto side = profile.sides.find(id); side != profile.sides.end()) {  // MG-3706: one-sided range term
+        const double b = profile.bounds.at(id), w = profile.widths.at(id);
+        const double outside = side->second == "lower" ? b - value : value - b;
+        return outside <= 0 ? 1.0 : std::max(0.0, 1.0 - outside / w);
+    }
     const auto t = profile.targets.find(id);
     if (t == profile.targets.end()) return value;
     const auto tol = profile.tolerances.find(id);
@@ -833,6 +847,21 @@ std::string profileVersion(const WeightProfile& profile) {
 
 CompositeScore compositeScore(const std::vector<MetricResult>& metrics, const WeightProfile& profile) {
     CompositeScore s;
+    if (rangeProfile(profile)) {  // MG-3706: mean over all terms; an unknown term scores 0 and is listed
+        double known = 0, acc = 0;
+        for (const auto& [id, side] : profile.sides) {
+            auto m = findMetric(metrics, id);
+            if (!m || m->unknown) { s.excluded.push_back(id); s.contributions.push_back({id, 0.0}); continue; }
+            const double v = termFit(profile, id, m->value);
+            known += 1;
+            acc += v;
+            s.contributions.push_back({id, v});
+        }
+        const double n = static_cast<double>(profile.sides.size());
+        s.score = acc / n;
+        s.coverage = known / n;
+        return s;
+    }
     double totalW = 0, knownW = 0, acc = 0;
     for (const auto& [id, w] : profile.weights) {
         if (w <= 0) continue;

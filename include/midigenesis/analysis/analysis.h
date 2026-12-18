@@ -115,7 +115,14 @@ struct WeightProfile {
     std::map<std::string, double> scales;
     std::string version;
     std::string sha256;
+    // MG-3706: a range profile (mg.range_profile/1) has one-sided terms: side "lower" or "upper", the bound (P5 or P95)
+    // and the width (P75 - P25). Every other profile leaves them empty, so its scoring is unchanged.
+    std::map<std::string, std::string> sides;
+    std::map<std::string, double> bounds;
+    std::map<std::string, double> widths;
 };
+// MG-3706: true for a range profile (one-sided terms; composite = mean over all terms, unknown terms score 0).
+inline bool rangeProfile(const WeightProfile& profile) { return !profile.sides.empty(); }
 // MG-3683: the per-term score of the composite. With a tolerance: clamp(1 - max(0, |v - target| - tolerance) / scale,
 // 0, 1); else with a target: 1 - |v - target|; else the raw value.
 double termFit(const WeightProfile& profile, const std::string& id, double value);
@@ -126,8 +133,14 @@ inline bool bandedProfile(const WeightProfile& profile) { return !profile.tolera
 const std::vector<WeightProfile>& genreWeightProfiles();  // the authored profiles (unchanged order and values)
 // MG-634: one profile per catalogued preset, in catalogue order (authored, else derived or neutral).
 const std::vector<WeightProfile>& presetWeightProfiles();
-// An authored profile, else the preset's profile, else "score.unknown_profile".
+// An authored profile, else the preset's profile, else "score.unknown_profile". MG-3706 (owner decisions 243/244): a
+// "range-" name is returned only when MG-3707's gate record names that exact profile sha256 with verdict pass; otherwise
+// range.not_gated. Every optimiser, factory, suggest, headroom and campaign path resolves its target here, so none can
+// optimise against an ungated range profile; there is no override.
 Result<WeightProfile> weightProfileFor(const std::string& genre);
+// MG-3706: the profile for reporting-only scoring (analyze, chart analysis): a built range profile whether gated or not,
+// else weightProfileFor. Never used to choose an optimisation target.
+Result<WeightProfile> scoringProfileFor(const std::string& genre);
 // MG-3636: profiles outside the preset catalogue (industrial); weightProfileFor finds them last.
 const std::vector<WeightProfile>& extraWeightProfiles();
 // MG-3636: the fixed lanes the named profile analyses as unpitched sound lanes (industrial: 07 Metal hits, 08 Big impacts).

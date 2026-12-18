@@ -1,0 +1,842 @@
+{
+  "author": "research",
+  "declared_utc": "2026-12-18T16:44:55Z",
+  "family_rule": "research-lakh.md section 12 (amendment 3): family by metric id prefix",
+  "not_terms": [
+    {
+      "metric": "harmony.harmonic_rhythm_regularity",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "melody.stepwise_ratio",
+      "reason": "known gameable (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "melody.leap_recovery",
+      "reason": "known gameable (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "melody.interval_entropy",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "melody.phrase_development",
+      "reason": "known gameable (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "rhythm.accent_alignment",
+      "reason": "known gameable (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "arrangement.role_separation",
+      "reason": "known gameable (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "arrangement.density_balance",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "arrangement.polyphony",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "longform.energy_arc_fit",
+      "reason": "planned arc, chart-only (3.7)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expression.velocity_range",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expression.velocity_arc",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expression.microtiming",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expression.articulation_variety",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expression.dynamic_arc_fit",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "pitch.unique_count",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "interval.gap_fill",
+      "reason": "known gameable (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "voice.outer_contrary_motion",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "voice.spacing_wide_rate",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "voice.parallel_perfect_rate",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "tension.curve_correlation",
+      "reason": "planned arc, chart-only (3.7)",
+      "side": "excluded"
+    },
+    {
+      "metric": "rhythm.ioi_median",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "rhythm.duration_entropy",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "groove.onset_collision_density",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "texture.polyphony_variance",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "texture.sustained_overlap",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "texture.register_occupancy",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "texture.density_arc",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "form.phrase_length_entropy",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "development.motif_edit_distance",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "development.thematic_return_timing",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "development.repetition_balance",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "expressive.velocity_contour_correlation",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expressive.dynamic_range",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expressive.articulation_ratio",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expressive.tempo_deviation",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expressive.phrase_end_lengthening",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "expressive.accent_consistency",
+      "reason": "velocity/expression (233/242; 3.8)",
+      "side": "excluded"
+    },
+    {
+      "metric": "audio.rms_dbfs",
+      "reason": "audio preview (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "audio.peak_dbfs",
+      "reason": "audio preview (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "audio.clipping_ratio",
+      "reason": "audio preview (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "audio.crest_factor_db",
+      "reason": "audio preview (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "audio.silence_fraction",
+      "reason": "audio preview (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "audio.transient_density",
+      "reason": "audio preview (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "audio.spectral_centroid_hz",
+      "reason": "audio preview (3.1)",
+      "side": "excluded"
+    },
+    {
+      "metric": "song.hook_recurrence",
+      "reason": "needs labelled chorus (3.7)",
+      "side": "excluded"
+    },
+    {
+      "metric": "song.hook_distinctiveness",
+      "reason": "needs labelled chorus (3.7)",
+      "side": "excluded"
+    },
+    {
+      "metric": "song.energy_curve_fit",
+      "reason": "planned arc, chart-only (3.7)",
+      "side": "excluded"
+    },
+    {
+      "metric": "seam.density_step",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    },
+    {
+      "metric": "seam.cadence_at_boundary",
+      "reason": "by construction in the generator",
+      "side": "excluded"
+    },
+    {
+      "metric": "seam.closing_long_note",
+      "reason": "by construction in the generator",
+      "side": "excluded"
+    },
+    {
+      "metric": "seam.closing_tonic",
+      "reason": "by construction in the generator",
+      "side": "excluded"
+    },
+    {
+      "metric": "rhythm.measured_swing_ratio",
+      "reason": "no defect side declared (style-dependent or length-dependent); not eligible",
+      "side": "none"
+    }
+  ],
+  "rules_sha256": "4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91",
+  "schema": "mg.range_declaration/1",
+  "source": {
+    "commit": "8dab39e11a",
+    "path": "docs/lab/research-review-audit/lakh-range-sides-v1.tsv",
+    "sha256": "205798698a477698d1dd7de9166ad575371e5f4e2993b5aee6f2fb30ea08cc62"
+  },
+  "terms": [
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.scale_alignment",
+      "position": 1,
+      "reason": "much note time outside the key",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.chord_tone_ratio",
+      "position": 2,
+      "reason": "on-beat notes ignore the chords",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.dissonance_rate",
+      "position": 3,
+      "reason": "pervasive clashes",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.cadence_strength",
+      "position": 4,
+      "reason": "sections never land on the tonic",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.voice_leading_smoothness",
+      "position": 5,
+      "reason": "jumpy chord-to-chord voicing",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.chromaticism",
+      "position": 6,
+      "reason": "key not audible",
+      "side": "upper"
+    },
+    {
+      "family": "development",
+      "metric": "melody.motif_recurrence",
+      "position": 7,
+      "reason": "no recurring figure",
+      "side": "lower"
+    },
+    {
+      "family": "melody",
+      "metric": "melody.contour_variety",
+      "position": 8,
+      "reason": "static line",
+      "side": "lower"
+    },
+    {
+      "family": "melody",
+      "metric": "melody.range_usage",
+      "position": 9,
+      "reason": "lead leaps across implausible spans",
+      "side": "upper"
+    },
+    {
+      "family": "melody",
+      "metric": "melody.pitch_entropy",
+      "position": 10,
+      "reason": "lead stuck on few pitches",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.syncopation",
+      "position": 11,
+      "reason": "onsets scattered off the beat",
+      "side": "upper"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.meter_coherence",
+      "position": 12,
+      "reason": "metre not audible",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.diversity",
+      "position": 13,
+      "reason": "erratic onset spacing",
+      "side": "upper"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.density_consistency",
+      "position": 14,
+      "reason": "bar densities jump",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.groove_consistency",
+      "position": 15,
+      "reason": "no repeating groove",
+      "side": "lower"
+    },
+    {
+      "family": "texture",
+      "metric": "arrangement.register_collisions",
+      "position": 16,
+      "reason": "parts collide in register",
+      "side": "upper"
+    },
+    {
+      "family": "texture",
+      "metric": "arrangement.instrumentation_coverage",
+      "position": 17,
+      "reason": "declared parts silent",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "arrangement.section_contrast",
+      "position": 18,
+      "reason": "sections indistinguishable",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "longform.theme_recurrence",
+      "position": 19,
+      "reason": "theme never returns",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "longform.final_resolution",
+      "position": 20,
+      "reason": "song does not end on the tonic",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "longform.repetition_balance",
+      "position": 21,
+      "reason": "copy-paste bar loops",
+      "side": "upper"
+    },
+    {
+      "family": "form",
+      "metric": "longform.transition_smoothness",
+      "position": 22,
+      "reason": "abrupt section jumps",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "longform.tension_resolution",
+      "position": 23,
+      "reason": "sections never release",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "longform.form_balance",
+      "position": 24,
+      "reason": "one section dominates",
+      "side": "lower"
+    },
+    {
+      "family": "melody",
+      "metric": "pitch.range_semitones",
+      "position": 25,
+      "reason": "texture spread beyond plausible registers",
+      "side": "upper"
+    },
+    {
+      "family": "melody",
+      "metric": "pitch.class_entropy_weighted",
+      "position": 26,
+      "reason": "pitch classes flat: no tonal centre",
+      "side": "upper"
+    },
+    {
+      "family": "melody",
+      "metric": "pitch.class_transition_entropy",
+      "position": 27,
+      "reason": "random-walk pitch sequence",
+      "side": "upper"
+    },
+    {
+      "family": "melody",
+      "metric": "pitch.repeated_ratio",
+      "position": 28,
+      "reason": "stuck repeated notes",
+      "side": "upper"
+    },
+    {
+      "family": "melody",
+      "metric": "pitch.register_shift_jsd",
+      "position": 29,
+      "reason": "register lurches between sections",
+      "side": "upper"
+    },
+    {
+      "family": "melody",
+      "metric": "interval.mean_abs",
+      "position": 30,
+      "reason": "lead motion erratic",
+      "side": "upper"
+    },
+    {
+      "family": "melody",
+      "metric": "interval.leap_ratio",
+      "position": 31,
+      "reason": "mostly leaps",
+      "side": "upper"
+    },
+    {
+      "family": "melody",
+      "metric": "interval.contour_reversal_rate",
+      "position": 32,
+      "reason": "zigzag line",
+      "side": "upper"
+    },
+    {
+      "family": "development",
+      "metric": "interval.longest_repeat",
+      "position": 33,
+      "reason": "no recurring figure",
+      "side": "lower"
+    },
+    {
+      "family": "melody",
+      "metric": "interval.transition_entropy",
+      "position": 34,
+      "reason": "random interval sequence",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.chord_tone_duration",
+      "position": 35,
+      "reason": "sounding time off the chords",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.accented_nct_resolution",
+      "position": 36,
+      "reason": "accented dissonances left hanging",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.change_rate",
+      "position": 37,
+      "reason": "chaotic harmonic rhythm",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.common_tone_retention",
+      "position": 38,
+      "reason": "disconnected chord changes",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.progression_entropy",
+      "position": 39,
+      "reason": "random root motion",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.cadence_coverage",
+      "position": 40,
+      "reason": "phrases never close",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "voice.assignment_cost",
+      "position": 41,
+      "reason": "large voice jumps",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "voice.crossing_rate",
+      "position": 42,
+      "reason": "parts tangled",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "voice.unresolved_tendency",
+      "position": 43,
+      "reason": "tendency tones left unresolved",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "tension.pc_dispersion",
+      "position": 44,
+      "reason": "no tonal centre",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "tension.centroid_motion",
+      "position": 45,
+      "reason": "tonal centre wanders bar to bar",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "tension.key_distance",
+      "position": 46,
+      "reason": "far from the local tonic throughout",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "tension.resolution_lag",
+      "position": 47,
+      "reason": "tension never released",
+      "side": "upper"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.onset_entropy",
+      "position": 48,
+      "reason": "onsets everywhere in the bar",
+      "side": "upper"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.lhl_syncopation",
+      "position": 49,
+      "reason": "syncopation everywhere",
+      "side": "upper"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.pattern_similarity",
+      "position": 50,
+      "reason": "no shared bar patterns",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.metric_accent_alignment",
+      "position": 51,
+      "reason": "accents off the strong beats",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "groove.kick_bass_alignment",
+      "position": 52,
+      "reason": "kick and bass unrelated",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "groove.complementary_coverage",
+      "position": 53,
+      "reason": "parts do not interlock",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "groove.accent_agreement",
+      "position": 54,
+      "reason": "parts accent different positions",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "groove.timing_deviation",
+      "position": 55,
+      "reason": "parts out of time with each other",
+      "side": "upper"
+    },
+    {
+      "family": "texture",
+      "metric": "texture.polyphony_mean",
+      "position": 56,
+      "reason": "muddy clusters",
+      "side": "upper"
+    },
+    {
+      "family": "texture",
+      "metric": "texture.empty_beat_rate",
+      "position": 57,
+      "reason": "long silences",
+      "side": "upper"
+    },
+    {
+      "family": "texture",
+      "metric": "texture.active_track_variance",
+      "position": 58,
+      "reason": "no layering change",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "form.self_similarity_mean",
+      "position": 59,
+      "reason": "every bar alike",
+      "side": "upper"
+    },
+    {
+      "family": "form",
+      "metric": "form.repeated_block_coverage",
+      "position": 60,
+      "reason": "no repeated blocks",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "form.section_contrast",
+      "position": 61,
+      "reason": "sections share all material",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "form.motif_recurrence",
+      "position": 62,
+      "reason": "no bar recurs",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "form.boundary_novelty",
+      "position": 63,
+      "reason": "boundaries do not change material",
+      "side": "lower"
+    },
+    {
+      "family": "development",
+      "metric": "development.transformation_diversity",
+      "position": 64,
+      "reason": "motif never transformed",
+      "side": "lower"
+    },
+    {
+      "family": "development",
+      "metric": "development.novelty_ratio",
+      "position": 65,
+      "reason": "nothing repeats",
+      "side": "upper"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "song.melody_chord_tone_time",
+      "position": 66,
+      "reason": "melody off the chords",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "song.melody_strong_beat_chord_tones",
+      "position": 67,
+      "reason": "strong beats off the chords",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "song.melody_in_scale_time",
+      "position": 68,
+      "reason": "melody out of key",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "song.melody_fit_section_min",
+      "position": 69,
+      "reason": "one section's melody off the chords",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "song.section_contrast",
+      "position": 70,
+      "reason": "sections indistinguishable",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "seam.pitch_jump",
+      "position": 71,
+      "reason": "large leaps at section joins",
+      "side": "upper"
+    },
+    {
+      "family": "form",
+      "metric": "seam.harmonic_continuity",
+      "position": 72,
+      "reason": "section joins share nothing",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.melody_onset_chord_tone_ratio",
+      "position": 73,
+      "reason": "melody onsets off the chords",
+      "side": "lower"
+    },
+    {
+      "family": "tension_harmony",
+      "metric": "harmony.melodic_anchoring_index",
+      "position": 74,
+      "reason": "structural notes unanchored",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "form.structureness_short",
+      "position": 75,
+      "reason": "no short-segment repetition",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "form.structureness_mid",
+      "position": 76,
+      "reason": "no mid-segment repetition",
+      "side": "lower"
+    },
+    {
+      "family": "form",
+      "metric": "form.structureness_long",
+      "position": 77,
+      "reason": "no long-segment repetition",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.cross_track_beat_sync",
+      "position": 78,
+      "reason": "parts never share beats",
+      "side": "lower"
+    },
+    {
+      "family": "groove",
+      "metric": "rhythm.cross_track_beat_dispersion",
+      "position": 79,
+      "reason": "shared beats smeared",
+      "side": "upper"
+    },
+    {
+      "family": "form",
+      "metric": "form.section_exact_repeat_share",
+      "position": 80,
+      "reason": "sections copied verbatim",
+      "side": "upper"
+    }
+  ],
+  "version": "declaration-v1"
+}

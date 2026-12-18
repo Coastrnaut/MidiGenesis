@@ -20,6 +20,9 @@ Json leadObservation(const std::vector<Note>& line);
 // Analyze a supplied chart in memory. The optional references are inline charts, never paths.
 // MG-3637: options.original (MG Chart text, same dialect) adds the chart_v2 block beside the unchanged v1 report.
 Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& options);
+// MG-3706: the same report for reporting only (`studio chart analyze`): a built range profile is scored even without
+// MG-3707's gate record. analyzeChart, which every optimisation path uses, refuses it (range.not_gated).
+Result<Json> analyzeChartReport(std::string_view source, Dialect dialect, const Json& options);
 Json analysisOutputSchema();
 
 // MG-3637: the frozen CHART v2 definition (specs/3637-mg-3637-chart-v2-beside-v1/contracts/chart-v2-definition.txt,
