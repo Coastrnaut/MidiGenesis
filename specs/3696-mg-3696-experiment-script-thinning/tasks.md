@@ -31,6 +31,26 @@ contracts/review-serve-rows.md, quickstart.md)
 - [ ] T010 Run the targeted tests unchanged: core.experiment_*, cli.experiment_*, the review cli tests, mcp.chart_cli_parity, and agent-ninja-product because tests/ and CMake changed (SC-002).
 - [ ] T011 Measure the lines taken out of experiment.py, which must be at least 140 removed and 90 net (SC-004). Note the kept-in-Python table as still current (FR-008).
 
+## T009 record (hand check, 2026-12-18)
+
+- **Inputs**: the funk-002 dev fixture, with nine choices covering:
+  - an alias (`same`) and a control (`ctl`);
+  - rounds 1-3 with `when` conditions: three skipped, and one satisfied with `r2a` scored;
+  - linked group g1, plus a `top` of 3.
+- **How it ran**: both sides used the same slot binaries, in the same folder (%TEMP%/mg3696). The old side was the
+  base revision's review package (b9de69717, git archive with the checkout's line endings); the new side was this
+  branch.
+- **Raw sha256**:
+  - stdout old 7ee391635a25e456...
+  - stdout new ba7c7cf952d92738...
+  - result.json old d1ef1379e855945f...
+  - result.json new 9e5edf61eec5d6f1...
+- **Masked** (FR-006 time and identity fields only):
+  - stdout d327687175f7b2e1... on both sides;
+  - result.json 44032de22fdc868e... on both sides;
+  - all 67 workspace files equal, JSON compared after masking and other files raw.
+- **Result**: identical apart from the FR-006 fields. review_evidence.py's sha256 in rule_hashes is equal.
+
 ## Dependencies
 
 T001 → T002 (record before any helper body changes) → T003 → T004 → T005/T006 → T007 → T008 → T009 → T010 → T011.

@@ -28,8 +28,8 @@ Slice 1 moves the pure row helpers of `scripts/experiments/review/experiment.py`
   recorder runs the old helpers on the planted cases and writes their answers as JSON text, with insertion order kept,
   to a committed fixture. That fixture names the base revision. The new path is checked against it by an automated test.
 - Q: How is the whole-run byte identity (FR-006) checked? → A: Once, by hand. A planted funk-002 dev-fixture run is
-  made before and after the swap on the same binaries. Both result.json and stdout are compared with the workspace
-  path and the listed time fields masked. Both digests are recorded in tasks.md. The automated suite checks the
+  made before and after the swap on the same binaries, in the same folder. Both result.json and stdout are compared
+  with only the FR-006 time and identity fields masked. Both digests are recorded in tasks.md. The automated suite checks the
   helpers themselves (FR-005), and the existing experiment tests cover the run.
 - Q: How do answers keep Python's key order when the C++ JSON object is a sorted map? → A: The server writes each
   helper answer as JSON text in the old insertion order, and the wrapper parses it with json.loads, which keeps the
@@ -49,7 +49,7 @@ A maintainer reads experiment.py and sees one-line wrappers where the row bookke
 
 1. **Given** the planted rows of each helper, including the error cases, **When** the new wrappers run, **Then** every answer is byte-identical to the recorded old answer. Each error case raises the same exception type with the same message.
 2. **Given** the review tests that import these names, **When** they run against the new experiment.py, **Then** they pass with no edit.
-3. **Given** a planted experiment run on the funk-002 dev fixture, **When** it runs before and after the change, **Then** its result.json and stdout are byte-identical, apart from the time fields listed in FR-006.
+3. **Given** a planted experiment run on the funk-002 dev fixture, **When** it runs before and after the change, **Then** its result.json and stdout are byte-identical, apart from the time and identity fields listed in FR-006.
 
 ### Edge Cases
 
@@ -89,9 +89,22 @@ A maintainer reads experiment.py and sees one-line wrappers where the row bookke
   - every require failure: bad or duplicate ids, bad rounds, bad branches, bad groups, inconsistent progress;
   - a missing key.
 - **FR-006**: A planted experiment run on a dev fixture MUST give byte-identical result.json and stdout before and
-  after the change. The only exceptions are the time fields that already differ between runs: `seconds`,
-  `first_gain_seconds`, the checkpoint names, `cpu_seconds` and the run's start and end times. These are listed in the
-  test by name.
+  after the change. There are two kinds of exception, and both are listed by name in the check:
+  - the time fields that already differ between runs:
+    - the clock readings: `seconds`, `elapsed`, `elapsed_seconds`, `elapsed_with_inspection`, `budget_seconds`,
+      `checkpoint_seconds`, `cpu_seconds`, `cpu_seconds_process`, `first_gain_seconds`, `time_to_stop_seconds`,
+      `verified_seconds`, `finished_seconds` and `wall_seconds`;
+    - the checkpoint files (`checkpoint-N.json`), written by the clock;
+    - `capacity_waits`, which depends on machine load;
+    - `bytes`, `peak` and `peak_scratch_estimate`, folder sizes that count the text of those times.
+    Musical durations such as `attack_seconds` are compared, not masked.
+  - the run's identity, which any edit to the package's files or any new run changes:
+    - the package digest `build` (build.json lists each package file's sha256, so experiment.py's entry changes);
+    - the digests built on it: `manifest`, `manifest_sha256`, `context_digest`, the work folder `key`, and the
+      `proof` path;
+    - the random `run_id` and `attempt`, and the `work/<build>/<run>` folder names built from them.
+  Every other byte matches, including review_evidence.py's sha256 in `rule_hashes`. That file is unchanged, and the
+  package is checked out with the repository's own line endings.
 - **FR-007**: The C++ MUST be Qt-free and MUST sort with `std::stable_sort`, so equal keys keep their input order as
   Python's sort does.
 - **FR-008**: These stay in Python in this slice: scaffold and step_edits, edit_fields, category, expand and the
