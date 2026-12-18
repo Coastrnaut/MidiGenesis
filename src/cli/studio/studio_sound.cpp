@@ -132,7 +132,7 @@ CatalogInfo soundCheckCatalog() {
         "parent": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the real parent MIDI (relative mode, decisions 140 and 141); without it each note's own key state is checked (absolute mode)"},
         "original": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "O, the original MIDI (relative mode)"},
         "keymap": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the render setup's kit key map (mg.kit.keymap/1); without it the status is pending, never pass"},
-        "keymap_profile": {"type": "string", "enum": ["industrial"], "description": "MG-3685: the pinned key map of a genre profile (industrial: kit full4), instead of --keymap"},
+        "keymap_profile": {"type": "string", "enum": ["industrial"], "description": "MG-3685: the pinned key map of a genre profile (industrial: kit full5, the album-1 render kit), instead of --keymap"},
         "proven": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "cells an MG-3608 receipt proves audible: [{track, key, velocity, cc7, cc11, gate_ticks}]"},
         "report_only": {"type": "boolean", "description": "mark the sections non-blocking (diagnostics); counts and status unchanged"},
         "enforce": {"type": "boolean", "description": "refuse (exit 7) a fail or pending status"}}})json");

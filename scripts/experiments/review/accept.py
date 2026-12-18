@@ -20,7 +20,8 @@ MG-3684: an industrial contract may give lead "map": the lane comes from the pin
 (resources/factory/industrial/lead-lanes.tsv, checked against its MANIFEST sha256, the file the product embeds) and the
 verdict carries lead_map; an unknown or absent title, a stale map, the funk dialect or a title that is not three digits
 is an error verdict (the lead stays unscored, never guessed). MG-3685: --keymap-profile industrial uses the pinned
-industrial kit key map (resources/kit/keymaps/industrial-full4.json, MANIFEST-checked) as --keymap would.
+industrial kit key map (kit full5, the album-1 render kit: resources/kit/keymaps/industrial-full5.json, MANIFEST-checked) as
+--keymap would.
 
 CONTRACT (mg.accept.contract/1) names the title, profile, dialect, lead lane, and three pinned pairs: final, parent
 (the immediate step) and original (the trusted O), each {"source": {path, sha256}, "midi": {path, sha256}}. Optional:
@@ -116,8 +117,9 @@ class Error(Exception):
 # MG-3684/MG-3685: the pinned industrial resources, read from the same files the product embeds; each is checked
 # against its resources/MANIFEST.json sha256 (over the bytes with CRLF folded to LF, as the manifest records it).
 MANIFEST = HERE.parents[2] / "resources" / "MANIFEST.json"
-KEYMAP_PROFILES = {"industrial": "kit.keymap.industrial-full4"}
+KEYMAP_PROFILES = {"industrial": "kit.keymap.industrial-full5"}   # MG-3685 amendment 001: the album-1 render kit
 LEAD_MAP_ID = "factory.leadmap.industrial"
+LEAD_UNKNOWN = "lead unknown (no SOUND LEAD)"   # MG-3684 amendment 001: the exact per-title wording
 
 
 def manifest_text(row_id, manifest=None):
@@ -133,7 +135,7 @@ def manifest_text(row_id, manifest=None):
 
 
 def profile_keymap(name, manifest=None):
-    """MG-3685: the pinned mg.kit.keymap/1 of a genre profile (industrial: kit full4)."""
+    """MG-3685: the pinned mg.kit.keymap/1 of a genre profile (industrial: kit full5, the album-1 render kit)."""
     if name not in KEYMAP_PROFILES:
         raise Error("unknown keymap profile %r (known: %s)" % (name, ", ".join(sorted(KEYMAP_PROFILES))))
     return json.loads(manifest_text(KEYMAP_PROFILES[name], manifest))
@@ -156,7 +158,7 @@ def lead_from_map(c, manifest=None):
     if title not in rows:
         raise Error("lead_map: title %s absent (unscored)" % title)
     if rows[title][1] == "unknown":
-        raise Error("lead_map: title %s unmapped (unscored)" % title)
+        raise Error(LEAD_UNKNOWN)
     record.update(lane=rows[title][1], state="mapped", source_sha256=rows[title][2])
     return rows[title][1], record
 
@@ -1219,7 +1221,7 @@ def main():
                    help="folder with midigenesis.exe (default: MG_BIN_DIR)")
     p.add_argument("--keymap", type=Path, help="mg.kit.keymap/1 JSON (decision 140 silent-key rule)")
     p.add_argument("--keymap-profile", choices=sorted(KEYMAP_PROFILES), help="MG-3685: the pinned key map of a genre "
-                   "profile (industrial: kit full4, resources/kit/keymaps/industrial-full4.json), instead of --keymap")
+                   "profile (industrial: kit full5, resources/kit/keymaps/industrial-full5.json), instead of --keymap")
     p.add_argument("--silent-report-only", action="store_true", help="diagnostics only: report silent keys")
     p.add_argument("--receipts", type=Path, help="MG-3608 receipt folder; a proven key cell clears it")
     p.add_argument("--setup", type=Path, help="MG-3608 setup JSON for the key check")

@@ -497,7 +497,10 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
             {"state", !entry ? "absent" : entry->known() ? "mapped" : "unknown"},
             {"source_sha256", entry ? Json(entry->sourceSha256) : Json()},
             {"map_sha256", map.value().sha256},
-            {"source_matches", entry && entry->known() && entry->sourceSha256 == sourceSha}};
+            {"source_matches", entry && entry->known() && entry->sourceSha256 == sourceSha},
+            // MG-3684 amendment 001: one exact wording per state for every per-title output
+            {"label", !entry ? std::string("lead absent (title not in the map)")
+                             : entry->known() ? "lead " + entry->lane : std::string("lead unknown (no SOUND LEAD)")}};
         leadLane = entry && entry->known() ? entry->lane : std::string("-");
     }
     if (options.contains("lead_lane") || (leadMap.isObject() && leadMap["state"].asString() == "mapped")) {
@@ -580,6 +583,6 @@ Json analysisOutputSchema() {
       "patterns":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"}}}},
       "chart_v2":{"type":"object","description":"MG-3637: present only with original; the CHART v2 candidate beside the official v1","properties":{"version":{"type":"string","enum":["mg.chart.v2/1"]},"definition_sha256":{"type":"string"},"status":{"type":"string","enum":["candidate"]}}},
       "chords":{"type":"object","description":"version 2 only: the declared chord list the chord metrics read","properties":{"source":{"type":"string","enum":["declared"]},"count":{"type":"integer"}}},
-      "lead_map":{"type":"object","description":"MG-3684: present only with lead_title; the industrial lead-lane map entry used; also lane (a string, or null when the title is unknown or absent) and source_sha256 (a string, or null when the title is absent)","properties":{"title":{"type":"string"},"state":{"type":"string","enum":["mapped","unknown","absent"]},"map_sha256":{"type":"string"},"source_matches":{"type":"boolean"}}}}})js").value();
+      "lead_map":{"type":"object","description":"MG-3684: present only with lead_title; the industrial lead-lane map entry used; also lane (a string, or null when the title is unknown or absent) and source_sha256 (a string, or null when the title is absent)","properties":{"title":{"type":"string"},"state":{"type":"string","enum":["mapped","unknown","absent"]},"map_sha256":{"type":"string"},"source_matches":{"type":"boolean"},"label":{"type":"string","description":"lead LEAD, lead unknown (no SOUND LEAD) or lead absent (title not in the map)"}}}}})js").value();
 }
 }  // namespace mg::chart

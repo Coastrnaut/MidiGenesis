@@ -7,7 +7,7 @@ title	lane	source_sha256	reason
 006	LEAD	cf5140416dbe8cd628423808d6b357b8e6221e518033e8089c510d5d40935142	the chart's SOUND LEAD line names the lead lane
 007	LEAD	e3ddb44517024d4fbf234553c06bff157e8f886608857f0c752c46119b1feca3	the chart's SOUND LEAD line names the lead lane
 008	LEAD	5f9cd07d217d4277b7a97b813b9e8310029dd7a0738c92cdc35ed495be09e261	the chart's SOUND LEAD line names the lead lane
-009	unknown	2ae880bb6468a6f83c4848e7f2cfed4125d45f533865329f6a6f88da20a17fb2	older chart form with no SOUND LEAD line; not derived
+009	unknown	2ae880bb6468a6f83c4848e7f2cfed4125d45f533865329f6a6f88da20a17fb2	lead unknown (no SOUND LEAD)
 010	LEAD	fd81afef56229ffcad2843d7f4fc950e9f8b2460275c1912420164dd0610c4a1	the chart's SOUND LEAD line names the lead lane
 011	LEAD	2da9df926e4dbeeea1d5bba3611027ce897a829bdb8d2f80d283dc332e27e5eb	the chart's SOUND LEAD line names the lead lane
 012	LEAD	ad9519c8e59a1a4a4014625a92bca965a15f8cbf247be762548a866f42dd4d99	the chart's SOUND LEAD line names the lead lane
@@ -47,7 +47,7 @@ title	lane	source_sha256	reason
 046	LEAD	30ef827d1d3775c71f157854305093384370b74da345ca7390884ae1b90f857b	the chart's SOUND LEAD line names the lead lane
 047	LEAD	912f7dfda5fac4e6a1287d691035bd2271e09d66faa3684581e23e1932c7bbfe	the chart's SOUND LEAD line names the lead lane
 048	LEAD	ed450b6e0ec422ddb06b8418695b1c982259ac121bd8a08c75d61b7b8cdcc446	the chart's SOUND LEAD line names the lead lane
-049	unknown	e51dcf814a7c1b3c95488325392c27eed2d24e925a6912c88be8d52575869aed	older chart form with no SOUND LEAD line; not derived
+049	unknown	e51dcf814a7c1b3c95488325392c27eed2d24e925a6912c88be8d52575869aed	lead unknown (no SOUND LEAD)
 050	LEAD	47f531c267b5a768fdc1a3d8da800878c424a336234830727b18c8d4cc492dfe	the chart's SOUND LEAD line names the lead lane
 051	LEAD	bad945bd39888513e2a746277d3fe1cd02e9278649123d1bc962c7bc035b7cab	the chart's SOUND LEAD line names the lead lane
 052	LEAD	e9f8a6ca309437535ece7cdff0decc6b2d6e74f86adae12c3d419b261e688c5a	the chart's SOUND LEAD line names the lead lane
@@ -68,7 +68,7 @@ title	lane	source_sha256	reason
 067	LEAD	07d2f24a848f0f14eab24fe5f77880e482972c3ac65d8c567ea5e4b9b4b0d9f4	the chart's SOUND LEAD line names the lead lane
 068	LEAD	b2d3bc4227b869e03c22ebbf4fffaf5b9053f44ccffa08e973314fe2e29ba469	the chart's SOUND LEAD line names the lead lane
 069	LEAD	9884f2e98fd4005659e9ae1b36ed09da276d1bad16ea18498edf1d8b0253d3f4	the chart's SOUND LEAD line names the lead lane
-070	unknown	96d46c22a88c3f148425ed6021a59dfee36642cbb216fc16cfdc0d319d1e9dc5	older chart form with no SOUND LEAD line; not derived
+070	unknown	96d46c22a88c3f148425ed6021a59dfee36642cbb216fc16cfdc0d319d1e9dc5	lead unknown (no SOUND LEAD)
 071	LEAD	0a11c3e9da997cdbd0b61102bce9f353d9310a1de8586fefb7f73b4d2613d640	the chart's SOUND LEAD line names the lead lane
 072	LEAD	34292fca1d93ac25d355128d02bde957ce4b157e2f305b7754ab9e23a187647f	the chart's SOUND LEAD line names the lead lane
 073	LEAD	760a2218f12f68c6ce22f73d9bc0c55edd6a8adc7933ad7fd72a0cb3f4f1f8ee	the chart's SOUND LEAD line names the lead lane
@@ -168,7 +168,7 @@ title	lane	source_sha256	reason
 167	LEAD	8ce099d13a9ee41ca63e5d635d78377efae6a58b4f44977131d5b9f45adb8b84	the chart's SOUND LEAD line names the lead lane
 168	LEAD	d4832338d987e406fe6ba72a553f0150214b8c4331415759ff37e9eb9882ac75	the chart's SOUND LEAD line names the lead lane
 169	LEAD	ee786fe2f8f70dde6b4f4d94ad05d751b8b05d914ff818bc8b8fbc3c03d782f4	the chart's SOUND LEAD line names the lead lane
-170	unknown	9f8ee9f0a7300fba5a184f731bfeab0e996e5bacfefb547e6a65a8f74dab3435	older chart form with no SOUND LEAD line; not derived
+170	unknown	9f8ee9f0a7300fba5a184f731bfeab0e996e5bacfefb547e6a65a8f74dab3435	lead unknown (no SOUND LEAD)
 171	LEAD	e3bedf5592ae1c55573dcf6a522e20802810aa549f23aee94a018dcb1ec43bd2	the chart's SOUND LEAD line names the lead lane
 172	LEAD	9c009adcf6b893813b83c3986455a83eb4744074bb06d28e04e3f2dc527fac35	the chart's SOUND LEAD line names the lead lane
 173	LEAD	bfe0c6701cc1c3d24bd7ccdea9220e6e9e4d68adc8e0227bf3b4f340973793f9	the chart's SOUND LEAD line names the lead lane
