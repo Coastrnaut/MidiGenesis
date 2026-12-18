@@ -1594,6 +1594,12 @@ target_link_libraries(factory_interleave_check PRIVATE mg_core)
 mg_apply_flags(factory_interleave_check)
 add_test(NAME core.factory_interleave COMMAND mg_core_tests factory_interleave_check)
 set_tests_properties(core.factory_interleave PROPERTIES PASS_REGULAR_EXPRESSION "factory_interleave_check: OK" TIMEOUT 300)
+# MG-3689 core.factory_record_v2: the version 2 song record over planted routes and the mock route.
+mg_test_program(mg_core_tests factory_record_v2_check core_standalone/factory_record_v2_check.cpp)
+target_link_libraries(factory_record_v2_check PRIVATE mg_core)
+mg_apply_flags(factory_record_v2_check)
+add_test(NAME core.factory_record_v2 COMMAND mg_core_tests factory_record_v2_check)
+set_tests_properties(core.factory_record_v2 PROPERTIES PASS_REGULAR_EXPRESSION "factory_record_v2_check: OK" TIMEOUT 300)
 
 # MG-3681 follow-up: a fallback route is refused (factory.route_mismatch); tier_gate, never full or windows_only.
 mg_test_program(mg_core_tests regress_route_check core_standalone/regress_route_check.cpp)
