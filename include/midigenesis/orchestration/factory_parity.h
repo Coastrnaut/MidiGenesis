@@ -43,7 +43,7 @@ Result<std::vector<std::map<std::string, std::string>>> statusRows(const std::st
 // attempts, mock and non-mock attempt records. Errors: factory.io, factory.parity_run.
 Result<Json> runCounts(const std::string& runDir);
 // Errors: factory.usage, factory.io, factory.holdout_path, factory.parity_out_path, factory.parity_status_column,
-// factory.parity_api_key (an API-key variable is set), factory.parity_run.
+// factory.parity_key_variable (an API-key variable is set), factory.parity_run.
 Result<ParityResult> parity(const ParityOptions& options);
 
 }  // namespace mg::orch::factory
