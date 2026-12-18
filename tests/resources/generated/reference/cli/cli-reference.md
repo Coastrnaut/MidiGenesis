@@ -1431,7 +1431,7 @@ decisions 140 and 141 in the product: newly silent, unknown or unresolved notes 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `absolute`, `keymap_sha256`, `keymap_sources`, `lengths`, `mode`, `outcome`, `reason`, `report_only`, `schema`, `silent`, `status`
+- Answer fields: `lengths`, `mode`, `outcome`, `reason`, `report_only`, `schema`, `status`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused
 
 ### studio stats describe

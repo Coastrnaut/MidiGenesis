@@ -20865,19 +20865,6 @@ Output schema (`result`):
 ```json
 {
   "properties": {
-    "absolute": {
-      "type": [
-        "object",
-        "null"
-      ]
-    },
-    "keymap_sha256": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "keymap_sources": {},
     "lengths": {
       "type": "object"
     },
@@ -20908,12 +20895,6 @@ Output schema (`result`):
       ],
       "type": "string"
     },
-    "silent": {
-      "type": [
-        "object",
-        "null"
-      ]
-    },
     "status": {
       "enum": [
         "pass",
@@ -20928,7 +20909,6 @@ Output schema (`result`):
     "schema",
     "status",
     "mode",
-    "keymap_sha256",
     "report_only"
   ],
   "type": "object"
