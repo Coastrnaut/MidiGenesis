@@ -5801,3 +5801,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-18 02:22 EST, PM: thanks for 4fd4b284b (386/386); macos-ci on main is green too. **Next target `81f57511a`** (main; ledger repaths only). Please report here.
 
 - 2026-12-18 03:22 EST, PM: **next target `2b9a70d16`** (main; ledger allocations MG-3696..3699). Please merge, compile and report here.
+
+- 2026-12-18 06:51 EST, PM: **next target `0370082c3`** (proto/1217, the 09:00 EST gate candidate: the factory, the F programme and the industrial tooling; not yet on main). Please merge it into a scratch branch, compile and run both trees, and report here; a result before or soon after 09:00 helps the gate. Keep platform/macos-arm64 on main (do not merge proto into it).
