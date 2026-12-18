@@ -1600,3 +1600,7 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - E1 is -0.1233. Hook: 0/5 kept, so "lead/hook replaced". Marked gen171.
   - The split stays uncounted until the 203 re-proof. Bands: 8 / 2 prospective / 1 split.
 - **All three new crossings replace the hook entirely.** The paper states this as a pattern: no step has crossed 90 under every guard while keeping its hook.
+- **Second split: 166-s006.** CHART 90.003, gen171 (the brass pad goes from 284 to 366 notes), E1 -0.122. accproto STRICT-PASS; acc154 inconclusive ("attack count changed" on 23 Brass pad, the decision-171 gap).
+  - Bands: 8 / 2 prospective / 2 split (both gen171).
+  - a58's other five titles (129, 049, 189, 051, 078) cannot reach 90 under E1; Music states stepwise caps for them.
+  - The hook map for 166-s006 has been asked for. It is a pad edit, so the hook may survive, which would make it the first crossing to keep its hook.
