@@ -184,7 +184,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         check(bad.code == 2 && bad.err.contains("factory.cap_usd") && !QDir(d + "/runBad").exists(), "a cap without its worst case: refused");
         Out planU = run(ws, QStringList{"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runU} + capArgs);
         const QJsonObject pinU = QJsonDocument::fromJson(read(runU + "/run.json")).object();
-        check(planU.code == 0 && planU.out.contains("cap usd-eq 2 (worst case 1 per cell)") &&
+        check(planU.code == 0 && planU.out.contains("cap usd-eq 2.0 (worst case 1.0 per cell)") &&
                   pinU.value("caps").toObject().value("usd_eq").toDouble() == 2, "plan prints and pins the cap");
         const QString shaU = planSha(planU.out);
         check(shaU.size() == 64 && run(ws, {"factory", "consent", "--run", runU, "--plan-sha256", shaU}).code == 0 &&
