@@ -10255,3 +10255,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3703 — All-metrics batch table: studio metrics batch over many MIDI files
 
 **Dependency:** MG-3527. **Spec slug:** mg-3703-studio-metrics-batch. **Scope:** CLI (Qt-free core + studio command): score a list of MIDI files (or titles) with every registered metric in one run and write one table: one row per file, one column per metric, unknown as empty, a per-metric precondition status column set, the file sha256 and the scorer sha. Lead lane per file from an optional mapping. **Acceptance:** studio metrics batch --list files.tsv --all [--lead-lane-from map] --out table.tsv produces a deterministic table (byte-identical rerun); values equal analyze --all per file for every metric; precondition status explains every empty cell; 6,000 files run without per-file process start; no metric value changes.
+
+#### MG-3704 — Score the Lakh MIDI Dataset with every metric (statistics only, files stay in MidiGenesis-tmp)
+
+**Dependency:** MG-3703. **Spec slug:** mg-3704-lakh-metric-scoring. **Scope:** Offline run of studio metrics batch over the Lakh MIDI Dataset in MidiGenesis-tmp; per-file tables stay in MidiGenesis-tmp; failures and unparseable files counted; nothing from the dataset enters any repository. **Acceptance:** All parseable files scored with all registered metrics, deterministic rerun on a 1,000-file sample, counts of refused/unparseable files reported; no dataset file, path list or per-song row committed; dataset attribution recorded.
+
+#### MG-3705 — Per-genre and all-genre metric statistics from the Lakh scores
+
+**Dependency:** MG-3704. **Spec slug:** mg-3705-lakh-genre-statistics. **Scope:** Join Lakh scores to genre tags (Lakh-MSD match plus tag source research approves); compute per-genre and all-genre percentile ranges (P5/P25/P50/P75/P95) per metric with counts; aggregate statistics only. **Acceptance:** Versioned statistics file (aggregate only, with attribution and genre counts) committed; genres below a minimum count flagged thin; byte-identical recompute; no per-song data.
+
+#### MG-3706 — Cross-genre CHART profile from human-song ranges (one-sided range terms)
+
+**Dependency:** MG-3705. **Spec slug:** mg-3706-cross-genre-chart-profile. **Scope:** New versioned CHART profile: per metric and genre, a one-sided range term penalising values outside the human P5..P95 range, with no credit for moving toward the median; metrics screened by research (determinism, coverage, redundancy). **Acceptance:** Profile versioned and hash-pinned; no typicality-band reward (a move toward the median inside the range never raises the score); existing funk v1 and industrial outputs byte-identical; research's C1-C10 damaging-edit check run and reported.
+
+#### MG-3707 — Cross-genre CHART gameability gate and listening check before it is optimised against
+
+**Dependency:** MG-3706. **Spec slug:** mg-3707-cross-genre-chart-gate. **Scope:** Run research's C1-C10 damaging-edit gate on the cross-genre profile; compare against the owner's 200 picks and pairs; only after both does the factory/morph optimiser accept it as a target. **Acceptance:** Gate report with each operator's raise rate (at most 5% of titles), agreement with the owner's picks reported; the optimiser refuses the profile as a target until the gate record exists.
