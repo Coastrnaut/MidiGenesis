@@ -1,0 +1,54 @@
+# Contract: `resources/analysis/statistics/lakh-genre-statistics-v1.json`
+
+Canonical JSON: sorted keys, two-space indent, LF, final newline. Statistics rounded half-away-from-zero to 6 decimals,
+trailing zeros removed, `-0` as `0`; counts are integers; a missing statistic is `null`. No time stamp, host, path or
+identifier.
+
+```text
+{
+  "schema": "mg.lakh.genre_statistics",
+  "schema_version": 1,
+  "interpretation": "Distributions of MIDI metrics over human-written Lakh transcriptions matched to the MSD. Not a quality measure.",
+  "rules": {"file": "research-lakh.md", "sha256": "4478ee85…", "sections": ["1","2","7","8"]},
+  "inputs": {"corpus_sha256":…, "selection_sha256":…, "table_sha256":…, "rest_table_sha256": null|…,
+             "cd2c_sha256":…, "cd2_sha256":…, "lastfm_export_sha256": null|…},
+  "scorer_sha256": …,
+  "attribution": [
+    {"id":"S1261","name":"Lakh MIDI Dataset","licence":"CC-BY 4.0","cite":"Raffel 2016"},
+    {"id":"S1262","name":"Million Song Dataset","cite":"Bertin-Mahieux et al. 2011"},
+    {"id":"S1263","name":"tagtraum genre annotations (CD2C, CD2)","licence":"research-only, non-commercial","cite":"Schreiber 2015"},
+    {"id":"S1264","name":"Last.fm dataset for the MSD","licence":"unverified","cite":"Last.fm / MSD"}
+  ],
+  "selection": { …selection.json counts, copied…, "score_failed": n },
+  "labels": {"cd2c_labels": [...], "T1": n, "T2": n, "T2_with_minority": n, "T3": n, "unlabelled": n,
+             "artist_keys": n, "artist_keys_multi_label": n},
+  "metrics": ["<id>", ...],                       // every metric column, table order
+  "genres": {
+    "<Label>": {
+      "status": "profile"|"descriptive"|"count_only",
+      "thin": bool,
+      "tierset": "T1"|"T1+T2"|"T1+T2+T3"|null,
+      "expected_tierset": "T1"|"T1+T2"|"descriptive"|null,
+      "n_by_tierset": {"T1": n, "T1+T2": n, "T1+T2+T3": n},
+      "n": n, "n_artists": n,
+      "stats": {"<id>": Stat, ...} | absent for count_only,
+      "t1_only": {"n": n, "stats": {...}} | absent,
+      "folds": [FoldRow x5] | absent unless profile
+    }
+  },
+  "all": {"n": n, "n_artists": n, "by_tier": {...}, "stats": {...}},
+  "all_lakh_full": {"n": n, "bootstrap_unit": "file", "stats": {...}} | absent,
+  "lastfm": {"note": "research statistics only, licence unverified (S1264)",
+             "rule": "val >= 0.5 x strongest, top 3, >= 3 tags, conflict excluded",
+             "funk": Set, "industrial": Set, "conflict": n} | absent
+}
+
+Stat    = {"n_known": n, "n_unknown": n,
+           "q":  {"p5": x|null, "p25": …, "p50": …, "p75": …, "p95": …},
+           "ci": {"p5": [low, high]|null, …}}          // q and ci null when n_known < 2
+FoldRow = {"k": 0..4, "fit_n": n, "heldout_n": n, "fit_too_small": bool,
+           "stats": {"<id>": Stat + {"heldout_below_p5": n, "heldout_above_p95": n}} | absent when fit_too_small}
+Set     = {"n": n, "labels": {"<Label>"|"unlabelled": n, ...}, "tiers": {...}, "stats": {...} | absent when n < 100}
+```
+
+Never present: per-file rows, paths, file names, MD5s, track or song ids, titles, artist names or keys.

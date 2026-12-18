@@ -7,10 +7,11 @@ sha256 `4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91` (secti
 
 ## Summary
 
-A new `mg_evidence lakh-stats` command joins the MG-3704 per-file score table with the Lakh match scores, the MSD track
-list, the MSD mismatch list, the tagtraum CD2C and CD2 labels and (optionally) a Last.fm tag export, all read from
-MidiGenesis-tmp. It applies the frozen corpus rules, assigns T1/T2/T3 labels and artist folds, decides each genre's
-status and tier set, and writes one canonical JSON file of aggregate statistics:
+A new `mg_evidence lakh-stats` command joins MG-3704's corpus.tsv (the kept files with their artist key and fold, after
+MG-3704's `lakh-select` applied the frozen corpus rules) and selection.json with the stage 1 score table (MG-3703
+format), the tagtraum CD2C and CD2 labels and (optionally) the stage 2 table and a Last.fm tag export, all read from
+MidiGenesis-tmp. It never recomputes a corpus rule, an artist key or a fold. It assigns T1/T2/T3 labels, decides each
+genre's status and tier set, and writes one canonical JSON file of aggregate statistics:
 `resources/analysis/statistics/lakh-genre-statistics-v1.json`. Quantiles reuse the core's `quantile7`; the cluster
 bootstrap reuses the core's seeded random stream and cluster draw. The tests build synthetic inputs in code; nothing in
 the build, tests or gates reads the dataset.
@@ -39,13 +40,15 @@ artist names, made-up metric values); no fixture file holds Lakh-derived data.
 **Project Type**: CLI command in the evidence tool (Qt-free, never installed).
 
 **Performance Goals**: the real run finishes within 30 minutes on the dev machine at below-normal priority (estimated
-cost dominated by the all-genre bootstrap: 2,000 resamples x about 130 metrics x about 18,000 values, five quantiles from
+cost dominated by the all-genre bootstrap: 2,000 resamples x about 130 metrics x up to about 18,000 values, and file-level resamples of up to about 178,000 values
+for the optional `all_lakh_full` block, five quantiles from
 one partial sort per resample). The synthetic tests each finish within 60 s.
 
 **Constraints**: byte-identical output (FR-023); no per-song data (FR-022); no metric value change (FR-004); rules file
 hash pinned (FR-002); the core stays Qt-free; the tool refuses before writing anything.
 
-**Scale/Scope**: about 45,000 score rows (matched) plus optional about 177,000 (full); 15 CD2C genres; 2 Last.fm sets.
+**Scale/Scope**: about 18,000 corpus rows before validity filters per research's planning counts (fewer after them),
+plus an optional stage 2 table of about 160,000 rows; 15 CD2C genres; 2 Last.fm sets.
 
 ## Constitution Check
 

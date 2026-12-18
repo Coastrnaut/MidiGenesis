@@ -33,29 +33,24 @@ sha256 4478ee85…0c412d1c91.
 
 ## R4. Artist key and fold
 
-- Decision: artist name from unique_tracks.txt (field 3 of `<SEP>`), surrounding ASCII spaces stripped, ASCII A-Z
-  lowercased; fold = sha256("lakh:" + key) read as a 256-bit big-endian integer, mod 5 (a running remainder over the 32
-  digest bytes).
-- Rationale: rules 1.5 and 7 (no artist id in the track list). Python's full casefold has no small C++ equivalent; the
-  count of keys with non-ASCII bytes is reported so research can judge the effect (spec Clarifications).
-- Alternatives: a Unicode case-folding table (rejected for now: size and maintenance; can be an amendment).
+- Decision: read `artist_key` and `fold` from MG-3704's corpus.tsv; never recompute (research condition relayed by the
+  lead, 2026-12-18). The bootstrap clusters are the distinct `artist_key` values.
+- Rationale: one artist key everywhere (selection, folds, T3, CIs); MG-3704 owns the casefolding rule.
+- Alternatives: recomputing from unique_tracks.txt (rejected by research: two keys could diverge).
 
-## R5. Corpus rule order and ties
+## R5. Corpus rules
 
-- Decision: (1) per file, best-scoring MSD track (ties: smallest track id), drop if score < 0.5; (2) per track, keep the
-  highest-scoring file (ties: smallest MD5); (3) drop mismatched tracks; (4) validity filters on the kept file only, with
-  no fallback to the track's next file. Each drop counted once, first reason wins (FR-009).
-- Rationale: rules 1.2-1.4 and 8 in their written order; no fallback keeps the rule "one file per song: the
-  highest-scoring" literal.
-- Alternatives: filter validity before de-duplication (rejected: changes which file represents a track, against 1.3).
+- Decision: none applied here. corpus.tsv is the kept set; selection.json's counts are copied unchanged into the output
+  `selection` block; MG-3705 adds `score_failed` (table rows not `ok`).
+- Rationale: MG-3704 FR-003 applies rules 1.2-1.4 and 8 in a fixed order; applying them twice would risk two kept sets.
+- Join: corpus path = table `file` entry text (MG-3704 scores corpus.tsv as the list, so entries equal paths). Any
+  difference refuses (`lakh.join`).
 
 ## R6. T3 counting base
 
-- Decision: an artist's T1/T2-labelled tracks are counted over the one-file-per-track set after steps 1-3 of R5, before
-  validity filters.
-- Rationale: research's counts in rules 7 and 8 use that base; an artist label should not depend on MIDI validity.
-- Alternatives: all labelled MSD tracks in the tagtraum files (rejected: not research's base; would change T3 counts
-  substantially); kept files after validity (rejected: label depends on MIDI quirks).
+- Decision: an artist key's T1/T2-labelled tracks are counted over corpus.tsv (one file per track, after every corpus
+  rule). Research's planning counts (taken before the validity filters) are not binding.
+- Alternatives: all labelled MSD tracks in the tagtraum files (rejected: needs a second artist key source).
 
 ## R7. Descriptive tier and Last.fm n rule
 
@@ -71,14 +66,15 @@ sha256 4478ee85…0c412d1c91.
 - Alternatives: vendoring SQLite into the evidence tool (rejected: new third-party code and licence inventory for a
   descriptive-only block).
 
-## R9. Input formats (observed, rules 7)
+## R9. Input formats
 
-- unique_tracks.txt: `track<SEP>song<SEP>artist<SEP>title`, UTF-8.
+- corpus.tsv (MG-3704 FR-008 plus `artist_key`): header; path, md5, track, score, artist_key, fold; ascending MD5.
+- selection.json: schema `mg.lakh.selection.v1`; read as JSON and copied (counts only; it holds no path or id).
+- Stage tables: MG-3703 header `file sha256 scorer_sha256 lead_track row_status <id>... status:<id>...`; metric columns
+  are the `<id>` columns; empty cell = unknown.
 - msd_tagtraum_cd2c.cls / cd2.cls: `#` comment lines; `track<TAB>label[<TAB>minority]`.
-- sid_mismatches.txt: lines starting `ERROR: <SONG TRACK>`; the track id is the second token inside `<...>`. Lines not
-  in that form are counted as `unparsed_mismatch_lines` and reported.
-- match_scores.json: `{track: {md5: score}}`.
-- Score table: contracts/lakh-score-table.md.
+- Last.fm export: `tid<TAB>tag<TAB>val` (R8).
+- See contracts/lakh-score-table.md.
 
 ## R10. Number formatting and canonical form
 

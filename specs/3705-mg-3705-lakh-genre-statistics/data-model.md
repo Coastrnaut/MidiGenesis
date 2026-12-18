@@ -2,35 +2,36 @@
 
 In-memory entities exist only while the command runs; only the Statistics file is written.
 
-## ScoreRow (input, MidiGenesis-tmp only)
+## CorpusRow (input, MG-3704 corpus.tsv, MidiGenesis-tmp only)
 
-| Field | Type | Rule |
-|---|---|---|
-| md5 | 32 lowercase hex | unique key (contracts/lakh-score-table.md) |
-| scorer_sha | string | equal on every row |
-| facts | parsed (0/1), duration_s, pitched_tracks, drum_track (0/1), share_4_4 | empty = missing (`facts_missing`) |
-| metrics | map metric id -> double or unknown | empty cell = unknown; never altered (FR-004) |
+| Field | Rule |
+|---|---|
+| path | join key with the table's `file` |
+| md5, track | MSD track id joins the label files |
+| score | match score (not used beyond the join check) |
+| artist_key | read, never recomputed (R4) |
+| fold | 0..4, read, never recomputed |
 
-## TrackInfo (input)
+## ScoreRow (input, MG-3703 table, MidiGenesis-tmp only)
 
-track id -> artist name (unique_tracks), T1 label (CD2C), T2 majority and minority flag (CD2), mismatch flag, Last.fm
-tags (tag, val) list.
+| Field | Rule |
+|---|---|
+| file | entry text = corpus path |
+| row_status | `ok` or `error: ...`; not `ok` = `score_failed` |
+| scorer_sha256 | equal on every row (`lakh.scorer`) |
+| metrics | `<id>` columns, value or empty (unknown); never altered (FR-004) |
+
+## Labels (input)
+
+track id -> T1 label (CD2C), T2 majority and minority flag (CD2); Last.fm tags (tag, val) per track id.
 
 ## KeptFile (in memory)
 
-| Field | Derivation |
-|---|---|
-| md5, track | R5 steps 1-2 |
-| artist_key | R4 |
-| fold | 0..4, R4 |
-| label, tier | T1 if CD2C label; else T2 if CD2 majority; else T3 if artist majority (R6); else unlabelled |
-| lastfm_set | funk, industrial or none (FR-020; conflict = none and counted) |
-| metrics | from ScoreRow |
+A CorpusRow joined with its `ok` ScoreRow, plus `label` and `tier` (T1 if CD2C; else T2 if CD2 majority; else T3 if
+artist majority over corpus files (R6); else unlabelled) and `lastfm_set` (funk, industrial or none; conflict = none and
+counted).
 
-State flow of one score row: `read` -> (`match_score` | assigned) -> (`duplicate_track` | representative) ->
-(`msd_mismatch` | eligible for labels) -> (`parse` | `duration` | `pitched_tracks` | `drum_track` | `metre` |
-`facts_missing` | kept). A row whose md5 is absent from match_scores.json is counted `not_matched` (only possible when
-MG-3704 scored files outside LMD-matched).
+State flow of one corpus row: joined -> (`score_failed` | kept) -> labelled (T1 | T2 | T3 | unlabelled).
 
 ## Population
 
