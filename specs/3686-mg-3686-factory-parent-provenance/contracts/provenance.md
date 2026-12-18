@@ -67,7 +67,11 @@ The contract's `parent` may carry `"provenance": "path"` and `"cohort": "factory
 {"class": "historical | forward | legacy_step_record | missing", "code": "null | provenance_missing | provenance_mismatch", "record_sha256": "..."}
 ```
 
-A refusal code stops the verdict in the same way as the existing refusals; every other section is unchanged.
+- `provenance_mismatch` is always refused.
+- `provenance_missing` is refused for `cohort: factory`, or when `--require-provenance` is given.
+- Otherwise the class reads `missing` with a null code.
+
+A refusal stops the verdict in the same way as the existing refusals; every other section is unchanged.
 
 ## Reprove additions
 

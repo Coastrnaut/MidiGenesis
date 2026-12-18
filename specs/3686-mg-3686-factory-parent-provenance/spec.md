@@ -33,6 +33,10 @@ reversible decision.
   the reply's folder, as MG-3681 reads it. If it is absent or unreadable, every send field is `unknown`.
 - Q: Which bytes give the arm hash? → A: The run pin's `arm` object (run.json), hashed as its JSON text exactly as
   pinned. If there is no run pin, `arm_sha256` is `unknown`.
+- Q: Should accept refuse every parent that is not O and has no record, when Music's current contracts carry no
+  parent id? → A: No, not by default. Accept always refuses `provenance_mismatch`. It refuses `provenance_missing` for
+  the factory cohort, or with `--require-provenance`; any other missing parent is reported as `missing`. This keeps
+  Music's existing accept runs unchanged (lead guard rail, 2026-12-18) and is a reversible lead decision to report.
 - Q: What is the historical inventory format? → A: A tab-separated file with one row per title: title, v1_chart,
   v1_midi, v2_chart, v2_midi, submission. Empty cells are allowed and become `unknown`. Paths are relative to the
   inventory's folder.
@@ -96,8 +100,10 @@ record that matches its bytes. Otherwise the run is refused with a named code, b
    `forward` and the verdict is decided as before.
 2. **Given** the same contract with a record for other bytes, **When** accept runs, **Then** it is refused with
    `provenance_mismatch`.
-3. **Given** a parent that is not O, has no record and has no step id, **When** accept runs, **Then** it is refused
-   with `provenance_missing`.
+3. **Given** a parent that is not O, has no record and has no step id, **When** accept runs with
+   `--require-provenance`, **Then** it is refused with `provenance_missing`. **When** it runs without the flag,
+   **Then** the provenance section reads `missing` and nothing else changes. Music's existing contracts keep their
+   results; Music opts in by passing the flag.
 4. **Given** a parent in the factory cohort (the contract says `cohort: factory`) with no forward record, **When**
    accept runs, **Then** it is refused with `provenance_missing`, even when the parent has a step id.
 5. **Given** a parent that is O (the parent pair equals the original pair), **When** accept runs, **Then** the
@@ -192,7 +198,9 @@ The record must say exactly what the files show and `unknown` everywhere else.
   - `provenance_chain` (a named parent record does not match).
 - **FR-006**: Accept MUST classify the parent as `historical` (parent pair equals original), `forward` (a record named
   in the contract, checked by FR-005), `legacy_step_record` (a step id, not the factory cohort) or missing. It MUST
-  refuse `provenance_missing` and `provenance_mismatch` before any verdict is reported. These provenance fields are
+  refuse `provenance_mismatch` always, and `provenance_missing` for a factory-cohort parent or when
+  `--require-provenance` is given. These refusals happen before any verdict is reported. Without the flag, any other
+  missing parent is reported as `missing` and is not refused. These provenance fields are
   the only change to accept's output; every score and guard value is unchanged.
 - **FR-007**: The reprover MUST quarantine:
   - a song item with a parent chart and no matching `parent_provenance`, with `reprove.parent_provenance`;
