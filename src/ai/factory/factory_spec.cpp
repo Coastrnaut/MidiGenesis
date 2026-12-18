@@ -39,13 +39,23 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     auto fail = [](const std::string& m) { return bad<Arm>("factory.arm", m); };
     if (!j.isObject() || j["schema"].asString() != kArmSchema) return fail(std::string("expected schema ") + kArmSchema);
     std::string unknown;
-    if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock", "wall_limit_s"}, unknown))
+    if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock", "wall_limit_s", "sheet_sha256"}, unknown))
         return fail("unknown field " + unknown);
     Arm a;
     a.route = j["route"].asString();
     if (a.route != "cli" && a.route != "api" && a.route != "mock") return fail("route is cli, api or mock");
     if (j.contains("sheet")) a.sheet = j["sheet"].asString();
-    if (a.sheet != kSheetCreateV1) return fail("sheet " + a.sheet + " is not known (create-v1; MG-3654 adds others)");
+    // MG-3654 amendment 006: create-v1, or any mg.factory.sheet/1 sheet pinned by its sha256 (checked by the host).
+    a.sheetSha256 = j["sheet_sha256"].asString();
+    if (a.sheet == kSheetCreateV1) {
+        if (j.contains("sheet_sha256")) return fail("create-v1 is built in; sheet_sha256 pins another sheet only");
+    } else {
+        const bool hex = a.sheetSha256.size() == 64 && std::all_of(a.sheetSha256.begin(), a.sheetSha256.end(), [](char c) {
+            return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+        });
+        if (a.sheet.empty() || a.sheet.size() > 260) return fail("sheet is create-v1, a sheet name id@version or a sheet file");
+        if (!hex) return fail("sheet " + a.sheet + " needs sheet_sha256, its 64 lower-case hex sheet hash (a sheet is always pinned)");
+    }
     a.model = j["model"].asString();
     if (a.model.empty()) return fail("model is required");
     a.effort = j["effort"].asString();
@@ -137,6 +147,7 @@ Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::strin
 }
 
 Result<std::string> cellRequestText(const Cell& c) {
+    if (!c.request.empty()) return c.request;  // MG-3654 amendment 006: the host assembled it from the pinned sheet
     verbs::VerbInput in;
     in.verb = verbs::Verb::Create;
     in.sentence = c.brief;

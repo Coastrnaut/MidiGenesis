@@ -52,7 +52,10 @@ semitones; codes register_out_of_range, register_median_shift; and decision 154'
 blocking unless its --<rule>-report-only switch is given: HD1 harmony_same_interval, pcset30 harmony_pcset,
 bass_line bass_snap/bass_line_changed, legato legato_stretch on lanes 10, 11, 13 and 17-20, held_ratio legato_ratio
 over 1.25x O's held duration) and "strict pass". Sound is a separate decision: "not_required", or "pending" when a note falls below the parent's or
-O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110). Hooks are not judged (decision 136).
+O's lane minimum (needs an MG-3608 receipt; owner decisions 108 and 110), or "proven" when every such cell has an exact
+passing receipt (MG-3628 T014, rule version MG-3628: same title, track, key, velocity, keymap shift, mix, kit and probe
+build, --receipt-build or the studio program's sha256; a cell with cc7/cc11 at the attack is "unclearable: controller
+state"). The sound decision never changes the verdict (FR-6). Hooks are not judged (decision 136).
 E1 (owner decision 160, MG-3640): the scorer's CHART term melody.interval_entropy (the normalised lead interval
 entropy: top note per onset, rests skipped, unsigned semitones in 13 bins 0..11 and 12+, bits / log2 13), read from the
 suggest output, is reported against O on every verdict with its bits beside it. It blocks (retained reference, e1_entropy_drop) when the
@@ -310,6 +313,21 @@ def studio_path(studio, bin_dir):
     return found if Path(found).exists() or Path(found).suffix != ".exe" else Path(found).with_suffix("")
 
 
+def cells_of(n, attack):
+    """The audibility cell of one below-floor note (MG-3628 T014): track, key, velocity and cc7/cc11 at its attack."""
+    e = attack.get((n["track"], n["tick"], n["key"], n["velocity"]), {})
+    return dict(track=n["track"], key=n["key"], velocity=n["velocity"], cc7=e.get("cc7"), cc11=e.get("cc11"))
+
+
+def receipt_build(named, studio, bin_dir):
+    """MG-3628 T014: the build whose receipts count: --receipt-build when given, else the sha256 of the studio program
+    this run uses (a receipt pinned to another probe binary never counts). None when neither exists."""
+    if named:
+        return named
+    path = studio_path(studio, bin_dir)
+    return sha(path) if path is not None and Path(path).is_file() else None
+
+
 def proven_of(completed):
     """The key cells an MG-3608 `studio audibility check --keys` run proved (as review_evidence.audibility_cells reads them)."""
     try:
@@ -460,21 +478,22 @@ def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=Non
             "legato": (True, not lg["stretch_report_only"]), "held_ratio": (True, not lg["ratio_report_only"]),
             "E1": (True, e1_blocking), "silent_140": (keymap is not None, keymap is not None and not silent_report_only),
             "lengths_141": (True, not silent_report_only), "chain_revoked": (bool(revoked), bool(revoked)),
-            "hook_161": (hookmap is not None, False)}
+            "hook_161": (hookmap is not None, False),
+            "velocity_3628": (True, False)}   # MG-3628 T014: the sound decision only, never a verdict cause
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
            runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
-           grandfathered=(), hookmap=None):
+           grandfathered=(), hookmap=None, receipt_build_sha=None):
     contract_path = Path(contract_path).resolve()
     return verdict(json.loads(contract_path.read_text(encoding="utf-8")), contract_path.parent, bin_dir, keymap,
                    silent_report_only, receipts, setup, studio, runner, edit_sizes, register, harmony, revoked, legato,
-                   e1, grandfathered, hookmap)
+                   e1, grandfathered, hookmap, receipt_build_sha=receipt_build_sha)
 
 
 def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
             runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
-            grandfathered=(), hookmap=None, scored=None, guards=None, cache=None):
+            grandfathered=(), hookmap=None, scored=None, guards=None, cache=None, receipt_build_sha=None):
     """The strict verdict of one contract (folder: where its paths resolve). The MG-3641 batch calls this same code
     per candidate (decision 146), passing what it already has: scored ((source sha, midi sha) -> the scorer's suggest
     document from its one score-batch start), guards (the guard_sections result for these bytes) and cache (analyze
@@ -687,8 +706,26 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         floors = [min(n[3] for n in notes[r][0][lane]) for r in ("parent", "original") if notes[r][0].get(lane)]
         if floors and final_notes:
             low += [dict(track=lane, tick=n[0], key=n[2], velocity=n[3]) for n in final_notes if n[3] < min(floors)]
-    out["sound"] = dict(decision="pending" if low else "not_required", notes_below_lane_minimum=len(low),
-                        first=low[:5], why="needs MG-3608 receipts" if low else "no note below the parent or O lane minimum")
+    # MG-3628 T014: a below-floor velocity cell clears only on an exact receipt match (ev.velocity_receipts).
+    attack = {(e["track_name"], e["onset"], e["pitch"], e["velocity"]): e for e in ev.note_events(raw["final"])}
+    cells = {}
+    for n in low:
+        cell = cells_of(n, attack)
+        cells.setdefault(ev.cell_key(cell), cell)
+    vr = ev.velocity_receipts(list(cells.values()), c["title"], receipts, studio_path(studio, bin_dir), setup, keymap,
+                              receipt_build(receipt_build_sha, studio, bin_dir), runner) if low else None
+    left = [n for n in low if vr is None or ev.cell_key(cells_of(n, attack)) not in set(vr["cleared"])]
+    out["sound"] = dict(decision="not_required" if not low else "pending" if left else "proven",
+                        notes_below_lane_minimum=len(low), uncleared=len(left), first=left[:5] or low[:5],
+                        why="no note below the parent or O lane minimum" if not low else
+                        "needs MG-3608 receipts" if left else "every below-floor cell has an exact passing receipt",
+                        rule=ev.VELOCITY_RULE)
+    if vr is not None:
+        out["sound"]["receipts"] = dict(asked=vr["asked"], cleared=len(vr["cleared"]), receipt_sha256=vr["receipt_sha256"],
+                                        build=vr["build"], kit=vr["kit"], mix=vr["mix"], keymap_sha256=vr["keymap_sha256"],
+                                        refused=vr["refused"][:10],
+                                        unclearable=dict(reason="controller state", count=len(vr["unclearable"]),
+                                                         cells=vr["unclearable"][:10]))
     receipt_pending = []
     out["silent"] = sections["silent"]
     if u is not None and u["refused"]:
@@ -893,7 +930,7 @@ def guard_verdicts(g):
 
 def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_only=False, receipts=None, setup=None,
           studio=None, register=None, harmony=None, legato=None, revoked=None, e1=None, grandfathered=(), hookmap=None,
-          edit_sizes=True):
+          edit_sizes=True, receipt_build_sha=None):
     """MG-3641: N candidates against one O; the guards in-process, the scorer started once (contract in
     specs/3641-mg-3641-chart-batch-scorer/contracts/score-batch.md). Each scored candidate's strict verdict is
     verdict() on the contract {final: the candidate, parent: O, original: O, no chain} (decision 146), so it equals
@@ -1010,7 +1047,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
                 v = verdict(contract, folder, bin_dir, keymap, silent_report_only, receipts, setup, studio, runner,
                             edit_sizes, register, harmony, revoked, legato, e1, grandfathered, hookmap,
                             scored={**scored, (sha(files["source"]), sha(files["midi"])): sg},
-                            guards=rec["_guards"], cache=cache)
+                            guards=rec["_guards"], cache=cache, receipt_build_sha=receipt_build_sha)
                 rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"], category=v["category"],
                                      witness=v["witness"],
                                      e1_flags=v["e1"]["flags"], e1_registration=v["e1"]["registration"]["status"])
@@ -1039,7 +1076,8 @@ def rule_table():
             "bass_line": [ev.harmony_drift], "legato": [ev.legato_check], "held_ratio": [ev.legato_check],
             "E1": [ev.entropy_check, registration, suggest, analyze_known, moving_intervals],
             "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check],
-            "hook_161": [ev.lead_top_line, ev.hook_survival]}
+            "hook_161": [ev.lead_top_line, ev.hook_survival],
+            "velocity_3628": [ev.velocity_receipts, ev.receipt_matches, cells_of, receipt_build]}
 
 
 def rule_constants(grandfathered=()):
@@ -1138,6 +1176,8 @@ def main():
     p.add_argument("--silent-report-only", action="store_true", help="diagnostics only: report silent keys")
     p.add_argument("--receipts", type=Path, help="MG-3608 receipt folder; a proven key cell clears it")
     p.add_argument("--setup", type=Path, help="MG-3608 setup JSON for the key check")
+    p.add_argument("--receipt-build", default=None, help="MG-3628 T014: the probe build (sha256) whose receipts clear "
+                   "below-floor velocity cells (default: the sha256 of the studio program this run uses)")
     p.add_argument("--studio", type=Path, help="midigenesis_studio_core.exe (default: MG_STUDIO, then --bin-dir)")
     p.add_argument("--register-report-only", action="store_true", help="RG7 as a report only (default: blocking)")
     # Decision 154: the sound rules block by default; each has a report-only switch (like RG7's).
@@ -1207,7 +1247,8 @@ def main():
             rv["sha256"] = sha(a.revoked)
         common = dict(keymap=km, silent_report_only=a.silent_report_only, receipts=a.receipts, setup=a.setup,
                       studio=a.studio, register=register, harmony=harmony, revoked=rv, legato=legato,
-                      e1=dict(report_only=a.e1_report_only), grandfathered=listed, hookmap=hm)
+                      e1=dict(report_only=a.e1_report_only), grandfathered=listed, hookmap=hm,
+                      receipt_build_sha=a.receipt_build)
         if a.batch is not None:
             result = batch(a.batch, a.bin_dir, a.guard_first, edit_sizes=not a.no_edit_size, **common)
         else:

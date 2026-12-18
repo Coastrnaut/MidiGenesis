@@ -18,4 +18,12 @@ namespace mg::factory {
 Result<std::vector<ai::factory::Cell>> readCellsOrBriefPool(const std::filesystem::path& file, std::string& sha,
                                                             std::string& schema, std::string& dialect);
 
+// MG-3654 amendment 006: the cells of one factory arm. For create-v1 this is readCellsOrBriefPool. A sheet arm names a
+// built-in, legacy or harness sheet (id@version) or a sheet file relative to armFile, pinned by sheet_sha256: a different
+// hash is refused (factory.sheet_pin), a cell list is refused (factory.sheet_pool), and each brief is assembled with
+// the sheet as `factory prompt` does; the cell carries the user and system texts, so the run pins and freezes them.
+Result<std::vector<ai::factory::Cell>> readArmCells(const ai::factory::Arm& arm, const std::filesystem::path& armFile,
+                                                    const std::filesystem::path& poolFile, std::string& sha, std::string& schema,
+                                                    std::string& dialect);
+
 }  // namespace mg::factory

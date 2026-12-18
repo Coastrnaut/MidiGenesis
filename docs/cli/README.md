@@ -2161,7 +2161,7 @@ Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. The command makes no mo
 ### Song factory prompts (MG-3654, MG-3667)
 
 ```text
-midigenesis factory sheets [--set fresh|legacy|harness|all]
+midigenesis factory sheets [--set fresh|legacy|harness|all | --show NAME]
 midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]
     [--x1-brief-sha256 HEX [--sent-brief FILE] [--x1-twist 0-3]]
 ```
@@ -2179,6 +2179,16 @@ midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json
 **Harness sheets** (MG-3654 amendment 004, `--set harness`): `funk-harness-used-001-200@1` and `industrial-harness-1212@1` send exactly the system text, template, format guide and example chart the earlier harness sent for the 400 songs' main runs, from embedded, fingerprinted resources (the legacy arm's byte lock). Their brief slot is filled as for any sheet. `--x1-brief-sha256 HEX` is X1, the continuity re-assembly of one of the 400: the brief slot takes the song's brief exactly as it was sent (`--sent-brief FILE`), or else the regenerated brief, and the prompt is refused with `factory.continuity_brief` (exit 5) unless that text hashes to the recorded per-song hash, or when the sheet is not a harness sheet. `--x1-twist K` (amendment 005) inserts the pinned industrial twist block K (1-3, as the harness's twists.py wrote it) right before the one `HOW TO WORK` line. The manifest then records `continuity` {mode `x1`, brief_source `sent` or `regenerated`, brief_sha256, twist, twist_sha256}. Outside X1 a harness sheet refuses any twist block in its text with `factory.harness_twist` (exit 5).
 
 A sheet file may carry **twists** (MG-3667): `variants` (named texts, ids of a-z, 0-9 and -) and `assign`, either `{"rule": "mod", "divisor": D, "map": [D ids or "none"]}` (brief n gets `map[n mod D]`) or `{"rule": "seeded", "none_weight": W}`. The template then has one `<<TWIST>>` slot, filled with the chosen text (empty for none), and the manifest records `variant` {id, sha256, rule}. Twists are part of the sheet and its hash; a prompt is never edited after it is assembled. A bad table, or a mod rule with a single brief, is refused with `factory.sheet_variant`.
+
+**A sheet in a factory arm (MG-3654 amendment 006).** `factory sheets --show NAME` prints one built-in, legacy or harness sheet as
+its canonical JSON with its sha256, ready to pin or to copy into a sheet file. A factory arm (`mg.factory.arm/1`) runs
+`create-v1` by default; to run a sheet instead it names `"sheet"` (a built-in, legacy or harness sheet name `id@version`, or a sheet file relative to
+the arm file) and pins `"sheet_sha256"`, the sheet's hash. The pool must be an MG-3653 brief pool: each brief is
+assembled with the sheet as `factory prompt` does, and each cell's `request.txt` and `system.txt` are frozen in the run
+folder with their hashes in `run.json`. A sheet whose hash differs from the pin is refused (`factory.sheet_pin`), a cell
+list is refused (`factory.sheet_pool`), `factory ask` refuses a sheet arm (`factory.sheet_ask`), and a run folder never
+mixes sheets: the arm label covers the sheet hash, so another sheet on the same folder is `factory.mixed`. The run's
+envelope names the sheet in `label.format_version` as `NAME sha256:HASH` (`create-v1` stays the bare name).
 
 ### Song factory parity proof (MG-3666)
 
@@ -3000,9 +3010,9 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
 - Rule versions (MG-3676 amendment 001): each step result names the accept.py rule version of its archived and reproved
   verdicts in `rule_versions` {archived, reproved}, read from the verdict's `rule_hashes` (rule 128-142's code hash, and
   chain_revoked's where known): `pre-MG-3678` (851e406c…), `MG-3678` (47f9e17c… with c06bf6c9…), `MG-3676` (6e6dd77c…
-  with 638b6147…), `unknown` for any other hash or a mixed pair, `none` without a rule list. Versions are separate, never
+  with 638b6147…), `MG-3628` (ddf3b79d… with 8ab51a76…, MG-3628 amendment 006: exact velocity receipts), `unknown` for any other hash or a mixed pair, `none` without a rule list. Versions are separate, never
   equivalents: a verdict keeps the stamp and version it was judged under, and the report counts step results per version
-  (`rule_versions` {archived: {VERSION: n}, reproved: {VERSION: n}}).
+  (`rule_versions` {archived: {version name: n}, reproved: {version name: n}}).
 - Every result names its builds as `{id: version@commit, program_sha256}`: `made` (the song record header, or the step's
   `made_build`), `scored` (the binding's build, or a song's `scored_build`) and `reproved` (this program). The source's
   purpose is copied unchanged (`purpose_changed: false`): a dev record stays dev.

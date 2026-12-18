@@ -31,7 +31,7 @@ int factoryUsage() {
                  "  midigenesis factory pool --profile ID --count N --seed S --out POOL.json\n"
                  "  midigenesis factory check-pool POOL.json\n"
                  "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n"
-                 "  midigenesis factory sheets [--set fresh|legacy|harness|all]\n"
+                 "  midigenesis factory sheets [--set fresh|legacy|harness|all | --show NAME]\n"
                  "  midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]\n"
                  "        [--x1-brief-sha256 HEX [--sent-brief FILE] [--x1-twist 0-3]]\n"
                  "  midigenesis factory record init DIR --header FILE.json\n"
@@ -207,6 +207,13 @@ int cmdCheckPool(const cli::ParsedOptions& o) {
 }
 
 int cmdSheets(const cli::ParsedOptions& o) {
+    if (o.values.count("show")) {  // MG-3654 amendment 006: one sheet as its canonical JSON (with sha256), to pin or edit
+        if (o.values.count("set")) return factoryFail(2, "cli.usage", "--show names one sheet; it takes no --set");
+        auto s = factory::findSheet(o.values.at("show"));
+        if (!s) return factoryFail(5, s.error().code, s.error().message);
+        std::cout << factory::sheetToJson(s.value()).dump() << "\n";
+        return 0;
+    }
     const auto set = factory::sheetSet(o.values.count("set") ? o.values.at("set") : std::string("fresh"));
     if (!set) return factoryFail(2, set.error().code, set.error().message);
     for (const auto& s : set.value())
@@ -517,7 +524,7 @@ int runFactoryCommand(int argc, char** argv) {
     else if (sub == "pool") t.valued = {"profile", "count", "seed", "out"};
     else if (sub == "check-pool") t.valued = {};
     else if (sub == "import") t.valued = {"profile", "out"};
-    else if (sub == "sheets") t.valued = {"set"};
+    else if (sub == "sheets") t.valued = {"set", "show"};
     else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir", "x1-brief-sha256", "sent-brief", "x1-twist"};
     else return factoryUsage();
     const auto o = cli::parseOptions(args, 3, t, "factory " + sub);

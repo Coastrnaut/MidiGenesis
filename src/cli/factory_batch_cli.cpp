@@ -84,6 +84,8 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
     const auto& b = *req.value();
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
+    if (!arm.value().sheetSha256.empty())  // MG-3654 amendment 006: ask plans create-v1 cells only
+        return refuse(err, "factory.sheet_ask", "factory ask plans create-v1 requests; give a sheet arm an MG-3653 brief pool with factory plan");
     std::uint64_t seed = static_cast<std::uint64_t>(now);
     if (opt.count("--seed")) {
         auto s = number(opt["--seed"]);
@@ -134,7 +136,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         auto arm = fac::readArm(r.arm);
         if (!arm.ok()) return Result<fac::LoadedRun>(arm.error());
         l.arm = std::move(arm.value());
-        auto pool = readCellsOrBriefPool(r.pool, l.poolSha256, l.poolSchema, l.dialect);
+        auto pool = mg::factory::readArmCells(l.arm, r.arm, r.pool, l.poolSha256, l.poolSchema, l.dialect);
         if (!pool.ok()) return Result<fac::LoadedRun>(pool.error());
         l.cells = std::move(pool.value());
         return l;
@@ -276,7 +278,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
     std::string poolSha, poolSchema, dialect = "unknown";
-    auto pool = mg::factory::readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema, dialect);
+    // MG-3654 amendment 006: a sheet arm's cells carry the assembled texts of its pinned sheet
+    auto pool = mg::factory::readArmCells(arm.value(), pathFromUtf8(opt["--arm"]), pathFromUtf8(opt["--pool"]), poolSha, poolSchema, dialect);
     if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
 
     fac::RunOptions ro;

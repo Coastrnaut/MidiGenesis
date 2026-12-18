@@ -302,6 +302,67 @@ with tempfile.TemporaryDirectory() as tmp:
     short = accept.accept(tmp/"c.json", folder)
     assert short["e1"]["flags"] == ["e1_short_lead"] and short["causes"] == v_tie_causes and short["rules_stamp"].endswith("+E1")
     assert isinstance(short["e1"]["moving_intervals"]["final"], int) and short["e1"]["moving_intervals"]["o"] > 24
+    # MG-3628 T014 (amendment 006): a below-floor velocity cell clears only on an exact receipt match. The product's
+    # key check is stubbed (it is proven in cli.audibility); the planted receipt files decide the exact match.
+    accept.SHORT_LEAD = 24
+    KIT, MIX, BUILD = "1" * 64, "2" * 64, "3" * 64
+    (tmp/"setup.json").write_text(json.dumps(dict(schema="mg.audibility.setup/1", mix_sha256=MIX, template=dict(
+        rpp_sha256="4" * 64, fx_state_sha256=KIT, reaper_version="7.86/x64"))), encoding="utf-8")
+    asked = []
+
+    def stub(args, **k):
+        cells = json.loads(Path(args[args.index("--keys") + 1]).read_text(encoding="utf-8"))["cells"]
+        asked.extend(cells)
+        rows = [dict(track=x["track"], key=x["key"], velocity=x["velocity"], status=stub.status) for x in cells]
+        return subprocess.CompletedProcess(args, 0, json.dumps({"result": {"keys": rows}}).encode(), b"")
+    stub.status = "proven"
+    low = run(tmp/"quiet.json")[1]["sound"]["first"][0]
+    cell = dict(title="fixture", track=low["track"], key=low["key"], trigger=low["key"], velocity=low["velocity"],
+                mix_sha256=MIX, cc=dict(cc7=None, cc11=None), keyswitch=None, template=dict(fx_state_sha256=KIT))
+    good = dict(cell=cell, verdict="pass", measured_from="wav",
+                pins=dict(kit_sha256=KIT, mix_sha256=MIX, probe_binary_sha256=BUILD, probe_script_sha256="5" * 64))
+    keymap = {"schema": "mg.kit.keymap/1", "lanes": {low["track"]: {"shift": 0, "ranges": [[0, 127]]}}}
+
+    def judge(name, body, km=keymap, build=BUILD):
+        rdir = tmp/("receipts-" + name)
+        rdir.mkdir()
+        if body is not None:
+            (rdir/"r.json").write_text(json.dumps(body), encoding="utf-8")
+        got = accept.accept(tmp/"quiet.json", folder, keymap=km, receipts=rdir, setup=tmp/"setup.json", runner=stub,
+                            receipt_build_sha=build)
+        return got, rdir
+    plain = accept.accept(tmp/"quiet.json", folder)
+    assert plain["sound"]["decision"] == "pending" and plain["sound"]["receipts"]["refused"][0]["reason"] == "no keymap lane: trigger shift unknown"
+    ok, rdir = judge("pass", good)
+    s = ok["sound"]
+    assert s["decision"] == "proven" and s["uncleared"] == 0 and s["receipts"]["receipt_sha256"] == [sha(rdir/"r.json")], s
+    assert (s["receipts"]["build"], s["receipts"]["kit"], s["receipts"]["mix"]) == (BUILD, KIT, MIX)
+    assert (ok["verdict"], ok["causes"]) == (plain["verdict"], plain["causes"]), "the sound decision never moves a verdict"
+    assert ok["states"]["strict"] == plain["verdict"] and asked[-1]["shift"] == 0 and asked[-1]["keyswitch"] is None
+    for name, body, km, build, reason in (
+            ("fail", dict(good, verdict="fail"), keymap, BUILD, "verdict"),
+            ("keymap", good, {"schema": "mg.kit.keymap/1", "lanes": {low["track"]: {"shift": 12, "ranges": [[0, 127]]}}},
+             BUILD, "trigger shift"),
+            ("build", good, keymap, "6" * 64, "build"),
+            ("kit", dict(good, pins=dict(good["pins"], kit_sha256="7" * 64)), keymap, BUILD, "kit"),
+            ("velocity", dict(good, cell=dict(cell, velocity=low["velocity"] + 1)), keymap, BUILD, "none for this cell")):
+        got, _ = judge(name, body, km, build)
+        r = got["sound"]["receipts"]
+        assert got["sound"]["decision"] == "pending" and r["receipt_sha256"] == [], name
+        assert r["refused"][0]["reason"] == "no receipt matches exactly: " + reason, (name, r["refused"])
+    stub.status = "refused"
+    got, _ = judge("product", good)
+    assert got["sound"]["decision"] == "pending" and got["sound"]["receipts"]["refused"][0]["reason"] == \
+        "the product found no proving receipt"
+    stub.status = "proven"
+    # Controller state stays unclearable (MG-3678 amendment 001): never asked, never cleared, even with a receipt.
+    n = len(asked)
+    u = accept.ev.velocity_receipts([dict(track=low["track"], key=low["key"], velocity=low["velocity"], cc7=None, cc11=64)],
+                                    "fixture", rdir, None, tmp/"setup.json", keymap, BUILD, stub)
+    assert u["cleared"] == [] and len(u["unclearable"]) == 1 and u["unclearable"][0]["reason"] == "controller state"
+    assert len(asked) == n and u["asked"] == 0
+    rh = {r["id"]: r for r in ok["rule_hashes"]["rules"]}
+    assert rh["velocity_3628"]["enabled"] and not rh["velocity_3628"]["blocking_mode"]
 # The E1 measure, its fixtures and the registration order (run here so cli.chart_accept covers it in CTest).
 subprocess.check_call([sys.executable, "-I", "-B", str(here/"tests"/"entropy_rule_test.py"), "--bin-dir", str(folder)])
 print("accept_test: OK")
