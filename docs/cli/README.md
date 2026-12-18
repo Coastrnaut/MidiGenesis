@@ -3054,6 +3054,34 @@ before reprove.json.
 The re-proof only reports. It changes no score, verdict, song folder or made/scored record. Music runs the real V2
 sheets and census rows on the gated build.
 
+
+Harness song folders (lead addition): the 400 harness songs have no song record. Instead, an item of kind `harness`
+names these fields:
+
+- `folder`;
+- `midi` with its `midi_sha256`;
+- `prompt_sha256`;
+- `arm`, the arm or sheet id;
+- `dialect`;
+- optionally `source` (default `source.txt`), `prompt` (default `prompt.txt`), `credit` (default `MG Chart`) and
+  `archived {state, reasons}`.
+
+The re-proof first checks that every file exists and that every listed hash matches. A missing file or hash gives
+`reprove.harness_missing`, and a different hash gives `reprove.harness_hash`. It then re-judges the source in memory
+with the post-step computation, once under `archived_rules` (default judge-400) and once under `current_rules` (default
+judge-strict). Some outcomes quarantine the song:
+
+- The archived-rules MIDI differs from the delivered MIDI: `reprove.midi_differs`.
+- A listed archived judgement disagrees with the re-judge: `reprove.decision_differs`.
+
+A change between the two rule sets is reported as `rule_change` and never quarantines. Harness folders are only read.
+
+A plan may also name `harness_lists: [{file, dialect}]`. Each list is a tab-separated file with a header row. Required
+columns: id, folder, midi, midi_sha256, prompt_sha256, arm. Optional columns: kind (harness or reexport), source,
+prompt, chart, credit, state, reasons, census, purpose, maker, scorer. Every row becomes one item, so the harness
+songs, the V2 re-exports (a `folder`-relative chart and MIDI, with `midi_sha256` checked) and the census rows share
+one path.
+
 ## Campaigns
 
 A campaign is a list of compose and evolve jobs that `midigenesis campaign` runs one after another without
