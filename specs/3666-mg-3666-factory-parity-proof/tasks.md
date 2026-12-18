@@ -29,7 +29,7 @@
 ## Phase 5: Polish
 
 - [x] T012 [P] docs/cli/README.md: command and report
-- [ ] T013 Build Release; run `^cli\.factory_parity$|^core\.factory_|^cli\.factory_`
+- [x] T013 Build Release; run `^cli\.factory_parity$|^core\.factory_|^cli\.factory_`
 - [x] T014 Operator proof on the 400 (outside CTest): report hash into the ledger evidence
 
 ## Dependencies
@@ -54,3 +54,9 @@ industrial 17 equal, 182 with equal note tracks and a conductor written by the 1
 notes differ (067). Report body sha256 e9011d1d9b573a12a35b2ac54a2d2658dc721b3bd623107a3be9b55ac30a0a31, repeated
 byte-identically. The eight differences go to the lead as findings, not fixes in this feature.
 
+
+T013 (17 Dec, after merging proto 99c8d4c5c): full Release build clean; product guards 2315 of 2323 pass, and the eight
+failures are three fixed on this branch (both studio action audits: `factory parity` mapped; core.unspecified_order:
+review rows for the factory judge sorts) plus five that come from proto (test_credentials, test_provider_settings on
+api_verb_route.h, docs.jargon_check on the MG-3674 TAKE line, ux.capability_map and its negative on the AI new-song
+window); the targeted rerun of 32 factory, edit-trace, audit and governance tests passes.
