@@ -17,7 +17,7 @@ identifier.
     {"id":"S1261","name":"Lakh MIDI Dataset","licence":"CC-BY 4.0","cite":"Raffel 2016"},
     {"id":"S1262","name":"Million Song Dataset","cite":"Bertin-Mahieux et al. 2011"},
     {"id":"S1263","name":"tagtraum genre annotations (CD2C, CD2)","licence":"research-only, non-commercial","cite":"Schreiber 2015"},
-    {"id":"S1264","name":"Last.fm dataset for the MSD","licence":"unverified","cite":"Last.fm / MSD"}
+    {"id":"S1264","name":"Last.fm dataset for the MSD","licence":"research only, strictly non-commercial","cite":"Bertin-Mahieux et al. 2011; Last.fm dataset web resource"}
   ],
   "selection": { …selection.json counts, copied…, "score_failed": n },
   "labels": {"cd2c_labels": [...], "T1": n, "T2": n, "T2_with_minority": n, "T3": n, "unlabelled": n,
@@ -38,7 +38,7 @@ identifier.
   },
   "all": {"n": n, "n_artists": n, "by_tier": {...}, "stats": {...}},
   "all_lakh_full": {"n": n, "bootstrap_unit": "file", "stats": {...}} | absent,
-  "lastfm": {"note": "research statistics only, licence unverified (S1264)",
+  "lastfm": {"note": "research statistics only, strictly non-commercial (S1264)",
              "rule": "val >= 0.5 x strongest, top 3, >= 3 tags, conflict excluded",
              "funk": Set, "industrial": Set, "conflict": n} | absent
 }

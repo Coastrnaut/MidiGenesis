@@ -56,7 +56,7 @@ plus an optional stage 2 table of about 160,000 rows; 15 CD2C genres; 2 Last.fm 
 - II (Offline, deterministic core): no network or download; seeded bootstrap; canonical output; the core gains no
   dependency. Pass.
 - III (Modular, safe integrations): the dataset is optional, outside the repo, read only by a hand-run command; the
-  licences of S1261-S1264 are recorded in the output; S1264's unverified licence keeps the Last.fm block research-only.
+  licences of S1261-S1264 are recorded in the output; S1264's licence (research only, strictly non-commercial, verified by research 2026-12-18) keeps the Last.fm block research-only.
   Pass.
 - IV (MIDI correctness): no MIDI parsing here (MG-3704 does it). Pass.
 - V (Proportionate verification): the four feature tests plus the evidence area tests; product guards because CMake

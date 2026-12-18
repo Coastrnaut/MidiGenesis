@@ -58,7 +58,7 @@ privacy, attribution, refusals)
 
 ## Attribution and claims
 
-- [x] CHK032 - Are S1261-S1264 named with licence and citation, and is S1264's unverified licence carried into the Last.fm block? [Completeness, Spec §FR-021, §FR-020]
+- [x] CHK032 - Are S1261-S1264 named with licence and citation, and is S1264's research-only, non-commercial licence carried into the Last.fm block? [Completeness, Spec §FR-021, §FR-020]
 - [x] CHK033 - Is the interpretation ("not a quality measure") required in the file? [Coverage, Contract file, Constitution VI]
 
 ## Refusals and acceptance

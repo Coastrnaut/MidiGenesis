@@ -120,7 +120,7 @@ funk tag is the 4th strongest is not in the funk set; the CD2C label distributio
 
 1. **Given** the Last.fm tag export, **When** the command runs, **Then** each set reports n, its CD2C/tier label
    distribution and, only if n >= 100, descriptive quantiles with CIs; the block is marked "research statistics only,
-   licence unverified (S1264)".
+   strictly non-commercial (S1264)".
 
 ---
 
@@ -226,7 +226,7 @@ in the synthetic inputs.
   "industrial metal", "industrial rock"} MUST be built by exact match after ASCII lowercasing of the tag with the scale-free rule (tag value >=
   0.5 x the track's strongest tag value, tag in the track's top 3 by value, at least 3 tags), excluding tracks in both
   sets; each set reports n, its T1/T2/T3 label distribution and, only when n >= 100, descriptive quantiles with CIs.
-  The block MUST be marked "research statistics only, licence unverified (S1264)" and MUST never carry a profile status.
+  The block MUST be marked "research statistics only, strictly non-commercial (S1264)" and MUST never carry a profile status.
 
 **Output**
 
@@ -235,7 +235,8 @@ in the synthetic inputs.
   transcriptions matched to the MSD. Not a quality measure.", the rules-file sha256, every input sha256, the scorer sha from the score table, the
   attribution block (S1261 Lakh MIDI Dataset, CC-BY 4.0, Raffel 2016; S1262 Million Song Dataset, Bertin-Mahieux et al.
   2011; S1263 tagtraum genre annotations, Schreiber 2015, research-only and non-commercial; S1264 Last.fm dataset for
-  the MSD, licence unverified), the selection block, the per-tier counts, the shared-name proxy count, and the genre,
+  the MSD, research only, strictly non-commercial, citing Bertin-Mahieux et al. 2011 and the Last.fm dataset web
+  resource; verified by research 2026-12-18), the selection block, the per-tier counts, the shared-name proxy count, and the genre,
   all-genre, `all_lakh_full` (when given) and Last.fm blocks.
 - **FR-022**: The output, stdout and every error message MUST contain no per-file row, file name, path, MD5, MSD track
   id, song id, title, artist name or artist key, and the output no statistic over fewer than 100 files other than
