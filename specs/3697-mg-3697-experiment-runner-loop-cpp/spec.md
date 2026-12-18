@@ -185,11 +185,11 @@ recommendation and coverage before and after the swap.
   a failed comparison's text cut to 400 characters.
 - **FR-006**: Equivalence MUST be recorded before the old loop is removed. A recorder runs the old `run()` on planted
   scripts and writes a committed fixture that names the base revision. The fixture holds every file written, in write
-  order, and the returned report. A test replays the scripts through the new loop and compares byte for byte. The
+  order, and the returned report as `json.dumps` text with no key sorting, as stdout prints it. A test replays the scripts through the new loop and compares byte for byte. The
   scripts cover at least:
   - a run that finishes with a recommendation;
   - pressure that never clears with `max_wait` 0, and pressure that clears after two polls;
-  - a cancel before the first round and a cancel mid-round;
+  - a cancel before the first round, a cancel mid-round and a cancel during verification;
   - a worker timeout and a worker failure;
   - a conditional timing ceiling;
   - aliases, skipped and unresolved choices across three rounds;
@@ -217,7 +217,8 @@ recommendation and coverage before and after the swap.
   slice 1.
 - **FR-010**: These stay in Python in this slice and are listed in "Kept in Python" with their reason and the slice
   that takes them: the comparison through the review queue, acceptance, card, coverage, reproof, the guards, the
-  hand-off, `normalized`, `expand`, `entry`, `scaffold`, `step_edits` and `scaffold_main`.
+  hand-off, `normalized`, `expand`, `entry`, `budget_for`, the machine readings (`cpu_seconds`, `process_cpu`,
+  `capacity_block`, pressure), `wait_for_capacity`'s poll loop, `scaffold`, `step_edits` and `scaffold_main`.
 
 ### Key Entities
 
