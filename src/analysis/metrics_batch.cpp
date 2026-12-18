@@ -174,18 +174,21 @@ BatchRow scoreBatchEntry(const BatchEntry& entry, const std::string& leadTrack) 
         index[values[i].id] = i;
         put(i, values[i].value, values[i].unknown, values[i].explanation);
     }
+    // ... with the baseline entries as mg.metrics.v1 reports them (MG-3527 option a: `analyze --all` overlays
+    // computeMetricsLegacyV1, equal to the registry except the four v2-unknown fallbacks) ...
+    auto metrics = computeMetricsLegacyV1(song);
     // ... and with --melody-track, the baseline Melody metrics of the isolated line (the same rule as cmdAnalyze).
+    std::vector<MetricResult> chosen;
     if (selected) {
-        auto metrics = computeMetrics(song);
         Composition line = song;
         line.tracks = {*selected};
         line.tracks.front().role = TrackRole::Lead;
-        const auto chosen = computeMetrics(line);
-        for (auto& metric : metrics) {
-            if (metric.category != MetricCategory::Melody) continue;
+        chosen = computeMetricsLegacyV1(line);
+    }
+    for (auto& metric : metrics) {
+        if (selected && metric.category == MetricCategory::Melody)
             if (auto replacement = findMetric(chosen, metric.id)) metric = *replacement;
-            if (auto it = index.find(metric.id); it != index.end()) put(it->second, metric.value, metric.unknown, metric.explanation);
-        }
+        if (auto it = index.find(metric.id); it != index.end()) put(it->second, metric.value, metric.unknown, metric.explanation);
     }
     row.status = "ok";
     return row;
@@ -252,10 +255,17 @@ void scoreInto(const Composition& song, BatchRow& row) {
     const auto values = registryReport(song).values;
     row.values.resize(values.size());
     row.statuses.resize(values.size());
+    std::map<std::string, std::size_t> index;
+    auto put = [&](std::size_t i, double value, bool unknown, const std::string& explanation) {
+        row.values[i] = unknown ? std::nullopt : std::optional<std::string>(Json(value).dump());
+        row.statuses[i] = unknown ? explanation : std::string("known");
+    };
     for (std::size_t i = 0; i < values.size(); ++i) {
-        row.values[i] = values[i].unknown ? std::nullopt : std::optional<std::string>(Json(values[i].value).dump());
-        row.statuses[i] = values[i].unknown ? values[i].explanation : std::string("known");
+        index[values[i].id] = i;
+        put(i, values[i].value, values[i].unknown, values[i].explanation);
     }
+    for (const auto& metric : computeMetricsLegacyV1(song))  // the baseline entries as `analyze --all` (MG-3527)
+        if (auto it = index.find(metric.id); it != index.end()) put(it->second, metric.value, metric.unknown, metric.explanation);
     row.status = "ok";
 }
 
