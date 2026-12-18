@@ -194,7 +194,13 @@ adds a cause.
   `not_measured` and never refuse. F is never a target: fewer faults than v1 earn nothing.
 - **FR-015**: The clash, wrong-chord, clutter and stab detectors MUST apply the exemptions of User Story 3 when the rules
   file switches them on, and the stab detector MUST count only lanes declared as stab lanes in an optional plan file
-  (`mg.target.plan/1`, which may also name blues or dorian sections).
+  (`mg.target.plan/1`, which may also name blues or dorian sections). Counting units: a clash is one fault per lane
+  pair and bar where two notes of the listed classes sound together for at least the minimum length, at the bar where
+  the later of the two starts; a wrong-chord note is one fault per lane and bar; a clutter beat is a beat with at least
+  one sixteenth on which the minimum number of listed lanes start a note, and a run of at least the minimum number of
+  consecutive clutter beats gives one fault per bar it touches (lanes: those that started notes on those sixteenths);
+  a stab fault is one per lane and bar; a range fault is one per out-of-range note; a parse fault is one per chart
+  error diagnostic (bar 0, song level); a hook-return fault is one per changed hook occurrence.
 - **FR-016**: The report (`mg.target.check/1`) MUST carry each rules file's id, version and sha256 and each input's
   sha256, and MUST be byte-identical for identical inputs.
 - **FR-017**: `midigenesis target score FILE` MUST report one song's terms, composite and (with F rules) faults, without
