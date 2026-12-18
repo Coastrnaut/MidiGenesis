@@ -78,13 +78,13 @@ so `inputs.*_sha256` differ by design). Like every `evidence.*` test, the four t
 
 ## Phase 7: Real run and record (after MG-3704 data exist)
 
-- [ ] T026 Build mg_evidence (Release agent preset, build token, below-normal, -j 8) and run `ctest -R "^evidence\.lakh_stats_"` plus the evidence area tests through the test token; run `ctest --preset agent-ninja-product` because CMake files changed (cycle-time rule 2)
-- [ ] T027 Make the Last.fm export once in MidiGenesis-tmp with the quickstart sqlite3 command (quickstart.md step 2), kept in MidiGenesis-tmp/lakh; record its sha256 and the exact command beside the result in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (rules section 10.4)
-- [ ] T028 Copy mg_evidence out of the slot build, run `lakh-stats` on the real inputs into resources/analysis/statistics/genre-statistics.json and a second time into MidiGenesis-tmp; pass the same `--computed-utc` (the start time of the first run) and `--lead-rule` (the rule MG-3704 used, if any) to both runs; record both sha256 values (equal) and the wall time of each run (plan goal: within 30 minutes) in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-002)
-- [ ] T029 Run the leak check of quickstart.md step 4 from MidiGenesis-tmp (1,000 corpus rows, 0 hits in the output file and in `git diff main...HEAD`) and record the count in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-003)
-- [ ] T030 Record the observed vs expected tier per genre in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md and send every difference to research through the lead (SC-005); change no rule
-- [ ] T031 Confirm the input table sha256 before and after the run is equal and that the diff touches no metric code (src/analysis unchanged) in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-006)
-- [ ] T032 Commit resources/analysis/statistics/genre-statistics.json, the code and the evidence note in scoped commits; `git diff --stat` shows no file from MidiGenesis-tmp; after it is recorded, the file is never rewritten (a new run is `-v2`, FR-024)
+- [X] T026 Build mg_evidence (Release agent preset, build token, below-normal, -j 8) and run `ctest -R "^evidence\.lakh_stats_"` plus the evidence area tests through the test token; run `ctest --preset agent-ninja-product` because CMake files changed (cycle-time rule 2)
+- [X] T027 Make the Last.fm export once in MidiGenesis-tmp with the quickstart sqlite3 command (quickstart.md step 2), kept in MidiGenesis-tmp/lakh; record its sha256 and the exact command beside the result in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (rules section 10.4)
+- [X] T028 Copy mg_evidence out of the slot build, run `lakh-stats` on the real inputs into resources/analysis/statistics/genre-statistics.json and a second time into MidiGenesis-tmp; pass the same `--computed-utc` (the start time of the first run) and `--lead-rule` (the rule MG-3704 used, if any) to both runs; record both sha256 values (equal) and the wall time of each run (plan goal: within 30 minutes) in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-002)
+- [X] T029 Run the leak check of quickstart.md step 4 from MidiGenesis-tmp (1,000 corpus rows, 0 hits in the output file and in `git diff main...HEAD`) and record the count in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-003)
+- [X] T030 Record the observed vs expected tier per genre in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md and send every difference to research through the lead (SC-005); change no rule
+- [X] T031 Confirm the input table sha256 before and after the run is equal and that the diff touches no metric code (src/analysis unchanged) in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-006)
+- [X] T032 Commit resources/analysis/statistics/genre-statistics.json, the code and the evidence note in scoped commits; `git diff --stat` shows no file from MidiGenesis-tmp; after it is recorded, the file is never rewritten (a new run is `-v2`, FR-024)
 
 ## Dependencies
 
