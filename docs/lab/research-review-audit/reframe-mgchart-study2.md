@@ -1373,3 +1373,14 @@ Ruling: a separate single-directive fixture class covers TAKE ticks outside thei
 - take-bounds class: seed 1, count 29 (the class maximum is 29), set sha256 e937d997….
 
 No `nollm run` happens until research's oracle is frozen.
+
+**MG-3678 (`studio sound check`, ships in P16).** Parity holds on the 8 credited steps and on all 227 contracts with an O. accept.py keeps the Python guards as the oracle; a mismatch, or a missing or failed program, makes the verdict inconclusive.
+- Rule-table hashes (code_sha256, before = fab3f31e5):
+  - 128-142: 851e406c… → 47f9e17c…; the only cause is verdict()'s new sound-parity cause.
+  - silent_140 c5fe25a2… and lengths_141 741ed4c4… are unchanged.
+  - The guard functions are byte-identical; diff in MidiGenesis-tmp/f-programme/mg3678-accept.diff.
+- Research's reprover treats both 128-142 hashes as one rule version and reports the split by stamp.
+- Research read the diff:
+  - It is limited to the product call, the parity comparison and the new inconclusive cause.
+  - length_check still receives only the length-gate cells.
+- Amendment 001: cells with cc7 or cc11 set stay blocking and are reported as `unclearable` (reason "controller state"). An exact-match receipt on controller state is left to a future id.
