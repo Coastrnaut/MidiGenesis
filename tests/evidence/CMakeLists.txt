@@ -542,7 +542,6 @@ foreach(_mg_harm families one_family_refused)
     set_tests_properties(evidence.harmonise_${_mg_harm} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
 
-<<<<<<< HEAD
 # MG-3713: the translation fidelity comparator and runner on planted synthetic MIDI (16 loss categories, 7
 # normalisations), member lists and a stubbed product binary (the test executable itself). Never reads a dataset.
 add_executable(mg_evidence_fidelity_test "${CMAKE_CURRENT_LIST_DIR}/fidelity/test_fidelity.cpp")
@@ -552,7 +551,7 @@ foreach(_mg_fid compare members run)
     add_test(NAME evidence.fidelity_${_mg_fid} COMMAND mg_evidence_fidelity_test ${_mg_fid})
     set_tests_properties(evidence.fidelity_${_mg_fid} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
-=======
+
 # MG-3587: the new validity cards and summary version (2f8f8241e) held read-only: the fold index lists exactly the
 # card-results files on disk with their digests; the committed metric cards equal the shipped renderer's output from
 # those files; previous-untested-1488/ equals its content at 2f8f8241e; the summary's rows, E41 standing and version
@@ -571,4 +570,3 @@ if(TARGET midigenesis_ws)
         set_tests_properties(${_mg3587_name} PROPERTIES LABELS evidence TIMEOUT 300)
     endforeach()
 endif()
->>>>>>> main
