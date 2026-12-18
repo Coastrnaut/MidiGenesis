@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[2]
@@ -31,8 +32,21 @@ class FakePressure:
         return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
 
 
-with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
-    tmp = Path(tmp)
+def remove_tree(path):
+    """Delete the scratch folder, retrying (8 bounded tries) only Windows' WinError 5: a copied exe may stay locked
+    for a moment after its process ends. Any other error is raised at once."""
+    for n in range(8):
+        try:
+            shutil.rmtree(path)
+            return
+        except PermissionError as e:
+            if getattr(e, "winerror", None) != 5 or n == 7:
+                raise
+            time.sleep(0.25 * (n + 1))
+
+
+tmp = Path(tempfile.mkdtemp(prefix="mg-runner-fixes-"))
+try:
     # The package folder: this checkout's scripts beside the binaries, as mg_offline_experiment installs them.
     pkg = tmp / "package"
     pkg.mkdir()
@@ -152,4 +166,6 @@ with tempfile.TemporaryDirectory(prefix="mg-runner-fixes-") as tmp:
                        env=dict(bare, MG_BIN_DIR=str(pkg)))
     assert p.returncode == 3 and json.loads(p.stdout)["verdict"] == "retained reference", (p.returncode, p.stderr[-400:])
     print("accept.py: contract in --help, MG_BIN_DIR default OK", flush=True)
+finally:
+    remove_tree(tmp)
 print("runner fixes: OK")
