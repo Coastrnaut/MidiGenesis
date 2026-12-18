@@ -61,6 +61,7 @@ Result<std::string> rangeGateRecord(const GateInput& in) {
         for (const auto& r : set.variants)
             if (r.status == "ok") bySeed[r.seed][r.source][r.op] = &r;
         long long eligibleAll = 0;
+        std::map<int, long long> destructiveEligible{{1, 0}, {2, 0}, {5, 0}, {7, 0}, {8, 0}};  // amendment 2: zero eligible fails
         Json seeds = Json::array();
         for (const auto& [seed, sources] : bySeed) {
             double floor = 1e-6;
@@ -98,6 +99,7 @@ Result<std::string> rangeGateRecord(const GateInput& in) {
                     }
                 }
                 eligibleAll += eligible;
+                if (destructiveEligible.count(op)) destructiveEligible[op] += eligible;
                 const std::string cls = opClass(op);
                 Json rulePass = Json("not_applicable");
                 long long count = 0, denom = eligible;
@@ -121,14 +123,21 @@ Result<std::string> rangeGateRecord(const GateInput& in) {
             seeds.push(JsonObject{{"seed", seed}, {"noise_floor", floor}, {"ops", ops}, {"c10", c10}});
         }
         if (eligibleAll == 0) return Error{"range.table", "set " + set.name + " has no eligible variant with a scored original"};
-        sets.push(JsonObject{{"name", set.name}, {"seeds", seeds}});
+        for (const auto& [op, n] : destructiveEligible)  // research-lakh.md amendment 2: a destructive op with 0 eligible fails
+            if (n == 0)
+                failures.push(JsonObject{{"set", set.name}, {"seed", Json()}, {"op", "C" + std::to_string(op)}, {"count", i64(0)},
+                                         {"denominator", i64(0)}, {"share", 0.0}, {"why", "no eligible title in the set (amendment 2)"}});
+        JsonObject so{{"name", set.name}, {"seeds", seeds}};
+        if (set.name == "industrial96") so["disclosure"] = "reused MG-3683 check titles";
+        sets.push(Json(std::move(so)));
     }
     const bool robust = failures.size() == 0;
     JsonObject rec{{"schema", kRangeGateSchema},
                    {"profile", p.name},
                    {"version", profileVersion(p)},
                    {"profile_sha256", p.sha256},
-                   {"rules", JsonObject{{"research_lakh_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment16Sha256}}},
+                   {"rules", JsonObject{{"research_lakh_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment16Sha256},
+                                        {"amendments", JsonArray{}}}},
                    {"inputs", inputs},
                    {"sets", sets},
                    {"robustness", robust ? "pass" : "fail"},

@@ -3,6 +3,7 @@
 // lock behaviour through MG-3706's guard, the candidate record and the append rules.
 #include "mg_test_main.h"
 #include <cmath>
+#include <chrono>
 #include <cstdio>
 #include <functional>
 #include <map>
@@ -149,6 +150,26 @@ int gate() {
     for (auto& v : un.variants)
         if (v.op == "C2") un.scored.bySha.erase(v.variant);
     RG_CHECK(Json::parse(an::rangeGateRecord({p, "", {un}, "not run", Json(), Json(), "2026-12-20"}).value()).value()["verdict"].asString() == "pass");
+
+    // Amendment 2: a destructive operator with no eligible title in a set fails; a velocity one is not applicable.
+    auto noC5 = world(20, [](int, int i) { return original(i); });
+    for (auto& v : noC5.variants)
+        if (v.op == "C5" || v.op == "C3") v.eligible = false;
+    auto rn = Json::parse(an::rangeGateRecord({p, "", {noC5}, "not run", Json(), Json(), "2026-12-20"}).value()).value();
+    RG_CHECK(rn["verdict"].asString() == "fail" && rn["failures"].size() == 1 && rn["failures"].asArray()[0]["op"].asString() == "C5");
+    RG_CHECK((*opOf(rn, "C3"))["rule_pass"].asString() == "not_applicable");
+    // The industrial set carries its reuse disclosure.
+    auto ind = world(10, [](int, int i) { return original(i); }, "industrial96");
+    auto ri = Json::parse(an::rangeGateRecord({p, "", {ind}, "not run", Json(), Json(), "2026-12-20"}).value()).value();
+    RG_CHECK(ri["sets"].asArray()[0]["disclosure"].asString() == "reused MG-3683 check titles");
+    // SC-006: a 20,000-row set is gated in under 2 minutes.
+    {
+        auto big = world(1820, [](int op, int i) { auto v = original(i % 97); if (op == 1 && i % 50 == 0) v[0] = 0.4; return v; });
+        const auto t0 = std::chrono::steady_clock::now();
+        auto rb = an::rangeGateRecord({p, "", {big}, "not run", Json(), Json(), "2026-12-20"});
+        const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        RG_CHECK(rb.ok() && big.variants.size() >= 20000 && secs < 120.0);
+    }
 
     // Refusals.
     RG_CHECK(an::rangeGateRecord({p, "", {clean}, "not run", Json(), Json(), ""}).error().code == "studio.usage.range");
