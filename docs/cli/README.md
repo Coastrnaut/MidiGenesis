@@ -155,7 +155,7 @@ Only note fields survive, including the duration effect of articulation.
 `chart-write`, `chart-replace` and `midi-export FILE.mgchart --dialect ...` reads
 a chart as `studio chart analyze` does, so archived charts with checker errors
 (an unknown pattern, a short bar) can be extracted, written back and exported.
-Only a fatal reading or a missing END OF SONG refuses. A write or replace may add
+Only a fatal reading or a missing end-of-song line refuses. A write or replace may add
 no checker error the base did not have (`chart.write.check`). Every result names
 the mode as `reader` {mode legacy, amendment MG-3683/001, tolerated_errors};
 midi-export prints it on standard error. Without the flag nothing changes.

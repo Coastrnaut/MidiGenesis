@@ -3,6 +3,7 @@
 # charts of the 400 also carry, read by chart analyze). Strict mode refuses it unchanged; --legacy-reader extracts,
 # writes back with no edit to the same MIDI, round-trips one planted octave edit, replaces, exports, names the mode in
 # every result, and refuses a field that is not true.
+cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
 file(MAKE_DIRECTORY "${DIR}")
 function(run expected)
