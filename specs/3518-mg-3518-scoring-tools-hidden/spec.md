@@ -27,6 +27,14 @@ window's writing role is offered the three evaluation tools (`evaluate_metrics`,
 families on the draft) and five read-only score readers. A tools arm that can score its own draft is not a fair
 comparison with the plan-only arm, because the result is judged with the same kind of metrics.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which attempts count as "stopped at the tool limit" (FR-007)? → A: an attempt whose tool loop reports that it reached its provider-call limit, or (CLI backend) whose loop ended with `cli.max_turns`; a loop that ended earlier for any other reason does not count.
+- Q: Does the `--dry-run yes` request preview of a comparison run show the comparison tool set? → A: yes; the preview is built from the same tool set as the run, so it shows the five readers and no scoring tool.
+- Q: What does the `comparison.scoring_tool` message contain? → A: "a comparison run offers no scoring or ranking tool; refused: " followed by the refused tool names in offer order, comma separated.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A comparison run offers the writer read-only tools only (Priority: P1)
@@ -110,11 +118,12 @@ did.
 - **FR-002**: With `--comparison yes`, each window's whole tool set MUST be the five read-only score readers
   (`score_summary`, `score_sections`, `score_notes`, `score_harmony`, `score_motifs`), bound to the window job's validated
   snapshot; the three evaluation tools, `metrics_catalog` and `window_check_draft` MUST NOT be offered. `--rich-tools`
-  makes no difference in a comparison run.
+  makes no difference in a comparison run. The `--dry-run yes` request preview uses the same set.
 - **FR-003**: Before each window's tool loop sends anything in a comparison run, the exact offered list MUST be checked:
   a tool fails when its declared effect is not `read`, or when its name starts with `evaluate_` or `metrics_`, is
   `window_check_draft`, or contains `rank`. A failing list MUST fail the window with code `comparison.scoring_tool`
-  (marked as before sending; message naming the refused tools) with no request sent for that window.
+  (marked as before sending; message "a comparison run offers no scoring or ranking tool; refused: " followed by the
+  refused names in offer order, comma separated) with no request sent for that window.
 - **FR-004**: With `--comparison yes --check-draft yes`, the system text MUST carry the shared check-draft sentence and
   MUST NOT carry the tools-only sentence (it names `window_check_draft`).
 - **FR-005**: The result MUST record `comparison` (true or false) and, in a comparison run, `offered_tools`: the names of
@@ -122,7 +131,9 @@ did.
 - **FR-006**: A mock script `comparison_planted` MUST exist only for tests: it is accepted only with `--mock yes` and
   `--comparison yes`, and adds `window_check_draft` to every window's comparison set so that FR-003 can be shown.
 - **FR-007**: Every window outcome row of a fullsong result MUST carry `stopped_at_tool_limit`: the number of that
-  window's attempts whose tool loop reached its provider-call limit (0 when none, and for windows composed natively).
+  window's attempts whose tool loop reached its provider-call limit (0 when none, and for windows composed natively). An
+  attempt counts when its loop reports that it reached the limit, or, on the CLI backend, when the loop ended with
+  `cli.max_turns`.
 - **FR-008**: Without `--comparison yes`, every request, tool list, system text and result field MUST be byte-identical to
   before, apart from the new `comparison: false` result field and the FR-007 row field.
 - **FR-009**: No Music-lane number changes: chart scores, suggest output and accept.py are not touched.
