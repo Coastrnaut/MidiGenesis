@@ -20,7 +20,7 @@ mg_evidence lakh-stats --rules RULES.md --corpus corpus.tsv --selection selectio
 | 0 | - | file written |
 | 2 | lakh.usage | missing or unknown argument |
 | 3 | lakh.io | an input unreadable; output folder not writable |
-| 5 | lakh.rules | rules file sha256 is not the pinned `4478ee85…0c412d1c91` (or an amendment's value) |
+| 5 | lakh.rules | rules file sha256 is neither `4478ee85…0c412d1c91` nor `6acc66cb…c9b84b62bb` (amendment 1) nor a later amendment's value |
 | 5 | lakh.columns | a required column is missing in corpus.tsv or a table; selection.json is not `mg.lakh.selection.v1` |
 | 5 | lakh.join | corpus.tsv and the stage 1 table do not hold the same set of files; duplicate path in either |
 | 5 | lakh.scorer | `scorer_sha256` differs between table rows (or between stage 1 and stage 2) |

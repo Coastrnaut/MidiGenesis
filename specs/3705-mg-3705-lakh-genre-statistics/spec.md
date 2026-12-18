@@ -22,6 +22,14 @@ counts, mismatch exclusion). Sections 1-9 are frozen; a later change arrives onl
 file, and this feature follows an amendment only through a new spec amendment (`amendments/NNN.md`) that names the new
 file hash. Research owns the genre tag choice (ledger note).
 
+**Wording note (2026-12-18, rules amendment 1)**: research confirmed the four defaults of the Clarifications below as
+section 10 of research-lakh.md (Last.fm sets under 100 files: n and label counts only; 100-199 files: smallest tier set
+reaching 100; CIs: 2,000 artist-key cluster resamples with a recorded seed, files resampled only where there is no
+artist; Last.fm: a TSV export kept in MidiGenesis-tmp/lakh, its sha256 and exact command recorded beside the result).
+Sections 1-9 are unchanged and the 4478ee85 pin stands for them; the file with section 10 appended has sha256
+`6acc66cbe8fbbee7e1d1bdffefc5a47a3e343e2a42d7835c7c7b30c9b84b62bb`, which FR-002 also accepts. S1264 is verified by research (research only, strictly
+non-commercial). No FR or SC id changes.
+
 **Predecessor**: MG-3704 (`mg_evidence lakh-select` applies the corpus rules of sections 1 and 8 and writes corpus.tsv
 and selection.json; MG-3703 `studio metrics batch` scores corpus.tsv into the stage 1 table and rest.tsv into the
 optional stage 2 table). **Consumer**: MG-3706 (the
@@ -168,7 +176,8 @@ in the synthetic inputs.
   tagtraum CD2C and CD2 label files, optionally a Last.fm tag export, and the pinned rules file. It MUST make no network
   connection and download nothing.
 - **FR-002**: The command MUST record the sha256 of every input file (never its path) and refuse to run when the rules
-  file's sha256 is not the pinned value `4478ee85…0c412d1c91` or a value named in a spec amendment.
+  file's sha256 is neither the pinned value `4478ee85…0c412d1c91` (sections 1-9) nor `6acc66cb…c9b84b62bb` (the same
+  sections plus amendment 1, section 10), or a value named in a later spec amendment.
 - **FR-003**: The build, the tests and the gates MUST never read the Lakh dataset or any file in MidiGenesis-tmp; the
   in-repo tests MUST use synthetic inputs only.
 - **FR-004**: No metric value MUST change: the command reads the score table's values and never recomputes or edits a

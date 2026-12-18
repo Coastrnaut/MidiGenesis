@@ -55,7 +55,7 @@ values) in its binary folder; no test reads MidiGenesis-tmp or the dataset (FR-0
 - [ ] T017 [P] [US4] Write mode `determinism` in tests/evidence/lakh_stats/lakh_stats_test.cpp: two runs of the command on the same synthetic inputs give equal bytes; a reordered (same-content) corpus.tsv gives equal bytes
 - [ ] T018 [P] [US4] Write mode `no_per_song` in tests/evidence/lakh_stats/lakh_stats_test.cpp: the output, stdout and every refusal message contain none of the synthetic paths, MD5s, track ids or artist keys
 - [ ] T019 [P] [US4] Write mode `refusals` in tests/evidence/lakh_stats/lakh_stats_test.cpp: each code of contracts/lakh-stats-command.md (`lakh.usage`, `lakh.io`, `lakh.rules`, `lakh.columns`, `lakh.join`, `lakh.scorer`, `lakh.fold`, `lakh.output_exists`) with its exit code and no output file left behind
-- [ ] T020 [US4] Implement argument parsing, the pinned rules sha256 check (`4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91`), input sha256 recording, the attribution block S1261-S1264, the interpretation sentence, the stdout summary line and all refusals in tools/evidence/lakh_stats_commands.cpp (FR-001, FR-002, FR-021, FR-022, FR-025)
+- [ ] T020 [US4] Implement argument parsing, the rules sha256 check (accept `4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91` and `6acc66cbe8fbbee7e1d1bdffefc5a47a3e343e2a42d7835c7c7b30c9b84b62bb`, amendment 1), input sha256 recording, the attribution block S1261-S1264, the interpretation sentence, the stdout summary line and all refusals in tools/evidence/lakh_stats_commands.cpp (FR-001, FR-002, FR-021, FR-022, FR-025)
 - [ ] T021 [US4] Register `evidence.lakh_stats_determinism`, `evidence.lakh_stats_no_per_song` and `evidence.lakh_stats_refusals` in tests/evidence/lakh_stats/CMakeLists.txt and make them pass
 
 ## Phase 6: User Story 3 - Funk and industrial Last.fm sets (P2)
@@ -69,7 +69,7 @@ values) in its binary folder; no test reads MidiGenesis-tmp or the dataset (FR-0
 ## Phase 7: Real run and record (after MG-3704 data exist)
 
 - [ ] T024 Build mg_evidence (Release agent preset, build token, below-normal, -j 8) and run `ctest -R "^evidence\.lakh_stats_"` plus the evidence area tests through the test token; run `ctest --preset agent-ninja-product` because CMake files changed (cycle-time rule 2)
-- [ ] T025 Make the Last.fm export once in MidiGenesis-tmp with the quickstart sqlite3 command (quickstart.md step 2), outside the repo
+- [ ] T025 Make the Last.fm export once in MidiGenesis-tmp with the quickstart sqlite3 command (quickstart.md step 2), kept in MidiGenesis-tmp/lakh; record its sha256 and the exact command beside the result in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (rules section 10.4)
 - [ ] T026 Copy mg_evidence out of the slot build, run `lakh-stats` on the real inputs into resources/analysis/statistics/lakh-genre-statistics-v1.json and a second time into MidiGenesis-tmp; record both sha256 values (equal) and the wall time of each run (plan goal: within 30 minutes) in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-002)
 - [ ] T027 Run the leak check of quickstart.md step 4 from MidiGenesis-tmp (1,000 corpus rows, 0 hits in the output file and in `git diff main...HEAD`) and record the count in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-003)
 - [ ] T028 Record the observed vs expected tier per genre in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md and send every difference to research through the lead (SC-005); change no rule

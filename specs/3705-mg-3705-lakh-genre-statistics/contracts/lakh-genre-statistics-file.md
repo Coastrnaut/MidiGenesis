@@ -9,7 +9,7 @@ identifier.
   "schema": "mg.lakh.genre_statistics",
   "schema_version": 1,
   "interpretation": "Distributions of MIDI metrics over human-written Lakh transcriptions matched to the MSD. Not a quality measure.",
-  "rules": {"file": "research-lakh.md", "sha256": "4478ee85…", "sections": ["1","2","7","8"]},
+  "rules": {"file": "research-lakh.md", "sha256": "<hash of the file read>", "sections": ["1","2","7","8","10"]},
   "inputs": {"corpus_sha256":…, "selection_sha256":…, "table_sha256":…, "rest_table_sha256": null|…,
              "cd2c_sha256":…, "cd2_sha256":…, "lastfm_export_sha256": null|…},
   "scorer_sha256": …,
