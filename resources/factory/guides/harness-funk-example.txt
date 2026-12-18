@@ -1,0 +1,54 @@
+SONG "Format example"
+TEMPO 100
+METRE 4/4
+SWING 56
+KEY A B C D E F# G
+SOUND BASS 33
+
+LAYER VOX from TPT steps=-2 vel=-20 in "B"
+
+PAT pocket BASS
+G X..g .o.x ..X. g.o. : A1 A1 C2 A1 E2 D2 G1
+M A1' 2 r 2 C2 1 r 1 D2 2 E2' 2 r 2 G2 1 F#2 1 r 2
+PAT pocketEnd = pocket
+CLEAR 2:9-16
+BAR 2
+N 9:0.5:A2:108 11:0.4:A1:60 13:2:G1:92
+PAT scratch GTL len=0.4
+G .xgx gxgx .xgx gxgx : E4 E4 A3 E4 A3 E4 A3 E4 E4 A3 E4 A3 E4 A3
+PAT chops GTR len=0.5
+G .... X... .... .x.. | .... X... ..o. X... : [G4 B4 E5] [F#4 A4 D5] [G4 B4 E5] [G4 B4 E5] [G4 C5 E5]
+PAT clavA CLAV len=0.45
+G ..x. .g.x .xg. x... : A3 C4 E3 D4 C4 A3
+PAT keys EP
+M r 4 [C4 E4 G4 B4] 10 r 2 | r 4 [D4 F#4 A4 C5] 12
+PAT stab TPT
+M r 12 E5!' 2 D5\ 2 | r 16
+PAT beat KIT
+kick  X... ..x. ..X. .... X... ..x. .xX. ....
+snare .... X..g .g.. X.g. .... X..g .g.h X...
+hat   x.o.x.oxx.o.x.o. x.o.x.oxx.o.x.oX
+PAT fill KIT
+snare ..g. g.gx xgxX XxXX
+tom3  .... .... .... X.x.
+PAT hands CONGA
+congamute ..g. ..o. ..g. ..o. ..g. ..o. ..g. o.x.
+conga     .... x... .... ...x .... x... .... ....
+PAT shake PERC swing=58
+shaker (xhgh)x8
+
+SECTION "A" bars=4
+1-4 pocket, beat, scratch
+4 pocketEnd from=2 over
+3-4 chops, shake
+SECTION "B" bars=4
+SWING 58
+1-4 pocket up=5, clavA up=5, keys, beat, hands, stab
+1-3 chops up=5
+4 fill
+4:13-16 mute GTL BASS
+SECTION "End" bars=2
+1-2 pocket, beat
+2:5-16 mute ALL
+TEMPO 1-2 100 > 84
+END OF SONG

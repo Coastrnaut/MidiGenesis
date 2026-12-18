@@ -172,6 +172,7 @@ const std::vector<LegacyGuide>& legacyGuides() {
         std::vector<LegacyGuide> out;
         for (std::size_t i = 0; i < detail::kEmbeddedGuideCount; ++i) {
             const auto& e = detail::kEmbeddedGuides[i];
+            if (std::string_view(e.id).rfind("factory.guide.", 0) != 0) continue;  // harness rows share the table
             LegacyGuide x;
             x.id = e.id;
             std::string text(reinterpret_cast<const char*>(e.data), e.size);
@@ -202,22 +203,74 @@ const std::vector<PromptSheet>& legacyGuideSheets() {
     return s;
 }
 
+std::string embeddedText(std::string_view manifestId) {
+    for (std::size_t i = 0; i < detail::kEmbeddedGuideCount; ++i) {
+        const auto& e = detail::kEmbeddedGuides[i];
+        if (manifestId != e.id) continue;
+        std::string text;
+        for (std::size_t k = 0; k < e.size; ++k)
+            if (e.data[k] != '\r') text += static_cast<char>(e.data[k]);  // a CRLF checkout embeds CR
+        return text;
+    }
+    return {};
+}
+
+namespace {
+std::string withoutFinalLf(std::string s) {
+    if (!s.empty() && s.back() == '\n') s.pop_back();
+    return s;
+}
+PromptSheet makeHarness(const std::string& dialect, const std::string& guideTag, const char* templateRow) {
+    PromptSheet s = makeBuiltin(dialect, 1);
+    s.id = dialect + "-harness" + guideTag.substr(dialect.size());  // funk-harness-used-001-200, industrial-harness-1212
+    s.system = withoutFinalLf(embeddedText("factory.harness." + dialect + "-system"));
+    s.templ = embeddedText(templateRow);
+    s.format = withoutFinalLf(embeddedText("factory.guide." + guideTag));
+    s.example = embeddedText("factory.harness." + dialect + "-example");
+    return s;
+}
+}  // namespace
+
+const std::vector<PromptSheet>& harnessSheets() {
+    static const std::vector<PromptSheet> s = [] {
+        std::vector<PromptSheet> out;
+        // Only when every row is embedded (a build without the guides lists none).
+        for (const char* id : {"factory.harness.funk-system", "factory.harness.funk-prompt", "factory.harness.funk-example",
+                               "factory.guide.funk-used-001-200", "factory.harness.industrial-system",
+                               "factory.harness.industrial-prompt-pool", "factory.harness.industrial-example", "factory.guide.industrial-1212"})
+            if (embeddedText(id).empty()) return out;
+        out.push_back(makeHarness("funk", "funk-used-001-200", "factory.harness.funk-prompt"));
+        out.push_back(makeHarness("industrial", "industrial-1212", "factory.harness.industrial-prompt-pool"));
+        return out;
+    }();
+    return s;
+}
+
+bool isHarnessSheet(const PromptSheet& s) {
+    for (const auto& h : harnessSheets())
+        if (sheetHash(h) == sheetHash(s)) return true;
+    return false;
+}
+
 Result<std::vector<PromptSheet>> sheetSet(std::string_view name) {
     using R = Result<std::vector<PromptSheet>>;
     if (name == "fresh") return builtinSheets();
     if (name == "legacy") return legacyGuideSheets();
+    if (name == "harness") return harnessSheets();
     if (name == "all") {
         auto all = builtinSheets();
         all.insert(all.end(), legacyGuideSheets().begin(), legacyGuideSheets().end());
         return all;
     }
-    return R::fail("factory.sheet_set", "'" + std::string(name) + "' is not a sheet set (fresh, legacy or all)");
+    return R::fail("factory.sheet_set", "'" + std::string(name) + "' is not a sheet set (fresh, legacy, harness or all)");
 }
 
 Result<PromptSheet> findSheet(std::string_view name) {
     for (const auto& s : builtinSheets())
         if (s.name() == name) return s;
     for (const auto& s : legacyGuideSheets())
+        if (s.name() == name) return s;
+    for (const auto& s : harnessSheets())
         if (s.name() == name) return s;
     return Result<PromptSheet>::fail("factory.sheet_schema", "'" + std::string(name) + "' is not a built-in sheet (see factory sheets)");
 }
@@ -529,7 +582,29 @@ Result<std::string> chooseVariant(const PromptSheet& sheet, const FactoryBrief& 
     return k < sheet.variants.size() ? sheet.variants[k].id : std::string("none");
 }
 
+namespace {
+Result<AssembledPrompt> assembleWith(const PromptSheet& sheet, const FactoryBrief& brief, const ContinuityBrief* x1);
+}  // namespace
+
 Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBrief& brief) {
+    return assembleWith(sheet, brief, nullptr);
+}
+
+Result<AssembledPrompt> assembleContinuity(const PromptSheet& sheet, const FactoryBrief& brief, const ContinuityBrief& x1) {
+    using R = Result<AssembledPrompt>;
+    if (!isHarnessSheet(sheet))
+        return R::fail("factory.continuity_brief", "X1 re-assembles only with a harness sheet (factory sheets --set harness)");
+    const std::string& want = x1.recordedSha256;
+    if (want.size() != 64 || want.find_first_not_of("0123456789abcdef") != std::string::npos)
+        return R::fail("factory.continuity_brief", "the recorded brief sha256 must be 64 lower-case hex digits");
+    if (hex(x1.text) != want)
+        return R::fail("factory.continuity_brief", std::string("the ") + (x1.sent ? "sent" : "regenerated") + " brief hashes to " +
+                                                       hex(x1.text) + ", not the recorded " + want + "; X1 takes the brief as it was sent");
+    return assembleWith(sheet, brief, &x1);
+}
+
+namespace {
+Result<AssembledPrompt> assembleWith(const PromptSheet& sheet, const FactoryBrief& brief, const ContinuityBrief* x1) {
     using R = Result<AssembledPrompt>;
     if (auto st = validateSheet(sheet); !st) return st.error();
     const std::string want = dialectOfProfile(brief.profile);
@@ -537,7 +612,7 @@ Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBr
         return R::fail("factory.sheet_profile", "the brief's profile " + brief.profile + " does not match the sheet's " +
                                                     sheet.dialect + " dialect");
     std::map<std::string, std::string> parts;
-    parts["BRIEF"] = briefBlock(brief);
+    parts["BRIEF"] = x1 ? x1->text : briefBlock(brief);
     parts["LANES"] = laneText(sheet.dialect);
     parts["SCALE"] = scaleText(brief);
     parts["METRE"] = metreText(brief);
@@ -601,6 +676,13 @@ Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBr
     g["tuning"] = hex(parts["TUNING"]);
     m["generated"] = g;
     m["brief_sha256"] = brief.sha256.empty() ? briefHash(brief) : brief.sha256;
+    if (x1) {
+        Json c = Json::object();
+        c["mode"] = "x1";
+        c["brief_source"] = x1->sent ? "sent" : "regenerated";
+        c["brief_sha256"] = x1->recordedSha256;
+        m["continuity"] = c;
+    }
     if (!sheet.variants.empty()) {
         Json v = Json::object();
         v["id"] = variant.value();
@@ -620,5 +702,6 @@ Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBr
     out.manifest = m;
     return out;
 }
+}  // namespace
 
 }  // namespace mg::factory

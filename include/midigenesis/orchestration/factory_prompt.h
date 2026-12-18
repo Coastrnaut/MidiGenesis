@@ -66,11 +66,22 @@ struct LegacyGuide {
 };
 const std::vector<LegacyGuide>& legacyGuides();
 const std::vector<PromptSheet>& legacyGuideSheets();
-// A sheet set for factory sheets: "fresh" (builtinSheets), "legacy" (legacyGuideSheets) or "all" (fresh first);
-// factory.sheet_set for another name.
+// MG-3654 amendment 004: the harness sheets, the legacy arm's byte lock. Each sends exactly what the earlier harness
+// sent for the 400 songs' main runs, from embedded manifest rows (kind factory.harness): the system text (the pin minus
+// its final LF, as `--system-prompt "$(cat system.txt)"` sent it), the template (the pin: the stripped template and one
+// LF, as make_prompts.py appended), the guide (the pin minus its final LF) and the example (the pin, already the
+// stripped send form). "funk-harness-used-001-200@1": funk system 557edda8, template fadea27c, guide funk-used-001-200,
+// example af453660. "industrial-harness-1212@1": industrial system 1ee6769d, template c1c4fd74 (pool form), guide
+// industrial-1212, example 1957246d. The BRIEF slot is the brief block as for any sheet.
+const std::vector<PromptSheet>& harnessSheets();
+bool isHarnessSheet(const PromptSheet& s);  // one of harnessSheets() by id, version and every text
+// The embedded text of a factory.guide or factory.harness manifest row by id (LF bytes); empty when not embedded.
+std::string embeddedText(std::string_view manifestId);
+// A sheet set for factory sheets: "fresh" (builtinSheets), "legacy" (legacyGuideSheets), "harness" (harnessSheets) or
+// "all" (fresh, then legacy; harness sheets are listed only by name); factory.sheet_set for another name.
 Result<std::vector<PromptSheet>> sheetSet(std::string_view name);
 
-// A built-in or legacy-guide sheet by "id@version"; factory.sheet_schema when unknown.
+// A built-in, legacy-guide or harness sheet by "id@version"; factory.sheet_schema when unknown.
 Result<PromptSheet> findSheet(std::string_view name);
 
 Json sheetToJson(const PromptSheet& s, bool withHash = true);
@@ -98,5 +109,19 @@ struct AssembledPrompt {
 };
 // FR-005..FR-007. Errors: the sheet's own, factory.sheet_profile, factory.sheet_too_long.
 Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBrief& brief);
+
+// MG-3654 amendment 004, X1 (the continuity re-assembly of the 400): the BRIEF slot holds the song's brief exactly as it
+// was sent, never one regenerated from the pool, and its sha256 must equal the per-song hash recorded in amendment 004.
+// `text` is the sent brief (from the song's sent prompt) or, when no sent text is given, the regenerated brief block
+// minus its final LF (the harness sent stripped briefs); sent tells which. Only a harness sheet re-assembles (R2 and new
+// legacy-arm runs use fresh briefs and plain assemblePrompt). The manifest gains "continuity": {"mode": "x1",
+// "brief_source": "sent" | "regenerated", "brief_sha256"}. Errors: factory.continuity_brief (not a harness sheet, a
+// malformed recorded hash, or a brief whose sha256 differs from the recorded one), then assemblePrompt's.
+struct ContinuityBrief {
+    std::string text;
+    bool sent = false;
+    std::string recordedSha256;
+};
+Result<AssembledPrompt> assembleContinuity(const PromptSheet& sheet, const FactoryBrief& brief, const ContinuityBrief& x1);
 
 }  // namespace mg::factory

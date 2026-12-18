@@ -2,6 +2,7 @@
 # the decision-206 guides. Each file's LF bytes match the hand-entered pin below (independent of resources/MANIFEST.json),
 # the manifest row carries the same sha256, no file holds a CR, the templates hold their <<BRIEF>> <<FORMAT>> <<EXAMPLE>>
 # slots, and the pool form is the source form with the one frame line swapped (the harness make_prompts rule).
+# Amendment 004: the two example charts as sent are pinned the same way; being send forms, they end without an LF.
 cmake_minimum_required(VERSION 3.25)
 set(G "${REPO}/resources/factory/guides")
 set(pins
@@ -9,7 +10,10 @@ set(pins
     "harness-industrial-system.txt|1ee6769d526fb30d25aee5358b90e3a2b501c130da7c406f9467b336270f845b"
     "harness-funk-prompt.md|fadea27c7fdec866dddd5a214372db41803b7b28bd43fe10f7960654e3de625f"
     "harness-industrial-prompt.md|4fe1581d3f0f8580cbe3d8ddf6a06ceb3ed94ed43fd46ddb667a858801596c23"
-    "harness-industrial-prompt-pool.md|c1c4fd74e0650a2c6f23ed582f038ad47d61327c2591c534cd81fa38dd27e9f3")
+    "harness-industrial-prompt-pool.md|c1c4fd74e0650a2c6f23ed582f038ad47d61327c2591c534cd81fa38dd27e9f3"
+    # Amendment 004: the example charts as sent (stripped, no final LF): funk example.txt, industrial before-r4.
+    "harness-funk-example.txt|af453660e4bc3a692526d6be3bc49c4a0fa1a89626ec6a58088726b09ef28fe2"
+    "harness-industrial-example.txt|1957246d1e1c0602c1e5abdd59d150aa03d8dae443296be8a52cef4fafd3c284")
 file(READ "${REPO}/resources/MANIFEST.json" manifest)
 foreach(p IN LISTS pins)
     string(REPLACE "|" ";" p "${p}")
@@ -42,6 +46,12 @@ foreach(p IN LISTS pins)
             endif()
         endforeach()
     endif()
+    if(name MATCHES "example")
+        string(REGEX MATCH "0a$" lastlf "${hex}")
+        if(lastlf)
+            message(FATAL_ERROR "${name}: ends with an LF; the pin is the send form (stripped)")
+        endif()
+    endif()
     set(text_${name} "${lf}")
 endforeach()
 set(frame_old "The brief is a starting point, not a cage. Keep its tempo world, its colour and its surprise; everything else is yours.")
@@ -50,4 +60,4 @@ string(REPLACE "${frame_old}" "${frame_new}" pool "${text_harness-industrial-pro
 if(pool STREQUAL "${text_harness-industrial-prompt.md}" OR NOT pool STREQUAL "${text_harness-industrial-prompt-pool.md}")
     message(FATAL_ERROR "the industrial pool template is not the source template with the frame line swapped")
 endif()
-message("factory_harness: OK (5/5 pinned)")
+message("factory_harness: OK (7/7 pinned)")
