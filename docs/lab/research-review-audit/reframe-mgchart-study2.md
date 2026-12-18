@@ -1784,3 +1784,9 @@ Limits:
 - Owner, research session, verbatim: "yes, give the loudness spread no credit". The owner asked after the blind A/B, which found no difference on 15/15. This is a new rule set after that result; it is not a reading of RULE.txt.
 - Rule: a crossing counts only if CHART >= 90 with expression.velocity_range held at O's value. The official count is **0 of 13** (velterm.tsv: 8 strict 88.97-89.59, 3 prospective 88.79-89.25, 2 SPLIT 89.09-89.66). The provisional 0.5 cap (five steps) is withdrawn.
 - The decision-184 counts (8 strict, flagged) and the 0.5-cap count stay reported beside it for the record. Future crossings are counted with velocity_range at O.
+
+### 2026-12-18 ~10:58 EST: correction: the funk ledger's "O" is each title's v2, not the 400 original
+- Checked on all 200 funk titles: the registered parent O (r7/parents.json source_sha256, the parent of every ledger step) equals source-v2.txt in the MidiGenesis-out run folder, and differs from the 400's source.txt, in 200 of 200.
+- So, wherever this log, velterm.tsv, decision 242 and MG-3702 say "O" for funk steps, read "the registered parent O, which is the title's v2". The numbers are unchanged: they were all computed against that registered O. Earlier wording that called it the 400 original is corrected here.
+- Quality-metrics pairs (owner: "whether our editing made the song better than where it started"): the 400 original against the best v3 step, labelled orig400 and v3best.
+- Open: whether v2 already widened velocity_range over the 400 original (no effect on 0/13).
