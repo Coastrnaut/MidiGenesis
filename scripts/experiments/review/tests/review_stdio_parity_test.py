@@ -45,7 +45,8 @@ lines += [json.dumps(dict(jsonrpc="2.0",id=i,method="tools/call",params=dict(nam
 lines.append(json.dumps(dict(jsonrpc="2.0",id=len(cases)+1,method="tools/call",params=dict(name="morph"))))
 assert len(lines)*2 == len(recorded), (len(lines), len(recorded))
 
-line = json.dumps(dict(jsonrpc="2.0",id=1,method="tools/list",params={})).encode()+b"\n"
+meta = {"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}
+line = json.dumps(dict(jsonrpc="2.0",id=1,method="tools/list",params={"_meta":meta})).encode()+b"\n"
 live = {t["name"]:t for t in json.loads(subprocess.run([bins/"midigenesis_mcp.exe"],input=line,capture_output=True,
                                                       timeout=60).stdout)["result"]["tools"]}
 failures = 0

@@ -1779,6 +1779,10 @@ audibility. Set compact to true for grouped opportunities or short
 comparison decisions with coverage changes and two-edit interactions.
 
 For a local MCP client launch `python -I morph_stdio.py` over stdio.
+The adapter's tool listing and argument checks come from
+`midigenesis review-stdio tools|check TOOL [--handoff]` (MG-3698). The command reads JSON on stdin.
+It exits 2 with the exact refusal text on stdout, and 1 on a usage error. The adapter keeps only the stdio loop
+and its calls, and its replies are unchanged.
 Call `morph` once with the exact inline `source`, `sha256`, `dialect`,
 `weights`, `lane`, `section` and `lead`. Optional fields are `strategy`,
 `indices`, `lead_section` and `seconds`. Give the client enough time for
