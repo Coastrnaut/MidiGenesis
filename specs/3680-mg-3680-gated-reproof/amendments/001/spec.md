@@ -337,11 +337,12 @@ re-exports and the census rows come from the same folders.
   and once under the current one. For each it records `{rules, state, reasons, midi_sha256}`. It writes nothing into the
   folder or anywhere else except the report.
 - **FR-A17**: The archived-rules MIDI MUST equal the archived MIDI, otherwise the item is quarantined with
-  `reprove.midi_differs` and both hashes. When `archived` is given, its state and its sorted set of reason codes MUST equal
+  `reprove.midi_differs` and both hashes. A source that builds no MIDI under the archived rules counts as different (the
+  re-proved hash is null). When `archived` is given, its state and its sorted set of reason codes MUST equal
   the archived-rules re-judge, otherwise `reprove.decision_differs` with the differences. `rule_change` is true when the
   current-rules state or reasons differ from the archived-rules ones. It is disclosed and never quarantines.
 - **FR-A18**: A plan MAY name `harness_lists`, a list of `{file, dialect}`. Each file is a tab-separated list with a header
-  row:
+  row. List files and the folders in them are relative to the plan:
   - Required columns: id, folder, midi, midi_sha256, prompt_sha256 and arm.
   - Optional columns: kind (harness or reexport, default harness), source, prompt, chart, credit, state, reasons
     (comma-joined), census (comma-joined), purpose, maker and scorer.

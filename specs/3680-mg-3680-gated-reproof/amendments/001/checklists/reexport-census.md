@@ -51,19 +51,19 @@
 
 ## Harness items (lead addition, US4)
 
-- [ ] CHK023 Are the required and optional harness item fields, and their defaults, listed in full? [Completeness, Spec §FR-A14]
-- [ ] CHK024 Is it unambiguous which faults refuse the plan and which quarantine only the item? [Clarity, Spec §FR-A14, §FR-A15]
-- [ ] CHK025 Is the order of checks defined (files and hashes before any re-judge), and is it clear that a failed check means no re-judge? [Clarity, Spec §FR-A15]
-- [ ] CHK026 Are the archived and current rule-set defaults named, and is the set of allowed rule sets stated? [Completeness, Spec §FR-A14, §FR-A16]
-- [ ] CHK027 Is "exactly as for factory records" tied to a named computation and fixed attempt options? [Clarity, Spec §FR-A16]
-- [ ] CHK028 Is the reasons comparison defined (sorted set of codes, not order or text)? [Measurability, Spec §FR-A17]
-- [ ] CHK029 Is it explicit that a rule change between rule sets is disclosed and never quarantines? [Consistency, Spec §FR-A17, Clarifications]
-- [ ] CHK030 Is the no-write guarantee for harness folders stated and measurable? [Measurability, Spec §FR-A16, §SC-A08]
-- [ ] CHK031 Is the harness list format defined (separator, header row, required and optional columns, how lists inside a cell are joined, path base)? [Completeness, Spec §FR-A18]
-- [ ] CHK032 Are refusals for bad lists defined (unreadable file, missing column, duplicate id), and is the item limit applied to rows? [Edge Case, Spec §FR-A18]
-- [ ] CHK033 Do re-export rows and census rows go through the same list path, with the folder-relative chart and MIDI and the hash check defined? [Consistency, Spec §FR-A18, §FR-A19]
-- [ ] CHK034 Is the case of a harness source that builds no MIDI covered? [Edge Case, Gap]
-- [ ] CHK035 Are the tests limited to planted folders, with every case named, and with no real songs? [Coverage, Spec §US4, §SC-A07]
+- [x] CHK023 Are the required and optional harness item fields, and their defaults, listed in full? [Completeness, Spec §FR-A14]
+- [x] CHK024 Is it unambiguous which faults refuse the plan and which quarantine only the item? [Clarity, Spec §FR-A14, §FR-A15]
+- [x] CHK025 Is the order of checks defined (files and hashes before any re-judge), and is it clear that a failed check means no re-judge? [Clarity, Spec §FR-A15]
+- [x] CHK026 Are the archived and current rule-set defaults named, and is the set of allowed rule sets stated? [Completeness, Spec §FR-A14, §FR-A16]
+- [x] CHK027 Is "exactly as for factory records" tied to a named computation and fixed attempt options? [Clarity, Spec §FR-A16]
+- [x] CHK028 Is the reasons comparison defined (sorted set of codes, not order or text)? [Measurability, Spec §FR-A17]
+- [x] CHK029 Is it explicit that a rule change between rule sets is disclosed and never quarantines? [Consistency, Spec §FR-A17, Clarifications]
+- [x] CHK030 Is the no-write guarantee for harness folders stated and measurable? [Measurability, Spec §FR-A16, §SC-A08]
+- [x] CHK031 Is the harness list format defined (separator, header row, required and optional columns, how lists inside a cell are joined, path base)? [Completeness, Spec §FR-A18]
+- [x] CHK032 Are refusals for bad lists defined (unreadable file, missing column, duplicate id), and is the item limit applied to rows? [Edge Case, Spec §FR-A18]
+- [x] CHK033 Do re-export rows and census rows go through the same list path, with the folder-relative chart and MIDI and the hash check defined? [Consistency, Spec §FR-A18, §FR-A19]
+- [x] CHK034 Is the case of a harness source that builds no MIDI covered? [Edge Case, Gap]
+- [x] CHK035 Are the tests limited to planted folders, with every case named, and with no real songs? [Coverage, Spec §US4, §SC-A07]
 
 ## Notes
 
