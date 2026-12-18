@@ -57,6 +57,15 @@ rule) and recorded here.
 - Q: How do refusals, aliases and omissions reconcile? → A: Every intended cell has exactly one outcome: `delivered`,
   `refused` (with a code), `failed` (with a code), `alias` (naming the cell whose output it shares), `omitted` (with a
   reason) or `pending`. An outcome for a cell that was not intended is refused, and so is a cell with two outcomes.
+- Q: Does the factory run take generation repeats in this feature? → A: They are optional (R9-11: descriptive only). The
+  factory run records none by default and its envelope's `controls` is empty with no `controls.*` reason; the envelope
+  accepts `repeat` controls from a driver that runs them, and the check never requires them for `gen`.
+- Q: What is an experiment item's output hash? → A: The sha256 of the item's verified MIDI files, sorted by name and
+  joined as `name sha256` lines; an item with no verified file has no output hash and its outcome is `delivered` with an
+  empty output list only when its run finished, else `failed`. A control's output hash is computed the same way.
+- Q: How does the Python arm driver write its envelope without envelope logic in Python? → A: It writes the facts it
+  holds (label inputs, cells, outcomes, controls) as a draft and runs `midigenesis envelope write --draft FILE --dir
+  ARM_DIR`, which completes, checks, hashes and writes the envelope; a refused draft makes the arm command exit 2.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -155,7 +164,9 @@ refused.
   (`controls.disagreement`). A deterministic arm (morph, conformance) with fewer than 3 unchanged and 3 same-seed
   controls per fixture and build MUST get `controls.incomplete`. Generation repeats are descriptive only.
 - **FR-009**: The experiment arm (MG-3651) and the factory run (MG-3656) MUST both write the envelope through the same
-  envelope code, and the envelope MUST be checkable by one command (`midigenesis envelope check`).
+  envelope code (the experiment arm through `midigenesis envelope write --draft`), and the envelope MUST be checkable
+  by one command (`midigenesis envelope check`, with `--study` for the study check, and `midigenesis envelope pool` for
+  pooling).
 - **FR-010**: Tests MUST use dev fixtures, the scripted mock route and planted envelopes only; nothing reaches a model.
 
 ### Key Entities
