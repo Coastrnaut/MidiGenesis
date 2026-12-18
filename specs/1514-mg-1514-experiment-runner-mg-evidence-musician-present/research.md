@@ -17,3 +17,11 @@
 - Decision: derivation non-empty (DERIVE `s<i>.d<j>` or LAYER `L<j>`).
 - Rationale: it uses the product's own reader and keeps one source of truth.
 - Alternatives considered: Counting literal takes as engine (they are written by hand or by the model).
+
+## Note identity for deltas
+
+- Decision: build both charts on the written grid (ExpandOptions.writtenGrid, MG-3671) and compare (lane, position from
+  the section start, pitch, length); velocity is not compared.
+- Rationale: the builder draws timing looseness and loudness spread from one random stream in note order, so one added
+  note would shift every later note's timing and velocity and show false deltas in untouched sections.
+- Alternatives considered: the delivered build (false deltas); comparing velocity (false deltas from the spread).

@@ -47,6 +47,11 @@ std::vector<Command> builtinCommands() {
     all.push_back(harmoniseCompareCommand());                               // MG-1510 (harmonise.cpp)
     all.push_back(reviewServeCommand());                                    // MG-3618 (review_serve.cpp)
     for (auto& c : cliBackendCommands()) all.push_back(std::move(c));      // MG-1221 (cli_backend.cpp)
+    all.push_back(libraryExportCommand());                                  // MG-1511 (musician/library_export.cpp)
+    for (auto& c : issueReportCommands()) all.push_back(std::move(c));     // MG-1512 (musician/issue_report.cpp)
+    all.push_back(songReportCommand());                                     // MG-1514 (musician/song_report.cpp)
+    all.push_back(runReportCommand());                                      // MG-1515 (musician/run_report.cpp)
+    for (auto& c : fragmentsCommands()) all.push_back(std::move(c));       // MG-1516 (musician/fragments.cpp)
     return all;
 }
 

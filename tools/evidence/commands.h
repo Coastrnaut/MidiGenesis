@@ -28,5 +28,10 @@ Command rolePassKCommand();               // MG-1274 (role_passk.cpp)
 Command harmoniseCompareCommand();        // MG-1510 (harmonise.cpp)
 Command reviewServeCommand();             // MG-3618 (review_serve.cpp: review package hashing and canonical JSON)
 std::vector<Command> cliBackendCommands();  // MG-1221 (cli_backend.cpp: backend-fields)
+Command libraryExportCommand();           // MG-1511 (musician/library_export.cpp)
+std::vector<Command> issueReportCommands();  // MG-1512 (musician/issue_report.cpp)
+Command songReportCommand();              // MG-1514 (musician/song_report.cpp)
+Command runReportCommand();               // MG-1515 (musician/run_report.cpp)
+std::vector<Command> fragmentsCommands();  // MG-1516 (musician/fragments.cpp)
 
 }  // namespace mgevidence

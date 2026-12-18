@@ -27,7 +27,7 @@ Autonomous defaults (reversible decisions, nobody was asked).
   and LAYERs). Written events and literal takes are authored.
 - Q: A section with both? → A: Source `mixed`, with both counts; the two counts always add up to the section's notes.
 - Q: What is compared for edit deltas? → A: Two chart versions the musician names (`--chart` and `--before`), section by
-  name and occurrence, notes as (lane, position from the section start, pitch, length, velocity).
+  name and occurrence, notes as (lane, position from the section start, pitch, length) on the written grid.
 - Q: What is an unknown? → A: A fact the report cannot give: `no_earlier_version`, `new_section`, and at song level
   `unplaced_notes` and `removed_sections`. Unknowns are listed, never filled with a guess.
 - Q: Is the chart's own syntax checked? → A: Only as far as the builder needs; a chart it cannot build is refused.
@@ -75,8 +75,9 @@ against the earlier version (notes added and removed, bar count changed) and the
 - **FR-003**: Each section's source MUST be `authored` (only authored notes), `engine` (only engine notes), `mixed` (both)
   or `empty` (none), with both counts.
 - **FR-004**: With `--before`, each section MUST list `deltas` {notes_added, notes_removed, bars_before, bars_after},
-  notes compared as (lane, position from the section start, pitch, length, velocity); a section missing from the earlier
-  version gets the unknown `new_section` and no deltas.
+  notes compared as (lane, position from the section start, pitch, length) on the written grid (the builder's random
+  timing looseness and loudness spread are a performance, not an edit, so velocity is not compared); a section missing
+  from the earlier version gets the unknown `new_section` and no deltas.
 - **FR-004a**: When the earlier chart cannot be read or built, the whole report MUST be refused
   (`evidence.song_report.chart`, naming the earlier chart); deltas are never given against a partial build.
 - **FR-005**: Each section MUST list `unknowns` (empty when nothing is unknown); without `--before` it is
