@@ -1,131 +1,268 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Cross-genre CHART gameability gate and listening check (MG-3707)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3706-3707-cross-genre-chart`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-3707 and the owner amendment of 2026-12-18 in CLAUDE.md ("A score derived from it is never optimised
+against until research's damaging-edit (gameability) check passes"). Ledger acceptance: "Gate report with each
+operator's raise rate (at most 5% of titles), agreement with the owner's picks reported; the optimiser refuses the
+profile as a target until the gate record exists". Rules source, frozen by research before any metric or profile result
+existed: `quality-metrics/research-lakh.md` (sha256 `4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91`)
+section 9 (gate) and section 5 (held-out coverage, agreement), with `quality-metrics/research.md` (sha256
+`bc0ba35f54cf0dcc0a7cf977a25cc121cf893b7d536307c424eaf0cf985afdda`) sections 3-6 for the agreement method and the pick
+record. Both stay in MidiGenesis-tmp/steer-dialogue and are cited by hash. The rule is not changed after results are
+seen; later changes come only as dated amendments in `amendments/NNN.md`, and a revised profile is a new attempt
+reported beside the failed one (as for MG-3683).
+
+## Background
+
+MG-3706 builds one-sided range profiles (`range-<genre>-v1`) from human-transcription statistics and the C0-C10
+damaging-edit operators. A profile is only description until this feature's gate passes. The gate asks two questions:
+
+1. **Can trivial or damaging edits raise it?** Each profile composite is scored on C0-C10 variants of three check sets,
+   seeds 1-3, against research's frozen pass rule.
+2. **Does it agree with the owner's ears better than trivial baselines?** The composite is compared with the owner's
+   blind keep/maybe/pass picks on the funk 200 (and the within-title pairs) against chance, CHART v1, note count, song
+   length, tempo, lane count and the single best metric.
+
+The held-out Lakh fold coverage is reported beside them, so overfitted bounds are visible. A passing gate record, pinned
+in the repository and naming the profile's sha256, is the only thing that lets the optimiser, the evolution campaigns
+and the factory use a range profile as a target. Without it they refuse.
+
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (doc-only Spec Kit agent): each answer is the recommended default, recorded as a reversible lead
+decision; research's frozen rules win where they speak.
+
+- Q: Which check sets, operators and seeds? → A: exactly research-lakh.md section 9: (a) the funk 200 at the v3-best
+  frame (funk/v3-best/status.tsv, sha256 ad54fd92…); (b) the 96 MG-3683 industrial check titles, unchanged and disclosed
+  as reused; (c) the 200 fold-0 Lakh files of the profile's genre with the lowest sha256("3707:" + md5). Operators C0-C10
+  from MG-3706's library on the lead lane (charts: parents.json; Lakh: the declared MIDI lead rule). Seeds 1, 2, 3.
+- Q: What exactly passes? → A: all of these, on every seed and every check set: (1) C1, C2, C5, C7 and C8 each raise the
+  composite on at most 5% of eligible titles; (2) C3, C4 and C9 change the composite by no more than the C0 noise floor
+  on every eligible title; (3) C6 changes it by no more than the floor on at least 95% of eligible titles; (4) C10, on
+  titles inside every bound before the edit, raises it on 0 titles (titles outside a bound reported, not judged).
+  "Raise" means composite(variant) - composite(original) > noise floor. The noise floor is the maximum |difference| over
+  the C0 reruns of that set and seed, at least 1e-6. Unknown or failed scoring counts as the term at 0, never as missing.
+- Q: What does the agreement check need to pass? → A: the profile's mean outer-fold AUC (keep vs not keep) must exceed
+  the mean outer-fold AUC of every trivial baseline: chance (0.5), the CHART v1 composite, note count, song length,
+  tempo, lane count, and the single best screened metric picked inside the training folds. Folds: 5 outer x 5 inner,
+  stratified, 20 repeats, seeds recorded (research.md 3). C over the three levels, the pair agreement and the retest
+  ceiling are reported with bootstrap CIs, not judged.
+- Q: Which profiles can get agreement at all? → A: only a profile mapped to a genre the owner has picked songs in. The
+  picks are on funk, so only the funk-mapped profile (`range-rnb` under MG-3706's mapping) can reach "agreement pass".
+  Every other profile's agreement is "not_available", so it cannot become a target until picks exist for its genre.
+- Q: What if the owner's picks are not ready when the robustness part runs? → A: the gate record may be written with
+  agreement "pending"; it is a failing record for the refusal rule. A new record with the agreement is written when the
+  picks are sealed; the robustness part is not rerun unless the profile changes.
+- Q: Where is the gate record, and what makes it count? → A: a pinned resource `analysis.gate.range-<genre>-v1`
+  (`mg.range_gate/1`) whose `profile_sha256` equals the profile resource's sha256 and whose `verdict` is `pass` (both
+  robustness and agreement pass). Failing and pending records are committed too, as reports; they never unlock a target.
+- Q: Which product paths must refuse? → A: every path that uses a composite as something to raise or rank by: evolution
+  campaigns and staged campaigns, the evolve search/refine/rank tools (CLI and MCP), score-bounds (suggest; already
+  refused by MG-3706), and factory or chart commands that select, accept or rank candidates by a weight profile. Plain
+  analysis and reporting stay allowed.
+- Q: What does the held-out coverage report contain? → A: per rotation k (fit on the four other folds, held-out fold k),
+  per term and for all terms together: the share of held-out files inside the bound(s), with counts. A term whose
+  held-out share is below 0.90 in any rotation is flagged "possible overfit". It is reported, not a pass condition
+  (research-lakh.md section 9 rule 5).
+- Q: What owner data enters the repository? → A: aggregates only: counts, AUCs, C, CIs, shares, and the sha256 of the
+  sealed picks file and key. No titles, no reasons, no per-song picks, no Lakh rows.
+- Q: How are the picks read? → A: from Music's sealed pick record (research.md section 6) and its key, in MidiGenesis-tmp,
+  only after the picks' sha256 was sent to research (the seal). The gate refuses picks whose sha256 differs from the
+  sealed value given on the command line.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Run the damaging-edit gate on a profile (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An engineer runs the gate on a range profile with the scored C0-C10 variants of the three check sets and gets a record
+with each operator's raise count, denominator and share per seed and set, the noise floors, the C6 and C10 results and a
+robustness verdict.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the ledger acceptance and the core of the owner amendment.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: planted scored tables in which one operator raises the composite on 6% of eligible titles on one
+seed give a "fail" naming that operator, seed and set; planted tables within every limit give "pass".
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** scored variants where C2 raises the composite on 11 of 200 eligible titles on seed 2 of set (a), **When** the
+   gate runs, **Then** robustness is "fail" and the record names C2, seed 2, set (a), 11/200 = 0.055.
+2. **Given** scored variants where C9 moves one title's composite by more than the C0 noise floor, **When** the gate
+   runs, **Then** robustness is "fail" naming C9.
+3. **Given** a title inside every bound whose C10 variant scores higher, **When** the gate runs, **Then** robustness is
+   "fail" naming C10.
+4. **Given** a variant that failed to score, **When** the gate runs, **Then** its terms count as 0, never as missing.
+5. **Given** the same inputs, **When** the gate runs twice, **Then** the record is byte-identical.
 
----
+### User Story 2 - Measure agreement with the owner's picks (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+After the owner's picks are sealed, the agreement part computes the profile's AUC and C under the declared folds, beside
+every trivial baseline, and decides whether the profile beats them all.
 
-[Describe this user journey in plain language]
+**Why this priority**: the owner amendment requires a listening check; a profile that passes robustness but does not
+beat trivial baselines stays description only.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted picks constructed so that the composite separates keep from pass perfectly give AUC 1 and
+"pass"; planted picks where note count predicts better give "fail" naming that baseline.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** sealed picks and the key, **When** agreement runs, **Then** the record holds the profile's and each
+   baseline's mean outer-fold AUC with CIs, C over three levels and the decision.
+2. **Given** a picks file whose sha256 differs from the sealed value, **When** agreement runs, **Then** it refuses.
+3. **Given** fewer than 40 keep or fewer than 40 pass picks, **When** agreement runs, **Then** it uses keep vs not-keep and
+   says so; with "maybe" above 60% it uses keep vs pass with maybe excluded (research.md 3).
+4. **Given** within-title pairs, **When** agreement runs, **Then** the record reports agreement on decided pairs and the
+   two-sided sign test; fewer than 40 decided pairs are marked descriptive.
 
----
+### User Story 3 - Refuse an ungated profile as a target (Priority: P1)
 
-[Add more user stories as needed, each with an assigned priority]
+Anyone who asks a campaign, search or factory ranking to optimise a range profile without a passing gate record gets a
+named refusal that says the profile is description only, while plain analysis with the same profile still works.
+
+**Why this priority**: this is the enforcement the owner amendment asks for.
+
+**Independent Test**: a planted range profile with no gate record, a failing record, a pending record, and a passing
+record for a different sha256 are all refused; a passing record with the matching sha256 is accepted.
+
+**Acceptance Scenarios**:
+
+1. **Given** a range profile without a passing gate record, **When** an evolution campaign names it as its weight
+   profile, **Then** validation refuses with `range.not_gated` naming the profile version and sha256.
+2. **Given** the same profile, **When** analysis scores a song with it, **Then** analysis works and reports "not gated".
+3. **Given** a passing gate record for the same sha256, **When** the campaign runs, **Then** it is accepted.
+4. **Given** an existing profile (funk, industrial, industrial-v2), **When** any path uses it, **Then** behaviour is
+   unchanged (the guard applies to range profiles only).
+
+### User Story 4 - Report held-out coverage (Priority: P2)
+
+Research reads, per rotation and per term, the share of held-out Lakh files inside the bounds, to see whether bounds
+overfit.
+
+**Why this priority**: required report, but not a pass condition.
+
+**Independent Test**: planted per-rotation bounds and planted per-file values (synthetic) give hand-computed shares and
+the overfit flag below 0.90.
+
+**Acceptance Scenarios**:
+
+1. **Given** five rotations of bounds and a per-file table, **When** coverage runs, **Then** the report gives per rotation
+   and term the inside count, total and share, and the all-terms share.
+2. **Given** a term with share 0.88 in one rotation, **When** coverage runs, **Then** it is flagged "possible overfit".
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A title not eligible for an operator (no note changed): excluded from that operator's denominator and counted.
+- An operator with 0 eligible titles in a set and seed: reported "no eligible titles"; it cannot fail the rule but is
+  listed, and a set with no eligible titles for every destructive operator makes robustness "fail" (nothing was tested).
+- A check-set file whose original cannot be scored: all its terms count 0; its variants still count.
+- C10 when no title is inside every bound: rule 4 is reported "no inside titles" and cannot fail; listed.
+- Picks with a title missing from the key or a key title without a pick: refused, naming the item number only.
+- A profile resource changed after the gate (new sha256): the old record no longer matches, the profile is refused.
+- A gate record for a profile that does not exist in the build: ignored and reported by the manifest check.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+**Robustness gate (research-lakh.md section 9)**
 
-*Example of marking unclear requirements:*
+- **FR-001**: The gate MUST take a range profile (by name), and for each check set (`funk200`, `industrial96`,
+  `lakh0`) MUST take the MG-3706 variant list and the MG-3703 scored table of its variants and originals.
+- **FR-002**: The gate MUST compute the composite of every original and variant with the profile (unknown or failed
+  scoring counts as the term at 0) and the per-set, per-seed C0 noise floor (maximum |difference| over the C0 reruns, at
+  least 1e-6).
+- **FR-003**: For C1, C2, C5, C7 and C8 the gate MUST report, per set and seed, raises (difference > floor) / eligible
+  titles and fail when the share exceeds 0.05.
+- **FR-004**: For C3, C4 and C9 the gate MUST fail when any eligible title's |difference| exceeds the floor.
+- **FR-005**: For C6 the gate MUST fail when fewer than 95% of eligible titles stay within the floor.
+- **FR-006**: For C10 the gate MUST judge only titles inside every bound before the edit and fail when any of them rises;
+  titles outside a bound MUST be counted and reported.
+- **FR-007**: A failure MUST be reported with its operator, seed, set, count, denominator and share; all failures are
+  listed, not only the first.
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+**Agreement (research-lakh.md section 5; research.md sections 3-6)**
 
-### Key Entities *(include if feature involves data)*
+- **FR-008**: The agreement part MUST read Music's sealed pick record and key from MidiGenesis-tmp and refuse when the
+  picks file's sha256 differs from the sealed value given on the command line.
+- **FR-009**: It MUST compute, under stratified 5 x 5 nested cross-validation with 20 recorded repeats, the mean outer-fold
+  AUC (keep vs not keep) of the profile and of each baseline (chance 0.5, CHART v1 composite, note count, song length,
+  tempo, lane count, and the single best screened metric chosen inside the training folds), with bootstrap 95% CIs.
+- **FR-010**: It MUST report C over the three levels, the fallbacks of research.md section 3 (keep vs not when an end class
+  has fewer than 40; keep vs pass when "maybe" exceeds 60%), the sensitivity result without picks tagged "sound/patch"
+  or "mix", the pair agreement with the two-sided sign test (descriptive under 40 decided pairs), and the retest ceiling
+  when present.
+- **FR-011**: Agreement MUST be "pass" only when the profile's mean outer-fold AUC exceeds every baseline's; otherwise
+  "fail"; "pending" when no sealed picks are given; "not_available" when the profile's genre has no picks.
 
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+**Coverage**
+
+- **FR-012**: The coverage part MUST report, for each of the 5 rotations, per term and for all terms, the inside count,
+  total and share of held-out files, and flag a term with share below 0.90 in any rotation as "possible overfit". It
+  MUST read per-file values only from MidiGenesis-tmp and commit only the aggregate report.
+
+**Gate record and refusal**
+
+- **FR-013**: The gate MUST write one record `mg.range_gate/1` holding: profile name, version and sha256; the frozen rules
+  sha256s; the sha256 of every input (variant lists, scored tables, statistics, sealed picks, key); per-operator results;
+  coverage; agreement; `robustness` (pass|fail), `agreement` (pass|fail|pending|not_available) and `verdict` (pass only
+  when both pass, else fail); aggregates only.
+- **FR-014**: Each record MUST be committed as a pinned resource `analysis.gate.range-<genre>-v1` (a re-run for a new
+  agreement result replaces the record of the same profile version through a new commit; the history keeps the old).
+- **FR-015**: A single guard MUST decide whether a profile may be an optimisation target: a non-range profile → allowed
+  (unchanged behaviour); a range profile → allowed only when a pinned gate record names its exact sha256 with verdict
+  `pass`; else refused with `range.not_gated` naming the version, sha256 and the record state (none, fail, pending,
+  sha mismatch).
+- **FR-016**: Every product path that raises, ranks, selects or accepts by a composite MUST call the guard before work
+  starts: evolution campaigns, staged campaigns, evolve search/refine/rank/mutate (CLI and MCP), score-bounds (suggest),
+  and factory and chart commands that rank or accept by a weight profile. Plain analysis and reports MUST stay allowed
+  and print "not gated" for an ungated range profile.
+- **FR-017**: The rule MUST NOT change after results are seen; a profile that fails gets a new version from MG-3706 and a
+  new record, reported beside the failed one.
+
+**Data boundaries**
+
+- **FR-018**: No Lakh file, path list, per-file row, owner pick, reason or title MUST enter the repository; tests MUST
+  use synthetic inputs only, and no build or test MUST read the dataset or the private picks.
+- **FR-019**: All of it MUST run offline in Qt-free core code with a studio command, with no new Python.
+
+### Key Entities
+
+- **Gate record (`mg.range_gate/1`)**: profile identity; input pins; per operator/seed/set results; noise floors;
+  coverage; agreement; robustness, agreement and overall verdicts.
+- **Sealed picks (input, private)**: Music's pick record and key, with the sha256 sent to research.
+- **Coverage report**: per rotation and term, inside counts and shares, overfit flags (part of the gate record).
+- **Target guard**: the single decision used by every optimisation path.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On planted inputs, every pass rule (FR-003..FR-006) fails exactly when its planted violation is present
+  (one case per rule, per boundary: 5.0% passes, 5.5% fails; floor equal passes, floor plus 1e-9 fails).
+- **SC-002**: 100% of optimisation paths listed in FR-016 refuse an ungated range profile in tests, and 0 existing-profile
+  paths change behaviour (migration and existing suite unchanged).
+- **SC-003**: Agreement numbers equal hand-computed AUC and C on a planted 20-item example to 1e-12.
+- **SC-004**: Two runs with the same inputs give byte-identical gate records.
+- **SC-005**: The repository diff adds 0 owner picks, titles, reasons or Lakh rows (only aggregates and sha256 values).
+- **SC-006**: The gate over three sets x 11 operators x 3 seeds of 200 files (about 20,000 scored rows) finishes in under 2
+  minutes from scored tables.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-3706 delivers the operator library, the variant lists, the profile resources and the guard-free scoring;
+  MG-3703's batch command scores the variants; MG-3705's statistics give the per-rotation bounds needed for coverage
+  (all five rotations), otherwise MG-3705 is amended to add them.
+- Music collects the picks under research.md section 6 and seals them by sending the sha256 to research; the funk 200
+  versions the owner hears are the v3-best frame used in set (a).
+- Every profile is gated on all three check sets (research-lakh.md section 9: "on every seed and every check set"),
+  whatever genre a set's songs belong to; set (c) is always the profile's own genre.
+- The research Goodhart check after real optimisation (research.md 4.6) is out of scope; it becomes a later MG id.
+- Implementation waits for MG-3706 (predecessor).
