@@ -39,8 +39,8 @@
 ## Phase 6: Polish and real run
 
 - [X] T015 Regenerate the catalogue, CLI reference, parity report, action audit, studio.py client and interface index (cmake/regen_generated.cmake) and add the honesty reasons for new pass-regex tests
-- [ ] T016 Build, run the targeted tests (metrics_batch, groove_reference, studio catalogue and generated checks) and agent-ninja-product
-- [ ] T017 Real offline run in MidiGenesis-tmp/groove-run (list, both batches, stats), rerun byte-identity, scan the statistics file for paths and file names, commit resources/analysis/statistics/groove-drum-reference-v1.json and record counts and timings in specs/3708-mg-3708-groove-drum-reference/evidence/run.md
+- [X] T016 Build, run the targeted tests (metrics_batch, groove_reference, studio catalogue and generated checks) and agent-ninja-product
+- [X] T017 Real offline run in MidiGenesis-tmp/groove-run (list, both batches, stats), rerun byte-identity, scan the statistics file for paths and file names, commit resources/analysis/statistics/groove-drum-reference-v1.json and record counts and timings in specs/3708-mg-3708-groove-drum-reference/evidence/run.md
 
 ## Dependencies
 
@@ -57,7 +57,7 @@ MVP = US1 (the batch part mode): report its sha to the lead as soon as its tests
 
 ## Phase 7: Convergence
 
-- [ ] T018 Give the fill/beat file ratio per drummer inside the descriptive block (descriptive.fill_beat_ratio) in tools/evidence/groove_reference.cpp, checked in tests/evidence/groove_reference/test_groove_reference.cpp, per FR-015 (partial)
+- [X] T018 Give the fill/beat file ratio per drummer inside the descriptive block (descriptive.fill_beat_ratio) in tools/evidence/groove_reference.cpp, checked in tests/evidence/groove_reference/test_groove_reference.cpp, per FR-015 (partial)
 - [X] T019 Apply research's rulings (membership count per style, citation wording, two limits, no pass/fail, rough interval label, visibility) in tools/evidence/groove_reference.cpp, the test, research.md R8, spec FR-016a and evidence/run.md, then rebuild, rerun evidence.groove_reference and regenerate resources/analysis/statistics/groove-drum-reference-v1.json, per FR-016a (partial)
 - [X] T020 Apply research's acceptance fixes (per-drummer reference counts beside every share, leave-one-drummer-out sensitivity with the "mostly one drummer" label and citation note, the 10% unknown screen as "not applicable") in tools/evidence/groove_reference.cpp with planted tests in tests/evidence/groove_reference/test_groove_reference.cpp, then rebuild, test and regenerate the statistics file on the lead's go, per FR-016b (partial)
 - [X] T021 Make the part-mode summary's map and window fields absent rather than null (the catalogue schema subset allows one type per field; core.r6_studio_catalog_schema failed on ["string","null"]) in src/cli/studio/studio_metrics_batch.cpp, then rerun core.r6_studio_catalog_schema and regenerate the catalogue on the lead's go, per FR-007 (contradicts)
