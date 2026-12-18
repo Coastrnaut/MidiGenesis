@@ -11,6 +11,22 @@ finished we need to implemenet a plan to target the metric like we did with the 
 lead's steer of 2026-12-18 makes G, research's damage-validated graded tail, the pass target and keeps F as an optional,
 report-only family set. Background: the target dialogue rounds 1-6 (outside the repository).
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (CLAUDE.md: reversible choices take the recommended option and are recorded as lead decisions).
+
+- Q: Which cells count as located when no F rules file and no located-cells file are given? → A: None; every edit is
+  unlocated, so the 5% unlocated-edit cap and the onset-shift guard apply to the whole song.
+- Q: In what order are the failing codes listed? → A: target.term_unknown, target.below_threshold, target.term_drop,
+  then the guards in FR-007..FR-013 order (unlocated_edits, chord_track, lanes, register, note_count, onset_shift,
+  chart_floor or chart_floor_missing).
+- Q: Does a term that is unknown on v1 but known on v4 count as a drop? → A: No; an unknown v1 term scores 0, so only
+  v4's unknown is a failure (target.term_unknown).
+- Q: How fast must one title's check be? → A: Under 10 seconds for a typical title (about 3 minutes, 27 lanes) on the
+  Windows development machine; the check makes no network access and starts no other program.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Decide whether one title's v4 edit passes (Priority: P1)
@@ -134,9 +150,13 @@ adds a cause.
   to 1 for v1 and v4.
 - **FR-005**: The verdict MUST be PASS only when the v4 composite is ≥ the threshold, no v4 term score is below its v1
   score by more than the tolerance, no term is unknown on v4, every guard holds and the CHART floor holds (or is not
-  measured and not required). Otherwise FAIL, with every failing code listed in a fixed order.
+  measured and not required). Otherwise FAIL, with every failing code listed in this order: target.term_unknown,
+  target.below_threshold, target.term_drop, target.guard.unlocated_edits, target.guard.chord_track, target.guard.lanes,
+  target.guard.register, target.guard.note_count, target.guard.onset_shift, target.guard.chart_floor (or
+  target.guard.chart_floor_missing). An unknown v1 term scores 0 and never causes target.term_drop.
 - **FR-006**: Located cells MUST be the union of the (lane, bar) cells of v1's located faults (when F rules are given)
-  and of an optional located-cells file (`mg.target.located/1`: lane name, first and last bar).
+  and of an optional located-cells file (`mg.target.located/1`: lane name, first and last bar). With neither, no cell
+  is located.
 - **FR-007**: `target.guard.unlocated_edits` MUST refuse when note changes outside the located cells exceed the
   configured share (default 5%) of v1's notes. A change is a note present on one side and not matched on the other,
   counted per lane and bar as the larger of removed and added; a note whose onset moved by at most a thirty-second with
@@ -191,6 +211,7 @@ adds a cause.
 - **SC-004**: Each fault kind and each exemption gives its exact planted count.
 - **SC-005**: Two runs on the same inputs give byte-identical reports; every report names each rules file's sha256.
 - **SC-006**: The core stays free of Qt and of network access; no check step reads a corpus.
+- **SC-007**: One title's check finishes in under 10 seconds for a typical title (about 3 minutes, 27 lanes).
 
 ## Assumptions
 
