@@ -29,6 +29,20 @@ Research found limitations that were stated only in reference pages that have si
 Encrypted transcripts can be deleted one by one, by expiry or all at once. The guides say deletion keeps the music; no
 test shows that the deleted text is gone from every file of the workspace.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead-agent defaults, reversible):
+
+- Q: Should E5 keep research's words "a simulated abrupt stop"? → A: No. The recovery tests kill the process (the
+  crash test says so and claims no power cut), so the guide says "by stopping the process abruptly (killing it), not
+  with a real power cut".
+- Q: Is E4's "still open (MG-540)" true while MG-540 is recorded pass? → A: Yes. MG-540's real validation (the owner's
+  screen-reader walkthrough) is still pending in the ledger; the guide says the checks by a person are still open.
+- Q: How does the test delete transcripts? → A: Through the transcript controls dialog's "delete all", as a person does,
+  with the confirmation accepted; it runs on every platform because the test cipher needs no Windows protection.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader learns the product's limits (Priority: P1)
