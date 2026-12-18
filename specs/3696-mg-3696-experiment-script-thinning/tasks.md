@@ -49,6 +49,8 @@ contracts/review-serve-rows.md, quickstart.md)
     status.
   - cli.midi_export.no_program_changes: generator code this feature does not touch. It passed on the rerun.
   Both pass on the rerun.
+- After merging proto/1217 34cd0363b, the targeted tests passed again: 32/32, including the new
+  core.experiment_receipts.
 
 ## T009 record (hand check, 2026-12-18)
 
