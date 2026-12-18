@@ -122,6 +122,8 @@ its occurrences carry the generator.
    added, changed, trimmed and strategy-omitted occurrences carry `strategy@version`.
 2. **Given** a morph with only an input policy or explicit changes, **Then** no directive or occurrence carries a
    generator and the trace is byte-identical to before.
+3. **Given** a morph with a catalogue strategy plus explicit changes, **Then** only the strategy's directive and its
+   occurrences carry the generator; the `changes` directives and their occurrences do not.
 
 ---
 
@@ -156,7 +158,8 @@ branch) and get gen171; feed a write trace without a declaration and get none.
 ### Functional Requirements
 
 - **FR-001**: chart-write MUST accept an optional `generated` list of `{strategy, notes}` entries; `notes` is a
-  non-empty list of distinct 1-based indices into the request's `notes`, and no index may appear in two entries.
+  non-empty list of distinct 1-based indices into the request's `notes`, and no index may appear in two entries. A
+  request (or replace entry) holds at most 64 entries.
 - **FR-002**: A declared strategy MUST be a registered, enabled catalogue strategy. Unknown ids, policy editors, the
   non-generator ops and disabled strategies MUST be refused (`chart.write.generator`, `chart.replace.generator`) with
   nothing written.
@@ -164,19 +167,20 @@ branch) and get gen171; feed a write trace without a declaration and get none.
   `generator {strategy, strategy_version, catalogue_sha256, basis: "declared", declared_notes, traced_notes}`.
 - **FR-004**: Each occurrence whose after note is a declared note MUST belong to that entry's directive and carry
   `generator` "strategy@version". When every request note is declared, the write MUST have no `write` directive and the
-  removed parent notes belong to the first entry's directive; otherwise directive 0 stays `write`.
+  removed parent notes belong to the first entry's directive; otherwise directive 0 stays `write`. Every occurrence that belongs to a
+  generator directive carries its generator id, removals included.
 - **FR-005**: chart-replace lane and scope entries MUST accept the same optional `generated` list (indices into the
   entry's notes) and pass the declared notes of each section to that section's write; the scope trace keeps the
   generator directives, and its `replace` directive appears only when undeclared notes remain.
 - **FR-006**: chart-morph MUST add `generator {strategy, strategy_version, catalogue_sha256, basis: "ran"}` to the
   directive of the catalogue strategy it ran and `generator` "strategy@version" to each occurrence of that directive
-  (added, changed, trimmed, or removed with reason `strategy`).
+  (added, changed, trimmed, reverted, or removed with reason `strategy`).
 - **FR-007**: Directives with op `write`, `replace`, `changes`, `policy` or `input_policy` and their occurrences MUST
   never carry a generator.
 - **FR-008**: A trace with no generator directive MUST be byte-identical to the trace the same request gives today. A declared write MUST produce the same source and MIDI bytes as the same write without the
   declaration; only its trace differs.
 - **FR-009**: `catalogue_sha256` MUST be the sha256 of the built-in catalogue key (each strategy `id@version;` in
-  registry order), the same value the reproducibility manifest's `catalog.sha256` gives.
+  registry order, disabled strategies included), the same value the reproducibility manifest's `catalog.sha256` gives.
 - **FR-010**: The MCP chart-write and chart-replace input schemas and the CLI docs MUST describe `generated`.
 
 ### Key Entities
@@ -203,7 +207,7 @@ branch) and get gen171; feed a write trace without a declaration and get none.
 
 - The declaration is the writer's claim, checked against the catalogue but not regenerated. `basis` keeps it apart from
   morph's own run; whether the review accepts declared spans for decision 171 is MG-3691's rule, not this feature's.
-- MG-3691 is not on proto yet; its reader is consumed through a test that reads the trace field names only (or runs its
+- MG-3691 (feat/mg-3691-gen171-provenance at ea5743f84) is not on proto yet; its reader is consumed through a test that reads the trace field names only (or runs its
   function from its branch when present). No reader change here.
 - The guard rail holds: no acceptance, morph-batch, score-batch, census or re-prove number moves; old trace files are
   untouched.
