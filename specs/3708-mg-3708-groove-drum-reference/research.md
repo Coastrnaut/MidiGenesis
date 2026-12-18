@@ -75,3 +75,12 @@ Map file pinned (T001): resources/analysis/statistics/groove-roland-to-gm.tsv, s
    drummers).
 5. Visibility: not shown to Music until v4's edit passes and blind set are hashed (`visibility` in the file; the lead
    controls when the branch reaches main).
+
+## R9 Research acceptance fixes of 2026-12-18 (reporting only)
+
+- Drummer imbalance: drummer8 gives 19 of the 39 reference files. Every share carries the per-drummer reference files and
+  windows and a leave-one-drummer-out sensitivity (all drummers, so d1, d7 and d8 as asked, plus d5 with 1 file). The
+  "mostly one drummer" label uses the largest drummer by reference windows, so the rule names d8 here without a
+  hard-coded name. The citation sentence lists the labelled metrics.
+- Unknown screen: a reference unknown share above 10% makes the metric "not applicable"; rhythm.measured_swing_ratio
+  (501 of 562 unknown, 89%) is reported that way instead of as a share of 0.000.

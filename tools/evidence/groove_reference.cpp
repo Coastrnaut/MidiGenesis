@@ -18,9 +18,11 @@
 #include <cmath>
 #include <limits>
 #include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace mgevidence {
@@ -320,6 +322,8 @@ Outcome runStats(const Args& a) {
     std::map<std::string, std::map<std::string, std::map<std::string, std::vector<double>>>> byDrummer;
     std::map<std::string, std::set<std::string>> styleFiles, styleDrummers;
     std::map<std::string, std::size_t> styleWindows;
+    std::map<std::string, std::set<std::string>> funkDrummerFiles;  // research ruling (drummer imbalance): reference files
+    std::map<std::string, std::size_t> funkDrummerWindows;          // and windows per drummer, beside every share
     std::set<std::string> failedFiles;
     std::size_t dropped = 0;
     std::map<std::string, std::map<std::string, std::size_t>> fileIndex;  // style, metric -> file -> index in byFile
@@ -334,6 +338,10 @@ Outcome runStats(const Args& a) {
         styleFiles[style].insert(r.file);
         styleDrummers[style].insert(drummer);
         ++styleWindows[style];
+        if (style == "funk") {
+            funkDrummerFiles[drummer].insert(r.file);
+            ++funkDrummerWindows[drummer];
+        }
         dropped += r.dropped;
         for (const auto& m : kMetrics) {
             Pool& p = pools[style][m];
@@ -392,29 +400,96 @@ Outcome runStats(const Args& a) {
     funkJson["files"] = count(funkFiles.size());
     funkJson["files_failed"] = count(funkFailed.size());
     funkJson["windows"] = count(funkWindows);
-    mg::Json fm = mg::Json::object();
-    for (const auto& m : kMetrics) {
-        std::size_t n = 0, unknown = 0, below = 0, above = 0;
+    // Research rulings (accepted MG-3708, reporting fixes): (1) the reference files and windows per drummer stand beside
+    // every share, with a descriptive leave-one-drummer-out sensitivity; a share that moves by more than 0.10 when the
+    // largest drummer (by reference windows) is removed is labelled "mostly one drummer". (2) A metric unknown on more
+    // than 10% of reference windows is "not applicable", not a share.
+    mg::Json byDrummerCounts = mg::Json::object();
+    std::string largest;
+    for (const auto& [drummer, files] : funkDrummerFiles) {
+        mg::Json o = mg::Json::object();
+        o["files"] = count(files.size());
+        o["windows"] = count(funkDrummerWindows[drummer]);
+        byDrummerCounts[drummer] = o;
+        if (largest.empty() || funkDrummerWindows[drummer] > funkDrummerWindows[largest]) largest = drummer;
+    }
+    funkJson["reference_by_drummer"] = byDrummerCounts;
+    funkJson["largest_drummer"] = largest.empty() ? mg::Json() : mg::Json(largest);
+    // The outside share of the funk 200 against a reference range; nullopt when there is no range or no known window.
+    struct Share { std::size_t n = 0, unknown = 0, below = 0, above = 0; };
+    auto share = [&](const std::string& m, const std::optional<std::pair<double, double>>& range) {
+        Share sh;
         for (const auto& r : funk.rows) {
             if (!r.ok) continue;
             const auto& v = r.values.at(m);
-            if (!v) { ++unknown; continue; }
-            ++n;
-            if (auto it = funkRange.find(m); it != funkRange.end()) {
-                if (*v < it->second.first) ++below;
-                else if (*v > it->second.second) ++above;
+            if (!v) { ++sh.unknown; continue; }
+            ++sh.n;
+            if (range) {
+                if (*v < range->first) ++sh.below;
+                else if (*v > range->second) ++sh.above;
             }
         }
+        return sh;
+    };
+    auto ratio = [](std::size_t a, std::size_t n) { return num(static_cast<double>(a) / static_cast<double>(n)); };
+    constexpr double kUnknownScreen = 0.10, kMoveLimit = 0.10;
+    std::vector<std::string> mostlyOne;
+    mg::Json fm = mg::Json::object();
+    for (const auto& m : kMetrics) {
+        const std::size_t refWindows = styleWindows["funk"];
+        const std::size_t refUnknown = pools["funk"][m].unknown;
+        const double unknownShare = refWindows ? static_cast<double>(refUnknown) / static_cast<double>(refWindows) : 1.0;
+        const bool applicable = unknownShare <= kUnknownScreen;
+        std::optional<std::pair<double, double>> range;
+        if (auto it = funkRange.find(m); it != funkRange.end()) range = it->second;
+        const Share sh = share(m, range);
         mg::Json o = mg::Json::object();
-        o["n"] = count(n);
-        o["unknown"] = count(unknown);
-        const bool ranged = funkRange.count(m) && n > 0;
-        o["below_p5"] = ranged ? num(static_cast<double>(below) / static_cast<double>(n)) : mg::Json();
-        o["above_p95"] = ranged ? num(static_cast<double>(above) / static_cast<double>(n)) : mg::Json();
-        o["outside"] = ranged ? num(static_cast<double>(below + above) / static_cast<double>(n)) : mg::Json();
+        o["n"] = count(sh.n);
+        o["unknown"] = count(sh.unknown);
+        o["reference_unknown_share"] = num(unknownShare);
+        o["reference_by_drummer"] = byDrummerCounts;
+        const bool ranged = applicable && range && sh.n > 0;
+        if (!applicable) {
+            o["status"] = "not applicable (unknown on " + std::to_string(static_cast<long long>(std::llround(unknownShare * 100.0))) +
+                          "% of reference windows)";
+        } else {
+            o["status"] = ranged ? "share" : "no range";
+        }
+        o["below_p5"] = ranged ? ratio(sh.below, sh.n) : mg::Json();
+        o["above_p95"] = ranged ? ratio(sh.above, sh.n) : mg::Json();
+        o["outside"] = ranged ? ratio(sh.below + sh.above, sh.n) : mg::Json();
+        mg::Json loo = mg::Json::object();
+        bool flagged = false;
+        if (ranged) {
+            const double full = static_cast<double>(sh.below + sh.above) / static_cast<double>(sh.n);
+            for (const auto& [drummer, files] : funkDrummerFiles) {
+                std::vector<double> rest;
+                for (const auto& [other, v] : byDrummer["funk"][m])
+                    if (other != drummer) rest.insert(rest.end(), v.begin(), v.end());
+                mg::Json e = mg::Json::object();
+                e["reference_files"] = count(styleFiles["funk"].size() - files.size());
+                e["reference_windows"] = count(refWindows - funkDrummerWindows[drummer]);
+                if (rest.empty()) {
+                    e["outside"] = mg::Json();
+                    e["move"] = mg::Json();
+                } else {
+                    const Share s2 = share(m, std::make_pair(xs::quantile7(rest, 0.05), xs::quantile7(rest, 0.95)));
+                    const double out = static_cast<double>(s2.below + s2.above) / static_cast<double>(s2.n);
+                    e["outside"] = num(out);
+                    e["move"] = num(out - full);
+                    if (drummer == largest && std::abs(out - full) > kMoveLimit) flagged = true;
+                }
+                loo[drummer] = e;
+            }
+        }
+        o["leave_one_drummer_out"] = loo;
+        o["label"] = flagged ? mg::Json("mostly one drummer") : mg::Json();
+        if (flagged) mostlyOne.push_back(m);
         fm[m] = o;
     }
     funkJson["metrics"] = fm;
+    funkJson["sensitivity_label"] = "descriptive leave-one-drummer-out; 'mostly one drummer' = the share moves by more than 0.10 "
+                                    "when the largest drummer is removed";
 
     // Descriptive statistics from the listed Groove files (same map and windows).
     mg::analysis::PartOptions options;
@@ -564,6 +639,12 @@ Outcome runStats(const Args& a) {
     doc["citation_wording"] = "compared with " + std::to_string(styleFiles["funk"].size()) + " funk beats played by " +
                               std::to_string(styleDrummers["funk"].size()) +
                               " session drummers in the Groove MIDI Dataset (Gillick et al. 2019, CC BY 4.0; S1265)";
+    if (!mostlyOne.empty()) {
+        std::string names;
+        for (const auto& m : mostlyOne) names += (names.empty() ? "" : ", ") + m;
+        doc["citation_wording"] = doc["citation_wording"].asString() + "; on " + names +
+                                  " the share is mostly one drummer (it moves by more than 0.10 when " + largest + " is removed)";
+    }
     mg::Json limits = mg::Json::array();
     limits.push("4 drummers is a very small reference");
     limits.push("human performance versus composed (quantised) charts");

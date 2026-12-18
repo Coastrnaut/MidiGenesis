@@ -22,7 +22,11 @@ missing statistic `null`. No path, file name, time stamp or per-file / per-windo
   "metrics": ["rhythm.syncopation", ...9],
   "styles": {"funk|soul|hiphop|rock": {"role": "reference|neighbour|descriptive", "files", "drummers", "windows", "thin",
              "stats": {"<metric>": {"n", "unknown", "median", "p5", "p95", "median_ci", "p5_ci", "p95_ci", "drummer_medians"}}}},
-  "funk200": {"files", "windows", "files_failed", "metrics": {"<metric>": {"n", "unknown", "below_p5", "above_p95", "outside"}}},
+  "funk200": {"files", "windows", "files_failed", "reference_by_drummer": {"<drummer>": {"files", "windows"}},
+              "largest_drummer", "sensitivity_label",
+              (each metric also: "status": "share|no range|not applicable (unknown on P% of reference windows)",
+               "reference_unknown_share", "reference_by_drummer", "leave_one_drummer_out": {"<drummer>":
+               {"reference_files", "reference_windows", "outside", "move"}}, "label": "mostly one drummer"|null), "metrics": {"<metric>": {"n", "unknown", "below_p5", "above_p95", "outside"}}},
   "descriptive": {"label": "human performance; the charts are quantised by design; not a target",
                   "fill_beat_ratio": {"<drummerN>": number|null},
                   "styles": {"<style>": {"files", "ghost_share", "velocity_gap", "hat_velocity_iqr": {"n", "unknown", "median", "p5", "p95"},

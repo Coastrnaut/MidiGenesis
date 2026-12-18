@@ -170,6 +170,26 @@ int main(int argc, char** argv) {
                   std::abs(at(*j, {"funk200", "metrics", sy, "outside"}) - 0.666667) < 1e-12,
               "funk 200 shares outside the Groove funk P5-P95");
         check((*j)["funk200"]["metrics"]["rhythm.diversity"]["outside"].isNull(), "no range: share null");
+        // Ruling 2: a metric unknown on more than 10% of reference windows is not applicable, not a share.
+        check((*j)["funk200"]["metrics"]["rhythm.measured_swing_ratio"]["status"].asString() ==
+                  "not applicable (unknown on 100% of reference windows)",
+              "unknown screen: not applicable, with the unknown share");
+        check((*j)["funk200"]["metrics"][sy]["status"].asString() == "share", "known metric reported as a share");
+        // Ruling 1: per-drummer counts beside the share and the leave-one-drummer-out sensitivity. Without drummer1
+        // (the largest, 3 windows) the range is 4.05-4.95, so all 3 funk 200 windows fall outside: 0.667 -> 1.0.
+        check(at(*j, {"funk200", "metrics", sy, "reference_by_drummer", "drummer1", "files"}) == 1 &&
+                  at(*j, {"funk200", "metrics", sy, "reference_by_drummer", "drummer1", "windows"}) == 3 &&
+                  at(*j, {"funk200", "metrics", sy, "reference_by_drummer", "drummer2", "windows"}) == 2,
+              "reference files and windows per drummer beside the share");
+        check(at(*j, {"funk200", "metrics", sy, "leave_one_drummer_out", "drummer1", "outside"}) == 1 &&
+                  std::abs(at(*j, {"funk200", "metrics", sy, "leave_one_drummer_out", "drummer1", "move"}) - 0.333333) < 1e-12 &&
+                  at(*j, {"funk200", "metrics", sy, "leave_one_drummer_out", "drummer1", "reference_windows"}) == 2,
+              "leave-one-drummer-out share and move");
+        check((*j)["funk200"]["largest_drummer"].asString() == "drummer1" &&
+                  (*j)["funk200"]["metrics"][sy]["label"].asString() == "mostly one drummer",
+              "share moving by more than 0.10 without the largest drummer is labelled mostly one drummer");
+        check((*j)["citation_wording"].asString().find("on rhythm.syncopation the share is mostly one drummer") != std::string::npos,
+              "the citation sentence says so");
         check((*j)["attribution"].asArray().at(0)["id"].asString() == "S1265", "S1265 attribution");
         check(at(*j, {"counts", "membership", "funk", "1_info_beats"}) == 3 && at(*j, {"counts", "membership", "funk", "2_eval_session_excluded"}) == 1 &&
                   at(*j, {"counts", "membership", "funk", "3_listed"}) == 2 && at(*j, {"counts", "membership", "funk", "5_scored"}) == 2,

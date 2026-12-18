@@ -228,6 +228,12 @@ IQR and per-position microtiming.
   (Gillick et al. 2019, CC BY 4.0; S1265)", the two limits ("4 drummers is a very small reference"; "human performance
   versus composed (quantised) charts"), "no pass/fail and no score built from it", the rough-interval label, and the
   visibility rule (not shown to Music until v4's edit passes and blind set are hashed).
+- **FR-016b**: (research acceptance 2026-12-18, reporting fixes; counts and labels only, no metric number changes)
+  Every funk 200 share MUST stand beside the reference files and windows per drummer, with a descriptive
+  leave-one-drummer-out sensitivity (the share recomputed against the range without each drummer). A share that moves by
+  more than 0.10 when the largest drummer (by reference windows; drummer8 in the Groove funk set) is removed MUST carry
+  the label "mostly one drummer", and the citation sentence MUST say so. A metric unknown on more than 10% of reference
+  windows MUST be reported as "not applicable (unknown on P% of reference windows)" with no share.
 - **FR-017**: Re-running the stats step on the same inputs MUST give a byte-identical file.
 - **FR-018**: No metric's value, unknown rule or registry entry changes; no profile, gate or optimisation target reads
   the statistics file.

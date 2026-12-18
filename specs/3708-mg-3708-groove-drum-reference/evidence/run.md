@@ -23,8 +23,7 @@ edit passes and blind set are hashed. Membership: 53 info.csv funk beats, 12 eva
 
 Share of funk 200 windows outside the Groove funk P5-P95, all 9 metrics (descriptive, with the two limits above):
 syncopation 0.379, onset_entropy 0.359, lhl_syncopation 0.201, pattern_similarity 0.634, groove_consistency 0.500,
-density_consistency 0.342, meter_coherence 0.001, diversity 0.813, measured_swing_ratio 0.000 (known in only 61 of the
-562 Groove funk windows). Intervals are file-cluster bootstrap CIs, rough (files within only 4 drummers).
+density_consistency 0.342, meter_coherence 0.001, diversity 0.813, measured_swing_ratio not applicable (unknown on 89% of reference windows). Intervals are file-cluster bootstrap CIs, rough (files within only 4 drummers).
 
 The committed file (6b5453d0f) predates the research rulings; it is regenerated with the membership count, citation
 wording, limits, visibility and the rough label once builds may run again (T019).
