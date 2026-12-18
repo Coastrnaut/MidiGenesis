@@ -171,10 +171,12 @@ a repair with a trace file (recorded with its sha256).
 - **FR-003**: A version 2 header may hold `order {seed, position, order_sha256}` (the MG-3690 stamp), validated as in
   User Story 6.
 - **FR-004**: In a version 2 record an ok result may carry `served_model` (non-empty text) and `served_by` (the route
-  name that reported it). The study check refuses an ok result with no served model (`factory.record_no_served_model`).
+  name that reported it); `served_by` is required whenever `served_model` is present and absent otherwise, and an empty
+  `served_model` is a schema error (a route that reports nothing leaves both out). The study check refuses an ok result with no served model (`factory.record_no_served_model`).
 - **FR-005**: `factory record event DIR --kind result --attempt FILE [--file REL]...` builds the result data from a
   runner attempt record (`mg.factory.attempt/1`): outcome ok, reply_sha256, served_model and served_by when reported,
-  the requested model, the attempt record's sha256 and its order stamp. It refuses (exit 5, nothing appended) a schema or
+  `requested_model` copied from the header's arm model, the attempt record's sha256 and its order stamp. The import
+  only reads the attempt record; it never calls a route. It refuses (exit 5, nothing appended) a schema or
   state that is not a reply (`factory.record_attempt`), and a mock flag, cell, order or reply hash that disagrees with the
   song record or its named files (`factory.record_attempt_mismatch`); one named file must hash to the reply. It needs a
   version 2 record. Exit codes: 2 usage, 3 unreadable file, 5 refusal.
@@ -182,7 +184,8 @@ a repair with a trace file (recorded with its sha256).
 - **FR-007**: For a version 2 record the post-step's chart event (step chart, join, repair, hand edit or rebuild) holds
   `trace {state none|pending|recorded, sha256?}`: none for a first reply with no trace file, recorded with the file's
   sha256 when a trace file of schema `mg.edit.trace/1` is given, pending otherwise. A trace file of another schema is
-  refused (`factory.post_trace`) before anything is written. A later step event named trace with `output_sha256`
+  refused (`factory.post_trace`) before anything is written. For a version 1 record the post-step's events stay exactly as
+  before; a trace file is still schema-checked but nothing about it is recorded. A later step event named trace with `output_sha256`
   resolves the latest chart event before it. The study check refuses a record whose latest chart trace is pending
   (`factory.record_trace_pending`).
 - **FR-008**: In a version 2 study record, hand_edit and override events are refused at append and reported by check
