@@ -61,6 +61,10 @@ struct Arm {
     int wallLimitS = 3600;        // MG-3668: per-call wall limit, 60..14400 s; the call and all it started are ended
     std::string mockPath;         // mock: the mg.factory.mock/1 file (relative to the arm file)
     std::string mockSha256;       // filled by readArm
+    // MG-3654 amendment 007: the sent-brief carrier (mg.factory.sent-briefs/1, relative to the arm file) and its pinned
+    // sha256; both empty when the arm assembles from pool fields.
+    std::string sentBriefsPath;
+    std::string sentBriefsSha256;
     Json json;                    // the canonical arm as pinned (mock path replaced by its sha256)
     std::string label;            // sha256 of json.dump()
     std::filesystem::path baseDir;  // the arm file's folder (the mock script is read from there)
