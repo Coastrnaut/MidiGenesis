@@ -54,7 +54,8 @@ and the returned error.
 ### Edge Cases
 
 - A damaged file that the lenient reader can open keeps today's question dialog (MG-1604) and today's "no note can be
-  read" refusal; neither changes.
+  read" refusal; neither changes. The ledger's example (a track that ends too early) opens this way when lenient mode
+  can read it; when lenient mode also refuses, FR-001 applies and the reader's own code and text are shown.
 - A file over a reader limit keeps today's over-limit message (MG-1601).
 - A file that cannot be read from disk keeps "could not be read".
 - The reader's text never holds the file's folder; the message names only the file (as today).
