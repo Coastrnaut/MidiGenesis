@@ -1,0 +1,387 @@
+// MG-3665: the "ask for N songs" view (see factory_ask_view.h).
+#include "factory_ask_view.h"
+
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFileInfo>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QListWidget>
+#include <QPushButton>
+#include <QThread>
+#include <QVBoxLayout>
+#include <QtConcurrent/QtConcurrentRun>
+
+#include "ai_connection_wiring.h"
+#include "ai_verb_transport.h"
+#include "midigenesis/ai/verbs.h"
+#include "midigenesis/qt/factory_cli_route.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
+
+namespace mg::gui {
+
+namespace fac = mg::ai::factory;
+namespace fs = std::filesystem;
+
+namespace {
+std::function<FactoryAskView*(QWidget*)>& panelHook() {
+    static std::function<FactoryAskView*(QWidget*)> hook;
+    return hook;
+}
+std::function<std::optional<FactoryAskView::Env>(QWidget*)>& envSource() {
+    static std::function<std::optional<FactoryAskView::Env>(QWidget*)> source;
+    return source;
+}
+QString osUserName() {
+    for (const char* name : {"USERNAME", "USER"})
+        if (const auto v = platform::getEnv(name); v && !v->empty()) return QString::fromStdString(*v);
+    return QStringLiteral("person");
+}
+}  // namespace
+
+FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_(std::move(env)) {
+    setObjectName(QStringLiteral("factoryAskView"));
+    setWindowTitle(tr("Make a batch of songs"));
+    if (env_.author.isEmpty()) env_.author = osUserName();
+    auto* lay = new QVBoxLayout(this);
+    plan_label_ = new QLabel(this);
+    plan_label_->setObjectName(QStringLiteral("factoryAskPlan"));
+    plan_label_->setWordWrap(true);
+    plan_label_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    lay->addWidget(plan_label_);
+    status_ = new QLabel(this);
+    status_->setObjectName(QStringLiteral("factoryAskStatus"));
+    status_->setWordWrap(true);
+    status_->setAccessibleName(tr("Batch status"));
+    lay->addWidget(status_);
+    songs_ = new QListWidget(this);
+    songs_->setObjectName(QStringLiteral("factoryAskSongs"));
+    songs_->setAccessibleName(tr("Songs of this batch"));
+    lay->addWidget(songs_, 1);
+    auto* row = new QHBoxLayout;
+    auto button = [&](const char* name, const QString& text, const QString& access) {
+        auto* b = new QPushButton(text, this);
+        b->setObjectName(QString::fromLatin1(name));
+        b->setAccessibleName(access);
+        b->setAutoDefault(false);
+        b->setDefault(false);  // FR-013: Approve, Release, Pause and Stop are never the default button
+        row->addWidget(b);
+        return b;
+    };
+    approve_ = button("factoryAskApprove", tr("&Approve"), tr("Approve this plan once and make the pilot songs"));
+    release_ = button("factoryAskRelease", tr("&Release"), tr("Release the rest of the batch"));
+    pause_ = button("factoryAskPause", tr("&Pause"), tr("Pause the batch"));
+    stop_ = button("factoryAskStop", tr("S&top"), tr("Stop the batch"));
+    open_ = button("factoryAskOpen", tr("&Open song"), tr("Open the selected song as a new song"));
+    close_ = button("factoryAskClose", tr("&Close"), tr("Close; before Approve nothing is sent"));
+    lay->addLayout(row);
+    for (QPushButton* b : {approve_, release_, pause_, stop_, open_}) b->setEnabled(false);
+    connect(approve_, &QPushButton::clicked, this, [this] { (void)approve(); });
+    connect(release_, &QPushButton::clicked, this, [this] { (void)release(); });
+    connect(pause_, &QPushButton::clicked, this, [this] { (void)(state_ == QLatin1String("paused") ? resume() : pause()); });
+    connect(stop_, &QPushButton::clicked, this, [this] { (void)stop(); });
+    connect(open_, &QPushButton::clicked, this, [this] {
+        if (auto* item = songs_->currentItem()) (void)openDelivered(item->data(Qt::UserRole).toInt());
+    });
+    connect(songs_, &QListWidget::currentItemChanged, this, [this](QListWidgetItem* item) {
+        open_->setEnabled(item && item->data(Qt::UserRole + 1).toBool());
+    });
+    connect(close_, &QPushButton::clicked, this, &QDialog::reject);
+    connect(&worker_, &QFutureWatcher<Result<fac::RunResult>>::finished, this, &FactoryAskView::finishStep);
+}
+
+FactoryAskView::~FactoryAskView() {
+    if (worker_.isRunning()) {  // the window goes away mid-run: the runner stops between sends (never mid-send)
+        (void)fac::setFlag(run_, "STOP", true);
+        worker_.waitForFinished();
+    }
+}
+
+std::int64_t FactoryAskView::now() const {
+    return env_.clock ? env_.clock() : static_cast<std::int64_t>(QDateTime::currentSecsSinceEpoch());
+}
+
+void FactoryAskView::showError(const QString& code, const QString& message) {
+    status_->setText(tr("[%1] %2").arg(code, message));
+}
+
+bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
+    if (plan_) {
+        showError(QStringLiteral("factory.ask.planned"), tr("this view already holds a plan; a new request opens a new view"));
+        return false;
+    }
+    if (!env_.arm) {
+        showError(QStringLiteral("factory.route_unavailable"), tr("no AI is chosen for the batch; nothing was planned"));
+        return false;
+    }
+    auto arm = env_.arm();
+    if (!arm.ok()) {
+        showError(QString::fromStdString(arm.error().code), QString::fromStdString(arm.error().message));
+        return false;
+    }
+    const std::int64_t t = now();
+    const fs::path dir = pathFromUtf8(env_.runsFolder.toStdString()) / mg::ai::runFolderName(t, request.profile, request.count);
+    auto p = mg::ai::planAsk(request, arm.value(), dir, static_cast<std::uint64_t>(t));
+    if (!p.ok()) {
+        showError(QString::fromStdString(p.error().code), QString::fromStdString(p.error().message));
+        return false;
+    }
+    plan_ = p.value();
+    arm_ = arm.value();
+    run_ = dir;
+    const auto& a = *arm_;
+    QStringList lines;
+    lines << tr("Songs: %1 (%2)").arg(request.count).arg(QString::fromStdString(request.profile));
+    if (!request.note.empty()) lines << tr("Your other words, on every brief: \"%1\"").arg(QString::fromStdString(request.note));
+    lines << (plan_->releaseStep ? tr("Pilot: %1 songs first; the other %2 wait for Release").arg(plan_->pilot).arg(request.count - plan_->pilot)
+                                 : tr("Pilot: all %1 songs (no Release step)").arg(plan_->pilot));
+    lines << tr("Prompt sheet: %1").arg(QString::fromStdString(a.sheet));
+    lines << tr("AI: %1 %2%3").arg(QString::fromStdString(a.route), QString::fromStdString(a.model),
+                                   a.cliVersion.empty() ? QString() : tr(" (Claude Code %1)").arg(QString::fromStdString(a.cliVersion)));
+    lines << tr("Arm label: %1").arg(QString::fromStdString(a.label));
+    lines << tr("Songs made at once: %1").arg(fac::kDefaultJobs);
+    if (a.route == "cli")
+        lines << tr("Guard: pauses at %1% of the five-hour window, stops at %2% of the week; your usage is read before every send")
+                     .arg(a.pauseLimit)
+                     .arg(mg::ai::kCliWeeklyStopPercent);
+    lines << tr("Worst case: %1 sends of at most %2 output tokens each; nothing is resent").arg(request.count).arg(a.maxTokens);
+    lines << tr("Plan sha256: %1").arg(QString::fromStdString(plan_->planSha256));
+    lines << tr("Run folder: %1").arg(QDir::toNativeSeparators(QString::fromStdString(pathToUtf8(run_))));
+    plan_label_->setText(lines.join(QLatin1Char('\n')));
+    state_ = QStringLiteral("planned");
+    status_->setText(tr("Nothing has been sent. Approve once to make the pilot songs."));
+    approve_->setEnabled(true);
+    refreshSongs();
+    return true;
+}
+
+bool FactoryAskView::approve() {
+    if (!plan_ || approved_ || running()) return false;
+    if (auto st = fac::writeConsent(run_, plan_->planSha256, now()); !st.ok()) {
+        showError(QString::fromStdString(st.error().code), QString::fromStdString(st.error().message));
+        return false;
+    }
+    approved_ = true;
+    approve_->setEnabled(false);
+    runStep();
+    return true;
+}
+
+bool FactoryAskView::release() {
+    if (!approved_ || running() || state_ != QLatin1String("waiting_for_release")) return false;
+    if (auto st = fac::releaseRun(run_, env_.author.toStdString(), now()); !st.ok()) {
+        showError(QString::fromStdString(st.error().code), QString::fromStdString(st.error().message));
+        return false;
+    }
+    release_->setEnabled(false);
+    runStep();
+    return true;
+}
+
+bool FactoryAskView::pause() {
+    if (!approved_) return false;
+    return fac::setFlag(run_, "PAUSE", true).ok();
+}
+
+bool FactoryAskView::resume() {
+    if (!approved_ || running()) return false;
+    if (!fac::setFlag(run_, "PAUSE", false).ok()) return false;
+    runStep();
+    return true;
+}
+
+bool FactoryAskView::stop() {
+    if (!approved_) return false;
+    return fac::setFlag(run_, "STOP", true).ok();
+}
+
+void FactoryAskView::runStep() {
+    fac::RunOptions ro;
+    ro.runDir = run_;
+    ro.attended = true;
+    ro.clock = env_.clock;
+    if (env_.usage) {  // MG-3662: a fresh reading before every send, kept as the run's usage.json
+        ro.usage = [usage = env_.usage, run = run_]() -> std::optional<mg::ai::UsageReading> {
+            auto r = usage();
+            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt);
+            return r;
+        };
+    }
+    status_->setText(tr("Making songs..."));
+    pause_->setEnabled(true);
+    stop_->setEnabled(true);
+    worker_.setFuture(QtConcurrent::run([arm = *arm_, cells = plan_->cells, sha = plan_->poolSha256, resolve = env_.resolve, ro] {
+        return fac::runFactory(arm, cells, sha, resolve, ro);
+    }));
+}
+
+void FactoryAskView::finishStep() {
+    const auto res = worker_.result();
+    if (!res.ok()) {
+        state_ = QStringLiteral("refused");
+        code_ = QString::fromStdString(res.error().code);
+        showError(code_, QString::fromStdString(res.error().message));
+    } else {
+        const auto& r = res.value();
+        state_ = QString::fromStdString(r.state);
+        code_ = QString::fromStdString(r.code);
+        sendsTotal_ += r.sends;
+        QString text;
+        if (r.state == "waiting_for_release")
+            text = tr("The pilot is done: listen to it, then Release the rest (nothing more is sent until then).");
+        else if (r.state == "done")
+            text = tr("All songs are done.");
+        else
+            text = tr("The batch is %1%2%3").arg(state_, code_.isEmpty() ? QString() : QStringLiteral(" [%1]").arg(code_),
+                                                 r.message.empty() ? QString() : QStringLiteral(": ") + QString::fromStdString(r.message));
+        if (auto c = fac::completion(run_); c.ok()) text += QLatin1Char('\n') + QString::fromStdString(fac::completionLine(c.value()));
+        status_->setText(text);
+    }
+    release_->setEnabled(state_ == QLatin1String("waiting_for_release"));
+    pause_->setText(state_ == QLatin1String("paused") ? tr("&Resume") : tr("&Pause"));
+    pause_->setEnabled(state_ == QLatin1String("paused"));
+    stop_->setEnabled(state_ == QLatin1String("paused") || state_ == QLatin1String("waiting_for_release"));
+    refreshSongs();
+    emit runFinished(state_, code_);
+}
+
+void FactoryAskView::refreshSongs() {
+    const int current = songs_->currentItem() ? songs_->currentItem()->data(Qt::UserRole).toInt() : 0;
+    songs_->clear();
+    if (!plan_) return;
+    auto states = fac::cellStates(run_);
+    for (const auto& c : plan_->cells) {
+        std::string st = "pending", code;
+        if (states.ok())
+            for (const auto& s : states.value())
+                if (s.number == c.number) {
+                    st = s.state;
+                    code = s.code;
+                }
+        auto* item = new QListWidgetItem(QStringLiteral("%1  %2  %3%4").arg(c.number, 3, 10, QLatin1Char('0'))
+                                             .arg(QString::fromStdString(c.title), QString::fromStdString(st),
+                                                  code.empty() ? QString() : QStringLiteral(" [%1]").arg(QString::fromStdString(code))),
+                                         songs_);
+        item->setData(Qt::UserRole, c.number);
+        item->setData(Qt::UserRole + 1, st == "replied");
+        if (c.number == current) songs_->setCurrentItem(item);
+    }
+}
+
+bool FactoryAskView::openDelivered(int cell) {
+    if (!plan_) return false;
+    auto states = fac::cellStates(run_);
+    if (!states.ok()) return false;
+    int attempt = 0;
+    std::string title;
+    for (const auto& s : states.value())
+        if (s.number == cell && s.state == "replied") {
+            attempt = s.attempt;
+            title = s.title;
+        }
+    if (attempt == 0) {
+        showError(QStringLiteral("factory.ask.not_delivered"), tr("song %1 has no delivered reply").arg(cell));
+        return false;
+    }
+    const std::string folder = (cell < 100 ? std::string(cell < 10 ? "00" : "0") : std::string()) + std::to_string(cell);
+    const fs::path dir = run_ / "cells" / folder / ("attempt-" + std::to_string(attempt));
+    auto text = platform::readLimited(fs::exists(dir / "joined.txt") ? dir / "joined.txt" : dir / "reply.txt", std::size_t{16} << 20);
+    if (!text.ok()) {
+        showError(QString::fromStdString(text.error().code), QString::fromStdString(text.error().message));
+        return false;
+    }
+    mg::ai::verbs::VerbRequest req;
+    req.verb = mg::ai::verbs::Verb::Create;
+    req.sentence = plan_->request.sentence;
+    const chart::Dialect dialect = chart::dialectFromName(plan_->request.profile).value_or(chart::Dialect::Industrial);
+    auto chk = mg::ai::verbs::checkVerbReply(req, nullptr, text.value(), dialect);
+    if (!chk.ok() || chk.value().kind != mg::ai::verbs::ReplyKind::ChartSong || !chk.value().diagnostics.empty()) {
+        showError(QStringLiteral("factory.ask.not_a_song"), tr("song %1's reply is not a chart song; it stays in the run folder").arg(cell));
+        return false;
+    }
+    if (!env_.openSong) return false;
+    const QString why = env_.openSong(QString::fromStdString(title), chk.value().resultChart, chk.value().dialect);
+    if (!why.isEmpty()) {
+        showError(QStringLiteral("factory.ask.open"), why);
+        return false;
+    }
+    status_->setText(tr("Song %1 opened as a new song.").arg(cell));
+    return true;
+}
+
+bool FactoryAskView::running() const { return worker_.isRunning(); }
+
+bool FactoryAskView::waitIdle(int ms) {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < ms) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        if (!worker_.isRunning() && worker_.isFinished()) {
+            QCoreApplication::processEvents();
+            return true;
+        }
+        QThread::msleep(5);
+    }
+    return false;
+}
+
+QString FactoryAskView::runDir() const { return QString::fromStdString(pathToUtf8(run_)); }
+QString FactoryAskView::planText() const { return plan_label_->text(); }
+QString FactoryAskView::statusText() const { return status_->text(); }
+
+void FactoryAskView::setEnvSource(std::function<std::optional<Env>(QWidget*)> source) { envSource() = std::move(source); }
+
+std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
+    if (envSource()) return envSource()(window);
+    auto* wiring = window ? window->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+    if (!wiring) return std::nullopt;
+    const std::string chosen = chosenVerbRoute();
+    std::shared_ptr<qt::CliStudioRoute> route = wiring->cliRoute();
+    if (!route) return std::nullopt;
+    Env env;
+    env.runsFolder = QDir::cleanPath(QDir(QFileInfo(route->settingsFile()).absolutePath()).filePath(QStringLiteral("../factory-runs")));
+    if (chosen != "cli") {
+        env.arm = []() -> Result<fac::Arm> {
+            return Result<fac::Arm>::fail("factory.route_unavailable",
+                                          "a batch runs on Claude Code (subscription) in the studio for now; the Claude API "
+                                          "factory route is not in the studio yet. Nothing was planned or sent.");
+        };
+        return env;
+    }
+    env.arm = [route]() -> Result<fac::Arm> {
+        if (!route->connected() || !route->program())
+            return Result<fac::Arm>::fail("factory.cli_missing", "Claude Code is chosen but not connected; nothing was planned");
+        const auto& s = route->state().settings;
+        Json j(JsonObject{{"schema", Json(fac::kArmSchema)}, {"route", Json("cli")}, {"model", Json(s.model)},
+                          {"cli_version", Json(route->program()->cliVersion)}, {"pause_limit", Json(s.pauseLimitPercent)}});
+        if (!s.effort.empty()) j["effort"] = Json(s.effort);
+        return fac::parseArm(j, fs::path());
+    };
+    env.resolve = [route](const fac::Arm& arm, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
+        using R = Result<std::unique_ptr<fac::Route>>;
+        if (arm.route != "cli" || !route->program()) return R::fail("factory.route_unavailable", "Claude Code is not connected");
+        if (route->program()->cliVersion != arm.cliVersion)
+            return R::fail("factory.cli_version", "Claude Code changed version since the plan; a new version is a new plan. Nothing was sent.");
+        qt::FactoryCliRouteFacts f;
+        f.program = *route->program();
+        f.model = arm.model;
+        f.effort = arm.effort;
+        f.maxTokens = arm.maxTokens;
+        f.timeoutMs = arm.wallLimitS * 1000;
+        return R(qt::makeFactoryCliRoute(std::move(f)));
+    };
+    env.usage = [route]() -> std::optional<mg::ai::UsageReading> {
+        auto r = route->readUsage();
+        if (!r.ok()) return std::nullopt;  // no fresh reading: the runner's guard holds the send
+        return r.value();
+    };
+    return env;
+}
+
+void FactoryAskView::setPanelHook(std::function<FactoryAskView*(QWidget*)> hook) { panelHook() = std::move(hook); }
+FactoryAskView* FactoryAskView::openFromPanel(QWidget* parent) { return panelHook() ? panelHook()(parent) : nullptr; }
+
+}  // namespace mg::gui

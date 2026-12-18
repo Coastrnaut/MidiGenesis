@@ -102,9 +102,6 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
         return refuse(err, "factory.ask.not_batch",
                       "the sentence names no count of songs of a known kind (for example \"make 12 funk songs\"); nothing was planned");
     const auto& b = *req.value();
-    std::error_code ec;
-    if (fs::exists(run, ec) && !fs::is_empty(run, ec))
-        return refuse(err, "factory.ask.exists", "the run folder is not empty; each request gets a new folder (nothing was planned)");
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
     std::uint64_t seed = static_cast<std::uint64_t>(now);
@@ -113,30 +110,9 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
         if (!s) return refuse(err, "cli.usage", "--seed is a whole number");
         seed = static_cast<std::uint64_t>(*s);
     }
-    auto pool = mg::factory::makePool(b.profile, b.count, seed);
-    if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
-    const Json poolJson = mg::factory::poolToJson(pool.value());
-    JsonArray cells;
-    for (const auto& fb : pool.value().briefs) {
-        std::string brief = "Create a song from this brief.\n" + mg::factory::briefBlock(fb);
-        if (!b.note.empty()) brief += "\nThe person also said: " + b.note + "\n";
-        cells.push_back(Json(JsonObject{{"number", Json(fb.number)}, {"title", Json(fb.title)}, {"brief", Json(brief)},
-                                        {"seed", Json(static_cast<std::int64_t>(fb.seed & 0x7fffffffffffffffULL))}}));
-    }
-    const Json cellList(JsonObject{{"schema", Json(fac::kCellsSchema)}, {"cells", Json(cells)}});
-    const Json ask(JsonObject{{"schema", Json("mg.factory.ask/1")}, {"sentence", Json(b.sentence)}, {"count", Json(b.count)},
-                              {"profile", Json(b.profile)}, {"note", Json(b.note)},
-                              {"seed", Json(static_cast<std::int64_t>(seed & 0x7fffffffffffffffULL))}, {"pilot", Json(mg::ai::pilotSize(b.count))}});
-    // Plan into the new, empty folder first (planRun refuses a folder with other files), then keep the request beside it.
-    const std::string cellsText = cellList.dump() + "\n";
-    auto parsed = fac::parsePool(cellList);
-    if (!parsed.ok()) return refuse(err, parsed.error().code, parsed.error().message);
-    const int pilot = mg::ai::pilotSize(b.count);
-    auto pin = fac::planRun(arm.value(), parsed.value(), sha256Hex(cellsText), run, pilot < b.count ? pilot : 0, "dev", fac::kCellsSchema);
-    if (!pin.ok()) return refuse(err, pin.error().code, pin.error().message);
-    for (const auto& [name, text] : {std::pair<const char*, std::string>{"ask.json", ask.dump() + "\n"},
-                                     {"brief-pool.json", poolJson.dump() + "\n"}, {"cells.json", cellsText}})
-        if (auto st = platform::saveAtomic(run / name, text); !st.ok()) return refuse(err, st.error().code, st.error().message);
+    auto plan = mg::ai::planAsk(b, arm.value(), run, seed);
+    if (!plan.ok()) return refuse(err, plan.error().code, plan.error().message);
+    const int pilot = plan.value().pilot;
     const auto& a = arm.value();
     out << "songs " << b.count << " (" << b.profile << ")" << (b.note.empty() ? "" : ", note: " + b.note) << "\n";
     out << "pilot " << pilot << (pilot < b.count ? "; the other " + std::to_string(b.count - pilot) + " wait for factory release" : "; no release step")
@@ -147,8 +123,8 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
         out << "guard: pause at " << a.pauseLimit << "% of the five-hour window, stop at " << mg::ai::kCliWeeklyStopPercent
             << "% of the week; consent before the first send\n";
     out << "worst case: " << b.count << " sends of at most " << a.maxTokens << " output tokens each; nothing is resent\n";
-    out << "plan sha256 " << fac::planSha256(pin.value()) << "\n";
-    out << "nothing was sent. Approve once: factory consent --run " << opt["--run"] << " --plan-sha256 " << fac::planSha256(pin.value())
+    out << "plan sha256 " << plan.value().planSha256 << "\n";
+    out << "nothing was sent. Approve once: factory consent --run " << opt["--run"] << " --plan-sha256 " << plan.value().planSha256
         << "\nthen: factory run --arm " << opt["--arm"] << " --pool " << (run / "cells.json").generic_string() << " --run " << opt["--run"] << "\n";
     return 0;
 }

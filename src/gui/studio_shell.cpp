@@ -118,6 +118,7 @@
 #include "roll_audition_bridge.h"
 #include "simple_compose_page.h"
 #include "ai_new_song_window.h"
+#include "factory_ask_view.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
 
@@ -1124,6 +1125,12 @@ void StudioShell::consolidateDocks() {
         // verb, the typed description as the sentence, prepared for its preview); the local path is unchanged.
         if (composePage_) {
             composePage_->setAiCreateHandler([this, composer, verbsHost](const QString& sentence) -> QString {
+                // MG-3665: "make 12 funk songs ..." -> the batch view (plan, one approval, pilot, Release); any other
+                // sentence keeps MG-3660's routing below.
+                auto batch = ai::parseBatchRequest(sentence.toStdString());
+                if (!batch.ok())
+                    return tr("[%1] %2").arg(QString::fromStdString(batch.error().code), QString::fromStdString(batch.error().message));
+                if (batch.value()) return openFactoryAsk(*batch.value());
                 // MG-3660: no song open -> the new-song window (an in-memory song until the AI's reply is applied).
                 if (!w_->document()->workspaceService()) {
                     if (!newSong_) {
@@ -1716,6 +1723,34 @@ void StudioShell::setConnectionFlow(std::unique_ptr<AiConnectionFlow> flow) {
 StudioAiConnection* StudioShell::aiConnection() const { return findStudioAiConnection(w_); }
 
 AiNewSongWindow* StudioShell::newSongWindow() const { return newSong_; }
+
+QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
+    if (askView_ && askView_->running())
+        return tr("A batch is already being made; wait for it, or pause or stop it, before asking for another.");
+    auto env = FactoryAskView::envFor(w_);
+    if (!env) return tr("No AI is set up for a batch of songs; nothing was planned or sent.");
+    env->openSong = [this](const QString& title, const std::string& chartText, chart::Dialect dialect) -> QString {
+        auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude");
+        if (!stored.ok()) return QString::fromStdString(stored.error().message);
+        followStoredSong();
+        return QString();
+    };
+    if (askView_) {  // a new request plans again in a new view (the old plan is discarded; it sent nothing more)
+        askView_->close();
+        askView_->deleteLater();
+    }
+    askView_ = new FactoryAskView(std::move(*env), w_);
+    FactoryAskView* made = askView_;
+    connect(made, &QDialog::finished, this, [this, made](int) {
+        if (made->running()) return;  // keep the view while its runner works
+        if (askView_ == made) askView_ = nullptr;
+        made->deleteLater();
+    });
+    (void)made->plan(request);  // a refusal is shown in the view, with its code
+    made->show();
+    made->raise();
+    return QString();
+}
 
 QString StudioShell::newSongFolder() const {
     if (!newSongFolder_.isEmpty()) return newSongFolder_;

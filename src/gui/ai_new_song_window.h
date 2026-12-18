@@ -9,6 +9,8 @@
 #include <memory>
 #include <optional>
 
+#include "midigenesis/core/result.h"
+#include "midigenesis/mgl/chart.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
@@ -30,6 +32,11 @@ public:
     AiVerbPanel* panel() const { return panel_; }
     QString statusText() const;
     QString savedFolder() const { return saved_; }
+    // MG-3665: the one new-song path (also Open in the "ask for N" view): a new folder in songsFolder named from title
+    // with the quick start's rule (" 2", " 3", ... until free), the document attached there and the chart stored as its
+    // first version. Returns the folder, or the reason (nothing attached when the folder cannot be made).
+    static Result<QString> storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
+                                          const std::string& chartText, chart::Dialect dialect, const std::string& writer);
 
 signals:
     void songStored(const QString& folder);  // the new song is attached and holds the chart
