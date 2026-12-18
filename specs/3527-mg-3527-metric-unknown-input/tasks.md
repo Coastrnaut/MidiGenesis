@@ -160,3 +160,7 @@ Each is an explicit version change or a regenerated view of the v2 registry; no 
 
 T001 -> T002/T003 -> T004 -> T006 (no engine edit before T004). US1 before US2's T009/T010; T011/T012 and T013/T014
 are independent of US1.
+
+## Phase 7: Convergence
+
+- [ ] T018 Name the `analyze` CLI (src/cli/main.cpp) among the legacy readers in spec.md's "Legacy readers" section and the computeMetricsLegacyV1 comment in include/midigenesis/analysis/analysis.h per FR-001 (partial)
