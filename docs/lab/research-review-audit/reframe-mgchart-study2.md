@@ -1483,3 +1483,10 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - O-5: store the sent industrial guide bytes.
   - O-6: name V2's Codex revisers in the AI-use statement.
 - **Correction (12-18): R10-8 and O-5 are withdrawn.** The sent industrial guide is the LF pin 0af58319 (on-disk CRLF 393cf327, normalised by make_prompts.py's text-mode read and strip()). The LF pins stay, with a verbatim-in-sent-prompts check and a recorded mapping.
+- **Owner, research session (2026-12-17 21:52 EST): "approved as recommended"** on R10's O-1..O-6.
+  - O-1: R2 design (i), cap about 1,550 USD-eq. Batch plans still need decision-201 approval.
+  - O-2: 183 stays parked and does not cover R2.
+  - O-3: the release allowlist covers code, schemas, safe fixtures and hashes only.
+  - O-4: N1 is split into forward and historical V1→V2 records.
+  - O-6: V2's Codex revisers are named in the AI-use statement.
+  - O-5 had already been withdrawn before the approval; replaced by engineering's (a), the LF pins plus the verbatim check.
