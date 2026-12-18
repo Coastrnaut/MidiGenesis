@@ -228,6 +228,7 @@ recommendation and coverage before and after the swap.
 | acceptance, card.*, cov.*, reprove, audibility_guard, keymap_report, handoff | Review-module helpers | MG-3699 |
 | normalized, expand, entry, binding checks | Read pinned files through review_queue | MG-3699 |
 | cpu_seconds, process_cpu, capacity_block, Pressure | Machine readings; tests replace them | stays (work) |
+| wait_for_capacity (poll and back-off) | Sleeps and polls; tests call it with a sleep double. The C++ decides what a wait does to the deadlines and the report | stays (work) |
 | scaffold, step_edits, scaffold_main | Call `run()`; read notes through processes | MG-3699 |
 
 ## Success Criteria *(mandatory)*
