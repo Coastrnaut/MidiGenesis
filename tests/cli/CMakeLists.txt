@@ -220,6 +220,12 @@ add_test(NAME cli.chart_edit_trace
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_edit_trace.cmake")
 set_tests_properties(cli.chart_edit_trace PROPERTIES PASS_REGULAR_EXPRESSION "chart_edit_trace: OK" TIMEOUT 300)
+# MG-3677: the occurrence sidecar, lineage and join through the CLI.
+add_test(NAME cli.midi_export_occurrences
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/midi_export_occurrences"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/midi_export_occurrences.cmake")
+set_tests_properties(cli.midi_export_occurrences PROPERTIES PASS_REGULAR_EXPRESSION "midi_export_occurrences: OK" TIMEOUT 300)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
