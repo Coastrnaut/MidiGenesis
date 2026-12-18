@@ -3,9 +3,15 @@
 // and accessible names; the explanation names encryption, portability limits, export exclusion and residual copies;
 // read-only mode. On a real SQLite workspace with versions, a candidate, audit rows and DPAPI transcripts, deleting
 // every transcript leaves the song, its history, the candidate, the audit rows and the stored music intact.
+// MG-3533: after every transcript is deleted and the workspace is closed, no file of the workspace folder (database,
+// journal or write-ahead log, temporary files) holds the planted text in stored or plain form; the search finds the stored
+// form before the deletion, and the song is unchanged.
 // Automated offscreen checks only: not a screen-reader walkthrough and not user research.
 #include "mg_test_main.h"
 #include <QCheckBox>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
 #include <QLabel>
 #include <QPushButton>
 #include <QSpinBox>
@@ -69,6 +75,24 @@ std::int64_t addAudit(WorkspaceStore& store) {
     t.notes.push_back(n);
     c.tracks.push_back(t);
     return c;
+}
+
+// Every file under `dir` whose bytes contain any of `needles`, as "file name: needle index".
+QStringList filesHolding(const QString& dir, const std::vector<QByteArray>& needles) {
+    QStringList hits;
+    QDirIterator it(dir, QDir::Files | QDir::Hidden | QDir::System, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString path = it.next();
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly)) {
+            hits << path + QStringLiteral(": unreadable");
+            continue;
+        }
+        const QByteArray bytes = f.readAll();
+        for (std::size_t i = 0; i < needles.size(); ++i)
+            if (bytes.contains(needles[i])) hits << QFileInfo(path).fileName() + QStringLiteral(": ") + QString::number(i);
+    }
+    return hits;
 }
 
 }  // namespace
@@ -257,6 +281,67 @@ private slots:
         auto problems = store.value()->integrityProblems();
         QVERIFY(problems.ok() && problems.value().empty());
 #endif
+    }
+
+    void deletedTextIsInNoWorkspaceFile() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const std::string path = dir.filePath(QStringLiteral("workspace.sqlite")).toUtf8().toStdString();
+        const std::string request = "planted transcript phrase zebra quartz harbour request";
+        const std::string response = "planted transcript phrase zebra quartz harbour answer";
+        // CountingCipher stores "TEST" followed by the text reversed: search for that stored form and the plain text.
+        auto reversed = [](const std::string& s) { return QByteArray::fromStdString(std::string(s.rbegin(), s.rend())); };
+        const std::vector<QByteArray> needles{reversed("zebra quartz harbour"), QByteArray("zebra quartz harbour")};
+        std::string scoreHash, revision;
+        std::size_t historyBefore = 0;
+        {
+            auto store = SqliteWorkspaceStore::open(path);
+            QVERIFY(store.ok());
+            {
+                auto svc = WorkspaceService::create(*store.value(), "erase");
+                QVERIFY(svc.ok());
+                for (int i = 0; i < 2; ++i) {
+                    auto snap = svc->snapshot("main").value();
+                    ChangeRequest r;
+                    r.branch = "main";
+                    r.baseToken = snap.token.str();
+                    r.proposed = envelopeFromScore(song(60 + i)).value();
+                    r.reason = "edit";
+                    QVERIFY(svc->commit(r, Actor::user()).ok());
+                }
+                auto snap = svc->snapshot("main").value();
+                scoreHash = snap.revision.scoreHash;
+                revision = snap.revision.id.str();
+                historyBefore = svc->history("main", 100).value().size();
+            }
+            TranscriptVault vault(*store.value());
+            QVERIFY(vault.configure(true, 30).ok());
+            CountingCipher cipher;
+            for (int i = 0; i < 2; ++i)
+                QVERIFY(vault.save(addAudit(*store.value()), TranscriptText{request, response}, cipher).ok());
+            // The search reaches the stored text before the deletion (it is in the database or its write-ahead log).
+            const QStringList before = filesHolding(dir.path(), needles);
+            QVERIFY2(!before.filter(QStringLiteral(": 0")).isEmpty(), qPrintable(before.join(QStringLiteral(", "))));
+            DirectTranscriptPort port(*store.value());
+            TranscriptControlsDialog dlg(port);
+            dlg.setConfirmer([](const QString&) { return true; });
+            QCOMPARE(dlg.rowCount(), 2);
+            dlg.deleteAll();
+            QCOMPARE(dlg.rowCount(), 0);
+        }  // the workspace is closed here
+        const QStringList after = filesHolding(dir.path(), needles);
+        QVERIFY2(after.isEmpty(), qPrintable(QStringLiteral("deleted transcript text found in: ") + after.join(QStringLiteral(", "))));
+        // The song is unchanged.
+        auto store = SqliteWorkspaceStore::open(path);
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        QCOMPARE(svc->history("main", 100).value().size(), historyBefore);
+        auto head = svc->snapshot("main");
+        QVERIFY(head.ok() && head->revision.scoreHash == scoreHash && head->revision.id.str() == revision);
+        auto rd = store.value()->read();
+        QVERIFY(rd.value()->blobs().get(scoreHash, BlobKind::Score).ok());
+        QVERIFY(rd.value()->transcriptList().value().empty());
     }
 
     void exportExclusionRule() {

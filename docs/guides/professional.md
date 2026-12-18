@@ -6,6 +6,9 @@ sessions with providers are in the [AI composer guide](ai-composer.md).
 
 **Help > Keyboard reference** (<kbd>F1</kbd>) lists every key; this guide gives the keys you need per task.
 
+These workflows have automated tests only. No person has been observed using them, and screen-reader and usability
+checks by a person are still open (MG-540).
+
 ## Set up the studio for detailed work
 
 ### Professional level and workspaces
@@ -180,6 +183,8 @@ When the last session of a song did not close normally, the studio checks it bef
   deleted.
 - **Open read-only** shows the song without changing it.
 - **Export...** saves a copy of the song as a `.mgproj` file.
+
+Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
 
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
 Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** discards the journal. More in
