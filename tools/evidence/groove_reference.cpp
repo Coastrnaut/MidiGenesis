@@ -431,7 +431,7 @@ Outcome runStats(const Args& a) {
         }
         return sh;
     };
-    auto ratio = [](std::size_t a, std::size_t n) { return num(static_cast<double>(a) / static_cast<double>(n)); };
+    auto shareOf = [](std::size_t a, std::size_t n) { return num(static_cast<double>(a) / static_cast<double>(n)); };
     constexpr double kUnknownScreen = 0.10, kMoveLimit = 0.10;
     std::vector<std::string> mostlyOne;
     mg::Json fm = mg::Json::object();
@@ -455,9 +455,9 @@ Outcome runStats(const Args& a) {
         } else {
             o["status"] = ranged ? "share" : "no range";
         }
-        o["below_p5"] = ranged ? ratio(sh.below, sh.n) : mg::Json();
-        o["above_p95"] = ranged ? ratio(sh.above, sh.n) : mg::Json();
-        o["outside"] = ranged ? ratio(sh.below + sh.above, sh.n) : mg::Json();
+        o["below_p5"] = ranged ? shareOf(sh.below, sh.n) : mg::Json();
+        o["above_p95"] = ranged ? shareOf(sh.above, sh.n) : mg::Json();
+        o["outside"] = ranged ? shareOf(sh.below + sh.above, sh.n) : mg::Json();
         mg::Json loo = mg::Json::object();
         bool flagged = false;
         if (ranged) {
@@ -474,10 +474,10 @@ Outcome runStats(const Args& a) {
                     e["move"] = mg::Json();
                 } else {
                     const Share s2 = share(m, std::make_pair(xs::quantile7(rest, 0.05), xs::quantile7(rest, 0.95)));
-                    const double out = static_cast<double>(s2.below + s2.above) / static_cast<double>(s2.n);
-                    e["outside"] = num(out);
-                    e["move"] = num(out - full);
-                    if (drummer == largest && std::abs(out - full) > kMoveLimit) flagged = true;
+                    const double looOut = static_cast<double>(s2.below + s2.above) / static_cast<double>(s2.n);
+                    e["outside"] = num(looOut);
+                    e["move"] = num(looOut - full);
+                    if (drummer == largest && std::abs(looOut - full) > kMoveLimit) flagged = true;
                 }
                 loo[drummer] = e;
             }
