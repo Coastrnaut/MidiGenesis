@@ -222,7 +222,7 @@ std::string withoutFinalLf(std::string s) {
 }
 PromptSheet makeHarness(const std::string& dialect, const std::string& guideTag, const char* templateRow) {
     PromptSheet s = makeBuiltin(dialect, 1);
-    s.id = dialect + "-harness-" + guideTag;
+    s.id = dialect + "-harness" + guideTag.substr(dialect.size());  // funk-harness-used-001-200, industrial-harness-1212
     s.system = withoutFinalLf(embeddedText("factory.harness." + dialect + "-system"));
     s.templ = embeddedText(templateRow);
     s.format = withoutFinalLf(embeddedText("factory.guide." + guideTag));
