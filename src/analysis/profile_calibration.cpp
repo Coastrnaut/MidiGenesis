@@ -205,6 +205,7 @@ Result<CalibrationOutput> calibrateIndustrialProfile(const CalibrationInput& in)
     out.split = std::move(splitText);
 
     std::vector<double> v1s, v2s;
+    std::int64_t partial = 0;
     Json checkRows = Json::array();
     for (const auto& t : split.check) {
         const auto& m = measured[t];
@@ -212,10 +213,14 @@ Result<CalibrationOutput> calibrateIndustrialProfile(const CalibrationInput& in)
         for (const auto& [id, v] : m.metrics) metrics.push_back(MetricResult{id, MetricCategory::Melody, v, 1.0, false, {}});
         const auto c2 = compositeScore(metrics, v2);
         const std::optional<double> v2v = c2.coverage > 0 ? std::optional<double>(c2.score) : std::nullopt;
+        const bool complete = v2v && c2.excluded.empty();  // amendment 002 FR-022: only complete values enter quantiles
         if (m.v1) v1s.push_back(*m.v1);
-        if (v2v) v2s.push_back(*v2v);
+        if (complete) v2s.push_back(*v2v);
+        else ++partial;
         checkRows.push(JsonObject{{"title", t}, {"lead", m.lead}, {"v1", m.v1 ? Json(*m.v1) : Json("unknown")},
-            {"v2", v2v ? Json(*v2v) : Json("unknown")}, {"v2_coverage", c2.coverage}});
+            {"v2", v2v ? Json(*v2v) : Json("unknown")}, {"v2_coverage", c2.coverage}, {"complete", complete},
+            {"v2_state", complete ? "complete" : "v2 partial (lead unknown)"},
+            {"pass_mark", v2PassMark(v2v.value_or(0.0), complete)}});
     }
     out.report = JsonObject{{"schema", kProfileCalibrationSchema}, {"profile_version", kIndustrialV2Profile},
         {"seed", in.seed},
@@ -225,8 +230,17 @@ Result<CalibrationOutput> calibrateIndustrialProfile(const CalibrationInput& in)
                               {"excluded", static_cast<std::int64_t>(split.excluded.size())}}},
         {"terms", termStats}, {"check", JsonObject{{"v1", distribution(v1s)}, {"v2", distribution(v2s)}, {"titles", checkRows}}},
         {"convention", "90 for industrial is a convention only; any pass mark is predeclared (research Q46 step 6)."},
+        {"partial", JsonObject{{"check_titles", partial},
+            {"rule", "MG-3683 amendment 002: a v2 composite with an unknown term (lead unknown) is partial: reported, kept out "
+                     "of the v2 quantiles and never compared with a pass mark"}}},
+        {"pass_mark_rule", "relative floor min(O v2, 0.726) from a complete O only; an incomplete O has no pass mark"},
         {"gate", "The gameability gate (R7 C1-C8) and the freeze signature are research's, on this profile's sha256."}};
     return out;
+}
+
+Json v2PassMark(double originalValue, bool originalComplete) {
+    if (!originalComplete) return Json(kNoPassMark);
+    return Json(std::min(originalValue, kV2FloorMark));
 }
 
 }  // namespace mg::analysis

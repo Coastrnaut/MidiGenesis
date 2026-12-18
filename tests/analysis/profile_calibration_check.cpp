@@ -162,6 +162,7 @@ int migration(const std::string& funkPath, const std::string& industrialPath) {
         const Json& c = r.value()["composite"];
         PC_CHECK(c["value"].asDouble() == kPins[i].composite && c["coverage"].asDouble() == kPins[i].coverage);
         PC_CHECK(c["profile_version"].asString() == (i == 0 ? "funk-v1" : "industrial-v1") && !c.contains("profile_sha256"));
+        PC_CHECK(!c.contains("complete") && !c.contains("missing_terms"));  // amendment 002: v1 composites unchanged
         PC_CHECK(r.value()["metrics"].size() == kPins[i].metrics.size());
         for (const auto& [id, v] : kPins[i].metrics) {
             const Json& m = r.value()["metrics"][id];
@@ -197,6 +198,36 @@ int resource(const std::string& industrialPath) {
 
 }  // namespace
 
+// MG-3683 amendment 002: a lead-unknown title (009 in the pinned map) is partial under v2 (complete false, the melody
+// terms missing, the value the known-term mean, unchanged) and has no pass mark; a mapped title (035) is complete with
+// floor min(O, 0.726); v2 without lead_title or lead_lane is refused with chart.analysis.lead_required; v1 still scores
+// the auto-selected leads.
+int partial(const std::string& industrialPath) {
+    const std::string text = readFile(industrialPath);
+    PC_CHECK(!text.empty());
+    using mg::chart::Dialect;
+    auto unknown = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "009"}});
+    PC_CHECK(unknown.ok());
+    const Json& u = unknown.value()["composite"];
+    PC_CHECK(unknown.value()["lead_map"]["state"].asString() == "unknown");
+    PC_CHECK(u["complete"].isBool() && !u["complete"].asBool() && u["missing_terms"].dump() == u["excluded"].dump());
+    PC_CHECK(u["missing_terms"].dump().find("melody.stepwise_ratio") != std::string::npos && u["coverage"].asDouble() < 1.0);
+    PC_CHECK(an::v2PassMark(u["value"].asDouble(), u["complete"].asBool()).asString() == an::kNoPassMark);
+    auto mapped = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "035"}});
+    PC_CHECK(mapped.ok());
+    const Json& m = mapped.value()["composite"];
+    PC_CHECK(m["complete"].asBool() && m["missing_terms"].size() == 0 && m["coverage"].asDouble() == 1.0);
+    const double v = m["value"].asDouble();
+    PC_CHECK(an::v2PassMark(v, true).asDouble() == std::min(v, an::kV2FloorMark));
+    PC_CHECK(an::v2PassMark(0.9, true).asDouble() == 0.726 && an::v2PassMark(0.5, true).asDouble() == 0.5);
+    auto refused = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}});
+    PC_CHECK(!refused.ok() && refused.error().code == "chart.analysis.lead_required" &&
+             refused.error().message == "pass --lead-title or --lead-lane with --weights industrial-v2");
+    auto v1 = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial"}});
+    PC_CHECK(v1.ok() && v1.value()["leads"].size() > 0 && !v1.value()["composite"].contains("complete"));
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(profile_calibration_check, int argc, char** argv) {
     const std::string wanted = argc > 1 ? argv[1] : "";
     const std::string funk = argc > 2 ? argv[2] : "", industrial = argc > 3 ? argv[3] : "";
@@ -207,6 +238,7 @@ MG_TEST_MAIN_ARGS(profile_calibration_check, int argc, char** argv) {
     if (wanted == "calibrate") failed = calibrate(industrial);
     if (wanted == "migration") failed = migration(funk, industrial);
     if (wanted == "resource") failed = resource(industrial);
+    if (wanted == "partial") failed = partial(industrial);
     if (failed == 0) std::printf("profile_calibration_check %s: OK\n", wanted.c_str());
     return failed;
 }

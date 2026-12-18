@@ -64,4 +64,11 @@ struct CalibrationOutput {
 // or the chart analysis error of a title (its message names the title).
 Result<CalibrationOutput> calibrateIndustrialProfile(const CalibrationInput& input);
 
+// MG-3683 amendment 002 (FR-023, research): the relative floor of a title is min(O's v2 value, kV2FloorMark), taken only
+// from a complete O v2 composite (no unknown term). An incomplete O (lead unknown) gives no pass mark: the JSON string
+// kNoPassMark. Never compared otherwise.
+inline constexpr double kV2FloorMark = 0.726;
+inline constexpr const char* kNoPassMark = "no pass mark: O partial";
+Json v2PassMark(double originalValue, bool originalComplete);
+
 }  // namespace mg::analysis
