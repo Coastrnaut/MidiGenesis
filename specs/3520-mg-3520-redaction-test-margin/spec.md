@@ -17,6 +17,13 @@ Source: research item RP-453, finding i32261: "core.redaction_long_input: 0.11 s
 against a 600 s limit." That measurement was taken before MG-1031 replaced the regular-expression redaction passes (which
 were quadratic with the Windows compiler's library) by a linear boundary scanner.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Is the margin watched automatically after this record (a new CI check)? → A: no; this is a one-time record. The test already prints its per-case and total times and fails in Release past 30 s total, which is far inside the 600 s limit.
+- Q: Which time is "the test's time" on CI? → A: the seconds ctest reports for core.redaction_long_input in the CI log (wall time of the test process inside the parallel CI run).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The margin is measured, not assumed (Priority: P1)
