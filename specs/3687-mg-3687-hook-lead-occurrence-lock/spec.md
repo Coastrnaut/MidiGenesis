@@ -102,7 +102,8 @@ its scores are exactly what they would be without the lock.
   - `id_scheme` `mg.occurrence.id/1`;
   - `sidecar_sha256`;
   - `lead`, a lane present in the sidecar;
-  - `hooks` [{logical_id, lane}], each id present and unique;
+  - `hooks` [{logical_id, lane}], at least one, each id present and unique, each in the lead lane or (with anchors)
+    in a named phrase's lane;
   - `anchors`: null, or {sha256, phrases}, every phrase with role hook, answer or quote in an
     `mg.chart.identity-anchors/1` file.
 
@@ -117,7 +118,8 @@ its scores are exactly what they would be without the lock.
 - **FR-004**: When a review plan names `occurrence_lock` {path, sha256}, the review runner MUST check every candidate
   before scoring it. That covers the morph ops, bundles, lane replaces and alternatives that chart.experiment and morph
   batches run. The check is done through the product commands: export with sidecar and lineage, join, and lock-check.
-  A refusal fails the candidate with the code.
+  A refusal fails the candidate with the code. A step that changed the chart without an edit trace is refused with
+  `chart.lock.untraced`.
 - **FR-005**: Without `occurrence_lock` nothing changes: no command, field or score differs (opt-in, guard rail).
 - **FR-006**: The lock logic is in the Qt-free core, offline and deterministic. The review Python only calls the
   product commands and does no hashing of its own (thin-wrapper rule).
