@@ -255,6 +255,50 @@ MG_TEST_MAIN(soundfont_record_check) {
         auto oscRun = runAssistantExport(c, pathToUtf8(oscParent), ch, yes, &oscB);
         CHECK(oscRun.ok());
         for (const auto& w : oscRun.value().written) CHECK(w.find(".soundfont.json") == std::string::npos);
+
+        // Every file under a folder, '/'-separated relative paths (temporary files would show up here).
+        const auto filesUnder = [](const fs::path& root) {
+            std::vector<std::string> out;
+            std::error_code e;
+            for (auto it = fs::recursive_directory_iterator(root, e); !e && it != fs::recursive_directory_iterator(); it.increment(e))
+                if (it->is_regular_file()) out.push_back(pathToUtf8(fs::relative(it->path(), root)));
+            for (auto& f : out) std::replace(f.begin(), f.end(), '\\', '/');
+            return out;
+        };
+
+        // FR-005: the preview render fails. The error names the preview; no preview and no record is written, the
+        // MIDI files are, and nothing else (no temporary or staging file) is left.
+        const fs::path failParent = temp.path() / "assistant-render-fail";
+        fs::create_directories(failParent);
+        mgtest::resetMock();
+        mgtest::mockState().failSynth = true;
+        auto failRun = runAssistantExport(c, pathToUtf8(failParent), ch, yes, &fl);
+        mgtest::resetMock();
+        CHECK(failRun.ok() && failRun.value().audioError.rfind(previews[0] + ": ", 0) == 0);
+        for (const auto& w : failRun.value().written) CHECK(w.rfind("audio/", 0) != 0);
+        CHECK(!fs::exists(failParent / "Assist" / "audio"));
+        std::size_t midi = 0;
+        for (const auto& f : wf) midi += f.kind != AssistantKind::AudioPreview && f.kind != AssistantKind::SoundFontRecord;
+        CHECK(filesUnder(failParent / "Assist").size() == midi);
+        CHECK(filesUnder(failParent).size() == midi);  // the staging folder is gone
+
+        // Edge case: the record cannot be written (a folder sits at its path). The export stops with export.io naming
+        // the record and the write error; the preview this run created is removed again, so no preview is left
+        // without its record, and no temporary file stays.
+        const fs::path wfParent = temp.path() / "assistant-record-fail";
+        const fs::path blocked = wfParent / "Assist" / pathFromUtf8(previews[0] + ".soundfont.json");
+        fs::create_directories(blocked);
+        auto wfPlan = planAssistantExport(c, pathToUtf8(wfParent), ch, &fl);
+        CHECK(wfPlan.ok() && wfPlan.value().existing() == std::vector<std::string>{previews[0] + ".soundfont.json"});
+        mgtest::resetMock();
+        auto wfRun = runAssistantExport(c, pathToUtf8(wfParent), ch, yes, &fl, &wfPlan.value());
+        CHECK(!wfRun.ok() && wfRun.error().code == "export.io");
+        CHECK(wfRun.error().message.find(previews[0] + ".soundfont.json") != std::string::npos);
+        CHECK(wfRun.error().message.find("was removed") != std::string::npos);
+        CHECK(!fs::exists(wfParent / "Assist" / pathFromUtf8(previews[0])));
+        CHECK(fs::is_directory(blocked));  // the planted folder is not touched
+        for (const auto& f : filesUnder(wfParent)) CHECK(f.rfind("Assist/audio/", 0) != 0 && f.rfind(".", 0) != 0);
+        CHECK(filesUnder(wfParent).size() == midi);
     }
 
     std::printf("soundfont_record_check: OK\n");

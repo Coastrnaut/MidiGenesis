@@ -88,7 +88,8 @@ is `soundfont_record.mismatch`.
 - The instrument source changes between showing the plan and running it (SoundFont to oscillator or back): the planned
   files differ, so the existing changed-target rule refuses the run and nothing is written; the person sees the new list.
 - Muted tracks left out (exclude muted): previews of left-out tracks are not planned, so neither are their records.
-- The record cannot be written: the export reports `export.io` like any other file that cannot be placed.
+- The record cannot be written: the export stops with `export.io`, naming the record and the write error; a preview
+  this run created is removed again so no preview is left without its record (a replaced preview cannot be restored).
 - Unknown licence: the record says "unknown" (MG-3522 rule), it is still written.
 - Records left from an earlier SoundFont export in a folder now exported with oscillators are not planned and not
   touched; checked against the new preview they fail with `soundfont_record.mismatch`.

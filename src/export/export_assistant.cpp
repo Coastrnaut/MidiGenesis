@@ -217,7 +217,17 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
             const auto use = backend ? backend->soundFont() : std::nullopt;
             if (!use) return R::fail("export.plan_mismatch", "the planned SoundFont record has no SoundFont source: " + res.plan.files[fi + 1].relative);
             const std::string text = soundFontRecordText(*use, backend->nameFor(part, ro), pathToUtf8(pathFromUtf8(f.relative).filename()), wav);
-            if (auto st = place(res.plan.files[fi + 1], std::vector<std::uint8_t>(text.begin(), text.end())); !st) return st.error();
+            const AssistantFile& recordFile = res.plan.files[fi + 1];
+            if (auto st = place(recordFile, std::vector<std::uint8_t>(text.begin(), text.end())); !st) {
+                // No preview without its record: a preview this run created is taken away again (a replaced one cannot
+                // be restored and stays).
+                std::string note;
+                const bool created = std::find(res.replaced.begin(), res.replaced.end(), f.relative) == res.replaced.end();
+                std::error_code e;
+                if (created && fs::remove(dest / pathFromUtf8(f.relative), e)) note = "; the new preview " + f.relative + " was removed";
+                return R::fail("export.io", "cannot write the SoundFont record " + recordFile.relative + " (" + st.error().code + ": " +
+                                                 st.error().message + ")" + note);
+            }
         }
     }
     return res;
