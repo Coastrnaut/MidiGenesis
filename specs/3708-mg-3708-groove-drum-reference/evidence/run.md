@@ -27,3 +27,13 @@ density_consistency 0.342, meter_coherence 0.001, diversity 0.813, measured_swin
 
 The committed file (6b5453d0f) predates the research rulings; it is regenerated with the membership count, citation
 wording, limits, visibility and the rough label once builds may run again (T019).
+
+## Regeneration with research's fixes (2026-12-18, binaries of cfcda04f7, merged main 3e387cdcd2)
+
+- List rerun: byte-identical beat list; the counts now carry the membership steps (53, -12, 41, -2, 39).
+- Both batches rerun with the merged scorer: every rhythm cell identical to the first run (only scorer_sha256 differs).
+- Statistics rerun byte-identical; file sha256 baaf944043b7d7cd7005db97630ac65b21aa1a7fd02091f54fed4bc6cabe6a10; no path or file name.
+- Reference windows per drummer: drummer1 9 files / 128 windows, drummer5 1 / 31, drummer7 10 / 58, drummer8 19 / 345.
+- "mostly one drummer" (share moves by more than 0.10 without drummer8): syncopation (-0.103), lhl_syncopation
+  (+0.240), pattern_similarity (+0.105), groove_consistency (-0.119), diversity (+0.168). Not labelled: onset_entropy,
+  density_consistency, meter_coherence. measured_swing_ratio: not applicable (unknown on 89% of reference windows).

@@ -8,6 +8,7 @@
       "name": "Groove MIDI Dataset"
     }
   ],
+  "citation_wording": "compared with 39 funk beats played by 4 session drummers in the Groove MIDI Dataset (Gillick et al. 2019, CC BY 4.0; S1265); on rhythm.syncopation, rhythm.lhl_syncopation, rhythm.pattern_similarity, rhythm.groove_consistency, rhythm.diversity the share is mostly one drummer (it moves by more than 0.10 when drummer8 is removed)",
   "counts": {
     "dropped_notes": 24868,
     "drummers": {
@@ -74,26 +75,128 @@
     },
     "eval_excluded": 40,
     "files_failed": 51,
+    "membership": {
+      "funk": {
+        "1_info_beats": 53,
+        "2_eval_session_excluded": 12,
+        "3_listed": 41,
+        "4_failed_shorter_than_one_window": 2,
+        "5_scored": 39,
+        "scored_by_drummer": {
+          "drummer1": 9,
+          "drummer5": 1,
+          "drummer7": 10,
+          "drummer8": 19
+        }
+      },
+      "hiphop": {
+        "1_info_beats": 34,
+        "2_eval_session_excluded": 4,
+        "3_listed": 30,
+        "4_failed_shorter_than_one_window": 2,
+        "5_scored": 28,
+        "scored_by_drummer": {
+          "drummer3": 5,
+          "drummer7": 15,
+          "drummer8": 8
+        }
+      },
+      "rock": {
+        "1_info_beats": 211,
+        "2_eval_session_excluded": 4,
+        "3_listed": 207,
+        "4_failed_shorter_than_one_window": 47,
+        "5_scored": 160,
+        "scored_by_drummer": {
+          "drummer1": 15,
+          "drummer2": 10,
+          "drummer3": 46,
+          "drummer4": 1,
+          "drummer5": 4,
+          "drummer6": 15,
+          "drummer7": 34,
+          "drummer8": 11,
+          "drummer9": 24
+        }
+      },
+      "soul": {
+        "1_info_beats": 28,
+        "2_eval_session_excluded": 16,
+        "3_listed": 12,
+        "4_failed_shorter_than_one_window": 0,
+        "5_scored": 12,
+        "scored_by_drummer": {
+          "drummer5": 1,
+          "drummer7": 11
+        }
+      }
+    },
     "styles": {
       "funk": {
         "beats": 41,
-        "fills": 107
+        "beats_by_drummer": {
+          "drummer1": 9,
+          "drummer5": 1,
+          "drummer7": 12,
+          "drummer8": 19
+        },
+        "eval_beats_excluded": 12,
+        "fills": 107,
+        "info_beats": 53
       },
       "hiphop": {
         "beats": 30,
-        "fills": 61
+        "beats_by_drummer": {
+          "drummer3": 7,
+          "drummer7": 15,
+          "drummer8": 8
+        },
+        "eval_beats_excluded": 4,
+        "fills": 61,
+        "info_beats": 34
       },
       "rock": {
         "beats": 207,
-        "fills": 130
+        "beats_by_drummer": {
+          "drummer1": 15,
+          "drummer2": 17,
+          "drummer3": 74,
+          "drummer4": 1,
+          "drummer5": 4,
+          "drummer6": 15,
+          "drummer7": 40,
+          "drummer8": 11,
+          "drummer9": 30
+        },
+        "eval_beats_excluded": 4,
+        "fills": 130,
+        "info_beats": 211
       },
       "soul": {
         "beats": 12,
-        "fills": 35
+        "beats_by_drummer": {
+          "drummer5": 1,
+          "drummer7": 11
+        },
+        "eval_beats_excluded": 16,
+        "fills": 35,
+        "info_beats": 28
       }
     }
   },
   "descriptive": {
+    "fill_beat_ratio": {
+      "drummer1": 5.368421,
+      "drummer10": 0.0,
+      "drummer2": 0.058824,
+      "drummer3": 0.042553,
+      "drummer4": 0.0,
+      "drummer5": 0.0,
+      "drummer6": 0.0,
+      "drummer7": 2.387755,
+      "drummer8": 0.0,
+      "drummer9": 0.0
+    },
     "label": "human performance; the charts are quantised by design; not a target",
     "styles": {
       "funk": {
@@ -1385,85 +1488,508 @@
   "funk200": {
     "files": 200,
     "files_failed": 0,
+    "largest_drummer": "drummer8",
     "metrics": {
       "rhythm.density_consistency": {
         "above_p95": 0.290603,
         "below_p5": 0.051332,
+        "label": null,
+        "leave_one_drummer_out": {
+          "drummer1": {
+            "move": 0.038429,
+            "outside": 0.380365,
+            "reference_files": 30,
+            "reference_windows": 434
+          },
+          "drummer5": {
+            "move": -0.003647,
+            "outside": 0.338289,
+            "reference_files": 38,
+            "reference_windows": 531
+          },
+          "drummer7": {
+            "move": 0.023843,
+            "outside": 0.365778,
+            "reference_files": 29,
+            "reference_windows": 504
+          },
+          "drummer8": {
+            "move": 0.012342,
+            "outside": 0.354278,
+            "reference_files": 20,
+            "reference_windows": 217
+          }
+        },
         "n": 3565,
         "outside": 0.341935,
+        "reference_by_drummer": {
+          "drummer1": {
+            "files": 9,
+            "windows": 128
+          },
+          "drummer5": {
+            "files": 1,
+            "windows": 31
+          },
+          "drummer7": {
+            "files": 10,
+            "windows": 58
+          },
+          "drummer8": {
+            "files": 19,
+            "windows": 345
+          }
+        },
+        "reference_unknown_share": 0.0,
+        "status": "share",
         "unknown": 33
       },
       "rhythm.diversity": {
         "above_p95": 0.813184,
         "below_p5": 0.000281,
+        "label": "mostly one drummer",
+        "leave_one_drummer_out": {
+          "drummer1": {
+            "move": -0.036746,
+            "outside": 0.776718,
+            "reference_files": 30,
+            "reference_windows": 434
+          },
+          "drummer5": {
+            "move": -0.006732,
+            "outside": 0.806732,
+            "reference_files": 38,
+            "reference_windows": 531
+          },
+          "drummer7": {
+            "move": -0.021318,
+            "outside": 0.792146,
+            "reference_files": 29,
+            "reference_windows": 504
+          },
+          "drummer8": {
+            "move": 0.167742,
+            "outside": 0.981206,
+            "reference_files": 20,
+            "reference_windows": 217
+          }
+        },
         "n": 3565,
         "outside": 0.813464,
+        "reference_by_drummer": {
+          "drummer1": {
+            "files": 9,
+            "windows": 128
+          },
+          "drummer5": {
+            "files": 1,
+            "windows": 31
+          },
+          "drummer7": {
+            "files": 10,
+            "windows": 58
+          },
+          "drummer8": {
+            "files": 19,
+            "windows": 345
+          }
+        },
+        "reference_unknown_share": 0.0,
+        "status": "share",
         "unknown": 33
       },
       "rhythm.groove_consistency": {
         "above_p95": 0.475456,
         "below_p5": 0.024404,
+        "label": "mostly one drummer",
+        "leave_one_drummer_out": {
+          "drummer1": {
+            "move": 0.06115,
+            "outside": 0.56101,
+            "reference_files": 30,
+            "reference_windows": 434
+          },
+          "drummer5": {
+            "move": 0.013745,
+            "outside": 0.513604,
+            "reference_files": 38,
+            "reference_windows": 531
+          },
+          "drummer7": {
+            "move": 0.013745,
+            "outside": 0.513604,
+            "reference_files": 29,
+            "reference_windows": 504
+          },
+          "drummer8": {
+            "move": -0.118654,
+            "outside": 0.381206,
+            "reference_files": 20,
+            "reference_windows": 217
+          }
+        },
         "n": 3565,
         "outside": 0.49986,
+        "reference_by_drummer": {
+          "drummer1": {
+            "files": 9,
+            "windows": 128
+          },
+          "drummer5": {
+            "files": 1,
+            "windows": 31
+          },
+          "drummer7": {
+            "files": 10,
+            "windows": 58
+          },
+          "drummer8": {
+            "files": 19,
+            "windows": 345
+          }
+        },
+        "reference_unknown_share": 0.0,
+        "status": "share",
         "unknown": 33
       },
       "rhythm.lhl_syncopation": {
         "above_p95": 0.200561,
         "below_p5": 0.0,
+        "label": "mostly one drummer",
+        "leave_one_drummer_out": {
+          "drummer1": {
+            "move": -0.014586,
+            "outside": 0.185975,
+            "reference_files": 30,
+            "reference_windows": 434
+          },
+          "drummer5": {
+            "move": -0.014306,
+            "outside": 0.186255,
+            "reference_files": 38,
+            "reference_windows": 531
+          },
+          "drummer7": {
+            "move": -0.014306,
+            "outside": 0.186255,
+            "reference_files": 29,
+            "reference_windows": 504
+          },
+          "drummer8": {
+            "move": 0.240112,
+            "outside": 0.440673,
+            "reference_files": 20,
+            "reference_windows": 217
+          }
+        },
         "n": 3565,
         "outside": 0.200561,
+        "reference_by_drummer": {
+          "drummer1": {
+            "files": 9,
+            "windows": 128
+          },
+          "drummer5": {
+            "files": 1,
+            "windows": 31
+          },
+          "drummer7": {
+            "files": 10,
+            "windows": 58
+          },
+          "drummer8": {
+            "files": 19,
+            "windows": 345
+          }
+        },
+        "reference_unknown_share": 0.0,
+        "status": "share",
         "unknown": 33
       },
       "rhythm.measured_swing_ratio": {
-        "above_p95": 0.0,
-        "below_p5": 0.0,
+        "above_p95": null,
+        "below_p5": null,
+        "label": null,
+        "leave_one_drummer_out": {},
         "n": 1681,
-        "outside": 0.0,
+        "outside": null,
+        "reference_by_drummer": {
+          "drummer1": {
+            "files": 9,
+            "windows": 128
+          },
+          "drummer5": {
+            "files": 1,
+            "windows": 31
+          },
+          "drummer7": {
+            "files": 10,
+            "windows": 58
+          },
+          "drummer8": {
+            "files": 19,
+            "windows": 345
+          }
+        },
+        "reference_unknown_share": 0.891459,
+        "status": "not applicable (unknown on 89% of reference windows)",
         "unknown": 1917
       },
       "rhythm.meter_coherence": {
         "above_p95": 0.000842,
         "below_p5": 0.0,
+        "label": null,
+        "leave_one_drummer_out": {
+          "drummer1": {
+            "move": -0.000561,
+            "outside": 0.000281,
+            "reference_files": 30,
+            "reference_windows": 434
+          },
+          "drummer5": {
+            "move": 0.0,
+            "outside": 0.000842,
+            "reference_files": 38,
+            "reference_windows": 531
+          },
+          "drummer7": {
+            "move": 0.0,
+            "outside": 0.000842,
+            "reference_files": 29,
+            "reference_windows": 504
+          },
+          "drummer8": {
+            "move": 0.000561,
+            "outside": 0.001403,
+            "reference_files": 20,
+            "reference_windows": 217
+          }
+        },
         "n": 3565,
         "outside": 0.000842,
+        "reference_by_drummer": {
+          "drummer1": {
+            "files": 9,
+            "windows": 128
+          },
+          "drummer5": {
+            "files": 1,
+            "windows": 31
+          },
+          "drummer7": {
+            "files": 10,
+            "windows": 58
+          },
+          "drummer8": {
+            "files": 19,
+            "windows": 345
+          }
+        },
+        "reference_unknown_share": 0.0,
+        "status": "share",
         "unknown": 33
       },
       "rhythm.onset_entropy": {
         "above_p95": 0.335108,
         "below_p5": 0.023536,
+        "label": null,
+        "leave_one_drummer_out": {
+          "drummer1": {
+            "move": 0.027178,
+            "outside": 0.385822,
+            "reference_files": 30,
+            "reference_windows": 434
+          },
+          "drummer5": {
+            "move": -0.002522,
+            "outside": 0.356122,
+            "reference_files": 38,
+            "reference_windows": 531
+          },
+          "drummer7": {
+            "move": -0.007005,
+            "outside": 0.351639,
+            "reference_files": 29,
+            "reference_windows": 504
+          },
+          "drummer8": {
+            "move": 0.018212,
+            "outside": 0.376856,
+            "reference_files": 20,
+            "reference_windows": 217
+          }
+        },
         "n": 3569,
         "outside": 0.358644,
+        "reference_by_drummer": {
+          "drummer1": {
+            "files": 9,
+            "windows": 128
+          },
+          "drummer5": {
+            "files": 1,
+            "windows": 31
+          },
+          "drummer7": {
+            "files": 10,
+            "windows": 58
+          },
+          "drummer8": {
+            "files": 19,
+            "windows": 345
+          }
+        },
+        "reference_unknown_share": 0.0,
+        "status": "share",
         "unknown": 29
       },
       "rhythm.pattern_similarity": {
         "above_p95": 0.625176,
         "below_p5": 0.008429,
+        "label": "mostly one drummer",
+        "leave_one_drummer_out": {
+          "drummer1": {
+            "move": -0.053948,
+            "outside": 0.579657,
+            "reference_files": 30,
+            "reference_windows": 434
+          },
+          "drummer5": {
+            "move": -0.053948,
+            "outside": 0.579657,
+            "reference_files": 38,
+            "reference_windows": 531
+          },
+          "drummer7": {
+            "move": 0.017421,
+            "outside": 0.651026,
+            "reference_files": 29,
+            "reference_windows": 504
+          },
+          "drummer8": {
+            "move": 0.104524,
+            "outside": 0.738129,
+            "reference_files": 20,
+            "reference_windows": 217
+          }
+        },
         "n": 3559,
         "outside": 0.633605,
+        "reference_by_drummer": {
+          "drummer1": {
+            "files": 9,
+            "windows": 128
+          },
+          "drummer5": {
+            "files": 1,
+            "windows": 31
+          },
+          "drummer7": {
+            "files": 10,
+            "windows": 58
+          },
+          "drummer8": {
+            "files": 19,
+            "windows": 345
+          }
+        },
+        "reference_unknown_share": 0.0,
+        "status": "share",
         "unknown": 39
       },
       "rhythm.syncopation": {
         "above_p95": 0.378962,
         "below_p5": 0.000281,
+        "label": "mostly one drummer",
+        "leave_one_drummer_out": {
+          "drummer1": {
+            "move": 0.0,
+            "outside": 0.379243,
+            "reference_files": 30,
+            "reference_windows": 434
+          },
+          "drummer5": {
+            "move": 0.095933,
+            "outside": 0.475175,
+            "reference_files": 38,
+            "reference_windows": 531
+          },
+          "drummer7": {
+            "move": 0.0,
+            "outside": 0.379243,
+            "reference_files": 29,
+            "reference_windows": 504
+          },
+          "drummer8": {
+            "move": -0.102945,
+            "outside": 0.276297,
+            "reference_files": 20,
+            "reference_windows": 217
+          }
+        },
         "n": 3565,
         "outside": 0.379243,
+        "reference_by_drummer": {
+          "drummer1": {
+            "files": 9,
+            "windows": 128
+          },
+          "drummer5": {
+            "files": 1,
+            "windows": 31
+          },
+          "drummer7": {
+            "files": 10,
+            "windows": 58
+          },
+          "drummer8": {
+            "files": 19,
+            "windows": 345
+          }
+        },
+        "reference_unknown_share": 0.0,
+        "status": "share",
         "unknown": 33
       }
     },
+    "reference_by_drummer": {
+      "drummer1": {
+        "files": 9,
+        "windows": 128
+      },
+      "drummer5": {
+        "files": 1,
+        "windows": 31
+      },
+      "drummer7": {
+        "files": 10,
+        "windows": 58
+      },
+      "drummer8": {
+        "files": 19,
+        "windows": 345
+      }
+    },
+    "sensitivity_label": "descriptive leave-one-drummer-out; 'mostly one drummer' = the share moves by more than 0.10 when the largest drummer is removed",
     "windows": 3598
   },
   "inputs": {
     "drum_map_sha256": "dd2ce5075e5194905ee60bdc987225d0e80142dec5476278bb9ac7ffe30e567b",
-    "funk_scorer_sha256": "b53317a87c9a184411e7f8bdd428d043e091ca792f20e5c5526cf38740bd5565",
+    "funk_scorer_sha256": "82658fecf5a82a0be7217ff4839608a5a014d8aad5c678a150a035eadd76a7c5",
     "funk_status_sha256": "ad54fd92fb0bde66fb36b2dfb4ecbfb1c77392db60dee284b57052bf972b03ae",
-    "groove_scorer_sha256": "b53317a87c9a184411e7f8bdd428d043e091ca792f20e5c5526cf38740bd5565",
+    "groove_scorer_sha256": "82658fecf5a82a0be7217ff4839608a5a014d8aad5c678a150a035eadd76a7c5",
     "research_sha256": "8e341126f07e0122dab5a953255d585d827e8b2a9896cae3554d6bc61324006f",
     "zip_sha256": "651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e"
   },
   "interpretation": "descriptive reference; not a profile, gate, score term or target",
+  "limits": [
+    "4 drummers is a very small reference",
+    "human performance versus composed (quantised) charts"
+  ],
   "method": {
     "bootstrap": {
       "cluster": "file",
+      "label": "rough: files resampled within only 4 drummers, so drummer-to-drummer variation is under-represented",
       "level": 0.95,
       "resamples": 2000,
       "seed": 3708,
@@ -2439,5 +2965,7 @@
       "thin": false,
       "windows": 89
     }
-  }
+  },
+  "use": "no pass/fail and no score built from it",
+  "visibility": "not shown to Music until v4's edit passes and blind set are hashed"
 }
