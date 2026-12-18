@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory(prefix="mg-lock-review-") as temp:
     def review(plan=None, code=0):
         cmd = [sys.executable, "-I", str(HERE / "chart_review.py"), str(FIXTURE), "--dialect", "funk", "--weights", "funk",
                "--section", "3", "--lane", "BASS", "--lead", "GTL", "--bin-dir", str(BIN), "--edits", str(edits),
-               "--sha256", ev.file_hash(FIXTURE), "--seconds", "120"]
+               "--sha256", ev.file_hash(FIXTURE), "--seconds", "90"]
         if plan is not None:
             (temp / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
             cmd += ["--plan", str(temp / "plan.json")]
