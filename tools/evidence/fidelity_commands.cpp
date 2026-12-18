@@ -9,6 +9,7 @@
 #include "proc.h"
 
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/chart.h"
 
 #include <algorithm>
 #include <atomic>
@@ -257,6 +258,23 @@ std::string firstLine(const std::string& s) {
     return clean(l.substr(0, 200));
 }
 
+// Set A, definition section 1: chart 1 against chart 2, as sorted notes per track. Both charts are compiled with the
+// member's dialect by the product's chart compiler and the two results compared like MIDI 1 and MIDI 2 (R9).
+void chartCompare(const Member& m, const fs::path& chart1, const fs::path& chart2, fid::Diff& d) {
+    const auto dialect = mg::chart::dialectFromName(m.dialect);
+    const auto t1 = readBytes(chart1), t2 = readBytes(chart2);
+    auto c1 = dialect && t1 ? mg::chart::compileChart(*t1, *dialect) : mg::Result<mg::chart::CompileOutput>::fail("x", "x");
+    if (!c1) { d.add(fid::kParse, 1, "chart1"); return; }
+    auto c2 = t2 ? mg::chart::compileChart(*t2, *dialect) : mg::Result<mg::chart::CompileOutput>::fail("x", "x");
+    if (!c2) { d.add(fid::kRefusal, 1, "chart2_does_not_compile"); return; }
+    const auto& s1 = c1.value().smf;
+    const auto& s2 = c2.value().smf;
+    const fid::Diff cd = fid::compareSmf(std::string(s1.begin(), s1.end()), std::string(s2.begin(), s2.end()));
+    for (int k = 1; k <= fid::kCategories; ++k) d.count[k] += cd.count[k];
+    for (const auto& e : cd.examples)
+        if (d.examples.size() < 3) d.examples.push_back("chart:" + e);
+}
+
 std::string rowFor(const Member& m, const std::string& exe, const std::string& importCommand, const fs::path& work, std::mutex& launch) {
     std::error_code ec;
     fs::remove_all(work, ec);
@@ -312,6 +330,7 @@ std::string rowFor(const Member& m, const std::string& exe, const std::string& i
     if (compared) {
         reached = "compare";
         d = fid::compareSmf(a, b);
+        if (m.set == "A") chartCompare(m, pathFromUtf8(m.path), work / "chart2.mgchart", d);
     }
     fs::remove_all(work, ec);
     std::string row = m.set + "\t" + m.id + "\t" + reached + "\t" + (d.lossless() ? "1" : "0") + "\t" + (d.noteOk() ? "1" : "0") + "\t" +

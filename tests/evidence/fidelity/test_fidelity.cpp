@@ -9,6 +9,8 @@
 
 #include "../../support/mg_temp_dir.h"
 
+#include "midigenesis/mgl/chart.h"
+
 #include <algorithm>
 #include <cstdint>
 #include <iostream>
@@ -23,6 +25,7 @@ namespace {
 
 int failures = 0;
 std::string selfPath;
+std::string fixtureChart;  // argv[2]: tests/fixtures/ai_verbs/funk-small.mgchart
 
 void check(bool good, const std::string& what) {
     if (good) return;
@@ -239,7 +242,7 @@ const std::string kDefinition = "# synthetic fidelity definition for tests\n";
 // files per source plus fold-1 rows that are never drawn.
 void prepare(const fs::path& tmp) {
     put(tmp / "def.md", kDefinition);
-    put(tmp / "a1.mgchart", write(song(Base{})));
+    put(tmp / "a1.mgchart", read(fs::path(fixtureChart)));  // a synthetic funk chart from tests/fixtures
     Base other;
     other.notes[0].pitch = 65;
     put(tmp / "a2.mgchart", write(song(other)));
@@ -361,6 +364,18 @@ int stub(int argc, char** argv) {
     }
     auto bytes = readBytes(pathFromUtf8(in));
     if (!bytes) return 3;
+    if (std::string(argv[1]) == "midi-export" && bytes->rfind("MThd", 0) != 0) {
+        // A chart compiles to its MIDI (and the chart text is kept beside it for the import stub); a MIDI file
+        // standing in for a set B chart is copied.
+        const auto compiled = mg::chart::compileChart(*bytes, mg::chart::Dialect::Funk);
+        if (compiled) {
+            const auto& smf = compiled.value().smf;
+            return atomicWrite(pathFromUtf8(outPath), std::string(smf.begin(), smf.end())) &&
+                           atomicWrite(pathFromUtf8(outPath + ".chart"), *bytes) ? 0 : 3;
+        }
+    } else if (auto side = readBytes(pathFromUtf8(in + ".chart"))) {
+        return atomicWrite(pathFromUtf8(outPath), *side) ? 0 : 3;  // stub-import: the chart this MIDI came from
+    }
     return atomicWrite(pathFromUtf8(outPath), *bytes) ? 0 : 3;
 }
 
@@ -368,7 +383,8 @@ int stub(int argc, char** argv) {
 
 int main(int argc, char** argv) {
     if (argc >= 2 && (std::string(argv[1]) == "midi-export" || std::string(argv[1]) == "stub-import")) return stub(argc, argv);
-    if (argc != 2) return 2;
+    if (argc < 2 || argc > 3) return 2;
+    if (argc == 3) fixtureChart = argv[2];
     selfPath = argv[0];
     {
         std::error_code ec;

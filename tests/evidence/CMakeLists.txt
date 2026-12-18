@@ -548,7 +548,8 @@ add_executable(mg_evidence_fidelity_test "${CMAKE_CURRENT_LIST_DIR}/fidelity/tes
 target_link_libraries(mg_evidence_fidelity_test PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence_fidelity_test)
 foreach(_mg_fid compare members run)
-    add_test(NAME evidence.fidelity_${_mg_fid} COMMAND mg_evidence_fidelity_test ${_mg_fid})
+    add_test(NAME evidence.fidelity_${_mg_fid} COMMAND mg_evidence_fidelity_test ${_mg_fid}
+             "${PROJECT_SOURCE_DIR}/tests/fixtures/ai_verbs/funk-small.mgchart")
     set_tests_properties(evidence.fidelity_${_mg_fid} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
 

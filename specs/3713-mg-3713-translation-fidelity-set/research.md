@@ -36,4 +36,5 @@ A part present on only one side is category 10 when the other side has a part wi
 - **Decision**: read corpus.tsv. Keep rows with fold 0 per source column value (lakh, giga). Sort them by sha256("fidelity-v1:" + lowercase file sha256 hex), ascending, and take 200 per source. Refuse when a source has fewer than 200 such rows.
 
 ## R9. Chart 1 versus chart 2 (set A)
-- **Decision**: chart 2 exists only after the importer stage. Until then, set A rows record MIDI 1 as produced, and the stage `import` as category 2. The chart comparison (sorted notes per track) is a named comparison step that runs when chart 2 exists.
+- **Decision**: once the round trip completes, both charts are compiled with the member's dialect by the product's chart compiler. The two results are compared with the same comparator (sorted notes per track, plus the meta levels), and the counts are added to the row.
+- **Failures**: a chart 1 that does not compile is category 1. A chart 2 that does not compile is category 2, reason `chart2_does_not_compile`.
