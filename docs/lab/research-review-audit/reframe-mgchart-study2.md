@@ -1425,3 +1425,20 @@ Music has answered 11/11 fresh A/B items. Research's R9-32 and industrial-O asks
 - **Suggested to engineering:** a normative MGChart reference covering the 17 gaps.
 - **TAKE documentation:** docs/cli/README.md:103-108 is the only document. It defines lanes, the four-integer groups, override after swing and humanization, and the validation refusals. Units and KIT-kick precedence are undefined. specs/3673 contracts/empty-take.md is used for take.empty as a separate "spec contract" source.
 - **MG-3682 allocated** (main b4248750e): a normative MGChart format reference. Its acceptance is that research can re-derive the oracle from the document alone. The oracle's v1 freeze uses the documents as they stand; an MG-3682 re-derivation would be a dated amendment.
+
+**Decision 220 answered (2026-12-17 night).** Documents in steer-dialogue: research-220-summary.md, research-factory-experiments.md (with the decision-221 addendum and the Q46 industrial calibration method) and research-paper-improvements.md.
+- **Experiments, ranked:**
+  1. X1, byte-exact continuity (free);
+  2. X2, the no-LLM companion (free);
+  3. X3, factory from scratch vs the 400 (about 57 USD-eq);
+  4. X4, CHART 2 vs 3 (about 48);
+  5. R2 with industrial as its first stage.
+
+  Music's industrial pilot (decision 221) is a production lane, and best-of-K parents come last.
+- **Biggest paper gap:** no MGChart manuscript exists. manuscript.md is RC1, and outline-mgchart-v2 predates decisions 180-219.
+- **Proposed owner decisions:**
+  - D220-a: run X1-X4.
+  - D220-b: a new id for a per-title O-provenance record.
+  - D220-c: `--require-sound` refuses delivery.
+  - D220-d: research drafts the manuscript to the claims scope.
+- **MG-3674 oracle:** built and passing 68 self-checks, with the synthetic adjudicator sweep at 650/650. A-02 track matching is approved. It stays unfrozen under decision 220.
