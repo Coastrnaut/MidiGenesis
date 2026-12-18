@@ -15,4 +15,4 @@
 --source ...` first; nothing was sent". Nothing reserved, rolled over, recorded or sent.
 
 ## keys list
-Each key gains `terms` (object or null).
+Each key gains `terms` (object) when recorded; absent when none.

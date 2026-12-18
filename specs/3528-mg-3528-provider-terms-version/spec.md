@@ -113,7 +113,7 @@ A ledger written before this feature (no terms anywhere) loads, lists and saves 
 - **FR-004**: `version` and `source` are 1..200 printable characters, not blank, and are refused (`keyring.terms_invalid`)
   when they look like a key: starting with `sk-`, or 40 or more characters drawn only from letters, digits, `-` and `_`.
   The refusal message never repeats the value.
-- **FR-005**: `studio keys list` (and the key ring view) shows each key's terms (version, source, recorded_at) or null.
+- **FR-005**: `studio keys list` (and the key ring view) shows each key's terms (version, source, recorded_at) when recorded; the field is absent when none.
 - **FR-006**: Every key ring preflight (the start of a paid API request on the key ring) refuses with
   `keyring.terms_missing` when the key it would use has no terms. The message is: "key <label> has no provider terms
   recorded; run `studio keys terms <label> --version ... --source ...` first; nothing was sent". Nothing is reserved,

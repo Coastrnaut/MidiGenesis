@@ -134,7 +134,7 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l);
 // Person-facing view of the ring (MG-872 `studio keys list` and the keys panel): keys[] = {label, active, cap_usd,
 // spent_usd, reserved_usd, remaining_usd, exhausted, removed, credential_present}, active, combined_cap_usd,
 // combined_spent_usd, combined_reserved_usd, combined_remaining_usd, rollovers[] (rolloverRecordJson). Labels and
-// amounts only. `has` may be empty (every credential_present false).
+// amounts only; MG-3528: terms {version, source, recorded_at} when recorded. `has` may be empty (every credential_present false).
 Json keyRingView(const KeyRingLedger& l, const std::function<bool(const std::string&)>& has);
 
 // ---------------- decision (pure) ----------------

@@ -509,7 +509,7 @@ void addKeysCommands(Registry& r) {
                            "active": {"type": "boolean"}, "cap_usd": {"type": "number"}, "spent_usd": {"type": "number"},
                            "reserved_usd": {"type": "number"}, "remaining_usd": {"type": "number"}, "exhausted": {"type": "boolean"},
                            "removed": {"type": "boolean"}, "credential_present": {"type": "boolean"},
-                           "terms": {"type": ["object", "null"], "description": "MG-3528: the provider terms recorded for the key (version, source, recorded_at), null when none"}}}},
+                           "terms": {"type": "object", "description": "MG-3528: the provider terms recorded for the key (version, source, recorded_at); absent when none"}}}},
                        "active": {"type": "string"}, "combined_cap_usd": {"type": "number"}, "combined_spent_usd": {"type": "number"},
                        "combined_reserved_usd": {"type": "number"}, "combined_remaining_usd": {"type": "number"},
                        "rollovers": {"type": "array", "items": {"type": "object"}}}})J",

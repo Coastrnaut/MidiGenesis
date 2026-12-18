@@ -285,7 +285,7 @@ Json keyRingView(const KeyRingLedger& l, const std::function<bool(const std::str
         o["exhausted"] = Json(k.exhausted);
         o["removed"] = Json(k.removed);
         o["credential_present"] = Json(!k.removed && has && has(k.label));
-        o["terms"] = termsJson(k.terms);
+        if (k.terms) o["terms"] = termsJson(k.terms);  // MG-3528: absent when none
         keys.push(o);
     }
     j["keys"] = keys;
