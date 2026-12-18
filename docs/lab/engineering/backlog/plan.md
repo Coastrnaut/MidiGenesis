@@ -10271,3 +10271,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3707 — Cross-genre CHART gameability gate and listening check before it is optimised against
 
 **Dependency:** MG-3706. **Spec slug:** mg-3707-cross-genre-chart-gate. **Scope:** Run research's C1-C10 damaging-edit gate on the cross-genre profile; compare against the owner's 200 picks and pairs; only after both does the factory/morph optimiser accept it as a target. **Acceptance:** Gate report with each operator's raise rate (at most 5% of titles), agreement with the owner's picks reported; the optimiser refuses the profile as a target until the gate record exists.
+
+#### MG-3708 — Drum-lane mode for studio metrics batch and the Groove MIDI funk drum reference
+
+**Dependency:** MG-3703. **Spec slug:** mg-3708-groove-drum-reference. **Scope:** Add a drum-part lane mode (GM channel 10 / drum tracks) to studio metrics batch so single-part rhythm metrics run on the drum part only; score the Groove MIDI Dataset funk beats (eval repeats excluded, fixed hashed Roland-to-GM map, 4-bar windows) and the funk 200 drum lanes; aggregate statistics only (median, P5-P95, file-cluster bootstrap), velocity and microtiming descriptive only. **Acceptance:** Drum-lane rows equal analyze on a drums-only extract; rerun byte-identical; Groove statistics file (aggregates with S1265 attribution) and the funk-200 share-outside-range report; no profile, gate or optimisation target; nothing from the dataset or per-song rows in any repo.
+
+#### MG-3709 — GigaMIDI corpus selection with content-hash de-duplication against Lakh
+
+**Dependency:** MG-3704. **Spec slug:** mg-3709-gigamidi-selection. **Scope:** C++ giga-select (Qt-free, mg_evidence) analogous to lakh-select: read the GigaMIDI metadata CSV, assign label tiers G1 Musicmap, G2 tagtraum field, G3 artist majority from a hashed mapping file, de-duplicate by byte MD5 (Lakh first) then a shared note-content sha256 (drum flag, pitch, onset and duration at 1/48 beat; velocity, tempo, meta and track order ignored), apply research-lakh.md 1.4 filters and artist folds, write corpus.tsv in the MG-3704 schema plus a source column. **Acceptance:** Byte-identical reruns; every drop counted under one reason; content hash shared with lakh-select and tested on synthetic duplicates; counts match research amendment 4 tier counts; nothing from the dataset, no path lists or per-song rows in any repo.
+
+#### MG-3710 — Cross-genre CHART v2: Lakh plus GigaMIDI statistics, profiles and their gate run
+
+**Dependency:** MG-3709. **Spec slug:** mg-3710-cross-genre-chart-v2. **Scope:** Run MG-3704 scoring, MG-3705 statistics and MG-3706 profiles on the Lakh+GigaMIDI corpus; own funk and industrial profiles only where at least 200 files pass; an MG-3707-style gate run under the same frozen rules before any v2 profile is a target. **Acceptance:** v2 statistics and range-<genre>-v2 profiles versioned beside v1 (v1 unchanged); gate record per v2 profile; v2 never replaces v1 mid-stream; licence hold from release packaging (CC BY-NC).
