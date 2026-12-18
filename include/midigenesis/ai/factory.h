@@ -73,6 +73,9 @@ struct Cell {
     // request of `brief`, no system text).
     std::string request;
     std::string system;
+    // MG-3686: the existing title this brief is written for, {title, chart_sha256?, midi_sha256?}; null when unanchored.
+    // A label, not a gate: the run record carries it and the provenance record compares it.
+    Json anchor;
 };
 
 // Errors: factory.arm (and io.*). The mock file is read and hashed when route is mock.

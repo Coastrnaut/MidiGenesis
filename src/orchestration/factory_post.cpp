@@ -23,6 +23,7 @@
 #include "midigenesis/midi/note_events.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_record.h"
+#include "midigenesis/orchestration/factory_provenance.h"
 
 namespace mg::orch::factory {
 
@@ -728,6 +729,35 @@ Result<PostResult> postReply(const PostOptions& o) {
     }
     if (auto st = event("step", "scores", rest, scoredFrom, files["post.json"].asString(), "factory judge, likeness and checks"); !st.ok())
         return st.error();
+    // MG-3686: the attempt's forward provenance record, beside post.json (never inside it, so re-proofs stay
+    // byte-identical), written before the post-step returns and so before any morph can use the attempt.
+    {
+        namespace pv = mg::orch::provenance;
+        pv::ForwardInput fi;
+        fi.replyPath = o.reply;
+        fi.replySha = inputs["reply"].asString();
+        fi.chartSha = inputs["chart"].asString();
+        fi.midiSha = midiSha;
+        fi.credit = o.credit;
+        fi.kind = o.kind;
+        fi.parentChartSha = inputs["parent_chart"].asString();
+        if (parent) {
+            std::string parentSeal = pv::kUnknown;
+            if (auto b = readFile(pathToUtf8(dir / ("attempt-" + std::to_string(*parent)) / "provenance.json")); b.ok()) {
+                auto j = Json::parse(b.value());
+                if (j.ok() && j.value().isObject() && pv::seal(j.value()) == j.value()["sha256"].asString())
+                    parentSeal = j.value()["sha256"].asString();
+            }
+            fi.parentRecordSha = parentSeal;
+        }
+        const Json prov = pv::buildForward(fi);
+        const std::string bytes = prov.dump(1) + "\n";
+        if (auto st = writeNew(adir / "provenance.json", bytes); !st.ok()) return st.error();
+        if (auto st = event("step", "provenance", {"provenance.json"}, midiSha.empty() ? inputs["chart"].asString() : midiSha,
+                            sha256Hex(bytes), "the attempt's provenance record (MG-3686)");
+            !st.ok())
+            return st.error();
+    }
     if (reasons.size()) {
         frec::EventInput ev = authorInput(author);
         ev.kind = "state";

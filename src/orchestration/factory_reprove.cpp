@@ -1,5 +1,6 @@
 // MG-3680: re-proof of prototype factory songs and title steps (include/midigenesis/orchestration/factory_reprove.h).
 #include "midigenesis/orchestration/factory_reprove.h"
+#include "midigenesis/orchestration/factory_provenance.h"
 
 #include <algorithm>
 #include <cmath>
@@ -250,7 +251,7 @@ Result<Plan> readPlan(const std::string& path) {
             return R::fail("factory.usage", "item " + id + ": kind must be song or step");
         }
         // Every path of the item passes the holdout guard.
-        for (const char* f : {"dir", "chart", "midi", "binding", "verdict", "reverdict", "parent_chart", "coverage", "keymap"})
+        for (const char* f : {"dir", "chart", "midi", "binding", "verdict", "reverdict", "parent_chart", "coverage", "keymap", "parent_provenance"})
             if (auto g = guardPath(resolve(plan.base, it[f])); !g.ok()) return g.error();
         if (it["catalogues"].isArray())
             for (const auto& c : it["catalogues"].asArray())
@@ -273,6 +274,8 @@ Result<Plan> readPlan(const std::string& path) {
 }
 
 // ---------------- songs ----------------
+
+void reproveProvenance(const Plan& plan, const Json& it, const fs::path& adir, const Json& fresh, const std::string& midiSha, Json& r);
 
 void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json& results, Json& splits) {
     const std::string id = it["id"].asString();
@@ -426,8 +429,51 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         if (cmp.decisionDiffers()) addCode(r, "reprove.decision_differs", "a decision, hash or field differs");
         putDifferences(r, cmp.differences);
         putDrift(r, cmp.drift);
+        reproveProvenance(plan, it, adir, fresh, computed.value().midiSha, r);  // MG-3686
         results.push(r);
     }
+}
+
+// MG-3686: provenance of a re-proved attempt. An item that names a parent chart needs a parent_provenance record that
+// credits it (reprove.parent_provenance). The attempt's own provenance.json, when present, must credit the re-run chart
+// and MIDI (reprove.provenance_mismatch); an older attempt without one reports "absent" and is not quarantined for it.
+void reproveProvenance(const Plan& plan, const Json& it, const fs::path& adir, const Json& fresh, const std::string& midiSha, Json& r) {
+    namespace pv = mg::orch::provenance;
+    auto load = [](const std::string& path) -> std::optional<Json> {
+        auto b = readFile(path, 4u * 1024u * 1024u);
+        if (!b.ok()) return std::nullopt;
+        auto j = Json::parse(b.value());
+        if (!j.ok() || !j.value().isObject()) return std::nullopt;
+        return j.value();
+    };
+    const std::string parentChart = fresh["inputs"]["parent_chart"].asString();
+    if (!parentChart.empty()) {
+        const std::string pp = resolve(plan.base, it["parent_provenance"]);
+        std::string why;
+        if (pp.empty()) {
+            why = "the item names a parent chart but no parent_provenance record";
+        } else if (auto rec = load(pp); !rec) {
+            why = "parent_provenance " + pp + " cannot be read as a JSON record";
+        } else if (auto c = pv::checkRecord(*rec, parentChart); !c.ok()) {
+            why = c.code + ": " + c.message;
+        }
+        if (why.empty()) r["parent_provenance"] = "ok";
+        else {
+            r["parent_provenance"] = "refused";
+            addCode(r, "reprove.parent_provenance", why);
+        }
+    }
+    const fs::path own = adir / "provenance.json";
+    std::error_code ec;
+    if (!fs::exists(own, ec)) {
+        r["provenance"] = "absent";
+        return;
+    }
+    auto rec = load(pathToUtf8(own));
+    const auto c = rec ? pv::checkRecord(*rec, fresh["inputs"]["chart"].asString(), midiSha)
+                       : pv::CheckResult{"provenance_changed", "provenance.json is not a JSON record"};
+    r["provenance"] = c.code;
+    if (!c.ok()) addCode(r, "reprove.provenance_mismatch", c.code + ": " + c.message);
 }
 
 // ---------------- steps ----------------
