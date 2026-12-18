@@ -513,7 +513,7 @@ every registered metric of many song files as one table (analyze --all values; n
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `failed`, `interpretation`, `jobs`, `metric_count`, `out`, `rows`, `schema`, `scored`, `scorer_sha256`, `source_commit`
+- Answer fields: `drum_map_sha256`, `failed`, `interpretation`, `jobs`, `metric_count`, `out`, `part`, `partial_windows_skipped`, `rows`, `schema`, `scored`, `scorer_sha256`, `source_commit`, `window_bars`, `windows`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
 
 ### studio screen
