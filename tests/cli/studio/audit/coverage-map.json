@@ -205,6 +205,8 @@
     "midigenesis factory deliver": "legacy:legacy_file",
     "midigenesis factory parity": "legacy:legacy_file",
     "midigenesis occurrences join": "legacy:legacy_file",
+    "midigenesis occurrences lock": "legacy:legacy_file",
+    "midigenesis occurrences lock-check": "legacy:legacy_file",
     "midigenesis factory post": "legacy:legacy_file",
     "midigenesis factory state": "legacy:legacy_file",
     "midigenesis experiment cancel": "legacy:legacy_experiment",

@@ -150,6 +150,13 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
                 "$<TARGET_FILE_DIR:midigenesis>")
     set_tests_properties(core.experiment_runner_fixes PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3687: a review plan's occurrence lock refuses a locked edit before scoring and leaves an untouched lock's scores
+    # unchanged (funk-002).
+    add_test(NAME cli.occurrence_lock_review
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/occurrence_lock_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(cli.occurrence_lock_review PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_lock_test: OK" TIMEOUT 900
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")
     # MG-3648: experiment.py scaffold derives an indexed edit-list plan from a step and its parent; round trip on
     # funk-002 (the plan reproduces the step's sha256), $fields, kit/mix refusal and step refusals.
     add_test(NAME core.experiment_scaffold
@@ -238,6 +245,12 @@ add_test(NAME cli.midi_export_occurrences
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/midi_export_occurrences"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/midi_export_occurrences.cmake")
 set_tests_properties(cli.midi_export_occurrences PROPERTIES PASS_REGULAR_EXPRESSION "midi_export_occurrences: OK" TIMEOUT 300)
+# MG-3687: the occurrence lock and its check through the CLI.
+add_test(NAME cli.occurrence_lock
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/occurrence_lock"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/occurrence_lock.cmake")
+set_tests_properties(cli.occurrence_lock PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_lock: OK" TIMEOUT 300)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

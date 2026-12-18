@@ -81,6 +81,7 @@
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/occurrences.h"
+#include "midigenesis/mgl/occurrence_lock.h"
 #include "midigenesis/mgl/patch_profile.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
@@ -138,7 +139,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty"}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"chart-replace", {{"base", "out"}, {}}},
-        {"occurrences", {{"trace", "before", "after", "out"}, {}}},
+        {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -193,6 +194,8 @@ int usage() {
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
+                 "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json   (MG-3687)\n"
+                 "  midigenesis occurrences lock-check --lock LOCK.json --join JOIN.json [--out FILE.json]   (JOIN: a join or an array of joins in step order)\n"
                  "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2] [--observations DIR]   (an mg.experiment.controller/1 plan runs as `lifecycle run`)\n"
                  "  midigenesis experiment resume PLAN.json --workspace DIR [--workers 1..2]   (continue an interrupted run; finished steps are reused)\n"
                  "  midigenesis experiment status|cancel WORKSPACE   (the run record as JSON; cancel asks a queued or running run to stop at its next step)\n"
@@ -2128,7 +2131,83 @@ int cmdChartMidiExport(const Args& a) {
 }
 
 // MG-3677: `midigenesis occurrences join --trace T --before A --after B [--out F]`.
+// MG-3687: comma-separated ids ("" entries refused by the caller's checks).
+std::vector<std::string> commaList(const std::string& v) {
+    std::vector<std::string> out;
+    std::size_t start = 0;
+    while (true) {
+        const auto k = v.find(',', start);
+        out.push_back(v.substr(start, k == std::string::npos ? std::string::npos : k - start));
+        if (k == std::string::npos) return out;
+        start = k + 1;
+    }
+}
+
+int writeOrPrint(const Args& a, const Json& j) {
+    if (!a.has("out")) {
+        std::cout << j.dump() << "\n";
+        return 0;
+    }
+    if (std::filesystem::exists(pathFromUtf8(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
+    if (auto st = writeTextAtomic(a.get("out"), j.dump() + "\n", false); !st) return fail(3, st.error().message);
+    return 0;
+}
+
+Result<std::pair<std::string, Json>> readJsonFile(const std::string& path, const char* what) {
+    auto t = readText(path, 64 * 1024 * 1024);
+    if (!t) return Result<std::pair<std::string, Json>>::fail("io", t.error().message);
+    auto j = Json::parse(t.value());
+    if (!j) return Result<std::pair<std::string, Json>>::fail("io", std::string("--") + what + " is not JSON");
+    return std::make_pair(t.value(), j.value());
+}
+
+int cmdOccurrenceLock(const Args& a) {
+    const bool anchored = a.has("anchors") || a.has("phrase");
+    if (a.positional.size() != 1 || a.get("sidecar").empty() || a.get("lead").empty() || a.get("hook").empty() ||
+        a.get("out").empty() || (anchored && (a.get("anchors").empty() || a.get("phrase").empty())) ||
+        a.opts.size() != (anchored ? 6u : 4u))
+        return fail(2, "occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json");
+    if (std::filesystem::exists(pathFromUtf8(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
+    auto side = readJsonFile(a.get("sidecar"), "sidecar");
+    if (!side) return fail(3, side.error().message);
+    std::optional<chart::LockAnchors> link;
+    if (anchored) {
+        auto an = readJsonFile(a.get("anchors"), "anchors");
+        if (!an) return fail(3, an.error().message);
+        link = chart::LockAnchors{an.value().second, an.value().first, commaList(a.get("phrase"))};
+    }
+    auto lock = chart::makeLock(side.value().second, side.value().first, a.get("lead"), commaList(a.get("hook")), link);
+    if (!lock) return fail(5, "[" + lock.error().code + "] " + lock.error().message);
+    return writeOrPrint(a, lock.value());
+}
+
+int cmdOccurrenceLockCheck(const Args& a) {
+    if (a.positional.size() != 1 || a.get("lock").empty() || a.get("join").empty() || a.opts.size() != (a.has("out") ? 3u : 2u))
+        return fail(2, "occurrences lock-check --lock LOCK.json --join JOIN.json [--out FILE.json]");
+    auto lock = readJsonFile(a.get("lock"), "lock");
+    if (!lock) return fail(3, lock.error().message);
+    auto join = readJsonFile(a.get("join"), "join");
+    if (!join) return fail(3, join.error().message);
+    std::vector<Json> joins;
+    if (join.value().second.isArray())
+        for (const auto& j : join.value().second.asArray()) joins.push_back(j);
+    else
+        joins.push_back(join.value().second);
+    auto check = chart::checkLock(lock.value().second, lock.value().first, joins);
+    if (!check) return fail(5, "[" + check.error().code + "] " + check.error().message);
+    if (const int rc = writeOrPrint(a, check.value()); rc != 0) return rc;
+    if (check.value()["status"].asString() == "pass") return 0;
+    std::string ids;
+    for (const auto& c : check.value()["changed"].asArray())
+        ids += (ids.empty() ? "" : ", ") + c["logical_id"].asString() + " (" + c["kind"].asString() + ")";
+    std::cerr << "[" << check.value()["code"].asString() << "] "
+              << (ids.empty() ? std::string("the joins do not continue the lock's sidecar") : "locked occurrences changed: " + ids) << "\n";
+    return 5;
+}
+
 int cmdOccurrences(const Args& a) {
+    if (a.positional.size() == 1 && a.positional[0] == "lock") return cmdOccurrenceLock(a);
+    if (a.positional.size() == 1 && a.positional[0] == "lock-check") return cmdOccurrenceLockCheck(a);
     if (a.positional.size() != 1 || a.positional[0] != "join" || a.get("trace").empty() || a.get("before").empty() ||
         a.get("after").empty() || a.opts.size() != (a.has("out") ? 4u : 3u))
         return fail(2, "occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]");
@@ -2644,7 +2723,7 @@ int main(int argc, char** argv) {
     if (cmd == "factory") {  // MG-3653: factory brief | pool | check-pool | record ...; MG-3657: post | state | deliver | binding-check
         try {
             const std::string sub = argc > 2 ? argv[2] : "";
-            if (sub == "post" || sub == "state" || sub == "deliver" || sub == "binding-check" || sub == "parity" || sub == "reprove")
+            if (sub == "post" || sub == "state" || sub == "deliver" || sub == "binding-check" || sub == "parity" || sub == "reprove" || sub == "provenance")
                 return runFactoryPostCommand(argc, argv);
             return runFactoryCommand(argc, argv);
         } catch (const std::exception& e) {

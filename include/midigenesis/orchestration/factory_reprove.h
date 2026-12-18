@@ -7,6 +7,12 @@
 // differences. Each result names the made, scored and re-proving builds and keeps its source's purpose. No model call,
 // network or child process; nothing is written except the report (mg.factory.reprove/1). Qt-free.
 // Spec: specs/3680-mg-3680-gated-reproof/.
+// Amendment 001 (specs/3680-mg-3680-gated-reproof/amendments/001/, handoff actions 26-27): kind `reexport` rebuilds a
+// credited V2 chart sheet with its V1 credit on this build and compares it with the archived V2 MIDI (hashes, conductor,
+// tracks, ordered events, controls; reprove.reexport_differs), keeping the re-export as reexport/<id>.mid in the report
+// folder; kind `record` gives a census row with nothing to re-prove its disposition (reprove.not_reprovable). Any item
+// may carry census labels and historical maker/scorer text; the report counts results per label and the run writes
+// census.tsv (one row per result) beside reprove.json. The re-proof only reports: no score, verdict or song changes.
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -23,6 +29,15 @@ inline constexpr double kReproveTolerance = 1e-12;
 inline constexpr std::size_t kReproveMaxItems = 10000;
 inline constexpr std::size_t kReproveMaxPlanBytes = 16u * 1024u * 1024u;
 inline constexpr std::size_t kReproveMaxDifferences = 200;
+// Amendment 001: the census labels of the handoff's action 27, and the census file written beside the report.
+inline constexpr const char* kReproveCensusLabels[] = {"invalid", "pending", "revoked", "copy", "broad", "mismatch", "historical", "cited"};
+inline constexpr const char* kReproveCensusFile = "census.tsv";
+// Amendment 001, lead addition (US4): item kind `harness` re-proves a harness song folder (chart source, delivered MIDI,
+// prompt; no song record). It checks files and listed hashes (reprove.harness_missing, reprove.harness_hash), then re-judges
+// the source in memory with computeAttempt under the archived rule set (default judge-400) and the current one (default
+// judge-strict); the archived-rules MIDI must equal the archived MIDI (reprove.midi_differs) and a listed archived judgement
+// must agree (reprove.decision_differs); a rule change is disclosed and never quarantines. Plan field `harness_lists`
+// [{file, dialect}] turns the rows of tab-separated folder lists into items (harness or reexport). Folders are only read.
 
 struct Difference {
     std::string path;  // JSON pointer
@@ -75,5 +90,12 @@ struct ReproveResult {
 // Errors: factory.usage (plan, items, output folder), factory.io, factory.holdout_path. A file named by one item that is
 // missing or different quarantines that item (reprove.input_mismatch); the run goes on.
 Result<ReproveResult> reprove(const ReproveOptions& options);
+
+// MG-3686: the provenance part of one re-proved song attempt, added to its result (and its codes). With a parent chart
+// sha256 (a song made from a parent), parentProvenance must name a record that credits it, else
+// reprove.parent_provenance. The attempt folder's provenance.json, when present, must credit chartSha (and midiSha when
+// not empty), else reprove.provenance_mismatch; without one the result reads provenance "absent" (no code).
+void addAttemptProvenance(const std::string& attemptDir, const std::string& chartSha, const std::string& midiSha,
+                          const std::string& parentChartSha, const std::string& parentProvenance, Json& result);
 
 }  // namespace mg::orch::factory

@@ -1617,8 +1617,14 @@ set_tests_properties(core.arm_envelope PROPERTIES PASS_REGULAR_EXPRESSION "arm_e
 mg_test_program(mg_core_tests factory_reprove_check core_standalone/factory_reprove_check.cpp)
 target_link_libraries(factory_reprove_check PRIVATE mg_core)
 mg_apply_flags(factory_reprove_check)
-add_test(NAME core.factory_reprove COMMAND mg_core_tests factory_reprove_check)
+add_test(NAME core.factory_reprove COMMAND mg_core_tests factory_reprove_check "${MG_FIXTURE_DIR}/chart/funk-002.mgchart")
 set_tests_properties(core.factory_reprove PROPERTIES PASS_REGULAR_EXPRESSION "factory_reprove_check: OK" TIMEOUT 300)
+# MG-3686: forward and historical provenance records, the step chain and the check codes (planted data only).
+mg_test_program(mg_core_tests factory_provenance_check core_standalone/factory_provenance_check.cpp)
+target_link_libraries(factory_provenance_check PRIVATE mg_core)
+mg_apply_flags(factory_provenance_check)
+add_test(NAME core.factory_provenance COMMAND mg_core_tests factory_provenance_check)
+set_tests_properties(core.factory_provenance PROPERTIES PASS_REGULAR_EXPRESSION "factory_provenance_check: OK" TIMEOUT 300)
 # MG-3669: runner lock, restart recovery, events.log, status.tsv, watch, stall alarm and the needs-a-person list.
 mg_test_program(mg_core_tests factory_watch_check core_standalone/factory_watch_check.cpp)
 target_link_libraries(factory_watch_check PRIVATE mg_core)
@@ -1720,6 +1726,12 @@ target_link_libraries(nollm_check PRIVATE mg_core)
 mg_apply_flags(nollm_check)
 add_test(NAME core.nollm COMMAND mg_core_tests nollm_check)
 set_tests_properties(core.nollm PROPERTIES PASS_REGULAR_EXPRESSION "nollm_check: OK" TIMEOUT 300)
+# MG-3674 amendment 002: per-fixture mg.factory.song/2 conformance records with no-send MG-3686 provenance.
+mg_test_program(mg_core_tests nollm_records_check core_standalone/nollm_records_check.cpp)
+target_link_libraries(nollm_records_check PRIVATE mg_core)
+mg_apply_flags(nollm_records_check)
+add_test(NAME core.nollm_records COMMAND mg_core_tests nollm_records_check)
+set_tests_properties(core.nollm_records PROPERTIES PASS_REGULAR_EXPRESSION "nollm_records_check: OK" TIMEOUT 300)
 # MG-3682: the MGChart format reference (docs/mgl/chart.md) agrees with the MG-3674 catalogue; planted references are
 # refused; its labelled examples build with the stated facts (specs/3682-*).
 mg_test_program(mg_core_tests chart_reference_check core/test_chart_reference.cpp)

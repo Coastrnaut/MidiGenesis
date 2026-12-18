@@ -1,0 +1,36 @@
+{
+ "schema": "mg.kit.keymap/1",
+ "note": "Industrial kit full5 (album-1 checkpoint 01 render kit full5L, kit version arrangement-only-2-full5-53098d092f; as full4 except lane 18, Ruby at shift 12 with RANGE 48..93). trigger = written key + shift. Lanes not listed (01-05 drums on Studio Drummer, 06 and 08 sample lanes, 24 Noire) have no calibration record: their new keys are unknown, never cleared. 17/18: the per-song lead octave (0 or -12) is not in the map; only keys that sound under both octaves are ok, the rest unknown.",
+ "lanes": {
+  "07 Metal hits": {"shift": 0, "ranges": [[30, 80]], "probed": [[30, 80]]},
+  "09 Picked bass": {"shift": 12, "ranges": [[34, 74]], "probed": [[34, 74]]},
+  "10 Sub bass": {"shift": 12, "ranges": [[26, 49]], "probed": [[26, 49]]},
+  "11 Sequenced synth bass": {"shift": 12, "ranges": [[36, 96]], "probed": [[36, 96]]},
+  "12 Guitar left chug": {"shift": 24, "ranges": [[44, 46], [48, 104]], "probed": [[44, 104]]},
+  "13 Guitar right chug": {"shift": 24, "ranges": [[44, 46], [48, 104]], "probed": [[44, 104]]},
+  "14 Guitar wide chords": {"shift": 24, "ranges": [[44, 46], [48, 104]], "probed": [[44, 104]]},
+  "15 Guitar lead and squeals": {"shift": 24, "ranges": [[44, 46], [48, 104]], "probed": [[44, 104]]},
+  "16 Clean guitar": {"shift": 12, "ranges": [[48, 92]], "probed": [[48, 92]]},
+  "17 Lead synth": {"shift": 24, "ranges": [[60, 104]], "probed": [[60, 104]]},
+  "18 Lead double or harmony": {"shift": 12, "ranges": [[60, 93]], "probed": [[60, 93]]},
+  "19 Arpeggio": {"shift": 12, "ranges": [[53, 114]], "probed": [[53, 114]]},
+  "20 Stabs": {"shift": 12, "ranges": [[49, 99]], "probed": [[49, 99]]},
+  "21 Dark pad": {"shift": 0, "ranges": [[36, 77]], "probed": [[36, 77]]},
+  "22 Choir": {"shift": 0, "ranges": [[59, 84]], "probed": [[59, 84]]},
+  "23 Strings": {"shift": 0, "ranges": [[24, 96]], "probed": [[24, 96]]},
+  "25 Drone": {"shift": 12, "ranges": [[36, 99]], "probed": [[36, 99]]},
+  "26 Risers and reverse effects": {"shift": 0, "ranges": [[37, 38], [44, 45], [48, 85], [87, 87]], "probed": [[37, 38], [44, 45], [48, 85], [87, 87]]}
+ },
+ "sources": {
+  "kit": "industrial-full5",
+  "kit_version": "arrangement-only-2-full5-53098d092f",
+  "calibration": {"file": "reaper/kit/calibration.json", "made_by": "calibrate.py read (12-13 00:25)", "sha256": "d9e6deec7684bcf740fdd0aee47f0c2c5c82597fb642ab6de4cd874deecb9e59"},
+  "calibration_more": {"file": "reaper/kit/calibration-more.json", "made_by": "more.py", "sha256": "807878a43f880120f350dba6b707f558a59b6ba552ea04c90e3bd281b6042834"},
+  "probed_keys": {"file": "reaper/work/wanted.json", "made_by": "calibrate.py jobs", "sha256": "07ef2fa77fb40167d8e56d932d18c6847e0efa92ea4f88446e58ddb3dfd48257"},
+  "kontakt_ranges": {"file": "reaper/full.py RANGE", "made_by": "full/test.wav, range.wav, gaps.wav (12-13)", "sha256": "e3f632daf55a11ccd59b80db59591d0d5746fe4e24cbd25ed6d1f2c5a2bcc5e9"},
+  "variant": {"file": "reaper/kit/var-full5.json", "sha256": "a14dc142d7439b0c72cf67f682fab208d3e809c57e9abb94adc0e82ca8e25583"},
+  "render_pin": {"file": "MidiGenesis-out runs/1 AI - Claude/industrial metal/0 REAPER renders/album-1 checkpoint 01/PINNED.txt", "commit": "adcb1b71b7870c44df70e75967e2942d8bd397cd", "sha256": "abe04a509db13da31b9caf3f6f8a90f91814f8821033a03a235484d1fe4fbd09", "batch": "4306d56c5b0b", "full_py_pinned": "ed95fab5b73a6753 (16-hex pin; no copy of that full.py was kept)", "note": "the 200 album-1 checkpoint 01 renders and the screening excerpts read from them used this kit"},
+  "range_provenance": {"file": "reaper/full.py (album-1 candidate note, NOTES.md)", "sha256": "2b5b9ff3746f0298b2e7396cc365834659b7cb3d7ea43356be512a5c6b9bec47", "note": "RANGE identical to kontakt_ranges on every lane; e3f632da adds only the full5 override of lane 18"},
+  "lanes": {"07 Metal hits": ["calibration"], "10 Sub bass": ["calibration"], "11 Sequenced synth bass": ["calibration"], "19 Arpeggio": ["calibration", "calibration_more"], "20 Stabs": ["calibration"], "21 Dark pad": ["calibration", "calibration_more"], "25 Drone": ["calibration"], "26 Risers and reverse effects": ["calibration", "calibration_more"], "09 Picked bass": ["kontakt_ranges", "variant"], "12 Guitar left chug": ["kontakt_ranges", "variant"], "13 Guitar right chug": ["kontakt_ranges", "variant"], "14 Guitar wide chords": ["kontakt_ranges", "variant"], "15 Guitar lead and squeals": ["kontakt_ranges", "variant"], "16 Clean guitar": ["kontakt_ranges", "variant"], "22 Choir": ["kontakt_ranges", "variant"], "23 Strings": ["kontakt_ranges", "variant"], "17 Lead synth": ["kontakt_ranges", "variant"], "18 Lead double or harmony": ["kontakt_ranges", "variant"]}
+ }
+}

@@ -16,6 +16,11 @@ a model.
 
 The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the [MCP page](../mcp/README.md).
 
+Every command, MCP tool, studio action, schema id, matcher mode, sidecar, binding and trace format is listed with its
+owning MG id, spec folder and support state (supported, read-only or unsupported, with a reason) in the generated
+[interface index](../../tests/resources/generated/reference/interfaces/interface-index.json) (MG-3694). CTest
+`governance.interface_index` fails when it is out of date; regenerate it with `cmake/regen_generated.cmake`.
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.
@@ -190,6 +195,25 @@ counted with in `matchers`. The trace also names which ids it uses (MG-3649
 amendment 001): `id_scheme` is `{"schema":"mg.occurrence.id/1","logical":null}`.
 The `matcher` object is open (at least `schema` and `mode`); readers ignore
 matcher fields they do not know.
+
+**Generator ids in the trace (MG-3692).** A `chart-write` request, and a
+`chart-replace` lane or scope entry, may carry `generated`: a list of 1 to 64
+`{strategy, notes}` entries saying which catalogue strategy produced which of
+its notes (1-based positions in that request's or entry's `notes`, each
+position at most once). The strategy must be a registered, enabled catalogue
+strategy; an unknown or disabled id, a policy editor that is not a catalogue
+strategy (such as `silence`) and the ops `write`, `replace`, `changes`,
+`policy` and `input_policy` are refused (`chart.write.generator`,
+`chart.replace.generator`). The declaration changes only the trace: each entry
+becomes a directive whose `op` is the strategy id and whose `generator` is
+`{strategy, strategy_version, catalogue_sha256, basis: "declared",
+declared_notes, traced_notes}`. When every note is declared there is no
+`write` (or `replace`) directive and the removed notes belong to the first
+entry. A `chart-morph` strategy directive carries the same object with `basis:
+"ran"`. Every occurrence of a generator directive carries `generator`
+(`strategy@version`). `catalogue_sha256` is the digest of every catalogue
+strategy's `id@version`, the same as the reproducibility manifest's
+`catalog.sha256`. A trace with no generator directive is unchanged.
 
 **Note matchers (MG-3676).** `midigenesis events FILE.mid --json` lists every
 note with a stable id. `midigenesis events pair A.mid B.mid [--match identity|edit-2tick] --json`
@@ -2374,6 +2398,17 @@ midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR
 - `--class take-bounds` (amendment 001) writes the single-directive take-bounds class (the chart `TAKE` directive) instead. It has 29 fixed cases,
   T0001 onward: ticks just inside, at and past the section end, and the reader's 0..1e8 bounds. The default class is
   `mixed`.
+- **run** also writes one song folder per chart, `DIR/songs/<fixture>/` (amendment 002), in the factory's song-folder
+  layout. Each folder holds:
+  - `record.json`: a `mg.factory.song/2` record with purpose `conformance` and route `none`, naming the program's
+    sha256, the fixture and its hashes, research's outcome hash, the `run.json` sha256 and the hash of the fixture's
+    row;
+  - `chart.mgchart` and `song.mid` (when the product exported one);
+  - `provenance.json`, an MG-3686 forward record with no send;
+  - `events.jsonl`, with the steps chart, midi (when exported) and provenance.
+
+  `factory record check` and `factory provenance check` read these folders. Nothing is sent and nothing costs money.
+  `run.json`, `midi/` and `edits/` are byte-identical to a run without the records.
 - No file states an expected effect. Research owns the expected outcomes and their adjudication (decision 209).
 - Both commands refuse, with exit 5, a folder that is not empty (`nollm.out_not_empty`) or that lies inside
   MidiGenesis-out (`nollm.out_repo`).
@@ -3072,6 +3107,135 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
   purpose is copied unchanged (`purpose_changed: false`): a dev record stays dev.
 - The report `DIR/reprove.json` (`mg.factory.reprove/1`) is written once into a new folder that is not inside a song
   folder. Exit 0 every result reproved, 5 any quarantined, 2 usage, 3 input or output failure.
+
+#### V2 re-export and census dispositions (MG-3680 amendment 001)
+
+Amendment 001 adds two item kinds and census labels to the plan.
+
+`reexport` re-exports a credited V2 sheet on this build. The item is `{id, kind: "reexport", dialect, chart, midi,
+credit}`, where `credit` is the V1 credit text and `midi` is the archived V2 MIDI. The id may use only letters, digits,
+`.`, `_` and `-`. The item may also name `purpose` and `made_build`. The chart is built with that credit and compared
+with the archived file. `reexport` in the result holds:
+
+- both hashes, and whether the bytes are equal;
+- the conductor state: `equal`, `credit only` (equal apart from the credit text), `differs` or `unparsed`;
+- the track counts;
+- `events` and `controls`. Each gives how many positions differ in the merged event order, and the first difference
+  (track, tick and both events as hex). `controls` covers control change, program change, pitch bend and pressure only.
+
+Any byte difference, or a chart that builds nothing, quarantines the item with `reprove.reexport_differs`. The
+re-exported MIDI is kept as `DIR/reexport/<id>.mid`, so both versions exist. The archive is only read.
+
+`record` is `{id, kind: "record", reason}`. It gives a census row that has nothing to re-prove its disposition: it is
+always quarantined with `reprove.not_reprovable` and its reason.
+
+Any item may carry `census`, a list of labels from `invalid`, `pending`, `revoked`, `copy`, `broad`, `mismatch`,
+`historical` and `cited`. It may also carry `historical {maker, scorer}`, which is copied verbatim and kept apart from
+the replay builds. The report gains:
+
+- `census`: per label, `{items, reproved, quarantined}`, counted in results;
+- the totals `reexports`, `reexports_differ` and `records`.
+
+`DIR/census.tsv` has one row per result. Its columns are item, kind, labels, state, codes, made, scored, reproved,
+historical_maker, historical_scorer and purpose, with `-` for an empty value. census.tsv and the re-exports are placed
+before reprove.json.
+
+The re-proof only reports. It changes no score, verdict, song folder or made/scored record. Music runs the real V2
+sheets and census rows on the gated build.
+
+
+Harness song folders (lead addition): the 400 harness songs have no song record. Instead, an item of kind `harness`
+names these fields:
+
+- `folder`;
+- `midi` with its `midi_sha256`;
+- `prompt_sha256`;
+- `arm`, the arm or sheet id;
+- `dialect`;
+- optionally `source` (default `source.txt`), `prompt` (default `prompt.txt`), `credit` (default `MG Chart`) and
+  `archived {state, reasons}`.
+
+The re-proof first checks that every file exists and that every listed hash matches. A missing file or hash gives
+`reprove.harness_missing`, and a different hash gives `reprove.harness_hash`. It then re-judges the source in memory
+with the post-step computation, once under `archived_rules` (default judge-400) and once under `current_rules` (default
+judge-strict). Some outcomes quarantine the song:
+
+- The archived-rules MIDI differs from the delivered MIDI: `reprove.midi_differs`.
+- A listed archived judgement disagrees with the re-judge: `reprove.decision_differs`.
+
+A change between the two rule sets is reported as `rule_change` and never quarantines. Harness folders are only read.
+
+A plan may also name `harness_lists: [{file, dialect}]`. Each list is a tab-separated file with a header row. Required
+columns: id, folder, midi, midi_sha256, prompt_sha256, arm. Optional columns: kind (harness or reexport), source,
+prompt, chart, credit, state, reasons, census, purpose, maker, scorer. Every row becomes one item, so the harness
+songs, the V2 re-exports (a `folder`-relative chart and MIDI, with `midi_sha256` checked) and the census rows share
+one path.
+
+### Parent provenance records (`factory provenance`, MG-3686)
+
+Every attempt that `factory post` makes holds `provenance.json` (`mg.provenance.forward/1`). It is written beside
+`post.json`, never inside it, so re-proofs stay byte-identical. The record names:
+
+- the title and anchor (a pool cell may name `anchor` {title, chart_sha256?, midi_sha256?});
+- the send: brief, request, arm label and arm hash, route, CLI version, reply and runner record;
+- each transformation with its before and after sha256;
+- the credited chart, MIDI and credit.
+
+Any value that no file gives reads `unknown` and is listed; nothing is defaulted. Attempt 1 is cohort `factory`. A
+later attempt is cohort `step` and names the parent attempt's record seal.
+
+```text
+midigenesis factory provenance check RECORD --chart F [--midi F] [--parent-record F] [--json]
+midigenesis factory provenance step --parent-record F --operation NAME --before-chart F --after-chart F
+    [--before-midi F --after-midi F] --out F [--json]
+midigenesis factory provenance historical --inventory TSV --out F [--json]
+```
+
+`check` exits 0 for `ok`. It exits 5 for `provenance_changed` (the seal does not match), `provenance_mismatch` (the
+files are not the credited pair) or `provenance_chain` (the record does not name that parent record).
+
+`historical` builds the V1->V2 record (`mg.provenance.historical/1`) from a tab-separated inventory file with the columns title,
+v1_chart, v1_midi, v2_chart, v2_midi and submission. It records the sha256 of each file that exists, and `unknown`
+otherwise. A transform is known only when a Music B submission's bytes equal the V2 chart; every other transform reads
+`unknown`. The output is deterministic, and holdout paths are refused.
+
+`factory reprove` reports each attempt's `provenance` as `ok`, `absent` (an attempt made before MG-3686) or a code. It
+quarantines `reprove.provenance_mismatch`, and `reprove.parent_provenance` for an item with `parent_chart` but no
+`parent_provenance` record that credits it.
+
+`accept.py` classifies the parent as `historical` (the parent pair is O's), `forward` (the contract's parent
+`provenance` record), `legacy_step_record` (a step id) or `missing`. It always refuses `provenance_mismatch`. It
+refuses `provenance_missing` only for `cohort: factory` or with `--require-provenance`.
+
+### Occurrence locks (`occurrences lock`, MG-3687)
+
+A lock keeps a song's hook notes fixed while morphs and experiments change the rest.
+
+```text
+midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json
+midigenesis occurrences lock-check --lock LOCK.json --join JOIN.json [--out FILE.json]
+```
+
+`occurrences lock` makes the lock (`mg.chart.occurrence-lock/1`) from the parent's MG-3677 sidecar:
+- `--lead` names the lead lane by the sidecar's lane (the track name).
+- `--hook` names the hook notes by their logical ids (`mg.occurrence.id/1`). Every hook must be in the lead lane.
+- `--anchors` and `--phrase` (optional) link MG-3607 identity-anchors phrases with role hook, answer or quote. A quote
+  phrase allows hooks in any lane.
+- A bad lead, hook or phrase is refused with `chart.lock.invalid` (exit 5).
+
+`occurrences lock-check` reads one join (`occurrences join`) or a JSON array of joins in step order, and prints
+`mg.chart.lock-check/1`.
+- Exit 0 means no locked note changed.
+- Exit 5 means refused:
+  - `chart.lock.occurrence_changed`: a join occurrence's `logical_before` is a locked id, whatever its kind (changed,
+    trimmed, reverted or removed). Each one is listed in `changed`.
+  - `chart.lock.stale`: the chain does not start at the lock's sidecar, or a join does not continue the one before it.
+- Other exits: 2 for usage, 3 for input or output (including an existing `--out`).
+
+In a review plan, `"occurrence_lock": {"path": ..., "sha256": ...}` turns the check on for every candidate. The runner
+exports each step with its lineage, joins it and runs `lock-check` before scoring. A refused candidate is never scored,
+and its reason starts with the code. A step that changed the chart without an edit trace is refused with
+`chart.lock.untraced`. Without the field, reviews are unchanged.
 
 ## Campaigns
 

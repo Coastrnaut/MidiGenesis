@@ -60,6 +60,56 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all(r["full_terms_changed"] == [] and r["attack_count_changed"] == [] for r in v["records"])
     # The parent chain is walked from O: the final step does not beat its parent (a tie), the first failure.
     assert v["chain"]["first_failure"] == {"step": "final", "codes": ["chain_not_improving"]}
+    # MG-3686: the parent is O, so its provenance is the historical record (never refused).
+    assert v["provenance"] == {"class": "historical", "code": None, "record_sha256": None}, v["provenance"]
+    # With a historical record the O parent carries its title's entry (built by the product from an inventory).
+    (tmp/"inv.tsv").write_text("fixture\t\t\t%s\t%s\t\nother\t\t\t\t\t\n" % (src.name, mid.name), encoding="utf-8")
+    subprocess.check_call([cli, "factory", "provenance", "historical", "--inventory", tmp/"inv.tsv", "--out", tmp/"hist.json"],
+                          stdout=subprocess.DEVNULL)
+    rc_h, v_h = run(tmp/"c.json", "--historical", str(tmp/"hist.json"))
+    entry = v_h["provenance"]["historical"]
+    assert entry["title"] == "fixture" and entry["transform"] == "unknown" and entry["v2"]["chart_sha256"] == sha(src), v_h["provenance"]
+    assert (rc_h, v_h["verdict"]) == (rc, v["verdict"]), "the historical entry never moves a verdict"
+    # A factory parent: the product's post-step makes attempt-1 with its provenance record (a hand reply: send unknown).
+    h64 = "a" * 64
+    hdr = dict(schema="mg.factory.song/1", run_id="run-prov", cell=1, purpose="dev", mock=True,
+               build=dict(version="0.0.0-test", commit="0000000"), brief=dict(sha256=h64, seed="7"),
+               prompt=dict(schema="mg.factory.prompt/1", sha256=h64),
+               arm=dict(label="api dev", route="api", model="test-model", effort="default", tools="none"),
+               api=dict(model_id="test-model", key_label="dev"), consent="consent-dev")
+    (tmp/"header.json").write_text(json.dumps(hdr), encoding="utf-8")
+    song = tmp/"song-p"/"002"
+    subprocess.check_call([cli, "factory", "record", "init", song, "--header", tmp/"header.json"], stdout=subprocess.DEVNULL)
+    (tmp/"reply.txt").write_text("BEGIN CHART\n" + src.read_text(encoding="utf-8") + "\nEND CHART\n", encoding="utf-8")
+    post = subprocess.run([cli, "factory", "post", tmp/"reply.txt", "--dialect", "funk", "--song", song], capture_output=True)
+    assert post.returncode in (0, 5), post
+    att = song/"attempt-1"
+    fpair = {"source": {"path": str(att/"chart.mgchart"), "sha256": sha(att/"chart.mgchart")},
+             "midi": {"path": str(att/"song.mid"), "sha256": sha(att/"song.mid")}}
+    assert fpair["midi"]["sha256"] != pair["midi"]["sha256"], "the factory parent must not be O"
+
+    def prov_case(name, parent, *extra):
+        cp = dict(c, parent=parent)
+        (tmp/name).write_text(json.dumps(cp), encoding="utf-8")
+        return run(tmp/name, *extra)
+
+    rc_f, v_f = prov_case("p-forward.json", dict(fpair, provenance=str(att/"provenance.json"), cohort="factory"))
+    assert v_f["verdict"] != "error" and v_f["provenance"]["class"] == "forward", v_f.get("causes")
+    assert v_f["provenance"]["record_sha256"] == json.loads((att/"provenance.json").read_text(encoding="utf-8"))["sha256"]
+    mid_b = tmp/"song-b.mid"
+    subprocess.check_call([cli, "midi-export", att/"chart.mgchart", "--out", mid_b, "--dialect", "funk", "--credit", "Pair B"])
+    rc_m, v_m = prov_case("p-mismatch.json", dict(fpair, provenance=str(att/"provenance.json"),
+                                                  midi={"path": str(mid_b), "sha256": sha(mid_b)}))
+    assert v_m["verdict"] == "error" and v_m["causes"][0].startswith("provenance_mismatch"), v_m
+    rc_c, v_c = prov_case("p-cohort.json", dict(fpair, cohort="factory"))
+    assert v_c["verdict"] == "error" and v_c["causes"][0].startswith("provenance_missing"), v_c
+    rc_r, v_r = prov_case("p-require.json", dict(fpair), "--require-provenance")
+    assert v_r["verdict"] == "error" and v_r["causes"][0].startswith("provenance_missing"), v_r
+    rc_n, v_n = prov_case("p-missing.json", dict(fpair))
+    assert v_n["verdict"] != "error" and v_n["provenance"]["class"] == "missing", v_n.get("causes")
+    rc_l, v_l = prov_case("p-legacy.json", dict(fpair, id="002-s001"))
+    assert v_l["verdict"] != "error" and v_l["provenance"]["class"] == "legacy_step_record", v_l.get("causes")
+    assert (rc_n, v_n["verdict"], v_n["scores"]) == (rc_l, v_l["verdict"], v_l["scores"]), "the class never moves a verdict"
     assert [r["step"] for r in v["chain"]["steps"]] == ["final"] and "chain_not_improving at final" in v["causes"]
     # RG7 is stamped and blocking by default; the tie moves no register, so --register-report-only changes nothing.
     # MG-3640: the fixture's final pair has no step id and no step.json, so it is a new step and E1 blocks: +E1.
@@ -262,19 +312,20 @@ with tempfile.TemporaryDirectory() as tmp:
     # dialect and a malformed title are error verdicts (never a guessed lane); a stale map is refused.
     lane, rec = accept.lead_from_map(dict(title="001", dialect="industrial"))
     assert lane == "LEAD" and rec["state"] == "mapped" and len(rec["map_sha256"]) == 64 and len(rec["source_sha256"]) == 64
-    for title, dialect, why in (("009", "industrial", "unmapped (unscored)"), ("999", "industrial", "absent (unscored)"),
+    for title, dialect, why in (("009", "industrial", "lead unknown (no SOUND LEAD)"), ("999", "industrial", "absent (unscored)"),
                                 ("001", "funk", "industrial only"), ("1", "industrial", "three digits")):
         (tmp/"lm.json").write_text(json.dumps(dict(c, title=title, dialect=dialect, weights="industrial", lead="map")),
                                    encoding="utf-8")
         rc, v = run(tmp/"lm.json")
         assert rc == 3 and v["verdict"] == "error" and why in v["causes"][0], (title, v["causes"])
+        assert title != "009" or v["causes"][0] == why, v["causes"]
     # A stale copy: the manifest row no longer matches the file's bytes.
     fake = tmp/"repo"
     (fake/"resources"/"factory"/"industrial").mkdir(parents=True)
     (fake/"resources"/"kit"/"keymaps").mkdir(parents=True)
     real = accept.MANIFEST.parents[1]
     (fake/"resources"/"MANIFEST.json").write_bytes(accept.MANIFEST.read_bytes())
-    for rel in ("resources/factory/industrial/lead-lanes.tsv", "resources/kit/keymaps/industrial-full4.json"):
+    for rel in ("resources/factory/industrial/lead-lanes.tsv", "resources/kit/keymaps/industrial-full5.json"):
         (fake/rel).write_bytes((real/rel).read_bytes() + b"\n")
     for call in (lambda: accept.lead_from_map(dict(title="001", dialect="industrial"), fake/"resources"/"MANIFEST.json"),
                  lambda: accept.profile_keymap("industrial", fake/"resources"/"MANIFEST.json")):
@@ -286,6 +337,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # MG-3685: the industrial keymap profile is the pinned file; unknown profiles and --keymap with it are refused.
     km = accept.profile_keymap("industrial")
     assert km["schema"] == "mg.kit.keymap/1" and len(km["lanes"]) == 18 and "01 Kick" not in km["lanes"]
+    assert km["sources"]["kit"] == "industrial-full5" and km["lanes"]["18 Lead double or harmony"]["shift"] == 12
     try:
         accept.profile_keymap("funk")
         raise AssertionError("unknown profile accepted")

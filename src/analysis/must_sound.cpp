@@ -21,8 +21,9 @@ namespace mg::analysis::sound {
 Result<Keymap> profileKeymap(std::string_view profile) {
     if (profile != "industrial")
         return Error{"sound.keymap_profile", "unknown keymap profile '" + std::string(profile) + "' (known: industrial)"};
-    const auto text = embeddedResource("kit.keymap.industrial-full4");
-    if (text.empty()) return Error{"sound.keymap_profile", "the build carries no kit.keymap.industrial-full4 resource"};
+    // The kit the album-1 checkpoint 01 renders used (full5; full4 differs only on lane 18). MG-3685 amendment 001.
+    const auto text = embeddedResource("kit.keymap.industrial-full5");
+    if (text.empty()) return Error{"sound.keymap_profile", "the build carries no kit.keymap.industrial-full5 resource"};
     return readKeymap(text);
 }
 

@@ -1,4 +1,4 @@
-"""MG-3685: the pinned industrial kit key map (kit full4) in the product (`studio sound check --keymap-profile
+"""MG-3685: the pinned industrial kit key map (kit full5, the album-1 render kit) in the product (`studio sound check --keymap-profile
 industrial`, the embedded copy) against the review scripts' oracle (silent_new, length_check) given the same file
 through accept.profile_keymap, on planted industrial MIDI: every field of both sections equal, the same keymap hash.
 Cases: Storm's silent key 47 on a guitar lane, a lead note outside the triggers both lead octaves reach (unknown), new
@@ -94,6 +94,10 @@ with tempfile.TemporaryDirectory() as d:
     r = same(tmp, "lead outside both octaves", smf(kick([(0, 36)]), chug([(0, 30), (480, 31)]), lead([(0, 50), (480, 81)]),
                                                    keys([(0, 60)]), bass([(0, 40, 10)])), parent)
     assert r["silent"]["unknown_new"] == 1 and r["silent"]["silent_new"] == 0 and r["status"] == "pending", r["silent"]
+    # full5's lane 18 (Ruby, shift 12, 48..93 under both lead octaves): written 81 sounds, 82 is unknown (full4 would take it)
+    ruby = lambda notes: track("18 Lead double or harmony", notes)
+    r = same(tmp, "ruby lane 18", smf(ruby([(0, 60), (480, 82)])), smf(ruby([(0, 60), (480, 81)])))
+    assert r["silent"]["unknown_new"] == 1 and r["status"] == "pending", r["silent"]
     r = same(tmp, "unmapped lanes", smf(kick([(0, 37)]), chug([(0, 30), (480, 31)]), lead([(0, 50), (480, 52)]), keys([(0, 61)]),
                                         bass([(0, 40, 10)])), parent)
     assert r["silent"]["unknown_new"] == 2 and r["status"] == "pending", r["silent"]

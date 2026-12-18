@@ -172,7 +172,7 @@ int absolute() {
     return 0;
 }
 
-// MG-3685: the industrial profile's pinned map (kit full4): 18 lanes, Storm's measured silent key 47 on the guitar lanes,
+// MG-3685 (amendment 001): the industrial profile's pinned map (kit full5, the album-1 render kit): 18 lanes, Storm's measured silent key 47 on the guitar lanes,
 // the lead lanes ok only on triggers 60..104, the drum lanes and 24 (Noire) unmapped; an unknown profile is refused.
 int profile() {
     auto km = snd::profileKeymap("industrial");
@@ -193,6 +193,11 @@ int profile() {
     const auto* lead = lane("17 Lead synth");
     MS_CHECK(lead && snd::keyState(*lead, 36) == snd::KeyState::Ok && snd::keyState(*lead, 35) == snd::KeyState::Unknown &&
              snd::keyState(*lead, 81) == snd::KeyState::Unknown);
+    const auto* ruby = lane("18 Lead double or harmony");  // full5: Ruby at shift 12, RANGE 48..93 under both lead octaves
+    MS_CHECK(ruby && ruby->shift == 12 && snd::keyState(*ruby, 48) == snd::KeyState::Ok && snd::keyState(*ruby, 81) == snd::KeyState::Ok &&
+             snd::keyState(*ruby, 82) == snd::KeyState::Unknown && snd::keyState(*ruby, 47) == snd::KeyState::Unknown);
+    MS_CHECK(m.sources["kit_version"].asString() == "arrangement-only-2-full5-53098d092f");
+    MS_CHECK(m.sources["render_pin"]["batch"].asString() == "4306d56c5b0b");
     for (const char* unmapped : {"01 Kick", "02 Snare", "03 Hats", "04 Cymbals", "05 Toms", "06 Machine percussion",
                                  "08 Big impacts", "24 Piano and bells"})
         MS_CHECK(lane(unmapped) == nullptr);

@@ -1010,7 +1010,7 @@
    "name": "chart.write",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "1f408bb815f45f23d1cbb8f7230ea30c3d83123439cc689e9846af65fac3bf61",
+   "schema_sha256": "850f7d0cc90543cee8dce1df9a50f2b3658fb23ca47531cb8aca921e397d3747",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 10,

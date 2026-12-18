@@ -58,7 +58,7 @@ Counts are reported per kind and never summed.
 | `chart.identity_check` | Prove a chart edit keeps its parent's identity | read_only | mgl.read | anchors, candidate, dialect, parent | - |
 | `chart.morph` | Review changes to a supplied performance | read_only | mgl.read | - | boundary_policy, catalog, dialect, lane, locked_notes, morph, notes, scope_sha256, section, source, source_sha256 |
 | `chart.patch` | Stage a patch of one MG Chart block | candidate_write | candidate.write, score.read | base_revision, block, fields, new_block, old_block_sha256, project_id, scope, source_sha256 | - |
-| `chart.write` | Serialize notes as MG Chart source | read_only | mgl.read | dialect, lane, notes | bars, boundary_policy, empty, locked_notes, note_indices, pitch_range, scope_sha256, section, source, source_sha256, tempo, transpose, transpose_degrees |
+| `chart.write` | Serialize notes as MG Chart source | read_only | mgl.read | dialect, lane, notes | bars, boundary_policy, empty, generated, locked_notes, note_indices, pitch_range, scope_sha256, section, source, source_sha256, tempo, transpose, transpose_degrees |
 | `edit.apply` | Apply a patch as a new candidate | candidate_write | candidate.write, score.read | patch, project_id, session_id | candidate_id |
 | `edit.compare` | Compare two revisions | read_only | score.read | project_id, session_id | from_candidate_id, to_candidate_id |
 | `edit.preview` | Preview a patch | read_only | score.read | patch, project_id, session_id | candidate_id |

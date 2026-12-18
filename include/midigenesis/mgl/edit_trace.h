@@ -23,7 +23,12 @@ struct TraceRequest {
     int section = 1;             // 1-based
     std::string before, after;   // chart sources ("" before: nothing existed)
     std::string scopeSha256;     // the extraction scope digest, "" when none
-    Json directives = Json::array();  // [{op, request_index}]; lane, section and index are filled in
+    Json directives = Json::array();  // [{op, request_index, generator?}]; lane, section and index are filled in
+    // MG-3692: a directive's `generator` object is copied onto it, and every occurrence of that directive carries
+    // `generator` "strategy@version". afterDirective assigns added and changed occurrences by their after note
+    // (section-relative {start, duration, pitch, velocity}, each entry used once); a directive whose generator has
+    // basis "declared" gets traced_notes, the number of its entries found. Nothing is added when no directive has one.
+    std::vector<std::pair<std::array<int, 4>, int>> afterDirective;
     // Index mode (chart-morph): per before scope index (from 1), the note it became, section-relative
     // {start, duration, pitch, velocity}; nullopt when it was removed. Without it the `events` pairing is used.
     bool indexed = false;
