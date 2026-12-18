@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `plan_unstated_tempo_check` (mg_core_tests, links mg_core) as CTest `backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state` with PASS_REGULAR_EXPRESSION "plan_unstated_tempo_check: OK" in tests/composer_controls.cmake
+- [ ] T001 Register `plan_unstated_tempo_check` (mg_core_tests, links mg_core) as CTest `backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state` with PASS_REGULAR_EXPRESSION "plan_unstated_tempo_check: OK" in tests/composer.cmake (beside core.composer_brief)
 
 ## Phase 2: User Story 1 - The planner hears only what the musician said (P1)
 

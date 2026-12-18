@@ -36,7 +36,7 @@ Re-check after design: pass.
 src/orchestration/plan_editing.cpp                  # planBriefText rule
 include/midigenesis/orchestration/plan_editing.h    # comment on planBriefText
 tests/core_standalone/plan_unstated_tempo_check.cpp # new
-tests/composer_controls.cmake                       # registration (beside the other plan checks)
+tests/composer.cmake                                # registration (beside core.composer_brief)
 ```
 
 ## Phase 0/1 artifacts

@@ -116,7 +116,8 @@ PlanPreview previewPlan(const PlanDraft& draft);
 Result<TaskGraph> planGraphFor(const PlanDraft& draft);
 // Estimated seconds = bars x numerator x 4 / denominator x 60 / tempo.
 double estimatePlanSeconds(int totalBars, int tempoBpm, int numerator, int denominator);
-// The brief text a started session stores (prompt plus the structured fields, one per line).
+// The brief text a started session stores (prompt plus the structured fields, one per line). MG-1288: the Tempo and
+// Metre lines are left out when nobody chose them (defaults.tempo / defaults.metre) and defaults.planDecides is set.
 std::string planBriefText(const PlanDraft& draft);
 
 Json planDraftToJson(const PlanDraft& draft);
