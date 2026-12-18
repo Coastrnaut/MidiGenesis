@@ -16,6 +16,11 @@ a model.
 
 The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the [MCP page](../mcp/README.md).
 
+Every command, MCP tool, studio action, schema id, matcher mode, sidecar, binding and trace format is listed with its
+owning MG id, spec folder and support state (supported, read-only or unsupported, with a reason) in the generated
+[interface index](../../tests/resources/generated/reference/interfaces/interface-index.json) (MG-3694). CTest
+`governance.interface_index` fails when it is out of date; regenerate it with `cmake/regen_generated.cmake`.
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.
@@ -190,6 +195,25 @@ counted with in `matchers`. The trace also names which ids it uses (MG-3649
 amendment 001): `id_scheme` is `{"schema":"mg.occurrence.id/1","logical":null}`.
 The `matcher` object is open (at least `schema` and `mode`); readers ignore
 matcher fields they do not know.
+
+**Generator ids in the trace (MG-3692).** A `chart-write` request, and a
+`chart-replace` lane or scope entry, may carry `generated`: a list of 1 to 64
+`{strategy, notes}` entries saying which catalogue strategy produced which of
+its notes (1-based positions in that request's or entry's `notes`, each
+position at most once). The strategy must be a registered, enabled catalogue
+strategy; an unknown or disabled id, a policy editor that is not a catalogue
+strategy (such as `silence`) and the ops `write`, `replace`, `changes`,
+`policy` and `input_policy` are refused (`chart.write.generator`,
+`chart.replace.generator`). The declaration changes only the trace: each entry
+becomes a directive whose `op` is the strategy id and whose `generator` is
+`{strategy, strategy_version, catalogue_sha256, basis: "declared",
+declared_notes, traced_notes}`. When every note is declared there is no
+`write` (or `replace`) directive and the removed notes belong to the first
+entry. A `chart-morph` strategy directive carries the same object with `basis:
+"ran"`. Every occurrence of a generator directive carries `generator`
+(`strategy@version`). `catalogue_sha256` is the digest of every catalogue
+strategy's `id@version`, the same as the reproducibility manifest's
+`catalog.sha256`. A trace with no generator directive is unchanged.
 
 **Note matchers (MG-3676).** `midigenesis events FILE.mid --json` lists every
 note with a stable id. `midigenesis events pair A.mid B.mid [--match identity|edit-2tick] --json`
@@ -3083,6 +3107,69 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
   purpose is copied unchanged (`purpose_changed: false`): a dev record stays dev.
 - The report `DIR/reprove.json` (`mg.factory.reprove/1`) is written once into a new folder that is not inside a song
   folder. Exit 0 every result reproved, 5 any quarantined, 2 usage, 3 input or output failure.
+
+#### V2 re-export and census dispositions (MG-3680 amendment 001)
+
+Amendment 001 adds two item kinds and census labels to the plan.
+
+`reexport` re-exports a credited V2 sheet on this build. The item is `{id, kind: "reexport", dialect, chart, midi,
+credit}`, where `credit` is the V1 credit text and `midi` is the archived V2 MIDI. The id may use only letters, digits,
+`.`, `_` and `-`. The item may also name `purpose` and `made_build`. The chart is built with that credit and compared
+with the archived file. `reexport` in the result holds:
+
+- both hashes, and whether the bytes are equal;
+- the conductor state: `equal`, `credit only` (equal apart from the credit text), `differs` or `unparsed`;
+- the track counts;
+- `events` and `controls`. Each gives how many positions differ in the merged event order, and the first difference
+  (track, tick and both events as hex). `controls` covers control change, program change, pitch bend and pressure only.
+
+Any byte difference, or a chart that builds nothing, quarantines the item with `reprove.reexport_differs`. The
+re-exported MIDI is kept as `DIR/reexport/<id>.mid`, so both versions exist. The archive is only read.
+
+`record` is `{id, kind: "record", reason}`. It gives a census row that has nothing to re-prove its disposition: it is
+always quarantined with `reprove.not_reprovable` and its reason.
+
+Any item may carry `census`, a list of labels from `invalid`, `pending`, `revoked`, `copy`, `broad`, `mismatch`,
+`historical` and `cited`. It may also carry `historical {maker, scorer}`, which is copied verbatim and kept apart from
+the replay builds. The report gains:
+
+- `census`: per label, `{items, reproved, quarantined}`, counted in results;
+- the totals `reexports`, `reexports_differ` and `records`.
+
+`DIR/census.tsv` has one row per result. Its columns are item, kind, labels, state, codes, made, scored, reproved,
+historical_maker, historical_scorer and purpose, with `-` for an empty value. census.tsv and the re-exports are placed
+before reprove.json.
+
+The re-proof only reports. It changes no score, verdict, song folder or made/scored record. Music runs the real V2
+sheets and census rows on the gated build.
+
+
+Harness song folders (lead addition): the 400 harness songs have no song record. Instead, an item of kind `harness`
+names these fields:
+
+- `folder`;
+- `midi` with its `midi_sha256`;
+- `prompt_sha256`;
+- `arm`, the arm or sheet id;
+- `dialect`;
+- optionally `source` (default `source.txt`), `prompt` (default `prompt.txt`), `credit` (default `MG Chart`) and
+  `archived {state, reasons}`.
+
+The re-proof first checks that every file exists and that every listed hash matches. A missing file or hash gives
+`reprove.harness_missing`, and a different hash gives `reprove.harness_hash`. It then re-judges the source in memory
+with the post-step computation, once under `archived_rules` (default judge-400) and once under `current_rules` (default
+judge-strict). Some outcomes quarantine the song:
+
+- The archived-rules MIDI differs from the delivered MIDI: `reprove.midi_differs`.
+- A listed archived judgement disagrees with the re-judge: `reprove.decision_differs`.
+
+A change between the two rule sets is reported as `rule_change` and never quarantines. Harness folders are only read.
+
+A plan may also name `harness_lists: [{file, dialect}]`. Each list is a tab-separated file with a header row. Required
+columns: id, folder, midi, midi_sha256, prompt_sha256, arm. Optional columns: kind (harness or reexport), source,
+prompt, chart, credit, state, reasons, census, purpose, maker, scorer. Every row becomes one item, so the harness
+songs, the V2 re-exports (a `folder`-relative chart and MIDI, with `midi_sha256` checked) and the census rows share
+one path.
 
 ### Parent provenance records (`factory provenance`, MG-3686)
 

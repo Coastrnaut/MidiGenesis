@@ -3,6 +3,8 @@
 // by the STOP file, the PAUSE file, the cap and (routes on the subscription) consent and a fresh usage reading; its
 // record is written before the send and rewritten before the line is printed; a failure is recorded, never retried.
 #include <algorithm>
+#include <cmath>
+#include <cstdlib>
 #include <atomic>
 #include <ctime>
 #include <map>
@@ -162,7 +164,7 @@ Outcome classify(const StructuredResponse& r, int cell) {
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
-                     const std::string& pinLockSha256, const Json& interleave) {
+                     const std::string& pinLockSha256, const Json& interleave, const Json& caps, bool replanCaps) {
     static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
     if (!kPurposes.count(purpose))
         return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
@@ -213,10 +215,30 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         if (old->contains("study") && protocolSha256.empty() && pinLockSha256.empty()) again["study"] = (*old)["study"];
         // MG-3690: a later plain run (factory run, rerun) keeps the planned interleave pin; another pin is another run.
         if (old->contains("interleave") && interleave.isNull()) again["interleave"] = (*old)["interleave"];
+        // MG-3656 amendment 002: without the options the planned cap is kept; another cap is re-pinned only by factory plan.
+        const Json oldCaps = old->contains("caps") ? (*old)["caps"] : Json();
+        bool recap = false;
+        if (caps.isNull() || caps == oldCaps) {
+            if (!oldCaps.isNull()) again["caps"] = oldCaps;
+        } else {
+            if (!replanCaps)
+                return Result<Json>::fail("factory.cap_usd", "the plan pins " + (oldCaps.isNull() ? std::string("no USD-eq cap") : "the cap " + oldCaps.dump()) +
+                                                                 "; only factory plan changes it (and the consent must then approve the new plan); "
+                                                                 "nothing was sent");
+            recap = true;
+            if (!oldCaps.isNull()) again["caps"] = oldCaps;  // everything else must still match
+        }
         if ((*old)["purpose"].asString() == "study" && !old->contains("study"))
             return Result<Json>::fail("study.unpinned", "this study run was planned without a protocol and pin-lock record; it is not a study");
         if (!(*old == again))
             return Result<Json>::fail("factory.mixed", "this run folder belongs to another factory arm label or pool; runs never pool");
+        if (recap) {
+            Json pinned = *old;
+            pinned["caps"] = caps;
+            if (auto st = saveJson(p, pinned); !st.ok()) return Result<Json>(st.error());
+            appendEvent(runDir, systemNow(), "caps_replanned", 0, 0, "planned", caps.dump());
+            return pinned;
+        }
         return *old;
     }
     std::error_code ec;
@@ -228,9 +250,54 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         if (!cells[i].system.empty())
             if (auto s = saveText(cellDir(runDir, cells[i].number) / "system.txt", cells[i].system); !s.ok()) return Result<Json>(s.error());
     }
+    if (!caps.isNull()) pin["caps"] = caps;  // MG-3656 amendment 002: part of the plan consent approves
     if (auto s = saveJson(p, pin); !s.ok()) return Result<Json>(s.error());
     if (auto s = saveJson(runDir / "status.json", Json(JsonObject{{"state", Json("planned")}})); !s.ok()) return Result<Json>(s.error());
     return pin;
+}
+
+Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUsdEq) {
+    using R = Result<Json>;
+    if (capUsdEq.empty() != cellWorstUsdEq.empty())
+        return R::fail("factory.cap_usd", "--cap-usd-eq and --cell-worst-usd-eq go together");
+    if (capUsdEq.empty()) return Json();
+    auto number = [](const std::string& t, double& v) {  // plain decimal: digits with at most one point
+        if (t.empty() || t.size() > 20 || std::count(t.begin(), t.end(), '.') > 1 || t.front() == '.' || t.back() == '.') return false;
+        if (!std::all_of(t.begin(), t.end(), [](char c) { return (c >= '0' && c <= '9') || c == '.'; })) return false;
+        v = std::strtod(t.c_str(), nullptr);
+        return std::isfinite(v) && v > 0 && v <= 100000;
+    };
+    double cap = 0, worst = 0;
+    if (!number(capUsdEq, cap)) return R::fail("factory.cap_usd", "--cap-usd-eq is a decimal number above 0 and at most 100000");
+    if (!number(cellWorstUsdEq, worst)) return R::fail("factory.cap_usd", "--cell-worst-usd-eq is a decimal number above 0 and at most 100000");
+    if (worst > cap) return R::fail("factory.cap_usd", "--cell-worst-usd-eq is above --cap-usd-eq: not one cell could be sent");
+    // through the JSON text once, so the pinned numbers compare equal with the ones read back from run.json
+    auto j = Json::parse(Json(JsonObject{{"usd_eq", Json(cap)}, {"cell_worst_usd_eq", Json(worst)}}).dump());
+    if (!j.ok()) return R::fail("factory.cap_usd", "the cap could not be recorded");
+    return j.value();
+}
+
+Spend spendSoFar(const fs::path& runDir, double cellWorstUsdEq) {
+    Spend sp;
+    std::error_code ec;
+    if (!fs::exists(runDir / "cells", ec)) return sp;
+    for (const auto& c : fs::directory_iterator(runDir / "cells", ec))
+        for (const auto& a : fs::directory_iterator(c.path(), ec)) {
+            if (!fs::exists(a.path() / "record.json", ec)) continue;
+            // a record that cannot be read counts at the worst case, like an unsettled one
+            const auto rec = loadJson(a.path() / "record.json");
+            const Json* cost = rec && rec->contains("cost_usd_eq") ? &(*rec)["cost_usd_eq"] : nullptr;
+            const bool settled = rec && (*rec)["budget"].isObject() && (*rec)["budget"]["settled"].isBool() &&
+                                 (*rec)["budget"]["settled"].asBool(false);
+            if (settled && cost && cost->isNumber() && std::isfinite(cost->asDouble()) && cost->asDouble() >= 0) {
+                sp.usdEq += cost->asDouble();
+                ++sp.atReported;
+            } else {
+                sp.usdEq += cellWorstUsdEq;
+                ++sp.atWorst;
+            }
+        }
+    return sp;
 }
 
 Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now) {
@@ -271,12 +338,13 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
     if (planSha256(*pin) != planSha)
         return Status::fail("consent.mismatch", "the sha256 is not this run's recorded plan; read the plan again");
     const Json& arm = (*pin)["arm"];
-    return saveJson(runDir / "consent.json",
-                    Json(JsonObject{{"label", (*pin)["label"]}, {"route", arm["route"]}, {"model", arm["model"]},
-                                    {"cli_version", arm["cli_version"]}, {"plan_sha256", Json(planSha)},
-                                    {"cells", Json(static_cast<std::int64_t>((*pin)["cells"].size()))},
-                                    {"binary_sha256", Json(binarySha256)},
-                                    {"accepted_at", Json(now)}, {"accepted_at_utc", Json(iso(now))}}));
+    Json consent(JsonObject{{"label", (*pin)["label"]}, {"route", arm["route"]}, {"model", arm["model"]},
+                            {"cli_version", arm["cli_version"]}, {"plan_sha256", Json(planSha)},
+                            {"cells", Json(static_cast<std::int64_t>((*pin)["cells"].size()))},
+                            {"binary_sha256", Json(binarySha256)},
+                            {"accepted_at", Json(now)}, {"accepted_at_utc", Json(iso(now))}});
+    if (pin->contains("caps")) consent["caps"] = (*pin)["caps"];  // MG-3656 amendment 002: the approved cap, in words
+    return saveJson(runDir / "consent.json", consent);
 }
 
 Status releaseRun(const fs::path& runDir, const std::string& author, std::int64_t now) {
@@ -366,7 +434,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
     auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256,
-                       opt.interleave);
+                       opt.interleave, opt.caps, opt.replanCaps);
     if (!pin.ok()) return R(pin.error());
     // MG-3690: the order stamp of each cell of an interleaved run (first attempts and reruns alike).
     std::map<int, Json> orderStamp;
@@ -392,6 +460,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         }
     }
     const int pilot = static_cast<int>(pin.value()["pilot"].asInt(0));
+    const double usdCap = pin.value().contains("caps") ? pin.value()["caps"]["usd_eq"].asDouble() : 0.0;
+    const double usdWorst = pin.value().contains("caps") ? pin.value()["caps"]["cell_worst_usd_eq"].asDouble() : 0.0;
     const bool held = pilot > 0 && !fs::exists(run / "release.json");
     RunResult res;
     res.cell1Text = texts.begin()->second;
@@ -509,6 +579,17 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
         if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
         if (opt.capCells && res.sends >= *opt.capCells) { halt = "paused"; haltCode = "factory.cap"; haltMessage = "the cell cap is reached"; return kStop; }
+        if (usdCap > 0) {  // MG-3656 amendment 002: the planned USD-eq cap, from the records (in-flight sends at the worst case)
+            const Spend sp = spendSoFar(run, usdWorst);
+            if (sp.usdEq + usdWorst > usdCap + 1e-9) {
+                halt = "paused"; haltCode = "factory.cap_usd";
+                haltMessage = "spend so far " + Json(sp.usdEq).dump() + " USD-eq (" + std::to_string(sp.atReported) + " at reported cost, " +
+                              std::to_string(sp.atWorst) + " at the worst case) plus one cell's worst case " + Json(usdWorst).dump() +
+                              " would pass the planned cap " + Json(usdCap).dump() + "; nothing more was sent";
+                appendEvent(run, now(), "cap_usd", 0, 0, "paused", Json(sp.usdEq).dump());
+                return kStop;
+            }
+        }
         if (!opt.quietDir.empty() && (held(opt.quietDir / "QUIET") || held(opt.quietDir / "gate.lock"))) {  // FR-007
             if (!quietWaiting) appendEvent(run, now(), "quiet_wait", 0, 0, "waiting", estTime(now()));
             quietWaiting = true;
@@ -639,6 +720,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["usage"] = Json(JsonObject{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
                                            {"output_tokens", Json(resp.usage.outputTokens)}});
             if (!out.identity.isNull()) rec["send_identity"] = out.identity;
+            rec["cost_usd_eq"] = out.costUsdEq && std::isfinite(*out.costUsdEq) ? Json(*out.costUsdEq) : Json();  // amendment 002
             rec["ended_at"] = Json(ended);
             rec["ended_at_utc"] = Json(iso(ended));
             bool settled = true;

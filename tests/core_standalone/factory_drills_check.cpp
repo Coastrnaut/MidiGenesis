@@ -429,6 +429,102 @@ MG_TEST_MAIN(factory_drills_check) {
         check(s[0].cls == "malformed" && s[1].cls != "ok" && s[2].state != "replied", "malformed and refused replies are classed, never ok");
     }
 
+    // --- MG-3656 amendment 002: the USD-eq cap. Settled receipts count their reported cost, everything else the worst case.
+    {
+        auto costly = [](double usd) {
+            return [usd](int) {
+                SendOutcome o = ok("SONG \"x\"\n");
+                o.costUsdEq = usd;
+                return o;
+            };
+        };
+        auto planCapped = [&](Drill& d, int n, const std::string& cap, const std::string& worst) {
+            RunOptions o;
+            o.dryRun = true;
+            o.caps = usdCaps(cap, worst).value();
+            o.replanCaps = true;
+            return d.go(arm, pool(n), o).value().planSha256;
+        };
+        RunOptions one;
+        one.jobs = 1;
+
+        check(!usdCaps("0", "1").ok() && !usdCaps("1", "").ok() && !usdCaps("", "1").ok() && !usdCaps("1", "2").ok() &&
+                  !usdCaps("1e3", "1").ok() && !usdCaps("-3", "1").ok() && !usdCaps("200000", "1").ok() && !usdCaps(".5", ".5").ok() &&
+                  usdCaps("2.5", "1").ok() && usdCaps("", "").value().isNull(),
+              "cap options: both or neither, plain decimals above 0 and at most 100000, the worst case within the cap");
+        check(usdCaps("1", "2").error().code == "factory.cap_usd", "a worst case above the cap: factory.cap_usd");
+
+        // settled sends at 0.75 under a cap of 3 with a worst case of 1: three sends, the fourth refused before it starts
+        Drill a(root / "cap-settled");
+        (void)writeConsent(a.run, planCapped(a, 5, "3", "1"), a.clock);
+        a.planted.answer = costly(0.75);
+        auto ra = a.go(arm, pool(5), one);
+        check(ra.ok() && ra.value().code == "factory.cap_usd" && ra.value().exitCode == 4 && a.planted.sends == 3 &&
+                  !fs::exists(a.run / "cells" / "004" / "attempt-1"),
+              "settled receipts count their reported cost: 3 sends, then factory.cap_usd (paused, exit 4), nothing more sent");
+        const Json ar = readJson(a.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(ar["cost_usd_eq"].asDouble() == 0.75 && ar["budget"]["settled"].asBool(false), "the record holds cost_usd_eq and a settled receipt");
+        check(ra.ok() && has(ra.value().message, "2.25") && has(readFile(a.run / "events.log"), "cap_usd"),
+              "the pause names the spend so far and is logged");
+        check(readJson(a.run / "consent.json")["caps"]["usd_eq"].asDouble() == 3, "the consent copies the approved cap");
+        auto again = a.go(arm, pool(5), one);
+        check(again.ok() && again.value().code == "factory.cap_usd" && a.planted.sends == 3, "resume re-checks: still paused, nothing sent");
+
+        // an unsettled receipt counts at the worst case (cap 2.9, worst 1, cost 0.45: 4 sends, not 5)
+        Drill u(root / "cap-unsettled");
+        (void)writeConsent(u.run, planCapped(u, 6, "2.9", "1"), u.clock);
+        u.planted.answer = costly(0.45);
+        int calls = 0;
+        u.usage = [&]() -> std::optional<UsageReading> {
+            if (++calls == 2) return std::nullopt;  // the first send's after-send reading is missing
+            return UsageReading{10.0, 20.0, u.clock, "cli-usage-text"};
+        };
+        auto ru1 = u.go(arm, pool(6), one);
+        check(ru1.ok() && ru1.value().code == "factory.usage_unsettled" && u.planted.sends == 1, "the first receipt is unsettled");
+        auto ru2 = u.go(arm, pool(6), one);
+        check(ru2.ok() && ru2.value().code == "factory.cap_usd" && u.planted.sends == 4,
+              "the unsettled send counts at the worst case: 4 sends in all, not 5");
+
+        // a typed-in reading never settles: every such send counts at the worst case even with a tiny reported cost
+        Drill t(root / "cap-typed");
+        (void)writeConsent(t.run, planCapped(t, 4, "2", "1"), t.clock);
+        t.planted.answer = costly(0.01);
+        t.usage = nullptr;
+        for (int i = 0; i < 2; ++i) {
+            (void)writeUsage(t.run, 10, 20, t.clock);
+            (void)t.go(arm, pool(4), one);
+        }
+        (void)writeUsage(t.run, 10, 20, t.clock);
+        auto rt = t.go(arm, pool(4), one);
+        check(t.planted.sends == 2 && rt.ok() && rt.value().code == "factory.cap_usd",
+              "typed-in sends count at the worst case: 2 sends, then factory.cap_usd before the usage check");
+
+        // a run naming another cap is refused; only plan re-pins it, and the old consent no longer covers the run
+        RunOptions otherCap = one;
+        otherCap.caps = usdCaps("5", "1").value();
+        auto other = a.go(arm, pool(5), otherCap);
+        check(!other.ok() && other.error().code == "factory.cap_usd" && a.planted.sends == 3, "a run with another cap: refused, nothing sent");
+        const std::string newSha = planCapped(a, 5, "5", "1");
+        check(readJson(a.run / "run.json")["caps"]["usd_eq"].asDouble() == 5 && has(readFile(a.run / "events.log"), "caps_replanned"),
+              "factory plan re-pins the cap and logs it");
+        auto stale = a.go(arm, pool(5), one);
+        check(stale.ok() && stale.value().code == "consent.stale" && a.planted.sends == 3, "the old consent does not cover the new cap");
+        (void)writeConsent(a.run, newSha, a.clock);
+        auto more = a.go(arm, pool(5), one);
+        check(more.ok() && more.value().state == "done" && a.planted.sends == 5, "with consent for the new cap the run finishes (2.25 + 1.5 <= 5)");
+
+        // no cap: nothing pinned; a mock route (no budget receipt) counts every send at the worst case
+        Drill n(root / "cap-none");
+        n.consent(arm, 1);
+        check(!readJson(n.run / "run.json").contains("caps") && !readJson(n.run / "consent.json").contains("caps"), "no cap: nothing pinned");
+        Drill m(root / "cap-mock");
+        m.planted.subscription = false;
+        (void)planCapped(m, 4, "2", "1");
+        m.planted.answer = costly(0);
+        auto rm = m.go(arm, pool(4), one);
+        check(rm.ok() && rm.value().code == "factory.cap_usd" && m.planted.sends == 2, "a route with no receipt counts at the worst case");
+    }
+
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_drills_check: OK\n");
     return failures == 0 ? 0 : 1;

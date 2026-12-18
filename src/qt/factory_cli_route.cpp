@@ -62,6 +62,10 @@ public:
         o.response = chain.value()->send(req);
         Json cell;
         if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter())) cell = cli->lastCellRecord();
+        // MG-3656 amendment 002: the stream's total_cost_usd (an estimate on a subscription, never booked) is the send's cost
+        if (cell.isObject() && cell["cost_estimate_usd"].isNumber()) o.costUsdEq = cell["cost_estimate_usd"].asDouble();
+        else if (cell.isObject() && cell["stream"].isObject() && cell["stream"]["cost_estimate_usd"].isNumber())
+            o.costUsdEq = cell["stream"]["cost_estimate_usd"].asDouble();
         auto stream = platform::readLimited(attemptDir / "stream.jsonl", std::size_t{64} << 20);
         if (stream.ok()) o.turns = fac::assistantTurnTexts(stream.value());
         o.identity = Json(JsonObject{{"route", Json("cli")},

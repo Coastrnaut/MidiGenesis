@@ -6,6 +6,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/performance_edit.h"
 
@@ -187,6 +188,12 @@ std::vector<CatalogChange> compareCatalogMetadata(const Json& accepted, const Js
         }
     }
     return out;
+}
+
+std::string catalogueSha256(const GeneratorRegistry& registry) {
+    std::string key;
+    for (const auto& s : registry.list(true)) key += s.id + "@" + std::to_string(s.version) + ";";
+    return sha256Hex(key);
 }
 
 }  // namespace mg::gen

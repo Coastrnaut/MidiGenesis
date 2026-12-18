@@ -117,6 +117,7 @@ struct SendOutcome {
     std::vector<std::string> turns;   // per assistant turn texts when the route can see them (else empty)
     std::string rawStream;            // the raw stream when the route has one (saved as stream.jsonl)
     Json identity;                    // route facts of this send (CLI version, auth mode, flags sha256, mock ...)
+    std::optional<double> costUsdEq;  // MG-3656 amendment 002: the route's reported cost of this send (CLI total_cost_usd)
 };
 class RouteSender {
 public:
@@ -180,6 +181,10 @@ struct RunOptions {
     // MG-3690: the interleave pin of this run ({name, order_seed, order_sha256, positions [{cell, position}]}), pinned in
     // run.json so consent covers it; null for a plain run (a later plain run keeps a planned pin).
     Json interleave;
+    // MG-3656 amendment 002: the USD-eq cap ({usd_eq, cell_worst_usd_eq}; null when no option was given) and whether this
+    // call may re-pin it (factory plan only).
+    Json caps;
+    bool replanCaps = false;
 };
 
 struct RunResult {
@@ -197,7 +202,19 @@ struct RunResult {
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                      const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
                      const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
-                     const std::string& pinLockSha256 = "", const Json& interleave = Json());
+                     const std::string& pinLockSha256 = "", const Json& interleave = Json(), const Json& caps = Json(),
+                     bool replanCaps = false);
+// MG-3656 amendment 002: the caps object for --cap-usd-eq X --cell-worst-usd-eq W, or factory.cap_usd (both needed; finite,
+// > 0, <= 100000, W <= X).
+Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUsdEq);
+// MG-3656 amendment 002: the run folder's spend so far: an attempt counts its cost_usd_eq only with a settled budget
+// receipt, every other attempt (unsettled, typed-in, no receipt, no cost, still sending) counts at the worst case.
+struct Spend {
+    double usdEq = 0;
+    int atReported = 0;
+    int atWorst = 0;
+};
+Spend spendSoFar(const std::filesystem::path& runDir, double cellWorstUsdEq);
 // MG-3679: the arm envelope of a run folder (mg.arm.envelope/1, ai/arm_envelope.h), written as envelope.json at the end of
 // every run or rerun invocation (never by plan or a dry run). routeIdentity: the route's identity (flags, CLI version).
 Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now);

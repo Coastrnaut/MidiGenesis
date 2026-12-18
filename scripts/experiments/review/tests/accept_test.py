@@ -312,19 +312,20 @@ with tempfile.TemporaryDirectory() as tmp:
     # dialect and a malformed title are error verdicts (never a guessed lane); a stale map is refused.
     lane, rec = accept.lead_from_map(dict(title="001", dialect="industrial"))
     assert lane == "LEAD" and rec["state"] == "mapped" and len(rec["map_sha256"]) == 64 and len(rec["source_sha256"]) == 64
-    for title, dialect, why in (("009", "industrial", "unmapped (unscored)"), ("999", "industrial", "absent (unscored)"),
+    for title, dialect, why in (("009", "industrial", "lead unknown (no SOUND LEAD)"), ("999", "industrial", "absent (unscored)"),
                                 ("001", "funk", "industrial only"), ("1", "industrial", "three digits")):
         (tmp/"lm.json").write_text(json.dumps(dict(c, title=title, dialect=dialect, weights="industrial", lead="map")),
                                    encoding="utf-8")
         rc, v = run(tmp/"lm.json")
         assert rc == 3 and v["verdict"] == "error" and why in v["causes"][0], (title, v["causes"])
+        assert title != "009" or v["causes"][0] == why, v["causes"]
     # A stale copy: the manifest row no longer matches the file's bytes.
     fake = tmp/"repo"
     (fake/"resources"/"factory"/"industrial").mkdir(parents=True)
     (fake/"resources"/"kit"/"keymaps").mkdir(parents=True)
     real = accept.MANIFEST.parents[1]
     (fake/"resources"/"MANIFEST.json").write_bytes(accept.MANIFEST.read_bytes())
-    for rel in ("resources/factory/industrial/lead-lanes.tsv", "resources/kit/keymaps/industrial-full4.json"):
+    for rel in ("resources/factory/industrial/lead-lanes.tsv", "resources/kit/keymaps/industrial-full5.json"):
         (fake/rel).write_bytes((real/rel).read_bytes() + b"\n")
     for call in (lambda: accept.lead_from_map(dict(title="001", dialect="industrial"), fake/"resources"/"MANIFEST.json"),
                  lambda: accept.profile_keymap("industrial", fake/"resources"/"MANIFEST.json")):
@@ -336,6 +337,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # MG-3685: the industrial keymap profile is the pinned file; unknown profiles and --keymap with it are refused.
     km = accept.profile_keymap("industrial")
     assert km["schema"] == "mg.kit.keymap/1" and len(km["lanes"]) == 18 and "01 Kick" not in km["lanes"]
+    assert km["sources"]["kit"] == "industrial-full5" and km["lanes"]["18 Lead double or harmony"]["shift"] == 12
     try:
         accept.profile_keymap("funk")
         raise AssertionError("unknown profile accepted")

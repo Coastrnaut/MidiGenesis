@@ -885,6 +885,9 @@ void registerMglTools(ToolRegistry& r) {
       "note_indices":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096},
         "description":"1-based editable note positions in the extraction. Omit for all editable notes."},
       "boundary_policy":{"type":"string","enum":["preserve"],"maxLength":8},
+      "generated":{"type":"array","minItems":1,"maxItems":64,"description":"MG-3692: which catalogue strategy produced which notes (1-based positions in notes); recorded in the edit trace as a generator directive with basis declared","items":{"type":"object","additionalProperties":false,
+        "required":["strategy","notes"],"properties":{"strategy":{"type":"string","minLength":1,"maxLength":64},
+        "notes":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096}}}}},
       "empty":{"type":"boolean","description":"MG-3673: true with notes [] on an intact preserve extraction of a CHART 3 source writes an explicit empty TAKE (removes every editable note; locked notes stay). Without it an empty notes list is refused."},
       "locked_notes":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,
         "required":["start","duration","pitch","velocity"],"properties":{
@@ -926,8 +929,8 @@ void registerMglTools(ToolRegistry& r) {
     morph.outputSchema.mutObject().erase("required");
     morph.outputSchema["properties"].mutObject().erase("emptied");
     auto& props = morph.inputSchema["properties"];
-    for (const auto* key : {"bars","tempo","transpose","transpose_degrees","pitch_range","note_indices","empty"})
-        props.mutObject().erase(key);
+    for (const auto* key : {"bars","tempo","transpose","transpose_degrees","pitch_range","note_indices","empty","generated"})
+        props.mutObject().erase(key);  // MG-3692: a morph names its own strategy; it takes no `generated` declaration
     props["catalog"] = JsonObject{{"type","boolean"}};
     props["morph"] = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
       "strategy":{"type":"string","maxLength":128},"seed":{"type":"integer","minimum":0,"maximum":2147483647},
@@ -989,6 +992,7 @@ void registerMglTools(ToolRegistry& r) {
       "track_id":{"type":"integer"},
       "begin_tick":{"type":"integer"},"end_tick":{"type":"integer"},"has_take":{"type":"boolean"}}})js").value();
     extract.outputSchema["properties"]["request"] = writer.inputSchema;
+    extract.outputSchema["properties"]["request"]["properties"].mutObject().erase("generated");  // MG-3692: write input only
     extract.outputSchema["properties"]["context"] = Json::parse(R"js({"type":"object","properties":{
       "scale":{"type":"string"},"key_declared":{"type":"boolean"},"tonic_pc":{"type":"integer"},"channel":{"type":"integer"},
       "metres":{"type":"array","items":{"type":"object"}},"tempos":{"type":"array","items":{"type":"object"}},
