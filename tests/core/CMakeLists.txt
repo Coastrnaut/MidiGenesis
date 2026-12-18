@@ -1754,3 +1754,10 @@ target_link_libraries(proof_d_cases_check PRIVATE mg_core)
 mg_apply_flags(proof_d_cases_check)
 add_test(NAME core.proof_d_cases COMMAND mg_core_tests proof_d_cases_check "${MG_FIXTURE_DIR}/proof_d/cases" "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.proof_d_cases PROPERTIES PASS_REGULAR_EXPRESSION "proof_d_cases_check: OK" TIMEOUT 300)
+
+# MG-3698: the review stdio adapter's listing and argument checks (src/orchestration/review_stdio.cpp).
+mg_test_program(mg_core_tests review_stdio_check core_standalone/review_stdio_check.cpp)
+target_link_libraries(review_stdio_check PRIVATE mg_core)
+mg_apply_flags(review_stdio_check)
+add_test(NAME core.review_stdio COMMAND mg_core_tests review_stdio_check)
+set_tests_properties(core.review_stdio PROPERTIES PASS_REGULAR_EXPRESSION "review_stdio_check: OK" TIMEOUT 120)

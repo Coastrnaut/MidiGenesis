@@ -88,6 +88,9 @@
 #include "midigenesis/workspace/experiment_monitor.h"
 #include "brief_options.h"
 #include "envelope_cli.h"
+namespace mg::cli {
+int runReviewStdioCommand(const std::vector<std::string>& args);  // MG-3698, review_stdio_cli.cpp
+}
 #include "factory_batch_cli.h"
 #include "option_table.h"
 #include "param_parse.h"
@@ -233,6 +236,7 @@ int usage() {
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
                  "  midigenesis envelope write|check|pool ...   (arm evidence envelope, MG-3679)\n"
+                 "  midigenesis review-stdio tools|check TOOL [--handoff]   (review stdio adapter listing and argument checks, JSON on stdin; MG-3698)\n"
                  "  midigenesis factory brief|pool|check-pool ...   (song factory briefs and pools; run: midigenesis factory)\n"
                  "  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)\n"
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
@@ -2717,6 +2721,9 @@ int main(int argc, char** argv) {
         std::vector<std::string> rest(argv + 2, argv + argc);
         mg::cli::setFactoryProgram(mg::pathFromUtf8(argv[0]));  // MG-3679: hashed into the run envelope
         return mg::cli::runFactoryCommand(rest, std::cout, std::cerr, mg::cli::mockOnlyRoutes());
+    }
+    if (cmd == "review-stdio") {  // MG-3698: the review stdio adapter's listing and argument checks
+        return mg::cli::runReviewStdioCommand(std::vector<std::string>(argv + 2, argv + argc));
     }
     if (cmd == "envelope") {  // MG-3679: envelope write | check | pool
         std::vector<std::string> rest(argv + 2, argv + argc);

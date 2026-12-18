@@ -1,7 +1,7 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 114,
+    "cli": 116,
     "ia": 146,
     "matcher": 3,
     "mcp": 102,
@@ -820,6 +820,26 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/1473-mg-1473-evaluation-melody-and-motif-musician-create",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "review-stdio check",
+      "owner": "MG-3698",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3698-mg-3698-morph-stdio-schemas-cpp",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "review-stdio tools",
+      "owner": "MG-3698",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3698-mg-3698-morph-stdio-schemas-cpp",
       "support": "supported"
     },
     {
