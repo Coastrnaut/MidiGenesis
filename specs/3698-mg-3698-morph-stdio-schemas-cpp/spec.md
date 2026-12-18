@@ -126,16 +126,17 @@ the new adapter.
   (JSON) on stdin. It MUST print the adapter's complete tool listing as a JSON array, holding the same tools, key order,
   values and number forms as the current adapter's `public_tools()`, with the handoff tools only with `--handoff`. When
   a native tool is missing, it MUST exit 2 and print "native tool discovery incomplete".
-- **FR-002**: `midigenesis review-stdio check TOOL [--handoff]` MUST read `{"arguments": A, "facts": F}` on stdin. A
-  is the call arguments exactly as the adapter parsed them. F holds, for each top-level string argument, the boolean
-  `s.replace("_","").isalnum()` computed by Python. TOOL is one of morph, morph.opportunities, chart.suggest,
+- **FR-002**: `midigenesis review-stdio check TOOL [--handoff]` MUST read `{"arguments": A, "alnum": L}` on stdin. A
+  is the call arguments exactly as the adapter parsed them. L lists those of the selector keys lane, lead, weights and
+  dialect whose value is a string with `s.replace("_","").isalnum()` true in Python. TOOL is one of morph, morph.opportunities, chart.suggest,
   chart.review, chart.deliver and chart.experiment.
   - It MUST apply the moved rules in the current order.
   - When every rule passes, it MUST exit 0 and print nothing.
   - On the first failing rule, it MUST exit 2 and print exactly the text the current adapter puts in its reply, with
     no added prefix.
-  - Any other input (an unknown tool, unreadable JSON) MUST exit 1 and print a usage error. The adapter treats that
-    like an adapter fault, never as a refusal.
+  - Any other input (an unknown tool, unreadable JSON) MUST exit 1 and print a usage error to stderr. The adapter then
+    raises RuntimeError "review-stdio check failed (exit N)", so the call ends as an `isError` reply and never proceeds.
+    The same holds for the `tools` action.
 - **FR-003**: The moved rules are exactly these, with the current messages:
   - **morph:** the shape (declared keys only, the required keys present); the source as a string of 1..262144 UTF-8
     bytes, with the lone-surrogate error text; the selectors lane, lead, weights and dialect; section and lead_section;
@@ -173,7 +174,7 @@ the new adapter.
 
 - **Tool listing**: an ordered JSON array of tools (name, description, inputSchema, sometimes annotations). The client
   sees it exactly.
-- **Check request**: the arguments, plus Python facts for the Unicode-dependent predicate.
+- **Check request**: the arguments, plus the `alnum` list (Python's Unicode `isalnum` for the four selectors).
 - **Refusal text**: the exact message that becomes the `isError` reply text.
 
 ## Success Criteria *(mandatory)*
