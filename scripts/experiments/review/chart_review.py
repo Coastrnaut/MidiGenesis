@@ -965,21 +965,23 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
                 local.reused=0
                 local.times=dict(analysis=0.0,verification=0.0)
                 local.journal=copy.copy(runner.journal)
-                local.journal.hits=local.journal.saved=0
+                local.journal.hits=local.journal.saved=local.journal.stored_hits=local.journal.computed=0
                 local.journal.memory={}
                 with tempfile.TemporaryDirectory(dir=runner.work) as task:
                     local.work=Path(task)
                     result=check(local,trial)
-                return result,local.reused,local.times,local.journal.hits,local.journal.saved
+                return result,local.reused,local.times,local.journal.hits,local.journal.saved,(local.journal.stored_hits,local.journal.computed)
             with ThreadPoolExecutor(max_workers=args.workers) as pool:
                 # Bound outstanding work even when an early trial is slow.
                 width=2*args.workers
                 for offset in range(done,len(trials),width):
-                    for result,reused,times,hits,saved in pool.map(isolated,trials[offset:offset+width]):
+                    for result,reused,times,hits,saved,(stored,computed) in pool.map(isolated,trials[offset:offset+width]):
                         row[key].append(result)
                         runner.reused+=reused
                         runner.journal.hits+=hits
                         runner.journal.saved+=saved
+                        runner.journal.stored_hits+=stored   # MG-3650
+                        runner.journal.computed+=computed
                         for name,value in times.items():
                             runner.times[name]+=value
                     save()

@@ -17,6 +17,7 @@ sys.path.insert(0,str(HERE))
 import review_queue as q
 import card
 import coverage as cov
+import receipts as rc
 from review_queue import atomic,load,safe,require,digest,fingerprint,binding
 
 ID=re.compile("[a-zA-Z0-9_-]{1,48}")
@@ -584,34 +585,9 @@ def handoff(plan,selected,ref,root,report):
     report["audio_request"]=dict(file=file.name,ids=selected,sha256=digest(file))
 
 
-_JOB=[]
-
-
-def cpu_seconds():
-    """(CPU seconds, scope) of this run's process tree. On Windows the runner puts itself in its own job object
-    once (nested inside any job it was started in), so the job's accounting covers the runner and every native
-    child it starts afterwards, not the containing job. Elsewhere: this process and its waited-for children."""
-    if os.name=="nt":
-        import ctypes as ct
-        k=ct.windll.kernel32
-        k.CreateJobObjectW.restype=k.GetCurrentProcess.restype=ct.c_void_p
-        k.AssignProcessToJobObject.argtypes=[ct.c_void_p,ct.c_void_p]
-        k.QueryInformationJobObject.argtypes=[ct.c_void_p,ct.c_int,ct.c_void_p,ct.c_ulong,ct.c_void_p]
-        if not _JOB:
-            job=k.CreateJobObjectW(None,None)
-            _JOB.append(job if job and k.AssignProcessToJobObject(job,k.GetCurrentProcess()) else None)
-        counters=(ct.c_int64*6)()
-        if _JOB[0] and k.QueryInformationJobObject(_JOB[0],1,ct.byref(counters),ct.sizeof(counters),None):
-            return (counters[0]+counters[1])/1e7,"runner process tree (own job object)"
-        return process_cpu(),"runner process only (no job object; native children not counted)"
-    usage=os.times()
-    return sum(usage[:4]),"runner process and waited-for children"
-
-
-def process_cpu():
-    """CPU seconds of this Python process alone (user plus system)."""
-    usage=os.times()
-    return usage[0]+usage[1]
+# MG-3650: the run's own-scope CPU reading lives in receipts.py (shared with Morph); these names stay for callers.
+cpu_seconds=rc.cpu_seconds
+process_cpu=rc.process_cpu
 
 
 MAX_WAIT=600   # default bound (seconds) on waiting for CPU, memory or disk to clear; QUIET never waits
@@ -696,6 +672,22 @@ def action_result(root,action):
     return load(root/"result.json",64<<20)
 
 
+def keep_receipt(root,report,build,owner,ref,workers,started_ns):
+    """MG-3650: keep this finished or stopped run as reports/result-NNNN.json and receipts/run-NNNN.json, both
+    written once; result.json stays the live view and points at the receipt. Scores and verdicts are not touched."""
+    copy,_=rc.write_numbered(root/"reports","result",(q.canonical(report,"spaced")+"\n").encode())
+    scored=[r for r in report["decisions"] if "scores" in r and not r.get("alias")]
+    reused=sum(bool(r.get("cached")) for r in scored)
+    hashes=dict(build,**rc.own_hashes())
+    receipt=rc.build("experiment",started_ns,report["stop"],report["elapsed"],report["cpu_seconds"],report["cpu_scope"],
+                     workers,reused,len(scored)-reused,hashes,
+                     dict(run_id=owner["run_id"],plan=owner["plan"],source_sha256=ref["source"]["sha256"]),
+                     dict(file="reports/"+copy.name,sha256=digest(copy)))
+    path,_=rc.write(root/"receipts",receipt)
+    report["receipt"]=dict(file="receipts/"+path.name,sha256=receipt["sha256"],cache_state=receipt["cache"]["state"],
+                           cpu_scope_own=receipt["cpu_scope_own"])
+
+
 def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT):
     root=safe(root)
     require(type(max_wait) in (int,float) and 0<=max_wait<=86400,"max_wait is 0..86400 seconds")
@@ -718,6 +710,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
         start=time.monotonic()
         deadline=start+seconds
         stop_at=deadline-reserve
+        started_ns=time.time_ns()
         cpu_start,cpu_scope=cpu_seconds()
         own_start=process_cpu()
         ref,inputs=normalized(plan,base,root,remote)
@@ -811,6 +804,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
                                     status=receipt["status"],lead_tested=receipt["lead_tested"])
             if reason!="running" and reason!="round complete":
                 report["time_to_stop_seconds"]=report["elapsed"]
+                keep_receipt(root,report,build,owner,ref,workers,started_ns)
             atomic(root/"result.json",report)
             return report
 
