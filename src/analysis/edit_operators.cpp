@@ -162,7 +162,7 @@ std::uint64_t be64(const std::string& hex, std::size_t word) {
 double roundHalfAway(double x) { return x < 0 ? -std::floor(-x + 0.5) : std::floor(x + 0.5); }
 
 double type7(std::vector<double> v, double p) {
-    std::sort(v.begin(), v.end());
+    std::stable_sort(v.begin(), v.end());
     return quantile(v, p);
 }
 

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <functional>
 #include <set>
 
@@ -206,7 +207,7 @@ std::vector<std::string> clusterWinners(const std::vector<std::string>& order, c
     std::vector<std::string> kept;
     for (std::size_t i = 0; i < nodes.size(); ++i)
         if (root(i) == i) kept.push_back(nodes[i]);
-    if (missingPairs) std::sort(missingPairs->begin(), missingPairs->end());
+    if (missingPairs) std::stable_sort(missingPairs->begin(), missingPairs->end());
     return kept;
 }
 
