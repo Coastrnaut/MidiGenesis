@@ -6,4 +6,4 @@
 - [x] T004 Decisions 111, 112 and 114: hook and answer interval sequences and doublings, half-step backing re-pitch in key and chord, onset nudges up to 15 ms, in src/mgl/chart_identity.cpp.
 - [x] T005 [P] Core and MCP tests in tests/mgl/chart_identity_check.cpp; CLI acceptance in tests/cli/chart_identity.cmake with fixtures in tests/fixtures/chart/identity/.
 - [x] T006 Build, run core.chart_identity, mcp.chart_identity, cli.chart_identity, the CLI and MCP suites and agent-ninja-product; regenerate the MCP tool catalogue.
-- [ ] T007 Local check only (not committed): Music's 129-s002..s005 and 103-s003 fail on the hook rule.
+- [x] T007 Local check only (not committed): Music's 129-s002..s005 and 103-s003 fail on the hook rule. Read under decision 128 as "the hook check reports failure"; see amendments/001.md.

@@ -495,6 +495,7 @@ The factory sends one Create request per pool cell and keeps every attempt:
 midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose P]
                             [--protocol-sha256 H --pin-lock-sha256 H] [--dialect funk|industrial|mixed]
 midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run]
+                            [--quiet-dir DIR] [--consent-max-age-hours 1..168]
 midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
 midigenesis factory release --run DIR --author NAME
 midigenesis factory usage   --run DIR --five-hour P --weekly P
@@ -551,6 +552,22 @@ and no attempt started or ended for the stall limit (default 10 minutes) it prin
 failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, the `PAUSE` or `STOP` file,
 a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
 them.
+
+Unattended safeguards (MG-3675). Each lock take raises an ownership `epoch` in `runner.lock`; a stale claim is taken by a
+rename that only one runner can win, and the lock is read back before any send. A runner whose lock now names another
+owner sends nothing more, never heartbeats, removes or rewrites that lock, and stops (`factory.runner_superseded`, exit 5).
+`consent` also records the CLI version, the program's sha256 and the time; before each CLI send the consent must still
+match the plan, the CLI version the route reports and the running program, and be younger than the age limit
+(`--consent-max-age-hours 1..168`, default 24), or the run pauses (`consent.stale` with the reason). After each CLI send the
+runner asks the usage source again: the attempt's `budget` gains `usage_after` and `settled`, and an unsettled receipt
+pauses the run (`factory.usage_unsettled`); a typed-in reading never settles, so a typed-in run pauses after each send. A
+reading is fresh only when no send started since it was taken (`sends_seen`, a per-send count, not wall time). A reading
+from the Claude Code `/usage` text is recorded as `cli-usage-text` with `source_documented: false` (owner decision 218);
+a stale or missing reading is always a named refusal, never a send. Recovery of a send left without an outcome writes
+`recovery.json` (`mg.factory.recovery/1`) beside the attempt record, which is never rewritten. With a quiet folder
+(`--quiet-dir DIR`, else `MG_BUILD_TOKEN_DIR`), no send starts while `QUIET` or `gate.lock` is there; the wait start and end
+are logged (`quiet_wait`, `quiet_end`, in US Eastern time). Known limitation: on Windows a call's child processes started
+in the moment before the call joins its job object may outlive the call; the hung-call drill shows the tree still ends.
 
 Completion (owner decision 207): `run`, `watch` and `status --json` report delivered cells (state `replied`) of all
 cells per batch: `completion: delivered D of N (P%); target T% attended|unattended: met|below`. A `--detach` runner is
