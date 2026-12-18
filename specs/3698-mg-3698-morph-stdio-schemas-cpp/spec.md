@@ -16,6 +16,26 @@ The lead adds a guard rail. Every stdio and experiment test passes unchanged. Th
 byte-identical to the current adapter on planted inputs. The Music lane drives morphs through this adapter nightly. A
 path that cannot be shown equal stays in Python and is listed.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: each answer is a reversible lead default (CLAUDE.md).
+
+- Q: Which program carries the new command? → A: `midigenesis`, the CLI the adapter already starts for suggest,
+  experiment and lifecycle. It links only the Qt-free core.
+- Q: Which Python facts are sent with a check? → A: Only `alnum`. It lists those of the four selector keys (lane, lead,
+  weights, dialect) whose value is a string for which `s.replace("_","").isalnum()` is true.
+- Q: Does the morph inline-plan key check keep its position after the temporary folder is created? → A: No. It runs
+  in the single check before the temporary folder is created. Replies stay the same for every argument. They differ
+  only when the temporary folder or source file cannot be written and the plan is also bad. That is an environment
+  fault, not a planted input. This is recorded as the one known ordering note.
+- Q: Does chart.review still discover the native tools before its argument checks? → A: Yes. compare_inline keeps its
+  `public_tools()` call first, so a missing or incomplete midigenesis_mcp still gives the same first error.
+- Q: What does the adapter do when the check command itself fails (exit code other than 0 or 2)? → A: It raises
+  RuntimeError with "review-stdio check failed" plus the exit code. The existing handler turns that into an `isError`
+  reply. No call proceeds without a passed check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same tool listing from a short adapter (Priority: P1)
