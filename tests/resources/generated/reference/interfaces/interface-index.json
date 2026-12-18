@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 116,
+    "cli": 117,
     "ia": 146,
     "matcher": 3,
     "mcp": 102,
     "mcp-route": 3,
-    "schema": 329,
+    "schema": 333,
     "sidecar": 1,
     "studio": 167,
     "trace": 2
@@ -900,6 +900,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3606-mg-3606-suggest-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "target check",
+      "owner": "MG-3715",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
       "support": "supported"
     },
     {
@@ -6281,6 +6291,42 @@
       "owner_source": "spec",
       "registry": "source",
       "spec_path": "specs/3641-mg-3641-chart-batch-scorer",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.target.chart/1",
+      "owner": "MG-3715",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.target.check/1",
+      "owner": "MG-3715",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.target.plan/1",
+      "owner": "MG-3715",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.target.score/1",
+      "owner": "MG-3715",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
       "support": "supported"
     },
     {
