@@ -1594,3 +1594,9 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - 3 of the 10 and 5 of the 68 are in the 215, all retained reference.
 - **Reprover:** three listed rule versions (pre-3678 851e406c; MG-3678 47f9e17c + c06bf6c9; MG-3676 6e6dd77c + 638b6147). Mixed or unlisted hashes read as "unknown", and counts are reported per version.
 - **revoked.tsv:** its first 180 rows reproduce a69dfd52 exactly. The current file (54d101c3…) adds 051-s005 (decision-141 length), making 181 events / 179 steps / 104 titles.
+- **163-s008 diagnosed (Music; C:/mgx/a58/acc154-163-s008-full.json).**
+  - The gated accept (4cf5b6f99, stamp "128-142+RG7+HD1") says "inconclusive", and its only causes are "attack count changed" against the parent and against O, on 14 Electric piano.
+  - So the gated build predates decision 171's add/remove category; accproto P15 (with E1) knows it.
+  - E1 is -0.1233. Hook: 0/5 kept, so "lead/hook replaced". Marked gen171.
+  - The split stays uncounted until the 203 re-proof. Bands: 8 / 2 prospective / 1 split.
+- **All three new crossings replace the hook entirely.** The paper states this as a pattern: no step has crossed 90 under every guard while keeping its hook.
