@@ -929,8 +929,8 @@ void registerMglTools(ToolRegistry& r) {
     morph.outputSchema.mutObject().erase("required");
     morph.outputSchema["properties"].mutObject().erase("emptied");
     auto& props = morph.inputSchema["properties"];
-    for (const auto* key : {"bars","tempo","transpose","transpose_degrees","pitch_range","note_indices","empty"})
-        props.mutObject().erase(key);
+    for (const auto* key : {"bars","tempo","transpose","transpose_degrees","pitch_range","note_indices","empty","generated"})
+        props.mutObject().erase(key);  // MG-3692: a morph names its own strategy; it takes no `generated` declaration
     props["catalog"] = JsonObject{{"type","boolean"}};
     props["morph"] = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
       "strategy":{"type":"string","maxLength":128},"seed":{"type":"integer","minimum":0,"maximum":2147483647},
@@ -992,6 +992,7 @@ void registerMglTools(ToolRegistry& r) {
       "track_id":{"type":"integer"},
       "begin_tick":{"type":"integer"},"end_tick":{"type":"integer"},"has_take":{"type":"boolean"}}})js").value();
     extract.outputSchema["properties"]["request"] = writer.inputSchema;
+    extract.outputSchema["properties"]["request"]["properties"].mutObject().erase("generated");  // MG-3692: write input only
     extract.outputSchema["properties"]["context"] = Json::parse(R"js({"type":"object","properties":{
       "scale":{"type":"string"},"key_declared":{"type":"boolean"},"tonic_pc":{"type":"integer"},"channel":{"type":"integer"},
       "metres":{"type":"array","items":{"type":"object"}},"tempos":{"type":"array","items":{"type":"object"}},

@@ -227,9 +227,20 @@ Result<Json> editTrace(const TraceRequest& q) {
                 if (want != o.a->row) continue;
                 taken[k] = true;
                 o.directive = q.afterDirective[k].second;
-                ++traced[o.directive];
                 break;
             }
+        }
+        // traced_notes: declared notes found among the result's notes (unchanged ones included).
+        std::vector<bool> found(A.size(), false);
+        for (const auto& [row, d] : q.afterDirective) {
+            Row want = row;
+            want[0] += sectionBegin;
+            for (std::size_t j = 0; j < A.size(); ++j)
+                if (!found[j] && A[j].row == want) {
+                    found[j] = true;
+                    ++traced[d];
+                    break;
+                }
         }
     }
 

@@ -154,7 +154,7 @@ int run(const std::string& dir) {
                 fail("write: full declaration directives " + t["directives"].dump());
             const auto& g = t["directives"].asArray()[0]["generator"];
             if (g["basis"].asString() != "declared" || g["declared_notes"].asInt() != static_cast<std::int64_t>(m) ||
-                g["traced_notes"].asInt() < 2)
+                g["traced_notes"].asInt() != static_cast<std::int64_t>(m))
                 fail("write: generator object " + g.dump());
             const int stamped = checkStamps("write full", t);
             if (stamped != static_cast<int>(t["occurrences"].size())) fail("write: not every occurrence stamped");
