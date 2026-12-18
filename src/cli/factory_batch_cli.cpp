@@ -134,7 +134,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         auto arm = fac::readArm(r.arm);
         if (!arm.ok()) return Result<fac::LoadedRun>(arm.error());
         l.arm = std::move(arm.value());
-        auto pool = readCellsOrBriefPool(r.pool, l.poolSha256, l.poolSchema, l.dialect);
+        auto pool = mg::factory::readCellsOrBriefPool(r.pool, l.poolSha256, l.poolSchema, l.dialect);
         if (!pool.ok()) return Result<fac::LoadedRun>(pool.error());
         l.cells = std::move(pool.value());
         return l;
