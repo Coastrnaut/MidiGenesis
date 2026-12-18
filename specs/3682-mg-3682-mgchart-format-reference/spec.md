@@ -12,6 +12,28 @@ directive id of the MG-3674 directive catalogue for funk and industrial and CHAR
 units, value ranges, effect, precedence and refusals. A test checks that the reference and the catalogue agree. Research
 must be able to re-derive its MG-3674 oracle from the document alone."
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: each answer below is the recommended default, recorded as a reversible lead decision.
+
+- Q: Which diagnostic code does the reference give for a refused line: the reader's own code, or the code that
+  `chart check` reports? → A: The code `chart check` reports (`mg.chart.check/1`). This is what the MG-3674 run records
+  under `check`. It is the reader's code after the MG-3620 substitutions: `chart.dialect.funk_only` and
+  `chart.number.plus_sign` replace the generic `chart.syntax.grid_char`, `chart.syntax.note` and `chart.syntax.number`
+  on their lines.
+- Q: What does "a dialect and version accepts a directive" mean? → A: `chart check` reports no error-level finding on
+  that line. Warnings and notes still count as accepted.
+- Q: How does the test keep the reference's precedence examples and the product in step? → A: Each example is a fenced
+  block in the reference, labelled `chart example <name>`. The test holds the same chart text and checks two things:
+  the reference contains that text exactly, and the built song shows the facts the entry states.
+- Q: Where does the test run? → A: As a Qt-free core test in the gate's product guards (no `history` or `full` label).
+  It reads the reference from the source tree, and its planted copies are written into its own build folder.
+- Q: What happens where the old prompt guides or FORMAT-v2 disagree with the reader? → A: The reference states the
+  reader's behaviour, and research.md lists each difference for research. The guides stay unchanged, because sheets
+  pin their bytes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Research derives expected outcomes from the document alone (Priority: P1)
@@ -152,8 +174,8 @@ entry's effect matches the built MIDI of the guide's example chart.
   - the build-stopping conditions (`chart.expand.reader_stopped`, `chart.expand.incompatible_reader`,
     `chart.expand.unknown_drum_pitch`, `chart.expand.builder_stopped`) produce no MIDI.
   
-  Diagnostic codes named in entries MUST be codes the product's diagnostic table assigns, or `chart.read.other` for
-  wordings outside that table (the TAKE refusals).
+  Diagnostic codes named in entries MUST be the codes `chart check` reports for that line. These are the reader's table
+  codes after the MG-3620 substitutions, or `chart.read.other` for wordings outside the table (the TAKE refusals).
 - **FR-008**: The reference MUST describe the product's current reader and expansion. This feature changes no product
   behaviour, no MIDI byte, no diagnostic code and no prompt guide or sheet byte. Where the old guides or FORMAT-v2 say
   something different, the reference states the reader's behaviour. The difference goes into the feature's research
@@ -165,10 +187,11 @@ entry's effect matches the built MIDI of the guide's example chart.
   catalogue lists for that id (for example `BEND` for `pattern.bend`). This guards against an entry that describes a
   different directive under the right id. Ids whose form starts with a placeholder are exempt from the word check:
   `pattern.drum_row`, `section.use*`, `section.mute`, `section.derive` and `other.unknown`.
-- **FR-011**: Every claim in the reference MUST be checkable against a built chart. The feature's own test compiles a
-  small set of the reference's own example lines through the product. It covers swing precedence, TAKE versus KIT
-  precedence, repeated TEMPO, and the three placement contexts of an unknown word. It compares the built notes, events
-  or codes with what the reference states.
+- **FR-011**: Every claim in the reference MUST be checkable against a built chart. The reference holds labelled
+  example charts (`chart example <name>`) covering swing precedence, TAKE versus KIT precedence, repeated TEMPO, and the
+  three placement contexts of an unknown word. The test checks that each example's text appears exactly in the
+  reference. It then builds and checks the example through the product and compares the notes, events or codes with
+  what the entry states.
 
 ### Key Entities
 
