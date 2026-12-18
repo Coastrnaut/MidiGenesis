@@ -1099,6 +1099,10 @@ class api:
         return client.call("keys remove", *words, **given(locals()))
 
     @staticmethod
+    def keys_terms(client, *words, ledger: str = None, source: str = None, version: str = None, **host) -> Result:
+        return client.call("keys terms", *words, **given(locals()))
+
+    @staticmethod
     def lab_arm(client, *words, arm: str = None, branch: str = None, budget: str = None, genre_hint: str = None,
                 key_report: bool = None, out: str = None, overwrite: bool = None, prompt: str = None,
                 prompt_id: str = None, prompts: str = None, replay: str = None, tempo_hint: str = None,
