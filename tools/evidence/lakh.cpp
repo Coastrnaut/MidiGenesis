@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
+#include <map>
 #include <set>
 
 namespace mgevidence::lakh {
@@ -143,10 +145,61 @@ std::vector<std::string> splitTabs(std::string_view line) {
 }  // namespace
 
 FileFacts fileFacts(const std::vector<std::uint8_t>& bytes) {
-    FileFacts f;
     auto r = mg::midi::readSmf(bytes);
-    if (!r) return f;
-    const auto& smf = r.value();
+    if (!r) return FileFacts{};
+    return fileFacts(r.value());
+}
+
+std::string noteContentHash(const mg::midi::SmfFile& smf) {
+    if (smf.division <= 0) return {};
+    const std::int64_t div = smf.division;
+    auto step = [div](std::int64_t tick) { return (tick * 96 + div) / (2 * div); };  // round(tick * 48 / div), half up
+    std::vector<std::array<std::int64_t, 4>> notes;  // drum, pitch, onset step, duration in steps
+    for (const auto& t : smf.tracks) {
+        std::map<std::pair<int, int>, std::vector<std::int64_t>> open;  // (channel, pitch) -> onsets, first first
+        std::int64_t last = 0;
+        auto add = [&](int channel, int pitch, std::int64_t on, std::int64_t off) {
+            const std::int64_t s = step(on);
+            notes.push_back({channel == kDrumChannel ? 1 : 0, pitch, s, step(off) - s});
+        };
+        for (const auto& e : t.events) {
+            const std::int64_t tick = static_cast<std::int64_t>(e.tick);
+            last = std::max(last, tick);
+            if (e.isMeta() || e.isSysEx() || e.data.size() != 2) continue;
+            const bool on = e.kind() == 0x90 && e.data[1] > 0;
+            const bool off = e.kind() == 0x80 || (e.kind() == 0x90 && !on);
+            const std::pair<int, int> key{e.channel(), e.data[0]};
+            if (on) {
+                open[key].push_back(tick);
+            } else if (off) {
+                auto it = open.find(key);
+                if (it == open.end() || it->second.empty()) continue;
+                add(key.first, key.second, it->second.front(), tick);
+                it->second.erase(it->second.begin());
+            }
+        }
+        for (const auto& [key, onsets] : open)
+            for (const std::int64_t on : onsets) add(key.first, key.second, on, last);
+    }
+    if (notes.empty()) return {};
+    std::stable_sort(notes.begin(), notes.end());
+    std::string text;
+    for (const auto& n : notes)
+        text += std::to_string(n[0]) + " " + std::to_string(n[1]) + " " + std::to_string(n[2]) + " " + std::to_string(n[3]) + "\n";
+    return sha256(text);
+}
+
+FactsAndHash fileFactsAndHash(const std::vector<std::uint8_t>& bytes) {
+    FactsAndHash out;
+    auto r = mg::midi::readSmf(bytes);
+    if (!r) return out;
+    out.facts = fileFacts(r.value());
+    if (out.facts.parsed) out.contentHash = noteContentHash(r.value());
+    return out;
+}
+
+FileFacts fileFacts(const mg::midi::SmfFile& smf) {
+    FileFacts f;
     if (smf.division <= 0) return f;
     f.parsed = true;
     std::vector<std::pair<std::int64_t, std::int64_t>> tempos;  // tick, usec per quarter
@@ -247,6 +300,97 @@ int artistFold(std::string_view key) {
         r = (r * 256 + byte) % 5;
     }
     return r;
+}
+
+namespace {
+// Non-ASCII code points that are not letters or digits (amendment 12 rule 1, amendment 14 rule 6): Latin-1 controls,
+// punctuation and symbols, x and division signs, modifier symbols and combining marks, general punctuation through
+// miscellaneous symbols and arrows, supplemental and CJK punctuation, variation selectors and small forms, fullwidth
+// punctuation and specials, emoji and symbols, tags.
+constexpr std::array<std::pair<std::uint32_t, std::uint32_t>, 17> kVariantSeparators = {{
+    {0x80, 0xBF},       {0xD7, 0xD7},       {0xF7, 0xF7},       {0x2B9, 0x36F},     {0x1AB0, 0x1AFF},   {0x1DC0, 0x1DFF},
+    {0x2000, 0x2BFF},   {0x2E00, 0x2E7F},   {0x3000, 0x303F},   {0xFE00, 0xFE6F},   {0xFF00, 0xFF0F},   {0xFF1A, 0xFF20},
+    {0xFF3B, 0xFF40},   {0xFF5B, 0xFF65},   {0xFFE0, 0xFFFF},   {0x1F000, 0x1FAFF}, {0xE0000, 0xE007F},
+}};
+bool nonAsciiSeparator(std::uint32_t c) {
+    for (const auto& [lo, hi] : kVariantSeparators)
+        if (c >= lo && c <= hi) return true;
+    return false;
+}
+}  // namespace
+
+std::string variantSeparatorTable() {
+    std::string out;
+    char line[32];
+    for (const auto& [lo, hi] : kVariantSeparators) {
+        std::snprintf(line, sizeof line, "%04X-%04X\n", static_cast<unsigned>(lo), static_cast<unsigned>(hi));
+        out += line;
+    }
+    return out;
+}
+
+std::string artistVariant(std::string_view key) {
+    if (key.substr(0, 4) == "the ") key.remove_prefix(4);
+    std::string out;
+    std::size_t i = 0;
+    while (i < key.size()) {
+        const std::size_t start = i;
+        std::uint32_t cp = 0;
+        if (!nextCodePoint(key, i, cp)) {
+            out += key[start];
+            continue;
+        }
+        if (cp == '&' || cp == '+') out += "and";
+        else if (cp < 0x80) {
+            if ((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || (cp >= '0' && cp <= '9')) out += static_cast<char>(cp);
+        } else if (!nonAsciiSeparator(cp)) {
+            out.append(key.substr(start, i - start));
+        }
+    }
+    return out;
+}
+
+std::string lastfmSet(std::vector<std::pair<double, std::string>> tags) {
+    if (tags.size() < 3) return {};
+    std::stable_sort(tags.begin(), tags.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    static const std::set<std::string> funk = {"funk", "p-funk"};
+    static const std::set<std::string> industrial = {"industrial", "industrial metal", "industrial rock"};
+    const double strongest = tags[0].first;
+    bool inFunk = false, inInd = false;
+    // research-lakh.md section 30 (amendment 18): a tag is among the top 3 when at most 3 of the track's tags have a
+    // value at or above its own; a tie that would exceed 3 counts for none of the tied tags (no name order)
+    for (std::size_t i = 0; i < tags.size(); ++i) {
+        std::size_t atOrAbove = 0;
+        while (atOrAbove < tags.size() && tags[atOrAbove].first >= tags[i].first) ++atOrAbove;
+        if (atOrAbove > 3) break;  // sorted descending: every later tag has at least as many
+        if (tags[i].first < 0.5 * strongest) continue;
+        std::string t = tags[i].second;
+        for (char& c : t)
+            if (c >= 'A' && c <= 'Z') c = static_cast<char>(c + 32);
+        inFunk = inFunk || funk.count(t) > 0;
+        inInd = inInd || industrial.count(t) > 0;
+    }
+    if (inFunk == inInd) return {};
+    return inFunk ? "funk" : "industrial";
+}
+
+std::string artistGroup(std::string_view key) {
+    std::string v = artistVariant(key);
+    return v.empty() ? std::string(key) : v;
+}
+
+std::map<std::string, int> variantFolds(const std::set<std::string>& keys) {
+    std::map<std::string, std::string> smallest;  // variant -> byte-smallest key (keys are visited in byte order)
+    for (const auto& k : keys) {
+        const std::string v = artistVariant(k);
+        if (!v.empty()) smallest.emplace(v, k);
+    }
+    std::map<std::string, int> out;
+    for (const auto& k : keys) {
+        const std::string v = artistVariant(k);
+        out[k] = artistFold(v.empty() ? k : smallest.at(v));
+    }
+    return out;
 }
 
 std::string escapeCell(std::string_view s) {

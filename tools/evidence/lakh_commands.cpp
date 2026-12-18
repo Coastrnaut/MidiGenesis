@@ -12,6 +12,7 @@
 #include "commands.h"
 #include "files.h"
 #include "lakh.h"
+#include "lakh_io.h"
 
 #include "midigenesis/analysis/lead_lane_rule.h"
 #include "midigenesis/analysis/metrics_batch.h"
@@ -22,7 +23,46 @@
 
 namespace mgevidence {
 
+namespace lakh {
+
+// FR-016: refuse an output folder inside a Git working tree (a .git entry in it or any parent).
+void refuseInsideGit(const fs::path& dir) {
+    std::error_code ec;
+    fs::path p = fs::absolute(dir, ec).lexically_normal();
+    for (;;) {
+        if (fs::exists(p / ".git", ec))
+            throw EvidenceError(kExitValidation, "evidence.validation.inside_repository",
+                                pathToUtf8(dir) + " lies inside a Git working tree (" + pathToUtf8(p) + "); per-file outputs stay outside every repository");
+        if (!p.has_parent_path() || p.parent_path() == p) break;
+        p = p.parent_path();
+    }
+}
+
+Lead leadOf(const fs::path& file) {
+    Lead l;
+    std::ostringstream notes;  // loader notes are not needed here
+    auto song = mg::analysis::openSongForAnalysis(pathToUtf8(file), notes);  // MG-3703: the loader of the batch scorer
+    if (!song) {
+        l.loadFailed = true;
+        return l;
+    }
+    const auto choice = mg::analysis::leadLaneByRule(song.value());
+    if (!choice.track) return l;
+    const auto& tracks = song.value().tracks;
+    const std::string& name = tracks[*choice.track].name;
+    l.track = std::to_string(*choice.track);
+    l.median = mg::Json(*choice.medianPitch).dump();
+    l.name = name;
+    return l;
+}
+
+}  // namespace lakh
+
 namespace {
+
+using lakh::Lead;
+using lakh::leadOf;
+using lakh::refuseInsideGit;
 
 using mg::Json;
 using mg::JsonArray;
@@ -52,42 +92,6 @@ void refuseExisting(const std::vector<fs::path>& outs, bool overwrite) {
 
 void writeOrFail(const fs::path& p, const std::string& data) {
     if (!atomicWrite(p, data)) fail(kExitIo, "evidence.io.write", "cannot write " + pathToUtf8(p));
-}
-
-// FR-016: refuse an output folder inside a Git working tree (a .git entry in it or any parent).
-void refuseInsideGit(const fs::path& dir) {
-    std::error_code ec;
-    fs::path p = fs::absolute(dir, ec).lexically_normal();
-    for (;;) {
-        if (fs::exists(p / ".git", ec))
-            fail(kExitValidation, "evidence.validation.inside_repository",
-                 pathToUtf8(dir) + " lies inside a Git working tree (" + pathToUtf8(p) + "); per-file outputs stay outside every repository");
-        if (!p.has_parent_path() || p.parent_path() == p) break;
-        p = p.parent_path();
-    }
-}
-
-// The lead lane of one kept file under the shared rule (FR-017), on the song as `analyze` opens a MIDI file.
-struct Lead {
-    std::string track, median, name;  // cells; empty when there is no lead lane
-    bool loadFailed = false;
-};
-Lead leadOf(const fs::path& file) {
-    Lead l;
-    std::ostringstream notes;  // loader notes are not needed here
-    auto song = mg::analysis::openSongForAnalysis(pathToUtf8(file), notes);  // MG-3703: the loader of the batch scorer
-    if (!song) {
-        l.loadFailed = true;
-        return l;
-    }
-    const auto choice = mg::analysis::leadLaneByRule(song.value());
-    if (!choice.track) return l;
-    const auto& tracks = song.value().tracks;
-    const std::string& name = tracks[*choice.track].name;
-    l.track = std::to_string(*choice.track);
-    l.median = Json(*choice.medianPitch).dump();
-    l.name = name;
-    return l;
 }
 
 std::vector<std::string_view> lines(std::string_view text) {

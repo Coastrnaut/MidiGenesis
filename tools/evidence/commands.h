@@ -27,6 +27,7 @@ Command tokenBoundCommand();              // MG-1153 (token_bound.cpp)
 Command rolePassKCommand();               // MG-1274 (role_passk.cpp)
 Command harmoniseCompareCommand();        // MG-1510 (harmonise.cpp)
 Command reviewServeCommand();             // MG-3618 (review_serve.cpp: review package hashing and canonical JSON)
+std::vector<Command> gigaCommands();         // MG-3709 (giga_commands.cpp: GigaMIDI known released songs, de-duplicated against Lakh)
 std::vector<Command> lakhCommands();         // MG-3704 (lakh_commands.cpp: Lakh corpus selection, counts-only summary)
 std::vector<Command> cliBackendCommands();  // MG-1221 (cli_backend.cpp: backend-fields)
 

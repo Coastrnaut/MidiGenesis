@@ -570,3 +570,13 @@ foreach(_mg_lakh select refusals summary)
     add_test(NAME evidence.lakh_${_mg_lakh} COMMAND mg_evidence_lakh_test ${_mg_lakh})
     set_tests_properties(evidence.lakh_${_mg_lakh} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+
+# MG-3709: giga-select on a synthetic GigaMIDI-shaped folder and a synthetic Lakh folder in a temporary folder outside
+# every repository (giga-select refuses an output folder inside a Git working tree). Never reads either real dataset.
+add_executable(mg_evidence_giga_test "${CMAKE_CURRENT_LIST_DIR}/giga/test_giga.cpp")
+target_link_libraries(mg_evidence_giga_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_giga_test)
+foreach(_mg_giga select hash dedup refusals determinism)
+    add_test(NAME evidence.giga_${_mg_giga} COMMAND mg_evidence_giga_test ${_mg_giga})
+    set_tests_properties(evidence.giga_${_mg_giga} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
