@@ -51,8 +51,10 @@ def _ask(request, path=None):
     reply = json.loads(reply)
     if "error" in reply and reply["kind"] == "missing":
         raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), str(path))
+    if "error" in reply and reply["kind"] == "key":
+        raise KeyError(reply["key"])
     if "error" in reply:
-        raise (OSError if reply["kind"] == "io" else ValueError)(reply["error"])
+        raise {"io": OSError, "type": TypeError}.get(reply["kind"], ValueError)(reply["error"])
     return reply
 
 

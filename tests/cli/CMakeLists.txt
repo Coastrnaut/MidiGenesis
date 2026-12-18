@@ -221,8 +221,13 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.industrial_profile
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_profile_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3696: experiment.py's row helpers run in mg_evidence review-serve; 101 planted cases against the answers
+    # recorded from the base revision's Python (rows_equiv.expected.json).
+    add_test(NAME core.experiment_rows_equiv
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/rows_equiv_test.py")
+    set_tests_properties(core.experiment_rows_equiv PROPERTIES PASS_REGULAR_EXPRESSION "rows_equiv: OK" TIMEOUT 300)
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
-    set_tests_properties(core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
+    set_tests_properties(core.experiment_rows_equiv core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
         cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")

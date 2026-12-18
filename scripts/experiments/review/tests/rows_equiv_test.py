@@ -150,6 +150,28 @@ def cases():
                                                dict(release_ticks=3), dict(duration=4), dict(accent_from=2), dict(pitch=60)])
     add("bundle_fields.none", "bundle_fields", [dict(index=1)])
     add("bundle_fields.empty", "bundle_fields", [])
+    # Python value rules at the edges: str concatenation with a non-str, float sums, empty deltas, float top.
+    add("link_records.parent_none", "link_records", dict(parent=None, final=dict(source_sha256="f", midi_sha256="m"), strict=False),
+        dict(parent="parent", final=dict(source_sha256="f", midi_sha256="m"), strict=True))
+    add("conditions.int_predicate", "conditions", dict(when=dict(A=5)), rows)
+    add("term_points.text", "term_points", dict(bounds=dict(chart=dict(bottlenecks=[dict(metric="m", contribution="x")]))))
+    add("term_points.bool", "term_points", dict(bounds=dict(chart=dict(bottlenecks=[dict(metric="m", contribution=True)]))))
+    add("choose.float_top", "choose", pool, 2.5)
+    add("routes.int_signal", "routes", [dict(id="a"), dict(id="b", round=2, when=dict(a=1))])
+    add("routes.float_round", "routes", [dict(id="a", round=1.0)])
+    add("observed.empty_delta", "observed", scored(delta={}))
+    add("observed.bool_delta", "observed", scored(delta=dict(chart=True, midi=0)))
+    add("account.float_control", "account", [scored(id="c1", control=1.0), scored(id="c2", control=True,
+                                                    scores=dict(chart=.5, midi=.5, midi_sha256="z"))])
+    add("account.string_effects", "account", [scored(id="s1", effects="ab"), scored(id="s2", effects=["a", "b"],
+                                                     scores=dict(chart=.5, midi=.5, midi_sha256="z"))])
+    add("account.missing_state", "account", [scored(id="x"), dict(id="y", alias="x")])
+    add("record.int_float_delta", "record", final(1, 1, scores=dict(chart=1, midi=1.0, midi_sha256="m", hard_gate=True)),
+        dict(O, scores=dict(chart=True, midi=0)), 0)
+    add("group_results.dup_member", "group_results", [dict(id="g", primary="P", members=["S1", "S1"])],
+        dict(P=scored(), S1=scored()))
+    add("check_groups.bool_id", "check_groups", [dict(id=True, primary="P"), dict(id=1, primary="P")], ids)
+    add("check_groups.none_primary", "check_groups", [dict(id="g")], ids)
     return out
 
 
