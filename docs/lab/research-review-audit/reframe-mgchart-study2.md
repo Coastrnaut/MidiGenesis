@@ -1667,3 +1667,15 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - The cause given: velocity spans at their floor cap the ceilings near 89.9. The three titles with ceilings above 90 are blocked on role (HD1, no octave room, contour unknown).
   - **Research's reading:** the octave method yields 1 crossing in 31 titles (≥102 candidates). 025-s009 is reported with that combined search, as a winner's-curse-exposed result.
   - **Also reported:** the pre-declared sweep was a null (0/23). The near-90 pool is floor-bound, so further in-place crossings need a velocity-floor relaxation, which is the owner's call. Music has stopped near-90 agents.
+
+**MG-3682, the normative format reference** (docs/mgl/chart.md, f2eacb7b9).
+- It has one entry for each of the 50 ids, and core.chart_reference guards it against the parser.
+- Five behaviours are documented as the parser behaves:
+  - SOUND/PROGRAM have no MIDI effect;
+  - funk G on GTL: X and x are loudness letters;
+  - an unknown drum word gives unknown_drum;
+  - a bad N gives syntax.note, and syntax.exact is never produced;
+  - the `+` handling differs before CHART 3.
+- **Research's ruling:** document all five and change none of them for CHART 2, to protect reproduction of the 400. An optional CHART 3-only no-effect warning for SOUND/PROGRAM is suggested.
+- **For the paper:** PROGRAM/SOUND is a silent translation-fidelity drop.
+- **The oracle re-derivation from MG-3682 has started** (decision 230). The 17 previously undefined ids become "reference-derived", so agreement on them is consistency, not independent verification.
