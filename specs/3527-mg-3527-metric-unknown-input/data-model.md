@@ -11,8 +11,8 @@
 
 ## Composite (existing)
 
-Score, coverage and `excluded` (ids). FR-002 adds the reason per excluded id where the output carries reasons; the
-existing `excluded` array keeps its form.
+Score, coverage and `excluded` (ids), with the format unchanged. The reason for each excluded id is the metric's own
+detail (FR-002).
 
 ## Diversity search
 
