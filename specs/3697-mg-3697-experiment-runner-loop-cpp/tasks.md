@@ -144,3 +144,8 @@ this one. T001-T003 run at the base revision before experiment.py changes.
 
 The MVP is US1 through T015, with replay green. US2 and US3 are acceptance runs on that result. The old body is
 removed only after T003's fixture is committed (spec Clarifications).
+
+## Phase 7: Convergence
+
+- [ ] T020 Rewrite contracts/review-serve-runner.md and data-model.md to the implemented protocol (runner.begin fields, one event per runner.step, the action and spec forms, the coroutine engine) per plan: protocol (contradicts)
+- [ ] T021 Record in plan.md and research.md that the engine calls the rows helpers through experiment.py's Python wrappers (the `when` dict keeps its insertion order there), not experiment_rows directly, per plan: structure decision (contradicts)
