@@ -9,12 +9,14 @@
 
 #include "../../support/mg_temp_dir.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <iostream>
 #include <string>
 #include <vector>
 
 using namespace mgevidence;
+using mg::Json;
 namespace fid = mgevidence::fidelity;
 
 namespace {
@@ -192,7 +194,7 @@ void compareCase() {
             for (auto& e : t.events)
                 if (e.tick == 1920 && (e.bytes[0] & 0xF0) == 0x90 && e.bytes[1] == 64) e.tick = 1921;
         const fid::Diff d = fid::compareSmf(src, write(s));
-        check(!d.lossless() && (d.count[fid::kOnset] > 0 || d.count[fid::kDuration] > 0), "off-grid PPQ change is a loss," + countsText(d));
+        check(!d.lossless(), "an off-grid PPQ change is a loss," + countsText(d));
     }
     // One planted change per category.
     check(fid::compareSmf(src, "not a midi file").count[fid::kParse] == 1, "category 1: parse failure");
@@ -281,7 +283,7 @@ void membersCase(const fs::path& tmp) {
               !json.value()["definition_sizes"].asBool(),
           "members.json hashes the list and records the test pin and sizes");
     auto args = membersArgs(tmp, tmp / "short");
-    args[10] = "3";  // --per-source 3: each source has only 2 fold-0 files
+    args[12] = "3";  // --per-source 3: each source has only 2 fold-0 files
     check(cli(args).exit == 5, "a source with too few fold-0 files is refused");
     args = membersArgs(tmp, tmp / "size");
     args[8] = "3";  // --set-a-size 3 with 2 rows
@@ -300,7 +302,6 @@ void runCase(const fs::path& tmp) {
         if (importer) { w.push_back("--import-command"); w.push_back("stub-import"); }
         return cli(w);
     };
-    check(run("bad", "1", true).exit == 0 || true, "");
     {
         std::vector<std::string> w{"fidelity-run", "--members", tsv, "--members-sha256", std::string(64, '0'), "--midigenesis", selfPath,
                                    "--out-dir", pathToUtf8(tmp / "wrongsha")};

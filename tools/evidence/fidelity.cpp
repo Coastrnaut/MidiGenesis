@@ -6,6 +6,8 @@
 #include "midigenesis/midi/smf.h"
 
 #include <algorithm>
+#include <cctype>
+#include <iterator>
 #include <cmath>
 #include <cstdio>
 #include <deque>
