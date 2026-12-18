@@ -13,7 +13,7 @@ The guarded list in tests/cli/regress_cases.txt is the machine-readable copy of 
 |---|---|---|---|
 | silent_140 | covered by MG-3678 | (Python now: core.experiment_silent_keys, windows_only) | C++ silent_new / unknown_new in MG-3678 |
 | 141 | covered by MG-3678 | (Python now) | C++ length check in MG-3678 |
-| term set | guarded | regress.term_set, mgl.chart_headroom | chart headroom `terms_equal_O` |
+| term set | guarded (invariance and lead refusal) | regress.term_set, mgl.chart_headroom | `terms_equal_O` pass with nothing missing after edits; a silent lead refused (`chart.analysis.lead`). The fail branch cannot be planted from a chart edit (the term set is fixed per dialect and weights); accept.py's own term-set check stays Python |
 | CRLF lineage | blocked | none | needs a C++ rule-hash byte-form check (owner: the accept port, MG-3678 line) |
 | mixed add/remove, net zero | guarded (Python-backed) | cli.experiment_atomic_bundles | review category 181 |
 | R8-5 boundary list | gap (Python-only) | core.experiment_witness, cli.score_audit (windows_only) | review_evidence and accept thresholds |

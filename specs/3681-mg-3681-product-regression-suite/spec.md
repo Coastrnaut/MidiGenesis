@@ -54,7 +54,7 @@ The suite adds these cases:
 - `regress.credit_only`: two MIDIs of the same chart that differ only in the credit text are refused as a binding
   mismatch, and the credit hash differs;
 - `regress.short_evidence`: a truncated coverage receipt is refused;
-- `regress.term_set`: a witness whose lead lane is muted fails `terms_equal_O`, while an equal-terms witness passes;
+- `regress.term_set`: transposed and emptied BASS witnesses keep the full term set and lead (`terms_equal_O` pass, nothing missing), and a silent lead lane is refused (`chart.analysis.lead`), never measured with a lost term;
 - `regress.labels`: a check that every regression ctest has no gate-excluded label.
 
 **Independent test**: `ctest -R "^regress\."` passes on a Release build.

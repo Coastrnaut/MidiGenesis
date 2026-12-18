@@ -1,6 +1,7 @@
 // MG-3681 regress.term_set: the term set of a witness must equal the original's (chart headroom terms_equal_O).
-// Planted from tests/fixtures/chart/funk-002.mgchart with chart.write: a BASS transposition keeps every term and passes;
-// the SAX lead emptied in every section loses lead terms and fails. No verdicts are needed; dev fixture only.
+// Planted from tests/fixtures/chart/funk-002.mgchart (read as CHART 3) with chart.write: a BASS transposition and an emptied BASS
+// keep every term and the lead lanes (terms_equal_O pass, nothing missing or extra); the SAX lead emptied is refused
+// (chart.analysis.lead), never measured with a lost lead term. No verdicts are needed; dev fixture only.
 #include "mg_test_main.h"
 #include "midigenesis/analysis/chart_headroom.h"
 #include "midigenesis/mgl/chart_writer.h"
@@ -17,10 +18,10 @@ using mg::Json;
 using mg::JsonArray;
 using mg::JsonObject;
 
-// Every section of LANE rewritten: transposed by semis, or emptied.
+// Every section of LANE rewritten: transposed by semis, or emptied (an empty take needs CHART 3).
 std::string rewrite(std::string text, const std::string& lane, int semis, bool empty) {
     for (int section = 1; section <= 64; ++section) {
-        auto take = mg::chart::extractChart(Json(JsonObject{{"dialect", "funk"}, {"source", text}, {"lane", lane}, {"section", section}}));
+        auto take = mg::chart::extractChart(Json(JsonObject{{"dialect", "funk"}, {"source", text}, {"lane", lane}, {"section", section}, {"boundary_policy", "preserve"}}));
         if (!take.ok()) continue;
         Json request = take.value()["request"];
         if (!request["notes"].isArray() || !request["notes"].size()) continue;
@@ -54,13 +55,14 @@ MG_TEST_MAIN_ARGS(regress_term_set_check, int argc, char** argv) {
         return 1;
     }
     std::ifstream f(std::filesystem::path(argv[1]) / "funk-002.mgchart", std::ios::binary);
-    const std::string o(std::istreambuf_iterator<char>{f}, {});
+    // funk-002 read as CHART 3, so that chart.write may empty a lane's take.
+    const std::string o = "CHART 3\n" + std::string(std::istreambuf_iterator<char>{f}, {});
     EXPECT_TERMS(!o.empty());
     const std::string same = rewrite(o, "BASS", -12, false);
-    const std::string lost = rewrite(o, "SAX", 0, true);
-    EXPECT_TERMS(same != o && lost != o);
+    const std::string emptied = rewrite(o, "BASS", 0, true);
+    EXPECT_TERMS(same != o && emptied != o);
     Json input = JsonObject{{"original", o}, {"current", o}, {"dialect", "funk"}, {"weights", "funk"}, {"lead_lane", "SAX"}};
-    input["witnesses"] = JsonArray{Json(JsonObject{{"id", "same"}, {"source", same}}), Json(JsonObject{{"id", "lost"}, {"source", lost}})};
+    input["witnesses"] = JsonArray{Json(JsonObject{{"id", "same"}, {"source", same}}), Json(JsonObject{{"id", "emptied"}, {"source", emptied}})};
     auto report = mg::chart::headroomReport(input);
     if (!report.ok()) {
         std::fprintf(stderr, "regress.term_set: report refused %s %s\n", report.error().code.c_str(), report.error().message.c_str());
@@ -72,14 +74,23 @@ MG_TEST_MAIN_ARGS(regress_term_set_check, int argc, char** argv) {
         return w ? row((*w)["guards"], "guard", "terms_equal_O") : nullptr;
     };
     const Json* g1 = guardOf("same");
-    const Json* g2 = guardOf("lost");
+    const Json* g2 = guardOf("emptied");
     EXPECT_TERMS(g1 && g2);
-    std::printf("regress.term_set: same %s, lost %s %s\n", (*g1)["status"].asString().c_str(), (*g2)["status"].asString().c_str(),
+    std::printf("regress.term_set: same %s, emptied %s %s\n", (*g1)["status"].asString().c_str(), (*g2)["status"].asString().c_str(),
                 (*g2)["numbers"].dump().c_str());
-    EXPECT_TERMS((*g1)["status"].asString() == "pass");
-    EXPECT_TERMS((*g2)["status"].asString() == "fail");
-    const Json& n = (*g2)["numbers"];
-    EXPECT_TERMS(n["missing_terms"].size() > 0 || n["lead"].dump() != n["o_lead"].dump());
+    // The term set is the dialect's and the weights' fixed set: an edit, even a lane emptied, never drops or adds a term
+    // or changes the lead lanes, so both witnesses pass with empty missing and extra lists.
+    for (const Json* g : {g1, g2}) {
+        EXPECT_TERMS((*g)["status"].asString() == "pass");
+        EXPECT_TERMS((*g)["numbers"]["missing_terms"].size() == 0 && (*g)["numbers"]["extra_terms"].size() == 0);
+        EXPECT_TERMS((*g)["numbers"]["lead"].dump() == (*g)["numbers"]["o_lead"].dump());
+    }
+    // A lead lane that is silent in a witness is refused, never measured with a lost lead term.
+    const std::string mute = rewrite(o, "SAX", 0, true);
+    Json bad = input;
+    bad["witnesses"] = JsonArray{Json(JsonObject{{"id", "mute"}, {"source", mute}})};
+    auto refused = mg::chart::headroomReport(bad);
+    EXPECT_TERMS(mute != o && !refused.ok() && refused.error().code == "chart.analysis.lead");
     std::puts("regress.term_set: OK");
     return 0;
 }

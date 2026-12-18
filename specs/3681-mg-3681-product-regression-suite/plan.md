@@ -40,10 +40,10 @@ The plan has four parts:
    differ. A binding made from A must refuse B with `binding.midi_mismatch` and accept A.
 3. `regress.short_evidence`. Cut a bound coverage receipt to half its bytes: it must be refused with
    `binding.receipt_mismatch`, and an empty file likewise.
-4. `regress.term_set`. Run headroomReport with original funk-002, two witnesses and no verdicts:
-   - one with a BASS transposition, which must give `terms_equal_O` pass;
-   - one with SAX muted through every section, which must give `terms_equal_O` fail with a non-empty missing list or
-     a different lead.
+4. `regress.term_set`. funk-002 read as CHART 3 (so a take may be emptied): the BASS transposed and the BASS emptied
+   both give `terms_equal_O` pass with empty missing and extra lists and the same lead; the SAX lead emptied is refused
+   with `chart.analysis.lead`. (Planting a fail branch from a chart edit is not possible: the term set is fixed per
+   dialect and weights.)
 5. `regress.labels`. Read `ctest -N --show-only=json-v1` of the build. Every name in tests/cli/regress_cases.txt must
    exist and carry none of full, tier_extended, history or windows_only.
 
