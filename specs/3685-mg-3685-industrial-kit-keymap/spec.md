@@ -118,7 +118,7 @@ file is refused.
 - **FR-005**: The product MUST select a keymap by profile name (`industrial`); an unknown profile is refused with one
   error code.
 - **FR-006**: The product's sound check MUST accept the profile instead of a keymap file (never both), and its result
-  MUST carry the map's sha256 as with a file.
+  MUST carry the map's sha256 as with a file, and name the profile (`keymap_profile`) when one was used.
 - **FR-007**: accept.py MUST accept the same profile, load the same file, check its bytes against the manifest sha256,
   and use it for silent_140, lengths_141 and the product sound check.
 - **FR-008**: On planted industrial cases the product and the review scripts MUST give equal silent and length sections.
