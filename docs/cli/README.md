@@ -2253,6 +2253,32 @@ A song folder holds `record.json` (`mg.factory.song/1`), written once before the
 
 A send with no result reads as state `uncertain`, never as a failure, and is not resent. `init` refuses an existing record with `factory.record_exists`. `show` lists the events and the chain head. No secret is ever written.
 
+Version 2 records (`mg.factory.song/2`, MG-3689) add to the header `build.binary_sha256`, `build.gated` (true needs
+`build.gate_ref`, the gate record it claims), `protocol_sha256` (a sha256 or null) and the optional MG-3690 order stamp
+`order {seed, position, order_sha256}`. They allow purpose `conformance` and route `none` (no `cli` or `api` block; a send
+is refused with `factory.record_route_none`; a study record cannot use it). Version 1 records are read and written as
+before.
+
+```text
+midigenesis factory record event DIR --kind result --attempt ATTEMPT.json --file REL [--file REL]... --author-kind K --author NAME ...
+```
+
+`--attempt` builds the result from the runner's attempt record (`mg.factory.attempt/1`): the reply hash, the model the
+route reported as serving the reply (`served_model`, with `served_by`, the route), the requested model from the header,
+the attempt file's sha256 and its order stamp. A named file must hold the reply. It refuses an attempt with no reply
+(`factory.record_attempt`) and a mock flag, cell, order or reply that disagree (`factory.record_attempt_mismatch`), and
+needs a version 2 record and `--kind result` without `--data` (exit 2).
+
+In a version 2 study record a `hand_edit` or `override` is refused (`factory.record_study_edit`); in other version 2
+records it is accepted and `check` and `show` print it as `flag factory.record_hand_edit|override: event N: REASON`
+(flags do not change the exit code). `check --study` of a version 2 record also refuses an ok result with no served model
+(`factory.record_no_served_model`), a null protocol (`factory.record_no_protocol`) and a pending edit trace
+(`factory.record_trace_pending`). `factory post ... --trace TRACE.json` names the chart's MG-3649 edit trace
+(`mg.edit.trace/1`, or a list of them; another schema is `factory.post_trace`); in a version 2 record the post-step's chart
+event carries `trace {state, sha256}`: `recorded` with the file's sha256, `none` for a first reply without one, and
+`pending` otherwise until a later `step` event named `trace` records it. Other records cite a song record by its header
+sha256 and chain head (MG-3686).
+
 ### Song factory rebuilds and run decisions (MG-3672)
 
 ```text

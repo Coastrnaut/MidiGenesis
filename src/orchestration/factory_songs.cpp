@@ -39,7 +39,7 @@ void addSong(const fs::path& dir, const fs::path& root, std::vector<SongRow>& ro
     std::string text;
     if (!readSmall(dir / kRecordFile, text)) return;
     auto header = Json::parse(text);
-    if (!header || header.value()["schema"].asString() != kSongSchema) return;
+    if (!header || !isSongSchema(header.value()["schema"].asString())) return;
     SongRow row;
     row.rel = relOf(dir, root);
     row.title = header.value()["brief"]["title"].asString();

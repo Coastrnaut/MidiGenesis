@@ -27,6 +27,11 @@ bool isHex64(const std::string& s) {
 }
 bool hashOrAbsent(const std::string& s) { return s == kAbsent || isHex64(s); }
 
+struct RecordProblemLite {
+    std::string code, detail;
+    bool empty() const { return code.empty(); }
+};
+
 bool readAll(const fs::path& p, std::string& out) {
     std::ifstream in(p, std::ios::binary);
     if (!in) return false;
@@ -221,6 +226,42 @@ std::string eventProblem(const Json& e) {
     return dataProblem(kind, e["data"]);
 }
 
+// MG-3689: an order stamp {seed, position, order_sha256} (MG-3690).
+bool orderOk(const Json& o) {
+    return o.isObject() && o["seed"].isInt() && o["position"].isInt() && o["position"].asInt() >= 1 && isHex64(o["order_sha256"].asString());
+}
+
+// MG-3689: the version 2 rules of one event, given the record's header; {} when fine, else {code, detail}.
+RecordProblemLite v2Problem(const Json& h, const Json& e) {
+    if (h["schema"].asString() != kSongSchemaV2) return {};
+    const std::string kind = e["kind"].asString();
+    const Json& d = e["data"];
+    if (kind == "send" && h["arm"]["route"].asString() == "none")
+        return {"factory.record_route_none", "a route none record never sends"};
+    if ((kind == "hand_edit" || kind == "override") && h["purpose"].asString() == "study")
+        return {"factory.record_study_edit", "a study record refuses a " + kind + " event"};
+    if (kind == "result" && d["outcome"].asString() == "ok") {
+        if (d.contains("served_model")) {
+            if (!str(d, "served_model")) return {"factory.record_schema", "result: served_model must be non-empty text"};
+            if (!str(d, "served_by")) return {"factory.record_schema", "result: served_by (the reporting route) goes with served_model"};
+        } else if (d.contains("served_by")) {
+            return {"factory.record_schema", "result: served_by without served_model"};
+        }
+        if (d.contains("requested_model") && !str(d, "requested_model")) return {"factory.record_schema", "result: requested_model must be text"};
+        if (d.contains("attempt_record_sha256") && !isHex64(d["attempt_record_sha256"].asString()))
+            return {"factory.record_schema", "result: attempt_record_sha256 must be a sha256"};
+        if (d.contains("order") && !orderOk(d["order"])) return {"factory.record_schema", "result: order must be {seed, position, order_sha256}"};
+    }
+    if (d.contains("trace")) {
+        const Json& t = d["trace"];
+        const std::string st = t["state"].asString();
+        if (st != "none" && st != "pending" && st != "recorded") return {"factory.record_schema", "trace.state must be none, pending or recorded"};
+        if ((st == "recorded") != isHex64(t["sha256"].asString()))
+            return {"factory.record_schema", "trace.sha256 is given exactly when the state is recorded"};
+    }
+    return {};
+}
+
 struct Log {
     Json header;
     std::string headerHash;
@@ -292,6 +333,7 @@ void readEvents(const fs::path& file, const std::string& anchor, Log& l) {
         const std::string own = sha256Hex(withoutHash(ev).dump());
         if (ev["sha256"].asString() != own) addP(l, "factory.record_chain", "event " + std::to_string(seq) + ": its sha256 does not match its fields");
         if (auto p = eventProblem(ev); !p.empty()) addP(l, "factory.record_schema", "event " + std::to_string(seq) + ": " + p);
+        if (auto p = v2Problem(l.header, ev); !p.empty()) addP(l, p.code, "event " + std::to_string(seq) + ": " + p.detail);
         const std::string kind = ev["kind"].asString();
         if (kind == "send") {
             if (l.sendOpen) addP(l, "factory.record_chain", "event " + std::to_string(seq) + ": a send while another send is open");
@@ -344,11 +386,17 @@ std::string findSecret(const Json& value) { return secretWalk(value, ""); }
 
 Status validateHeader(const Json& h) {
     auto bad = [](const std::string& why) { return Status::fail("factory.record_schema", why); };
-    if (!h.isObject() || h["schema"].asString() != kSongSchema) return bad("schema is not mg.factory.song/1");
+    if (!h.isObject() || !isSongSchema(h["schema"].asString())) return bad("schema is not mg.factory.song/1 or mg.factory.song/2");
+    const bool v2 = h["schema"].asString() == kSongSchemaV2;
     if (!str(h, "run_id")) return bad("run_id is required");
     if (!h["cell"].isInt() || h["cell"].asInt() < 1) return bad("cell must be a whole number from 1");
     static const std::set<std::string> purposes = {"study", "pilot", "smoke", "dev"};
-    if (!purposes.count(h["purpose"].asString())) return bad("purpose must be study, pilot, smoke or dev");
+    if (v2) {
+        if (!purposes.count(h["purpose"].asString()) && h["purpose"].asString() != "conformance")
+            return bad("purpose must be study, pilot, smoke, dev or conformance");
+    } else if (!purposes.count(h["purpose"].asString())) {
+        return bad("purpose must be study, pilot, smoke or dev");
+    }
     if (!h["mock"].isBool()) return bad("mock must be true or false");
     if (!str(h["build"], "version") || !str(h["build"], "commit")) return bad("build {version, commit} is required");
     if (!isHex64(h["brief"]["sha256"].asString()) || !h["brief"]["seed"].isString()) return bad("brief {sha256, seed} is required");
@@ -364,10 +412,26 @@ Status validateHeader(const Json& h) {
             return bad("route cli needs cli {version, flags, argv_sha256, auth_mode}");
     } else if (route == "api") {
         if (!str(h["api"], "model_id") || !str(h["api"], "key_label")) return bad("route api needs api {model_id, key_label}");
+    } else if (v2 && route == "none") {  // MG-3689: a record that never sends
+        if (h.contains("cli") || h.contains("api")) return bad("route none names no cli or api block");
+        if (h["purpose"].asString() == "study") return bad("a study record cannot use route none");
     } else {
-        return bad("arm.route must be cli or api");
+        return bad(v2 ? "arm.route must be cli, api or none" : "arm.route must be cli or api");
     }
     if (h["consent"].isNull()) return bad("consent is required");
+    if (v2) {  // MG-3689 FR-002, FR-003
+        const Json& b = h["build"];
+        if (!isHex64(b["binary_sha256"].asString())) return bad("build.binary_sha256 (sha256 of the binary) is required");
+        if (!b["gated"].isBool()) return bad("build.gated must be true or false");
+        if (b["gated"].asBool() && !str(b, "gate_ref")) return bad("build.gated true needs build.gate_ref naming the gate record");
+        if (!h.contains("protocol_sha256") || !(h["protocol_sha256"].isNull() || isHex64(h["protocol_sha256"].asString())))
+            return bad("protocol_sha256 must be a sha256 or null");
+        if (h.contains("order")) {
+            const Json& o = h["order"];
+            if (!o["seed"].isInt() || !o["position"].isInt() || o["position"].asInt() < 1 || !isHex64(o["order_sha256"].asString()))
+                return bad("order must be {seed (whole number), position (from 1), order_sha256}");
+        }
+    }
     if (h.contains("created")) {
         const Json& c = h["created"];
         if (!secondsOf(c["utc"].asString()) || c["est"].asString() != estOf(c["utc"].asString())) return bad("created {utc, est} is malformed");
@@ -443,6 +507,7 @@ Result<Json> appendEvent(const std::string& dir, const EventInput& in) {
     e["data"] = Json::parse(in.data.isNull() ? std::string("{}") : in.data.dump()).value();
     e["prev"] = l.events.empty() ? l.headerHash : l.events.back()["sha256"].asString();
     if (auto p = eventProblem(e); !p.empty()) return R::fail("factory.record_schema", p);
+    if (auto p = v2Problem(l.header, e); !p.empty()) return R::fail(p.code, p.detail);
     if (auto s = findSecret(e); !s.empty()) return R::fail("factory.record_secret", "the event holds a secret-looking value in " + s);
     e["sha256"] = sha256Hex(e.dump());
     std::ofstream out(d / kEventsFile, std::ios::binary | std::ios::app);
@@ -547,7 +612,64 @@ RecordCheck checkRecord(const std::string& dir, bool study) {
         c.problems.push_back({"factory.record_not_study", "purpose " + l.header["purpose"].asString() +
                                                               (l.header["mock"].asBool(true) ? ", mock" : "") +
                                                               "; only purpose study with mock false is a study sample"});
+    if (l.header["schema"].asString() == kSongSchemaV2) {  // MG-3689
+        const bool studyRecord = l.header["purpose"].asString() == "study";
+        std::string trace;  // the latest chart event's trace state
+        for (const auto& e : l.events) {
+            const std::string kind = e["kind"].asString();
+            const Json& ed = e["data"];
+            if (ed.contains("trace")) trace = ed["trace"]["state"].asString();
+            if (kind == "step" && ed["name"].asString() == "trace") trace = "recorded";
+            if (kind == "result" && ed["outcome"].asString() == "ok" && !ed.contains("served_model")) {
+                if (study) c.problems.push_back({"factory.record_no_served_model", "event " + std::to_string(e["seq"].asInt()) +
+                                                                                       ": the ok result names no served model"});
+            }
+            if (!studyRecord && (kind == "hand_edit" || kind == "override"))
+                c.flags.push_back({"factory.record_" + kind, "event " + std::to_string(e["seq"].asInt()) + ": " + e["reason"].asString()});
+        }
+        if (study && l.header["protocol_sha256"].isNull())
+            c.problems.push_back({"factory.record_no_protocol", "the record names no protocol hash"});
+        if (study && trace == "pending")
+            c.problems.push_back({"factory.record_trace_pending", "the latest chart's edit trace is still pending"});
+    }
     return c;
+}
+
+// ---------------- attempt import (MG-3689) ----------------
+
+Result<Json> resultFromAttempt(const Json& h, const Json& a, const std::vector<std::pair<std::string, std::string>>& namedFiles,
+                               const std::string& attemptFileSha256) {
+    using R = Result<Json>;
+    if (h["schema"].asString() != kSongSchemaV2) return R::fail("factory.record_schema", "importing an attempt needs a mg.factory.song/2 record");
+    if (!a.isObject() || a["schema"].asString() != "mg.factory.attempt/1")
+        return R::fail("factory.record_attempt", "the file is not a runner attempt record (mg.factory.attempt/1)");
+    const std::string state = a["state"].asString();
+    const std::string reply = a["reply_sha256"].asString();
+    if ((state != "replied" && state != "held") || !isHex64(reply))
+        return R::fail("factory.record_attempt", "the attempt holds no reply (state " + state + "); record a non-ok result with --data");
+    auto mismatch = [](const std::string& why) { return R::fail("factory.record_attempt_mismatch", why); };
+    if (!a["mock"].isBool() || a["mock"].asBool() != h["mock"].asBool(true))
+        return mismatch(std::string("the attempt is ") + (a["mock"].asBool(false) ? "a mock" : "not a mock") + " but the record says otherwise");
+    if (a["cell"].asInt() != h["cell"].asInt())
+        return mismatch("the attempt is cell " + std::to_string(a["cell"].asInt()) + ", the record cell " + std::to_string(h["cell"].asInt()));
+    if (h.contains("order") && h["order"].dump() != a["order"].dump()) return mismatch("the attempt's order stamp differs from the record's");
+    if (a.contains("order") && !orderOk(a["order"])) return mismatch("the attempt's order stamp is malformed");
+    bool named = false;
+    for (const auto& [path, sha] : namedFiles)
+        if (sha == reply) named = true;
+    if (!named) return mismatch("no named file holds the attempt's reply (sha256 " + reply + ")");
+    Json d = Json::object();
+    d["outcome"] = "ok";
+    d["reply_sha256"] = reply;
+    const std::string served = a["model_served"].asString();
+    if (!served.empty()) {  // as the route reported it; nothing reported leaves both out
+        d["served_model"] = served;
+        d["served_by"] = a["route_actual"].asString("unknown").empty() ? std::string("unknown") : a["route_actual"].asString();
+    }
+    if (str(h["arm"], "model")) d["requested_model"] = h["arm"]["model"].asString();
+    d["attempt_record_sha256"] = isHex64(attemptFileSha256) ? attemptFileSha256 : sha256Hex(a.dump());
+    if (a.contains("order")) d["order"] = a["order"];
+    return d;
 }
 
 }  // namespace mg::factory
