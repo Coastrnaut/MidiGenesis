@@ -181,9 +181,55 @@ and `midi_before` and `midi_after` (`midigenesis events` ids of the old and new
 bytes). The `occurrence_id` is `midi_before`, else `midi_after`. Unchanged notes
 are counted, not listed. A morph pairs notes by request index; a write or
 replace pairs them as `events pair` does, and a note left unpaired is listed
-with `paired: false`. The trace repeats byte for byte. Review rows embed it and
-coverage receipts count from it, gross; a reverted note is never counted as
-changed.
+with `paired: false`. The trace names how it paired in `matcher`:
+`{"schema": "mg.edit.pair/1", "mode": "index"}` for a morph, and the
+`edit-2tick` matcher below for a write or replace. The trace repeats byte for
+byte. Review rows embed it and coverage receipts count from it, gross; a
+reverted note is never counted as changed. A receipt lists the matchers it
+counted with in `matchers`.
+
+**Note matchers (MG-3676).** `midigenesis events FILE.mid --json` lists every
+note with a stable id. `midigenesis events pair A.mid B.mid [--match identity|edit-2tick] --json`
+pairs the notes of two files. Every answer names its matcher as
+`{"schema": "mg.match/1", "mode", "version", ...}`; version 1 of each mode is
+the behaviour from before it had a name, so naming it changes no pair and no
+verdict.
+
+- `identity` pairs only notes with the same id (track, onset, pitch and
+  repeat count).
+- `edit-2tick` (the default) also pairs a note moved by an octave, a note whose
+  pitch changed alone at an onset, and a note moved by 1 or 2 ticks, each only
+  when exactly one candidate fits. `--tolerance N` changes the 2; the matcher
+  then shows `tolerance_ticks` N and `tolerance_override: true`. It is refused
+  with `identity`.
+- `hook-legacy-ppq8` is the hook check (`events hook`, below).
+
+Notes left unpaired are grouped per track by onset (onsets within the mode's
+tick tolerance join one group). Each group with notes on both sides is listed
+in `groups` as `{track_name, first_onset, last_onset, a, b, ambiguous}` with
+the note ids of each file. `ambiguous` is true when a side has more than one
+note, for example a three-note chord re-pitched in place; such notes are
+never paired and are counted in `counts.ambiguous_a` and `counts.ambiguous_b`.
+
+`midigenesis events hook FINAL.mid --map MAP.json --o-sha256 HEX --json`
+measures how many hook occurrences of a frozen hook map survive in the final
+file: the lead's highest note per onset (drum channel 10 left out), the first
+note within an eighth of a beat of each hook tick. It prints `exact`,
+`transposed`, `lost`, the first five `lost_at` lines and every line in
+`lost_lines`, `survival` and `label` (`lead/hook replaced` at 0), the same
+numbers as the review scripts. A map for another original reads
+`map_mismatch`.
+
+`midigenesis events compare STEPS.tsv --json` runs the old matcher
+(`edit-2tick` version 1) and the new one (`identity` version 1) side by side.
+The file has a header with `step`, `final` and `parent`, and optionally
+`original` and `keymap`; paths are relative to the file. Each step reports
+`pairs`, `unresolved_a`, `unresolved_b`, `ambiguous` and `changed_gross` for
+both matchers (plus `silent_new`, `unknown_new` and `unresolved_new` with a key
+map) and lists in `changed` every number that differs. A step whose files
+cannot be read is reported as `failed`. The comparison only reports; it
+replaces nothing. Exit codes: 0 read, 2 usage or a malformed file, 3 a file
+that cannot be read, 4 a map or MIDI that cannot be parsed.
 
 ```powershell
 $sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
