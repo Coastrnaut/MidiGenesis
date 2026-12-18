@@ -41,6 +41,25 @@ src/workspace/experiment_controller.cpp, src/cli/lifecycle_cli.cpp. No requireme
 - **Rationale**: the machine runs gates and agent builds beside experiments. The spec's SC-1 names 4 workers; the tasks
   note of 2026-12-16 records the cap of two (MG-3630 admission), and the 124 drill (SC-6) uses one and two workers.
 
+## R5a. The last good pointer (FR-8, SC-4; T014)
+
+- **Decision**: run.json carries `last_good`, the newest step whose receipt was written, read back and verified. It moves
+  only after the read-back. A resume restores from it and records `restored_from`. If that receipt no longer verifies,
+  it is moved aside and evaluated again, and the restore point falls back to the latest step in declared order whose
+  receipt still verifies.
+- **Rationale**: the spec's definition names a field of the run record. The receipts already made resume exact; the
+  field makes the restore point explicit and testable (`core.experiment_overload`). It sits in run.json only, so
+  result.json and proposal.json, which Music's lane reads, keep their bytes.
+- **Alternatives considered**: an ordered list of every verified step. Rejected: one pointer meets the definition, and
+  declared order gives a deterministic fallback.
+
+## R5b. Limits: timeout and memory
+
+- **Decision**: a step over its declared wall-clock limit is recorded with state `timeout` and cause
+  `limit.wall_seconds`; one over its declared peak memory is recorded `failed` with cause `limit.memory`.
+- **Rationale**: FR-10 says "failed". `timeout` is the controller's name for that non-completed state, and FR-14 treats
+  failed and timeout alike (unknown for predicates, never a measured loss), so nothing downstream differs.
+
 ## R6. Title lease in the shared catalogue, 9A in title memory
 
 - **Decision**: `leases/<title>.json` in the catalogue folder (holder, generation, renewed, released) gives one writer
@@ -64,9 +83,12 @@ src/workspace/experiment_controller.cpp, src/cli/lifecycle_cli.cpp. No requireme
 
 ## Dependencies and what stays elsewhere
 
+- Tests: plan.md names `mcp.chart_experiment_lifecycle`; the stdio route is covered by `mcp.chart_cli_parity`
+  (amendment 002).
 - MG-3605: the `experiment` command and mg.experiment/1 plans, which run unchanged (FR-1).
 - MG-3609: title memory for the 9A route. MG-3626: the target card. MG-3627: the audibility guard record.
 - MG-3628: the acceptance verdict (accept.py, mg.accept.verdict/1). MG-3630: admission and the worker cap.
-- MG-3632: the revision store, which owns pointers and the correction record.
+- MG-3632: the revision store, which owns selection pointers and the correction record. The last good pointer of
+  R5a is the run record's restore point, not a selection pointer.
 - Thin Python steps (T007) are not part of this feature: amendment 003 moved them to MG-3696. The scripts were moved to
   scripts/experiments/review by decision 109, not thinned here.

@@ -50,3 +50,21 @@ rules against 08098016e. Result: one real gap, reported here and not appended, b
 | F1 | partial | MEDIUM | FR-8, SC-4, Definitions "Last good pointer", T006 (ticked) | The spec defines the last good pointer as "the run record's reference to the newest step whose receipt is complete and verified". run.json carries no such reference: its fields are cancel_seen, catalogue_root, decision, lease_generation, memory, memory_as, memory_root, nodes, route, route_closed, run_id, state and stop. Recovery works through per-step states and verified receipts (interrupted and resumed with 1 and 2 workers in core.experiment_controller; QUIET and disk pressure pause dispatch in core.experiment_limits). No drill is named "a forced overload restores the last good pointer". | Lead's call: (a) an amendment saying the per-step states plus verified receipts are the last good pointer, naming the existing drills; or (b) a new MG id that writes a `last_good` step id to run.json and adds a forced-overload drill. Neither moves a number Music's lane uses. |
 
 Everything else is met. tasks.md is unchanged.
+
+## Follow-up (2026-12-18, lead ruling on F1)
+
+MG-3629 has not passed, so cycle-time rule 8 does not apply. F1 is built inside MG-3629: converge appended T014 and T015
+to tasks.md.
+- run.json now carries `last_good`, which moves only after the receipt reads back and verifies, and `restored_from` on
+  a resume.
+- The named drill is `core.experiment_overload`.
+- result.json and proposal.json are unchanged, so nothing Music's lane reads moves.
+
+The four LOW notes are reconciled in the backfilled docs. spec.md and plan.md stay gated.
+
+| Note | Where it is reconciled |
+|---|---|
+| I1 SC-1 "4 workers" against the cap of 2 | research.md R5; quickstart (SC-1 with the two-worker cap) |
+| I2 plan's `mcp.chart_experiment_lifecycle` and scripts | research.md dependencies; quickstart row for `mcp.chart_cli_parity`; T007 moved to MG-3696 |
+| I3 wall limit recorded `timeout`, FR-10 says failed | research.md R5b; contract code table |
+| C1 `limit.memory` | research.md R5b; contract code table; quickstart row for core.experiment_limits |

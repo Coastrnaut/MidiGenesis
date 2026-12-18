@@ -35,9 +35,11 @@ matches its digest and inputs.
 |---|---|
 | state | queued, running, paused, completed, retained, failed |
 | per-step state | pending, running, completed, failed, timeout, refused, skipped, alias, invalid; with reason and alias |
-| stop | why the run stopped (for example a cancel, `limit.wall_seconds`, `9A refused: ...`, interrupted) |
+| stop | why the run stopped (for example cancelled, `paused: quiet`, `paused: disk pressure`, budget, `9A refused: ...`, interrupted) |
 | lease generation, 9A route | from the catalogue lease and the title memory |
 | memory_root, catalogue_root | where credit re-reads title memory and the shared credit |
+| last_good | the last good pointer (FR-8): the newest step whose receipt was written, read back and verified; set only after the read-back (T014) |
+| restored_from | on a resume, the step the run restored from: last_good when its receipt still verifies, else the latest step in declared order whose receipt does, else empty |
 
 ## Decision records
 
@@ -58,3 +60,6 @@ Without `--catalogue` there is no title lease and credit stays workspace-only (c
 
 title; verdict (`strict pass`, `retained reference`, `inconclusive`, `pending`, `error`); causes; hashes.final pair;
 records of deltas against parent and O; sound decision; rules_stamp.
+
+Readers of run.json (`lifecycle status`, inspect, credit, morph_stdio.py) read named fields of a JSON object, so the
+added `last_good` and `restored_from` fields change nothing for them. result.json and proposal.json are unchanged.

@@ -10,7 +10,8 @@ midigenesis lifecycle report WORKSPACE... [--engineer-hours H] [--elapsed-hours 
 
 - `run` plans, runs or resumes an mg.experiment.controller/1 plan. Each step's observation is read from
   `DIR/<input_sha256>.json`; a missing one leaves the step failed and its dependants unresolved.
-- `status` prints run.json and changes nothing. `cancel` writes the cancel request; the run honours it at the next step
+- `status` prints run.json and changes nothing. run.json names `last_good`, the newest step whose receipt is complete
+  and verified, and after a resume `restored_from` (FR-8); readers must tolerate fields they do not know. `cancel` writes the cancel request; the run honours it at the next step
   boundary (state paused, pending steps stay pending). `inspect` reports each title complete or incomplete from its
   records alone (FR-12): `{title, state, complete, pending[], unresolved[], failed[], stop}`.
 - `credit` takes an mg.accept.verdict/1 file. The required stamp is `--rules-stamp`, else `MG_RULES_STAMP`, else
@@ -32,8 +33,8 @@ midigenesis lifecycle report WORKSPACE... [--engineer-hours H] [--elapsed-hours 
 | `experiment.rules_stamp` | the verdict's stamp does not cover the required stamp (FR-17) |
 | `experiment.no_credit` | no proposal, a verdict other than strict pass, another title or another pair (FR-7) |
 | `experiment.credit_held` | the title already has a credit under another key, from any workspace (amendment 001) |
-| `limit.wall_seconds` | a step exceeded its declared wall-clock limit; the step state is `timeout` with this cause (FR-10 says failed; see analysis.md I3) |
-| `limit.memory` | a step exceeded its declared peak memory; recorded failed (SC-4) |
+| `limit.wall_seconds` | a step exceeded its declared wall-clock limit; the step state is `timeout` with this cause (FR-10's "failed"; research.md R5b) |
+| `limit.memory` | a step exceeded its declared peak memory; the step state is `failed` with this cause (SC-4) |
 | plan validation | `experiment.plan`, `experiment.cycle`, `experiment.dangling`, `experiment.predicate`, `experiment.duplicate` |
 
 Offline: no provider call, no DAW start (an audio step takes the exclusive audio lease only when one is declared), no
