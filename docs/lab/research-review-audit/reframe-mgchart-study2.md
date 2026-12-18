@@ -1395,3 +1395,13 @@ The research-r9-assessment addendum on Codex's Music A/B (07a8d53ad) records:
 - the R9-32 cache conflict (Music N-2 against B), resolved by separate cache, copy and frozen fields per step;
 - R9-27, where every funk title is affected (O = V2);
 - a three-threshold sensitivity table for the R9-33 floor.
+
+**Decision 215 (2026-12-17, at 98% weekly): "keep going, i will reset the usage … they all need to be resumable".** Research resumed the MG-3674 oracle build. Resume notes:
+- MidiGenesis-tmp/research-r/RESUME-research.md for the lane;
+- research-r/nollm-oracle/RESUME.md for the oracle.
+
+**MG-3666 parity on the delivered 400** (f-programme/parity400/parity-400.json):
+- 392 agree; 8 are held by today's judge-400 (funk 073; industrial 007, 019, 067, 111, 143, 173, 174).
+- MIDI: funk 200/200 equal apart from the credit line. Industrial: 17 equal, 182 with equal notes and a different conductor track, and 1 different (067).
+
+accproto on the 215 rows gives 179/179 NOT-STRICT; strict stays 8.
