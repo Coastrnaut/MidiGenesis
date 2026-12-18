@@ -1,0 +1,654 @@
+{
+  "attribution": "S1261 Lakh MIDI Dataset (Raffel 2016), CC-BY 4.0; S1262 Million Song Dataset (Bertin-Mahieux et al. 2011); S1263 tagtraum genre annotations CD2/CD2C (Schreiber 2015), research-only, non-commercial; S1264 Last.fm dataset (licence unverified, research statistics only). Statistics only: no dataset file, path, md5, track id, artist or per-file value is kept.",
+  "interpretation": "diagnostic values, not quality judgements",
+  "schema": "mg.lakh.summary.v1",
+  "selection": {
+    "artist_fold_limited": 0,
+    "artist_keys": 6699,
+    "attribution": "S1261 Lakh MIDI Dataset (Raffel 2016), CC-BY 4.0; S1262 Million Song Dataset (Bertin-Mahieux et al. 2011); S1263 tagtraum genre annotations CD2/CD2C (Schreiber 2015), research-only, non-commercial; S1264 Last.fm dataset (licence unverified, research statistics only). Statistics only: no dataset file, path, md5, track id, artist or per-file value is kept.",
+    "folds": [
+      2650,
+      2962,
+      2852,
+      2631,
+      2638
+    ],
+    "inputs": {
+      "match_scores.json": "267bc606dfa21f0ad0601a4a080972cd4ae8088fe4003b9bb2811b5be060a102",
+      "msd-mismatch/sid_mismatches.txt": "5aae73d9ef1611ad9e875d72bacd41801b1f07865f2954ecfec45acc8ecdf70d",
+      "msd/unique_tracks.txt": "f9bb19e7f5d39b22c958a3653f0fac60411fb0e4f0405f5a547d613d81adaa3a"
+    },
+    "lead": {
+      "load_failed": 0,
+      "mapped": 13731,
+      "no_lead": 2,
+      "rule": "mg3706-highest-median-30pct-v1"
+    },
+    "lmd_full_files": 178561,
+    "mismatch_lines_unparsed": 0,
+    "mismatch_tracks": 18972,
+    "removed": {
+      "duplicate_per_track": 24743,
+      "length_above_600s": 160,
+      "length_below_60s": 533,
+      "metre_4_4_below_90pct": 1071,
+      "missing_file": 0,
+      "msd_mismatch": 2276,
+      "no_artist": 0,
+      "no_drum_track": 1464,
+      "parse": 209,
+      "pitched_tracks_below_3": 940,
+      "score_below_0_5": 0
+    },
+    "sample_rows": 1000,
+    "schema": "mg.lakh.selection.v1",
+    "score_bins": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1024,
+      2303,
+      4058,
+      7846,
+      24875,
+      3970,
+      487,
+      217,
+      154,
+      195
+    ],
+    "stage1_rows": 13733,
+    "stage2_rows": 164828,
+    "steps": [
+      {
+        "kept": 45129,
+        "removed": 0,
+        "step": "matched_md5"
+      },
+      {
+        "kept": 45129,
+        "removed": 0,
+        "step": "score_cut"
+      },
+      {
+        "kept": 42853,
+        "removed": 2276,
+        "step": "msd_mismatch"
+      },
+      {
+        "kept": 18110,
+        "removed": 24743,
+        "step": "one_per_track"
+      },
+      {
+        "kept": 18110,
+        "removed": 0,
+        "step": "artist"
+      },
+      {
+        "kept": 13733,
+        "removed": 4377,
+        "step": "validity"
+      }
+    ],
+    "track_list_lines_unparsed": 0
+  },
+  "stages": {
+    "stage1": {
+      "failed": 0,
+      "failed_by_reason": {
+        "io": 0,
+        "melody-track": 0,
+        "other": 0,
+        "parse": 0
+      },
+      "lead_mapped_rows": 13731,
+      "lead_rule": "mg3706-highest-median-30pct-v1",
+      "metric_count": 133,
+      "metrics": {
+        "arrangement.density_balance": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "arrangement.instrumentation_coverage": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "arrangement.polyphony": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "arrangement.register_collisions": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "arrangement.role_separation": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "arrangement.section_contrast": {
+          "known": 927,
+          "unknown": 12806
+        },
+        "audio.clipping_ratio": {
+          "known": 13732,
+          "unknown": 1
+        },
+        "audio.crest_factor_db": {
+          "known": 13732,
+          "unknown": 1
+        },
+        "audio.peak_dbfs": {
+          "known": 13732,
+          "unknown": 1
+        },
+        "audio.rms_dbfs": {
+          "known": 13732,
+          "unknown": 1
+        },
+        "audio.silence_fraction": {
+          "known": 13732,
+          "unknown": 1
+        },
+        "audio.spectral_centroid_hz": {
+          "known": 13732,
+          "unknown": 1
+        },
+        "audio.transient_density": {
+          "known": 13732,
+          "unknown": 1
+        },
+        "development.motif_edit_distance": {
+          "known": 12956,
+          "unknown": 777
+        },
+        "development.novelty_ratio": {
+          "known": 13189,
+          "unknown": 544
+        },
+        "development.repetition_balance": {
+          "known": 12956,
+          "unknown": 777
+        },
+        "development.thematic_return_timing": {
+          "known": 9116,
+          "unknown": 4617
+        },
+        "development.transformation_diversity": {
+          "known": 12956,
+          "unknown": 777
+        },
+        "expression.articulation_variety": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "expression.dynamic_arc_fit": {
+          "known": 758,
+          "unknown": 12975
+        },
+        "expression.microtiming": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "expression.velocity_arc": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "expression.velocity_range": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "expressive.accent_consistency": {
+          "known": 13319,
+          "unknown": 414
+        },
+        "expressive.articulation_ratio": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "expressive.dynamic_range": {
+          "known": 13166,
+          "unknown": 567
+        },
+        "expressive.phrase_end_lengthening": {
+          "known": 12956,
+          "unknown": 777
+        },
+        "expressive.tempo_deviation": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "expressive.velocity_contour_correlation": {
+          "known": 10409,
+          "unknown": 3324
+        },
+        "form.boundary_novelty": {
+          "known": 992,
+          "unknown": 12741
+        },
+        "form.motif_recurrence": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "form.phrase_length_entropy": {
+          "known": 12062,
+          "unknown": 1671
+        },
+        "form.repeated_block_coverage": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "form.section_contrast": {
+          "known": 900,
+          "unknown": 12833
+        },
+        "form.section_exact_repeat_share": {
+          "known": 926,
+          "unknown": 12807
+        },
+        "form.self_similarity_mean": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "form.structureness_long": {
+          "known": 13728,
+          "unknown": 5
+        },
+        "form.structureness_mid": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "form.structureness_short": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "groove.accent_agreement": {
+          "known": 12713,
+          "unknown": 1020
+        },
+        "groove.complementary_coverage": {
+          "known": 13721,
+          "unknown": 12
+        },
+        "groove.kick_bass_alignment": {
+          "known": 10973,
+          "unknown": 2760
+        },
+        "groove.onset_collision_density": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "groove.timing_deviation": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "harmony.accented_nct_resolution": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.cadence_coverage": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.cadence_strength": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.change_rate": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.chord_tone_duration": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.chord_tone_ratio": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.chromaticism": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "harmony.common_tone_retention": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.dissonance_rate": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "harmony.harmonic_rhythm_regularity": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.melodic_anchoring_index": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.melody_onset_chord_tone_ratio": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.progression_entropy": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "harmony.scale_alignment": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "harmony.voice_leading_smoothness": {
+          "known": 12704,
+          "unknown": 1029
+        },
+        "interval.contour_reversal_rate": {
+          "known": 13023,
+          "unknown": 710
+        },
+        "interval.gap_fill": {
+          "known": 12235,
+          "unknown": 1498
+        },
+        "interval.leap_ratio": {
+          "known": 13586,
+          "unknown": 147
+        },
+        "interval.longest_repeat": {
+          "known": 13459,
+          "unknown": 274
+        },
+        "interval.mean_abs": {
+          "known": 13586,
+          "unknown": 147
+        },
+        "interval.transition_entropy": {
+          "known": 13459,
+          "unknown": 274
+        },
+        "longform.energy_arc_fit": {
+          "known": 758,
+          "unknown": 12975
+        },
+        "longform.final_resolution": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "longform.form_balance": {
+          "known": 2058,
+          "unknown": 11675
+        },
+        "longform.repetition_balance": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "longform.tension_resolution": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "longform.theme_recurrence": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "longform.transition_smoothness": {
+          "known": 758,
+          "unknown": 12975
+        },
+        "melody.contour_variety": {
+          "known": 13720,
+          "unknown": 13
+        },
+        "melody.interval_entropy": {
+          "known": 13720,
+          "unknown": 13
+        },
+        "melody.leap_recovery": {
+          "known": 13720,
+          "unknown": 13
+        },
+        "melody.motif_recurrence": {
+          "known": 13720,
+          "unknown": 13
+        },
+        "melody.phrase_development": {
+          "known": 13720,
+          "unknown": 13
+        },
+        "melody.pitch_entropy": {
+          "known": 13720,
+          "unknown": 13
+        },
+        "melody.range_usage": {
+          "known": 13720,
+          "unknown": 13
+        },
+        "melody.stepwise_ratio": {
+          "known": 13720,
+          "unknown": 13
+        },
+        "pitch.class_entropy_weighted": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "pitch.class_transition_entropy": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "pitch.range_semitones": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "pitch.register_shift_jsd": {
+          "known": 900,
+          "unknown": 12833
+        },
+        "pitch.repeated_ratio": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "pitch.unique_count": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.accent_alignment": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.cross_track_beat_dispersion": {
+          "known": 13710,
+          "unknown": 23
+        },
+        "rhythm.cross_track_beat_sync": {
+          "known": 13719,
+          "unknown": 14
+        },
+        "rhythm.density_consistency": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.diversity": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.duration_entropy": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.groove_consistency": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.ioi_median": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.lhl_syncopation": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.measured_swing_ratio": {
+          "known": 13410,
+          "unknown": 323
+        },
+        "rhythm.meter_coherence": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.metric_accent_alignment": {
+          "known": 13731,
+          "unknown": 2
+        },
+        "rhythm.onset_entropy": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.pattern_similarity": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "rhythm.syncopation": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "seam.cadence_at_boundary": {
+          "known": 370,
+          "unknown": 13363
+        },
+        "seam.closing_long_note": {
+          "known": 862,
+          "unknown": 12871
+        },
+        "seam.closing_tonic": {
+          "known": 862,
+          "unknown": 12871
+        },
+        "seam.density_step": {
+          "known": 1105,
+          "unknown": 12628
+        },
+        "seam.harmonic_continuity": {
+          "known": 971,
+          "unknown": 12762
+        },
+        "seam.pitch_jump": {
+          "known": 681,
+          "unknown": 13052
+        },
+        "song.energy_curve_fit": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "song.hook_distinctiveness": {
+          "known": 122,
+          "unknown": 13611
+        },
+        "song.hook_recurrence": {
+          "known": 102,
+          "unknown": 13631
+        },
+        "song.melody_chord_tone_time": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "song.melody_fit_section_min": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "song.melody_in_scale_time": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "song.melody_strong_beat_chord_tones": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "song.section_contrast": {
+          "known": 13706,
+          "unknown": 27
+        },
+        "tension.centroid_motion": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "tension.curve_correlation": {
+          "known": 0,
+          "unknown": 13733
+        },
+        "tension.key_distance": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "tension.pc_dispersion": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "tension.resolution_lag": {
+          "known": 2043,
+          "unknown": 11690
+        },
+        "texture.active_track_variance": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "texture.density_arc": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "texture.empty_beat_rate": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "texture.polyphony_mean": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "texture.polyphony_variance": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "texture.register_occupancy": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "texture.sustained_overlap": {
+          "known": 13733,
+          "unknown": 0
+        },
+        "voice.assignment_cost": {
+          "known": 13730,
+          "unknown": 3
+        },
+        "voice.crossing_rate": {
+          "known": 13732,
+          "unknown": 1
+        },
+        "voice.outer_contrary_motion": {
+          "known": 13717,
+          "unknown": 16
+        },
+        "voice.parallel_perfect_rate": {
+          "known": 13716,
+          "unknown": 17
+        },
+        "voice.spacing_wide_rate": {
+          "known": 13723,
+          "unknown": 10
+        },
+        "voice.unresolved_tendency": {
+          "known": 12450,
+          "unknown": 1283
+        }
+      },
+      "rows": 13733,
+      "scored": 13733,
+      "scorer_sha256": "1aa31dbb96f1800d0c81ccebb921c09f2d5df452829b14d76a8ea0ef932b2b40"
+    }
+  }
+}

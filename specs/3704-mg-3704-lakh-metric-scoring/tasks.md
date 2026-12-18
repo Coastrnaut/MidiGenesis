@@ -31,9 +31,9 @@ Tests are requested by the spec (SC-001, synthetic folder only; FR-014: no test 
 
 **Independent test**: quickstart steps 3-4 on the real dataset (operator run, not a CTest test).
 
-- [ ] T011 [US2] Run quickstart step 2 (lakh-select on C:/GIT/MidiGenesis-tmp/lakh into C:/GIT/MidiGenesis-tmp/lakh-run) with a Release build copied out of the slot; record the step counts and compare with research's 895 / 18,110 (report both numbers on any difference)
-- [ ] T012 [US2] Run quickstart step 3: sample1000 with `--jobs 1` and `--jobs 4`, equal sha256; lakh-select twice, byte-identical outputs
-- [ ] T013 [US2] Run quickstart step 4 (stage 1 over corpus.tsv) and tell the lead the stage 1 table is ready for MG-3705
+- [X] T011 [US2] Run quickstart step 2 (lakh-select on C:/GIT/MidiGenesis-tmp/lakh into C:/GIT/MidiGenesis-tmp/lakh-run) with a Release build copied out of the slot; record the step counts and compare with research's 895 / 18,110 (report both numbers on any difference)
+- [X] T012 [US2] Run quickstart step 3: sample1000 with `--jobs 1` and `--jobs 4`, equal sha256; lakh-select twice, byte-identical outputs
+- [X] T013 [US2] Run quickstart step 4 (stage 1 over corpus.tsv) and tell the lead the stage 1 table is ready for MG-3705
 
 ## Phase 5: User Story 2b - Stage 2 in the background (P3)
 
@@ -45,7 +45,7 @@ Tests are requested by the spec (SC-001, synthetic folder only; FR-014: no test 
 
 - [X] T015 [US3] Implement `lakh-summary` in tools/evidence/lakh.cpp and tools/evidence/lakh_commands.cpp: options `--selection --table [--rest-table] --out --overwrite --json`; per stage scorer_sha256, rows, scored, failed, failed_by_reason (io, parse, melody-track, other), per metric known/unknown counts; refuse (exit 5) a header not in the MG-3703 form or differing scorer_sha256 values; attribution text S1261-S1264; no path, md5, track id or artist in the output
 - [X] T016 [US3] Add case `summary` to tests/evidence/lakh/test_lakh.cpp (synthetic table with ok and error rows, bad header refused, mixed scorer hash refused, output searched for 32-hex strings and `TR` ids: none) and register `evidence.lakh_summary` in tests/evidence/CMakeLists.txt
-- [ ] T017 [US3] Run quickstart step 6 after stage 1 (and again after stage 2) and commit specs/3704-mg-3704-lakh-metric-scoring/evidence/summary.json and evidence/run.md (input sha256s, both sample sha256s, commit, counts, attribution, the scorer_sha256 and `git diff --stat main...` showing no file under src/analysis or other metric code changed, SC-006); check SC-005 over the committed files
+- [X] T017 [US3] Run quickstart step 6 after stage 1 (and again after stage 2) and commit specs/3704-mg-3704-lakh-metric-scoring/evidence/summary.json and evidence/run.md (input sha256s, both sample sha256s, commit, counts, attribution, the scorer_sha256 and `git diff --stat main...` showing no file under src/analysis or other metric code changed, SC-006); check SC-005 over the committed files
 
 ## Phase 6b: Shared lead-lane rule (lead addition 2026-12-18, FR-017/FR-018)
 
@@ -56,8 +56,8 @@ Tests are requested by the spec (SC-001, synthetic folder only; FR-014: no test 
 
 ## Phase 7: Polish
 
-- [ ] T018 Build Release through the build token, run `ctest -R "^evidence\.lakh_"` and the touched-area evidence tests plus `ctest --preset agent-ninja-product` (tests/ and CMake changed), confirm the new sources hold no network or process-start call (FR-011), and regenerate any generated command catalogue that lists mg_evidence commands if a check requires it
-- [ ] T019 Update quickstart.md with the measured evidence and tick tasks; restore .specify/feature.json to main's version before handing over
+- [ ] T018 (partial, builds held by the lead: lakh tests pass; targeted evidence/metrics_batch/qt_free 163/164 with evidence.r7_endpoint_poller passing alone; product guards still to run) Build Release through the build token, run `ctest -R "^evidence\.lakh_"` and the touched-area evidence tests plus `ctest --preset agent-ninja-product` (tests/ and CMake changed), confirm the new sources hold no network or process-start call (FR-011), and regenerate any generated command catalogue that lists mg_evidence commands if a check requires it
+- [X] T019 Update quickstart.md with the measured evidence and tick tasks; restore .specify/feature.json to main's version before handing over
 
 ## Dependencies
 
