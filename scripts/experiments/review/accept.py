@@ -28,6 +28,11 @@ Every step from O to the final pair must beat its own parent by more than 1e-9 o
 (chain_terms_differ; on an intermediate step this is reported with exempt_134, never blocking, ruling 134: only the
 final set must equal O's). The silent-key check carries note identities along the same chain. Paths are
 relative to the contract file.
+MG-3678: the silent-key (decision 140) and length (decision 141) sections also run in the product, `studio sound check`
+in midigenesis_studio_core (--studio, MG_STUDIO, then --bin-dir), on the same files and proven receipt cells; these
+review scripts stay the parity oracle. The sections carry source and parity, a sound_check section names the key map
+hash and the product status (pending without a key map, never pass), and a disagreement or a missing program makes the
+verdict "inconclusive" (sound parity mismatch).
 
 Verdicts: "error" (a missing, unreadable or stale input, or a reader failure), "pending" (everything else passes but
 an MG-3608 receipt or probe is missing: a newly silent, unprobed or unresolved note under decision 140, or a note
