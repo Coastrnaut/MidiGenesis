@@ -72,7 +72,7 @@ MG_TEST_MAIN(factory_watch_check) {
         const fs::path d = root / "lock";
         fs::create_directories(d);
         auto first = takeRunnerLock(d, t0, kAlive);
-        check(first.ok() && first.value().isNull(), "a free folder: the lock is taken, no takeover");
+        check(first.ok() && first.value()["reason"].asString().empty() && first.value()["epoch"].asInt() == 1, "a free folder: the lock is taken, no takeover");
         auto busy = takeRunnerLock(d, t0 + 10, kAlive);
         check(!busy.ok() && busy.error().code == "factory.runner_busy", "a live holder: busy");
         auto gone = takeRunnerLock(d, t0 + 10, kDead);
@@ -123,8 +123,10 @@ MG_TEST_MAIN(factory_watch_check) {
         check(!busy.ok() && busy.error().code == "factory.runner_busy", "a live runner's folder is refused");
         auto second = runFactory(arm, pool(3), "p", mock, again);
         check(second.ok() && second.value().sends == 1, "restart sends only the cell with no attempt");
-        const Json r2 = readJson(d / "cells" / "002" / "attempt-1" / "record.json");
-        check(r2["state"].asString() == "uncertain" && r2["code"].asString() == "factory.runner_gone" &&
+        // MG-3675: the record stays as written (sending); the recovery is a separate file
+        const Json r2 = readJson(d / "cells" / "002" / "attempt-1" / "recovery.json");
+        check(readJson(d / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "sending" &&
+                  r2["state"].asString() == "uncertain" && r2["code"].asString() == "factory.runner_gone" &&
                   !fs::exists(d / "cells" / "002" / "attempt-2"),
               "the dead runner's send is uncertain and never resent");
         const std::string events = readFile(d / "events.log");

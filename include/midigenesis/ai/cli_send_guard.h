@@ -43,6 +43,7 @@ struct UsageReading {
     double weeklyPercent = 0;    // 0..100
     std::int64_t readAt = 0;
     std::string source;          // "entered" or the reader's name
+    std::int64_t sendsSeen = -1; // MG-3675: sends started when the reading was taken (-1 unknown)
 };
 // cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
 Status validateUsageReading(const UsageReading& r);
@@ -94,6 +95,8 @@ GuardDecision decideSend(const SendFacts& f);
 // True when the reading is valid at `now`: not older than 600 s, not in the future by more than 60 s, and taken after
 // the start of the last send.
 bool readingFresh(const UsageReading& r, std::int64_t now, std::optional<std::int64_t> lastSendStartedAt);
+// MG-3675 FR-010: valid, not older than 600 s, and no send started since it was taken (sendsSeen == sendsStarted).
+bool readingFreshBySequence(const UsageReading& r, std::int64_t now, std::int64_t sendsStarted);
 
 // Calls left for the preview: under the personal cap (nullopt: no cap) and under the proof share (nullopt: no proof run).
 struct CallsLeft {

@@ -63,6 +63,7 @@ is in the [CLI reference](../cli/README.md).
 | [grammar/](grammar/mgl-1.ebnf) | Machine-readable grammar: [mgl-1.ebnf](grammar/mgl-1.ebnf), [mgl-1.grammar.json](grammar/mgl-1.grammar.json) and [mgl-1.grammar.schema.json](grammar/mgl-1.grammar.schema.json) (`midigenesis mgl grammar`) |
 | [model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md) | Rules and eight worked examples: the quick reference given to models (`midigenesis mgl examples`) |
 | [coverage-matrix.md](../../tests/resources/generated/reference/mgl/coverage-matrix.md) | Every construct with its realization: compiled, validated or recorded (`midigenesis mgl coverage`) |
+| [chart.md](chart.md) | MGChart, the song factory's chart format (not MGL): every directive of both dialects and CHART 1 to 3, with syntax, units, precedence and refusal codes |
 
 More detail on section overrides, engine parameters, section tension and cadences:
 [full MGL reference](#reference-mgl-reference).

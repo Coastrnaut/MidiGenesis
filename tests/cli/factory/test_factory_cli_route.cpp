@@ -51,6 +51,7 @@ Out run(const QString& exe, const QStringList& args, const QString& fixture = {}
                           "ANTHROPIC_VERTEX_BASE_URL", "ANTHROPIC_FOUNDRY_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK",
                           "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "AWS_BEARER_TOKEN_BEDROCK"})
         env.remove(QString::fromLatin1(k));
+    env.remove(QStringLiteral("MG_BUILD_TOKEN_DIR"));  // MG-3675: the machine's quiet folder never holds a test run
     if (!fixture.isEmpty()) env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/") + fixture);
     if (!mode.isEmpty()) env.insert("FAKE_CLAUDE_MODE", mode);
     if (!childPidFile.isEmpty()) env.insert("FAKE_CLAUDE_CHILD_PID", childPidFile);
@@ -135,7 +136,9 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(run(ws, {"factory", "usage", "--run", run1, "--five-hour", "10", "--weekly", "20"}).code == 0, "reading recorded");
     Out one = run(ws, base, "success.jsonl");
     const QJsonObject r1 = record(run1, 1, 1);
-    check(one.code == 4 && one.out.contains("factory.usage_stale"), "one reading, one send, then paused stale");
+    check(one.code == 4 && (one.out.contains("factory.usage_stale") || one.out.contains("factory.usage_unsettled")),
+          "one typed-in reading, one send; the parallel start is refused stale (MG-3675: by send count)");
+    check(!r1.value("budget").toObject().value("settled").toBool(true), "the receipt records settled false");
     check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route_actual").toString() == "cli",
           "cell 1 replied through the cli route, recorded as a mock");
     check(!QDir(run1 + "/cells/002/attempt-1").exists(), "cell 2 not started on the stale reading");
@@ -148,16 +151,38 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(record(run1, 2, 1).value("state").toString() == "refused" && !QDir(run1 + "/cells/003/attempt-1").exists(),
           "cell 2 refused, cell 3 never started");
 
+    write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
+    // MG-3675: consent that no longer matches the running program is refused before any start; a bad age limit is refused
+    {
+        const QString runC = d + "/runC";
+        Out planC = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runC});
+        (void)run(ws, {"factory", "consent", "--run", runC, "--plan-sha256", planSha(planC.out)});
+        (void)run(ws, {"factory", "usage", "--run", runC, "--five-hour", "10", "--weekly", "20"});
+        QJsonObject c = QJsonDocument::fromJson(read(runC + "/consent.json")).object();
+        check(c.value("binary_sha256").toString().size() == 64 && c.contains("cli_version") && c.contains("accepted_at"),
+              "consent pins the program's sha256, the CLI version and the time");
+        c.insert("binary_sha256", QString(64, QLatin1Char('0')));
+        write(runC + "/consent.json", QJsonDocument(c).toJson(QJsonDocument::Compact));
+        const QStringList runCArgs = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runC, "--fake-claude", fake};
+        Out stale = run(ws, runCArgs, "success.jsonl");
+        check(stale.code == 4 && stale.out.contains("consent.stale") && stale.out.contains("(binary)") &&
+                  !QDir(runC + "/cells/001/attempt-1").exists(), "consent for another program: paused, nothing sent");
+        Out attC = run(ws, {"factory", "status", "--run", runC, "--attention"});
+        check(attC.out.contains("the consent no longer covers this run") && attC.out.contains("factory consent"),
+              "the attention list names the stale consent and the consent command");
+        Out age = run(ws, QStringList(runCArgs) << "--consent-max-age-hours" << "0", "success.jsonl");
+        check(age.code == 2 && age.err.contains("--consent-max-age-hours is 1..168"), "an age limit outside 1..168 is refused");
+    }
+
     // a two-turn reply is flagged and joined
     const QString run2 = d + "/run2";
-    write(d + "/pool1.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
     QStringList two = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2, "--fake-claude", fake};
     Out plan2 = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2});
     (void)run(ws, {"factory", "consent", "--run", run2, "--plan-sha256", planSha(plan2.out)});
     (void)run(ws, {"factory", "usage", "--run", run2, "--five-hour", "10", "--weekly", "20"});
     Out joined = run(ws, two, "factory_two_turns.jsonl");
     const QJsonObject r2 = record(run2, 1, 1);
-    check(joined.code == 0 && r2.value("turns").toInt() == 2 && r2.value("joined").toObject().value("resolved").toBool(),
+    check(joined.code == 4 && joined.out.contains("factory.usage_unsettled") && r2.value("turns").toInt() == 2 && r2.value("joined").toObject().value("resolved").toBool(),
           "two-turn reply flagged and joined");
     check(read(run2 + "/cells/001/attempt-1/joined.txt") == "SONG \"Two\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
 
@@ -195,6 +220,50 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     fresh();
     (void)run(ws, three, "success.jsonl");
     check(!QDir(run3 + "/cells/003/attempt-2").exists(), "the timed-out cell is not resent without factory rerun");
+
+    // MG-3689: the fake claude's attempt record imports into a version 2 song record with the model the stream reported;
+    // a model swap never becomes an ok result, so it cannot be imported.
+    {
+        const QString h64(64, QLatin1Char('a'));
+        const QString song = d + "/song-v2";
+        const QString a1 = run1 + "/cells/001/attempt-1";
+        write(d + "/h2.json", QStringLiteral(R"({"schema":"mg.factory.song/2","run_id":"run1","cell":1,"purpose":"smoke","mock":true,)"
+                                             R"("build":{"version":"0","commit":"0","binary_sha256":"%1","gated":false},)"
+                                             R"("brief":{"sha256":"%1","seed":"1"},"prompt":{"schema":"mg.factory.prompt/1","sha256":"%1"},)"
+                                             R"("arm":{"label":"cli x fake","route":"cli","model":"claude-opus-5-5","effort":"high","tools":"none"},)"
+                                             R"("cli":{"version":"0.0.0-fake","flags":[],"argv_sha256":"%1","auth_mode":"subscription"},)"
+                                             R"("consent":"consent-fake","protocol_sha256":null})")
+                                      .arg(h64)
+                                      .toUtf8());
+        write(d + "/send.json", QStringLiteral(R"({"attempt":"first","user_sha256":"%1","system_sha256":"absent"})").arg(h64).toUtf8());
+        const QStringList tool = {"--author-kind", "tool", "--author", "midigenesis", "--author-version", "0"};
+        check(run(cli, {"factory", "record", "init", song, "--header", d + "/h2.json"}).code == 0, "v2: record init");
+        check(run(cli, QStringList{"factory", "record", "event", song, "--kind", "send", "--data", d + "/send.json"} + tool).code == 0, "v2: send");
+        write(song + "/reply.txt", read(a1 + "/reply.txt"));
+        Out imp = run(cli, QStringList{"factory", "record", "event", song, "--kind", "result", "--attempt", a1 + "/record.json", "--file", "reply.txt"} + tool);
+        const QByteArray log = read(song + "/events.jsonl");
+        const QString served = r1.value("model_served").toString();
+        check(imp.code == 0 && !served.isEmpty() && log.contains(QStringLiteral("\"served_model\":\"%1\"").arg(served).toUtf8()) &&
+                  log.contains("\"served_by\":\"cli\""),
+              "v2: the fake claude's served model is imported as the stream reported it");
+        check(run(cli, {"factory", "record", "check", song}).code == 0, "v2: the record checks clean");
+
+        const QString runSwap = d + "/run-v2swap";
+        QStringList swapArgs = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runSwap, "--fake-claude", fake};
+        Out planSwap = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runSwap});
+        (void)run(ws, {"factory", "consent", "--run", runSwap, "--plan-sha256", planSha(planSwap.out)});
+        (void)run(ws, {"factory", "usage", "--run", runSwap, "--five-hour", "10", "--weekly", "20"});
+        (void)run(ws, swapArgs, "model_swap.jsonl");
+        const QJsonObject r4 = record(runSwap, 1, 1);
+        check(!r4.isEmpty() && r4.value("reply_sha256").toString().isEmpty(), "model swap: no reply is kept as ok");
+        const QString song2 = d + "/song-v2-swap";
+        (void)run(cli, {"factory", "record", "init", song2, "--header", d + "/h2.json"});
+        (void)run(cli, QStringList{"factory", "record", "event", song2, "--kind", "send", "--data", d + "/send.json"} + tool);
+        write(song2 + "/reply.txt", "x");
+        Out swap = run(cli, QStringList{"factory", "record", "event", song2, "--kind", "result", "--attempt",
+                                        runSwap + "/cells/001/attempt-1/record.json", "--file", "reply.txt"} + tool);
+        check(swap.code == 5 && swap.err.contains("factory.record_attempt"), "v2: a model swap attempt is refused for import");
+    }
 
     // MG-3669: --detach (mock route): the command returns at once and the runner finishes the run on its own.
     write(d + "/mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"m\"\nEND OF SONG\n"}})");
