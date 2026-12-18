@@ -1743,3 +1743,27 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - **Provisional rule (owner's judgement, not a research finding):** loudness-spread (expression.velocity_range) credit over O is capped at 0.5 CHART until the owner has listened. Research recomputed this from velterm.tsv: CHART - max(0, gain over O - 0.5) >= 90 holds for 076-s008, 103-s006, 137-s025, 169-s004 and 163-s008 (SPLIT), and for no other step. The decision-184 counts and the velocity-at-O count (0/13) are reported beside it.
 - Blind set funk/music-work/a64-blind: research checked that all 13 twins have the same notes as their step (lane, start, duration, pitch, channel) and differ only in velocity (104-312 notes each). The key was not opened.
 - The owner's listening is informal: a veto or tuning input, never cited as evidence, and no listening claim enters the paper.
+
+### 2026-12-18 ~09:53 EST: owner decisions 235-238 (via PM, verbatim from the lead session's choice dialog)
+- **235, MG-3683 industrial v2: "B: revise and retest".** Attempt 2 removes the reward for moves toward the cohort median, and research reruns the C1-C8 gate on the same check titles, with both attempts reported. The rule is unchanged from attempt 1 (rise d > 100/1651 points; each destructive operator raises at most 5% of eligible titles on every seed). Disclosure for the paper: attempt 2 was revised after attempt 1's check-half results were seen, so the check half is no longer an untouched test. A pass is reported as "passed on reused check titles, attempt 2", not as a held-out validation. The industrial pilot waits.
+- **237, MG-3691: "Yes, add an allowance"** (research had recommended no). The post-edit allowance limits research gave the lead are below.
+- **236:** hook and timing checks are report-only. **238:** MG-1672 and MG-2119 start. Decisions 233 (no velocity receipts) and 234 (the blind loudness A/B) still apply.
+
+**MG-3691 post-edit allowance limits (research, for the owner's decision 237).** The five steps are of two kinds.
+- Kind 1, removal only: 163-s004 (9 notes), 163-s005 (2 hi-hats) and 051-s004 (4 EP notes). The lead is untouched.
+- Kind 2, the generator gives the rhythm and another tool gives the pitch: 163-s008 and 166-s006. The generator supplies onsets, and the whole line is re-pitched by cellfill. In both, stepwise accounts for 100% of the CHART gain, so the pitch content that moved CHART came from the post-edit.
+
+Limits:
+1. **Allowed post-edits:**
+   - removing notes;
+   - shortening notes (never lengthening), only so held time stays within 1.25x O;
+   - re-pitching by a recorded, deterministic tool (command, inputs and seed recorded; a rerun gives the same bytes);
+   - velocities copied from existing notes of the same lane.
+   Not allowed: moving onsets, adding notes the generator did not produce, or editing lanes the generator did not touch.
+2. **Velocity:** the post-edit leaves the song's velocity P5 and P95 unchanged (decision 233, the velocity-range finding).
+3. **Guards:** every stamp guard still binds (RG7, HD1, silent-note check, E1 as decided). The step is also reported in the velocity-at-O count.
+4. **Gain split:** score the generator's raw output before the post-edit, so that d = generator part + post-edit part. If the raw output was not kept, the split is "not measured".
+5. **Label in the paper:**
+   - Kind 1: "gen171 + post-edit (remove)".
+   - Kind 2: "gen171 + post-edit (re-pitch)".
+   - When the post-edit part is half the gain or more, or is not measured, the step is reported as a post-edit result. It is not credited to the generator, and it is never pooled with pure gen171 steps in any generator claim.
