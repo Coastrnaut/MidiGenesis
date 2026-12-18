@@ -254,6 +254,26 @@ MG1136_EDITS = (
 )
 
 
+# E31-216 (research ruling, option A, 069d0a73e): the sensitivity analysis with the related albums is the keyed
+# secondaries row E31.secondary.sensitivity_with_related, where the old one wrote secondary.sensitivity_with_related
+# (refused by the result-key check as a p-value without a registry key). The P and S comparisons apply the same rule
+# to the old text, so every other byte is still compared old against new.
+SENS_EDITS = (
+    ('    secondary["sensitivity_with_related"] = paired(ctx, cells, "A", "B", link_value)\n',
+     '    _sens = paired(ctx, cells, "A", "B", link_value)\n'),
+    ('        secondaries.append({"id": sid, **(r or {"p_raw": None, "n_units": 0})})\n',
+     '        secondaries.append({"id": sid, **(r or {"p_raw": None, "n_units": 0})})\n'
+     '    secondaries.append({**(_sens or {"p_raw": None, "n_units": 0}), "id": "E31.secondary.sensitivity_with_related"})\n'),
+)
+
+
+def sens_edit(c, text):
+    for old, new in SENS_EDITS:
+        c.expect(text.count(old) == 1, f"E31-216 old line edit applies once: {old[:60]}")
+        text = text.replace(old, new)
+    return text
+
+
 def mg1136_edit(c, text):
     for old, new in MG1136_EDITS:
         c.expect(text.count(old) == 1, f"S: MG-1136 old line edit applies once: {old[:60]}")
@@ -266,7 +286,7 @@ def s_equivalence(c, dev_bin, oracle_text, work):
     c.expect(oracle_text.count(old) == 1, f"S: the oracle has the line to bound: {old}")
     oracle_stats = (Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "stats.py").read_text(encoding="utf-8")
     runs = {}
-    for side, extra in (("old", {E31: mg1136_edit(c, oracle_text.replace(old, new)),
+    for side, extra in (("old", {E31: sens_edit(c, mg1136_edit(c, oracle_text.replace(old, new))),
                                  "scripts/experiments/stats.py": oracle_stats}),
                         ("new", {"scripts/experiments/e31/test-overrides.json": json.dumps({"ALBUMS": 1, "SEEDS_USED": 1})})):
         files = dict(song_files(), **extra)
@@ -295,7 +315,10 @@ def main(argv=None) -> int:
     oracle_path = Path(os.environ["MG_R7_ORACLE"]) / E31
     oracle_text = oracle_path.read_text(encoding="utf-8")
     sys.path.insert(0, str(oracle_path.parents[1]))  # the oracle's own stats.py
-    oracle = load(oracle_path, "e31_oracle")
+    with tempfile.TemporaryDirectory(prefix="r7-e31-oracle-") as od:  # removed on exit; a failed removal is reported
+        edited = Path(od) / "analysis.py"  # the oracle with the E31-216 line edit
+        edited.write_text(sens_edit(c, oracle_text), encoding="utf-8")
+        oracle = load(edited, "e31_oracle")
     step_list = (EP.REPO / E31).read_text(encoding="utf-8")
     c.expect(source_problems(step_list) == [], f"source: step list checks {source_problems(step_list)}")
     c.expect("def paired" in source_problems(step_list + "\ndef paired(p):\n    return 0\n"), "source: a planted paired is found")
