@@ -1491,3 +1491,7 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - O-6: V2's Codex revisers are named in the AI-use statement.
   - O-5 had already been withdrawn before the approval; replaced by engineering's (a), the LF pins plus the verbatim check.
   - Logged by the PM as **decision 228**: 228a = O-1, 228b = O-2, 228c = O-3, 228d = O-4 (sent to the lead), 228e = O-6.
+- **R11 answers via the PM.**
+  - Decision 230: the MG-3674 oracle is frozen only after MG-3682 lands; research re-derives from it first.
+  - Industrial 067's "MIDI differs" in parity400 was a counting bug: the chart was refused, so there was no MIDI. A fix is queued, and industrial MIDI then reads 17 equal and 182 with equal notes, plus the 067 refusal.
+  - Q8: the lead pins one ledger snapshot.
