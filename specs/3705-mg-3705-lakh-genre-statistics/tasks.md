@@ -70,11 +70,11 @@ values) in its binary folder; no test reads MidiGenesis-tmp or the dataset (FR-0
 
 - [ ] T024 Build mg_evidence (Release agent preset, build token, below-normal, -j 8) and run `ctest -R "^evidence\.lakh_stats_"` plus the evidence area tests through the test token; run `ctest --preset agent-ninja-product` because CMake files changed (cycle-time rule 2)
 - [ ] T025 Make the Last.fm export once in MidiGenesis-tmp with the quickstart sqlite3 command (quickstart.md step 2), outside the repo
-- [ ] T026 Copy mg_evidence out of the slot build, run `lakh-stats` on the real inputs into resources/analysis/statistics/lakh-genre-statistics-v1.json and a second time into MidiGenesis-tmp; record both sha256 values (equal) in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-002)
-- [ ] T027 Run the leak check of quickstart.md step 4 from MidiGenesis-tmp (1,000 corpus rows, 0 hits) and record the count in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-003)
+- [ ] T026 Copy mg_evidence out of the slot build, run `lakh-stats` on the real inputs into resources/analysis/statistics/lakh-genre-statistics-v1.json and a second time into MidiGenesis-tmp; record both sha256 values (equal) and the wall time of each run (plan goal: within 30 minutes) in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-002)
+- [ ] T027 Run the leak check of quickstart.md step 4 from MidiGenesis-tmp (1,000 corpus rows, 0 hits in the output file and in `git diff main...HEAD`) and record the count in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-003)
 - [ ] T028 Record the observed vs expected tier per genre in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md and send every difference to research through the lead (SC-005); change no rule
 - [ ] T029 Confirm the input table sha256 before and after the run is equal and that the diff touches no metric code (src/analysis unchanged) in specs/3705-mg-3705-lakh-genre-statistics/evidence/run.md (SC-006)
-- [ ] T030 Commit resources/analysis/statistics/lakh-genre-statistics-v1.json, the code and the evidence note in scoped commits; `git diff --stat` shows no file from MidiGenesis-tmp
+- [ ] T030 Commit resources/analysis/statistics/lakh-genre-statistics-v1.json, the code and the evidence note in scoped commits; `git diff --stat` shows no file from MidiGenesis-tmp; after it is recorded, `-v1` is never rewritten (a new run is `-v2`, FR-024)
 
 ## Dependencies
 

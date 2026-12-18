@@ -78,7 +78,7 @@ every genre's status, tier, counts and quantiles against hand-computed values.
 3. **Given** a genre whose largest tier set has 100-199 files, **When** the command runs, **Then** it is `descriptive`
    (quantiles with bootstrap CIs, no fold rows) and flagged thin.
 4. **Given** a genre whose largest tier set has fewer than 100 files, **When** the command runs, **Then** it is
-   `count_only`: n and the drop counts only, no quantile, and flagged thin.
+   `count_only`: n per tier set only, no quantile, and flagged thin.
 
 ---
 
@@ -186,7 +186,8 @@ in the synthetic inputs.
   `score_failed`.
 - **FR-009**: The `selection` block of the output MUST copy selection.json's step and drop counts unchanged, with its
   sha256; MG-3705 adds only `score_failed` and the label counts.
-- **FR-010**: The command MUST refuse (`lakh.scorer`) a table whose `scorer_sha256` differs between rows, and record the
+- **FR-010**: The command MUST refuse (`lakh.scorer`) a table whose `scorer_sha256` differs between rows (or between the stage 1 and stage 2
+  tables), and record the
   scorer sha256 in the output.
 
 **Labels and tiers (rules 2.1-2.4)**
@@ -208,8 +209,8 @@ in the synthetic inputs.
 
 **Statistics**
 
-- **FR-016**: For every metric column, every reported population MUST give n known, n unknown and P5, P25, P50, P75,
-  P95 over the known values (quantile type 7).
+- **FR-016**: For every metric column, every population of at least 100 files MUST give n known, n unknown and P5, P25,
+  P50, P75, P95 over the known values (quantile type 7); smaller populations give counts only (FR-022).
 - **FR-017**: Every population that reports quantiles (genres, T1-only, all-genre, Last.fm sets, fold-fit sets) MUST give a 95% bootstrap CI for each of the five quantiles,
   as a percentile interval over 2,000 resamples of artist keys (cluster bootstrap), seeded with the first 8 bytes of
   sha256("3705:" + population name + "|" + metric id), so the result is deterministic.
@@ -222,7 +223,7 @@ in the synthetic inputs.
   `all_lakh_full` block covers the `ok` rows of the stage 1 and stage 2 tables with no filter and no genre; stage 2
   files have no artist key, so its CIs resample files (marked `bootstrap_unit: file`).
 - **FR-020**: When the Last.fm export is given, the funk set {"funk", "p-funk"} and the industrial set {"industrial",
-  "industrial metal", "industrial rock"} MUST be built by exact casefolded match with the scale-free rule (tag value >=
+  "industrial metal", "industrial rock"} MUST be built by exact match after ASCII lowercasing of the tag with the scale-free rule (tag value >=
   0.5 x the track's strongest tag value, tag in the track's top 3 by value, at least 3 tags), excluding tracks in both
   sets; each set reports n, its T1/T2/T3 label distribution and, only when n >= 100, descriptive quantiles with CIs.
   The block MUST be marked "research statistics only, licence unverified (S1264)" and MUST never carry a profile status.
@@ -267,7 +268,7 @@ in the synthetic inputs.
 
 ### Measurable Outcomes
 
-- **SC-001**: One statistics file is committed whose every CD2C genre has a status, a tier set, counts and a thin flag,
+- **SC-001**: One statistics file is committed whose every CD2C genre has a status, a tier set (null for `count_only`), counts and a thin flag,
   and whose every `profile` or `descriptive` genre has the five quantiles per metric (AC-1, AC-2).
 - **SC-002**: Two runs on the same inputs give byte-identical files, both on the synthetic fixture (test) and on the
   real inputs (recorded sha256 of both runs) (AC-3).
