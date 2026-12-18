@@ -106,7 +106,8 @@ the test is not split and the limit is not changed.
 
 - **SC-001**: Each of the three CI systems has at least five recorded runs and a longest time in this spec.
 - **SC-002**: The limit divided by each longest time is at least 2 (measured: more than 800).
-- **SC-003**: The test source's input sizes equal the six sizes of User Story 2.
+- **SC-003**: The input sizes of the test's six sized cases equal those of User Story 2 (50,000; 200,000 twice;
+  1,200,000 twice; 8 MiB plus one byte).
 
 ## Assumptions
 
