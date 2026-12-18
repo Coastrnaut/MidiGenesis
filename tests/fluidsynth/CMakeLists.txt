@@ -8,6 +8,12 @@ target_link_libraries(fluidsynth_core_check PRIVATE mg_core)
 mg_apply_flags(fluidsynth_core_check)
 add_test(NAME core.fluidsynth_standalone COMMAND mg_core_tests fluidsynth_core_check)
 set_tests_properties(core.fluidsynth_standalone PROPERTIES PASS_REGULAR_EXPRESSION "fluidsynth_check: OK")
+# MG-3522: the SoundFont record beside sound files made with a SoundFont (mock table, Qt-free).
+mg_test_program(mg_core_tests soundfont_record_check core_standalone/soundfont_record_check.cpp)
+target_link_libraries(soundfont_record_check PRIVATE mg_core)
+mg_apply_flags(soundfont_record_check)
+add_test(NAME core.soundfont_record COMMAND mg_core_tests soundfont_record_check)
+set_tests_properties(core.soundfont_record PROPERTIES PASS_REGULAR_EXPRESSION "soundfont_record_check: OK")
 if(MIDIGENESIS_BUILD_QT)
     # Original substitute libraries exporting the FluidSynth entry points (not FluidSynth; never real evidence).
     add_library(fake_fluidsynth SHARED tools/fake_fluidsynth.cpp)
