@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Roles still working get the budget another role left (MG-3523)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3521-3523` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The shared budget of the parallel role batch (MG-373) gains an opt-in per-role share mode for its two limited
+dimensions, calls and tokens. Each job of the batch gets a first share (limit / jobs, the remainder one each in plan
+order). Every reservation is checked against the job's share and then against the total, before the send. When a job's
+work returns, its rest moves to the jobs not yet ended by the written rule. The batch report gains a `role_shares` block.
+With the mode off nothing changes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets)
+**Primary Dependencies**: none new; mg_core only (no Qt, no network)
+**Storage**: none (the block lives in the in-memory BatchReport and its JSON)
+**Testing**: CTest; `core.parallel_roles_standalone` (tests/core_standalone/parallel_roles_check.cpp) gains share cases; mock adapter, no network
+**Target Platform**: Windows x64 of record; Linux and macOS build the same Qt-free code
+**Project Type**: library (mg_core orchestration)
+**Performance Goals**: one extra map lookup per reservation under the existing mutex
+**Constraints**: caps hard; no new outbound path; no resend; no switch; off by default; existing digests unchanged
+**Scale/Scope**: batches of up to kMaxParallelWorkers workers and any number of jobs
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I. Native toolchains: C++/CMake only. Pass.
+- II. Local-first, deterministic core: mg_core, no Qt, no network; the rule is integer arithmetic in plan order. Pass.
+- III. Safe optional integrations: no provider path added; refusal before the send; no fallback or switch. Pass.
+- IV. MIDI correctness: no MIDI change. Pass.
+- V. Proportionate verification: one standalone check extended; targeted tests. Pass.
+- VI. Honest claims: the fixed-vs-adaptive study is not run and not claimed. Pass.
+- VII. Provenance/privacy: the block holds numbers, keys and role names only. Pass.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/parallel_roles.h   # share mode on SharedBudget, ShareHolderScope, ParallelOptions::roleShares, BatchReport::roleShares
+src/orchestration/parallel_roles.cpp                 # reserve/settle share checks, finishShare, the move rule, report block, outcome mapping
+tests/core_standalone/parallel_roles_check.cpp       # share cases (planted mock batch, direct SharedBudget cases)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. `SharedBudget::enableRoleShares(keys)` (before any reservation; keys in plan order, unique) computes first shares per
+   limited dimension. `ShareHolderScope` (RAII, per thread) names the job whose share the reservations of this thread use;
+   `runParallelBatch` opens it around `job.work` when `ParallelOptions::roleShares` is on.
+2. `reserve`: with shares on, after the cancel and time checks, the holder's share is checked (calls: share - used >= 1;
+   tokens: share - settled - open >= want). No holder or an ended holder is refused. Refusal `budget.role_share`. Then the
+   existing total checks. On grant both the holder's and the total usage are charged.
+3. `settle` charges the holder of the ticket (the ticket carries its holder index).
+4. `finishShare(key)` marks the job ended and moves its rest (per dimension) to the jobs not ended, by FR-005.
+   `runParallelBatch` calls it when a job's work returns (any outcome, including an exception).
+5. `SharedBudgetProvider` maps `budget.role_share` to a LimitExceeded failure with the same code; `outcomeForError` maps it
+   to budget_exhausted.
+6. `roleSharesJson()` builds the block; `runParallelBatch` stores it in `BatchReport::roleShares` (optional). The digest
+   is not changed.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
