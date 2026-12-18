@@ -1696,3 +1696,11 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - **For the paper:** a documented fidelity gap between what the model is told and what the MIDI contains. Sent to engineering to confirm against the parser.
 - **The format gap:** slot-7 confirms the 4 cases (+ copy) against P16 MIDI ticks in f-programme/format-gap-check.md. No CHART 2 or legacy-byte change. X4 stays frozen (research's choice: one treatment per contrast). An accurate-guide-wording experiment becomes a separate candidate for the next round.
 - **MG-3684/3685 review:** lead coverage 196/200, with 009/049/070/170 reported unknown and never imputed (OK). Lanes 17/18 accept only triggers 60..104; per-title out-of-range counts asked for (OK). Kontakt RANGE e3f632da vs the album-1 note's 2b5b9ff3: a lane diff and the render-time version are asked for, and the render-time version is pinned if they differ on a used lane. Genre selection is left to MG-3688.
+- **Format gap CONFIRMED by engineering** (f-programme/format-gap-check.md; planted dev charts on P16, tpq 480). The reference and the parser agree on all five; the FORMAT docs the model saw are wrong on four:
+  - grid hit + 2 dashes = 342 ticks (2.85 steps; the docs say 3);
+  - melody lengths 4/2/10 = 462/222/1182 ticks (max(0.6×len, len−0.15));
+  - `over` written before its use leaves both sounding;
+  - `min=3` copies L ≥ 2.6;
+  - a copy with no BAR line adds from bar 1 (the docs are silent).
+  - **For the paper (translation fidelity):** the format description the model was given misstates note-length and layering semantics in 4 places. A model following the docs gets systematically shorter notes and unintended doubling. This is now a manuscript item: §results "description-implementation gap", with research's oracle as the discovery method.
+- **X1 carrier check:** 186/186 pass (x1-carrier-check.tsv). The prompt and system hashes are independent of the carrier, and continuity.brief_sha256 = the sent brief.
