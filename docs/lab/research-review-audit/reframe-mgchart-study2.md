@@ -1405,3 +1405,11 @@ The research-r9-assessment addendum on Codex's Music A/B (07a8d53ad) records:
 - MIDI: funk 200/200 equal apart from the credit line. Industrial: 17 equal, 182 with equal notes and a different conductor track, and 1 different (067).
 
 accproto on the 215 rows gives 179/179 NOT-STRICT; strict stays 8.
+
+**Owner decisions 216-219 (2026-12-17, via the PM).**
+- 216: a slot-rule change (one integration agent).
+- 217: the census gate is the fast gate plus the full Release suite once, without the history/full labels (research's view).
+- 218: MG-3662's /usage text is accepted for audit, labelled "undocumented"; stale or missing readings never authorize.
+- 219: the 8 parity-held songs stay delivered, marked "held by today's judge-400". The marking follows Codex R9-18 with engineering's F16/F18 condition, which supersedes research's 210/R9-C conditional wording wherever the two differ.
+
+Music has answered 11/11 fresh A/B items. Research's R9-32 and industrial-O asks are with Music.
