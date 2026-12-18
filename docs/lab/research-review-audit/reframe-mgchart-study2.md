@@ -1490,3 +1490,4 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - O-4: N1 is split into forward and historical V1→V2 records.
   - O-6: V2's Codex revisers are named in the AI-use statement.
   - O-5 had already been withdrawn before the approval; replaced by engineering's (a), the LF pins plus the verbatim check.
+  - Logged by the PM as **decision 228**: 228a = O-1, 228b = O-2, 228c = O-3, 228d = O-4 (sent to the lead), 228e = O-6.
