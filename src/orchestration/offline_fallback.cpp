@@ -186,4 +186,9 @@ Result<OfflineChoiceOutcome> OfflineFallback::chooseOffline(std::string_view key
     return out;
 }
 
+std::optional<HandoffScope> handoffScopeForOffer(const OfflineFallbackOffer& offer) {
+    if (!offer.session) return std::nullopt;
+    return HandoffScope{*offer.session, std::string{}, {}};
+}
+
 }  // namespace mg::orch

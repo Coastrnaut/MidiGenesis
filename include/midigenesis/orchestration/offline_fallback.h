@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/provider_handoff.h"
 #include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
@@ -56,6 +57,11 @@ struct OfflineChoiceOutcome {
     std::vector<ws::ProviderAttemptId> resolvedPauses;
     std::vector<ws::ProviderAttemptId> skippedPauses;  // resolved elsewhere meanwhile
 };
+
+// MG-1289: the handoff an offer opens from the failure notice: the offer's session, every role ("" role), every task
+// of it (the MG-461 preview then sorts what moves and what stays). nullopt for an offer without a session (a paused
+// request only). Pure: reads nothing.
+std::optional<HandoffScope> handoffScopeForOffer(const OfflineFallbackOffer& offer);
 
 class OfflineFallback {
 public:

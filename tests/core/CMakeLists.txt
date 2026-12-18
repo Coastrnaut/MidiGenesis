@@ -1589,6 +1589,12 @@ target_link_libraries(length_stop_reason_check PRIVATE mg_core)
 mg_apply_flags(length_stop_reason_check)
 add_test(NAME backlog.cap_0007.ac01_length_stop_reasoning_breakdown COMMAND mg_core_tests length_stop_reason_check)
 set_tests_properties(backlog.cap_0007.ac01_length_stop_reasoning_breakdown PROPERTIES PASS_REGULAR_EXPRESSION "length_stop_reason_check: OK" TIMEOUT 120)
+# MG-1289: the failure notice opens the handoff; Offline moves only unfinished tasks and the song finishes (scripted, Qt-free).
+mg_test_program(mg_core_tests notice_handoff_offline_check core_standalone/notice_handoff_offline_check.cpp)
+target_link_libraries(notice_handoff_offline_check PRIVATE mg_core)
+mg_apply_flags(notice_handoff_offline_check)
+add_test(NAME backlog.cap_0003.ac01_fail_middle_role_handoff_offline COMMAND mg_core_tests notice_handoff_offline_check)
+set_tests_properties(backlog.cap_0003.ac01_fail_middle_role_handoff_offline PROPERTIES PASS_REGULAR_EXPRESSION "notice_handoff_offline_check: OK" TIMEOUT 120)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
