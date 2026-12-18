@@ -90,6 +90,14 @@ target_link_libraries(shell_recovery_check PRIVATE mg_core)
 mg_apply_flags(shell_recovery_check)
 add_test(NAME core.shell_recovery COMMAND mg_core_tests shell_recovery_check)
 set_tests_properties(core.shell_recovery PROPERTIES PASS_REGULAR_EXPRESSION "shell_recovery_check: OK" TIMEOUT 300)
+# MG-3461: every network refusal code raised under src/qt has a recovery entry; the planted run must name net.planted.
+add_test(NAME core.net_recovery_codes COMMAND ${CMAKE_COMMAND} "-DSRC=${CMAKE_SOURCE_DIR}"
+         -P "${CMAKE_CURRENT_LIST_DIR}/core_standalone/net_recovery_codes.cmake")
+set_tests_properties(core.net_recovery_codes PROPERTIES PASS_REGULAR_EXPRESSION "net-recovery-codes: OK codes=" TIMEOUT 300)
+add_test(NAME core.net_recovery_codes_planted COMMAND ${CMAKE_COMMAND} "-DSRC=${CMAKE_SOURCE_DIR}"
+         "-DEXTRA=${CMAKE_CURRENT_LIST_DIR}/core_standalone/fixtures/net_planted.cpp.txt"
+         -P "${CMAKE_CURRENT_LIST_DIR}/core_standalone/net_recovery_codes.cmake")
+set_tests_properties(core.net_recovery_codes_planted PROPERTIES PASS_REGULAR_EXPRESSION "missing recovery entry: net.planted" TIMEOUT 300)
 
 # MG-403: semantic icons (16 embedded MG-312 drawings, subset parser, distinct shapes, status words) and theme choice.
 mg_test_program(mg_core_tests shell_icons_check core_standalone/shell_icons_check.cpp)

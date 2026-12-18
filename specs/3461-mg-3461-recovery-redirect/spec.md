@@ -96,7 +96,7 @@ no network refusal reaches the person as the general text.
 ## Assumptions
 
 - "Raised in src/qt" means a quoted `net.<name>` literal in `src/qt` sources; `net.ok_*` are allow decisions.
-- The network entries focus the brief field like other non-export codes (the catalogue has no settings focus); the
+- The network entries use the catalogue's existing "no focus" value: no brief field or command is at fault; the
   studio's provider status shows the text.
 - The existing recovery test's code count changes from 28 to 46; that is a test expectation, not a product number.
 - No score, metric or chart number changes.

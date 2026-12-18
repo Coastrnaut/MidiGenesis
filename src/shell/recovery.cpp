@@ -1,6 +1,7 @@
 // MG-1077 recovery catalogue (see include/midigenesis/shell/recovery.h).
 #include "midigenesis/shell/recovery.h"
 
+#include <algorithm>
 #include <array>
 
 namespace mg::shell {
@@ -32,6 +33,68 @@ constexpr std::array kEntries{
     Entry{"composer.brief.empty", RecoveryFocus::BriefField}, Entry{"composer.brief.limit", RecoveryFocus::BriefField},
     Entry{"composer.brief.artist_reference", RecoveryFocus::BriefField}, Entry{"composer.quickstart.title", RecoveryFocus::BriefField},
     Entry{"composer.quickstart.limit", RecoveryFocus::BriefField},
+    // MG-3461: network refusals of the model connection (src/qt); fixed text, never a key, payload or address
+    Entry{"net.redirect", RecoveryFocus::None},
+    Entry{"net.bad_url", RecoveryFocus::None},
+    Entry{"net.too_long", RecoveryFocus::None},
+    Entry{"net.scheme", RecoveryFocus::None},
+    Entry{"net.userinfo", RecoveryFocus::None},
+    Entry{"net.noncanonical_address", RecoveryFocus::None},
+    Entry{"net.mapped_address", RecoveryFocus::None},
+    Entry{"net.port", RecoveryFocus::None},
+    Entry{"net.not_allowlisted", RecoveryFocus::None},
+    Entry{"net.private_address", RecoveryFocus::None},
+    Entry{"net.local_only", RecoveryFocus::None},
+    Entry{"net.offline", RecoveryFocus::None},
+    Entry{"net.dns_failed", RecoveryFocus::None},
+    Entry{"net.resolved_private", RecoveryFocus::None},
+    Entry{"net.ui_thread", RecoveryFocus::None},
+    Entry{"net.method", RecoveryFocus::None},
+    Entry{"net.uncertain_delivery", RecoveryFocus::None},
+    Entry{"net.unreachable", RecoveryFocus::None},
+};
+
+// MG-3461: the fixed sentences of the network refusals (cause, action); no fact is ever inserted.
+struct NetText {
+    std::string_view code, cause, action;
+};
+constexpr std::array kNetTexts{
+    NetText{"net.redirect", "The model address tried to send the request to another address, and the request did not follow it.",
+            "Check the endpoint address in the AI settings, then try again."},
+    NetText{"net.bad_url", "The model address is not a valid web address.",
+            "Correct the endpoint address in the AI settings."},
+    NetText{"net.too_long", "The model address is longer than the studio accepts.",
+            "Correct the endpoint address in the AI settings."},
+    NetText{"net.scheme", "The model address uses a kind of connection the studio does not allow.",
+            "Use an https address, or an http address only for a server on this computer."},
+    NetText{"net.userinfo", "The model address holds a user name or password, which the studio does not send.",
+            "Remove the user name and password from the endpoint address."},
+    NetText{"net.noncanonical_address", "The model address is written in an unusual form that the studio does not accept.",
+            "Write the address in its plain form, then try again."},
+    NetText{"net.mapped_address", "The model address hides one kind of network address inside another, which the studio does not accept.",
+            "Write the plain address of the server, then try again."},
+    NetText{"net.port", "The model address uses a port the studio does not allow.",
+            "Use the address and port of an approved endpoint."},
+    NetText{"net.not_allowlisted", "The model address is not on the list of approved addresses, so nothing was sent.",
+            "Choose an approved endpoint in the AI settings."},
+    NetText{"net.private_address", "The model address points into a private network, which is allowed only for a server on this computer.",
+            "Use a server on this computer or an approved public endpoint."},
+    NetText{"net.local_only", "The studio is set to use only servers on this computer, and this address is elsewhere.",
+            "Choose a server on this computer, or change the network setting."},
+    NetText{"net.offline", "Network use is turned off, so nothing was sent.",
+            "Turn on the model connection in the AI settings if you want to send."},
+    NetText{"net.dns_failed", "The name of the model server could not be found.",
+            "Check the endpoint address and your network connection, then try again."},
+    NetText{"net.resolved_private", "The name of the model server led to a private network address, so nothing was sent.",
+            "Check the endpoint address in the AI settings."},
+    NetText{"net.ui_thread", "The request was started from the wrong place in the studio and was stopped before sending.",
+            "Try again, and report it as a fault if it happens again."},
+    NetText{"net.method", "The request used a kind of web request the studio does not send, so nothing was sent.",
+            "Try again, and report it as a fault if it happens again."},
+    NetText{"net.uncertain_delivery", "The connection ended after the request was sent, so it may have reached the model.",
+            "Check the provider's usage before you send again, because the studio does not resend it."},
+    NetText{"net.unreachable", "The model server could not be reached.",
+            "Check that the server is running and the address is right, then try again."},
 };
 
 bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
@@ -125,6 +188,8 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
         set(f.putBack ? "The export was cancelled; the copy left by an earlier export was renamed back to " + (name.empty() ? "the song's name" : name) + "."
                       : std::string("The export was cancelled, so nothing was written and the existing folder was not changed."),
             "Choose another folder, or export again and confirm replacing it.");
+    else if (const auto* t = std::find_if(kNetTexts.begin(), kNetTexts.end(), [&](const NetText& n) { return n.code == code; }); t != kNetTexts.end())
+        set(std::string(t->cause), std::string(t->action));
     else {
         m.generic = true;
         if (exportCode(code)) set("The export did not finish.", "Nothing was changed. Try again, or choose another folder.");

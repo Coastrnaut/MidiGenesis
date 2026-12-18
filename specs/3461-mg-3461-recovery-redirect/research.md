@@ -13,8 +13,9 @@
 - Alternatives: a new mg_repo_check check (heavier, touches tools/).
 
 ## R3 Focus of network messages
-- Decision: the default non-export focus (brief field), unchanged catalogue rule.
-- Rationale: the catalogue has no settings focus; adding one would change the GUI contract. Out of scope.
+- Decision: the catalogue's existing `None` focus.
+- Rationale: neither the brief field nor an export command is at fault; the catalogue already has a no-focus value,
+  so no new focus kind (and no GUI contract change) is needed.
 
 ## R4 Wording
 - Decision: fixed sentences, each under 160 characters, no '/' or '\', no code-like token, no facts.

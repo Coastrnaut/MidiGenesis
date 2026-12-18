@@ -37,8 +37,8 @@ and `core.net_recovery_codes_planted` (new)
 ```text
 src/shell/recovery.cpp                         # 18 net.* entries + their sentences
 tests/core_standalone/shell_recovery_check.cpp # count 46, net group counted
-tests/shell/net_recovery_codes.cmake           # new check (script mode)
-tests/shell/fixtures/net_planted.cpp.txt       # planted source raising net.planted
+tests/core_standalone/net_recovery_codes.cmake # new check (script mode)
+tests/core_standalone/fixtures/net_planted.cpp.txt # planted source raising net.planted
 tests/shell.cmake                              # registers the two new tests
 ```
 
