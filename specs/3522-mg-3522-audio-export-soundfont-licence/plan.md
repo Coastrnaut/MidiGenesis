@@ -1,113 +1,70 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Sound export records the SoundFont and its licence (MG-3522)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3522-soundfont-record` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/3522-mg-3522-audio-export-soundfont-licence/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A sound file written with a SoundFont gets a small deterministic JSON record beside it
+(`<sound>.soundfont.json`) holding the SoundFont's file name, SHA-256 and licence text (or `unknown`) and the sound
+file's name, SHA-256 and size. The backend interface gains an optional "SoundFont in use" description; the FluidSynth
+backend fills it from its configuration (the licence comes from the approval that admitted the SoundFont). `renderWav`
+and the production bundle write the record only when the backend reports a SoundFont, so oscillator outputs keep every
+byte. A core check compares a record with sound bytes (`soundfont_record.mismatch`, `soundfont_record.invalid`).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang), CMake presets
+**Primary Dependencies**: none new; the core's Json and sha256Hex helpers, `midi::writeFileAtomic`
+**Storage**: files beside the sound file
+**Testing**: a Qt-free standalone check `core.soundfont_record` (mg_core_tests, mock FluidSynth table from
+`tests/core_standalone/fluid_mock.h`), plus the existing fluidsynth, export and bundle tests as regression
+**Target Platform**: Windows x64 (record of run), Linux and macOS development platforms
+**Project Type**: desktop application with a Qt-free core library
+**Performance Goals**: one SHA-256 of the sound bytes already in memory per record; negligible next to rendering
+**Constraints**: Qt-free core (FR-009); no network; no SoundFont read for the record; WAV bytes unchanged (FR-007)
+**Scale/Scope**: one new core header and source, small edits to `fluidsynth.h/.cpp`, `package.h/.cpp`, the qt loader
+and the `studio listen` host (licence pass-through only)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Principle I (platforms): no platform code; Windows outputs of oscillator renders byte-identical. PASS
+- Qt-free core: the record and check live in `src/export` (mg_core) and use no Qt. PASS
+- Offline default: no network, no provider. PASS
+- Privacy: no folder path, user name, approver or time stamp in the record (FR-005). PASS
+- Preserve historical fixture hashes: oscillator outputs and bundles unchanged; FluidSynth bundles gain one listed
+  file, which no frozen record depends on (bundles are only made by the GUI export with FluidSynth). PASS
+- MIT licence and SoundFont rights: strengthens the MG-294 rule that each SoundFont keeps its own licence. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3522-mg-3522-audio-export-soundfont-licence/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/soundfont-record.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/export/soundfont_record.h   (new: record text, check, write helper)
+src/export/soundfont_record.cpp                 (new)
+include/midigenesis/export/package.h            (SynthBackend::soundFont(), SoundFontUse)
+include/midigenesis/export/fluidsynth.h + src/export/fluidsynth.cpp   (licence in FluidSynthConfig, soundFont())
+src/export/package.cpp                          (renderWav and exportBundle write the record)
+src/qt/fluidsynth_loader.cpp                    (pass approval->license)
+src/cli_ws/studio_host.cpp                      (pass entry->license; the listen packet itself is unchanged)
+tests/core_standalone/soundfont_record_check.cpp (new) registered in tests/fluidsynth/CMakeLists.txt
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: core feature in the export unit; callers outside the core only pass the licence they already hold.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
