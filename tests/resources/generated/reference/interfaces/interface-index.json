@@ -4281,7 +4281,7 @@
       "owner": "MG-3662",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/3662-mg-3662-factory-usage",
+      "spec_path": "specs/3662-mg-3662-usage-reader",
       "support": "supported"
     },
     {
@@ -4659,7 +4659,7 @@
       "owner": "MG-3665",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/3665-mg-3665-factory-ask-n",
+      "spec_path": "specs/3665-mg-3665-ask-for-n",
       "support": "supported"
     },
     {
