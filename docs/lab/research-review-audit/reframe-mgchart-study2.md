@@ -1518,3 +1518,12 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - 09 with 2f8b42ab…, a FIXED LANES block and no template.
 - The example sent to industrial was 1957246d (the older file); the current example.txt was never sent.
 - So the arm byte lock is guide + system + template + example.
+- **Examples and the leftover check** (eng-sent-provenance.tsv, sha 966b9928…):
+  - The funk example sent in all 200 is af453660 (the current funk/cli/example.txt, stripped).
+  - The industrial example is 1957246d in 199 songs; 09 got ef42ac07 (not kept). The current industrial example ada963d7 was never sent.
+  - Leftover check: 397/400 prompts are fully accounted for by template, guide, example, brief and twist. The 3 exceptions are brief edits made after sending, not hidden content:
+    - 02: the brief legend gained a sentence later;
+    - 112: the brief was renamed by hand on 12-13, and pool.tsv keeps the old row;
+    - 09: an unkept early template.
+  - So X1's continuity check must use each song's SENT brief, not one regenerated from pool.tsv.
+  - R2 uses fresh briefs, so this rule affects X1 only; R2's arm lock is template + guide + example + system.
