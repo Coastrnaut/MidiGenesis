@@ -422,6 +422,7 @@ ImportResult importMidi(const std::vector<std::uint8_t>& bytes, const ImportOpti
                       "the chart would be " + std::to_string(r.chart.size()) + " bytes, over " + std::to_string(options.maxChartBytes), -1, -1);
 
     // Self-check: export the chart and compare (FR-007).
+    if (options.editChart) options.editChart(r.chart);
     const auto mismatch = [&](const std::string& what) { return refuse("chart.import.roundtrip_mismatch", what, -1, -1); };
     ExpandOptions eo;
     eo.credit = "MG Chart";

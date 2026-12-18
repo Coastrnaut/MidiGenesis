@@ -1,0 +1,350 @@
+// MG-3714: whole-song MIDI -> MG Chart importer (specs/3714-*). Planted fixtures only, built here byte by byte; no
+// dataset file is read. Each round-trip fixture is imported, the chart exported with the product's chart compiler,
+// and both files compared by this test's own reader: per part (channel, program at the first note, drum flag) the
+// multiset of (pitch, onset, duration, velocity) at the source PPQ, plus the tempo, time-signature and key events at
+// their ticks. Also: one planted file per refusal code, the report-only codes, byte-identical reruns, the CHART 3
+// LANE / PPQ / MAP lines and their refusals, and a 10,000-note song under 5 seconds. Qt-free (mg_core), no I/O.
+#include "mg_test_main.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <deque>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <tuple>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_import.h"
+#include "midigenesis/midi/smf.h"
+
+using namespace mg;
+using namespace mg::chart;
+
+namespace {
+
+int gFail = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("chart_import_check: FAIL %s\n", what.c_str());
+        ++gFail;
+    }
+}
+
+// ---------------- a tiny SMF writer (events in the order given; delta times from absolute ticks) ----------------
+struct Ev {
+    long long tick;
+    std::vector<std::uint8_t> bytes;  // status and data, or FF type len data, or F0 len data
+};
+struct Trk {
+    std::vector<Ev> ev;
+    void on(long long t, int ch, int p, int v) { ev.push_back({t, {static_cast<std::uint8_t>(0x90 | ch), static_cast<std::uint8_t>(p), static_cast<std::uint8_t>(v)}}); }
+    void off(long long t, int ch, int p, int v = 0) { ev.push_back({t, {static_cast<std::uint8_t>(0x80 | ch), static_cast<std::uint8_t>(p), static_cast<std::uint8_t>(v)}}); }
+    void note(long long t, long long d, int ch, int p, int v) { on(t, ch, p, v), off(t + d, ch, p); }
+    void prog(long long t, int ch, int p) { ev.push_back({t, {static_cast<std::uint8_t>(0xC0 | ch), static_cast<std::uint8_t>(p)}}); }
+    void cc(long long t, int ch, int c, int v) { ev.push_back({t, {static_cast<std::uint8_t>(0xB0 | ch), static_cast<std::uint8_t>(c), static_cast<std::uint8_t>(v)}}); }
+    void meta(long long t, int type, std::vector<std::uint8_t> d) {
+        std::vector<std::uint8_t> b = {0xFF, static_cast<std::uint8_t>(type), static_cast<std::uint8_t>(d.size())};
+        b.insert(b.end(), d.begin(), d.end());
+        ev.push_back({t, b});
+    }
+    void tempo(long long t, int us) { meta(t, 0x51, {static_cast<std::uint8_t>(us >> 16), static_cast<std::uint8_t>(us >> 8), static_cast<std::uint8_t>(us)}); }
+    void sig(long long t, int n, int exp, int clocks = 24, int n32 = 8) {
+        meta(t, 0x58, {static_cast<std::uint8_t>(n), static_cast<std::uint8_t>(exp), static_cast<std::uint8_t>(clocks), static_cast<std::uint8_t>(n32)});
+    }
+};
+
+void vlq(std::vector<std::uint8_t>& o, unsigned long long v) {
+    std::uint8_t b[10];
+    int k = 0;
+    b[k++] = static_cast<std::uint8_t>(v & 127);
+    while ((v >>= 7) != 0) b[k++] = static_cast<std::uint8_t>((v & 127) | 128);
+    while (k > 0) o.push_back(b[--k]);
+}
+
+std::vector<std::uint8_t> smf(int format, int ppq, const std::vector<Trk>& tracks) {
+    std::vector<std::uint8_t> f = {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, static_cast<std::uint8_t>(format), 0,
+                                   static_cast<std::uint8_t>(tracks.size()), static_cast<std::uint8_t>(ppq >> 8),
+                                   static_cast<std::uint8_t>(ppq & 255)};
+    for (const auto& t : tracks) {
+        auto ev = t.ev;
+        std::stable_sort(ev.begin(), ev.end(), [](const Ev& a, const Ev& b) { return a.tick < b.tick; });
+        std::vector<std::uint8_t> d;
+        long long last = 0;
+        for (const auto& e : ev) {
+            vlq(d, static_cast<unsigned long long>(e.tick - last));
+            d.insert(d.end(), e.bytes.begin(), e.bytes.end());
+            last = e.tick;
+        }
+        vlq(d, 0);
+        d.insert(d.end(), {0xFF, 0x2F, 0x00});
+        f.insert(f.end(), {'M', 'T', 'r', 'k'});
+        for (int s = 24; s >= 0; s -= 8) f.push_back(static_cast<std::uint8_t>(d.size() >> s));
+        f.insert(f.end(), d.begin(), d.end());
+    }
+    return f;
+}
+
+// ---------------- this test's own reader ----------------
+using NoteKey = std::tuple<long long, long long, int, int>;  // onset, duration, pitch, velocity
+struct View {
+    int ppq = 0;
+    std::map<int, std::pair<std::optional<int>, std::vector<NoteKey>>> parts;  // channel -> (program, sorted notes)
+    std::vector<std::tuple<long long, int, std::vector<std::uint8_t>>> map;    // sorted
+};
+
+View view(const std::vector<std::uint8_t>& bytes) {
+    View v;
+    auto f = midi::readSmf(bytes);
+    if (!f) return v;
+    v.ppq = f.value().division;
+    std::vector<std::tuple<long long, int, std::size_t, int, int>> programs;  // tick, track, index, channel, program
+    for (std::size_t ti = 0; ti < f.value().tracks.size(); ++ti) {
+        std::map<std::pair<int, int>, std::deque<std::pair<long long, int>>> open;
+        long long last = 0;
+        const auto& es = f.value().tracks[ti].events;
+        for (std::size_t i = 0; i < es.size(); ++i) {
+            const auto& e = es[i];
+            last = std::max<long long>(last, e.tick);
+            if (e.isMeta()) {
+                if (e.metaType == 0x51 || e.metaType == 0x58 || e.metaType == 0x59) v.map.emplace_back(e.tick, e.metaType, e.data);
+                continue;
+            }
+            if (e.isSysEx()) continue;
+            if (e.kind() == 0xC0) programs.emplace_back(e.tick, static_cast<int>(ti), i, e.channel(), e.data[0]);
+            const bool on = e.kind() == 0x90 && e.data[1] > 0, off = e.kind() == 0x80 || (e.kind() == 0x90 && e.data[1] == 0);
+            if (on) open[{e.channel(), e.data[0]}].push_back({e.tick, e.data[1]});
+            if (off) {
+                auto& q = open[{e.channel(), e.data[0]}];
+                if (q.empty()) continue;
+                v.parts[e.channel()].second.emplace_back(q.front().first, e.tick - q.front().first, e.data[0], q.front().second);
+                q.pop_front();
+            }
+        }
+        for (auto& [k, q] : open)
+            for (auto& [t, vel] : q) v.parts[k.first].second.emplace_back(t, last - t, k.second, vel);
+    }
+    std::sort(programs.begin(), programs.end());
+    for (auto& [ch, p] : v.parts) {
+        std::sort(p.second.begin(), p.second.end());
+        for (const auto& [t, tr, i, c, prog] : programs)
+            if (c == ch && t <= std::get<0>(p.second.front())) p.first = prog;
+    }
+    std::sort(v.map.begin(), v.map.end());
+    return v;
+}
+
+// Imports, exports and compares; returns the chart (empty on failure).
+std::string roundTrip(const std::string& name, const std::vector<std::uint8_t>& bytes, Dialect d = Dialect::Funk) {
+    ImportOptions o;
+    o.dialect = d;
+    const auto r = importMidi(bytes, o);
+    check(r.ok(), name + ": imported (" + r.refusalCode + " " + r.refusalMessage + ")");
+    if (!r.ok()) return {};
+    const auto again = importMidi(bytes, o);
+    check(again.chart == r.chart && again.report.dump() == r.report.dump(), name + ": byte-identical rerun");
+    ExpandOptions eo;
+    eo.credit = "MG Chart";
+    auto c = compileChart(r.chart, d, eo);
+    check(c.ok(), name + ": the chart builds");
+    if (!c.ok()) return {};
+    for (const auto& p : c.value().doc.problems) check(p.severity != Severity::Error, name + ": no reader error: " + p.text());
+    const View a = view(bytes), b = view(c.value().smf);
+    check(a.ppq == b.ppq, name + ": same PPQ");
+    check(a.map == b.map, name + ": same tempo, metre and key map");
+    check(a.parts == b.parts, name + ": same parts and notes");
+    return r.chart;
+}
+
+bool hasLoss(const ImportResult& r, const std::string& code) {
+    for (const auto& l : r.report["losses"].asArray())
+        if (l["code"].asString() == code && l["count"].asInt() > 0) return true;
+    return false;
+}
+
+void refused(const std::string& name, const std::vector<std::uint8_t>& bytes, const std::string& code, ImportOptions o = {}) {
+    const auto r = importMidi(bytes, o);
+    check(r.refusalCode == code, name + ": refused with " + code + " (got '" + r.refusalCode + "')");
+    check(r.chart.empty(), name + ": no chart on a refusal");
+    check(r.report["refusal"]["code"].asString() == code, name + ": the report names the code");
+}
+
+// The first fixture: format 1, PPQ 96, tempo and metre changes, drums, five programs, an overlap, a key signature.
+std::vector<std::uint8_t> fixtureA() {
+    const int q = 96;
+    Trk c;
+    c.tempo(0, 500000);
+    c.sig(0, 4, 2);
+    c.meta(0, 0x59, {0xFE, 0x01});  // 2 flats, minor
+    c.tempo(8 * q, 428571);
+    c.sig(12 * q, 3, 2);
+    c.tempo(12 * q, 600000);
+    Trk drums;
+    for (int i = 0; i < 24; ++i) drums.note(i * q / 2, q / 4, 9, i % 2 ? 42 : 36, 60 + i);
+    std::vector<Trk> out = {c, drums};
+    for (int ch = 0; ch < 5; ++ch) {
+        Trk t;
+        t.prog(0, ch, 10 * ch + 3);
+        for (int i = 0; i < 10; ++i) t.note(i * q + ch, q - 1, ch, 48 + ch * 5 + i % 3, 40 + 8 * i);
+        out.push_back(t);
+    }
+    out[2].note(q / 2, 3 * q, 0, 48, 90);  // same pitch overlapping a note of the part
+    return smf(1, q, out);
+}
+
+}  // namespace
+
+MG_TEST_MAIN(chart_import_check) {
+    // ---- round trips ----
+    const std::string chartA = roundTrip("format 1 PPQ 96", fixtureA());
+    check(chartA.find("LANE KICK channel=10") != std::string::npos, "drums on a drum lane, channel 10");
+    check(chartA.find("program=3") != std::string::npos, "a program kept on a LANE line");
+    roundTrip("format 1 PPQ 96, industrial", fixtureA(), Dialect::Industrial);
+    {  // format 0, PPQ 383, odd ticks, mid-bar tempo and metre, zero-length notes, 16 channels with programs
+        Trk t;
+        t.tempo(0, 512345);
+        t.sig(0, 7, 3, 36, 8);
+        t.tempo(1001, 333333);
+        t.sig(1777, 5, 4, 12, 8);
+        t.tempo(1777, 700001);
+        t.tempo(1777, 650000);  // two at one tick: both kept, in order
+        for (int ch = 0; ch < 16; ++ch) {
+            t.prog(0, ch, (ch * 7) % 128);
+            for (int i = 0; i < 6; ++i) t.note(13 + i * 211 + ch * 3, 97 + i, ch, 30 + ch * 4 + i, 1 + (ch * 8 + i) % 127);
+        }
+        t.on(500, 2, 100, 77);
+        t.off(500, 2, 100);  // zero length
+        roundTrip("format 0 PPQ 383", smf(0, 383, {t}));
+    }
+    {  // PPQ 960, no tempo and no time signature at all
+        Trk t;
+        for (int i = 0; i < 40; ++i) t.note(i * 241, 480 + i, 0, 60 + i % 12, 100);
+        roundTrip("PPQ 960 without tempo or metre", smf(1, 960, {t}));
+    }
+    {  // PPQ 480 with notes held across bar lines and a song longer than 200 bars
+        Trk t;
+        t.tempo(0, 500000);
+        for (int i = 0; i < 300; ++i) t.note(i * 1920 + 960, 1920, 1, 40 + i % 20, 80);
+        t.note(0, 300 * 1920, 3, 30, 70);  // nothing else stops a cut: this one crosses 300 bars
+        refused("a note across 300 bars", smf(1, 480, {t}), "chart.import.no_section_cut");
+        Trk u;
+        u.tempo(0, 500000);
+        for (int i = 0; i < 300; i += 2) u.note(i * 1920 + 960, 1920, 1, 40 + i % 20, 80);  // each crosses one bar line
+        const std::string ch = roundTrip("PPQ 480, 300 bars, notes across bar lines", smf(1, 480, {u}));
+        check(ch.find("SECTION \"Part 2\"") != std::string::npos, "more than one section");
+    }
+
+    // ---- report-only codes ----
+    {
+        Trk t;
+        t.meta(0, 0x03, {'P', 'n', 'o'});
+        t.meta(0, 0x05, {'l', 'a'});
+        t.ev.push_back({0, {0xF0, 0x03, 0x7E, 0x00, 0xF7}});
+        t.meta(0, 0x21, {0x00});
+        t.prog(0, 0, 5);
+        t.note(10, 100, 0, 60, 90);
+        t.prog(200, 0, 9);  // after the first note
+        t.cc(20, 0, 7, 100);
+        t.ev.push_back({30, {0xE0, 0x00, 0x50}});
+        t.ev.push_back({40, {0xD0, 0x40}});
+        t.on(300, 0, 62, 90);
+        t.off(400, 0, 62, 90);  // release velocity 90
+        t.off(450, 0, 70);      // no open note
+        t.on(500, 0, 64, 80);   // never ended
+        const auto r = importMidi(smf(1, 480, {t}));
+        check(r.ok(), "losses: imported");
+        for (const char* code : {"chart.import.track_names_dropped", "chart.import.text_dropped", "chart.import.sysex_dropped",
+                                 "chart.import.meta_dropped", "chart.import.program_change_dropped", "chart.import.controllers_dropped",
+                                 "chart.import.pitch_bend_dropped", "chart.import.aftertouch_dropped", "chart.import.release_velocity_dropped",
+                                 "chart.import.unmatched_note_off", "chart.import.unterminated_note"})
+            check(hasLoss(r, code), std::string("losses: ") + code);
+    }
+
+    // ---- refusals, one per code ----
+    refused("not MIDI", std::vector<std::uint8_t>{'n', 'o', 't', ' ', 'm', 'i', 'd', 'i'}, "chart.import.parse_failed");
+    {
+        Trk t;
+        t.tempo(0, 500000);
+        refused("no notes", smf(1, 480, {t}), "chart.import.no_notes");
+    }
+    {
+        Trk t;
+        for (int i = 0; i < 28; ++i) t.note(i, 1000, 0, 60, 90);  // 28 same-pitch overlaps need 28 lanes
+        refused("too many lanes", smf(1, 480, {t}), "chart.import.too_many_lanes");
+    }
+    {
+        ImportOptions o;
+        o.maxChartBytes = 100;
+        refused("too large", fixtureA(), "chart.import.too_large", o);
+    }
+    {
+        ImportOptions o;
+        o.editChart = [](std::string& text) {
+            const auto at = text.find("TAKE KICK ");
+            if (at != std::string::npos) text.insert(at + 10, "0 5 36 100 ");
+        };
+        refused("round trip mismatch (planted)", fixtureA(), "chart.import.roundtrip_mismatch", o);
+    }
+
+    // ---- the CHART 3 header lines ----
+    {
+        const std::string base = "CHART 3\nSONG \"L\"\nLANE BASS channel=3 program=33\nSECTION \"a\" bars=1\nTAKE BASS 0 480 40 100\nEND OF SONG\n";
+        auto c = compileChart(base, Dialect::Funk, {});
+        check(c.ok() && !c.value().smf.empty(), "LANE: builds");
+        if (c.ok()) {
+            const View v = view(c.value().smf);
+            check(v.parts.count(2) && v.parts.at(2).first == 33, "LANE: channel 3 with program 33");
+        }
+        const auto refusedLine = [](const std::string& text, int line, const std::string& what) {
+            const auto doc = readChart(text, Dialect::Funk);
+            bool found = false;
+            for (const auto& p : doc.problems) found = found || (p.severity == Severity::Error && p.span.line == line);
+            check(found, "refused line: " + what);
+        };
+        const std::string head = "CHART 3\nSONG \"L\"\n";
+        const std::string tail = "SECTION \"a\" bars=1\nTAKE BASS 0 480 40 100\nEND OF SONG\n";
+        refusedLine(head + "LANE KIT channel=3\n" + tail, 3, "LANE unknown lane");
+        refusedLine(head + "LANE BASS channel=3\nLANE BASS channel=4\n" + tail, 4, "LANE twice");
+        refusedLine(head + "LANE BASS channel=17\n" + tail, 3, "LANE channel 17");
+        refusedLine(head + "LANE BASS channel=2 program=128\n" + tail, 3, "LANE program 128");
+        refusedLine(head + "LANE BASS program=1\n" + tail, 3, "LANE without channel");
+        refusedLine("CHART 2\nSONG \"L\"\nLANE BASS channel=3\n" + tail, 3, "LANE before CHART 3");
+        refusedLine(head + tail.substr(0, tail.size() - 12) + "LANE BASS channel=3\nEND OF SONG\n", 5, "LANE inside a section");
+        refusedLine(head + "PPQ 96\nPPQ 96\n" + tail, 4, "a second PPQ");
+        refusedLine(head + "PPQ 0\n" + tail, 3, "PPQ 0");
+        refusedLine(head + "PPQ 96\nPAT b BASS\n" + tail, 4, "PAT under PPQ 96");
+        refusedLine(head + "MAP TEMPO 10 500000\nMAP TEMPO 5 500000\n" + tail, 4, "MAP out of order");
+        refusedLine(head + "MAP METRE 0 3/5 24 8\n" + tail, 3, "MAP denominator not a power of two");
+        refusedLine(head + "MAP exact\nSECTION \"a\" bars=1\nTEMPO 1 120\nTAKE BASS 0 480 40 100\nEND OF SONG\n", 5,
+                    "section TEMPO in a MAP chart");
+        auto late = compileChart(head + "MAP TEMPO 999999 500000\n" + tail, Dialect::Funk, {});
+        check(!late.ok(), "MAP event after the song's end stops the build");
+        // Charts without the new lines: the same bytes as before (the archival fixtures and their hashes are guarded by
+        // core.chart_lossless and the chart golden tests); here, a TAKE chart without LANE keeps the dialect channel
+        // and writes no program change.
+        auto plain = compileChart(head + tail, Dialect::Funk, {});
+        check(plain.ok() && view(plain.value().smf).parts.count(7) && !view(plain.value().smf).parts.at(7).first.has_value(),
+              "no LANE: dialect channel, no program change");
+    }
+
+    // ---- 10,000 notes under 5 seconds ----
+    {
+        Trk t;
+        t.tempo(0, 500000);
+        for (int i = 0; i < 10000; ++i) t.note(i * 120, 100, i % 16 == 9 ? 0 : i % 16, 36 + i % 48, 1 + i % 127);
+        const auto bytes = smf(1, 480, {t});
+        const auto t0 = std::chrono::steady_clock::now();
+        const auto r = importMidi(bytes);
+        const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        check(r.ok(), "10,000 notes: imported");
+        check(s < 5.0, "10,000 notes in under 5 s (took " + std::to_string(s) + " s)");
+    }
+
+    if (gFail) return 1;
+    std::printf("chart_import_check: OK\n");
+    return 0;
+}

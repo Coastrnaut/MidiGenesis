@@ -6,6 +6,7 @@
 // The importer compiles its own chart and checks the round trip before it returns one. Qt-free, no I/O.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -18,6 +19,9 @@ struct ImportOptions {
     Dialect dialect = Dialect::Funk;
     std::size_t maxChartBytes = 16u * 1024u * 1024u;
     std::string title = "Imported MIDI";
+    // Test seam only (core.chart_import plants chart.import.roundtrip_mismatch with it): edits the chart text before the
+    // self-check. Never set by the CLI or the MCP tool.
+    std::function<void(std::string&)> editChart;
 };
 
 struct ImportResult {
