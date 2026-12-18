@@ -167,8 +167,8 @@ every file.
   (`error: io`), parsed (`error: parse`) or whose mapped lead track was refused (`error: melody-track`), with the
   loader's message after the reason. A failed row never stops the run.
 - **FR-007**: `scorer_sha256` MUST be the same in every row of one run: the sha256 of a text naming the table schema
-  (`mg.metrics_batch.v1`), the build's source commit and engine version, and every registered metric's id, family and
-  kind in registry order. Two runs of the same build give the same value; a build with another source commit or
+  (`mg.metrics_batch.v1`), the build's source commit and engine version, and every registered metric's id, version,
+  family and kind in registry order. Two runs of the same build give the same value; a build with another source commit or
   registry gives another value. The summary names the source commit it was computed from.
 - **FR-008**: With `--lead-lane-from MAP`, each MAP line (same comment and blank-line rules as LIST) is `entry<TAB>track
   name`, where `entry` is written exactly as in LIST. A mapped file is scored as `analyze FILE --all --melody-track
@@ -181,7 +181,7 @@ every file.
 - **FR-011**: The table MUST be written only after every row is computed, to a temporary file in the output folder that
   is renamed to TABLE; an existing TABLE is refused without `--overwrite`.
 - **FR-012**: On success the command MUST print a JSON summary (`schema` `mg.metrics_batch.summary.v1`, `rows`,
-  `scored`, `failed`, `metric_count`, `scorer_sha256`, `source_commit`, `out`, `interpretation` "diagnostic values, not
+  `scored`, `failed`, `metric_count`, `scorer_sha256`, `source_commit`, `jobs`, `out`, `interpretation` "diagnostic values, not
   quality judgements"). Exit codes: 0 written (also when some rows failed), 2 usage, 3 list/map/output I/O, 5 list or
   map validation, 7 output exists.
 - **FR-013**: The table-building logic (list and map parsing, row building, column layout, scorer digest and TSV text)

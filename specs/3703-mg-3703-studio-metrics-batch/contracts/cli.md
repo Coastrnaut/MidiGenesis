@@ -10,7 +10,8 @@ Songless. Params (request form): `list` (string), `all` (true, required), `out` 
 LIST / MAP: UTF-8 text; blank lines and lines starting with `#` skipped; the path is the text before the first tab;
 relative paths resolve against the folder of the LIST file. MAP lines: `entry<TAB>track name` (entry as in LIST).
 
-Output TABLE: see data-model.md. Result (stdout JSON in the studio envelope): the summary.
+Output TABLE: see data-model.md. Result (stdout JSON in the studio envelope): the summary (schema, rows, scored, failed, metric_count, scorer_sha256,
+source_commit, jobs, out, interpretation).
 
 | Exit | Code | When |
 |------|------|------|

@@ -9,7 +9,7 @@
 - **Table**: header `file sha256 scorer_sha256 lead_track row_status <id>... status:<id>...`; one line per BatchRow;
   tabs/CR/LF inside a cell become spaces; lines end with `\n`.
 - **Summary** (stdout JSON): schema `mg.metrics_batch.summary.v1`, rows, scored, failed, metric_count, scorer_sha256,
-  source_commit, out, interpretation.
+  source_commit, jobs, out, interpretation.
 
 Row status transitions: unread -> `error: io`; read but not loaded -> `error: parse`; loaded, lead refused ->
 `error: melody-track`; otherwise `ok`.

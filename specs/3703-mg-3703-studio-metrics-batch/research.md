@@ -17,7 +17,7 @@
 
 ## R3 Scorer digest
 - Decision: sha256 of `mg.metrics_batch.v1\n` + `thisBuild().sourceCommit` + `\n` + `thisBuild().engineVersion` + `\n` +
-  one `id\tfamily\tkind\n` line per registered metric (registry order).
+  one `id\tversion\tfamily\tkind\n` line per registered metric (registry order).
 - Alternatives: catalogue digest only (does not change with a metric code fix); binary hash (needs the executable path,
   platform-specific).
 
