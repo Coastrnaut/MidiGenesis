@@ -223,7 +223,7 @@ Result<CalibrationOutput> calibrateIndustrialProfile(const CalibrationInput& in)
             {"pass_mark", Json()}});  // filled below, once the complete-only q1 is known
     }
     if (!v2s.empty()) {  // FR-023: the floor is this report's check-half q1 over complete titles
-        std::sort(v2s.begin(), v2s.end());
+        std::stable_sort(v2s.begin(), v2s.end());
         V2Floor floor{quantile(v2s, 0.25), ""};
         std::size_t i = 0;
         for (const auto& t : split.check) {
