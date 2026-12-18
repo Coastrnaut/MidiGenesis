@@ -57,4 +57,4 @@ song.
   run over planted folders). The regex was `^(core|cli)\.factory_|^catalog\.f0[45]|^catalog\.f10_metadata`.
 - **No real songs**: none were read. Every harness folder and V2 file in the tests is planted in the test's temporary
   folder.
-
+- **Product guards**: `ctest --preset agent-ninja-product` passed 2361/2361 on the merged branch, as cycle-time rule 2(c) requires because tests and CMake files changed.
