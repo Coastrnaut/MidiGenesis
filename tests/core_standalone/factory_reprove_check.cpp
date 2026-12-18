@@ -4,14 +4,17 @@
 // the write-once report folder and the counts. Song and step re-runs on the funk-002 dev fixture are in
 // tests/cli/factory_reprove.cmake. Planted data only.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <string>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/mgl/chart.h"
 #include "midigenesis/orchestration/factory_reprove.h"
 
 namespace {
@@ -38,7 +41,7 @@ Json build() { return parse(R"({"id":"0.0.0-test@0000000","program_sha256":"unkn
 
 }  // namespace
 
-MG_TEST_MAIN(factory_reprove_check) {
+MG_TEST_MAIN_ARGS(factory_reprove_check, int argc, char** argv) {
     // --- MG-3676 amendment 001: rule versions are separate, named by rule 128-142's (and chain_revoked's) code hash
     {
         auto verdictWith = [](const std::string& main, const std::string& chain) {
@@ -167,6 +170,153 @@ MG_TEST_MAIN(factory_reprove_check) {
         auto inside = run(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"s","kind":"song","dir":"songs/s1"}]})", "songs/s1/report");
         check(!inside.ok() && inside.error().code == "factory.usage" && !fs::exists(root / "songs" / "s1" / "report"),
               "a report folder inside a song folder is refused");
+    }
+
+    // --- amendment 001: re-export of a credited V2 sheet, census labels, record items, census.tsv
+    if (argc < 2) {
+        check(false, "the funk fixture chart path is the first argument");
+    } else {
+        std::ifstream cf(argv[1], std::ios::binary);
+        const std::string chartText((std::istreambuf_iterator<char>(cf)), std::istreambuf_iterator<char>());
+        auto smfOf = [&](const std::string& credit) {
+            chart::ExpandOptions eo;
+            eo.credit = credit;
+            auto c = chart::compileChart(chartText, chart::Dialect::Funk, eo);
+            return c.ok() ? std::string(c.value().smf.begin(), c.value().smf.end()) : std::string();
+        };
+        const std::string v1 = smfOf("V1 credit"), other = smfOf("Other credit");
+        check(!v1.empty() && v1 != other, "the fixture chart builds, and the credit changes the bytes");
+        // Byte edits of the last track: insert an event at its start (delta 0 or 1), or change the first note-on pitch.
+        auto lastTrack = [](const std::string& b) {
+            std::size_t pos = 14, last = 0;
+            while (pos + 8 <= b.size() && b.compare(pos, 4, "MTrk") == 0) {
+                last = pos;
+                const std::size_t len = (std::size_t(static_cast<unsigned char>(b[pos + 4])) << 24) | (std::size_t(static_cast<unsigned char>(b[pos + 5])) << 16) |
+                                        (std::size_t(static_cast<unsigned char>(b[pos + 6])) << 8) | static_cast<unsigned char>(b[pos + 7]);
+                pos += 8 + len;
+            }
+            return last;
+        };
+        auto insertAtStart = [&](std::string b, const std::string& ev) {
+            const std::size_t t = lastTrack(b);
+            std::size_t len = (std::size_t(static_cast<unsigned char>(b[t + 4])) << 24) | (std::size_t(static_cast<unsigned char>(b[t + 5])) << 16) |
+                              (std::size_t(static_cast<unsigned char>(b[t + 6])) << 8) | static_cast<unsigned char>(b[t + 7]);
+            len += ev.size();
+            for (int k = 0; k < 4; ++k) b[t + 4 + k] = static_cast<char>((len >> (24 - 8 * k)) & 0xff);
+            b.insert(t + 8, ev);
+            return b;
+        };
+        auto changeFirstNote = [&](std::string b) {
+            for (std::size_t i = lastTrack(b) + 8; i + 2 < b.size(); ++i) {
+                const unsigned char s0 = static_cast<unsigned char>(b[i]), p = static_cast<unsigned char>(b[i + 1]),
+                                    v = static_cast<unsigned char>(b[i + 2]);
+                if ((s0 & 0xf0) == 0x90 && p < 0x7f && v > 0 && v < 0x80) {
+                    b[i + 1] = static_cast<char>(p + 1);
+                    break;
+                }
+            }
+            return b;
+        };
+        const std::string withControl = insertAtStart(v1, std::string("\x00\xb0\x07\x64", 4));
+        const std::string moved = insertAtStart(v1, std::string("\x01\xff\x01\x00", 4));
+        const std::string notePitch = changeFirstNote(v1);
+        check(notePitch != v1, "a note pitch was changed");
+        write(root / "v2" / "sheet.mgchart", chartText);
+        write(root / "v2" / "same.mid", v1);
+        write(root / "v2" / "other.mid", other);
+        write(root / "v2" / "control.mid", withControl);
+        write(root / "v2" / "moved.mid", moved);
+        write(root / "v2" / "pitch.mid", notePitch);
+        write(root / "v2" / "silent.mgchart", "not a chart\n");
+        auto rx = [](const std::string& id, const std::string& chartPath, const std::string& midi, const std::string& extra) {
+            return R"({"id":")" + id + R"(","kind":"reexport","dialect":"funk","chart":")" + chartPath + R"(","midi":")" + midi +
+                   R"(","credit":"V1 credit")" + extra + "}";
+        };
+        // Refusals: nothing written.
+        const std::string head = R"({"schema":"mg.factory.reprove.plan/1","items":[)";
+        usage(head + rx("a", "v2/sheet.mgchart", "v2/same.mid", R"(,"census":["copy","bogus"])") + "]}", "unknown census label");
+        usage(head + rx("a", "v2/sheet.mgchart", "v2/same.mid", R"(,"census":["copy","copy"])") + "]}", "repeated census label");
+        usage(head + rx("a", "v2/sheet.mgchart", "v2/same.mid", R"(,"census":"copy")") + "]}", "census not a list");
+        usage(head + R"({"id":"r","kind":"record"}]})", "record without reason");
+        usage(head + R"({"id":"a","kind":"reexport","dialect":"funk","chart":"v2/sheet.mgchart","midi":"v2/same.mid"}]})", "reexport without credit");
+        usage(head + rx("../x", "v2/sheet.mgchart", "v2/same.mid", "") + "]}", "unsafe reexport id");
+        usage(head + rx("a", "v2/sheet.mgchart", "v2/same.mid", R"(,"historical":{"maker":1})") + "]}", "historical maker not a string");
+
+        const std::string plan = head + rx("same", "v2/sheet.mgchart", "v2/same.mid", R"(,"census":["copy","cited"],"purpose":"dev")") + "," +
+                                 rx("credit", "v2/sheet.mgchart", "v2/other.mid", R"(,"census":["mismatch"])") + "," +
+                                 rx("control", "v2/sheet.mgchart", "v2/control.mid", R"(,"census":["broad"])") + "," +
+                                 rx("moved", "v2/sheet.mgchart", "v2/moved.mid", R"(,"census":["pending"])") + "," +
+                                 rx("pitch", "v2/sheet.mgchart", "v2/pitch.mid", R"(,"census":["revoked"])") + "," +
+                                 rx("silent", "v2/silent.mgchart", "v2/same.mid", R"(,"census":["invalid"])") + "," +
+                                 rx("nomidi", "v2/sheet.mgchart", "v2/none.mid", "") + "," +
+                                 R"({"id":"r1","kind":"record","reason":"no source kept","census":["historical","invalid"],"historical":{"maker":"inferred mwbin","scorer":null}},)" +
+                                 rx("hist", "v2/sheet.mgchart", "v2/same.mid", R"(,"historical":{"maker":"P5 ee3ad3226","scorer":"unstated"})") + "]}";
+        auto r = run(plan, "out-rx");
+        check(r.ok(), "the re-export plan runs");
+        if (r.ok()) {
+            const Json& rep = r.value().report;
+            std::map<std::string, Json> res;
+            for (const auto& x : rep["results"].asArray()) res[x["item"].asString()] = x;
+            auto code = [&](const std::string& id) { return res[id]["codes"].size() ? res[id]["codes"].asArray().at(0)["code"].asString() : std::string(); };
+            const Json& same = res["same"]["reexport"];
+            check(res["same"]["state"].asString() == "reproved" && same["bytes_equal"].asBool() && same["conductor"].asString() == "equal" &&
+                      same["events"]["differing"].asInt() == 0 && same["controls"]["differing"].asInt() == 0,
+                  "SC-A01: the sheet rebuilt with its credit is reproved with 0 differences");
+            std::ifstream rf(root / "out-rx" / "reexport" / "same.mid", std::ios::binary);
+            check(std::string((std::istreambuf_iterator<char>(rf)), std::istreambuf_iterator<char>()) == v1, "the re-export file equals the archive");
+            const Json& cr = res["credit"]["reexport"];
+            check(code("credit") == "reprove.reexport_differs" && cr["conductor"].asString() == "credit only" && cr["events"]["differing"].asInt() >= 1 &&
+                      cr["controls"]["differing"].asInt() == 0,
+                  "credit only: conductor differs only in its text, no control differs");
+            const Json& ct = res["control"]["reexport"];
+            check(code("control") == "reprove.reexport_differs" && ct["controls"]["differing"].asInt() >= 1 && ct["events"]["differing"].asInt() >= 1 &&
+                      ct["conductor"].asString() == "equal" && ct["controls"]["first"]["archived"].asString() == "b00764",
+                  "one extra control event is counted and named");
+            const Json& mv = res["moved"]["reexport"];
+            check(code("moved") == "reprove.reexport_differs" && mv["events"]["differing"].asInt() >= 1 && mv["conductor"].asString() == "equal",
+                  "events moved by a tick differ in the ordered comparison");
+            const Json& pt = res["pitch"]["reexport"];
+            check(code("pitch") == "reprove.reexport_differs" && pt["events"]["differing"].asInt() >= 1 && pt["controls"]["differing"].asInt() == 0 &&
+                      pt["conductor"].asString() == "equal" && pt["tracks"]["archived"].asInt() == pt["tracks"]["reexported"].asInt(),
+                  "a changed note differs in events only");
+            check(code("silent") == "reprove.reexport_differs" && res["silent"]["reexport"]["file"].isNull() &&
+                      !res["silent"]["reexport"]["why"].asString().empty() && !fs::exists(root / "out-rx" / "reexport" / "silent.mid"),
+                  "a chart that builds nothing: quarantined with why, no file");
+            check(code("nomidi") == "reprove.input_mismatch", "a missing archived MIDI quarantines with input_mismatch");
+            check(code("r1") == "reprove.not_reprovable" && res["r1"]["reason"].asString() == "no source kept", "a record item gets its disposition");
+            check(res["r1"]["historical"]["maker"].asString() == "inferred mwbin" && res["r1"]["historical"]["scorer"].isNull() &&
+                      res["hist"]["historical"]["maker"].asString() == "P5 ee3ad3226" && !res["hist"]["builds"].contains("scored") &&
+                      res["hist"]["builds"]["reproved"]["id"].asString() == "0.0.0-test@0000000",
+                  "SC-A04: historical text verbatim, apart from the replay builds");
+            check(res["same"]["purpose"].asString() == "dev" && res["credit"]["purpose"].asString() == "unstated", "purpose kept or unstated");
+            check(rep["totals"]["reexports"].asInt() == 8 && rep["totals"]["reexports_differ"].asInt() == 6 && rep["totals"]["records"].asInt() == 1,
+                  "totals count re-exports, differing ones and records");
+            bool sums = true;
+            for (const auto& [label, c] : rep["census"].asObject())
+                sums = sums && c["reproved"].asInt() + c["quarantined"].asInt() == c["items"].asInt();
+            check(sums && rep["census"]["invalid"]["items"].asInt() == 2 && rep["census"]["copy"]["reproved"].asInt() == 1 &&
+                      rep["census"].size() == 8,
+                  "SC-A03: every label counted, reproved + quarantined = items");
+            std::ifstream tf(root / "out-rx" / "census.tsv", std::ios::binary);
+            const std::string tsv((std::istreambuf_iterator<char>(tf)), std::istreambuf_iterator<char>());
+            check(tsv.rfind("item\tkind\tlabels\tstate\tcodes\tmade\tscored\treproved\thistorical_maker\thistorical_scorer\tpurpose\n", 0) == 0 &&
+                      std::count(tsv.begin(), tsv.end(), '\n') == 10,
+                  "census.tsv has its header and one row per result");
+            check(tsv.find("r1\trecord\thistorical,invalid\tquarantined\treprove.not_reprovable\t-\t-\t0.0.0-test@0000000\tinferred mwbin\t-\tunstated\n") !=
+                      std::string::npos,
+                  "a census row carries labels, codes, builds and historical text");
+            // FR-A12a: the same plan again gives byte-identical outputs.
+            auto again = run(plan, "out-rx2");
+            auto bytes = [](const fs::path& p) {
+                std::ifstream f(p, std::ios::binary);
+                return std::string((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+            };
+            check(again.ok() && bytes(root / "out-rx" / "reprove.json") == bytes(root / "out-rx2" / "reprove.json") &&
+                      bytes(root / "out-rx" / "census.tsv") == bytes(root / "out-rx2" / "census.tsv") &&
+                      bytes(root / "out-rx" / "reexport" / "credit.mid") == bytes(root / "out-rx2" / "reexport" / "credit.mid"),
+                  "FR-A12a: the same plan gives byte-identical outputs");
+            check(bytes(root / "v2" / "same.mid") == v1 && bytes(root / "v2" / "sheet.mgchart") == chartText, "SC-A05: archived inputs unchanged");
+        }
     }
 
     std::error_code ec;
