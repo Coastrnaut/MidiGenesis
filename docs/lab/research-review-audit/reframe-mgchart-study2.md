@@ -1804,3 +1804,10 @@ A removal-only step with a positive gain is reported as a post-edit result, what
 ### 2026-12-18 11:41 EST MG-3702 check and rulings (research)
 
 Engineering built MG-3702 (slot-2 4d762fc31) and checked it on the 13: official 0/13; cap05 5 (076-s008, 103-s006, 137-s025, 163-s008, 169-s004); raw 13; all 13 O values match r7 parents.json (max diff 0.0); scorer 57375d3d…, scores.json 0a420b4c…. This matches the velterm reading. Rulings: the official crossing keeps the goal check's strict ">" (the earlier ">= 90" was loose wording). Without --parents the official block reads "not computed (O not checked)" and never counts as a crossing.
+
+### 2026-12-18 12:22 EST Owner decisions 243-244: informal listening judgement on v3 (research)
+
+- Decision 243, owner verbatim (via the PM): "ive listened to some of the v3 renders, i think the v1 and v2 might be better for sonme of the songs, it feels like we were chasing metrics and killing musical quality, i think we restart a v4 based on v1 that tries to hit the new chart metrics". Decision 244: "Wait for the test": v4 starts only after MG-3707 passes.
+- Status: an **informal observation**, unblinded, on an unstated subset of songs. It is not a measured result and is never cited as evidence of quality. It is relevant to the gameability section as a motivating report, alongside the measured findings: velocity-range crediting (0/13 under decision 242), v2 widening velocity on 200/200 titles, and the MG-3683 failure.
+- Measurement that addresses it: the blind pairs session (orig400 vs v3best, about 60 pairs, labels hidden) and the 220-item listening set. Disclosure: the owner heard some v3 renders unblinded before the pairs session, and now states an expectation that v3 is sometimes worse. The pairs stay blind on version labels, but this prior is reported with the result.
+- v4 is "based on v1", meaning the 400 originals (not the velocity-widened v2), and aims at the new CHART metrics only after the MG-3707 gate passes. Research reviews Music's v4 plan when it arrives.
