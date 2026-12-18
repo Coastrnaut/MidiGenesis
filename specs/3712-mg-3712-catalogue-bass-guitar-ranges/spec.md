@@ -84,7 +84,7 @@ note and fails the outside note, naming the new instrument and saying the range 
 - **FR-006**: The scorer equivalence check MUST be run: the metric tables of the Lakh stage 1 scorer and of this build
   on the same 400 songs, compared column by column; the committed result is "equal" or the list of changed metric ids
   with the reason. The songs and tables stay outside the repository.
-- **FR-007**: Every fixture or golden hash that changes MUST be listed with its reason; none is expected.
+- **FR-007**: Every fixture or golden hash that changes MUST be listed with its reason; none is expected. The MG-618 check uses PROGRAM 39 as its "uncatalogued bass program" example; 39 becomes catalogued, so that example moves to PROGRAM 87 (a deliberate test change, listed in tasks.md).
 - **FR-008**: The core stays Qt-free.
 - **FR-009**: The new entries MUST NOT be added to the choices generation or the editor offer (program-swap mutations, instrument-name completion, arrangement instrument lists); they serve range checks and lookups only.
 - **FR-010**: Each new bass entry has polyphony 1 and each new guitar entry 6.
