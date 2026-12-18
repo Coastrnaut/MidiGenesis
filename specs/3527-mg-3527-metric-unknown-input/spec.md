@@ -63,6 +63,22 @@ composite is an explicit version change with a migration test).
 - Q: Which "combined scores" does AC-2 cover? → A: Every weighted composite that reads these metrics: the engine's
   profile composite (it already lists `excluded`), the chart scorer's composite, and the diversity search descriptor
   vector, which must name its unknown descriptors.
+- Q: Must the chart and MIDI scorer bytes hold, including what an already-unknown metric stores? → A: Yes (lead,
+  2026-12-18). Every chart scorer output stays byte-identical. That includes the stored value and detail of metrics
+  it already treats as unknown, wherever it prints or reads them today. If this cannot be held, implementation stops
+  and reports to the lead.
+- Q: How does the diversity-search change ship? → A: As a new versioned descriptor rule with a migration test (lead,
+  2026-12-18). The current rule stays as version 1, and the existing goldens stay recorded under it. Version 1 stays
+  the default for existing configurations, so no golden moves. Version 2 is chosen by name and recorded in the search
+  output. Making version 2 the default is a separate, later decision. (Default taken here; reversible.)
+- Q: Where does the old fallback value go once a metric reports unknown? → A: The metric result keeps it as the
+  stored value, flagged unknown, and its detail starts with "unknown: " and the reason. User-facing outputs
+  already show an unknown metric as "unknown" or null, never its stored value, so no output presents it as a
+  measurement. The stored value exists only so that version-1 descriptors and any chart-path reader give the same
+  bytes as today. (Default taken here; it is what lets FR-006 hold.)
+- Q: How is the composite change versioned? → A: The four metric definitions in the metric registry gain their
+  "unknown when ..." rule. A migration test lists each affected composite's old and new value on the planted songs.
+  Goldens that move are regenerated with that reason. (Default taken here.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -113,14 +129,16 @@ show a value that looks like a measurement.
 ### Functional Requirements
 
 - **FR-001**: The four metrics in the table MUST report unknown, with a reason naming the missing input, in exactly
-  the conditions listed. They MUST report no default value in those conditions.
+  the conditions listed. No output may show a default value for them as a measurement; the stored legacy value is
+  kept only for the version-1 readers in Clarifications.
 - **FR-002**: Every weighted composite MUST leave unknown metrics out and list them by id with their reason. The
   engine's profile composite already does this, and keeps its current format.
 - **FR-003**: A metric limited by a cap (256 bars, 4096 intervals or samples, 65536 beats) MUST state the measured
   scope in its detail when the cap applied. Its value MUST NOT change.
-- **FR-004**: Diversity search MUST use one stated rule for absent and unknown descriptors, and the search record MUST
-  name each unknown descriptor. Today an absent descriptor reads 0.5 and an unknown one reads its stored 0.0; one
-  value must replace both. The rule is chosen in the plan, and the change is versioned.
+- **FR-004**: Diversity search MUST offer a version 2 descriptor rule that handles absent and unknown descriptors one
+  way, and names each unknown descriptor in the search record. Version 1 (an absent descriptor reads 0.5, an unknown
+  one its stored value) MUST stay, unchanged and the default, with its goldens. The output MUST record the rule
+  version, and a migration test MUST show the two versions side by side on a planted search.
 - **FR-005**: Every golden or recorded value that moves MUST be regenerated with a stated reason, under an explicit
   version change of the metric catalogue, with a migration test that shows the old and new values on the planted
   songs. Golden hashes MUST NOT be edited silently.
