@@ -68,7 +68,7 @@ with `review/tests/entry_points.expected.json`, recorded before any F11 extracti
 | `review_summary.py` | library | yes | none | none |
 | `review_audio.py` | library (reads supplied PCM windows) | yes | review_evidence | none (no rendering) |
 | `morph.py` | command | yes | chart_review, review_evidence, catalog_review | midigenesis.exe |
-| `morph_stdio.py` | stdio JSON-RPC server | yes | deliver_review, morph, catalog_review, chart_review; experiment when asked | midigenesis.exe, midigenesis_mcp.exe |
+| `morph_stdio.py` | stdio JSON-RPC server (schemas and argument checks in `midigenesis review-stdio`, MG-3698) | yes | deliver_review, morph, catalog_review, chart_review; experiment when asked | midigenesis.exe, midigenesis_mcp.exe |
 
 Shared validation moves into the Qt-free core one rule set at a time, each in its own commit so it can be reverted
 alone. Moved so far: the patch-profile check (`midigenesis chart-patch-profile`, test `cli.chart_patch_profile`),

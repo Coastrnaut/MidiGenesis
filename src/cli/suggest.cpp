@@ -13,6 +13,7 @@
 #include "midigenesis/theory/opened_song.h"
 #include "suggest_explain.h"
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <fstream>
@@ -614,6 +615,7 @@ Json suggest(const std::string& path, const Options& o) {
     check(!o.contains("out"),"--out is accepted only with --batch");
     check(d && !lead.empty() && profile && !weights.empty() && o.contains("reference-midi"),
           "Supply --reference-midi, --dialect, --weights and --lead");
+    check(!profile || !analysis::bandedProfile(profile.value()),"Banded profiles unsupported");  // MG-3683: bounds assume raw or point-target terms
     const auto& info=chart::dialectInfo(*d);
     const int pin=info.laneIndex(lead), focus=info.laneIndex(get(o,"lane"));
     check(pin>=0 && (!o.contains("lane") || focus>=0),"Unknown lead or focus lane");
@@ -1114,6 +1116,7 @@ int suggestBatch(const Options& o) {
     const auto d=chart::dialectFromName(dialect);
     const auto profile=analysis::weightProfileFor(weights);
     check(d && profile,"Unknown --dialect or --weights");
+    check(!profile || !analysis::bandedProfile(profile.value()),"Banded profiles unsupported");  // MG-3683: bounds assume raw or point-target terms
     const double goal=numeric(o,"require-above",.90,0,1);
     const auto items=readBatch(get(o,"batch"));
     std::error_code ec;
@@ -1153,10 +1156,180 @@ int suggestBatch(const Options& o) {
                   <<strict<<" with a strict span at most 126\n";
     return 0;
 }
+
+// MG-3641: `suggest --score-batch BATCH.json --out REPORT.json`: O and N candidate pairs in one start. Each row holds
+// the single `suggest --json` object of the pair (same options, without the wall-clock elapsed_seconds), the chart
+// analysis with O as original and the lead as lead_lane (v1 metrics and chart_v2), and for candidates the E1 delta.
+// Contract: specs/3641-mg-3641-chart-batch-scorer/contracts/score-batch.md.
+struct ScorePair {
+    std::string id,source,sourceSha,midi,midiSha;
+};
+struct ScoreBatch {
+    std::string dialect,weights,lead;
+    ScorePair original;
+    std::vector<ScorePair> candidates;
+};
+bool holdoutPath(const std::string& p) {
+    std::string lower(p);
+    std::transform(lower.begin(),lower.end(),lower.begin(),[](unsigned char c){return static_cast<char>(std::tolower(c));});
+    return lower.find("holdout")!=std::string::npos;
+}
+ScorePair scorePair(const std::filesystem::path& base,const Json& j,const std::string& id) {
+    check(j.isObject(),"Expected {source, midi} for "+id);
+    ScorePair p{id,"","","",""};
+    auto file=[&](const char* key,std::string& where,std::string& sha) {
+        const Json& v=j[key];
+        check(v.isString() || (v.isObject() && v["path"].isString()),std::string("Missing ")+key+" for "+id);
+        where=batchPath(base,v.isObject()?v["path"].asString():v.asString());
+        check(!where.empty(),std::string("Empty ")+key+" path for "+id);
+        check(!holdoutPath(where),"Refused: a holdout path");
+        if (v.isObject() && v.contains("sha256")) {
+            check(v["sha256"].isString(),std::string("Invalid ")+key+" sha256 for "+id);
+            sha=v["sha256"].asString();
+        }
+    };
+    file("source",p.source,p.sourceSha);
+    if (id!="original" && j["midi"].isNull()) {  // compiled here with O's credit and written to --midi-dir
+        check(!id.empty() && id.size()<=64 && std::all_of(id.begin(),id.end(),[](char c){
+            return std::isalnum(static_cast<unsigned char>(c)) || c=='-' || c=='_' || c=='.';}) && id.front()!='.',
+            "A candidate without midi needs an id of letters, digits, '-', '_' or '.': "+id);
+        return p;
+    }
+    file("midi",p.midi,p.midiSha);
+    return p;
+}
+ScoreBatch readScoreBatch(const std::string& path) {
+    check(!holdoutPath(path),"Refused: a holdout path");
+    const auto bytes=midi::readFileBytes(path,8*1024*1024);
+    check(bytes.ok(),"Unreadable or oversized batch file");
+    const auto parsed=Json::parse(std::string(bytes->begin(),bytes->end()));
+    check(parsed && parsed->isObject() && parsed.value()["schema"].asString()=="mg.suggest.score_batch.input/1",
+          "Expected an mg.suggest.score_batch.input/1 object");
+    const Json& doc=parsed.value();
+    ScoreBatch b{doc["dialect"].asString(),doc["weights"].asString(),doc["lead"].asString(),{},{}};
+    const auto d=chart::dialectFromName(b.dialect);
+    check(d && analysis::weightProfileFor(b.weights),"Unknown dialect or weights");
+    check(!analysis::bandedProfile(analysis::weightProfileFor(b.weights).value()),"Banded profiles unsupported");  // MG-3683
+    check(chart::dialectInfo(*d).laneIndex(b.lead)>=0,"Unknown lead lane");
+    const auto base=pathFromUtf8(path).parent_path();
+    b.original=scorePair(base,doc["original"],"original");
+    check(doc["candidates"].isArray() && doc["candidates"].size()>=1 && doc["candidates"].size()<=4096,
+          "Expected 1 to 4096 candidates");
+    std::set<std::string> ids;
+    for (const auto& c:doc["candidates"].asArray()) {
+        check(c.isObject() && c["id"].isString() && !c["id"].asString().empty(),"Every candidate needs an id");
+        const auto id=c["id"].asString();
+        check(ids.insert(id).second,"Duplicate candidate id "+id);
+        b.candidates.push_back(scorePair(base,c,id));
+    }
+    return b;
+}
+Json scoreBatchRow(ScorePair p,const ScoreBatch& b,chart::Dialect d,const std::string& originalText,bool strict,
+                   const std::string& credit="",const std::string& midiDir="") {
+    Json row=JsonObject{{"id",p.id},{"status","error"},{"reason",Json()},{"suggest",Json()},{"analysis",Json()}};
+    try {
+        if (p.midi.empty()) {  // the chart compiled with O's credit, as midi-export writes it
+            check(!midiDir.empty(),"Supply --midi-dir for candidates without midi");
+            const auto input=midi::readFileBytes(p.source,262144);
+            check(input.ok(),"Unreadable or oversized source");
+            const std::string text(input->begin(),input->end());
+            check(p.sourceSha.empty() || sha256Hex(text)==p.sourceSha,"Stale source SHA-256");
+            const auto built=verifyPair(text,nullptr,d,credit);
+            const auto path=pathFromUtf8(midiDir)/pathFromUtf8(p.id+".mid");
+            std::ofstream file(path,std::ios::binary|std::ios::trunc);
+            file.write(reinterpret_cast<const char*>(built.midi.data()),static_cast<std::streamsize>(built.midi.size()));
+            check(static_cast<bool>(file.flush()),"Cannot write the candidate MIDI");
+            const auto u8=path.u8string();
+            p.midi.assign(reinterpret_cast<const char*>(u8.data()),u8.size());
+            row["midi_path"]=p.midi;
+        }
+        Options o{{"reference-midi",p.midi},{"dialect",b.dialect},{"weights",b.weights},{"lead",b.lead}};
+        if (!p.sourceSha.empty()) o["source-sha256"]=p.sourceSha;
+        if (!p.midiSha.empty()) o["midi-sha256"]=p.midiSha;
+        const auto full=suggest(p.source,o);
+        Json kept=Json::object();
+        for (const auto& [k,v]:full.asObject()) if (k!="elapsed_seconds") kept[k]=v;
+        const auto input=midi::readFileBytes(p.source,262144);
+        check(input.ok(),"Unreadable or oversized source");
+        const auto report=chart::analyzeChart(std::string(input->begin(),input->end()),d,
+            JsonObject{{"weights",b.weights},{"lead_lane",b.lead},{"original",originalText}});
+        if (!report) throw std::runtime_error(report.error().code+": "+report.error().message);
+        row["suggest"]=std::move(kept);
+        row["analysis"]=report.value();
+        row["status"]="scored";
+    } catch (const std::exception& e) {
+        if (strict) throw;
+        row["reason"]=e.what();
+    }
+    return row;
+}
+int suggestScoreBatch(const std::string& positional,const Options& o) {
+    const auto start=std::chrono::steady_clock::now();
+    check(positional.empty(),"Give either FILE.mgchart or --score-batch, not both");
+    for (const auto& [key,value]:o)
+        check(key=="score-batch" || key=="out" || key=="json" || key=="midi-dir",
+              "--"+key+" is not accepted with --score-batch");
+    check(o.contains("out") && !get(o,"out").empty(),"Supply --out with --score-batch");
+    check(!holdoutPath(get(o,"out")),"Refused: a holdout path");
+    const auto b=readScoreBatch(get(o,"score-batch"));
+    const auto d=chart::dialectFromName(b.dialect);
+    std::error_code ec;
+    const auto out=std::filesystem::weakly_canonical(pathFromUtf8(get(o,"out")),ec);
+    check(!ec,"Invalid --out");
+    std::vector<std::string> inputs{get(o,"score-batch"),b.original.source,b.original.midi};
+    for (const auto& c:b.candidates) { inputs.push_back(c.source); inputs.push_back(c.midi); }
+    for (const auto& p:inputs) {
+        if (p.empty()) continue;
+        std::error_code e;
+        check(std::filesystem::weakly_canonical(pathFromUtf8(p),e)!=out || e,"--out would overwrite an input");
+    }
+    const auto originalBytes=midi::readFileBytes(b.original.source,262144);
+    check(originalBytes.ok(),"Unreadable or oversized original source");
+    const std::string originalText(originalBytes->begin(),originalBytes->end());
+    const auto original=scoreBatchRow(b.original,b,*d,originalText,true);  // an O that cannot be scored stops the run
+    const std::string credit=original["suggest"]["credit"].asString();
+    const std::string midiDir=o.contains("midi-dir")?get(o,"midi-dir"):std::string();
+    if (!midiDir.empty()) {
+        check(!holdoutPath(midiDir),"Refused: a holdout path");
+        std::error_code e;
+        check(std::filesystem::is_directory(pathFromUtf8(midiDir),e),"--midi-dir must be an existing folder");
+    }
+    const char* term="melody.interval_entropy";
+    const Json& oKnown=original["suggest"]["chart"]["known"];
+    Json rows=Json::array();
+    int scored=0;
+    for (const auto& c:b.candidates) {
+        auto row=scoreBatchRow(c,b,*d,originalText,false,credit,midiDir);
+        if (row["status"].asString()=="scored") {
+            ++scored;
+            const Json& cKnown=row["suggest"]["chart"]["known"];
+            const bool known=cKnown[term].isNumber() && oKnown[term].isNumber();
+            row["e1"]=JsonObject{{"term",term},{"candidate",cKnown[term].isNumber()?cKnown[term]:Json("unknown")},
+                {"original",oKnown[term].isNumber()?oKnown[term]:Json("unknown")},
+                {"delta",known?Json(cKnown[term].asDouble()-oKnown[term].asDouble()):Json("unknown")}};
+        } else row["e1"]=Json();
+        rows.push(std::move(row));
+    }
+    const int total=static_cast<int>(b.candidates.size());
+    const Json counts=JsonObject{{"candidates",total},{"scored",scored},{"error",total-scored}};
+    Json doc=JsonObject{{"schema","mg.suggest.score_batch/1"},{"dialect",b.dialect},{"weights",b.weights},{"lead",b.lead},
+        {"reader",reviewReader(chart::ChartDocument{})},{"original",original},{"candidates",rows},{"counts",counts},
+        {"e1_note","E1 is reported only here; MG-3640 owns any rule on it."},
+        {"elapsed_seconds",std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count()}};
+    {
+        std::ofstream file(out,std::ios::binary|std::ios::trunc);
+        file<<doc.dump()<<'\n';
+        check(static_cast<bool>(file.flush()),"Cannot write --out");
+    }
+    if (o.contains("json")) std::cout<<Json(JsonObject{{"schema","mg.suggest.score_batch/1"},{"counts",counts}}).dump()<<'\n';
+    else std::cout<<"Scored "<<scored<<" of "<<total<<" candidates against the original\n";
+    return 0;
+}
 } // namespace
 
 int runSuggest(const std::string& path,const std::map<std::string,std::string>& opts) {
     try {
+        if (opts.contains("score-batch")) return suggestScoreBatch(path,opts);  // MG-3641
         if (opts.contains("batch")) {
             check(path.empty(),"Give either FILE.mgchart or --batch, not both");
             return suggestBatch(opts);

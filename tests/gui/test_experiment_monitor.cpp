@@ -19,12 +19,15 @@
 #include <QTreeWidget>
 #include <QtTest>
 #include <atomic>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <thread>
 
 #include "experiment_monitor_panel.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/experiment_controller.h"
+#include "midigenesis/workspace/revision_store.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -129,6 +132,8 @@ private slots:
     void cancelIsConfirmedAndBounded();
     void rollbackChecksGeneration();
     void storeStatesAndDiff();
+    void lifecycleWorkspacesListed();
+    void rollbackThroughRevisionStore();
 };
 
 void TestExperimentMonitor::queueFiltersAndKeyboard() {
@@ -354,7 +359,13 @@ void TestExperimentMonitor::rollbackChecksGeneration() {
     monitor::FolderMonitorSource direct(root);
     const auto none = direct.rollback("146", 6);
     QVERIFY(!none.ok() && none.error().code == "monitor.rollback.no_prior");
-    QVERIFY(!direct.rollback("../146", 6).ok());
+    QVERIFY(!direct.rollback("../146", 6).ok() && direct.rollback("../146", 6).error().code == "monitor.rollback.title");
+    // An earlier selection without a verified revision record is never restored; the pointer stays as it was.
+    write(root / "pointers" / "u1.json", R"({"title":"u1","revision":"r2","generation":1,"prior":["no-such-revision"]})");
+    const auto unverified = direct.rollback("u1", 1);
+    QVERIFY(!unverified.ok() && unverified.error().code == "monitor.rollback.unverified");
+    QVERIFY(std::ifstream(root / "pointers" / "u1.json").good());
+    QVERIFY(!fs::exists(root / "pointers" / "u1.journal"));
 }
 
 void TestExperimentMonitor::storeStatesAndDiff() {
@@ -376,6 +387,140 @@ void TestExperimentMonitor::storeStatesAndDiff() {
     QCOMPARE(d[4].op, '+');
     QVERIFY(!d[4].protectedLane);
     QVERIFY(monitor::validRunId(kRunning) && !monitor::validRunId("XYZ") && !monitor::validRunId(kRunning + "0"));
+}
+
+// MG-3635 gap (ledger note 2026-12-17): lifecycle controller workspaces (MG-3629 run.json, no experiment.json) are listed
+// beside review-runner runs, open, and take the controller's own cancel request through the shared service.
+void TestExperimentMonitor::lifecycleWorkspacesListed() {
+    QTemporaryDir tmp;
+    const auto root = makeFolder(tmp);
+    write(root / "life-running" / "plan.json", R"({"schema":"mg.experiment.controller/1","title":"201","question":"Does the hook return?"})");
+    write(root / "life-running" / "run.json", R"({"schema":"mg.experiment.run/1","title":"201","state":"running","stop":"",
+        "nodes":{"a":{"state":"completed"},"b":{"state":"pending"}}})");
+    write(root / "life-retained" / "plan.json", R"({"schema":"mg.experiment.controller/1","title":"202","question":"q"})");
+    write(root / "life-retained" / "run.json", R"({"schema":"mg.experiment.run/1","title":"202","state":"retained","stop":"required set closed"})");
+    write(root / "life-retained" / "result.json", R"({"schema":"mg.experiment.controller.result/1","title":"202","state":"retained",
+        "stop":"required set closed","decision":"retain","nodes":[{"id":"a","state":"completed","reason":""},{"id":"c","state":"skipped","control":true}]})");
+    write(root / "not-a-run" / "run.json", R"({"schema":"something.else/1","state":"running"})");
+    const auto idOf = [](const std::string& folder) { return sha256Hex(folder).substr(0, 32); };
+    ExperimentMonitorPanel panel(std::make_shared<monitor::FolderMonitorSource>(root));
+    panel.setConfirm([](const QString&, const QString&) { return true; });
+    QVERIFY(loadRuns(panel));
+    QCOMPARE(static_cast<int>(panel.rows().size()), 5);  // three review-runner runs and two controller runs
+    const monitor::RunRow* running = nullptr;
+    const monitor::RunRow* retained = nullptr;
+    for (const auto& r : panel.rows()) {
+        if (r.runId == idOf("life-running")) running = &r;
+        if (r.runId == idOf("life-retained")) retained = &r;
+    }
+    QVERIFY(running && retained);
+    QCOMPARE(QString::fromStdString(running->title), QStringLiteral("201"));
+    QCOMPARE(QString::fromStdString(running->question), QStringLiteral("Does the hook return?"));
+    QCOMPARE(QString::fromStdString(running->state), QStringLiteral("running"));
+    QCOMPARE(QString::fromStdString(retained->state), QStringLiteral("retained"));
+    QCOMPARE(QString::fromStdString(retained->stop), QStringLiteral("required set closed"));
+    QCOMPARE(QString::fromStdString(retained->decision), QStringLiteral("retain"));
+    QCOMPARE(retained->completed, 1);
+    QCOMPARE(retained->skipped, 1);
+    // Details open; the decision record's nodes are the choices.
+    QVERIFY(select(panel, idOf("life-retained")));
+    QVERIFY(openDetail(panel));
+    QCOMPARE(static_cast<int>(panel.detail()->choices.size()), 2);
+    // Cancel: refused for the finished run, recorded as the controller's cancel request for the running one.
+    auto* cancel = panel.findChild<QPushButton*>(QStringLiteral("monitorCancel"));
+    QVERIFY(!cancel->isEnabled());
+    QVERIFY(select(panel, idOf("life-running")));
+    QVERIFY(cancel->isEnabled());
+    QSignalSpy done(&panel, &ExperimentMonitorPanel::actionFinished);
+    cancel->click();
+    QCOMPARE(done.count(), 1);
+    QVERIFY2(done.at(0).at(0).toBool(), qPrintable(done.at(0).at(1).toString()));
+    QVERIFY(fs::exists(root / "life-running" / "cancel"));
+    monitor::FolderMonitorSource direct(root);
+    const auto refused = direct.requestCancel(idOf("life-retained"));
+    QVERIFY(!refused.ok() && refused.error().code == "monitor.cancel.not_running");
+    QVERIFY(!fs::exists(root / "life-retained" / "cancel"));
+}
+
+// MG-3635 amendment 001 (T018): a title whose pointer belongs to the MG-3632 revision store rolls back through the
+// store under the title lease; the panel never writes the store's pointer or journal itself.
+void TestExperimentMonitor::rollbackThroughRevisionStore() {
+    QTemporaryDir tmp;
+    const fs::path root = tmp.path().toStdString();
+    const std::string run = "abcdefabcdefabcdefabcdefabcdef01";
+    makeRun(root, run, "301", R"({"schema":"mg.experiment.result/1","stop":"done","decision":"select","promoted":true,"decisions":[]})");
+    const auto now = [] { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); };
+    rev::RevisionStore store(root);
+    exper::DigestPair p1{store.putArtifact("TITLE 301\nBASS c\n").value(), store.putArtifact("MThd-1").value()};
+    exper::DigestPair p2{store.putArtifact("TITLE 301\nBASS d\n").value(), store.putArtifact("MThd-2").value()};
+    rev::Revision o;
+    o.title = "301";
+    o.kind = "original";
+    o.pair = p1;
+    auto orig = store.addRevision(o);
+    QVERIFY2(orig.ok(), orig.ok() ? "" : orig.error().message.c_str());
+    QVERIFY(store.setTrusted("301", orig.value().id).ok());
+    rev::Revision st;
+    st.title = "301";
+    st.kind = "step";
+    st.parent = orig.value().id;
+    st.pair = p2;
+    auto step = store.addRevision(st);
+    QVERIFY(step.ok());
+    QVERIFY(exper::takeLease(root, "301", "lead", now(), 3600).ok());
+    rev::RevisionStore::Promotion pr;
+    pr.title = "301";
+    pr.candidate = step.value().id;
+    pr.expectedParent = orig.value().id;
+    pr.holder = "lead";
+    pr.expectedGeneration = 0;
+    auto promoted = store.promote(pr);
+    QVERIFY2(promoted.ok(), promoted.ok() ? "" : promoted.error().message.c_str());
+    const auto gen = store.pointer("301").value()->generation;
+    monitor::FolderMonitorSource direct(root);
+    // The details read the store pointer (one prior) and its mg.revision/1 records.
+    auto d = direct.detail(run);
+    QVERIFY(d.ok() && d.value().pointer && d.value().pointer->revision == step.value().id && d.value().pointer->generation == gen);
+    QCOMPARE(static_cast<int>(d.value().pointer->prior.size()), 1);
+    bool origVerified = false;
+    for (const auto& n : d.value().revisions) origVerified = origVerified || (n.id == orig.value().id && n.verified);
+    QVERIFY(origVerified);
+    // A live lease of another writer: refused, nothing changes.
+    auto held = direct.rollback("301", gen);
+    QVERIFY(!held.ok() && held.error().code == "monitor.rollback.lease");
+    QCOMPARE(QString::fromStdString(store.pointer("301").value()->revision), QString::fromStdString(step.value().id));
+    QVERIFY(exper::releaseLease(root, "301", "lead").ok());
+    // A stale generation: refused, nothing changes.
+    auto stale = direct.rollback("301", gen - 1);
+    QVERIFY(!stale.ok() && stale.error().code == "monitor.rollback.stale");
+    QCOMPARE(QString::fromStdString(store.pointer("301").value()->revision), QString::fromStdString(step.value().id));
+    // The rollback through the panel: the store restores the original, generation + 1, journalled; the lease is released.
+    ExperimentMonitorPanel panel(std::make_shared<monitor::FolderMonitorSource>(root));
+    panel.setConfirm([](const QString&, const QString&) { return true; });
+    QVERIFY(loadRuns(panel));
+    QVERIFY(select(panel, run));
+    QVERIFY(openDetail(panel));
+    auto* rollback = panel.findChild<QPushButton*>(QStringLiteral("monitorRollback"));
+    QVERIFY(rollback->isEnabled());
+    QSignalSpy done(&panel, &ExperimentMonitorPanel::actionFinished);
+    rollback->click();
+    QCOMPARE(done.count(), 1);
+    QVERIFY2(done.at(0).at(0).toBool(), qPrintable(done.at(0).at(1).toString()));
+    const auto after = store.pointer("301").value();
+    QVERIFY(after && after->revision == orig.value().id && after->generation == gen + 1);
+    auto journal = store.journal("301");
+    QVERIFY(journal.ok());
+    bool prepared = false, verified = false;
+    for (const auto& e : journal.value()) {
+        prepared = prepared || e["phase"].asString() == "rollback_prepared";
+        verified = verified || (e["phase"].asString() == "verified" && e["revision"].asString() == orig.value().id);
+    }
+    QVERIFY(prepared && verified);
+    auto lease = exper::readLease(root, "301");
+    QVERIFY(lease.ok() && lease.value() && lease.value()->released);
+    QVERIFY(!fs::exists(root / "pointers" / "301.journal"));  // never the folder-form journal
+    auto none = direct.rollback("301", gen + 1);
+    QVERIFY(!none.ok() && none.error().code == "monitor.rollback.no_prior");
 }
 
 MG_QTEST_MAIN(test_experiment_monitor, TestExperimentMonitor)

@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 163
+Catalog version: mg.studio.catalog/1 minor 166
 
-Commands: 163. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 166. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -7850,6 +7850,18 @@ Parameter schema:
       "description": "explicit approval of the merge's semantic findings (--accept-semantic)",
       "type": "boolean"
     },
+    "answers": {
+      "description": "answers to the conflicts: KEY=CHOICE,... (keep_current, take_incoming, take_base); *=CHOICE for the rest",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "bars": {
+      "description": "merge only bars FROM-TO (from 1, both included, with chords and sections), as the window's bar range",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
     "branch": {
       "description": "branch name or id, default main",
       "maxLength": 256,
@@ -7860,6 +7872,13 @@ Parameter schema:
       "description": "revision id, branch name or id (its head) or named version",
       "maxLength": 256,
       "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "merge only this track (the window's active track): its number in the target version",
+      "maxLength": 19,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
       "type": "string"
     }
   },
@@ -7880,6 +7899,12 @@ Output schema (`result`):
     },
     "ancestor_revision": {
       "type": "string"
+    },
+    "answered": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "applied": {
       "type": "boolean"
@@ -7922,6 +7947,24 @@ Output schema (`result`):
     },
     "incoming_revision": {
       "type": "string"
+    },
+    "left_out": {
+      "items": {
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "part",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "operation": {
       "enum": [
@@ -8134,6 +8177,12 @@ Output schema (`result`):
     "ancestor_revision": {
       "type": "string"
     },
+    "answered": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "applied": {
       "type": "boolean"
     },
@@ -8175,6 +8224,24 @@ Output schema (`result`):
     },
     "incoming_revision": {
       "type": "string"
+    },
+    "left_out": {
+      "items": {
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "part",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "operation": {
       "enum": [
@@ -19356,11 +19423,22 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "lead_title": {
+      "description": "industrial title id: take the lead lane from the pinned MG-3684 map (unknown titles score no lead); not with lead_lane",
+      "pattern": "^[0-9]{3}$",
+      "type": "string"
+    },
     "loop_bars": {
       "description": "declared harmony loop in bars",
       "maximum": 4096,
       "minimum": 1,
       "type": "integer"
+    },
+    "original": {
+      "description": "original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     },
     "references": {
       "description": "JSON array of approved inline comparison charts",
@@ -19385,6 +19463,27 @@ Output schema (`result`):
 {
   "additionalProperties": false,
   "properties": {
+    "chart_v2": {
+      "description": "MG-3637: present only with original; the CHART v2 candidate beside the official v1",
+      "properties": {
+        "definition_sha256": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "candidate"
+          ],
+          "type": "string"
+        },
+        "version": {
+          "enum": [
+            "mg.chart.v2/1"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "chords": {
       "description": "version 2 only: the declared chord list the chord metrics read",
       "properties": {
@@ -19405,7 +19504,18 @@ Output schema (`result`):
         "basis": {
           "type": "string"
         },
+        "complete": {
+          "description": "MG-3683 amendment 002: banded profiles only; false when a term is unknown (partial, never compared with a pass mark)",
+          "type": "boolean"
+        },
         "excluded": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "missing_terms": {
+          "description": "MG-3683 amendment 002: banded profiles only; the unknown terms",
           "items": {
             "type": "string"
           },
@@ -19415,6 +19525,14 @@ Output schema (`result`):
           "enum": [
             "C_W"
           ],
+          "type": "string"
+        },
+        "profile_sha256": {
+          "description": "MG-3683: sha256 of the profile resource; present only for a resource profile",
+          "type": "string"
+        },
+        "profile_version": {
+          "description": "MG-3683: <name>-v1 for a built-in profile, industrial-v2 for the calibrated profile",
           "type": "string"
         },
         "weights": {
@@ -19439,6 +19557,33 @@ Output schema (`result`):
     "key_estimate": {
       "properties": {
         "scale": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "lead_map": {
+      "description": "MG-3684: present only with lead_title; the industrial lead-lane map entry used; also lane (a string, or null when the title is unknown or absent) and source_sha256 (a string, or null when the title is absent)",
+      "properties": {
+        "label": {
+          "description": "lead LEAD, lead unknown (no SOUND LEAD) or lead absent (title not in the map)",
+          "type": "string"
+        },
+        "map_sha256": {
+          "type": "string"
+        },
+        "source_matches": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "mapped",
+            "unknown",
+            "absent"
+          ],
+          "type": "string"
+        },
+        "title": {
           "type": "string"
         }
       },
@@ -19519,6 +19664,389 @@ Output schema (`result`):
     "sections",
     "loop_bars",
     "patterns"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart headroom
+
+per-title headroom under the current guards: per weighted CHART term the current value, the best value of a passing witness and the points still needed for 90, the lanes, lane pairs and bars where the missing points sit, twelve guards with their numbers per witness, conditional ceilings, and passing_witness | no_passing_witness | no_witness (heuristic; triage only, F19 decides credit); read only; the same result as the MCP tool chart.headroom
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart headroom {outdir}/none.txt --json` -> exit 2: missing original, dialect and weights
+- `studio chart headroom {outdir}/none.txt --original {outdir}/none.txt --dialect funk --weights funk --json` -> exit 3: missing input
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the title's current MG Chart text file",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "dialect": {
+      "description": "required chart dialect",
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "lead_lane": {
+      "description": "use this sounding pitched lane alone for melody metrics, e.g. EP",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "original": {
+      "description": "required: the original (O) chart file",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "parent": {
+      "description": "optional parent chart file (gains and E1)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "verdict": {
+      "description": "accept.py mg.accept.verdict/1 files (repeat the option), matched to witnesses by hashes.final.source",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "weights": {
+      "description": "required explicit composite profile",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "witness": {
+      "description": "witness chart files (repeat the option); the id is the file name",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 32,
+      "type": "array"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "best_witness": {
+      "properties": {
+        "found": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "blocked_by": {
+      "type": "object"
+    },
+    "ceilings": {
+      "items": {
+        "properties": {
+          "bound_class": {
+            "enum": [
+              "conditional"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "chart_v2_assumptions": {
+      "type": "string"
+    },
+    "current": {
+      "type": "object"
+    },
+    "dialect": {
+      "enum": [
+        "industrial",
+        "funk"
+      ],
+      "type": "string"
+    },
+    "goal": {
+      "type": "object"
+    },
+    "guard_rules": {
+      "type": "object"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "lead_lane": {
+      "type": "string"
+    },
+    "original": {
+      "type": "object"
+    },
+    "parent": {
+      "properties": {
+        "given": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "proven_bound": {
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.chart.headroom/1"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "passing_witness",
+        "no_passing_witness",
+        "no_witness"
+      ],
+      "type": "string"
+    },
+    "status_basis": {
+      "enum": [
+        "heuristic"
+      ],
+      "type": "string"
+    },
+    "terms": {
+      "items": {
+        "properties": {
+          "term": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "top_unresolved_guard": {
+      "type": "string"
+    },
+    "use": {
+      "type": "string"
+    },
+    "weights": {
+      "type": "string"
+    },
+    "witnesses": {
+      "items": {
+        "properties": {
+          "first_unresolved_guard": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "passing": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "use",
+    "dialect",
+    "weights",
+    "lead_lane",
+    "interpretation",
+    "chart_v2_assumptions",
+    "guard_rules",
+    "original",
+    "parent",
+    "current",
+    "goal",
+    "status",
+    "status_basis",
+    "proven_bound",
+    "blocked_by",
+    "top_unresolved_guard",
+    "best_witness",
+    "ceilings",
+    "terms",
+    "witnesses"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart calibrate
+
+calibrate the industrial weight profile v2 beside v1 (MG-3683): a seeded title split, per-term median and IQR bands on the calibration half, v1 and v2 distributions on the check half; writes the profile, split and report; offline
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart calibrate {outdir}/none.tsv --json` -> exit 2: without --out-dir and --split-seed is studio.usage.chart
+- `studio chart calibrate {outdir}/none.tsv --out-dir {outdir} --split-seed 3683 --json` -> exit 3: a missing list is studio.io.chart
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the list file: one title<TAB>chart path per line (three-digit titles; # lines ignored; relative paths from the list's folder)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "base": {
+      "description": "the v1 profile whose terms are calibrated",
+      "enum": [
+        "industrial"
+      ],
+      "type": "string"
+    },
+    "dialect": {
+      "description": "the only calibrated dialect",
+      "enum": [
+        "industrial"
+      ],
+      "type": "string"
+    },
+    "exclude": {
+      "description": "comma-separated titles kept out of both halves (pilot and R2 titles)",
+      "maxLength": 4096,
+      "type": "string"
+    },
+    "format": {
+      "description": "the industrial FORMAT document; its sha256 is recorded",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out_dir": {
+      "description": "required: existing folder for industrial-v2.json, split.tsv and report.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace existing outputs",
+      "type": "boolean"
+    },
+    "split_seed": {
+      "description": "required: the split seed (predeclared 3683)",
+      "type": "integer"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "check": {
+      "description": "v1 and v2 composite distributions (n, min, q1, median, q3, max) and per-title rows on the check split",
+      "type": "object"
+    },
+    "convention": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "gate": {
+      "type": "string"
+    },
+    "profile_sha256": {
+      "type": "string"
+    },
+    "profile_version": {
+      "enum": [
+        "industrial-v2"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.profile_calibration/1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "split_sha256": {
+      "type": "string"
+    },
+    "terms": {
+      "description": "per v1 term: known, unknown, q1, median, q3, iqr, kept",
+      "type": "object"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "profile_version",
+    "profile_sha256",
+    "split_sha256",
+    "seed",
+    "counts",
+    "terms",
+    "check",
+    "convention"
   ],
   "type": "object"
 }
@@ -20311,14 +20839,32 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "legacy": {
+      "description": "MG-3608 amendment 002: read an mg.calibration-evidence events.tsv export instead of jobs/ and judge each row as recorded evidence (never accepted by check); the export is only read",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "receipts": {
       "description": "receipt folder (default <root>/receipts)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
+    "rendered": {
+      "description": "with --legacy: seconds the calibration rendered after each attack (the export does not record it)",
+      "maximum": 3600,
+      "minimum": 0,
+      "type": "number"
+    },
     "root": {
       "description": "required: the working root holding jobs/<cell>/cell.json and measurement.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "rows": {
+      "description": "with --legacy: keep only these rows, title:written[:velocity] separated by commas",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -20515,6 +21061,138 @@ Output schema (`result`):
     "cells",
     "invalid_receipts",
     "notes"
+  ],
+  "type": "object"
+}
+```
+
+## studio sound check
+
+decisions 140 and 141 in the product: newly silent, unknown or unresolved notes against a kit key map, and notes shorter than O's lane minimum (MG-3678)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 7 (refused)
+- Outcomes (`result.outcome`): `pass`, `fail`, `pending`
+
+Examples:
+
+- `studio sound check --json` -> exit 2: without a candidate is studio.usage.sound
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the candidate MIDI, then (relative mode) the chain from O up to but not including the parent, O first",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array"
+    },
+    "enforce": {
+      "description": "refuse (exit 7) a fail or pending status",
+      "type": "boolean"
+    },
+    "keymap": {
+      "description": "the render setup's kit key map (mg.kit.keymap/1); without it the status is pending, never pass",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "keymap_profile": {
+      "description": "MG-3685: the pinned key map of a genre profile (industrial: kit full5, the album-1 render kit), instead of --keymap",
+      "enum": [
+        "industrial"
+      ],
+      "type": "string"
+    },
+    "original": {
+      "description": "O, the original MIDI (relative mode)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "parent": {
+      "description": "the real parent MIDI (relative mode, decisions 140 and 141); without it each note's own key state is checked (absolute mode)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "proven": {
+      "description": "cells an MG-3608 receipt proves audible: [{track, key, velocity, cc7, cc11, gate_ticks}]",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "report_only": {
+      "description": "mark the sections non-blocking (diagnostics); counts and status unchanged",
+      "type": "boolean"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "keymap_profile": {
+      "type": "string"
+    },
+    "lengths": {
+      "type": "object"
+    },
+    "mode": {
+      "enum": [
+        "relative",
+        "absolute"
+      ],
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "pending"
+      ],
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "report_only": {
+      "type": "boolean"
+    },
+    "schema": {
+      "enum": [
+        "mg.sound.check/1"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "pending"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "schema",
+    "status",
+    "mode",
+    "report_only"
   ],
   "type": "object"
 }

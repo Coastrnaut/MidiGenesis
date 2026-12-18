@@ -34,7 +34,7 @@ docs/lab/paper/exp/x8_run.py	historical	MG-1082 census (kept for the record, nev
 docs/lab/paper/tools/build_sources.py	historical	MG-1082 census (kept for the record, never run)	yes	e34543a27b8981038bdfd20e2aaa505512da7cd558403ec1a2050efdb2061b7d
 docs/lab/paper/tools/citation_health.py	historical	MG-1082 census (kept for the record, never run)	yes	21b484bda8619e93cc118d5d43d9e97318b4d56244f935ca08bf83b2705df9d8
 docs/lab/paper/tools/downloads.py	historical	MG-1082 census (kept for the record, never run)	yes	0ab8a268e330393ad56cdca5e1ddaaf85a1cb7c0903a6c4daa636c846778bb4c
-docs/lab/paper/tools/integrate.py	historical	MG-1082 census (kept for the record, never run)	yes	55365dd8a7b1392d167f5c78ec2f735af95db91b66040be34bcb1dc4d0343386
+docs/lab/paper/tools/integrate.py	historical	MG-1082 census (kept for the record, never run)	yes	3dfc7e64c46fd82f162f2ea508623bbe0b6a221fa45137e5415ea9ccea1c2dbc
 docs/lab/paper/tools/oa.py	historical	MG-1082 census (kept for the record, never run)	yes	9bc2875415517622181554befefe66ed3d8ade0c7a02764bcba61606cf38c77c
 docs/lab/paper/tools/reread_audit.py	historical	MG-1082 census (kept for the record, never run)	yes	86a38638f8e48cc1439c9d997a7cc4c84a8833a908a4d8bea309bc34c65e35eb
 docs/lab/params/refine.py	historical	MG-1082 census (kept for the record, never run)	yes	ac2cefb192460718c12ab2fdb8b74df65b853181865075f365c851fd3299176b

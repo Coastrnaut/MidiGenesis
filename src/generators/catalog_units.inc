@@ -6,6 +6,7 @@ const std::map<std::string, std::string>& unitsByName() {
     static const std::map<std::string, std::string> units{
         {"a", "count (pulses per cycle)"},
         {"amount", "fraction 0..1"},
+        {"ascending", "switch 0/1"},
         {"b", "count (pulses per cycle)"},
         {"cadence_on_chord", "switch 0/1"},
         {"chord_snap", "switch 0/1"},
@@ -37,15 +38,19 @@ const std::map<std::string, std::string>& unitsByName() {
         {"register", "fraction of the register"},
         {"rest", "probability"},
         {"rules", "variant index (rule set 1 or 2)"},
+        {"seq_step", "scale degrees"},
         {"sevenths", "probability"},
         {"spacing", "fraction 0..1 (close..open)"},
         {"span", "scale degrees"},
+        {"statement_beats", "beats"},
+        {"statements", "count (statements per phrase)"},
         {"step", "semitones"},
         {"surprises", "count (notes per two-bar phrase)"},
         {"swing", "fraction 0..1"},
         {"temperature", "softmax temperature"},
         {"unit_bars", "bars"},
         {"variant", "variant index"},
+        {"variety", "count (distinct interval sizes)"},
         {"velocity", "scale factor (1 = unchanged)"},
         {"voices", "count (voices)"},
         {"window", "count (notes)"},
@@ -57,7 +62,20 @@ const std::map<std::string, std::string>& unitOverrides() {
     static const std::map<std::string, std::string> units{
         {"hp_modal_interchange.rate", "probability"},
         {"hp_secondary_dominant_chain.length", "count (chords)"},
+        // Music P7 sensitivity run: a fractional variant gave no distinct output (the figure reads round(variant)).
+        {"rg_hemiola.variant", "variant index (whole number; Music P7: fractions gave no distinct output)"},
     };
     return units;
+}
+// MG-1545 control effects on the generator surface: the note fields a parameter is declared to change when the
+// strategy generates (catalog --control and MCP generator control compare their measurement with this when no
+// declaration is given). A profile's existing-part edit fields (performance_edit) are a different surface.
+const std::map<std::string, std::string>& controlEffectsByParam() {
+    static const std::map<std::string, std::string> effects{
+        // Music P9: variant picks which grouping comes first, so the generated figure moves its attacks (onset,
+        // duration), its chord tones (pitch) and its accents (velocity). Existing-part edits stay duration velocity.
+        {"rg_hemiola.variant", "duration onset pitch velocity"},
+    };
+    return effects;
 }
 }  // namespace

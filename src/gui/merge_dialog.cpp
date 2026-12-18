@@ -7,6 +7,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QStringList>
 #include <QTableWidget>
 #include <QVBoxLayout>
 
@@ -133,6 +134,11 @@ bool MergeDialog::prepare() {
                                    : tr("%1 change(s) will be taken; %2 conflict(s) need your choice (default: keep current).")
                                          .arg(staged_->applied.size())
                                          .arg(rows_.size()));
+    if (!staged_->leftOut.empty()) {  // MG-3563: the song-wide parts of the other version that the merge does not bring
+        QStringList parts;
+        for (const auto& l : staged_->leftOut) parts << tr("%1 (%2)").arg(q(l.part), q(l.reason));
+        status_->setText(status_->text() + tr(" Left out: %1.").arg(parts.join(QStringLiteral(", "))));
+    }
     return true;
 }
 

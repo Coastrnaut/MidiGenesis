@@ -2,6 +2,7 @@
 #include "ws_cli.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
@@ -50,6 +51,8 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "option_table.h"
 #include "studio_host.h"
+#include "factory_detach.h"
+#include "factory_host.h"
 
 namespace mg::wscli {
 
@@ -93,7 +96,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
         {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "min-free-mb"}, {"json"}}},
-        {"merge", {{"from", "into", "base", "min-free-mb"}, {"apply", "json"}}},
+        {"merge", {{"from", "into", "base", "min-free-mb", "track", "bars", "answers"}, {"apply", "json"}}},
         {"promote", {{"candidate", "hash", "into", "base", "min-free-mb"}, {"apply", "json"}}},
     };
     static const std::map<std::string, OptionTable> library = {
@@ -178,7 +181,8 @@ int usage(std::ostream& o) {
          "  midigenesis_ws album show|set|add-track|sequence|check|metrics|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
          "  midigenesis_ws compose DIR [--brief TEXT|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
          "                 [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
-         "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
+         "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--track ID | --bars FROM-TO] [--answers KEY=CHOICE,...]\n"
+         "                       [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "                 (MG-654: preview without --apply; --apply commits as you against the reviewed target token)\n"
          "  midigenesis_ws studio <command> (--project DIR | --input FILE) [--json] [--dry-run] [--clock UTC] [--seed N] ...\n"
@@ -1764,6 +1768,10 @@ void printStaged(std::ostream& o, const Json& r) {
       << r["taken"].size() << " change(s) taken, " << r["conflicts"].size() << " conflict(s)\n";
     for (const auto& cf : r["conflicts"].asArray())
         o << "  conflict " << cf["kind"].asString() << " " << cf["identity"].asString() << ": " << cf["reason"].asString() << "\n";
+    for (const auto& l : r["left_out"].asArray())  // MG-3563
+        o << "  left out " << l["part"].asString() << ": " << l["reason"].asString() << "\n";
+    for (const auto& x : r["answered"].asArray())  // MG-3564
+        o << "  answered " << x.asString() << "\n";
 }
 
 bool isRevisionToken(const std::string& t) { return RevisionToken::parse(t).ok(); }
@@ -1815,6 +1823,26 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     req.apply = apply;
     req.baseToken = a.get("base");
     req.label = promote ? std::string("promote candidate") : "Merge from " + a.get("from");
+    if (!promote) {  // MG-3564: the window's questions: --track, --bars, --answers
+        if (!a.get("track").empty()) {
+            const std::string t = a.get("track");
+            if (t.size() > 18 || !std::all_of(t.begin(), t.end(), [](unsigned char ch) { return std::isdigit(ch) != 0; }) || std::stoull(t) == 0)
+                return refuse(c, {"ws.cli.usage", "--track needs a track number"}, kExitUsage);
+            req.track = static_cast<StableId>(std::stoull(t));
+        }
+        if (!a.get("bars").empty()) {
+            auto bars = parseMergeBars(a.get("bars"));
+            if (!bars.ok()) return refuse(c, {"ws.cli.usage", bars.error().message}, kExitUsage);
+            req.bars = bars.value();
+        }
+        if (req.track && req.bars) return refuse(c, {"ws.cli.usage", "give --track or --bars, not both"}, kExitUsage);
+        if (!a.get("answers").empty()) {
+            auto answers = parseMergeAnswers(a.get("answers"));
+            if (!answers.ok()) return refuse(c, {"ws.cli.usage", answers.error().message}, kExitUsage);
+            req.answers = answers->named;
+            req.answerRest = answers->rest;
+        }
+    }
     MergeActionOutcome act = runMergeAction(svc.value(), req);
     if (!act.report) return refuse(c, *act.error);  // staging failed: nothing to report
     Json report = *act.report;
@@ -1927,6 +1955,9 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         return kExitOk;
     }
     if (sub == "studio") return studio::run(args, studioHost(), out, err, in);  // MG-662: Qt-free command family
+    if (sub == "factory")  // MG-3656: the song factory batch runner (mock and Claude Code CLI routes)
+        return mg::cli::runFactoryCommand(std::vector<std::string>(args.begin() + 1, args.end()), out, err, factoryHostRoutes(),
+                                         factoryDetacher());
     Ctx c{out, err, false};
     if (sub == "library" || sub == "album") {
         try {

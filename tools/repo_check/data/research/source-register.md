@@ -1276,7 +1276,7 @@ implementation contracts: [round2-musical-intelligence.md](../../../../docs/lab/
 - Claim (Redist.txt lines 1-3): The installed Redist.txt names the Visual Studio distributable-code list but contains no file list; it refers to https://aka.ms/vs/18/redistribution for the current version.
 - Limitations / opposing findings: The online distributable-code list was not read (offline pass), so whether it names vcruntime140*.dll, msvcp140*.dll and concrt140.dll for this edition is not verified here; license terms, not legal advice.
 - Provenance / licence: Microsoft license document, proprietary; cited, not copied.
-- Decision: Keep the VC++ runtime claim (DC-06) as open owner decision OD-2: confirm against the current list, or stop deploying the CRT and require vc_redist.x64.exe.
+- Decision: Keep deploying the unmodified CRT DLLs app-locally: the VC++ runtime claim (DC-06) was settled by owner decision OD-2 on 2026-11-30, "verify, then ship", against the distributable-code list (S200). Corrected by MG-3535 (2026-12-18): this record called OD-2 open; the owner decided it on 2026-11-30 (packaging.md section 4).
 - Informs: MG-299
 
 **S171** The Qt Company; Free Software Foundation (license texts) (2026 (Qt 6.11.1 installation)). *Qt 6.11.1 open-source installation license file (Licenses/LICENSE: GPLv3 and LGPLv3) and licenseInfo.txt*. Qt online installer, open-source installation C:/Qt. No DOI; <https://download.qt.io/official_releases/qt/>. Accessed 2026-11-30; verification: full text (Local files C:/Qt/Licenses/LICENSE (SHA-256 2004ee3ef8282a85f7dbd035dfacf63cf03d569537bc08655ffeb140ea3671c5) and C:/Qt/licenseInfo.txt ('License type [Opensource]', SHA-256 5400bda130de4fd84900a000b0659f3e71c8078cf37d9fce18f682da2c0e37e6) read offline).
@@ -1284,7 +1284,7 @@ implementation contracts: [round2-musical-intelligence.md](../../../../docs/lab/
 - Claim (LICENSE 'GENERAL' preamble; GPL-3.0 section 6 'User Product' and 'Installation Information'; LGPL-3.0 section 4 'Combined Works'): Most Qt functionality is available under LGPLv3 while some tools and add-ons are GPLv3 only; LGPL-3.0 section 4 permits conveying a Combined Work that uses the library through a suitable shared library mechanism (4(d)(1)), and section 4(e) asks for Installation Information only where GPL-3.0 section 6 would (object code conveyed in or with a User Product as part of its transfer).
 - Limitations / opposing findings: License text read, not legal advice; the LGPL-only status of each deployed module relies on Qt's module licensing and was not re-verified per module.
 - Provenance / licence: LGPL-3.0 and GPL-3.0 texts (verbatim copying permitted); shipped in the package as Qt-LICENSE-LGPL3-GPL3.txt.
-- Decision: Keep Qt and FFmpeg as separate unmodified DLLs, state relinking and source locations in the notices (checked by distribution_check.py), and leave the corresponding-source mechanism as open owner decision OD-1.
+- Decision: Keep Qt and FFmpeg as separate unmodified DLLs and state relinking and source locations in the notices (checked by governance.distribution); the corresponding-source mechanism is owner decision OD-1, a written offer with requests through an issue in the GitHub repository. Corrected by MG-3535 (2026-12-18): the check was scripts/distribution_check.py, ported to mg_repo_check distribution (MG-856), and OD-1 is decided (packaging.md section 4), not open.
 - Informs: MG-299
 
 **S172** Qwen team (model); lmstudio-community (quantization) (2026). *Local Qwen3.8-27B GGUF file metadata (LM Studio model folder lmstudio-community/Qwen3.8-27B-GGUF)*. LM Studio local model store (user profile .lmstudio/models). No DOI; <https://huggingface.co/lmstudio-community/Qwen3.8-27B-GGUF>. Accessed 2026-11-30; verification: full text (GGUF v3 header key-value metadata of Qwen3.8-27B-Q4_K_M.gguf read offline with a standard-library parser (weights not loaded)).
@@ -1292,7 +1292,7 @@ implementation contracts: [round2-musical-intelligence.md](../../../../docs/lab/
 - Claim (GGUF header general.* keys): The general.* metadata gives architecture qwen35, name Qwen_Qwen3.8 27B, size label 27B and quantization fields but no general.license key, so the model license cannot be read from the file itself.
 - Limitations / opposing findings: The URL is derived from LM Studio's local folder naming and was not fetched; the model card and its Apache-2.0 statement (the owner's statement) were not read in this offline pass.
 - Provenance / licence: Model weights user-installed outside the repository; not committed, shipped or downloaded by MidiGenesis; only metadata keys were read.
-- Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped) and the license wording for user docs as open owner decision OD-5.
+- Decision: Record LM Studio/Qwen as a user-side service (DC-14, not shipped); the user-docs licence wording is owner decision OD-5, decided 2026-11-30: Qwen is named as the tested example with its model-card licence (S201). Corrected by MG-3535 (2026-12-18): this record called OD-5 open; it was decided on 2026-11-30 (packaging.md section 4).
 - Informs: MG-299
 
 **S200** Microsoft Corporation (2025). *Visual Studio Redistribution: Distributable Code Files for Visual Studio 2026 and later*. Microsoft Learn, Visual Studio release documentation (page dated 2025-11-11). No DOI; <https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution>. Accessed 2026-11-30; verification: official page (One read-only fetch of the official page on 2026-11-30 (owner decision OD-2: verify, then ship); the page is the Distributable List / REDIST.TXT referenced by the Visual Studio 2026 license terms that the installed Redist.txt (S170) points to).
@@ -2045,7 +2045,7 @@ Added by the MG-316 research review: section-3 plan sources that were missing fr
 - Provenance / licence: Qt documentation cited and paraphrased; nothing copied.
 - Design hypothesis: QRhiWidget is unsuitable as a mandated backend under the 6.5 baseline and private-API churn; research-only until an owner-approved Qt upgrade.
 - Alternatives: Adopt now with a Qt upgrade (owner decision required).
-- Test: MG-407 ADR records the supported Qt matrix; build check proves the piano roll compiles without QRhi headers.
+- Test: No automated test: QRhiWidget is research-only in the MG-407 render decision (specs/407-mg-407-render-architecture, recorded there as S429), and the piano roll's raster path is covered by core.pianoroll_render_fallback. Corrected by MG-3535 (2026-12-18): the old text named an ADR and a build check that do not exist by name.
 - Decision: Do not mandate QRhiWidget; keep it as a documented future option in the render ADR.
 - Informs: MG-316
 
@@ -2579,7 +2579,7 @@ Added 2026-11-30 for the layered piano roll scene, viewport, track layers and tr
 **S431** David Kieras (University of Michigan) (1993). *Using the Keystroke-Level Model to Estimate Execution Times*. University of Michigan tutorial notes (course mirror). No DOI; <https://www.cs.umd.edu/~golbeck/INST631/KSM.pdf>. Accessed 2026-11-30; verification: full text (Read pages 1-3 of the tutorial hosted on a University of Maryland course page (the author's own link timed out)).
 
 - Claim (Section 'Operators and Times' (pp. 2-3)): Lists standard operators and times: K keystroke 0.12-1.2 s with 0.28 s recommended for most users and Shift or Control counted as a separate keystroke; P point with mouse 1.1 s; B press or release a mouse button 0.1 s, a click 0.2 s; H home hands between keyboard and mouse 0.4 s; M routine mental act about 1.2 s; W waiting for the system; choosing where M operators go is the hardest part.
-- Limitations / opposing findings: Tutorial notes, not a peer-reviewed study; values are averages; the M placement rule used here (one per primary step) simplifies its heuristics.
+- Limitations / opposing findings: Tutorial notes, not a peer-reviewed study; values are averages; the M placement rule used here (one per primary step) simplifies its heuristics. The sensitivity of the prediction to where M operators are placed was not studied; it is an open method question of the MG-314 baseline and is stated here as a limit. Corrected by MG-3535 (2026-12-18): the limit was missing (RP-692).
 - Provenance / licence: Read only; paraphrased, no text copied; no PDF stored in the repository.
 - Decision: Hypothesis: K 0.28, P 1.1, B 0.1, H 0.4 and M 1.2 s with one M per primary step give a stable, explained prediction. Alternative: the Card et al. M value of 1.35 s (noted in the report). Test: the constants and their sources are printed in usability-baseline.md and recomputed by the checker.
 - Informs: MG-314
@@ -6202,7 +6202,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Documentation paraphrased; nothing copied.
 - Design hypothesis: Recording the servicing caveat next to OD-2 lets the owner weigh app-local DLLs against shipping vc_redist.x64.exe before a release, without re-deciding OD-2 here.
 - Alternatives: Ship vc_redist.x64.exe as a prerequisite (owner decision); merge modules (deprecated by Microsoft).
-- Test: scripts/release_docs_check.py (OD-2 'verify, then ship' stated); review of docs/lab/engineering/release/packaging.md section 4
+- Test: governance.release_docs (OD-2 'verify, then ship' stated); review of docs/lab/engineering/release/packaging.md section 4. Corrected by MG-3535 (2026-12-18): the check was scripts/release_docs_check.py, ported to mg_repo_check release-docs.
 - Decision: MG-579: OD-2 stays verify-then-ship (app-local CRT DLLs); the packaging document records Microsoft's central-deployment recommendation as an owner option.
 - Informs: MG-579
 

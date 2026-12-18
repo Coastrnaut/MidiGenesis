@@ -590,6 +590,8 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | A stepwise scale run through the window ending on the top or bottom of the register at the boundary. |  |  |  |  |  |  |
 | 292 | `tr_energy_ramp` | Energy ramp | 1 | transition | lead | window_bars [1.00..4.00] | general section-transition devices with an exact window (cf. McAdams, Goodchild and Soden 2022); original implementation | `59c14b2e0204` |
 |  |  | Quarter-beat notes with velocities rising to 120 and a pitch line that never falls, building into the boundary. |  |  |  |  |  |  |
+| 293 | `seq_recurrence` | Recurrence by transposed sequence | 1 | melody | lead | seq_step [1.00..3.00]; ascending [0.00..1.00]; statements [2.00..6.00]; statement_beats [2.00..8.00]; variety [3.00..4.00] | Melodic sequence (real and tonal sequence, standard harmony texts); original implementation | `309576a81fe8` |
+|  |  | States a varied five-note cell as a melodic sequence moving by scale steps; each statement repeats the cell's exact intervals when that stays in key, else moves diatonically, so the line recurs without flattening. |  |  |  |  |  |  |
 
 ## Counts by category
 
@@ -612,7 +614,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - idiom: 5
 - lsystem: 5
 - math: 2
-- melody: 7
+- melody: 8
 - minimalism: 7
 - motif: 18
 - orchestration: 6
@@ -630,4 +632,4 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 - transition: 8
 - voice_leading: 6
 
-Total: 292 strategies.
+Total: 293 strategies.

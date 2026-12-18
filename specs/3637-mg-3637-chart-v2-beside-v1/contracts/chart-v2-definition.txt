@@ -1,0 +1,18 @@
+mg.chart.v2/1
+Frozen definition of CHART v2 (MG-3637, owner decisions 150 and 158). v1 is unchanged and stays official.
+Inputs: candidate chart C and original chart O, same dialect, same weight profile. Lanes are matched by dialect lane code.
+Pitched lanes: as v1 after the weight profile's analysis-only lane class; drum, percussion and unpitched-sound lanes are excluded.
+Median: the v1 median, the element at index floor(n/2) of the lane's sorted pitches.
+P5/P95: the v1 rule, sorted velocities at floor(0.05n) and min(n-1, floor(0.95n)).
+role_v2: pairs = all unordered pairs of O's sounding pitched lanes, equal weight 1.
+  pair credit = min(|med_C(a)-med_C(b)|, |med_O(a)-med_O(b)|); 0 when C does not sound a or b (missing).
+  value = clip01(sum(credit) / (number of pairs) / 24). unknown when O has fewer than 2 sounding pitched lanes.
+  C lanes O does not sound are extra and are not scored.
+velocity_v2: band(l) = [P5_O(l), P95_O(l)]. eligible(l) when O has at least 4 notes in l and P95_O(l) > P5_O(l).
+  lane credit = max(0, min(P95_C(l), P95_O(l)) - max(P5_C(l), P5_O(l))) / 127; 0 when C has fewer than 4 notes in l.
+  value = sum(lane credit) / (number of eligible lanes). unknown when no lane is eligible. Band margin 0.
+  Lanes sparse (fewer than 4 notes) or zero-span in O or in C are reported separately; no weight is redistributed.
+composite_v2: the v1 composite with the same profile, every term from the v1 report, except
+  arrangement.role_separation = role_v2 and expression.velocity_range = velocity_v2.
+harmonic_overlap (diagnostic, never scored): per O pair with jointly sounding time T > 0,
+  share of T with no pitch-class interval in {1, 11} between a sounding note of a and one of b. No exemptions.

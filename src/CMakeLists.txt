@@ -123,7 +123,7 @@ foreach(_unit IN LISTS MG_CORE_UNIT_TARGETS)
     target_link_libraries(${_unit} PRIVATE mg_platform)
 endforeach()
 
-add_executable(midigenesis cli/main.cpp cli/suggest.cpp cli/suggest_explain.cpp cli/events_cli.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp cli/recipes_cli.cpp cli/lanes_cli.cpp cli/chart_identity_cli.cpp cli/memory_cli.cpp cli/lifecycle_cli.cpp cli/revision_cli.cpp cli/brief_options.cpp cli/param_parse.cpp)
+add_executable(midigenesis cli/main.cpp cli/suggest.cpp cli/suggest_explain.cpp cli/events_cli.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/factory_cli.cpp cli/nollm_cli.cpp cli/listen_cli.cpp cli/adherence_cli.cpp cli/version_cli.cpp cli/recipes_cli.cpp cli/lanes_cli.cpp cli/chart_identity_cli.cpp cli/memory_cli.cpp cli/lifecycle_cli.cpp cli/revision_cli.cpp cli/factory_post_cli.cpp cli/brief_options.cpp cli/param_parse.cpp cli/factory_batch_cli.cpp cli/envelope_cli.cpp cli/review_stdio_cli.cpp)
 target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 
@@ -133,7 +133,8 @@ if(MG_EXPERIMENT_PYTHON)
     set(_experiment_files
         experiment.py review_queue.py queue_store.py queue_render.py queue_evidence.py
         deliver_review.py catalog_review.py chart_review.py review_audio.py
-        review_evidence.py review_summary.py morph_stdio.py morph.py score_audit.py card.py accept.py)
+        review_evidence.py review_summary.py morph_stdio.py morph.py score_audit.py card.py accept.py coverage.py arm.py
+        receipts.py)
     list(TRANSFORM _experiment_files PREPEND "${PROJECT_SOURCE_DIR}/scripts/experiments/review/")
     file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/experiment-python.txt"
         CONTENT "${MG_EXPERIMENT_PYTHON}\n")

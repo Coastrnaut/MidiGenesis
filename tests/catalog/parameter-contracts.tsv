@@ -1,0 +1,212 @@
+id	param	unit	min	max	default	integer	enabled	fp_min	fp_default	fp_max	effect
+additive_meter_riff	variant	variant index	0	1	0	false	true	f0d6fa8abcf9	f0d6fa8abcf9	c186eb48f29e	changes output
+antecedent_consequent	chord_snap	switch 0/1	0	1	0	true	true	2e09cf46cde0	2e09cf46cde0	5d7caf819b9c	changes output
+antecedent_consequent	cadence_on_chord	switch 0/1	0	1	0	true	true	2e09cf46cde0	2e09cf46cde0	307cff655728	changes output
+arp_converge	gate	fraction of the step	0.1	1	0.7	false	true	6b1505e86c29	fd853d11f16c	28f06f76bca5	changes output
+arp_diverge	gate	fraction of the step	0.1	1	0.7	false	true	416a36eb06e2	6c48e0d973c1	ceda30f6183d	changes output
+arp_down	gate	fraction of the step	0.1	1	0.7	false	true	5f1e7ae8c1ad	43c032d50b96	5cf6d6831cf0	changes output
+arp_downup	gate	fraction of the step	0.1	1	0.7	false	true	04565a470f6e	279bcf6a4f17	84b6422a639f	changes output
+arp_evolving	gate	fraction of the step	0.1	1	0.7	false	true	9aedb8cd2824	4fcaeab6d3a8	c0fd6ec0e215	changes output
+arp_random	gate	fraction of the step	0.1	1	0.7	false	true	6613c5001f72	b12bda9116eb	fca7fde3ac1c	changes output
+arp_up	gate	fraction of the step	0.1	1	0.7	false	true	5df58835f420	ff48477712bc	a35fd32a262f	changes output
+arp_updown	gate	fraction of the step	0.1	1	0.7	false	true	86355b32fdc1	02ff394b058f	03278dedc07b	changes output
+beam_search_melody	max_leap	semitones	2	12	5	true	true	80dc47afdd82	3663b58ff490	3575f56d7dc0	changes output
+call_response	chord_snap	switch 0/1	0	1	0	true	true	e30251655753	e30251655753	fb8cd93b440a	changes output
+call_response	cadence_on_chord	switch 0/1	0	1	0	true	true	e30251655753	e30251655753	e30251655753	no observable effect on the fixture
+chord_tone_weighted	harmonicity	weight ratio (chord tone : other)	1	16	4	false	true	cec06846cd27	20e29f21dcd1	9630cb5b8832	changes output
+contour_arch	rest	probability	0	0.5	0.1	false	true	d7b77b1fe4b9	de5259a525e3	8dd9d22bca92	changes output
+contour_arch	density	notes per beat	1	4	2	false	true	d05952728ded	de5259a525e3	9e732c31801e	changes output
+contour_arch	span	scale degrees	0	14	0	true	true	de5259a525e3	de5259a525e3	332f4fb95bea	changes output
+contour_arch	density_level	level 0..1 (below 0 = off)	-1	1	-1	false	true	de5259a525e3	de5259a525e3	9e732c31801e	changes output
+contour_ascending	rest	probability	0	0.5	0.1	false	true	db7fc5a6e94b	42b563f742f0	d33d1337366b	changes output
+contour_ascending	density	notes per beat	1	4	2	false	true	a8ea0078c8ee	42b563f742f0	02fb56717364	changes output
+contour_ascending	span	scale degrees	0	14	0	true	true	42b563f742f0	42b563f742f0	99497bfb533b	changes output
+contour_ascending	density_level	level 0..1 (below 0 = off)	-1	1	-1	false	true	42b563f742f0	42b563f742f0	02fb56717364	changes output
+contour_descending	rest	probability	0	0.5	0.1	false	true	8f314ab3770e	2b96a521c899	765af235007f	changes output
+contour_descending	density	notes per beat	1	4	2	false	true	7067bb11623c	2b96a521c899	96f2ba7b1214	changes output
+contour_descending	span	scale degrees	0	14	0	true	true	2b96a521c899	2b96a521c899	ed306b5b4812	changes output
+contour_descending	density_level	level 0..1 (below 0 = off)	-1	1	-1	false	true	2b96a521c899	2b96a521c899	96f2ba7b1214	changes output
+contour_flat	rest	probability	0	0.5	0.1	false	true	f15a43c443da	c79a98971472	0dc6b4212c6b	changes output
+contour_flat	density	notes per beat	1	4	2	false	true	20ebca9ecb52	c79a98971472	b42d15c55fd7	changes output
+contour_flat	span	scale degrees	0	14	0	true	true	c79a98971472	c79a98971472	c79a98971472	changes output at an interior value
+contour_flat	density_level	level 0..1 (below 0 = off)	-1	1	-1	false	true	c79a98971472	c79a98971472	b42d15c55fd7	changes output
+contour_inverted_arch	rest	probability	0	0.5	0.1	false	true	708c974393d7	abbd7d618cb5	320e6264789a	changes output
+contour_inverted_arch	density	notes per beat	1	4	2	false	true	756515e7471b	abbd7d618cb5	723fcea26bb7	changes output
+contour_inverted_arch	span	scale degrees	0	14	0	true	true	abbd7d618cb5	abbd7d618cb5	e6db46aa39bd	changes output
+contour_inverted_arch	density_level	level 0..1 (below 0 = off)	-1	1	-1	false	true	abbd7d618cb5	abbd7d618cb5	723fcea26bb7	changes output
+contour_wave	rest	probability	0	0.5	0.1	false	true	f0d2d6b2bfd3	175cb51dc44d	470a2efa6fa3	changes output
+contour_wave	density	notes per beat	1	4	2	false	true	31fff431f2de	175cb51dc44d	de3d1132b728	changes output
+contour_wave	span	scale degrees	0	14	0	true	true	175cb51dc44d	175cb51dc44d	beb3efc47075	changes output
+contour_wave	density_level	level 0..1 (below 0 = off)	-1	1	-1	false	true	175cb51dc44d	175cb51dc44d	de3d1132b728	changes output
+drums_ambient_pulse	energy	level 0..1	0	1	0.7	false	true	c76efaddc407	5b6f861b9cdb	29688d89450d	changes output
+drums_ambient_pulse	velocity	scale factor (1 = unchanged)	0.25	1.5	1	false	true	95ecc31d7ffd	5b6f861b9cdb	4bf644553953	changes output
+drums_ambient_pulse	energy_velocity	switch 0/1	0	1	1	true	true	5b6f861b9cdb	5b6f861b9cdb	5b6f861b9cdb	no observable effect on the fixture
+drums_ambient_pulse	rules	variant index (rule set 1 or 2)	1	2	1	true	true	5b6f861b9cdb	5b6f861b9cdb	5b6f861b9cdb	no observable effect on the fixture
+drums_breakbeat	energy	level 0..1	0	1	0.7	false	true	194e215f9a59	3192ff64b427	07be23a284e4	changes output
+drums_breakbeat	velocity	scale factor (1 = unchanged)	0.25	1.5	1	false	true	4d8bd362efb9	3192ff64b427	0f5c6185fe70	changes output
+drums_breakbeat	energy_velocity	switch 0/1	0	1	1	true	true	3192ff64b427	3192ff64b427	3192ff64b427	no observable effect on the fixture
+drums_breakbeat	rules	variant index (rule set 1 or 2)	1	2	1	true	true	3192ff64b427	3192ff64b427	3192ff64b427	no observable effect on the fixture
+drums_broken_beat	energy	level 0..1	0	1	0.7	false	true	865d83f617c6	aef716b53845	f94ba4463ecb	changes output
+drums_broken_beat	velocity	scale factor (1 = unchanged)	0.25	1.5	1	false	true	2f18f940c1b6	aef716b53845	37edce390790	changes output
+drums_broken_beat	energy_velocity	switch 0/1	0	1	1	true	true	aef716b53845	aef716b53845	aef716b53845	no observable effect on the fixture
+drums_broken_beat	rules	variant index (rule set 1 or 2)	1	2	1	true	true	aef716b53845	aef716b53845	aef716b53845	no observable effect on the fixture
+drums_four_on_floor	energy	level 0..1	0	1	0.7	false	true	a59222be3e5e	2e79c0ec33b2	e17e02d5716c	changes output
+drums_four_on_floor	velocity	scale factor (1 = unchanged)	0.25	1.5	1	false	true	7d842fc05be0	2e79c0ec33b2	d94ab9d50fef	changes output
+drums_four_on_floor	energy_velocity	switch 0/1	0	1	1	true	true	2e79c0ec33b2	2e79c0ec33b2	2e79c0ec33b2	no observable effect on the fixture
+drums_four_on_floor	rules	variant index (rule set 1 or 2)	1	2	1	true	true	2e79c0ec33b2	2e79c0ec33b2	676950acc1dd	changes output
+drums_half_time	energy	level 0..1	0	1	0.7	false	true	a058d6af1bb0	78aa33a8a103	738a9994a381	changes output
+drums_half_time	velocity	scale factor (1 = unchanged)	0.25	1.5	1	false	true	68d844dbfc10	78aa33a8a103	779c2ac3bf3e	changes output
+drums_half_time	energy_velocity	switch 0/1	0	1	1	true	true	78aa33a8a103	78aa33a8a103	78aa33a8a103	no observable effect on the fixture
+drums_half_time	rules	variant index (rule set 1 or 2)	1	2	1	true	true	78aa33a8a103	78aa33a8a103	78aa33a8a103	no observable effect on the fixture
+drums_rock	energy	level 0..1	0	1	0.7	false	true	2d3fba51605a	eb24748b85c9	3147d1a554da	changes output
+drums_rock	velocity	scale factor (1 = unchanged)	0.25	1.5	1	false	true	4bda658d91eb	eb24748b85c9	2b5c8b4c93b3	changes output
+drums_rock	energy_velocity	switch 0/1	0	1	1	true	true	eb24748b85c9	eb24748b85c9	eb24748b85c9	no observable effect on the fixture
+drums_rock	rules	variant index (rule set 1 or 2)	1	2	1	true	true	eb24748b85c9	eb24748b85c9	eb24748b85c9	no observable effect on the fixture
+euclid_drum_layers	kick	count (pulses per cycle)	2	7	4	true	true	7989c3804afa	26c63c05806d	0e2ec5b4bd0f	changes output
+euclid_drum_layers	hat	count (pulses per cycle)	5	13	9	true	true	080ebd4d55be	26c63c05806d	3c7c3ccf239b	changes output
+euclidean_melody	pulses	count (pulses per cycle)	3	13	7	true	true	22cc71e290af	7d78d80c7198	c34be3b37bc3	changes output
+expect_controlled_surprise	surprises	count (notes per two-bar phrase)	0	2	1	true	true	da355cb70e16	6b9ac62b5ffd	2242ef81657c	changes output
+expect_controlled_surprise	in_place	mode	-	-	-	-	true	932158a57257	ef9e7acdbafd	-	in-place: re-pitches existing notes
+expect_implication_realization	temperature	softmax temperature	0.05	0.5	0.1	false	true	bf6fa8809876	fa56a245e21a	58263ad46763	changes output
+expect_implication_realization	in_place	mode	-	-	-	-	true	a15542a6074b	467ac58306de	-	in-place: re-pitches existing notes
+expect_leap_compensation	leap_rate	probability	0.1	0.6	0.3	false	true	c1dc8b1573ef	1478d1b38623	079c113e1a28	changes output
+expect_leap_compensation	in_place	mode	-	-	-	-	true	126b578f7067	b55d573cdd3b	-	in-place: re-pitches existing notes
+expect_phrase_arch	focal_position	fraction of the phrase	0.4	0.8	0.65	false	true	c125987cb3b2	8d49b37258e8	ea750b7e731f	changes output
+expect_phrase_arch	in_place	mode	-	-	-	-	true	b4de56c1642c	ed78c9e79463	-	in-place: re-pitches existing notes
+expect_repetition_avoidance	window	count (notes)	8	32	32	true	true	4e6204b74312	dfac62ccdc6b	dfac62ccdc6b	changes output
+expect_repetition_avoidance	in_place	mode	-	-	-	-	true	ea0ebd249a18	08e7033dd390	-	in-place: re-pitches existing notes
+fractal_subdivision_rhythm	depth	count (recursion levels)	1	4	3	true	true	f29a499ecd7b	4a6c6cf3a977	39ab3d04d3bf	changes output
+groove_swing_riff	swing	fraction 0..1	0	1	1	false	true	58337f0473bf	5aabe5eb7b24	5aabe5eb7b24	changes output
+gv_accent_redistribution	amount	fraction 0..1	0	1	0.6	false	true	ae63ce749ff2	4b78b74436de	8dd2e0793cfa	changes output
+gv_correlated_timing	amount	fraction 0..1	0	1	0.6	false	true	ae63ce749ff2	f29116bd349e	b10f93d9d388	changes output
+gv_ghost_variation	amount	fraction 0..1	0	1	0.6	false	true	ae63ce749ff2	774e5bb1d2a9	39697c6325d3	changes output
+gv_laid_back_bass	amount	fraction 0..1	0	1	0.6	false	true	ae63ce749ff2	f124358e7097	bdc4ced54399	changes output
+gv_push_pull	amount	fraction 0..1	0	1	0.6	false	true	ae63ce749ff2	8c40ef4bb8cc	e9f1dc3b6c1f	changes output
+gv_swing_curve	amount	fraction 0..1	0	1	0.6	false	true	ae63ce749ff2	8e256327cb1f	9624a20df23c	changes output
+hp_ascending_fifths	sevenths	probability	0	1	0.35	false	true	0a64fbc461be	236987b25bac	78cf6a36d041	changes output
+hp_circle_of_fifths	sevenths	probability	0	1	0.35	false	true	7aaa39c42b8a	13b975449bdb	04b5205a8dfb	changes output
+hp_descending_thirds	sevenths	probability	0	1	0.35	false	true	1efc5e902179	6c3f8beb93d1	37074ddf26ab	changes output
+hp_modal_interchange	rate	probability	0.2	1	0.4	false	true	a7ae7458362d	99b901ff5f6b	6aadbf7ecea5	changes output
+hp_pedal_point	pedal	switch 0/1 (tonic below 0.5, dominant from 0.5)	0	1	0	false	true	a2896fb32f6e	a2896fb32f6e	addc45355c33	changes output
+hp_secondary_dominant_chain	length	count (chords)	2	5	3	true	true	1176eb605e76	3160adf4b7b8	cfc9abee315f	changes output
+logistic_melody	r	map parameter	3.4	4	3.9	false	true	cece70047df4	7595d2076ba0	caa3cffab81a	changes output
+mandelbrot_escape_melody	imag	map parameter (imaginary part)	-1	1	0.1	false	true	bd56a4587b1d	b24f60cca29d	bd56a4587b1d	changes output
+motif_augmentation_cycle	length	count (notes)	3	8	5	true	true	9316c0214f5b	09790f9b4d6f	f20d9701aa20	changes output
+motif_augmentation_cycle	chord_snap	switch 0/1	0	1	0	true	true	09790f9b4d6f	09790f9b4d6f	e145bfefd1f7	changes output
+motif_fragmentation	length	count (notes)	4	6	5	true	true	e989b01c1a8c	b61cea3a4859	0e91903e8ea4	changes output
+motif_fragmentation	chord_snap	switch 0/1	0	1	0	true	true	b61cea3a4859	b61cea3a4859	632b525d4b00	changes output
+motif_fragmentation	in_place	mode	-	-	-	-	true	9a671d63145b	50649007d220	-	in-place: re-pitches existing notes
+motif_interpolation	length	count (notes)	4	6	5	true	true	fae3106cf6bd	26739c842ff4	52bada6b6f05	changes output
+motif_interpolation	chord_snap	switch 0/1	0	1	0	true	true	26739c842ff4	26739c842ff4	57c4893aa508	changes output
+motif_interpolation	in_place	mode	-	-	-	-	true	3a6112df11ae	f30342162da4	-	in-place: re-pitches existing notes
+motif_interval_contraction	length	count (notes)	4	6	5	true	true	b1ad8dafd188	9e3e740b02d8	77fb6dc5da85	changes output
+motif_interval_contraction	chord_snap	switch 0/1	0	1	0	true	true	9e3e740b02d8	9e3e740b02d8	ffff77acb8ca	changes output
+motif_interval_contraction	in_place	mode	-	-	-	-	true	e842ac0d141f	91a670ee46f1	-	in-place: re-pitches existing notes
+motif_interval_expansion	length	count (notes)	4	6	5	true	true	b9da0ab608b9	452367fdc66b	80a020481a88	changes output
+motif_interval_expansion	chord_snap	switch 0/1	0	1	0	true	true	452367fdc66b	452367fdc66b	4975406a4373	changes output
+motif_interval_expansion	in_place	mode	-	-	-	-	true	ca61b6436575	ccba40a934b7	-	in-place: re-pitches existing notes
+motif_inversion_answer	length	count (notes)	3	8	5	true	true	bcaf7092de81	9f4b6d151576	cbacdfb314da	changes output
+motif_inversion_answer	chord_snap	switch 0/1	0	1	0	true	true	9f4b6d151576	9f4b6d151576	0e888d779cfc	changes output
+motif_inversion_answer	in_place	mode	-	-	-	-	true	693bbf053378	4d8fea580911	-	in-place: re-pitches existing notes
+motif_metric_displacement	length	count (notes)	4	6	5	true	true	842a6ce43803	acff03f83870	77241bd8b2f6	changes output
+motif_metric_displacement	chord_snap	switch 0/1	0	1	0	true	true	acff03f83870	acff03f83870	e325125807a1	changes output
+motif_metric_reinterpretation	length	count (notes)	4	6	5	true	true	ac762746ba81	4efde7073076	358f8ff0dedd	changes output
+motif_metric_reinterpretation	chord_snap	switch 0/1	0	1	0	true	true	4efde7073076	4efde7073076	fc069bf6d54b	changes output
+motif_pitch_rotation	length	count (notes)	4	6	5	true	true	5e51dd4ee263	06a8c458fe32	5b4059fa5a01	changes output
+motif_pitch_rotation	chord_snap	switch 0/1	0	1	0	true	true	06a8c458fe32	06a8c458fe32	2f941a1e2680	changes output
+motif_pitch_rotation	in_place	mode	-	-	-	-	true	6385a7f5bdf1	188c90812eb8	-	in-place: re-pitches existing notes
+motif_progressive_rhythm	length	count (notes)	4	6	5	true	true	15d2a3a9322c	ed48c6a81fcb	8fbf5944cffd	changes output
+motif_progressive_rhythm	chord_snap	switch 0/1	0	1	0	true	true	ed48c6a81fcb	ed48c6a81fcb	c47826e12cb2	changes output
+motif_rational_augmentation	length	count (notes)	4	6	5	true	true	3151f3554334	7377dfd6472d	e419f9ccb653	changes output
+motif_rational_augmentation	chord_snap	switch 0/1	0	1	0	true	true	7377dfd6472d	7377dfd6472d	5f78651ced93	changes output
+motif_rational_diminution	length	count (notes)	4	6	5	true	true	697cf41ef87c	8c29296b75d8	c7c3fc787dfd	changes output
+motif_rational_diminution	chord_snap	switch 0/1	0	1	0	true	true	8c29296b75d8	8c29296b75d8	90b73290cf8d	changes output
+motif_recombination	length	count (notes)	4	6	5	true	true	9c84cee62b57	5a620320f142	3534252150bd	changes output
+motif_recombination	chord_snap	switch 0/1	0	1	0	true	true	5a620320f142	5a620320f142	4c1e1963b5d2	changes output
+motif_recombination	in_place	mode	-	-	-	-	true	50ea7666bc6d	6c0337998139	-	in-place: re-pitches existing notes
+motif_repetition	length	count (notes)	3	8	5	true	true	ef3de4e0cadc	34b1a822b241	f2cca526a998	changes output
+motif_repetition	chord_snap	switch 0/1	0	1	0	true	true	34b1a822b241	34b1a822b241	43c6b126ead5	changes output
+motif_repetition	in_place	mode	-	-	-	-	true	2ad5d7d8caaa	299003bc3f87	-	in-place: re-pitches existing notes
+motif_retrograde_answer	length	count (notes)	3	8	5	true	true	f58a4f9587ac	c32660da571b	100cf69d59b3	changes output
+motif_retrograde_answer	chord_snap	switch 0/1	0	1	0	true	true	c32660da571b	c32660da571b	4ce780c0bc90	changes output
+motif_retrograde_answer	in_place	mode	-	-	-	-	true	524415fcfbef	7a64d0f02344	-	in-place: re-pitches existing notes
+motif_rhythm_rotation	length	count (notes)	4	6	5	true	true	9d26e321a7a0	4634a2b8734e	ac97c50b2794	changes output
+motif_rhythm_rotation	chord_snap	switch 0/1	0	1	0	true	true	4634a2b8734e	4634a2b8734e	0155d4528ab4	changes output
+motif_sequence_down	length	count (notes)	3	8	5	true	true	0744873833c4	c0604a0dd25a	9f53a89875c7	changes output
+motif_sequence_down	chord_snap	switch 0/1	0	1	0	true	true	c0604a0dd25a	c0604a0dd25a	c908e40a537f	changes output
+motif_sequence_down	in_place	mode	-	-	-	-	true	01722b2f5dcb	3f3e653d6d9d	-	in-place: re-pitches existing notes
+motif_sequence_up	length	count (notes)	3	8	5	true	true	06e6a4dfa973	a60f28a62e91	9320f7edda47	changes output
+motif_sequence_up	chord_snap	switch 0/1	0	1	0	true	true	a60f28a62e91	a60f28a62e91	a02575549738	changes output
+motif_sequence_up	in_place	mode	-	-	-	-	true	f65dd065d96c	7daaf910c825	-	in-place: re-pitches existing notes
+ornamented_phrase	amount	fraction 0..1	0	1	0.4	false	true	1ea67f1c8207	d9da02b144b3	cdc45237e0f8	changes output
+pad_evolving_sparse	evolve	probability	0	1	0.5	false	true	4e4b102d6a99	d72d2bb6af63	d72d2bb6af63	changes output
+phrase_antecedent_expansion	unit_bars	bars	1	4	2	true	true	b41ddc762b13	0a7d4923640a	3fdc5f8a1460	changes output
+phrase_antecedent_expansion	chord_snap	switch 0/1	0	1	0	true	true	0a7d4923640a	0a7d4923640a	49455a3a0565	changes output
+phrase_compound_period	unit_bars	bars	1	4	2	true	true	792359991e90	7c4c34d01af9	c493bb1f3ea1	changes output
+phrase_compound_period	chord_snap	switch 0/1	0	1	0	true	true	7c4c34d01af9	7c4c34d01af9	f9fd7615cc32	changes output
+phrase_contrasting_period	unit_bars	bars	1	4	2	true	true	7d22e8fad7ca	55a9fb975070	0ce27f3945a2	changes output
+phrase_contrasting_period	chord_snap	switch 0/1	0	1	0	true	true	55a9fb975070	55a9fb975070	0fb08b7d9e17	changes output
+phrase_elision	unit_bars	bars	1	4	2	true	true	c25d58a8ab7b	27e904d5a724	b5e9ab7730dd	changes output
+phrase_elision	chord_snap	switch 0/1	0	1	0	true	true	27e904d5a724	27e904d5a724	11b07fb902ca	changes output
+phrase_rounded	unit_bars	bars	1	4	2	true	true	caa5d517e7fd	360b1f639976	c538ba77680d	changes output
+phrase_rounded	chord_snap	switch 0/1	0	1	0	true	true	360b1f639976	360b1f639976	64ae7220a8a9	changes output
+phrase_sentence	unit_bars	bars	1	4	2	true	true	cc05c22a4581	9bfc8390a9a3	d39d72fa2544	changes output
+phrase_sentence	chord_snap	switch 0/1	0	1	0	true	true	9bfc8390a9a3	9bfc8390a9a3	48662e5ee21b	changes output
+phrase_sequence_to_cadence	unit_bars	bars	1	4	2	true	true	89b0a73f8fc8	b9d1312cc62c	37aa65a4809b	changes output
+phrase_sequence_to_cadence	chord_snap	switch 0/1	0	1	0	true	true	b9d1312cc62c	b9d1312cc62c	3caf9b6cb5f0	changes output
+phrase_truncation	unit_bars	bars	1	4	2	true	true	2e8b2d814c92	fb2e62b0291d	d976e7494663	changes output
+phrase_truncation	chord_snap	switch 0/1	0	1	0	true	true	fb2e62b0291d	fb2e62b0291d	58387387e31c	changes output
+poisson_onsets	rate	onsets per beat	1	8	3	false	true	b5cf56a62e8f	6c89fc8dcd5b	08575f4c48bd	changes output
+polyrhythm_layers	a	count (pulses per cycle)	2	7	3	true	true	6303d0cba6e7	97a99cc651ea	5099224dd8bc	changes output
+polyrhythm_layers	b	count (pulses per cycle)	2	7	2	true	true	97a99cc651ea	97a99cc651ea	fbbf1e3e054b	changes output
+question_answer	chord_snap	switch 0/1	0	1	0	true	true	35f04ad3077f	35f04ad3077f	807a49b2af7b	changes output
+question_answer	cadence_on_chord	switch 0/1	0	1	0	true	true	35f04ad3077f	35f04ad3077f	6bcac4113952	changes output
+random_walk_melody	max_step	scale degrees	1	4	2	true	true	39823982cc35	6ced25a4a541	95abbc32c6fc	changes output
+rg_additive_grouping	variant	variant index	0	2	0	false	true	03d5c0b0c3f8	03d5c0b0c3f8	aadf99e4bfbe	changes output
+rg_alternating_density	variant	variant index	0	2	0	false	true	1e693f997afa	1e693f997afa	e56527b048d7	changes output
+rg_complementary	variant	variant index	0	2	0	false	true	7b7a2bcd13c6	7b7a2bcd13c6	bfd0763ef43a	changes output
+rg_cross_rhythm	variant	variant index	0	2	0	false	true	a2e08d56ce9f	a2e08d56ce9f	e727ea3ee336	changes output
+rg_hemiola	variant	variant index (whole number; Music P7: fractions gave no distinct output)	0	2	0	true	true	cc717aef3c0f	cc717aef3c0f	cc717aef3c0f	changes output at an interior value; declares duration,onset,pitch,velocity
+rg_hocket	variant	variant index	0	2	0	false	true	8a8b06c8a7cb	8a8b06c8a7cb	75a08d3a6735	changes output
+rg_metric_displacement	variant	variant index	0	2	0	false	true	c5b26de60992	c5b26de60992	43179a5b3004	changes output
+search_bidirectional_phrase	figure_len	count (notes)	2	4	3	true	true	5fd53e7f0e8f	ba9fd0dd3303	d8af2085f49e	changes output
+search_bidirectional_phrase	in_place	mode	-	-	-	-	true	3b6df06a0221	cdc17b952bb0	-	in-place: re-pitches existing notes
+search_cadence_target	phrase_bars	bars	2	4	2	true	true	3a81771b43f2	3a81771b43f2	5a052436ab82	changes output
+search_cadence_target	in_place	mode	-	-	-	-	true	4fe7bc115651	f7ce232e113d	-	in-place: re-pitches existing notes
+search_dp_smooth	max_leap	semitones	3	12	7	true	true	f4cca6c2214d	f4cca6c2214d	f4cca6c2214d	no observable effect on the fixture
+search_dp_smooth	noise	cost weight 0..1	0	1	0.4	false	true	ea7b6591e710	f4cca6c2214d	f4cca6c2214d	changes output
+search_dp_smooth	in_place	mode	-	-	-	-	true	8493d75a80c5	b4a5d7f2fc34	-	in-place: re-pitches existing notes
+search_exact_endpoint	span	scale degrees	0	14	7	true	true	0046a4b52c6f	16a37d2fed22	8b025b58aaf9	changes output
+search_exact_endpoint	max_leap	semitones	2	12	5	true	true	81d24acec56b	16a37d2fed22	5a9b4bf0e98f	changes output
+search_exact_endpoint	in_place	mode	-	-	-	-	true	98a886e249a3	a13430cf128e	-	in-place: re-pitches existing notes
+search_forward_check	max_leap	semitones	5	12	9	true	true	8832dbbd1f1e	7a3fa35d4c70	b372d77a189b	changes output
+search_forward_check	in_place	mode	-	-	-	-	true	5b9239dd00a8	cc8769718d84	-	in-place: re-pitches existing notes
+search_interval_budget	motion	semitones	1	4	3	false	true	e37c05068065	b8ca416dc5c2	5e90953dc09b	changes output
+search_interval_budget	in_place	mode	-	-	-	-	true	fd5c372b5f34	77f506edd8c8	-	in-place: re-pitches existing notes
+search_rhythm_conditioned	long_bias	probability	0	1	0.5	false	true	662533e180b3	bd7f870a1d09	e7f7f0d69e2e	changes output
+search_rhythm_conditioned	in_place	mode	-	-	-	-	true	ea0d7353aff1	e8e9758d1455	-	in-place: re-pitches existing notes
+seq_recurrence	seq_step	scale degrees	1	3	1	true	true	309576a81fe8	309576a81fe8	8d30625de76d	changes output
+seq_recurrence	ascending	switch 0/1	0	1	0	true	true	309576a81fe8	309576a81fe8	7ea4904db03c	changes output
+seq_recurrence	statements	count (statements per phrase)	2	6	4	true	true	69663a126a67	309576a81fe8	079882b49642	changes output
+seq_recurrence	statement_beats	beats	2	8	4	true	true	16c65b4fb468	309576a81fe8	bd726c2798d2	changes output
+seq_recurrence	variety	count (distinct interval sizes)	3	4	3	true	true	309576a81fe8	309576a81fe8	e3a2fc6cebc9	changes output
+tm_sequential_modulation	step	semitones	1	5	2	true	true	d813eeddd50c	b53cf8ff794e	f58a84b8eba9	changes output
+tr_dropout	window_bars	bars	1	4	1	false	true	c08653a32766	c08653a32766	002a90ae38f5	changes output
+tr_drum_fill	window_bars	bars	1	4	1	false	true	768a7853f702	768a7853f702	bed94671b162	changes output
+tr_energy_ramp	window_bars	bars	1	4	1	false	true	59c14b2e0204	59c14b2e0204	49ee9b7f6855	changes output
+tr_motif_pickup	window_bars	bars	1	4	1	false	true	fa7ad3f5cc6b	fa7ad3f5cc6b	1a8ba54782cd	changes output
+tr_pivot_bridge	window_bars	bars	1	4	1	false	true	8afad1eafdaf	8afad1eafdaf	4d4d77a6c022	changes output
+tr_register_sweep	window_bars	bars	1	4	1	false	true	cbb8a05f36e3	cbb8a05f36e3	901451058ebb	changes output
+tr_rhythmic_thinning	window_bars	bars	1	4	1	false	true	797055e964f8	797055e964f8	98550c29d61a	changes output
+vl_assignment_motion	voices	count (voices)	3	5	4	true	true	29fb064d5333	3d4572db4a59	ec0f8dad32c6	changes output
+vl_assignment_motion	in_place	mode	-	-	-	-	true	cd2a58665e22	a026f4382ec1	-	in-place: re-pitches existing notes
+vl_common_tone	voices	count (voices)	3	5	4	true	true	37404d9ed7b3	1975fd5823a7	56679ee56062	changes output
+vl_common_tone	in_place	mode	-	-	-	-	true	26f9eb6f4e41	adccda29b649	-	in-place: re-pitches existing notes
+vl_contrary_outer	voices	count (voices)	3	5	4	true	true	3dd00b3f0db3	7002950cb0a1	53991cbbc6c9	changes output
+vl_contrary_outer	in_place	mode	-	-	-	-	true	50e8d88e1a5d	092c70c73c12	-	in-place: re-pitches existing notes
+vl_register_aware	register	fraction of the register	0.2	0.8	0.3	false	true	a9930682e158	375035960a0b	122fff99ef71	changes output
+vl_register_aware	in_place	mode	-	-	-	-	true	ff9edc000cda	76ce49e583a3	-	in-place: re-pitches existing notes
+vl_shortest_path	voices	count (voices)	3	5	4	true	true	32c87b2bc1a1	72360b57439f	ea7687f73a5f	changes output
+vl_shortest_path	in_place	mode	-	-	-	-	true	41622f45060c	f34822a93ae4	-	in-place: re-pitches existing notes
+vl_spacing_targets	spacing	fraction 0..1 (close..open)	0	1	0.7	false	true	6901b7a867df	0bae928b3af9	fef671952a80	changes output
+vl_spacing_targets	in_place	mode	-	-	-	-	true	0a5e7e165161	6e419efd92cb	-	in-place: re-pitches existing notes

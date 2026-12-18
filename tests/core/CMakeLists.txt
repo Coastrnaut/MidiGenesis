@@ -1541,6 +1541,25 @@ add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self 
                  --work "${CMAKE_CURRENT_BINARY_DIR}/budget_journal_faults")
 set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
                      RUN_SERIAL TRUE TIMEOUT 900)
+# MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
+# closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
+mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)
+target_link_libraries(api_verb_route_check PRIVATE mg_core)
+mg_apply_flags(api_verb_route_check)
+add_test(NAME core.api_verb_route COMMAND mg_core_tests api_verb_route_check all)
+set_tests_properties(core.api_verb_route PROPERTIES PASS_REGULAR_EXPRESSION "api_verb_route_check: OK" TIMEOUT 300 RUN_SERIAL TRUE)
+# MG-3662: the Claude Code usage reader's parser, arguments, due rule and log entry (planted reports only).
+mg_test_program(mg_core_tests cli_usage_reader_check ai/cli_usage_reader_check.cpp)
+target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
+mg_apply_flags(cli_usage_reader_check)
+add_test(NAME core.cli_usage_reader COMMAND mg_core_tests cli_usage_reader_check all)
+set_tests_properties(core.cli_usage_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli_usage_reader_check: OK" TIMEOUT 120)
+# MG-3665: the "ask for N songs" batch request parser (Qt-free).
+mg_test_program(mg_core_tests factory_ask_check ai/factory_ask_check.cpp)
+target_link_libraries(factory_ask_check PRIVATE mg_core)
+mg_apply_flags(factory_ask_check)
+add_test(NAME core.factory_ask COMMAND mg_core_tests factory_ask_check all)
+set_tests_properties(core.factory_ask PROPERTIES PASS_REGULAR_EXPRESSION "factory_ask_check: OK" TIMEOUT 120)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
@@ -1563,6 +1582,67 @@ target_link_libraries(cli_send_guard_check PRIVATE mg_core)
 mg_apply_flags(cli_send_guard_check)
 add_test(NAME core.cli_send_guard COMMAND mg_core_tests cli_send_guard_check)
 set_tests_properties(core.cli_send_guard PROPERTIES PASS_REGULAR_EXPRESSION "cli_send_guard_check: OK")
+# MG-3656: the song factory runner over the scripted mock and a planted route (no program, no model, no connection).
+mg_test_program(mg_core_tests factory_run_check core_standalone/factory_run_check.cpp)
+target_link_libraries(factory_run_check PRIVATE mg_core)
+mg_apply_flags(factory_run_check)
+add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
+set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3690: interleaved, order-seeded factory runs over a planted route (no model, no connection).
+mg_test_program(mg_core_tests factory_interleave_check core_standalone/factory_interleave_check.cpp)
+target_link_libraries(factory_interleave_check PRIVATE mg_core)
+mg_apply_flags(factory_interleave_check)
+add_test(NAME core.factory_interleave COMMAND mg_core_tests factory_interleave_check)
+set_tests_properties(core.factory_interleave PROPERTIES PASS_REGULAR_EXPRESSION "factory_interleave_check: OK" TIMEOUT 300)
+# MG-3654 amendment 007: the sent-brief carrier of a factory arm on a dev pool and the built-in harness sheet (no model).
+mg_test_program(mg_core_tests factory_sent_brief_check core_standalone/factory_sent_brief_check.cpp)
+target_link_libraries(factory_sent_brief_check PRIVATE mg_core)
+mg_apply_flags(factory_sent_brief_check)
+add_test(NAME core.factory_sent_brief COMMAND mg_core_tests factory_sent_brief_check)
+set_tests_properties(core.factory_sent_brief PROPERTIES PASS_REGULAR_EXPRESSION "factory_sent_brief_check: OK" TIMEOUT 300)
+# MG-3689 core.factory_record_v2: the version 2 song record over planted routes and the mock route.
+mg_test_program(mg_core_tests factory_record_v2_check core_standalone/factory_record_v2_check.cpp)
+target_link_libraries(factory_record_v2_check PRIVATE mg_core)
+mg_apply_flags(factory_record_v2_check)
+add_test(NAME core.factory_record_v2 COMMAND mg_core_tests factory_record_v2_check)
+set_tests_properties(core.factory_record_v2 PROPERTIES PASS_REGULAR_EXPRESSION "factory_record_v2_check: OK" TIMEOUT 300)
+
+# MG-3681 follow-up: a fallback route is refused (factory.route_mismatch); tier_gate, never full or windows_only.
+mg_test_program(mg_core_tests regress_route_check core_standalone/regress_route_check.cpp)
+target_link_libraries(regress_route_check PRIVATE mg_core)
+mg_apply_flags(regress_route_check)
+add_test(NAME regress.route_fallback COMMAND mg_core_tests regress_route_check "${CMAKE_CURRENT_BINARY_DIR}/regress_route")
+set_tests_properties(regress.route_fallback PROPERTIES PASS_REGULAR_EXPRESSION "regress.route_fallback: OK" TIMEOUT 300)
+# MG-3679: the arm evidence envelope (planted envelopes only).
+mg_test_program(mg_core_tests arm_envelope_check core_standalone/arm_envelope_check.cpp)
+target_link_libraries(arm_envelope_check PRIVATE mg_core)
+mg_apply_flags(arm_envelope_check)
+add_test(NAME core.arm_envelope COMMAND mg_core_tests arm_envelope_check)
+set_tests_properties(core.arm_envelope PROPERTIES PASS_REGULAR_EXPRESSION "arm_envelope_check: OK" TIMEOUT 300)
+# MG-3680: factory re-proof comparison rule, plan refusals, item quarantine and the write-once report (planted data).
+mg_test_program(mg_core_tests factory_reprove_check core_standalone/factory_reprove_check.cpp)
+target_link_libraries(factory_reprove_check PRIVATE mg_core)
+mg_apply_flags(factory_reprove_check)
+add_test(NAME core.factory_reprove COMMAND mg_core_tests factory_reprove_check "${MG_FIXTURE_DIR}/chart/funk-002.mgchart")
+set_tests_properties(core.factory_reprove PROPERTIES PASS_REGULAR_EXPRESSION "factory_reprove_check: OK" TIMEOUT 300)
+# MG-3686: forward and historical provenance records, the step chain and the check codes (planted data only).
+mg_test_program(mg_core_tests factory_provenance_check core_standalone/factory_provenance_check.cpp)
+target_link_libraries(factory_provenance_check PRIVATE mg_core)
+mg_apply_flags(factory_provenance_check)
+add_test(NAME core.factory_provenance COMMAND mg_core_tests factory_provenance_check)
+set_tests_properties(core.factory_provenance PROPERTIES PASS_REGULAR_EXPRESSION "factory_provenance_check: OK" TIMEOUT 300)
+# MG-3669: runner lock, restart recovery, events.log, status.tsv, watch, stall alarm and the needs-a-person list.
+mg_test_program(mg_core_tests factory_watch_check core_standalone/factory_watch_check.cpp)
+target_link_libraries(factory_watch_check PRIVATE mg_core)
+mg_apply_flags(factory_watch_check)
+add_test(NAME core.factory_watch COMMAND mg_core_tests factory_watch_check)
+set_tests_properties(core.factory_watch PROPERTIES PASS_REGULAR_EXPRESSION "factory_watch_check: OK" TIMEOUT 300)
+# MG-3675: the unattended-readiness drills (ownership, consent, settlement, recovery, quiet windows); no program, no model
+mg_test_program(mg_core_tests factory_drills_check core_standalone/factory_drills_check.cpp)
+target_link_libraries(factory_drills_check PRIVATE mg_core)
+mg_apply_flags(factory_drills_check)
+add_test(NAME core.factory_drills COMMAND mg_core_tests factory_drills_check)
+set_tests_properties(core.factory_drills PROPERTIES PASS_REGULAR_EXPRESSION "factory_drills_check: OK" TIMEOUT 300)
 
 # MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between
 # commit and confirmation; legacy records; two windows; orphans; autonomy and the theme clone).
@@ -1589,6 +1669,84 @@ mg_apply_flags(proof_e_flow_check)
 add_test(NAME core.proof_e_flow COMMAND mg_core_tests proof_e_flow_check "${MG_FIXTURE_DIR}/proof_e")
 set_tests_properties(core.proof_e_flow PROPERTIES PASS_REGULAR_EXPRESSION "proof_e_flow_check: OK" TIMEOUT 300)
 
+# MG-3653: the song factory brief, pool and pool check (Qt-free): derivation, determinism, refusals and one planted
+# fault per check code. Synthetic data only.
+mg_test_program(mg_core_tests factory_brief_check core/test_factory_brief.cpp)
+target_link_libraries(factory_brief_check PRIVATE mg_core)
+mg_apply_flags(factory_brief_check)
+add_test(NAME core.factory_brief COMMAND mg_core_tests factory_brief_check)
+set_tests_properties(core.factory_brief PROPERTIES PASS_REGULAR_EXPRESSION "factory_brief_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_prompt_check core/test_factory_prompt.cpp)
+target_link_libraries(factory_prompt_check PRIVATE mg_core)
+mg_apply_flags(factory_prompt_check)
+add_test(NAME core.factory_prompt COMMAND mg_core_tests factory_prompt_check)
+set_tests_properties(core.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "factory_prompt_check: OK" TIMEOUT 300)
+# MG-3654 amendment 001 (owner decision 206): the legacy format guides as a sheet set.
+mg_test_program(mg_core_tests factory_guides_check core/test_factory_guides.cpp)
+target_link_libraries(factory_guides_check PRIVATE mg_core)
+mg_apply_flags(factory_guides_check)
+add_test(NAME core.factory_guides COMMAND mg_core_tests factory_guides_check)
+set_tests_properties(core.factory_guides PROPERTIES PASS_REGULAR_EXPRESSION "factory_guides_check: OK" TIMEOUT 300)
+# MG-3654 amendment 002 (owner decision 214): the 400's harness system texts and PROMPT templates (data, pinned).
+add_test(NAME core.factory_harness COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_harness.cmake")
+set_tests_properties(core.factory_harness PROPERTIES PASS_REGULAR_EXPRESSION "factory_harness: OK \\(10/10 pinned\\)" TIMEOUT 300)
+# MG-3654 amendment 003: the pinned guides are the bytes the 400 were sent (text-mode read, strip, LF prompt); planted.
+add_test(NAME core.factory_guide_continuity COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_guide_continuity" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_guide_continuity.cmake")
+set_tests_properties(core.factory_guide_continuity PROPERTIES PASS_REGULAR_EXPRESSION "factory_guide_continuity: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_record_check core/test_factory_record.cpp)
+target_link_libraries(factory_record_check PRIVATE mg_core)
+mg_apply_flags(factory_record_check)
+add_test(NAME core.factory_record COMMAND mg_core_tests factory_record_check)
+set_tests_properties(core.factory_record PROPERTIES PASS_REGULAR_EXPRESSION "factory_record_check: OK" TIMEOUT 300)
+# MG-3663: per-song listening notes from the record (specs/3663-*).
+mg_test_program(mg_core_tests factory_notes_check core/test_factory_notes.cpp)
+target_link_libraries(factory_notes_check PRIVATE mg_core)
+mg_apply_flags(factory_notes_check)
+add_test(NAME core.factory_notes COMMAND mg_core_tests factory_notes_check)
+set_tests_properties(core.factory_notes PROPERTIES PASS_REGULAR_EXPRESSION "factory_notes_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_picks_check core/test_factory_picks.cpp)
+target_link_libraries(factory_picks_check PRIVATE mg_core)
+mg_apply_flags(factory_picks_check)
+add_test(NAME core.factory_picks COMMAND mg_core_tests factory_picks_check)
+set_tests_properties(core.factory_picks PROPERTIES PASS_REGULAR_EXPRESSION "factory_picks_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_twists_check core/test_factory_twists.cpp)
+target_link_libraries(factory_twists_check PRIVATE mg_core)
+mg_apply_flags(factory_twists_check)
+add_test(NAME core.factory_twists COMMAND mg_core_tests factory_twists_check)
+set_tests_properties(core.factory_twists PROPERTIES PASS_REGULAR_EXPRESSION "factory_twists_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests factory_rebuild_check core/test_factory_rebuild.cpp)
+target_link_libraries(factory_rebuild_check PRIVATE mg_core)
+mg_apply_flags(factory_rebuild_check)
+add_test(NAME core.factory_rebuild COMMAND mg_core_tests factory_rebuild_check)
+set_tests_properties(core.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "factory_rebuild_check: OK" TIMEOUT 300)
+# MG-3661: song records and play-first picks of a run folder (the studio panel's Qt-free helper).
+mg_test_program(mg_core_tests factory_songs_check core/test_factory_songs.cpp)
+target_link_libraries(factory_songs_check PRIVATE mg_core)
+mg_apply_flags(factory_songs_check)
+add_test(NAME core.factory_songs COMMAND mg_core_tests factory_songs_check)
+set_tests_properties(core.factory_songs PROPERTIES PASS_REGULAR_EXPRESSION "factory_songs_check: OK" TIMEOUT 300)
+# MG-3674: no-LLM conformance companion, generator and runner (specs/3674-*).
+mg_test_program(mg_core_tests nollm_check core/test_nollm.cpp)
+target_link_libraries(nollm_check PRIVATE mg_core)
+mg_apply_flags(nollm_check)
+add_test(NAME core.nollm COMMAND mg_core_tests nollm_check)
+set_tests_properties(core.nollm PROPERTIES PASS_REGULAR_EXPRESSION "nollm_check: OK" TIMEOUT 300)
+# MG-3674 amendment 002: per-fixture mg.factory.song/2 conformance records with no-send MG-3686 provenance.
+mg_test_program(mg_core_tests nollm_records_check core_standalone/nollm_records_check.cpp)
+target_link_libraries(nollm_records_check PRIVATE mg_core)
+mg_apply_flags(nollm_records_check)
+add_test(NAME core.nollm_records COMMAND mg_core_tests nollm_records_check)
+set_tests_properties(core.nollm_records PROPERTIES PASS_REGULAR_EXPRESSION "nollm_records_check: OK" TIMEOUT 300)
+# MG-3682: the MGChart format reference (docs/mgl/chart.md) agrees with the MG-3674 catalogue; planted references are
+# refused; its labelled examples build with the stated facts (specs/3682-*).
+mg_test_program(mg_core_tests chart_reference_check core/test_chart_reference.cpp)
+target_link_libraries(chart_reference_check PRIVATE mg_core)
+mg_apply_flags(chart_reference_check)
+add_test(NAME core.chart_reference COMMAND mg_core_tests chart_reference_check "${PROJECT_SOURCE_DIR}/docs/mgl/chart.md"
+         "${CMAKE_CURRENT_BINARY_DIR}/chart_reference")
+set_tests_properties(core.chart_reference PROPERTIES PASS_REGULAR_EXPRESSION "chart_reference_check: OK" TIMEOUT 300)
+
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).
 mg_test_program(mg_core_tests proof_d_cases_check core_standalone/proof_d_cases_check.cpp)
@@ -1596,3 +1754,10 @@ target_link_libraries(proof_d_cases_check PRIVATE mg_core)
 mg_apply_flags(proof_d_cases_check)
 add_test(NAME core.proof_d_cases COMMAND mg_core_tests proof_d_cases_check "${MG_FIXTURE_DIR}/proof_d/cases" "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.proof_d_cases PROPERTIES PASS_REGULAR_EXPRESSION "proof_d_cases_check: OK" TIMEOUT 300)
+
+# MG-3698: the review stdio adapter's listing and argument checks (src/orchestration/review_stdio.cpp).
+mg_test_program(mg_core_tests review_stdio_check core_standalone/review_stdio_check.cpp)
+target_link_libraries(review_stdio_check PRIVATE mg_core)
+mg_apply_flags(review_stdio_check)
+add_test(NAME core.review_stdio COMMAND mg_core_tests review_stdio_check)
+set_tests_properties(core.review_stdio PROPERTIES PASS_REGULAR_EXPRESSION "review_stdio_check: OK" TIMEOUT 120)

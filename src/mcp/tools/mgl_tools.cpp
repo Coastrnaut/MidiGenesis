@@ -3,6 +3,8 @@
 // proposal with measured collisions; propose only); MG-670 adds plan.replay (re-realise a recorded plan with its seed and
 // hash the SMF per track); MG-751 adds mgl.grammar (the committed grammar bundle and diagnostic registry entries). They take
 // MGL source text (or a diagnostic code) as an argument and never read or write files.
+#include "midigenesis/generators/math.h"
+#include <set>
 #include <algorithm>
 #include <optional>
 #include <string>
@@ -19,6 +21,7 @@
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/analysis/chart_analysis.h"
+#include "midigenesis/analysis/chart_headroom.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
 #include "midigenesis/mgl/editor.h"
@@ -819,6 +822,7 @@ void registerMglTools(ToolRegistry& r) {
       "weights":{"type":"string","minLength":1,"maxLength":128,"description":"explicit composite profile"},
       "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
       "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
+      "original":{"type":"string","minLength":1,"maxLength":262144,"description":"original (O) MG Chart text, same dialect; adds the CHART v2 candidate beside v1"},
       "references":{"type":"array","maxItems":8,"description":"chosen comparison charts",
       "items":{"type":"object","additionalProperties":false,"required":["id","source","dialect","provenance"],"properties":{
       "id":{"type":"string","minLength":1,"maxLength":80},"source":{"type":"string","minLength":1,"maxLength":262144},
@@ -837,6 +841,30 @@ void registerMglTools(ToolRegistry& r) {
         return out;
     };
     addBuiltin(r, std::move(inspect));
+
+    ToolSpec headroom;  // MG-3642
+    headroom.name = "chart.headroom";
+    headroom.title = "Per-title headroom under the current guards";
+    headroom.description = "For one title (original O, the current chart, an optional parent and witness charts with their accept.py "
+                           "verdicts, all inline) reports per weighted CHART v1 term the current value, the best value of one passing "
+                           "witness and the points still needed for 90; the lanes, lane pairs and bars where the missing points sit; "
+                           "twelve guards per witness with their numbers (RG7, HD1, pcset30, bass_line, legato, held_ratio, E1 slack, "
+                           "silent_140, length_141, terms_equal_O, stamp, acceptance) and its first unresolved guard; conditional "
+                           "ceilings; and passing_witness, no_passing_witness or no_witness (heuristic, never retires an id; no proven "
+                           "bound). Triage only: F19 decides credit. The same result as `studio chart headroom`. Read only: no file "
+                           "access, nothing is changed or rescored.";
+    headroom.inputSchema = chart::headroomInputSchema();
+    headroom.outputSchema = chart::headroomOutputSchema();
+    headroom.capabilities = {"mgl.read"};
+    headroom.sideEffect = SideEffect::ReadOnly;
+    headroom.handler = [](const Json& args, ToolContext&) {
+        auto result = chart::headroomReport(args);
+        if (!result.ok()) return errorOutcome(result.error().code + ": " + result.error().message, "/");
+        ToolOutcome out;
+        out.structured = std::move(result).take();
+        return out;
+    };
+    addBuiltin(r, std::move(headroom));
 
     ToolSpec writer;
     writer.name = "chart.write";
@@ -857,10 +885,14 @@ void registerMglTools(ToolRegistry& r) {
       "note_indices":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096},
         "description":"1-based editable note positions in the extraction. Omit for all editable notes."},
       "boundary_policy":{"type":"string","enum":["preserve"],"maxLength":8},
+      "generated":{"type":"array","minItems":1,"maxItems":64,"description":"MG-3692: which catalogue strategy produced which notes (1-based positions in notes); recorded in the edit trace as a generator directive with basis declared","items":{"type":"object","additionalProperties":false,
+        "required":["strategy","notes"],"properties":{"strategy":{"type":"string","minLength":1,"maxLength":64},
+        "notes":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096}}}}},
+      "empty":{"type":"boolean","description":"MG-3673: true with notes [] on an intact preserve extraction of a CHART 3 source writes an explicit empty TAKE (removes every editable note; locked notes stay). Without it an empty notes list is refused."},
       "locked_notes":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,
         "required":["start","duration","pitch","velocity"],"properties":{
         "start":{"type":"integer"},"duration":{"type":"integer"},"pitch":{"type":"integer"},"velocity":{"type":"integer"}}}},
-      "notes":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"object","additionalProperties":false,
+      "notes":{"type":"array","minItems":0,"maxItems":4096,"items":{"type":"object","additionalProperties":false,
       "required":["start","duration","pitch","velocity"],"properties":{"start":{"type":"integer","minimum":0},
       "duration":{"type":"integer","minimum":1},"pitch":{"type":"integer","minimum":0,"maximum":127},
       "velocity":{"type":"integer","minimum":1,"maximum":127},"bar":{"type":"integer","minimum":1},
@@ -875,6 +907,10 @@ void registerMglTools(ToolRegistry& r) {
         writer.outputSchema["properties"][key] = writer.inputSchema["properties"]["notes"];
     for (const auto* key : {"removed", "added"})
         writer.outputSchema["properties"][key]["minItems"] = 0;
+    writer.outputSchema["properties"]["emptied"] = Json::parse(writer.outputSchema["properties"]["removed"].dump()).value();  // MG-3673
+    writer.outputSchema["properties"]["emptied"]["items"]["properties"]["index"] = JsonObject{{"type", "integer"}, {"minimum", 1}};
+    writer.outputSchema["properties"]["edit_trace"] = Json::parse(  // MG-3649
+        R"({"type":"object","description":"mg.edit.trace/1: each directive's added, removed, changed, reverted and trimmed note occurrences with their scope index, MG-3595 trace key and events MIDI ids."})").value();
     writer.sideEffect = SideEffect::ReadOnly;
     writer.handler = [](const Json& args, ToolContext&) {
         auto result = chart::writeChart(args);
@@ -891,9 +927,10 @@ void registerMglTools(ToolRegistry& r) {
                         "by original 1-based index. Absolute overrides are applied last. No file or workspace writes.";
     morph.inputSchema.mutObject().erase("required");
     morph.outputSchema.mutObject().erase("required");
+    morph.outputSchema["properties"].mutObject().erase("emptied");
     auto& props = morph.inputSchema["properties"];
-    for (const auto* key : {"bars","tempo","transpose","transpose_degrees","pitch_range","note_indices"})
-        props.mutObject().erase(key);
+    for (const auto* key : {"bars","tempo","transpose","transpose_degrees","pitch_range","note_indices","empty","generated"})
+        props.mutObject().erase(key);  // MG-3692: a morph names its own strategy; it takes no `generated` declaration
     props["catalog"] = JsonObject{{"type","boolean"}};
     props["morph"] = Json::parse(R"js({"type":"object","additionalProperties":false,"properties":{
       "strategy":{"type":"string","maxLength":128},"seed":{"type":"integer","minimum":0,"maximum":2147483647},
@@ -911,6 +948,18 @@ void registerMglTools(ToolRegistry& r) {
     props["morph"]["properties"]["policy"]=performancePolicySchema(false);
     props["morph"]["properties"]["input_policy"]=performancePolicySchema(true);
     props["morph"]["properties"]["strength"]=Json::parse(R"({"type":"number","minimum":0,"maximum":1})").value();
+    // MG-3645: op parameters for the strategy, checked against its catalogue contract (name, range, integer).
+    {
+        // A closed object (input schemas are closed): every parameter name of the catalogue; chart.morph checks the
+        // name against the chosen op and the value against its range.
+        std::set<std::string> names;
+        for (const auto& st : gen::GeneratorRegistry::builtin().list(true))
+            for (const auto& spec : st.params) names.insert(spec.name);
+        JsonObject fields;
+        for (const auto& n : names) fields.emplace(n, JsonObject{{"type","number"}});
+        props["morph"]["properties"]["params"]=JsonObject{{"type","object"},{"additionalProperties",false},{"properties",std::move(fields)},
+            {"description","Op parameters by catalogue name. A name the op does not have, an out-of-range value or a fraction of an integer parameter is refused."}};
+    }
     morph.outputSchema["properties"]["input_policy"]=performancePolicySchema(true);
     morph.outputSchema["properties"]["policy_target_count"] = JsonObject{{"type","integer"}};
     morph.outputSchema["properties"]["policy"] = props["morph"]["properties"]["policy"];
@@ -943,6 +992,7 @@ void registerMglTools(ToolRegistry& r) {
       "track_id":{"type":"integer"},
       "begin_tick":{"type":"integer"},"end_tick":{"type":"integer"},"has_take":{"type":"boolean"}}})js").value();
     extract.outputSchema["properties"]["request"] = writer.inputSchema;
+    extract.outputSchema["properties"]["request"]["properties"].mutObject().erase("generated");  // MG-3692: write input only
     extract.outputSchema["properties"]["context"] = Json::parse(R"js({"type":"object","properties":{
       "scale":{"type":"string"},"key_declared":{"type":"boolean"},"tonic_pc":{"type":"integer"},"channel":{"type":"integer"},
       "metres":{"type":"array","items":{"type":"object"}},"tempos":{"type":"array","items":{"type":"object"}},

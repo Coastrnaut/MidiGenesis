@@ -3,6 +3,34 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "cli-edit-trace-parity",
+      "programs": [
+        "chart_edit_trace.cmake",
+        "factory_parity.cmake",
+        "midi_export_occurrences.cmake",
+        "occurrence_lock.cmake",
+        "occurrence_lock_test.py"
+      ],
+      "reason": "MG-3649 edit-trace, MG-3666 factory parity, MG-3677 occurrence sidecar and MG-3687 occurrence lock drivers (occurrence_lock_test.py exits 1 on any failed check before its OK line). Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or a count that differs; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-factory-reprove-envelope-ask",
+      "programs": [
+        "factory_reprove.cmake",
+        "chart_lead_title.cmake",
+        "chart_calibrate.cmake",
+        "chart_legacy_reader.cmake"
+      ],
+      "reason": "MG-3680 factory reprove, MG-3684 chart lead-title, MG-3683 chart calibrate and MG-3683 amendment 001 legacy reader drivers. Every failed check ends in message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-nollm",
+      "programs": [
+        "nollm.cmake"
+      ],
+      "reason": "MG-3674 nollm generate/run driver. Every case calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or differing bytes; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "cli-backend-drivers",
       "programs": [
         "fields.cmake",
@@ -21,9 +49,11 @@
         "mg_oracle_rp218_fixtures.exe",
         "reapertemplateconfig.cmake",
         "reaperscriptloops.cmake",
-        "differential_test.py"
+        "differential_test.py",
+        "catalog_metadata.cmake",
+        "chart_replace.cmake"
       ],
-      "reason": "F-programme drivers (MG-3634 chart CLI parity, MG-3608 audibility and REAPER template config, MG-3609 memory, MG-3629..3633 lifecycle, RP-218 fixtures, MG-3621 differential harness). Each ends with message(FATAL_ERROR), a non-zero return or a raised exception when any case fails; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
+      "reason": "F-programme drivers (MG-3634 chart CLI parity, MG-3608 audibility and REAPER template config, MG-3609 memory, MG-3629..3633 lifecycle, RP-218 fixtures, MG-3621 differential harness, MG-3644 chart-replace). Each ends with message(FATAL_ERROR), a non-zero return or a raised exception when any case fails; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "proof-d-record-driver",
@@ -78,6 +108,7 @@
         "authored_replay.cmake",
         "check_set_cli.cmake",
         "critique_set_cli.cmake",
+        "interface_index.cmake",
         "key_batch_cli.cmake",
         "levels_summary_cli.cmake",
         "paraphrase_audit_cli.cmake",
@@ -105,6 +136,7 @@
         "baseline_negative.cmake",
         "bind_diff.cmake",
         "bind_start_failure.cmake",
+        "bind_quotes.cmake",
         "four_digit.cmake",
         "build_token_test.cmake",
         "regen_generated.cmake",
@@ -610,6 +642,41 @@
         "rule_parity.cmake"
       ],
       "reason": "tests/cmake/shared_cache_test.cmake counts each failed case (SEND_ERROR plus a failure count) and ends with message(FATAL_ERROR) when the count is not 0, before `shared_cache: OK`; without ninja it prints SKIPPED and no OK line. tests/r6/paper/citations/rule_parity.cmake stops with message(FATAL_ERROR) when either check exits non-zero and collects every field difference, the planted-difference miss and a changed paper file into one FATAL_ERROR before its OK line. Reviewed in fix round 1 (2026-12-14)."
+    },
+    {
+      "id": "proto-1217-factory-chart-drivers",
+      "programs": [
+        "chart_empty_take.cmake",
+        "factory_pool.cmake",
+        "factory_prompt.cmake",
+        "factory_record.cmake",
+        "factory_notes.cmake",
+        "factory_twists.cmake",
+        "factory_rebuild.cmake",
+        "preview_fit.cmake",
+        "factory_post.cmake",
+        "factory_deliver.cmake",
+        "factory_binding.cmake",
+        "factory_pick.cmake",
+        "factory_harness.cmake",
+        "factory_guide_continuity.cmake"
+      ],
+      "reason": "MG-3673 empty TAKE, MG-3663/3672 factory pool, prompt, record, notes, twists and rebuild, and MG-3646 preview fit, MG-3657 post, MG-3658 deliver, MG-3652 binding check and MG-3664 pick CLI drivers. Each stops at the first failed case with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the script's last statement, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mg-3681-regression-suite",
+      "programs": [
+        "regressions.cmake"
+      ],
+      "reason": "MG-3681 regression cases (join first pass, credit-only, short evidence, labels). Each case stops at the first failed check with message(FATAL_ERROR) (non-zero exit, no OK line); `regress.<case>: OK` is the script's last statement, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "proto-1217-ask-envelope-drivers",
+      "programs": [
+        "factory_ask.cmake",
+        "envelope.cmake"
+      ],
+      "reason": "MG-3665 factory ask and MG-3679 envelope CLI drivers. Every check reads the command's exit code, output or written files and stops at once with message(FATAL_ERROR) (the run and expect helpers included; no SEND_ERROR), so a failing case exits non-zero without the OK line; the OK line is the script's last statement, printed only after every check passed. Reviewed 2026-12-17 (fix/honesty-219)."
     }
   ]
 }

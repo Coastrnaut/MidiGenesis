@@ -198,6 +198,7 @@ struct LaneTake {
     std::vector<TakeNote> notes;
     bool preserveEdges = false;
     std::vector<int> wireOrder{};  // optional lane-wide pitch order for simultaneous MIDI messages
+    bool empty = false;  // MG-3673: `TAKE LANE preserve [order ...] empty` (CHART 3+): no notes, edge notes kept
 };
 struct Section {
     std::string name;
@@ -323,6 +324,9 @@ struct ExpandOptions {
     std::string model;   // the model that wrote the chart, from the run's records (MG-3571 FR-013; no built-in id, MG-172)
     std::string buildDate = "2026-12-13";  // funk credit date (the builder wrote the day of the build)
     bool legacyKeylessSmf = false;  // reproduce archived Python deliveries that lacked KEY events
+    // MG-3671: expand on the written grid (no swing, no pattern late=, no lane looseness) to pair intended unisons. Never
+    // used for delivered bytes; off by default, so every existing output is unchanged.
+    bool writtenGrid = false;
 };
 
 // Expands a read document with the builder's exact rules. Song-level remarks of the build (unused patterns, bars

@@ -247,7 +247,8 @@ def smoke(folder, seconds):
         # A complete 65-event lane must fit in one comparison. Budget expiry
         # during single-event attribution does not invalidate the primary readback.
         items=[dict(section=3,index=i,velocity=71,group="a" if i<32 else "b") for i in range(1,66)]
-        assert len(review.groups({"bundle":items*7+items[:57]},3,"BASS")[0][2]["morph"]["changes"])==512
+        # MG-3644: exact repeats of one change merge once (round 6 counting fix).
+        assert len(review.groups({"bundle":items*7+items[:57]},3,"BASS")[0][2]["morph"]["changes"])==65
         cmd[-1:-1]=["--history",str(Path(temp)/"history")]
         linked=[{"bundle":items},{"bundle":items*7+items[:58]}]
         large,_=run(linked,limit=6)

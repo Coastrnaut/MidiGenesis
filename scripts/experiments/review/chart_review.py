@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 import json
 import math
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -150,6 +151,24 @@ class Review:
         summary["bounds"] = bounds(summary, metrics, midi["weightDetails"])
         return summary, metrics
 
+    def replace(self, base, ref, out):
+        """MG-3644: write a pinned mg.lane.replace/1 file (full notes of whole lanes) through chart-replace."""
+        require(isinstance(ref, dict) and set(ref) == {"path", "sha256"}, "a lane replace needs path and sha256")
+        data = bounded_file(ev.safe(ref["path"]), 8 << 20)
+        require(digest(data) == ref["sha256"], "stale lane replace")
+        doc = json.loads(data, object_pairs_hook=unique)
+        require(isinstance(doc, dict) and set(doc) == {"schema", "lanes"} and doc["schema"] == "mg.lane.replace/1"
+                and isinstance(doc["lanes"], list), "expected mg.lane.replace/1 with lanes")
+        request = self.work / "replace.json"
+        request.write_text(json.dumps(dict(schema="mg.chart.replace/1", dialect=self.dialect,
+                                           source_sha256=ev.file_hash(base), lanes=doc["lanes"]), allow_nan=False),
+                           encoding="utf-8")
+        answer = self.call(self.cli, "chart-replace", request, "--base", base, "--out", out)
+        data = out.read_bytes()
+        require(answer["base_sha256"] == ev.file_hash(base) and answer["source_sha256"] == digest(data),
+                "proposal hash mismatch")
+        return data, answer, [lane["lane"] for lane in doc["lanes"]]
+
     def apply(self, base, part, edit, tracks, out):
         require(isinstance(edit, dict), "edit must be an object")
         fields = set(edit) - {"note_indices"}
@@ -175,7 +194,15 @@ class Review:
         require(after["request"]["locked_notes"] == before["locked_notes"], "crossing note changed")
         def performance(notes):
             return sorted((n["start"], n["duration"], n["velocity"]) for n in notes)
-        if policy is not None:
+        generated = morph and "strategy" in edit["morph"] and (policy is None or proposal.get("strategy_added") or any(
+            o.get("reason") == "strategy" for o in proposal.get("omissions", [])))
+        if generated:
+            # MG-3644 (decision 171): a generator step is read back against the writer's own answer: the written lane
+            # must equal the parent's notes minus its removed list plus its added list; counts and pitches may change.
+            require(Counter(map(ev.tuple4, before["notes"])) - Counter(map(ev.tuple4, proposal["removed"])) +
+                    Counter(map(ev.tuple4, proposal["added"])) == Counter(map(ev.tuple4, after["request"]["notes"])),
+                    "generator readback mismatch")
+        elif policy is not None:
             # Check indexed readback against all four fields. Structural edits can reorder chords.
             expected = [dict(n) for n in before["notes"]]
             allowed = set(edit["morph"].get("indices",range(1,len(expected)+1)))
@@ -255,10 +282,16 @@ def groups(edit, section, lane):
     if not isinstance(edit, dict) or "bundle" not in edit:
         return [(lane, section, edit)]
     items = edit["bundle"]
-    require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= 512,
-            "bundle needs 1..512 explicit changes")
+    # MG-3644: up to 4096 entries. Parts of 512 entries are a recording label only; each scope is written once, so the
+    # writer's checks run on the bundle's final notes of that scope, never on a state between two edits or parts. The
+    # 4096 limit on expanded per-note mutations is checked separately (declared_cost before any write, expanded_cost
+    # after).
+    require(set(edit) == {"bundle"} and isinstance(items, list) and 1 <= len(items) <= MUTATION_CAP,
+            "bundle needs 1..%d explicit changes (got %s)" % (MUTATION_CAP, len(items) if isinstance(items, list) else "none"))
     by_section = {}
-    for item in items:
+    written = {}   # (lane, section, index, field) -> (value, bundle position): exact repeats merge, conflicts refuse
+    merged = {}    # ((lane, section), index) -> the one change sent to the writer for that event
+    for pos, item in enumerate(items, 1):
         require(isinstance(item, dict) and type(item.get("section")) is int and item["section"] > 0,
                 "each change needs a positive section number")
         code = item.get("lane", lane)
@@ -274,8 +307,195 @@ def groups(edit, section, lane):
         else:
             op=by_section.setdefault(key,{"changes":[]})
             require("changes" in op,"use one policy or indexed changes per scope")
-            op["changes"].append({k:v for k,v in item.items() if k not in ("lane","section","group")})
+            change={k:v for k,v in item.items() if k not in ("lane","section","group")}
+            fresh=False
+            for field,value in change.items():
+                if field=="index":
+                    continue
+                slot=(code,item["section"],change.get("index"),field)
+                if slot in written:
+                    require(written[slot][0]==value,"conflicting writes to %s section %d event %s field %s at bundle "
+                            "positions %d and %d" % (code,item["section"],change.get("index"),field,written[slot][1],pos))
+                else:
+                    written[slot]=(value,pos)
+                    fresh=True
+            # One change per event: entries that touch other fields of the same event merge into it.
+            same=merged.get((key,change.get("index")))
+            if same is not None:
+                same.update(change)
+            elif fresh or len(change)==1:
+                merged[(key,change.get("index"))]=change
+                op["changes"].append(change)
     return [(code,s,{"morph":op}) for (code,s),op in sorted(by_section.items())]
+
+
+MUTATION_CAP = 4096
+PART = 512
+
+
+def parts(entries):
+    """MG-3644: the recording label of a bundle: entries in bundle order, in parts of 512 (never applied separately)."""
+    return [min(PART, entries - k) for k in range(0, entries, PART)]
+
+
+def declared_cost(steps, scope_notes):
+    """Upper bound of the per-note mutations a bundle declares, checked before any write: distinct indexed events,
+    or a policy's declared indices (the whole scope when it names none)."""
+    total = 0
+    for code, number, step in steps:
+        op = step.get("morph", {}) if isinstance(step, dict) else {}
+        if "changes" in op and "policy" not in op and "strategy" not in op:
+            total += len({c.get("index") for c in op["changes"]})
+        else:
+            total += len(op.get("indices") or []) or scope_notes(code, number)
+    return total
+
+
+FIELDS = ("pitch", "start", "release", "velocity")
+METHOD = "pairing against the immutable parent per written scope: indexed readback, else onset within 2 ticks (same pitch first)"
+
+
+def blank_cost():
+    return dict(changed=0, added=0, removed=0, ambiguous_matches=0, fields={f: 0 for f in FIELDS})
+
+
+def field_changes(old, new):
+    return dict(pitch=old["pitch"] != new["pitch"], start=old["start"] != new["start"],
+                release=old["start"] + old["duration"] != new["start"] + new["duration"],
+                velocity=old["velocity"] != new["velocity"])
+
+
+def match_cost(removed, added, tolerance=2):
+    """Pair the notes that left a scope with the notes that arrived by onset (within `tolerance` ticks, same pitch
+    first). A paired note is one changed mutation whatever fields changed (field totals beside it); the rest are gross
+    additions and removals. A pairing decided among several candidates is counted in ambiguous_matches."""
+    out = blank_cost()
+    new = sorted(added, key=lambda n: (n["start"], n["pitch"]))
+    used = [False] * len(new)
+    for o in sorted(removed, key=lambda n: (n["start"], n["pitch"])):
+        near = [j for j, n in enumerate(new) if not used[j] and abs(n["start"] - o["start"]) <= tolerance]
+        if not near:
+            out["removed"] += 1
+            continue
+        same = [j for j in near if new[j]["pitch"] == o["pitch"]]
+        pick = (same or near)[0]
+        if len(same or near) > 1:
+            out["ambiguous_matches"] += 1
+        used[pick] = True
+        out["changed"] += 1
+        for f, v in field_changes(o, new[pick]).items():
+            out["fields"][f] += v
+    out["added"] = used.count(False)
+    return out
+
+
+def review_label(changes):
+    """The decision-181 record of a whole choice (R8-9): each scope's removed and added notes paired by
+    review_evidence.pair_events, the rule accept.py uses, summed over scopes."""
+    a, b = [], []
+    for c in changes:
+        lane = (c.get("lane"), c.get("section"))
+        a += ev.change_events(c.get("removed", []), lane)
+        b += ev.change_events(c.get("added", []), lane)
+    return ev.category_181_events(a, b)
+
+
+def scope_cost(change):
+    """Gross mutations of one written scope: changed existing events (each once), added and removed notes. Indexed
+    evidence is used when the readback mapped every changed event; otherwise notes are paired by onset."""
+    events = change.get("events", [])
+    if events and all(e.get("index") is not None and "before" in e and "after" in e for e in events):
+        out = blank_cost()
+        out["changed"] = len(events)
+        for e in events:
+            for f, v in field_changes(e["before"], e["after"]).items():
+                out["fields"][f] += v
+        out["removed"] = len(change.get("omissions", []))
+        out["added"] = max(0, change["after_count"] - change["before_count"] + out["removed"])
+        return out
+    return match_cost(change.get("removed", []), change.get("added", []))
+
+
+def expanded_cost(changes):
+    """MG-3644 (round 6): the gross per-note mutation count of a whole choice against its parent."""
+    out = blank_cost()
+    for c in changes:
+        for k in ("changed", "added", "removed", "ambiguous_matches"):
+            out[k] += c["cost"][k]
+        for f in FIELDS:
+            out["fields"][f] += c["cost"]["fields"][f]
+    out["total"] = out["changed"] + out["added"] + out["removed"]
+    out["lanes_touched"] = sorted({c["lane"] for c in changes if c["cost"]["changed"] + c["cost"]["added"]
+                                   + c["cost"]["removed"]})
+    out.update(limit=MUTATION_CAP, within_limit=out["total"] <= MUTATION_CAP, method=METHOD)
+    return out
+
+
+def require_cap(cost, what):
+    require(cost["total"] <= MUTATION_CAP, "expanded_mutations_exceed_4096: %s makes %d per-note mutations (%d changed, "
+            "%d added, %d removed); the limit is %d" % (what, cost["total"], cost["changed"], cost["added"],
+                                                        cost["removed"], MUTATION_CAP))
+
+
+def entry_kind(item):
+    op = item.get("morph", item) if isinstance(item, dict) else {}
+    return "policy" if "policy" in op else "generator" if "strategy" in op else "indexed"
+
+
+def mutation_cost(edit, changes, cost, parent, final_sha, legacy, replaced):
+    """The mg.mutation_cost/1 run-record block (19 fields, report-only; the cap itself is enforced by require_cap)."""
+    by_scope = {(c["lane"], c["section"]): c["cost"] for c in changes}
+    if replaced is not None:
+        kind, entries = "lane_replace", 1
+        per_entry = [dict(position=1, part=1, lane=c["lane"], section=c["section"], kind=kind,
+                          **{k: c["cost"][k] for k in ("changed", "added", "removed")}, fields=c["cost"]["fields"])
+                     for c in changes]
+    elif "bundle" in edit:
+        items = edit["bundle"]
+        kinds = {entry_kind(i) for i in items}
+        kind, entries, per_entry = (kinds.pop() if len(kinds) == 1 else "mixed"), len(items), []
+        for pos, item in enumerate(items, 1):
+            k = entry_kind(item)
+            row = dict(position=pos, part=(pos - 1)//PART + 1, lane=item.get("lane"), section=item.get("section"), kind=k)
+            if k == "indexed":
+                row.update(index=item.get("index"), fields=sorted(f for f in item if f in ("start", "duration", "pitch",
+                                                                                       "velocity")))
+            else:
+                row.update({x: by_scope.get((item.get("lane"), item.get("section")), blank_cost())[x]
+                            for x in ("changed", "added", "removed")})
+            per_entry.append(row)
+    else:
+        kind, entries = entry_kind(edit), 1
+        per_entry = [dict(position=1, part=1, lane=c["lane"], section=c["section"], kind=kind,
+                          **{k: c["cost"][k] for k in ("changed", "added", "removed")}) for c in changes]
+    return dict(schema="mg.mutation_cost/1", kind=kind, parent_sha256=parent,
+                wire=dict(entries=entries, parts=parts(entries), limit=MUTATION_CAP), per_entry=per_entry,
+                expanded=cost, expansion_ratio=round(cost["total"] / max(1, entries), 6),
+                legacy=dict(legacy, note="multiset difference of the writer: a modified note counts in both lists"),
+                commit=dict(assembled_final_sha256=final_sha, commits=1, intermediate_credit=0))
+
+
+def name_overlap(message, edit, lane, section, scope):
+    """MG-3644 (FR-004): add the bundle positions (1-based, with parts) of the edits behind a writer overlap refusal."""
+    found = re.search(r"chart\.write\.overlap.*?pitch (\d+) at absolute tick (\d+)", message)
+    if not found or not isinstance(edit, dict) or "bundle" not in edit:
+        return message
+    pitch, tick = int(found.group(1)), int(found.group(2))
+    notes, begin = scope["request"]["notes"], scope["begin_tick"]
+    final, positions = {}, {}
+    for i, item in enumerate(edit["bundle"], 1):
+        if item.get("lane", lane) != lane or item.get("section") != section or type(item.get("index")) is not int:
+            continue
+        if not 1 <= item["index"] <= len(notes):
+            continue
+        note = final.setdefault(item["index"], dict(notes[item["index"]-1]))
+        note.update({k: v for k, v in item.items() if k in ("start", "duration", "pitch")})
+        positions.setdefault(item["index"], []).append(i)
+    near = sorted((abs(begin + n["start"] - tick), x) for x, n in final.items() if n["pitch"] == pitch)[:2]
+    named = sorted(i for _, x in near for i in positions[x])[:8]
+    if not named:
+        return message
+    return message + "; bundle positions " + ", ".join("%d (part %d)" % (i, (i - 1)//512 + 1) for i in sorted(named))
 
 
 def lead_selection(op, scope, line, lead):
@@ -385,12 +605,110 @@ def directed_step(runner, base, scope, step):
     return {"morph":{**op,"changes":resolved}}
 
 
+def with_trace(block, trace):
+    """MG-3649: embed the result's mg.edit.trace/1 in a review block and give each indexed event and omission its
+    occurrence id (joined by scope index). Blocks of results without a trace are returned unchanged."""
+    if not isinstance(trace, dict):
+        return block
+    by_index = {o["ids"]["scope_index"]: o["occurrence_id"] for o in trace["occurrences"]
+                if o["ids"].get("scope_index") is not None and o.get("occurrence_id")}
+    for item in block.get("events", []) + block.get("omissions", []):
+        if item.get("index") in by_index:
+            item["occurrence_id"] = by_index[item["index"]]
+    block["edit_trace"] = trace
+    return block
+
+
+class LockChain:
+    """MG-3687: the occurrence lock of a review plan, checked for one candidate before it is scored. After every step
+    the new chart is exported with its MG-3677 lineage (the previous step's sidecar and the step's edit trace) and joined;
+    `occurrences lock-check` then reads the whole join chain. A refusal raises ValueError with the code. A step without a
+    trace passes only when the chart bytes are unchanged (chart.lock.untraced otherwise). Hashing goes through the CLI
+    and review-serve, never Python."""
+    def __init__(self, runner):
+        self.runner, self.sidecar, self.chart, self.joins = runner, runner.lock["sidecar"], runner.lock["chart"], []
+
+    def step(self, after, traced):
+        r, n = self.runner, len(self.joins)
+        after_hash = ev.file_hash(after)
+        if traced is None:
+            require(after_hash == self.chart, "chart.lock.untraced: a step changed the chart without an edit trace")
+            return
+        trace, side, join = (r.work / ("lock%d.%s.json" % (n, k)) for k in ("trace", "occ", "join"))
+        mid = r.work / ("lock%d.mid" % n)
+        for f in (side, join, mid):
+            f.unlink(missing_ok=True)
+        trace.write_text(json.dumps(traced, allow_nan=False), encoding="utf-8")
+        credit = ("--credit", r.credit) if r.credit is not None else ()
+        r.call(r.cli, "midi-export", after, "--dialect", r.dialect, "--out", mid, *credit, "--occurrences", side,
+               "--lineage-sidecar", self.sidecar, "--lineage-trace", trace, binary=True)
+        r.call(r.cli, "occurrences", "join", "--trace", trace, "--before", self.sidecar, "--after", side,
+               "--out", join, binary=True)
+        self.joins.append(json.loads(join.read_text(encoding="utf-8")))
+        self.sidecar, self.chart = side, after_hash
+
+    def check(self):
+        if not self.joins:
+            return
+        r = self.runner
+        chain = r.work / "lock.chain.json"
+        chain.write_text(json.dumps(self.joins, allow_nan=False), encoding="utf-8")
+        r.call(r.cli, "occurrences", "lock-check", "--lock", r.lock["path"], "--join", chain, binary=True)
+
+
+def lock_setup(runner, ref, base):
+    """MG-3687: pin the plan's occurrence lock and export the base chart's sidecar once (with the run's credit)."""
+    path = ev.safe(Path(ref["path"]))
+    require(path.is_file() and ev.file_hash(path) == ref["sha256"], "stale occurrence lock")
+    sidecar, mid = runner.work / "lock-base.occ.json", runner.work / "lock-base.mid"
+    credit = ("--credit", runner.credit) if runner.credit is not None else ()
+    runner.call(runner.cli, "midi-export", base, "--dialect", runner.dialect, "--out", mid, *credit,
+                "--occurrences", sidecar, binary=True)
+    return dict(path=path.resolve(), sidecar=sidecar.resolve(), chart=ev.file_hash(base))
+
+
+def traced(result):
+    """The object to hand MG-3677 as a lineage trace, or None when the result carries no edit trace."""
+    if isinstance(result, dict) and (isinstance(result.get("edit_trace"), dict) or
+                                     any(isinstance(s, dict) and isinstance(s.get("edit_trace"), dict)
+                                         for s in result.get("scopes", []) or [])):
+        return result
+    return None
+
+
 def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile):
     current = base
     lane = part["request"]["lane"]
     section = part["request"]["section"]
     changes = []
+    guard = LockChain(runner) if getattr(runner, "lock", None) else None   # MG-3687, opt-in
     alt = None
+    replaced = None
+    if isinstance(edit,dict) and "replace" in edit:
+        require(set(edit)=={"replace"}, "a lane replace stands alone")
+        out = runner.work / "replace.mgchart"
+        data, answer, replaced = runner.replace(base, edit["replace"], out)
+        current = out
+        if guard:
+            guard.step(out, traced(answer))
+        for scope in answer["scopes"]:
+            code, number_ = scope["lane"], scope["section"]
+            after = runner.extract(current, code, number_)["request"]["notes"]
+            try:
+                original = runner.scope(base, code, number_)
+                record = ev.detail(original, after, scope, runner.plan, {})
+                locked = len(original["request"]["locked_notes"])
+                before = len(original["request"]["notes"])
+            except ValueError:  # the parent had no notes of this lane in the section: every note is added
+                record = dict(track=scope["track"], begin=scope["begin_tick"], end=scope["end_tick"], events=[
+                    dict(index=None, after=n) for n in scope["added"]], omissions=[], policy_targets=0,
+                    before=ev.describe([]), after=ev.describe(after))
+                locked = before = 0
+            changes.append(with_trace(dict(section=number_, lane=code, added=scope["added"], removed=scope["removed"],
+                                locked_count=locked, cost=match_cost(scope["removed"], scope["added"]),
+                                before_count=before, after_count=len(after), **record), scope.get("edit_trace")))
+        # The replace was computed without scoring; refuse an over-cap diff before any scoring or credit.
+        require_cap(expanded_cost(changes), "the lane replace")
     if isinstance(edit,dict) and "alternative" in edit:
         require(set(edit)=={"alternative"} and isinstance(edit["alternative"],dict), "expected one alternative")
         ref = edit["alternative"]
@@ -398,7 +716,12 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         alt = bounded_file(ev.safe(ref["path"]),262144)
         require(digest(alt)==ref["sha256"], "stale supplied alternative")
         edit = {"bundle":ref["changes"]}
-    for i, (code, number_, step) in enumerate(groups(edit, section, lane)):
+    steps = groups(edit, section, lane) if replaced is None else []
+    if "bundle" in edit:   # before any write: the declared per-note mutations of the whole bundle
+        declared = declared_cost(steps, lambda c, n: len(runner.scope(base, c, n)["request"]["notes"]))
+        require(declared <= MUTATION_CAP, "expanded_mutations_exceed_4096: the bundle declares %d per-note mutations "
+                "before any write; the limit is %d" % (declared, MUTATION_CAP))
+    for i, (code, number_, step) in enumerate(steps):
         original = runner.scope(base, code, number_)
         if "select" in step.get("morph",{}):
             require("bundle" in edit and baseline["stepwise"]["matches_chart_observation"],
@@ -418,16 +741,26 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
                 out.write_bytes(data)
                 changes.append(copy.deepcopy(change))
                 current=out
+                if guard:
+                    guard.step(out, traced(change))
                 runner.reused+=1
                 continue
         scope = original if not i else runner.extract(current, code, number_)
         for field in ("notes", "locked_notes"):
             require(scope["request"][field] == original["request"][field], "prior edit changed another section")
-        data, proposal, after = runner.apply(current, scope, step, baseline["midi_tracks"], out)
+        try:
+            data, proposal, after = runner.apply(current, scope, step, baseline["midi_tracks"], out)
+        except ValueError as error:
+            raise ValueError(name_overlap(str(error), edit, code, number_, original)) from error
         current = out
+        if guard:
+            guard.step(out, traced(proposal))
         changes.append(dict(section=number_, lane=code, added=proposal["added"], removed=proposal["removed"],
                             locked_count=len(scope["request"]["locked_notes"]),
                             **ev.detail(original, after, proposal, runner.plan, step)))
+        changes[-1].update(before_count=len(original["request"]["notes"]), after_count=len(after))
+        changes[-1]["cost"] = scope_cost(changes[-1])
+        with_trace(changes[-1], proposal.get("edit_trace"))
         op=step.get("morph",{})
         if op.get("strategy")=="ax_rhythmic_mask":
             notes=original["request"]["notes"]
@@ -436,12 +769,14 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
                 intervening_indices=b-a-1) for a,b in zip(indices,indices[1:])]
         if cacheable and runner.record_prefix and len(prefix)<128:
             prefix[key]=(data,copy.deepcopy(changes[-1]))
-    if "bundle" in edit and any("policy" in item for item in edit["bundle"]):
-        require(sum(len(c["events"])+len(c["omissions"]) for c in changes)<=512,
-                "expanded bundle exceeds 512 changed or removed events")
+    # Every kind, before scoring: the gross per-note mutations of the assembled final state (changed + added + removed).
+    cost = expanded_cost(changes)
+    require_cap(cost, "the assembled choice")
     if alt is not None:
         require(alt==data, "supplied TAKE differs from verified edits or original source")
     ev.timing_guards(runner.plan,runner.scopes,changes,runner.original_tracks)
+    if guard:
+        guard.check()   # MG-3687: before any scoring
     scores, metrics = runner.score(current, lead, track)
     require(scores["midi_tracks"] == baseline["midi_tracks"], "exported track count changed")
     ev.protected(runner.original_tracks, runner.tracks, changes)
@@ -485,8 +820,24 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
         row["status"]="plan warning limit"
     if row["motion"]["violations"] and row["status"]=="eligible":
         row["status"]="motion limit exceeded"
-    row.update(source_sha256=digest(data), changes=sum(max(len(c["added"]),len(c["removed"])) for c in changes),
-               sections=[c["section"] for c in changes])
+    legacy = dict(notes_added=sum(len(c["added"]) for c in changes), notes_removed=sum(len(c["removed"]) for c in changes),
+                  changes=sum(max(len(c["added"]), len(c["removed"])) for c in changes))
+    row.update(source_sha256=digest(data), changes=cost["total"], cost=cost, sections=[c["section"] for c in changes],
+               mutation_cost=mutation_cost(edit, changes, cost, dict(source=digest(base.read_bytes()),
+                                           midi=baseline["midi_sha256"]), digest(data), legacy, replaced))
+    # MG-3644: note counts are reported, never refused here; experiment.py runs the acceptance guards on these rows.
+    if "bundle" in edit:
+        row["parts"] = parts(len(edit["bundle"]))
+    row.update(gross_added=cost["added"], gross_removed=cost["removed"],
+               notes_added=sum(len(c["added"]) for c in changes), notes_removed=sum(len(c["removed"]) for c in changes),
+               note_count_changed=any(c["before_count"] != c["after_count"] for c in changes))
+    # Decision 181, gross (never netted), by pair_events as accept.py labels it (R8-9): match_cost settles ties for
+    # the mutation cost, but a tie it settled is "171-ambiguous" here, never "171-none".
+    label = review_label(changes)
+    row.update(category=label["category"], category_added=label["added"], category_removed=label["removed"],
+               category_ambiguous=label["ambiguous"], category_matcher=ev.MATCH_EDIT)   # MG-3676
+    if replaced is not None:
+        row["replaced_lanes"]=replaced
     runner.remaining()
     return row, data, changes
 
@@ -614,21 +965,23 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
                 local.reused=0
                 local.times=dict(analysis=0.0,verification=0.0)
                 local.journal=copy.copy(runner.journal)
-                local.journal.hits=local.journal.saved=0
+                local.journal.hits=local.journal.saved=local.journal.stored_hits=local.journal.computed=0
                 local.journal.memory={}
                 with tempfile.TemporaryDirectory(dir=runner.work) as task:
                     local.work=Path(task)
                     result=check(local,trial)
-                return result,local.reused,local.times,local.journal.hits,local.journal.saved
+                return result,local.reused,local.times,local.journal.hits,local.journal.saved,(local.journal.stored_hits,local.journal.computed)
             with ThreadPoolExecutor(max_workers=args.workers) as pool:
                 # Bound outstanding work even when an early trial is slow.
                 width=2*args.workers
                 for offset in range(done,len(trials),width):
-                    for result,reused,times,hits,saved in pool.map(isolated,trials[offset:offset+width]):
+                    for result,reused,times,hits,saved,(stored,computed) in pool.map(isolated,trials[offset:offset+width]):
                         row[key].append(result)
                         runner.reused+=reused
                         runner.journal.hits+=hits
                         runner.journal.saved+=saved
+                        runner.journal.stored_hits+=stored   # MG-3650
+                        runner.journal.computed+=computed
                         for name,value in times.items():
                             runner.times[name]+=value
                     save()
@@ -740,7 +1093,9 @@ def diagnostic_options(parser):
 
 def review(args):
     start = time.monotonic()
-    require(math.isfinite(args.seconds) and 0 < args.seconds <= 90, "budget must be in (0,90] seconds")
+    cap = getattr(args, "max_seconds", 90)  # MG-3641: 900 only for local morph.py CLI runs
+    require(cap in (90, 900) and math.isfinite(args.seconds) and 0 < args.seconds <= cap,
+            "budget must be in (0,%d] seconds" % cap)
     phases=summary.Phases(start)
     full=getattr(args,"until_complete",False)
     if full:
@@ -767,7 +1122,7 @@ def review(args):
     args.source = args.source.resolve()
     original = bounded_file(args.source, 262144)
     require(digest(original) == args.sha256.lower(), "stale source SHA-256")
-    edit_bytes = bounded_file(args.edits, getattr(args, "edit_limit", 524288))
+    edit_bytes = bounded_file(args.edits, getattr(args, "edit_limit", 4 << 20))
     edits = json.loads(edit_bytes, object_pairs_hook=unique,
                        parse_constant=lambda _: require(False, "nonfinite input"))
     require(isinstance(edits, list) and 1 <= len(edits) <= 256, "expected 1..256 explicit edits")
@@ -807,6 +1162,8 @@ def review(args):
             report["credit_override"] = args.credit is not None
             base = work / "original.mgchart"
             base.write_bytes(original)
+            if "occurrence_lock" in plan:
+                runner.lock = lock_setup(runner, plan["occurrence_lock"], base)
             part = runner.scope(base, args.lane, args.section)
             if args.scope_only:
                 for e in edits:

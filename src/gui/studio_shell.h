@@ -15,6 +15,7 @@
 #include <memory>
 #include <vector>
 
+#include "midigenesis/ai/factory_ask.h"
 #include "midigenesis/ai/online_offer.h"
 #include "midigenesis/pianoroll/layers.h"
 #include "midigenesis/pianoroll/palette.h"
@@ -73,6 +74,8 @@ class StudioPages;
 class ReviewHub;
 class FocusRecovery;
 class PanelsTab;
+class FactoryAskView;
+class AiNewSongWindow;
 
 class StudioShell : public QObject {
     Q_OBJECT
@@ -165,6 +168,13 @@ public:
 
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
+    // MG-3660: Create with an AI chosen and no song open opens this window (null until then); a new song made from the
+    // AI's reply goes into newSongFolder() (default Documents/MidiGenesis).
+    AiNewSongWindow* newSongWindow() const;
+    // MG-3665: a Create sentence asking for N songs of a known kind opens this view (null until then; one at a time).
+    FactoryAskView* factoryAskView() const;
+    void setNewSongFolder(const QString& folder) { newSongFolder_ = folder; }
+    QString newSongFolder() const;
     DevelopIdeaPanel* developIdeaPanel() const { return developIdea_; }  // MG-1075, under the Compose page
 
     // Hosted editors (one instance each; views over the document, never owners).
@@ -276,6 +286,9 @@ private:
     mg::tl::SharedSelection selection_;
     mg::tl::SharedPlayhead playhead_;
     SimpleComposePage* composePage_ = nullptr;  // MG-394
+    QPointer<AiNewSongWindow> newSong_;          // MG-3660
+    QPointer<FactoryAskView> askView_;           // MG-3665
+    QString newSongFolder_;                      // MG-3660 (empty: Documents/MidiGenesis)
     DevelopIdeaPanel* developIdea_ = nullptr;   // MG-1075
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
     ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397
@@ -357,6 +370,7 @@ private:
     QPointer<ReviewHub> reviewHub_;
     QVBoxLayout* reviewLayout_ = nullptr;
     void refreshCreateCard();     // MG-596: connection words on the Create card
+    QString openFactoryAsk(const mg::ai::BatchRequest& request);  // MG-3665: "" or the reason
     QLabel* createAiWords_ = nullptr;
     int lastPage_ = -1;           // MG-596: page shown last (pageChanged)
     QWidget* buildEditPage(QWidget* legacyEditors);

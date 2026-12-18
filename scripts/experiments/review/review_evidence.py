@@ -94,6 +94,8 @@ class MeasurementCache:
         self.key = fingerprint(self.inputs)
         self.hits = 0
         self.saved = 0
+        self.stored_hits = 0  # MG-3650: measurements read from the history folder (made by an earlier run)
+        self.computed = 0     # MG-3650: measurements made in this run
         self.repaired = 0
         self.memory = {}
         self.replay = bool(args.replay)
@@ -110,6 +112,7 @@ class MeasurementCache:
                 obj = json.loads(safe(path).read_bytes())
                 if fingerprint([token, obj["value"]]) == obj["digest"]:
                     self.hits += 1
+                    self.stored_hits += 1
                     self.memory[token] = obj["value"]
                     return obj["value"]
             except (OSError, ValueError, TypeError, KeyError):
@@ -117,6 +120,7 @@ class MeasurementCache:
             # MG-3621: a damaged entry under a valid-looking name is never trusted; it is replaced below.
             damaged = True
         value = compute()
+        self.computed += 1
         self.memory[token] = value
         if path and not self.replay:
             item = dict(value=value, digest=fingerprint([token, value]))
@@ -160,7 +164,8 @@ class MeasurementCache:
         return record["ranking"][0] if record["ranking"] else None
 
     def finish(self, report, args):
-        report["cache"] = dict(hits=self.hits, saved=self.saved, dependency_sha256=self.key)
+        report["cache"] = dict(hits=self.hits, saved=self.saved, dependency_sha256=self.key,
+                               stored_hits=self.stored_hits, computed=self.computed)
         report["dependencies"] = self.inputs
         report["stop_reason"] = "budget" if report["timed_out"] else "list exhausted"
         proof = dict(inputs=self.inputs, edits=file_hash(args.edits), tolerance=args.tie_tolerance,
@@ -351,7 +356,8 @@ def verify(part, after, plan, step, mapping=None, removed=()):
         def stable(n):
             return (n["start"],n["duration"],n["velocity"])
         identities = {stable(n):n for n in after}
-        if len(identities) == len(before):
+        # MG-3644: a replace or generator step may add and remove notes; map only when every note is still there.
+        if len(identities) == len(before) and all(stable(n) in identities for n in before):
             expected = [identities[stable(n)] for n in before]
             explicit = True
     if global_fields:
@@ -643,8 +649,13 @@ def motion_check(changes, tracks, rules):
 
 def plan_scopes(plan, edits, lane, section):
     require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes","track_activity",
-            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits","motion","timing_links","keep_beat_slots","keep_control_order"},
+            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits","motion","timing_links","keep_beat_slots","keep_control_order",
+            "occurrence_lock"},
             "unrecognized plan field")
+    lock=plan.get("occurrence_lock")   # MG-3687: a pinned mg.chart.occurrence-lock/1 file (checked by chart_review)
+    require(lock is None or (isinstance(lock,dict) and set(lock)=={"path","sha256"} and isinstance(lock["path"],str)
+            and lock["path"] and isinstance(lock["sha256"],str) and len(lock["sha256"])==64
+            and all(c in "0123456789abcdef" for c in lock["sha256"])),"occurrence_lock needs a path and a sha256")
     require(isinstance(plan.get("hypothesis",""),str), "invalid hypothesis")
     readings=plan.get("track_activity",[])
     require(isinstance(readings,list) and len(readings)<=2048,"expected a bounded list of track readings")
@@ -1138,7 +1149,21 @@ SILENT_RULE = ("owner decision 140 (A, must sound): a note moved onto a key or r
                "MG-3608 audibility receipt for its cell, or the title is not strict")
 
 
+_EVENTS = {}   # MG-3641: note_events by file bytes (a batch reads O once per rule and candidate); at most 64 files
+
+
 def note_events(raw):
+    """Every note per track (see _note_events); memoised by the file bytes, each caller gets its own copy (the events
+    are flat dicts of ints, strings and None)."""
+    key = bytes(raw)
+    if key not in _EVENTS:
+        if len(_EVENTS) >= 64:
+            _EVENTS.pop(next(iter(_EVENTS)))
+        _EVENTS[key] = _note_events(key)
+    return [dict(e) for e in _EVENTS[key]]
+
+
+def _note_events(raw):
     """Python mirror of `midigenesis events` (src/midi/note_events.cpp): every note per track in note-on order, an
     unterminated note ending at the track's last tick, and id = first 16 hex of the SHA-256 of (name \x1f onset \x1f pitch
     \x1f occurrence), occurrence counting the track's notes with the same onset and pitch. cc7 and cc11 are the
@@ -1192,6 +1217,20 @@ def note_events(raw):
             n["id"] = bytes_hash(b"\x1f".join([name] + [str(n[k]).encode() for k in ("onset", "pitch", "occurrence")]))[:16]
         out += notes
     return out
+
+
+# MG-3676: the versioned matcher names (mg.match/1). Version 1 of each mode is the behaviour that existed before it was
+# named: MATCH_EDIT is pair_events with tolerance 2 (`midigenesis events pair --match edit-2tick`), MATCH_HOOK is
+# hook_survival (`midigenesis events hook`). cli.events pins these against the product's descriptors.
+MATCH_EDIT = dict(schema="mg.match/1", mode="edit-2tick", version=1, tolerance_ticks=2)
+MATCH_HOOK = dict(schema="mg.match/1", mode="hook-legacy-ppq8", version=1, window="ppq/8")
+MATCH_INDEX = dict(schema="mg.edit.pair/1", mode="index")   # a morph trace pairs by request index (MG-3649 amendment)
+
+
+def matchers_of(objs):
+    """The distinct matcher descriptors in `objs`, sorted by their JSON form (None entries dropped)."""
+    seen = {canonical(o, "spaced"): o for o in objs if isinstance(o, dict)}
+    return [seen[k] for k in sorted(seen)]
 
 
 def pair_events(a, b, tolerance=2):
@@ -1342,6 +1381,15 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
                 codes=codes, refused=not report_only and bool(codes))
 
 
+def controller_unclearable(section):
+    """MG-3678 amendment 001 (research ruling, 17 Dec): a known limit. Receipts do not record controller state, so a
+    receipt never clears a cell whose cc7 or cc11 is set. The uncleared cells of a silent_new section that carry either
+    controller are listed as "unclearable: controller state", beside (not instead of) the silent, unknown and
+    unresolved counts, which still block as before."""
+    cells = [c for c in section.get("cells", []) if c.get("cc7") is not None or c.get("cc11") is not None]
+    return dict(reason="controller state", count=len(cells), cells=cells)
+
+
 def cell_key(n):
     """The identity of an audibility cell: track, written key, velocity, cc7 and cc11 at the attack, and the gate."""
     return (n.get("track_name", n.get("track")), n.get("pitch", n.get("key")), n["velocity"], n.get("cc7"),
@@ -1398,6 +1446,138 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
     out = silent_new(keymap, child_raw, parent_raw, original_raw, report_only, proven=proven, chain=chain)
     return dict(out, receipts=dict(asked=len(first["cells"]), proven=len(proven), mix_sha256=setup_mix(setup),
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
+
+
+VELOCITY_RULE = dict(version="MG-3628", match="exact: title, track, written key, velocity, trigger shift (keymap), mix, "
+                     "kit and the receipt's probe build; cc7/cc11 at the attack never clear (MG-3678 amendment 001)")
+
+
+def receipt_matches(r, title, cell, shift, mix, kit, build):
+    """MG-3628 T014: does one MG-3608 receipt body prove one below-floor velocity cell exactly? Same title, track,
+    written key and velocity, a passing verdict measured from a WAV, trigger - key equal to the keymap's shift, no
+    controller or keyswitch at the attack, the asked mix and kit (template FX state) and the asked probe build, with
+    the probe script pinned. Returns "" when it matches, else the first field that differs."""
+    c, pins = r.get("cell") or {}, r.get("pins") or {}
+    cc = c.get("cc") or {}
+    checks = (("cell", (c.get("title"), c.get("track"), c.get("key"), c.get("velocity")) ==
+               (title, cell["track"], cell["key"], cell["velocity"])),
+              ("verdict", r.get("verdict") == "pass" and r.get("measured_from") == "wav"),
+              ("trigger shift", isinstance(c.get("trigger"), int) and isinstance(c.get("key"), int)
+               and c["trigger"] - c["key"] == shift),
+              ("controller state", cc.get("cc7") is None and cc.get("cc11") is None and c.get("keyswitch") is None),
+              ("mix", mix is not None and c.get("mix_sha256") == mix == pins.get("mix_sha256")),
+              ("kit", kit is not None and pins.get("kit_sha256") == kit == (c.get("template") or {}).get("fx_state_sha256")),
+              ("build", build is not None and pins.get("probe_binary_sha256") == build),
+              ("probe script", isinstance(pins.get("probe_script_sha256"), str) and len(pins["probe_script_sha256"]) == 64))
+    return next((name for name, ok in checks if not ok), "")
+
+
+def velocity_receipts(cells, title, receipts, studio, setup=None, keymap=None, build=None, runner=None):
+    """MG-3628 T014 (FR-5, FR-12): clear below-floor velocity cells with MG-3608 receipts, only on an exact match.
+    cells: {track, key, velocity, cc7, cc11} per note below the parent's or O's lane minimum. A cell with cc7 or cc11
+    at the attack is never cleared ("unclearable: controller state", MG-3678 amendment 001). The others need the
+    keymap's lane shift, the setup's mix and kit, the product's proof (`studio audibility check --keys`) and a receipt
+    file that receipt_matches; a receipt from another build, kit, mix or keymap shift does not count. Returns
+    {cleared (cell keys), unclearable, refused, receipt_sha256, asked, build, kit, mix, keymap_sha256, rule}."""
+    lanes = read_keymap(keymap) if keymap else {}
+    mix = setup_mix(setup)
+    kit = None
+    if setup:
+        try:
+            kit = (json.loads(Path(setup).read_text(encoding="utf-8")).get("template") or {}).get("fx_state_sha256")
+        except (OSError, ValueError, AttributeError):
+            kit = None
+    out = dict(rule=VELOCITY_RULE, build=build, kit=kit, mix=mix, asked=0, cleared=[], unclearable=[], refused=[],
+               receipt_sha256=[], keymap_sha256=None if keymap is None else fingerprint(keymap))
+    ask = []
+    for c in cells:
+        if c.get("cc7") is not None or c.get("cc11") is not None:
+            out["unclearable"].append(dict(c, reason="controller state"))
+            continue
+        name = c["track"]
+        lane = name if name in lanes else next((k for k in lanes if k.lower() in name.lower().split()), None)
+        if lane is None:
+            out["refused"].append(dict(c, reason="no keymap lane: trigger shift unknown"))
+            continue
+        ask.append(dict(c, shift=lanes[lane]["shift"], keyswitch=None))
+    if receipts is None or not ask:
+        out["refused"] += [dict(c, reason="no receipts supplied") for c in ask] if receipts is None else []
+        return out
+    out["asked"] = len(ask)
+    proven, _ = audibility_cells(ask, title, receipts, studio, setup, runner)
+    bodies = []
+    for f in sorted(Path(receipts).rglob("*.json")):
+        try:
+            body = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(body, dict) and isinstance(body.get("cell"), dict) and isinstance(body.get("pins"), dict):
+            bodies.append((f, body))
+    for c in ask:
+        if cell_key(c) not in proven:
+            out["refused"].append(dict(c, reason="the product found no proving receipt"))
+            continue
+        why, hit = [], []
+        for f, body in bodies:
+            d = receipt_matches(body, title, c, c["shift"], mix, kit, build)
+            if not d:
+                hit.append(file_hash(f))
+            elif d != "cell":
+                why.append(d)
+        if hit:
+            out["cleared"].append(cell_key(c))
+            out["receipt_sha256"] += hit
+        else:
+            out["refused"].append(dict(c, reason="no receipt matches exactly: " + (why[0] if why else "none for this cell")))
+    out["receipt_sha256"] = sorted(set(out["receipt_sha256"]))
+    return out
+
+
+CATEGORY_ADD_REMOVE, CATEGORY_NONE, CATEGORY_AMBIGUOUS = "171-add-remove", "171-none", "171-ambiguous"
+
+
+def category_181(added, removed):
+    """Owner decision 181, the single definition (MG-3644): a choice is "171-add-remove" when it adds or removes any
+    note, counted gross, otherwise "171-none". `added` and `removed` are the gross counts against the parent (a paired
+    note whose pitch, onset, length or velocity changed is neither); each may be a whole number or a mapping of scope
+    (or lane) to a count, which is summed, so an addition on one lane and a removal on another both count and never
+    cancel. Such a choice counts when every rule passes; the label is never dropped."""
+    return category_181_record(added, removed)["category"]
+
+
+def category_181_record(added, removed, ambiguous=0):
+    """The decision-181 label with the gross counts beside it: {category, added, removed, ambiguous}. `ambiguous` is
+    the number of notes per side that pair_events left unpaired only because of a tie (R8-9): with no definite
+    addition or removal, such a choice is "171-ambiguous", never "171-none"."""
+    total = lambda x: sum(x.values()) if isinstance(x, dict) else int(x)
+    a, r, t = total(added), total(removed), total(ambiguous)
+    label = CATEGORY_ADD_REMOVE if a > 0 or r > 0 else CATEGORY_AMBIGUOUS if t > 0 else CATEGORY_NONE
+    return dict(category=label, added=a, removed=r, ambiguous=t)
+
+
+def category_181_events(a, b, tolerance=2):
+    """Decision 181 from two note-event lists (parent a, child b) through pair_events, the single pairing rule of
+    accept.py and the review runner (R8-9). Unpaired notes are grouped by track and onset; a group with the same
+    number of notes on both sides (a tie pair_events would not decide, such as two chord notes re-pitched at one
+    onset) counts as ambiguous, every other unpaired note as a gross addition or removal."""
+    _, left_a, left_b = pair_events(a, b, tolerance)
+    groups = {}
+    for side, notes, left in ((0, a, left_a), (1, b, left_b)):
+        for i in left:
+            groups.setdefault((notes[i]["track_name"], notes[i]["onset"]), [0, 0])[side] += 1
+    tied = sum(n for n, m in groups.values() if n == m)
+    return category_181_record(len(left_b) - tied, len(left_a) - tied, tied)
+
+
+def change_events(notes, lane):
+    """A review scope's added or removed notes (start, pitch) as pair_events input: track_name is the lane, and the
+    id is (lane, onset, pitch, occurrence), so an unchanged onset and pitch pairs exactly, as note_events ids do."""
+    seen, out = {}, []
+    for n in sorted(notes, key=lambda n: (n["start"], n["pitch"])):
+        k = (n["start"], n["pitch"])
+        seen[k] = seen.get(k, -1) + 1
+        out.append(dict(track_name=str(lane), onset=n["start"], pitch=n["pitch"], id=(str(lane),) + k + (seen[k],)))
+    return out
 
 
 def edit_size(before_raw, after_raw, tolerance=2):
@@ -1517,7 +1697,8 @@ def term_explanations(before, after, before_raw=None, after_raw=None, floor=1e-9
                     terms=sorted(rows, key=lambda r: r["points"]), lost=lost, gained=gained,
                     lost_reasons={k: ua.get(k, "unknown") for k in lost}, comparable=not lost and not gained)
         moved = [r for r in rows if abs(r["points"]) > 100 * floor]
-        info["weakest"] = moved[0]["metric"] if moved and min(r["points"] for r in moved) < 0 else None
+        worst = min(moved, key=lambda r: r["points"], default=None)
+        info["weakest"] = worst["metric"] if worst and worst["points"] < 0 else None
         info["tie"] = abs(info["delta"]) <= floor
         out["sides"][side] = info
         for k in lost:
@@ -1572,10 +1753,14 @@ if __name__ == "__main__":
 
 
 # RG7 register guard (owner ruling 2026-12-16 "Guard, accept <90"; blocking in the strict check). For every non-drum
-# lane (lane codes 01-07 and channel-10 notes exempt), each candidate note lies within O's lane [min - margin,
+# lane (lane codes 01-07 and 27, and channel-10 notes exempt), each candidate note lies within O's lane [min - margin,
 # max + margin] and the lane's median pitch moves by at most max_median_shift semitones from O's. Set report_only to
-# make it a report again; margin and max_median_shift are the owner's settings.
-REGISTER_RULE = dict(id="RG7", margin=7, max_median_shift=7, exempt_lane_codes=("01", "02", "03", "04", "05", "06", "07"),
+# make it a report again; margin and max_median_shift are the owner's settings. Lane 27 (MG-3640, research's
+# classification finding): funk's "27 Percussion pickup" is an FX lane on channel 13 whose keys Music's kit keymap marks
+# as sample keys, like 06 and 07, so a register limit means nothing there; industrial has 26 lanes, so only funk has it.
+# (CHART v1 scoring is unchanged: chart analysis still treats FX as pitched; changing that needs an owner decision.)
+REGISTER_RULE = dict(id="RG7", margin=7, max_median_shift=7,
+                     exempt_lane_codes=("01", "02", "03", "04", "05", "06", "07", "27"),
                      report_only=False)
 # Report-only playable ranges (sounding MIDI keys). "catalog": the product's MG-030 instrument catalog; "practice":
 # general-practice defaults for instruments the catalog does not hold: the sounding ranges of the range charts in
@@ -1600,8 +1785,15 @@ def pitched_lanes(raw):
     return out
 
 
+def lane_presence(o_lanes, cand_lanes, skip=lambda name: False):
+    """Lanes (by track name) with notes in O but none in the candidate, and the reverse; named, never skipped
+    silently. Report only: the checks above judge only lanes both sides play."""
+    o, c = {k for k in o_lanes if not skip(k)}, {k for k in cand_lanes if not skip(k)}
+    return dict(o_only=sorted(o - c), cand_only=sorted(c - o))
+
+
 def register_check(child_raw, original_raw, rule=None):
-    """RG7 per lane against O: o_min/o_max/o_median, cand_median, shift (semitones), out (notes outside O's range
+    """RG7 per lane against O: o_min/o_max/o_median, cand_min/cand_max/cand_median (MG-3641 witness, report only), shift (semitones), out (notes outside O's range
     +/- margin), share, codes. A lane O does not play is reported with codes [] and o_min null."""
     rule = dict(REGISTER_RULE, **(rule or {}))
     o, cand = pitched_lanes(original_raw), pitched_lanes(child_raw)
@@ -1609,7 +1801,7 @@ def register_check(child_raw, original_raw, rule=None):
     for name, ps in sorted(cand.items()):
         if name.split(" ")[0] in rule["exempt_lane_codes"]:
             continue
-        row = dict(total=len(ps), cand_median=statistics.median(ps), o_min=None, o_max=None, o_median=None,
+        row = dict(total=len(ps), cand_min=min(ps), cand_max=max(ps), cand_median=statistics.median(ps), o_min=None, o_max=None, o_median=None,
                    shift=None, out=0, share=0.0, codes=[])
         if name in o:
             lo, hi = min(o[name]), max(o[name])
@@ -1624,6 +1816,7 @@ def register_check(child_raw, original_raw, rule=None):
         codes.update(row["codes"])
         lanes[name] = row
     return dict(rule=rule, lanes=lanes, codes=sorted(codes), flagged=sorted(k for k, v in lanes.items() if v["codes"]),
+                missing_lanes=lane_presence(o, cand, lambda k: k.split(" ")[0] in rule["exempt_lane_codes"]),
                 blocking=bool(codes) and not rule["report_only"])
 
 
@@ -1638,7 +1831,7 @@ def playable_range(child_raw):
     return dict(lanes=out, note="report only (blocking only on an owner ruling)")
 
 
-# Harmony drift (report only; switchable to blocking): RG7 cannot see a backing lane transposed along the scale, which
+# Harmony drift (decision 154: HD1, pcset30 and bass_line block by default; each has a report_only switch): RG7 cannot see a backing lane transposed along the scale, which
 # changes O's harmony (Music revoked 095-s003 for it). Per non-drum, non-lead lane, notes are paired with O's by onset
 # (exact or +/-1 tick, pitches sorted, onsets with equal counts only); a moved note changed pitch. Its chord is O's sounding pitch classes
 # at the onset on the other non-drum lanes (O's chart HARMONY is not read; an onset with nothing else sounding is
@@ -1648,9 +1841,10 @@ def playable_range(child_raw):
 # key is always inferred). Flags: harmony_same_interval (one interval on > 50% of the lane's notes) and
 # harmony_same_degree (more than moved_share of the lane's notes moved, and one non-zero degree shift, folded degree
 # shift or interval mod 12 on > 50% of those moved notes; the moved_share floor keeps scattered one-note nudges out).
-HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5, report_only=True, pcset30=False,
-                    new_pc_limit=0.30, bass_lane_codes=("08", "09"),
-                    exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",))
+# HD1 (decision 153) is harmony_same_interval (raw semitones); harmony_same_degree stays a report-only view.
+HARMONY_RULE = dict(id="harmony_drift", same_interval_share=0.5, moved_share=0.5, report_only=False,
+                    pcset30_report_only=False, bass_line_report_only=False, new_pc_limit=0.30, bass_lane_codes=("08", "09"),
+                    exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"])   # 01-07 and 27, as before
 
 
 BASS_LINE_PROVENANCE = ("aligned to Music's a31 lowpc.py rule after an independent first pass disagreed; not an "
@@ -1755,8 +1949,9 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
     # suspected cause is the inferred scale here versus the chart's KEY there (not chased).
     # bass_line (a31's lowest-part rule, Music's lowpc.py): every O note that is the lowest sounding pitch at its onset
     # (non-drum lanes, lead lane skipped) must still be held as a pitch class by the same candidate lane at that onset
-    # (-1..+2 ticks). A change of an O note outside the scale is an allowed snap; a change of an in-key O note flags
-    # bass_line_changed. The scale is the inferred one above (the chart's KEY is not read on this MIDI-only path).
+    # (-1..+2 ticks). Decision 154: a change is an allowed snap only when the lane holds there an in-key pitch class
+    # 1 or 2 semitones from O's (bass_snap's distance); any other change flags bass_line_changed (before decision 154
+    # every change of an off-key O note counted as a snap). The scale is the inferred one above (the chart's KEY is not read on this MIDI-only path).
     spans = [(e["onset"], e["end"], e["pitch"]) for e in o]
     held = defaultdict(lambda: defaultdict(set))
     for e in c:
@@ -1770,9 +1965,11 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
         row = bass_lanes[e["track_name"]]
         row["lowest"] += 1
         h = held[e["track_name"]]
-        if e["pitch"] % 12 in h[e["onset"]] | h[e["onset"] + 1] | h[e["onset"] + 2] | h[e["onset"] - 1]:
+        near = h[e["onset"]] | h[e["onset"] + 1] | h[e["onset"] + 2] | h[e["onset"] - 1]
+        if e["pitch"] % 12 in near:
             continue
-        if e["pitch"] % 12 not in scale:
+        # Decision 154: the only allowed change is a +-1/+-2 in-key snap (bass_snap's signed pitch-class distance).
+        if any(abs((q - e["pitch"] + 6) % 12 - 6) in (1, 2) and q in scale for q in near):
             row["snaps"] += 1
             continue
         row["changed"] += 1
@@ -1785,20 +1982,26 @@ def harmony_drift(child_raw, original_raw, lead_track=None, rule=None):
             lanes[k]["codes"].append("bass_line_changed")
             flagged += [k] if k not in flagged else []
     codes = sorted({x for v in lanes.values() for x in v["codes"]} | {x for v in bass_line.values() for x in v["codes"]})
-    degree_codes = {"harmony_same_interval", "harmony_same_degree"} & set(codes)
-    pcset_codes = {"harmony_pcset", "bass_snap", "bass_line_changed"} & set(codes)
+    rules = {}
+    for name, want, off in (("HD1", {"harmony_same_interval"}, "report_only"), ("pcset30", {"harmony_pcset"},
+                            "pcset30_report_only"), ("bass_line", {"bass_snap", "bass_line_changed"}, "bass_line_report_only")):
+        hit = sorted({k for k, v in list(lanes.items()) + list(bass_line.items()) if want & set(v["codes"])})
+        rules[name] = dict(codes=sorted(want & set(codes)), lanes=hit, blocking=bool(hit) and not rule[off])
     return dict(rule=rule, scale=scale, lanes=lanes, flagged=flagged, codes=codes, bass_line=bass_line,
-                bass_line_provenance=BASS_LINE_PROVENANCE,
-                blocking=bool(degree_codes) and not rule["report_only"] or bool(pcset_codes) and rule["pcset30"])
+                bass_line_provenance=BASS_LINE_PROVENANCE, rules=rules,
+                missing_lanes=lane_presence({e["track_name"] for e in o}, {e["track_name"] for e in c},
+                                            lambda k: k == lead_track), blocking=any(v["blocking"] for v in rules.values()))
 
 
-# Legato (Music's AGENT-RULES legato rule; blocking under --harmony-rule pcset30, else report only). Per non-drum lane:
+# Legato (Music's AGENT-RULES legato rule; decision 154: both parts block by default, each with a report_only switch).
+# Per non-drum lane:
 # the held duration (sum of note lengths, ticks) as a ratio to O's; legato_ratio when over ratio_limit. On chop and
 # stab lanes (codes in CHOP_LANES, data from Music's rule) any note longer than its O pair (onsets exact or +/-1 tick,
 # equal counts, pitches sorted) flags legato_stretch, with the count and the largest stretch in ticks.
 LEGATO_RULE = dict(id="legato", ratio_limit=1.25, chop_lane_codes=("10", "11", "13", "17", "18", "19", "20"),
                    source="Music's AGENT-RULES legato rule (lane list and 1.25 limit as relayed by the lead)",
-                   exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"] + ("27",), blocking=False)
+                   exempt_lane_codes=REGISTER_RULE["exempt_lane_codes"],   # 01-07 and 27, as before
+                   stretch_report_only=False, ratio_report_only=False)
 
 
 def legato_check(child_raw, original_raw, rule=None):
@@ -1834,5 +2037,88 @@ def legato_check(child_raw, original_raw, rule=None):
                 row["codes"].append("legato_stretch")
         codes.update(row["codes"])
         out[lane] = row
+    rules = {}
+    for name, code, off in (("legato", "legato_stretch", "stretch_report_only"),
+                            ("held_ratio", "legato_ratio", "ratio_report_only")):
+        hit = sorted(k for k, v in out.items() if code in v["codes"])
+        rules[name] = dict(codes=[code] if hit else [], lanes=hit, blocking=bool(hit) and not rule[off])
     return dict(rule=rule, lanes=out, codes=sorted(codes), flagged=sorted(k for k, v in out.items() if v["codes"]),
-                blocking=bool(codes) and rule["blocking"])
+                rules=rules, missing_lanes=lane_presence(side["o"], side["c"]),
+                blocking=any(v["blocking"] for v in rules.values()))
+
+
+# E1 (owner decision 160, MG-3640): the scorer's own CHART term melody.interval_entropy (midigenesis suggest, the same
+# term Music's ledger/ent160.py reads from chart_term_values), never recomputed here. The analyzer defines it as the
+# whole-song melody line (Lead-role tracks merged, top note per onset, rests skipped), unsigned semitone intervals in 13
+# bins (0..11 and 12+, repeats included), Shannon bits / log2(13), unknown under 4 intervals. A step fails when
+# E1(final) - E1(O), unrounded, is below -max_drop - 1e-12 (0.2 on the normalised value; R8-5); bits = E1 * log2(13) are
+# reported beside it. accept.py decides whether a failure blocks.
+E1_RULE = dict(id="E1", version="E1/2 (unrounded, 1e-12)", term="melody.interval_entropy", side="chart", source="midigenesis suggest (scorer CHART term)",
+               max_drop=0.2, tolerance=1e-12, bins=13, normaliser="log2(13)", report_only=False)
+
+
+E1_TOLERANCE = 1e-12  # R8-5: the E1 limit's float tolerance (an exact -0.2 drop passes)
+
+
+def entropy_check(final_norm, o_norm, rule=None, new_step=True):
+    """E1 decision from the scorer's term values (None when the scorer reports the term unknown)."""
+    rule = dict(E1_RULE, **(rule or {}))
+    bits = lambda x: None if x is None else x * math.log2(rule["bins"])
+    raw = None if final_norm is None or o_norm is None else final_norm - o_norm
+    # R8-5: compare the unrounded difference with the limit, with a stated tolerance of 1e-12 so binary float noise on
+    # an exact 0.2 drop does not fail it (an exact -0.2 passes); the 12-decimal rounding is only for the record.
+    outcome = "unmeasured" if raw is None else "fail" if raw < -rule["max_drop"] - rule.get("tolerance", E1_TOLERANCE) else "pass"
+    delta = None if raw is None else round(raw, 12)
+    codes = {"unmeasured": ["e1_unmeasured"], "fail": ["e1_entropy_drop"]}.get(outcome, [])
+    mode = bool(new_step) and not rule["report_only"]
+    return dict(rule=rule, final=dict(norm=final_norm, bits=bits(final_norm)), o=dict(norm=o_norm, bits=bits(o_norm)),
+                delta=delta, delta_bits=None if delta is None else round(bits(final_norm) - bits(o_norm), 12),
+                outcome=outcome, codes=codes, blocking_mode=mode, blocking=mode and outcome == "fail")
+
+
+# Hook survival (owner decisions 161 and 163, MG-3640): report only, never a cause. Music's frozen hook map
+# (hookmaps/maps/<id>.json) lists O's hook occurrences on the lead's top line; this is Music's hooksurv.py method on the
+# final MIDI: the top line (highest key per onset, drum channel 10 left out); per occurrence tick the first top-line note
+# within +-PPQ/8 ticks; exact when the keys equal the map's, transposed when all are found with the map's intervals.
+HOOK_LABEL = "lead/hook replaced"
+
+
+def lead_top_line(raw, track):
+    """[(tick, key)] of the track's highest key per onset, drum channel left out, sorted by tick."""
+    top = {}
+    for e in note_events(raw):
+        if e["track_name"] == track and e["channel"] != 10:
+            top[e["onset"]] = max(top.get(e["onset"], -1), e["pitch"])
+    return sorted(top.items())
+
+
+def hook_survival(hookmap, child_raw, o_midi_sha256):
+    m = hookmap
+    out = dict(id=m.get("id"), status=m.get("status"), lead_track=m.get("lead_track"), occurrences=0, exact=0,
+               transposed=0, lost=0, lost_at=[], survival=None, label=None)
+    if m.get("o_midi_sha256") != o_midi_sha256:
+        return dict(out, status="map_mismatch", reason="the hook map is for another O MIDI")
+    if m.get("status") != "mapped":
+        return dict(out, reason=m.get("reason") or "title not mapped")
+    occ = m.get("occurrences") or []
+    if not occ:
+        return dict(out, reason="the map has no hook occurrence")
+    line = lead_top_line(child_raw, m["lead_track"])
+    ticks = [t for t, _ in line]
+    tol = int.from_bytes(child_raw[12:14], "big") // 8
+    for oc in occ:
+        keys = []
+        for t in oc["ticks"]:
+            i = bisect.bisect_left(ticks, t - tol)
+            keys.append(line[i][1] if i < len(line) and line[i][0] <= t + tol else None)
+        if keys == oc["keys"]:
+            out["exact"] += 1
+        elif None not in keys and [b - a for a, b in zip(keys, keys[1:])] == m["hook_intervals"]:
+            out["transposed"] += 1
+        else:
+            out["lost"] += 1
+            out["lost_at"].append("bar %s beat %s: %s -> %s" % (oc.get("bar"), oc.get("beat"), oc["keys"], keys))
+    out.update(occurrences=len(occ), lost_at=out["lost_at"][:5],
+               survival=(out["exact"] + out["transposed"]) / len(occ))
+    out["label"] = HOOK_LABEL if out["survival"] == 0 else None
+    return out

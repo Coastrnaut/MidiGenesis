@@ -1,5 +1,5 @@
 {
- "denominator": 292,
+ "denominator": 293,
  "edge_contexts": [
   "c_major",
   "meter_2_4",
@@ -38,6 +38,7 @@
    "enabled": true,
    "gaps": [],
    "id": "additive_meter_riff",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -72,6 +73,7 @@
    "enabled": true,
    "gaps": [],
    "id": "additive_process",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -105,6 +107,7 @@
    "enabled": true,
    "gaps": [],
    "id": "af_arch",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -138,6 +141,7 @@
    "enabled": true,
    "gaps": [],
    "id": "af_ground_bass",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -171,6 +175,7 @@
    "enabled": true,
    "gaps": [],
    "id": "af_passacaglia",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -204,6 +209,7 @@
    "enabled": true,
    "gaps": [],
    "id": "af_rondo",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -238,6 +244,7 @@
    "enabled": true,
    "gaps": [],
    "id": "af_sonata",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -272,6 +279,7 @@
    "enabled": true,
    "gaps": [],
    "id": "af_variation_set",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -305,6 +313,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ambient_texture",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -338,6 +347,7 @@
    "enabled": true,
    "gaps": [],
    "id": "antecedent_consequent",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -371,6 +381,7 @@
    "enabled": true,
    "gaps": [],
    "id": "arp_converge",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -405,6 +416,7 @@
    "enabled": true,
    "gaps": [],
    "id": "arp_diverge",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -439,6 +451,7 @@
    "enabled": true,
    "gaps": [],
    "id": "arp_down",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -473,6 +486,7 @@
    "enabled": true,
    "gaps": [],
    "id": "arp_downup",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -507,6 +521,7 @@
    "enabled": true,
    "gaps": [],
    "id": "arp_evolving",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -541,6 +556,7 @@
    "enabled": true,
    "gaps": [],
    "id": "arp_random",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -575,6 +591,7 @@
    "enabled": true,
    "gaps": [],
    "id": "arp_up",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -609,6 +626,7 @@
    "enabled": true,
    "gaps": [],
    "id": "arp_updown",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -643,6 +661,7 @@
    "enabled": true,
    "gaps": [],
    "id": "at_broken_contrary",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -676,6 +695,7 @@
    "enabled": true,
    "gaps": [],
    "id": "at_ostinato_development",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -709,6 +729,7 @@
    "enabled": true,
    "gaps": [],
    "id": "at_ragtime_alternating",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -743,6 +764,7 @@
    "enabled": true,
    "gaps": [],
    "id": "at_sparse_comping_response",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -777,6 +799,7 @@
    "enabled": true,
    "gaps": [],
    "id": "at_stride",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -811,6 +834,7 @@
    "enabled": true,
    "gaps": [],
    "id": "at_waltz",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -845,6 +869,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ax_alternating_inversion",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -878,6 +903,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ax_interleaved_sets",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -911,6 +937,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ax_pendulum_skip",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -944,6 +971,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ax_phase_shift",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -978,6 +1006,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ax_register_exchange",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1012,6 +1041,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ax_rhythmic_mask",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1046,6 +1076,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bass_arpeggiated",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1080,6 +1111,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bass_octave",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1114,6 +1146,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bass_pedal",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1148,6 +1181,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bass_root_fifth",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1182,6 +1216,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bass_syncopated",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1216,6 +1251,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bass_walking",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1250,6 +1286,7 @@
    "enabled": true,
    "gaps": [],
    "id": "beam_search_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1283,6 +1320,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bi_call_response",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1317,6 +1355,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bi_chromatic_walk",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1351,6 +1390,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bi_contrary_to_lead",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1384,6 +1424,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bi_delayed_root",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1417,6 +1458,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bi_pedal_to_walking",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1450,6 +1492,7 @@
    "enabled": true,
    "gaps": [],
    "id": "bi_syncopated_anticipation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1484,6 +1527,7 @@
    "enabled": true,
    "gaps": [],
    "id": "brownian_bridge_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1517,6 +1561,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ca_rule110_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1551,6 +1596,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ca_rule184_pulse",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1585,6 +1631,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ca_rule30_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1619,6 +1666,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ca_rule90_texture",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1653,6 +1701,7 @@
    "enabled": true,
    "gaps": [],
    "id": "call_response",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1686,6 +1735,7 @@
    "enabled": true,
    "gaps": [],
    "id": "canon_at_octave",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1719,6 +1769,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cantor_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1753,6 +1804,7 @@
    "enabled": true,
    "gaps": [],
    "id": "catalan_contour",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1787,6 +1839,7 @@
    "enabled": true,
    "gaps": [],
    "id": "chord_tone_weighted",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1820,6 +1873,7 @@
    "enabled": true,
    "gaps": [],
    "id": "clave_son",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1854,6 +1908,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cnf_augmentation_canon",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1887,6 +1942,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cnf_delayed_canon",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1920,6 +1976,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cnf_diminution_canon",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1953,6 +2010,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cnf_fugal_exposition",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -1986,6 +2044,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cnf_interval_canon",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2019,6 +2078,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cnf_stretto",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2052,6 +2112,7 @@
    "enabled": true,
    "gaps": [],
    "id": "collatz_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2086,6 +2147,7 @@
    "enabled": true,
    "gaps": [],
    "id": "comp_alberti",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2120,6 +2182,7 @@
    "enabled": true,
    "gaps": [],
    "id": "comp_block",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2154,6 +2217,7 @@
    "enabled": true,
    "gaps": [],
    "id": "comp_broken",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2188,6 +2252,7 @@
    "enabled": true,
    "gaps": [],
    "id": "comp_comping",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2222,6 +2287,7 @@
    "enabled": true,
    "gaps": [],
    "id": "comp_ostinato",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2256,6 +2322,7 @@
    "enabled": true,
    "gaps": [],
    "id": "contour_arch",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2290,6 +2357,7 @@
    "enabled": true,
    "gaps": [],
    "id": "contour_ascending",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2324,6 +2392,7 @@
    "enabled": true,
    "gaps": [],
    "id": "contour_descending",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2358,6 +2427,7 @@
    "enabled": true,
    "gaps": [],
    "id": "contour_flat",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2392,6 +2462,7 @@
    "enabled": true,
    "gaps": [],
    "id": "contour_inverted_arch",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2426,6 +2497,7 @@
    "enabled": true,
    "gaps": [],
    "id": "contour_wave",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2460,6 +2532,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cpx_contrary_motion",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2493,6 +2566,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cpx_florid",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2526,6 +2600,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cpx_fourth_species",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2559,6 +2634,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cpx_invertible_octave",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2592,6 +2668,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cpx_rhythmic_imitation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2625,6 +2702,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cpx_second_species",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2658,6 +2736,7 @@
    "enabled": true,
    "gaps": [],
    "id": "cpx_third_species",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2691,6 +2770,7 @@
    "enabled": true,
    "gaps": [],
    "id": "crab_canon",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2724,6 +2804,7 @@
    "enabled": true,
    "gaps": [],
    "id": "drone_fifths",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2757,6 +2838,7 @@
    "enabled": true,
    "gaps": [],
    "id": "drums_ambient_pulse",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2791,6 +2873,7 @@
    "enabled": true,
    "gaps": [],
    "id": "drums_breakbeat",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2825,6 +2908,7 @@
    "enabled": true,
    "gaps": [],
    "id": "drums_broken_beat",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2859,6 +2943,7 @@
    "enabled": true,
    "gaps": [],
    "id": "drums_four_on_floor",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2893,6 +2978,7 @@
    "enabled": true,
    "gaps": [],
    "id": "drums_half_time",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2927,6 +3013,7 @@
    "enabled": true,
    "gaps": [],
    "id": "drums_rock",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2961,6 +3048,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ds_circle_map_lock",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -2995,6 +3083,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ds_ikeda_dynamics",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3029,6 +3118,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ds_rossler_spikes",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3063,6 +3153,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ds_standard_map_two_voice",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3097,6 +3188,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ds_tent_rational_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3131,6 +3223,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ds_thomas_rotation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3165,6 +3258,7 @@
    "enabled": true,
    "gaps": [],
    "id": "euclid_drum_layers",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3199,6 +3293,7 @@
    "enabled": true,
    "gaps": [],
    "id": "euclidean_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3233,6 +3328,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ex_accent_shaping",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3267,6 +3363,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ex_articulation_contrast",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3301,6 +3398,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ex_cadence_ritardando",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3335,6 +3433,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ex_ensemble_timing",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3369,6 +3468,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ex_phrase_crescendo",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3403,6 +3503,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ex_rubato_compensation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3433,10 +3534,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_controlled_surprise",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3444,7 +3546,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -3467,10 +3569,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_implication_realization",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3478,7 +3581,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -3501,10 +3604,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_leap_compensation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3512,7 +3616,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -3535,17 +3639,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_phrase_arch",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -3568,10 +3674,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "expect_repetition_avoidance",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3579,7 +3686,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -3606,6 +3713,7 @@
    "enabled": true,
    "gaps": [],
    "id": "fibonacci_degrees",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3640,6 +3748,7 @@
    "enabled": true,
    "gaps": [],
    "id": "fibonacci_word_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3674,6 +3783,7 @@
    "enabled": true,
    "gaps": [],
    "id": "first_species_counterpoint",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3707,6 +3817,7 @@
    "enabled": true,
    "gaps": [],
    "id": "fourier_contour",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3741,6 +3852,7 @@
    "enabled": true,
    "gaps": [],
    "id": "fractal_self_similar_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3775,6 +3887,7 @@
    "enabled": true,
    "gaps": [],
    "id": "fractal_subdivision_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3809,6 +3922,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gaussian_brownian_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3843,6 +3957,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gc_chord_graph",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3876,6 +3991,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gc_degree_walk",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3909,6 +4025,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gc_eulerian_phrase",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3942,6 +4059,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gc_path_motif",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -3975,6 +4093,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gc_spanning_tree_form",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4008,6 +4127,7 @@
    "enabled": true,
    "gaps": [],
    "id": "golomb_durations",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4042,6 +4162,7 @@
    "enabled": true,
    "gaps": [],
    "id": "groove_swing_riff",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4076,6 +4197,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gv_accent_redistribution",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4110,6 +4232,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gv_correlated_timing",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4144,6 +4267,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gv_ghost_variation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4178,6 +4302,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gv_laid_back_bass",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4212,6 +4337,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gv_push_pull",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4246,6 +4372,7 @@
    "enabled": true,
    "gaps": [],
    "id": "gv_swing_curve",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4280,6 +4407,7 @@
    "enabled": true,
    "gaps": [],
    "id": "harmonic_series_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4313,6 +4441,7 @@
    "enabled": true,
    "gaps": [],
    "id": "henon_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4347,6 +4476,7 @@
    "enabled": true,
    "gaps": [],
    "id": "hocket",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4380,6 +4510,7 @@
    "enabled": true,
    "gaps": [],
    "id": "hp_ascending_fifths",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4413,6 +4544,7 @@
    "enabled": true,
    "gaps": [],
    "id": "hp_chromatic_approach",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4446,6 +4578,7 @@
    "enabled": true,
    "gaps": [],
    "id": "hp_circle_of_fifths",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4479,6 +4612,7 @@
    "enabled": true,
    "gaps": [],
    "id": "hp_deceptive_cadence",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4512,6 +4646,7 @@
    "enabled": true,
    "gaps": [],
    "id": "hp_descending_thirds",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4545,6 +4680,7 @@
    "enabled": true,
    "gaps": [],
    "id": "hp_modal_interchange",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4578,6 +4714,7 @@
    "enabled": true,
    "gaps": [],
    "id": "hp_pedal_point",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4611,6 +4748,7 @@
    "enabled": true,
    "gaps": [],
    "id": "hp_secondary_dominant_chain",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4644,6 +4782,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ii_brass_call_response",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4678,6 +4817,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ii_guitar_voicing",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4712,6 +4852,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ii_piano_hands",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4746,6 +4887,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ii_string_divisi",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4780,6 +4922,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ii_wind_breath",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4814,6 +4957,7 @@
    "enabled": true,
    "gaps": [],
    "id": "is_beatty_hocket",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4848,6 +4992,7 @@
    "enabled": true,
    "gaps": [],
    "id": "is_golomb_staircase",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4882,6 +5027,7 @@
    "enabled": true,
    "gaps": [],
    "id": "is_prime_gap_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4916,6 +5062,7 @@
    "enabled": true,
    "gaps": [],
    "id": "is_rudin_shapiro_walk",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4950,6 +5097,7 @@
    "enabled": true,
    "gaps": [],
    "id": "is_stern_brocot_polyrhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -4984,6 +5132,7 @@
    "enabled": true,
    "gaps": [],
    "id": "is_vdc_fill",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5018,6 +5167,7 @@
    "enabled": true,
    "gaps": [],
    "id": "isorhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5052,6 +5202,7 @@
    "enabled": true,
    "gaps": [],
    "id": "kolakoski_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5086,6 +5237,7 @@
    "enabled": true,
    "gaps": [],
    "id": "levy_flight_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5120,6 +5272,7 @@
    "enabled": true,
    "gaps": [],
    "id": "life_texture",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5154,6 +5307,7 @@
    "enabled": true,
    "gaps": [],
    "id": "lissajous_two_voice",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5188,6 +5342,7 @@
    "enabled": true,
    "gaps": [],
    "id": "logistic_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5222,6 +5377,7 @@
    "enabled": true,
    "gaps": [],
    "id": "look_and_say_density",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5256,6 +5412,7 @@
    "enabled": true,
    "gaps": [],
    "id": "lorenz_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5290,6 +5447,7 @@
    "enabled": true,
    "gaps": [],
    "id": "lorenz_two_voice",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5324,6 +5482,7 @@
    "enabled": true,
    "gaps": [],
    "id": "lsys_algae_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5357,6 +5516,7 @@
    "enabled": true,
    "gaps": [],
    "id": "lsys_dragon_turns",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5390,6 +5550,7 @@
    "enabled": true,
    "gaps": [],
    "id": "lsys_koch_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5423,6 +5584,7 @@
    "enabled": true,
    "gaps": [],
    "id": "lsys_plant_branching",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5456,6 +5618,7 @@
    "enabled": true,
    "gaps": [],
    "id": "lsys_sierpinski_arrowhead",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5489,6 +5652,7 @@
    "enabled": true,
    "gaps": [],
    "id": "lucas_degrees",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5523,6 +5687,7 @@
    "enabled": true,
    "gaps": [],
    "id": "mandelbrot_escape_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5557,6 +5722,7 @@
    "enabled": true,
    "gaps": [],
    "id": "markov_order1",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5590,6 +5756,7 @@
    "enabled": true,
    "gaps": [],
    "id": "markov_order2",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5623,6 +5790,7 @@
    "enabled": true,
    "gaps": [],
    "id": "mirror_canon",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5656,6 +5824,7 @@
    "enabled": true,
    "gaps": [],
    "id": "motif_augmentation_cycle",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5686,10 +5855,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "action",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_fragmentation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5697,7 +5867,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5720,17 +5890,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_interpolation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5753,17 +5925,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_interval_contraction",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5786,17 +5960,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_interval_expansion",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5819,17 +5995,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_inversion_answer",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5856,6 +6034,7 @@
    "enabled": true,
    "gaps": [],
    "id": "motif_metric_displacement",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5890,6 +6069,7 @@
    "enabled": true,
    "gaps": [],
    "id": "motif_metric_reinterpretation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5920,17 +6100,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_pitch_rotation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -5957,6 +6139,7 @@
    "enabled": true,
    "gaps": [],
    "id": "motif_progressive_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -5991,6 +6174,7 @@
    "enabled": true,
    "gaps": [],
    "id": "motif_rational_augmentation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6025,6 +6209,7 @@
    "enabled": true,
    "gaps": [],
    "id": "motif_rational_diminution",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6055,17 +6240,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_recombination",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6088,17 +6275,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_repetition",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6121,17 +6310,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_retrograde_answer",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6158,6 +6349,7 @@
    "enabled": true,
    "gaps": [],
    "id": "motif_rhythm_rotation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6188,17 +6380,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_sequence_down",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6221,17 +6415,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "motif_sequence_up",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -6258,6 +6454,7 @@
    "enabled": true,
    "gaps": [],
    "id": "mp_additive_process",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6292,6 +6489,7 @@
    "enabled": true,
    "gaps": [],
    "id": "mp_phase_shift",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6326,6 +6524,7 @@
    "enabled": true,
    "gaps": [],
    "id": "mp_register_accumulation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6360,6 +6559,7 @@
    "enabled": true,
    "gaps": [],
    "id": "mp_rhythmic_permutation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6394,6 +6594,7 @@
    "enabled": true,
    "gaps": [],
    "id": "mp_subtractive_process",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6427,6 +6628,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ne_controlled_release",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6461,6 +6663,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ne_delayed_climax",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6495,6 +6698,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ne_density_staging",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6529,6 +6733,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ne_multiple_climaxes",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6563,6 +6768,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ne_piecewise_target",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6597,6 +6803,7 @@
    "enabled": true,
    "gaps": [],
    "id": "norgard_infinity_series",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6631,6 +6838,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ornamented_phrase",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6665,6 +6873,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ot_antiphonal",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6699,6 +6908,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ot_melody_foreground",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6733,6 +6943,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ot_octave_doubling",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6767,6 +6978,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ot_register_partition",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6801,6 +7013,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ot_sparse_to_dense",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6835,6 +7048,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ot_timbral_handoff",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6869,6 +7083,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pad_evolving_sparse",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6902,6 +7117,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pad_voice_led",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6935,6 +7151,7 @@
    "enabled": true,
    "gaps": [],
    "id": "padovan_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -6969,6 +7186,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pc_breakbeat_variation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7003,6 +7221,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pc_brush_accents",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7037,6 +7256,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pc_call_response",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7071,6 +7291,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pc_ostinato_development",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7105,6 +7326,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pc_phrase_boundary_fills",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7139,6 +7361,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pc_tom_fill",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7173,6 +7396,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pell_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7207,6 +7431,7 @@
    "enabled": true,
    "gaps": [],
    "id": "phasing_process",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7240,6 +7465,7 @@
    "enabled": true,
    "gaps": [],
    "id": "phrase_antecedent_expansion",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7274,6 +7500,7 @@
    "enabled": true,
    "gaps": [],
    "id": "phrase_compound_period",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7307,6 +7534,7 @@
    "enabled": true,
    "gaps": [],
    "id": "phrase_contrasting_period",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7341,6 +7569,7 @@
    "enabled": true,
    "gaps": [],
    "id": "phrase_elision",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7375,6 +7604,7 @@
    "enabled": true,
    "gaps": [],
    "id": "phrase_rounded",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7409,6 +7639,7 @@
    "enabled": true,
    "gaps": [],
    "id": "phrase_sentence",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7443,6 +7674,7 @@
    "enabled": true,
    "gaps": [],
    "id": "phrase_sequence_to_cadence",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7477,6 +7709,7 @@
    "enabled": true,
    "gaps": [],
    "id": "phrase_truncation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7511,6 +7744,7 @@
    "enabled": true,
    "gaps": [],
    "id": "pink_noise_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7545,6 +7779,7 @@
    "enabled": true,
    "gaps": [],
    "id": "poisson_onsets",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7579,6 +7814,7 @@
    "enabled": true,
    "gaps": [],
    "id": "polyrhythm_layers",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7613,6 +7849,7 @@
    "enabled": true,
    "gaps": [],
    "id": "prime_degrees",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7647,6 +7884,7 @@
    "enabled": true,
    "gaps": [],
    "id": "question_answer",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7680,6 +7918,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ra_coupled_cells",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7714,6 +7953,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ra_cyclic_waves",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7748,6 +7988,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ra_excitable_ring",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7782,6 +8023,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ra_gray_scott_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7816,6 +8058,7 @@
    "enabled": true,
    "gaps": [],
    "id": "ra_reversible_palindrome",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7850,6 +8093,7 @@
    "enabled": true,
    "gaps": [],
    "id": "random_walk_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7884,6 +8128,7 @@
    "enabled": true,
    "gaps": [],
    "id": "recaman_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7918,6 +8163,7 @@
    "enabled": true,
    "gaps": [],
    "id": "rg_additive_grouping",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7952,6 +8198,7 @@
    "enabled": true,
    "gaps": [],
    "id": "rg_alternating_density",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -7986,6 +8233,7 @@
    "enabled": true,
    "gaps": [],
    "id": "rg_complementary",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8020,6 +8268,7 @@
    "enabled": true,
    "gaps": [],
    "id": "rg_cross_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8054,6 +8303,7 @@
    "enabled": true,
    "gaps": [],
    "id": "rg_hemiola",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8088,6 +8338,7 @@
    "enabled": true,
    "gaps": [],
    "id": "rg_hocket",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8122,6 +8373,7 @@
    "enabled": true,
    "gaps": [],
    "id": "rg_metric_displacement",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8156,6 +8408,7 @@
    "enabled": true,
    "gaps": [],
    "id": "riser_build",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8190,6 +8443,7 @@
    "enabled": true,
    "gaps": [],
    "id": "rossler_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8224,6 +8478,7 @@
    "enabled": true,
    "gaps": [],
    "id": "rudin_shapiro_accents",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8258,6 +8513,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sa_beat_accents",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8292,6 +8548,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sa_inharmonic_partials",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8325,6 +8582,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sa_interference_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8359,6 +8617,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sa_modal_contour",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8393,6 +8652,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sa_partial_ranking",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8422,175 +8682,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "search_bidirectional_phrase",
-   "tests": [
-    "catalog.integration",
-    "catalog.cli_reachability",
-    "catalog.f04_census",
-    "catalog.f10_metadata",
-    "catalog.f09_matrix",
-    "catalog.f08_params"
-   ]
-  },
-  {
-   "checks": {
-    "edges": {
-     "c_major": "pass",
-     "meter_12_8": "pass",
-     "meter_2_4": "pass",
-     "meter_3_4": "pass",
-     "meter_6_8": "pass",
-     "narrow_register": "refused: search.infeasible",
-     "no_chords": "pass",
-     "one_bar": "pass",
-     "power_chords": "pass",
-     "single_pc_chords": "pass",
-     "wide_register": "pass"
-    },
-    "fixture": "pass",
-    "replay": "pass",
-    "serial_vs_concurrent": "pass",
-    "state_isolation": "pass"
-   },
-   "class": "other",
-   "enabled": true,
-   "gaps": [],
-   "id": "search_cadence_target",
-   "tests": [
-    "catalog.integration",
-    "catalog.cli_reachability",
-    "catalog.f04_census",
-    "catalog.f10_metadata",
-    "catalog.f09_matrix",
-    "catalog.f08_params"
-   ]
-  },
-  {
-   "checks": {
-    "edges": {
-     "c_major": "pass",
-     "meter_12_8": "pass",
-     "meter_2_4": "pass",
-     "meter_3_4": "pass",
-     "meter_6_8": "pass",
-     "narrow_register": "refused: search.infeasible",
-     "no_chords": "pass",
-     "one_bar": "pass",
-     "power_chords": "pass",
-     "single_pc_chords": "pass",
-     "wide_register": "pass"
-    },
-    "fixture": "pass",
-    "replay": "pass",
-    "serial_vs_concurrent": "pass",
-    "state_isolation": "pass"
-   },
-   "class": "other",
-   "enabled": true,
-   "gaps": [],
-   "id": "search_dp_smooth",
-   "tests": [
-    "catalog.integration",
-    "catalog.cli_reachability",
-    "catalog.f04_census",
-    "catalog.f10_metadata",
-    "catalog.f09_matrix",
-    "catalog.f08_params"
-   ]
-  },
-  {
-   "checks": {
-    "edges": {
-     "c_major": "pass",
-     "meter_12_8": "pass",
-     "meter_2_4": "pass",
-     "meter_3_4": "pass",
-     "meter_6_8": "pass",
-     "narrow_register": "refused: search.infeasible",
-     "no_chords": "pass",
-     "one_bar": "pass",
-     "power_chords": "pass",
-     "single_pc_chords": "pass",
-     "wide_register": "pass"
-    },
-    "fixture": "pass",
-    "replay": "pass",
-    "serial_vs_concurrent": "pass",
-    "state_isolation": "pass"
-   },
-   "class": "other",
-   "enabled": true,
-   "gaps": [],
-   "id": "search_exact_endpoint",
-   "tests": [
-    "catalog.integration",
-    "catalog.cli_reachability",
-    "catalog.f04_census",
-    "catalog.f10_metadata",
-    "catalog.f09_matrix",
-    "catalog.f08_params"
-   ]
-  },
-  {
-   "checks": {
-    "edges": {
-     "c_major": "pass",
-     "meter_12_8": "pass",
-     "meter_2_4": "pass",
-     "meter_3_4": "pass",
-     "meter_6_8": "pass",
-     "narrow_register": "refused: search.infeasible",
-     "no_chords": "pass",
-     "one_bar": "pass",
-     "power_chords": "pass",
-     "single_pc_chords": "pass",
-     "wide_register": "pass"
-    },
-    "fixture": "pass",
-    "replay": "pass",
-    "serial_vs_concurrent": "pass",
-    "state_isolation": "pass"
-   },
-   "class": "other",
-   "enabled": true,
-   "gaps": [],
-   "id": "search_forward_check",
-   "tests": [
-    "catalog.integration",
-    "catalog.cli_reachability",
-    "catalog.f04_census",
-    "catalog.f10_metadata",
-    "catalog.f09_matrix",
-    "catalog.f08_params"
-   ]
-  },
-  {
-   "checks": {
-    "edges": {
-     "c_major": "pass",
-     "meter_12_8": "pass",
-     "meter_2_4": "pass",
-     "meter_3_4": "pass",
-     "meter_6_8": "pass",
-     "narrow_register": "refused: search.infeasible",
-     "no_chords": "pass",
-     "one_bar": "pass",
-     "power_chords": "pass",
-     "single_pc_chords": "pass",
-     "wide_register": "pass"
-    },
-    "fixture": "pass",
-    "replay": "pass",
-    "serial_vs_concurrent": "pass",
-    "state_isolation": "pass"
-   },
-   "class": "selector",
-   "enabled": true,
-   "gaps": [],
-   "id": "search_interval_budget",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8598,7 +8694,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -8621,10 +8717,221 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
+   "enabled": true,
+   "gaps": [],
+   "id": "search_cadence_target",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params",
+    "catalog.f06_profiles"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: search.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "profile",
+   "enabled": true,
+   "gaps": [],
+   "id": "search_dp_smooth",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params",
+    "catalog.f06_profiles"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: search.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "profile",
+   "enabled": true,
+   "gaps": [],
+   "id": "search_exact_endpoint",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params",
+    "catalog.f06_profiles"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: search.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "profile",
+   "enabled": true,
+   "gaps": [],
+   "id": "search_forward_check",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params",
+    "catalog.f06_profiles"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: search.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "profile",
+   "enabled": true,
+   "gaps": [],
+   "id": "search_interval_budget",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params",
+    "catalog.f06_profiles"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: search.infeasible",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "search_rhythm_conditioned",
+   "status": "verified",
+   "tests": [
+    "catalog.integration",
+    "catalog.cli_reachability",
+    "catalog.f04_census",
+    "catalog.f10_metadata",
+    "catalog.f09_matrix",
+    "catalog.f08_params",
+    "catalog.f06_profiles"
+   ]
+  },
+  {
+   "checks": {
+    "edges": {
+     "c_major": "pass",
+     "meter_12_8": "pass",
+     "meter_2_4": "pass",
+     "meter_3_4": "pass",
+     "meter_6_8": "pass",
+     "narrow_register": "refused: seq_recurrence.register",
+     "no_chords": "pass",
+     "one_bar": "pass",
+     "power_chords": "pass",
+     "single_pc_chords": "pass",
+     "wide_register": "pass"
+    },
+    "fixture": "pass",
+    "replay": "pass",
+    "serial_vs_concurrent": "pass",
+    "state_isolation": "pass"
+   },
+   "class": "other",
+   "enabled": true,
+   "gaps": [],
+   "id": "seq_recurrence",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8658,6 +8965,7 @@
    "enabled": true,
    "gaps": [],
    "id": "shepard_ascent",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8692,6 +9000,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sp_constrained_first_order",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8725,6 +9034,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sp_correlated_walk",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8758,6 +9068,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sp_duration_conditioned",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8791,6 +9102,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sp_renewal_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8824,6 +9136,7 @@
    "enabled": true,
    "gaps": [],
    "id": "sp_weighted_grammar",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8857,6 +9170,7 @@
    "enabled": true,
    "gaps": [],
    "id": "stern_diatomic_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8891,6 +9205,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tent_map_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8925,6 +9240,7 @@
    "enabled": true,
    "gaps": [],
    "id": "thue_morse_rhythm",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8959,6 +9275,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tintinnabuli",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -8992,6 +9309,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tm_common_tone_modulation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9025,6 +9343,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tm_direct_modulation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9058,6 +9377,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tm_pivot_modulation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9091,6 +9411,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tm_return_to_tonic",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9124,6 +9445,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tm_sequential_modulation",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9157,6 +9479,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tm_tonicization",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9190,6 +9513,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tr_dropout",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9224,6 +9548,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tr_drum_fill",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9258,6 +9583,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tr_energy_ramp",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9292,6 +9618,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tr_motif_pickup",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9325,6 +9652,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tr_pivot_bridge",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9358,6 +9686,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tr_register_sweep",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9391,6 +9720,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tr_rhythmic_thinning",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9425,6 +9755,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tresillo_bass",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9459,6 +9790,7 @@
    "enabled": true,
    "gaps": [],
    "id": "tribonacci_degrees",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9493,6 +9825,7 @@
    "enabled": true,
    "gaps": [],
    "id": "twelve_tone_retrograde_inversion",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9526,6 +9859,7 @@
    "enabled": true,
    "gaps": [],
    "id": "twelve_tone_row",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9559,6 +9893,7 @@
    "enabled": true,
    "gaps": [],
    "id": "van_der_corput_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9589,10 +9924,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_assignment_motion",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9600,7 +9936,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -9623,10 +9959,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_common_tone",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9634,7 +9971,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -9657,10 +9994,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_contrary_outer",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9668,7 +10006,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -9691,10 +10029,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_register_aware",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9702,7 +10041,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -9725,17 +10064,19 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "other",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_shortest_path",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
     "catalog.f04_census",
     "catalog.f10_metadata",
     "catalog.f09_matrix",
-    "catalog.f08_params"
+    "catalog.f08_params",
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -9758,10 +10099,11 @@
     "serial_vs_concurrent": "pass",
     "state_isolation": "pass"
    },
-   "class": "selector",
+   "class": "profile",
    "enabled": true,
    "gaps": [],
    "id": "vl_spacing_targets",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9769,7 +10111,7 @@
     "catalog.f10_metadata",
     "catalog.f09_matrix",
     "catalog.f08_params",
-    "catalog.f08_params (policy)"
+    "catalog.f06_profiles"
    ]
   },
   {
@@ -9796,6 +10138,7 @@
    "enabled": true,
    "gaps": [],
    "id": "xenakis_sieve",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9829,6 +10172,7 @@
    "enabled": true,
    "gaps": [],
    "id": "zipf_melody",
+   "status": "verified",
    "tests": [
     "catalog.integration",
     "catalog.cli_reachability",
@@ -9842,5 +10186,6 @@
  ],
  "exceptions_file": "tests/catalog/verification-exceptions.json",
  "schema": "midigenesis.catalog-verification-matrix",
- "schema_version": 1
+ "schema_version": 1,
+ "scope": "Catalogue behaviour only: no music quality judgement and no music selection authority."
 }

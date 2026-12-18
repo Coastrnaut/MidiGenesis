@@ -1,6 +1,7 @@
 // MG-3632 (F23): the revision store and private pointer. Sections (first argument):
 //   recovery  crash before and after each durable boundary of a first and of a later selection; corrupt child
-//             receipt; a verified commit that fails revalidation; retry of a verified transaction
+//             receipt; a verified commit that fails revalidation; retry of a verified transaction; the append-only
+//             correction record of a restored historical result (MG-3628 FR-4, MG-3632 amendment 001)
 //   lease     sibling workspaces racing from one parent (exactly one wins, 20 runs); stale promotion after a rollback
 //             that returned the pointer to the same bytes; rollback with digest equality
 //   osf       the O-S-F lineage: the final pair selected against O through S; the private step never moves the trusted
@@ -166,6 +167,47 @@ int recovery(const fs::path& base, const fs::path& installed) {
         CHECK(!st.pointer("001").value()->available);
         auto blocked = st.promote({"001", w.C, w.A, "worker-A", 5});
         CHECK(!blocked.ok() && blocked.error().code == "revision.unavailable");
+    }
+    // MG-3628 FR-4 (MG-3632 amendment 001): a restored historical result is an append-only correction. A replay adds
+    // nothing, another result for the title is refused, invalid input is refused, and no line is ever rewritten. The
+    // pointer, the trusted original and the journal keep their bytes.
+    {
+        World w = build(base / "correction");
+        RevisionStore st(w.root);
+        CHECK(exper::takeLease(w.root, "001", "worker-A", now(), 3600).ok());
+        CHECK(st.promote({"001", w.A, w.O, "worker-A", 0}).ok());
+        const fs::path log = w.root / "corrections" / "001.jsonl";
+        const std::string ptr = bytes(w.root / "pointers" / "001.json"), tr = bytes(w.root / "trusted" / "001.json");
+        const std::string jr = bytes(w.root / "journal" / "001.jsonl");
+        const std::string verdict = sha256Hex("historical strict pass verdict of F");
+        CHECK(st.corrections("001").value().empty());
+        auto first = st.recordCorrection({"001", w.F, verdict, "missed strict pass restored from the archive"});
+        CHECK(first.ok() && !first.value()["already"].asBool());
+        const Json& e = first.value()["correction"];
+        CHECK(e["schema"].asString() == "mg.revision.correction/1" && e["revision"].asString() == w.F);
+        CHECK(e["pair"]["midi_sha256"].asString() == w.pF.midi && e["verdict_sha256"].asString() == verdict);
+        const std::string once = bytes(log);
+        auto replay = st.recordCorrection({"001", w.F, verdict, "a replay"});
+        CHECK(replay.ok() && replay.value()["already"].asBool() && bytes(log) == once);
+        auto other = st.recordCorrection({"001", w.C, verdict, "a second result"});
+        CHECK(!other.ok() && other.error().code == "revision.correction_held" && bytes(log) == once);
+        auto otherVerdict = st.recordCorrection({"001", w.F, sha256Hex("another verdict"), "same revision"});
+        CHECK(!otherVerdict.ok() && otherVerdict.error().code == "revision.correction_held");
+        CHECK(!st.recordCorrection({"001", w.F, verdict, ""}).ok());
+        CHECK(st.recordCorrection({"001", w.F, "ABC", "bad digest"}).error().code == "revision.correction_invalid");
+        CHECK(st.recordCorrection({"002", w.F, verdict, "wrong title"}).error().code == "revision.correction_unverified");
+        CHECK(st.recordCorrection({"001", sha256Hex("no such revision"), verdict, "missing"}).error().code ==
+              "revision.correction_unverified");
+        CHECK(st.corrections("001").value().size() == 1 && bytes(log) == once);
+        CHECK(bytes(w.root / "pointers" / "001.json") == ptr && bytes(w.root / "trusted" / "001.json") == tr);
+        CHECK(bytes(w.root / "journal" / "001.jsonl") == jr);
+        // A damaged artifact makes the revision unverifiable for a new title's correction; the held line stays.
+        World w2 = build(base / "correction-damaged");
+        RevisionStore st2(w2.root);
+        auto f2 = st2.revision(w2.F).value();
+        CHECK(platform::saveAtomic(w2.root / "artifacts" / f2.pair.midi, "damaged").ok());
+        CHECK(st2.recordCorrection({"001", w2.F, verdict, "damaged"}).error().code == "revision.correction_unverified");
+        CHECK(st2.corrections("001").value().empty());
     }
     CHECK(exper::fileDigest(installed) == before);
     return 0;

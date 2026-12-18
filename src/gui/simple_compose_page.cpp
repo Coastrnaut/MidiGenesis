@@ -139,7 +139,15 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     more_->setObjectName(QStringLiteral("simpleMoreOptions"));
     more_->setAccessibleName(tr("More composition options"));
     more_->setToolTip(tr("Opens Generate > Compose with every setting, including planning with a model you configured"));
+    // MG-3660: offline only on the person's choice, after a chosen AI could not be used (no silent fallback).
+    offline_ = new QPushButton(tr("Make an offline song instead"), this);
+    offline_->setObjectName(QStringLiteral("simpleOfflineInstead"));
+    offline_->setAccessibleName(tr("Make an offline song instead"));
+    offline_->setToolTip(tr("Makes the song with the offline engines, without any AI"));
+    offline_->hide();
+    connect(offline_, &QPushButton::clicked, this, [this] { (void)createOffline(); });
     row->addWidget(create_);
+    row->addWidget(offline_);
     row->addWidget(cancel_);
     row->addWidget(next_);
     row->addWidget(alt_);
@@ -176,7 +184,10 @@ SimpleComposePage::SimpleComposePage(MainWindow* window, QWidget* parent) : QWid
     poll_ = new QTimer(this);
     poll_->setInterval(150);
     connect(poll_, &QTimer::timeout, this, [this] { refresh(); });
-    connect(prompt_, &QPlainTextEdit::textChanged, this, [this] { briefChanged(); });
+    connect(prompt_, &QPlainTextEdit::textChanged, this, [this] {
+        offline_->hide();  // MG-3660: the offline choice belongs to the refused text only
+        briefChanged();
+    });
     connect(style_, &QComboBox::currentIndexChanged, this, [this] { briefChanged(); });
     connect(key_, &QComboBox::currentIndexChanged, this, [this] { briefChanged(); });
     connect(tempo_, &QSpinBox::valueChanged, this, [this] { briefChanged(); });
@@ -252,7 +263,9 @@ bool SimpleComposePage::proofE(bool write) {
 }
 
 bool SimpleComposePage::create() {
-    // MG-3589 T010: Claude Code chosen -> the AI verbs panel (its preview before anything is sent); otherwise offline.
+    // MG-3589 T010 / MG-3660: an AI chosen (Claude Code or the Claude API) -> the AI verbs panel (its preview before
+    // anything is sent); chosen but not available -> a named refusal and an explicit offline button; no AI -> offline.
+    offline_->hide();
     if (aiCreate_) probeVerbTransport();  // Create is the person's click
     if (aiCreate_ && currentVerbTransport()) {
         const QString sentence = prompt_->toPlainText().trimmed();
@@ -268,6 +281,23 @@ bool SimpleComposePage::create() {
         }
         return true;
     }
+    if (aiCreate_ && verbBackendChosen()) {
+        const std::string route = chosenVerbRoute();
+        const QString who = route == "api" ? tr("The Claude API") : tr("Claude Code");
+        QString why = aiUnavailable_ ? aiUnavailable_(route) : QString();
+        if (why.isEmpty()) why = route == "api" ? tr("it is not connected") : tr("its program was not found or it is not connected");
+        const QString cause = tr("%1 is chosen but cannot be used now: %2. Nothing was sent and no offline song was made.").arg(who, why);
+        showRefusal(mg::shell::RecoveryMessage{"ai.backend.unavailable", cause.toStdString(),
+                                               tr("Fix it in AI settings, or press Make an offline song instead.").toStdString()},
+                    cause);
+        offline_->show();
+        return false;
+    }
+    return createOffline();
+}
+
+bool SimpleComposePage::createOffline() {
+    offline_->hide();
     auto s = settings();
     mg::gen::PresetResolution resolution;
     auto req = mg::shell::simpleRequest(prompt_->toPlainText().toStdString(), s, &resolution);
@@ -292,7 +322,8 @@ bool SimpleComposePage::create() {
     refusal_.clear();
     refusalDetail_.clear();
     exportState_->clear();
-    presetNote_ = tr("Style: %1.").arg(QString::fromStdString(resolution.announcement));  // a fallback is announced, never silent
+    // MG-3660: the page says the song is made offline; a style fallback is announced, never silent.
+    presetNote_ = tr("Made offline (no AI). Style: %1.").arg(QString::fromStdString(resolution.announcement));
     poll_->start();
     refresh();
     return true;

@@ -17,7 +17,15 @@
 // `studio chart repair --replies FILE --project DIR` runs the two-attempt repair loop over captured replies only (no
 // provider, no network) and returns mg.chart.repair/1. Neither applies: only the person applies a kept candidate
 // (specs/3596-mg-3596-chart-patch/).
+// MG-3642: `studio chart headroom <current.mgchart> --original O --dialect D --weights W [--lead-lane L] [--parent P] [--witness
+// FILE]... [--verdict FILE]...` returns chart::headroomReport, the same object as the MCP tool chart.headroom: per weighted CHART term
+// the current value, the best passing witness value and the points still needed for 90, where the missing points sit,
+// twelve guards with their numbers per witness and passing_witness | no_passing_witness | no_witness (heuristic; triage
+// only, F19 decides credit). Read only (specs/3642-mg-3642-title-headroom-report/).
 // Registered by addChartCommands (studio_core.h, studio_commands.cpp).
+#include <algorithm>
+#include <filesystem>
+#include <map>
 #include <optional>
 #include <string>
 
@@ -30,6 +38,8 @@
 #include "midigenesis/midi/smf_canon.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/analysis/chart_analysis.h"
+#include "midigenesis/analysis/chart_headroom.h"
+#include "midigenesis/analysis/profile_calibration.h"
 #include "midigenesis/mgl/chart_corpus.h"
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/mgl/chart_parity.h"
@@ -263,8 +273,25 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
     if (!source.ok()) return R::fail("studio.io.chart", source.error().message);
     Json options = Json::object();
     options["weights"] = inv.params["weights"];
+    if (inv.params.contains("lead_lane") && inv.params.contains("lead_title"))
+        return R::fail("studio.usage.chart", "give --lead-title or --lead-lane, not both");
+    if (inv.params.contains("lead_title") && *dialect != chart::Dialect::Industrial)
+        return R::fail("studio.usage.chart", "--lead-title needs --dialect industrial (the MG-3684 map covers the industrial titles)");
+    if (inv.params.contains("lead_title")) {
+        const auto t = inv.params["lead_title"].asString();
+        if (t.size() != 3 || !std::all_of(t.begin(), t.end(), [](char c) { return c >= '0' && c <= '9'; }))
+            return R::fail("studio.usage.chart", "--lead-title must be a three-digit industrial title id, e.g. 001");
+    }
     if (inv.params.contains("lead_lane")) options["lead_lane"] = inv.params["lead_lane"];
+    if (inv.params.contains("lead_title")) options["lead_title"] = inv.params["lead_title"];  // MG-3684
     if (inv.params.contains("loop_bars")) options["loop_bars"] = inv.params["loop_bars"];
+    if (inv.params.contains("original")) {  // MG-3637: the original (O) chart for CHART v2, read like the chart
+        const auto originalFile = inv.params["original"].asString();
+        if (auto e = holdout(originalFile)) return R(*e);
+        auto originalText = readText(originalFile, 262144);
+        if (!originalText.ok()) return R::fail("studio.io.chart", originalText.error().message);
+        options["original"] = originalText.value();
+    }
     if (inv.params.contains("references")) {
         const auto refs = inv.params["references"].asString();
         if (auto e = holdout(refs)) return R(*e);
@@ -275,6 +302,160 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
         options["references"] = list.value();
     }
     return chart::analyzeChart(source.value(), *dialect, options);
+}
+
+// MG-3683: `studio chart calibrate <list.tsv> --out-dir DIR --split-seed N [--exclude T,T] [--format FORMAT.md]`: the industrial
+// v2 profile from a list of title<TAB>chart rows (analysis::calibrateIndustrialProfile). Writes DIR/industrial-v2.json,
+// DIR/split.tsv and DIR/report.json; the result is the report. Offline; reads only the listed files
+// (specs/3683-mg-3683-industrial-profile-calibration/contracts/calibrate-cli.md).
+Result<Json> cmdCalibrate(Invocation& inv) {
+    namespace fs = std::filesystem;
+    using R = Result<Json>;
+    const char* usage = "studio chart calibrate <list.tsv> --out-dir DIR --split-seed N [--exclude T,T,...] [--format FORMAT.md]";
+    const Json& args = inv.params["args"];
+    if (!args.isArray() || args.size() != 1 || !inv.params["out_dir"].isString() || inv.params["out_dir"].asString().empty() ||
+        !inv.params["split_seed"].isInt())
+        return R::fail("studio.usage.chart", std::string("give the list, --out-dir and --split-seed: ") + usage);
+    for (const char* k : {"dialect", "base"})
+        if (inv.params.contains(k) && inv.params[k].asString() != "industrial")
+            return R::fail("studio.usage.chart", std::string("--") + k + " must be industrial (the only calibrated profile)");
+    const auto listPath = args.asArray().front().asString();
+    if (auto e = holdout(listPath)) return R(*e);
+    auto list = readText(listPath, 1u << 20);
+    if (!list.ok()) return R::fail("studio.io.chart", "cannot read the list: " + list.error().message);
+    analysis::CalibrationInput in;
+    in.seed = inv.params["split_seed"].asInt();
+    in.listSha256 = sha256Hex(list.value());
+    const auto base = pathFromUtf8(listPath).parent_path();
+    std::size_t lineNo = 0, start = 0;
+    const std::string& text = list.value();
+    while (start < text.size()) {
+        std::size_t end = text.find('\n', start);
+        if (end == std::string::npos) end = text.size();
+        std::string line = text.substr(start, end - start);
+        start = end + 1;
+        ++lineNo;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty() || line[0] == '#') continue;
+        const auto tab = line.find('\t');
+        if (tab == std::string::npos || tab + 1 >= line.size())
+            return R::fail("studio.parse.chart", "list line " + std::to_string(lineNo) + ": expected title<TAB>chart path");
+        const std::string title = line.substr(0, tab);
+        fs::path chartPath = pathFromUtf8(line.substr(tab + 1));
+        if (chartPath.is_relative()) chartPath = base / chartPath;
+        const auto chartFile = pathToUtf8(chartPath);
+        if (auto e = holdout(chartFile)) return R(*e);
+        auto chartText = readText(chartFile, 262144);
+        if (!chartText.ok()) return R::fail("studio.io.chart", "title " + title + ": " + chartText.error().message);
+        in.titles.push_back({title, chartText.value()});
+    }
+    if (inv.params["exclude"].isString()) {
+        const std::string ex = inv.params["exclude"].asString();
+        std::size_t s = 0;
+        while (s <= ex.size()) {
+            const auto c = std::min(ex.find(',', s), ex.size());
+            if (c > s) in.excluded.push_back(ex.substr(s, c - s));
+            s = c + 1;
+        }
+    }
+    if (inv.params["format"].isString()) {
+        const auto formatPath = inv.params["format"].asString();
+        if (auto e = holdout(formatPath)) return R(*e);
+        auto format = readText(formatPath, 1u << 20);
+        if (!format.ok()) return R::fail("studio.io.chart", "cannot read the FORMAT document: " + format.error().message);
+        in.formatSha256 = sha256Hex(format.value());
+    }
+    const fs::path dir = pathFromUtf8(inv.params["out_dir"].asString());
+    const std::string names[] = {"industrial-v2.json", "split.tsv", "report.json"};
+    std::error_code ec;
+    for (const auto& n : names)
+        if (fs::exists(dir / n, ec) && !inv.params["overwrite"].asBool())
+            return R::fail("studio.output.exists", pathToUtf8(dir / n) + " already exists and was not changed; pass --overwrite to replace it");
+    auto out = analysis::calibrateIndustrialProfile(in);
+    if (!out.ok()) {
+        if (out.error().code == "profile_calibration.input") return R::fail("studio.parse.chart", out.error().message);
+        return R(out.error());
+    }
+    const std::string profileText = out.value().profile.dump(2) + "\n";
+    Json report = out.value().report;
+    report["profile_sha256"] = sha256Hex(profileText);
+    report["split_sha256"] = sha256Hex(out.value().split);
+    const std::string texts[] = {profileText, out.value().split, report.dump(2) + "\n"};
+    const std::string formats[] = {"json", "tsv", "json"};
+    Json written = Json::object();
+    for (int i = 0; i < 3; ++i) {
+        auto w = inv.writeOutput(pathToUtf8(dir / names[i]), texts[i], formats[i]);
+        if (!w.ok()) return R(w.error());
+        written[names[i]] = w.value();
+    }
+    report["written"] = written;
+    return report;
+}
+
+// MG-3642: files in, the core report out. Witness ids are the file names; each verdict file is attached to the witness whose
+// text SHA-256 is its hashes.final.source (a verdict matching no witness or a witness already matched is refused).
+Result<Json> cmdHeadroom(Invocation& inv) {
+    using R = Result<Json>;
+    const char* usage = "studio chart headroom <current.mgchart> --original O.mgchart --dialect industrial|funk --weights PROFILE "
+                        "[--lead-lane CODE] [--parent FILE] [--witness FILE]... [--verdict FILE]...";
+    const Json& args = inv.params["args"];
+    if (!args.isArray() || args.size() != 1 || !chart::dialectFromName(inv.params["dialect"].asString()) ||
+        inv.params["weights"].asString().empty() || !inv.params["original"].isString())
+        return R::fail("studio.usage.chart", std::string("give the current chart, --original, --dialect and --weights: ") + usage);
+    const auto read = [&](const std::string& file, std::size_t cap) -> Result<std::string> {
+        if (auto e = holdout(file)) return *e;
+        auto text = readText(file, cap);
+        if (!text.ok()) return Error{"studio.io.chart", text.error().message};
+        return text.value();
+    };
+    const auto list = [&](const char* key) {
+        std::vector<std::string> out;
+        const Json& v = inv.params[key];
+        if (v.isString()) out.push_back(v.asString());
+        if (v.isArray()) for (const auto& x : v.asArray()) out.push_back(x.asString());
+        return out;
+    };
+    Json input = Json::object();
+    input["dialect"] = inv.params["dialect"];
+    input["weights"] = inv.params["weights"];
+    if (inv.params.contains("lead_lane")) input["lead_lane"] = inv.params["lead_lane"];
+    auto current = read(args.asArray().front().asString(), 262144);
+    if (!current.ok()) return R(current.error());
+    input["current"] = current.value();
+    auto original = read(inv.params["original"].asString(), 262144);
+    if (!original.ok()) return R(original.error());
+    input["original"] = original.value();
+    if (inv.params.contains("parent")) {
+        auto parent = read(inv.params["parent"].asString(), 262144);
+        if (!parent.ok()) return R(parent.error());
+        input["parent"] = parent.value();
+    }
+    Json witnesses = Json::array();
+    std::map<std::string, std::size_t> bySha;
+    for (const auto& file : list("witness")) {
+        auto text = read(file, 262144);
+        if (!text.ok()) return R(text.error());
+        const auto id = std::filesystem::path(file).filename().string();
+        for (const auto& w : witnesses.asArray())
+            if (w["id"].asString() == id) return R::fail("studio.usage.chart", "two witnesses have the file name " + id);
+        bySha.emplace(sha256Hex(text.value()), witnesses.size());
+        witnesses.push(JsonObject{{"id", id}, {"source", text.value()}});
+    }
+    if (witnesses.size() > 32) return R::fail("studio.usage.chart", "at most 32 witnesses");
+    for (const auto& file : list("verdict")) {
+        auto text = read(file, 3u << 20);
+        if (!text.ok()) return R(text.error());
+        auto verdict = Json::parse(text.value());
+        if (!verdict.ok() || !verdict.value().isObject())
+            return R::fail("studio.usage.chart", "verdict " + file + " is not a JSON object (mg.accept.verdict/1)");
+        const auto it = bySha.find(verdict.value()["hashes"]["final"]["source"].asString());
+        if (it == bySha.end()) return R::fail("studio.usage.chart", "verdict " + file + " matches no witness (hashes.final.source)");
+        Json& w = witnesses.mutArray()[it->second];
+        if (w.contains("verdict")) return R::fail("studio.usage.chart", "two verdicts match witness " + w["id"].asString());
+        w["verdict"] = verdict.value();
+    }
+    input["witnesses"] = std::move(witnesses);
+    return chart::headroomReport(input);
 }
 
 // MG-3595 (design v2 F8 minimum): the addressed version's kept chart text, unchanged or with an exact event delta, or a
@@ -472,13 +653,58 @@ CatalogInfo analysisCatalog() {
         "dialect":{"type":"string","enum":["industrial","funk"],"description":"required chart dialect"},
         "weights":{"type":"string","minLength":1,"maxLength":128,"description":"required explicit composite profile"},
         "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
+        "lead_title":{"type":"string","pattern":"^[0-9]{3}$","description":"industrial title id: take the lead lane from the pinned MG-3684 map (unknown titles score no lead); not with lead_lane"},
         "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
-        "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"}}})json");
+        "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"},
+        "original":{"type":"string","minLength":1,"maxLength":4096,"description":"original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)"}}})json");
     c.output = chart::analysisOutputSchema();
     c.sideEffect = "read";
     c.baseRevision = "none";
     c.examples = {{{"studio", "chart", "analyze", "{outdir}/none.txt", "--json"}, 2, "missing dialect and weights"},
                   {{"studio", "chart", "analyze", "{outdir}/none.txt", "--dialect", "funk", "--weights", "rock", "--json"}, 3, "missing input"}};
+    return c;
+}
+
+CatalogInfo calibrateCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type":"object","additionalProperties":false,"properties":{
+        "args":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"the list file: one title<TAB>chart path per line (three-digit titles; # lines ignored; relative paths from the list's folder)"},
+        "out_dir":{"type":"string","minLength":1,"maxLength":4096,"description":"required: existing folder for industrial-v2.json, split.tsv and report.json"},
+        "split_seed":{"type":"integer","description":"required: the split seed (predeclared 3683)"},
+        "exclude":{"type":"string","maxLength":4096,"description":"comma-separated titles kept out of both halves (pilot and R2 titles)"},
+        "format":{"type":"string","minLength":1,"maxLength":4096,"description":"the industrial FORMAT document; its sha256 is recorded"},
+        "dialect":{"type":"string","enum":["industrial"],"description":"the only calibrated dialect"},
+        "base":{"type":"string","enum":["industrial"],"description":"the v1 profile whose terms are calibrated"},
+        "overwrite":{"type":"boolean","description":"replace existing outputs"}}})json");
+    c.output = schemaOf(R"json({"type":"object","required":["schema","profile_version","profile_sha256","split_sha256","seed","counts","terms","check","convention"],"properties":{
+        "schema":{"type":"string","enum":["mg.profile_calibration/1"]},"profile_version":{"type":"string","enum":["industrial-v2"]},
+        "profile_sha256":{"type":"string"},"split_sha256":{"type":"string"},"seed":{"type":"integer"},"counts":{"type":"object"},
+        "terms":{"type":"object","description":"per v1 term: known, unknown, q1, median, q3, iqr, kept"},
+        "check":{"type":"object","description":"v1 and v2 composite distributions (n, min, q1, median, q3, max) and per-title rows on the check split"},
+        "convention":{"type":"string"},"gate":{"type":"string"},"written":{"type":"object"}}})json");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "chart", "calibrate", "{outdir}/none.tsv", "--json"}, 2, "without --out-dir and --split-seed is studio.usage.chart"},
+                  {{"studio", "chart", "calibrate", "{outdir}/none.tsv", "--out-dir", "{outdir}", "--split-seed", "3683", "--json"}, 3, "a missing list is studio.io.chart"}};
+    return c;
+}
+
+CatalogInfo headroomCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type":"object","additionalProperties":false,"properties":{
+        "args":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"the title's current MG Chart text file"},
+        "original":{"type":"string","minLength":1,"maxLength":4096,"description":"required: the original (O) chart file"},
+        "dialect":{"type":"string","enum":["industrial","funk"],"description":"required chart dialect"},
+        "weights":{"type":"string","minLength":1,"maxLength":128,"description":"required explicit composite profile"},
+        "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
+        "parent":{"type":"string","minLength":1,"maxLength":4096,"description":"optional parent chart file (gains and E1)"},
+        "witness":{"type":"array","maxItems":32,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"witness chart files (repeat the option); the id is the file name"},
+        "verdict":{"type":"array","maxItems":32,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"accept.py mg.accept.verdict/1 files (repeat the option), matched to witnesses by hashes.final.source"}}})json");
+    c.output = chart::headroomOutputSchema();
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "chart", "headroom", "{outdir}/none.txt", "--json"}, 2, "missing original, dialect and weights"},
+                  {{"studio", "chart", "headroom", "{outdir}/none.txt", "--original", "{outdir}/none.txt", "--dialect", "funk", "--weights", "funk", "--json"}, 3, "missing input"}};
     return c;
 }
 
@@ -656,6 +882,18 @@ void addChartCommands(Registry& r) {
     analyze.catalog = analysisCatalog();
     analyze.songOptional = true;
     r.add(std::move(analyze));
+    CommandRow headroom{"chart headroom",
+                        "per-title headroom under the current guards: per weighted CHART term the current value, the best value of a passing witness and the points still needed for 90, the lanes, lane pairs and bars where the missing points sit, twelve guards with their numbers per witness, conditional ceilings, and passing_witness | no_passing_witness | no_witness (heuristic; triage only, F19 decides credit); read only; the same result as the MCP tool chart.headroom",
+                        nullptr, false, {0, 1, 2, 3, 7}, cmdHeadroom};
+    headroom.catalog = headroomCatalog();
+    headroom.songOptional = true;
+    r.add(std::move(headroom));
+    CommandRow calibrate{"chart calibrate",
+                         "calibrate the industrial weight profile v2 beside v1 (MG-3683): a seeded title split, per-term median and IQR bands on the calibration half, v1 and v2 distributions on the check half; writes the profile, split and report; offline",
+                         nullptr, false, {0, 1, 2, 3, 4, 7}, cmdCalibrate};
+    calibrate.catalog = calibrateCatalog();
+    calibrate.songOptional = true;
+    r.add(std::move(calibrate));
     CommandRow fromScore{"chart from-score",
                          "the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score",
                          nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdFromScore};

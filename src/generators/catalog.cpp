@@ -36,6 +36,7 @@
 #include "midigenesis/generators/instrument_idioms.h"
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/transition_generation.h"
+#include "midigenesis/generators/sequence_recurrence.h"
 #include "midigenesis/core/portable_math.h"  // MG-1246
 
 namespace mg::gen {
@@ -229,7 +230,8 @@ void applySeedPolicies(GeneratorRegistry& r) {
         {"at_ragtime_alternating", "The seed only chooses the octave of each bass note and the register of the chord voicing; pitch classes and rhythm are fixed."},
         {"vl_assignment_motion", firstVoicing}, {"hp_pedal_point", firstVoicing},
         {"hp_secondary_dominant_chain", "The chain is fixed; the seed only chooses the first voicing."},
-        {"rg_hemiola", "With the default variant the seed only chooses which grouping comes first (metric or hemiola): two variants."},
+        {"rg_hemiola", "With the default variant the seed only chooses which grouping comes first (metric or hemiola): two variants. "
+                       "variant 1 fixes metric first and 2 hemiola first, so 2 matches the default on a seed that picks hemiola first."},
         {"rg_cross_rhythm", "With the default variant the seed chooses one ratio from a short list of allowed cross-rhythms."},
         {"ax_alternating_inversion", "The seed chooses the odd-cycle inversion (first or second) and the starting octave: four variants."},
     };
@@ -965,6 +967,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     ii::registerInstrumentIdiomStrategies(r);          // MG-247
     ex::registerExpressionStrategies(r);               // MG-248
     tr::registerTransitionStrategies(r);               // MG-249
+    seqrec::registerSequenceRecurrenceStrategies(r);   // MG-3643
     applySeedPolicies(r);                              // MG-253 (metadata only; outputs unchanged)
     // MG-1544 (lead 2026-12-12 21:23): engines that hold pitches on purpose; the pad and bass guard leaves them alone.
     // ambient_texture holds tonic and fifth for 8 bars; drone_fifths re-articulates a tonic-fifth drone every 4 bars;

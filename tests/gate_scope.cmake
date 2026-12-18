@@ -56,7 +56,7 @@ set(MG_GATE_FULL_GOVERNANCE
     ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_cmake r6_agent_slot_refusals
     r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home
     r6_gate_workflow_manifest_equal r6_gate_workflow_resume r6_ledger_cpp_bind_diff
-    r6_ledger_cpp_bind_start_failure r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff
+    r6_ledger_cpp_bind_start_failure r6_ledger_cpp_bind_quotes r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff
     r6_ledger_cpp_negative r6_ledger_cpp_record_diff r6_ledger_cpp_roundtrip r6_ledger_cpp_set_diff
     r6_ledger_cpp_validate_diff r6_mg_ledger_commands r6_no_python_tooling r6_no_python_tooling_selftest
     r6_oracle_metric_family_parity r6_oracle_stats_parity r6_owner_tools_cmake r6_perf_runner_cmake
@@ -85,7 +85,7 @@ set(MG_GATE_FULL_TESTS
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
     accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative
-    frozen_files frozen_files_selftest architecture architecture_negative cli_auth cli_auth_selftest
+    frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_negative cli_auth cli_auth_selftest
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
     offline_probe_negative offline_probe_selftest oracle_independence owner_scripts
@@ -129,7 +129,7 @@ set(MG_GATE_DOCS
     r6_cli_cookbook_runs r6_engines_determinism_scope r6_model_reference_pickup
     r6_operator_desktop_walkthrough r6_operator_guide_commands r6_operator_walkthrough_no_settings
     r6_readme_loopback_wording r6_spec215_soft_tempo r6_studio_action_audit song_album_guide_mg640
-    song_album_guide_negative)
+    song_album_guide_negative soundfont_limits failure_paths)
 endmacro()
 
 function(_mg_gate_scope_starts out name)

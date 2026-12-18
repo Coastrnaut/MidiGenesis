@@ -14,6 +14,18 @@ import review_evidence as ev
 from review_evidence import require
 
 
+def rename(source, target):
+    """Folder rename inside the private stage. On Windows a scanner or indexer can hold a just-written file for a moment,
+    so access denied (WinError 5) is retried a few times; any other error, or a lasting denial, still fails."""
+    for attempt in range(8):
+        try:
+            return source.rename(target)
+        except PermissionError as error:
+            if getattr(error, "winerror", None) != 5 or attempt == 7:
+                raise
+            time.sleep(0.25 * (attempt + 1))
+
+
 def load(path, limit=524288):
     return json.loads(cr.bounded_file(ev.safe(path),limit),object_pairs_hook=cr.unique)
 
@@ -37,6 +49,21 @@ def write(path, content):
 
 def emit(path, obj):
     return write(path,ev.canonical(obj,"pretty-unicode").encode("utf8"))
+
+
+def kept_refusal(root, row):
+    """The refusal record of a row that is not eligible (beside its candidate pair when it was built and scored)."""
+    folder=root/f"ineligible-{row['index']:03d}"
+    folder.mkdir(exist_ok=True)
+    pair=(folder/"take.mgchart").is_file()
+    record={k:row[k] for k in ("index","edit","status","outcome","reason","source_sha256","delta","comparable",
+                                "coverage_changes","known_metrics") if k in row}
+    if "scores" in row:
+        record["scores"]={k:row["scores"][k] for k in ("chart","midi","midi_sha256","hard_gate") if k in row["scores"]}
+    sha=emit(folder/"refusal.json",record)
+    label=folder.name
+    return dict(index=row["index"],status=row["status"],refusal=label+"/refusal.json",refusal_sha256=sha,
+                chart=label+"/take.mgchart" if pair else None,midi=label+"/take.mid" if pair else None)
 
 
 def match(catalogue, row):
@@ -73,6 +100,8 @@ def execute(args):
         require(isinstance(edit,dict),"invalid request")
         if set(edit)=={"alternative"}:
             edit={"bundle":edit["alternative"]["changes"]}
+        if set(edit)=={"replace"}:   # MG-3644: a pinned lane replace; chart_review checks its digest when applying it
+            continue
         if set(edit)=={"bundle"}:
             pairs.update((lane,section) for lane,section,_ in cr.groups(edit,args.section,args.lane))
         else:
@@ -107,6 +136,11 @@ def execute(args):
         captured={}
         def capture(row,data,midi):
             if row["status"]!="eligible":
+                if getattr(args,"keep_ineligible",False):   # kept so the refusal can be checked independently
+                    folder=root/f"ineligible-{row['index']:03d}"
+                    folder.mkdir()
+                    write(folder/"take.mgchart",data)
+                    write(folder/"take.mid",midi)
                 return
             if (not getattr(args,"keep_comparisons",False) and args.require_above is not None
                     and row["scores"]["chart"]<=args.require_above):
@@ -144,6 +178,8 @@ def execute(args):
                     allowed.add("pitch")
                 for scope in row["evidence"]:
                     for event in scope["events"]:
+                        if event.get("index") is None:   # MG-3644: a note the generator added inside its scope
+                            continue
                         require(event["index"] in op["indices"] and set(event["changed_fields"])<=allowed,
                                 "performance control exceeded requested fields or scope")
             matched.update(row["overlapping_observations"])
@@ -155,6 +191,8 @@ def execute(args):
                 row["above_goal"]=row["scores"]["chart"]>plan.get("goal",.9)
                 row["clears_required_threshold"]=args.require_above is None or row["scores"]["chart"]>args.require_above
         observations["unmatched_observations"]=sorted(set(observations["observed_groups"])-matched)
+        if getattr(args,"keep_ineligible",False):
+            report["ineligible"]=[kept_refusal(root,row) for row in report["results"] if row["status"]!="eligible"]
         chosen=[i for i in report["ranking"] if report["results"][i-1]["clears_required_threshold"]]
         aliases={}
         physical={}
@@ -173,7 +211,7 @@ def execute(args):
                 if i in chosen or i not in canonical.values():
                     continue
                 label=f"comparison-{i:03d}"
-                (root/f"take-{physical[i]:03d}").rename(root/label)
+                rename(root/f"take-{physical[i]:03d}",root/label)
                 report["comparisons"].append(dict(index=i,aliases=aliases.get(i,[]),minimum_reader=report["results"][i-1]["scores"]["minimum_reader"],
                                                   chart=label+"/take.mgchart",midi=label+"/take.mid"))
         handoff=[]
@@ -183,7 +221,7 @@ def execute(args):
             require(ev.file_hash(folder/"take.mgchart")==row["source_sha256"] and
                     ev.file_hash(folder/"take.mid")==row["scores"]["midi_sha256"],"stored pair mismatch")
             label="recommended" if k==0 else f"alternative-{i:03d}"
-            folder.rename(root/label)
+            rename(folder,root/label)
             handoff.append(dict(index=i,aliases=aliases.get(i,[]),minimum_reader=row["scores"]["minimum_reader"],
                                 ordered_lanes=row["scores"]["ordered_lanes"],chart=label+"/take.mgchart",midi=label+"/take.mid",
                                 source_sha256=row["source_sha256"],midi_sha256=row["scores"]["midi_sha256"],
@@ -250,8 +288,11 @@ def decision(row):
 
 
 def publish_directory(source,destination):
-    # Win32 rename refuses existing destinations. Only retry a confirmed sharing conflict.
-    for delay in (0,.025,.05,.1,.2):
+    # Win32 rename refuses existing destinations. Retry only a sharing conflict (32) or a transient access denial (5),
+    # which a scanner or indexer holding a just-written file inside the stage causes under load; the destination is
+    # checked again before every try.
+    delays=(0,.025,.05,.1,.2,.4,.8,1.6,2.4)
+    for delay in delays:
         if delay:
             time.sleep(delay)
         require(not destination.exists() and not destination.is_symlink(),"output already exists")
@@ -259,7 +300,7 @@ def publish_directory(source,destination):
             source.rename(destination)
             return
         except OSError as error:
-            if getattr(error,"winerror",None)!=32 or delay==.2:
+            if getattr(error,"winerror",None) not in (5,32) or delay==delays[-1]:
                 raise
 
 
@@ -284,6 +325,8 @@ def main():
     p.add_argument("--seconds",type=float,default=30)
     p.add_argument("--require-above",type=float)
     p.add_argument("--keep-comparisons",action="store_true")
+    p.add_argument("--keep-ineligible",action="store_true",
+                   help="keep each ineligible row's candidate pair and refusal record (ineligible-NNN/)")
     for arg in ("roles","plan","patch-check"):
         p.add_argument("--"+arg,type=Path)
     p.add_argument("--bin-dir",type=Path,default=Path(__file__).resolve().parent)

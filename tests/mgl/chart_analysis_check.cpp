@@ -4,21 +4,29 @@
 //            byte; a malformed references file and an unapproved reference are refused; the chart file is unchanged.
 //   planted - the corpus routine over a planted manifest (two fixtures, a missing file, an empty chart): outcomes and
 //            missing inputs are counted apart.
+//   v2     - MG-3637 CHART v2 beside v1: the v1 golden (report without O, pinned), v1 fields unchanged with O, the frozen
+//            definition hash, the role cap, missing and extra lanes, frozen velocity bands, sparse and zero-span lanes,
+//            the harmonic-overlap diagnostic (octave invariant, never scored), refusals, and MCP and CLI equality.
 //   corpus - development run (not registered): chart_analysis_check corpus <out-dir> <manifest.tsv>...
 // Argument 2 is the fixture folder (tests/fixtures/chart). Reads only, except the cli and planted cases (a temporary
 // folder) and the corpus case (its out-dir).
 #include "mg_test_main.h"
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/chart_analysis.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/chart_parity.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "studio_core.h"
+#include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -208,6 +216,23 @@ int caseCli(const fs::path& fixtures) {
             const auto checked = runStudio({"studio", "chart", "check", candidate.generic_string(), "--dialect", "funk", "--json"});
             EXPECT_ANALYSIS(checked.code == 0 && checked.env["result"]["accepted"].asBool());
         }
+        // MG-3637 T013: --original O gives the core object with options.original (the chart_v2 block, version named)
+        {
+            Json withO = options;
+            withO["original"] = text;
+            const auto coreO = analyzeChart(text, d, withO);
+            EXPECT_ANALYSIS(coreO.ok());
+            auto args = base;
+            args.insert(args.end() - 1, {"--original", file.generic_string()});
+            const auto withOriginal = runStudio(args);
+            if (withOriginal.code != 0) std::printf("chart_analysis_check: cli --original gave %d %s\n", withOriginal.code, withOriginal.env.dump().substr(0, 600).c_str());
+            EXPECT_ANALYSIS(withOriginal.code == 0 && withOriginal.env["result"].dump() == coreO.value().dump());
+            EXPECT_ANALYSIS(withOriginal.env["result"]["chart_v2"]["version"].asString() == "mg.chart.v2/1");
+            auto missingO = base;
+            missingO.insert(missingO.end() - 1, {"--original", (dir / "absent.mgchart").generic_string()});
+            const auto refusedO = runStudio(missingO);
+            EXPECT_ANALYSIS(refusedO.code != 0 && !refusedO.env["ok"].asBool());
+        }
         // the references file: one approved reference (the chart itself) gives the core object with that reference
         Json ref = JsonObject{{"id", name}, {"dialect", dialectName(d)}, {"source", text}, {"provenance", "approved:project test fixture"}};
         const fs::path refs = dir / (name + ".refs.json");
@@ -357,17 +382,202 @@ int caseCorpus(const fs::path& outDir, const std::vector<std::string>& manifests
     return 0;
 }
 
+// ---------------- MG-3637: CHART v2 beside v1 ----------------
+// v1 golden: SHA-256 of the report without O on the two fixtures, computed from the source before MG-3637.
+constexpr const char* kV1GoldenFunk = "c039c317d60f1999a9ff53de63bc1726b3a6815527a59f4c9f6fc3af6fd831b3";
+constexpr const char* kV1GoldenIndustrial = "14bc0f42fca15fbfb3231c311c7bc40e709c9604013d020daf76e4eb76fec3b5";
+constexpr const char* kV2DefinitionSha = "8b6251709f7712c2b5b0f1b419d854a4df7d82fe63391768b85e2323adb88fa7";
+
+Track lane(std::initializer_list<std::array<int, 4>> notes) {  // start, duration, pitch, velocity
+    Track t;
+    for (const auto& n : notes) {
+        Note x;
+        x.start = n[0];
+        x.duration = n[1];
+        x.pitch = n[2];
+        x.velocity = n[3];
+        t.notes.push_back(x);
+    }
+    return t;
+}
+Track flat(int pitch, std::initializer_list<int> velocities) {
+    Track t;
+    Tick at = 0;
+    for (int v : velocities) {
+        Note x;
+        x.start = at;
+        x.duration = 120;
+        x.pitch = pitch;
+        x.velocity = v;
+        t.notes.push_back(x);
+        at += 480;
+    }
+    return t;
+}
+Composition songOf(std::vector<Track> tracks) {
+    Composition c;
+    c.tracks = std::move(tracks);
+    return c;
+}
+analysis::MetricResult metric(const char* id, double value) {
+    analysis::MetricResult m;
+    m.id = id;
+    m.category = analysis::MetricCategory::Arrangement;
+    m.value = value;
+    return m;
+}
+bool near(const Json& j, double v) { return j.isNumber() && std::abs(j.asDouble() - v) < 1e-12; }
+
+int caseV2(const fs::path& fixtures) {
+    // the frozen definition
+    EXPECT_ANALYSIS(chartV2DefinitionSha256() == kV2DefinitionSha);
+    EXPECT_ANALYSIS(chartV2Definition().rfind("mg.chart.v2/1\n", 0) == 0);
+    EXPECT_ANALYSIS(chartV2Definition().find('\r') == std::string::npos);
+
+    const std::vector<std::string> codes = {"A", "B", "C", "D"};
+    const std::vector<analysis::MetricResult> v1 = {metric("arrangement.role_separation", 0.9),
+        metric("expression.velocity_range", 0.9), metric("melody.stepwise_ratio", 0.5)};
+    analysis::WeightProfile profile;
+    profile.name = "planted";
+    profile.weights = {{"arrangement.role_separation", 1}, {"expression.velocity_range", 1}, {"melody.stepwise_ratio", 2}};
+
+    // role cap: O pair 12 semitones apart; the candidate moves B an extra octave (24) and earns only O's 12
+    const auto o2 = songOf({flat(60, {80, 80, 80, 80}), flat(72, {80, 80, 80, 80})});
+    const auto wide = songOf({flat(60, {80, 80, 80, 80}), flat(84, {80, 80, 80, 80})});
+    const Json capped = chartV2(wide, o2, codes, v1, profile);
+    const Json self = chartV2(o2, o2, codes, v1, profile);
+    EXPECT_ANALYSIS(capped["version"].asString() == "mg.chart.v2/1" && capped["definition_sha256"].asString() == kV2DefinitionSha);
+    EXPECT_ANALYSIS(capped["status"].asString() == "candidate");
+    EXPECT_ANALYSIS(near(capped["role"]["value"], 0.5) && near(self["role"]["value"], 0.5));
+    EXPECT_ANALYSIS(capped["role"]["pairs"].asArray()[0]["c_distance"].asInt() == 24);
+    EXPECT_ANALYSIS(capped["role"]["pairs"].asArray()[0]["credit"].asInt() == 12);
+    EXPECT_ANALYSIS(capped["role"]["missing_lanes"].size() == 0 && capped["role"]["extra_lanes"].size() == 0);
+    // versus v1: the planted v1 role 0.9 against v2 0.5
+    EXPECT_ANALYSIS(near(capped["versus_v1"]["arrangement.role_separation"]["delta"], 0.5 - 0.9));
+
+    // missing and extra lanes: O sounds A, B, C; the candidate drops C and adds D (C's pairs credit 0, weight kept)
+    const auto o3 = songOf({flat(60, {80, 80, 80, 80}), flat(72, {80, 80, 80, 80}), flat(48, {80, 80, 80, 80})});
+    auto dropped = songOf({flat(60, {80, 80, 80, 80}), flat(72, {80, 80, 80, 80}), Track{}, flat(90, {80, 80, 80, 80})});
+    const Json gone = chartV2(dropped, o3, codes, v1, profile);
+    EXPECT_ANALYSIS(near(gone["role"]["value"], 12.0 / 3 / 24));
+    EXPECT_ANALYSIS(gone["role"]["pairs"].size() == 3);
+    EXPECT_ANALYSIS(gone["role"]["missing_lanes"].size() == 1 && gone["role"]["missing_lanes"].asArray()[0].asString() == "C");
+    EXPECT_ANALYSIS(gone["role"]["extra_lanes"].size() == 1 && gone["role"]["extra_lanes"].asArray()[0].asString() == "D");
+    EXPECT_ANALYSIS(gone["role"]["pairs"].asArray()[1]["c_distance"].asString() == "missing");
+    // a drum lane is never a pitched lane
+    auto drums = o3;
+    drums.tracks[2].role = TrackRole::Drums;
+    EXPECT_ANALYSIS(chartV2(drums, drums, codes, v1, profile)["role"]["pairs"].size() == 1);
+    // O with fewer than two pitched lanes: role unknown, never neutral
+    EXPECT_ANALYSIS(chartV2(o2, songOf({flat(60, {80, 80, 80, 80})}), codes, v1, profile)["role"]["value"].asString() == "unknown");
+
+    // frozen velocity bands: lane A O band 60..100, candidate 10..127 credits 40/127; B is sparse in O (separate, not
+    // scored); C is eligible in O but sparse in the candidate (credit 0, weight kept); D is zero-span in O
+    const auto ov = songOf({flat(60, {60, 70, 80, 90, 100}), flat(64, {50, 60, 70}), flat(67, {40, 60, 80, 100}),
+                            flat(70, {90, 90, 90, 90})});
+    const auto cv = songOf({flat(60, {10, 50, 80, 120, 127}), flat(64, {1, 127, 64}), flat(67, {40, 100}),
+                            flat(70, {1, 50, 100, 127})});
+    const Json bands = chartV2(cv, ov, codes, v1, profile);
+    const Json& vel = bands["velocity"];
+    EXPECT_ANALYSIS(vel["eligible"].asInt() == 2);
+    EXPECT_ANALYSIS(near(vel["value"], (40.0 / 127 + 0.0) / 2));
+    const Json& a = vel["lanes"].asArray()[0];
+    EXPECT_ANALYSIS(a["lane"].asString() == "A" && a["o_p5"].asInt() == 60 && a["o_p95"].asInt() == 100);
+    EXPECT_ANALYSIS(a["c_p5"].asInt() == 10 && a["c_p95"].asInt() == 127 && near(a["credit"], 40.0 / 127));
+    EXPECT_ANALYSIS(a["pinned_127"].asInt() == 1 && a["below_band"].asInt() == 2 && a["above_band"].asInt() == 2);
+    const Json& cl = vel["lanes"].asArray()[1];
+    EXPECT_ANALYSIS(cl["lane"].asString() == "C" && near(cl["credit"], 0.0) && cl["c_p5"].asString() == "unknown");
+    std::set<std::string> separate;
+    for (const auto& row : vel["separate"].asArray())
+        separate.insert(row["lane"].asString() + "/" + row["side"].asString() + "/" + row["reason"].asString());
+    EXPECT_ANALYSIS(separate == (std::set<std::string>{"B/original/sparse", "C/candidate/sparse", "D/original/zero_span"}));
+    // the widened band earns no more than O itself on lane A
+    EXPECT_ANALYSIS(near(chartV2(ov, ov, codes, v1, profile)["velocity"]["lanes"].asArray()[0]["credit"], 40.0 / 127));
+    EXPECT_ANALYSIS(chartV2(cv, songOf({flat(60, {1, 2, 3})}), codes, v1, profile)["velocity"]["value"].asString() == "unknown");
+
+    // the v2 composite: same profile, the two terms replaced. o2's lanes are zero-span, so velocity is unknown and
+    // excluded (coverage 3/4, no redistribution inside the term): (1 * 0.5 + 2 * 0.5) / 3
+    const Json& comp = capped["composite"];
+    EXPECT_ANALYSIS(capped["velocity"]["value"].asString() == "unknown" && capped["velocity"]["eligible"].asInt() == 0);
+    EXPECT_ANALYSIS(near(comp["value"], 0.5) && near(comp["coverage"], 0.75));
+    EXPECT_ANALYSIS(comp["excluded"].size() == 1 && comp["excluded"].asArray()[0].asString() == "expression.velocity_range");
+    EXPECT_ANALYSIS(near(capped["versus_v1"]["composite"]["v1"], (0.9 + 0.9 + 1.0) / 4));
+    EXPECT_ANALYSIS(capped["versus_v1"]["expression.velocity_range"]["delta"].asString() == "unknown");
+
+    // harmonic overlap: B clashes a semitone against A for half the joint time
+    const auto oh = songOf({lane({{0, 100, 60, 80}}), lane({{0, 50, 61, 80}, {50, 50, 64, 80}})});
+    const auto up = songOf({lane({{0, 100, 60, 80}}), lane({{0, 50, 73, 80}, {50, 50, 76, 80}})});
+    const auto clean = songOf({lane({{0, 100, 60, 80}}), lane({{0, 50, 62, 80}, {50, 50, 64, 80}})});
+    const Json h = chartV2(oh, oh, codes, v1, profile);
+    EXPECT_ANALYSIS(h["harmonic_overlap"]["diagnostic"].asBool() && !h["harmonic_overlap"]["scored"].asBool());
+    EXPECT_ANALYSIS(near(h["harmonic_overlap"]["pairs"].asArray()[0]["original"], 0.5));
+    EXPECT_ANALYSIS(near(chartV2(up, oh, codes, v1, profile)["harmonic_overlap"]["candidate"], 0.5));
+    const Json c2 = chartV2(clean, oh, codes, v1, profile);
+    EXPECT_ANALYSIS(near(c2["harmonic_overlap"]["candidate"], 1.0));
+    EXPECT_ANALYSIS(c2["composite"].dump() == h["composite"].dump());  // same medians and velocities: the diagnostic is not scored
+    EXPECT_ANALYSIS(chartV2(songOf({lane({{0, 10, 60, 80}}), lane({{20, 10, 61, 80}})}), songOf({lane({{0, 10, 60, 80}}), lane({{20, 10, 61, 80}})}),
+                            codes, v1, profile)["harmonic_overlap"]["original"].asString() == "unknown");
+
+    // analyze contract: the v1 golden, v1 fields unchanged with O, refusals, MCP equality
+    const auto registry = mcp::builtinRegistry();
+    for (const auto d : {Dialect::Industrial, Dialect::Funk}) {
+        const std::string name = d == Dialect::Industrial ? "industrial-035" : "funk-002";
+        const std::string weights = d == Dialect::Industrial ? "rock" : "funk";
+        const std::string text = slurp(fixtures / (name + ".mgchart"));
+        EXPECT_ANALYSIS(!text.empty());
+        const Json options = JsonObject{{"weights", weights}};
+        const auto plain = analyzeChart(text, d, options);
+        EXPECT_ANALYSIS(plain.ok() && !plain.value().contains("chart_v2"));
+        // MG-3683: the composite names its profile version; the rest of the report is the pre-MG-3683 golden byte for byte.
+        EXPECT_ANALYSIS(plain.ok() && plain.value()["composite"]["profile_version"].asString() == weights + "-v1");
+        Json legacy = plain.value();
+        legacy.mutObject()["composite"].mutObject().erase("profile_version");
+        const auto golden = sha256Hex(legacy.dump());
+        if (golden != (d == Dialect::Funk ? kV1GoldenFunk : kV1GoldenIndustrial))
+            std::printf("chart_analysis_check v2: %s v1 golden %s\n", name.c_str(), golden.c_str());
+        EXPECT_ANALYSIS(golden == (d == Dialect::Funk ? kV1GoldenFunk : kV1GoldenIndustrial));
+        auto withO = options;
+        withO["original"] = text;
+        const auto both = analyzeChart(text, d, withO);
+        EXPECT_ANALYSIS(both.ok() && both.value().contains("chart_v2"));
+        EXPECT_ANALYSIS(both.value().size() == plain.value().size() + 1);
+        for (const auto& [key, value] : plain.value().asObject()) EXPECT_ANALYSIS(both.value()[key].dump() == value.dump());
+        const Json& v2 = both.value()["chart_v2"];
+        EXPECT_ANALYSIS(v2["definition_sha256"].asString() == kV2DefinitionSha);
+        // O = candidate: every pair credits its full distance, so v2 role equals v1 role
+        const Json& rv = v2["versus_v1"]["arrangement.role_separation"];
+        if (rv["v1"].isNumber()) EXPECT_ANALYSIS(std::abs(rv["delta"].asDouble()) < 1e-12);
+        EXPECT_ANALYSIS(v2["role"]["missing_lanes"].size() == 0 && v2["role"]["extra_lanes"].size() == 0);
+        for (const Json& bad : {Json(""), Json(5)}) {
+            auto refused = options;
+            refused["original"] = bad;
+            const auto r = analyzeChart(text, d, refused);
+            EXPECT_ANALYSIS(!r.ok() && r.error().code == "chart.analysis.original");
+        }
+        auto unreadable = options;
+        unreadable["original"] = std::string(262145, 'x');
+        EXPECT_ANALYSIS(!analyzeChart(text, d, unreadable).ok());
+        Json args = JsonObject{{"source", text}, {"dialect", dialectName(d)}, {"weights", weights}, {"original", text}};
+        mcp::ToolContext ctx;
+        auto response = registry.call("chart.analyze", args, ctx);
+        EXPECT_ANALYSIS(response && !response->isError && response->structured.dump() == both.value().dump());
+    }
+    std::puts("chart_analysis_check v2: OK");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(chart_analysis_check, int argc, char** argv) {
     if (argc < 3) {
-        std::printf("chart_analysis_check: FAIL usage: chart_analysis_check core|cli|planted <fixture-dir> | corpus <out-dir> <manifest>...\n");
+        std::printf("chart_analysis_check: FAIL usage: chart_analysis_check core|cli|planted|v2 <fixture-dir> | corpus <out-dir> <manifest>...\n");
         return 1;
     }
     const std::string c = argv[1];
     if (c == "core") return caseCore(argc, argv);
     if (c == "cli") return caseCli(fs::path(argv[2]));
     if (c == "planted") return casePlanted(fs::path(argv[2]));
+    if (c == "v2") return caseV2(fs::path(argv[2]));
     if (c == "corpus") {
         std::vector<std::string> manifests;
         for (int i = 3; i < argc; ++i) manifests.emplace_back(argv[i]);

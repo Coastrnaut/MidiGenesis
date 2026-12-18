@@ -23,7 +23,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->95 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->96 tools (counted from its own `tools/list` answer by the
 documentation checker). Every tool, with its capabilities and side-effect class, is in the [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md).
 
 ## Set up
@@ -118,6 +118,14 @@ Every chart tool takes its chart text, notes and reference MIDI inline and
 refuses any path field. The CLI reads and writes the files the person names.
 The pairs, their shared refusal codes and the known differences are listed in
 `src/mcp/cli_parity.cpp` and checked by `mcp.chart_cli_parity`.
+
+Experiment runs are reached over the review stdio server (`morph_stdio.py`), not
+the main registry: `chart.experiment` with `action` `run`, `start`, `status`,
+`cancel` or `resume`. An `mg.experiment.controller/1` plan runs through the same
+lifecycle controller as `midigenesis lifecycle run` (MG-3629), names the run by
+its opaque `run_id` and never moves a pointer. See the
+[experiment lifecycle CLI](../cli/README.md#experiment-lifecycle-replay-cache-and-report)
+for plans, observations, credit and the report.
 
 For a single read-only performance proposal, call `chart.morph` with
 `{"catalog":true}` to inspect compatibility (unchanged by the versioned
@@ -377,7 +385,7 @@ usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.wr
 ...
 ```
 
-The server currently registers <!--count:mcp-tools-->95 tools (counted from its own `tools/list` answer by the
+The server currently registers <!--count:mcp-tools-->96 tools (counted from its own `tools/list` answer by the
 documentation checker). Tools that change a project or write candidates need `--grant candidate.write`; rendering
 and export need `--grant export.render`. Every tool, its capabilities and its side-effect class are listed in
 [the protocol page](#tools-mg-183).
@@ -694,6 +702,10 @@ Contract: `specs/189-mg-189-melody-tools/contracts/melody-tools.md`.
 - `melody.apply_motif` (candidate_write; `candidate.write`, `score.read`): replaces a plan theme's `motif` (pitch names or `r`)
   and `rhythm` (fractions of a whole note) through an MGL `replace_motif` transaction; tracks that play the theme without an
   engine are re-tiled, locked tracks and sections are refused, the base revision must match; the project and files are unchanged.
+  MG-3590: with `track` (a plan track name or `id:<n>`) and `section` it edits that one cell only. The theme is first copied
+  for the cell (named `<theme>_<track>_<section>`; the result's `theme_clone` and `note` name it), so every other track and
+  section that plays the theme keeps its notes. A cell that cannot be cloned is refused with its `mgl.clone.*` code (for
+  example `mgl.clone.via_phrase`) and nothing is staged; `track` without `section` is `mcp.melody.cell`.
 
 ### Rhythm tools (MG-190)
 

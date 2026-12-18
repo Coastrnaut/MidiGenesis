@@ -1,0 +1,562 @@
+// MG-3661 Run page of the Song factory panel. See factory_run_page.h.
+#include "factory_run_page.h"
+
+#include <QApplication>
+#include <QCoreApplication>
+#include <QCloseEvent>
+#include <QDoubleSpinBox>
+#include <QFileDialog>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPointer>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTableWidget>
+#include <QTimer>
+#include <QVBoxLayout>
+#include <ctime>
+
+#include "factory_panel.h"
+#include "midigenesis/ai/arm_envelope.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/factory_cells.h"
+
+namespace mg::gui {
+
+namespace fac = mg::ai::factory;
+namespace fs = std::filesystem;
+
+namespace {
+
+QString qs(const std::string& s) { return QString::fromStdString(s); }
+
+QPushButton* makeButton(QWidget* parent, const QString& text, const QString& objectName, const QString& accessible) {
+    auto* b = new QPushButton(text, parent);
+    b->setObjectName(objectName);
+    b->setAccessibleName(accessible);
+    return b;
+}
+
+template <class W>
+W* named(W* w, const QString& objectName, const QString& accessible) {
+    w->setObjectName(objectName);
+    w->setAccessibleName(accessible);
+    return w;
+}
+
+QTableWidget* makeTable(QWidget* parent, const QString& objectName, const QString& accessible, const QStringList& headers) {
+    auto* t = new QTableWidget(0, int(headers.size()), parent);
+    t->setObjectName(objectName);
+    t->setAccessibleName(accessible);
+    t->setHorizontalHeaderLabels(headers);
+    t->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    t->setSelectionBehavior(QAbstractItemView::SelectRows);
+    t->setSelectionMode(QAbstractItemView::SingleSelection);
+    t->setTabKeyNavigation(false);
+    t->horizontalHeader()->setStretchLastSection(true);
+    t->verticalHeader()->setVisible(false);
+    return t;
+}
+
+void setRow(QTableWidget* t, int row, const QStringList& cells) {
+    for (int c = 0; c < cells.size(); ++c) {
+        auto* item = t->item(row, c);
+        if (!item) t->setItem(row, c, new QTableWidgetItem(cells[c]));
+        else if (item->text() != cells[c]) item->setText(cells[c]);
+    }
+}
+
+std::optional<Json> loadJson(const fs::path& p) {
+    auto t = platform::readLimited(p, std::size_t{16} << 20);
+    if (!t.ok()) return std::nullopt;
+    auto j = Json::parse(t.value());
+    if (!j.ok()) return std::nullopt;
+    return j.value();
+}
+
+int selectedRow(const QTableWidget* t) {
+    const auto rows = t->selectionModel() ? t->selectionModel()->selectedRows() : QModelIndexList{};
+    return rows.isEmpty() ? -1 : rows.front().row();
+}
+
+}  // namespace
+
+FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, QWidget* parent)
+    : QWidget(parent), routes_(std::move(routes)), panel_(panel) {
+    setObjectName(QStringLiteral("factoryRunPage"));
+    setAccessibleName(tr("Run a factory arm"));
+    auto* v = new QVBoxLayout(this);
+    auto* note = new QLabel(tr("The same runner and run folder as `midigenesis_ws factory`. Make the plan, read it, approve that exact plan "
+                               "once, then start. Nothing is resent by itself; a held or failed cell is rerun only when you ask."),
+                            this);
+    note->setWordWrap(true);
+    note->setTextFormat(Qt::PlainText);
+    v->addWidget(note);
+
+    auto* files = new QFormLayout();
+    auto* armRow = new QHBoxLayout();
+    arm_ = named(new QLineEdit(this), QStringLiteral("factoryArmFile"), tr("Arm file"));
+    auto* chooseArm = makeButton(this, tr("Choose &arm file..."), QStringLiteral("factoryChooseArm"), tr("Choose the arm file"));
+    armRow->addWidget(arm_, 1);
+    armRow->addWidget(chooseArm);
+    files->addRow(tr("Arm file:"), armRow);
+    auto* poolRow = new QHBoxLayout();
+    pool_ = named(new QLineEdit(this), QStringLiteral("factoryPoolFile"), tr("Pool file"));
+    pool_->setPlaceholderText(tr("mg.factory.cells/1, or a brief pool saved on the Briefs page"));
+    auto* choosePool = makeButton(this, tr("Choose &pool file..."), QStringLiteral("factoryChoosePool"), tr("Choose the pool file"));
+    poolRow->addWidget(pool_, 1);
+    poolRow->addWidget(choosePool);
+    files->addRow(tr("Pool file:"), poolRow);
+    armFacts_ = named(new QLabel(tr("No arm read yet."), this), QStringLiteral("factoryArmFacts"), tr("Arm"));
+    armFacts_->setTextFormat(Qt::PlainText);
+    armFacts_->setWordWrap(true);
+    files->addRow(tr("Arm:"), armFacts_);
+    v->addLayout(files);
+
+    auto* opts = new QHBoxLayout();
+    jobs_ = named(new QSpinBox(this), QStringLiteral("factoryJobs"), tr("Jobs"));
+    jobs_->setRange(1, fac::kMaxJobs);
+    jobs_->setValue(fac::kDefaultJobs);
+    cap_ = named(new QSpinBox(this), QStringLiteral("factoryCap"), tr("Cell cap (0 = no cap)"));
+    cap_->setRange(0, 9999);
+    pilot_ = named(new QSpinBox(this), QStringLiteral("factoryPilot"), tr("Pilot cells (0 = no pilot)"));
+    pilot_->setRange(0, 9999);
+    auto addOpt = [&](const QString& text, QWidget* w) {
+        auto* l = new QLabel(text, this);
+        l->setBuddy(w);
+        opts->addWidget(l);
+        opts->addWidget(w);
+    };
+    addOpt(tr("&Jobs:"), jobs_);
+    addOpt(tr("Ma&x cells:"), cap_);
+    addOpt(tr("Pi&lot:"), pilot_);
+    opts->addStretch(1);
+    v->addLayout(opts);
+
+    plan_ = makeButton(this, tr("&Make the plan (sends nothing)"), QStringLiteral("factoryPlan"), tr("Plan"));
+    v->addWidget(plan_);
+    planTable_ = makeTable(this, QStringLiteral("factoryPlanTable"), tr("Plan"), {tr("Cell"), tr("Title"), tr("Brief"), tr("Request sha256"), tr("Pilot")});
+    v->addWidget(planTable_, 2);
+    request_ = named(new QPlainTextEdit(this), QStringLiteral("factoryCellRequest"), tr("Cell request text (read only)"));
+    request_->setReadOnly(true);
+    request_->setTabChangesFocus(true);
+    request_->setMaximumHeight(120);
+    v->addWidget(request_);
+    sha_ = named(new QLabel(this), QStringLiteral("factoryPlanSha"), tr("Plan sha256"));
+    sha_->setTextFormat(Qt::PlainText);
+    sha_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    v->addWidget(sha_);
+    approve_ = makeButton(this, tr("App&rove this plan"), QStringLiteral("factoryApprove"), tr("Approve this plan"));
+    approve_->setEnabled(false);
+    v->addWidget(approve_);
+
+    auto* usage = new QHBoxLayout();
+    five_ = named(new QDoubleSpinBox(this), QStringLiteral("factoryFive"), tr("Five-hour usage percent"));
+    weekly_ = named(new QDoubleSpinBox(this), QStringLiteral("factoryWeekly"), tr("Weekly usage percent"));
+    for (auto* s : {five_, weekly_}) {
+        s->setRange(0, 100);
+        s->setDecimals(1);
+        s->setSuffix(QStringLiteral(" %"));
+    }
+    auto* fiveLabel = new QLabel(tr("Five-hour usage:"), this);
+    fiveLabel->setBuddy(five_);
+    auto* weeklyLabel = new QLabel(tr("Wee&kly usage:"), this);
+    weeklyLabel->setBuddy(weekly_);
+    useReadings_ = makeButton(this, tr("&Use these readings"), QStringLiteral("factoryUseReadings"), tr("Use these readings"));
+    usage->addWidget(fiveLabel);
+    usage->addWidget(five_);
+    usage->addWidget(weeklyLabel);
+    usage->addWidget(weekly_);
+    usage->addWidget(useReadings_);
+    usage->addStretch(1);
+    v->addLayout(usage);
+    reading_ = named(new QLabel(this), QStringLiteral("factoryReading"), tr("Usage reading"));
+    reading_->setTextFormat(Qt::PlainText);
+    reading_->setWordWrap(true);
+    v->addWidget(reading_);
+
+    auto* controls = new QHBoxLayout();
+    start_ = makeButton(this, tr("Start the &batch"), QStringLiteral("factoryStart"), tr("Start"));
+    pause_ = makeButton(this, tr("Pau&se"), QStringLiteral("factoryPause"), tr("Pause"));
+    resume_ = makeButton(this, tr("&Continue"), QStringLiteral("factoryResume"), tr("Resume"));
+    stop_ = makeButton(this, tr("St&op"), QStringLiteral("factoryStop"), tr("Stop"));
+    for (auto* b : {start_, pause_, resume_, stop_}) controls->addWidget(b);
+    controls->addStretch(1);
+    v->addLayout(controls);
+    state_ = named(new QLabel(tr("Not planned."), this), QStringLiteral("factoryRunState"), tr("Run state"));
+    state_->setTextFormat(Qt::PlainText);
+    state_->setWordWrap(true);
+    v->addWidget(state_);
+    cells_ = makeTable(this, QStringLiteral("factoryCells"), tr("Cells"),
+                       {tr("Cell"), tr("Title"), tr("Attempt"), tr("State"), tr("Code"), tr("Next action"), tr("Tokens"), tr("Cost")});
+    v->addWidget(cells_, 3);
+    rerun_ = makeButton(this, tr("Rerun th&is cell"), QStringLiteral("factoryRerun"), tr("Rerun this cell"));
+    v->addWidget(rerun_);
+
+    timer_ = new QTimer(this);
+    timer_->setInterval(1000);  // FR-016: at least once a second while a run goes
+    connect(timer_, &QTimer::timeout, this, &FactoryRunPage::refresh);
+    connect(chooseArm, &QPushButton::clicked, this, [this] {
+        const QString f = pickFile(tr("Arm file"), tr("Factory arm (*.json)"));
+        if (!f.isEmpty()) arm_->setText(f);
+    });
+    connect(choosePool, &QPushButton::clicked, this, [this] {
+        const QString f = pickFile(tr("Pool file"), tr("Pool (*.json)"));
+        if (!f.isEmpty()) pool_->setText(f);
+    });
+    connect(plan_, &QPushButton::clicked, this, [this] { (void)plan(); });
+    connect(approve_, &QPushButton::clicked, this, [this] { (void)approve(); });
+    connect(useReadings_, &QPushButton::clicked, this, [this] { (void)useReadings(); });
+    connect(start_, &QPushButton::clicked, this, [this] { (void)start(); });
+    connect(pause_, &QPushButton::clicked, this, [this] { (void)pause(); });
+    connect(resume_, &QPushButton::clicked, this, [this] { (void)resume(); });
+    connect(stop_, &QPushButton::clicked, this, [this] { (void)stop(); });
+    connect(rerun_, &QPushButton::clicked, this, [this] { (void)rerunSelected(); });
+    connect(planTable_, &QTableWidget::itemSelectionChanged, this, &FactoryRunPage::planRowSelected);
+    connect(cells_, &QTableWidget::itemSelectionChanged, this, [this] { setRunning(running_); });
+    if (panel_) connect(panel_, &FactoryPanel::runDirChanged, this, [this](const QString&) {
+            planSha_.clear();
+            planTable_->setRowCount(0);
+            request_->clear();
+            refresh();
+        });
+    setRunning(false);
+    refresh();
+}
+
+FactoryRunPage::~FactoryRunPage() {
+    if (worker_.joinable()) {
+        if (panel_ && !panel_->runDir().isEmpty()) (void)fac::setFlag(pathFromUtf8(panel_->runDir().toStdString()), "STOP", true);
+        worker_.join();
+    }
+    if (watchedWindow_) watchedWindow_->removeEventFilter(this);
+}
+
+std::int64_t FactoryRunPage::now() const { return clock_ ? clock_() : static_cast<std::int64_t>(std::time(nullptr)); }
+
+QString FactoryRunPage::pickFile(const QString& title, const QString& filter) {
+    return QFileDialog::getOpenFileName(this, title, QString(), filter);
+}
+
+void FactoryRunPage::post(const QString& text, bool assertive) {
+    if (panel_) emit panel_->statusPosted(text, assertive);
+}
+
+bool FactoryRunPage::refuse(const std::string& code, const std::string& message) {
+    lastCode_ = qs(code);
+    state_->setText(qs(code) + QStringLiteral(": ") + qs(message));
+    post(state_->text(), true);
+    return false;
+}
+
+std::optional<FactoryRunPage::Inputs> FactoryRunPage::readInputs() {
+    if (!panel_ || panel_->runDir().isEmpty()) {
+        refuse("cli.usage", "choose a run folder first");
+        return std::nullopt;
+    }
+    auto arm = fac::readArm(pathFromUtf8(arm_->text().trimmed().toStdString()));
+    if (!arm.ok()) {
+        refuse(arm.error().code, arm.error().message);
+        return std::nullopt;
+    }
+    Inputs in;
+    in.arm = arm.value();
+    // MG-3654 amendment 006: a sheet arm's cells carry its pinned sheet's assembled texts
+    auto cells = mg::factory::readArmCells(in.arm, pathFromUtf8(arm_->text().trimmed().toStdString()),
+                                           pathFromUtf8(pool_->text().trimmed().toStdString()), in.poolSha, in.poolSchema, in.dialect);
+    if (!cells.ok()) {
+        refuse(cells.error().code, cells.error().message);
+        return std::nullopt;
+    }
+    in.cells = cells.value();
+    armFacts_->setText(tr("label %1; route %2; model %3; effort %4; maximum tokens %5%6")
+                           .arg(qs(in.arm.label), qs(in.arm.route), qs(in.arm.model), qs(in.arm.effort.empty() ? "default" : in.arm.effort))
+                           .arg(in.arm.maxTokens)
+                           .arg(in.arm.cliVersion.empty() ? QString() : tr("; Claude Code %1").arg(qs(in.arm.cliVersion))));
+    return in;
+}
+
+fac::RunOptions FactoryRunPage::options() {
+    fac::RunOptions ro;
+    ro.runDir = pathFromUtf8(panel_->runDir().toStdString());
+    ro.jobs = jobs_->value();
+    if (cap_->value() > 0) ro.capCells = cap_->value();
+    ro.pilot = pilot_->value();
+    if (clock_) ro.clock = clock_;
+    // MG-3679: the run envelope names the program that ran the batch, as the CLI names its own executable.
+    ro.programSha256 = mg::envelope::programSha256(pathFromUtf8(QCoreApplication::applicationFilePath().toStdString()));
+    return ro;
+}
+
+bool FactoryRunPage::plan() {
+    if (running_) return refuse("factory.running", "a run is going; stop it first");
+    auto in = readInputs();
+    if (!in) return false;
+    auto ro = options();
+    ro.dryRun = true;  // as `factory plan`: plan (or check the pin) and send nothing
+    ro.poolSchema = in->poolSchema;
+    ro.dialect = in->dialect;
+    auto r = fac::runFactory(in->arm, in->cells, in->poolSha, routes_, ro);
+    if (!r.ok()) return refuse(r.error().code, r.error().message);
+    planSha_ = qs(r.value().planSha256);
+    planned_ = in->cells;
+    planTable_->setRowCount(0);
+    for (std::size_t i = 0; i < planned_.size(); ++i) {
+        const auto& c = planned_[i];
+        auto text = fac::cellRequestText(c);
+        planTable_->insertRow(int(i));
+        setRow(planTable_, int(i),
+               {QString::number(c.number), qs(c.title), qs(c.brief), text.ok() ? qs(sha256Hex(text.value())) : qs(text.error().code),
+                int(i) < ro.pilot ? tr("pilot") : QString()});
+    }
+    if (!planned_.empty()) planTable_->selectRow(0);
+    // FR-004: the caps are part of what the person reads before approving.
+    const QString caps = tr("caps: %1 at a time, cell cap %2, pilot %3, pause at %4% of the five-hour window")
+                             .arg(ro.jobs)
+                             .arg(ro.capCells ? QString::number(*ro.capCells) : tr("none"))
+                             .arg(ro.pilot ? QString::number(ro.pilot) : tr("none"))
+                             .arg(in->arm.pauseLimit);
+    sha_->setText(tr("Plan sha256 %1 (arm %2, %n cell(s); %3). Approving names exactly this plan; any other bytes are refused.", nullptr,
+                     int(planned_.size()))
+                      .arg(planSha_, qs(in->arm.label), caps));
+    lastCode_.clear();
+    state_->setText(tr("Planned; nothing was sent. Read the plan, then approve it."));
+    post(tr("Plan made: %n cell(s), plan sha256 %1; nothing was sent.", nullptr, int(planned_.size())).arg(planSha_));
+    setRunning(false);
+    refresh();
+    return true;
+}
+
+void FactoryRunPage::planRowSelected() {
+    const int r = selectedRow(planTable_);
+    request_->clear();
+    if (r < 0 || r >= int(planned_.size())) return;
+    auto text = fac::cellRequestText(planned_[std::size_t(r)]);
+    request_->setPlainText(text.ok() ? qs(text.value()) : qs(text.error().code + ": " + text.error().message));
+}
+
+QString FactoryRunPage::cellRequestText() const { return request_->toPlainText(); }
+
+bool FactoryRunPage::approve() {
+    if (planSha_.isEmpty()) return refuse("consent.required", "make the plan first; only a plan you have read can be approved");
+    auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now());
+    if (!s.ok()) return refuse(s.error().code, s.error().message);
+    lastCode_.clear();
+    state_->setText(tr("Approved: plan sha256 %1. Any send whose bytes differ from this plan is refused.").arg(planSha_));
+    post(state_->text());
+    return true;
+}
+
+bool FactoryRunPage::useReadings() {
+    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
+    auto s = fac::writeUsage(pathFromUtf8(panel_->runDir().toStdString()), five_->value(), weekly_->value(), now());
+    if (!s.ok()) return refuse(s.error().code, s.error().message);
+    showReading();
+    post(tr("Usage reading recorded (valid for 10 minutes and until the next send)."));
+    return true;
+}
+
+void FactoryRunPage::showReading() {
+    if (!panel_ || panel_->runDir().isEmpty()) {
+        reading_->clear();
+        return;
+    }
+    auto u = loadJson(pathFromUtf8(panel_->runDir().toStdString()) / "usage.json");
+    if (!u) {
+        reading_->setText(tr("No usage reading in this run folder. A subscription (cli) run pauses until a fresh reading exists."));
+        return;
+    }
+    const std::int64_t age = now() - (*u)["read_at"].asInt();
+    reading_->setText(tr("Reading: five-hour %1 %, weekly %2 %; source %3; read %4 s ago.")
+                          .arg((*u)["five_hour_percent"].asDouble(), 0, 'f', 1)
+                          .arg((*u)["weekly_percent"].asDouble(), 0, 'f', 1)
+                          .arg(qs((*u)["source"].asString()))
+                          .arg(age));
+}
+
+bool FactoryRunPage::start() { return launch(std::nullopt); }
+
+bool FactoryRunPage::rerunSelected() {
+    const int r = selectedRow(cells_);
+    if (r < 0 || !cells_->item(r, 0)) return refuse("factory.rerun", "choose a held, failed, refused or uncertain cell first");
+    const QString st = cells_->item(r, 3)->text();
+    if (st != QLatin1String("held") && st != QLatin1String("failed") && st != QLatin1String("refused") && st != QLatin1String("uncertain"))
+        return refuse("factory.rerun", "only a held, failed, refused or uncertain cell is rerun");
+    return launch(cells_->item(r, 0)->text().toInt());
+}
+
+bool FactoryRunPage::launch(std::optional<int> rerunCell) {
+    if (running_) return refuse("factory.running", "a run is going already");
+    auto in = readInputs();
+    if (!in) return false;
+    auto ro = options();
+    ro.poolSchema = in->poolSchema;
+    ro.dialect = in->dialect;
+    ro.rerunCell = rerunCell;
+    ro.attended = true;  // a person is at the studio (owner decision 207)
+    QPointer<FactoryRunPage> self(this);
+    ro.print = [self](const std::string&) {  // after each finished attempt's record: re-read the folder
+        QMetaObject::invokeMethod(qApp, [self] {
+            if (self) self->refresh();
+        }, Qt::QueuedConnection);
+    };
+    lastCode_.clear();
+    setRunning(true);
+    state_->setText(rerunCell ? tr("Rerunning cell %1 (a new attempt of that cell only)...").arg(*rerunCell) : tr("Running..."));
+    post(state_->text());
+    auto routes = routes_;
+    if (synchronous_) {
+        const auto r = fac::runFactory(in->arm, in->cells, in->poolSha, routes, ro);
+        done(r);
+        return r.ok();
+    }
+    if (worker_.joinable()) worker_.join();
+    worker_ = std::thread([self, in = std::move(*in), routes, ro]() {
+        auto r = fac::runFactory(in.arm, in.cells, in.poolSha, routes, ro);
+        QMetaObject::invokeMethod(qApp, [self, r] {
+            if (self) self->done(r);
+        }, Qt::QueuedConnection);
+    });
+    return true;
+}
+
+void FactoryRunPage::done(const Result<fac::RunResult>& r) {
+    if (worker_.joinable() && worker_.get_id() != std::this_thread::get_id()) worker_.join();
+    setRunning(false);
+    if (!r.ok()) {
+        refuse(r.error().code, r.error().message);
+    } else {
+        const auto& v = r.value();
+        lastCode_ = qs(v.code);
+        result_ = tr("run %1%2%3 (sends %4)").arg(qs(v.state), v.code.empty() ? QString() : QStringLiteral(" ") + qs(v.code),
+                                                    v.message.empty() ? QString() : QStringLiteral(": ") + qs(v.message))
+                      .arg(v.sends);
+        if (auto c = fac::completion(pathFromUtf8(panel_->runDir().toStdString())); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
+        state_->setText(result_);
+        post(result_, !v.code.empty());
+    }
+    refresh();
+    emit finished();
+    if (closeAfterRun_ && window()) {
+        closeAfterRun_ = false;
+        window()->close();
+    }
+}
+
+QString FactoryRunPage::runStateText() const { return state_->text(); }
+
+bool FactoryRunPage::pause() {
+    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
+    auto s = fac::setFlag(pathFromUtf8(panel_->runDir().toStdString()), "PAUSE", true);
+    if (!s.ok()) return refuse(s.error().code, s.error().message);
+    post(tr("Pause asked: the runner pauses before its next cell."));
+    return true;
+}
+
+bool FactoryRunPage::resume() {
+    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
+    const fs::path run = pathFromUtf8(panel_->runDir().toStdString());
+    auto s = fac::setFlag(run, "PAUSE", false);  // as `factory resume`: both flags cleared; Start runs on
+    if (s.ok()) s = fac::setFlag(run, "STOP", false);
+    if (!s.ok()) return refuse(s.error().code, s.error().message);
+    post(tr("Pause and stop cleared; press Start to go on with the cells that have no outcome."));
+    return true;
+}
+
+bool FactoryRunPage::stop() {
+    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
+    auto s = fac::setFlag(pathFromUtf8(panel_->runDir().toStdString()), "STOP", true);
+    if (!s.ok()) return refuse(s.error().code, s.error().message);
+    post(tr("Stop asked: the runner ends after the sends already started."), true);
+    return true;
+}
+
+void FactoryRunPage::setRunning(bool on) {
+    running_ = on;
+    plan_->setEnabled(!on);
+    approve_->setEnabled(!on && !planSha_.isEmpty());
+    start_->setEnabled(!on);
+    useReadings_->setEnabled(true);
+    pause_->setEnabled(true);
+    resume_->setEnabled(true);
+    stop_->setEnabled(true);
+    const int r = selectedRow(cells_);
+    const QString st = r >= 0 && cells_->item(r, 3) ? cells_->item(r, 3)->text() : QString();
+    rerun_->setEnabled(!on && (st == QLatin1String("held") || st == QLatin1String("failed") || st == QLatin1String("refused") ||
+                               st == QLatin1String("uncertain")));
+    if (on) timer_->start();
+    else timer_->stop();
+}
+
+void FactoryRunPage::refresh() {
+    showReading();
+    if (!panel_ || panel_->runDir().isEmpty()) {
+        cells_->setRowCount(0);
+        return;
+    }
+    const fs::path run = pathFromUtf8(panel_->runDir().toStdString());
+    auto states = fac::cellStates(run);
+    if (!states.ok()) {
+        cells_->setRowCount(0);
+        if (!running_ && planSha_.isEmpty()) state_->setText(tr("Not planned in this folder."));
+        return;
+    }
+    const int keep = selectedRow(cells_);
+    std::vector<QString> before;
+    for (int i = 0; i < cells_->rowCount(); ++i) before.push_back(cells_->item(i, 3) ? cells_->item(i, 3)->text() : QString());
+    cells_->setRowCount(int(states.value().size()));
+    int row = 0;
+    for (const auto& c : states.value()) {
+        QString tokens, cost;
+        if (c.attempt > 0) {
+            if (auto rec = loadJson(fac::attemptFolder(run, c.number, c.attempt) / "record.json")) {
+                const Json& u = (*rec)["usage"];
+                if (u.isObject() && u["reported"].asBool())
+                    tokens = QString::number(u["input_tokens"].asInt() + u["output_tokens"].asInt());
+                if ((*rec)["cost"].isObject() || (*rec)["cost_usd"].isNumber())
+                    cost = (*rec)["cost_usd"].isNull() ? qs((*rec)["cost"].dump()) : QString::number((*rec)["cost_usd"].asDouble(), 'f', 4);
+            }
+        }
+        setRow(cells_, row,
+               {QString::number(c.number), qs(c.title), QString::number(c.attempt), qs(c.state), qs(c.code), qs(c.nextAction), tokens, cost});
+        if (row < int(before.size()) && before[std::size_t(row)] != qs(c.state) && !before[std::size_t(row)].isEmpty())
+            post(tr("Cell %1 is %2.").arg(c.number).arg(qs(c.state)));
+        ++row;
+    }
+    if (keep >= 0 && keep < cells_->rowCount()) cells_->selectRow(keep);
+    setRunning(running_);
+}
+
+void FactoryRunPage::showEvent(QShowEvent* e) {
+    QWidget::showEvent(e);
+    if (QWidget* w = window(); w && w != this && watchedWindow_ != w) {
+        if (watchedWindow_) watchedWindow_->removeEventFilter(this);
+        w->installEventFilter(this);
+        watchedWindow_ = w;
+    }
+}
+
+bool FactoryRunPage::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == watchedWindow_ && event->type() == QEvent::Close && running_) {
+        const bool yes = closeAsk_ ? closeAsk_()
+                                   : QMessageBox::question(this, tr("A factory run is going"),
+                                                           tr("Stop the run and close? Sends already started finish or reach their limit; "
+                                                              "nothing is resent.")) == QMessageBox::Yes;
+        event->ignore();
+        if (yes) {
+            closeAfterRun_ = true;
+            (void)stop();
+        }
+        return true;
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
+}  // namespace mg::gui

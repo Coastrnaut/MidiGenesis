@@ -22,7 +22,7 @@ listening, perceptual or quality judgements (S063).
 
 ## Seed policies
 
-- open: 218; limited: 13; independent: 61 (of 292 enabled strategies)
+- open: 219; limited: 13; independent: 61 (of 293 enabled strategies)
 
 ### Declared exemptions
 
@@ -94,7 +94,7 @@ listening, perceptual or quality judgements (S063).
 | `vl_assignment_motion` | limited | 3 | 7 | The seed picks the first voicing from a short ranked pool of best candidates; the rest follows deterministically. |
 | `hp_pedal_point` | limited | 3 | 6 | The seed picks the first voicing from a short ranked pool of best candidates; the rest follows deterministically. |
 | `hp_secondary_dominant_chain` | limited | 3 | 6 | The chain is fixed; the seed only chooses the first voicing. |
-| `rg_hemiola` | limited | 2 | 2 | With the default variant the seed only chooses which grouping comes first (metric or hemiola): two variants. |
+| `rg_hemiola` | limited | 2 | 2 | With the default variant the seed only chooses which grouping comes first (metric or hemiola): two variants. variant 1 fixes metric first and 2 hemiola first, so 2 matches the default on a seed that picks hemiola first. |
 | `rg_cross_rhythm` | limited | 3 | 3 | With the default variant the seed chooses one ratio from a short list of allowed cross-rhythms. |
 | `gv_laid_back_bass` | independent | 1 | 1 | Deterministic timing or accent transform of a fixed pattern; the amount parameter sets the feel. |
 | `gv_push_pull` | independent | 1 | 1 | Deterministic timing or accent transform of a fixed pattern; the amount parameter sets the feel. |
@@ -105,7 +105,7 @@ listening, perceptual or quality judgements (S063).
 
 ### Open strategies
 
-- Count 218; fewest classes 4; lowest mean distance 0.547; average mean distance 0.929.
+- Count 219; fewest classes 4; lowest mean distance 0.547; average mean distance 0.930.
 
 Least diverse open strategies (lowest mean pairwise seed distance):
 
@@ -174,11 +174,11 @@ Contexts: 1 = fixture D minor 4/4; 2 = E major 3/4; 3 = D minor 6/8; 4 = narrow 
 
 | context | valid | typed refusal | empty | strategies with any refusal |
 |---|---|---|---|---|
-| fixture D minor 4/4 | 2336 | 0 | 0 | 0 |
-| E major 3/4 | 2333 | 3 | 0 | 1 |
-| D minor 6/8 | 2336 | 0 | 0 | 0 |
-| narrow register | 1808 | 528 | 0 | 66 |
-| G major, no harmony | 2262 | 74 | 0 | 10 |
+| fixture D minor 4/4 | 2344 | 0 | 0 | 0 |
+| E major 3/4 | 2341 | 3 | 0 | 1 |
+| D minor 6/8 | 2344 | 0 | 0 | 0 |
+| narrow register | 1810 | 534 | 0 | 67 |
+| G major, no harmony | 2270 | 74 | 0 | 10 |
 
 Strategies that refuse or return nothing in some context (typed refusals are documented limits, not instability):
 
@@ -251,12 +251,13 @@ Strategies that refuse or return nothing in some context (typed refusals are doc
 | `ax_interleaved_sets` | 8/8/8/0/8 | 0/0/0/8/0 | 0/0/0/0/0 | narrow register: arpeggio_ext.infeasible |
 | `ax_phase_shift` | 8/8/8/0/8 | 0/0/0/8/0 | 0/0/0/0/0 | narrow register: arpeggio_ext.infeasible |
 | `ii_string_divisi` | 8/8/8/0/8 | 0/0/0/8/0 | 0/0/0/0/0 | narrow register: idiom.infeasible |
+| `seq_recurrence` | 8/8/8/2/8 | 0/0/0/6/0 | 0/0/0/0/0 | narrow register: seq_recurrence.register |
 
-Strategies valid in all 40 runs: 225 of 292.
+Strategies valid in all 40 runs: 225 of 293.
 
 ## Alias audit
 
-- Exact output fingerprints compared across strategies for every (context, seed) with valid output: 11075 outputs; aliases found: 0.
+- Exact output fingerprints compared across strategies for every (context, seed) with valid output: 11109 outputs; aliases found: 0.
 
 ## Instability
 

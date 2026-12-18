@@ -781,6 +781,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:FactoryAskView",
+      "kind": "dialog",
+      "name": "Make a batch of songs",
+      "task": "create",
+      "value": "the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:GuidedTourDialog",
       "kind": "dialog",
       "name": "Guided tour",
@@ -989,6 +997,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QFileDialog:Run folder",
+      "kind": "dialog",
+      "name": "Run folder",
+      "task": "create",
+      "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QFileDialog:Save alternative as new song",
       "kind": "dialog",
       "name": "Save alternative as new song",
@@ -1081,6 +1097,14 @@
       "kind": "dialog",
       "name": "Confirmations (general)",
       "task": "edit",
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:A factory run is going",
+      "kind": "dialog",
+      "name": "A factory run is going",
+      "task": "create",
       "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
@@ -1378,13 +1402,43 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "chart-replace",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "chart-write",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "envelope check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "envelope pool",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "envelope write",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "events",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "events hook",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
@@ -1418,6 +1472,54 @@
       "coverage": "planned",
       "program": "midigenesis",
       "value": "MG-691"
+    },
+    {
+      "command": "factory binding-check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory brief",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory check-pool",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory deliver",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory parity",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory pool",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory post",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory state",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
       "command": "generate",
@@ -1642,6 +1744,24 @@
       "value": "MG-691"
     },
     {
+      "command": "occurrences join",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "occurrences lock",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "occurrences lock-check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "pipeline",
       "coverage": "studio",
       "program": "midigenesis",
@@ -1676,6 +1796,18 @@
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "review-stdio check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
+      "command": "review-stdio tools",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
     },
     {
       "command": "revisions",
@@ -1978,6 +2110,12 @@
       "matched": "chart.from_score",
       "tool": "chart.from_score",
       "value": "chart from-score"
+    },
+    {
+      "coverage": "studio",
+      "matched": "chart.headroom",
+      "tool": "chart.headroom",
+      "value": "chart headroom"
     },
     {
       "coverage": "mcp",
@@ -2462,25 +2600,25 @@
         "studio": 17
       },
       "ia": {
-        "none": 97,
+        "none": 100,
         "planned": 15,
         "studio": 31
       },
       "legacy": {
-        "legacy": 73,
+        "legacy": 91,
         "planned": 13,
         "studio": 12
       },
       "mcp": {
         "mcp": 73,
         "planned": 7,
-        "studio": 15
+        "studio": 16
       }
     },
     "experiments": 18,
-    "ia": 143,
-    "legacy": 98,
-    "mcp": 95,
+    "ia": 146,
+    "legacy": 116,
+    "mcp": 96,
     "unmapped": 0,
     "violations": 0
   }

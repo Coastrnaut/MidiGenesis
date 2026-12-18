@@ -167,6 +167,17 @@
         }
       ]
     },
+    "chart calibrate": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "analysis::calibrateIndustrialProfile("
+          ]
+        }
+      ]
+    },
     "chart check": {
       "kind": "cli_only",
       "cli": [
@@ -222,6 +233,17 @@
           "calls": [
             "ws::chartproj::refreshFromScore(",
             "ws::chartproj::refreshJson("
+          ]
+        }
+      ]
+    },
+    "chart headroom": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "chart::headroomReport("
           ]
         }
       ]
@@ -2069,6 +2091,18 @@
           ]
         }
       ]
+    },
+    "sound check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_sound.cpp",
+          "calls": [
+            "snd::silentNew(",
+            "snd::lengthCheck("
+          ]
+        }
+      ]
     }
   },
   "ia": {
@@ -2508,6 +2542,10 @@
       "kind": "exempt",
       "class": "extension"
     },
+    "dialog:FactoryAskView": {
+      "kind": "exempt",
+      "class": "privacy"
+    },
     "dialog:GuidedTourDialog": {
       "kind": "exempt",
       "class": "help"
@@ -2675,6 +2713,10 @@
       "kind": "exempt",
       "class": "storage"
     },
+    "dialog:QFileDialog:Run folder": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "dialog:QFileDialog:Save alternative as new song": {
       "kind": "exempt",
       "class": "storage"
@@ -2730,6 +2772,10 @@
       "command": "edit tuning"
     },
     "dialog:QMessageBox": {
+      "kind": "exempt",
+      "class": "confirmation"
+    },
+    "dialog:QMessageBox:A factory run is going": {
       "kind": "exempt",
       "class": "confirmation"
     },
