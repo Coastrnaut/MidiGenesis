@@ -78,7 +78,7 @@ A musician wants only the bass of a branch, or only bars 5 to 8, as in the windo
 
 - `--bars` with the first bar after the last: the two are swapped, as the window does.
 - `--bars` with bar 0 or not a number: usage error.
-- `--track` with a number that is not a track: the merge has nothing in scope; it reports `ws.merge.nothing` as today when nothing is new.
+- `--track` with a number that is not a track: the merge has nothing in scope and takes nothing, as the window would.
 - `--answers` with one key twice: refused (`ws.merge.resolution`).
 - A dry run with answers reports what would be stored and writes nothing.
 
