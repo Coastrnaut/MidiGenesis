@@ -7,18 +7,18 @@ data-model.md and contracts/reprove-amendment-001.md.
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare the amendment in include/midigenesis/orchestration/factory_reprove.h. Add `kReproveCensusLabels` (the eight labels "invalid, pending, revoked, copy, broad, mismatch, historical, cited") and `kReproveCensusFile` = "census.tsv". Extend the header comment to cover the kinds `reexport` and `record`, the codes `reprove.reexport_differs` and `reprove.not_reprovable`, the outputs reexport/<id>.mid and census.tsv, and the spec path amendments/001.
+- [x] T001 Declare the amendment in include/midigenesis/orchestration/factory_reprove.h. Add `kReproveCensusLabels` (the eight labels "invalid, pending, revoked, copy, broad, mismatch, historical, cited") and `kReproveCensusFile` = "census.tsv". Extend the header comment to cover the kinds `reexport` and `record`, the codes `reprove.reexport_differs` and `reprove.not_reprovable`, the outputs reexport/<id>.mid and census.tsv, and the spec path amendments/001.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Extend `readPlan` in src/orchestration/factory_reprove.cpp:
+- [x] T002 Extend `readPlan` in src/orchestration/factory_reprove.cpp:
   - Every kind accepts an optional `census`. It must be "a list of labels from the fixed set", and an unknown label, a repeated label or a non-string refuses the plan with factory.usage.
   - Every kind accepts an optional `historical {maker, scorer}`, where each value is "a string or null".
   - Kind `reexport` needs `dialect`, `chart`, `midi` and a non-empty `credit`. Its id must match "`[A-Za-z0-9._-]{1,128}`, not `.` or `..`".
   - Kind `record` needs a non-empty `reason`.
   - `chart` and `midi` of a reexport pass the holdout guard.
   - The kind error message names all four kinds.
-- [ ] T003 Add the raw Standard MIDI file event lister to src/orchestration/factory_reprove.cpp (research R1):
+- [x] T003 Add the raw Standard MIDI file event lister to src/orchestration/factory_reprove.cpp (research R1):
   - It lists, per track, every event as {track, absolute tick, full status and data bytes}, writing running status in full and leaving out end-of-track.
   - It reads only inside each track's declared length. A malformed file yields "unparsed".
   - It provides a merge by tick, then track, then position.
@@ -29,7 +29,7 @@ data-model.md and contracts/reprove-amendment-001.md.
 **Goal**: rebuild a V2 sheet with its V1 credit on the running build and report a difference table.
 **Independent Test**: core.factory_reprove re-export cases (equal, credit only, control, note, nothing built).
 
-- [ ] T004 [US1] Implement `reproveReexport` in src/orchestration/factory_reprove.cpp:
+- [x] T004 [US1] Implement `reproveReexport` in src/orchestration/factory_reprove.cpp:
   - **Missing input**: a missing or unreadable chart or MIDI quarantines the item with `reprove.input_mismatch`.
   - **Build**: compile with `chart::compileChart` and `ExpandOptions::credit` = the item credit.
   - **Hashes**: record the hashes and `bytes_equal`.
@@ -38,8 +38,8 @@ data-model.md and contracts/reprove-amendment-001.md.
   - **Quarantine**: any byte difference, or nothing built (with `why`), quarantines the item with `reprove.reexport_differs`.
   - **Result fields**: the result carries `builds {made, reproved}`, `credit` and `purpose` (default "unstated").
   - **Bytes**: keep the re-exported bytes for writing.
-- [ ] T005 [US1] Write each re-export to `reexport/<id>.mid` inside the new report folder before reprove.json is placed, in src/orchestration/factory_reprove.cpp. A write failure returns factory.io and reprove.json is not placed. The result names `file`, or null when nothing was built.
-- [ ] T006 [US1] Add the core checks in tests/core_standalone/factory_reprove_check.cpp. Compile tests/fixtures chart funk-002 in the test with credit "V1 credit", and plant these cases:
+- [x] T005 [US1] Write each re-export to `reexport/<id>.mid` inside the new report folder before reprove.json is placed, in src/orchestration/factory_reprove.cpp. A write failure returns factory.io and reprove.json is not placed. The result names `file`, or null when nothing was built.
+- [x] T006 [US1] Add the core checks in tests/core_standalone/factory_reprove_check.cpp. Compile tests/fixtures chart funk-002 in the test with credit "V1 credit", and plant these cases:
   - archived = same bytes, giving reproved, 0/0 differences and the file equal to the archive;
   - archived built with credit "Other", giving credit only and 0 events or controls differing;
   - one CC event inserted before end-of-track in the last track, giving controls differing 1 and events differing at least 1;
@@ -53,18 +53,18 @@ data-model.md and contracts/reprove-amendment-001.md.
 **Goal**: census labels, record items, per-label counts and census.tsv.
 **Independent Test**: a plan with every label, a record item and an unlabelled item; census.tsv has one row per result and the counts add up.
 
-- [ ] T007 [US2] Implement `reproveRecord` in src/orchestration/factory_reprove.cpp. It is quarantined with `reprove.not_reprovable` and the reason, and reads no file.
-- [ ] T008 [US2] In src/orchestration/factory_reprove.cpp, copy `census` (or an empty list) and `historical` (or nulls) into every result: songs once per attempt, steps, re-exports and records. Add these to the report:
+- [x] T007 [US2] Implement `reproveRecord` in src/orchestration/factory_reprove.cpp. It is quarantined with `reprove.not_reprovable` and the reason, and reads no file.
+- [x] T008 [US2] In src/orchestration/factory_reprove.cpp, copy `census` (or an empty list) and `historical` (or nulls) into every result: songs once per attempt, steps, re-exports and records. Add these to the report:
   - `census` {label: {items, reproved, quarantined}}, "counted in results";
   - the totals `reexports`, `reexports_differ` and `records`;
   - `census_file`.
-- [ ] T009 [US2] Write census.tsv in src/orchestration/factory_reprove.cpp:
+- [x] T009 [US2] Write census.tsv in src/orchestration/factory_reprove.cpp:
   - the header "item kind labels state codes made scored reproved historical_maker historical_scorer purpose", tab-separated;
   - one row per result in report order;
   - labels and codes joined with commas;
   - `-` for empty values, with tabs, CR and LF replaced by spaces;
   - placed through a temporary name before reprove.json.
-- [ ] T010 [US2] Add the core checks in tests/core_standalone/factory_reprove_check.cpp:
+- [x] T010 [US2] Add the core checks in tests/core_standalone/factory_reprove_check.cpp:
   - refusals with nothing written: unknown label, repeated label, census not a list, record without reason, reexport without credit, unsafe reexport id ("../x");
   - a plan with all eight labels across re-export, record and unlabelled items;
   - census.tsv has the header plus one row per result, and its columns match;
@@ -76,13 +76,13 @@ data-model.md and contracts/reprove-amendment-001.md.
 **Goal**: historical text verbatim, builds unchanged.
 **Independent Test**: an item with historical text keeps it in the result and in census.tsv.
 
-- [ ] T011 [US3] Add a core check in tests/core_standalone/factory_reprove_check.cpp: a record and a re-export with `historical {maker: "inferred mwbin", scorer: null}` carry it verbatim in the result and in census.tsv (`-` for null), and their `builds` hold only made and reproved.
+- [x] T011 [US3] Add a core check in tests/core_standalone/factory_reprove_check.cpp: a record and a re-export with `historical {maker: "inferred mwbin", scorer: null}` carry it verbatim in the result and in census.tsv (`-` for null), and their `builds` hold only made and reproved.
 
 ## Phase 6: Polish and Cross-Cutting Concerns
 
-- [ ] T012 [P] Extend tests/cli/factory_reprove.cmake with an end-to-end run. Re-export items for the funk-002 dev chart with the credit its MIDI was built with (reproved) and with another credit (quarantined, conductor "credit only"), plus a record item with census labels. Check exit 5, census.tsv rows, the reexport/ files, and that the archived chart and MIDI are unchanged. Keep every existing expectation.
-- [ ] T013 [P] Document the new kinds, labels, codes and outputs in docs/cli/README.md, section "Factory re-proof (MG-3680)", naming amendment 001.
-- [ ] T014 Build Release (agent-ninja-release, build token, -j 8 below normal) and run `ctest -R "^(core|cli)\.factory_reprove$"` plus `^(cli\.factory_|core\.factory_)`. Record the pass lines in quickstart.md.
+- [x] T012 [P] Extend tests/cli/factory_reprove.cmake with an end-to-end run. Re-export items for the funk-002 dev chart with the credit its MIDI was built with (reproved) and with another credit (quarantined, conductor "credit only"), plus a record item with census labels. Check exit 5, census.tsv rows, the reexport/ files, and that the archived chart and MIDI are unchanged. Keep every existing expectation.
+- [x] T013 [P] Document the new kinds, labels, codes and outputs in docs/cli/README.md, section "Factory re-proof (MG-3680)", naming amendment 001.
+- [x] T014 Build Release (agent-ninja-release, build token, -j 8 below normal) and run `ctest -R "^(core|cli)\.factory_reprove$"` plus `^(cli\.factory_|core\.factory_)`. Record the pass lines in quickstart.md.
 
 ## Phase 7: User Story 4 - Harness items (lead addition, P1)
 
@@ -91,28 +91,28 @@ serves the V2 re-exports and the census rows (FR-A14..A19).
 
 **Independent test**: planted harness folders in the check's temporary folder only. No real songs.
 
-- [ ] T015 [US4] Extend the amendment comment in include/midigenesis/orchestration/factory_reprove.h with the `harness` kind, `harness_lists`, and the codes harness_missing, harness_hash and midi_differs.
-- [ ] T016 [US4] Add plan expansion for `harness_lists` in src/orchestration/factory_reprove.cpp. Read each `{file, dialect}` relative to the plan, as tab-separated text with a header row. Required columns: id, folder, midi, midi_sha256, prompt_sha256, arm. Optional columns: kind, source, prompt, chart, credit, state, reasons, census, purpose, maker, scorer; reasons and census are comma-joined. Turn each row into an item before validation. Refuse the plan with `factory.usage` for an unreadable list, a missing column or a duplicate id.
-- [ ] T017 [US4] Add validation of the `harness` kind in readPlan in src/orchestration/factory_reprove.cpp. A safe id is required. dialect, folder, midi and arm must be strings and not empty. archived_rules and current_rules must be judge-400 or judge-strict. Optional `archived` holds state ready or held, and reasons as a list of strings. A reexport item may name `folder` and `midi_sha256`.
-- [ ] T018 [US4] Implement reproveHarness in src/orchestration/factory_reprove.cpp:
+- [x] T015 [US4] Extend the amendment comment in include/midigenesis/orchestration/factory_reprove.h with the `harness` kind, `harness_lists`, and the codes harness_missing, harness_hash and midi_differs.
+- [x] T016 [US4] Add plan expansion for `harness_lists` in src/orchestration/factory_reprove.cpp. Read each `{file, dialect}` relative to the plan, as tab-separated text with a header row. Required columns: id, folder, midi, midi_sha256, prompt_sha256, arm. Optional columns: kind, source, prompt, chart, credit, state, reasons, census, purpose, maker, scorer; reasons and census are comma-joined. Turn each row into an item before validation. Refuse the plan with `factory.usage` for an unreadable list, a missing column or a duplicate id.
+- [x] T017 [US4] Add validation of the `harness` kind in readPlan in src/orchestration/factory_reprove.cpp. A safe id is required. dialect, folder, midi and arm must be strings and not empty. archived_rules and current_rules must be judge-400 or judge-strict. Optional `archived` holds state ready or held, and reasons as a list of strings. A reexport item may name `folder` and `midi_sha256`.
+- [x] T018 [US4] Implement reproveHarness in src/orchestration/factory_reprove.cpp:
   - Check that the files exist and that the hashes match (harness_missing, harness_hash).
   - Call computeAttempt twice (attempt 1, kind first, joinedReply false, the item's credit and number), once with the archived rule set and once with the current one.
   - Write archived_judge and current_judge, each with rules, state, sorted reasons and midi_sha256.
   - Set rule_change.
   - Quarantine with midi_differs when the archived-rules MIDI hash (null if none was built) differs from the archived MIDI.
   - Quarantine with decision_differs when the given archived state or reasons differ.
-- [ ] T019 [US4] In src/orchestration/factory_reprove.cpp:
+- [x] T019 [US4] In src/orchestration/factory_reprove.cpp:
   - Dispatch the `harness` kind in reprove() and add the `harness` total.
   - Resolve a reexport item's `folder`, and check its midi_sha256 with the same codes.
   - Give harness items census and census.tsv rows like any other item.
-- [ ] T020 [US4] Add planted harness cases to tests/core_standalone/factory_reprove_check.cpp:
+- [x] T020 [US4] Add planted harness cases to tests/core_standalone/factory_reprove_check.cpp:
   - The cases: exact, missing MIDI, missing prompt hash, different prompt hash, different credit (midi_differs), different archived state (decision_differs).
   - A harness_lists file with harness and reexport rows.
   - Refusals for a list missing a column and for a duplicate id.
   - A byte check of the planted folders before and after the run.
-- [ ] T021 [US4] Add a CLI case to tests/cli/factory_reprove.cmake: a harness_lists run over planted folders, checking the exit code, the harness total, the census.tsv rows and the folders unchanged.
-- [ ] T022 [P] [US4] Document the harness items and harness lists in docs/cli/README.md, in the amendment 001 subsection.
-- [ ] T023 [US4] Rebuild and run the targeted tests (slot6-testH set). Record the pass lines in quickstart.md.
+- [x] T021 [US4] Add a CLI case to tests/cli/factory_reprove.cmake: a harness_lists run over planted folders, checking the exit code, the harness total, the census.tsv rows and the folders unchanged.
+- [x] T022 [P] [US4] Document the harness items and harness lists in docs/cli/README.md, in the amendment 001 subsection.
+- [x] T023 [US4] Rebuild and run the targeted tests (slot6-testH set). Record the pass lines in quickstart.md.
 
 ## Dependencies
 

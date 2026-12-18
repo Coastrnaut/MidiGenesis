@@ -39,3 +39,22 @@ CLI test runs a `harness_lists` file with harness and reexport rows and checks c
 Music writes the plan from its own ledgers: the 200 credited V2 sheets with their V1 credits, and one item per census
 row. The census gate runs it on the gated build, and the outputs stay in Music's run folder. Engineering runs no real
 song.
+
+## Recorded results (slot-6, 2026-12-18)
+
+- **Release build**: agent-ninja-release, through the build token, after merging origin/proto/1217 (b286589a5). Exit 0.
+- **Core check**: `mg_core_tests factory_reprove_check tests/fixtures/chart/funk-002.mgchart` printed
+  `factory_reprove_check: OK`. It covers the re-export, census and record cases, and the planted harness cases:
+  - exact, reproved with judge-400 and judge-strict recorded;
+  - nomidi and nohash, `harness_missing`;
+  - badprompt, `harness_hash`;
+  - credit, `midi_differs`;
+  - state, `decision_differs`;
+  - reexport rows from a list, hash checked;
+  - census.tsv with 10 lines;
+  - the harness folders byte-identical after the run.
+- **Targeted ctest**: 36/36 passed, including core.factory_reprove and cli.factory_reprove (CLI section 7: a harness list
+  run over planted folders). The regex was `^(core|cli)\.factory_|^catalog\.f0[45]|^catalog\.f10_metadata`.
+- **No real songs**: none were read. Every harness folder and V2 file in the tests is planted in the test's temporary
+  folder.
+
