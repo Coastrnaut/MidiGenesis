@@ -109,7 +109,7 @@ its scores are exactly what they would be without the lock.
   Any violation is refused with `chart.lock.invalid`.
 - **FR-002**: A lock check MUST take a lock and an ordered chain of MG-3677 joins (one per applied step) and give `mg.chart.lock-check/1` {status pass |
   refused, code, changed}. The codes are:
-  - `chart.lock.stale`: the join's before sidecar is not the lock's;
+  - `chart.lock.stale`: the chain does not start at the lock's sidecar, or a join's before is not the previous join's after;
   - `chart.lock.occurrence_changed`: a join occurrence whose `logical_before` is a locked id;
   - `chart.lock.invalid`: the input is malformed.
 - **FR-003**: The CLI MUST offer `occurrences lock` (make) and `occurrences lock-check`. Exit codes are 0 pass or
