@@ -39,3 +39,18 @@ Implement-time evidence, 2026-12-18 (slot-7).
 
 **Ordering note (research R4).** The planted inputs included bad morph plans (cases 27 and 28). Their replies are
 equal.
+
+**Registered tests.** The targeted run gave 32/32 passed (log slot7-targeted-3698). It covered:
+- core.review_stdio, core.review_stdio_parity, mcp.chart_cli_parity, cli.morph_score_batch;
+- core.experiment_* (contract, entry_points and the rest), cli.chart_* and core.review_queue_unit.
+
+**Hand-run review scripts (unregistered).** Each ran with the old bin folder (old adapter) and the new one:
+- suggest_test and dual_mode_edit_test pass with the new adapter.
+- Four scripts fail identically under old and new, so the failures predate this change:
+  - catalog_review_test: line 43;
+  - curve_edit_test: line 543;
+  - morph_batch_test: "unexpected profile field or event";
+  - review_stdio_test: line 129, "primary comparisons incomplete" (seconds=9).
+- Run alone, the review_stdio_test outputs of the old and new adapters are byte-identical (`diff`).
+- None of these failures involves a moved check: every failing call passed its argument checks and failed in the
+  review work itself.
