@@ -46,7 +46,7 @@ mg_windows_only_tests(REASON "Windows TCP/UDP owner-table endpoint poller (GetEx
 # with MG_EXPERIMENT_PYTHON, so a Windows configuration without it lists none (no stale registry name).
 if(NOT WIN32 OR MG_EXPERIMENT_PYTHON)
     mg_windows_only_tests(REASON "experiment review package (scripts/experiments/review) starts the Windows .exe binaries by name, registered on Windows only"
-        TESTS core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation core.experiment_card
+        TESTS core.experiment_contract core.experiment_entry_points core.review_stdio_parity cli.score_audit cli.term_explanation core.experiment_card
               core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register cli.chart_accept cli.events
               cli.industrial_profile)
 endif()

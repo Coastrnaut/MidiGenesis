@@ -117,6 +117,12 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/entry_points_test.py"
                 "${PROJECT_SOURCE_DIR}/scripts/experiments/review")
     set_tests_properties(core.experiment_entry_points PROPERTIES TIMEOUT 300)  # exit status decides
+    # MG-3698: the review stdio adapter's listing and refusals stay byte-identical to the recorded replies of the adapter
+    # before its schemas and checks moved to `midigenesis review-stdio`.
+    add_test(NAME core.review_stdio_parity
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/review_stdio_parity_test.py"
+                "${PROJECT_SOURCE_DIR}/scripts/experiments/review" "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.review_stdio_parity PROPERTIES TIMEOUT 600)  # exit status decides
     # The review queue unit tests (18 unittest cases; cited by the takeover PDF as package 58a4fd84b's regression tests).
     add_test(NAME core.review_queue_unit
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/test_queue.py")

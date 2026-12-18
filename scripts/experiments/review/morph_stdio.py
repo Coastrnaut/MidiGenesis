@@ -19,48 +19,28 @@ from catalog_review import inspect
 BIN_DIR = Path(__file__).resolve().parent
 from chart_review import BudgetExpired, unique
 
-PARAMS = {
-    "source":{"type":"string","maxLength":262144},
-    "sha256":{"type":"string","minLength":64,"maxLength":64},
-    "dialect":{"type":"string","enum":["funk","industrial"]},
-    "weights":{"type":"string","maxLength":64},
-    "lane":{"type":"string","maxLength":32},
-    "lead":{"type":"string","maxLength":32},
-    "section":{"type":"integer","minimum":1},
-    "lead_section":{"type":"integer","minimum":1},
-    "strategy":{"type":"string","description":"both, all, or registry ID. Only existing performance controls edit. Other IDs inspect."},
-    "seconds":{"type":"number","exclusiveMinimum":0,"maximum":90},
-    "headroom_only":{"type":"boolean"},
-    "input_policy":{"type":"object","description":"Filter or adjust supplied notes before running the performance editor."},
-    "policy":{"type":"object","description":"Fixed pitch and cleanup rules. Scope selection or changed."},
-    "max_strength":{"type":"number","exclusiveMinimum":0,"maximum":1},
-    "grid_tolerance_ticks":{"type":"integer","minimum":0,"maximum":30},
-    "focus":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":50},
-    "pins":{"type":"array","items":{"type":"object","required":["strategy","strength"],
-            "properties":{"strategy":{"type":"string"},"strength":{"type":"number","exclusiveMinimum":0,"maximum":1}},
-            "additionalProperties":False},"maxItems":50},
-    "plan":{"type":"object"},"credit":{"type":"string","maxLength":4096},
-    "indices":{"type":"array","maxItems":4096,"items":{"type":"integer","minimum":1}},
-}
-NEEDED = ["source","sha256","dialect","weights","lane","lead","section"]
-TOOL = dict(name="morph",description="Compare up to 50 existing performance settings on a supplied MG Chart section. Returns the strongest eligible review or abstains.",
-            inputSchema=dict(type="object",properties=PARAMS,required=NEEDED,additionalProperties=False),
-            annotations=dict(readOnlyHint=True,openWorldHint=False))
+# MG-3698: the tool schemas and argument checks live in `midigenesis review-stdio` (src/orchestration/review_stdio.cpp).
+SELECTORS = ("lane","lead","weights","dialect")
 
 
-CATALOG_FIELDS = {k:PARAMS[k] for k in ("source","sha256","dialect","lead")}
-CATALOG_FIELDS.update(scopes={"type":"array","minItems":1,"maxItems":12,"items":{"type":"object"}},
-                      plan={"type":"object"},filters={"type":"object"},compact={"type":"boolean"})
-CATALOG_TOOL = dict(name="morph.opportunities",
-                    description="Read-only analysis of supplied scopes. Reports all registry entries grouped by measured effect.",
-                    inputSchema=dict(type="object",properties=CATALOG_FIELDS,
-                                     required=["source","sha256","dialect","lead","scopes"],additionalProperties=False),
-                    annotations=dict(readOnlyHint=True,openWorldHint=False))
+def exe():
+    return BIN_DIR/("midigenesis.exe" if os.name=="nt" else "midigenesis")
+
+
+def check(tool, args):
+    """Raise the old adapter's refusal text when a moved argument rule fails (exit 2)."""
+    values = args if isinstance(args,dict) else {}
+    alnum = [k for k in SELECTORS if isinstance(values.get(k),str) and values[k].replace("_","").isalnum()]
+    proc = subprocess.run([exe(),"review-stdio","check",tool,*(["--handoff"] if HANDOFF_ROOT is not None else [])],
+                          input=json.dumps(dict(arguments=args,alnum=alnum)).encode(),capture_output=True,timeout=60)
+    if proc.returncode==2:
+        raise ValueError(proc.stdout.decode("utf8"))
+    if proc.returncode:
+        raise RuntimeError("review-stdio check failed (exit %d)" % proc.returncode)
 
 
 def opportunities(args):
-    if not isinstance(args,dict) or set(args)-CATALOG_FIELDS.keys():
-        raise ValueError("Expected inline source, SHA, dialect, lead and scopes only")
+    check("morph.opportunities",args)
     result=inspect(args["source"],args["sha256"],args["dialect"],args["lead"],
                    args["scopes"],args.get("plan",{}),BIN_DIR,filters=args.get("filters"))
     if args.get("compact"):
@@ -76,29 +56,14 @@ def opportunities(args):
 
 
 def invoke(payload):
-    if not isinstance(payload,dict) or set(payload)-PARAMS.keys() or set(NEEDED)-payload.keys():
-        raise ValueError("Only the declared inline arguments are accepted")
+    check("morph",payload)
     args = payload.copy()
     text = args.pop("source")
-    if not isinstance(text,str) or not 0<len(text.encode())<=262144:
-        raise ValueError("Invalid source size")
-    for key in ("lane","lead","weights","dialect"):
-        if not isinstance(args[key],str) or not args[key].replace("_","").isalnum() or len(args[key])>64:
-            raise ValueError("Invalid selector")
-    for key in ("section","lead_section"):
-        if key in args and (type(args[key]) is not int or args[key] < 1):
-            raise ValueError("Invalid section")
-    if args["dialect"] not in ("funk","industrial"):
-        raise ValueError("Invalid dialect")
-    if "indices" in args and (not isinstance(args["indices"],list) or len(args["indices"])>4096):
-        raise ValueError("Invalid selection")
     with tempfile.TemporaryDirectory(prefix="morph-inline-") as tmp:
         src = Path(tmp)/"supplied.mgchart"
         src.write_bytes(text.encode())
         if "plan" in args:
             guard=args.pop("plan")
-            if not isinstance(guard,dict) or set(guard)-{"locks","all_lanes","stops","goal","velocity_limits","lane_ranges","motion"}:
-                raise ValueError("Use inline protections only")
             args["plan"]=Path(tmp)/"guards.json"
             args["plan"].write_text(json.dumps(guard,allow_nan=False),encoding="utf8")
         return morph(src, bin_dir=BIN_DIR, **args)
@@ -120,30 +85,8 @@ def native(method, **params):
     return reply["result"]
 
 
-SUGGEST_REQUIRED=["source","sha256","reference_base64","midi_sha256","dialect","weights","lead"]
-SUGGEST_FIELDS={k:PARAMS[k] for k in ("source","sha256","dialect","weights","lead","lane")}
-SUGGEST_FIELDS.update(reference_base64={"type":"string","maxLength":44739244},
-    midi_sha256={"type":"string","minLength":64,"maxLength":64},
-    bar={"type":"integer","minimum":1},limit={"type":"integer","minimum":1,"maximum":3},
-    prior={"type":"object"},plan={"type":"object"},require_above={"type":"number","minimum":0,"maximum":1})
-SUGGEST=dict(name="chart.suggest",description="Read-only questions from a verified chart and credited MIDI, with conditional score limits. No writing or adoption.",
-    annotations=dict(readOnlyHint=True,destructiveHint=False,openWorldHint=False),
-    inputSchema=dict(type="object",properties=SUGGEST_FIELDS,required=SUGGEST_REQUIRED,additionalProperties=False))
-
-
 def suggest_inline(values):
-    if not isinstance(values,dict) or set(values)-SUGGEST_FIELDS.keys() or set(SUGGEST_REQUIRED)-values.keys():
-        raise ValueError("Expected inline chart, reference MIDI, both hashes and selectors")
-    for k,v in values.items():
-        field=SUGGEST_FIELDS[k]
-        kind=field["type"]
-        if kind=="string" and (not isinstance(v,str) or not v or len(v)>field.get("maxLength",128)):
-            raise ValueError("Invalid "+k)
-        if kind in ("integer","number") and (type(v) not in (float,int) or
-            (kind=="integer" and type(v)!=int) or not field["minimum"]<=v<=field.get("maximum",100000)):
-            raise ValueError("Invalid "+k)
-        if k=="plan" and not isinstance(v,dict):
-            raise ValueError("Expected inline protections")
+    check("chart.suggest",values)
     with tempfile.TemporaryDirectory(prefix="mg-suggest-") as tmp:
         root=Path(tmp)
         source=root/"source.mgchart"
@@ -171,55 +114,18 @@ def suggest_inline(values):
 
 @functools.lru_cache(maxsize=1)
 def public_tools():
-    native_tools={s["name"]:s for s in native("tools/list")["tools"] if s["name"] in NATIVE}
-    if set(native_tools)!=set(NATIVE):
-        raise ValueError("native tool discovery incomplete")
-    native_tools["generator.describe"]["inputSchema"]={"type":"object","required":["strategy"],
-        "additionalProperties":False,"properties":{"strategy":{"type":"string","maxLength":128}}}
-    native_tools["generator.describe"]["description"]="Registry metadata only. No seed or musical probes."
-    tools=[TOOL,CATALOG_TOOL,SUGGEST]
-    for name in NATIVE:
-        item=native_tools[name]
-        tools.append({k:item[k] for k in ("name","description","inputSchema")})
-    properties={k:PARAMS[k] for k in (*NEEDED,"lead_section","seconds")}
-    properties.update(diagnostics={"type":"string","enum":["primary","groups","full"]},
-                      diagnostic_rows={"type":"array","minItems":1,"uniqueItems":True,
-                                       "items":{"type":"integer","minimum":1}},
-                      compact={"type":"boolean"},reference_base64={"type":"string","description":"Base64 original credited MIDI"},
-                      midi_sha256={"type":"string","maxLength":64},edits={"type":"array","items":{"type":"object"},
-                      "minItems":1,"maxItems":256},plan={"type":"object","description":"Inline protections only. No paths."},
-                      roles={"type":"object"},patches={"type":"object","description":"Inline profiles by lane"},
-                      require_above={"type":"number","minimum":0,"maximum":1})
-    tools[0]=dict(TOOL,inputSchema=dict(TOOL["inputSchema"],properties={**PARAMS,**properties}),
-                  description="Inspect a baseline, compare performance profiles, or verify up to 50 supplied linked edits with original MIDI.")
-    for name in (["chart.review","chart.deliver"] if HANDOFF_ROOT else ["chart.review"]):
-        write=name=="chart.deliver"
-        tools.append(dict(name=name,description=("Save a new verified pair handoff under the configured root."
-                    if write else "Compare supplied edits or selected performance controls at a fixed lead. No files retained."),
-                    annotations=dict(readOnlyHint=not write,destructiveHint=False,openWorldHint=False),
-                    inputSchema=dict(type="object",properties=properties,additionalProperties=False,
-                                     required=NEEDED+["reference_base64","midi_sha256","edits"])))
-    if HANDOFF_ROOT is not None:
-        tools.append(EXPERIMENT)
-    return tools
+    proc=subprocess.run([exe(),"review-stdio","tools",*(["--handoff"] if HANDOFF_ROOT is not None else [])],
+                        input=json.dumps(native("tools/list")["tools"]).encode(),capture_output=True,timeout=60)
+    if proc.returncode==2:
+        raise ValueError(proc.stdout.decode("utf8"))
+    if proc.returncode:
+        raise RuntimeError("review-stdio tools failed (exit %d)" % proc.returncode)
+    return json.loads(proc.stdout)
 
 
 def compare_inline(args, write):
-    schema=next(t for t in public_tools() if t["name"]=="chart.review")["inputSchema"]
-    if not isinstance(args,dict) or set(args)-schema["properties"].keys() or set(schema["required"])-args.keys():
-        raise ValueError("Supply the listed inline fields only")
-    if write and HANDOFF_ROOT is None:
-        raise ValueError("No private delivery root configured")
-    entries=args["edits"]
-    if not isinstance(entries,list) or not 1<=len(entries)<=256 or any(not isinstance(x,dict) or
-            set(x) not in ({"bundle"},{"morph"}) for x in entries):
-        raise ValueError("Only inline bundles and selected existing-note controls are accepted")
-    for key in ("weights","dialect","lane","lead"):
-        if not isinstance(args[key],str) or not args[key].replace("_","").isalnum() or len(args[key])>64:
-            raise ValueError("Invalid selector")
-    for key in ("section","lead_section"):
-        if key in args and (type(args[key]) is not int or args[key]<1):
-            raise ValueError("Invalid section")
+    public_tools()  # native discovery first, as before MG-3698
+    check("chart.deliver" if write else "chart.review",args)
     plan=dict(args.get("plan",{}))
     if "audio" in plan or "profiles" in plan:
         raise ValueError("No client paths. Use inline patches.")
@@ -255,17 +161,6 @@ def compare_inline(args, write):
         return dict(summary=status,comparison=report)
 
 
-EXPERIMENT=dict(name="chart.experiment",
-    description="Offline comparison of inline supplied choices. Use action start for asynchronous work. No client paths or installation.",
-    annotations=dict(readOnlyHint=False,destructiveHint=False,openWorldHint=False),
-    inputSchema=dict(type="object",additionalProperties=False,properties={
-        "action":{"enum":["run","start","status","cancel","resume"]},
-        "run_id":{"type":"string","pattern":"^[0-9a-f]{32}$"},
-        "plan":{"type":"object","description":"mg.experiment/1, omit reference when using inputs"},
-        "inputs":{"type":"object","description":"Inline reference, sha256, reference_base64 and midi_sha256"},
-        "budget":{"type":"object"}}))
-
-
 CONTROLLER="mg.experiment.controller/1"
 
 
@@ -281,14 +176,9 @@ def lifecycle(*args):
 def experiment_call(args):
     import experiment as ex
     from concurrent.futures import ThreadPoolExecutor
-    if HANDOFF_ROOT is None:
-        raise ValueError("configure --handoff-root to use chart.experiment")
-    if not isinstance(args,dict) or set(args)-{"action","run_id","plan","inputs","budget"}:
-        raise ValueError("unsupported experiment arguments")
+    check("chart.experiment",args)
     action=args.get("action","run")
     if action in ("run","start"):
-        if "run_id" in args:
-            raise ValueError("new run needs no ID")
         plan=dict(args["plan"])
         if "inputs" in args:
             if "reference" in plan:
@@ -319,8 +209,7 @@ def experiment_call(args):
             for digest,observation in observations.items():
                 ex.atomic(workspace/"observations"/(digest+".json"),observation)
     elif action in ("resume","status","cancel"):
-        if set(args)!={"action","run_id"} or not ex.re.fullmatch("[0-9a-f]{32}",args["run_id"]):
-            raise ValueError("supply only action and opaque run_id")
+        ex.re.fullmatch("[0-9a-f]{32}",args["run_id"])  # Python's TypeError for a non-string run_id (MG-3698)
         token=args["run_id"]
         workspace=ex.safe(HANDOFF_ROOT/("experiment-"+token))
         identity=ex.load(workspace/"experiment.json")
@@ -332,8 +221,6 @@ def experiment_call(args):
         if action in ("status","cancel"):
             return lifecycle("experiment",action,workspace)
         controller=plan.get("schema")==CONTROLLER
-    else:
-        raise ValueError("invalid action")
 
     def execute():
         if controller:
