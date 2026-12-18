@@ -107,7 +107,7 @@ SongMotifApplication placeSongMotif(std::vector<Note>& fresh, std::vector<bool>&
             if (t >= begin) starts.push_back(t);
         }
     }
-    std::sort(starts.begin(), starts.end());
+    std::stable_sort(starts.begin(), starts.end());
     starts.erase(std::unique(starts.begin(), starts.end()), starts.end());
     app.starts = starts;
     const Tick origin = motif.front().start;
