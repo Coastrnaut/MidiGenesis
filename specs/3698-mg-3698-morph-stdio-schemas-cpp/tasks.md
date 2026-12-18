@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the old adapter's replies before any change. Write the planted request file
+- [X] T001 Record the old adapter's replies before any change. Write the planted request file
       `scripts/experiments/review/tests/review_stdio_parity.jsonl`: one object per case with `handoff` (bool),
       `request` (the JSON-RPC line) and `reply` (the old adapter's reply line).
       - It covers initialize, ping, tools/list (with and without the handoff root) and at least 40 refusal cases.
@@ -19,12 +19,12 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare the API in `include/midigenesis/orchestration/review_stdio.h`:
+- [X] T002 Declare the API in `include/midigenesis/orchestration/review_stdio.h`:
       - `reviewStdioTools(std::string_view nativeToolsJson, bool handoff) -> Result<std::string>`, with the error text
         "native tool discovery incomplete";
       - `reviewStdioCheck(std::string_view tool, std::string_view requestJson, bool handoff) -> CheckOutcome`, which is
         {ok, refusal text, usage error}.
-- [ ] T003 Implement the ordered reader in `src/orchestration/review_stdio.cpp`:
+- [X] T003 Implement the ordered reader in `src/orchestration/review_stdio.cpp`:
       - pairs kept in source order; number tokens kept with their int/float kind; NaN, Infinity and -Infinity;
       - `\u` escapes joined into code points (surrogate pairs combined, lone surrogates kept); raw UTF-8 decoded;
       - raw spans kept; nesting beyond depth 4 skipped without recursion.
@@ -33,22 +33,22 @@
 
 **Independent test**: tools/list replies of the old and new adapters are equal (T001 file, T011 test).
 
-- [ ] T004 [US1] In `src/orchestration/review_stdio.cpp`, write the listing as Python order literals: morph (with the
+- [X] T004 [US1] In `src/orchestration/review_stdio.cpp`, write the listing as Python order literals: morph (with the
       merged review properties), morph.opportunities and chart.suggest. Then add the five native tools, each re-emitted
       from its raw spans for name, description and inputSchema; generator.describe gets the fixed schema and
       description. Then chart.review, and with the handoff root chart.deliver and chart.experiment.
-- [ ] T005 [US1] Add `src/cli/review_stdio_cli.cpp` (`runReviewStdioCommand(args, in, out, err)`, exit 0, 1 or 2). Wire
+- [X] T005 [US1] Add `src/cli/review_stdio_cli.cpp` (`runReviewStdioCommand(args, in, out, err)`, exit 0, 1 or 2). Wire
       it in `src/cli/main.cpp`: dispatch `review-stdio` and add a usage line. Add the source to `src/CMakeLists.txt`.
 
 ## Phase 4: User Story 2, the same refusals (P1)
 
 **Independent test**: refusal replies of the old and new adapters are equal (T001 file); core.review_stdio passes.
 
-- [ ] T006 [US2] In `src/orchestration/review_stdio.cpp`, implement the morph rules 1-7 as in the contract. The source
+- [X] T006 [US2] In `src/orchestration/review_stdio.cpp`, implement the morph rules 1-7 as in the contract. The source
       size counts UTF-8 bytes from code points. A lone surrogate gives the UnicodeEncodeError text (research R2).
-- [ ] T007 [US2] Implement the morph.opportunities, chart.suggest (fields in argument order, limits as in the contract),
+- [X] T007 [US2] Implement the morph.opportunities, chart.suggest (fields in argument order, limits as in the contract),
       chart.review/chart.deliver and chart.experiment rules in the same file.
-- [ ] T008 [US2] Add `tests/core_standalone/review_stdio_check.cpp` (core.review_stdio). It runs planted cases for every
+- [X] T008 [US2] Add `tests/core_standalone/review_stdio_check.cpp` (core.review_stdio). It runs planted cases for every
       rule, with expected texts and exit outcomes, plus listing shape checks (tool order, handoff tools, missing native
       tool). Register it in `tests/core/CMakeLists.txt`.
 
@@ -56,25 +56,25 @@
 
 **Independent test**: the unchanged tests in SC-002 pass.
 
-- [ ] T009 [US3] Thin `scripts/experiments/review/morph_stdio.py`:
+- [X] T009 [US3] Thin `scripts/experiments/review/morph_stdio.py`:
       - remove PARAMS, TOOL, CATALOG_*, SUGGEST*, EXPERIMENT and the moved check bodies;
       - add `exe()`, `check(tool,args)` (sends `{"arguments","alnum"}`; exit 2 → ValueError(text); any other non-zero
         exit → RuntimeError) and a `public_tools()` that pipes the native tools to `review-stdio tools`;
       - keep everything in plan "Kept in Python", with every served tool name still quoted in the file (FR-006).
-- [ ] T010 [US3] Build Release (`agent-ninja-release`) and copy the binaries out. Run the review package from there.
+- [X] T010 [US3] Build Release (`agent-ninja-release`) and copy the binaries out. Run the review package from there.
 
 ## Phase 6: Polish
 
-- [ ] T011 Add `scripts/experiments/review/tests/review_stdio_parity_test.py` (core.review_stdio_parity). It replays the
+- [X] T011 Add `scripts/experiments/review/tests/review_stdio_parity_test.py` (core.review_stdio_parity). It replays the
       T001 file through the adapter and compares the reply lines. tools/list compares the adapter-owned tools with the
       recorded ones, and the five native tools with `midigenesis_mcp` tools/list. Register it in
       `tests/cli/CMakeLists.txt` next to core.experiment_contract.
-- [ ] T012 Run the one-time old-against-new comparison (quickstart 1) on the same bin folder. Record the counts under
+- [X] T012 Run the one-time old-against-new comparison (quickstart 1) on the same bin folder. Record the counts under
       "Evidence" in quickstart.md.
 - [ ] T013 Run the targeted tests (core.review_stdio, core.review_stdio_parity, mcp.chart_cli_parity,
       core.experiment_contract, core.experiment_entry_points, cli.morph_score_batch), then the hand-run review scripts,
       then `ctest --preset agent-ninja-product` (CMake changed).
-- [ ] T014 [P] Add a short paragraph on `review-stdio` to `docs/cli/README.md`, and note the thinner adapter in
+- [X] T014 [P] Add a short paragraph on `review-stdio` to `docs/cli/README.md`, and note the thinner adapter in
       `scripts/experiments/README.md`.
 
 ## Dependencies

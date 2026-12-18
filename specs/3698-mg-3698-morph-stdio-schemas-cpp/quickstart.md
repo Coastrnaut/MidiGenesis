@@ -20,4 +20,22 @@ together with the review package (`mg_offline_experiment` copies the Python).
 
 ## Evidence
 
-Filled in at implement time.
+Implement-time evidence, 2026-12-18 (slot-7).
+
+**One-time comparison.**
+- The old adapter ran on its pre-change binaries (slot7-bin-3698-old) and the new adapter on the new build
+  (slot7-bin-3698).
+- Each side got the same 120 planted requests, once without and once with `--handoff-root`.
+- `cmp` found the output files identical:
+  - without handoff: sha256 prefix b8c8adb34ff17089;
+  - with handoff: sha256 prefix 38b8a4d0bbda76ad.
+- Both listings were included, so 240 of 240 reply lines are equal and 0 differ.
+
+**Lasting tests.**
+- `review_stdio_parity: 240 replies, 0 differ`.
+- `review_stdio_check: OK`.
+
+**Size.** morph_stdio.py went from 426 lines to 313. It has no PARAMS, SUGGEST_FIELDS or inputSchema literals.
+
+**Ordering note (research R4).** The planted inputs included bad morph plans (cases 27 and 28). Their replies are
+equal.
