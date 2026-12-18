@@ -52,8 +52,7 @@ with a reason.
 **Why this priority**: AC-2; a renamed or deleted test would otherwise leave the table claiming protection that is
 gone.
 
-**Independent Test**: the check runs on the real table and passes; planted copies with a missing test name, a missing
-guide heading, an open row without a reason and a covered row without a test are each refused.
+**Independent Test**: the check runs on the real table and passes; the six planted copies of SC-003 are each refused.
 
 **Acceptance Scenarios**:
 
@@ -104,7 +103,8 @@ guide heading, an open row without a reason and a covered row without a test are
 - **SC-001**: Every covered row names tests that are all registered (0 unknown names) and an existing guide heading.
 - **SC-002**: Each of the three areas has at least one failure row, and cancel and recovery rows where the guides
   describe such paths.
-- **SC-003**: 4 of 4 planted defects are refused, each naming its row.
+- **SC-003**: 6 of 6 planted defects are refused, each naming its row: unknown test, missing guide heading, missing
+  guide file, malformed row, open row without a reason, covered row without a test.
 - **SC-004**: The check finishes within 60 seconds in the gate.
 
 ## Assumptions
