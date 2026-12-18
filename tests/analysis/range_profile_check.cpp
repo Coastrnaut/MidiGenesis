@@ -248,6 +248,91 @@ int sources() {
     return 0;
 }
 
+// Amendment 15 (decision 257): the primary (cap 8) and the candidate range-<genre>-c16 (cap 16) from the same
+// statistics and the same section 12 order; the candidate's first 8 terms equal the primary's; it is never a target and
+// never becomes the lock by itself; diagnostics flag every screened metric and never change the score.
+int candidate() {
+    std::string sides = "metric_id\tside\treason\n";
+    const char* fams[] = {"form", "rhythm", "texture", "pitch"};
+    std::vector<std::string> ids;
+    for (int i = 0; i < 20; ++i) {
+        const std::string id = std::string(fams[i % 4]) + ".w" + std::to_string(i);
+        ids.push_back(id);
+        sides += id + "\t" + (i % 2 ? "high" : "low") + "\tplanted\n";
+    }
+    const std::string decl = an::convertSidesTable(sides, mg::sha256Hex(sides), "p", "c", "2026-12-18T16:44:55Z").value();
+    Json st = Json::parse(statistics()).value();
+    JsonObject wide;
+    for (int i = 0; i < 20; ++i) wide[ids[i]] = stat(0.1 + i * 0.01, 0.3, 0.4, 0.5, 0.7 + i * 0.01);
+    st["genres"]["Rock"]["rotations"].mutArray()[0]["stats"] = Json(wide);
+    st["genres"]["Rock"]["spearman"] = Json::object();
+    const std::string stats = st.dump(2) + "\n";
+    JsonArray kept, cand, screened;
+    for (int i = 0; i < 20; ++i) {
+        if (i < 8) kept.push_back(ids[i]);
+        if (i < 16) cand.push_back(ids[i]);
+        if (i < 18) screened.push_back(ids[i]);  // two metrics fail the screen
+    }
+    Json scr = JsonObject{{"schema", "mg.range_screen/1"}, {"genre", "Rock"}, {"declaration_sha256", mg::sha256Hex(decl)},
+                          {"statistics_sha256", mg::sha256Hex(stats)}, {"e41_sha256", std::string(64, 'e')}, {"kept_order", kept},
+                          {"candidate_order", cand}, {"screened", screened}};
+    an::RangeBuildInput in{decl, stats, scr.dump(2) + "\n", std::string(64, 'e'), "Rock"};
+    auto primary = an::buildRangeProfile(in);
+    RP_CHECK(primary.ok());
+    an::RangeBuildInput in16 = in;
+    in16.termCap = 16;
+    auto cand16 = an::buildRangeProfile(in16);
+    RP_CHECK(cand16.ok());
+    Json a = Json::parse(primary.value()).value(), b = Json::parse(cand16.value()).value();
+    RP_CHECK(a["name"].asString() == "range-rock" && b["name"].asString() == "range-rock-c16");
+    RP_CHECK(a["terms"].size() == 8 && b["terms"].size() == 16 && a["term_cap"].asInt() == 8 && b["term_cap"].asInt() == 16);
+    for (std::size_t i = 0; i < 8; ++i) RP_CHECK(a["terms"].asArray()[i] == b["terms"].asArray()[i]);  // first 8 equal
+    RP_CHECK(a["diagnostics"].size() == 18 && b["diagnostics"] == a["diagnostics"]);
+    an::RangeBuildInput bad = in;
+    bad.termCap = 12;
+    RP_CHECK(an::buildRangeProfile(bad).error().code == "range.declaration");
+    an::RangeBuildInput adopt = in16;
+    adopt.adopt = true;  // the owner adoption step builds the 16 terms under the primary name
+    const std::string adopted = an::buildRangeProfile(adopt).value();
+    RP_CHECK(Json::parse(adopted).value()["name"].asString() == "range-rock");
+    const std::string adoptedSha = mg::sha256Hex(adopted);
+    auto P = an::readRangeProfileDocument(primary.value()).value(), Q = an::readRangeProfileDocument(cand16.value()).value();
+    RP_CHECK(P.sides.size() == 8 && Q.sides.size() == 16 && an::rangeCandidateName("range-rock-c16") && !an::rangeCandidateName("range-rock"));
+    // Never a target and never the lock by itself, even with a passing record of its own.
+    auto rec = [](const std::string& sha, const char* res) {
+        JsonObject o{{"profile_sha256", sha}, {"verdict", "pass"}, {"agreement", "pass"}, {"locked_utc", "2026-12-21"}};
+        if (res) o["profile_resource"] = res;
+        return Json(JsonArray{Json(std::move(o))});
+    };
+    auto gate = [](Json records) { return Json(JsonObject{{"schema", "mg.range_gate/1"}, {"records", records}}).dump(); };
+    const std::map<std::string, std::string> docs{{"analysis.profile.range-rock", primary.value()},
+                                                  {"analysis.profile.range-rock-c16", cand16.value()},
+                                                  {"analysis.profile.range-rock.next", adopted}};
+    RP_CHECK(an::rangeLatestLockedBy("range-rock-c16", gate(rec(Q.sha256, nullptr)), docs).error().code == "range.candidate_not_target");
+    RP_CHECK(an::rangeLatestLockedBy("range-rock", gate(rec(Q.sha256, "analysis.profile.range-rock-c16")), docs).error().code == "range.not_gated");
+    auto locked = an::rangeLatestLockedBy("range-rock", gate(rec(P.sha256, nullptr)), docs);
+    RP_CHECK(locked.ok() && locked->sha256 == P.sha256);
+    // Running work keeps its lock: the old sha still resolves after a later lock replaces it.
+    Json two = rec(P.sha256, nullptr);
+    two.push(rec(adoptedSha, "analysis.profile.range-rock.next").asArray()[0]);
+    RP_CHECK(an::rangeLatestLockedBy("range-rock", gate(two), docs)->sha256 == adoptedSha);  // the adopted lock is latest
+    RP_CHECK(an::rangeLockedBySha256By("range-rock", P.sha256, gate(two), docs)->sha256 == P.sha256);
+    RP_CHECK(an::rangeLockedBySha256By("range-rock", std::string(64, 'f'), gate(two), docs).error().code == "range.not_gated");
+    // Diagnostics: one flag per screened metric on its one side; the composite is unchanged.
+    Json metrics = Json::object();
+    for (int i = 0; i < 20; ++i) metrics[ids[i]] = i == 0 ? 0.0 : i == 1 ? 0.99 : 0.45;
+    const auto gs = an::RangeGateState{};
+    Json plain = an::rangeTermReport(metrics, P, gs), diag = an::rangeTermReport(metrics, P, gs, a["diagnostics"]);
+    RP_CHECK(plain["composite"] == diag["composite"] && plain["terms"] == diag["terms"] && !plain.contains("diagnostics"));
+    RP_CHECK(diag["diagnostics"].size() == 18);
+    const Json& d0 = diag["diagnostics"].asArray()[0];
+    const Json& d1 = diag["diagnostics"].asArray()[1];
+    const Json& d2 = diag["diagnostics"].asArray()[2];
+    RP_CHECK(d0["flag"].asString() == "below P5" && d0["label"].asString() == an::kRangeDiagnosticLabel);
+    RP_CHECK(d1["flag"].asString() == "above P95" && d2["flag"].asString() == "inside");
+    return 0;
+}
+
 int build() {
     const std::string decl = declarationDoc(), st = statistics();
     an::RangeBuildInput in{decl, st, screenDoc(decl, st, {"form.a", "texture.a", "pitch.a", "form.b"}), std::string(64, 'e'), "Rock"};
@@ -555,6 +640,7 @@ MG_TEST_MAIN_ARGS(range_profile_check, int argc, char** argv) {
     if (wanted == "guard") failed = guard();
     if (wanted == "paths") failed = paths();
     if (wanted == "sources") failed = sources();
+    if (wanted == "candidate") failed = candidate();
     if (wanted == "report") failed = report(argc > 2 ? argv[2] : "");
     if (wanted == "resource") failed = resource(argc > 2 ? argv[2] : "");
     if (failed == 0) std::printf("range_profile_check %s: OK\n", wanted.c_str());

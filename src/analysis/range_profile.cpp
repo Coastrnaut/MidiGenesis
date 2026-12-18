@@ -497,7 +497,8 @@ Result<std::string> rangeScreenRecord(const ScreenInput& in) {
     const auto winners = clusterWinners(order, survivors, stats->spearman, &missing);
     const std::set<std::string> survivorSet(survivors.begin(), survivors.end()), winnerSet(winners.begin(), winners.end());
     std::vector<std::string> kept(winners.begin(), winners.begin() + std::min<std::size_t>(winners.size(), kRangeMaxTerms));
-    const std::set<std::string> keptSet(kept.begin(), kept.end());
+    const std::vector<std::string> candidate(winners.begin(), winners.begin() + std::min<std::size_t>(winners.size(), kRangeCandidateTerms));
+    const std::set<std::string> keptSet(kept.begin(), kept.end()), candidateSet(candidate.begin(), candidate.end());
     Json metrics = Json::array();
     for (auto& r : rows) {
         const std::string& id = r.term->metric;
@@ -508,11 +509,13 @@ Result<std::string> rangeScreenRecord(const ScreenInput& in) {
             r.firstFailure = JsonObject{{"rule", "S6"}, {"why", "|Spearman| > 0.8 with a metric earlier in the section 12 order"}};
         Json m = JsonObject{{"metric", id}, {"side", r.term->side}, {"family", r.term->family}, {"rules", rules},
                             {"first_failure", r.firstFailure}, {"c0_noise_floor", r.floors}};
-        m["outcome"] = keptSet.count(id) ? "kept" : winnerSet.count(id) ? "cut_cap" : "excluded";
+        m["outcome"] = keptSet.count(id) ? "kept" : candidateSet.count(id) ? "candidate" : winnerSet.count(id) ? "cut_cap" : "excluded";
         metrics.push(std::move(m));
     }
-    Json keptJson = Json::array();
+    Json keptJson = Json::array(), candidateJson = Json::array(), screenedJson = Json::array();
     for (const auto& k : kept) keptJson.push(k);
+    for (const auto& k : candidate) candidateJson.push(k);  // amendment 15: the same order past term 8, up to 16
+    for (const auto& k : winners) screenedJson.push(k);     // every metric that passes the screen (diagnostics)
     Json missingJson = Json::array();
     for (const auto& m : missing) missingJson.push(m);
     Json variantPins = Json::object(), scoredPins = Json::object();
@@ -531,6 +534,8 @@ Result<std::string> rangeScreenRecord(const ScreenInput& in) {
                    {"rules_sha256", kRangeRulesSha256},
                    {"metrics", metrics},
                    {"kept_order", keptJson},
+                   {"candidate_order", candidateJson},
+                   {"screened", screenedJson},
                    {"missing_spearman_pairs", missingJson},
                    {"interpretation", kRangeDisclaimer}};
     if (kept.size() < static_cast<std::size_t>(kRangeMinTerms))
@@ -555,10 +560,15 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
     if (screen["genre"].asString() != in.genre || screen["declaration_sha256"].asString() != decl->sha256 ||
         screen["statistics_sha256"].asString() != stats->sha256 || screen["e41_sha256"].asString() != in.e41Sha256)
         return Error{"range.screen_pins", "the screen record's genre or input sha256 differ from the given files"};
+    if (in.termCap != kRangeMaxTerms && in.termCap != kRangeCandidateTerms)
+        return declarationError("the term cap is 8 (primary) or 16 (candidate)");
+    if (in.adopt && in.termCap != kRangeCandidateTerms) return declarationError("adoption builds the 16-term candidate as the next lock");
     std::map<std::string, const DeclaredTerm*> declared;
     for (const auto& t : decl->terms) declared[t.metric] = &t;
     Json terms = Json::array();
-    for (const auto& k : screen["kept_order"].isArray() ? screen["kept_order"].asArray() : JsonArray{}) {
+    const char* orderKey = in.termCap == kRangeMaxTerms ? "kept_order" : "candidate_order";
+    if (!screen[orderKey].isArray()) return Error{"range.screen_pins", std::string("the screen record has no ") + orderKey};
+    for (const auto& k : screen[orderKey].asArray()) {
         const std::string id = k.asString();
         const auto d = declared.find(id);
         if (d == declared.end()) return declarationError("the screen keeps " + id + ", which the declaration does not declare");
@@ -589,13 +599,24 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
             t["source_flags"] = flags;  // flagged terms stay in the profile
         }
         terms.push(std::move(t));
-        if (static_cast<int>(terms.size()) == kRangeMaxTerms) break;
+        if (static_cast<int>(terms.size()) == in.termCap) break;
+    }
+    // Amendment 15 rule 5: every screened metric's one-sided bound, for the unscored diagnostic flags (never scored).
+    Json diagnostics = Json::array();
+    for (const auto& k : screen["screened"].isArray() ? screen["screened"].asArray() : JsonArray{}) {
+        const auto d = declared.find(k.asString());
+        const auto st = stats->metrics.find(k.asString());
+        if (d == declared.end() || st == stats->metrics.end()) continue;
+        const bool lower = d->second->side == "lower";
+        const auto bound = lower ? st->second.p5 : st->second.p95;
+        if (!bound) continue;
+        diagnostics.push(JsonObject{{"metric", k.asString()}, {"side", d->second->side}, {"bound", *bound}});
     }
     if (static_cast<int>(terms.size()) < kRangeMinTerms)
         return Error{"range.too_few_terms", "genre " + in.genre + " keeps " + std::to_string(terms.size()) + " terms (at least 3)"};
     std::string slug;
     for (char c : in.genre) slug += static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : (c == ' ' || c == '_' ? '-' : c));
-    const std::string name = "range-" + slug;
+    const std::string name = "range-" + slug + (in.termCap == kRangeCandidateTerms && !in.adopt ? "-c" + std::to_string(kRangeCandidateTerms) : std::string());
     if (in.version.find_first_of("/\\ \t.") != std::string::npos) return declarationError("the profile version suffix is malformed");
     JsonObject doc{{"schema", kRangeProfileSchema},
                    {"name", name},
@@ -607,9 +628,11 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
                    {"quantile_rule", stats->quantileRule},
                    {"unknown_rule", "term scores 0"},
                    {"terms", terms},
+                   {"term_cap", in.termCap},
+                   {"diagnostics", diagnostics},
                    {"inputs", JsonObject{{"declaration_sha256", decl->sha256}, {"statistics_sha256", stats->sha256},
                                          {"screen_sha256", sha256Hex(in.screenText)}, {"e41_sha256", in.e41Sha256},
-                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment14Sha256}}},
+                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment15Sha256}}},
                    {"attribution", stats->attribution},
                    {"disclaimer", kRangeDisclaimer}};
     return canonical(Json(std::move(doc)));
@@ -626,8 +649,8 @@ Result<WeightProfile> readRangeProfileDocument(std::string_view text) {
     if (!rangeProfileName(p.name) || p.version.empty()) return profileError("name must start with range- and the version must be set");
     if (!d["terms"].isArray()) return profileError("no terms");
     const auto& terms = d["terms"].asArray();
-    if (terms.size() < static_cast<std::size_t>(kRangeMinTerms) || terms.size() > static_cast<std::size_t>(kRangeMaxTerms))
-        return profileError("it has " + std::to_string(terms.size()) + " terms (3 to 8)");
+    if (terms.size() < static_cast<std::size_t>(kRangeMinTerms) || terms.size() > static_cast<std::size_t>(kRangeCandidateTerms))
+        return profileError("it has " + std::to_string(terms.size()) + " terms (3 to 16)");
     for (const auto& t : terms) {
         const std::string id = t["metric"].asString();
         const std::string side = t["side"].asString();
@@ -653,6 +676,12 @@ std::string rangeOwnerSuspectTag(const std::string& metric) {
 
 bool rangeProfileName(const std::string& name) { return startsWith(name, "range-") && name.size() > 6; }
 
+bool rangeCandidateName(const std::string& name) {
+    const auto dash = name.rfind("-c");
+    return rangeProfileName(name) && dash != std::string::npos && dash > 6 && dash + 2 < name.size() &&
+           name.find_first_not_of("0123456789", dash + 2) == std::string::npos;
+}
+
 std::string rangeProfileResourceId(const std::string& name) {
     const std::string v = kRangeDefaultVersion;
     return "analysis.profile." + (v.empty() ? name : name + "-" + v);
@@ -677,7 +706,19 @@ std::string rangeProfileForDialect(const std::string& dialect, const std::string
     return {};
 }
 
-Json rangeTermReport(const Json& metrics, const WeightProfile& profile, const RangeGateState& gate) {
+namespace {
+std::map<std::string, std::string> lockDocuments(const std::string& name, const std::string& gateText);
+}  // namespace
+
+Json rangeProfileDiagnostics(const WeightProfile& profile) {
+    const auto gate = embeddedResource("analysis.gate." + profile.name);
+    for (const auto& [id, text] : lockDocuments(profile.name, gate))
+        if (!text.empty() && sha256Hex(text) == profile.sha256)
+            if (auto d = Json::parse(text); d.ok()) return d.value()["diagnostics"];
+    return Json();
+}
+
+Json rangeTermReport(const Json& metrics, const WeightProfile& profile, const RangeGateState& gate, const Json& diagnostics) {
     const bool gated = gate.gated;
     Json terms = Json::array(), out = Json::array(), unknown = Json::array();
     double acc = 0, known = 0;
@@ -712,7 +753,20 @@ Json rangeTermReport(const Json& metrics, const WeightProfile& profile, const Ra
                         {"terms", terms}, {"out_of_bounds", out}, {"unknown_terms", unknown}, {"composite", acc / n},
                         {"coverage", known / n}, {"gated", gated}, {"disclaimer", kRangeDisclaimer}};
     r["agreement"] = gate.agreement.empty() ? Json() : Json(gate.agreement);
-    r["profile_label"] = rangeProfileLabel(profile, gate);  // amendment 14: lock date and sha prefix, never "current"
+    r["profile_label"] = rangeProfileLabel(profile, gate);
+    if (diagnostics.isArray()) {
+        Json flags = Json::array();
+        for (const auto& d : diagnostics.asArray()) {
+            const std::string id = d["metric"].asString(), side = d["side"].asString();
+            const double bound = d["bound"].asDouble();
+            const Json& v = metrics[id];
+            std::string flag = "unknown";
+            if (v.isNumber()) flag = side == "lower" ? (v.asDouble() < bound ? "below P5" : "inside") : (v.asDouble() > bound ? "above P95" : "inside");
+            flags.push(JsonObject{{"metric", id}, {"side", side}, {"bound", bound}, {"value", v.isNumber() ? v : Json()},
+                                  {"flag", flag}, {"label", kRangeDiagnosticLabel}});
+        }
+        r["diagnostics"] = flags;  // never in the composite
+    }  // amendment 14: lock date and sha prefix, never "current"
     if (!gate.lockedUtc.empty()) r["locked_utc"] = gate.lockedUtc;
     if (!gated) r["note"] = kRangeNotGatedNote;
     if (gate.labelled()) r["label"] = kRangeUnvalidatedLabel;
@@ -774,6 +828,8 @@ std::string rangeProfileLabel(const WeightProfile& profile, const RangeGateState
 Result<WeightProfile> rangeLatestLockedBy(const std::string& name, const std::optional<std::string>& gateText,
                                           const std::map<std::string, std::string>& documents) {
     if (!rangeProfileName(name)) return profileError("'" + name + "' is not a range profile name");
+    if (rangeCandidateName(name))
+        return Error{"range.candidate_not_target", "candidate profile " + name + " is never an optimisation target; adoption is an owner step (amendment 15)"};
     const auto records = gateRecords(gateText);
     for (auto it = records.rbegin(); it != records.rend(); ++it) {
         const Json& r = *it;
@@ -792,6 +848,38 @@ Result<WeightProfile> rangeLatestLockedBy(const std::string& name, const std::op
         return p;
     }
     return Error{"range.not_gated", "range profile " + name + " has no MG-3707 lock (no gate record with verdict pass names an embedded profile sha256)"};
+}
+
+Result<WeightProfile> rangeLockedBySha256By(const std::string& name, const std::string& sha256, const std::optional<std::string>& gateText,
+                                            const std::map<std::string, std::string>& documents) {
+    for (const auto& r : gateRecords(gateText)) {
+        if (r["profile_sha256"].asString() != sha256 || r["verdict"].asString() != "pass") continue;
+        const std::string res = r["profile_resource"].isString() ? r["profile_resource"].asString() : rangeProfileResourceId(name);
+        const auto doc = documents.find(res);
+        if (doc == documents.end()) continue;
+        auto p = readRangeProfileDocument(doc->second);
+        if (!p || p->name != name || p->sha256 != sha256 || !stateOfRecord(p.value(), r).gated) continue;
+        if (stateOfRecord(p.value(), r).labelled()) p.value().basis += "; " + std::string(kRangeUnvalidatedLabel);
+        return p;
+    }
+    return Error{"range.not_gated", "no lock of " + name + " names profile sha256 " + sha256};
+}
+
+namespace {
+std::map<std::string, std::string> lockDocuments(const std::string& name, const std::string& gateText) {
+    std::map<std::string, std::string> docs;
+    const std::string def = rangeProfileResourceId(name);
+    docs[def] = embeddedResource(def);
+    for (const auto& r : gateRecords(gateText.empty() ? std::nullopt : std::optional<std::string>(gateText)))
+        if (r["profile_resource"].isString() && startsWith(r["profile_resource"].asString(), "analysis.profile." + name))
+            docs[r["profile_resource"].asString()] = embeddedResource(r["profile_resource"].asString());
+    return docs;
+}
+}  // namespace
+
+Result<WeightProfile> rangeLockedBySha256(const std::string& name, const std::string& sha256) {
+    const auto text = embeddedResource("analysis.gate." + name);
+    return rangeLockedBySha256By(name, sha256, text.empty() ? std::nullopt : std::optional<std::string>(text), lockDocuments(name, text));
 }
 
 Result<WeightProfile> rangeLatestLocked(const std::string& name) {

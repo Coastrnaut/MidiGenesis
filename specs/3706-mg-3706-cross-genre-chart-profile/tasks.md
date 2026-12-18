@@ -108,3 +108,7 @@ profiles (Phase 7) wait for MG-3705. Commit after each task.
 - [ ] T042 FR-024 reporting-only range report in `studio chart analyze --profile` (chart_analysis.cpp,
   rangeTermReport; test report)
 - [ ] T043 FR-025 per-source block and flags (readGenreStatistics by_source, buildRangeProfile; test sources)
+- [ ] T044 Amendment 14: unsuffixed names, latest-lock resolution, lock date and sha prefix labels (range_profile.cpp,
+  analysis.cpp; test guard)
+- [ ] T045 Amendment 15: term cap 8/16, candidate range-<genre>-c16, candidate never a target, lock by sha for running
+  work, unscored diagnostics (range_profile.cpp, chart_analysis.cpp; test candidate)

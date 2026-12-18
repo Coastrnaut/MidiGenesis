@@ -85,7 +85,8 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.internal", kExitInternal},
         {"studio.registry.*", kExitInternal},
         {"range.not_gated", kExitRefused},         // MG-3706/MG-3707: an ungated range profile as an optimisation target
-        {"range.agreement_failed", kExitRefused},  // amendment 11: refused again after a failed listening agreement
+        {"range.agreement_failed", kExitRefused},
+        {"range.candidate_not_target", kExitRefused},  // amendment 15: a candidate profile is never a target  // amendment 11: refused again after a failed listening agreement
         {"range.declaration_late", kExitRefused},  // MG-3706
         {"range.genre_ineligible", kExitRefused},  // MG-3706
         {"range.too_few_terms", kExitRefused},     // MG-3706
@@ -206,7 +207,7 @@ int exitCodeFor(std::string_view codeView) {
     }
     // MG-3706/MG-3707: range profile refusals (rule refusals and the optimisation guard) and malformed range inputs.
     if (startsWith(code, "range.")) {
-        if (code == "range.not_gated" || code == "range.agreement_failed" || code == "range.declaration_late" || code == "range.genre_ineligible" || code == "range.too_few_terms")
+        if (code == "range.not_gated" || code == "range.agreement_failed" || code == "range.candidate_not_target" || code == "range.declaration_late" || code == "range.genre_ineligible" || code == "range.too_few_terms")
             return kExitRefused;
         return kExitValidation;  // range.statistics_field, range.declaration, range.screen_pins, range.genre_unknown
     }

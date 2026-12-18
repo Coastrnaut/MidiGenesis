@@ -39,6 +39,11 @@ and the factory use a range profile as a target. Without it they refuse.
 
 ### Session 2026-12-18
 
+- Lead note 2026-12-18 (amendment 15, decision 257): the run gates the primary `range-<genre>` and the candidate
+  `range-<genre>-c16` together (same variants, seeds and bars), scored as two profiles with separate records
+  (`analysis.gate.range-<genre>` and `analysis.gate.range-<genre>-c16`). The candidate's record never locks the primary
+  name; adoption is a later owner step (section 9 pass and listening session 1 with agreement at least the 8-term point
+  estimate) that builds it as the next `range-<genre>` lock.
 - Lead note 2026-12-18 (amendment 14, research-lakh.md sha256 `54efe3f8…`): names have no suffix; the record resource
   `analysis.gate.range-<genre>` lists records in lock order, each with `profile_sha256`, `verdict`, `agreement`,
   `locked_utc` and optional `profile_resource`; the latest passing record with an embedded matching profile is the one

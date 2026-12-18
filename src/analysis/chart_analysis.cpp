@@ -486,7 +486,8 @@ Result<Json> analyzeChartReport(std::string_view source, Dialect dialect, const 
     auto report = analyzeChartWith(source, dialect, Json(std::move(opts)), true);
     if (!report) return report;
     Json out = report.value();
-    out["range_report"] = analysis::rangeTermReport(out["metrics"], range.value(), analysis::rangeGateState(range.value()));
+    out["range_report"] = analysis::rangeTermReport(out["metrics"], range.value(), analysis::rangeGateState(range.value()),
+                                                  analysis::rangeProfileDiagnostics(range.value()));
     return out;
 }
 

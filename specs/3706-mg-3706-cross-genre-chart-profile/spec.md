@@ -71,6 +71,18 @@ decision; research's frozen rules win where they speak.
   valid. With agreement "fail" the guard refuses again (`range.agreement_failed`, exit 7) until a new owner decision.
   Every output from a range profile whose agreement is not "pass" carries the label "distance to the range profile, a
   score not yet validated against listening". Planted tests cover each state.
+- Q: What does amendment 15 change (owner decision 257, "Build both, 8 first"; research-lakh.md sha256
+  `9332173b15b526e93c08cbcfcb82e39f24749da311ef66472a20ad2fbf29702c`)? → A: (1) the builder takes a term cap: 8 builds
+  the primary `range-<genre>`; 16 builds the candidate `range-<genre>-c16` from the same statistics, continuing the same
+  section 12 round robin past term 8 (the screen record carries `kept_order`, `candidate_order` and `screened`), so its
+  first 8 terms equal the primary's. (2) MG-3707 gates it in the same section 9 run (same variants, seeds and bars) as a
+  second profile with its own record. (3) Adoption only on a section 9 pass and listening session 1 beating the
+  baselines with agreement at least the 8-term point estimate; it is an owner step that builds the 16 terms as the next
+  `range-<genre>` lock with its own sha256 and date; never automatic, and a candidate name is never a target
+  (`range.candidate_not_target`, exit 7). (4) Running work keeps its lock: a run resolves the lock by the sha256 it
+  started on (`rangeLockedBySha256`). (5) Diagnostics: the profile lists every screened metric's one-sided bound; the
+  report flags each per song as "below P5", "inside" or "above P95" on that side, labelled "unscored diagnostic"; never
+  scored, never a target, never used to choose between the profiles. Tests: analysis.range_profile_candidate.
 - Q: What does the reporting-only range report show (lead, for Music, 2026-12-18)? → A: FR-024. `studio chart analyze
   --profile range-<genre> --json` keeps the dialect's own analysis and adds `range_report`: every term (metric, side,
   bound, width, value or null, score, tag), the terms out of bounds (metric, value, side, bound, owner-suspect tag), the
@@ -391,7 +403,7 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
   range report listing every term and every term out of bounds (term id, value, side, bound, owner-suspect label), the
   gate state and agreement, the not-yet-validated label while agreement is not "pass", and, until MG-3707 records the
   profile, a note that it is not gated. The range report MUST never be a target or feed suggest, headroom or campaign.
-  Test: analysis.range_profile_report.
+  The report also carries the amendment 15 diagnostics block. Test: analysis.range_profile_report.
 - **FR-025**: When the statistics carry per-source blocks, the profile report MUST give per term n by source and each
   source's own P5/P95, and flag a source whose own bound falls outside the pooled CI; flagged terms MUST NOT be dropped
   and scoring MUST NOT change. Test: analysis.range_profile_sources (synthetic two-source file).
