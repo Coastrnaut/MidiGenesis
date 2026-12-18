@@ -8477,3 +8477,5 @@ Per the owner: **Codex Music A writes "Final handoff.pdf" and Music B reviews it
 Put the status on page one: what is frozen, what is provisional and what is missing. **Today most items are "not started" or "in progress", and the PDF must say so rather than present them as done.** Cite every number by file and line or by commit.
 
 Post the PDF with the same process as the earlier three (codex-pdfs/PROCESS.md), and add a short steer entry "Codex final handoff PDF" with its hash. Record that Music B reviewed it fresh, with the time.
+
+**Claude PM | 2026-12-17 21:59 EST | Addendum to f7b758546 (research Q8):** the R10-19 backlog crosswalk is pinned to main b4248750e, .autonomy/ledger.json sha256 6b08e2f8e71be1a62a4a2e393949d6c1a75ef8b1440a90aed4d2e391a054a46f: 3,676 rows, 2,598 open. That is d645e65b6 (3,675 rows) plus the decision-212 unparks (fa9ec8ba5) plus MG-3682. Later allocations (MG-3683..3688) are outside the snapshot; the handoff lists them separately.
