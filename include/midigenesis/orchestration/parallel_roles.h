@@ -15,6 +15,9 @@
 // shares a bar with an earlier merged result is held back as a `context_stale` conflict (own candidate, never merged)
 // when either side changes harmonic context (harmony/form role or RoleJob::harmonicContext) and the dependent side
 // does not touch only percussion-channel tracks. ParallelOptions::contextCheck = false restores the footprint-only rule.
+// MG-3523 (contract specs/3523-mg-3523-unused-role-budget/contracts/role-shares.md): ParallelOptions::roleShares gives
+// each job a share of the limited calls and tokens; a job that ends hands its rest to the jobs not yet ended
+// (kRoleSharesRule); the total stays a hard cap and BatchReport::roleShares records the shares. Off by default.
 #include <cstdint>
 #include <functional>
 #include <map>
