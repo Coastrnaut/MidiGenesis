@@ -48,7 +48,7 @@
 ## Phase 7: Polish
 
 - [X] T017 docs/cli/README.md: events pair --match, events hook, events compare, mg.match/1 and the trace `matcher`
-- [ ] T018 Build Release and run the targeted tests (analysis.match_*, cli.events, chart edit-trace, coverage, chart review, accept, must_sound, sound_parity) and agent-ninja-product through the token
+- [X] T018 Build Release and run the targeted tests (analysis.match_*, cli.events, chart edit-trace, coverage, chart review, accept, must_sound, sound_parity) and agent-ninja-product through the token
 
 ## Dependencies
 
