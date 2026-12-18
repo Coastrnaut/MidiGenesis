@@ -4,6 +4,7 @@
 // src/analysis/analysis.cpp. `check` recomputes and compares the text byte for byte.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
@@ -65,7 +66,8 @@ MG_TEST_MAIN_ARGS(range_migration_check, int argc, char** argv) {
         std::printf("range_migration_check dump: OK\n");
         return 0;
     }
-    const std::string golden = readFile(argv[2]);
+    std::string golden = readFile(argv[2]);
+    golden.erase(std::remove(golden.begin(), golden.end(), '\r'), golden.end());  // a CRLF checkout compares as LF
     if (golden != now) {
         std::printf("range_migration_check: FAIL composites differ from %s\n", argv[2]);
         std::fwrite(now.data(), 1, now.size(), stdout);
