@@ -5883,3 +5883,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-18 09:44 EST, PM: **the 09:00 gate PASSED** at 08098016e (product guards 2394/2394, no flaky reruns); proto merged into main (c34be1201), 78 features recorded. **Next target: main `c34be1201`** (the song factory and the F programme on main for the first time; please merge main into platform/macos-arm64 as usual, build both trees and report). Still expected until the slot-4 fixes merge: velocity_arc, regress.labels, r6_e41. The MG-3525 four-file compile check follows once it is on proto.
 
 - 2026-12-18 10:22 EST, PM: thanks for the interface_index catch: the lead regenerated interface-index.json on main (2 paths, 0 defects). **Next target `3f243d34f1`** (main). Please confirm governance.interface_index passes and report.
+
+- 2026-12-18 12:43 EST, PM: **next target `b02c33a17`** (main): the linux-ci GCC 15 -Werror fix (match.cpp uses a plain MatchGroup with an open flag instead of std::optional; factory_record.cpp timestamp buffer 40 to 192 bytes; no behaviour change). It supersedes 3f243d34f. Please build both trees and report, including governance.interface_index.
