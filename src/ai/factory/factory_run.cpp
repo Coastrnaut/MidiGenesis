@@ -164,7 +164,8 @@ Outcome classify(const StructuredResponse& r, int cell) {
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
-                     const std::string& pinLockSha256, const Json& interleave, const Json& caps, bool replanCaps) {
+                     const std::string& pinLockSha256, const Json& interleave, const Json& caps, bool replanCaps,
+                     bool purposeGiven) {
     static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
     if (!kPurposes.count(purpose))
         return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
@@ -208,6 +209,10 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     }
     const fs::path p = runDir / "run.json";
     if (auto old = loadJson(p)) {
+        // MG-3690 amendment 001: an interleaved folder never changes its purpose; naming another one is refused.
+        if (purposeGiven && old->contains("interleave") && (*old)["purpose"].asString() != purpose)
+            return Result<Json>::fail("factory.purpose_changed", "this interleaved run is planned as purpose " + (*old)["purpose"].asString() +
+                                                                     ", not " + purpose + "; plan a new folder; nothing was written or sent");
         Json again = pin;
         again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot and purpose
         again["purpose"] = (*old)["purpose"];
@@ -434,7 +439,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
     auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256,
-                       opt.interleave, opt.caps, opt.replanCaps);
+                       opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven);
     if (!pin.ok()) return R(pin.error());
     // MG-3690: the order stamp of each cell of an interleaved run (first attempts and reruns alike).
     std::map<int, Json> orderStamp;

@@ -1,6 +1,6 @@
 """MG-3628 (F19): independent acceptance of one proposed chart pair, in its own process, from files on disk.
 
-  python -I accept.py CONTRACT.json [--bin-dir DIR] [--keymap KIT.json | --keymap-profile industrial]
+  python -I accept.py CONTRACT.json [--bin-dir DIR] [--keymap KIT.json | --keymap-profile industrial | --genre G]
                     [--receipts DIR] [--setup SETUP.json]
                     [--studio EXE] [--silent-report-only]
 
@@ -21,7 +21,10 @@ MG-3684: an industrial contract may give lead "map": the lane comes from the pin
 verdict carries lead_map; an unknown or absent title, a stale map, the funk dialect or a title that is not three digits
 is an error verdict (the lead stays unscored, never guessed). MG-3685: --keymap-profile industrial uses the pinned
 industrial kit key map (kit full5, the album-1 render kit: resources/kit/keymaps/industrial-full5.json, MANIFEST-checked) as
---keymap would.
+--keymap would. MG-3688: --genre funk|industrial takes the kit key map from the pinned genre table
+(resources/factory/genre-selection.json, MANIFEST-checked, the file the product embeds); the contract's weights and
+dialect must be the genre's, the verdict carries selection {genre, table_version, dialect, weights, weights_version,
+judge_profile, keymap, keymap_sha256}, and a genre without a pinned key map (funk) is an error verdict.
 
 CONTRACT (mg.accept.contract/1) names the title, profile, dialect, lead lane, and three pinned pairs: final, parent
 (the immediate step) and original (the trusted O), each {"source": {path, sha256}, "midi": {path, sha256}}. Optional:
@@ -132,6 +135,25 @@ def manifest_text(row_id, manifest=None):
     if ev.bytes_hash(raw) != rows[0]["sha256"]:
         raise Error("stale %s: %s differs from its MANIFEST sha256" % (row_id, rows[0]["path"]))
     return raw.decode("utf-8")
+
+
+GENRE_TABLE_ID = "factory.genre.selection"   # MG-3688: resources/factory/genre-selection.json
+
+
+def select_genre(name, manifest=None):
+    """MG-3688: (selection record, key map) of a genre from the pinned genre table, as the product's genreSelection.
+    Error "unknown genre ..." or "genre G has no pinned kit keymap" (never another genre's map)."""
+    table = json.loads(manifest_text(GENRE_TABLE_ID, manifest))
+    genres = table["genres"]
+    if name not in genres:
+        raise Error("unknown genre '%s' (known: %s)" % (name, ", ".join(sorted(genres))))
+    row = genres[name]
+    if row["keymap"] is None:
+        raise Error("genre %s has no pinned kit keymap" % name)
+    km = json.loads(manifest_text(row["keymap"], manifest))
+    return dict(genre=name, table_version=table["version"], dialect=row["dialect"], weights=row["weights"],
+                weights_version=row["weights_version"], judge_profile=row["judge_profile"], keymap=row["keymap"],
+                keymap_sha256=ev.fingerprint(km)), km
 
 
 def profile_keymap(name, manifest=None):
@@ -1222,6 +1244,8 @@ def main():
     p.add_argument("--keymap", type=Path, help="mg.kit.keymap/1 JSON (decision 140 silent-key rule)")
     p.add_argument("--keymap-profile", choices=sorted(KEYMAP_PROFILES), help="MG-3685: the pinned key map of a genre "
                    "profile (industrial: kit full5, resources/kit/keymaps/industrial-full5.json), instead of --keymap")
+    p.add_argument("--genre", help="MG-3688: take the weights check and the kit key map from the pinned genre table "
+                   "(funk, industrial); the verdict carries selection; a genre without a key map is an error verdict")
     p.add_argument("--silent-report-only", action="store_true", help="diagnostics only: report silent keys")
     p.add_argument("--receipts", type=Path, help="MG-3608 receipt folder; a proven key cell clears it")
     p.add_argument("--setup", type=Path, help="MG-3608 setup JSON for the key check")
@@ -1266,6 +1290,15 @@ def main():
         p.error("give --bin-dir or set MG_BIN_DIR")
     if a.keymap is not None and a.keymap_profile is not None:
         p.error("give --keymap or --keymap-profile, not both")
+    if a.genre is not None and (a.keymap is not None or a.keymap_profile is not None):
+        p.error("give --genre or --keymap/--keymap-profile, not both")
+    if a.genre is not None:
+        try:
+            known = json.loads(manifest_text(GENRE_TABLE_ID))["genres"]
+        except (Error, OSError, ValueError) as e:
+            p.error(str(e))
+        if a.genre not in known:
+            p.error("unknown genre '%s' (known: %s)" % (a.genre, ", ".join(sorted(known))))
     if a.keymap_profile is not None:
         try:
             profiled = profile_keymap(a.keymap_profile)
@@ -1280,12 +1313,18 @@ def main():
     harmony = dict(report_only=a.harmony_report_only, pcset30_report_only=a.pcset30_report_only,
                    bass_line_report_only=a.bass_line_report_only)
     legato = dict(stretch_report_only=a.legato_report_only, ratio_report_only=a.held_ratio_report_only)
-    km = rv = hm = None
+    km = rv = hm = sel = None
     listed = ()
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
         if a.keymap_profile is not None:
             km = profiled
+        if a.genre is not None:   # MG-3688: weights and dialect must be the genre's; the key map is the genre's
+            sel, km = select_genre(a.genre)
+            doc = json.loads((a.batch or a.contract).read_text(encoding="utf-8"))
+            for key in ("weights", "dialect"):
+                if doc.get(key) != sel[key]:
+                    raise Error("contract %s %s differ from genre %s's %s %s" % (key, doc.get(key), a.genre, key, sel[key]))
         if a.hookmap:
             hm = dict(map=json.loads(a.hookmap.read_text(encoding="utf-8")), name=a.hookmap.name, sha256=sha(a.hookmap))
             if not isinstance(hm["map"], dict):
@@ -1316,6 +1355,8 @@ def main():
                       causes=[str(e)], rules_stamp=RULES_STAMP,
                       rule_hashes=rule_hashes(rule_modes(km, a.silent_report_only, rv, register, harmony, legato,
                                                          hookmap=hm or a.hookmap), listed))
+    if sel is not None:
+        result["selection"] = sel   # MG-3688: the versions this verdict was made with
     if a.batch is None:
         result["states"] = title_states(result)   # FR-7: five separate states (MG-3628 T013)
     print(ev.canonical(result, "indent1"))

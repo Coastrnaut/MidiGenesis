@@ -94,6 +94,8 @@ class MeasurementCache:
         self.key = fingerprint(self.inputs)
         self.hits = 0
         self.saved = 0
+        self.stored_hits = 0  # MG-3650: measurements read from the history folder (made by an earlier run)
+        self.computed = 0     # MG-3650: measurements made in this run
         self.repaired = 0
         self.memory = {}
         self.replay = bool(args.replay)
@@ -110,6 +112,7 @@ class MeasurementCache:
                 obj = json.loads(safe(path).read_bytes())
                 if fingerprint([token, obj["value"]]) == obj["digest"]:
                     self.hits += 1
+                    self.stored_hits += 1
                     self.memory[token] = obj["value"]
                     return obj["value"]
             except (OSError, ValueError, TypeError, KeyError):
@@ -117,6 +120,7 @@ class MeasurementCache:
             # MG-3621: a damaged entry under a valid-looking name is never trusted; it is replaced below.
             damaged = True
         value = compute()
+        self.computed += 1
         self.memory[token] = value
         if path and not self.replay:
             item = dict(value=value, digest=fingerprint([token, value]))
@@ -160,7 +164,8 @@ class MeasurementCache:
         return record["ranking"][0] if record["ranking"] else None
 
     def finish(self, report, args):
-        report["cache"] = dict(hits=self.hits, saved=self.saved, dependency_sha256=self.key)
+        report["cache"] = dict(hits=self.hits, saved=self.saved, dependency_sha256=self.key,
+                               stored_hits=self.stored_hits, computed=self.computed)
         report["dependencies"] = self.inputs
         report["stop_reason"] = "budget" if report["timed_out"] else "list exhausted"
         proof = dict(inputs=self.inputs, edits=file_hash(args.edits), tolerance=args.tie_tolerance,

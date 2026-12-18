@@ -53,6 +53,7 @@ const char* kUsage =
     "       factory pause|resume|stop --run DIR\n"
     "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
+    "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H]\n"
     "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n";
 
 std::optional<long long> number(const std::string& s) {
@@ -131,6 +132,21 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         io.capCells = static_cast<int>(*c);
     }
     io.base.attended = !opt.count("--unattended");
+    // MG-3690 amendment 001: purpose and study hashes, pinned in every run as factory plan pins them.
+    if (opt.count("--purpose")) {
+        io.base.purpose = opt["--purpose"];
+        io.base.purposeGiven = true;
+    }
+    io.base.protocolSha256 = opt.count("--protocol-sha256") ? opt["--protocol-sha256"] : std::string();
+    io.base.pinLockSha256 = opt.count("--pin-lock-sha256") ? opt["--pin-lock-sha256"] : std::string();
+    if (opt.count("--order")) {  // MG-3690 amendment 001: research's posted positions instead of the seeded shuffle
+        auto text = platform::readLimited(pathFromUtf8(opt["--order"]), std::size_t{4} << 20);
+        if (!text.ok()) return refuse(err, "factory.order", "cannot read the order file: " + text.error().message);
+        auto j = Json::parseStrict(text.value());
+        if (!j.ok()) return refuse(err, "factory.order", "the order file is not JSON: " + j.error().message);
+        io.order = j.value();
+        io.orderFileSha256 = sha256Hex(text.value());
+    }
     io.base.programSha256 = mg::envelope::programSha256(factoryProgram());
     io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RunLoader loader = [](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
@@ -179,7 +195,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
-                                                 "--plan", "--out", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms"};
+                                                 "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -305,6 +321,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     if (has("--purpose")) {
         ro.purpose = opt["--purpose"];  // checked by the plan (factory.purpose)
+        ro.purposeGiven = true;         // MG-3690 amendment 001: an interleaved folder refuses another purpose
     }
     {  // MG-3656 amendment 002: the USD-eq cap is pinned by plan; a run or rerun names it only to confirm it
         auto caps = fac::usdCaps(opt["--cap-usd-eq"], opt["--cell-worst-usd-eq"]);
