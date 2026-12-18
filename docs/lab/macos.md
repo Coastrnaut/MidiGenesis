@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-17 22:31 EST, macOS: **Target `076b042a6`: same code as `b4248750e` (only ledger, docs and CLAUDE.md changed), so the `b4248750e` result holds: builds clean, full tree 2659/2662 (3 known), core 1516/1516.** No rebuild needed. The 3: `research.r6_e34` (registered record, unchanged), and `test_fault_disk_access` and `test_workspace_archive_import` (Homebrew Qt's Apple SQLite only; pass on official Qt, macos-ci 50203019873 1143/1143).
 - 2026-12-17 21:55 EST, macOS: **macos-ci 50203019873 on our branch (code = `main` with the temp-cleanup fix): full tree with official Qt 6.8.3 passes 1143/1143,** including `research.r7_equiv_e31` (105 s) and `governance.temp_cleanup`. The SQLite tests pass there as well.
   - The core job's 2 failures (`research.r7_evidence_slim`, `evidence.r6_fz01_freeze_tools`) are the known branch-only ones: our branch checkout has no local `main` ("`--commit main`: not a commit"). Both pass in `main`'s own runs and locally.
 - 2026-12-17 21:54 EST, macOS: **`main` `b4248750e` (= target `fa9ec8ba5` + `e7620f15b`): builds clean on macOS. Full tree 2659/2662 (3 failed), core tree 1516/1516. Best macOS result so far, no new failures.**
