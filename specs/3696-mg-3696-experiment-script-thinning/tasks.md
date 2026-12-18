@@ -57,17 +57,18 @@ contracts/review-serve-rows.md, quickstart.md)
   - rounds 1-3 with `when` conditions: three skipped, and one satisfied with `r2a` scored;
   - linked group g1, plus a `top` of 3.
 - **How it ran**: both sides used the same slot binaries, in the same folder (%TEMP%/mg3696). The old side was the
-  base revision's review package (b9de69717, git archive with the checkout's line endings); the new side was this
-  branch.
-- **Raw sha256**:
-  - stdout old 7ee391635a25e456...
-  - stdout new ba7c7cf952d92738...
-  - result.json old d1ef1379e855945f...
-  - result.json new 9e5edf61eec5d6f1...
-- **Masked** (FR-006 time and identity fields only):
-  - stdout d327687175f7b2e1... on both sides;
-  - result.json 44032de22fdc868e... on both sides;
-  - all 67 workspace files equal, JSON compared after masking and other files raw.
+  base revision's review package (git archive with the checkout's line endings); the new side was this branch.
+- **First check**, against base b9de69717:
+  - raw sha256: stdout old 7ee391635a25e456... and new ba7c7cf952d92738...; result.json old d1ef1379e855945f...
+    and new 9e5edf61eec5d6f1...;
+  - masked: stdout d327687175f7b2e1... and result.json 44032de22fdc868e... on both sides;
+  - all 67 workspace files equal.
+- **Repeated after merging proto/1217 34cd0363b** (MG-3650 receipts added):
+  - raw sha256: stdout old 5bc3dda29a9b3f77... and new c884ab7607ae949c...; result.json old fa17f5e1bff64373...
+    and new 1a4bacb5df805536...;
+  - masked: stdout c2308c2baeef6576... and result.json d71e4b7678fd021c... on both sides;
+  - all 69 workspace files equal, including the receipt and the report copy.
+  The fixture was re-recorded from 34cd0363b, and all 101 answers are unchanged.
 - **Result**: identical apart from the FR-006 fields. review_evidence.py's sha256 in rule_hashes is equal.
 
 ## Dependencies

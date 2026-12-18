@@ -93,7 +93,8 @@ A maintainer reads experiment.py and sees one-line wrappers where the row bookke
   - the time fields that already differ between runs:
     - the clock readings: `seconds`, `elapsed`, `elapsed_seconds`, `elapsed_with_inspection`, `budget_seconds`,
       `checkpoint_seconds`, `cpu_seconds`, `cpu_seconds_process`, `first_gain_seconds`, `time_to_stop_seconds`,
-      `verified_seconds`, `finished_seconds` and `wall_seconds`;
+      `verified_seconds`, `finished_seconds` and `wall_seconds`, and the receipt's `started_ns` and `started_utc`
+      (MG-3650);
     - the checkpoint files (`checkpoint-N.json`), written by the clock;
     - `capacity_waits`, which depends on machine load;
     - `bytes`, `peak` and `peak_scratch_estimate`, folder sizes that count the text of those times.
@@ -102,7 +103,9 @@ A maintainer reads experiment.py and sees one-line wrappers where the row bookke
     - the package digest `build` (build.json lists each package file's sha256, so experiment.py's entry changes);
     - the digests built on it: `manifest`, `manifest_sha256`, `context_digest`, the work folder `key`, and the
       `proof` path;
-    - the random `run_id` and `attempt`, and the `work/<build>/<run>` folder names built from them.
+    - the random `run_id` and `attempt`, and the `work/<build>/<run>` folder names built from them;
+    - the MG-3650 receipt's own `sha256` and its report copy's `sha256`, which digest the times and the package
+      hashes above.
   Every other byte matches, including review_evidence.py's sha256 in `rule_hashes`. That file is unchanged, and the
   package is checked out with the repository's own line endings.
 - **FR-007**: The C++ MUST be Qt-free and MUST sort with `std::stable_sort`, so equal keys keep their input order as
