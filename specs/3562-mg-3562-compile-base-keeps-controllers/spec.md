@@ -75,8 +75,8 @@ The same warning appears wherever a plan is compiled over a song (command line, 
 - **FR-004**: An event that the compiled track has with the same tick, kind, number and value MUST NOT be counted as dropped.
 - **FR-005**: Locked tracks, tracks the plan leaves out and compiles without a base MUST NOT give this warning.
 - **FR-006**: The compiled song MUST stay exactly as before this feature (same events, same bytes when written).
-- **FR-008**: Tracks MUST be named in the order of the compiled song and, within a track, controllers in a fixed order (program change, controller numbers ascending, pitch bend, channel pressure, pressure on keys ascending), so equal inputs give equal text.
 - **FR-007**: The warning code MUST be `mgl.compile.base_controllers_dropped`, so callers and tests can find it.
+- **FR-008**: Tracks MUST be named in the order of the compiled song and, within a track, controllers in a fixed order (program change, controller numbers ascending, pitch bend, channel pressure, pressure on keys ascending), so equal inputs give equal text.
 
 ### Key Entities
 
