@@ -64,6 +64,13 @@ bool readingFresh(const UsageReading& r, std::int64_t now, std::optional<std::in
     return true;
 }
 
+bool readingFreshBySequence(const UsageReading& r, std::int64_t now, std::int64_t sendsStarted) {
+    if (!validateUsageReading(r)) return false;
+    if (now - r.readAt > kCliReadingMaxAgeSeconds) return false;
+    if (r.readAt - now > 60) return false;
+    return r.sendsSeen >= 0 && r.sendsSeen == sendsStarted;
+}
+
 CallsLeft callsLeft(const CliRouteSettings& s, std::int64_t personalCallsStarted, const std::vector<ProofBudgetRow>& rows) {
     CallsLeft c;
     if (s.personalCallCap) c.personal = std::max<std::int64_t>(0, *s.personalCallCap - personalCallsStarted);

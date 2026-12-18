@@ -169,6 +169,17 @@ int run() {
     bad.data["failure"] = f;
     CHECK(appendEvent(a.string(), bad));
     CHECK(checkRecord(a.string()).state == "failed");
+    {  // MG-3675 FR-006: an uncertain outcome reads uncertain, never failed (it may have reached the provider)
+        const fs::path u = root / "u";
+        CHECK(writeHeader(u.string(), header("study", false)));
+        auto us = ev("send");
+        us.data = sendData();
+        CHECK(appendEvent(u.string(), us));
+        auto ur = bad;
+        ur.data["outcome"] = "uncertain";
+        CHECK(appendEvent(u.string(), ur));
+        CHECK(checkRecord(u.string()).state == "uncertain");
+    }
     // A rerun is attempt n+1 with its parent.
     auto re = ev("send");
     re.data = sendData();
