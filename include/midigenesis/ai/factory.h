@@ -182,6 +182,8 @@ struct RunOptions {
     // call may re-pin it (factory plan only).
     Json caps;
     bool replanCaps = false;
+    // MG-3690 amendment 001: the caller named --purpose (an interleaved folder refuses another purpose).
+    bool purposeGiven = false;
 };
 
 struct RunResult {
@@ -195,12 +197,14 @@ struct RunResult {
 };
 
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, study.unpinned (MG-3679), io.*.
+// MG-3690 amendment 001: purposeGiven (the caller named --purpose) on an interleaved folder with another planned purpose
+// is refused with factory.purpose_changed.
 // pilot: the first N cells are the pilot (0 = none); the rest wait for factory release (FR-017).
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                      const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
                      const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
                      const std::string& pinLockSha256 = "", const Json& interleave = Json(), const Json& caps = Json(),
-                     bool replanCaps = false);
+                     bool replanCaps = false, bool purposeGiven = false);
 // MG-3656 amendment 002: the caps object for --cap-usd-eq X --cell-worst-usd-eq W, or factory.cap_usd (both needed; finite,
 // > 0, <= 100000, W <= X).
 Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUsdEq);
@@ -337,6 +341,10 @@ struct OrderPosition {
 std::vector<OrderPosition> makeOrder(std::int64_t seed, const std::vector<std::pair<int, int>>& pairs);
 // sha256 of the canonical JSON {order_seed, positions [{position, run (name), cell}]}.
 std::string orderSha256(std::int64_t seed, const Json& positions);
+// MG-3690 amendment 001: checks an explicit order against the runs' cells (names[r], cells[r]); every pair exactly once,
+// positions 1..N in array order. Errors: factory.order.
+Result<std::vector<OrderPosition>> explicitOrder(const Json& order, const std::vector<std::string>& names,
+                                                 const std::vector<std::vector<int>>& cells);
 
 struct LoadedRun {
     Arm arm;
@@ -351,7 +359,11 @@ struct InterleaveOptions {
     std::filesystem::path outDir;
     bool dryRun = false;
     std::optional<int> capCells;  // sends in this invocation, across all runs
-    RunOptions base;              // clock, usage, print, liveness, heartbeat, attended, programSha256
+    RunOptions base;              // clock, usage, print, liveness, heartbeat, attended, programSha256; purpose, study hashes
+    // MG-3690 amendment 001: an explicit order ({schema mg.factory.order/1, positions [{position, run, cell}]}; null for
+    // the seeded shuffle) and the sha256 of its file bytes.
+    Json order;
+    std::string orderFileSha256;
 };
 struct InterleaveResult {
     std::string state;  // planned | done | paused | stopped | incomplete
