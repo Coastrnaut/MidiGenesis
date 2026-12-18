@@ -276,8 +276,10 @@ def run_controls(root, arm, base, settings, max_wait, build):
                 else:                          # the item's plan again, in its own workspace
                     result = ex.run(plan, base, folder / "run", settings.get("workers"), settings.get("seconds"), max_wait=max_wait)
                     out = hashlib.sha256("\n".join(outputs(result)).encode()).hexdigest()
-                atomic(folder / "control.json", dict(kind=c["kind"], fixture=ref["source"]["sha256"], build=build["id"],
-                                                     repeat=n, output_sha256=out))
+                row = dict(kind=c["kind"], fixture=ref["source"]["sha256"], build=build["id"], repeat=n, output_sha256=out)
+                if c["kind"] == "unchanged":   # amendment 001: the bytes the re-export must reproduce
+                    row["input_sha256"] = ref.get("midi", {}).get("sha256", "")
+                atomic(folder / "control.json", row)
             rows.append(load(folder / "control.json"))
     return rows
 
