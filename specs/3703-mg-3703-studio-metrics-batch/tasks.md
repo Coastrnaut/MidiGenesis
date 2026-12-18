@@ -5,39 +5,39 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create tests/cli/studio/metrics_batch/ and the evidence/ folder of the feature
+- [X] T001 Create tests/cli/studio/metrics_batch/ and the evidence/ folder of the feature
 
 ## Phase 2: Foundational
 
-- [ ] T002 Move the song loader of `cmdAnalyze` into core as `analysis::openSongForAnalysis(path, notes)` in include/midigenesis/analysis/metrics_batch.h and src/analysis/metrics_batch.cpp; `loadAny` in src/cli/main.cpp calls it with std::cerr (same behaviour)
-- [ ] T003 Add `CommandRow::valueOptions` in src/cli/studio/studio_core.h and honour it in `parse()` in src/cli/studio/studio_core.cpp (a listed option takes a value for that row even when it is a global flag)
+- [X] T002 Move the song loader of `cmdAnalyze` into core as `analysis::openSongForAnalysis(path, notes)` in include/midigenesis/analysis/metrics_batch.h and src/analysis/metrics_batch.cpp; `loadAny` in src/cli/main.cpp calls it with std::cerr (same behaviour)
+- [X] T003 Add `CommandRow::valueOptions` in src/cli/studio/studio_core.h and honour it in `parse()` in src/cli/studio/studio_core.cpp (a listed option takes a value for that row even when it is a global flag)
 
 ## Phase 3: User Story 1 - one table for a list (P1)
 
-- [ ] T004 [US1] Core: `parseBatchList(text, listFolder)` (comments, blank lines, first tab field, trailing CR removed, relative to the list folder, duplicate text refused, empty refused) in src/analysis/metrics_batch.cpp
-- [ ] T005 [US1] Core: `scoreBatchEntry(entry, leadTrack)` = analyze --all values (registryReport; number text via Json(value).dump()) and `batchTableText(rows, scorerSha)` with the FR-003 header and cell sanitising, in src/analysis/metrics_batch.cpp
-- [ ] T006 [US1] Core: `metricsBatchScorerSha256()` per research R3 in src/analysis/metrics_batch.cpp
-- [ ] T007 [US1] Studio: src/cli/studio/studio_metrics_batch.cpp row `metrics batch` (songOptional, valueOptions {list, lead-lane-from, jobs}, catalog params/output/examples, exit codes 0,2,3,5,7), temp-file write and rename, summary JSON; register in src/cli/studio/studio_commands.cpp and declare in src/cli/studio/studio_core.h; map params in src/cli/studio/studio_core.cpp
-- [ ] T008 [US1] Check program tests/cli/studio/metrics_batch/metrics_batch_check.cpp: compares a table with analyze --all JSON files cell by cell (value text and unknown explanation)
-- [ ] T009 [US1] CLI test tests/cli/studio/metrics_batch/metrics_batch_cli.cmake + registration in tests/cli/CMakeLists.txt: fixtures, rerun byte-identical, refusals (empty list, duplicate, missing --all, exists, bad --jobs)
+- [X] T004 [US1] Core: `parseBatchList(text, listFolder)` (comments, blank lines, first tab field, trailing CR removed, relative to the list folder, duplicate text refused, empty refused) in src/analysis/metrics_batch.cpp
+- [X] T005 [US1] Core: `scoreBatchEntry(entry, leadTrack)` = analyze --all values (registryReport; number text via Json(value).dump()) and `batchTableText(rows, scorerSha)` with the FR-003 header and cell sanitising, in src/analysis/metrics_batch.cpp
+- [X] T006 [US1] Core: `metricsBatchScorerSha256()` per research R3 in src/analysis/metrics_batch.cpp
+- [X] T007 [US1] Studio: src/cli/studio/studio_metrics_batch.cpp row `metrics batch` (songOptional, valueOptions {list, lead-lane-from, jobs}, catalog params/output/examples, exit codes 0,2,3,5,7), temp-file write and rename, summary JSON; register in src/cli/studio/studio_commands.cpp and declare in src/cli/studio/studio_core.h; map params in src/cli/studio/studio_core.cpp
+- [X] T008 [US1] Check program tests/cli/studio/metrics_batch/metrics_batch_check.cpp: compares a table with analyze --all JSON files cell by cell (value text and unknown explanation)
+- [X] T009 [US1] CLI test tests/cli/studio/metrics_batch/metrics_batch_cli.cmake + registration in tests/cli/CMakeLists.txt: fixtures, rerun byte-identical, refusals (empty list, duplicate, missing --all, exists, bad --jobs)
 
 ## Phase 4: User Story 2 - every empty cell explained (P1)
 
-- [ ] T010 [US2] Failed rows (`error: io|parse|melody-track: ...`, empty sha256 when unreadable, `not scored`) in src/analysis/metrics_batch.cpp; CLI test adds an unreadable and a non-MIDI garbage entry
+- [X] T010 [US2] Failed rows (`error: io|parse|melody-track: ...`, empty sha256 when unreadable, `not scored`) in src/analysis/metrics_batch.cpp; CLI test adds an unreadable and a non-MIDI garbage entry
 
 ## Phase 5: User Story 3 - lead lane per file (P2)
 
-- [ ] T011 [US3] `parseLeadMap` (entry not in list, mapped twice, no track refused) and the melody-track replacement rule in src/analysis/metrics_batch.cpp; CLI test compares a mapped row with `analyze --all --melody-track NAME`
+- [X] T011 [US3] `parseLeadMap` (entry not in list, mapped twice, no track refused) and the melody-track replacement rule in src/analysis/metrics_batch.cpp; CLI test compares a mapped row with `analyze --all --melody-track NAME`
 
 ## Phase 6: User Story 4 - speed (P2)
 
-- [ ] T012 [US4] `--jobs N` threads (atomic index, preallocated rows) in src/cli/studio/studio_metrics_batch.cpp or core; CLI test compares --jobs 1 and 4
-- [ ] T013 [US4] Time 100 files (batch --jobs 1, --jobs 4, analyze loop) and write specs/3703-mg-3703-studio-metrics-batch/evidence/timing.md
+- [X] T012 [US4] `--jobs N` threads (atomic index, preallocated rows) in src/cli/studio/studio_metrics_batch.cpp or core; CLI test compares --jobs 1 and 4
+- [X] T013 [US4] Time 100 files (batch --jobs 1, --jobs 4, analyze loop) and write specs/3703-mg-3703-studio-metrics-batch/evidence/timing.md
 
 ## Phase 7: Polish
 
 - [ ] T014 Regenerate the generated catalogue, CLI reference, parity map, action audit and interface index (cmake/regen_generated.cmake)
-- [ ] T015 Document the command in docs/cli/README.md (one entry)
+- [X] T015 Document the command in docs/cli/README.md (one entry)
 - [ ] T016 Targeted tests (feature tests, cli studio suite, metric/analyze tests) and `ctest --preset agent-ninja-product`
 
 ## Dependencies
