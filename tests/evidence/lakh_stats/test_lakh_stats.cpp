@@ -130,9 +130,8 @@ World buildWorld() {
     nextArtist += 40;
     for (int i = 0; i < 120; ++i) w.add(epsBase + i / 3, (epsBase + i / 3) % 5, "Epsilon").a = i;
     for (int i = 0; i < 79; ++i) w.add(epsBase + i % 40, (epsBase + i % 40) % 5, "").a = i;
-    // Iota: 150 files of one artist in fold 0 and 50 single-file artists in folds 1-4: rotation 0 fits on 50 files.
-    const int iotaBig = nextArtist++;
-    for (int i = 0; i < 150; ++i) w.add(iotaBig, 0, "Iota").a = i;
+    // Iota: 150 single-file artists in fold 0 and 50 in folds 1-4: rotation 0 fits on 50 files.
+    for (int i = 0; i < 150; ++i) w.add(nextArtist++, 0, "Iota").a = i;
     for (int i = 0; i < 50; ++i) {
         const int a = nextArtist++;
         w.add(a, 1 + a % 4, "Iota").a = 150 + i;
@@ -179,6 +178,31 @@ World buildWorld() {
     for (Row& r : w.rows) {
         if (r.t1 == "Lambda" && (r.a < 30 || !r.gTier.empty())) r.industrial = true;
         if (r.t1 == "Rock" && !r.ok) r.industrial = true;
+    }
+    // Amendment 19 (top 3 artist groups over one third of the files: descriptive only), both at level A, n 210.
+    // Mu: exactly one third (3 groups of 24, 23 and 23 files = 70) stays a profile; 168 Lakh and 42 Giga G2 files, so
+    // Lakh holds exactly 4/5 (single-source dominated: Lakh). Nu: 24 + 24 + 23 = 71 files, just over one third, becomes
+    // descriptive; all 210 are Giga G1 (single-source dominated: GigaMIDI).
+    for (int k = 0; k < 3; ++k) {
+        const int a = nextArtist++;
+        for (int i = 0; i < (k == 0 ? 24 : 23); ++i) w.add(a, a % 5, "Mu").a = i;
+    }
+    for (int i = 0; i < 98; ++i) {
+        const int a = nextArtist++;
+        w.add(a, a % 5, "Mu").a = i;
+    }
+    for (int i = 0; i < 42; ++i) {
+        const int a = nextArtist++;
+        w.giga(a, a % 5, "Mu", "G2").a = i;
+    }
+    for (int k = 0; k < 3; ++k) {
+        const int a = nextArtist++;
+        for (int i = 0; i < (k == 2 ? 23 : 24); ++i) w.giga(a, a % 5, "Nu", "G1").a = i;
+    }
+    w.extraCd2c.push_back(track(999998) + "\tNu");  // the CD2C genre list holds Nu (genres come from CD2C)
+    for (int i = 0; i < 139; ++i) {
+        const int a = nextArtist++;
+        w.giga(a, a % 5, "Nu", "G1").a = i;
     }
     // Zeta: a CD2C label held only by a track outside the corpus.
     w.extraCd2c.push_back(track(999999) + "\tZeta");
@@ -258,7 +282,7 @@ std::string cd2Text(const World& w) {
 
 const char* kSelection = "{\"schema\": \"mg.lakh.selection.v1\", \"removed\": {\"validity\": 3}, \"stage1_rows\": 1}\n";
 const char* kGigaSelection = "{\"schema\": \"mg.giga.selection.v1\", \"kept\": 70, \"removed\": {\"parse\": 2}}\n";
-const char* kRules = "# planted rules\nsection 1 text\n\n## 30. Amendment 18\nties\n\n## 31. Later amendment\nlater text\n";
+const char* kRules = "# planted rules\nsection 1 text\n\n## 32. Amendment 19\nconcentration\n\n## 33. Later amendment\nlater text\n";
 
 lakhstats::Inputs inputsOf(const World& w, bool reverse = false, int jobs = 1) {
     lakhstats::Inputs in;
@@ -279,8 +303,8 @@ lakhstats::Inputs inputsOf(const World& w, bool reverse = false, int jobs = 1) {
 std::string plantedPin() { return sha256(lakhstats::rulesFrozenPart(kRules)); }
 
 void rulesCase() {
-    check(lakhstats::rulesFrozenPart(kRules) == "# planted rules\nsection 1 text\n\n## 30. Amendment 18\nties\n",
-          "pinned part ends before the blank line of section 31");
+    check(lakhstats::rulesFrozenPart(kRules) == "# planted rules\nsection 1 text\n\n## 32. Amendment 19\nconcentration\n",
+          "pinned part ends before the blank line of section 33");
     check(lakhstats::rulesFrozenPart("abc\n") == "abc\n", "no later amendment: whole file");
     const World w = buildWorld();
     const Json doc = lakhstats::computeStatistics(inputsOf(w), plantedPin());
@@ -392,14 +416,32 @@ void rulesCase() {
     // T3 thresholds: E70 qualifies (70%), E2 (2 tracks) and E69 (69%) do not
     check(g["Eta"]["n_by_level"]["A"].asInt() == 18 && g["Eta"]["n_by_level"]["C"].asInt() == 19,
           "T3 at 3 tracks and 70% only");
+    // Amendment 19: exactly one third stays a profile, just over one third is descriptive whatever its n
+    const Json& mu = g["Mu"];
+    check(mu["status"].asString() == "profile" && mu["eligible"].asBool() && mu["n"].asInt() == 210 &&
+              near(mu["top3_artist_share"], 70.0 / 210) && mu["concentration"].isNull() && mu["rotations"].isArray(),
+          "top 3 groups at exactly one third: profile");
+    check(mu["single_source_dominated"].isString() && mu["single_source_dominated"].asString() == "Lakh",
+          "one source at exactly 4/5: single-source note");
+    const Json& nu = g["Nu"];
+    check(nu["status"].asString() == "descriptive" && !nu["eligible"].asBool() && nu["thin"].asBool() &&
+              nu["tier"].asString() == "A" && nu["n"].asInt() == 210 && near(nu["top3_artist_share"], 71.0 / 210) &&
+              nu["concentration"].isString() && !nu.contains("rotations") && !nu.contains("spearman") &&
+              nu["stats"].isObject(),
+          "top 3 groups just over one third: descriptive, with its concentration");
+    check(nu["single_source_dominated"].isString() && nu["single_source_dominated"].asString() == "GigaMIDI",
+          "Nu is single-source dominated: GigaMIDI");
+    check(g["Kappa"]["single_source_dominated"].isNull() && g["Rock"]["concentration"].isNull() &&
+              near(g["Rock"]["top3_artist_share"], 3.0 / 200),
+          "Kappa (3/4 Lakh) has no single-source note; Rock's share is reported");
     check(g["Zeta"]["n"].asInt() == 0 && g["Zeta"]["status"].asString() == "count_only", "labels come from the CD2C file");
     const Json& bt = doc["labels"]["by_tier"];
-    check(bt["T3"].asInt() == 80 && bt["unlabelled"].asInt() == 32 && bt["G2"].asInt() == 50 && bt["G3"].asInt() == 20 &&
-              bt["G1"].asInt() == 0,
+    check(bt["T3"].asInt() == 80 && bt["unlabelled"].asInt() == 32 && bt["G2"].asInt() == 92 && bt["G3"].asInt() == 20 &&
+              bt["G1"].asInt() == 210,
           "tier counts");
     // all genres, both sources
-    check(doc["all"]["n"].asInt() == 1466 && doc["all"]["by_tier"]["unlabelled"].asInt() == 32 &&
-              doc["all"]["by_source"]["giga"].asInt() == 70,
+    check(doc["all"]["n"].asInt() == 1886 && doc["all"]["by_tier"]["unlabelled"].asInt() == 32 &&
+              doc["all"]["by_source"]["giga"].asInt() == 322,
           "all-genre n over both sources");
     check(!doc.contains("all_lakh_full"), "no all-Lakh block (stage 2 dropped, section 21)");
     // selections copied plus score_failed, per source; inputs listed by source name

@@ -746,6 +746,17 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
         for (const File* f : files) o[f->source] = Json(o[f->source].asInt() + 1);
         return Json(std::move(o));
     };
+    // Files held by the 3 largest artist groups (amendments 16 and 19).
+    auto top3Files = [](const std::vector<const File*>& files) {
+        std::map<int, std::int64_t> perArtist;
+        for (const File* f : files) ++perArtist[f->cluster];
+        std::vector<std::int64_t> sizes;
+        for (const auto& kv : perArtist) sizes.push_back(kv.second);
+        std::sort(sizes.rbegin(), sizes.rend());
+        std::int64_t top3 = 0;
+        for (std::size_t i = 0; i < sizes.size() && i < 3; ++i) top3 += sizes[i];
+        return top3;
+    };
 
     JsonObject doc;
     doc["schema"] = kSchema;
@@ -760,7 +771,7 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
         r["t3_label_scope"] = in.artistKeys ? "MSD-wide (artist_keys.tsv)" : "corpus files";
         r["pinned_sha256"] = sha256(frozen);
         JsonArray sec;
-        for (const char* x : {"1", "2", "7", "8", "10", "13", "14", "17", "19", "20", "21", "22", "24", "25", "26", "27", "28", "29", "30"}) sec.emplace_back(x);
+        for (const char* x : {"1", "2", "7", "8", "10", "13", "14", "17", "19", "20", "21", "22", "24", "25", "26", "27", "28", "29", "30", "31", "32"}) sec.emplace_back(x);
         r["sections"] = Json(std::move(sec));
         doc["rules"] = Json(std::move(r));
     }
@@ -866,8 +877,15 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
                     status = "descriptive";
                     break;
                 }
-        const bool eligible = status == "profile";
         const auto& pop = chosen >= 0 ? sets[static_cast<std::size_t>(chosen)] : sets[2];
+        // Amendment 19: when the top 3 artist groups hold more than a third of the files, the genre is descriptive only,
+        // whatever its n (exact integer test: 3 * top3 > n, so exactly one third stays a profile).
+        const std::int64_t popN = static_cast<std::int64_t>(pop.size());
+        const std::int64_t top3 = top3Files(pop);
+        const bool concentrated = popN > 0 && 3 * top3 > popN;
+        const bool demoted = status == "profile" && concentrated;
+        if (demoted) status = "descriptive";
+        const bool eligible = status == "profile";
         const std::string popName = "genre/" + g + "/" + (chosen >= 0 ? kLevels[chosen] : "none");
         JsonObject o = chosen >= 0 ? populationBlock(cx, pop, popName, false) : JsonObject{};
         if (chosen < 0) {
@@ -887,6 +905,20 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
         o["n_by_level"] = Json(std::move(nb));
         o["n_by_tier"] = tierCounts(sets[2]);
         o["n_by_source"] = sourceCounts(pop);
+        o["top3_artist_share"] = popN > 0 ? num(static_cast<double>(top3) / static_cast<double>(popN)) : Json(nullptr);
+        o["concentration"] = demoted ? Json("top 3 artist groups hold more than one third of the files: descriptive only "
+                                            "(research-lakh.md section 32, amendment 19)")
+                                     : Json(nullptr);
+        // Single-source note (research-lakh.md sections 31-32): one source holds at least 4/5 of the files, with more
+        // than one source in the run.
+        Json dominated(nullptr);
+        if (src.size() > 1 && popN > 0)
+            for (const auto& p : src) {
+                std::int64_t k = 0;
+                for (const File* f : pop) k += f->source == p.name ? 1 : 0;
+                if (5 * k >= 4 * popN) dominated = Json(p.name == "giga" ? "GigaMIDI" : "Lakh");
+            }
+        o["single_source_dominated"] = dominated;
         if (chosen > 0 && sets[0].size() >= kMinFiles) o["level_a_only"] = Json(populationBlock(cx, sets[0], "genre/" + g + "/A", false));
         if (eligible) {
             JsonArray rot;
@@ -924,13 +956,7 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
         o["use"] = "never a profile, CHART term, gate, cap, score or edit target (research-lakh.md section 28)";
         o["n"] = static_cast<std::int64_t>(members.size());
         o["n_artists"] = artistCount(members);
-        std::map<int, std::int64_t> perArtist;
-        for (const File* f : members) ++perArtist[f->cluster];
-        std::vector<std::int64_t> sizes;
-        for (const auto& kv : perArtist) sizes.push_back(kv.second);
-        std::sort(sizes.rbegin(), sizes.rend());
-        std::int64_t top3 = 0;
-        for (std::size_t i = 0; i < sizes.size() && i < 3; ++i) top3 += sizes[i];
+        const std::int64_t top3 = top3Files(members);
         o["top3_artist_share"] = members.empty() ? Json(nullptr) : num(static_cast<double>(top3) / static_cast<double>(members.size()));
         o["by_source"] = sourceCounts(members);
         const auto stats = computeAll(members, cx.metrics, "industrial_reference", false, cx.jobs);
