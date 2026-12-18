@@ -533,7 +533,9 @@ int caseV2(const fs::path& fixtures) {
         Json legacy = plain.value();
         legacy.mutObject()["composite"].mutObject().erase("profile_version");
         // expression.velocity_arc goes through std::sin, which Apple libm rounds 1 ULP away from the MSVC CRT: within
-        // 1e-12 of the Windows value it is hashed as that value (funk-002 0.08076000234814484, industrial-035 0.03768870221449946).
+        // 1e-12 of the Windows value it is hashed as that value (funk-002 0.08076000234814484, industrial-035 0.03768870221449946),
+        // so every other field still has to match the Windows golden byte for byte. On Windows the value is exact and this
+        // changes nothing. Remove once velocity_arc uses mg::pmath::sin (a later id, with a re-pin).
         auto& metrics = legacy.mutObject()["metrics"].mutObject();
         if (auto arc = metrics.find("expression.velocity_arc"); arc != metrics.end() && arc->second.isNumber()) {
             const double windows = d == Dialect::Funk ? 0.08076000234814484 : 0.03768870221449946;
