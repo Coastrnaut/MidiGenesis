@@ -5,7 +5,7 @@
 ```
 mg_evidence lakh-stats --rules RULES.md --corpus combined_corpus.tsv
     (--selection selection.json --table table.tsv)...        one pair per source: lakh (MG-3704), giga (MG-3709)
-    --cd2c msd_tagtraum_cd2c.cls --cd2 msd_tagtraum_cd2.cls [--lastfm lastfm_tags.tsv]
+    --cd2c msd_tagtraum_cd2c.cls --cd2 msd_tagtraum_cd2.cls [--lastfm lastfm_tags.tsv] [--artist-keys artist_keys.tsv]
     [--lead-rule NAME] --computed-utc YYYY-MM-DDTHH:MM:SSZ [--jobs N]
     --out FILE [--replace]
 ```
