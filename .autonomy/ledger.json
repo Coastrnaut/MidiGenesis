@@ -183097,13 +183097,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-18T17:41:20+00:00",
+      "updated_utc": "2026-12-18T18:02:01+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Research ruling 2026-12-18: v1 through MG-3707 unchanged, v2 a new id with its own gate. Full Spec Kit."
+        "Research ruling 2026-12-18: v1 through MG-3707 unchanged, v2 a new id with its own gate. Full Spec Kit.",
+        "Merged into MG-3707 under owner decisions 250-251 (one combined Lakh + GigaMIDI score; owner, lead session 2026-12-18: \"yes one combined scored, no need for the iterative steps, the plan changed for more data\") and research amendment 10 (sha256 f631e2c2...). No separate run; close as not applicable at the MG-3707 record."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -183139,7 +183140,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T18:01:47+00:00",
+  "updated_utc": "2026-12-18T18:02:11+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
