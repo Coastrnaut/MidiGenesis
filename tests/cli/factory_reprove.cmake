@@ -274,7 +274,7 @@ file(SHA256 "${P}/t/v2.mid" v2sha)
 file(WRITE "${P}/h.tsv" "id\tkind\tfolder\tmidi\tmidi_sha256\tprompt_sha256\tarm\tchart\tcredit\tcensus
 hgood\tharness\th/hgood\tsong.mid\t${hm}\t${hp}\tfunk-harness-used-001-200@1\t\t\tcopy
 hbad\tharness\th/hbad\tsong.mid\t${hm}\t${h64}\tfunk-harness-used-001-200@1\t\t\t
-v2row\treexport\tt\tv2.mid\t${v2sha}\t\t\tfinal.mgchart\tV1 credit\tcited
+v2row\treexport\tt\tv2.mid\t${v2sha}\t\t\t${chart_name}\tV1 credit\tcited
 ")
 file(WRITE "${P}/plan7.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"harness_lists\":[{\"file\":\"h.tsv\",\"dialect\":\"funk\"}]}")
 snapshot("${P}/h" before_h)
