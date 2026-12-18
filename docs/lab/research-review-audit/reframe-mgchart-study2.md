@@ -1632,3 +1632,4 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - 166-s006: the generator added pad notes, then cellfill re-walked the top line.
   - Both are marked "gen171 + post-edit (hybrid)" in the split band, uncounted until the owner rules.
   - steps.tsv's other 3 gen171 steps (163-s004, 163-s005, 051-s004) are unmodified and all below 90. So no unmodified generator step has crossed.
+- **MG-3691 allocated** (main 8ab922af6): accept.py derives the 171 category from the MG-3649 edit trace, not from the flag. A post-edit gets "gen171+post-edit" and keeps the attack-count rule; a missing trace refuses the label. It is a new rule version. The scope of 171 itself waits for the owner.
