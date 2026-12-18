@@ -12,6 +12,16 @@
 
 A MIDI note ends with a note-off that carries a release velocity: how fast the key was let go. Some instruments use it (for example a release sample that is louder after a fast release). Today, when a person opens a MIDI file in the studio or imports it into a project, every release velocity other than the two usual values (0 and 64) is lost, and the import report says so ("release velocity of N notes not kept", MG-1604). Every song MidiGenesis writes ends its notes with release velocity 64.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which ways of reading a MIDI file keep the release velocity? → A: Only opening a file in the studio and importing a file into a project (`midigenesis_ws import`, the legacy import). Chart commands, decompiling, analysis, reference, identity and re-import checks keep reading without it (lead guard rail: no chart export or delivered song may change).
+- Q: Is the release velocity shown or edited in the studio? → A: No; it is kept and written back only. Showing it is later work.
+- Q: How is it stored in a saved song? → A: As an extra value on the note only when the note has one, so songs without any keep their stored form and content hashes byte for byte.
+- Q: What does an edit that makes a new note (a generator, MGL, a paste of new notes) give? → A: No release velocity (written as 64), as today.
+- Q: Does a release velocity of 64 count as one? → A: No; 64 (and 0) are the usual end and are not kept, so a note ending with 64 stays without one and is written with 64.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An imported note keeps its release velocity (Priority: P1)
