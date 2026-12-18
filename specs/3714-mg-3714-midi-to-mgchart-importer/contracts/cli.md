@@ -13,4 +13,4 @@ tempo_unrepresentable, metre_off_bar, metre_unrepresentable, too_many_lanes, no_
 roundtrip_mismatch.
 Report-only codes: chart.import.controllers_dropped, pitch_bend_dropped, aftertouch_dropped, program_change_dropped,
 sysex_dropped, text_dropped, key_dropped, meta_dropped, track_names_dropped, unterminated_note, duplicate_meta,
-redundant_metre, metre_clocks, default_tempo, default_metre.
+redundant_metre, metre_clocks, default_tempo, default_metre, release_velocity_dropped.

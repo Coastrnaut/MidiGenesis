@@ -32,6 +32,10 @@ lines (start, duration, pitch, velocity in ticks from the section start, no same
 - Q: What is a part? → A: the notes of one MIDI channel across all tracks: channel, drum flag (channel 10) and the
   program in effect at the channel's first note (none when no program change comes before it). Program changes after
   the first note are reported, not carried (fidelity rules section 2, performance data).
+  The program in effect is the last program change on that channel at a tick at or before the first note's tick,
+  events ordered by tick, then track, then file order.
+- Q: What about note-off (release) velocity? → A: not part of the fidelity rules and not kept; a release velocity
+  other than 0 or 64 is counted as `chart.import.release_velocity_dropped`.
 - Q: How are overlapping same-pitch notes of one part kept? → A: notes are paired note-on to note-off first in, first
   out per track, channel and pitch (the pairing of the repository's note event reader). A part's notes are spread over
   several lanes on the same channel so that no lane holds two overlapping notes of one pitch; re-reading each lane
@@ -106,7 +110,7 @@ same-pitch notes, 16 programs) are imported, exported and compared part by part.
 ### Edge Cases
 
 - A file with no notes: refused, `chart.import.no_notes`.
-- SMPTE division, unreadable or truncated file: refused, `chart.import.parse_failed`.
+- SMPTE division, SMF format 2, unreadable or truncated file: refused, `chart.import.parse_failed`.
 - A note-on that is never ended: it ends at its track's last tick (as the note event reader does); reported as
   `chart.import.unterminated_note`; a resulting zero-length note is refused (`chart.import.zero_length_note`).
 - A zero-length note (on and off at one tick): refused, `chart.import.zero_length_note`.
@@ -138,7 +142,8 @@ same-pitch notes, 16 programs) are imported, exported and compared part by part.
   lane; tempo changes go on section TEMPO lines and metre changes on section METRE lines at their bar.
 - **FR-005**: The tempo map and time signatures MUST be reproduced exactly (same ticks, microseconds per quarter,
   numerator and denominator); otherwise the file is refused with a code from the Edge Cases.
-- **FR-006**: Optional content MUST be counted and reported per code; nothing is dropped without a report entry. A key
+- **FR-006**: Optional content MUST be counted and reported per code (the full code list is in contracts/cli.md);
+  nothing is dropped without a report entry. A key
   signature at tick 0 that the chart's KEY line reproduces byte for byte is carried; any other key signature is
   reported as `chart.import.key_dropped`.
 - **FR-007**: Before returning a chart, the importer MUST compile it, re-read the exported MIDI and compare parts,
