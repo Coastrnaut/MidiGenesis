@@ -540,6 +540,23 @@ the same request. A reply in several turns is flagged; `joined.txt` joins it by 
 every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
 the route is not in this program.
 
+#### Song factory: cell charge, estimate and settings (MG-3526)
+
+```text
+midigenesis factory cells --run DIR        (one JSON line per planned cell, in cell order)
+midigenesis factory cells --check FILE     (checks such lines)
+```
+
+Each attempt record carries a `bench` part (`mg.bench_cell/1`), written before the send and again with the outcome:
+`state` (done, stopped, refused, not_run), `charge` (`billed_usd` and its `source`: 0 for the mock, null for the CLI on
+the subscription, which bills no single call, null for a route that reports no bill), `estimate_usd` (that one call's
+estimate from the route, else null), `settings` (route, model, effort, max_tokens, wall_limit_s, cli_version, sheet,
+sheet_sha256, binary_sha256) and `reached_model`. `cells --run` lists every planned cell: a cell with no attempt is
+not_run, and a record written before this part existed is read and marked `old` (its state only). `cells --check`
+refuses a line missing a field (`factory.cell_incomplete`, naming the line and field) and a cut file (no final newline,
+a line that does not parse, or an empty file: `factory.cell_cut_line`); old lines are counted. Neither prints request,
+reply or system text, and neither changes the run.
+
 #### Song factory: detach, watch and the needs-a-person list (MG-3669)
 
 ```text
