@@ -399,6 +399,16 @@ target_link_libraries(role_tool_use_check PRIVATE mg_mcp)
 mg_apply_flags(role_tool_use_check)
 add_test(NAME core.role_tool_use COMMAND mg_core_tests role_tool_use_check)
 set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
+# MG-3531 (RP-759 AC-3) core.propose_change_fuzz: seed 3531, 512 generated inputs to the in-app song_propose_change tool
+# of a composer-session role on a song with a locked track; the song never changes without the person. The planted run
+# approves one staged change and must catch it.
+mg_test_program(mg_core_tests propose_change_fuzz_check core_standalone/propose_change_fuzz_check.cpp)
+target_link_libraries(propose_change_fuzz_check PRIVATE mg_mcp)
+mg_apply_flags(propose_change_fuzz_check)
+add_test(NAME core.propose_change_fuzz COMMAND mg_core_tests propose_change_fuzz_check)
+set_tests_properties(core.propose_change_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "propose_change_fuzz_check: OK")
+add_test(NAME core.propose_change_fuzz_planted COMMAND mg_core_tests propose_change_fuzz_check planted)
+set_tests_properties(core.propose_change_fuzz_planted PROPERTIES PASS_REGULAR_EXPRESSION "propose_change_fuzz_check: planted fault caught")
 # MG-614: generation specialists in the AI song session (per-track windows, guard facts, fair budget; mock only).
 mg_test_program(mg_core_tests specialist_roles_check core_standalone/specialist_roles_check.cpp)
 target_link_libraries(specialist_roles_check PRIVATE mg_mcp)
