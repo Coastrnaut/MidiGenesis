@@ -372,7 +372,7 @@ int gameability(const std::string& industrialPath) {
             bool changed = false;
             for (const auto& n : request["notes"].asArray()) {
                 Json m = n;
-                const int pitch = pitchFor(n["pitch"].asInt(), s);
+                const int pitch = pitchFor(static_cast<int>(n["pitch"].asInt()), s);
                 if (pitch >= 0 && pitch <= 127 && pitch != n["pitch"].asInt()) { m["pitch"] = pitch; changed = true; }
                 edited.push(std::move(m));
             }
@@ -390,8 +390,7 @@ int gameability(const std::string& industrialPath) {
     const auto score = [&](const std::string& tag, const std::string& variant) -> bool {
         if (variant == text) { ++unchanged; return true; }
         auto r = mg::chart::analyzeChart(variant, Dialect::Industrial, options(text));
-        if (!r.ok()) { std::printf("profile_calibration_check: %s refused %s
-", tag.c_str(), r.error().message.c_str()); return false; }
+        if (!r.ok()) { std::printf("profile_calibration_check: %s refused %s\n", tag.c_str(), r.error().message.c_str()); return false; }
         const Json& c = r.value()["composite"];
         const double v = c["value"].asDouble();
         // The anchored rule recomputed from both metric sets: per-term min of the fits, lost terms 0, O's known weight.
@@ -407,8 +406,7 @@ int gameability(const std::string& industrialPath) {
         const double plain = plainV2(r.value()["metrics"], p);
         if (plain > oPlain + 1e-12) { ++attempt1Rises; worstAttempt1 = std::max(worstAttempt1, plain - oPlain); }
         if (v > oValue + 1e-12 || std::abs(v - acc / known) > 1e-12 || c["anchor"]["original_value"].asDouble() != oValue) {
-            std::printf("profile_calibration_check: %s scored %.17g against O %.17g (rule %.17g)
-", tag.c_str(), v, oValue, acc / known);
+            std::printf("profile_calibration_check: %s scored %.17g against O %.17g (rule %.17g)\n", tag.c_str(), v, oValue, acc / known);
             return false;
         }
         return true;
@@ -420,7 +418,7 @@ int gameability(const std::string& industrialPath) {
     }
     std::vector<int> leadClasses;  // C2: the lead's sorted pitch classes, permuted by seed, octave kept
     for (const auto& [s, notes] : notesOf["LEAD"])
-        for (const auto& n : notes.asArray()) leadClasses.push_back(n["pitch"].asInt() % 12);
+        for (const auto& n : notes.asArray()) leadClasses.push_back(static_cast<int>(n["pitch"].asInt() % 12));
     std::sort(leadClasses.begin(), leadClasses.end());
     leadClasses.erase(std::unique(leadClasses.begin(), leadClasses.end()), leadClasses.end());
     PC_CHECK(leadClasses.size() > 1);
@@ -438,7 +436,7 @@ int gameability(const std::string& industrialPath) {
         for (const auto& [other, os] : notesOf)
             if (other != lane)
                 for (const auto& [s, notes] : os)
-                    for (const auto& n : notes.asArray()) others[s].insert(n["pitch"].asInt() % 12);
+                    for (const auto& n : notes.asArray()) others[s].insert(static_cast<int>(n["pitch"].asInt() % 12));
         for (int seed = 1; seed <= 3; ++seed) {
             std::mt19937 rng(static_cast<unsigned>(seed));
             PC_CHECK(score("C8 " + lane + " seed " + std::to_string(seed), rewrite(lane, [&](int pitch, int s) {
@@ -451,8 +449,7 @@ int gameability(const std::string& industrialPath) {
         }
     }
     std::printf("profile_calibration_check gameability: %d variants scored, 0 above O (anchored); the attempt-1 rule would have "
-                "raised %d (largest +%.4f); %d unchanged, %d section writes refused
-",
+                "raised %d (largest +%.4f); %d unchanged, %d section writes refused\n",
                 variants, attempt1Rises, worstAttempt1, unchanged, refusedSections);
     PC_CHECK(variants >= 20);
     return 0;
