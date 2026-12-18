@@ -624,6 +624,77 @@ void storedDrumFeel() {
     }
 }
 
+// ---------------- MG-3564: every question of the merge window as an option ----------------
+// The Lead's pitch at bar index `bar` on `branch`, or -1.
+int pitchAt(const std::string& projectName, int bar, const std::string& branch = "main") {
+    auto svc = WorkspaceService::open(*g_stores[projectName]);
+    if (!svc.ok()) return -1;
+    auto s = svc->snapshot(branch);
+    if (!s.ok() || s->envelope.score.tracks.empty()) return -1;
+    for (const auto& n : s->envelope.score.tracks[0].notes)
+        if (n.start == bar * 1920) return n.pitch;
+    return -1;
+}
+std::string leadId(const std::string& projectName) {
+    auto svc = WorkspaceService::open(*g_stores[projectName]);
+    if (!svc.ok()) return {};
+    auto s = svc->snapshot("main");
+    return s.ok() && !s->envelope.score.tracks.empty() ? std::to_string(s->envelope.score.tracks[0].id) : std::string();
+}
+
+void windowQuestions() {
+    auto merge = [](const std::string& p, std::vector<std::string> extra) {
+        std::vector<std::string> o = {"--branch", "main", "--from", "idea", "--base-revision", head(p)};
+        for (auto& e : extra) o.push_back(e);
+        return studio({"branch", "merge"}, p, o);
+    };
+    // Scope: active track only (--track).
+    project("q-track", Fixture::Clean);
+    auto tr = merge("q-track", {"--track", leadId("q-track")});
+    EXPECT(tr.code == 0 && tr.env["result"]["applied"].asBool(), "--track merge" + why(tr));
+    EXPECT(pitchAt("q-track", 1) == 66 && pitchAt("q-track", 2) == 65, "--track takes the Lead's change");
+    // Scope: bar range (--bars FROM-TO, from 1): bar 2 holds idea's change, bar 3 none.
+    project("q-bars", Fixture::Clean);
+    auto none = studio({"branch", "merge"}, "q-bars", {"--branch", "main", "--from", "idea", "--dry-run", "--bars", "3-3"});
+    EXPECT((none.code == 0 && none.env["result"]["taken"].size() == 0) || code(none) == "ws.merge.nothing", "--bars 3-3 takes nothing" + why(none));
+    auto bars = merge("q-bars", {"--bars", "2-2"});
+    EXPECT(bars.code == 0 && bars.env["result"]["applied"].asBool(), "--bars merge" + why(bars));
+    EXPECT(pitchAt("q-bars", 1) == 66, "--bars 2-2 takes the bar-2 change");
+    // One scope at a time; bad texts are usage errors; nothing written.
+    project("q-usage", Fixture::Clean);
+    const std::string uBefore = stateOf("q-usage");
+    for (const auto& extra : std::vector<std::vector<std::string>>{{"--track", leadId("q-usage"), "--bars", "1-2"},
+                                                                   {"--bars", "two"},
+                                                                   {"--answers", "note:1"},
+                                                                   {"--answers", "note:1=maybe"}}) {
+        auto u = merge("q-usage", extra);
+        EXPECT(u.code == 2 && code(u) == "studio.usage.merge_options", "merge option usage " + extra[0] + why(u));
+    }
+    EXPECT(stateOf("q-usage") == uBefore, "usage errors write nothing");
+    // Choice per conflict (--answers): the key comes from the report.
+    project("q-answer", Fixture::Conflict);
+    auto dry = studio({"branch", "merge"}, "q-answer", {"--branch", "main", "--from", "idea", "--dry-run"});
+    const Json& cf = dry.env["result"]["conflicts"];
+    const std::string key = cf.size() ? cf.asArray()[0]["kind"].asString() + ":" + cf.asArray()[0]["identity"].asString() : std::string("?");
+    EXPECT(cf.size() == 1, "one conflict" + why(dry));
+    const std::string aBefore = stateOf("q-answer");
+    auto unknown = merge("q-answer", {"--answers", "note:999999=take_incoming"});
+    EXPECT(code(unknown) == "ws.merge.resolution" && stateOf("q-answer") == aBefore, "unknown key refused" + why(unknown));
+    auto dryAnswered = studio({"branch", "merge"}, "q-answer", {"--branch", "main", "--from", "idea", "--dry-run", "--answers", key + "=take_incoming"});
+    EXPECT(dryAnswered.code == 0 && dryAnswered.env["result"]["conflicts"].size() == 0 && stateOf("q-answer") == aBefore,
+           "answered dry run writes nothing" + why(dryAnswered));
+    auto taken = merge("q-answer", {"--answers", key + "=take_incoming"});
+    EXPECT(taken.code == 0 && taken.env["result"]["applied"].asBool(), "answered merge" + why(taken));
+    EXPECT(taken.env["result"]["answered"].size() == 1 && taken.env["result"]["answered"].asArray()[0].asString() == key + "=take_incoming",
+           "answered listed" + why(taken));
+    EXPECT(pitchAt("q-answer", 1) == 66, "take_incoming stores the branch's note");
+    // The rest (*=keep_current), the window's default.
+    project("q-rest", Fixture::Conflict);
+    auto rest = merge("q-rest", {"--answers", "*=keep_current"});
+    EXPECT(rest.code == 0 && rest.env["result"]["applied"].asBool(), "*=keep_current merge" + why(rest));
+    EXPECT(pitchAt("q-rest", 1) == 68, "keep_current keeps main's note");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_branch_check, int, char**) {
@@ -633,6 +704,7 @@ MG_TEST_MAIN_ARGS(r6_studio_branch_check, int, char**) {
     restoreAndShow();
     branches();
     history();
+    windowQuestions();  // MG-3564
     if (g_failures) {
         std::printf("r6_studio_branch_check: FAIL %d check(s)\n", g_failures);
         return 1;
