@@ -5,7 +5,7 @@
 - MG-3704 done: `corpus.tsv`, `selection.json` and the stage 1 `table.tsv` (optionally `rest-table.tsv`) in its run
   folder under MidiGenesis-tmp (never inside a Git working tree).
 - tagtraum `msd_tagtraum_cd2c.cls` (sha256 9c7e3437…) and `msd_tagtraum_cd2.cls`, and the rules file `research-lakh.md`
-  (sha256 4478ee85…0c412d1c91, or 6acc66cb…c9b84b62bb with amendment 1, section 10), in MidiGenesis-tmp.
+  (its sections 1-9 hash to 4478ee85…0c412d1c91; amendments after them are allowed), in MidiGenesis-tmp.
 - `mg_evidence` built (Release, agent preset, through the build token).
 - Check `.claude/worktrees/build-tokens/QUIET` first; never run during a quiet window.
 
