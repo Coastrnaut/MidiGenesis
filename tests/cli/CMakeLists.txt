@@ -258,6 +258,13 @@ add_test(NAME cli.chart_write
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_write"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_write.cmake")
+# MG-3683 amendment 001: the opt-in legacy reader of chart-extract, chart-write, chart-replace and midi-export.
+add_test(NAME cli.chart_legacy_reader
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/industrial-035.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_legacy_reader"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_legacy_reader.cmake")
+set_tests_properties(cli.chart_legacy_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_legacy_reader: OK" TIMEOUT 300)
 # MG-3644: chart-replace writes whole lanes or sections in one step with one final-state check (specs/3644-*).
 add_test(NAME cli.chart_replace
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

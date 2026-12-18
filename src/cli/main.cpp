@@ -136,16 +136,16 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance", "match", "map", "o-sha256"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
-        {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty"}}},
-        {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
-        {"chart-replace", {{"base", "out"}, {}}},
+        {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty", "legacy-reader"}}},
+        {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {"legacy-reader"}}},
+        {"chart-replace", {{"base", "out"}, {"legacy-reader"}}},
         {"occurrences", {{"trace", "before", "after", "out", "sidecar", "lead", "hook", "anchors", "phrase", "lock", "join"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check", "legacy-reader"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
@@ -191,7 +191,7 @@ int usage() {
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks]\n"
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
-                 "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
+                 "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader]\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
                  "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
                  "  midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json   (MG-3687)\n"
@@ -205,10 +205,10 @@ int usage() {
                  "  midigenesis suggest --batch TITLES.csv|TITLES.json --out REPORT.json [--require-above 0.9] [--dialect funk] [--weights funk] [--json]   (read-only fixed-timing ceilings per title)\n"
                  "  midigenesis suggest --score-batch BATCH.json --out REPORT.json [--midi-dir DIR] [--json]   (MG-3641: O and N candidate pairs in one start; per pair the suggest object, the chart analysis with O and the E1 delta)\n"
                  "  midigenesis chart-morph --catalog | REQUEST.json [--base OLD.mgchart] [--out NEW.mgchart]\n"
-                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--out NEW.mgchart]\n"
+                 "  midigenesis chart-write REQUEST.json [--base OLD.mgchart] [--transpose N|--transpose-degrees N|--pitch-range LOW,HIGH] [--note-indices I,J] [--notes-from-midi FILE.mid [--track NAME]|--empty] [--legacy-reader] [--out NEW.mgchart]\n"
                  "  midigenesis chart check --identity PARENT CANDIDATE --anchors ANCHORS.json [--dialect funk|industrial] [--json]   (read only: does CANDIDATE keep PARENT's attacks, timing and anchors? .mid or .mgchart; exit 0 pass, 5 fail, 7 unknown)\n"
-                 "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
-                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--out REQUEST.json]\n"
+                 "  midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--legacy-reader] [--out NEW.mgchart]   (mg.chart.replace/1: full notes of whole lanes or sections; one final-state check; --out only on success)\n"
+                 "  midigenesis chart-extract OLD.mgchart --dialect funk|industrial --section N (--lane CODE|--track NAME) [--source-sha256 HASH] [--boundary-policy preserve] [--legacy-reader] [--out REQUEST.json]\n"
                  "  midigenesis chart-patch-profile PROFILE.json --dialect funk|industrial --lane CODE   (checks a patch profile; prints its SHA-256)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks] [--clips all|NAME,NAME=FIRST-LAST,...]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--clips ...]   (lists what would be added; writes nothing)\n"
@@ -1894,6 +1894,7 @@ int cmdChartExtract(const Args& a) {
     args[key] = a.get(key);
     if (a.has("source-sha256")) args["source_sha256"] = a.get("source-sha256");
     if (a.has("boundary-policy")) args["boundary_policy"] = a.get("boundary-policy");
+    if (a.has("legacy-reader")) args["legacy_reader"] = true;  // MG-3683 amendment 001
     const auto result = chart::extractChart(args);
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
     if (a.has("out")) {
@@ -1920,6 +1921,7 @@ int cmdChartReplace(const Args& a) {
     auto base = readText(a.get("base"), 262144);
     if (!base) return fail(3, base.error().message);
     request.value()["source"] = base.value();
+    if (a.has("legacy-reader")) request.value()["legacy_reader"] = true;  // MG-3683 amendment 001
     const auto result = chart::replaceChart(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
     if (a.has("out")) {
@@ -1993,6 +1995,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         if (!base) return fail(3, base.error().message);
         request.value()["source"] = base.value();
     }
+    if (a.has("legacy-reader")) request.value()["legacy_reader"] = true;  // MG-3683 amendment 001
     if (a.has("track") && !a.has("notes-from-midi")) return fail(2, "--track requires --notes-from-midi");
     if (a.has("empty")) {  // MG-3673: an explicit empty TAKE; it replaces the extraction's notes, never MIDI notes
         if (a.has("notes-from-midi") || request.value().contains("empty"))
@@ -2058,7 +2061,7 @@ int cmdChartMidiExport(const Args& a) {
     const bool preflight=a.has("reader-check");
     if (a.positional.size() != 1 || !dialect || (preflight ? a.has("out") : a.get("out").empty()) ||
         a.opts.size() != (a.has("credit") ? 3u : 2u) + (a.has("occurrences") ? 1u : 0u) + (a.has("lineage-sidecar") ? 1u : 0u) +
-                             (a.has("lineage-trace") ? 1u : 0u) ||
+                             (a.has("lineage-trace") ? 1u : 0u) + (a.has("legacy-reader") ? 1u : 0u) ||
         (preflight && a.has("occurrences")) || a.has("lineage-sidecar") != a.has("lineage-trace") ||
         (a.has("lineage-sidecar") && !a.has("occurrences")))
         return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT] [--occurrences FILE.json "
@@ -2078,7 +2081,18 @@ int cmdChartMidiExport(const Args& a) {
     const auto diags = chart::readerDiagnostics(result.value().doc);
     for (const auto& d : diags)
         if (d.severity != chart::Severity::Error) std::cerr << chart::diagnosticLine(d) << "\n";
+    // MG-3683 amendment 001: --legacy-reader reads as chart analyze does: a reader error is reported as tolerated and the
+    // MIDI is still written; only a fatal reading refuses. The tolerated count is named on standard error and in the
+    // --reader-check report. Without the flag nothing changes.
+    const bool legacy = a.has("legacy-reader");
+    std::size_t tolerated = 0;
+    if (legacy && !result.value().doc.fatal.empty()) return fail(4, "the chart cannot be read: " + result.value().doc.fatal);
     for (const auto& problem : result.value().doc.problems) {
+        if (legacy && problem.severity == chart::Severity::Error) {
+            ++tolerated;
+            std::cerr << "tolerated (legacy reader): " << problem.text() << "\n";
+            continue;
+        }
         if (problem.severity == chart::Severity::Error) {
             for (const auto& d : diags)
                 if (d.severity == chart::Severity::Error && !problem.songLevel && d.span.line == problem.span.line) {
@@ -2090,8 +2104,11 @@ int cmdChartMidiExport(const Args& a) {
         std::cerr << problem.text() << "\n";
     }
     if (result.value().smf.empty()) return fail(5, "chart contains no sounding notes");
+    if (legacy)
+        std::cerr << "reader: legacy (MG-3683/001), tolerated_errors=" << tolerated << "\n";
     if (preflight) {
         Json report=reviewReader(result.value().doc);
+        if (legacy) report["reader"] = JsonObject{{"mode", "legacy"}, {"amendment", "MG-3683/001"}, {"tolerated_errors", static_cast<std::int64_t>(tolerated)}};
         report["source_sha256"]=sha256Hex(source.value());
         report["midi_sha256"]=sha256Hex(result.value().smf);
         std::cout<<report.dump()<<'\n';
