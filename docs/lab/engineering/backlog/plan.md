@@ -10135,3 +10135,35 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3673 — Chart write: explicit empty TAKE (silence and hook-deletion edits)
 
 **Dependency:** MG-3644. **Spec slug:** mg-3673-chart-empty-take. **Scope:** src/mgl chart reader/writer, CLI, MCP. **Acceptance:** AC-1: an explicit empty TAKE in preserve mode empties a section's lane while keeping locked notes, reporting every removal (index, pitch, onset) and checking protected MIDI; AC-2: version-gated (charts without the new form behave as before; chart.write.notes still refuses an accidental empty section); AC-3: round trip and planted tests; MCP and CLI parity rows.
+
+#### MG-3674 — No-LLM conformance companion: generator and fixtures
+
+**Dependency:** MG-3644. **Spec slug:** mg-3674-nollm-companion. **Scope:** scripts/experiments/review, tests/catalog fixtures, CLI. **Acceptance:** AC-1: a seeded no-LLM generator makes edit plans and charts covering every factory/experiment edit class (repitch, add/remove, replace, empty TAKE once MG-3673 lands) on dev fixtures only; AC-2: fixtures are fingerprinted (sha256 manifest) and byte-reproducible from the seed; AC-3: no expected outcomes or adjudication in engineering code (research owns the frozen outcomes and the adjudicator, decision 209).
+
+#### MG-3675 — Song factory: unattended-readiness safeguards and fault drills
+
+**Dependency:** MG-3656, MG-3662, MG-3669. **Spec slug:** mg-3675-factory-unattended-drills. **Scope:** factory runner (src/ai/factory), tests. **Acceptance:** Planted tests on dev fixtures with the fake claude: two runners racing for a stale claim leave exactly one owner, and the loser sends nothing; each lock take raises an ownership epoch, and a runner whose epoch is superseded refuses its next send, heartbeat and cleanup; consent whose plan, CLI version or age limit no longer matches is refused (consent.stale); a missing or failed after-send usage reading marks the cell's budget receipt unsettled and pauses the run; any changed arm, pool, sheet, guide or binary hash after consent is refused; a restart after a kill during send leaves the cell uncertain, never resent, listed for a person, and the attempt file is not rewritten (recovery is a new event); QUIET present or gate.lock held means no send starts and the wait is logged in EST; drills for kill during post, disk full, malformed reply, fake limit and fake refusal pass.
+
+#### MG-3676 — Versioned event matcher mg.match/1 (identity, edit-2tick, hook-legacy-ppq8)
+
+**Dependency:** MG-3649, MG-3644. **Spec slug:** mg-3676-match-modes. **Scope:** analysis (Qt-free core), review tools. **Acceptance:** Every label, coverage receipt and trace names its matcher mode and version; hook-legacy-ppq8 reproduces 0/97 on the eight hook maps (hookmaps/index.tsv sha256 723135700c2e...) byte for byte; a three-note chord re-pitched in place leaves the ambiguous pairs explicit in identity and edit-2tick modes; the old and new matchers run side by side on the registered steps and every changed verdict is listed before any replacement.
+
+#### MG-3677 — Export occurrence sidecar with lineage-stable logical ids
+
+**Dependency:** MG-3649, MG-3645. **Spec slug:** mg-3677-export-occurrence-sidecar. **Scope:** export (Qt-free core), chart tools. **Acceptance:** midi-export writes a sidecar keyed to the MIDI sha256: ordered stream position, source span, expanded occurrence, lane, note-on and note-off ids and a logical id; the logical id survives a re-pitch, move and trim along a recorded lineage and is never derived from pitch or time alone; MG-3649 traces, the research oracle and the conformance companion join on it; a planted lineage fixture and two runs give byte-identical sidecars.
+
+#### MG-3678 — Must-sound guards in the Qt-free core with a versioned kit keymap
+
+**Dependency:** MG-3608, MG-3657. **Spec slug:** mg-3678-core-must-sound. **Scope:** analysis (Qt-free core), accept, factory post-step. **Acceptance:** silent_new, unknown_new and the 140/141 length check run in C++ and give the same verdicts as the Python guards on planted fixtures and on the 8 credited steps; mg.kit.keymap/1 comes from the render setup with its hash in every verdict; analyze reports, accept enforces; a missing keymap gives sound: pending, never a pass; the factory record carries sound with the keymap hash.
+
+#### MG-3679 — Common arm evidence envelope, noise controls and study-status refusal
+
+**Dependency:** MG-3651, MG-3656, MG-3659. **Spec slug:** mg-3679-arm-evidence-envelope. **Scope:** arm drivers, records. **Acceptance:** MG-3651 and MG-3656 write one envelope per arm: research's nine label fields, intended-cell manifest, O or parent and output hashes, scope, parameters, builds made and scored, controls, coverage, verdict and reasons, treatment type gen, morph or conformance; arms of two treatment types are never pooled; a study purpose without protocol_sha256 and a pin-lock record hash is refused; declared controls (3 unchanged and 3 same-seed per deterministic fixture and build; optional descriptive repeats for generation) are recorded as controls, never as attempts, and any disagreement is flagged; refusals, aliases and omissions reconcile to the intended cells.
+
+#### MG-3680 — Re-proof of prototype factory songs and title steps on the gated build
+
+**Dependency:** MG-3657, MG-3659, MG-3652. **Spec slug:** mg-3680-gated-reproof. **Scope:** factory post-step, accept, records. **Acceptance:** factory reprove re-runs the post-step on the archived reply bytes with no model call; each re-proof records both build ids and binary hashes; scores match at 1e-12 and decisions exactly, or the item is quarantined with the difference; prototype records keep purpose dev; steps made on one build and scored on another are listed and bound per build.
+
+#### MG-3681 — Regression suite of the week's failures as product guards
+
+**Dependency:** MG-3640, MG-3644, MG-3652, MG-3656, MG-3657, MG-3660. **Spec slug:** mg-3681-product-regression-suite. **Scope:** tests. **Acceptance:** Each case is a ctest without the history or full label, so test-product runs it: silent_140, 141, term set, CRLF lineage, mixed add/remove (net zero), R8-5 boundary list with exact thresholds, warm-cache overwrite and overwritten cold receipt, credit hash and 134 credit-only, 102-style hand edit, unrecorded override, silent fallback, 006 ties, 058 order, 124 linked controls, 147 lost term, 511/512/513 and 4096/4097 bundles, interrupted writes, stale parent and pointer races, missing or short evidence, alias migration, route fallback, join counted as first pass, 112 title refusal, 148 repair, timeout, rebuild provenance, mixed arm, uncertain retry; historical and private replays stay separate.
