@@ -64,11 +64,20 @@ struct CalibrationOutput {
 // or the chart analysis error of a title (its message names the title).
 Result<CalibrationOutput> calibrateIndustrialProfile(const CalibrationInput& input);
 
-// MG-3683 amendment 002 (FR-023, research): the relative floor of a title is min(O's v2 value, kV2FloorMark), taken only
-// from a complete O v2 composite (no unknown term). An incomplete O (lead unknown) gives no pass mark: the JSON string
-// kNoPassMark. Never compared otherwise.
-inline constexpr double kV2FloorMark = 0.726;
+// MG-3683 amendment 002 (FR-023, research): a title's relative floor is min(O's v2 value, q1), where q1 is the
+// check-half v2 first quartile over complete titles in a calibration report (check.v2.q1 of an amendment-002 report;
+// 0.722932 in the pinned report, sha256 3e2ea058...). It comes only from a complete O v2 composite. An incomplete O
+// (lead unknown) has no pass mark: the JSON string kNoPassMark. `studio chart calibrate` reports it per check row;
+// accept.py does not apply it.
 inline constexpr const char* kNoPassMark = "no pass mark: O partial";
-Json v2PassMark(double originalValue, bool originalComplete);
+struct V2Floor {
+    double q1 = 0.0;
+    std::string reportSha256;  // sha256 of the report text read; empty inside the report that computes it
+};
+// The floor of an mg.profile_calibration/1 report written under amendment 002 (it has `partial`); error
+// profile_calibration.floor for any other text.
+Result<V2Floor> v2FloorFromReport(std::string_view reportText);
+// {"mark": min(O, q1), "floor": q1[, "report_sha256"]} for a complete O, else Json(kNoPassMark).
+Json v2PassMark(double originalValue, bool originalComplete, const V2Floor& floor);
 
 }  // namespace mg::analysis

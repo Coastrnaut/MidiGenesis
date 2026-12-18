@@ -18,6 +18,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/analysis/profile_calibration.h"
+#include "midigenesis/core/project.h"
 
 namespace {
 
@@ -200,7 +201,7 @@ int resource(const std::string& industrialPath) {
 
 // MG-3683 amendment 002: a lead-unknown title (009 in the pinned map) is partial under v2 (complete false, the melody
 // terms missing, the value the known-term mean, unchanged) and has no pass mark; a mapped title (035) is complete with
-// floor min(O, 0.726); v2 without lead_title or lead_lane is refused with chart.analysis.lead_required; v1 still scores
+// floor min(O, q1) with q1 read from a planted amendment-002 report (and its sha256 carried); v2 without lead_title or lead_lane is refused with chart.analysis.lead_required; v1 still scores
 // the auto-selected leads.
 int partial(const std::string& industrialPath) {
     const std::string text = readFile(industrialPath);
@@ -212,14 +213,21 @@ int partial(const std::string& industrialPath) {
     PC_CHECK(unknown.value()["lead_map"]["state"].asString() == "unknown");
     PC_CHECK(u["complete"].isBool() && !u["complete"].asBool() && u["missing_terms"].dump() == u["excluded"].dump());
     PC_CHECK(u["missing_terms"].dump().find("melody.stepwise_ratio") != std::string::npos && u["coverage"].asDouble() < 1.0);
-    PC_CHECK(an::v2PassMark(u["value"].asDouble(), u["complete"].asBool()).asString() == an::kNoPassMark);
+    const std::string report = R"({"schema":"mg.profile_calibration/1","partial":{"check_titles":1},"check":{"v2":{"q1":0.7229319903496917}}})";
+    auto floor = an::v2FloorFromReport(report);
+    PC_CHECK(floor.ok() && floor.value().q1 == 0.7229319903496917 && floor.value().reportSha256 == mg::sha256Hex(report));
+    PC_CHECK(!an::v2FloorFromReport(R"({"schema":"mg.profile_calibration/1","check":{"v2":{"q1":0.7}}})").ok());  // pre-002
+    PC_CHECK(an::v2PassMark(u["value"].asDouble(), u["complete"].asBool(), floor.value()).asString() == an::kNoPassMark);
     auto mapped = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}, {"lead_title", "035"}});
     PC_CHECK(mapped.ok());
     const Json& m = mapped.value()["composite"];
     PC_CHECK(m["complete"].asBool() && m["missing_terms"].size() == 0 && m["coverage"].asDouble() == 1.0);
     const double v = m["value"].asDouble();
-    PC_CHECK(an::v2PassMark(v, true).asDouble() == std::min(v, an::kV2FloorMark));
-    PC_CHECK(an::v2PassMark(0.9, true).asDouble() == 0.726 && an::v2PassMark(0.5, true).asDouble() == 0.5);
+    const Json mark = an::v2PassMark(v, true, floor.value());
+    PC_CHECK(mark["mark"].asDouble() == std::min(v, 0.7229319903496917) && mark["floor"].asDouble() == 0.7229319903496917 &&
+             mark["report_sha256"].asString() == floor.value().reportSha256);
+    PC_CHECK(an::v2PassMark(0.9, true, floor.value())["mark"].asDouble() == 0.7229319903496917 &&
+             an::v2PassMark(0.5, true, floor.value())["mark"].asDouble() == 0.5);
     auto refused = mg::chart::analyzeChart(text, Dialect::Industrial, JsonObject{{"weights", "industrial-v2"}});
     PC_CHECK(!refused.ok() && refused.error().code == "chart.analysis.lead_required" &&
              refused.error().message == "pass --lead-title or --lead-lane with --weights industrial-v2");

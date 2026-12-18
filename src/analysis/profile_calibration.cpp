@@ -220,7 +220,17 @@ Result<CalibrationOutput> calibrateIndustrialProfile(const CalibrationInput& in)
         checkRows.push(JsonObject{{"title", t}, {"lead", m.lead}, {"v1", m.v1 ? Json(*m.v1) : Json("unknown")},
             {"v2", v2v ? Json(*v2v) : Json("unknown")}, {"v2_coverage", c2.coverage}, {"complete", complete},
             {"v2_state", complete ? "complete" : "v2 partial (lead unknown)"},
-            {"pass_mark", v2PassMark(v2v.value_or(0.0), complete)}});
+            {"pass_mark", Json()}});  // filled below, once the complete-only q1 is known
+    }
+    if (!v2s.empty()) {  // FR-023: the floor is this report's check-half q1 over complete titles
+        std::sort(v2s.begin(), v2s.end());
+        V2Floor floor{quantile(v2s, 0.25), ""};
+        std::size_t i = 0;
+        for (const auto& t : split.check) {
+            (void)t;
+            Json& row = checkRows.mutArray()[i++];
+            row["pass_mark"] = v2PassMark(row["v2"].isNumber() ? row["v2"].asDouble() : 0.0, row["complete"].asBool(), floor);
+        }
     }
     out.report = JsonObject{{"schema", kProfileCalibrationSchema}, {"profile_version", kIndustrialV2Profile},
         {"seed", in.seed},
@@ -233,14 +243,25 @@ Result<CalibrationOutput> calibrateIndustrialProfile(const CalibrationInput& in)
         {"partial", JsonObject{{"check_titles", partial},
             {"rule", "MG-3683 amendment 002: a v2 composite with an unknown term (lead unknown) is partial: reported, kept out "
                      "of the v2 quantiles and never compared with a pass mark"}}},
-        {"pass_mark_rule", "relative floor min(O v2, 0.726) from a complete O only; an incomplete O has no pass mark"},
+        {"pass_mark_rule", "relative floor min(O v2, check.v2.q1) where q1 is over complete check titles of this report, "
+                           "from a complete O only; an incomplete O has no pass mark (reported here per row; accept.py does not apply it)"},
         {"gate", "The gameability gate (R7 C1-C8) and the freeze signature are research's, on this profile's sha256."}};
     return out;
 }
 
-Json v2PassMark(double originalValue, bool originalComplete) {
+Result<V2Floor> v2FloorFromReport(std::string_view reportText) {
+    auto doc = Json::parse(reportText);
+    if (!doc.ok() || doc.value()["schema"].asString() != kProfileCalibrationSchema || !doc.value().contains("partial") ||
+        !doc.value()["check"]["v2"]["q1"].isNumber())
+        return Error{"profile_calibration.floor", "not an amendment-002 mg.profile_calibration/1 report with check.v2.q1"};
+    return V2Floor{doc.value()["check"]["v2"]["q1"].asDouble(), sha256Hex(std::string(reportText))};
+}
+
+Json v2PassMark(double originalValue, bool originalComplete, const V2Floor& floor) {
     if (!originalComplete) return Json(kNoPassMark);
-    return Json(std::min(originalValue, kV2FloorMark));
+    Json mark = JsonObject{{"mark", std::min(originalValue, floor.q1)}, {"floor", floor.q1}};
+    if (!floor.reportSha256.empty()) mark["report_sha256"] = floor.reportSha256;
+    return mark;
 }
 
 }  // namespace mg::analysis
