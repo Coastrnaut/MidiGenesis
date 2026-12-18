@@ -138,7 +138,9 @@ the same inputs and compare.
   cases pass.
 - **SC-002**: 5 of 5 search-client fault cases fail on the old client and pass on the new; the 2 unchanged cases pass
   on both.
-- **SC-003**: the planted music-domain fault exits 0 on the old generator and is refused by the new one.
+- **SC-003**: the planted music-domain fault exits 0 on the old generator and is refused by the new one; on the
+  current inputs the old generator's validation report has no section for unstated arXiv copies or shared authors,
+  and the new one lists 111 arXiv-copy links and 35 shared-author pairs (RP-735's recorded numbers).
 - **SC-004**: counted outputs, plain-matcher output and review counts are byte-identical before and after.
 
 ## Assumptions
