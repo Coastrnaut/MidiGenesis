@@ -1627,3 +1627,8 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - **New harness sheets** (funk-harness-used-001-200@1, industrial-harness-1212@1) lock system + template + guide + example to the exact send bytes.
   - **X1:** briefs are refused unless they match the recorded sent-brief hash. A local check rebuilds all 200 funk and 116 non-twist industrial prompts byte for byte. Research asked for the twist texts to be pinned (X1 only), so X1 covers all 386.
   - **R2:** fresh sealed briefs on the harness sheets, with no twist.
+- **Both splits were post-edited** (Music; steps.tsv and a58-new/README.md).
+  - 163-s008: the generator's onsets were spliced into the EP lead, then cellfill re-pitched the line and the hook's long notes were cut from 462 to 200 ticks.
+  - 166-s006: the generator added pad notes, then cellfill re-walked the top line.
+  - Both are marked "gen171 + post-edit (hybrid)" in the split band, uncounted until the owner rules.
+  - steps.tsv's other 3 gen171 steps (163-s004, 163-s005, 051-s004) are unmodified and all below 90. So no unmodified generator step has crossed.
