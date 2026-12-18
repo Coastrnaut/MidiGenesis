@@ -110,7 +110,7 @@ this change.
   `preview.wav`, listed in the bundle's file list and manifest like every other bundle file.
 - **FR-003**: The record MUST hold: a schema id `midigenesis.soundfont_record/1`; the sound file's name, SHA-256 and size
   in bytes; the SoundFont's file name (no folder) and SHA-256; the licence text as recorded, or `unknown`; a flag saying
-  whether the licence is known; and the renderer name recorded with the render. The text is deterministic: fixed key order, a final newline, no
+  whether the licence is known; a flag saying whether the licence text was cut (Edge Cases: over 64 KiB); and the renderer name recorded with the render. The text is deterministic: fixed key order, a final newline, no
   time stamp, so equal renders give byte-identical records.
 - **FR-004**: A licence that is empty or only white space MUST be written as `unknown` with the known flag false.
 - **FR-005**: The record MUST NOT hold a folder path, a user name, a time stamp or the approver's name (privacy; the
