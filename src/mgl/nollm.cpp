@@ -227,14 +227,22 @@ std::string chartText(Writer& w, int k, const std::string& second) {
         static const char* flags[] = {"loop", "over", "once"};
         w.put("section.use_flag", {"1-" + bars + " b " + flags[w.rng.in(0, 2)]});
     }
-    w.put("section.use_options", {"1 b2 up=" + std::to_string(w.rng.in(-12, 12)) + " vel=" + std::to_string(w.rng.in(-20, 20)) +
-                                  " fade=50>110 from=1 skip=" + bars});
+    {   // draw order fixed (MSVC's, right operand first) so every compiler gives the pinned bytes
+        const int vel = w.rng.in(-20, 20);
+        const int up = w.rng.in(-12, 12);
+        w.put("section.use_options", {"1 b2 up=" + std::to_string(up) + " vel=" + std::to_string(vel) +
+                                      " fade=50>110 from=1 skip=" + bars});
+    }
     if (w.want("pattern.guitar_grid")) w.raw("1 g");
     if (w.want("pattern.anvil")) w.raw("1 a");
     w.put("section.mute", {"1 mute HATS"});
     w.put("section.derive", {"1 " + second + " from BASS up=-12"});
     w.put("section.tempo", {"TEMPO 1 " + v(20, 400)});
-    w.put("section.tempo_ramp", {"TEMPO 1 " + std::to_string(w.rng.in(20, 400)) + " > " + std::to_string(w.rng.in(20, 400))});
+    {   // fixed draw order, as above
+        const int to = w.rng.in(20, 400);
+        const int from = w.rng.in(20, 400);
+        w.put("section.tempo_ramp", {"TEMPO 1 " + std::to_string(from) + " > " + std::to_string(to)});
+    }
     w.put("section.metre", {std::string("METRE 1 ") + kMetres[metre]});
     w.put("section.swing", {"SWING " + v(45, 75)});
     w.put("section.chords", {"CHORDS 1 Cm7"});

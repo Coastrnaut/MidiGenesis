@@ -597,9 +597,17 @@ Result<FactoryBrief> buildBrief(const BriefRequest& q) {
     const std::string lane = b.frontLanes.empty() ? b.hook.lane : r.pick(b.frontLanes);
     static const std::vector<int> barsChoice = {2, 4, 8};
     if (q.surprise) b.surprise = *q.surprise;
-    else b.surprise = fill(r.pick(t.surprises), lane, r.pick(barsChoice)), derived("surprise");
+    else {  // draw order fixed (MSVC's: bars first) so every compiler gives the pinned briefs
+        const int bars = r.pick(barsChoice);
+        const std::string& text = r.pick(t.surprises);
+        b.surprise = fill(text, lane, bars), derived("surprise");
+    }
     if (q.ending) b.ending = *q.ending;
-    else b.ending = fill(r.pick(t.endings), lane, r.pick(barsChoice)), derived("ending");
+    else {
+        const int bars = r.pick(barsChoice);
+        const std::string& text = r.pick(t.endings);
+        b.ending = fill(text, lane, bars), derived("ending");
+    }
     auto problems = rangeProblems(b);
     for (auto& n : nameProblems(b)) problems.push_back(std::move(n));
     if (!problems.empty()) return R::fail("factory.brief_range", problems.front());

@@ -273,8 +273,10 @@ void busyCase() {
     auto r = make(p, options(d));
     EXPECT(r->grantConsent(kProject).ok());
     SendOutcome inner;
+    bool fired = false;  // not p->during = nullptr: that destroys this closure while it runs
     p->during = [&] {
-        p->during = nullptr;
+        if (fired) return;
+        fired = true;
         inner = r->send(kProject, kText);
     };
     SendOutcome outer = r->send(kProject, kText);

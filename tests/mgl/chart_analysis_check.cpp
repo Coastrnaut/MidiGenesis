@@ -548,7 +548,7 @@ int caseV2(const fs::path& fixtures) {
         const Json& rv = v2["versus_v1"]["arrangement.role_separation"];
         if (rv["v1"].isNumber()) EXPECT_ANALYSIS(std::abs(rv["delta"].asDouble()) < 1e-12);
         EXPECT_ANALYSIS(v2["role"]["missing_lanes"].size() == 0 && v2["role"]["extra_lanes"].size() == 0);
-        for (const Json bad : {Json(""), Json(5)}) {
+        for (const Json& bad : {Json(""), Json(5)}) {
             auto refused = options;
             refused["original"] = bad;
             const auto r = analyzeChart(text, d, refused);
