@@ -8,7 +8,7 @@ this one. T001-T003 run at the base revision before experiment.py changes.
 ## Phase 1: Setup (record the old loop at the base revision)
 
 - [ ] T001 Merge the MG-3696 branch (or the integration head that contains it) into feat/mg-3697-runner-loop. Name that revision in tasks.md as the base revision; the old `run()` at this revision is the oracle.
-- [ ] T002 Write the scripted-run harness and its planted cases in scripts/experiments/review/tests/runner_equiv_test.py.
+- [x] T002 Write the scripted-run harness and its planted cases in scripts/experiments/review/tests/runner_equiv_test.py.
   - The harness replaces these module names on experiment.py with scripted doubles: `time.monotonic` (with a check that the list is used up exactly), `q.Pressure`, `compare`, `cpu_seconds`, `process_cpu`, `uuid.uuid4`, and the helper calls that would start processes.
   - Every case of spec FR-006 is planted:
     - recommendation; pressure never clears with `max_wait` 0; pressure clears after two polls; pressure unknown;
@@ -17,6 +17,11 @@ this one. T001-T003 run at the base revision before experiment.py changes.
     - invalid control; unresolved control; reproof failure; card plan; groups plan;
     - 30-second checkpoint; two workers finishing in a scripted order; `remote=True`.
   - Inputs are synthetic or from the dev fixture only, with no private data.
+  - Draft done before MG-3696: 22 cases, each confirmed to take its intended path. Two replays against a scratch
+    recording at 30fd0091f were byte-identical, so the harness is deterministic. The scratch recording was not
+    committed; T003 records at the real base revision.
+  - Not covered: the audio hand-off (`objective`) and keymap paths. Their helpers are unchanged Python called
+    through `call` actions.
 - [ ] T003 Run `python -I -B scripts/experiments/review/tests/runner_equiv_test.py --record` at the base revision. It writes scripts/experiments/review/tests/runner_equiv.expected.json with every file written, in write order, and the returned report as `json.dumps` text, and names the base revision. Commit it. Make the planted funk-002 dev run (quickstart step 5) and record its result.json, coverage.json and stdout digests here.
 
 ## Phase 2: Foundational (engine skeleton and protocol)

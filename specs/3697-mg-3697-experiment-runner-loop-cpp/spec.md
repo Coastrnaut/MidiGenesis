@@ -67,8 +67,9 @@ C++ and keeps the **work** in Python as small named steps that the loop calls.
 - Q: Which server? → A: `mg_evidence review-serve`, the server slice 1 uses, with new `runner.*` operations. The
   ledger's "studio command" wording is met by the server's command, as in slice 1.
 - Q: How does the recorder script the old loop, and why does the same script drive the new one? → A: The recorder
-  replaces module names on experiment.py: `time.monotonic`, `q.Pressure`, `compare`, `cpu_seconds`, `process_cpu`
-  and `uuid.uuid4`. The new step script looks these names up on the module at call time, as the old loop did, so
+  replaces these module names on experiment.py: `time`, `uuid`, `wait`, `compare`, `entry` (wrapped), `reprove`,
+  `acceptance`, `audibility_guard`, `conditional_limit`, `capacity_block`, `atomic` (wrapped, to log write order),
+  `cpu_seconds`, `process_cpu`, `q.Pressure` and `q.tool_hashes`. The new step script looks these names up on the module at call time, as the old loop did, so
   the same replacements drive both loops. The thread pool runs one worker in the recorded scripts, so the completion
   order is fixed.
 - Q: Does the old loop stay as a fallback after the swap? → A: No. It is removed in this slice once the fixture is
