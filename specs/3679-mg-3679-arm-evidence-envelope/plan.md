@@ -1,113 +1,92 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Common arm evidence envelope, noise controls and study-status refusal (MG-3679)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3679-arm-envelope` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3679-mg-3679-arm-evidence-envelope/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One Qt-free C++ module builds, hashes, checks and pools arm envelopes (`mg.arm.envelope/1`). The factory runner
+(MG-3656) fills it from its run folder at the end of every invocation and refuses a study plan without its two hashes.
+The experiment arm driver (MG-3651, a short Python script) writes a draft of the facts it holds and hands it to
+`midigenesis envelope write`, which completes, checks, hashes and writes the envelope. `midigenesis envelope check
+[--study]` and `midigenesis envelope pool` read envelopes for research.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang); Python 3 for the MG-3651 driver script only (owner amendment 2026-12-06)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (json, sha256, platform::saveAtomic, BuildProvenance); none new
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files in the arm folder: `envelope.json` (atomic replace)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: Qt-free check program in mg_core_tests (`core.arm_envelope`), CLI cmake script test
+(`cli.envelope`), the factory runner check (`core.factory_run`), the arm driver test (`core.experiment_arm`)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS through the same code (no platform branches)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: an envelope of 1000 cells is built and checked in well under a second
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free and network-free core; no new Python logic beyond writing the draft; `std::stable_sort` only
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: arms up to 1000 cells (the factory's pool limit) and 9999 cell numbers
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I. Native toolchains: plain C++20 in mg_core, no `_WIN32` branches. PASS.
+- II. Offline, deterministic core: the module reads and writes files only; canonical JSON (sorted keys) makes the hash
+  deterministic. PASS.
+- III. Modular: the module lives in src/orchestration (mg_core); the factory runner (src/ai/factory, mg_core) and the CLI
+  call it; Python calls the CLI. PASS.
+- V. Honest verification: tests use planted envelopes, the mock route and the funk-002 dev fixture; skips are stated.
+  PASS.
+- VI. No unsupported claims: the envelope records facts and refusals; it scores nothing. PASS.
+- VII. Provenance: the build provenance names no paths or user names. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3679-mg-3679-arm-evidence-envelope/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/envelope.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/orchestration/arm_envelope.h   # entities, build, hash, check, study check, pool, controls
+src/orchestration/arm_envelope.cpp
+src/cli/envelope_cli.cpp (+ .h)                    # midigenesis envelope write|check|pool
+src/cli/main.cpp                                   # dispatch "envelope"
+src/ai/factory/factory_run.cpp                     # study refusal at plan; envelope at the end of each invocation
+include/midigenesis/ai/factory.h                   # RunOptions/planRun study hashes, programSha256
+src/cli/factory_batch_cli.cpp                      # --protocol-sha256, --pin-lock-sha256
+scripts/experiments/review/arm.py                  # draft + `midigenesis envelope write`; declared controls
+tests/core_standalone/arm_envelope_check.cpp       # core.arm_envelope
+tests/cli/envelope.cmake                           # cli.envelope
+tests/core_standalone/factory_run_check.cpp        # envelope and study rows
+scripts/experiments/review/tests/arm_test.py       # envelope and controls rows
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one Qt-free module in src/orchestration beside the other factory records (MG-3659), used by
+both drivers through C++ (factory) or the CLI (Python driver).
+
+## Shared paths
+
+- The factory runner already has a purpose (study, pilot, smoke, dev, conformance); the study hashes join the pin in
+  run.json, so a later invocation cannot drop them.
+- `factory status` and `watch` are unchanged; the envelope is a new file beside run.json.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
