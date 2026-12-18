@@ -1,131 +1,180 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: morph_stdio schemas and argument checks behind studio commands
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3698-morph-stdio` (spec folder `specs/3698-mg-3698-morph-stdio-schemas-cpp`)
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-3698 (Round 10, slice 3 of the MG-3696 split). "scripts/experiments/review/morph_stdio.py tool
+schemas and argument checks move behind studio commands; it keeps only the stdio loop." Acceptance:
+- AC-1: mcp.chart_cli_parity and the stdio tests pass unchanged;
+- AC-2: byte-identical tool listing and refusals on planted inputs;
+- AC-3: no Music-lane number moves.
+
+The lead adds a guard rail. Every stdio and experiment test passes unchanged. The tool listing and every refusal are
+byte-identical to the current adapter on planted inputs. The Music lane drives morphs through this adapter nightly. A
+path that cannot be shown equal stays in Python and is listed.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The same tool listing from a short adapter (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The Music lane's client (Claude Code over the review stdio adapter) asks the adapter for its tools. It sees exactly the
+same listing as today, with or without the private handoff root. The tool descriptions and input schemas now live in
+the product's Qt-free C++ code behind a `midigenesis review-stdio tools` command. The adapter only relays the native
+tool list it reads from `midigenesis_mcp` and prints the listing.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: The listing is the contract the nightly morph lane relies on. Any byte change can change what
+the client sends.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Start the old adapter and the new adapter, with and without `--handoff-root`, on the same
+binaries. Send `initialize` and `tools/list`, and compare the reply lines byte for byte.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the current binaries and no handoff root, **When** the client sends `tools/list`, **Then** the reply line
+   is byte-identical to the old adapter's: morph, morph.opportunities, chart.suggest, the five native tools and
+   chart.review.
+2. **Given** a handoff root, **When** the client sends `tools/list`, **Then** the reply also lists chart.deliver and
+   chart.experiment, byte-identical to the old adapter's.
+3. **Given** the native tool list lacks one of the five native tools, **When** the listing is built, **Then** the
+   adapter fails as before, with "native tool discovery incomplete".
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The same refusals for bad arguments (Priority: P1)
 
-[Describe this user journey in plain language]
+A client sends a tool call whose arguments break an explicit rule: an unknown field, a missing required field, an
+oversized source, a bad selector, section, dialect, selection, protection or edits list, a missing handoff root, or a
+bad experiment action or run id. The adapter returns exactly the same `isError` reply as today. The rules and their
+messages now live in C++ behind `midigenesis review-stdio check TOOL`.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: Refusals are part of the contract, and research counts them.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Run a planted list of bad calls, at least one per rule plus the edge cases below, through the old
+and new adapters, and compare every reply line byte for byte.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a morph call with an unknown field, **Then** the reply is `isError` with "Only the declared inline
+   arguments are accepted".
+2. **Given** a morph call whose source holds a lone surrogate, **Then** the reply carries Python's own UnicodeEncodeError
+   text ("'utf-8' codec can't encode character '\ud800' in position N: surrogates not allowed"), as today.
+3. **Given** a chart.suggest call with two invalid fields, **Then** the reply names the first invalid field in the order
+   the client sent them, as today.
+4. **Given** a chart.experiment status call with a non-hex run id, **Then** the reply is "supply only action and opaque
+   run_id", as today.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Accepted calls run unchanged (Priority: P2)
 
-[Describe this user journey in plain language]
+For a call that passes the checks, the adapter runs the same Python path as today: morph, catalog_review, suggest,
+deliver_review or the experiment runner. Every result is byte-identical, and no Music-lane number moves.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: The checks must not change which calls reach the work. The work itself belongs to slices 2 and
+4.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: The existing stdio, suggest, morph-batch, catalog-review and experiment tests pass unchanged on
+the new adapter.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the existing review tests, **When** they run against the new adapter, **Then** they pass unchanged.
+2. **Given** mcp.chart_cli_parity, **When** it runs, **Then** it passes unchanged. Every review-stdio tool name is
+   still in morph_stdio.py.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Arguments that are not a JSON object (a list, string, number or null).
+- Key order: when several fields are invalid, the first one in the client's order is named.
+- Numbers: an integer where a float is allowed, a float where an integer is required, a boolean where a number is
+  required, NaN and Infinity, integers outside 64-bit range.
+- Strings: non-ASCII and astral characters (lengths are counted the way Python counts them), and lone surrogates.
+- Selectors with non-ASCII letters or digits. Python's Unicode `isalnum` decides them (sent as a fact; it stays in
+  Python).
+- A chart.experiment run id that is not a string. The original regex call raises its own Python TypeError text, so that
+  path stays in Python.
+- A missing or empty native tool list.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `midigenesis review-stdio tools [--handoff]` MUST read the native MCP `tools/list` result tools array
+  (JSON) on stdin. It MUST print the adapter's complete tool listing as a JSON array, holding the same tools, key order,
+  values and number forms as the current adapter's `public_tools()`, with the handoff tools only with `--handoff`. When
+  a native tool is missing, it MUST exit 2 and print "native tool discovery incomplete".
+- **FR-002**: `midigenesis review-stdio check TOOL [--handoff]` MUST read `{"arguments": A, "facts": F}` on stdin. A
+  is the call arguments exactly as the adapter parsed them. F holds, for each top-level string argument, the boolean
+  `s.replace("_","").isalnum()` computed by Python. TOOL is one of morph, morph.opportunities, chart.suggest,
+  chart.review, chart.deliver and chart.experiment.
+  - It MUST apply the moved rules in the current order.
+  - When every rule passes, it MUST exit 0 and print nothing.
+  - On the first failing rule, it MUST exit 2 and print exactly the text the current adapter puts in its reply, with
+    no added prefix.
+  - Any other input (an unknown tool, unreadable JSON) MUST exit 1 and print a usage error. The adapter treats that
+    like an adapter fault, never as a refusal.
+- **FR-003**: The moved rules are exactly these, with the current messages:
+  - **morph:** the shape (declared keys only, the required keys present); the source as a string of 1..262144 UTF-8
+    bytes, with the lone-surrogate error text; the selectors lane, lead, weights and dialect; section and lead_section;
+    the dialect values; indices; the inline plan keys.
+  - **morph.opportunities:** the shape.
+  - **chart.suggest:** the shape; each field's string or number limits, in argument order; the plan-object rule.
+  - **chart.review and chart.deliver:** the shape against the listed chart.review schema; the handoff-root rule for
+    chart.deliver; the edits list; the selectors; the sections.
+  - **chart.experiment:** the handoff-root rule; the key set; the action; the "new run needs no ID" rule; the
+    resume/status/cancel shape for string run ids.
+- **FR-004**: The JSON reader behind both actions MUST keep object key order, the exact number tokens, NaN, Infinity,
+  -Infinity, integers of any size and lone surrogates, as Python's `json.dumps` writes them. String lengths MUST count
+  code points the way Python does.
+- **FR-005**: morph_stdio.py MUST keep:
+  - the stdio loop, the JSON-RPC dispatch and its replies;
+  - `native()` and `BIN_DIR`, which tests use;
+  - the morph-edits count check in the dispatch;
+  - the facts computation;
+  - the chart.suggest "-" and NUL selector rule, which follows the base64 decode;
+  - compare_inline's `dict(plan)` conversion and its audio/profiles rule;
+  - chart.experiment's plan handling and its regex call (needed only for non-string run ids);
+  - every call into morph, catalog_review, deliver_review, review_summary and experiment.
 
-*Example of marking unclear requirements:*
+  Each kept check is listed in the plan with the reason it stays.
+- **FR-006**: Every tool name served by the review stdio adapter MUST still appear quoted in morph_stdio.py, because
+  mcp.chart_cli_parity reads it. The new command's name contains no "chart", so the parity map needs no new row.
+- **FR-007**: The new code MUST be Qt-free and in mg_core's reach (no Qt, no network). The command opens no connection
+  and starts no program.
+- **FR-008**: A planted equivalence check MUST compare the new adapter's reply lines with recorded replies of the old
+  adapter. It covers `initialize`, `tools/list` (with and without the handoff root), and at least one refusal per moved
+  rule plus the edge cases above. The recorded old replies are produced once from the pre-change adapter on the same
+  binaries, before it is removed.
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+### Key Entities
 
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Tool listing**: an ordered JSON array of tools (name, description, inputSchema, sometimes annotations). The client
+  sees it exactly.
+- **Check request**: the arguments, plus Python facts for the Unicode-dependent predicate.
+- **Refusal text**: the exact message that becomes the `isError` reply text.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On planted inputs, 100% of `tools/list` and refusal reply lines from the new adapter equal the old
+  adapter's byte for byte. That covers at least 2 listings and at least 40 refusal cases.
+- **SC-002**: mcp.chart_cli_parity, core.experiment_contract, core.experiment_entry_points and cli.morph_score_batch
+  pass unchanged. So do the unregistered review stdio, suggest, morph-batch, catalog-review, curve-edit and dual-mode
+  scripts run by hand on the build.
+- **SC-003**: morph_stdio.py holds no tool schema literals and none of the moved check bodies, and is shorter than
+  today's 426 lines.
+- **SC-004**: No Music-lane number moves. Accepted calls return the same results, shown by the unchanged tests above.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The native list comes from the same `midigenesis_mcp` on both sides. Its tools/list output is relayed as the adapter
+  parses it, with key order kept.
+- "Studio commands" means `midigenesis` CLI subcommands, as `experiment` and `lifecycle` already are.
+- Dependency: predecessor MG-3696 (slot-3, slice 1 in experiment.py) is not recorded. This slice touches only
+  morph_stdio.py and new C++ and test files, disjoint from experiment.py (divergence note).
+- Python 3.12 (the repo's experiment interpreter) produced the recorded replies. Messages that come from Python built-ins
+  stay produced by Python.
