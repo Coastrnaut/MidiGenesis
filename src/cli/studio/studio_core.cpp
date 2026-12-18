@@ -926,7 +926,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                     std::string name(v);
                     std::replace(name.begin(), name.end(), '-', '_');
                     params[name] = p.get(v);
-                    if (const auto av = p.all.find(v); av != p.all.end() && av->second.size() > 1) {  // MG-3706: a repeated value option (--set, --scored, --variants) keeps every value
+                    const bool alwaysList = row->name.rfind("range ", 0) == 0 && (std::string(v) == "set" || std::string(v) == "scored" || std::string(v) == "variants");
+                    if (const auto av = p.all.find(v); av != p.all.end() && (av->second.size() > 1 || alwaysList)) {  // MG-3706: a repeated value option (--set, --scored, --variants) keeps every value
                         Json all = Json::array();
                         for (const auto& one : av->second) all.push(one);
                         params[name] = all;
