@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Interface index with unsupported list (MG-3694)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3694-interface-index` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3694-mg-3694-interface-index/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new `mg_repo_check interface-index` subcommand joins the existing interface registries (the committed studio action
+audit, the CLI-GUI parity map, the chart CLI/MCP parity map captured from its program, the mg.match/1 matcher registry
+and the schema-id literals of src/ and include/) with a small hand-edited ownership map and the ledger, and writes or
+checks one generated JSON index. A cmake driver captures the chart parity map and runs the check; two CTest entries
+(live check, planted self-test) join the gate's governance product guards.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang), CMake 4.x script mode for the driver
+**Primary Dependencies**: mg_core (Json, Result, midi::matcherOf/modeName), mg_ledger_lib (already linked by mg_repo_check)
+**Storage**: files only: inputs under the repository and the driver's WORK folder; one committed output JSON
+**Testing**: CTest `governance.interface_index`, `governance.interface_index_selftest`; `mcp.chart_cli_parity` stays green
+**Target Platform**: Windows x64 of record; Linux and macOS compile the same code
+**Project Type**: repository check tool (tools/repo_check)
+**Performance Goals**: live check under 60 s (each spec.md read once, code spans indexed once)
+**Constraints**: offline, no Qt, no new scanner beyond the schema-id literal scan (no other schema registry exists), gate.cmake untouched, docs count unchanged (JSON output)
+**Scale/Scope**: about 850 rows (112 legacy commands, 165 studio commands, about 100 MCP tools, 146 IA items, about 325 schema ids, 3 matcher modes, a few mcp-route rows)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I Native toolchains: C++ and CMake only; no Python added. PASS
+- II Local-first, offline, deterministic: reads files, sorted output, no network. PASS
+- III Modular engines: the check lives in tools/; mg_core gains nothing; no Qt. PASS
+- IV MIDI correctness: not affected. PASS
+- V Proportionate verification: one live check plus planted self-test with six planted defects. PASS
+- VI Honest claims: owner_source records how each owner was found; unresolved owners fail rather than guess. PASS
+- VII Provenance/privacy: no private data read (no MidiGenesis-tmp/-out, holdout never walked). PASS
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3694-mg-3694-interface-index/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/interface-index.md     # the subcommand, the index file and the map
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/interface_index.cpp        # new subcommand (generate, check, self-test)
+tools/repo_check/repo_check.cpp / CMakeLists.txt   # registration (pattern of the existing checks)
+tests/mcp/chart_cli_parity_check.cpp               # new `--print-json OUT` mode
+tests/governance/interface_index/interface_index.cmake  # driver: capture parity JSON, run the check
+tests/governance/interface_index/map.json          # hand-edited ownership map
+tests/governance/CMakeLists.txt or tests/mcp/CMakeLists.txt  # the two CTest entries
+tests/gate_scope.cmake                             # names in MG_GATE_GOVERNANCE
+tests/resources/generated/reference/interfaces/interface-index.json  # generated output
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: follow the studio action audit (MG-694): a cmake driver captures program output into WORK and
+the repo check reads files only.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.
