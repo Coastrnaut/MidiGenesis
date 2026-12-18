@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Scoring tools are kept from the writer in a comparison
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3518-3520-scoring-redaction` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/3518-mg-3518-scoring-tools-hidden/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`real_validation fullsong` gets `--comparison yes`: the tool-use arm's window tool set becomes the five read-only score
+readers (through the workflow's existing whole-set hook), the tools-only check-draft sentence is dropped, and a check
+wrapped around each window's tool loop refuses any scoring or ranking tool (`comparison.scoring_tool`, before anything is
+sent). A test-only mock script plants `window_check_draft` to prove the check. Separately, each fullsong window outcome row
+gains `stopped_at_tool_limit` (attempts whose tool loop ended at its provider-call limit), recorded by the Qt-free
+workflow. Default runs send byte-identical requests (the MG-1127 defaults-identity golden is unchanged).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets), Qt 6 only in the real_validation tool and its Qt tests
+**Primary Dependencies**: mg_core orchestration (full-song workflow, records), mg_real_validation (fullsong command)
+**Storage**: result.json and the records folder of a fullsong run (existing files; new fields only)
+**Testing**: QtTest fullsong suites (tests/qt/fs, mock adapters, no transport), core_standalone fullsong_records_check
+**Target Platform**: Windows x64 of record; Linux/macOS CI build the same sources
+**Project Type**: CLI tool plus Qt-free library
+**Performance Goals**: none new (a name and effect check per window)
+**Constraints**: mg_core stays Qt-free; default fullsong requests byte-identical; no provider spend in tests
+**Scale/Scope**: one new option, one mock script, one check, one row field
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I (native toolchains): Windows MSVC build; no new `_WIN32`; Linux/macOS compile the same code. Pass.
+- II (local-first, offline core): the WindowAttempt field and row field live in Qt-free orchestration; no network. Pass.
+- III (safe optional integrations): the comparison mode narrows what a provider is offered; consent, budget and no-resend
+  paths are unchanged; a refused window sends nothing. Pass.
+- V (proportionate verification): mock fullsong runs plus a records check; targeted tests only. Pass.
+- VI (honest quality): makes the tool-use comparison fairer; no quality claim is made. Pass.
+- VII (provenance): the result records `comparison` and the offered tool names. Pass.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3518-mg-3518-scoring-tools-hidden/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/fullsong-comparison.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/orchestration/full_song_workflow.h   WindowAttempt::stoppedAtToolLimit
+src/orchestration/full_song_workflow.cpp                  set it from the tool loop result
+src/orchestration/fullsong_records.cpp                    window row field stopped_at_tool_limit
+tests/tools/real_validation.cpp                           --comparison, comparison tool set, check, mock script,
+                                                          result fields, system text
+tests/qt/fs/fsa_route.cpp                                 comparison and planted mock runs, option refusals
+tests/core_standalone/fullsong_records_check.cpp          stopped_at_tool_limit rows
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the comparison logic stays in the real_validation tool (it owns the fullsong options and window
+tools); only the attempt bookkeeping goes into the Qt-free workflow.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
