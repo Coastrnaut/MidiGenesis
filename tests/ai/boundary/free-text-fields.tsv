@@ -134,6 +134,7 @@ schema	mcp:chart.identity_check:in/anchors/riffs/*/id	data-only	mcp-args	-
 schema	mcp:chart.identity_check:in/anchors/riffs/*/lane	data-only	mcp-args	-
 schema	mcp:chart.identity_check:in/candidate	data-only	mcp-args	-
 schema	mcp:chart.identity_check:in/parent	data-only	mcp-args	-
+schema	mcp:chart.import_midi:in/midi_base64	data-only	mcp-args	-
 schema	mcp:chart.morph:in/lane	data-only	mcp-args	-
 schema	mcp:chart.morph:in/morph/strategy	data-only	mcp-args	-
 schema	mcp:chart.morph:in/scope_sha256	data-only	mcp-args	-
@@ -573,6 +574,8 @@ tool-result	mcp:chart.identity_check:out/rules	data-only	mcp-results	-
 tool-result	mcp:chart.identity_check:out/text	data-only	mcp-results	-
 tool-result	mcp:chart.identity_check:out/timing	data-only	mcp-results	-
 tool-result	mcp:chart.identity_check:out/unknown/*	data-only	mcp-results	-
+tool-result	mcp:chart.import_midi:out/chart	data-only	mcp-results	-
+tool-result	mcp:chart.import_midi:out/chart_sha256	data-only	mcp-results	-
 tool-result	mcp:chart.morph:out/base_sha256	data-only	mcp-results	-
 tool-result	mcp:chart.morph:out/lane	data-only	mcp-results	-
 tool-result	mcp:chart.morph:out/source	data-only	mcp-results	-
