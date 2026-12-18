@@ -9,4 +9,16 @@
 
 ## Recorded results
 
-(filled in after implementation)
+Recorded 2026-12-18 on slot-6. The Release build used the build token.
+
+- **metadata-check**: `metadata: 293 entries, schema 1, 0 problems, snapshot fresh and compatible`, with 31 rows
+  against the fixed baseline.
+- **metadata-selftest**: `metadata selftest: all 28 checks passed`. The three planted regeneration cases are among them.
+- **Manual removal (SC-002)**: in a scratch copy of tests/catalog with the first row (expect_controlled_surprise)
+  removed:
+  - metadata-check printed `breaking against the baseline class expect_controlled_surprise: selector -> profile` and
+    `1 problems`;
+  - metadata-write printed the same change and `nothing written`, exited 1, and left metadata.json unchanged.
+- **Re-tally (SC-004)**: census-report wrote 293 rows, with classes profile 204, other 86, action 2 and selector 1. These
+  match the note in spec.md.
+- **ctest `^catalog\.`**: 32/32 passed.
