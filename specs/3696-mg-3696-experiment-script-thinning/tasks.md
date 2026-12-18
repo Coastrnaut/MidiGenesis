@@ -28,7 +28,7 @@ contracts/review-serve-rows.md, quickstart.md)
 
 ## Phase 4: Polish
 
-- [ ] T010 Run the targeted tests unchanged: core.experiment_*, cli.experiment_*, the review cli tests, mcp.chart_cli_parity, and agent-ninja-product because tests/ and CMake changed (SC-002).
+- [x] T010 Run the targeted tests unchanged: core.experiment_*, cli.experiment_*, the review cli tests, mcp.chart_cli_parity, and agent-ninja-product because tests/ and CMake changed (SC-002).
 - [x] T011 Measure the lines taken out of experiment.py, which must be at least 140 removed and 90 net (SC-004). Note the kept-in-Python table as still current (FR-008).
 
 ## T011 record
@@ -38,6 +38,17 @@ contracts/review-serve-rows.md, quickstart.md)
 - The kept-in-Python table (FR-008) is still current: scaffold, step_edits, scaffold_main, expand and run go to
   MG-3697, edit_fields goes to MG-3699, and category stays.
 - The equivalence test covers 101 planted cases.
+
+## T010 record
+
+- Targeted tests: 31/31 pass, unchanged. These include mcp.chart_cli_parity, every core.experiment_* test,
+  cli.experiment_atomic_bundles, cli.chart_score_batch, cli.morph_score_batch, cli.events, cli.chart_accept and the
+  industrial and sound tests.
+- agent-ninja-product: 2373/2375 pass. Two tests failed:
+  - governance.r6_test_honesty: rows_equiv was registered as passing on an output pattern. It now passes on exit
+    status.
+  - cli.midi_export.no_program_changes: generator code this feature does not touch. It passed on the rerun.
+  Both pass on the rerun.
 
 ## T009 record (hand check, 2026-12-18)
 
