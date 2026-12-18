@@ -182883,9 +182883,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3703",
+      "name": "All-metrics batch table: studio metrics batch over many MIDI files",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3527"
+      ],
+      "slug": "mg-3703-studio-metrics-batch",
+      "spec_path": "specs/3703-mg-3703-studio-metrics-batch",
+      "scope": "CLI (Qt-free core + studio command): score a list of MIDI files (or titles) with every registered metric in one run and write one table: one row per file, one column per metric, unknown as empty, a per-metric precondition status column set, the file sha256 and the scorer sha. Lead lane per file from an optional mapping",
+      "acceptance": "studio metrics batch --list files.tsv --all [--lead-lane-from map] --out table.tsv produces a deterministic table (byte-identical rerun); values equal analyze --all per file for every metric; precondition status explains every empty cell; 6,000 files run without per-file process start; no metric value changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T15:52:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Quality-metrics dialogue (owner request 2026-12-18 ~10:45 EST, lead session); research asked for it before the owner picks, for the C1-C10 edit-robustness screen. Full Spec Kit."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T15:42:23+00:00",
+  "updated_utc": "2026-12-18T15:52:23+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -183101,7 +183129,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2416,
+    "count": 2417,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
