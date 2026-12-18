@@ -90,7 +90,7 @@ std::vector<std::string> warnings(const mgl::CompileResult& r) {
     std::vector<std::string> out;
     for (const auto& d : r.diagnostics)
         if (d.code == kCode) {
-            check(d.severity == Severity::Warning, "the diagnostic is a warning");
+            check(d.severity == mgl::Severity::Warning, "the diagnostic is a warning");
             check(has(d.hint, "PATCH") && has(d.hint, "lock the track"), "the hint says how to keep them: " + d.hint);
             out.push_back(d.message);
         }
