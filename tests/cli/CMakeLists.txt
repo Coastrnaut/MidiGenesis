@@ -669,6 +669,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
     set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-3700: compose on a song with a locked bar refuses with ws.service.locked naming the lock and the change, writes
+# nothing; a lock-free song composes; a planted old message fails the check (cmake -P; judged by exit code).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.compose_locked
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/compose_locked" -P "${PROJECT_SOURCE_DIR}/tests/cli/compose_locked.cmake")
+    set_tests_properties(cli.compose_locked PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-879 (RP-178 F3-09): planted implausible SMF files give one named warning each through validate and import.
 if(TARGET midigenesis_ws AND TARGET midigenesis)
     add_test(NAME cli.r6_smf_plausibility_warnings
