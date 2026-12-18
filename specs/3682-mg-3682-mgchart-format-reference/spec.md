@@ -54,7 +54,7 @@ uses it.
 
 **Acceptance Scenarios**:
 
-1. **Given** the reference and any catalogue id, **When** the reader looks up `### <id>`, **Then** exactly one entry
+1. **Given** the reference and any catalogue id, **When** the reader looks up the heading ``### `<id>` ``, **Then** exactly one entry
    exists, and it states syntax, dialect and version acceptance, units, ranges, effect and refusals.
 2. **Given** a funk CHART 1 fixture that holds `PAT sw BASS swing=60` and an industrial CHART 1 fixture with the same line,
    **When** research reads `pattern.pat_swing`, **Then** the entry says funk accepts it at every version, and that
@@ -86,7 +86,7 @@ one entry removed, one entry duplicated and one unknown id added. The test's che
    `take.empty` as missing.
 3. **Given** a planted reference with `pattern.bend` twice, **When** the check runs, **Then** it fails and names the
    duplicate.
-4. **Given** a planted reference with an entry `### pattern.wobble`, **When** the check runs, **Then** it fails and
+4. **Given** a planted reference with an entry ``### `pattern.wobble` ``, **When** the check runs, **Then** it fails and
    names the unknown id.
 
 ---
