@@ -4,10 +4,11 @@ The panel adds no file format. It reads and writes the formats of its predecesso
 
 | Entity | File | Owner | Panel access |
 |--------|------|-------|--------------|
-| Pool | `pool.json` (`mg.factory.pool/1`) | MG-3653 | build, import, check, save |
+| Brief pool | any file (`mg.factory.pool/1`) | MG-3653 | build, import, check, save; also a Run pool |
+| Cell pool | any file (`mg.factory.cells/1`) | MG-3656 | chosen as the Run pool |
 | Sheet | built-in (`mg.factory.sheet/1`) | MG-3654/3667 | list, preview prompt |
-| Arm | `arm.json` (`mg.factory.arm/1`) | MG-3656 | edit, save into the run folder |
-| Plan | `run.json` (`mg.factory.run/1`) | MG-3656 | planRun, show, hash |
+| Arm | any file (`mg.factory.arm/1`) | MG-3656 | chosen; its facts shown read only |
+| Plan | `run.json` (`mg.factory.run/1`) | MG-3656 | dry run as `factory plan`, show, hash |
 | Approval | `consent.json` | MG-3656 | writeConsent on the person's click |
 | Usage | `usage.json` | MG-3656/3662 | writeUsage, show source and age |
 | Status | `status.json`, `PAUSE`, `STOP` | MG-3656 | runStatus, setFlag |

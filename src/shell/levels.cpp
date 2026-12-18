@@ -80,7 +80,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "tab:dockComposer/approvals", "tab:dockComposer/proposal", "tab:dockComposer/correction",
         "tab:dockComposer/variants", "tab:dockComposer/run_policy", "tab:dockComposer/run_controls",
         "tab:dockComposer/next_step", "tab:dockComposer/offline_fallback", "tab:dockComposer/cost_tokens",
-        "tab:dockComposer/ai_verbs", "tab:dockComposer/kept_candidates",
+        "tab:dockComposer/ai_verbs", "tab:dockComposer/kept_candidates", "tab:dockComposer/song_factory",
         "tab:dockCompare/browser", "tab:dockCompare/diff", "tab:dockCompare/side_by_side", "tab:dockCompare/ab",
         "tab:dockCompare/metrics", "tab:dockCompare/notes", "tab:dockCompare/preferences",
         "tab:dockCompare/revision", "tab:dockCompare/ranking", "tab:dockRoles/catalog", "tab:dockRoles/cards",

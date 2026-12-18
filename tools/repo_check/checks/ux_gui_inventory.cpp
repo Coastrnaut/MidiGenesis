@@ -47,6 +47,12 @@ const std::vector<Helper> kHelpers = {
     {"global_transport_bar.cpp", "readoutLabel", 1, "control"}, // MG-396 transport readouts
     {"project_header_bar.cpp", "makeLabel", 1, "control"},      // MG-397 project header labels
     {"context_inspector.cpp", "inspectorButton", 2, "control"}, // MG-398 inspector buttons
+    {"factory_panel.cpp", "makeTable", 1, "control"},           // MG-3661 Song factory tables
+    {"factory_panel.cpp", "makeButton", 2, "control"},          // MG-3661 Song factory buttons
+    {"factory_panel.cpp", "named", 1, "control"},               // MG-3661 Song factory fields
+    {"factory_run_page.cpp", "makeTable", 1, "control"},        // MG-3661 Run tables
+    {"factory_run_page.cpp", "makeButton", 2, "control"},       // MG-3661 Run buttons
+    {"factory_run_page.cpp", "named", 1, "control"},            // MG-3661 Run fields
 };
 
 // Non-literal setObjectName sites that are helper bodies (or a documented dynamic family).
@@ -69,6 +75,12 @@ const std::set<std::pair<std::string, std::string>> kKnownDynamic = {
     {"studio_shell.cpp", "d->setObjectName(QString::fromLatin1(name));"},  // MG-395 shellDock() helper body
     {"project_header_bar.cpp", "l->setObjectName(QString::fromLatin1(objectName));"},  // MG-397 makeLabel() body
     {"context_inspector.cpp", "b->setObjectName(QString::fromLatin1(name));"},  // MG-398 inspectorButton() body
+    {"factory_panel.cpp", "t->setObjectName(objectName);"},      // MG-3661 makeTable() body
+    {"factory_panel.cpp", "b->setObjectName(objectName);"},      // MG-3661 makeButton() body
+    {"factory_panel.cpp", "w->setObjectName(objectName);"},      // MG-3661 named() body
+    {"factory_run_page.cpp", "t->setObjectName(objectName);"},   // MG-3661 makeTable() body
+    {"factory_run_page.cpp", "b->setObjectName(objectName);"},   // MG-3661 makeButton() body
+    {"factory_run_page.cpp", "w->setObjectName(objectName);"},   // MG-3661 named() body
     {"global_transport_bar.cpp", "b->setObjectName(name);"},  // MG-396 button() helper body
     {"global_transport_bar.cpp", "l->setObjectName(name);"},  // MG-396 readoutLabel() helper body
     {"template_panel.cpp", "w->setObjectName(qs(\"promptTemplateParam_\" + p.id));"},  // MG-449 parameter editors

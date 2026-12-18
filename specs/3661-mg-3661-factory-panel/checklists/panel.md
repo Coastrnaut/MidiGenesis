@@ -43,7 +43,7 @@
 - [x] CHK024 Is "shown promptly" quantified (2 s; re-read at least once a second)? [Measurability, Spec §FR-016]
 - [x] CHK025 Are empty and missing-data states defined (no song records, no picks, no usage or cost)? [Coverage, Spec §Edge Cases, US3 AS4]
 - [x] CHK026 Is the order against unfinished predecessors (MG-3656, MG-3664) stated? [Dependency, Spec §Clarifications, Assumptions]
-- [x] CHK027 Is the run folder's file set (pool.json, arm.json, no overwrite of another plan) defined? [Completeness, Spec §FR-018]
+- [x] CHK027 Is what Plan reads and writes defined (the chosen arm and pool files, no copies, no overwrite of another plan)? [Completeness, Spec §FR-018]
 - [x] CHK028 Is unreadable input (pool, arm, broken record) handled with a shown code and nothing written? [Exception Flow, Spec §Edge Cases]
 
 ## Notes

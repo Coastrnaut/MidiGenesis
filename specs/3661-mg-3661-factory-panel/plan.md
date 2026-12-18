@@ -62,8 +62,12 @@ src/gui/factory_panel.h / .cpp                      NEW  FactoryPanel: Briefs, S
 src/gui/factory_run_page.h / .cpp                   NEW  Run page (MG-3656 runner on a worker thread); built last
 src/gui/studio_shell.cpp                            EDIT add the "Song factory" tab to the AI composer
 include/midigenesis/qt/factory_routes.h, src/qt/factory_routes.cpp
-                                                    MOVE (with MG-3656 on proto) the host resolver from
-                                                         src/cli_ws/factory_host.*; midigenesis_ws calls it
+                                                    MOVED the host resolver from src/cli_ws/factory_host.cpp
+                                                         (mg::qt::resolveFactoryRoute); factory_host wraps it
+include/midigenesis/ai/factory.h, src/ai/factory/*  EDIT attemptFolder(run, cell, attempt)
+include/midigenesis/orchestration/factory_cells.h, src/orchestration/factory_cells.cpp
+                                                     NEW  readCellsOrBriefPool moved here from the CLI (one pool reader;
+                                                          orchestration, as orchestration -> ai is the recorded edge)
 tests/core/test_factory_songs.cpp                   NEW  core.factory_songs
 tests/core/CMakeLists.txt (or factory .cmake)       EDIT register core.factory_songs
 tests/gui/test_factory_panel.cpp                 NEW  globbed; TIMEOUT 300, RESOURCE_LOCK qt-offscreen

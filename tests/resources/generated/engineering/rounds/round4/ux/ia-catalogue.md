@@ -17,7 +17,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 
 | Group | Purpose | Panels |
 |---|---|---|
-| Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Compose with AI steps, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback, AI verbs, Kept candidates |
+| Create and AI composer | Brief, plan, run and advanced creation tools. | MGL plan, Generators, AI composer, Composer session, Compose with AI steps, Brief, Templates, Prompt history, Plan card, Plan editor, Region instructions, Inline correction, Run policy, Run controls, Next step, Offline fallback, AI verbs, Kept candidates, Song factory |
 | Edit | Note, chord and track editing panels. | Tracks, Chords, Context inspector, Region locks |
 | Arrange and sound | Sections, tracks, lanes, instruments and mixing. | Sound (instrument preview), Instrument browser, Track mixer, Energy curve, Harmony lane, Motif lane, Section inspector, Track manager, Arrangement templates |
 | Review and compare | Proposals, candidates, quality and alternatives. | Quality, Alternatives (Variations), Evaluation, Compare candidates, Composer workbench, Approvals, Proposal details, Variant generation, Candidates, Differences, Side by side, A/B listening, Metric comparison, Candidate notes, Preferences, Revision requests, Ranking, Timeline comparison |
@@ -32,7 +32,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 |---|---|
 | Command palette only | 15 |
 | In Arrange:  | 14 |
-| In Create:  | 22 |
+| In Create:  | 25 |
 | In Edit:  | 12 |
 | In Header:  | 64 |
 | In Review:  | 41 |
@@ -103,7 +103,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Section inspector (`dock:dockSectionEdit`) | Rename, move, resize and split song sections. | composer, producer | sometimes | arrange | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Arrange: right | Arrange and sound | Ctrl+3, then F6 | MG-596 | Change the sections of the song: name, length, order. Each change is one undo step. |
 | Track manager (`dock:dockTrackManager`) | Add, remove, rename and reorder tracks. | composer, producer | sometimes | arrange | no | Shown on the Edit page (professional level); Arrange page (professional level) (MG-596) | In Arrange: left | Arrange and sound | Ctrl+3, then F6 | MG-596 | Add, remove, rename and reorder tracks. Removing a track asks first. |
 
-## Dock tabs (43)
+## Dock tabs (44)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -129,6 +129,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Cost and tokens (`tab:dockComposer/cost_tokens`) | Read-only cost and token totals of the song's provider ledger. | composer, reviewer | sometimes | ai_setup | no | AI composer > Cost and tokens | In Header: activity | AI setup and cost | Click the task status in the header | MG-595 | What AI requests for this song have used: tokens and cost against your limits. |
 | AI verbs (`tab:dockComposer/ai_verbs`) | Ask about, edit part of, change or create a song with the chosen AI; the person sees what is sent and applies every result. | new_user, composer | every session | create | yes | AI composer > AI verbs | In Create: ai verbs | Create and AI composer | Prepare send, then Send; Apply or Cancel the result | MG-596 | Write one sentence, choose what the AI should do and which bars, check the text that will be sent, then send it once. Nothing changes until you apply the result. |
 | Kept candidates (`tab:dockComposer/kept_candidates`) | Every kept candidate of the song with its source and state; apply after seeing the changes, discard, or undo an applied one. | new_user, composer, reviewer | sometimes | create | yes | AI composer > Kept candidates | In Create: ai verbs | Create and AI composer | Select a row, then Apply, Discard or Undo apply | MG-596 | Results from the AI and tools wait here. Apply shows what changes first; Undo apply returns the song to the version before. |
+| Song factory (`tab:dockComposer/song_factory`) | Make and check brief pools, read each brief's outbound text, plan, approve and run a batch of songs, and review the song folders. | composer, reviewer | rare | create | no | AI composer > Song factory | In Create: ai verbs | Create and AI composer | Alt+M makes the plan, Alt+R approves it, Alt+B starts, Alt+S pauses, Alt+O stops | MG-596 | Runs many songs from a pool of briefs with the same runner as the factory commands. Nothing is sent until you approve the plan you read. |
 | Candidates (`tab:dockCompare/browser`) | List stored candidates with their base version. | composer, reviewer | sometimes | review | yes | Compare candidates > Candidates | In Review: compare | Review and compare | Ctrl+4, then Compare | MG-600 | Stored candidates of this song. Pick one to compare it with the version it started from. |
 | Differences (`tab:dockCompare/diff`) | Notes added, removed and changed by a candidate. | composer, reviewer | sometimes | review | no | Compare candidates > Differences | In Review: compare | Review and compare | Ctrl+4, then Compare | MG-600 | Exactly which notes a candidate adds, removes or changes. |
 | Side by side (`tab:dockCompare/side_by_side`) | Base and candidate piano rolls side by side. | composer, reviewer | sometimes | review | no | Compare candidates > Side by side | In Review: compare | Review and compare | Ctrl+4, then Compare | MG-600 | The song and the candidate in two rolls, scrolled together. |
@@ -254,7 +255,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (70)
+## Dialogs (72)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -294,6 +295,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Generate with extension (`dialog:QInputDialog:Generate with extension`) | Pick the extension to generate with. | producer, developer | rare | create | no | Tools > Generate (extension) | Command palette only | - | Alt+T, G | MG-598 | Pick which extension fills the selected track. |
 | Named backup (`dialog:QInputDialog:Named backup`) | Name a backup. | composer | rare | song | no | File > Create Named Backup | In Review: history | - | Alt+F, M | MG-600 | Give the backup a name you will recognise. |
 | Tuning (`dialog:QInputDialog:Tuning`) | Choose the tuning of bass and guitars of the song. | composer, producer | rare | song | no | Edit > Tuning... | In Header: song menu | - | Alt+E, G | MG-596 | Standard or a low tuning; no note changes. |
+| Run folder (`dialog:QFileDialog:Run folder`) | Choose the run folder of the Song factory. | composer, reviewer | rare | create | no | AI composer > Song factory | In Create: ai verbs | - | Alt+W in the Song factory tab | MG-596 | The folder that holds one batch run and its songs. |
+| A factory run is going (`dialog:QMessageBox:A factory run is going`) | Asked when the studio closes during a factory run. | composer, reviewer | rare | create | no | AI composer > Song factory | In Create: ai verbs | - | Enter or Esc | MG-596 | Closing stops the run after the songs being sent; nothing is resent. |
 | Add a drum row (`dialog:QInputDialog:Add a drum row`) | Show one more drum row while only the used rows are shown. | composer, producer | rare | song | no | Layered roll > More > Add a drum row... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Pick a General MIDI drum to add as a row of the drum lanes. |
 | Set velocity (`dialog:QInputDialog:Set velocity`) | Give the selected notes one velocity. | composer, producer | sometimes | song | no | Layered roll > More > Set velocity... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Type the velocity (1 to 127) for every selected note. |
 | Promote candidate (choose) (`dialog:QInputDialog:Promote candidate`) | Pick the candidate to promote. | composer, reviewer | sometimes | review | no | Edit > Promote candidate | In Review: compare | - | Alt+E, P | MG-600 | Pick the candidate to make part of the song. |

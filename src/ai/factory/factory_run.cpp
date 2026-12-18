@@ -548,4 +548,6 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     return res;
 }
 
+std::filesystem::path attemptFolder(const std::filesystem::path& runDir, int cell, int attempt) { return attemptDir(runDir, cell, attempt); }
+
 }  // namespace mg::ai::factory

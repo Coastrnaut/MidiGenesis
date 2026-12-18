@@ -457,6 +457,17 @@ unattended (target 80%); any other run is attended (95%). One run folder holds o
 208); a run folder inside `MidiGenesis-out` is refused (`factory.out_repo`) before anything is written. `--detach` plans
 or checks the folder first, so a wrong folder is refused at once.
 
+#### Song factory in the studio (MG-3661)
+
+The studio's **Song factory** tab (Composer) drives the same commands with the same runner and records; it is not a
+second path. **Briefs** makes, imports, checks and saves a brief pool (`factory pool`, never overwriting a file);
+**Sheets** shows each brief's exact outbound text; **Run** chooses the arm and pool files, makes the plan (Alt+M, as
+`factory plan`), approves that plan once (Alt+R, as `factory consent`), takes the usage reading (Alt+U), starts
+(Alt+B), pauses (Alt+S), continues (Alt+C), stops (Alt+O) and reruns one held, failed, refused or uncertain cell on
+request (Alt+I, as `factory rerun`), with per-cell state, code, next action and tokens; **Songs** lists the song folders,
+records listening notes and decisions and rebuilds the MIDI. Nothing is sent before the approval on a guarded route, and
+closing the studio during a run asks, writes STOP and waits for the runner.
+
 ##### Plan scaffold from a registered step (MG-3648)
 
 ```text

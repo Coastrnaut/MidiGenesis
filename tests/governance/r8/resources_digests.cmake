@@ -20,6 +20,9 @@
 # Re-pinned for MG-3588/3589/3590 with MG-3591 (proof D merge): the AI verbs and Kept candidates tabs and the Claude
 # Code send preview item (dialog:CliSendPreviewDialog). Earlier value, with the Export MIDI file dialogs of gate 2:
 #   215fee4fba0bcdd75dd0ad781e99cca15a6e4e082a12ad7f656171fa12b3b685
+# Re-pinned for MG-3661: the Song factory tab (tab:dockComposer/song_factory) and its Run folder and "A factory run is
+# going" dialogs. Earlier value, with the AI verbs and Kept candidates tabs:
+#   e593906019dc06e64778d9ee90dd1edf3c6381fbbeaac8cd259fe6344bcfda4f
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -46,7 +49,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=e593906019dc06e64778d9ee90dd1edf3c6381fbbeaac8cd259fe6344bcfda4f")
+    "resources/ux/ia-catalogue.json=5402b779fea3a00f2d0d288057886682b3b5ddbd97e5679c73f029be9681b5e7")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

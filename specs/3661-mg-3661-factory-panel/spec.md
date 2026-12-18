@@ -36,9 +36,11 @@ drives the same pieces, reads and writes the same files, and adds no rule of its
 - Q: Who is the author of a listening note or a decision added in the panel? → A: The person's name, typed once in the
   panel and kept in the studio's settings; an empty name refuses the action. The author kind is always `person`; the
   panel never writes as a tool or agent.
-- Q: Where do the panel's pool and arm files go? → A: The person chooses a run folder; Plan saves the pool and the arm
-  into it as `pool.json` and `arm.json` and plans there. A folder that already holds another plan is refused by the
-  runner (`factory.mixed`); the panel never overwrites a plan.
+- Q: Where do the panel's pool and arm files go? → A: The person chooses the arm file and the pool file (a cell list, or a
+  brief pool saved on the Briefs page) and a run folder; Plan reads them exactly as `factory plan --arm --pool` does and
+  writes nothing else of its own. A folder that already holds another plan is refused by the runner (`factory.mixed`);
+  the panel never overwrites a plan. (Revised at implementation, before any gate: the earlier draft had the panel copy
+  the files into the run folder, which `factory plan` does not do; parity wins.)
 - Q: What happens when the studio is closed during a run? → A: The panel asks first; on yes it writes the stop flag and
   the window stays open until the runner has returned (sends already started finish or reach their wall limit). Nothing
   is resent on reopen.
@@ -70,7 +72,7 @@ for byte; a planted bad pool shows each problem and cannot be saved as checked.
 
 ### User Story 2 - Plan, approve and run a factory arm (Priority: P1)
 
-The person chooses an arm (route, sheet, model, effort, maximum tokens, jobs, cap) and a pool, and presses Plan. The
+The person chooses an arm file (its route, sheet, model, effort and maximum tokens are shown), a pool file, jobs, a cell cap and a pilot, and presses Plan. The
 panel shows the recorded plan: the arm label, the number of cells, each cell's title, brief and request hash, the pilot
 and the caps, and the plan's sha256. The person approves that exact plan once (owner decision 201). They enter or read
 the usage figures, start the run, and watch each cell move from pending to sending to delivered or held. They can
@@ -191,8 +193,8 @@ Space on a focused button does what a click does.
   at least once a second while running, and MUST show a cell's new state within 2 seconds of its record being written.
 - **FR-017**: Notes and decisions added in the panel MUST name the person (typed once, kept in the studio settings) as
   author with kind `person`; an empty name MUST refuse the action.
-- **FR-018**: Plan MUST save `pool.json` and `arm.json` into the chosen run folder and plan there; it MUST NOT overwrite
-  another plan.
+- **FR-018**: Plan MUST read the chosen arm and pool files as `factory plan --arm --pool` does (a cell list or an MG-3653
+  brief pool) and plan in the chosen run folder; it MUST write no copy of its own and MUST NOT overwrite another plan.
 - **FR-015**: The panel MUST write no credential or secret to any file, and MUST show the outbound text it plans only
   from the recorded plan.
 

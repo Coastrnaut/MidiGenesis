@@ -71,24 +71,25 @@ start; the table ends with the mock states; the run folder equals the one `facto
 pool and mock (timestamps aside); Pause/Stop flags; Rerun of a held cell makes attempt 2 of that cell only; a cli arm
 with the mock-only resolver shows `factory.route_unavailable` and nothing starts.
 
-- [ ] T013 [US2] Move the host resolver from src/cli_ws/factory_host.* into include/midigenesis/qt/factory_routes.h
-  and src/qt/factory_routes.cpp (`mg::qt::factoryRoutes()`, same body); src/cli_ws calls it; threat register entries
-  that name factory_host move with it; `cli.factory*` tests stay green
-- [ ] T014 [US2] Write src/gui/factory_run_page.h/.cpp: arm fields, run folder, Plan (writes arm.json and pool.json,
-  `planRun`, refuses on another plan), plan table with `factoryCellRequest`, plan sha256, Approve (`writeConsent`),
+- [x] T013 [US2] Move the host resolver from src/cli_ws/factory_host.* into include/midigenesis/qt/factory_routes.h
+  and src/qt/factory_routes.cpp (`mg::qt::resolveFactoryRoute(arm, options)`, same body); src/cli_ws/factory_host.cpp
+  wraps it; the CLI's pool reader moves into orchestration as `mg::factory::readCellsOrBriefPool` (one reader for both);
+  the threat register names no factory_host entry; `cli.factory*` tests stay green
+- [x] T014 [US2] Write src/gui/factory_run_page.h/.cpp: arm and pool files (arm facts shown read only), jobs, cap, pilot, Plan (dry
+  run as `factory plan`; the runner refuses another plan), plan table with `factoryCellRequest`, plan sha256, Approve (`writeConsent`),
   usage fields and Use these readings (`writeUsage`), reading shown with source and age, Start on a worker thread
   (`runFactory` with the injected resolver; `setSynchronous` for tests), Pause/Resume/Stop (`setFlag`), cell table from
   `cellStates` and `runStatus` re-read after each printed attempt and every second while running, Rerun this cell
   (held, failed or uncertain only), blank usage or cost when absent
-- [ ] T015 [US2] Close during a run in src/gui/factory_run_page.cpp and the shell: ask, write STOP, wait for the worker
-- [ ] T016 [US2] Pass `mg::qt::factoryRoutes()` from src/gui/studio_shell.cpp into the panel
-- [ ] T017 [P] [US2] tests/gui/test_factory_panel.cpp: the Run cases above, plus the CLI parity check against a run
+- [x] T015 [US2] Close during a run in src/gui/factory_run_page.cpp and the shell: ask, write STOP, wait for the worker
+- [x] T016 [US2] Pass `mg::qt::resolveFactoryRoute` from src/gui/studio_shell.cpp into the panel
+- [x] T017 [P] [US2] tests/gui/test_factory_panel.cpp: the Run cases above, plus the CLI parity check against a run
   made by `runFactory` called directly with the same inputs
 
 ## Phase 8: Polish
 
-- [ ] T018 Targeted tests: `core.factory_songs`, `test_factory_panel`, `cli.factory`, `core.factory`, `test_cli_send_preview`
-- [ ] T019 Update docs that list studio panels if they count them (search for the composer tab list)
+- [x] T018 Targeted tests: `core.factory_songs`, `test_factory_panel`, `cli.factory`, `core.factory`, `test_cli_send_preview`
+- [x] T019 Update docs that list studio panels if they count them (search for the composer tab list)
 
 ## Dependencies
 

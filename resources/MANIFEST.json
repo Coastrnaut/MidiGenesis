@@ -24,6 +24,6 @@
     {"id": "kit.corpus-dev-v1", "kind": "kit.corpus", "path": "resources/kit/corpus/kit-dev-v1.json", "schema_version": 1, "sha256": "d6a80554d212ab51c9aec563837d10225c90df8129594e9fb18ee61e9448529f", "consumer": "mg_evidence", "mode": "data"},
     {"id": "kit.corpus-exclusions", "kind": "kit.corpus", "path": "resources/kit/corpus-exclusions.json", "schema_version": 1, "sha256": "a757e93335e8358ab5565b07838780fd78fe91e0b7bf008ed3db5a4b1f6c2e95", "consumer": "mg_evidence", "mode": "data"},
     {"id": "mgl.diagnostics", "kind": "mgl.diagnostics", "path": "resources/mgl/diagnostics.json", "schema_version": 1, "sha256": "ffa8dc917662088c7fc785534d77d1d5b52e0b3202b761da7b7fcffbf19c37cb", "consumer": "mg_core_tests", "mode": "data"},
-    {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "e593906019dc06e64778d9ee90dd1edf3c6381fbbeaac8cd259fe6344bcfda4f", "consumer": "mg_core", "mode": "embed"}
+    {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "5402b779fea3a00f2d0d288057886682b3b5ddbd97e5679c73f029be9681b5e7", "consumer": "mg_core", "mode": "embed"}
   ]
 }

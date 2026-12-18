@@ -1922,6 +1922,34 @@
    "reachable_today": true
   },
   {
+   "id": "tab:dockComposer/song_factory",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Song factory",
+   "purpose": "Make and check brief pools, read each brief's outbound text, plan, approve and run a batch of songs, and review the song folders.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "AI composer > Song factory",
+   "home": {
+    "type": "contextual",
+    "target": "create/ai verbs"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Alt+M makes the plan, Alt+R approves it, Alt+B starts, Alt+S pauses, Alt+O stops",
+   "help": "Runs many songs from a pool of briefs with the same runner as the factory commands. Nothing is sent until you approve the plan you read.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "tab:dockCompare/browser",
    "kind": "tab",
    "shells": [
@@ -6247,6 +6275,62 @@
    "routes": [],
    "keys": "Alt+E, G",
    "help": "Standard or a low tuning; no note changes.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Run folder",
+   "kind": "dialog",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Run folder",
+   "purpose": "Choose the run folder of the Song factory.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "AI composer > Song factory",
+   "home": {
+    "type": "contextual",
+    "target": "create/ai verbs"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+W in the Song factory tab",
+   "help": "The folder that holds one batch run and its songs.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:A factory run is going",
+   "kind": "dialog",
+   "shells": [
+    "studio2"
+   ],
+   "name": "A factory run is going",
+   "purpose": "Asked when the studio closes during a factory run.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "AI composer > Song factory",
+   "home": {
+    "type": "contextual",
+    "target": "create/ai verbs"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Enter or Esc",
+   "help": "Closing stops the run after the songs being sent; nothing is resent.",
    "moved_by": "MG-596",
    "covers": [],
    "reachable_today": true

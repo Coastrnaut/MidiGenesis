@@ -17,9 +17,11 @@
 
 ## R3 The route resolver
 
-- Decision: the panel takes a resolver with the exact signature of `mg::cli::HostRoutes` (arm, run folder, options →
-  Route). When MG-3656 is on the integration branch, its `factoryHostRoutes()` moves from src/cli_ws into mg_qt
-  (`mg::qt::factoryRoutes()`), `midigenesis_ws` calls it from there, and the studio shell passes it to the panel.
+- Decision: the panel takes MG-3656's `RouteResolver` (arm, run folder → Route). The resolver body moved from
+  src/cli_ws/factory_host.cpp into mg_qt as `mg::qt::resolveFactoryRoute(arm, options)`; `midigenesis_ws` calls it
+  through its thin `factoryHostRoutes()`, and the studio shell passes it to the panel. The CLI's pool reader moved into
+  orchestration (`mg::factory::readCellsOrBriefPool`) for the same reason; not into the runner library, which would add
+  an ai -> orchestration module edge (a cycle).
   Tests pass `makeMockRoute` through a resolver that refuses every other route.
 - Rationale: one resolver (AC-2, FR-010); the mock and CLI routes the CLI host has are exactly the studio's routes; the
   api route stays `factory.route_unavailable` in both until MG-3655's factory route exists.

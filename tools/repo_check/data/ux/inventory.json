@@ -2146,6 +2146,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Run folder",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Run folder",
+      "modal": true,
+      "entries": [
+        "function:FactoryPanel::FactoryPanel"
+      ],
+      "files": [
+        "src/gui/factory_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Save alternative as new song",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -2326,6 +2340,20 @@
         "src/gui/export_assistant_dialog.cpp",
         "src/gui/mainwindow.cpp",
         "src/gui/track_manager_panel.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:A factory run is going",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "A factory run is going",
+      "modal": true,
+      "entries": [
+        "function:FactoryRunPage::eventFilter"
+      ],
+      "files": [
+        "src/gui/factory_run_page.cpp"
       ],
       "controls": []
     },
@@ -6536,6 +6564,7 @@
       "dialog:QFileDialog:Folder for the new song",
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:New song workspace folder",
+      "dialog:QFileDialog:Run folder",
       "dialog:QFileDialog:Save alternative as new song",
       "dialog:QFileDialog:SoundFont",
       "dialog:QInputDialog:Add a drum row",
@@ -6545,6 +6574,7 @@
       "dialog:QInputDialog:Set velocity",
       "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
+      "dialog:QMessageBox:A factory run is going",
       "dialog:QMessageBox:Cancel run",
       "dialog:QMessageBox:Consent needed",
       "dialog:QMessageBox:Delete composition",
@@ -6571,6 +6601,6 @@
     "actions": 82,
     "docks": 16,
     "controls": 231,
-    "dialogs": 64
+    "dialogs": 66
   }
 }

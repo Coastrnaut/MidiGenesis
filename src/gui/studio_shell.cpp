@@ -38,6 +38,8 @@
 #include "offline_fallback_panel.h"
 #include "cost_token_panel.h"
 #include "factory_panel.h"
+#include "factory_run_page.h"
+#include "midigenesis/qt/factory_routes.h"
 #include "accessible_alerts.h"
 #include "ai_connection_wiring.h"
 
@@ -1276,6 +1278,9 @@ void StudioShell::consolidateDocks() {
         connect(costs, &CostTokenPanel::statusPosted, this, post);
         // MG-3661: the song factory (pools, prompt sheets, songs; the batch runner's page when it is in the build).
         auto* factoryPanel = new FactoryPanel(composer);
+        // The Run page uses the one factory route resolver, shared with `midigenesis_ws factory` (no second path).
+        factoryPanel->setRunPage(new FactoryRunPage(
+            [](const ai::factory::Arm& arm, const std::filesystem::path&) { return mg::qt::resolveFactoryRoute(arm); }, factoryPanel));
         addTab(factoryPanel, "song_factory", tr("Song factory"));
         connect(factoryPanel, &FactoryPanel::statusPosted, this, post);
     }

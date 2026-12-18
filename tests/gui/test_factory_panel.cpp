@@ -7,6 +7,7 @@
 #include "mg_test_main.h"
 
 #include <QComboBox>
+#include <QDoubleSpinBox>
 #include <QFile>
 #include <QLabel>
 #include <QTableWidget>
@@ -19,18 +20,25 @@
 #include <QTemporaryDir>
 #include <QtTest>
 #include <filesystem>
+#include <ctime>
 #include <fstream>
+#include <set>
 
 #include "factory_panel.h"
+#include "factory_run_page.h"
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
 
 using namespace mg;
 using namespace mg::factory;
 using mg::gui::FactoryPanel;
+using mg::gui::FactoryRunPage;
 namespace fs = std::filesystem;
+namespace fac = mg::ai::factory;
 
 namespace {
 
@@ -94,6 +102,58 @@ QByteArray readAll(const QString& path) {
     return f.readAll();
 }
 
+
+// The run fixtures: a mock arm, a scripted mock (cell 2 refused by the model, the rest a reply) and a cell pool.
+const char* kMock =
+    "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"},"
+    "\"briefs\":{\"a slow song about rain\":{\"failure\":{\"kind\":\"refusal\",\"message\":\"scripted refusal\"}}}}";
+
+void runFixtures(const fs::path& dir) {
+    put(dir / "mock.json", kMock);
+    put(dir / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock-model","mock":"mock.json"})");
+    put(dir / "cli-arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"m","cli_version":"9.9.9"})");
+    put(dir / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[)"
+                            R"({"number":1,"title":"One","brief":"a fast funk song","seed":1},)"
+                            R"({"number":2,"title":"Two","brief":"a slow song about rain","seed":2},)"
+                            R"({"number":3,"title":"Three","brief":"a march in five","seed":3}]})");
+}
+
+// The host resolver of the tests: the scripted mock only (mocks never count as real models); any other route is
+// refused as the CLI's Qt-free host refuses it.
+Result<std::unique_ptr<fac::Route>> mockOnly(const fac::Arm& arm, const fs::path&) {
+    if (arm.route == "mock") return fac::makeMockRoute(arm);
+    return Result<std::unique_ptr<fac::Route>>::fail("factory.route_unavailable", "the " + arm.route + " route is not in this host");
+}
+
+// A mock that applies the subscription guard (consent and the usage reading), as the CLI route does; the test switches
+// it on to show the approval check. Still a mock: nothing leaves the machine.
+bool gGuarded = false;
+class GuardedMock : public fac::Route {
+public:
+    explicit GuardedMock(std::unique_ptr<fac::Route> inner) : inner_(std::move(inner)) {}
+    std::string name() const override { return inner_->name(); }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return true; }
+    Json identity() const override { return inner_->identity(); }
+    std::unique_ptr<fac::RouteSender> makeSender() override { return inner_->makeSender(); }
+
+private:
+    std::unique_ptr<fac::Route> inner_;
+};
+
+Result<std::unique_ptr<fac::Route>> switchable(const fac::Arm& arm, const fs::path& dir) {
+    auto r = mockOnly(arm, dir);
+    if (!r.ok() || !gGuarded) return r;
+    return Result<std::unique_ptr<fac::Route>>(std::unique_ptr<fac::Route>(std::make_unique<GuardedMock>(std::move(r.value()))));
+}
+
+std::set<std::string> filesUnder(const fs::path& root) {
+    std::set<std::string> out;
+    for (const auto& e : fs::recursive_directory_iterator(root))
+        if (e.is_regular_file()) out.insert(e.path().lexically_relative(root).generic_string());
+    return out;
+}
+
 template <class W>
 W* child(QWidget* w, const char* name) {
     return w->findChild<W*>(QString::fromLatin1(name));
@@ -109,6 +169,8 @@ private slots:
     void promptIsTheOutboundText();
     void songsNotesDecisionsPicks();
     void keyboardAndNames();
+    void runPlanApproveStartRerun();
+    void runRouteUnavailableAndFlags();
 };
 
 void TestFactoryPanel::briefsBuildCheckSave() {
@@ -316,6 +378,143 @@ void TestFactoryPanel::keyboardAndNames() {
     QTest::keyClick(build, Qt::Key_Space);
     QVERIFY2(panel.poolChecked(), qPrintable(panel.lastStatus()));
     QCOMPARE(panel.tabs()->count(), 4);
+}
+
+void TestFactoryPanel::runPlanApproveStartRerun() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&switchable, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    QCOMPARE(panel.tabs()->widget(2), static_cast<QWidget*>(page));
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+
+    // Plan: the recorded plan, its sha256 and each cell's exact request; nothing is sent.
+    QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+    QVERIFY(!page->planSha().isEmpty());
+    QCOMPARE(page->planTable()->rowCount(), 3);
+    fac::Cell one{1, "One", "a fast funk song", 1};
+    QCOMPARE(page->cellRequestText().toStdString(), fac::cellRequestText(one).value());
+    QCOMPARE(page->planTable()->item(0, 2)->text().toStdString(), sha256Hex(fac::cellRequestText(one).value()));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
+
+    // Start without the approval on a guarded route: refused by the runner, nothing sent.
+    gGuarded = true;
+    QVERIFY(!page->start());
+    QCOMPARE(page->lastCode(), QStringLiteral("consent.required"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
+    gGuarded = false;
+
+    // Approve the shown plan once, then run.
+    QVERIFY2(page->approve(), qPrintable(page->runStateText()));
+    QVERIFY2(page->start(), qPrintable(page->runStateText()));
+    auto states = fac::cellStates(run);
+    QVERIFY(states.ok());
+    QCOMPARE(QString::fromStdString(states.value()[0].state), QStringLiteral("replied"));
+    QCOMPARE(QString::fromStdString(states.value()[1].state), QStringLiteral("held"));
+    QCOMPARE(QString::fromStdString(states.value()[2].state), QStringLiteral("replied"));
+    auto* table = page->cells();
+    QCOMPARE(table->rowCount(), 3);
+    for (int r = 0; r < 3; ++r) {
+        QCOMPARE(table->item(r, 3)->text().toStdString(), states.value()[std::size_t(r)].state);
+        QCOMPARE(table->item(r, 2)->text().toInt(), states.value()[std::size_t(r)].attempt);
+    }
+    QVERIFY(!table->item(1, 5)->text().isEmpty());  // the held cell names its next action
+
+    // Parity: the runner called directly (as `factory plan`, `consent`, `run`) makes the same plan and the same folder.
+    const fs::path cliRun = root / "cli-run";
+    std::string sha, schema;
+    auto cells = mg::factory::readCellsOrBriefPool(root / "cells.json", sha, schema);
+    auto arm = fac::readArm(root / "arm.json");
+    QVERIFY(cells.ok() && arm.ok());
+    fac::RunOptions ro;
+    ro.runDir = cliRun;
+    ro.poolSchema = schema;
+    ro.dryRun = true;
+    auto planned = fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro);
+    QVERIFY(planned.ok());
+    QCOMPARE(QString::fromStdString(planned.value().planSha256), page->planSha());
+    QVERIFY(fac::writeConsent(cliRun, planned.value().planSha256, static_cast<std::int64_t>(std::time(nullptr))).ok());
+    ro.dryRun = false;
+    QVERIFY(fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro).ok());
+    QCOMPARE(filesUnder(cliRun), filesUnder(run));
+    auto cliStates = fac::cellStates(cliRun);
+    for (std::size_t i = 0; i < 3; ++i) {
+        QCOMPARE(cliStates.value()[i].state, states.value()[i].state);
+        QCOMPARE(cliStates.value()[i].code, states.value()[i].code);
+        QCOMPARE(cliStates.value()[i].attempt, states.value()[i].attempt);
+    }
+
+    // No automatic resend: a replied cell cannot be rerun; the held cell is rerun only when asked, as attempt 2 of that
+    // cell alone.
+    table->selectRow(0);
+    QVERIFY(!child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY(!page->rerunSelected());
+    table->selectRow(1);
+    QVERIFY(child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));
+    auto after = fac::cellStates(run);
+    QCOMPARE(after.value()[1].attempt, 2);
+    QCOMPARE(after.value()[0].attempt, 1);
+    QCOMPARE(after.value()[2].attempt, 1);
+    QVERIFY(fs::exists(fac::attemptFolder(run, 2, 1) / "record.json"));  // the earlier attempt stays
+}
+
+void TestFactoryPanel::runRouteUnavailableAndFlags() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&mockOnly, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "cli-arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+
+    // A route this host lacks is refused; nothing runs in its place.
+    bool refused = !page->plan();
+    if (!refused) {
+        QVERIFY(page->approve());
+        refused = !page->start() || page->lastCode() == QStringLiteral("factory.route_unavailable");
+    }
+    QVERIFY(refused);
+    QCOMPARE(page->lastCode(), QStringLiteral("factory.route_unavailable"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
+
+    // The flags are the CLI's files.
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    const fs::path run2 = root / "run2";
+    panel.setRunDir(QString::fromStdString(run2.string()));
+    QVERIFY(page->plan());
+    QVERIFY(page->pause());
+    QVERIFY(fs::exists(run2 / "PAUSE"));
+    QVERIFY(page->stop());
+    QVERIFY(fs::exists(run2 / "STOP"));
+    QVERIFY(page->resume());
+    QVERIFY(!fs::exists(run2 / "PAUSE") && !fs::exists(run2 / "STOP"));
+
+    // A typed-in usage reading is recorded and shown with its source and age.
+    child<QDoubleSpinBox>(page, "factoryFive")->setValue(12.5);
+    child<QDoubleSpinBox>(page, "factoryWeekly")->setValue(30);
+    QVERIFY(page->useReadings());
+    QVERIFY(fs::exists(run2 / "usage.json"));
+    const QString reading = child<QLabel>(page, "factoryReading")->text();
+    QVERIFY2(reading.contains(QStringLiteral("12.5")) && reading.contains(QStringLiteral("entered")), qPrintable(reading));
+
+    // Keyboard and names on the Run page.
+    for (auto* b : page->findChildren<QPushButton*>()) {
+        QVERIFY2(!b->accessibleName().isEmpty(), qPrintable(b->objectName()));
+        QVERIFY2(b->text().contains(QLatin1Char('&')), qPrintable(b->objectName()));
+    }
 }
 
 MG_QTEST_MAIN(test_factory_panel, TestFactoryPanel)
