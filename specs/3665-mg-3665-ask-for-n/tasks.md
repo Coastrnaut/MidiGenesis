@@ -35,3 +35,8 @@
 ## Dependencies
 
 T001 -> T002, T004; MG-3656 on proto/1217 -> T003 -> T005 -> T006, T007 -> T008 -> T010; MG-3661 -> T009.
+
+## Phase 7: Convergence
+
+- [x] T011 Show each song's outcome as it arrives: the runner's per-attempt print callback posts a song-list refresh to the GUI thread in src/gui/factory_ask_view.cpp per FR-006 (partial)
+- [x] T012 Record in plan.md the shared planning path (`mg::ai::planAsk`, `midigenesis factory ask`) and the factory CLI route moved to src/qt/factory_cli_route.cpp per plan: touch-points (unrequested)

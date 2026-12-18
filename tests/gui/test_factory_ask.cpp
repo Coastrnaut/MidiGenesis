@@ -167,6 +167,9 @@ void TestFactoryAsk::planPilotRelease() {
     QVERIFY(v.approve());
     QVERIFY(v.waitIdle(120000));
     QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
+    int replied = 0;  // FR-006: the list shows each pilot song's outcome
+    for (int i = 0; i < v.songList()->count(); ++i) replied += v.songList()->item(i)->text().contains("replied") ? 1 : 0;
+    QCOMPARE(replied, 4);
     QCOMPARE(v.sendsTotal(), 4);
     QCOMPARE(attemptCount(v.runDir()), 4);
     QVERIFY(v.releaseButton()->isEnabled());

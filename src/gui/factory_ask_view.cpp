@@ -9,6 +9,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
+#include <QPointer>
 #include <QPushButton>
 #include <QThread>
 #include <QVBoxLayout>
@@ -210,6 +211,14 @@ void FactoryAskView::runStep() {
             return r;
         };
     }
+    // FR-006: each song's outcome is listed as it arrives (the runner prints one line per finished attempt, after its
+    // record; the refresh runs on the GUI thread).
+    QPointer<FactoryAskView> self(this);
+    ro.print = [self](const std::string&) {
+        QMetaObject::invokeMethod(QCoreApplication::instance(), [self] {
+            if (self) self->refreshSongs();
+        }, Qt::QueuedConnection);
+    };
     status_->setText(tr("Making songs..."));
     pause_->setEnabled(true);
     stop_->setEnabled(true);
