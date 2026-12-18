@@ -1891,7 +1891,7 @@ int cmdChartExtract(const Args& a) {
     args[key] = a.get(key);
     if (a.has("source-sha256")) args["source_sha256"] = a.get("source-sha256");
     if (a.has("boundary-policy")) args["boundary_policy"] = a.get("boundary-policy");
-    if (a.has("legacy-reader")) args["legacy_reader"] = true;  // MG-3683 amendment 002
+    if (a.has("legacy-reader")) args["legacy_reader"] = true;  // MG-3683 amendment 001
     const auto result = chart::extractChart(args);
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
     if (a.has("out")) {
@@ -1918,7 +1918,7 @@ int cmdChartReplace(const Args& a) {
     auto base = readText(a.get("base"), 262144);
     if (!base) return fail(3, base.error().message);
     request.value()["source"] = base.value();
-    if (a.has("legacy-reader")) request.value()["legacy_reader"] = true;  // MG-3683 amendment 002
+    if (a.has("legacy-reader")) request.value()["legacy_reader"] = true;  // MG-3683 amendment 001
     const auto result = chart::replaceChart(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
     if (a.has("out")) {
@@ -1992,7 +1992,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         if (!base) return fail(3, base.error().message);
         request.value()["source"] = base.value();
     }
-    if (a.has("legacy-reader")) request.value()["legacy_reader"] = true;  // MG-3683 amendment 002
+    if (a.has("legacy-reader")) request.value()["legacy_reader"] = true;  // MG-3683 amendment 001
     if (a.has("track") && !a.has("notes-from-midi")) return fail(2, "--track requires --notes-from-midi");
     if (a.has("empty")) {  // MG-3673: an explicit empty TAKE; it replaces the extraction's notes, never MIDI notes
         if (a.has("notes-from-midi") || request.value().contains("empty"))
@@ -2078,7 +2078,7 @@ int cmdChartMidiExport(const Args& a) {
     const auto diags = chart::readerDiagnostics(result.value().doc);
     for (const auto& d : diags)
         if (d.severity != chart::Severity::Error) std::cerr << chart::diagnosticLine(d) << "\n";
-    // MG-3683 amendment 002: --legacy-reader reads as chart analyze does: a reader error is reported as tolerated and the
+    // MG-3683 amendment 001: --legacy-reader reads as chart analyze does: a reader error is reported as tolerated and the
     // MIDI is still written; only a fatal reading refuses. The tolerated count is named on standard error and in the
     // --reader-check report. Without the flag nothing changes.
     const bool legacy = a.has("legacy-reader");
@@ -2102,10 +2102,10 @@ int cmdChartMidiExport(const Args& a) {
     }
     if (result.value().smf.empty()) return fail(5, "chart contains no sounding notes");
     if (legacy)
-        std::cerr << "reader: legacy (MG-3683/002), tolerated_errors=" << tolerated << "\n";
+        std::cerr << "reader: legacy (MG-3683/001), tolerated_errors=" << tolerated << "\n";
     if (preflight) {
         Json report=reviewReader(result.value().doc);
-        if (legacy) report["reader"] = JsonObject{{"mode", "legacy"}, {"amendment", "MG-3683/002"}, {"tolerated_errors", static_cast<std::int64_t>(tolerated)}};
+        if (legacy) report["reader"] = JsonObject{{"mode", "legacy"}, {"amendment", "MG-3683/001"}, {"tolerated_errors", static_cast<std::int64_t>(tolerated)}};
         report["source_sha256"]=sha256Hex(source.value());
         report["midi_sha256"]=sha256Hex(result.value().smf);
         std::cout<<report.dump()<<'\n';

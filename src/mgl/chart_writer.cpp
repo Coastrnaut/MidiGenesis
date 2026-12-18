@@ -140,7 +140,7 @@ std::string scopeHash(const Json& r) {
                      (r.contains("boundary_policy") ? ":preserve:" + r["locked_notes"].dump() : ""));
 }
 
-// MG-3683 amendment 002: the opt-in legacy reader (legacy_reader: true). It reads a chart as chart analyze does (the
+// MG-3683 amendment 001: the opt-in legacy reader (legacy_reader: true). It reads a chart as chart analyze does (the
 // builder's reading and expansion, refusing only a fatal reading or a missing END OF SONG) instead of requiring a chart
 // the checker accepts, so the archived industrial charts of the 400 can be extracted, written and replaced. A write may
 // add no checker error the base did not already have. Every result names the mode. Without the field nothing changes.
@@ -156,7 +156,7 @@ std::multiset<std::pair<std::string, std::string>> checkerErrors(std::string_vie
     return out;
 }
 Json legacyRecord(std::size_t tolerated) {
-    return JsonObject{{"mode", "legacy"}, {"amendment", "MG-3683/002"}, {"tolerated_errors", static_cast<std::int64_t>(tolerated)}};
+    return JsonObject{{"mode", "legacy"}, {"amendment", "MG-3683/001"}, {"tolerated_errors", static_cast<std::int64_t>(tolerated)}};
 }
 // The candidate's checker errors (code and line text) must all be errors of the base: the legacy reader tolerates the
 // archive's own errors, never a new one.
