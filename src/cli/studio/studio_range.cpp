@@ -378,12 +378,12 @@ void addRangeCommands(Registry& r) {
         "e41": {"type": "string", "minLength": 1, "description": "E-41 metric card results"},
         "determinism": {"type": "string", "minLength": 1, "description": "first metrics batch run of the determinism files"},
         "determinism_rerun": {"type": "string", "minLength": 1, "description": "second metrics batch run of the same files"},
-        "scored": {"description": "SET=TABLE metrics batch table of a set's variants (repeatable)"},
-        "variants": {"description": "SET=LIST variants.tsv of the same set (repeatable)"},
+        "scored": {"type": "array", "maxItems": 16, "items": {"type": "string", "minLength": 3, "maxLength": 4096}, "description": "SET=TABLE metrics batch table of a set's variants (repeatable)"},
+        "variants": {"type": "array", "maxItems": 16, "items": {"type": "string", "minLength": 3, "maxLength": 4096}, "description": "SET=LIST variants.tsv of the same set (repeatable)"},
         "out": {"type": "string", "minLength": 1, "description": "the screen record to write"},
         "overwrite": {"type": "boolean", "description": "replace an existing record"}}})json",
                              R"json({"type": "object", "required": ["schema", "genre", "kept_order", "out", "interpretation"], "properties": {
-        "schema": {"type": "string", "enum": ["mg.range_screen/1"]}, "genre": {"type": "string"}, "kept_order": {"type": "array"},
+        "schema": {"type": "string", "enum": ["mg.range_screen/1"]}, "genre": {"type": "string"}, "kept_order": {"type": "array", "items": {"type": "string"}},
         "no_profile": {"type": "string"}, "out": {"type": "object"}, "interpretation": {"type": "string"}}})json",
                              "the written mg.range_screen/1 record's kept metrics (aggregate only)",
                              {{{"studio", "range", "screen", "--genre", "Rock", "--out", "{outdir}/screen.json", "--json"}, 2,
@@ -418,7 +418,7 @@ void addRangeCommands(Registry& r) {
     gate.catalog = catalog(R"json({"type": "object", "additionalProperties": false, "required": ["profile_file", "set", "date", "out"], "properties": {
         "profile_file": {"type": "string", "minLength": 1, "description": "the mg.range_profile/1 document to gate"},
         "profile_resource": {"type": "string", "minLength": 1, "description": "the embedded resource id the record locks (default analysis.profile.<name>)"},
-        "set": {"description": "NAME=VARIANTS,TABLE for funk200, industrial96 and lakh0 (repeatable; all three required)"},
+        "set": {"type": "array", "maxItems": 16, "items": {"type": "string", "minLength": 3, "maxLength": 8192}, "description": "NAME=VARIANTS,TABLE for funk200, industrial96 and lakh0 (repeatable; all three required)"},
         "agreement": {"type": "string", "enum": ["not run", "pass", "fail"], "description": "the listening agreement result (default not run)"},
         "coverage": {"type": "string", "minLength": 1, "description": "the coverage block (aggregates only)"},
         "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}", "description": "the record date (the lock date when it passes)"},
@@ -428,7 +428,7 @@ void addRangeCommands(Registry& r) {
         "overwrite": {"type": "boolean", "description": "replace an existing output"}}})json",
                            R"json({"type": "object", "required": ["schema", "profile", "profile_sha256", "robustness", "verdict", "agreement", "failures", "out"], "properties": {
         "schema": {"type": "string", "enum": ["mg.range_gate/1"]}, "profile": {"type": "string"}, "profile_sha256": {"type": "string"},
-        "robustness": {"type": "string"}, "verdict": {"type": "string"}, "agreement": {"type": "string"}, "failures": {"type": "array"},
+        "robustness": {"type": "string"}, "verdict": {"type": "string"}, "agreement": {"type": "string"}, "failures": {"type": "array", "items": {"type": "object"}},
         "out": {"type": "object"}}})json",
                            "the written mg.range_gate/1 record's verdict, agreement and failures (aggregates only)",
                            {{{"studio", "range", "gate", "--date", "2026-12-20", "--out", "{outdir}/gate.json", "--json"}, 2,
