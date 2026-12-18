@@ -890,8 +890,8 @@ class api:
         return client.call("branch list", *words, **given(locals()))
 
     @staticmethod
-    def branch_merge(client, *words, accept_semantic: bool = None, branch: str = None, from_: str = None,
-                     **host) -> Result:
+    def branch_merge(client, *words, accept_semantic: bool = None, answers: str = None, bars: str = None,
+                     branch: str = None, from_: str = None, track: str = None, **host) -> Result:
         return client.call("branch merge", *words, **given(locals()))
 
     @staticmethod

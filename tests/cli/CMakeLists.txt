@@ -565,6 +565,17 @@ add_test(NAME cli.beat_feel COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigen
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/beat_feel" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/beat_feel.cmake")
 set_tests_properties(cli.beat_feel PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "beat_feel: OK")
+# MG-3562: a compile over a base song names the controllers of unlocked tracks that it leaves out.
+mg_test_program(mg_core_tests compile_base_controllers_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/compile_base_controllers_check.cpp")
+target_link_libraries(compile_base_controllers_check PRIVATE mg_core mg_test_harness)
+target_include_directories(compile_base_controllers_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(compile_base_controllers_check)
+add_test(NAME cli.compile_base_controllers_function COMMAND mg_core_tests compile_base_controllers_check function)
+add_test(NAME cli.compile_base_controllers_commands COMMAND mg_core_tests compile_base_controllers_check commands
+    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/compile_base_controllers")
+set_tests_properties(cli.compile_base_controllers_function cli.compile_base_controllers_commands PROPERTIES
+    TIMEOUT 600 PASS_REGULAR_EXPRESSION "compile_base_controllers_check: OK")
+
 # MG-3558: every command that writes a song checks all locks before saving: the shared check with each kind of lock, then the
 # commands (beat-feel keeps; pipeline, mgl patch and mgl compile --base refuse, no file). Written and compiled, not run.
 mg_test_program(mg_core_tests locks_before_saving_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/locks_before_saving_check.cpp")

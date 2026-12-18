@@ -7850,6 +7850,18 @@ Parameter schema:
       "description": "explicit approval of the merge's semantic findings (--accept-semantic)",
       "type": "boolean"
     },
+    "answers": {
+      "description": "answers to the conflicts: KEY=CHOICE,... (keep_current, take_incoming, take_base); *=CHOICE for the rest",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "bars": {
+      "description": "merge only bars FROM-TO (from 1, both included, with chords and sections), as the window's bar range",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
     "branch": {
       "description": "branch name or id, default main",
       "maxLength": 256,
@@ -7860,6 +7872,13 @@ Parameter schema:
       "description": "revision id, branch name or id (its head) or named version",
       "maxLength": 256,
       "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "merge only this track (the window's active track): its number in the target version",
+      "maxLength": 19,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
       "type": "string"
     }
   },
@@ -7880,6 +7899,12 @@ Output schema (`result`):
     },
     "ancestor_revision": {
       "type": "string"
+    },
+    "answered": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "applied": {
       "type": "boolean"
@@ -7922,6 +7947,24 @@ Output schema (`result`):
     },
     "incoming_revision": {
       "type": "string"
+    },
+    "left_out": {
+      "items": {
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "part",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "operation": {
       "enum": [
@@ -8134,6 +8177,12 @@ Output schema (`result`):
     "ancestor_revision": {
       "type": "string"
     },
+    "answered": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "applied": {
       "type": "boolean"
     },
@@ -8175,6 +8224,24 @@ Output schema (`result`):
     },
     "incoming_revision": {
       "type": "string"
+    },
+    "left_out": {
+      "items": {
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "part",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "operation": {
       "enum": [
