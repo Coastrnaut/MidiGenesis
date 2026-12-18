@@ -61,3 +61,13 @@ add_test(NAME analysis.lead_map_reader COMMAND mg_core_tests lead_map_check read
 set_tests_properties(analysis.lead_map_reader PROPERTIES PASS_REGULAR_EXPRESSION "lead_map_check reader: OK" TIMEOUT 300)
 add_test(NAME analysis.lead_map_embedded COMMAND mg_core_tests lead_map_check embedded "${PROJECT_SOURCE_DIR}/resources/MANIFEST.json")
 set_tests_properties(analysis.lead_map_embedded PROPERTIES PASS_REGULAR_EXPRESSION "lead_map_check embedded: OK" TIMEOUT 300)
+# MG-3683: the industrial weight profile v2 beside v1: band rule, quantiles, split, profile document, calibration, the v1
+# migration pins (values captured before MG-3683) and the committed industrial-v2 resource.
+mg_test_program(mg_core_tests profile_calibration_check "${CMAKE_CURRENT_LIST_DIR}/profile_calibration_check.cpp")
+target_link_libraries(profile_calibration_check PRIVATE mg_core)
+mg_apply_flags(profile_calibration_check)
+foreach(_pc_case bands quantiles document calibrate migration resource)
+    add_test(NAME analysis.profile_calibration_${_pc_case} COMMAND mg_core_tests profile_calibration_check ${_pc_case}
+        "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/funk-002.mgchart" "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart")
+    set_tests_properties(analysis.profile_calibration_${_pc_case} PROPERTIES PASS_REGULAR_EXPRESSION "profile_calibration_check ${_pc_case}: OK" TIMEOUT 300)
+endforeach()

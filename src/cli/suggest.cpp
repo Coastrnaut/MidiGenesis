@@ -615,6 +615,7 @@ Json suggest(const std::string& path, const Options& o) {
     check(!o.contains("out"),"--out is accepted only with --batch");
     check(d && !lead.empty() && profile && !weights.empty() && o.contains("reference-midi"),
           "Supply --reference-midi, --dialect, --weights and --lead");
+    check(!profile || !analysis::bandedProfile(profile.value()),"Banded profiles unsupported");  // MG-3683: bounds assume raw or point-target terms
     const auto& info=chart::dialectInfo(*d);
     const int pin=info.laneIndex(lead), focus=info.laneIndex(get(o,"lane"));
     check(pin>=0 && (!o.contains("lane") || focus>=0),"Unknown lead or focus lane");
@@ -1115,6 +1116,7 @@ int suggestBatch(const Options& o) {
     const auto d=chart::dialectFromName(dialect);
     const auto profile=analysis::weightProfileFor(weights);
     check(d && profile,"Unknown --dialect or --weights");
+    check(!profile || !analysis::bandedProfile(profile.value()),"Banded profiles unsupported");  // MG-3683: bounds assume raw or point-target terms
     const double goal=numeric(o,"require-above",.90,0,1);
     const auto items=readBatch(get(o,"batch"));
     std::error_code ec;
@@ -1207,6 +1209,7 @@ ScoreBatch readScoreBatch(const std::string& path) {
     ScoreBatch b{doc["dialect"].asString(),doc["weights"].asString(),doc["lead"].asString(),{},{}};
     const auto d=chart::dialectFromName(b.dialect);
     check(d && analysis::weightProfileFor(b.weights),"Unknown dialect or weights");
+    check(!analysis::bandedProfile(analysis::weightProfileFor(b.weights).value()),"Banded profiles unsupported");  // MG-3683
     check(chart::dialectInfo(*d).laneIndex(b.lead)>=0,"Unknown lead lane");
     const auto base=pathFromUtf8(path).parent_path();
     b.original=scorePair(base,doc["original"],"original");
