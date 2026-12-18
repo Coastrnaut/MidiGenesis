@@ -163,4 +163,4 @@ are independent of US1.
 
 ## Phase 7: Convergence
 
-- [ ] T018 Name the `analyze` CLI (src/cli/main.cpp) among the legacy readers in spec.md's "Legacy readers" section and the computeMetricsLegacyV1 comment in include/midigenesis/analysis/analysis.h per FR-001 (partial)
+- [x] T018 Name the `analyze` CLI (src/cli/main.cpp) among the legacy readers in spec.md's "Legacy readers" section and the computeMetricsLegacyV1 comment in include/midigenesis/analysis/analysis.h per FR-001 (partial)

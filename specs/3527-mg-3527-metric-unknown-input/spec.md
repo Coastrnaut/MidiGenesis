@@ -191,8 +191,8 @@ show a value that looks like a measurement.
 
 ## Legacy readers (lead, 2026-12-18, option a)
 
-The chart scorer, suggest's MIDI scorer and its slices (metric localization) and the chart identity check read the four
-metrics as mg.metrics.v1 did: known, with the stored legacy value and the v1 detail (`computeMetricsLegacyV1`). Their
+The chart scorer, suggest's MIDI scorer and its slices (metric localization), the chart identity check and the `analyze` CLI
+(accept.py's ruling-134 known set and composite) read the four metrics as mg.metrics.v1 did: known, with the stored legacy value and the v1 detail (`computeMetricsLegacyV1`). Their
 output stays byte-identical. Composites, the evaluation view, the metric card, the frozen baseline and every other reader
 of `computeMetrics` see v2.
 
