@@ -13,7 +13,7 @@ saves nothing in Live.
    - 20 lanes with clips (of 26 named lanes);
    - 12 locators;
    - 112 BPM;
-   - one 5/4 bar at the locator "HOLE" (bar 81).
+   - one 5/4 bar at bar 81 (the prototype report names its locator).
 3. Close without saving.
 4. Tell the lead what was seen; the lead records it in this item's ledger notes.
 
