@@ -1,113 +1,51 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Compose refusal on a locked song names the lock (MG-3700)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3700` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The full-song workflow refuses, before its first write, when the song on main holds any locked material. The refusal
+(`ws.service.locked`) names the first locked item the new song would change, in plain words, with the new song's chord
+for a locked chord, the count of the rest, "nothing was written" and the way on. Songs without locks are unaffected.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets)
+**Primary Dependencies**: mg_core only (orchestration, state lock rule)
+**Storage**: none new; the refusal comes before any save
+**Testing**: new CLI driver `cli.compose_locked` (tests/cli/compose_locked.cmake); existing compose and full-song tests for byte-identity (core.full_song_standalone, core.compose_route, cli compose drivers)
+**Target Platform**: Windows x64 of record; Linux and macOS build the same code
+**Project Type**: library + CLI
+**Performance Goals**: one lock rule pass over the song before composing (milliseconds)
+**Constraints**: nothing written on refusal; lock rules and exit codes unchanged; no override
+**Scale/Scope**: one function in the workflow, one helper, one test driver
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I native toolchains: C++/CMake. Pass. II offline deterministic core: Qt-free, deterministic text. Pass.
+- III safe integrations: no provider involved; refusal before any provider call. Pass. IV MIDI: no MIDI change. Pass.
+- V verification: one driver plus the existing compose tests. Pass. VI honest: the message states only facts of the song. Pass.
+- VII provenance/privacy: the message holds track names, bars and chord symbols of the person's own song, printed locally. Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/orchestration/full_song_workflow.cpp   # lock check before the plan-stage save; describeComposeLock helper
+tests/cli/compose_locked.cmake             # the CLI driver (locked fixture, lock-free song, planted old message)
+tests/cli/CMakeLists.txt                   # registers cli.compose_locked
+tests/r6/end_user_paths/honesty-reasons.json  # the driver's honesty row
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+1. After `mainHead` and before `ws::saveCandidate(... "song/plan" ...)`: `head = mainHead.envelope.score`;
+   `summary = lockSummaryOf(head)`; when the summary has any entry (tracks, notes, chords, sections, regions):
+   `v = lockViolations(head, reference)`; the first item is `v.front()` when v is not empty, else the first entry of the
+   summary (described as "would be removed").
+2. `describeComposeLock(head, reference, key)` turns a lock key into words: `chord:I` -> "the locked chord Am of bar 2
+   (the new song puts F there | has no chord there)"; `track:NAME[#n]` -> "the locked track NAME"; `note:ID` -> "a
+   locked note of track T in bar B"; `section:L` -> "the locked section L (bars a-b)"; `region:ID` -> "the region lock
+   ID"; any other key verbatim.
+3. Message: "compose writes a new song, which would change locked material: <item>[; and N more locked items]; nothing
+   was written. Unlock it in the studio, or compose into a new song folder." Code `ws.service.locked`.
+4. The command line passes the error through `refuse` (exit 7 by its existing code table); no CLI change is needed.
