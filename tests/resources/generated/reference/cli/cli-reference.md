@@ -558,7 +558,7 @@ merge --from SOURCE into the target --branch NAME (needs --base-revision unless 
 
 - Side effect: write
 - Needs: base revision required
-- Answer fields: `accept_semantic`, `ancestor_revision`, `applied`, `candidate`, `conflicts`, `incoming_revision`, `operation`, `renumbered`, `result`, `semantic`, `taken`, `target`
+- Answer fields: `accept_semantic`, `ancestor_revision`, `answered`, `applied`, `candidate`, `conflicts`, `incoming_revision`, `left_out`, `operation`, `renumbered`, `result`, `semantic`, `taken`, `target`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio branch promote
@@ -567,7 +567,7 @@ promote an assistant candidate into --branch NAME; the person names it with --pr
 
 - Side effect: write
 - Needs: base revision required
-- Answer fields: `accept_semantic`, `ancestor_revision`, `applied`, `candidate`, `conflicts`, `incoming_revision`, `operation`, `renumbered`, `result`, `semantic`, `taken`, `target`
+- Answer fields: `accept_semantic`, `ancestor_revision`, `answered`, `applied`, `candidate`, `conflicts`, `incoming_revision`, `left_out`, `operation`, `renumbered`, `result`, `semantic`, `taken`, `target`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio revision restore
