@@ -14,11 +14,9 @@
     {
       "id": "cli-factory-reprove-envelope-ask",
       "programs": [
-        "envelope.cmake",
-        "factory_ask.cmake",
         "factory_reprove.cmake"
       ],
-      "reason": "MG-3679 envelope, MG-3665 factory ask and MG-3680 factory reprove drivers. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+      "reason": "MG-3680 factory reprove driver. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "cli-nollm",
