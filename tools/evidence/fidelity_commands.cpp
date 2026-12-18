@@ -12,11 +12,11 @@
 
 #include <algorithm>
 #include <atomic>
+#include <future>
 #include <map>
 #include <mutex>
 #include <sstream>
 #include <system_error>
-#include <thread>
 
 namespace mgevidence {
 
@@ -370,9 +370,9 @@ Outcome runRun(const Args& a) {
         for (std::size_t i = next++; i < members.size(); i = next++)
             out[i] = rowFor(members[i], exe, importCommand, dir / "work" / members[i].id, launch);
     };
-    std::vector<std::thread> pool;
-    for (std::int64_t j = 0; j < jobs; ++j) pool.emplace_back(worker);
-    for (auto& t : pool) t.join();
+    std::vector<std::future<void>> pool;  // std::async, as runall.cpp starts its workers
+    for (std::int64_t j = 0; j < jobs; ++j) pool.push_back(std::async(std::launch::async, worker));
+    for (auto& t : pool) t.get();
     std::error_code ec;
     fs::remove_all(dir / "work", ec);
     std::string table = rowsHeader();
