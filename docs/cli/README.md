@@ -2093,7 +2093,7 @@ A sheet file may carry **twists** (MG-3667): `variants` (named texts, ids of a-z
 ### Song factory parity proof (MG-3666)
 
 `midigenesis factory parity --catalogue DIR --status FILE --profile funk|industrial [--overrides FILE]
-[--reason-map FILE] [--prints FILE] [--catalogue ...] [--rules judge-400|judge-strict] [--fake-run RUNDIR
+[--reason-map FILE] [--prints FILE] [--catalogue ...] [--rules judge-400|judge-strict] [--fake-run DIR
 --expected FILE] --out REPORT.json [--json]` proves the factory against the harness that made the 400 songs (owner
 decision 200). For each row of a harness status table (columns found by name: `number`, `state`, `reasons`, and
 `folder` when present) it re-reads the song's newest chart source (`source.txt`, `source-vN.txt`) and re-judges it

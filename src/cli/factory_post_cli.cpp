@@ -66,7 +66,7 @@ int usageFactory() {
                  "      [--coverage RECEIPT] [--require-coverage] [--verdict FILE] [--json]   (mg.binding/1; exit 0 bound, 5 refused)\n"
                  "  midigenesis factory parity --catalogue DIR --status FILE --profile funk|industrial [--overrides FILE]\n"
                  "      [--reason-map FILE] [--prints FILE] [--catalogue ...]... [--rules judge-400|judge-strict]\n"
-                 "      [--fake-run RUNDIR --expected FILE] --out REPORT.json [--json]\n"
+                 "      [--fake-run DIR --expected FILE] --out REPORT.json [--json]\n"
                  "      (MG-3666 parity proof: re-judge a delivered catalogue against its status table, and count a batch run\n"
                  "       against an expected record; no model call; exit 0 clean, 5 a difference or missing song)\n"
                  "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n";

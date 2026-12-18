@@ -3,6 +3,14 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "cli-edit-trace-parity",
+      "programs": [
+        "chart_edit_trace.cmake",
+        "factory_parity.cmake"
+      ],
+      "reason": "MG-3649 edit-trace and MG-3666 factory parity drivers. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or a count that differs; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "cli-nollm",
       "programs": [
         "nollm.cmake"

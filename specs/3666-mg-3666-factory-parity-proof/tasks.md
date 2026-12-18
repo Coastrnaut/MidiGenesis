@@ -5,30 +5,30 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Synthetic catalogue built by tests/cli/factory_parity.cmake from the dev-fixture charts: status.tsv with planted agree, differ, override, import and missing rows; overrides.tsv; harness-reason map reasons.json
-- [ ] T002 [P] Fake 200-cell plan and expected record written by tests/cli/factory_parity.cmake (reply kinds per cell; counts)
+- [x] T001 Synthetic catalogue built by tests/cli/factory_parity.cmake from the dev-fixture charts: status.tsv with planted agree, differ, override, import and missing rows; overrides.tsv; harness-reason map reasons.json
+- [x] T002 [P] Fake 200-cell plan and expected record written by tests/cli/factory_parity.cmake (reply kinds per cell; counts)
 
 ## Phase 2: Foundational
 
-- [ ] T003 Declare ParityOptions, parity() and statusRows() in include/midigenesis/orchestration/factory_parity.h
+- [x] T003 Declare ParityOptions, parity() and statusRows() in include/midigenesis/orchestration/factory_parity.h
 
 ## Phase 3: User Story 1 - re-judge the 400 (P1)
 
-- [ ] T004 [US1] Status reading by header (number, state, reasons, folder; `factory.parity_status_column`) in src/orchestration/factory_parity.cpp
-- [ ] T005 [US1] Re-judge each chart through postReply (kind rebuild, judge-400) into scratch folders under the run folder; compare outcomes, overrides, imports, missing; MIDI digest in src/orchestration/factory_parity.cpp
-- [ ] T006 [US1] Totals, sorted rows, body sha256, out-path refusals (`factory.parity_out_path`) in src/orchestration/factory_parity.cpp
-- [ ] T007 [US1] `midigenesis factory parity` in src/cli/factory_post_cli.cpp (usage, exit 0/5/2/3)
-- [ ] T008 [US1] tests/cli/factory_parity.cmake part 1: planted rows reported exactly, repeat byte-identical, refusals (one test `cli.factory_parity`)
+- [x] T004 [US1] Status reading by header (number, state, reasons, folder; `factory.parity_status_column`) in src/orchestration/factory_parity.cpp
+- [x] T005 [US1] Re-judge each chart through postReply (kind rebuild, judge-400) into scratch folders under the run folder; compare outcomes, overrides, imports, missing; MIDI digest in src/orchestration/factory_parity.cpp
+- [x] T006 [US1] Totals, sorted rows, body sha256, out-path refusals (`factory.parity_out_path`) in src/orchestration/factory_parity.cpp
+- [x] T007 [US1] `midigenesis factory parity` in src/cli/factory_post_cli.cpp (usage, exit 0/5/2/3)
+- [x] T008 [US1] tests/cli/factory_parity.cmake part 1: planted rows reported exactly, repeat byte-identical, refusals (one test `cli.factory_parity`)
 
 ## Phase 4: User Story 2 and 3 - 200 fake cells, no real calls (P1)
 
-- [ ] T009 [US2] tests/cli/factory_parity.cmake part 2: plan 200 cells, run the MG-3656 runner on the scripted mock route at 12 jobs, run again after the spend stop, compare the record with the expected record (one test `cli.factory_parity`)
-- [ ] T010 [US2] `--fake-run RECORD` in factory parity: read the runner's record into `fake_run` with differences
-- [ ] T011 [US3] Refusal case: an API-key variable set or a non-fake claude refuses; report shows backend fake and real_calls 0
+- [x] T009 [US2] tests/cli/factory_parity.cmake part 2: plan 200 cells, run the MG-3656 runner on the scripted mock route at 12 jobs, run again after the spend stop, compare the record with the expected record (one test `cli.factory_parity`)
+- [x] T010 [US2] `--fake-run RECORD` in factory parity: read the runner's record into `fake_run` with differences
+- [x] T011 [US3] Refusal case: an API-key variable set or a non-fake claude refuses; report shows backend fake and real_calls 0
 
 ## Phase 5: Polish
 
-- [ ] T012 [P] docs/cli/README.md: command and report
+- [x] T012 [P] docs/cli/README.md: command and report
 - [ ] T013 Build Release; run `^cli\.factory_parity$|^core\.factory_|^cli\.factory_`
 - [ ] T014 Operator proof on the 400 (outside CTest): report hash into the ledger evidence
 
