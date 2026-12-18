@@ -11,6 +11,19 @@ research/paper, section 7) proposed P3, "run the negative checker self-tests onl
 `checker-selftest` label, and P7, "add a CI-parity smoke to the lead gate for CI-only failure classes". Neither was
 adopted or closed on record, and the process asks that came with them (RP-773's rows) have no home.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: What are the look-again conditions for P3 and P7? → A: P3: when phase 2 stops CI from running the self-tests on
+  every main push, or when the gate's test-product step takes more than 30 minutes on three gates in a row. P7: when a
+  failure passes the lead gate and fails CI on the same revision twice within 7 days, or CI on main stays red for more
+  than 6 hours (P7's own acceptance 2).
+- Q: What does "record only" mean for a row? → A: The row is a record (a waiver, a data table, a list) with no open
+  ask; its home is the file named, and nothing is to be built.
+- Q: Does "fuzz recheck" have enough source text to place? → A: No; codex-wave-018:26 names it only. It is open and
+  goes to "Unallocated and held items" with that gap stated.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader learns the state of P3 and P7 in one place (Priority: P1)
