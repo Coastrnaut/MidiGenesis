@@ -42,6 +42,7 @@ const char* kUsage =
     "usage: factory ask --arm ARM.json --run NEW_DIR --sentence \"make 12 funk songs ...\" [--seed S]\n"
     "       factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
     "            [--protocol-sha256 H --pin-lock-sha256 H (study only)] [--dialect funk|industrial|mixed]\n"
+    "            [--cap-usd-eq X --cell-worst-usd-eq W (pinned in the plan; run and rerun keep it)]\n"
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR]\n"
@@ -176,7 +177,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
+                                                 "--weekly", "--plan-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
@@ -305,6 +306,12 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (has("--purpose")) {
         ro.purpose = opt["--purpose"];  // checked by the plan (factory.purpose)
     }
+    {  // MG-3656 amendment 002: the USD-eq cap is pinned by plan; a run or rerun names it only to confirm it
+        auto caps = fac::usdCaps(opt["--cap-usd-eq"], opt["--cell-worst-usd-eq"]);
+        if (!caps.ok()) return refuse(err, caps.error().code, caps.error().message);
+        ro.caps = caps.value();
+        ro.replanCaps = sub == "plan";
+    }
     ro.protocolSha256 = opt["--protocol-sha256"];  // MG-3679: checked by the plan (study.unpinned, study.purpose)
     ro.pinLockSha256 = opt["--pin-lock-sha256"];
     if (has("--dialect")) {
@@ -339,7 +346,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (!detach)
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
-        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256); !pin.ok())
+        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256,
+                                    Json(), ro.caps, false); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
         std::vector<std::string> again{"factory"};
         for (const auto& a : args)
@@ -359,6 +367,10 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
+        if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // amendment 002
+            if (auto planned = Json::parse(text.value()); planned.ok() && planned.value().contains("caps"))
+                out << "cap usd-eq " << planned.value()["caps"]["usd_eq"].dump() << " (worst case "
+                    << planned.value()["caps"]["cell_worst_usd_eq"].dump() << " per cell)\n";
         for (const auto& c : pool.value())
             out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
         out << "cell " << pool.value().front().number << " outbound text (exact bytes, between the lines):\n-----\n"
