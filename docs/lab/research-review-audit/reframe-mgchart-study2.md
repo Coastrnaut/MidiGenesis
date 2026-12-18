@@ -1718,3 +1718,5 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - Cumulative octave-method record: 55 titles screened or worked, about 114 candidates, 1 crossing (025-s009).
 - How the paper counts: 23 of the 24 titles were screened out before any candidate was made. They count in the screen denominator, not as attempts. The nearest ceilings (096 89.99, 071 89.95, 062 89.92) need 1-2 velocity points below a floor lane, so they are receipt-bound (MG-3608) and unproven. No ceiling is stated as a bound.
 - Research reads this as in-place headroom at the velocity floor being exhausted for the octave method. Any further crossing depends on the owner's ruling on velocity receipts or relaxation, not on more search.
+- Verified music-crossing-denominators.tsv (sha d9834164…), rows 26-80, independently: 114 candidates (a59 41, a60 61, a61 12), 55 distinct titles, 1 crossing (025-s009).
+- Banked, non-crossing: 32 steps (a59 12, a60 19, a61 1) across 25 titles (7, 17, 1). Music's "7" and "17" are title counts. The paper uses steps, with the titles in brackets.
