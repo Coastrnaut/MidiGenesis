@@ -20,6 +20,7 @@ The A/B page's fair pair (MG-1384) makes two offline versions of one track that 
 - Q: Which tracks are listened to? → A: every track of the starting version except the track being made, drum and percussion tracks, and muted tracks (they are not heard).
 - Q: Does the new setting also join the bars around the range? → A: No. It is independent of joining: side A of "fits the other tracks" is the plain version, so the pair differs in listening only.
 - Q: Can commands or AI tools ask for the new settings? → A: Not in this feature; the fair pair is made from the A/B panel, as today.
+- Q: Is the number of section starts left without the motif shown in the panel? → A: Not in this feature: the regeneration's report counts it (moved, left-out, placed and left-out starts); the panel keeps its MG-1384 texts. Measured by core.fair_listen.
 - Q: Where does the motif's transposition search stop? → A: Shifts from 0 outward, -1 before +1, up to 11 semitones each way; the motif's notes must stay inside the track's range.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -51,7 +52,7 @@ The person picks "Fits the other tracks and repeats the song's motif". Side A is
 **Acceptance Scenarios**:
 
 1. **Given** a song with four sections and a motif in the track's first bar, **When** the pair is made on the whole song, **Then** each of the four sections of side B starts with the motif's rhythm and steps, and side B still has no semitone clash with other tracks.
-2. **Given** a section start where no transposition of the motif fits the other tracks and the track's register, **When** the pair is made, **Then** that section is left without the motif and the pair's description says how many were left out.
+2. **Given** a section start where no transposition of the motif fits the other tracks and the track's register, **When** the pair is made, **Then** that section is left without the motif (side B's notes there stay those that fit the other tracks), and the regeneration's report counts it as left out.
 3. **Given** a track with fewer than two notes in every bar, **When** the person asks for the setting, **Then** it is refused with a reason before anything is stored.
 
 ---
@@ -81,7 +82,7 @@ The pair's records say which setting made each side, a pair judged fair differs 
 
 - **FR-001**: The fair pair MUST offer two more settings, "fits the other tracks" and "fits the other tracks and repeats the song's motif", next to the two existing ones.
 - **FR-002**: With "fits the other tracks", no new note of the made side MUST sound a clash (1 or 11 semitones modulo 12) against a note of a listened-to track sounding at the same time; it MUST read the other tracks over all the chosen bars, the whole song included.
-- **FR-003**: A clashing new note MUST move to the nearest pitch within 6 semitones and the track's range that does not clash (lower on a tie), else be left out; the counts MUST be kept with the candidate's report.
+- **FR-003**: A clashing new note MUST move to the nearest pitch within 6 semitones and the track's range that does not clash (lower on a tie), else be left out; the regeneration's report MUST count the moved and the left-out notes.
 - **FR-004**: With "repeats the song's motif", every section start in the chosen bars MUST open with the song's motif for the track (its rhythm and pitch steps, transposed as a whole by the smallest shift that fits FR-002 and the track's range), and a start where none fits MUST be left without it and counted.
 - **FR-005**: The song's motif for a track MUST be that track's notes in the first bar of the starting version that holds at least two of its note onsets.
 - **FR-006**: A setting that has nothing to work with MUST be refused before anything is stored, with a reason and what to do: no other pitched track plays in the chosen bars; the track is a drum or percussion track; the track has no bar with two notes (motif).
