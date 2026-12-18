@@ -71,9 +71,9 @@ decision; research's frozen rules win where they speak.
   record say so.
 - Q: Which genres get a profile, and which profile do funk and industrial charts use? → A: only genres the statistics
   file marks profile-eligible (at least 200 files after the section 1 filters, at the tier section 2.4 picks). Funk and
-  industrial never get a profile (Last.fm counts under 100). Default mapping, reversible: funk charts use the RnB
-  profile; industrial charts use the Metal profile if Metal is eligible, else the Electronic profile. The mapping is
-  stated in every report.
+  industrial never get a profile (Last.fm counts under 100). Mapping (fixed by research-lakh.md section 13): funk charts use
+  `range-rnb-v1`; industrial charts use `range-electronic-v1`, with Metal descriptive only. The mapping is stated in every
+  report.
 - Q: Names and versions? → A: one profile per genre, named `range-<genre>` (lower-case CD2C label, e.g. `range-rnb`),
   version `range-<genre>-v1`, schema `mg.range_profile/1`. A new fit, a new declaration or new statistics give a new
   version, never an in-place change.
@@ -136,6 +136,17 @@ decision; research's frozen rules win where they speak.
   - FR-013 then computes it over the cluster survivors and keeps the first 8.
   - Wherever this spec says "priority order", it means the section 12 order. This replaces the plain family order of the
     earlier notes.
+- Wording note (research condition and tier recount, research-lakh.md section 13, file sha256 `2f15a7fec9cd75e3dd8dadd0019c1f6c25fa61536db0c482fef6eaa0af8f27f0`, sections 1-9
+  unchanged; relayed by the lead 2026-12-18; no FR or SC id changed):
+  - **Lane unit.** A pitched track is a (chunk, channel) pair, the unit MG-3704 uses for "pitched track" and
+    `lead_track`. The lead lane that the C0-C10 operators edit (FR-019, FR-021) is that same unit. In a format-0 file the
+    lead is one channel of the single chunk, not the whole chunk. An operator edits only the notes of that (chunk,
+    channel) pair, and every other channel in the chunk stays byte-identical.
+  - **Tier recount** on 13,733 files:
+    - profiles: Rock, Pop and Country (T1); Electronic and RnB (T1+T2); Latin and Jazz (T1+T2+T3);
+    - descriptive only: Metal and Rap.
+  - **Mapping, fixed.** Funk charts map to `range-rnb-v1`. Industrial charts map to `range-electronic-v1`, and Metal is
+    reported descriptively only. This replaces the earlier "Metal if eligible" default.
 
 ## User Scenarios & Testing *(mandatory)*
 

@@ -25,7 +25,7 @@ Per genre: `genre`, `tier`, `eligible` (bool), `n_fit` (folds 1-4), `rotation` (
 
 ## Variant row (`mg.range_variants/1`, TSV, MidiGenesis-tmp only)
 
-`source_sha256, op, seed, lane, status (ok|failed|no_lead), changed_notes, eligible (0|1), variant_sha256, message`.
+`source_sha256, op, seed, lane (chunk index and channel, the MG-3704 unit), status (ok|failed|no_lead), changed_notes, eligible (0|1), variant_sha256, message`.
 Header lines (`#`) name the generator rule (R2), the operator readings (R3), the lead rule name `mg3706-highest-median-30pct-v1` and the genre median G.
 
 ## Screen record (`mg.range_screen/1`, committed per genre)
