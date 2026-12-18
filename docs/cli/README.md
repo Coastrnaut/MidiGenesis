@@ -16,6 +16,11 @@ a model.
 
 The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the [MCP page](../mcp/README.md).
 
+Every command, MCP tool, studio action, schema id, matcher mode, sidecar, binding and trace format is listed with its
+owning MG id, spec folder and support state (supported, read-only or unsupported, with a reason) in the generated
+[interface index](../../tests/resources/generated/reference/interfaces/interface-index.json) (MG-3694). CTest
+`governance.interface_index` fails when it is out of date; regenerate it with `cmake/regen_generated.cmake`.
+
 ## Write or revise MG Chart source
 
 To review an existing performance, extract the complete section first.

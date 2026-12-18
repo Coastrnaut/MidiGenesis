@@ -5,6 +5,7 @@
 // It also checks the parity map (include/midigenesis/mcp/cli_parity.h) against the registry, the CLI usage text and the
 // review stdio adapter. Offline; no provider, no network.
 //   chart_cli_parity_check <repo root> <work dir> <fixture.mgchart>
+//   chart_cli_parity_check --print-json FILE   (MG-3694: writes the parity map as JSON for the interface index)
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -316,6 +317,15 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(chart_cli_parity_check, int argc, char** argv) {
+    if (argc == 3 && std::string(argv[1]) == "--print-json") {  // MG-3694: input of mg_repo_check interface-index
+        std::ofstream out(std::filesystem::path(argv[2]), std::ios::binary);
+        out << mcp::chartCliParityJson().dump(2) << "\n";
+        if (!out) {
+            std::fprintf(stderr, "chart_cli_parity_check: cannot write %s\n", argv[2]);
+            return 2;
+        }
+        return 0;
+    }
     if (argc < 4) {
         std::fprintf(stderr, "usage: chart_cli_parity_check <repo root> <work dir> <fixture.mgchart>\n");
         return 2;
