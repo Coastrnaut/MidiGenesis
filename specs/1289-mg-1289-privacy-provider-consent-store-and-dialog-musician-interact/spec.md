@@ -17,6 +17,21 @@ its dialog shows what moves before the person decides. Today nothing in the stud
 notice (the offline fallback panel, MG-462) only offers "Continue offline" for one task at a time. The service works
 but the person cannot reach it from where they learn that a role failed.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: Does the handoff opened from the notice cover only the failed role or every role? → A: Every role of the offer's
+  session (the role menu stays changeable), so the not-started task of a later role moves too (FR-002).
+- Q: Which targets does the notice path offer? → A: Offline only, preselected; provider targets stay in the dialog's
+  existing paths with their consent and budget checks (no new provider path, no silent switch) (FR-004).
+- Q: How does the failed task restart offline? → A: The person (or the session's normal run) moves it out of failed
+  through the existing task moves; the handoff itself restarts nothing (MG-461 rule kept).
+- Q: Where does "unreachable" get caught? → A: In the studio: the notice's handoff action must be wired by the studio
+  shell; an unwired panel disables the action and says "The handoff is not available here." (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hand the rest of the song to offline work from the failure notice (Priority: P1)
