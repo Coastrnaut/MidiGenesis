@@ -111,6 +111,8 @@ E1_SINCE = "2026-12-17T17:00:00Z"
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 SHORT_LEAD = 24   # decision 168: fewer moving (non-zero) lead intervals than this on either side flags e1_short_lead
 GRANDFATHERED = ("057-s005", "075-s003", "076-s008", "103-s006", "133-s018", "137-s025", "148-s006", "169-s004")
+# MG-3702 (owner decision 242, "yes, give the loudness spread no credit"): the official CHART holds this term at O.
+VR_TERM, VR_CAP05 = "expression.velocity_range", 0.005
 
 
 class Error(Exception):
@@ -550,21 +552,22 @@ def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=Non
             "E1": (True, e1_blocking), "silent_140": (keymap is not None, keymap is not None and not silent_report_only),
             "lengths_141": (True, not silent_report_only), "chain_revoked": (bool(revoked), bool(revoked)),
             "hook_161": (hookmap is not None, False),
-            "velocity_3628": (True, False)}   # MG-3628 T014: the sound decision only, never a verdict cause
+            "velocity_3628": (True, False),   # MG-3628 T014: the sound decision only, never a verdict cause
+            "VRO_242": (True, True)}           # MG-3702: the goal reads the official CHART
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
            runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
-           grandfathered=(), hookmap=None, receipt_build_sha=None):
+           grandfathered=(), hookmap=None, receipt_build_sha=None, parents=None):
     contract_path = Path(contract_path).resolve()
     return verdict(json.loads(contract_path.read_text(encoding="utf-8")), contract_path.parent, bin_dir, keymap,
                    silent_report_only, receipts, setup, studio, runner, edit_sizes, register, harmony, revoked, legato,
-                   e1, grandfathered, hookmap, receipt_build_sha=receipt_build_sha)
+                   e1, grandfathered, hookmap, receipt_build_sha=receipt_build_sha, parents=parents)
 
 
 def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
             runner=None, edit_sizes=True, register=None, harmony=None, revoked=None, legato=None, e1=None,
-            grandfathered=(), hookmap=None, scored=None, guards=None, cache=None, receipt_build_sha=None):
+            grandfathered=(), hookmap=None, scored=None, guards=None, cache=None, receipt_build_sha=None, parents=None):
     """The strict verdict of one contract (folder: where its paths resolve). The MG-3641 batch calls this same code
     per candidate (decision 146), passing what it already has: scored ((source sha, midi sha) -> the scorer's suggest
     document from its one score-batch start), guards (the guard_sections result for these bytes) and cache (analyze
@@ -599,7 +602,15 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
             moves["scorer"] = n
         return set(found)
     step_ids = [ref.get("id", "chain step %d" % k) for k, ref in enumerate(c.get("chain", []))]
-    s = {k: score(v) for k, v in files.items()}
+    # MG-3702 (decision 243 check): O first. An O the scorer refuses (hard gate, parse) gives the title an
+    # "inconclusive" verdict whose official reading is "not computed (O not scorable: <reason>)", never an error.
+    try:
+        s_o = score(files["original"])
+    except Error as e:
+        return o_unscorable(c, exe, files, o_reason(str(e)), score, parents, rule_modes(
+            keymap, silent_report_only, revoked, register, harmony, legato,
+            not ((e1 or {}).get("report_only") or ev.E1_RULE["report_only"]), hookmap), grandfathered, lead_map)
+    s = {k: s_o if k == "original" else score(v) for k, v in files.items()}
     out = dict(schema="mg.accept.verdict/1", title=c["title"], reader_sha256=sha(exe),
                hashes={k: {p: sha(v[p]) for p in v} for k, v in files.items()},
                scores={k: dict(chart=v["chart"]["score"], midi=v["midi"]["score"]) for k, v in s.items()},
@@ -705,9 +716,19 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         inconclusive.append("line endings or BOM differ from the parent")
     if out["source"].get("outside_spans"):
         inconclusive.append("source changes outside the recorded spans: %s" % out["source"]["outside_spans"][:5])
-    chart = s["final"]["chart"]["score"]
-    if not chart > GOAL:
-        causes.append("CHART %.15f is not above %.2f" % (chart, GOAL))
+    # MG-3702: the goal compares the official CHART (velocity_range held at O); the gain records above stay raw.
+    # Without --parents O is not checked against the registered list: no official reading, never an official crossing.
+    o_reg = registered_o(parents, c["title"], out["hashes"]["original"])
+    off = official_reading(s["final"], s["original"], c["final"].get("id"), out["reader_sha256"],
+                           registration(c["final"], files["final"]["midi"], grandfathered)["status"], o_reg["checked"])
+    off["o_registered"] = o_reg
+    out["official"] = off
+    if off["chart"] is None:
+        causes.append("CHART official reading not computed (O not checked: give --parents); raw %.15f" % off["raw_chart"])
+    elif not off["above_goal"]:
+        causes.append("CHART %.15f is not above %.2f" % (off["chart"], GOAL) if off["chart"] == off["raw_chart"] else
+                      "CHART %.15f is not above %.2f (official reading, velocity_range held at O; raw %.15f)"
+                      % (off["chart"], GOAL, off["raw_chart"]))
     if c.get("recorded"):
         out["recorded_match"] = {k: abs(c["recorded"][k] - s["final"][k]["score"]) <= 1e-12 for k in c["recorded"]}
     # RG7 register guard (owner ruling "Guard, accept <90"): blocking unless the rule says report_only.
@@ -905,8 +926,10 @@ def witness(v, g, e, rules):
             gains.append(margin(repr(d), repr(FLOOR), "fail if not delta > %g" % FLOOR, "exclusive", d - FLOOR, "score",
                                 d > FLOOR, mode(True, d > FLOOR), reference=r["reference"], side=side))
     m["gain"] = gains
-    chart = v["scores"]["final"]["chart"]
-    m["goal"] = [margin(repr(chart), repr(GOAL), "fail if not chart > %g" % GOAL, "exclusive", chart - GOAL, "score",
+    chart = v["official"]["chart"] if "official" in v else v["scores"]["final"]["chart"]   # MG-3702
+    m["goal"] = [margin(None, repr(GOAL), "fail if not official chart > %g (not computed: O not checked)" % GOAL,
+                        "exclusive", None, "score", False, "missing") if chart is None else
+                 margin(repr(chart), repr(GOAL), "fail if not chart > %g" % GOAL, "exclusive", chart - GOAL, "score",
                         chart > GOAL, mode(True, chart > GOAL))]
     o_rec = next(r for r in v["records"] if r["reference"] == "original")
     same = not o_rec["full_terms_changed"] and not any(o_rec["terms_changed"].values())
@@ -945,6 +968,104 @@ def witness(v, g, e, rules):
                 limits={k: [(x["comparator"], x["limit"]) for x in rows] for k, rows in m.items()})
     w["id"] = ev.fingerprint(pins)
     return w
+
+
+def load_parents(path):
+    """MG-3702: parents.json (a list of {id, source_sha256, midi_sha256, ...}) as rows by id, with its name and sha256."""
+    if path is None:
+        return None
+    rows = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("id"), str) for r in rows):
+        raise Error("parents list %s is not a list of rows with an id" % Path(path).name)
+    return dict(rows={r["id"]: r for r in rows}, name=Path(path).name, sha256=sha(path))
+
+
+def o_reason(text):
+    """MG-3702: a short reason from the scorer's refusal of O: the hard-gate codes it names, else its first line."""
+    codes = sorted({part.split('"', 1)[0] for part in text.split('"code":"')[1:]})
+    if "hard gate failed" in text and codes:
+        return "hard gate failed (%s)" % ", ".join(codes)
+    lines = [x.strip() for x in text.replace("reader failed: ", "", 1).splitlines()
+             if x.strip() and not x.strip().startswith("warning ")]   # the scorer's warnings are not the reason
+    return (lines[0] if lines else "scorer refused O")[:160]
+
+
+def o_unscorable(c, exe, files, reason, score, parents, modes, grandfathered=(), lead_map=None):
+    """MG-3702: the verdict of a title whose O cannot be scored: inconclusive, the official reading not computed (so
+    never an official crossing), the final pair's raw CHART when the scorer reads it, and the rule record."""
+    try:
+        raw = score(files["final"])["chart"]["score"]
+    except Error:
+        raw = None
+    status = "not computed (O not scorable: %s)" % reason
+    hashes = {k: {p: sha(v[p]) for p in v} for k, v in files.items()}
+    off = dict(reading="official (decision 242: velocity_range held at O)", term=VR_TERM, raw_chart=raw, chart=None,
+               status=status, vr_step=None, vr_o=None, vr_eff=None, weight=None, o_scorer_sha256=sha(exe),
+               above_goal=False, record_only=None,
+               o_registered=registered_o(parents, c["title"], hashes["original"]))
+    hd = dict(ev.HARMONY_RULE, report_only=not modes["HD1"][1], pcset30_report_only=not modes["pcset30"][1],
+              bass_line_report_only=not modes["bass_line"][1])
+    lg = dict(ev.LEGATO_RULE, stretch_report_only=not modes["legato"][1], ratio_report_only=not modes["held_ratio"][1])
+    out = dict(schema="mg.accept.verdict/1", title=c["title"], reader_sha256=sha(exe), hashes=hashes,
+               scores=dict(final=None if raw is None else dict(chart=raw), original=None),
+               hook="not judged (report-only, decision 136)", scope="report-only (decision 131)", official=off,
+               causes=["O not scorable: %s" % reason], verdict="inconclusive",
+               rules_stamp=stamp(hd, lg, modes["E1"][1]), rule_hashes=rule_hashes(modes, grandfathered))
+    if lead_map is not None:
+        out["lead_map"] = lead_map
+    out["states"] = dict(strict=out["verdict"], installed="unchanged (never written here)")
+    return out
+
+
+def registered_o(parents, title, o_hashes):
+    """MG-3702 (research's correction of item 3, relayed by the lead 2026-12-18): the official reading's O is the
+    title's registered parent in parents.json (its v2), never the immediate parent. With --parents the contract's
+    original must be that registered pair, matched by title id and both sha256s, else the verdict is an error. Without
+    it the check is reported as not made."""
+    if parents is None:
+        return dict(checked=False, note="not checked (no --parents)")
+    row = parents["rows"].get(title)
+    if row is None:
+        raise Error("title %s is not in the registered parent list %s" % (title, parents["name"]))
+    if (row.get("source_sha256"), row.get("midi_sha256")) != (o_hashes["source"], o_hashes["midi"]):
+        raise Error("the contract's original is not title %s's registered parent O in %s" % (title, parents["name"]))
+    return dict(checked=True, id=title, parents=parents["name"], parents_sha256=parents["sha256"])
+
+
+def official_reading(final_doc, o_doc, step_id=None, o_scorer_sha256=None, registration_status=None, o_checked=True):
+    """MG-3702 (owner decision 242; research's rule relayed by the lead 2026-12-18): the official CHART with
+    expression.velocity_range held at O: vr_eff = min(vr_step, vr_O), official = chart - w * (vr_step - vr_eff), w the
+    term's weight in the scorer's own CHART terms. One-sided ("min" is research's reversible default): a widening gets
+    no credit, a narrowing keeps its loss. O is the contract's original scored in this same run (o_doc). Without the
+    term or its weight on either side the official CHART is the raw one ("velocity_range absent"). Two record-only
+    readings sit beside it and never decide anything: decision_184 (the raw CHART, under which the eight strict steps
+    were grandfathered) and cap05 (at most 0.5 points of velocity_range credit)."""
+    raw = final_doc["chart"]["score"]
+    ts = (final_doc["chart"].get("terms") or {}).get(VR_TERM) or {}
+    to = (o_doc["chart"].get("terms") or {}).get(VR_TERM) or {}
+    gf = step_id in GRANDFATHERED or registration_status == "grandfathered"
+    d184 = dict(label="record-only", chart=raw, above_goal=raw > GOAL, grandfathered=gf,
+                note="grandfathered (decision 184)" if gf else None)
+    out = dict(reading="official (decision 242: velocity_range held at O)", term=VR_TERM, raw_chart=raw,
+               o_scorer_sha256=o_scorer_sha256)
+    present = all(isinstance(x.get(k), (int, float)) for x in (ts, to) for k in ("value", "weight"))
+    if not present:
+        cap05 = raw
+        out.update(chart=raw, status="velocity_range absent", vr_step=None, vr_o=None, vr_eff=None, weight=None)
+    else:
+        if abs(ts["weight"] - to["weight"]) > 1e-12:
+            raise Error("velocity_range weight differs between the step (%r) and O (%r)" % (ts["weight"], to["weight"]))
+        w, vs, vo = ts["weight"], ts["value"], to["value"]
+        eff = min(vs, vo)
+        chart = raw - w * (vs - eff)
+        cap05 = raw - max(0.0, w * (vs - vo) - VR_CAP05)
+        out.update(chart=chart, status="held at O" if vs > vo else "not widened", vr_step=vs, vr_o=vo, vr_eff=eff,
+                   weight=w)
+    if not o_checked:   # research's acceptance condition: without the registered O the official reading is not made
+        out.update(chart=None, status="not computed (O not checked)")
+    out["above_goal"] = out["chart"] is not None and out["chart"] > GOAL
+    out["record_only"] = dict(decision_184=d184, cap05=dict(label="record-only", chart=cap05, above_goal=cap05 > GOAL))
+    return out
 
 
 def stamp(harmony_rule, legato_rule, e1_blocking):
@@ -1001,7 +1122,7 @@ def guard_verdicts(g):
 
 def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_only=False, receipts=None, setup=None,
           studio=None, register=None, harmony=None, legato=None, revoked=None, e1=None, grandfathered=(), hookmap=None,
-          edit_sizes=True, receipt_build_sha=None):
+          edit_sizes=True, receipt_build_sha=None, parents=None):
     """MG-3641: N candidates against one O; the guards in-process, the scorer started once (contract in
     specs/3641-mg-3641-chart-batch-scorer/contracts/score-batch.md). Each scored candidate's strict verdict is
     verdict() on the contract {final: the candidate, parent: O, original: O, no chain} (decision 146), so it equals
@@ -1029,7 +1150,12 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
     o_raw = o["midi"].read_bytes()
     # O's lead track as single acceptance takes it: from the scorer's suggest of O (one start, before the guards).
     exe = Path(bin_dir) / "midigenesis.exe"
-    so_single = suggest(exe, b, o)
+    try:
+        so_single = suggest(exe, b, o)
+    except Error as e:   # MG-3702: an O the scorer refuses ends no batch; every row reads "not computed"
+        return o_unscorable_batch(b, exe, o, ids, o_reason(str(e)), guard_first, start, rule_hashes(rule_modes(
+            keymap, silent_report_only, revoked, register, harmony, legato,
+            not ((e1 or {}).get("report_only") or ev.E1_RULE["report_only"]), hookmap), grandfathered))
     track = so_single["track"]
     o_notes = lanes(o["midi"])[0]
     # Receipts are looked up by title; the per-candidate contract needs one, so "batch" stands in when none is given.
@@ -1042,7 +1168,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
     records = []
     for cand_id, ref in zip(ids, cands):
         rec = dict(id=cand_id, status="error", reason=None, hashes=None, guards=None, refused_by=None, scores=None,
-                   v1_terms=None, chart_v2=None, e1=None, strict=None,
+                   v1_terms=None, chart_v2=None, e1=None, official=None, strict=None,
                    category=None)
         try:
             files = pinned(folder, ref, "candidate " + cand_id)
@@ -1118,7 +1244,8 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
                 v = verdict(contract, folder, bin_dir, keymap, silent_report_only, receipts, setup, studio, runner,
                             edit_sizes, register, harmony, revoked, legato, e1, grandfathered, hookmap,
                             scored={**scored, (sha(files["source"]), sha(files["midi"])): sg},
-                            guards=rec["_guards"], cache=cache, receipt_build_sha=receipt_build_sha)
+                            guards=rec["_guards"], cache=cache, receipt_build_sha=receipt_build_sha, parents=parents)
+                rec["official"] = v["official"]   # MG-3702: the official reading beside the row's scores
                 rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"], category=v["category"],
                                      witness=v["witness"],
                                      e1_flags=v["e1"]["flags"], e1_registration=v["e1"]["registration"]["status"])
@@ -1140,6 +1267,23 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
     return out
 
 
+def o_unscorable_batch(b, exe, o, ids, reason, guard_first, start, hashes_of_rules):
+    """MG-3702: a batch whose O the scorer refuses: no candidate is scored or judged, each row says why, and the batch
+    output is complete (exit 0), so a run over many titles carries on."""
+    import time
+    status = "not computed (O not scorable: %s)" % reason
+    rows = [dict(id=i, status="o_not_scorable", reason="O not scorable: %s" % reason,
+                 official=dict(status=status, chart=None, above_goal=False),
+                 strict=dict(verdict="inconclusive", causes=["O not scorable: %s" % reason])) for i in ids]
+    return dict(schema="mg.accept.batch/1", mode="guard-first" if guard_first else "score-all", reader_sha256=sha(exe),
+                lead=b["lead"], dialect=b["dialect"], weights=b["weights"],
+                original=dict(hashes={p: sha(v) for p, v in o.items()}, scores=None, not_scorable=reason),
+                scorer_starts=0, analyze_starts=0, original_starts=1, rules_stamp=RULES_STAMP,
+                rule_hashes=hashes_of_rules, candidates=rows,
+                counts=dict(scored=0, refused=0, error=0, o_not_scorable=len(rows)),
+                elapsed_seconds=round(time.perf_counter() - start, 3))
+
+
 def rule_table():
     """Rule id -> the functions that implement it (128-142 and chain_revoked live in accept() and verdict())."""
     return {"128-142": [accept, verdict, pinned, suggest, analyze_known, lanes, count_changed, source_bytes], "chain_revoked": [accept, verdict],
@@ -1148,7 +1292,8 @@ def rule_table():
             "E1": [ev.entropy_check, registration, suggest, analyze_known, moving_intervals],
             "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check],
             "hook_161": [ev.lead_top_line, ev.hook_survival],
-            "velocity_3628": [ev.velocity_receipts, ev.receipt_matches, cells_of, receipt_build]}
+            "velocity_3628": [ev.velocity_receipts, ev.receipt_matches, cells_of, receipt_build],
+            "VRO_242": [official_reading, registered_o, load_parents]}
 
 
 def rule_constants(grandfathered=()):
@@ -1268,6 +1413,8 @@ def main():
     p.add_argument("--harmony-rule", choices=["pcset30"], help="no-op (kept for old commands; pcset30 blocks)")
     p.add_argument("--revoked", type=Path, help="revoked.tsv (first column: step id); a listed step is chain_revoked")
     p.add_argument("--no-edit-size", action="store_true", help="leave out the decision 144 edit-size report")
+    p.add_argument("--parents", type=Path, help="MG-3702: the registered parent list (parents.json: id, source_sha256, "
+                   "midi_sha256); the contract's original must be the title's registered O, else an error verdict")
     p.add_argument("--grandfathered", type=Path, help="step ids (one per line, # comments) reported only under E1")
     p.add_argument("--hookmap", type=Path, help="Music's frozen hook map (hookmaps/maps/<id>.json): report hook "
                    "survival 0..1 and the 'lead/hook replaced' label (report only)")
@@ -1340,7 +1487,7 @@ def main():
         common = dict(keymap=km, silent_report_only=a.silent_report_only, receipts=a.receipts, setup=a.setup,
                       studio=a.studio, register=register, harmony=harmony, revoked=rv, legato=legato,
                       e1=dict(report_only=a.e1_report_only), grandfathered=listed, hookmap=hm,
-                      receipt_build_sha=a.receipt_build)
+                      receipt_build_sha=a.receipt_build, parents=load_parents(a.parents))
         if a.batch is not None:
             result = batch(a.batch, a.bin_dir, a.guard_first, edit_sizes=not a.no_edit_size, **common)
         else:
