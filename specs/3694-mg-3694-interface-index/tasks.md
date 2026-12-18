@@ -24,7 +24,7 @@
 ## Phase 4: User Story 2 - the check (P1)
 
 - [ ] T010 [US2] Check mode: compare with the committed index; `INDEX missing|extra|changed`, `MAP unknown`; summary line; exit 0/1/2
-- [ ] T011 [US2] `--self-test` with six planted cases (missing, extra, changed, unresolved owner, unknown map entry, unsupported row listed) printing `interface-index self-test: OK 6/6`
+- [ ] T011 [US2] `--self-test` with six planted cases (missing, extra, changed, unresolved owner, unknown map entry, unsupported row listed) printing `interface-index self-test: OK (<n> cases)`
 - [ ] T012 [US2] Driver tests/governance/interface_index/interface_index.cmake (MODE check|write|selftest) and CTest governance.interface_index (label generated-staleness) and governance.interface_index_selftest in tests/mcp/CMakeLists.txt; names in MG_GATE_GOVERNANCE of tests/gate_scope.cmake
 
 ## Phase 5: User Story 3 - unsupported listing (P2)

@@ -13,7 +13,13 @@ mg_repo_check interface-index [--root DIR] --inputs DIR [--write] [--self-test]
   `MAP unknown <key>`, then `interface index: <N> rows (cli=.. studio=.. ...), <D> defects`.
 - Exit: 0 no defects, 1 defects, 2 input error (missing input, unreadable JSON, wrong schema).
 - `--write` rewrites the index (LF, two-space JSON, trailing newline) before checking.
-- `--self-test` builds planted trees in a temporary folder and prints `interface-index self-test: OK 6/6`.
+- `--self-test` runs planted in-memory inputs (clean index, each derivation path, missing, extra, changed, unresolved
+  owner, owner not in the ledger, unknown map entry, read-only and unsupported rows) and prints
+  `interface-index self-test: OK (<n> cases)`.
+- Map and defect keys are `<kind> [<program>] <name>` (for example `cli midigenesis lanes set`, `mcp main chart.morph`,
+  `schema mg.memory.event/1`).
+- Also: `INDEX stale` when the rows match but the text differs (format), `INDEX duplicate` for a repeated key,
+  `MAP bad support` for a support value other than read-only or unsupported. CRLF in the committed file compares as LF.
 
 ## Driver
 `cmake -DRUNNER=<mg_core_tests> -DRC_EXE=<mg_repo_check> -DROOT=<repo> -DWORK=<dir> [-DMODE=check|write|selftest] -P tests/governance/interface_index/interface_index.cmake`
