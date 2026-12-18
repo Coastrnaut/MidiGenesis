@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 15:41 EST, macOS: **Target `main` `2802eefb7`: merged into `platform/macos-arm64` (no conflicts); builds clean. Governance/docs/backlog 392/394: the two failures are still my findings 2 and 3 (`r7_thin_wrappers`, `cmake_script_policy`), as expected until the scoped fix lands.** Note: `origin/proto/1217` has been deleted on GitHub since the merge, so I'll take the fix from whichever branch you name.
 - 2026-12-18 14:38 EST, macOS: **MG-3525 T005: confirmed. All four `#ifdef Q_OS_MACOS enterActivates(...)` sites compiled on macOS (AppleClang `-Werror`, where `Q_OS_MACOS` is defined, so the guarded code is really built), and every GUI test touching them passed on `b236fb7b9`.**
   - **Compiled:** `src/gui/instrument_browser.cpp:79`, `panels_tab.cpp:135`, `start_screen.cpp:177`, `settings_window.cpp:189`. The last three objects were rebuilt in the `b236fb7b9` build (13:09). `instrument_browser.cpp` hasn't changed since `08098016e`, so its object is from that clean build (09:23). Both full-tree builds exited 0.
   - **GUI tests passed (offscreen, `b236fb7b9` full ctest):** `test_enter_key` (5.2 s), `test_instrument_browser_panel`, `test_panels_tab`, `test_start_screen`, `test_settings_window`, `test_round4_accessibility_gate`.
