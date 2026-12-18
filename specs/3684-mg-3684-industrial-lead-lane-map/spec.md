@@ -28,6 +28,21 @@ terms are measured on (title 001: composite 0.468 without a lead, 0.587 with LEA
 titles have their melody terms scored on their pinned lead and the other 4 are reported unscored (lead decision,
 reversible, reported to the lead).
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: How is `source_matches` decided: on the chart's raw bytes or on normalized text? → A: sha256 of the analyzed
+  file's exact bytes as read, compared with the entry's source sha256 (which was taken the same way from O's bytes).
+- Q: What happens when an acceptance contract uses lead `map` with the funk dialect? → A: `error` verdict (the map
+  covers industrial titles only); funk contracts keep naming the lane.
+- Q: Which title does the acceptance script look up for lead `map`? → A: the contract's `title`, which must be three
+  digits; any other form is an `error` verdict.
+- Q: Does the map change any other report (headroom, suggest, MIDI analyze)? → A: no; those keep taking a named lane,
+  and callers resolve it from the map (MG-3688 owns automatic selection).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Score a title on its pinned lead (Priority: P1)
