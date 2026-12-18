@@ -37,7 +37,7 @@ verified against the code; T013 adds the industrial table check of the 2026-12-1
 ## Phase 6: Polish
 
 - [X] T014 Official scoring unchanged: no file under src/ is touched by the feature; the audit writes nothing to the repository
-- [ ] T015 Build `midigenesis` (agent-ninja-release, build token, -j 8 below normal) and run `ctest -R "^cli\.score_audit$"`; output ends with "score_audit_test: OK"
+- [X] T015 Build `midigenesis` (agent-ninja-release, build token, -j 8 below normal) and run `ctest -R "^cli\.score_audit$"`; output ends with "score_audit_test: OK" (2026-12-17, slot-5 on feat/quick-nine at proto d61fa0ca5, Release Ninja build: cli.score_audit passed)
 
 ## Dependencies
 
@@ -53,4 +53,4 @@ Verify the gated code, add the industrial table check, build the CLI and run the
 
 ## Phase 7: Convergence
 Converge 2026-12-17 (time-boxed: the lead ordered the gate started; no further builds). Open items:
-- [ ] T016 Build midigenesis and run cli.score_audit with the added industrial table check per SC-001, SC-003 (partial)
+- [X] T016 Build midigenesis and run cli.score_audit with the added industrial table check per SC-001, SC-003 (partial) (2026-12-17, slot-5 on feat/quick-nine at proto d61fa0ca5, Release Ninja build: cli.score_audit passed, industrial table check included (score_audit_test.py:36-37))

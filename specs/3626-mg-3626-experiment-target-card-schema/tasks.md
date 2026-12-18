@@ -55,7 +55,7 @@ description: "Task list for MG-3626 experiment target card (implemented; tasks m
 
 - [X] T018 [P] Document the card, guards and card_outcome in the experiment section of docs/cli/README.md
 - [X] T019 Confirm labels never change `eligible`, the strict shortlist (other than `card_refused`) or the 0.90 gate in scripts/experiments/review/experiment.py
-- [ ] T020 Run `core.experiment_card` and `core.experiment_contract` in the Release suite per quickstart.md
+- [X] T020 Run `core.experiment_card` and `core.experiment_contract` in the Release suite per quickstart.md (2026-12-17, slot-5 on feat/quick-nine at proto d61fa0ca5, Release Ninja build: core.experiment_card and core.experiment_contract passed)
 
 ## Dependencies
 
