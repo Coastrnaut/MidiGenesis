@@ -22,6 +22,20 @@ metric before the owner's picks are opened. Today the only route is one `midigen
 documents into one table). This feature adds one command that writes that table directly. It reports values only: no
 metric's computation, value, unknown rule or registry entry changes.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Does "equal analyze --all" include the melody-track rule, where `analyze --all --melody-track NAME` keeps the
+  registry-wide values and replaces only the baseline Melody-category metrics with the isolated line's values? → A: Yes;
+  a mapped row reproduces exactly that rule (FR-008), so the cells equal `analyze --all --melody-track NAME` metric by
+  metric, including the metrics the rule leaves on the full score.
+- Q: What does the command exit with when every listed file fails? → A: 0 with the table written (all rows `error: ...`)
+  and `failed` equal to `rows` in the summary; a failed file is data for the screen, not a command failure (FR-012).
+- Q: Should the scorer sha change when only the build's source commit changes, even if no metric code changed? → A:
+  Yes; the digest names the commit (FR-007), because the table must pin the exact scorer build and "no metric code
+  changed" cannot be proven from the binary alone.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One table for a list of MIDI files (Priority: P1)
