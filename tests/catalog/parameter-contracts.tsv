@@ -166,7 +166,7 @@ rg_additive_grouping	variant	variant index	0	2	0	false	true	03d5c0b0c3f8	03d5c0b
 rg_alternating_density	variant	variant index	0	2	0	false	true	1e693f997afa	1e693f997afa	e56527b048d7	changes output
 rg_complementary	variant	variant index	0	2	0	false	true	7b7a2bcd13c6	7b7a2bcd13c6	bfd0763ef43a	changes output
 rg_cross_rhythm	variant	variant index	0	2	0	false	true	a2e08d56ce9f	a2e08d56ce9f	e727ea3ee336	changes output
-rg_hemiola	variant	variant index (whole number; Music P7: fractions gave no distinct output)	0	2	0	true	true	cc717aef3c0f	cc717aef3c0f	cc717aef3c0f	changes output at an interior value; declares duration,onset,pitch,velocity
+rg_hemiola	variant	variant index 0..2 (whole number; 0 seeded, 1 metric first, 2 hemiola first; Music P7: fractions gave no distinct output)	0	2	0	true	true	cc717aef3c0f	cc717aef3c0f	cc717aef3c0f	changes output at an interior value; declares duration,onset,pitch,velocity
 rg_hocket	variant	variant index	0	2	0	false	true	8a8b06c8a7cb	8a8b06c8a7cb	75a08d3a6735	changes output
 rg_metric_displacement	variant	variant index	0	2	0	false	true	c5b26de60992	c5b26de60992	43179a5b3004	changes output
 search_bidirectional_phrase	figure_len	count (notes)	2	4	3	true	true	5fd53e7f0e8f	ba9fd0dd3303	d8af2085f49e	changes output
