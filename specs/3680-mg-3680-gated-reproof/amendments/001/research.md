@@ -46,3 +46,29 @@
 - **Decision**: a re-export id must match `[A-Za-z0-9._-]+`, must not be `.` or `..`, and must be at most 128
   characters. Otherwise the plan is refused with `factory.usage`.
 - **Rationale**: this blocks path traversal out of the report folder and makes the file name the id.
+
+## R6. How a harness folder is re-judged without a song record (lead addition)
+
+- **Decision**: call `computeAttempt` (factory_post.h) directly with the source bytes as the reply: attempt 1, no parent,
+  kind first, `joinedReply` false, the item's credit and number. Call it twice, with `rules` set to the archived rule set
+  and then to the current one. Take the state, the reason codes and the song.mid hash from each computed record.
+- **Rationale**: this is the computation a factory record's re-proof already uses (FR-A16 "exactly as for factory
+  records"). With `joinedReply` set it reads nothing beside the reply, so no song folder is needed and nothing is written.
+- **Alternatives considered**: building a scratch song folder and calling postReply, as MG-3666 parity does. Rejected:
+  that writes files, and it adds a record header the harness never had.
+
+## R7. Harness lists
+
+- **Decision**: read tab-separated lists with a header row (columns by name), and turn each row into a JSON item before
+  the plan is validated. The item then passes the same checks as a hand-written item. Lists are resolved relative to the
+  plan, and folders relative to the plan as well. A `harness` row without `prompt` uses prompt.txt, and one without
+  `source` uses source.txt.
+- **Rationale**: 400 hand-written JSON items are error-prone. Converting rows up front keeps a single validation path.
+- **Alternatives considered**: a CSV dialect. Rejected because the harness status tables are already tab-separated
+  (MG-3666).
+
+## R8. What a missing hash means
+
+- **Decision**: an empty or absent `midi_sha256` or `prompt_sha256` quarantines the item with `reprove.harness_missing`.
+  It does not refuse the plan.
+- **Rationale**: the census needs a disposition for every row, so one bad row must not stop the 400 (spec clarification).

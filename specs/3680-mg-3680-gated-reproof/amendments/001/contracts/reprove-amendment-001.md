@@ -14,6 +14,31 @@ New plan item kinds:
 Any item may carry `census`, a list of labels drawn from {invalid, pending, revoked, copy, broad, mismatch, historical,
 cited}.
 
+Lead addition (US4):
+
+- `harness`: `{id, kind: "harness", dialect, folder, midi, midi_sha256, prompt_sha256, arm[, source][, prompt][, credit]`
+  `[, archived {state, reasons}][, number][, archived_rules][, current_rules][, purpose][, census][, historical]}`.
+- Plan field `harness_lists`: `[{file, dialect}]`. The files are tab-separated lists whose rows become items (FR-A18).
+- `reexport` may also name `folder` and `midi_sha256`.
+
+Codes for harness items:
+
+- `reprove.harness_missing`: a file, or a listed hash, is absent.
+- `reprove.harness_hash`: a hash differs.
+- `reprove.midi_differs`: the archived-rules MIDI is not the archived MIDI.
+- `reprove.decision_differs`: the listed archived state or reasons differ from the archived-rules re-judge.
+
+All four quarantine the item; the run goes on. A rule change between the archived and current rule sets is shown as
+`rule_change` and never quarantines.
+
+The plan is also refused with `factory.usage` in these cases:
+
+- a harness item lacks `dialect`, `folder`, `midi` or `arm`;
+- an unknown rule set;
+- a harness list that is unreadable, lacks a required column or repeats an id.
+
+Harness folders are only read.
+
 New codes:
 
 - `reprove.reexport_differs`: the bytes differ, or nothing was built from the chart.

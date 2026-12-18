@@ -18,6 +18,13 @@ labels.
 Any item may carry census labels and the historical maker and scorer text. The report gains per-label counts, and a
 `census.tsv` is written beside `reprove.json`.
 
+**Lead addition (2026-12-18, US4, FR-A14..A19)**: a third item kind, `harness`, re-proves a harness song folder (the
+chart source, the delivered MIDI and the prompt, with no song record or post.json). It checks the files and their
+hashes, then calls the post-step computation in memory twice, once under the archived rule set and once under the
+current one. It compares the archived-rules MIDI and judgement with the archive and discloses any rule change. A plan field,
+`harness_lists`, turns the rows of tab-separated folder lists into items before validation, so the 400 songs, the 200 V2
+re-exports and the census rows share one path. Reexport items gain an optional `folder` and `midi_sha256`.
+
 Everything is added in the Qt-free re-proof module. The CLI is unchanged, because it passes the plan through.
 
 ## Technical Context
@@ -67,6 +74,7 @@ census rows.
 | IV. Verified MIDI correctness | The event lister is bounded: it reads only inside the declared track lengths, stops on a malformed file and reports "unparsed". Archived MIDI is never overwritten. The re-export is written to a new folder through a temporary name. |
 | V. Proportionate verification | Focused planted tests in core and CLI. The real 200-sheet run belongs to Music and the census gate, not to this branch. |
 | VI. No unsupported claims | The tool reports differences only. It claims no score or quality. |
+| II (harness) | The harness re-judge calls the same in-memory post-step computation as factory records. It writes nothing into harness folders; files are only read and hashed. |
 | VII. Provenance | Historical maker and scorer text is copied verbatim and never invented. No Music file is committed. |
 
 Gate result: PASS before design and after design. Nothing needs justifying.
