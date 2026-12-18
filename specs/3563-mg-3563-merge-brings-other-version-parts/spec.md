@@ -30,6 +30,8 @@ Answered with documented, reversible defaults (autonomous run; recorded as lead-
 - Q: What if both versions changed the same part differently? → A: The current version's part stays and the other one's is named ("both changed"). A question in the window for these parts is out of scope here; the person can make the change in the target version afterwards.
 - Q: Which engine records count as left out? → A: A track of the merged song that has an engine record in the other version and none in the merged song, where the track or its notes came from the other version. Records that the merge computes from both versions (the bars of each) are not "left out".
 - Q: Where is the list shown? → A: In the merge report of every door (`left_out`, each with the part and the reason), in the plain-text report of `midigenesis_ws merge`, and in the status line of the studio's merge window.
+- Q: Do the MCP tools `song.merge` and `song.promote` show the list too? → A: Yes: they return the same merge report, so `left_out` is part of it, and their output schemas name it.
+- Q: In which order are the parts named? → A: Sorted by name, so equal versions give equal reports.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -81,6 +83,7 @@ A musician tries a faster tempo and a new key on a branch, writes a motif there,
 - **FR-006**: Every part taken under FR-002 and FR-003 MUST be listed with the merge's taken items (`tempo`, `key`, `motif:<name>`).
 - **FR-007**: The list of parts left out MUST be shown by every door: the JSON report (`left_out`), the plain text of `midigenesis_ws merge`, and the status line of the studio's merge window.
 - **FR-008**: A merge in which the other version changed none of these parts MUST behave and report exactly as before (empty `left_out`).
+- **FR-009**: The list of parts left out MUST be sorted by name.
 
 ### Key Entities
 
