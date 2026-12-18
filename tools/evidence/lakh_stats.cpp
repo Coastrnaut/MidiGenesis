@@ -18,7 +18,7 @@
 #include <map>
 #include <set>
 #include <string>
-#include <thread>
+#include <future>
 #include <utility>
 #include <vector>
 
@@ -298,10 +298,11 @@ std::vector<Stat> computeAll(const std::vector<const File*>& files, const std::v
         for (std::size_t m = next++; m < metrics.size(); m = next++) out[m] = computeStat(files, m, population, metrics[m], fileUnit);
     };
     const int n = std::max(1, std::min(jobs, static_cast<int>(metrics.size())));
-    std::vector<std::thread> pool;
-    for (int i = 1; i < n; ++i) pool.emplace_back(work);
+    // std::async, not std::thread: tools/ledger/process.h shadows the CRT <process.h> that std::thread needs on MSVC.
+    std::vector<std::future<void>> pool;
+    for (int i = 1; i < n; ++i) pool.push_back(std::async(std::launch::async, work));
     work();
-    for (auto& t : pool) t.join();
+    for (auto& f : pool) f.get();
     return out;
 }
 

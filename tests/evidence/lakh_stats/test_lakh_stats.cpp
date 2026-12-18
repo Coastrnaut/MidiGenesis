@@ -349,9 +349,16 @@ void determinismCase() {
     const World w = buildWorld();
     const std::string a = lakhstats::render(lakhstats::computeStatistics(inputsOf(w), plantedPin()));
     const std::string b = lakhstats::render(lakhstats::computeStatistics(inputsOf(w), plantedPin()));
-    const std::string c = lakhstats::render(lakhstats::computeStatistics(inputsOf(w, true, 4), plantedPin()));
+    const std::string c = lakhstats::render(lakhstats::computeStatistics(inputsOf(w, false, 4), plantedPin()));
     check(a == b, "two runs give the same bytes");
-    check(a == c, "row order and thread count do not change the bytes");
+    check(a == c, "thread count does not change the bytes");
+    // Reversed rows are different input bytes, so only the input hashes may differ.
+    Json x = lakhstats::computeStatistics(inputsOf(w), plantedPin());
+    Json y = lakhstats::computeStatistics(inputsOf(w, true, 4), plantedPin());
+    check(x["inputs"]["corpus_sha256"].asString() != y["inputs"]["corpus_sha256"].asString(), "reversed corpus hashes differently");
+    x["inputs"] = Json(nullptr);
+    y["inputs"] = Json(nullptr);
+    check(lakhstats::render(x) == lakhstats::render(y), "row order does not change anything but the input hashes");
     check(!a.empty() && a.back() == '\n' && a.find('\r') == std::string::npos, "LF and final newline");
 }
 
