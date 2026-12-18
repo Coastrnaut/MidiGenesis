@@ -64,7 +64,7 @@ scripts' sections field by field, with the same map.
 
 **Acceptance Scenarios**:
 
-1. **Given** the planted cases (silent 47, lead-lane unknown outside 56..104 triggers, unmapped drum and Noire keys,
+1. **Given** the planted cases (silent 47, lead-lane unknown outside triggers 60..104, unmapped drum and Noire keys,
    a note shorter than O's lane minimum), **When** both run with the industrial map, **Then** every field is equal.
 
 ### User Story 3 - accept.py selects the same map by profile (Priority: P2)
@@ -83,7 +83,7 @@ file is refused.
 ### Edge Cases
 
 - Lanes 17 and 18: the per-song lead octave (0 or -12, set per title at render) moves the trigger; only triggers that
-  sound under both octaves (56..104) count as ok, the rest are unknown (needing a probe receipt), never silent.
+  land inside the used Storm range 48..104 under both octaves (triggers 60..104) count as ok, the rest are unknown (needing a probe receipt), never silent (the renderer would move them by an octave).
 - A track whose name is not one of the kit's lane names is unmapped (unknown), as in MG-3678.
 - Keys proven to sound only after the main calibration (calibration-more) are ok and count as probed.
 
