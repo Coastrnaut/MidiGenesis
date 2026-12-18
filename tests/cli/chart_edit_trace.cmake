@@ -1,5 +1,6 @@
 # MG-3649: chart-morph results carry mg.edit.trace/1 (a policy transposing every BASS note of section 3 by an octave:
 # every note changed, directive `policy`, ids joined), byte-identical on a repeat.
+cmake_minimum_required(VERSION 3.25)
 foreach(run 1 2)
     execute_process(COMMAND "${EXE}" chart-morph "${FIXTURE}" --dialect funk --lane BASS --section 3
                             --policy "{\"transpose\":12}"

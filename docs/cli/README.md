@@ -492,7 +492,7 @@ second path. **Briefs** makes, imports, checks and saves a brief pool (`factory 
 (Alt+B), pauses (Alt+S), continues (Alt+C), stops (Alt+O) and reruns one held, failed, refused or uncertain cell on
 request (Alt+I, as `factory rerun`), with per-cell state, code, next action and tokens; **Songs** lists the song folders,
 records listening notes and decisions and rebuilds the MIDI. Nothing is sent before the approval on a guarded route, and
-closing the studio during a run asks, writes STOP and waits for the runner.
+closing the studio during a run asks, sets the stop flag and waits for the runner.
 
 ##### Plan scaffold from a registered step (MG-3648)
 
