@@ -597,330 +597,131 @@ def keep_receipt(root,report,build,owner,ref,workers,started_ns):
 
 
 def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT):
+    """MG-3697: the decisions of this loop run in mg_evidence review-serve (tools/evidence/experiment_runner.cpp, the
+    runner.* ops). This step loop only does the work they name: clock, CPU, pressure and cancel readings, the writes,
+    the comparisons on a thread pool and the Python helpers, applying each ordered edit to the objects it owns."""
+    import builtins,contextlib,review_evidence
     root=safe(root)
-    require(type(max_wait) in (int,float) and 0<=max_wait<=86400,"max_wait is 0..86400 seconds")
-    workers,seconds,reserve,limit,top=budget_for(plan,workers,seconds)
-    minimum=plan.get("minimum_gain",1e-9)
-    require(type(minimum) in (float,int) and 1e-9<=minimum<1,
-            "minimum_gain is a strict floor on both 0..1 deltas, at least 1e-9")
-    ordered=expand(plan,base,remote)
-    check_groups(plan.get("groups",[]),{c["id"] for c in ordered})
-    if not root.exists():
-        root.mkdir()
-    require(root.is_dir(),"expected directory")
-    identity=root/"experiment.json"
-    if not identity.exists():
-        require(not any(root.iterdir()),"use a new workspace or a matching experiment")
-        atomic(identity,dict(run_id=uuid.uuid4().hex,plan=fingerprint(plan)))
-    owner=load(identity)
-    require(owner["plan"]==fingerprint(plan),"plan changed, choose a fresh workspace")
-    with q.exclusive(root):
-        start=time.monotonic()
-        deadline=start+seconds
-        stop_at=deadline-reserve
-        started_ns=time.time_ns()
-        cpu_start,cpu_scope=cpu_seconds()
-        own_start=process_cpu()
-        ref,inputs=normalized(plan,base,root,remote)
-        asked={}
-        for c in ordered:
-            try:
-                asked[c["id"]]=(cov.requested_replace(c["replace"]["path"]) if "replace" in c else
-                                cov.requested(c.get("bundle",[]),ref["lane"],c.get("section",ref["section"])))
-            except (OSError,ValueError,KeyError,TypeError,AttributeError):
-                asked[c["id"]]={}
-        touched={k[1] for a in asked.values() for k in a if type(k[1]) is int and k[1]>0}|{ref["section"]}
-        expected=cov.expected(HERE,ref["source"]["path"],ref["dialect"],touched)
-        original=original_scores(plan.get("original"),ref,base,root,remote)
-        run_plan=root/"intent.json"
-        if not run_plan.exists():
-            atomic(run_plan,plan)
-        require(load(run_plan,48<<20)==plan,"changed intent")
-        build=q.tool_hashes()
-        build["experiment.py"]=digest(Path(__file__))
-        pinned=root/"build.json"
-        if not pinned.exists():
-            atomic(pinned,build)
-        require(load(pinned)==build,"reader or experiment changed, use a fresh workspace")
-        work=safe(root/"work")
-        work.mkdir(exist_ok=True)
-        rows={}
-        edits={}
-        cache={}
-        for c in ordered:
-            name=c["id"]
-            row=rows[name]=dict(id=name,category="171-none",state="pending",batch=c.get("batch"),section=c.get("section",ref["section"]),round=c.get("round",1),control=c.get("control",False))
-            try:
-                if "card" in plan:
-                    frozen=card.frozen_breach(plan["card"],bundle_fields(c.get("bundle",[])))
-                    require(not frozen,"changes card-frozen fields: "+", ".join(frozen))
-                    lanes=card.lane_breach(plan["card"],ref["weights"],c.get("bundle",[]),ref["lead"])
-                    require(not lanes,"refused before scoring: "+"; ".join(lanes))
-                key,edit=entry(c,base,inputs,remote)
-                if "replace" in c:
-                    row["kind"]="lane replace"
-                row["key"]=fingerprint([key,row["section"]])
-                edits[name]=edit
-            except (OSError,KeyError,ValueError,TypeError,AttributeError) as error:
-                row.update(state="invalid",reason=str(error))
-        require(len({r["key"] for r in rows.values() if "key" in r})<=limit,"too many unique choices")
-        report=dict(minimum_gain=minimum,verified_controls=[],schema="mg.experiment.result/1",run_id=owner["run_id"],plan=owner["plan"],
-                    build=fingerprint(build),question=plan["question"],decisions=list(rows.values()),
-                    workers=workers,seconds=seconds,reserve=reserve,limit=limit,top=top,rounds=[],recommendation=None,
-                    decision="retain",sound="unknown",primary_complete=False,verified=[],
-                    promoted=False,owner_actions=0,baseline=None,original=original,
-                    checkpoint_seconds=30,cpu_scope=cpu_scope,first_gain_seconds=None,**rules(plan,base))
-        old=root/"cancel"
-        stamp=old.stat().st_mtime_ns if old.exists() and (root/"result.json").exists() else None
-        pressure=q.Pressure()
-        report["capacity_waits"]=[]
-        cancelled=lambda:old.exists() and old.stat().st_mtime_ns!=stamp
-        def interruption(end):
-            # CPU, memory and disk pressure wait (bounded by max_wait); the wait does not use up the time budget.
-            nonlocal deadline,stop_at
-            if cancelled():
-                return "cancelled"
-            why,waited=wait_for_capacity(root,pressure,max_wait,cancelled)
-            if waited:
-                deadline+=waited
-                stop_at+=waited
-                end+=waited
-                report["capacity_waits"].append(dict(reason=STOPS[why] if why else "cleared",seconds=waited))
-            if cancelled():
-                return "cancelled"
-            if why:
-                return STOPS[why]
-            if time.monotonic()>=end:
-                return "budget"
-            return None
+    old=root/"cancel"
+    v=dict(plan=plan,base=base,root=root,remote=remote,here=HERE,me=Path(__file__),workers_in=workers,
+           seconds_in=seconds,max_wait=max_wait,stamp=None)
+    v["cancelled"]=lambda:old.exists() and old.stat().st_mtime_ns!=v["stamp"]
+    active,pool,err={},None,None
 
-        def save(reason):
-            cpu,scope=cpu_seconds()
-            sizes=sorted([r.get("bytes",0) for r in rows.values()],reverse=True)
-            controls=[r for r in rows.values() if r["control"] and r["state"]!="skipped"]
-            report["controls_complete"]=all(rows[r.get("alias",r["id"])]["state"]=="completed" for r in controls)
-            report["control_ids"]=[r["id"] for r in controls]
-            report.update(counts=account(report["decisions"]),stop=reason,
-                          cpu_seconds=round(max(0,cpu-cpu_start),4) if scope==cpu_scope else None,
-                          cpu_seconds_process=round(max(0,process_cpu()-own_start),4),
-                          peak_scratch_estimate=sum(sizes[:workers]),
-                          elapsed=round(time.monotonic()-start,4),
-                          pending=[i for i,r in rows.items() if r["state"]=="pending"])
-            receipt=cov.receipt(coverage_records(rows,asked),expected,ref["lead"],ref["source"]["sha256"])
-            atomic(root/"coverage.json",receipt)
-            report["coverage"]=dict(summary=receipt["summary"],file="coverage.json",sha256=receipt["sha256"],
-                                    status=receipt["status"],lead_tested=receipt["lead_tested"])
-            if reason!="running" and reason!="round complete":
-                report["time_to_stop_seconds"]=report["elapsed"]
-                keep_receipt(root,report,build,owner,ref,workers,started_ns)
-            atomic(root/"result.json",report)
-            return report
+    def get(path):
+        obj=v[path[0]]
+        for key in path[1:]:
+            obj=obj[key]
+        return obj
 
-        save("running")
-        stop=interruption(stop_at)
-        if stop:
-            return save(stop)
-        ceiling=conditional_limit(dict(plan,choices=ordered),ref)
-        if ceiling and ceiling.get("at_max_span",1)<=.90:
-            for row in rows.values():
-                if row["state"]=="pending":
-                    row.update(state="skipped",reason="fixed timing ceiling")
-            report.update(fixed_timing=ceiling,primary_complete=True,shortlist=[],ranking=[])
-            return save("conditional ceiling")
-        last=start
-        checkpoint=start+30
-        for phase in (1,2,3):
-            todo=[]
-            for c in ordered:
-                name=c["id"]
-                row=rows[name]
-                if row["round"]!=phase or row["state"]!="pending":
-                    continue
-                why,unresolved=conditions(c,rows)
-                if unresolved:
-                    row.update(reason="unresolved: "+", ".join(unresolved))
-                elif why:
-                    row.update(state="skipped",reason=", ".join(why))
-                elif row["key"] in cache:
-                    row.update(state="alias",alias=cache[row["key"]])
-                else:
-                    cache[row["key"]]=name
-                    todo.append(name)
-            active={}
-            stop=None
-            report["rounds"].append(dict(round=phase,dispatched=[],complete=False))
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                while todo or active:
-                    stop=stop or interruption(stop_at)
-                    while not stop and todo and len(active)<(1 if pressure.unknown else workers):
-                        name=todo.pop(0)
-                        future=pool.submit(compare,edits[name],root,dict(ref,section=rows[name]["section"]),build,
-                                           max(1,min(90,int(stop_at-time.monotonic()))))
-                        active[future]=name
-                        report["rounds"][-1]["dispatched"].append(name)
-                    if not active:
+    def call(name,args,kw):
+        if name[0]=="@":
+            return getattr(args[0],name[1:])(*args[1:],**kw)
+        head,*rest=name.split(".")
+        obj=v[head] if head in v else globals()[head] if head in globals() else getattr(builtins,head)
+        for part in rest:
+            obj=getattr(obj,part)
+        return obj(*args,**kw)
+
+    def ev(s):
+        if isinstance(s,list):
+            return [ev(x) for x in s]
+        if not isinstance(s,dict):
+            return s
+        (k,x),=s.items() if len(s)==1 else [(None,None)]
+        if k=="$":
+            return get(x)
+        if k=="/":
+            return ev(x[0])/ev(x[1])
+        if k=="**":
+            return {a:b for part in x for a,b in ev(part).items()}
+        if k=="()":
+            return call(x[0],ev(x[1:]),{})
+        if k==".":
+            return getattr(ev(x[0]),x[1])
+        if k=="set":
+            return set(ev(x))
+        if k=="-":
+            now,before=ev(x[0]),ev(x[1])
+            return {a:b-before.get(a,0) for a,b in now.items()}
+        return {a:ev(b) for a,b in s.items()}
+
+    def raised(error):
+        return dict(types=[c.__name__ for c in type(error).__mro__],text=str(error))
+
+    def js(x):
+        return json.loads(json.dumps(x,default=str))
+
+    reply=review_evidence._ask(dict(op="runner.begin",plan=plan,max_wait=max_wait,stops=STOPS,guards=GUARDS_NOT_RUN,
+                                    none=review_evidence.CATEGORY_NONE))
+    session=reply["session"]
+    try:
+        with contextlib.ExitStack() as stack:
+            while True:
+                event=None
+                for a in json.loads(reply["text"]):
+                    op,x=next(iter(a.items()))
+                    if op=="set":
+                        target=get(x)
+                        for k,s in a["to"].items():
+                            target[k]=ev(s)
+                    elif op=="update":
+                        get(x).update(get(a["from"]))
+                    elif op=="setdefault":
+                        target=get(x)
+                        for k,value in get(a["from"]).items():
+                            if k not in a["skip"]:
+                                target.setdefault(k,value)
+                    elif op=="append":
+                        get(x).append(ev(a["value"]))
+                    elif op=="let":
+                        v[x]=ev(a["value"])
+                    elif op=="lock":
+                        stack.enter_context(q.exclusive(root))
+                    elif op=="pool":
+                        if x:
+                            pool=stack.enter_context(ThreadPoolExecutor(max_workers=x))
+                        else:
+                            pool.shutdown()
+                    elif op=="dispatch":
+                        active[pool.submit(compare,*ev(a["args"]))]=x
+                    elif op=="read":
+                        event=dict(answer=time.monotonic() if x=="now" else v["pressure"].unknown if x=="unknown"
+                                   else v["cancelled"]())
                         break
-                    finished=wait(active,timeout=.2,return_when=FIRST_COMPLETED).done
-                    for task in finished:
-                        name=active.pop(task)
+                    elif op=="poll":
+                        done=[]
+                        for task in wait(active,timeout=x,return_when=FIRST_COMPLETED).done:
+                            name=active.pop(task)
+                            try:
+                                v["done:"+name]=task.result()
+                                done.append(dict(id=name,ok=js(v["done:"+name])))
+                            except Exception as error:   # the engine applies the old timeout and failure rules
+                                done.append(dict(id=name,raises=raised(error)))
+                        event=dict(done=done)
+                        break
+                    elif op=="call":
                         try:
-                            details,baseline,bound=task.result()
-                            if report["baseline"] is None:
-                                report.update(baseline=baseline,fixed_timing=bound)
-                            require(report["baseline"]==baseline,"reference changed across choices")
-                            if plan.get("track") is not None:
-                                require(plan["track"]==details["lead_track"],"wrong lead track")
-                            if original is not None and "scores" in details:
-                                require(details["lead_track"]==original["track"],"original track differs")
-                                if original["terms"]==details["terms"]:
-                                    details["delta_from_original"]={s:details["scores"][s]-original["scores"][s]
-                                                                   for s in ("chart","midi")}
-                                else:
-                                    details["delta_from_original"]=None
-                            # Gross (eng-r7 §16.1): any added or removed note runs the guards, not only a changed net count.
-                            # R8-9: an unresolved tie ("171-ambiguous") may be an addition and a removal, so it runs them too.
-                            if "scores" in details and (rows[name].get("kind")=="lane replace" or details.get("note_count_changed")
-                                                        or details.get("category") in ("171-add-remove","171-ambiguous")):
-                                # Only an eligible row keeps its pair; a row that is not eligible stays so unchecked.
-                                details["acceptance"]=acceptance(details,root,ref,plan,base) if details.get("eligible") \
-                                    else dict(verdict="not run",causes=["not eligible before acceptance"])
-                                if details["acceptance"]["verdict"]!="strict pass":
-                                    details["eligible"]=False
-                            elif "scores" in details:   # R8-9: every row says why its guards did not run here
-                                details["acceptance"]=dict(verdict="not run",causes=[GUARDS_NOT_RUN])
-                            # Owner decision 181: a choice that changes a lane's note count counts when every rule
-                            # passes, but is always labelled as its own category, next to its verdict.
-                            details["category"]=category(details)
-                            details["useful"]=bool(details.get("eligible") and min(details["delta"].values())>minimum)
-                            if "card" in plan and "scores" in details:
-                                parent=term_values(baseline)
-                                if "card_refused" not in report:
-                                    try:
-                                        card.check_terms(plan["card"],parent,ref["weights"],key_status(baseline))
-                                        report["card_refused"]=None
-                                    except ValueError as error:
-                                        report["card_refused"]=str(error)
-                                before=term_points(baseline)
-                                details["card_outcome"]=card.outcome(plan["card"],plan,parent,details["term_values"],
-                                    details["edit_fields"],{k:v-before.get(k,0) for k,v in details["points"].items()},
-                                    details["delta"]["chart"],weights=ref["weights"],
-                                    key_status=[key_status(baseline),details.get("key_status")])
-                            rows[name].update(details)
-                            if details.get("eligible") and report["first_gain_seconds"] is None:
-                                report["first_gain_seconds"]=round(time.monotonic()-start,4)
-                        except Exception as exc:
-                            cause=str(exc)[:400]
-                            if isinstance(exc,subprocess.TimeoutExpired) or any(t in cause.lower()
-                                    for t in ("timeout","timed out","budget","work incomplete")):
-                                stop="budget"
-                                rows[name].update(state="pending",reason="unfinished at deadline")
-                            else:
-                                rows[name].update(state="failed",reason=cause)
-                    if time.monotonic()>=checkpoint:
-                        atomic(root/("checkpoint-"+str(round(checkpoint-start))+".json"),save("running"))
-                        checkpoint+=30
-                    if (finished and time.monotonic()-last>=.5) or time.monotonic()-last>=30:
-                        save("running")
-                        last=time.monotonic()
-            stop=stop or interruption(deadline)
-            if stop or any(r["state"]=="failed" for r in rows.values()):
-                return save(stop or "required comparison failed")
-            # Share evidence without letting an earlier control suppress a selectable request.
-            for alias in rows.values():
-                if alias["round"]==phase and alias.get("alias"):
-                    source=rows[alias["alias"]]
-                    if source["control"] and not alias["control"]:
-                        for field,value in source.items():
-                            if field not in ("seconds","bytes","cached"):
-                                alias.setdefault(field,value)
-            report["rounds"][-1]["complete"]=True
-            save("round complete")
-        if original is not None:
-            for row in rows.values():
-                if row.get("eligible"):
-                    row["ten_a"]=link_records(record(row,dict(original,role="original"),minimum),
-                                              record(row,None,minimum))
-                    row["useful"]=row["useful"] and row["ten_a"]["pass"]
-        for row in rows.values():   # an alias shares its source's edit, so it shares its category
-            if row.get("alias"):
-                for key in ("category","category_added","category_removed","category_ambiguous"):
-                    if key in rows[row["alias"]]:
-                        row[key]=rows[row["alias"]][key]
-        ranking,selected=choose(report["decisions"],top)
-        if "card" in plan:
-            report["card_sha256"]=card.digest(plan["card"])
-            if report.get("card_refused"):
-                selected=[]
-        report["groups"]=group_results(plan.get("groups",[]),rows)
-        blocked={g["primary"] for g in report["groups"] if not g["qualified"]}
-        selected=[i for i in selected if i not in blocked]
-        report.update(primary_complete=True,ranking=ranking,shortlist=selected,
-                      best_verified_gain=None,outstanding=[i for i,r in rows.items() if r["state"]=="pending"])
-        if not all(r["state"]!="invalid" for r in rows.values() if r["control"]):
-            return save("invalid required control")
-        if any(r["state"]=="pending" for r in rows.values() if r["control"]):
-            return save("required control unresolved")
-        checked={}
-        for name in dict.fromkeys(ranking[:top]+selected+report["control_ids"]):
-            stop=interruption(deadline)
-            if stop:
-                return save(stop)
-            try:
-                row=rows[rows[name].get("alias",name)]
-                if row["key"] not in checked:
-                    if row.get("eligible"):
-                        checked[row["key"]]=reprove(row,root,ref,build)
-                    else:
-                        folder=safe(root/"work"/row["proof"])
-                        proven(row,root,(folder/"manifest.json").is_file()
-                               and digest(folder/"manifest.json")==row["manifest"],"control proof drift")
-                        checked[row["key"]]=dict(manifest=row["manifest"],status=row["status"])
-                bucket="verified_controls" if rows[name]["control"] else "verified"
-                report[bucket].append(dict(id=name,category=rows[name]["category"],category_added=rows[name].get("category_added",0),
-                                           category_removed=rows[name].get("category_removed",0),**checked[row["key"]]))
-            except Exception as error:
-                return save("reproof failed: "+str(error)[:300])
-        if interruption(deadline):
-            return save("interrupted during verification")
-        require(q.tool_hashes()=={k:v for k,v in build.items() if k!="experiment.py"},"build drift")
-        require(normalized(plan,base,root,remote)[0]==ref,"reference changed")
-        for c in ordered:
-            if "take" in c and rows[c["id"]]["state"]!="invalid":
-                binding(base,c["take"],262144)
-        require(load(run_plan,48<<20)==plan and expand(plan,base,remote)==ordered,"intent drift")
-        require(digest(Path(__file__))==build["experiment.py"],"scheduler changed")
-        if interruption(deadline):
-            return save("interrupted during verification")
-        report["verified_seconds"]=round(time.monotonic()-start,4)
-        report["best_verified_gain"]=ranking[0] if ranking else None
-        report["best_comparisons"]=ranking[:top]
-        report["finalists"]=[{k:rows[name][k] for k in
-            ("id","category","category_added","category_removed","batch","scores","margin_points","delta","contacts","effects","strict","useful","worst_bar")} for name in ranking[:top]]
-        report["batches"]={b["id"]:account([r for r in rows.values() if r["batch"]==b["id"]])
-                           for b in plan.get("morph_batches",[])}
-        # Round 6: the expanded per-note mutations per entry (row "cost") and per batch (summed over scored rows).
-        report["batch_costs"]={b["id"]:{k:sum(r.get("cost",{}).get(k,0) for r in rows.values() if r["batch"]==b["id"])
-                                         for k in ("changed","added","removed","total")} for b in plan.get("morph_batches",[])}
-        guarded=[]
-        for name in selected:
-            row=rows[rows[name].get("alias",name)]
-            pair=next(v for v in report["verified"] if v["id"]==name)
-            row["audibility"]=audibility_guard(ref["midi"]["path"],root/pair["midi"],plan.get("audibility"),base,remote)
-            if plan.get("keymap"):
-                row["silent"]=keymap_report(plan["keymap"],ref["midi"]["path"],root/pair["midi"],plan.get("original"),base,
-                                            plan.get("title"),plan.get("audibility"),remote)
-                row["silent_new"]=row["silent"]["silent_new"]
-                if row["silent"]["refused"]:
-                    row["audibility"]=dict(row["audibility"],outcome="refused",reason="decision 140: "+", ".join(
-                        "%s %d"%(c,row["silent"]["silent_new" if c=="silent_new" else "unknown_new"]) for c in row["silent"]["codes"]))
-            if row["audibility"]["outcome"]=="ok":
-                guarded.append(name)
-        report["shortlist"]=selected=guarded
-        if selected:
-            report.update(recommendation=selected[0],decision="verified symbolic comparison")
-        report["qualified_titles_per_minute"]=60*int(bool(selected))/max(report["verified_seconds"],.001)
-        handoff(dict(plan,choices=ordered),selected,ref,root,report)
-        return save("authorized choices exhausted")
+                            got=call(x,ev(a["args"]),ev(a.get("kw",{})))
+                            if "as" in a:
+                                v[a["as"]]=got
+                        except Exception as error:
+                            if not a.get("wait"):
+                                raise
+                            err,event=error,dict(raises=raised(error))
+                            break
+                        if a.get("wait"):
+                            event=dict(answer=list(got) if a.get("keys") else js(got))
+                            break
+                    elif op=="return":
+                        return get(x)
+                    elif op=="raise":
+                        raise getattr(builtins,x["type"])(x["message"])
+                    elif op=="reraise":
+                        raise err
+                reply=review_evidence._ask(dict(op="runner.step",session=session,event=event))
+    finally:
+        review_evidence._ask(dict(op="runner.end",session=session))
 
 
 # MG-3648: derive an indexed edit-list plan that reproduces a registered step from its parent.
