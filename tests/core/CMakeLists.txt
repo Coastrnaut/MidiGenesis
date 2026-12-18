@@ -1754,3 +1754,10 @@ target_link_libraries(proof_d_cases_check PRIVATE mg_core)
 mg_apply_flags(proof_d_cases_check)
 add_test(NAME core.proof_d_cases COMMAND mg_core_tests proof_d_cases_check "${MG_FIXTURE_DIR}/proof_d/cases" "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.proof_d_cases PROPERTIES PASS_REGULAR_EXPRESSION "proof_d_cases_check: OK" TIMEOUT 300)
+
+# MG-3556: a note's release velocity is kept through import, edit, save and export on the person's own imports.
+mg_test_program(mg_core_tests release_velocity_check core_standalone/release_velocity_check.cpp)
+target_link_libraries(release_velocity_check PRIVATE mg_core)
+mg_apply_flags(release_velocity_check)
+add_test(NAME core.release_velocity_round_trip COMMAND mg_core_tests release_velocity_check)
+set_tests_properties(core.release_velocity_round_trip PROPERTIES PASS_REGULAR_EXPRESSION "release_velocity_check: OK" TIMEOUT 300)
