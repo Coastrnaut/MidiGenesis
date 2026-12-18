@@ -11,7 +11,8 @@ UTF-8, LF, header line, tab-separated, one row per kept file in ascending MD5 or
 | `track` | yes | MSD track id; joins CD2C, CD2 and Last.fm |
 | `score` | yes | not used |
 | `artist_key` | yes | T3, cluster bootstrap; never recomputed (research condition 2026-12-18) |
-| `fold` | yes | 0..4; fold rows; never recomputed |
+| `fold` | yes | 0..4; rotations; never recomputed |
+| `lead_median_pitch` | no | median MIDI pitch of the lead lane under MG-3706's declared MIDI lead rule (empty = no lead lane); feeds `lead_median_pitch_p50` (FR-027); when the column is absent that field is `null` |
 
 Column order is free; columns are found by header name. Extra columns are ignored. If MG-3704 settles on other header
 names, a wording note maps them; the meaning cannot change.

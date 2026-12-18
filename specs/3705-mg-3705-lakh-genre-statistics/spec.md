@@ -30,6 +30,14 @@ Sections 1-9 are unchanged and the 4478ee85 pin stands for them; the file with s
 `6acc66cbe8fbbee7e1d1bdffefc5a47a3e343e2a42d7835c7c7b30c9b84b62bb`, which FR-002 also accepts. S1264 is verified by research (research only, strictly
 non-commercial). No FR or SC id changes.
 
+**Wording note (2026-12-18, MG-3706 hand-off)**: checked against MG-3706's FR-002 and data model
+(feat/mg-3706-3707-cross-genre-chart e416924d0). The fields MG-3706 consumes are added under its names: per genre
+`eligible`, `tier`, `quantile_rule`, `computed_utc`, `lead_median_pitch_p50`, `spearman`; per rotation `rotation`,
+`held_out_fold`, `fit_folds`, `n_fit`; per metric `n_known`, `unknown_share`, `p5`..`p95`, `p5_ci`..`p95_ci`,
+`mode_share`, `lead_rule` (FR-016, FR-018, FR-021, FR-026..FR-028). All five rotations carry fit quantiles and held-out
+counts for MG-3707's coverage report; MG-3707 computes the joint "inside every chosen bound" share from the per-file
+tables in MidiGenesis-tmp using these per-rotation bounds, because the chosen terms are not known here.
+
 **Predecessor**: MG-3704 (`mg_evidence lakh-select` applies the corpus rules of sections 1 and 8 and writes corpus.tsv
 and selection.json; MG-3703 `studio metrics batch` scores corpus.tsv into the stage 1 table and rest.tsv into the
 optional stage 2 table). **Consumer**: MG-3706 (the
@@ -218,13 +226,17 @@ in the synthetic inputs.
 
 **Statistics**
 
-- **FR-016**: For every metric column, every population of at least 100 files MUST give n known, n unknown and P5, P25,
-  P50, P75, P95 over the known values (quantile type 7); smaller populations give counts only (FR-022).
+- **FR-016**: For every metric column, every population of at least 100 files MUST give `n_known`, `n_unknown`,
+  `unknown_share` (n_unknown / n), `mode_share` (the largest share of known values equal to one value) and `p5`, `p25`,
+  `p50`, `p75`, `p95` over the known values (quantile type 7, `quantile_rule: "hyndman_fan_7"`); smaller populations give
+  counts only (FR-022).
 - **FR-017**: Every population that reports quantiles (genres, T1-only, all-genre, Last.fm sets, fold-fit sets) MUST give a 95% bootstrap CI for each of the five quantiles,
   as a percentile interval over 2,000 resamples of artist keys (cluster bootstrap), seeded with the first 8 bytes of
-  sha256("3705:" + population name + "|" + metric id), so the result is deterministic.
-- **FR-018**: A `profile` genre MUST give five fold rows: for fold k, the five quantiles (with CIs as FR-017) fitted on
-  the other four folds, the held-out n of fold k, and per metric the number of held-out known values below the fitted
+  sha256("3705:" + population name + "|" + metric id), so the result is deterministic. The intervals are written as
+  `p5_ci`, `p25_ci`, `p50_ci`, `p75_ci`, `p95_ci` ([low, high]).
+- **FR-018**: A `profile` genre (`eligible: true`) MUST give five rotations: rotation r holds out fold r and fits on the
+  other four (`rotation`, `held_out_fold`, `fit_folds`, `n_fit`), with the FR-016 fields and CIs of FR-017 on the fit
+  set, the held-out n of fold r, and per metric the number of held-out known values below the fitted
   P5 and above the fitted P95 (the aggregate held-out coverage of rules section 5). A fold whose fit set holds fewer
   than 100 files carries counts only and `fit_too_small: true` (FR-022).
 - **FR-019**: The all-genre block MUST cover every kept file, labelled or not, with the same statistics as a `profile`
@@ -252,14 +264,26 @@ in the synthetic inputs.
   counts; an error names only the argument that failed.
 - **FR-023**: The output MUST be byte-identical for identical inputs: canonical JSON (sorted keys, two-space indent, LF,
   final newline), statistics rounded half-away-from-zero to 6 decimal places in fixed notation with trailing zeros
-  removed, counts as integers, missing statistics as `null`, no time stamps and no host data.
+  removed, counts as integers, missing statistics as `null`, no clock reading (`computed_utc` is an argument, FR-028) and no
+  host data.
 - **FR-024**: A later version of the statistics (new inputs, new rules amendment) MUST be a new file version
   (`-v2.json`); `-v1` is never rewritten after it is committed and recorded.
 - **FR-025**: The command MUST refuse, with a named error, the exit code of contracts/lakh-stats-command.md and no
-  output file, when an argument is missing (`lakh.usage`), an input is unreadable (`lakh.io`), the rules hash is wrong
+  output file, when an argument (including `--computed-utc` in ISO-8601 UTC form) is missing or malformed (`lakh.usage`), an input is unreadable (`lakh.io`), the rules hash is wrong
   (`lakh.rules`), a required column or schema is absent (`lakh.columns`), the join fails (`lakh.join`), the scorer sha
   differs (`lakh.scorer`), a fold is outside 0..4, an artist key is empty or one artist key has two folds (`lakh.fold`),
   or the output path exists without `--replace` (`lakh.output_exists`).
+- **FR-026**: For each `profile` genre the command MUST write `spearman`: for every pair of metric columns (key
+  "a|b", a < b in byte order), Spearman's rho (average ranks for ties) over the rotation 0 fit files where both values
+  are known; `null` when fewer than 100 such files or either side is constant.
+- **FR-027**: Per genre, `lead_median_pitch_p50` MUST be the P50 (type 7) over the rotation 0 fit files of corpus.tsv's
+  optional `lead_median_pitch` column (the median MIDI pitch of the lead lane under MG-3706's declared MIDI lead rule,
+  written by MG-3704); `null` when the column is absent or fewer than 100 values are known. Per metric, `lead_rule` MUST
+  be the name given by `--lead-rule` (the lead rule used when the stage 1 table was scored), or `null` when not given;
+  MG-3706 decides which metrics depend on the lead lane.
+- **FR-028**: `computed_utc` MUST be the ISO-8601 UTC value given by the required `--computed-utc` argument (the time of
+  the run of record), so the output holds no clock reading and stays byte-identical for identical inputs and
+  arguments (FR-023).
 
 ### Key Entities
 
@@ -270,8 +294,8 @@ in the synthetic inputs.
 - **Kept file** (in memory only): a corpus row joined with its `ok` table row and its T1/T2/T3 labels.
 - **Population**: a set of kept files (a genre at a tier set, all genres, a Last.fm set, a fold-fit set) and its per-metric
   statistics.
-- **Genre block**: genre, status (`profile`, `descriptive`, `count_only`), thin flag, tier set, n per tier, statistics,
-  fold rows and the T1-only statistics where FR-015 applies.
+- **Genre block**: genre, status (`profile`, `descriptive`, `count_only`), `eligible`, thin flag, tier set, n per tier,
+  statistics, rotations, Spearman matrix, lead median-pitch P50 and the T1-only statistics where FR-015 applies.
 - **Statistics file**: the one committed aggregate JSON file of FR-021.
 
 ## Success Criteria *(mandatory)*
@@ -289,6 +313,9 @@ in the synthetic inputs.
   give the hand-computed result.
 - **SC-005**: The run on the real inputs reports, for each genre, the observed tier beside the lead's expected tier
   (Rock, Pop, Country T1; Electronic, RnB T1+T2; Metal descriptive) and every difference is sent to research.
+- **SC-007**: For every eligible genre, every field of MG-3706's FR-002 (data-model "Genre statistics") is present
+  under MG-3706's name, and all five rotations carry fit quantiles and held-out counts; the synthetic rules test checks
+  the field list.
 - **SC-006**: The metric values in the score table are unchanged by the run (the input sha256 before and after is
   equal), and no metric code changes in the diff.
 

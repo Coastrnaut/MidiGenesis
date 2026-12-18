@@ -40,7 +40,7 @@ State flow of one corpus row: joined -> (`score_failed` | kept) -> labelled (T1 
 | name | R3 naming |
 | files | list of KeptFile |
 | n, n_artists | counts |
-| per metric | n_known, n_unknown, q (P5..P95) and ci (low, high per quantile) when n >= 100, else counts only |
+| per metric | Stat (n_known, n_unknown, unknown_share, mode_share, lead_rule, p5..p95, p5_ci..p95_ci) when n >= 100, else counts only |
 
 ## GenreBlock
 
@@ -49,17 +49,22 @@ State flow of one corpus row: joined -> (`score_failed` | kept) -> labelled (T1 
 | label | from CD2C file |
 | n_by_tierset | {T1, T1+T2, T1+T2+T3} counts of kept files |
 | status | `profile` (some tier set >= 200), `descriptive` (max 100-199), `count_only` (< 100) |
-| tierset | smallest reaching 200 (profile) or 100 (descriptive); null for count_only |
+| tier | smallest reaching 200 (profile) or 100 (descriptive); null for count_only |
 | thin | status != profile |
 | stats | Population over the tier set (not for count_only) |
-| t1_only | Population over T1 when tierset != T1 and n_T1 >= 100 |
-| folds | profile only: 5 FoldRow |
-| expected_tierset | the lead's expectation (Rock, Pop, Country T1; Electronic, RnB T1+T2; Metal descriptive), for SC-005 |
+| t1_only | Population over T1 when tier != T1 and n_T1 >= 100 |
+| eligible | status == profile (MG-3706 name) |
+| quantile_rule, computed_utc | `hyndman_fan_7`; the `--computed-utc` argument |
+| rotations | eligible only: 5 Rotation (rotation r holds out fold r) |
+| spearman | eligible only: metric pair "a|b" (a < b) -> rho over rotation 0 fit files, null under 100 joint known |
+| lead_median_pitch_p50 | eligible only: P50 of corpus `lead_median_pitch` over rotation 0 fit files, null if absent |
+| expected_tier | the lead's expectation (Rock, Pop, Country T1; Electronic, RnB T1+T2; Metal descriptive), for SC-005 |
 
-## FoldRow
+## Rotation
 
-k, heldout_n, fit_n, fit statistics (Population over the other four folds, CIs), and per metric `heldout_below_p5`,
-`heldout_above_p95` counts; `fit_too_small: true` and counts only when fit_n < 100.
+rotation = held_out_fold = r, fit_folds (the other four), n_fit, heldout_n, fit statistics (Population over the other four folds, CIs), and per metric `heldout_below_p5`,
+`heldout_above_p95` counts; `fit_too_small: true` and counts only when n_fit < 100. Per metric Stat fields: n_known, n_unknown, unknown_share,
+mode_share, lead_rule, p5..p95, p5_ci..p95_ci (MG-3706 names), plus heldout_known.
 
 ## StatisticsFile
 

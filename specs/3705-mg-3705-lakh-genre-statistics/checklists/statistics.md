@@ -68,6 +68,13 @@ privacy, attribution, refusals)
 - [x] CHK036 - Is the expected-tier comparison defined so that a difference is reported, never corrected by a rule change? [Clarity, Spec §SC-005, Edge Cases]
 - [x] CHK037 - Is "no metric value change" stated in a verifiable form? [Measurability, Spec §FR-004, §SC-006]
 
+## MG-3706 hand-off (added 2026-12-18)
+
+- [x] CHK038 - Is every field MG-3706's FR-002 consumes specified, under its name, with its population (rotation 0 fit files)? [Completeness, Spec §FR-016..FR-018, §FR-026..FR-028, §SC-007]
+- [x] CHK039 - Are all five rotations required with the held-out counts MG-3707's coverage report needs, and is the joint coverage split stated? [Coverage, Spec §FR-018, wording note]
+- [x] CHK040 - Is the computed time defined without breaking byte identity? [Consistency, Spec §FR-023, §FR-028]
+- [x] CHK041 - Is the source of the lead median pitch and of the lead rule named, with the behaviour when absent? [Clarity, Spec §FR-027, Contract lakh-score-table]
+
 ## Notes
 
 - Review 2026-12-18 (agent, against spec, plan and contracts): 31 items met as written; 6 fixed in the spec first:

@@ -4,6 +4,7 @@
 mg_evidence lakh-stats --rules RULES.md --corpus corpus.tsv --selection selection.json --table table.tsv
     --cd2c msd_tagtraum_cd2c.cls --cd2 msd_tagtraum_cd2.cls
     [--rest-table rest-table.tsv] [--lastfm lastfm_tags.tsv]
+    [--lead-rule NAME] --computed-utc YYYY-MM-DDTHH:MM:SSZ
     --out FILE [--replace]
 ```
 
@@ -18,7 +19,7 @@ mg_evidence lakh-stats --rules RULES.md --corpus corpus.tsv --selection selectio
 | Exit | Code | When |
 |------|------|------|
 | 0 | - | file written |
-| 2 | lakh.usage | missing or unknown argument |
+| 2 | lakh.usage | missing or unknown argument; `--computed-utc` not in `YYYY-MM-DDTHH:MM:SSZ` form |
 | 3 | lakh.io | an input unreadable; output folder not writable |
 | 5 | lakh.rules | rules file sha256 is neither `4478ee85…0c412d1c91` nor `6acc66cb…c9b84b62bb` (amendment 1) nor a later amendment's value |
 | 5 | lakh.columns | a required column is missing in corpus.tsv or a table; selection.json is not `mg.lakh.selection.v1` |

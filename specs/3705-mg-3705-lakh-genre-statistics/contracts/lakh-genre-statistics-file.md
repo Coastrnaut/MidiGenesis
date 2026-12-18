@@ -13,6 +13,9 @@ identifier.
   "inputs": {"corpus_sha256":…, "selection_sha256":…, "table_sha256":…, "rest_table_sha256": null|…,
              "cd2c_sha256":…, "cd2_sha256":…, "lastfm_export_sha256": null|…},
   "scorer_sha256": …,
+  "computed_utc": "<--computed-utc>",
+  "quantile_rule": "hyndman_fan_7",
+  "lead_rule": "<--lead-rule>"|null,
   "attribution": [
     {"id":"S1261","name":"Lakh MIDI Dataset","licence":"CC-BY 4.0","cite":"Raffel 2016"},
     {"id":"S1262","name":"Million Song Dataset","cite":"Bertin-Mahieux et al. 2011"},
@@ -25,15 +28,20 @@ identifier.
   "metrics": ["<id>", ...],                       // every metric column, table order
   "genres": {
     "<Label>": {
+      "genre": "<Label>",
       "status": "profile"|"descriptive"|"count_only",
+      "eligible": bool,                           // status == profile
       "thin": bool,
-      "tierset": "T1"|"T1+T2"|"T1+T2+T3"|null,
-      "expected_tierset": "T1"|"T1+T2"|"descriptive"|null,
+      "tier": "T1"|"T1+T2"|"T1+T2+T3"|null,       // the chosen tier set
+      "expected_tier": "T1"|"T1+T2"|"descriptive"|null,
       "n_by_tierset": {"T1": n, "T1+T2": n, "T1+T2+T3": n},
       "n": n, "n_artists": n,
+      "quantile_rule": "hyndman_fan_7", "computed_utc": …,
       "stats": {"<id>": Stat, ...} | absent for count_only,
       "t1_only": {"n": n, "stats": {...}} | absent,
-      "folds": [FoldRow x5] | absent unless profile
+      "rotations": [Rotation x5] | absent unless eligible,     // rotation r holds out fold r
+      "lead_median_pitch_p50": x|null | absent unless eligible, // rotation 0 fit files
+      "spearman": {"<a>|<b>": rho|null, ...} | absent unless eligible  // rotation 0 fit files, a < b
     }
   },
   "all": {"n": n, "n_artists": n, "by_tier": {...}, "stats": {...}},
@@ -43,11 +51,14 @@ identifier.
              "funk": Set, "industrial": Set, "conflict": n} | absent
 }
 
-Stat    = {"n_known": n, "n_unknown": n,
-           "q":  {"p5": x|null, "p25": …, "p50": …, "p75": …, "p95": …},
-           "ci": {"p5": [low, high]|null, …}}          // q and ci null when n_known < 2
-FoldRow = {"k": 0..4, "fit_n": n, "heldout_n": n, "fit_too_small": bool,
-           "stats": {"<id>": Stat + {"heldout_below_p5": n, "heldout_above_p95": n}} | absent when fit_too_small}
+Stat     = {"n_known": n, "n_unknown": n, "unknown_share": x, "mode_share": x|null, "lead_rule": "<name>"|null,
+            "p5": x|null, "p25": …, "p50": …, "p75": …, "p95": …,
+            "p5_ci": [low, high]|null, "p25_ci": …, "p50_ci": …, "p75_ci": …, "p95_ci": …}
+            // quantiles and CIs null when n_known < 2; populations under 100 files carry no Stat (counts only)
+Rotation = {"rotation": r, "held_out_fold": r, "fit_folds": [the other four], "n_fit": n, "heldout_n": n,
+            "fit_too_small": bool,
+            "stats": {"<id>": Stat + {"heldout_known": n, "heldout_below_p5": n, "heldout_above_p95": n}}
+                     | absent when fit_too_small}
 Set     = {"n": n, "labels": {"<Label>"|"unlabelled": n, ...}, "tiers": {...}, "stats": {...} | absent when n < 100}
 ```
 
