@@ -1413,3 +1413,13 @@ accproto on the 215 rows gives 179/179 NOT-STRICT; strict stays 8.
 - 219: the 8 parity-held songs stay delivered, marked "held by today's judge-400". The marking follows Codex R9-18 with engineering's F16/F18 condition, which supersedes research's 210/R9-C conditional wording wherever the two differ.
 
 Music has answered 11/11 fresh A/B items. Research's R9-32 and industrial-O asks are with Music.
+
+**MG-3674 research oracle built, not yet frozen (2026-12-17 evening).** It lives in MidiGenesis-tmp/research-r/nollm-oracle, with a local git repo and RESUME.md.
+- **Contents:** an expander, a stdlib SMF decoder and an adjudicator, derived only from the 6 FORMAT sources. selftest.py runs 39 checks with 0 failures.
+- **Finding, documentation gaps:** the manifest has 50 distinct ids, not 51.
+  - 17 ids are undefined by the format documents in both dialects; industrial also leaves its swing and TAKE forms undefined.
+  - Every dev chart carries at least one undefined directive.
+  - Undefined directives are reported as "format undefined", never as conformance failures. Only the defined ids are adjudicated.
+- **Policies:** onset tolerance 0 ticks; note expectations are conditional on the chart being delivered; extra events on lanes with no directive count as spurious.
+- **Before the freeze:** a document reference for the TAKE units, and a synthetic adjudicator test.
+- **Suggested to engineering:** a normative MGChart reference covering the 17 gaps.
