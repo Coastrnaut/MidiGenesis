@@ -71,6 +71,14 @@ Resolved with documented defaults (autonomous run; reversible lead-agent decisio
   trace, so its label is `refused`, and a count change makes it inconclusive unless the batch input names traces per
   candidate (the same `traces` field).
 
+### Session 2026-12-18 (clarify)
+
+- Q: If the contract names traces and `--trace` is also given, which is read? → A: The contract's traces. `--trace` is
+  read only when the contract has no `traces` field. The verdict records which source it used.
+- Q: What if the parent and the final have the same chart source? → A: The path must contain at least one edit. If no
+  edit joins them, the label is `refused` ("no edit between the parent and the final source"), and an unchanged source
+  cannot change note counts anyway.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pure generator output keeps the decision-171 allowance (Priority: P1)
@@ -159,8 +167,8 @@ reprover names the new version.
 - Two generator directives in a row: the second one's output is generator output, and no post edit is recorded.
 - A generator note removed by a later explicit change: a post edit (kind removed).
 - A trace from chart-replace (a list of scopes): every scope's trace counts as part of one edit.
-- Traces given for a step whose parent and final have the same chart source: the path is empty, and the label depends
-  only on the traces, which must then be absent or refused.
+- A step whose parent and final have the same chart source: no edit joins them, so the label is `refused` (see
+  Clarifications).
 - A chart-tool result file without any trace in it: unreadable for this purpose, so the label is `refused`.
 
 ## Requirements *(mandatory)*
@@ -169,7 +177,8 @@ reprover names the new version.
 
 - **FR-001**: The acceptance step MUST decide the decision-171 label of a step only from the step's edit traces, never
   from a registration flag.
-- **FR-002**: Traces MUST be pinned: named in the contract with path and sha256 (or given with `--trace`). A missing,
+- **FR-002**: Traces MUST be pinned: named in the contract with path and sha256 (or, only when the contract names none,
+  given with `--trace`). A missing,
   unreadable or mismatched trace MUST refuse the label with its reason and MUST NOT turn the verdict into an error.
 - **FR-003**: The traces MUST join the parent's chart source to the final's by their before and after hashes.
   Otherwise the label MUST be refused.
