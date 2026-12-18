@@ -5300,6 +5300,34 @@
    "reachable_today": true
   },
   {
+   "id": "dialog:FactoryAskView",
+   "kind": "dialog",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Make a batch of songs",
+   "purpose": "Plan N songs of one kind from a Create sentence, approve the plan once, make the pilot songs, then release the rest; pause, stop and open songs.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "Compose page > Create sentence such as make 12 funk songs, with Claude Code chosen",
+   "home": {
+    "type": "contextual",
+    "target": "create/ai verbs"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+A approves, Alt+R releases, Alt+P pauses, Alt+T stops, Alt+O opens a song",
+   "help": "Nothing is sent until you approve the plan shown here; the pilot songs come first and the rest wait for Release.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dialog:ConsentDialog",
    "kind": "dialog",
    "shells": [

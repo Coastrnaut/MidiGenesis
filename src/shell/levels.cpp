@@ -141,7 +141,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "dialog:TakeReviewDialog", "dialog:CommandPalette", "dialog:ProviderHandoffDialog",
         "action:actionStartScreen", "action:actionComposeWithAi", "action:actionConnectAi",
         "tab:dockComposer/ai_song", "area:aiActionKeys", "action:actionSettings", "dialog:SettingsWindow",
-        "dialog:CliSendPreviewDialog",
+        "dialog:CliSendPreviewDialog", "dialog:FactoryAskView",
     };
     return v;
 }

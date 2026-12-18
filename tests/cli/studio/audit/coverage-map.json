@@ -107,6 +107,7 @@
     "dialog:ConsentDialog": "planned:MG-685",
     "dialog:ExportAssistantDialog": "planned:MG-691",
     "dialog:ExtensionsDialog": "none:extension",
+    "dialog:FactoryAskView": "none:claude_code_send",
     "dialog:GuidedTourDialog": "none:help",
     "dialog:HistorySearchDialog": "studio:history search",
     "dialog:KeyboardReferenceDialog": "none:help",

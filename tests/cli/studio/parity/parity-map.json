@@ -2531,6 +2531,10 @@
       "kind": "exempt",
       "class": "extension"
     },
+    "dialog:FactoryAskView": {
+      "kind": "exempt",
+      "class": "privacy"
+    },
     "dialog:GuidedTourDialog": {
       "kind": "exempt",
       "class": "help"
