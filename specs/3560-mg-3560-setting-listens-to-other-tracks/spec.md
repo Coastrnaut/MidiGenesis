@@ -1,131 +1,99 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: A fair-pair setting that really listens to the other tracks
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3556-3560`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-3560, follow-up of MG-1384: the labels 'fits the other tracks' and 'repeats the motif' must be true across the whole song. Acceptance: the setting reads the other tracks over the whole song, with one case per label that fails before and passes after."
+
+## Background
+
+The A/B page's fair pair (MG-1384) makes two offline versions of one track that differ in one setting. Its two settings were first called "fits the other tracks" and "repeats the song's motif", but neither looked at another track's notes or at the song's motif. Amendment 001 of MG-1384 renamed them to what they do ("joins the bars around it", "repeats the motif of the bar before"), refused them on the whole song, and reserved this feature for a setting that really listens to the other tracks.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - "Fits the other tracks" is true (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person picks a track, the whole song or some bars, a seed, and the setting "Fits the other tracks". Side A is the plain version; side B is the same generation with the setting. Wherever another track plays at the same time, no new note of side B rubs a semitone against it.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the claim the label makes; the old setting did not keep it.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on a song with a sustained chord part, make the pair on the whole song with a seed for which the plain version clashes: side B has no clash, side A has at least one.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song with another track playing, **When** the person makes a pair with "Fits the other tracks" on the whole song, **Then** the pair is made (the whole song is allowed) and no new note of side B sounds a semitone (or a seventh or ninth a semitone off an octave) against a note of another track sounding at the same time.
+2. **Given** the same request with the old setting "Joins the bars around it" on bars that have bars around them, **When** the plain version clashes, **Then** the old setting's version can clash too (it does not listen); the new one does not.
+3. **Given** a song in which no other pitched track plays in the chosen bars, **When** the person asks for the setting, **Then** it is refused with a reason before anything is stored.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - "Repeats the song's motif" is true (Priority: P1)
 
-[Describe this user journey in plain language]
+The person picks "Fits the other tracks and repeats the song's motif". Side A is the version that fits the other tracks; side B also opens every section of the chosen bars with the song's motif for that track: the same rhythm and the same steps between notes, moved up or down as a whole only to fit the other tracks.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the second label's claim; the old setting only echoed the bar before the range, once.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: on a song with sections, make the pair on the whole song: in side B every section start opens with the motif's rhythm and steps; in side A (and with the old setting) not every one does.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song with four sections and a motif in the track's first bar, **When** the pair is made on the whole song, **Then** each of the four sections of side B starts with the motif's rhythm and steps, and side B still has no semitone clash with other tracks.
+2. **Given** a section start where no transposition of the motif fits the other tracks and the track's register, **When** the pair is made, **Then** that section is left without the motif and the pair's description says how many were left out.
+3. **Given** a track with fewer than two notes in every bar, **When** the person asks for the setting, **Then** it is refused with a reason before anything is stored.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The pair stays fair and honest (Priority: P2)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+The pair's records say which setting made each side, a pair judged fair differs in that one setting only, and the old settings, records and notes are unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a pair made with a new setting, **When** its records are read, **Then** A and B name their methods ("plain generation" and "fits the other tracks", or that and "fits the other tracks and repeats the song's motif") and the verdict is "Fair pair".
+2. **Given** a plain side and a side made with "repeats the song's motif", or a side of an old setting and a side of a new one, **When** they are judged, **Then** the verdict is "Not a fair pair" with the reason.
+3. **Given** the old settings and old records, **When** they are used or read, **Then** their notes, names and verdicts are as before.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The track being made is a drum or percussion track: "fits the other tracks" has no pitch to fit and is refused for it.
+- Other drum or percussion tracks are not listened to (they have no pitch to clash with).
+- A new note that clashes moves to the nearest pitch inside the track's range that does not clash (the lower one on a tie, at most 6 semitones away); when there is none it is left out and counted.
+- Other tracks that are also being made in the same request are not listened to; the fair pair makes one track.
+- A song without sections: the motif opens every four bars from the first chosen bar.
+- The motif's span is cut at the next section start or the end of the chosen bars.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The fair pair MUST offer two more settings, "fits the other tracks" and "fits the other tracks and repeats the song's motif", next to the two existing ones.
+- **FR-002**: With "fits the other tracks", no new note of the made side MUST sound at a distance of 1, 11, 13 (any semitone off a unison or octave) from a note of another pitched track sounding at the same time; it MUST read the other tracks over all the chosen bars, the whole song included.
+- **FR-003**: A clashing new note MUST move to the nearest pitch within 6 semitones and the track's range that does not clash (lower on a tie), else be left out; the counts MUST be kept with the candidate's report.
+- **FR-004**: With "repeats the song's motif", every section start in the chosen bars MUST open with the song's motif for the track (its rhythm and pitch steps, transposed as a whole by the smallest shift that fits FR-002 and the track's range), and a start where none fits MUST be left without it and counted.
+- **FR-005**: The song's motif for a track MUST be that track's notes in the first bar of the starting version that holds at least two of its note onsets.
+- **FR-006**: A setting that has nothing to work with MUST be refused before anything is stored, with a reason and what to do: no other pitched track plays in the chosen bars; the track is a drum or percussion track; the track has no bar with two notes (motif).
+- **FR-007**: The pair made with "fits the other tracks" MUST compare the plain version (A) with it (B); the pair with the motif MUST compare "fits the other tracks" (A) with it (B), as the existing settings do; the records MUST name each side's method and the verdict MUST accept only these pairs and the existing ones.
+- **FR-008**: The existing settings, their records, names, refusals and notes MUST be unchanged.
+- **FR-009**: The panel MUST offer the new settings and allow the whole song for them.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Clash**: a new note and a note of another pitched track that sound at the same time a semitone apart modulo the octave (distance 1 or 11 semitones modulo 12).
+- **Song's motif**: the track's notes in its first bar with at least two onsets; its rhythm (onset offsets, lengths) and steps (pitch differences from its first note).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: One case for "fits the other tracks": on a fixed song and seed, side A (plain) has at least one clash and side B has none, on the whole song.
+- **SC-002**: One case for "repeats the song's motif": on a fixed song with four sections, side A opens fewer than four sections with the motif and side B opens all four, with no clash.
+- **SC-003**: The existing fair-pair checks pass unchanged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The setting is offline and native, like the existing ones; no AI provider is involved.
+- The fair pair is a studio A/B tool: it never writes the branch, so no chart export, funk or industrial score or delivered song changes (lead guard rail); generation without the new settings is unchanged.
+- Semitone clashes are the measurable meaning of "fits"; wider questions of style are not claimed.
