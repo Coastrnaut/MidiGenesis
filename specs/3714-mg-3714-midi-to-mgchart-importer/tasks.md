@@ -13,6 +13,7 @@
 - [ ] T003 Read the CHART 3 `LANE <code> channel=<1..16> [program=<0..127>]` header line before the first PAT or SECTION, with refusals for unknown lane, duplicate, ranges, unknown option and missing channel, in src/mgl/chart_reader.cpp
 - [ ] T004 Apply LANE channel and program to built lanes in src/mgl/chart_expand.cpp
 - [ ] T005 Write one program change at tick 0 after the track name for lanes with a program, and set Track channel and program in toComposition, in src/mgl/chart_smf.cpp
+- [ ] T022 LANE line tests (accepted line sets channel and program change; each refusal; CHART 2 refuses; a chart without LANE exports unchanged bytes) in tests/mgl/chart_import_check.cpp
 - [ ] T006 Document `header.lane` in docs/mgl/chart.md (keep core.chart_reference green)
 
 ## Phase 3: User Story 1 - Import a whole song (P1) MVP
