@@ -1495,3 +1495,4 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - Decision 230: the MG-3674 oracle is frozen only after MG-3682 lands; research re-derives from it first.
   - Industrial 067's "MIDI differs" in parity400 was a counting bug: the chart was refused, so there was no MIDI. A fix is queued, and industrial MIDI then reads 17 equal and 182 with equal notes, plus the 067 refusal.
   - Q8: the lead pins one ledger snapshot.
+  - Q8 pinned: the R10-19 crosswalk uses main b4248750e, ledger sha256 6b08e2f8… (3,676 rows, 2,598 open) = d645e65b6 + the 212 unparks + MG-3682. MG-3683..3688 are listed separately. This settles Codex's 3,675 against engineering's 2,598: one counts rows, the other open ids.
