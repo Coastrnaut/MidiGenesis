@@ -2913,7 +2913,10 @@ midigenesis factory state DIR [--json]
 - `binding-check BINDING --chart FILE --midi FILE [--rules-stamp STAMP] [--constants-sha256 HEX] [--coverage RECEIPT]`
   `[--require-coverage] [--verdict FILE]` (MG-3652) checks an `mg.binding/1` record, written with the verdict by
   `scripts/experiments/review/accept.py --out DIR` (verdict.json and binding.json together, binding last; credit label
-  none unless the verdict is a strict pass). It refuses with `binding.schema`, `binding.label_invalid`,
+  none unless the verdict is a strict pass). accept.py derives the decision-171 label from the step's edit traces (MG-3691: contract
+  `traces` [{path, sha256}], else `--trace`): `gen171`, `gen171+post-edit`, `none` or `refused`; a note-count change
+  against the parent on a lane without proven generator output makes the verdict inconclusive, and
+  `--post-edit-policy allow` (default `keep-attack-count`) exempts post-edited generator output. It refuses with `binding.schema`, `binding.label_invalid`,
   `binding.chart_mismatch`, `binding.midi_mismatch`, `binding.verdict_mismatch`, `binding.not_strict`,
   `binding.stamp_mismatch`, `binding.constants_changed`, `binding.receipt_missing` or `binding.receipt_mismatch` (exit 5).
   Any credit step (the F29 aggregate, re-proof reports) gives credit only when this command exits 0 with the rules stamp

@@ -187,7 +187,8 @@ with tempfile.TemporaryDirectory() as tmp:
     # An unreadable --grandfathered file is an error verdict, never a silent "new".
     bad_gf = run(tmp/"e1.json", "--grandfathered", str(tmp/"missing.txt"))[1]
     assert bad_gf["verdict"] == "error" and "rule_hashes" in bad_gf
-    # Decision 171: notes may be added or removed; such a candidate fails only on a guard, never on the note count.
+    # Decision 171: notes may be added or removed by proven generator output only (MG-3691). A hand-edited candidate
+    # with no edit trace fails on its guards and, against the parent, on the attack-count rule (label refused).
     guards = ("gain against", "CHART ", "chain_", "e1_entropy_drop", "register_", "HD1", "pcset30", "bass_line", "legato",
               "held_ratio", "needs_", "silent_new", "chart known terms", "midi known terms", "analyze --all known set",
               "final: not verified", "parent: not verified", "original: not verified", "lead track differs",
@@ -208,8 +209,10 @@ with tempfile.TemporaryDirectory() as tmp:
         lane = nv["lane_counts"]["lanes"][clav]
         assert lane["delta"] == lane["cand"] - lane["o"] != 0 and (lane["delta"] > 0) == (delta > 0), lane
         assert nv["records"][1]["attack_count_changed"] and nv["verdict"] in ("retained reference", "inconclusive", "pending")
-        assert not any("attack count" in x for x in nv["causes"]), nv["causes"]
-        assert all(x.startswith(guards) for x in nv["causes"]), [x for x in nv["causes"] if not x.startswith(guards)]
+        assert [x for x in nv["causes"] if "attack count" in x] == [
+            "attack count changed against parent on %s (MG-3691 label refused: no edit trace)" % clav], nv["causes"]
+        assert nv["verdict"] == "inconclusive" and nv["gen171"]["attack_count"]["original"] == [clav]
+        assert all(x.startswith(guards + ("attack count changed against parent",)) for x in nv["causes"]), nv["causes"]
         assert nv["source"]["outside_spans"] == [] and nv["lane_counts"]["note"].startswith("decision 171")
         assert nv["e1"]["moving_intervals"]["final_source"].startswith("scorer") and nv["e1"]["flags"] == []
     # MG-3628 T013 (FR-7): five separate states; accept.py writes none of private, reversed or installed.

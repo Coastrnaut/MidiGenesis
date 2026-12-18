@@ -127,7 +127,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert rec["scores"] == one["scores"]["final"], row["id"]
         # Decision 146: the batch's strict verdict and causes are accept.py's for the same contract, exactly.
         strict = dict(verdict=one["verdict"], causes=one["causes"], rules_stamp=one["rules_stamp"], category=one["category"],
-                      witness=one["witness"],
+                      witness=one["witness"], gen171=one["gen171"],
                       e1_flags=one["e1"]["flags"], e1_registration=one["e1"]["registration"]["status"])
         assert canon(rec["strict"]) == canon(strict), (row["id"], rec["strict"], strict)
         print("score_batch_test: strict parity %s: %s %s" % (row["id"], one["verdict"], [x[:40] for x in one["causes"]]))
