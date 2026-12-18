@@ -15,6 +15,7 @@ exit 0
     "longform.theme_recurrence"
    ],
    "name": "C_W",
+   "profile_version": "industrial-v1",
    "value": 0.7142943253745143,
    "weights": "industrial"
   },

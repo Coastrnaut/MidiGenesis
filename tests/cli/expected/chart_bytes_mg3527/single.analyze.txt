@@ -18,6 +18,7 @@ exit 0
     "longform.theme_recurrence"
    ],
    "name": "C_W",
+   "profile_version": "funk-v1",
    "value": 0.49472648155822635,
    "weights": "funk"
   },

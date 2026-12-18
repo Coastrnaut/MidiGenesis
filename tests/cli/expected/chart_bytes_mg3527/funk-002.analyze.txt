@@ -19,6 +19,7 @@ exit 0
     "melody.stepwise_ratio"
    ],
    "name": "C_W",
+   "profile_version": "funk-v1",
    "value": 0.6893925119425498,
    "weights": "funk"
   },
