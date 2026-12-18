@@ -37,7 +37,8 @@
   - rows.tsv per data-model;
   - `--jobs N` yields byte-identical output.
 - [ ] T009 [US1] Implement `fidelity-report` in tools/evidence/fidelity_commands.cpp: shares, Wilson bounds, A verdict at 95% end to end, per-category and per-level counts, hashes, and no paths.
-- [ ] T010 [US1] Add a run test to tests/evidence/fidelity/test_fidelity.cpp. Run a fake product command (mg_evidence_fidelity_test acting as the export and import stub) over planted members, and expect byte-identical reruns at `--jobs 1` and 3 and a report with no path.
+- [ ] T016 [US1] Add the set A chart comparison step (chart 1 vs chart 2, sorted notes per track, run when chart 2 exists) to tools/evidence/fidelity.cpp and fidelity_commands.cpp (analysis C1)
+- [ ] T010 [US1] Add a run test to tests/evidence/fidelity/test_fidelity.cpp. Run a fake product command (mg_evidence_fidelity_test acting as the export and import stub) over planted members, and expect byte-identical reruns at `--jobs 1` and 3 and a report with no path separator and no 32-hex string (analysis C2).
 
 ## Phase 5: User Story 2, set B MIDI-first (P2)
 
