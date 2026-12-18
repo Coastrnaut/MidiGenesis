@@ -223,20 +223,20 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
               "v2: the fake claude's served model is imported as the stream reported it");
         check(run(cli, {"factory", "record", "check", song}).code == 0, "v2: the record checks clean");
 
-        const QString run4 = d + "/run4";
-        QStringList four = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run4, "--fake-claude", fake};
-        Out plan4 = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run4});
-        (void)run(ws, {"factory", "consent", "--run", run4, "--plan-sha256", planSha(plan4.out)});
-        (void)run(ws, {"factory", "usage", "--run", run4, "--five-hour", "10", "--weekly", "20"});
-        (void)run(ws, four, "model_swap.jsonl");
-        const QJsonObject r4 = record(run4, 1, 1);
+        const QString runSwap = d + "/run-v2swap";
+        QStringList swapArgs = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runSwap, "--fake-claude", fake};
+        Out planSwap = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runSwap});
+        (void)run(ws, {"factory", "consent", "--run", runSwap, "--plan-sha256", planSha(planSwap.out)});
+        (void)run(ws, {"factory", "usage", "--run", runSwap, "--five-hour", "10", "--weekly", "20"});
+        (void)run(ws, swapArgs, "model_swap.jsonl");
+        const QJsonObject r4 = record(runSwap, 1, 1);
         check(!r4.isEmpty() && r4.value("reply_sha256").toString().isEmpty(), "model swap: no reply is kept as ok");
         const QString song2 = d + "/song-v2-swap";
         (void)run(cli, {"factory", "record", "init", song2, "--header", d + "/h2.json"});
         (void)run(cli, QStringList{"factory", "record", "event", song2, "--kind", "send", "--data", d + "/send.json"} + tool);
         write(song2 + "/reply.txt", "x");
         Out swap = run(cli, QStringList{"factory", "record", "event", song2, "--kind", "result", "--attempt",
-                                        run4 + "/cells/001/attempt-1/record.json", "--file", "reply.txt"} + tool);
+                                        runSwap + "/cells/001/attempt-1/record.json", "--file", "reply.txt"} + tool);
         check(swap.code == 5 && swap.err.contains("factory.record_attempt"), "v2: a model swap attempt is refused for import");
     }
 
