@@ -3002,7 +3002,7 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
   chain_revoked's where known): `pre-MG-3678` (851e406c…), `MG-3678` (47f9e17c… with c06bf6c9…), `MG-3676` (6e6dd77c…
   with 638b6147…), `unknown` for any other hash or a mixed pair, `none` without a rule list. Versions are separate, never
   equivalents: a verdict keeps the stamp and version it was judged under, and the report counts step results per version
-  (`rule_versions` {archived: {VERSION: n}, reproved: {VERSION: n}}).
+  (`rule_versions` {archived: {version name: n}, reproved: {version name: n}}).
 - Every result names its builds as `{id: version@commit, program_sha256}`: `made` (the song record header, or the step's
   `made_build`), `scored` (the binding's build, or a song's `scored_build`) and `reproved` (this program). The source's
   purpose is copied unchanged (`purpose_changed: false`): a dev record stays dev.
