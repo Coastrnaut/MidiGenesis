@@ -1,113 +1,78 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Interleaved, order-seeded factory runs (MG-3690)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3690-factory-interleaved-order` | **Date**: 2026-12-17 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3690-mg-3690-factory-interleaved-order/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`factory interleave` sends the cells of 2..16 factory run folders in one seeded order. The interleave plan
+(`mg.factory.interleave/1`) names the runs and the seed. The order (`mg.factory.order/1`) is one SplitMix64
+Fisher-Yates permutation of every (run, cell) pair, taken from the plan's canonical order. Every run folder's `run.json`
+gets an `interleave` pin, which its consent covers. The runner sends one position at a time, through the existing
+MG-3656 runner, restricted to that one cell's first attempt. Records get an order stamp, and envelopes get the seed and
+the order hash.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang), CMake presets
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (core/json, sha256, platform file helpers); no Qt, no network
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files in the run folders and the interleave output folder (JSON, TSV)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `core.factory_interleave` (standalone check with a planted route), plus `core.factory_run` and
+`cli.envelope` as regressions
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (of record), Linux and macOS (development)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library function plus CLI subcommand
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: order computation is O(N) for N ≤ 16 × 9999 positions; no other target
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: one send at a time; no resend, no switch, no fallback; std::stable_sort only; no new `_WIN32`
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 2..16 runs, at most 9999 cells each
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I Native toolchains: C++ and CMake only, Qt-free core. PASS.
+- II Local-first, offline, deterministic: the order is a pure function of the seed and the plan. Nothing is sent
+  without each run's existing consent and usage gates. PASS.
+- III Modular engines and safe integrations: the interleave reuses `runFactory` and its gates and adds no route.
+  PASS.
+- V Proportionate verification: a planted-route check covers the order determinism, the stamps, resume, halt and the
+  refusals. PASS.
+- VII Provenance and privacy: records carry hashes and positions only. No prompt text is added. PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3690-mg-3690-factory-interleaved-order/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/interleave-cli.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/ai/factory.h          # Interleave, Order, readInterleave, makeOrder, runInterleave; RunOptions::onlyCell, ::interleave
+src/ai/factory/factory_interleave.cpp     # plan reading, order, interleave runner
+src/ai/factory/factory_run.cpp            # planRun pin, onlyCell work list, order stamp, envelope parameters
+src/cli/factory_batch_cli.cpp             # `factory interleave`
+tests/core_standalone/factory_interleave_check.cpp + tests/core/CMakeLists.txt   # core.factory_interleave
+docs/cli/README.md                        # the command
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the code stays in the existing factory module. The new file holds the interleave logic only,
+and the runner changes are small hooks.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
