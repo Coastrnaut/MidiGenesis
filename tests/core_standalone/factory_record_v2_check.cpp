@@ -263,7 +263,7 @@ MG_TEST_MAIN(factory_record_v2_check) {
         v1.mutObject().erase("api");
         check(refused("h9", v1), "version 1 still refuses route none");
         h = header("smoke", false, 1);
-        h["build"]["binary_sha256"] = "sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789";
+        h["build"]["binary_sha256"] = "sk-ant-fake-not-real-0000";
         check(!rec::writeHeader((root / "h10").string(), h).ok(), "a key-like binary hash is refused");
     }
     // --- US3: route none never sends
@@ -373,7 +373,7 @@ MG_TEST_MAIN(factory_record_v2_check) {
         r.data = Json(JsonObject{{"outcome", Json("ok")}, {"reply_sha256", Json(reply)}, {"served_model", Json("x")}});
         check(codeOf(rec::appendEvent(s.string(), r)) == "factory.record_schema", "served_model without served_by refused");
         r.data = Json(JsonObject{{"outcome", Json("ok")}, {"reply_sha256", Json(reply)},
-                                 {"served_model", Json("sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789")}, {"served_by", Json("api")}});
+                                 {"served_model", Json("sk-ant-fake-not-real-0000")}, {"served_by", Json("api")}});
         check(codeOf(rec::appendEvent(s.string(), r)) == "factory.record_secret", "a key-like served model refused");
     }
     // --- the scripted mock route (mg.factory.mock/1): every record a mock; it imports into a mock record
