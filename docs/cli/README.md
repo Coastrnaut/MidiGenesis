@@ -2107,7 +2107,7 @@ Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. The command makes no mo
 ### Song factory prompts (MG-3654, MG-3667)
 
 ```text
-midigenesis factory sheets
+midigenesis factory sheets [--set fresh|legacy|all | --show NAME]
 midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]
 ```
 
@@ -2122,6 +2122,16 @@ midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json
 - `factory.brief_range` for a brief that fails its checks.
 
 A sheet file may carry **twists** (MG-3667): `variants` (named texts, ids of a-z, 0-9 and -) and `assign`, either `{"rule": "mod", "divisor": D, "map": [D ids or "none"]}` (brief n gets `map[n mod D]`) or `{"rule": "seeded", "none_weight": W}`. The template then has one `<<TWIST>>` slot, filled with the chosen text (empty for none), and the manifest records `variant` {id, sha256, rule}. Twists are part of the sheet and its hash; a prompt is never edited after it is assembled. A bad table, or a mod rule with a single brief, is refused with `factory.sheet_variant`.
+
+**A sheet in a factory arm (MG-3654 amendment 003).** `factory sheets --show NAME` prints one built-in or legacy sheet as
+its canonical JSON with its sha256, ready to pin or to copy into a sheet file. A factory arm (`mg.factory.arm/1`) runs
+`create-v1` by default; to run a sheet instead it names `"sheet"` (a sheet name `id@version`, or a sheet file relative to
+the arm file) and pins `"sheet_sha256"`, the sheet's hash. The pool must be an MG-3653 brief pool: each brief is
+assembled with the sheet as `factory prompt` does, and each cell's `request.txt` and `system.txt` are frozen in the run
+folder with their hashes in `run.json`. A sheet whose hash differs from the pin is refused (`factory.sheet_pin`), a cell
+list is refused (`factory.sheet_pool`), `factory ask` refuses a sheet arm (`factory.sheet_ask`), and a run folder never
+mixes sheets: the arm label covers the sheet hash, so another sheet on the same folder is `factory.mixed`. The run's
+envelope names the sheet in `label.format_version` as `NAME sha256:HASH` (`create-v1` stays the bare name).
 
 ### Song factory parity proof (MG-3666)
 
