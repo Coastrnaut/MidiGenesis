@@ -1367,3 +1367,9 @@ Research commitments that follow:
 3. Generate the study set, derive and freeze the expected outcomes, post the outcomes sha256, and only then does the operator run it.
 
 Ruling: a separate single-directive fixture class covers TAKE ticks outside their section and the 0..1e8 tick bounds; "refused with a named code" counts as reported.
+
+**MG-3674 dev set generated (2026-12-17 20:18 EST, prototype bd3af3a20, P14 with the take-bounds amendment).** It is in MidiGenesis-tmp/research-r/nollm-dev and is never reported.
+- default class: seed 1, count 120, set sha256 5dab1da7….
+- take-bounds class: seed 1, count 29 (the class maximum is 29), set sha256 e937d997….
+
+No `nollm run` happens until research's oracle is frozen.
