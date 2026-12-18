@@ -32,7 +32,7 @@
 ## Phase 6: Polish
 
 - [x] T009 Update docs/cli/README.md (compose: a song with locked material is refused with ws.service.locked, naming the lock) if compose refusals are documented there
-- [ ] T010 Build Release through the token, run the targeted tests (quickstart.md), tick tasks, commit
+- [x] T010 Build Release through the token, run the targeted tests (quickstart.md), tick tasks, commit
 
 ## Dependencies
 
