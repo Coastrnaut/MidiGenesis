@@ -125,7 +125,7 @@ bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
     }
     const std::int64_t t = now();
     const fs::path dir = pathFromUtf8(env_.runsFolder.toStdString()) / mg::ai::runFolderName(t, request.profile, request.count);
-    auto p = mg::ai::planAsk(request, arm.value(), dir, static_cast<std::uint64_t>(t));
+    auto p = mg::factory::planAsk(request, arm.value(), dir, static_cast<std::uint64_t>(t));
     if (!p.ok()) {
         showError(QString::fromStdString(p.error().code), QString::fromStdString(p.error().message));
         return false;

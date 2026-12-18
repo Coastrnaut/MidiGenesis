@@ -450,11 +450,13 @@ Result<std::vector<ProvenCell>> readProven(const Json& value) {
 }
 
 Json silentNew(const Keymap& keymap, const Events& finalEvents, const Events& parentEvents, const Events* originalEvents,
-               const std::vector<Events>& chain, bool reportOnly, const std::vector<ProvenCell>& provenList, Tick tolerance) {
+               const std::vector<Events>& chain, bool reportOnly, const std::vector<ProvenCell>& provenList, Tick tolerance,
+               const midi::Matcher* matcher) {
     const std::set<ProvenCell> proven(provenList.begin(), provenList.end());
     auto link = [&](const Events& ref, const Events& cand) {
         std::map<std::size_t, std::size_t> m;
-        for (const auto& p : midi::pairEvents(ref, cand, tolerance).pairs) m[p.b] = p.a;
+        const auto pairing = matcher ? midi::matchEvents(ref, cand, *matcher).pairing : midi::pairEvents(ref, cand, tolerance);
+        for (const auto& p : pairing.pairs) m[p.b] = p.a;
         return m;
     };
     auto nameOf = [](const NoteEvent& e) { return latin1ToUtf8(e.trackName); };

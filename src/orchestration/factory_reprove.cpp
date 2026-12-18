@@ -502,6 +502,9 @@ void reproveStep(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
     if (verdict.ok())
         if (auto v = Json::parse(verdict.value()); v.ok() && sha256Hex(verdict.value()) == binding["verdict"]["sha256"].asString())
             archivedVerdict = v.value();
+    Json versions = Json::object();   // MG-3676 amendment 001: the rule version of each verdict
+    versions["archived"] = archivedVerdict ? Json(ruleVersionOf(*archivedVerdict)) : Json();
+    versions["reproved"] = Json();
     if (!verdict.ok()) {
         addCode(r, "reprove.input_mismatch", verdict.error().message);
     } else if (sha256Hex(verdict.value()) != binding["verdict"]["sha256"].asString()) {
@@ -516,6 +519,7 @@ void reproveStep(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         } else if (auto b = Json::parse(again.value()); !a.ok() || !b.ok()) {
             addCode(r, "reprove.input_mismatch", "a verdict is not JSON");
         } else {
+            versions["reproved"] = ruleVersionOf(b.value());
             const auto cmp = compareRecords(a.value(), b.value());
             if (cmp.scoreDiffers()) addCode(r, "reprove.score_differs", "a verdict number differs by more than 1e-12 of its size");
             if (cmp.decisionDiffers()) addCode(r, "reprove.decision_differs", "a verdict decision or field differs");
@@ -523,6 +527,8 @@ void reproveStep(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
             putDrift(r, cmp.drift);
         }
     }
+
+    r["rule_versions"] = versions;
 
     // Made on one build, scored on another: quarantined until made/scored parity is proved. The proof is accept.py's
     // verdict made on the made build (made_verdict) equal to the archived scored-build verdict (decisions exactly, numbers
@@ -583,6 +589,19 @@ bool inside(const fs::path& inner, const fs::path& outer) {
 
 }  // namespace
 
+std::string ruleVersionOf(const Json& verdict) {
+    const Json& rules = verdict["rule_hashes"]["rules"];
+    if (!rules.isArray()) return "none";
+    std::string main, chain;
+    for (const auto& rule : rules.asArray()) {
+        if (rule["id"].asString() == "128-142") main = rule["code_sha256"].asString();
+        if (rule["id"].asString() == "chain_revoked") chain = rule["code_sha256"].asString();
+    }
+    for (const auto& v : kRuleVersions)
+        if (main == v.rule128to142 && (v.chainRevoked == nullptr || chain == v.chainRevoked)) return v.name;
+    return "unknown";
+}
+
 Comparison compareRecords(const Json& archived, const Json& reproved, double tolerance) {
     Comparison c;
     walk("", archived, reproved, tolerance, c);
@@ -631,6 +650,18 @@ Result<ReproveResult> reprove(const ReproveOptions& o) {
     totals["quarantined"] = static_cast<std::int64_t>(rr.quarantined);
     totals["build_splits"] = static_cast<std::int64_t>(rr.splits);
     report["totals"] = totals;
+    // MG-3676 amendment 001: step results per rule version, archived and reproved apart (songs carry no verdict).
+    Json perVersion = Json::object();
+    for (const char* side : {"archived", "reproved"}) {
+        Json counts = Json::object();
+        for (const auto& r : finalResults.asArray()) {
+            const Json& v = r["rule_versions"][side];
+            if (!v.isString()) continue;
+            counts[v.asString()] = counts[v.asString()].asInt(0) + 1;
+        }
+        perVersion[side] = counts;
+    }
+    report["rule_versions"] = perVersion;
     rr.report = report;
 
     // Write once: a new folder, a temporary name, then the final name.

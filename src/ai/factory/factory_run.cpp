@@ -61,7 +61,7 @@ int lastAttempt(const fs::path& run, int n) {
 StructuredRequest requestFor(const Arm& arm, const std::string& text, const std::string& system = std::string()) {
     StructuredRequest r;
     r.model = arm.model;
-    r.system = system;  // MG-3654 amendment 003: a sheet's system text ("" for create-v1)
+    r.system = system;  // MG-3654 amendment 006: a sheet's system text ("" for create-v1)
     r.turns.push_back(ChatTurn{"user", text, {}, {}, {}});
     r.maxTokens = arm.maxTokens;
     r.role = "factory";
@@ -150,7 +150,7 @@ Outcome classify(const StructuredResponse& r, int cell) {
 
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
-                     const std::string& pinLockSha256) {
+                     const std::string& pinLockSha256, const Json& interleave) {
     static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
     if (!kPurposes.count(purpose))
         return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
@@ -164,12 +164,13 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         texts.push_back(t.value());
         Json row(JsonObject{{"number", Json(c.number)}, {"title", Json(c.title)}, {"seed", Json(c.seed)},
                             {"brief_sha256", Json(sha256Hex(c.brief))}, {"request_sha256", Json(sha256Hex(t.value()))}});
-        if (!c.system.empty()) row["system_sha256"] = Json(sha256Hex(c.system));  // MG-3654 amendment 003
+        if (!c.system.empty()) row["system_sha256"] = Json(sha256Hex(c.system));  // MG-3654 amendment 006
         rows.push_back(std::move(row));
     }
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
                         {"pool_sha256", Json(poolSha256)}, {"pool_schema", Json(poolSchema)}, {"cells", Json(rows)}, {"pilot", Json(pilot)},
                         {"purpose", Json(purpose)}});
+    if (!interleave.isNull()) pin["interleave"] = interleave;  // MG-3690: part of the plan consent approves
     // MG-3679: a study names its protocol and pin-lock record, both pinned; nothing is written without them.
     const auto hex64 = [](const std::string& h) {
         return h.size() == 64 && std::all_of(h.begin(), h.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
@@ -197,6 +198,8 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         again["purpose"] = (*old)["purpose"];
         // A later run without the hashes keeps the planned study pin; other hashes are another run (factory.mixed).
         if (old->contains("study") && protocolSha256.empty() && pinLockSha256.empty()) again["study"] = (*old)["study"];
+        // MG-3690: a later plain run (factory run, rerun) keeps the planned interleave pin; another pin is another run.
+        if (old->contains("interleave") && interleave.isNull()) again["interleave"] = (*old)["interleave"];
         if ((*old)["purpose"].asString() == "study" && !old->contains("study"))
             return Result<Json>::fail("study.unpinned", "this study run was planned without a protocol and pin-lock record; it is not a study");
         if (!(*old == again))
@@ -320,17 +323,26 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (opt.capCells && *opt.capCells < 1) return R::fail("factory.cap", "--cap-cells is at least 1");
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
-    auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256);
+    auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256,
+                       opt.interleave);
     if (!pin.ok()) return R(pin.error());
+    // MG-3690: the order stamp of each cell of an interleaved run (first attempts and reruns alike).
+    std::map<int, Json> orderStamp;
+    if (pin.value().contains("interleave")) {
+        const Json& il = pin.value()["interleave"];
+        for (const auto& p : il["positions"].asArray())
+            orderStamp[static_cast<int>(p["cell"].asInt())] =
+                Json(JsonObject{{"seed", il["order_seed"]}, {"position", p["position"]}, {"order_sha256", il["order_sha256"]}});
+    }
     std::map<int, std::string> texts;  // FR-018: the frozen bytes, checked against the pin
-    std::map<int, std::string> systems;  // MG-3654 amendment 003: a sheet's frozen system text per cell
+    std::map<int, std::string> systems;  // MG-3654 amendment 006: a sheet's frozen system text per cell
     for (const auto& row : pin.value()["cells"].asArray()) {
         const int n = static_cast<int>(row["number"].asInt());
         auto t = platform::readLimited(cellDir(run, n) / "request.txt", std::size_t{1} << 20);
         if (!t.ok() || sha256Hex(t.value()) != row["request_sha256"].asString())
             return R::fail("factory.request_changed", "cell " + std::to_string(n) + ": the planned request bytes are missing or changed; nothing was sent");
         texts[n] = t.value();
-        if (row.contains("system_sha256")) {  // MG-3654 amendment 003: the sheet's system text, frozen like the request
+        if (row.contains("system_sha256")) {  // MG-3654 amendment 006: the sheet's system text, frozen like the request
             auto sys = platform::readLimited(cellDir(run, n) / "system.txt", std::size_t{1} << 20);
             if (!sys.ok() || sha256Hex(sys.value()) != row["system_sha256"].asString())
                 return R::fail("factory.request_changed", "cell " + std::to_string(n) + ": the planned system text is missing or changed; nothing was sent");
@@ -405,7 +417,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         work.push_back(&*it);
     } else {
         for (std::size_t i = 0; i < cells.size(); ++i)
-            if (lastAttempt(run, cells[i].number) == 0 && !(held && static_cast<int>(i) >= pilot)) work.push_back(&cells[i]);
+            if (lastAttempt(run, cells[i].number) == 0 && !(held && static_cast<int>(i) >= pilot) &&
+                (!opt.onlyCell || cells[i].number == *opt.onlyCell))
+                work.push_back(&cells[i]);
     }
 
     std::mutex m;
@@ -461,6 +475,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                       {"seed", Json(cell->seed)}, {"attempt", Json(attempt)}, {"state", Json("sending")},
                                       {"request_sha256", Json(sha256Hex(texts[cell->number]))}, {"route_identity", routeIdentity},
                                       {"started_at", Json(started)}, {"started_at_utc", Json(iso(started))}});
+                if (auto st = orderStamp.find(cell->number); st != orderStamp.end()) rec["order"] = st->second;  // MG-3690
                 if (auto s = saveJson(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
                     halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
                     return;
@@ -587,6 +602,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     return res;
 }
 
+std::filesystem::path attemptFolder(const std::filesystem::path& runDir, int cell, int attempt) { return attemptDir(runDir, cell, attempt); }
+
 Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now) {
     namespace env = mg::envelope;
     const fs::path& run = opt.runDir;
@@ -602,7 +619,7 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
     label["cli_version"] = Json(routeIdentity["cli_version"].asString(arm.cliVersion));
     label["effort"] = Json(arm.effort);
     label["flags"] = Json(routeIdentity["flags_sha256"].asString());
-    // MG-3654 amendment 003: a pinned sheet names its sha256 in the label (create-v1 stays the bare name).
+    // MG-3654 amendment 006: a pinned sheet names its sha256 in the label (create-v1 stays the bare name).
     label["format_version"] = Json(arm.sheetSha256.empty() ? arm.sheet : arm.sheet + " sha256:" + arm.sheetSha256);
     label["judge_version"] = Json("none");
     label["brief_pool_sha256"] = (*pin)["pool_sha256"];
@@ -650,6 +667,10 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
         {"coverage", Json(JsonObject{{"state", Json(anyOpen ? "INCOMPLETE" : "COMPLETE")}, {"receipt_sha256", Json("")}})},
         {"verdict", Json(JsonObject{{"value", Json(comp.ok() ? completionLine(comp.value()) : std::string("completion unknown"))},
                                     {"reasons", Json::array()}})}});
+    if (pin->contains("interleave")) {  // MG-3690: the envelope pins the order
+        draft["parameters"]["order_seed"] = (*pin)["interleave"]["order_seed"];
+        draft["parameters"]["order_sha256"] = (*pin)["interleave"]["order_sha256"];
+    }
     auto done = env::completeDraft(draft, now);
     if (!done.ok()) return Status(done.error());
     return env::writeEnvelope(run, done.value());

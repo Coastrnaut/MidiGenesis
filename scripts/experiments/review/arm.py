@@ -19,7 +19,6 @@ study.protocol_sha256 and study.pin_lock_sha256 (study.unpinned).
     midigenesis experiment arm merge A.json B.json --out OUT.json
 """
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -31,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coverage as cov  # noqa: E402
 import experiment as ex  # noqa: E402
 from review_queue import atomic, digest, load, safe, require, fingerprint, HERE  # noqa: E402
+from review_evidence import bytes_hash  # noqa: E402  (hashing runs in mg_evidence review-serve, MG-3618)
 
 SCHEMA = "mg.experiment.arm/1"
 RECEIPT = "mg.experiment.arm_receipt/1"
@@ -275,7 +275,7 @@ def run_controls(root, arm, base, settings, max_wait, build):
                     out = digest(folder / "parent.mid")
                 else:                          # the item's plan again, in its own workspace
                     result = ex.run(plan, base, folder / "run", settings.get("workers"), settings.get("seconds"), max_wait=max_wait)
-                    out = hashlib.sha256("\n".join(outputs(result)).encode()).hexdigest()
+                    out = bytes_hash("\n".join(outputs(result)).encode())
                 row = dict(kind=c["kind"], fixture=ref["source"]["sha256"], build=build["id"], repeat=n, output_sha256=out)
                 if c["kind"] == "unchanged":   # amendment 001: the bytes the re-export must reproduce
                     row["input_sha256"] = ref.get("midi", {}).get("sha256", "")

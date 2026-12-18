@@ -312,7 +312,7 @@ add_test(NAME cli.envelope
 set_tests_properties(cli.envelope PROPERTIES PASS_REGULAR_EXPRESSION "cli.envelope: OK" TIMEOUT 300)
 # MG-3654: song factory prompt sheets (specs/3654-*).
 add_test(NAME cli.factory_prompt
-         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>" "-DREPO=${PROJECT_SOURCE_DIR}"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_prompt"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_prompt.cmake")
 set_tests_properties(cli.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_prompt: OK" TIMEOUT 300)

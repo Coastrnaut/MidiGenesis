@@ -1,0 +1,530 @@
+// MG-3661: the studio's Song factory panel (offscreen). Briefs: a built pool is byte-identical to what `factory pool`
+// writes, a pool with problems lists them and is not saved, an existing file is never overwritten. Sheets: the prompt
+// view is the assembled outbound text byte for byte, with the twist variant named. Songs: planted records list their
+// states, notes say "not listened to yet" until a person's listening note, each action adds one checked event, a run
+// decision is chained and checks clean, picks are read in order, an empty folder says so. Keyboard: every button has a
+// mnemonic, a tab stop and an accessible name. Synthetic data in a scratch folder; no provider, no network.
+#include "mg_test_main.h"
+
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QFile>
+#include <QLabel>
+#include <QTableWidget>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTabWidget>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <filesystem>
+#include <ctime>
+#include <fstream>
+#include <set>
+
+#include "factory_panel.h"
+#include "factory_run_page.h"
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_cells.h"
+#include "midigenesis/orchestration/factory_prompt.h"
+#include "midigenesis/orchestration/factory_record.h"
+
+using namespace mg;
+using namespace mg::factory;
+using mg::gui::FactoryPanel;
+using mg::gui::FactoryRunPage;
+namespace fs = std::filesystem;
+namespace fac = mg::ai::factory;
+
+namespace {
+
+const std::string kHash(64, 'a');
+const std::string kHash2(64, 'b');
+
+Json header(const std::string& title, int cell) {
+    Json h = Json::object();
+    h["schema"] = kSongSchema;
+    h["run_id"] = "run-panel";
+    h["cell"] = cell;
+    h["purpose"] = "dev";
+    h["mock"] = false;
+    h["build"] = JsonObject{{"version", "0.0.0-test"}, {"commit", "0000000"}};
+    h["brief"] = JsonObject{{"sha256", kHash}, {"seed", "7"}, {"title", title}};
+    h["prompt"] = JsonObject{{"schema", "mg.factory.prompt/1"}, {"sha256", kHash2}};
+    h["arm"] = JsonObject{{"label", "cli x funk-chart3@1"}, {"route", "cli"}, {"model", "test-model"}, {"effort", "default"}, {"tools", "none"}};
+    h["cli"] = JsonObject{{"version", "0.0.0"}, {"flags", JsonArray{}}, {"argv_sha256", kHash}, {"auth_mode", "subscription"}};
+    h["consent"] = "consent-test-1";
+    h["created"] = JsonObject{{"utc", "2026-12-17T20:00:00Z"}, {"est", "2026-12-17T15:00:00-05:00"}};
+    return h;
+}
+
+EventInput ev(const std::string& kind, std::vector<std::string> files = {}) {
+    EventInput e;
+    e.kind = kind;
+    e.authorKind = "tool";
+    e.author = "test";
+    e.authorVersion = "1";
+    e.reason = "test";
+    e.files = std::move(files);
+    e.utc = "2026-12-17T20:01:00Z";
+    return e;
+}
+
+void put(const fs::path& p, const std::string& text) {
+    fs::create_directories(p.parent_path());
+    std::ofstream(p, std::ios::binary) << text;
+}
+
+void song(const fs::path& d, const std::string& title, int cell, const std::string& state) {
+    fs::create_directories(d);
+    writeHeader(d.string(), header(title, cell));
+    if (state.empty()) return;
+    auto s = ev("send");
+    s.data = JsonObject{{"attempt", "first"}, {"user_sha256", kHash}, {"system_sha256", kHash2}};
+    appendEvent(d.string(), s);
+    const std::string reply = "BEGIN CHART\nEND CHART\n";
+    put(d / "reply.txt", reply);
+    auto r = ev("result", {"reply.txt"});
+    r.data = JsonObject{{"outcome", "ok"}, {"reply_sha256", sha256Hex(reply)}};
+    appendEvent(d.string(), r);
+    auto z = ev("state");
+    z.data = JsonObject{{"value", state}, {"reasons", state == "held" ? JsonArray{Json("length 80 s")} : JsonArray{}}};
+    appendEvent(d.string(), z);
+}
+
+QByteArray readAll(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return f.readAll();
+}
+
+
+// The run fixtures: a mock arm, a scripted mock (cell 2 refused by the model, the rest a reply) and a cell pool.
+const char* kMock =
+    "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"},"
+    "\"briefs\":{\"a slow song about rain\":{\"failure\":{\"kind\":\"refusal\",\"message\":\"scripted refusal\"}}}}";
+
+void runFixtures(const fs::path& dir) {
+    put(dir / "mock.json", kMock);
+    put(dir / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock-model","mock":"mock.json"})");
+    put(dir / "cli-arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"m","cli_version":"9.9.9"})");
+    put(dir / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[)"
+                            R"({"number":1,"title":"One","brief":"a fast funk song","seed":1},)"
+                            R"({"number":2,"title":"Two","brief":"a slow song about rain","seed":2},)"
+                            R"({"number":3,"title":"Three","brief":"a march in five","seed":3}]})");
+}
+
+// The host resolver of the tests: the scripted mock only (mocks never count as real models); any other route is
+// refused as the CLI's Qt-free host refuses it.
+Result<std::unique_ptr<fac::Route>> mockOnly(const fac::Arm& arm, const fs::path&) {
+    if (arm.route == "mock") return fac::makeMockRoute(arm);
+    return Result<std::unique_ptr<fac::Route>>::fail("factory.route_unavailable", "the " + arm.route + " route is not in this host");
+}
+
+// A mock that applies the subscription guard (consent and the usage reading), as the CLI route does; the test switches
+// it on to show the approval check. Still a mock: nothing leaves the machine.
+bool gGuarded = false;
+class GuardedMock : public fac::Route {
+public:
+    explicit GuardedMock(std::unique_ptr<fac::Route> inner) : inner_(std::move(inner)) {}
+    std::string name() const override { return inner_->name(); }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return true; }
+    Json identity() const override { return inner_->identity(); }
+    std::unique_ptr<fac::RouteSender> makeSender() override { return inner_->makeSender(); }
+
+private:
+    std::unique_ptr<fac::Route> inner_;
+};
+
+Result<std::unique_ptr<fac::Route>> switchable(const fac::Arm& arm, const fs::path& dir) {
+    auto r = mockOnly(arm, dir);
+    if (!r.ok() || !gGuarded) return r;
+    return Result<std::unique_ptr<fac::Route>>(std::unique_ptr<fac::Route>(std::make_unique<GuardedMock>(std::move(r.value()))));
+}
+
+std::set<std::string> filesUnder(const fs::path& root) {
+    std::set<std::string> out;
+    for (const auto& e : fs::recursive_directory_iterator(root))
+        if (e.is_regular_file()) out.insert(e.path().lexically_relative(root).generic_string());
+    return out;
+}
+
+template <class W>
+W* child(QWidget* w, const char* name) {
+    return w->findChild<W*>(QString::fromLatin1(name));
+}
+
+}  // namespace
+
+class TestFactoryPanel : public QObject {
+    Q_OBJECT
+private slots:
+    void briefsBuildCheckSave();
+    void poolWithProblemsIsNotSaved();
+    void promptIsTheOutboundText();
+    void songsNotesDecisionsPicks();
+    void keyboardAndNames();
+    void runPlanApproveStartRerun();
+    void runRouteUnavailableAndFlags();
+};
+
+void TestFactoryPanel::briefsBuildCheckSave() {
+    QTemporaryDir tmp;
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    panel.show();  // clicks reach only a shown widget
+    QString target = tmp.filePath(QStringLiteral("pool.json"));
+    panel.setFilePicker([&](const QString&, const QString&, bool save) { return save ? target : QString(); });
+    auto* profile = child<QComboBox>(&panel, "factoryProfile");
+    const int funk = profile->findText(QStringLiteral("funk@1"));
+    QVERIFY(funk >= 0);
+    profile->setCurrentIndex(funk);
+    child<QSpinBox>(&panel, "factoryCount")->setValue(5);
+    child<QLineEdit>(&panel, "factorySeed")->setText(QStringLiteral("7"));
+    QVERIFY(!child<QPushButton>(&panel, "factorySavePool")->isEnabled());
+    QTest::mouseClick(child<QPushButton>(&panel, "factoryBuild"), Qt::LeftButton);
+    QVERIFY2(panel.poolChecked(), qPrintable(panel.lastStatus()));
+    QVERIFY(child<QPushButton>(&panel, "factorySavePool")->isEnabled());
+
+    auto expected = makePool("funk@1", 5, 7);
+    QVERIFY(expected);
+    const std::string bytes = poolToJson(expected.value()).dump(1) + "\n";  // what `factory pool` writes
+    QCOMPARE(panel.poolDocument().dump(1) + "\n", bytes);
+    QVERIFY(panel.savePool());
+    QCOMPARE(readAll(target), QByteArray::fromStdString(bytes));
+    // never overwritten
+    QVERIFY(!panel.savePool());
+    QVERIFY2(panel.lastStatus().startsWith(QStringLiteral("factory.exists")), qPrintable(panel.lastStatus()));
+    QCOMPARE(readAll(target), QByteArray::fromStdString(bytes));
+    // a bad seed is refused with its code
+    child<QLineEdit>(&panel, "factorySeed")->setText(QStringLiteral("seven"));
+    panel.buildPool();
+    QVERIFY(panel.lastStatus().startsWith(QStringLiteral("cli.usage")));
+}
+
+void TestFactoryPanel::poolWithProblemsIsNotSaved() {
+    QTemporaryDir tmp;
+    auto p = makePool("funk@1", 3, 11);
+    QVERIFY(p);
+    Json doc = poolToJson(p.value());
+    auto& briefs = doc["briefs"].mutArray();
+    briefs[1] = briefs[0];  // a duplicate brief
+    const QString bad = tmp.filePath(QStringLiteral("bad.json"));
+    {
+        QFile f(bad);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QByteArray::fromStdString(doc.dump(1)));
+    }
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    panel.show();
+    const QString target = tmp.filePath(QStringLiteral("out.json"));
+    panel.setFilePicker([&](const QString&, const QString&, bool save) { return save ? target : bad; });
+    QTest::mouseClick(child<QPushButton>(&panel, "factoryOpenPool"), Qt::LeftButton);
+    QVERIFY(!panel.poolChecked());
+    QVERIFY(!panel.poolProblems().empty());
+    auto* list = child<QListWidget>(&panel, "factoryPoolProblems");
+    QCOMPARE(list->count(), int(panel.poolProblems().size()));
+    QVERIFY(list->item(0)->text().contains(QString::fromStdString(panel.poolProblems().front().code)));
+    QVERIFY(!child<QPushButton>(&panel, "factorySavePool")->isEnabled());
+    QVERIFY(!panel.savePool());
+    QVERIFY(!QFile::exists(target));
+}
+
+void TestFactoryPanel::promptIsTheOutboundText() {
+    QTemporaryDir tmp;
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* profile = child<QComboBox>(&panel, "factoryProfile");
+    profile->setCurrentIndex(profile->findText(QStringLiteral("funk@1")));
+    child<QSpinBox>(&panel, "factoryCount")->setValue(4);
+    child<QLineEdit>(&panel, "factorySeed")->setText(QStringLiteral("3"));
+    panel.buildPool();
+    QVERIFY(panel.poolChecked());
+    auto pool = makePool("funk@1", 4, 3);
+    QVERIFY(pool);
+    auto* sheets = child<QListWidget>(&panel, "factorySheets");
+    auto* brief = child<QComboBox>(&panel, "factoryBriefPick");
+    auto* variant = child<QLabel>(&panel, "factoryVariant");
+    QCOMPARE(sheets->count(), int(builtinSheets().size()));
+    QCOMPARE(brief->count(), 4);
+    int shown = 0;
+    for (int s = 0; s < sheets->count(); ++s) {
+        sheets->setCurrentRow(s);
+        for (int b = 0; b < brief->count(); ++b) {
+            brief->setCurrentIndex(b);
+            auto sheet = findSheet(sheets->item(s)->text().toStdString());
+            QVERIFY(sheet);
+            auto a = assemblePrompt(sheet.value(), pool.value().briefs[std::size_t(b)]);
+            if (!a) {
+                QVERIFY(panel.promptText().isEmpty());
+                QVERIFY(variant->text().startsWith(QString::fromStdString(a.error().code)));
+                continue;
+            }
+            const std::string expected = a.value().system.empty() ? a.value().user : a.value().system + "\n\n" + a.value().user;
+            QCOMPARE(panel.promptText().toStdString(), expected);
+            QVERIFY(variant->text().contains(QString::fromStdString(a.value().manifest["sha256"].asString())));
+            if (a.value().manifest["variant"].isObject())
+                QVERIFY(variant->text().contains(QString::fromStdString(a.value().manifest["variant"]["id"].asString())));
+            else
+                QVERIFY(variant->text().contains(QStringLiteral("no twist")));
+            ++shown;
+        }
+    }
+    QVERIFY(shown > 0);
+    QVERIFY(child<QPlainTextEdit>(&panel, "factoryPrompt")->isReadOnly());
+}
+
+void TestFactoryPanel::songsNotesDecisionsPicks() {
+    QTemporaryDir tmp;
+    const fs::path run = fs::path(tmp.path().toStdString()) / "run";
+    song(run / "cells" / "001", "First", 1, "delivered");
+    song(run / "cells" / "002", "Second", 2, "held");
+    song(run / "cells" / "003", "Third", 3, "");
+    put(run / "0 Play first" / "picks.json",
+        "{\"schema\":\"mg.factory.picks/1\",\"picks\":[{\"order\":1,\"cell\":2,\"file\":\"01 - song 0002 - Second.mid\",\"sha256\":\"" + kHash + "\"}]}");
+
+    const QString settings = tmp.filePath(QStringLiteral("settings.ini"));
+    FactoryPanel panel(nullptr, settings);
+    panel.show();
+    QString opened;
+    panel.setFolderOpener([&](const QString& d) { opened = d; });
+    panel.setRunDir(QString::fromStdString(tmp.filePath(QStringLiteral("empty")).toStdString()));
+    QVERIFY(child<QLabel>(&panel, "factorySongsState")->text().contains(QStringLiteral("No song records")));
+    QVERIFY(!child<QPushButton>(&panel, "factoryAddListen")->isEnabled());
+
+    panel.setRunDir(QString::fromStdString(run.string()));
+    QCOMPARE(int(panel.songs().size()), 3);
+    QCOMPARE(QString::fromStdString(panel.songs()[0].state), QStringLiteral("delivered"));
+    QCOMPARE(QString::fromStdString(panel.songs()[1].state), QStringLiteral("held"));
+    QCOMPARE(QString::fromStdString(panel.songs()[2].state), QStringLiteral("planned"));
+    auto* picks = child<QListWidget>(&panel, "factoryPicks");
+    QCOMPARE(picks->count(), 1);
+    QVERIFY(picks->item(0)->text().contains(QStringLiteral("cell 2")));
+
+    // the delivered song is selected first; its notes say nobody listened yet
+    QVERIFY2(panel.notesText().contains(QStringLiteral("not listened to yet")), qPrintable(panel.notesText()));
+    QTest::mouseClick(child<QPushButton>(&panel, "factoryOpenFolder"), Qt::LeftButton);
+    QVERIFY(opened.endsWith(QStringLiteral("001")));
+
+    // without a name nothing is written
+    const int before = panel.songs()[0].events;
+    child<QPlainTextEdit>(&panel, "factoryListen")->setPlainText(QStringLiteral("the stop at bar 33 lands"));
+    QVERIFY(!panel.addListeningNote());
+    QVERIFY(panel.lastStatus().startsWith(QStringLiteral("factory.author")));
+    QCOMPARE(checkRecord((run / "cells" / "001").string()).events, before);
+
+    auto* author = child<QLineEdit>(&panel, "factoryAuthor");
+    author->setText(QStringLiteral("Ann"));
+    QVERIFY(QMetaObject::invokeMethod(author, "editingFinished"));
+    QVERIFY2(panel.addListeningNote(), qPrintable(panel.lastStatus()));
+    const auto after = checkRecord((run / "cells" / "001").string());
+    QCOMPARE(after.events, before + 1);
+    QVERIFY(after.problems.empty());
+    QVERIFY(panel.notesText().contains(QStringLiteral("the stop at bar 33 lands")));
+    QVERIFY(!panel.notesText().contains(QStringLiteral("not listened to yet")));
+    QVERIFY(fs::exists(run / "cells" / "001" / "notes.txt"));
+
+    // the name is kept for next time
+    FactoryPanel again(nullptr, settings);
+    QCOMPARE(again.author(), QStringLiteral("Ann"));
+
+    // a run decision: one chained, checked entry by the person
+    QVERIFY(!panel.recordDecision());  // empty fields refused
+    child<QLineEdit>(&panel, "factoryDecisionRule")->setText(QStringLiteral("length"));
+    child<QLineEdit>(&panel, "factoryDecisionValue")->setText(QStringLiteral("60"));
+    child<QLineEdit>(&panel, "factoryDecisionReason")->setText(QStringLiteral("short songs are fine for this run"));
+    QVERIFY2(panel.recordDecision(), qPrintable(panel.lastStatus()));
+    const auto d = checkDecisions(run.string());
+    QCOMPARE(d.events, 1);
+    QVERIFY(d.problems.empty());
+
+    // a record that does not check clean offers only Open record folder
+    put(run / "cells" / "002" / "reply.txt", "changed\n");
+    panel.refreshSongs();
+    QVERIFY(!panel.songs()[1].problems.empty());
+    auto* table = panel.findChild<QTableWidget*>(QStringLiteral("factorySongs"));
+    table->selectRow(1);
+    QVERIFY(child<QPushButton>(&panel, "factoryOpenFolder")->isEnabled());
+    QVERIFY(!child<QPushButton>(&panel, "factoryAddListen")->isEnabled());
+    QVERIFY(!child<QPushButton>(&panel, "factoryRebuild")->isEnabled());
+    QVERIFY(panel.notesText().contains(QStringLiteral("factory.record_mismatch")));
+}
+
+void TestFactoryPanel::keyboardAndNames() {
+    QTemporaryDir tmp;
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    panel.show();
+    const auto buttons = panel.findChildren<QPushButton*>();
+    QVERIFY(buttons.size() >= 10);
+    for (auto* b : buttons) {
+        QVERIFY2(!b->accessibleName().isEmpty(), qPrintable(b->objectName()));
+        QVERIFY2(b->text().contains(QLatin1Char('&')), qPrintable(b->objectName()));
+        QVERIFY2(b->focusPolicy() & Qt::TabFocus, qPrintable(b->objectName()));
+    }
+    for (auto* w : panel.findChildren<QWidget*>()) {
+        if (w->objectName().startsWith(QStringLiteral("factory")) && (qobject_cast<QLineEdit*>(w) || qobject_cast<QComboBox*>(w) ||
+                                                                       qobject_cast<QListWidget*>(w) || qobject_cast<QPlainTextEdit*>(w)))
+            QVERIFY2(!w->accessibleName().isEmpty(), qPrintable(w->objectName()));
+    }
+    // Space on the focused Build button builds the pool
+    auto* profile = child<QComboBox>(&panel, "factoryProfile");
+    profile->setCurrentIndex(profile->findText(QStringLiteral("funk@1")));
+    child<QSpinBox>(&panel, "factoryCount")->setValue(2);
+    auto* build = child<QPushButton>(&panel, "factoryBuild");
+    build->setFocus();
+    QTest::keyClick(build, Qt::Key_Space);
+    QVERIFY2(panel.poolChecked(), qPrintable(panel.lastStatus()));
+    QCOMPARE(panel.tabs()->count(), 4);
+}
+
+void TestFactoryPanel::runPlanApproveStartRerun() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&switchable, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    QCOMPARE(panel.tabs()->widget(2), static_cast<QWidget*>(page));
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+
+    // Plan: the recorded plan, its sha256 and each cell's exact request; nothing is sent.
+    QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+    QVERIFY(!page->planSha().isEmpty());
+    QCOMPARE(page->planTable()->rowCount(), 3);
+    fac::Cell one{1, "One", "a fast funk song", 1};
+    QCOMPARE(page->cellRequestText().toStdString(), fac::cellRequestText(one).value());
+    QCOMPARE(page->planTable()->item(0, 2)->text(), QStringLiteral("a fast funk song"));  // FR-004: the brief
+    QCOMPARE(page->planTable()->item(0, 3)->text().toStdString(), sha256Hex(fac::cellRequestText(one).value()));
+    {  // FR-004: the caps are shown with the plan sha256
+        const QString shown = child<QLabel>(page, "factoryPlanSha")->text();
+        QVERIFY2(shown.contains(page->planSha()) && shown.contains(QStringLiteral("cell cap")) &&
+                     shown.contains(QStringLiteral("pilot")) && shown.contains(QStringLiteral("five-hour")),
+                 qPrintable(shown));
+    }
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
+
+    // Start without the approval on a guarded route: refused by the runner, nothing sent.
+    gGuarded = true;
+    QVERIFY(!page->start());
+    QCOMPARE(page->lastCode(), QStringLiteral("consent.required"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
+    gGuarded = false;
+
+    // Approve the shown plan once, then run.
+    QVERIFY2(page->approve(), qPrintable(page->runStateText()));
+    QVERIFY2(page->start(), qPrintable(page->runStateText()));
+    auto states = fac::cellStates(run);
+    QVERIFY(states.ok());
+    QCOMPARE(QString::fromStdString(states.value()[0].state), QStringLiteral("replied"));
+    QCOMPARE(QString::fromStdString(states.value()[1].state), QStringLiteral("held"));
+    QCOMPARE(QString::fromStdString(states.value()[2].state), QStringLiteral("replied"));
+    auto* table = page->cells();
+    QCOMPARE(table->rowCount(), 3);
+    for (int r = 0; r < 3; ++r) {
+        QCOMPARE(table->item(r, 3)->text().toStdString(), states.value()[std::size_t(r)].state);
+        QCOMPARE(table->item(r, 2)->text().toInt(), states.value()[std::size_t(r)].attempt);
+    }
+    QVERIFY(!table->item(1, 5)->text().isEmpty());  // the held cell names its next action
+
+    // Parity: the runner called directly (as `factory plan`, `consent`, `run`) makes the same plan and the same folder.
+    const fs::path cliRun = root / "cli-run";
+    std::string sha, schema;
+    std::string dialect = "unknown";
+    auto cells = mg::factory::readCellsOrBriefPool(root / "cells.json", sha, schema, dialect);
+    auto arm = fac::readArm(root / "arm.json");
+    QVERIFY(cells.ok() && arm.ok());
+    fac::RunOptions ro;
+    ro.runDir = cliRun;
+    ro.poolSchema = schema;
+    ro.dialect = dialect;
+    ro.dryRun = true;
+    auto planned = fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro);
+    QVERIFY(planned.ok());
+    QCOMPARE(QString::fromStdString(planned.value().planSha256), page->planSha());
+    QVERIFY(fac::writeConsent(cliRun, planned.value().planSha256, static_cast<std::int64_t>(std::time(nullptr))).ok());
+    ro.dryRun = false;
+    QVERIFY(fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro).ok());
+    QCOMPARE(filesUnder(cliRun), filesUnder(run));
+    auto cliStates = fac::cellStates(cliRun);
+    for (std::size_t i = 0; i < 3; ++i) {
+        QCOMPARE(cliStates.value()[i].state, states.value()[i].state);
+        QCOMPARE(cliStates.value()[i].code, states.value()[i].code);
+        QCOMPARE(cliStates.value()[i].attempt, states.value()[i].attempt);
+    }
+
+    // No automatic resend: a replied cell cannot be rerun; the held cell is rerun only when asked, as attempt 2 of that
+    // cell alone.
+    table->selectRow(0);
+    QVERIFY(!child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY(!page->rerunSelected());
+    table->selectRow(1);
+    QVERIFY(child<QPushButton>(page, "factoryRerun")->isEnabled());
+    QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));
+    auto after = fac::cellStates(run);
+    QCOMPARE(after.value()[1].attempt, 2);
+    QCOMPARE(after.value()[0].attempt, 1);
+    QCOMPARE(after.value()[2].attempt, 1);
+    QVERIFY(fs::exists(fac::attemptFolder(run, 2, 1) / "record.json"));  // the earlier attempt stays
+}
+
+void TestFactoryPanel::runRouteUnavailableAndFlags() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&mockOnly, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "cli-arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+
+    // A route this host lacks is refused; nothing runs in its place.
+    bool refused = !page->plan();
+    if (!refused) {
+        QVERIFY(page->approve());
+        refused = !page->start() || page->lastCode() == QStringLiteral("factory.route_unavailable");
+    }
+    QVERIFY(refused);
+    QCOMPARE(page->lastCode(), QStringLiteral("factory.route_unavailable"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
+
+    // The flags are the CLI's files.
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    const fs::path run2 = root / "run2";
+    panel.setRunDir(QString::fromStdString(run2.string()));
+    QVERIFY(page->plan());
+    QVERIFY(page->pause());
+    QVERIFY(fs::exists(run2 / "PAUSE"));
+    QVERIFY(page->stop());
+    QVERIFY(fs::exists(run2 / "STOP"));
+    QVERIFY(page->resume());
+    QVERIFY(!fs::exists(run2 / "PAUSE") && !fs::exists(run2 / "STOP"));
+
+    // A typed-in usage reading is recorded and shown with its source and age.
+    child<QDoubleSpinBox>(page, "factoryFive")->setValue(12.5);
+    child<QDoubleSpinBox>(page, "factoryWeekly")->setValue(30);
+    QVERIFY(page->useReadings());
+    QVERIFY(fs::exists(run2 / "usage.json"));
+    const QString reading = child<QLabel>(page, "factoryReading")->text();
+    QVERIFY2(reading.contains(QStringLiteral("12.5")) && reading.contains(QStringLiteral("entered")), qPrintable(reading));
+
+    // Keyboard and names on the Run page.
+    for (auto* b : page->findChildren<QPushButton*>()) {
+        QVERIFY2(!b->accessibleName().isEmpty(), qPrintable(b->objectName()));
+        QVERIFY2(b->text().contains(QLatin1Char('&')), qPrintable(b->objectName()));
+    }
+}
+
+MG_QTEST_MAIN(test_factory_panel, TestFactoryPanel)
+#include "test_factory_panel.moc"

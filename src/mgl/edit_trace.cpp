@@ -5,6 +5,7 @@
 #include <tuple>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/midi/match.h"
 #include "midigenesis/midi/note_events.h"
 
 namespace mg::chart {
@@ -261,9 +262,11 @@ Result<Json> editTrace(const TraceRequest& q) {
     for (const auto& [k, v] : counts) c[k] = v;
     Json out = Json::object();
     out["schema"] = kEditTraceSchema;
-    // MG-3649 amendment 001 (carried by MG-3677): how before and after notes were paired, and the id scheme. The matcher
-    // object is open: MG-3676 (mg.match/1) adds its own fields beside schema and mode.
-    out["matcher"] = JsonObject{{"schema", Json("mg.edit.pair/1")}, {"mode", Json(q.indexed ? "index" : "events-pair")}};
+    // MG-3649 amendment 001 (carried by MG-3677): how before and after notes were paired, and the id scheme. MG-3676: the
+    // request index for an indexed (morph) trace, mg.match/1 edit-2tick v1 for the event pairing of chart-write and
+    // chart-replace (the open matcher object keeps schema and mode; version and tolerance_ticks sit beside them).
+    out["matcher"] = q.indexed ? Json(JsonObject{{"schema", "mg.edit.pair/1"}, {"mode", "index"}})
+                               : midi::describe(midi::matcherOf("edit-2tick").value());
     out["id_scheme"] = JsonObject{{"schema", Json("mg.occurrence.id/1")}, {"logical", Json()}};
     out["dialect"] = std::string(dialectName(q.dialect));
     out["lane"] = q.lane;

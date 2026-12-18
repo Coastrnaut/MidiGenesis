@@ -185,6 +185,21 @@ private:
 // Every valid receipt below `dirUtf8` (the receipt folder of `studio audibility receipt`); `invalid` counts the others.
 KeyReceipts loadKeyReceipts(const std::string& dirUtf8, int* invalid, const std::string& requiredScriptSha = "");
 
+// MG-3608 amendment 002 (T021, SC-005): the legacy adapter. Reads an mg.calibration-evidence events.tsv export (a header
+// row naming at least title, track, written, trigger, velocity, controllers, peak_dbfs, gate_seconds, opening_swell, plateau
+// and id) into one recorded measurement per row, which `studio audibility receipt --legacy` judges with the same rules as
+// every other receipt. The export holds no template, kit or mix, so each cell names the export itself (sourceSha, the
+// sha256 of its bytes) as template, kit and mix with reaper_version "legacy-calibration": such a receipt never proves a
+// key on a real template. The export records no render length, so renderedAfterAttackS (how much the calibration rendered
+// after each attack) comes from the caller, and it records no momentary loudness, so every legacy row is unavailable.
+// The CC11 plateau is known (0 s) only for a row with no opening swell whose plateau was "within measured interval".
+// Errors: audibility.legacy (a missing column, a malformed row or a row without a numeric peak).
+struct LegacyRow {
+    Json cell;         // an mg.audibility.cell/1 object
+    Json measurement;  // an mg.audibility.measurement/1 object with "recorded" and "source"
+};
+Result<std::vector<LegacyRow>> legacyRows(const std::string& tsv, const std::string& sourceSha, double renderedAfterAttackS);
+
 bool isSha256(const std::string& s);
 
 }  // namespace mg::analysis::audibility

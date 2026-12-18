@@ -174,6 +174,7 @@ with tempfile.TemporaryDirectory() as tmp:
         rc8, hv = run(tmp/contract, "--hookmap", str(tmp/"hook.json"))
         assert (hv["hook_survival"]["survival"], hv["hook_survival"]["label"]) == (survival, label), hv["hook_survival"]
         assert hv["hook_survival"]["map"] == dict(name="hook.json", sha256=sha(tmp/"hook.json"))
+        assert hv["hook_survival"]["matcher"] == accept.ev.MATCH_HOOK and hv["category_matcher"] == accept.ev.MATCH_EDIT
         assert (hv["verdict"], hv["causes"], hv["rules_stamp"]) == (base["verdict"], base["causes"], base["rules_stamp"])
         assert base["hook_survival"].startswith("not measured")
         assert next(r for r in hv["rule_hashes"]["rules"] if r["id"] == "hook_161")["enabled"]
@@ -208,6 +209,55 @@ with tempfile.TemporaryDirectory() as tmp:
         assert all(x.startswith(guards) for x in nv["causes"]), [x for x in nv["causes"] if not x.startswith(guards)]
         assert nv["source"]["outside_spans"] == [] and nv["lane_counts"]["note"].startswith("decision 171")
         assert nv["e1"]["moving_intervals"]["final_source"].startswith("scorer") and nv["e1"]["flags"] == []
+    # MG-3628 T013 (FR-7): five separate states; accept.py writes none of private, reversed or installed.
+    st = run(tmp/"c.json")[1]["states"]
+    assert sorted(st) == ["audio_qualified", "installed", "private", "reversed", "strict"], st
+    assert st["strict"] == "retained reference" and st["audio_qualified"] == "not_required"
+    assert all(st[k].startswith("unchanged") for k in ("private", "reversed", "installed"))
+    assert run(tmp/"bad.json")[1]["states"]["audio_qualified"] == "not judged"
+    base = (root/"tests/fixtures/chart/funk-002.mgchart").read_text(encoding="utf-8")
+
+    def candidate(name, text):
+        s, m = tmp/(name + ".mgchart"), tmp/(name + ".mid")
+        s.write_text(text, encoding="utf-8")
+        subprocess.check_call([cli, "midi-export", s, "--out", m, "--dialect", "funk", "--credit", "Pair A"])
+        p = {"source": {"path": s.name, "sha256": sha(s)}, "midi": {"path": m.name, "sha256": sha(m)}}
+        (tmp/(name + ".json")).write_text(json.dumps(dict(c, final=p, parent=dict(pair, spans=[[1, 400]]))), encoding="utf-8")
+        return run(tmp/(name + ".json"))
+    # MG-3628 T009 (SC-2): a lost metric. One section only: longform.transition_smoothness becomes unknown, so the
+    # verdict is inconclusive and names the term against both records.
+    lines = base.splitlines()
+    rc, v = candidate("lost", "\n".join(lines[:lines.index('SECTION "Refrain 1" bars=8')]) + "\n\nEND OF SONG\n")
+    assert rc == 3 and v["verdict"] == "inconclusive", v["verdict"]
+    for ref in ("parent", "original"):
+        assert any(x.startswith("chart known terms differ from %s:" % ref) and "longform.transition_smoothness" in x
+                   for x in v["causes"]), v["causes"]
+    # MG-3628 T009 (SC-2, FR-6, FR-12): a velocity cell below the lane minimum with no receipt. The sound decision is
+    # pending (never pass, never a measured failure) and the symbolic verdict is still given, not a strict pass.
+    assert end in base
+    rc, v = candidate("quiet", base.replace(end, end.replace("A3:94", "A3:1", 1)))
+    assert v["sound"]["decision"] == "pending" and v["sound"]["notes_below_lane_minimum"] >= 1, v["sound"]
+    assert v["sound"]["first"] and v["sound"]["why"] == "needs MG-3608 receipts"
+    assert rc == 3 and v["verdict"] != "strict pass" and v["states"]["audio_qualified"] == "pending"
+    assert v["states"]["installed"].startswith("unchanged")
+    # MG-3628 T011 (SC-1): nonmusical negative controls are refused as errors with their named cause, even when the
+    # contract pins their hashes.
+    (tmp/"text.mid").write_bytes(b"this is not a midi file\n")
+    (tmp/"trunc.mid").write_bytes(mid.read_bytes()[:30])
+    (tmp/"noise.mid").write_bytes(bytes(range(256)) * 8)
+    (tmp/"empty.mgchart").write_bytes(b"")
+    (tmp/"prose.mgchart").write_text("A shopping list: eggs, milk, bread.\n", encoding="utf-8")
+    for name, s, m, cause in (("text_midi", src, tmp/"text.mid", "Invalid reference MIDI"),
+                              ("truncated_midi", src, tmp/"trunc.mid", "Invalid reference MIDI"),
+                              ("noise_midi", src, tmp/"noise.mid", "Invalid reference MIDI"),
+                              ("swapped", mid, src, "Invalid reference MIDI"),
+                              ("empty_source", tmp/"empty.mgchart", mid, "Chart check failed"),
+                              ("prose_source", tmp/"prose.mgchart", mid, "Chart check failed")):
+        p = {"source": {"path": s.name, "sha256": sha(s)}, "midi": {"path": m.name, "sha256": sha(m)}}
+        (tmp/(name + ".json")).write_text(json.dumps(dict(c, final=p)), encoding="utf-8")
+        rc, v = run(tmp/(name + ".json"))
+        assert rc == 3 and v["verdict"] == "error" and v["causes"][0].startswith("reader failed:") and cause in v["causes"][0], (name, v["causes"])
+        assert v["states"]["strict"] == "error" and v["states"]["audio_qualified"] == "not judged", name
     # Decision 168: e1_short_lead flags (report only) a lead under 24 moving intervals; in-process with a raised limit.
     import os   # noqa: E402
     os.environ["MG_BIN_DIR"] = str(folder)

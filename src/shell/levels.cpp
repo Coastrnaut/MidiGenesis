@@ -80,7 +80,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "tab:dockComposer/approvals", "tab:dockComposer/proposal", "tab:dockComposer/correction",
         "tab:dockComposer/variants", "tab:dockComposer/run_policy", "tab:dockComposer/run_controls",
         "tab:dockComposer/next_step", "tab:dockComposer/offline_fallback", "tab:dockComposer/cost_tokens",
-        "tab:dockComposer/ai_verbs", "tab:dockComposer/kept_candidates",
+        "tab:dockComposer/ai_verbs", "tab:dockComposer/kept_candidates", "tab:dockComposer/song_factory",
         "tab:dockCompare/browser", "tab:dockCompare/diff", "tab:dockCompare/side_by_side", "tab:dockCompare/ab",
         "tab:dockCompare/metrics", "tab:dockCompare/notes", "tab:dockCompare/preferences",
         "tab:dockCompare/revision", "tab:dockCompare/ranking", "tab:dockRoles/catalog", "tab:dockRoles/cards",
@@ -123,7 +123,8 @@ const std::vector<std::string_view>& catalogueItems() {
         "dialog:QFileDialog:New song workspace folder", "dialog:QFileDialog:Open project",
         "dialog:QFileDialog:Save alternative as new song", "dialog:QFileDialog:Save project",
         "dialog:QFileDialog:SoundFont", "dialog:QInputDialog:Generate with extension",
-        "dialog:QInputDialog:Named backup", "dialog:QInputDialog:Tuning", "dialog:QInputDialog:Add a drum row",
+        "dialog:QInputDialog:Named backup", "dialog:QInputDialog:Tuning", "dialog:QFileDialog:Run folder",
+        "dialog:QMessageBox:A factory run is going", "dialog:QInputDialog:Add a drum row",
         "dialog:QInputDialog:Set velocity", "dialog:QInputDialog:Promote candidate",
         "dialog:QInputDialog:Restore version", "dialog:QInputDialog:Switch branch", "dialog:QMessageBox",
         "dialog:QMessageBox:About MidiGenesis", "dialog:QMessageBox:Backup status", "dialog:QMessageBox:Cancel run",
@@ -140,7 +141,7 @@ const std::vector<std::string_view>& catalogueItems() {
         "dialog:TakeReviewDialog", "dialog:CommandPalette", "dialog:ProviderHandoffDialog",
         "action:actionStartScreen", "action:actionComposeWithAi", "action:actionConnectAi",
         "tab:dockComposer/ai_song", "area:aiActionKeys", "action:actionSettings", "dialog:SettingsWindow",
-        "dialog:CliSendPreviewDialog",
+        "dialog:CliSendPreviewDialog", "dialog:FactoryAskView",
     };
     return v;
 }

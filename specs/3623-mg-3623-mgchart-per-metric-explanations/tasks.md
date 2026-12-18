@@ -80,7 +80,7 @@ MVP is US1 + US2 (the ledger acceptance and the refusal rule); US3 and US4 add p
 
 ## Phase 8: Convergence
 
-- [ ] T017 Name the moved term with the lowest points as the weakest change (not the first moved term in metric-name order) in scripts/experiments/review/review_evidence.py, and add a case to scripts/experiments/review/tests/term_explanation_test.py where the alphabetically first moved term gains and a later one loses, per FR-002 (contradicts)
+- [X] T017 Name the moved term with the lowest points as the weakest change (not the first moved term in metric-name order) in scripts/experiments/review/review_evidence.py, and add a case to scripts/experiments/review/tests/term_explanation_test.py where the alphabetically first moved term gains and a later one loses, per FR-002 (contradicts) (2026-12-17, slot-5 on feat/quick-nine at proto d61fa0ca5, Release Ninja build: already in review_evidence.py (weakest = lowest points) with the alphabetical case in term_explanation_test.py:60-66; cli.term_explanation passed)
 
 ## Verification (speckit-implement, 2026-12-17)
 

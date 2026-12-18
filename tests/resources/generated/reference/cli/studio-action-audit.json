@@ -781,6 +781,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:FactoryAskView",
+      "kind": "dialog",
+      "name": "Make a batch of songs",
+      "task": "create",
+      "value": "the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:GuidedTourDialog",
       "kind": "dialog",
       "name": "Guided tour",
@@ -989,6 +997,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QFileDialog:Run folder",
+      "kind": "dialog",
+      "name": "Run folder",
+      "task": "create",
+      "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QFileDialog:Save alternative as new song",
       "kind": "dialog",
       "name": "Save alternative as new song",
@@ -1081,6 +1097,14 @@
       "kind": "dialog",
       "name": "Confirmations (general)",
       "task": "edit",
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:A factory run is going",
+      "kind": "dialog",
+      "name": "A factory run is going",
+      "task": "create",
       "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
@@ -1409,6 +1433,12 @@
     },
     {
       "command": "events",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "events hook",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
@@ -2546,12 +2576,12 @@
         "studio": 17
       },
       "ia": {
-        "none": 97,
+        "none": 100,
         "planned": 15,
         "studio": 31
       },
       "legacy": {
-        "legacy": 86,
+        "legacy": 87,
         "planned": 13,
         "studio": 12
       },
@@ -2562,8 +2592,8 @@
       }
     },
     "experiments": 18,
-    "ia": 143,
-    "legacy": 111,
+    "ia": 146,
+    "legacy": 112,
     "mcp": 96,
     "unmapped": 0,
     "violations": 0

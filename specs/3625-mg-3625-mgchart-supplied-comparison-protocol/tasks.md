@@ -62,7 +62,7 @@ description: "Task list for MG-3625 supplied comparison protocol (implemented; t
 ## Phase 8: Polish & Cross-Cutting
 
 - [X] T016 [P] Document `when` unknowns, `groups` and `ten_a` in the experiment section of docs/cli/README.md
-- [ ] T017 Run `core.experiment_contract` in the Release suite per quickstart.md
+- [X] T017 Run `core.experiment_contract` in the Release suite per quickstart.md (2026-12-17, slot-5 on feat/quick-nine at proto d61fa0ca5, Release Ninja build: core.experiment_contract passed)
 - [X] T018 Confirm the runner reads only local bound files, opens no network connection and never adopts a result (shortlist only, no pointer change) in scripts/experiments/review/experiment.py, per FR-013
 
 ## Dependencies

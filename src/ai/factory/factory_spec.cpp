@@ -45,7 +45,7 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     a.route = j["route"].asString();
     if (a.route != "cli" && a.route != "api" && a.route != "mock") return fail("route is cli, api or mock");
     if (j.contains("sheet")) a.sheet = j["sheet"].asString();
-    // MG-3654 amendment 003: create-v1, or any mg.factory.sheet/1 sheet pinned by its sha256 (checked by the host).
+    // MG-3654 amendment 006: create-v1, or any mg.factory.sheet/1 sheet pinned by its sha256 (checked by the host).
     a.sheetSha256 = j["sheet_sha256"].asString();
     if (a.sheet == kSheetCreateV1) {
         if (j.contains("sheet_sha256")) return fail("create-v1 is built in; sheet_sha256 pins another sheet only");
@@ -147,7 +147,7 @@ Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::strin
 }
 
 Result<std::string> cellRequestText(const Cell& c) {
-    if (!c.request.empty()) return c.request;  // MG-3654 amendment 003: the host assembled it from the pinned sheet
+    if (!c.request.empty()) return c.request;  // MG-3654 amendment 006: the host assembled it from the pinned sheet
     verbs::VerbInput in;
     in.verb = verbs::Verb::Create;
     in.sentence = c.brief;

@@ -1209,6 +1209,20 @@ def _note_events(raw):
     return out
 
 
+# MG-3676: the versioned matcher names (mg.match/1). Version 1 of each mode is the behaviour that existed before it was
+# named: MATCH_EDIT is pair_events with tolerance 2 (`midigenesis events pair --match edit-2tick`), MATCH_HOOK is
+# hook_survival (`midigenesis events hook`). cli.events pins these against the product's descriptors.
+MATCH_EDIT = dict(schema="mg.match/1", mode="edit-2tick", version=1, tolerance_ticks=2)
+MATCH_HOOK = dict(schema="mg.match/1", mode="hook-legacy-ppq8", version=1, window="ppq/8")
+MATCH_INDEX = dict(schema="mg.edit.pair/1", mode="index")   # a morph trace pairs by request index (MG-3649 amendment)
+
+
+def matchers_of(objs):
+    """The distinct matcher descriptors in `objs`, sorted by their JSON form (None entries dropped)."""
+    seen = {canonical(o, "spaced"): o for o in objs if isinstance(o, dict)}
+    return [seen[k] for k in sorted(seen)]
+
+
 def pair_events(a, b, tolerance=2):
     """Python mirror of `midigenesis events pair`: exact ids; then the one note left on each side with the same onset
     and pitch class (a register move), then the one note left at an onset (a pitch change); then the same pitch with the onset moved 1..tolerance ticks, unique both ways. Returns

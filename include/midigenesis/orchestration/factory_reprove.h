@@ -40,6 +40,26 @@ struct Comparison {
 // (path "/inputs/catalogue:*").
 Comparison compareRecords(const Json& archived, const Json& reproved, double tolerance = kReproveTolerance);
 
+// MG-3676 amendment 001: the known versions of accept.py's verdict rules, by the code_sha256 that a verdict's
+// rule_hashes record for rule 128-142 (and chain_revoked where it is known). Each version is separate, never an
+// equivalent of another: a verdict keeps the stamp and version it was judged under, and a re-proof under a later
+// version is a different version (its rule_hashes still differ as a decision difference). Counts are reported per version.
+struct RuleVersion {
+    const char* name;
+    const char* rule128to142;  // sha256 of rule 128-142's functions
+    const char* chainRevoked;  // sha256 of rule chain_revoked's functions, or nullptr when not recorded
+};
+inline constexpr RuleVersion kRuleVersions[] = {
+    {"pre-MG-3678", "851e406cad382b7b13d5083e9a57fe3a31fe60dc9c4d533d6b43288da71e833e", nullptr},
+    {"MG-3678", "47f9e17ca0574006e2f98a02639c2abd5059c150b80143d6585d3e135c7f3269",
+     "c06bf6c92f8f96b33273bbbc1beb0ccf1a5531c4c0a174273bce8f5af7619cc3"},
+    {"MG-3676", "6e6dd77c264273f8e206ed13fb0420410d150626808c32e0553ebff0b8e85653",
+     "638b614750ffa35d8f7bb70311e14b4b54671995e93610fb3b740608453f0fe6"},
+};
+// The version of an accept.py verdict: a name from kRuleVersions, "unknown" when its hashes match none, or "none" when
+// it records no rule_hashes rule list.
+std::string ruleVersionOf(const Json& verdict);
+
 struct ReproveOptions {
     std::string plan;  // the plan file
     std::string out;   // the new report folder

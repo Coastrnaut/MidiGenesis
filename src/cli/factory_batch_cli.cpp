@@ -15,7 +15,9 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory_ask.h"
+#include "midigenesis/orchestration/factory_ask_plan.h"
 #include "midigenesis/orchestration/factory_brief.h"
+#include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 
 namespace mg::cli {
@@ -24,76 +26,6 @@ namespace fac = mg::ai::factory;
 namespace fs = std::filesystem;
 
 namespace {
-
-// Lead decision (MG-3656 vs MG-3653): the pool file is either the runner's own cell list (mg.factory.cells/1) or an
-// MG-3653 brief pool (mg.factory.pool/1). A brief becomes a cell: its number, title and seed, and as the Create
-// sentence MG-3654's generated brief block. The file's sha256 and schema are pinned in run.json. Any other schema is
-// refused (factory.pool_schema); a shape is never guessed.
-Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::string& sha, std::string& schema, std::string& dialect,
-                                                    std::map<int, mg::factory::FactoryBrief>* briefsOut = nullptr) {
-    using R = Result<std::vector<fac::Cell>>;
-    auto text = platform::readLimited(file, std::size_t{64} << 20);
-    if (!text.ok()) return R(text.error());
-    sha = sha256Hex(text.value());
-    auto j = Json::parseStrict(text.value());
-    if (!j.ok()) return R::fail("factory.pool", "the pool is not JSON: " + j.error().message);
-    schema = j.value().isObject() ? j.value()["schema"].asString() : std::string();
-    if (schema != mg::factory::kPoolSchema) return fac::parsePool(j.value());
-    if (const auto problems = mg::factory::checkPool(j.value()); !problems.empty())
-        return R::fail("factory.pool", "the MG-3653 pool fails its check (brief " + std::to_string(problems.front().number) + ": " +
-                                           problems.front().code + " " + problems.front().detail + ")");
-    const Json& briefs = j.value()["briefs"];
-    if (!briefs.isArray() || briefs.size() == 0)
-        return R::fail("factory.pool", "the MG-3653 pool has no briefs");
-    JsonArray cells;
-    std::set<std::string> dialects;  // MG-3679: the envelope label's dialect from the briefs' profiles
-    for (const auto& b : briefs.asArray()) {
-        const std::string profile = b["profile"].asString();
-        dialects.insert(profile.rfind("funk", 0) == 0 ? "funk" : profile.rfind("industrial", 0) == 0 ? "industrial" : "unknown");
-        auto brief = mg::factory::briefFromJson(b);
-        if (!brief.ok()) return R::fail("factory.pool", "an MG-3653 brief cannot be read: " + brief.error().message);
-        const auto& fb = brief.value();
-        if (briefsOut) (*briefsOut)[fb.number] = fb;
-        cells.push_back(Json(JsonObject{{"number", Json(fb.number)}, {"title", Json(fb.title)},
-                                        {"brief", Json("Create a song from this brief.\n" + mg::factory::briefBlock(fb))},
-                                        {"seed", Json(static_cast<std::int64_t>(fb.seed & 0x7fffffffffffffffULL))}}));
-    }
-    dialect = dialects.count("unknown") ? "unknown" : dialects.size() > 1 ? "mixed" : *dialects.begin();
-    return fac::parsePool(Json(JsonObject{{"schema", Json(fac::kCellsSchema)}, {"cells", Json(cells)}}));
-}
-
-// MG-3654 amendment 003: a sheet arm. The sheet is a built-in or legacy sheet ("id@version") or a sheet file (relative to
-// the arm file); its sheetHash must equal the arm's sheet_sha256 (factory.sheet_pin). Each brief of an MG-3653 pool is
-// assembled with it (factory.sheet_pool for a cell list); the cells carry the user and system texts, so the run's pin and
-// frozen request bytes cover them. One arm names one sheet, and the arm label covers its hash, so a run folder never
-// mixes sheets (factory.mixed).
-Status applySheet(const fac::Arm& arm, const fs::path& armFile, const std::string& poolSchema,
-                  const std::map<int, mg::factory::FactoryBrief>& briefs, std::vector<fac::Cell>& cells) {
-    if (arm.sheetSha256.empty()) return okStatus();
-    Result<mg::factory::PromptSheet> sheet = mg::factory::findSheet(arm.sheet);
-    if (!sheet.ok()) {
-        auto text = platform::readLimited(armFile.parent_path() / pathFromUtf8(arm.sheet), std::size_t{1} << 20);
-        if (!text.ok()) return Status::fail("factory.sheet_pin", "sheet " + arm.sheet + " is neither a built-in sheet nor a readable sheet file");
-        auto j = Json::parseStrict(text.value());
-        if (!j.ok()) return Status::fail("factory.sheet_pin", "sheet file " + arm.sheet + " is not JSON");
-        sheet = mg::factory::sheetFromJson(j.value());
-        if (!sheet.ok()) return Status(sheet.error());
-    }
-    const std::string hash = mg::factory::sheetHash(sheet.value());
-    if (hash != arm.sheetSha256)
-        return Status::fail("factory.sheet_pin", "sheet " + arm.sheet + " has sha256 " + hash + ", not the pinned " + arm.sheetSha256 + "; nothing was planned or sent");
-    if (poolSchema != mg::factory::kPoolSchema)
-        return Status::fail("factory.sheet_pool", "a sheet arm assembles each MG-3653 brief (mg.factory.pool/1); a cell list has no briefs to assemble");
-    for (auto& c : cells) {
-        const auto b = briefs.find(c.number);
-        if (b == briefs.end()) return Status::fail("factory.sheet_pool", "cell " + std::to_string(c.number) + " has no brief");
-        auto p = mg::factory::assemblePrompt(sheet.value(), b->second);
-        if (!p.ok()) return Status(p.error());
-        c.request = p.value().user;
-        c.system = p.value().system;
-    }
-    return okStatus();
-}
 
 fs::path& factoryProgram() {
     static fs::path p;
@@ -118,6 +50,7 @@ const char* kUsage =
     "       factory status --run DIR [--attention [--stall-minutes 1..240]] [--json]\n"
     "       factory pause|resume|stop --run DIR\n"
     "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
+    "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n";
 
 std::optional<long long> number(const std::string& s) {
@@ -151,7 +84,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
     const auto& b = *req.value();
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
-    if (!arm.value().sheetSha256.empty())  // MG-3654 amendment 003: ask plans create-v1 cells only
+    if (!arm.value().sheetSha256.empty())  // MG-3654 amendment 006: ask plans create-v1 cells only
         return refuse(err, "factory.sheet_ask", "factory ask plans create-v1 requests; give a sheet arm an MG-3653 brief pool with factory plan");
     std::uint64_t seed = static_cast<std::uint64_t>(now);
     if (opt.count("--seed")) {
@@ -159,7 +92,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
         if (!s) return refuse(err, "cli.usage", "--seed is a whole number");
         seed = static_cast<std::uint64_t>(*s);
     }
-    auto plan = mg::ai::planAsk(b, arm.value(), run, seed);
+    auto plan = mg::factory::planAsk(b, arm.value(), run, seed);
     if (!plan.ok()) return refuse(err, plan.error().code, plan.error().message);
     const int pilot = plan.value().pilot;
     const auto& a = arm.value();
@@ -176,6 +109,52 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
     out << "nothing was sent. Approve once: factory consent --run " << opt["--run"] << " --plan-sha256 " << plan.value().planSha256
         << "\nthen: factory run --arm " << opt["--arm"] << " --pool " << (run / "cells.json").generic_string() << " --run " << opt["--run"] << "\n";
     return 0;
+}
+
+// MG-3690: `factory interleave`: the cells of 2..16 runs in one seeded order (specs/3690-mg-3690-factory-interleaved-order).
+int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out, std::ostream& err, const HostRoutes& routes) {
+    if (!opt.count("--plan") || !opt.count("--out")) return refuse(err, "cli.usage", "interleave needs --plan INTERLEAVE.json and --out DIR");
+    for (const char* k : {"--pilot", "--run", "--arm", "--pool", "--cell", "--jobs", "--detach"})
+        if (opt.count(k))
+            return refuse(err, "factory.interleave", std::string(k) + " is not an interleave option (each run's arm, pool and folder are in the plan; "
+                                                                 "interleave plans have no pilot and send one cell at a time)");
+    auto plan = fac::readInterleave(pathFromUtf8(opt["--plan"]));
+    if (!plan.ok()) return refuse(err, plan.error().code, plan.error().message);
+    fac::InterleaveOptions io;
+    io.outDir = pathFromUtf8(opt["--out"]);
+    io.dryRun = opt.count("--dry-run") > 0;
+    if (opt.count("--cap-cells")) {
+        auto c = number(opt["--cap-cells"]);
+        if (!c || *c < 1) return refuse(err, "factory.interleave", "--cap-cells is at least 1");
+        io.capCells = static_cast<int>(*c);
+    }
+    io.base.attended = !opt.count("--unattended");
+    io.base.programSha256 = mg::envelope::programSha256(factoryProgram());
+    io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
+    const fac::RunLoader loader = [](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
+        fac::LoadedRun l;
+        auto arm = fac::readArm(r.arm);
+        if (!arm.ok()) return Result<fac::LoadedRun>(arm.error());
+        l.arm = std::move(arm.value());
+        auto pool = mg::factory::readArmCells(l.arm, r.arm, r.pool, l.poolSha256, l.poolSchema, l.dialect);
+        if (!pool.ok()) return Result<fac::LoadedRun>(pool.error());
+        l.cells = std::move(pool.value());
+        return l;
+    };
+    const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
+    auto res = fac::runInterleave(plan.value(), loader, resolver, io);
+    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    const auto& r = res.value();
+    out << "order sha256 " << r.orderSha256 << " (" << r.positions << " positions, seed " << plan.value().orderSeed << ")\n";
+    for (const auto& [name, label, sha, cells] : r.plans)
+        out << "run " << name << " label " << label << " plan sha256 " << sha << " cells " << cells << "\n";
+    if (io.dryRun) {
+        out << "nothing was sent. Approve each run once: factory consent --run <its folder> --plan-sha256 <its sha256>\n";
+        return 0;
+    }
+    out << "interleave " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message)
+        << ": positions handled " << r.handled << " of " << r.positions << " (sends " << r.sends << ")\n";
+    return r.exitCode;
 }
 
 }  // namespace
@@ -197,7 +176,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
-                                                 "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect"};
+                                                 "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
+                                                 "--plan", "--out"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -207,6 +187,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         ++i;
     }
     auto has = [&](const char* k) { return opt.count(k) > 0; };
+    if (sub == "interleave") return interleaveCommand(opt, out, err, routes);
     if (!has("--run")) return refuse(err, "cli.usage", std::string("--run DIR is required\n") + kUsage);
     const fs::path run = pathFromUtf8(opt["--run"]);
     const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
@@ -297,11 +278,9 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
     std::string poolSha, poolSchema, dialect = "unknown";
-    std::map<int, mg::factory::FactoryBrief> briefs;
-    auto pool = readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema, dialect, &briefs);
+    // MG-3654 amendment 006: a sheet arm's cells carry the assembled texts of its pinned sheet
+    auto pool = mg::factory::readArmCells(arm.value(), pathFromUtf8(opt["--arm"]), pathFromUtf8(opt["--pool"]), poolSha, poolSchema, dialect);
     if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
-    if (auto st = applySheet(arm.value(), pathFromUtf8(opt["--arm"]), poolSchema, briefs, pool.value()); !st.ok())
-        return refuse(err, st.error().code, st.error().message);
 
     fac::RunOptions ro;
     ro.runDir = run;
@@ -380,7 +359,7 @@ void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 
 bool isFactoryBatchCommand(const std::string& sub) {
     static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release",
-                                                 "status", "watch", "pause", "resume", "stop"};
+                                                 "status", "watch", "pause", "resume", "stop", "interleave"};
     return kBatch.count(sub) > 0;
 }
 
