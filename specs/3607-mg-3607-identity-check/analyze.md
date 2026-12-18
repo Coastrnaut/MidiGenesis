@@ -17,5 +17,5 @@ SC-9 to T007 (local, amendment 001).
 
 Constitution: no conflict (Qt-free core, offline, read only, no Python, privacy by hash).
 
-Metrics: 18 FRs (FR-1..FR-18 without FR-5's gap: 17 numbered plus the decision-128 block), 12 SCs, 7 tasks; coverage
+Metrics: 18 FRs (FR-1..FR-18) plus the decision-128 block, 12 SCs, 7 tasks; coverage
 before converge 15 of 18 FRs; 0 critical, 0 duplication, 0 ambiguity after amendment 002.
