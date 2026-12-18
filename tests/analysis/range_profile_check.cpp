@@ -239,6 +239,38 @@ int sources() {
     const Json& pa = j["terms"].asArray()[2];  // pitch.a upper: giga's P95 0.95 outside [0.89, 0.91]
     RP_CHECK(pa["metric"].asString() == "pitch.a" && pa["by_source"]["giga"]["outside_pooled_ci"].asBool() && pa["bound"].asDouble() == 0.9);
     RP_CHECK(j["terms"].size() == 3);  // flagged terms are never dropped
+    // Report wording: a genre with at least 85% of its files from one source is labelled; level shown; never scored.
+    RP_CHECK(an::rangeSourceDominance({{"giga", 625}, {"lakh", 104}}) == "single-source dominated: GigaMIDI");
+    RP_CHECK(an::rangeSourceDominance({{"giga", 85}, {"lakh", 15}}) == "single-source dominated: GigaMIDI");
+    RP_CHECK(an::rangeSourceDominance({{"giga", 84}, {"lakh", 16}}).empty() && an::rangeSourceDominance({}).empty());
+    RP_CHECK(!j.contains("source_dominance"));  // no n_by_source in this file: the document is unchanged
+    {
+        Json sd = Json::parse(st).value();
+        sd["genres"]["Rock"]["n_by_source"] = JsonObject{{"giga", 258}, {"lakh", 5}};
+        const std::string st2 = sd.dump(2) + "\n";
+        auto d2 = an::buildRangeProfile({decl, st2, screenDoc(decl, st2, {"form.a", "texture.a", "pitch.a"}), std::string(64, 'e'), "Rock"});
+        RP_CHECK(d2.ok());
+        Json j2 = Json::parse(d2.value()).value();
+        RP_CHECK(j2["source_dominance"]["label"].asString() == "single-source dominated: GigaMIDI" && j2["terms"] == j["terms"]);
+        auto p2 = an::readRangeProfileDocument(d2.value());
+        RP_CHECK(p2.ok() && p2->rangeSourceNote == "single-source dominated: GigaMIDI" && p2->rangeLevel == "T1");
+        Json m = JsonObject{{"form.a", 0.5}, {"texture.a", 0.5}, {"pitch.a", 0.5}};
+        Json r2 = an::rangeTermReport(m, p2.value(), an::RangeGateState{});
+        Json r1 = an::rangeTermReport(m, an::readRangeProfileDocument(doc.value()).value(), an::RangeGateState{});
+        RP_CHECK(r2["source_note"].asString() == "single-source dominated: GigaMIDI" && r2["level"].asString() == "T1");
+        RP_CHECK(r2["composite"] == r1["composite"] && !r1.contains("source_note"));
+        // MG-3705's own field decides when present (amendment 19): a name labels, null clears the computed label.
+        sd["genres"]["Rock"]["single_source_dominated"] = "Lakh";
+        const std::string st3 = sd.dump(2) + "\n";
+        auto d3 = an::buildRangeProfile({decl, st3, screenDoc(decl, st3, {"form.a", "texture.a", "pitch.a"}), std::string(64, 'e'), "Rock"});
+        RP_CHECK(d3.ok() && Json::parse(d3.value()).value()["source_dominance"]["label"].asString() == "single-source dominated: Lakh");
+        sd["genres"]["Rock"]["single_source_dominated"] = Json();
+        sd["genres"]["Rock"]["top3_artist_share"] = 0.2;
+        sd["genres"]["Rock"]["concentration"] = Json();
+        const std::string st4 = sd.dump(2) + "\n";
+        auto d4 = an::buildRangeProfile({decl, st4, screenDoc(decl, st4, {"form.a", "texture.a", "pitch.a"}), std::string(64, 'e'), "Rock"});
+        RP_CHECK(d4.ok() && !Json::parse(d4.value()).value().contains("source_dominance"));
+    }
     // The block is descriptive: the profile reads and scores the same with or without it.
     an::RangeBuildInput plain = in;
     plain.statisticsText = statistics();
@@ -398,7 +430,7 @@ int build() {
     RP_CHECK(std::string(an::kRangeDefaultVersion).empty());
     RP_CHECK(an::rangeProfileResourceId("range-rock") == "analysis.profile.range-rock");
     RP_CHECK(an::rangeProfileResourceId("range-hip-hop") == "analysis.profile.range-hip-hop");
-    RP_CHECK(j["inputs"]["amended_rules_sha256"].asString() == an::kRangeAmendment16Sha256);
+    RP_CHECK(j["inputs"]["amended_rules_sha256"].asString() == an::kRangeAmendedRulesSha256);
     RP_CHECK(!j["terms"].asArray()[0].contains("by_source"));  // no per-source block without per-source statistics
     an::RangeBuildInput undeclared = in;
     undeclared.screenText = screenDoc(decl, st, {"form.a", "texture.a", "pitch.a", "harmony.h"});

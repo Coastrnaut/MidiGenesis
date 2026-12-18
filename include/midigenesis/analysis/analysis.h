@@ -120,6 +120,10 @@ struct WeightProfile {
     std::map<std::string, std::string> sides;
     std::map<std::string, double> bounds;
     std::map<std::string, double> widths;
+    // MG-3706: report wording of a range profile (never scored): the genre's level (A, B or C) and, when one source holds
+    // at least 85% of the genre's files, "single-source dominated: <source>".
+    std::string rangeLevel;
+    std::string rangeSourceNote;
 };
 // MG-3706: true for a range profile (one-sided terms; composite = mean over all terms, unknown terms score 0).
 inline bool rangeProfile(const WeightProfile& profile) { return !profile.sides.empty(); }

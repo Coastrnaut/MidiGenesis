@@ -32,9 +32,10 @@ inline constexpr const char* kRangeDeclarationResourceId = "analysis.range.decla
 inline constexpr const char* kLakhStatisticsSchema = "mg.lakh.genre_statistics";
 inline constexpr const char* kRangeDisclaimer = "outside the human range of transcriptions in this genre; not a quality measure";
 inline constexpr const char* kRangeRulesSha256 = "4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91";
-// research-lakh.md with amendments 1-10 (amendment 10, section 22: one combined Lakh + GigaMIDI corpus, genre levels
-// A/B/C, "corpus files from fold 0"); the frozen part (sections 1-9) keeps kRangeRulesSha256.
-inline constexpr const char* kRangeAmendedRulesSha256 = "f631e2c2dde8ca41f142c8e38d1290f6472680f3a4fd892f73e886a44e700c6b";
+// research-lakh.md with its amendments, pinned by every profile and gate record; the frozen part (sections 1-9) keeps
+// kRangeRulesSha256. Now through amendment 19 (a genre whose top-3 artist share is above 1/3 is descriptive; MG-3705
+// applies it and the builder refuses descriptive genres); was f631e2c2... (amendment 10) and 0601864f... (amendment 16).
+inline constexpr const char* kRangeAmendedRulesSha256 = "c9cba21ec4da3268f186ab5014055cd8c6053c418d2bd7dcd4e4d6edc3209f4a";
 // The profile version suffix when none is given (research's amendment sets it; a parameter, never a literal elsewhere).
 inline constexpr const char* kRangeDefaultVersion = "";  // amendment 14: no suffix (one CHART, the latest lock)
 // Amendment 11 (research-lakh.md sha256 dc52aa88..., owner: "let v4 start once the gaming check passes").
@@ -146,7 +147,14 @@ struct RangeGenreStats {
     std::map<std::string, RangeMetricStats> metrics;  // rotation 0 (fit folds 1-4)
     Json attribution;
     std::string sha256;  // of the statistics file text
+    std::map<std::string, long long> nBySource;  // optional "n_by_source" (file counts per source)
+    // Optional MG-3705 "single_source_dominated" (amendment 19): the dominating source's name, or null. When the file
+    // carries the field it decides the label; without it the label is computed from n_by_source.
+    std::optional<std::optional<std::string>> singleSourceDominated;
 };
+// Report wording only (never scored or gated): "single-source dominated: <source>" when one source holds at least 85%
+// of the genre's files (GigaMIDI, Lakh), else empty.
+std::string rangeSourceDominance(const std::map<std::string, long long>& nBySource);
 
 // One genre of the statistics file. Refusals: range.statistics_field naming genre, metric and field for a missing field;
 // range.genre_unknown for a genre the file does not hold.
