@@ -41,6 +41,7 @@ Gate: pass (re-checked after design: pass).
   4. `-DGATE_ACTION=step` with QUIET: the message has no "quiet stretch" (not refused by this rule).
   5. No QUIET: the pass-probe run exits 0 and writes its run folder.
   6. `-DGATE_TOKEN_DIR=OFF` with QUIET in tok: not refused by this rule.
+  7. `-DGATE_ACTION=commands` with QUIET: exits 0 (dry, not refused).
   Prints "gate_quiet: OK (N checks)".
 
 ## Project Structure
