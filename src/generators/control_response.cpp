@@ -94,7 +94,7 @@ Result<ControlResponseReport> controlResponse(const GeneratorRegistry& reg, cons
         if (auto st = checkStrategyParam(info.value(), param, v); !st) return st.error();
     if (values.empty()) {
         values = {spec->min, spec->def, spec->max};
-        // A narrow whole-number range is probed at every value (rg_hemiola's variant changes output at 1 only).
+        // A narrow whole-number range is probed at every value (rg_hemiola's variant: 1 and 2 are the two figures; on the fixture's seed the default already plays 2).
         if (spec->integer && spec->max - spec->min <= 8)
             for (double v = spec->min + 1; v < spec->max; v += 1) values.push_back(v);
     }
