@@ -15,7 +15,8 @@ Ordered MG-3677 joins, one per applied step. Rule: the first join's `before_sha2
 
 ## Lock check `mg.chart.lock-check/1` (FR-002)
 - Fields: lock sha256, status, code, join count, `changed` [{logical_id, kind, occurrence_id, lane, section}] in join
-  order.
+  order; `kind` is the MG-3677 join kind (changed, trimmed, reverted or removed; added notes have no
+  `logical_before` and never appear).
 - States: `pass` (code null) | `refused` with `chart.lock.stale`, `chart.lock.occurrence_changed` or
   `chart.lock.invalid`.
 
@@ -25,7 +26,7 @@ refused as a stale input. Absent: nothing changes (FR-005).
 
 ## Runner refusal (FR-004, R5, R8)
 Per candidate, before scoring: the lock-check code, or `chart.lock.untraced` when a step changed the chart bytes
-without an edit trace. A refused candidate fails with that code and is not scored. Unchanged steps carry the sidecar
+without an edit trace. A refused candidate fails with that code at the start of its reason and is not scored. Unchanged steps carry the sidecar
 forward.
 
 ## CLI exits (FR-003)
