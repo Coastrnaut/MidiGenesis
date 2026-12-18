@@ -132,6 +132,13 @@ int silent() {
     auto ccd = snd::silentNew(km, smf({fx({{0, 28}}, {{0, 7, 90}, {0, 11, 64}})}), smf({fx({{0, 60}})}), nullptr, {}, false, {});
     MS_CHECK(ccd["cells"].size() == 1 && ccd["cells"].asArray()[0]["cc7"].asInt() == 90 && ccd["cells"].asArray()[0]["cc11"].asInt() == 64);
     MS_CHECK(ccd["cells"].asArray()[0]["shift"].asInt() == 0);
+    // Amendment 001: a receipt carries no controller state, so that cell stays uncleared, still counts as silent and
+    // is listed as unclearable (controller state); a cell without controllers is not listed.
+    auto stuck = snd::silentNew(km, smf({fx({{0, 28}}, {{0, 7, 90}, {0, 11, 64}})}), smf({fx({{0, 60}})}), nullptr, {}, false,
+                                {{"23 FX hits", 28, 100, std::nullopt, std::nullopt, std::nullopt}});
+    MS_CHECK(stuck["silent_new"].asInt() == 1 && stuck["unclearable"]["count"].asInt() == 1);
+    MS_CHECK(stuck["unclearable"]["reason"].asString() == "controller state" && stuck["unclearable"]["cells"].asArray()[0]["cc7"].asInt() == 90);
+    MS_CHECK(u["unclearable"]["count"].asInt() == 0 && u["unclearable"]["cells"].size() == 0);
     return 0;
 }
 
