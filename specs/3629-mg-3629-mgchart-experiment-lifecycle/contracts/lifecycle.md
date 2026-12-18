@@ -32,7 +32,8 @@ midigenesis lifecycle report WORKSPACE... [--engineer-hours H] [--elapsed-hours 
 | `experiment.rules_stamp` | the verdict's stamp does not cover the required stamp (FR-17) |
 | `experiment.no_credit` | no proposal, a verdict other than strict pass, another title or another pair (FR-7) |
 | `experiment.credit_held` | the title already has a credit under another key, from any workspace (amendment 001) |
-| `limit.wall_seconds` | a step exceeded its declared wall-clock limit; recorded failed (FR-10) |
+| `limit.wall_seconds` | a step exceeded its declared wall-clock limit; the step state is `timeout` with this cause (FR-10 says failed; see analysis.md I3) |
+| `limit.memory` | a step exceeded its declared peak memory; recorded failed (SC-4) |
 | plan validation | `experiment.plan`, `experiment.cycle`, `experiment.dangling`, `experiment.predicate`, `experiment.duplicate` |
 
 Offline: no provider call, no DAW start (an audio step takes the exclusive audio lease only when one is declared), no
