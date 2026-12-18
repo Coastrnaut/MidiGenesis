@@ -147,7 +147,7 @@ std::string scopeHash(const Json& r) {
 Status legacyField(const Json& request, const char* code) {
     if (request.contains("legacy_reader") && (!request["legacy_reader"].isBool() || !request["legacy_reader"].asBool()))
         return Status::fail(code, "legacy_reader must be true; leave it out for the strict reader");
-    return Status::ok();
+    return {};
 }
 std::multiset<std::pair<std::string, std::string>> checkerErrors(std::string_view text, Dialect dialect) {
     std::multiset<std::pair<std::string, std::string>> out;
@@ -167,7 +167,7 @@ Status noNewErrors(std::string_view base, std::string_view candidate, Dialect di
         if (it == had.end()) return Status::fail(code, "the edit adds a checker error (" + e.first + ": " + e.second + ")");
         had.erase(it);
     }
-    return Status::ok();
+    return {};
 }
 
 Json noteJson(const Row& row, int begin) {
