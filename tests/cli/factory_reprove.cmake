@@ -1,0 +1,179 @@
+# MG-3680: `midigenesis factory reprove` on dev songs (MG-3659 records posted from the funk-002 dev fixture) and synthetic
+# title steps (the fixture chart, its midi-export MIDI, a planted mg.binding/1 and planted verdicts). A clean re-proof
+# names both builds and keeps purpose dev and leaves the song folders unchanged; planted cases are quarantined with their
+# codes: an edited archive (record_problem), a missing or different pin (input_mismatch), a build split, different MIDI,
+# a binding that does not match, no fresh verdict, a verdict number off by 1e-6 (score) or a changed outcome (decision);
+# 1e-15 drift is reproved. An existing report folder is refused.
+cmake_minimum_required(VERSION 3.25)
+file(REMOVE_RECURSE "${DIR}")
+file(MAKE_DIRECTORY "${DIR}")
+function(run expected)
+    execute_process(COMMAND "${EXE}" ${ARGN} RESULT_VARIABLE status OUTPUT_VARIABLE reply ERROR_VARIABLE err)
+    if(NOT status STREQUAL "${expected}")
+        message(FATAL_ERROR "${ARGN}: expected ${expected}, got ${status}\n${reply}\n${err}")
+    endif()
+    set(out "${reply}" PARENT_SCOPE)
+    set(err "${err}" PARENT_SCOPE)
+endfunction()
+function(expect cond_text)
+    if(NOT (${ARGN}))
+        message(FATAL_ERROR "${cond_text}")
+    endif()
+endfunction()
+# The codes of result INDEX of report JSON, joined with commas.
+function(codes_of report index var)
+    string(JSON n LENGTH "${report}" results ${index} codes)
+    set(all "")
+    if(n GREATER 0)
+        math(EXPR last "${n} - 1")
+        foreach(i RANGE 0 ${last})
+            string(JSON c GET "${report}" results ${index} codes ${i} code)
+            list(APPEND all "${c}")
+        endforeach()
+    endif()
+    string(REPLACE ";" "," all "${all}")
+    set(${var} "${all}" PARENT_SCOPE)
+endfunction()
+# Every file under DIR with its sha256 (to prove a song folder is unchanged).
+function(snapshot dir var)
+    file(GLOB_RECURSE files LIST_DIRECTORIES false "${dir}/*")
+    list(SORT files)
+    set(s "")
+    foreach(f IN LISTS files)
+        file(SHA256 "${f}" h)
+        string(APPEND s "${f} ${h}\n")
+    endforeach()
+    set(${var} "${s}" PARENT_SCOPE)
+endfunction()
+
+set(P "${DIR}/plan")
+set(h64 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+file(WRITE "${DIR}/header.json" "{\"schema\":\"mg.factory.song/1\",\"run_id\":\"run-reprove\",\"cell\":1,\"purpose\":\"dev\",\"mock\":true,
+\"build\":{\"version\":\"0.0.0-test\",\"commit\":\"0000000\"},\"brief\":{\"sha256\":\"${h64}\",\"seed\":\"7\"},
+\"prompt\":{\"schema\":\"mg.factory.prompt/1\",\"sha256\":\"${h64}\"},
+\"arm\":{\"label\":\"api dev\",\"route\":\"api\",\"model\":\"test-model\",\"effort\":\"default\",\"tools\":\"none\"},
+\"api\":{\"model_id\":\"test-model\",\"key_label\":\"dev\"},\"consent\":\"consent-dev\"}")
+file(READ "${FIXTURE}" chart)
+file(WRITE "${DIR}/reply.txt" "Here is the song.\nBEGIN CHART\n${chart}\nEND CHART\n")
+file(WRITE "${P}/brief.txt" "dev brief\n")
+file(WRITE "${P}/other-brief.txt" "another brief\n")
+
+# Two dev songs: 002 with a pinned brief, 003 compared against 002's fingerprint as a catalogue.
+foreach(song 002 003)
+    run(0 factory record init "${P}/songs/${song}" --header "${DIR}/header.json")
+endforeach()
+execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${P}/songs/002" --pin "brief=${P}/brief.txt"
+                RESULT_VARIABLE rc ERROR_VARIABLE err)
+expect("post 002 failed ${rc}: ${err}" rc MATCHES "^(0|5)$")
+file(COPY "${P}/songs/002/attempt-1/fingerprint.json" DESTINATION "${P}/cat")
+execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${P}/songs/003" --catalogue "${P}/cat"
+                RESULT_VARIABLE rc ERROR_VARIABLE err)
+expect("post 003 failed ${rc}: ${err}" rc MATCHES "^(0|5)$")
+snapshot("${P}/songs" before)
+
+# 1. A clean re-proof on this build: both songs reproved, both builds, purpose dev, folders unchanged.
+file(WRITE "${P}/plan.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"items\":[
+ {\"id\":\"s002\",\"kind\":\"song\",\"dir\":\"songs/002\",\"pins\":{\"brief\":\"brief.txt\"}},
+ {\"id\":\"s003\",\"kind\":\"song\",\"dir\":\"songs/003\",\"attempt\":1,\"catalogues\":[\"cat\"]}]}")
+run(0 factory reprove --plan "${P}/plan.json" --out "${DIR}/out1" --json)
+set(rep "${out}")
+file(READ "${DIR}/out1/reprove.json" saved)
+expect("--json prints the saved report" rep STREQUAL saved)
+string(JSON reproved GET "${rep}" totals reproved)
+string(JSON changed GET "${rep}" purpose_changed)
+string(JSON purpose GET "${rep}" results 0 purpose)
+string(JSON made GET "${rep}" results 0 builds made id)
+string(JSON made_bin GET "${rep}" results 0 builds made program_sha256)
+string(JSON by GET "${rep}" results 0 builds reproved id)
+string(JSON by_bin GET "${rep}" results 0 builds reproved program_sha256)
+string(JSON a_sha GET "${rep}" results 0 archived_post_sha256)
+string(JSON r_sha GET "${rep}" results 0 reproved_post_sha256)
+file(SHA256 "${P}/plan.json" plan_sha)
+string(JSON rep_plan GET "${rep}" plan_sha256)
+expect("clean re-proof: ${rep}" reproved EQUAL 2 AND changed STREQUAL "OFF" AND purpose STREQUAL "dev" AND made STREQUAL "0.0.0-test@0000000"
+       AND made_bin STREQUAL "unknown" AND by MATCHES "@" AND by_bin MATCHES "^[0-9a-f]+$" AND a_sha STREQUAL r_sha AND rep_plan STREQUAL plan_sha)
+snapshot("${P}/songs" after)
+expect("the re-proof changed a song folder" before STREQUAL after)
+
+# 2. An existing report folder is refused.
+run(2 factory reprove --plan "${P}/plan.json" --out "${DIR}/out1")
+
+# 3. Inputs: a missing pin and a different pin quarantine the song (input_mismatch); a hand-edited archive is a record problem.
+file(COPY "${P}/songs/002" DESTINATION "${P}/edited")
+file(READ "${P}/edited/002/attempt-1/post.json" post)
+string(JSON post SET "${post}" tempo "1")
+file(WRITE "${P}/edited/002/attempt-1/post.json" "${post}")
+file(WRITE "${P}/plan2.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"items\":[
+ {\"id\":\"nopin\",\"kind\":\"song\",\"dir\":\"songs/002\"},
+ {\"id\":\"otherpin\",\"kind\":\"song\",\"dir\":\"songs/002\",\"pins\":{\"brief\":\"other-brief.txt\"}},
+ {\"id\":\"edited\",\"kind\":\"song\",\"dir\":\"edited/002\",\"pins\":{\"brief\":\"brief.txt\"}}]}")
+run(5 factory reprove --plan "${P}/plan2.json" --out "${DIR}/out2" --json)
+codes_of("${out}" 0 c0)
+codes_of("${out}" 1 c1)
+codes_of("${out}" 2 c2)
+expect("input cases: ${c0} | ${c1} | ${c2}" c0 STREQUAL "reprove.input_mismatch" AND c1 STREQUAL "reprove.input_mismatch"
+       AND c2 STREQUAL "reprove.record_problem")
+
+# 4. Title steps: the fixture chart, its MIDI from midi-export, planted bindings and verdicts.
+run(0 midi-export "${FIXTURE}" --dialect funk --out "${P}/t/final.mid")
+file(COPY "${FIXTURE}" DESTINATION "${P}/t")
+get_filename_component(chart_name "${FIXTURE}" NAME)
+file(SHA256 "${P}/t/${chart_name}" chart_sha)
+file(SHA256 "${P}/t/final.mid" midi_sha)
+file(WRITE "${P}/t/other.mid" "MThd-not-the-song")
+file(SHA256 "${P}/t/other.mid" other_sha)
+file(WRITE "${P}/t/verdict.json" "{\"verdict\":\"strict pass\",\"score\":0.25,\"rules\":[\"E1\",\"HD1\"]}\n")
+file(SHA256 "${P}/t/verdict.json" verdict_sha)
+file(WRITE "${P}/t/same.json" "{\"verdict\":\"strict pass\",\"score\":0.25,\"rules\":[\"E1\",\"HD1\"]}\n")
+file(WRITE "${P}/t/tiny.json" "{\"verdict\":\"strict pass\",\"score\":0.250000000000001,\"rules\":[\"E1\",\"HD1\"]}\n")
+file(WRITE "${P}/t/drift.json" "{\"verdict\":\"strict pass\",\"score\":0.250001,\"rules\":[\"E1\",\"HD1\"]}\n")
+file(WRITE "${P}/t/turned.json" "{\"verdict\":\"fail\",\"score\":0.25,\"rules\":[\"E1\",\"HD1\"]}\n")
+function(binding name chart midi)
+    file(WRITE "${P}/t/${name}" "{\"schema\":\"mg.binding/1\",\"chart\":{\"path\":\"final.mgchart\",\"sha256\":\"${chart}\"},
+\"midi\":{\"path\":\"final.mid\",\"sha256\":\"${midi}\"},\"verdict\":{\"sha256\":\"${verdict_sha}\",\"outcome\":\"strict pass\"},
+\"rules_stamp\":\"dev-stamp\",\"rule_hashes\":{\"constants_sha256\":\"${h64}\"},\"build\":{\"id\":\"0.0.0-test@0000000\",\"reader_sha256\":\"${h64}\"},
+\"coverage\":null,\"trace\":null,\"credit_label\":\"none\",\"drop_sha\":null}\n")
+endfunction()
+binding(binding.json "${chart_sha}" "${midi_sha}")
+binding(binding-other.json "${chart_sha}" "${other_sha}")
+binding(binding-wrong.json "${h64}" "${midi_sha}")
+set(made "{\"id\":\"0.0.0-test@0000000\",\"program_sha256\":\"unknown\"}")
+set(step "\"kind\":\"step\",\"dialect\":\"funk\",\"chart\":\"t/${chart_name}\",\"purpose\":\"dev\"")
+file(WRITE "${P}/plan3.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"items\":[
+ {\"id\":\"same\",${step},\"midi\":\"t/final.mid\",\"binding\":\"t/binding.json\",\"reverdict\":\"t/same.json\",\"made_build\":${made}},
+ {\"id\":\"tiny\",${step},\"midi\":\"t/final.mid\",\"binding\":\"t/binding.json\",\"reverdict\":\"t/tiny.json\",\"made_build\":${made}},
+ {\"id\":\"split\",${step},\"midi\":\"t/final.mid\",\"binding\":\"t/binding.json\",\"reverdict\":\"t/same.json\",\"made_build\":{\"id\":\"0.0.0-proto@1111111\",\"program_sha256\":\"${h64}\"}},
+ {\"id\":\"othermidi\",${step},\"midi\":\"t/other.mid\",\"binding\":\"t/binding-other.json\",\"reverdict\":\"t/same.json\",\"made_build\":${made}},
+ {\"id\":\"wrongbinding\",${step},\"midi\":\"t/final.mid\",\"binding\":\"t/binding-wrong.json\",\"reverdict\":\"t/same.json\",\"made_build\":${made}},
+ {\"id\":\"norescore\",${step},\"midi\":\"t/final.mid\",\"binding\":\"t/binding.json\",\"made_build\":${made}},
+ {\"id\":\"drift\",${step},\"midi\":\"t/final.mid\",\"binding\":\"t/binding.json\",\"reverdict\":\"t/drift.json\",\"made_build\":${made}},
+ {\"id\":\"turned\",${step},\"midi\":\"t/final.mid\",\"binding\":\"t/binding.json\",\"reverdict\":\"t/turned.json\",\"made_build\":${made}}]}")
+run(5 factory reprove --plan "${P}/plan3.json" --out "${DIR}/out3" --json)
+set(rep "${out}")
+set(want "|split=reprove.build_split|othermidi=reprove.midi_differs|wrongbinding=reprove.binding|norescore=reprove.not_rescored|drift=reprove.score_differs|turned=reprove.decision_differs")
+set(i 0)
+foreach(item same tiny split othermidi wrongbinding norescore drift turned)
+    codes_of("${rep}" ${i} got)
+    string(JSON state GET "${rep}" results ${i} state)
+    string(JSON purpose GET "${rep}" results ${i} purpose)
+    string(JSON scored GET "${rep}" results ${i} builds scored id)
+    expect("step ${item}: purpose ${purpose}, scored ${scored}" purpose STREQUAL "dev" AND scored STREQUAL "0.0.0-test@0000000")
+    if(item STREQUAL "same" OR item STREQUAL "tiny")
+        expect("step ${item} should be reproved: ${got}" state STREQUAL "reproved" AND got STREQUAL "")
+    else()
+        string(FIND "${want}" "|${item}=${got}" at)
+        expect("step ${item}: got ${got}" state STREQUAL "quarantined" AND NOT at EQUAL -1)
+    endif()
+    math(EXPR i "${i} + 1")
+endforeach()
+string(JSON nsplit LENGTH "${rep}" build_splits)
+string(JSON split_item GET "${rep}" build_splits 0 item)
+string(JSON split_made GET "${rep}" build_splits 0 made id)
+string(JSON split_scored GET "${rep}" build_splits 0 scored id)
+expect("build splits: ${rep}" nsplit EQUAL 1 AND split_item STREQUAL "split" AND split_made STREQUAL "0.0.0-proto@1111111"
+       AND split_scored STREQUAL "0.0.0-test@0000000")
+string(JSON dpath GET "${rep}" results 6 differences 0 path)
+string(JSON dkind GET "${rep}" results 6 differences 0 kind)
+expect("drift difference: ${dpath} ${dkind}" dpath STREQUAL "/score" AND dkind STREQUAL "score")
+
+message("cli.factory_reprove: OK")
