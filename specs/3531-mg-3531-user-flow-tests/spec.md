@@ -220,5 +220,6 @@ section in the troubleshooting guide that says what happened and what to do.
 - The fuzz drives the in-app path (the composer session's propose tool and its review staging), not the MCP server path,
   which other tests already fuzz.
 - MG-3532's table is on the local proto branch (not yet on GitHub); this branch merged it in to close its two rows.
-- Divergence note: no predecessor; MG-3532 is a sibling whose two rows this feature closes; the two edits are disjoint
-  apart from those two rows.
+- Divergence note: no predecessor; MG-3532 is a sibling whose two rows this feature closes. Besides those two rows, one
+  planted case of MG-3532's check quoted S-18's open reason; it now quotes S-19's, so the check keeps six planted
+  refusals. No other MG-3532 file changes.
