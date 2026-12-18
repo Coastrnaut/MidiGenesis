@@ -760,7 +760,7 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
         r["t3_label_scope"] = in.artistKeys ? "MSD-wide (artist_keys.tsv)" : "corpus files";
         r["pinned_sha256"] = sha256(frozen);
         JsonArray sec;
-        for (const char* x : {"1", "2", "7", "8", "10", "13", "14", "17", "19", "20", "21", "22", "24", "25", "26", "27", "28", "29"}) sec.emplace_back(x);
+        for (const char* x : {"1", "2", "7", "8", "10", "13", "14", "17", "19", "20", "21", "22", "24", "25", "26", "27", "28", "29", "30"}) sec.emplace_back(x);
         r["sections"] = Json(std::move(sec));
         doc["rules"] = Json(std::move(r));
     }
@@ -976,10 +976,14 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
             std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) {
                 return a.first != b.first ? a.first > b.first : a.second < b.second;
             });
-            const double strongest = list[0].first, third = list[2].first;
+            const double strongest = list[0].first;
             bool inFunk = false, inInd = false;
-            // amendment 17: "among the top 3" = value at least the track's third-highest value (every tie counts)
-            for (std::size_t i = 0; i < list.size() && list[i].first >= third; ++i) {
+            // amendment 18: "among the top 3" = at most 3 of the track's tags have a value at or above this tag's value
+            // (a tie that would exceed 3 counts for none of the tied tags; never more than 3 tags)
+            for (std::size_t i = 0; i < list.size(); ++i) {
+                std::size_t atOrAbove = 0;
+                while (atOrAbove < list.size() && list[atOrAbove].first >= list[i].first) ++atOrAbove;
+                if (atOrAbove > 3) break;  // sorted descending: every later tag has at least as many
                 if (list[i].first < 0.5 * strongest) continue;
                 const std::string t = lowerAscii(list[i].second);
                 if (funkSet.count(t)) inFunk = true;
@@ -1002,7 +1006,7 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
         };
         JsonObject l;
         l["note"] = "research statistics only, strictly non-commercial (S1264); Lakh files only";
-        l["rule"] = "tag value >= 0.5 x the track's strongest, tag value >= the track's third-highest value (every tie counts, amendment 17), >= 3 tags, "
+        l["rule"] = "tag value >= 0.5 x the track's strongest, at most 3 of the track's tags valued at or above it (amendment 18), >= 3 tags, "
                     "tracks in both sets excluded";
         l["funk"] = setBlock(funk, "lastfm/funk");
         l["industrial"] = setBlock(ind, "lastfm/industrial");

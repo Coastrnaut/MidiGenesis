@@ -187,13 +187,14 @@ World buildWorld() {
     tag(0, "funk", 100), tag(0, "rock", 80), tag(0, "pop", 60);                       // funk
     tag(1, "funk", 100), tag(1, "industrial", 90), tag(1, "x", 10);                   // both: conflict
     tag(2, "a", 100), tag(2, "b", 90), tag(2, "c", 80), tag(2, "funk", 70);           // 4th: none
-    tag(3, "a", 100), tag(3, "funk", 50), tag(3, "b", 50), tag(3, "c", 50);           // tie at 2nd/3rd: funk counts
+    tag(3, "a", 100), tag(3, "funk", 50), tag(3, "b", 50), tag(3, "c", 50);           // 3 tied at 2nd-4th: none counts
     tag(4, "x", 100), tag(4, "funk", 49), tag(4, "y", 10);                            // 49 < 50: none
     tag(5, "x", 100), tag(5, "funk", 50), tag(5, "y", 10);                            // 50: funk
     tag(6, "funk", 100), tag(6, "x", 50);                                             // 2 tags: none
     tag(7, "Industrial Metal", 100), tag(7, "a", 20), tag(7, "b", 10);                // industrial
     tag(8, "P-Funk", 100), tag(8, "a", 1), tag(8, "b", 1);                            // funk
-    tag(9, "x", 100), tag(9, "a", 60), tag(9, "b", 60), tag(9, "c", 60), tag(9, "industrial", 60);  // four tied for 3rd: industrial
+    tag(9, "x", 100), tag(9, "a", 60), tag(9, "b", 60), tag(9, "c", 60), tag(9, "industrial", 60);  // four tied for 3rd: none
+    tag(10, "x", 100), tag(10, "funk", 80), tag(10, "y", 80), tag(10, "z", 10);    // two tied for 2nd: both count (funk)
     tag(777777, "funk", 100), tag(777777, "a", 1), tag(777777, "b", 1);               // not in the corpus
     return w;
 }
@@ -257,7 +258,7 @@ std::string cd2Text(const World& w) {
 
 const char* kSelection = "{\"schema\": \"mg.lakh.selection.v1\", \"removed\": {\"validity\": 3}, \"stage1_rows\": 1}\n";
 const char* kGigaSelection = "{\"schema\": \"mg.giga.selection.v1\", \"kept\": 70, \"removed\": {\"parse\": 2}}\n";
-const char* kRules = "# planted rules\nsection 1 text\n\n## 29. Amendment 17\nties\n\n## 30. Later amendment\nlater text\n";
+const char* kRules = "# planted rules\nsection 1 text\n\n## 30. Amendment 18\nties\n\n## 31. Later amendment\nlater text\n";
 
 lakhstats::Inputs inputsOf(const World& w, bool reverse = false, int jobs = 1) {
     lakhstats::Inputs in;
@@ -278,8 +279,8 @@ lakhstats::Inputs inputsOf(const World& w, bool reverse = false, int jobs = 1) {
 std::string plantedPin() { return sha256(lakhstats::rulesFrozenPart(kRules)); }
 
 void rulesCase() {
-    check(lakhstats::rulesFrozenPart(kRules) == "# planted rules\nsection 1 text\n\n## 29. Amendment 17\nties\n",
-          "pinned part ends before the blank line of section 30");
+    check(lakhstats::rulesFrozenPart(kRules) == "# planted rules\nsection 1 text\n\n## 30. Amendment 18\nties\n",
+          "pinned part ends before the blank line of section 31");
     check(lakhstats::rulesFrozenPart("abc\n") == "abc\n", "no later amendment: whole file");
     const World w = buildWorld();
     const Json doc = lakhstats::computeStatistics(inputsOf(w), plantedPin());
@@ -409,8 +410,9 @@ void rulesCase() {
           "inputs listed lakh first");
     // Last.fm
     const Json& lf = doc["lastfm"];
-    check(lf["funk"]["n"].asInt() == 4 && lf["industrial"]["n"].asInt() == 2 && lf["conflict"].asInt() == 1,
-          "Last.fm sets: conflict, top 3 with every tie at the third value (amendment 17), 0.5 x strongest, >= 3 tags, case");
+    check(lf["funk"]["n"].asInt() == 4 && lf["industrial"]["n"].asInt() == 1 && lf["conflict"].asInt() == 1,
+          "Last.fm sets: conflict, top 3 = at most 3 tags at or above (amendment 18: four tied for 3rd none, two tied for 2nd both), "
+          "0.5 x strongest, >= 3 tags, case");
     check(!lf["funk"].contains("stats") && lf["funk"]["labels"]["Rock"].asInt() == 4, "under 100: n and labels only");
     check(lf["note"].asString().find("non-commercial") != std::string::npos, "S1264 note");
     // MSD-wide T3 labels (artist_keys.tsv): E2's third labelled track is outside the corpus, so its unlabelled file

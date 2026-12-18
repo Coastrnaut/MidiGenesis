@@ -1,5 +1,5 @@
 // MG-3705: per-genre and all-genre metric statistics over the combined Lakh + GigaMIDI corpus (`mg_evidence lakh-stats`).
-// Rules: research-lakh.md through amendment 17 (section 29; one combined corpus, artist variant groups share a fold,
+// Rules: research-lakh.md through amendment 18 (section 30; one combined corpus, artist variant groups share a fold,
 // an industrial reference block),
 // pinned whole (kRulesPinSha256). The corpus rules are applied by MG-3704 (`lakh-select`) and MG-3709 (`giga-select`),
 // which writes the combined corpus (Lakh plus GigaMIDI, a source column, final folds): its artist key, artist group and
@@ -21,9 +21,9 @@
 
 namespace mgevidence::lakhstats {
 
-// research-lakh.md through section 29 (amendment 17); sections 1-9 alone hash to 4478ee85... (the first pin).
-inline constexpr const char* kRulesPinSha256 = "c384a79724825f38102ca0e543fb144e61f5422f82950d5e55e4917e8addc75b";
-inline constexpr const char* kRulesNextHeading = "## 30.";
+// research-lakh.md through section 30 (amendment 18); sections 1-9 alone hash to 4478ee85... (the first pin).
+inline constexpr const char* kRulesPinSha256 = "0a62badaaf2dab882ff1200229f16a31105242018d3e9c6ea54bd2deb26f28be";
+inline constexpr const char* kRulesNextHeading = "## 31.";
 inline constexpr const char* kSchema = "mg.lakh.genre_statistics";
 inline constexpr int kResamples = 2000;
 inline constexpr std::size_t kMinFiles = 100;      // no statistic other than counts below this (FR-022)

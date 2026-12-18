@@ -39,7 +39,7 @@ non-commercial). No FR or SC id changes.
 counts for MG-3707's coverage report; MG-3707 computes the joint "inside every chosen bound" share from the per-file
 tables in MidiGenesis-tmp using these per-rotation bounds, because the chosen terms are not known here.
 
-**Amendment 001 (2026-12-18, research-lakh.md amendments 10-17, pin `c384a797…8addc75b`)**: one combined Lakh +
+**Amendment 001 (2026-12-18, research-lakh.md amendments 10-18, pin `0a62bada…eb26f28be`)**: one combined Lakh +
 GigaMIDI corpus, levels A/B/C, artist groups, per-source rotation 0 block; see `amendments/001.md`, which replaces the
 parts of this spec it names.
 
