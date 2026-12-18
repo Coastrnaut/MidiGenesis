@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/json.h"
@@ -17,6 +18,12 @@
 namespace mg::factory {
 
 inline constexpr const char* kSongSchema = "mg.factory.song/1";
+// MG-3689: version 2 adds build.binary_sha256, build.gated (+ gate_ref), protocol_sha256, the MG-3690 order stamp,
+// purpose conformance and route none; ok results may name the served model the route reported; the post-step's chart
+// event carries a trace state. Version 1 is read and written exactly as before.
+// Contract: specs/3689-mg-3689-factory-song-record-v2/contracts/cli.md and data-model.md.
+inline constexpr const char* kSongSchemaV2 = "mg.factory.song/2";
+inline bool isSongSchema(std::string_view s) { return s == kSongSchema || s == kSongSchemaV2; }
 inline constexpr const char* kEventSchema = "mg.factory.event/1";
 inline constexpr const char* kRecordFile = "record.json";
 inline constexpr const char* kEventsFile = "events.jsonl";
@@ -54,8 +61,11 @@ struct RecordCheck {
     std::string state;  // planned | uncertain | replied | failed | delivered | held | unreadable
     int events = 0;
     std::string head;   // sha256 of the last event (or of the header)
+    std::vector<RecordProblem> flags;  // MG-3689: hand edits and overrides in a non-study version 2 record
 };
-// FR-006/FR-007. study: also refuse purpose other than study and mock true (factory.record_not_study).
+// FR-006/FR-007. study: also refuse purpose other than study and mock true (factory.record_not_study). For a version 2
+// record study also refuses an ok result with no served model, a null protocol hash, a pending trace and any hand edit
+// or override (MG-3689 FR-004, FR-007..FR-009).
 RecordCheck checkRecord(const std::string& dir, bool study = false);
 
 // MG-3672: run decisions. RUN/decisions.jsonl holds `decision` events chained from sha256("mg.factory.decisions/1").
@@ -82,6 +92,14 @@ struct RebuildResult {
     Json event;
 };
 Result<RebuildResult> rebuildMidi(const std::string& dir, const RebuildInput& in);
+
+// MG-3689 FR-005: the data of a version 2 `result` event built from a runner attempt record (mg.factory.attempt/1).
+// header is the song's record.json; namedFiles maps each relative path the event will name to its sha256 on disk.
+// Errors: factory.record_attempt (not an attempt record, or no reply), factory.record_attempt_mismatch (mock flag, cell,
+// order or reply hash disagree), factory.record_schema (the record is not version 2).
+// attemptFileSha256: the attempt file's bytes hash (empty: the hash of the canonical JSON).
+Result<Json> resultFromAttempt(const Json& header, const Json& attempt, const std::vector<std::pair<std::string, std::string>>& namedFiles,
+                               const std::string& attemptFileSha256 = "");
 
 // FR-008: the first secret-looking string in a JSON value ("" when none); sha256 fields are exempt.
 std::string findSecret(const Json& value);
