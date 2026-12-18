@@ -386,6 +386,9 @@ void selectCase(const fs::path& tmp) {
           "artist_keys.tsv covers every track line");
     check(rows(read(tmp / "out" / "sample1000.tsv")).size() == 5, "sample holds the first (up to 1,000) rows");
 
+    // lakh-lead-map gives the same #N lines for the corpus list.
+    const Run lm = cli({"lakh-lead-map", "--list", pathToUtf8(tmp / "out" / "corpus.tsv"), "--out", pathToUtf8(tmp / "lm.tsv")});
+    check(lm.exit == 0 && read(tmp / "lm.tsv") == leadMap, "lakh-lead-map equals lead_map.tsv for the corpus list");
     // Determinism.
     check(select(l.root, tmp / "out2").exit == 0, "second run passes");
     for (const char* f : {"corpus.tsv", "artist_keys.tsv", "sample1000.tsv", "rest.tsv", "selection.json", "lead_map.tsv",

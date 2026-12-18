@@ -246,6 +246,9 @@ MSD track id, artist name or per-file value, only counts.
   loader opens the song, format 0 split per channel; MG-3703 selects a lead by that index). selection.json counts mapped
   files, files with no lead and files the song loader refuses. Stage 1 is scored with `--lead-lane-from lead_map.tsv`;
   `lakh-summary` records per stage the mapped row count and, for stage 1 when rows are mapped, `lead_rule`.
+- **FR-019**: `mg_evidence lakh-lead-map --list LIST --out MAP` MUST write the same `#N` lead map (FR-018) for any
+  batch list (lead addition 2026-12-18: GigaMIDI early scoring, MG-3710), and report entries, mapped, no-lead and
+  load-failure counts.
 - **FR-016**: `lakh-select` MUST refuse (exit 5) an `--out-dir` that lies inside a Git working tree (a `.git` entry in
   it or any parent folder), so per-file outputs cannot be written into a repository by mistake.
 

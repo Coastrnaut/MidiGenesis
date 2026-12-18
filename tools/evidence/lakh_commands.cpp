@@ -295,6 +295,41 @@ Outcome runSelect(const Args& a) {
     return Outcome::ok(doc);
 }
 
+// `lakh-lead-map --list LIST --out MAP`: the stage 1 lead map for any batch list (lead-lane rule FR-017, `#N` lines
+// as in lead_map.tsv). The entry is the list line's first tab field; blank and '#' lines are skipped.
+Outcome runLeadMap(const Args& a) {
+    const fs::path listPath = pathFromUtf8(required(a, "list"));
+    const fs::path out = pathFromUtf8(required(a, "out"));
+    refuseExisting({out}, a.flag("overwrite"));
+    const std::string text = readOrFail(listPath);
+    std::string map = "# lead rule " + std::string(mg::analysis::kLeadLaneRuleName) + "\n";
+    std::int64_t entries = 0, mapped = 0, none = 0, failed = 0;
+    for (const auto line : lines(text)) {
+        if (line.empty() || line.front() == '#') continue;
+        const std::string entry(line.substr(0, line.find('\t')));
+        if (entry.empty()) continue;
+        ++entries;
+        fs::path p = pathFromUtf8(entry);
+        if (p.is_relative()) p = listPath.parent_path() / p;
+        const Lead lead = leadOf(p);
+        if (lead.loadFailed) ++failed;
+        else if (lead.track.empty()) ++none;
+        else {
+            ++mapped;
+            map += entry + "\t#" + lead.track + "\n";
+        }
+    }
+    writeOrFail(out, map);
+    JsonObject r;
+    r["schema"] = "mg.lakh.lead_map.v1";
+    r["rule"] = mg::analysis::kLeadLaneRuleName;
+    r["entries"] = entries;
+    r["mapped"] = mapped;
+    r["no_lead"] = none;
+    r["load_failed"] = failed;
+    return Outcome::ok(Json(std::move(r)));
+}
+
 Outcome runSummary(const Args& a) {
     const fs::path selPath = pathFromUtf8(required(a, "selection"));
     const fs::path out = pathFromUtf8(required(a, "out"));
@@ -350,7 +385,15 @@ std::vector<Command> lakhCommands() {
     sum.valueOptions = {"selection", "table", "rest-table", "out"};
     sum.flagOptions = {"overwrite"};
     sum.run = runSummary;
-    return {sel, sum};
+    Command lm;
+    lm.name = "lakh-lead-map";
+    lm.summary = "MG-3704: lead map (#N lines, rule mg3706-highest-median-30pct-v1) for any studio metrics batch list";
+    lm.schema = "mg.lakh.lead_map.v1";
+    lm.usage = "--list <list> --out <map> [--overwrite]";
+    lm.valueOptions = {"list", "out"};
+    lm.flagOptions = {"overwrite"};
+    lm.run = runLeadMap;
+    return {sel, sum, lm};
 }
 
 }  // namespace mgevidence
