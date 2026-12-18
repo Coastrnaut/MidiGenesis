@@ -17,6 +17,7 @@
 #include "midigenesis/workspace/provider_pause.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "offline_fallback_panel.h"
+#include "provider_handoff_dialog.h"
 
 using namespace mg;
 using namespace mg::ws;
@@ -57,6 +58,7 @@ class TestOfflineFallbackPanel : public QObject {
 private slots:
     void listChooseAndReopen();
     void noWorkspace();
+    void handoffFromNotice();  // MG-1289
 };
 
 void TestOfflineFallbackPanel::listChooseAndReopen() {
@@ -123,7 +125,9 @@ void TestOfflineFallbackPanel::listChooseAndReopen() {
         QVERIFY(w->focusPolicy() & Qt::TabFocus);
     }
     QCOMPARE(nextTabStop(panel.offerList()), static_cast<QWidget*>(panel.continueButton()));
-    QCOMPARE(nextTabStop(panel.continueButton()), static_cast<QWidget*>(panel.notNowButton()));
+    QCOMPARE(nextTabStop(panel.continueButton()), static_cast<QWidget*>(panel.handoffButton()));  // MG-1289
+    QCOMPARE(nextTabStop(panel.handoffButton()), static_cast<QWidget*>(panel.notNowButton()));
+    QVERIFY(!panel.handoffButton()->accessibleName().isEmpty());
 
     // Keyboard: focus the list, select the first row, "Not now" writes nothing.
     const auto events0 = eventCount(*store);
@@ -189,6 +193,71 @@ void TestOfflineFallbackPanel::noWorkspace() {
     QVERIFY(panel.statusText().contains("No song workspace"));
     QVERIFY(!panel.continueOffline());
     QVERIFY(!panel.continueButton()->isEnabled());
+}
+
+// MG-1289: the notice reaches the MG-461 handoff. A failed provider task in a guided session; with the studio's kind of
+// opener, "Hand off..." opens the dialog for that session (every role, offline first) and handing off moves the
+// unfinished work offline; nothing is sent. Planted: the same panel without an opener (the service works, the dialog is
+// unreachable): the action is disabled and says so, and opening refuses.
+void TestOfflineFallbackPanel::handoffFromNotice() {
+    MemoryWorkspaceStore store;
+    IdGenerator ids;
+    auto song = WorkspaceService::create(store, "handoff-notice", ids).take();
+    auto person = DocumentBridge::attach(song).take();
+    QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+    SessionService sessions(store, ids, mgtest::StepClock{});
+    AssignmentService assignments(store, ids, mgtest::StepClock{});
+    const auto sid = mgtest::createModeSession(sessions, SessionMode::Guided, "main").take();
+    const auto harmony = mgtest::taskId(sessions, sid, "harmony@song");
+    QVERIFY(setProfile(assignments, harmony, kProfileA));
+    const auto sys = TaskActor::systemActor();
+    for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded}) QVERIFY(mgtest::moveTask(sessions, sid, "form@song", to, sys).ok());
+    for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Failed}) QVERIFY(mgtest::moveTask(sessions, sid, "harmony@song", to, sys).ok());
+    const auto attempts0 = ledgerAttempts(store);
+
+    // Planted: no opener.
+    {
+        OfflineFallbackPanel unwired([&store]() -> WorkspaceStore* { return &store; });
+        QCOMPARE(unwired.refresh(), 1);
+        unwired.offerList()->setCurrentRow(0);
+        QVERIFY(!unwired.hasHandoffOpener());
+        QVERIFY(!unwired.handoffButton()->isEnabled());
+        QVERIFY(unwired.handoffButton()->accessibleDescription().contains("not available here"));
+        QVERIFY(!unwired.openHandoff());
+        QVERIFY2(unwired.statusText().contains("The handoff is not available here; nothing was changed."), qPrintable(unwired.statusText()));
+    }
+
+    OfflineFallbackPanel panel([&store]() -> WorkspaceStore* { return &store; });
+    mg::gui::ProviderHandoffDialog* dialog = nullptr;
+    QString openedRole;
+    panel.setHandoffOpener([&](const SessionId& session, const QString& role) {
+        dialog = mg::gui::openOfflineHandoff(song, sessions, session, &panel);
+        openedRole = role;
+        return true;
+    });
+    QCOMPARE(panel.refresh(), 1);
+    QVERIFY(!panel.handoffButton()->isEnabled());  // nothing selected yet
+    panel.offerList()->setCurrentRow(0);
+    QVERIFY(panel.handoffButton()->isEnabled());
+    QTest::keyClick(panel.handoffButton(), Qt::Key_Space);
+    QVERIFY(dialog != nullptr);
+    QVERIFY(panel.statusText().contains("Handoff opened"));
+    const auto preview = dialog->preview();
+    QVERIFY(preview.has_value());
+    QVERIFY(preview->target.offline());
+    QVERIFY(!preview->consentRequired);
+    QVERIFY(preview->switching >= 1);
+    bool doneKept = false, failedMoves = false;
+    for (const auto& t : preview->tasks) {
+        if (t.key == "form@song") doneKept = t.action == HandoffAction::KeepDone;
+        if (t.key == "harmony@song") failedMoves = t.action == HandoffAction::Switch;
+    }
+    QVERIFY(doneKept && failedMoves);
+    QVERIFY2(dialog->handOff(), qPrintable(dialog->statusText()));
+    QCOMPARE(QString::fromStdString(assignments.current(harmony).value().assignment.providerProfile), QStringLiteral("offline"));
+    QCOMPARE(ledgerAttempts(store), attempts0);  // nothing sent
+    QCOMPARE(panel.refresh(), 0);                // the notice is cleared: no provider work left to fall back from
+    dialog->close();
 }
 
 MG_QTEST_MAIN(test_offline_fallback_panel, TestOfflineFallbackPanel)

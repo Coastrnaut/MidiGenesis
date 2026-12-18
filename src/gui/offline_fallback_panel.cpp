@@ -57,10 +57,14 @@ OfflineFallbackPanel::OfflineFallbackPanel(StoreSource source, QWidget* parent) 
     notNow_->setObjectName(QStringLiteral("offlineFallbackNotNow"));
     notNow_->setAccessibleName(tr("Not now"));
     notNow_->setAccessibleDescription(tr("Keeps the work with its provider; nothing is changed"));
+    handoff_ = new QPushButton(tr("&Hand off..."), this);
+    handoff_->setObjectName(QStringLiteral("offlineFallbackHandoff"));
+    handoff_->setAccessibleName(tr("Hand off the session's unfinished work"));
     refresh_ = new QPushButton(tr("&Refresh"), this);
     refresh_->setObjectName(QStringLiteral("offlineFallbackRefresh"));
     refresh_->setAccessibleName(tr("Refresh failed provider work"));
     buttons->addWidget(continue_);
+    buttons->addWidget(handoff_);
     buttons->addWidget(notNow_);
     buttons->addWidget(refresh_);
     buttons->addStretch(1);
@@ -74,11 +78,13 @@ OfflineFallbackPanel::OfflineFallbackPanel(StoreSource source, QWidget* parent) 
     layout->addWidget(status_);
 
     setTabOrder(list_, continue_);
-    setTabOrder(continue_, notNow_);
+    setTabOrder(continue_, handoff_);
+    setTabOrder(handoff_, notNow_);
     setTabOrder(notNow_, refresh_);
 
     connect(list_, &QListWidget::currentRowChanged, this, [this](int) { updateDetails(); });
     connect(continue_, &QPushButton::clicked, this, [this] { continueOffline(); });
+    connect(handoff_, &QPushButton::clicked, this, [this] { openHandoff(); });
     connect(notNow_, &QPushButton::clicked, this, [this] { notNow(); });
     connect(refresh_, &QPushButton::clicked, this, [this] { refresh(); });
     refresh();
@@ -132,6 +138,11 @@ void OfflineFallbackPanel::updateDetails() {
     const bool valid = row >= 0 && row < int(offers_.size());
     continue_->setEnabled(valid && !offers_[std::size_t(row)].blocked);
     notNow_->setEnabled(valid);
+    // MG-1289: the handoff needs the offer's session and the studio's opener; the reason is told in text.
+    handoff_->setEnabled(valid && offers_[std::size_t(row)].session && opener_);
+    handoff_->setAccessibleDescription(!opener_ ? tr("The handoff is not available here.")
+                                                : tr("Opens the handoff for the session of the selected work: every role, "
+                                                     "offline first. You see what moves before anything changes"));
     if (!valid) {
         details_->setText(tr("Select an item to see what continuing offline does."));
         return;
@@ -176,6 +187,33 @@ bool OfflineFallbackPanel::continueOffline() {
     setStatus(s);
     emit statusPosted(s, false);
     emit offlineChosen(qs(key));
+    return true;
+}
+
+void OfflineFallbackPanel::setHandoffOpener(HandoffOpener opener) {
+    opener_ = std::move(opener);
+    updateDetails();
+}
+
+bool OfflineFallbackPanel::openHandoff() {
+    const int row = list_->currentRow();
+    QString why;
+    if (row < 0 || row >= int(offers_.size())) why = tr("Select the work to hand off first; nothing was changed.");
+    else if (!offers_[std::size_t(row)].session) why = tr("This item has no song session to hand off; nothing was changed.");
+    else if (!opener_) why = tr("The handoff is not available here; nothing was changed.");
+    if (!why.isEmpty()) {
+        setStatus(why);
+        emit statusPosted(why, true);
+        return false;
+    }
+    const auto& o = offers_[std::size_t(row)];
+    if (!opener_(*o.session, qs(o.role))) {
+        setStatus(tr("The handoff could not be opened (no song workspace is open); nothing was changed."));
+        emit statusPosted(statusText(), true);
+        return false;
+    }
+    setStatus(tr("Handoff opened for the session of the %1 task: every role, offline first. Nothing changes until you hand off.")
+                  .arg(qs(o.role)));
     return true;
 }
 

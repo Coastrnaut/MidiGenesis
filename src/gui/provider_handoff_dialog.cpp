@@ -248,4 +248,17 @@ void ProviderHandoffDialog::setStatus(const QString& text) {
     status_->setAccessibleDescription(text);
 }
 
+ProviderHandoffDialog* openOfflineHandoff(mg::ws::WorkspaceService& song, mg::orch::SessionService& sessions,
+                                          const mg::ws::SessionId& session, QWidget* parent) {
+    auto* d = new ProviderHandoffDialog(song, sessions, parent);
+    d->setAttribute(Qt::WA_DeleteOnClose);
+    d->setTargets({});  // offline only
+    d->setSession(session, QString());
+    d->selectRole(QString());
+    d->selectTarget(0);
+    d->refreshPreview();
+    d->open();
+    return d;
+}
+
 }  // namespace mg::gui
