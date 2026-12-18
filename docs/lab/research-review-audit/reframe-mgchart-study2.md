@@ -1653,3 +1653,10 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - **Denominator:** 9 steps (1 revoked) by a23 5, a34 2, a52 1 and a59 1. Logged candidates: a59 5. The other agents' counts are unknown (lower bounds 5, 2 and 1).
   - **Key 96:** inside the keymap's sounding range [24, 96] with shift 0. The calibration measured strings key 96 at velocity 98 at -29.3 dBFS, so it sounds. The 4 notes' own velocities were not probed; research asks for that in the re-proof.
   - **a60 sweep, pre-declared before any result:** the 23 titles at 89.00-89.33; octave-only backing moves plus lead49 LTK=0 seed sweeps; in place, no gen171. Planned and actually scored candidate counts per title go in a60-new/README.md. Any crossing is reported with that count.
+- **MG-3691 review (research, 2026-12-18; f-programme/mg3691-side-by-side.md).**
+  - **The design:** a step whose lane note count changed against its immediate parent becomes inconclusive, unless the trace shows a generator op. A new rule version.
+  - **Results:** no registered step has a trace, so every label is refused. Over 1,064 steps, 5 verdicts change to inconclusive: 163-s008 and 166-s006 (SPLIT), plus 163-s004, 163-s005 and 051-s004. The 8, the 3 prospective and the 215 are unchanged.
+  - **Research's answers:**
+    1. The immediate-parent rule is right, if each ancestor was judged under the same rule; otherwise report "ancestor unverified".
+    2. Silence-input chart-morph counts only if it is a registered catalogue generator op recorded in the trace.
+    3. Merge after the owner rules: default policy refuse post-edit, going forward only, and a follow-up so chart-write/replace record the generator id.
