@@ -76,6 +76,10 @@ std::string keyModeName(KeyMode m) { return m == KeyMode::NotesOnly ? "notes_onl
 std::string keyProfileName(KeyProfile p) { return p == KeyProfile::Temperley ? "temperley" : "kk"; }
 std::string keyInputName(KeyInput i) { return i == KeyInput::Count ? "count" : "duration"; }
 
+std::string keyNotEstimableText(const std::string& reason) {
+    return reason == "flat_distribution" ? "cannot be estimated (flat pitch-class distribution)" : "cannot be estimated (no pitched note sounds)";
+}
+
 Result<KeyEstimateResult> estimateKeyWith(const Composition& c, const KeyOptions& o) {
     if (auto v = validate(o); !v.ok()) return v.error();
     KeyEstimateResult r;
