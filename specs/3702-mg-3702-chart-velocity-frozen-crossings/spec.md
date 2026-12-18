@@ -108,6 +108,8 @@ reading. Its row carries the official block.
   "inconclusive". The official reading reports "velocity_range absent" and equals the raw CHART.
 - O cannot be scored, or its scorer is a different binary. The verdict is "error" (as today), never a cached O.
 - The official CHART is exactly 0.90. It is not a crossing: the goal comparison stays strictly above, unrounded.
+- The step's and O's term weights differ (more than 1e-12). Both come from the same --weights profile, so this means
+  a scorer fault: the verdict is "error", and no weight is chosen.
 - The weight is missing from the scorer's term record. This is treated as the term being absent (no guessed weight).
 
 ## Requirements *(mandatory)*
