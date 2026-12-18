@@ -506,6 +506,27 @@ int report(const std::string& funkPath) {
     const Json& o1 = r["out_of_bounds"].asArray()[1];
     RP_CHECK(o1["metric"].asString() == "harmony.scale_alignment" && o1["tag"].asString() == "owner-suspect (decision 243)");
     RP_CHECK(std::abs(r["composite"].asDouble() - (0.5 + 0.5 + 1.0 + 0.0) / 4.0) < 1e-12);
+    // Amendment 16: the industrial reference block is reported beside the profile when asked for, labelled, never scored.
+    {
+        Json st = Json::parse(statistics()).value();
+        const std::string plainStats = st.dump(2) + "\n";
+        st["industrial_reference"] = JsonObject{{"label", "industrial reference, few artists, descriptive"}, {"n", 50}, {"n_artists", 7},
+                                                {"top3_artist_share", 0.6}, {"by_source", JsonObject{{"giga", 20}, {"lakh", 30}}},
+                                                {"stats", JsonObject{{"a.lo", JsonObject{{"n_known", 50}, {"p5", 0.35}, {"p50", 0.5}, {"p95", 0.7}}},
+                                                                     {"b.hi", JsonObject{{"n_known", 50}, {"p5", 0.1}, {"p50", 0.2}, {"p95", 0.4}}}}}};
+        const Json diag = JsonArray{Json(JsonObject{{"metric", "a.lo"}, {"side", "lower"}, {"bound", 0.4}}),
+                                    Json(JsonObject{{"metric", "b.hi"}, {"side", "upper"}, {"bound", 0.6}}),
+                                    Json(JsonObject{{"metric", "c.lo"}, {"side", "lower"}, {"bound", 0.0}})};
+        auto ir = an::rangeIndustrialReference(metrics, st.dump(2) + "\n", diag);
+        RP_CHECK(ir.ok() && ir.value()["label"].asString() == an::kIndustrialReferenceLabel && ir.value()["n_artists"].asInt() == 7);
+        RP_CHECK(ir.value()["metrics"].size() == 2);  // c.lo is not in the block
+        RP_CHECK(ir.value()["metrics"].asArray()[0]["flag"].asString() == "below P5");   // 0.3 < 0.35
+        RP_CHECK(ir.value()["metrics"].asArray()[1]["flag"].asString() == "above P95");  // 0.5 > 0.4
+        RP_CHECK(an::rangeIndustrialReference(metrics, plainStats, diag).value().isNull());
+        RP_CHECK(an::rangeIndustrialReference(metrics, "{}", diag).error().code == "range.statistics_field");
+        // Never scored: the range report is the same whether or not the block exists.
+        RP_CHECK(an::rangeTermReport(metrics, p, an::RangeGateState{}, diag)["composite"] == an::rangeTermReport(metrics, p, an::RangeGateState{})["composite"]);
+    }
     RP_CHECK(!an::rangeTermReport(metrics, p, an::RangeGateState{true, "pass", ""}).contains("note") && !an::rangeTermReport(metrics, p, an::RangeGateState{true, "pass", ""}).contains("label"));
     // The chart report path: a range profile is accepted by name for reporting only; none is built yet.
     const std::string funk = readFile(funkPath);

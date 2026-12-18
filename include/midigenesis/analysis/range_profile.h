@@ -61,6 +61,13 @@ inline constexpr const char* kRangeDiagnosticLabel = "unscored diagnostic";
 inline constexpr const char* kRangeAmendment16Sha256 = "0601864fa541a0828822a21b677adea01d11cc3aa73b4c7f1702bd7bdc73e436";
 inline constexpr const char* kIndustrialReferenceLabel = "industrial reference, few artists, descriptive";
 bool rangeIndustrialName(const std::string& name);
+// The industrial reference block of a MG-3705 statistics file ("industrial_reference": label, n, n_artists,
+// top3_artist_share, by_source, stats {metric: {n_known, p5, p5_ci, p50, p50_ci, p95, p95_ci}}) beside a range report:
+// for each screened metric of `diagnostics` (the profile's one-sided list) that the block holds, the song's value, the
+// reference P5/P50/P95 and the one-sided flag, labelled kIndustrialReferenceLabel. Reported only: never scored, gated or
+// used to choose a profile or cap; shown only when asked for (hidden by default, amendment 16). Null when the file has
+// no block; range.statistics_field when the file is not a statistics document.
+Result<Json> rangeIndustrialReference(const Json& metrics, const std::string& statisticsText, const Json& diagnostics);
 inline constexpr double kRangeClusterRho = 0.8;
 
 // ---- declaration ----

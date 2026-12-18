@@ -275,6 +275,12 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
     Json options = Json::object();
     if (!inv.params["weights"].asString().empty()) options["weights"] = inv.params["weights"];
     if (rangeReport) options["profile"] = inv.params["profile"];
+    if (inv.params.contains("industrial_reference")) {  // amendment 16: the MG-3705 statistics file; hidden unless given
+        if (!rangeReport) return R::fail("studio.usage.chart", "--industrial-reference goes with --profile range-<genre>");
+        auto t = readText(inv.params["industrial_reference"].asString(), 256u * 1024u * 1024u);
+        if (!t.ok()) return R::fail("studio.io.chart", "cannot read the statistics file: " + t.error().message);
+        options["industrial_reference_text"] = t.value();
+    }
     if (inv.params.contains("lead_lane") && inv.params.contains("lead_title"))
         return R::fail("studio.usage.chart", "give --lead-title or --lead-lane, not both");
     if (inv.params.contains("lead_title") && *dialect != chart::Dialect::Industrial)
@@ -657,6 +663,7 @@ CatalogInfo analysisCatalog() {
         "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
         "lead_title":{"type":"string","pattern":"^[0-9]{3}$","description":"industrial title id: take the lead lane from the pinned MG-3684 map (unknown titles score no lead); not with lead_lane"},
         "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
+        "industrial_reference":{"type":"string","minLength":1,"description":"MG-3705 statistics file: add its industrial reference block (descriptive, never scored; hidden unless given)"},
         "profile":{"type":"string","pattern":"^range-[a-z0-9-]+$","description":"MG-3706: add the reporting-only range report of this profile (every term, the terms out of bounds, labels); never a target"},
         "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"},
         "original":{"type":"string","minLength":1,"maxLength":4096,"description":"original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)"}}})json");

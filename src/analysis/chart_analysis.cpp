@@ -480,14 +480,19 @@ Result<Json> analyzeChartReport(std::string_view source, Dialect dialect, const 
     JsonObject opts;
     if (options.isObject())
         for (const auto& [k, v] : options.asObject())
-            if (k != "profile") opts[k] = v;
+            if (k != "profile" && k != "industrial_reference_text") opts[k] = v;
     if (!opts.count("weights") || !opts["weights"].isString() || opts["weights"].asString().empty())
         opts["weights"] = dialect == Dialect::Funk ? "funk" : "industrial";  // the dialect's own report beside the range report
     auto report = analyzeChartWith(source, dialect, Json(std::move(opts)), true);
     if (!report) return report;
     Json out = report.value();
-    out["range_report"] = analysis::rangeTermReport(out["metrics"], range.value(), analysis::rangeGateState(range.value()),
-                                                  analysis::rangeProfileDiagnostics(range.value()));
+    const Json diagnostics = analysis::rangeProfileDiagnostics(range.value());
+    out["range_report"] = analysis::rangeTermReport(out["metrics"], range.value(), analysis::rangeGateState(range.value()), diagnostics);
+    if (options.contains("industrial_reference_text")) {  // amendment 16: shown only when asked for (hidden by default)
+        auto ir = analysis::rangeIndustrialReference(out["metrics"], options["industrial_reference_text"].asString(), diagnostics);
+        if (!ir) return ir.error();
+        if (!ir.value().isNull()) out["range_report"]["industrial_reference"] = ir.value();
+    }
     return out;
 }
 

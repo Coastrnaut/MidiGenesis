@@ -727,6 +727,31 @@ namespace {
 std::map<std::string, std::string> lockDocuments(const std::string& name, const std::string& gateText);
 }  // namespace
 
+Result<Json> rangeIndustrialReference(const Json& metrics, const std::string& statisticsText, const Json& diagnostics) {
+    auto doc = Json::parse(statisticsText);
+    if (!doc.ok() || !doc.value()["genres"].isObject()) return fieldError("industrial reference", "", "genres (not a statistics file)");
+    const Json& ref = doc.value()["industrial_reference"];
+    if (!ref.isObject()) return Json();
+    Json rows = Json::array();
+    for (const auto& d : diagnostics.isArray() ? diagnostics.asArray() : JsonArray{}) {
+        const std::string id = d["metric"].asString(), side = d["side"].asString();
+        const Json& st = ref["stats"][id];
+        if (!st.isObject()) continue;
+        const Json& v = metrics[id];
+        std::string flag = "unknown";
+        if (v.isNumber()) {
+            if (side == "lower" && st["p5"].isNumber()) flag = v.asDouble() < st["p5"].asDouble() ? "below P5" : "inside";
+            if (side == "upper" && st["p95"].isNumber()) flag = v.asDouble() > st["p95"].asDouble() ? "above P95" : "inside";
+        }
+        rows.push(JsonObject{{"metric", id}, {"side", side}, {"value", v.isNumber() ? v : Json()}, {"p5", st["p5"]}, {"p50", st["p50"]},
+                             {"p95", st["p95"]}, {"n_known", st["n_known"]}, {"flag", flag}});
+    }
+    return Json(JsonObject{{"label", kIndustrialReferenceLabel}, {"n", ref["n"]}, {"n_artists", ref["n_artists"]},
+                           {"top3_artist_share", ref["top3_artist_share"]}, {"by_source", ref["by_source"]}, {"metrics", rows},
+                           {"statistics_sha256", sha256Hex(statisticsText)},
+                           {"use", "descriptive only: never scored, gated or used to choose a profile or cap (amendment 16)"}});
+}
+
 Json rangeProfileDiagnostics(const WeightProfile& profile) {
     const auto gate = embeddedResource("analysis.gate." + profile.name);
     for (const auto& [id, text] : lockDocuments(profile.name, gate))
