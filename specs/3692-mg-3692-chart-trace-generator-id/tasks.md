@@ -38,7 +38,7 @@
 
 - [X] T012 [P] MCP input schemas: `generated` on chart-write and chart-replace entries in src/mcp/tools/mgl_tools.cpp
 - [X] T013 [P] docs/cli/README.md: `generated` for chart-write and chart-replace, and the trace's generator fields
-- [ ] T014 Build Release and run `^core\.trace_generator$|^core\.edit_trace$|^cli\.chart_|^core\.chart_|^mcp\.` (targeted), record results here
+- [X] T014 Build Release and run `^core\.trace_generator$|^core\.edit_trace$|^cli\.chart_|^core\.chart_|^mcp\.` (targeted), record results here
 
 ## Dependencies
 
@@ -60,3 +60,11 @@ T012 and T013 touch separate files and can run beside T007-T010.
 - core.trace_generator output: full declaration 3 stamped (added, changed, removed), traced_notes 66 of 66 declared (unchanged
   notes count as found; only the 3 touched notes are occurrences); partial 2 stamped; lane entry over 2 written sections; morph
   ex_accent_shaping 66 of 66 stamped; strategy plus one change: 65 stamped, the change unstamped.
+- T014 (2026-12-18, after merging proto 81cec3bd8): Release build clean. Targeted: core.trace_generator,
+  core.edit_trace, cli.chart_*, core.chart_*, mcp.*, catalog.*, repro and package tests, cli.factory_post*,
+  cli.experiment_* pass. Product guards (`agent-ninja-product`, CMake touched): 2363 of 2367 on the first run; the four
+  failures were the stale tool-safety census schema hash (cli.r6_toolsafety_audit, governance.r6_role_subset_census,
+  regenerated), the new `generated[].strategy` MCP string not yet listed as data-only (ai.untrusted_text_boundary,
+  listed) and cli.midi_export.clips (Access is denied moving an export under load); all four pass on rerun.
+- MCP: `generated` is on chart.write only; chart.morph and chart.extract schemas (derived from chart.write's) drop it, so
+  their interop catalogue hashes are unchanged; chart.write's hash and tool-catalog.md row are updated.
