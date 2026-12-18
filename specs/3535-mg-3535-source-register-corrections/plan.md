@@ -13,7 +13,7 @@ with a correction note giving MG-3535 and the reason. The same text goes into th
 **Language/Version**: none (data only): one JSON object per line in `register/sources.jsonl`, Markdown view
 **Primary Dependencies**: mg_repo_check `research-register` and `source-register` (existing checks)
 **Storage**: tools/repo_check/data/research/register/sources.jsonl; tools/repo_check/data/research/source-register.md
-**Testing**: governance.research_register, governance.source_register_duplicates; a scratch field-by-field comparison
+**Testing**: the register checks `mg_repo_check research-register` and `mg_repo_check source-register` (with its --self-test), whose CTest registrations governance.research_register and governance.source_register_duplicates were retired by phase 2 D3 (cf1b87619), plus the registered research.review_gate and research.review_gate_negative; a scratch field-by-field comparison
 with the parent revision (recorded in quickstart.md)
 **Target Platform**: repository data, all platforms
 **Project Type**: data correction

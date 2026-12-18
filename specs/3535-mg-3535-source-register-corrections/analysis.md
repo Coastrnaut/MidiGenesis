@@ -2,7 +2,7 @@
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| I1 | Inconsistency | LOW | tasks.md T006, quickstart.md step 1 | T006 adds governance.source_register_negative, which the spec's FR-009 does not name | Keep: the negative test guards the same reader; harmless extra coverage |
+| I1 | Inconsistency | LOW | spec FR-009, tasks T006, quickstart step 1 | (found at implement) the named CTest registrations were retired by phase 2 D3 | Fixed: FR-009, T006 and quickstart run the same checks through mg_repo_check directly |
 | U1 | Underspecification | LOW | spec.md SC-003 | "unchanged counts" relies on today's figures (652, 165/165) recorded in quickstart.md | Accepted; the figures are written down |
 
 **Coverage Summary**

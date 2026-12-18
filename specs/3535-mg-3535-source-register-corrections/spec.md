@@ -97,7 +97,7 @@ A reviewer compares the register before and after the change.
   correction note.
 - **FR-007**: The Markdown view MUST show the same corrected text for each of the six records.
 - **FR-008**: No other record, field, feature-map line or header MUST change (AC-2).
-- **FR-009**: governance.research_register and governance.source_register_duplicates MUST pass after the change.
+- **FR-009**: The register checks `mg_repo_check research-register` and `mg_repo_check source-register` (with its --self-test), whose CTest registrations governance.research_register and governance.source_register_duplicates were retired by phase 2 D3 (cf1b87619), plus the registered research.review_gate and research.review_gate_negative MUST pass after the change (0 errors; warnings unchanged at 10).
 
 ### Key Entities
 
