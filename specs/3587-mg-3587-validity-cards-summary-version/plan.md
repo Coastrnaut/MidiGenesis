@@ -40,7 +40,8 @@ Gate: pass (re-checked after design: pass).
   files; each equals DATA's file as LF text.
 - Hold 3 (FR-004): parse the summary's three tables (rows starting `| \``); split cells on ` | `; skip a row of dashes;
   the field "relation X" is `relations["X"]` on the metric's entry in the cited file, any other field is the entry's
-  key; the verdict and source result compare as text. E41's row standing (the outcome cell after "contrary, ") equals the
+  key; the verdict and source result compare as text. A redundancy row (cluster, metrics, file, source) needs each listed
+  metric to have an entry with a `redundancy` key in the cited file. E41's row standing (the outcome cell after "contrary, ") equals the
   index's E41 `standing`; the counts line yields "failing N" and "untested N", and the string "untested U, failing F"
   must occur in `version.json`'s `superseded_by`.
 - Planted (FR-006): copy the three governed paths into WORK/planted/<case>/, plant, run check mode with DATA there, and
