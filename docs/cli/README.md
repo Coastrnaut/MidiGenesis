@@ -417,7 +417,8 @@ when every item is finished, 3 when the arm stopped early, 2 on a refusal.
 The factory sends one Create request per pool cell and keeps every attempt:
 
 ```text
-midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N]
+midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose P]
+                            [--protocol-sha256 H --pin-lock-sha256 H] [--dialect funk|industrial|mixed]
 midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run]
 midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
 midigenesis factory release --run DIR --author NAME
@@ -2201,6 +2202,37 @@ midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR
 - Other refusals, also exit 5: `nollm.count` (count outside 1..5000), `nollm.outcomes_hash`, `nollm.manifest` and
   `nollm.fixture_digest`.
 - Usage errors exit 2.
+
+### Arm evidence envelope (MG-3679)
+
+Every factory run or rerun (not plan or a dry run) and every experiment arm (MG-3651) writes `envelope.json` in its
+folder (`mg.arm.envelope/1`): the treatment (`gen`, `morph` or `conformance`), purpose, the nine label fields (dialect,
+route, model, cli_version, effort, flags, format_version, judge_version, brief_pool_sha256), the intended cells with
+their parent hashes, one outcome per cell (`delivered` with its output sha256, `refused`/`failed` with a code, `alias`,
+`omitted` with a reason, `pending`), scope, parameters, the builds that made and scored the items, the declared controls,
+coverage, the verdict and its reasons, and its own sha256. It holds facts and hashes only.
+
+```text
+midigenesis envelope write --draft DRAFT.json --dir ARM_DIR
+midigenesis envelope check ENVELOPE.json [--study]
+midigenesis envelope pool A.json B.json ... [--out POOL.json]
+```
+
+- **write** completes a draft (the writer fills `schema`, `state`, `study_eligible`, `written_at`, `envelope_sha256`
+  and the control reasons) and refuses a draft that sets any of them (`envelope.override`).
+- **check** exits 0 when valid, 3 when the controls are flagged (`controls.disagreement`: repeats of one kind, fixture
+  and build differ; `controls.incomplete`: a morph or conformance arm has fewer than 3 `unchanged` and 3 `same_seed`
+  controls per fixture and build), 2 when refused: `envelope.schema`, `envelope.override` (an unknown field, or an
+  `override`/`overrides` key anywhere), `envelope.edited` (the content does not match its hash or its derived values),
+  `envelope.reconcile` (an outcome for an unknown cell, two outcomes for one cell, a cell without one, an alias of a
+  cell that was not delivered). `--study` also refuses `study.purpose`, `study.unpinned`, `study.label` (dialect
+  unknown) and `study.controls`.
+- **pool** joins envelopes of one treatment and one label only (`envelope.treatment_mixed`, `envelope.label_mixed`).
+- `factory plan|run --purpose study` needs `--protocol-sha256` and `--pin-lock-sha256` (pinned in `run.json`);
+  without them nothing is planned or sent (`study.unpinned`). The hashes on another purpose are refused
+  (`study.purpose`). The dialect comes from an MG-3653 pool's profiles or from `--dialect` for a cell list.
+- An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
+  parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
 
 ### Production MIDI export
 
