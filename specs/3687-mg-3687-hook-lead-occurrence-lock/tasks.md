@@ -64,7 +64,7 @@
 ## Phase 5: Polish
 
 - [x] T012 [P] Add a docs/cli/README.md section "Occurrence locks (`occurrences lock`, MG-3687)".
-- [ ] T013 Run the targeted tests (occurrence, review, morph and experiment suites, cli.chart_accept,
+- [x] T013 Run the targeted tests (occurrence, review, morph and experiment suites, cli.chart_accept,
   governance.r7_thin_wrappers) and `ctest --preset agent-ninja-product`.
 
 ## Dependencies
