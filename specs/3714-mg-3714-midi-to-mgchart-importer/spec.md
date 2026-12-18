@@ -47,9 +47,16 @@ lines (start, duration, pitch, velocity in ticks from the section start, no same
 - Q: Which dialect? → A: funk by default (27 lanes), industrial on request. The chart is CHART 3 in both.
 - Q: Charts larger than the 256 KiB chart reading limit of `midi-export`? → A: the importer writes them; `midi-export`
   reads charts up to 16 MiB so imported songs can be exported. The importer's own size limit is 16 MiB of chart text.
-- Q: Source tempo or time signature missing at tick 0? → A: the export always writes a tempo and a time signature at
-  tick 0; the importer uses 120 BPM and 4/4 (the MIDI defaults) and reports `chart.import.default_tempo` or
-  `chart.import.default_metre`.
+- Q: (lead, 2026-12-18, replacing the first draft's off-grid, mid-bar and default refusals) Real MIDI has odd PPQs,
+  ticks off any grid and tempo or metre changes inside bars; should those be refused? → A: no. The format is extended
+  additively instead, with two more CHART 3 header lines before the first PAT or SECTION: `PPQ <1..32767>` (the file's
+  ticks per quarter; TAKE ticks and bar sizes use it; with a PPQ other than 480 a chart holds only TAKE, METRE and
+  CHORDS content) and `MAP ...` (`MAP exact`, `MAP TEMPO tick us`, `MAP METRE tick n/d clocks 32nds`, `MAP KEY tick sf
+  mi`): any MAP line makes the MAP events the song's whole tempo, time-signature and key map at exact ticks, and the
+  bar metres then write none. Zero-length notes (note-on and note-off at one tick) are kept as TAKE duration 0 in
+  CHART 3. A song without tempo or time signature exports without them. Old charts stay byte-identical. Bars follow
+  the song's time signatures when every signature falls on a bar line and every bar is a whole number of ticks;
+  otherwise they are containers of four quarters (the MAP lines keep the real signatures).
 - Q: Which exit codes does the CLI use? → A: 0 written; 2 usage; 3 input file unreadable; 4 refusal (a
   `chart.import.*` code on standard error as `<code>: <message>`, report still printed); 6 output write failure. (Lead
   default, matches the other chart commands.)
@@ -72,9 +79,10 @@ same-pitch notes, 16 programs) are imported, exported and compared part by part.
 **Acceptance Scenarios**:
 
 1. **Given** a planted format 1 file at PPQ 96 with tempo and metre changes, drums and five programs, **When** it is
-   imported and the chart exported, **Then** every part's (pitch, onset, duration, velocity) multiset, rescaled to PPQ
-   96, equals the source's, and the tempo map and time signatures are identical.
-2. **Given** a format 0 file at PPQ 960 with all ticks even, **When** imported and exported, **Then** the same holds.
+   imported and the chart exported, **Then** every part's (pitch, onset, duration, velocity) multiset equals the
+   source's at PPQ 96, and the tempo map and time signatures are identical.
+2. **Given** a format 0 file at PPQ 383 with odd ticks, a mid-bar tempo change and a mid-bar time signature, **When**
+   imported and exported, **Then** the same holds.
 3. **Given** a part with two overlapping notes of one pitch, **When** imported and exported, **Then** both notes come
    back with their own onsets and durations.
 4. **Given** the same file imported twice, **Then** the chart bytes and the report bytes are identical.
@@ -87,9 +95,9 @@ same-pitch notes, 16 programs) are imported, exported and compared part by part.
 
 **Acceptance Scenarios**:
 
-1. **Given** a file at PPQ 384 with a note at tick 1, **When** imported, **Then** it is refused with
-   `chart.import.off_grid` and nothing is written.
-2. **Given** a tempo change in the middle of a bar, **Then** `chart.import.tempo_off_bar`.
+1. **Given** a file with 17 channels' worth of overlapping parts needing more lanes than the dialect has, **When**
+   imported, **Then** it is refused with `chart.import.too_many_lanes` and nothing is written.
+2. **Given** bytes that are not a MIDI file, **Then** `chart.import.parse_failed`.
 3. **Given** any refusal, **Then** the report names the code, a message and the first place (track, tick) concerned.
 
 ### User Story 3 - Report optional content left out (Priority: P2)
@@ -112,15 +120,11 @@ same-pitch notes, 16 programs) are imported, exported and compared part by part.
 - A file with no notes: refused, `chart.import.no_notes`.
 - SMPTE division, SMF format 2, unreadable or truncated file: refused, `chart.import.parse_failed`.
 - A note-on that is never ended: it ends at its track's last tick (as the note event reader does); reported as
-  `chart.import.unterminated_note`; a resulting zero-length note is refused (`chart.import.zero_length_note`).
-- A zero-length note (on and off at one tick): refused, `chart.import.zero_length_note`.
-- Tempo outside 20..400 BPM, or a microseconds value no written BPM reproduces: `chart.import.tempo_unrepresentable`.
-- Time signature off a bar line: `chart.import.metre_off_bar`; denominator other than 2, 4, 8, 16 or numerator
-  outside 1..255: `chart.import.metre_unrepresentable`.
-- Two tempo or two time-signature events at one tick: the last one counts; the earlier is reported
-  (`chart.import.duplicate_meta`). A time signature equal to the one in force is reported
-  (`chart.import.redundant_metre`), because the export writes metre events only at changes.
-- Time-signature clocks or 32nd-note values other than 24 and 8: reported (`chart.import.metre_clocks`).
+  `chart.import.unterminated_note`. A note-off with no open note: reported as `chart.import.unmatched_note_off`.
+- A zero-length note (on and off at one tick): kept (TAKE duration 0).
+- Any PPQ, ticks off any grid, tempo and time-signature events at any tick, several at one tick, redundant ones, any
+  clocks values: all kept exactly (MAP and PPQ lines). A time signature whose denominator exponent is over 30 is left
+  out and reported (`chart.import.meta_dropped`).
 - More parts and overlap lanes than the dialect has lanes: `chart.import.too_many_lanes`.
 - A note sounding across every bar line of a 200-bar stretch (no possible section cut): `chart.import.no_section_cut`.
 - Chart text over 16 MiB: `chart.import.too_large`.
@@ -135,20 +139,21 @@ same-pitch notes, 16 programs) are imported, exported and compared part by part.
   turn the whole song into one CHART 3 chart of the chosen dialect.
 - **FR-002**: Each part (channel, drum flag, program at first note) MUST map to one or more lanes declared with LANE
   lines on that channel and program; lanes are taken in dialect order, drum parts first on the drum lanes.
-- **FR-003**: Every note MUST be written as a TAKE note at 480 PPQ; a source time t maps to t * 480 / PPQ and the
-  file is refused with `chart.import.off_grid` if any onset, duration, tempo or time-signature tick does not map to a
-  whole tick.
+- **FR-003**: Every note MUST be written as a TAKE note at the source PPQ (chart PPQ line), with its exact onset and
+  duration, zero-length notes included.
 - **FR-004**: Sections MUST be cut only at bar lines no note crosses, each at most 200 bars and at most 4096 notes per
-  lane; tempo changes go on section TEMPO lines and metre changes on section METRE lines at their bar.
-- **FR-005**: The tempo map and time signatures MUST be reproduced exactly (same ticks, microseconds per quarter,
-  numerator and denominator); otherwise the file is refused with a code from the Edge Cases.
+  lane; bar metres follow the song's time signatures where they fit (see Clarifications), else four-quarter bars.
+- **FR-005**: The tempo map, time signatures (all four bytes) and key signatures MUST be reproduced exactly at their
+  ticks through MAP lines, in the source's order within a tick.
 - **FR-006**: Optional content MUST be counted and reported per code (the full code list is in contracts/cli.md);
-  nothing is dropped without a report entry. A key
-  signature at tick 0 that the chart's KEY line reproduces byte for byte is carried; any other key signature is
-  reported as `chart.import.key_dropped`.
+  nothing is dropped without a report entry. 
 - **FR-007**: Before returning a chart, the importer MUST compile it, re-read the exported MIDI and compare parts,
   tempo map and time signatures with the source at source PPQ; any difference refuses with
   `chart.import.roundtrip_mismatch`.
+- **FR-008a**: The CHART 3 `PPQ` and `MAP` lines MUST behave as in the Clarifications and docs/mgl/chart.md, with
+  read errors for out-of-range values, a second PPQ line, MAP events out of time order, a denominator that is not a
+  power of two, and PAT, LAYER or section lines other than TAKE, METRE and CHORDS under a PPQ other than 480; an event
+  after the song's end stops the build.
 - **FR-008**: The CHART 3 `LANE` line MUST be read only before the first PAT or SECTION; channel 1..16, program
   0..127, a known lane, at most one LANE line per lane; otherwise a read error. With `program=`, the lane's track gets
   one program change at tick 0 right after its name; the lane's channel replaces the dialect's channel for its notes
@@ -162,7 +167,8 @@ same-pitch notes, 16 programs) are imported, exported and compared part by part.
 - **FR-012**: The importer MUST stay in the Qt-free core with no file, network or provider access; the CLI does the
   file reading and writing.
 - **FR-013**: `midi-export` MUST read chart files up to 16 MiB (previously 256 KiB).
-- **FR-014**: The chart format reference (docs/mgl/chart.md) MUST document `header.lane` and the CLI reference the new
+- **FR-014**: The chart format reference (docs/mgl/chart.md) MUST document the LANE, PPQ and MAP lines (a prose
+  section, outside the MG-3674 directive catalogue, so the generated fixture sets stay unchanged) and the CLI reference the new
   command; the CLI-MCP parity table MUST list the pair.
 
 ### Key Entities
@@ -175,7 +181,7 @@ same-pitch notes, 16 programs) are imported, exported and compared part by part.
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of the planted round-trip fixtures (format 0 and 1; PPQ 96, 480 and 960; tempo and metre changes;
+- **SC-001**: 100% of the planted round-trip fixtures (format 0 and 1; PPQ 96, 383, 480 and 960; odd ticks; mid-bar tempo and metre; tempo and metre changes;
   drums; overlapping same-pitch notes; 16 programs) come back lossless under fidelity rules section 2.
 - **SC-002**: Every refusal code has one planted fixture that gives exactly that code and writes nothing.
 - **SC-003**: Two runs over every fixture give byte-identical charts and reports.

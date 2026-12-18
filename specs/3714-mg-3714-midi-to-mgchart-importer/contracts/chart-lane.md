@@ -9,3 +9,8 @@
 - Effect: the lane's notes, controllers and bends use that channel; with program, the lane's track gets one program
   change at tick 0 right after its track name. The score view (composition) gets the same channel and program.
 - Charts without LANE lines: byte-identical MIDI.
+
+# MGChart: PPQ and MAP (CHART 3)
+
+See docs/mgl/chart.md, "Imported songs: LANE, PPQ and MAP". PPQ 480 and charts without MAP lines build exactly as
+before. Zero-length TAKE notes (CHART 3) write the note-off after the note-on at the same tick.

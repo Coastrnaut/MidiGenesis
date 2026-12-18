@@ -12,9 +12,10 @@
 - [ ] T002 Add LaneMidi (channel 0..15, optional program) map to ChartDocument and optional program to BuiltLane in include/midigenesis/mgl/chart.h
 - [ ] T003 Read the CHART 3 `LANE <code> channel=<1..16> [program=<0..127>]` header line before the first PAT or SECTION, with refusals for unknown lane, duplicate, ranges, unknown option and missing channel, in src/mgl/chart_reader.cpp
 - [ ] T004 Apply LANE channel and program to built lanes in src/mgl/chart_expand.cpp
+- [ ] T023 PPQ and MAP header lines (reader), exact map and PPQ in the expander, SMF division and end, zero-length note-off ordering, in src/mgl/chart_reader.cpp, src/mgl/chart_expand.cpp, src/mgl/chart_smf.cpp
 - [ ] T005 Write one program change at tick 0 after the track name for lanes with a program, and set Track channel and program in toComposition, in src/mgl/chart_smf.cpp
 - [ ] T022 LANE line tests (accepted line sets channel and program change; each refusal; CHART 2 refuses; a chart without LANE exports unchanged bytes) in tests/mgl/chart_import_check.cpp
-- [ ] T006 Document `header.lane` in docs/mgl/chart.md (keep core.chart_reference green)
+- [ ] T006 Document the LANE, PPQ and MAP lines and zero-length TAKE notes in docs/mgl/chart.md (prose section; keep core.chart_reference green)
 
 ## Phase 3: User Story 1 - Import a whole song (P1) MVP
 
@@ -25,7 +26,7 @@
 - [ ] T009 [US1] Self-check: compile the chart, re-read the SMF, compare parts, tempo map and metres at source PPQ in src/mgl/chart_import.cpp
 - [ ] T010 [US1] Report JSON mg.chart.import/1 in src/mgl/chart_import.cpp
 - [ ] T011 [US1] CLI `chart-import` and the 16 MiB midi-export chart limit in src/cli/main.cpp (option table, usage, dispatch)
-- [ ] T012 [US1] Fixture test tests/mgl/chart_import_check.cpp registered as core.chart_import in tests/mgl/CMakeLists.txt: format 0 and 1, PPQ 96/480/960, tempo and metre changes, drums, overlapping same-pitch notes, 16 programs, byte-identical reruns, 10,000-note timing
+- [ ] T012 [US1] Fixture test tests/mgl/chart_import_check.cpp registered as core.chart_import in tests/mgl/CMakeLists.txt: format 0 and 1, PPQ 96/383/480/960, odd ticks, mid-bar tempo and metre changes, zero-length notes, drums, overlapping same-pitch notes, 16 programs, byte-identical reruns, 10,000-note timing
 - [ ] T013 [US1] CLI test tests/cli/chart_import.cmake registered as cli.chart_import: import, midi-export, refusal writes nothing
 
 ## Phase 4: User Story 2 - Refusals (P1)
@@ -46,6 +47,7 @@
 ## Phase 7: Polish
 
 - [ ] T020 docs/cli/README.md entry for chart-import
+- [ ] T024 Dev check (not committed): 200 Lakh files from folds 1-4 (never fold 0) of MidiGenesis-tmp/lakh-run/select/corpus.tsv; refusal counts per code only
 - [ ] T021 Build, targeted tests (feature, touched areas, agent-ninja-product), quickstart results
 
 ## Dependencies

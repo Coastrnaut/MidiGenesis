@@ -39,3 +39,10 @@
 ## R7 Key signature
 - Decision: one key signature at tick 0 whose major or minor tonic gives, through the chart KEY line and
   appendKeySignature, the same two data bytes is carried; otherwise reported `chart.import.key_dropped`.
+
+## R8 Lead direction 2026-12-18: extend, do not refuse
+- Decision: PPQ and MAP header lines replace R3 and R4's refusals (off grid, mid-bar tempo or metre, tempo range,
+  defaults, duplicates, clocks); zero-length TAKE notes in CHART 3. R3, R4 and R7 are superseded (key signatures go on MAP KEY lines).
+- Rationale: the fidelity test's known-song half would otherwise measure the importer's limits, not translation.
+- Alternatives: rescale to 480 (inexact for most PPQs); split bars at tempo changes (changes time signatures).
+- Not in the MG-3674 directive catalogue: adding rows changes the generated fixture sets; documented as prose.
