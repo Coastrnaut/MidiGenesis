@@ -103,6 +103,7 @@
         "authored_replay.cmake",
         "check_set_cli.cmake",
         "critique_set_cli.cmake",
+        "interface_index.cmake",
         "key_batch_cli.cmake",
         "levels_summary_cli.cmake",
         "paraphrase_audit_cli.cmake",
