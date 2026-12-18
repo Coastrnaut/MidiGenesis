@@ -10,7 +10,7 @@
 
 ## Phase 2: Checks
 
-- [ ] T004 Reconfigure; run the two tests and evidence.r7_build_record; run `ctest --preset agent-ninja-product`; record results in quickstart.md
+- [X] T004 Reconfigure; run the two tests and evidence.r7_build_record; run `ctest --preset agent-ninja-product`; record results in quickstart.md
 
 ## Dependencies
 
