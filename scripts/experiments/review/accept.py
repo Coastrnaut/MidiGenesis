@@ -332,10 +332,11 @@ def guard_sections(final_raw, parent_raw, o_raw, chain_raws, track, title, bin_d
                                     setup, capture, [o_raw] + list(chain_raws))
         for done in asked:
             proven |= proven_of(done)
+        u["unclearable"] = ev.controller_unclearable(u)   # MG-3678 amendment 001: reported, never clears
         out["silent"] = {k: u[k] for k in ("blocking_total", "split", "silent_new", "unknown_new", "unresolved_new",
                                            "resolved_by_group_bound", "lanes", "unknown_lanes",
                                            "unresolved_lanes", "codes", "rule", "keymap_sha256", "keymap_sources",
-                                           "pairing", "blocking", "receipts")}
+                                           "pairing", "blocking", "receipts", "unclearable")}
     else:
         out["silent"] = "not measured (no keymap supplied)"
     # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
