@@ -123,7 +123,7 @@ removal is judged against the parent's sections when the parent's map changes.
   length or velocity. Pairing takes the same pitch first, then any pitch; among candidates the nearer onset and then the
   nearer pitch win.
 - **FR-002**: After FR-001, an unpaired parent note and the nearest unpaired child note of the same pitch within one bar
-  (and further apart than the tolerance) MUST still be reported as a shift with lane, bar, pitch, from and to; every
+  (one bar = the parent's bar length at the parent note's onset; the pair further apart than the tolerance) MUST still be reported as a shift with lane, bar, pitch, from and to; every
   other unpaired note is an addition or removal, which only the note-count guard judges.
 - **FR-003**: The note-count guard MUST fail a lane-section exactly when the absolute change of its note count is
   greater than the rules file's share (0.15 in the locked files) times the parent's count plus the slack; slack 0 adds
@@ -155,6 +155,9 @@ removal is judged against the parent's sections when the parent's map changes.
 - **SC-004**: Rescoring the 165 v1 parents with the locked RnB rules gives the same CHART and graded values as before.
 - **SC-005**: Re-running the pilot's gate cases (the c*.json V1/V4 pairs) shows no note_count or onset_shift failure
   caused by humanizer jitter or in-place re-pitching.
+- **SC-006**: SC-004 and SC-005 are evidenced outside the repository, in `MidiGenesis-tmp/chart2/lock-fix-<sha>/`
+  (the copied binary with sha256 sums, the v1 rescoring comparison and the pilot gate re-run), and summarized in the
+  agent report; SC-001..SC-003 by CTest `analysis.fault_gate_matching`.
 
 ## Assumptions
 
