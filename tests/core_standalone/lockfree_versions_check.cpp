@@ -11,6 +11,7 @@
 #include <cstring>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/score.h"
@@ -128,7 +129,7 @@ std::string listing(int i, int& refusals) {
     answer("approve", person.approve(with([](Composition& c) { c.tracks[0].notes[1].velocity = 50; }), person.token(), "approve"));
     {
         auto env = ws::envelopeWithScore(person.head().envelope, with([](Composition& c) { c.tracks[0].notes[2].duration /= 2; }), "constraints");
-        if (env.ok()) answer("constraints", person.commitEnvelope(env.take(), ws::ChangeKind::Constraints, person.token(), "constraints"));
+        if (env.ok()) answer("constraints", person.commitEnvelope(std::move(env).take(), ws::ChangeKind::Constraints, person.token(), "constraints"));
     }
     // A draft branch with one change, merged back.
     const auto base = person.head();
