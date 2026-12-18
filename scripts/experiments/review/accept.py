@@ -214,7 +214,7 @@ def category(final_raw, parent_raw):
     """Decision 181 through the single definition (review_evidence.category_181_record): notes added and removed
     against the parent, counted gross by event pairing, so one addition and one removal never cancel; ties that
     pair_events leaves unpaired are "171-ambiguous" (R8-9, the same rule the review runner uses)."""
-    return ev.category_181_events(ev.note_events(parent_raw), ev.note_events(final_raw))
+    return dict(ev.category_181_events(ev.note_events(parent_raw), ev.note_events(final_raw)), matcher=ev.MATCH_EDIT)
 
 
 def source_bytes(final, parent, spans):
@@ -337,6 +337,7 @@ def guard_sections(final_raw, parent_raw, o_raw, chain_raws, track, title, bin_d
                                            "resolved_by_group_bound", "lanes", "unknown_lanes",
                                            "unresolved_lanes", "codes", "rule", "keymap_sha256", "keymap_sources",
                                            "pairing", "blocking", "receipts", "unclearable")}
+        out["silent"]["matcher"] = ev.MATCH_EDIT   # MG-3676: silent_new pairs by pair_events (edit-2tick v1)
     else:
         out["silent"] = "not measured (no keymap supplied)"
     # Decision 141: note lengths against O's shortest per lane; a gate receipt clears a cell, else the title is pending.
@@ -490,6 +491,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     out["records"] = records
     label = category(files["final"]["midi"].read_bytes(), files[records[0]["reference"]]["midi"].read_bytes())
     out["category"], out["category_added"], out["category_removed"] = label["category"], label["added"], label["removed"]
+    out["category_matcher"] = label["matcher"]   # MG-3676
     # The real parent chain, O first: every step against its own parent (lead reproof method).
     walk = [("O", files["original"])] + list(zip(step_ids, steps))
     if out["hashes"]["parent"] != out["hashes"]["original"]:
@@ -614,7 +616,7 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     # Hook survival (decisions 161 and 163): report only; never a cause and never part of the stamp.
     out["hook_survival"] = "not measured (no hook map supplied)" if hookmap is None else dict(
         ev.hook_survival(hookmap["map"], files["final"]["midi"].read_bytes(), out["hashes"]["original"]["midi"]),
-        map=dict(name=hookmap["name"], sha256=hookmap["sha256"]))
+        map=dict(name=hookmap["name"], sha256=hookmap["sha256"]), matcher=ev.MATCH_HOOK)
     out["rule_hashes"] = rule_hashes(rule_modes(keymap, silent_report_only, revoked, register, harmony, legato,
                                                 e["blocking_mode"], hookmap), grandfathered)
     low = []
@@ -878,6 +880,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
             rec["hashes"] = {p: sha(v) for p, v in files.items()}
             label = category(files["midi"].read_bytes(), o_raw)   # decision 181, parent = O, gross
             rec["category"], rec["category_added"], rec["category_removed"] = label["category"], label["added"], label["removed"]
+            rec["category_matcher"] = label["matcher"]   # MG-3676
             sections, g = guard_sections(files["midi"].read_bytes(), o_raw, o_raw, [], track, title, bin_dir, keymap,
                                          silent_report_only, receipts, setup, studio, runner, register, harmony, legato)
             rec.update(sections)

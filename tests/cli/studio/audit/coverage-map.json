@@ -190,6 +190,7 @@
     "midigenesis chart-replace": "legacy:legacy_file",
     "midigenesis chart-write": "legacy:legacy_file",
     "midigenesis events": "legacy:legacy_file",
+    "midigenesis events hook": "legacy:legacy_file",
     "midigenesis experiment": "legacy:legacy_file",
     "midigenesis envelope check": "legacy:legacy_file",
     "midigenesis envelope pool": "legacy:legacy_file",
