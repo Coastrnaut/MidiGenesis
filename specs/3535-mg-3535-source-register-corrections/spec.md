@@ -10,6 +10,16 @@
 state a status, check or limit that is no longer true. Each record gets the corrected field and the reason; no other
 record changes.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: How is "no other record changes" (AC-2) proved: a new registered test or a recorded comparison? → A: A recorded
+  field-by-field comparison against the parent revision, kept in quickstart.md's Result (no new test; the change is
+  one-time data, and a permanent test would freeze the register).
+- Q: Is S429, the MG-407 record of the same Qt class, also corrected? → A: No; it is outside the six named records and
+  already states research-only; S453 points to it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader trusts what each of the six records says (Priority: P1)
