@@ -198,7 +198,12 @@ MG_TEST_MAIN(factory_drills_check) {
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
         rb = b.go(arm, pool(2));
         ta.join();
-        check(ra && rb && ra->ok() && ra->value().state == "done" && !rb->ok() && rb->error().code == "factory.runner_busy" && b.planted.sends == 0,
+        // Either runner may take the lock first on a loaded machine: exactly one runs, the other is refused and sends nothing.
+        const bool aWon = ra && ra->ok() && ra->value().state == "done" && rb && !rb->ok() && rb->error().code == "factory.runner_busy" &&
+                          b.planted.sends == 0;
+        const bool bWon = rb && rb->ok() && rb->value().state == "done" && ra && !ra->ok() && ra->error().code == "factory.runner_busy" &&
+                          a.planted.sends == 0;
+        check(aWon != bWon && a.planted.sends + b.planted.sends == 2,
               "two runners on one folder: one runs, the loser is refused and sends nothing");
     }
 
