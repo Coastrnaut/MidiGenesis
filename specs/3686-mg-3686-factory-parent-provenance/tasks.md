@@ -35,6 +35,10 @@
   - write attempt-N/provenance.json;
   - register it as a `step` event named `provenance`.
 
+  Attempt 1 is cohort `factory`. A later attempt (join, repair, hand or rebuild) is cohort `step`: its
+  parent_record_sha256 is the parent attempt's provenance.json seal, or `unknown` when the parent attempt has no record
+  (US1-4).
+
   post.json and computeAttempt stay unchanged.
 - [ ] T007 [US1] Add `factory provenance check|step|historical` to src/cli/factory_post_cli.cpp, with exit codes 0, 5, 2 and 3 as in the contract.
 - [ ] T008 [P] [US1] In tests/core_standalone/factory_provenance_check.cpp, cover:
