@@ -13,24 +13,24 @@ picks.
 ## Phase 1: Setup
 
 - [ ] T001 Create `tests/resources/analysis/range/gate/` (README line "synthetic inputs only; no Lakh content, no owner picks") and register `analysis.range_gate` and `analysis.range_guard` in `tests/analysis/CMakeLists.txt` (not `history`/`full`)
-- [ ] T002 [P] Add `include/midigenesis/analysis/range_gate.h` and `src/analysis/range_gate.cpp` to the mg_core sources (beside `range_profile.cpp`)
+- [x] T002 [P] Add `include/midigenesis/analysis/range_gate.h` and `src/analysis/range_gate.cpp` to the mg_core sources (beside `range_profile.cpp`)
 
 ## Phase 2: Foundational
 
-- [ ] T003 Implement the scored-table and variant-list join (by variant sha256; originals by source sha256) and the composite per row from the MG-3706 range term formula, unknown or failed → term 0, in `src/analysis/range_gate.cpp` (research.md R1)
-- [ ] T004 Implement the per-set, per-seed noise floor `max(1e-6, max |composite(C0) - composite(original)|)` and the strict comparison `d > floor` in `src/analysis/range_gate.cpp` (research.md R2)
-- [ ] T005 List every `weightProfileFor` caller, classify each "analysis" (allowed) or "target" (guarded) and commit the table to `specs/3707-mg-3707-cross-genre-chart-gate/evidence/guard-sites.md` (research.md R5)
+- [x] T003 Implement the scored-table and variant-list join (by variant sha256; originals by source sha256) and the composite per row from the MG-3706 range term formula, unknown or failed → term 0, in `src/analysis/range_gate.cpp` (research.md R1)
+- [x] T004 Implement the per-set, per-seed noise floor `max(1e-6, max |composite(C0) - composite(original)|)` and the strict comparison `d > floor` in `src/analysis/range_gate.cpp` (research.md R2)
+- [x] T005 List every `weightProfileFor` caller, classify each "analysis" (allowed) or "target" (guarded) and commit the table to `specs/3707-mg-3707-cross-genre-chart-gate/evidence/guard-sites.md` (research.md R5)
 
 ## Phase 3: User Story 1 - Damaging-edit gate (P1)
 
 **Goal**: robustness verdict per section 9. **Independent test**: planted tables, one violation per rule.
 
 - [ ] T006 [P] [US1] Planted scored tables and variant lists for sets `funk200`, `industrial96`, `lakh0` in `tests/resources/analysis/range/gate/` with cases: C2 at 5.0% and 5.5% on one seed; C9 at floor and floor + 1e-9; C6 at 95% and 94.5% within; C10 raise on an inside title; an outside C10 title; a failed variant; C2 with 0 eligible titles (fail) and C9 with 0 eligible titles on a constant-velocity file (not applicable)
-- [ ] T007 [US1] Implement rules FR-003..FR-006 with operator classes "destructive C1/C2/C5/C7/C8 share <= 0.05", "velocity C3/C4/C9 |d| <= floor on every eligible title", "C6 within floor on >= 95%", "C10 0 raises among titles inside every bound" in `src/analysis/range_gate.cpp`
-- [ ] T008 [US1] Implement failure listing (all failures: set, seed, op, count, denominator, share with 6 decimals) and the zero-eligible handling per research-lakh.md amendment 2 (C1/C2/C5/C7/C8 at 0 eligible in a set → fail for that set; C3/C4/C9/C6/C10 at 0 eligible → "not applicable" with n, never a fail) in `src/analysis/range_gate.cpp`
-- [ ] T009 [US1] Write the `mg.range_gate/1` record (sorted keys, LF, input pins, rules sha256s 4478ee85…/bc0ba35f…, `amendments: []`, `verdict` pass only when robustness and agreement pass; set `industrial96` carries the reuse disclosure) in `src/analysis/range_gate.cpp`
-- [ ] T010 [US1] Add `studio range gate` (all three `--set` required; `--coverage`; optional `--agreement` → `pending` when absent; exit codes per contracts/cli.md) in `src/cli/studio/studio_range.cpp`
-- [ ] T011 [US1] Write `tests/analysis/range_gate_check.cpp` gate cases: each planted boundary passes or fails as SC-001 says, failure entries, unknown → 0, byte-identical rerun (SC-004), 20,000-row timing under 2 minutes (SC-006), and exit codes 2 (missing set), 3 (unreadable table), 5 (pins mismatch) and 7 (output exists) per contracts/cli.md (FR-018b)
+- [x] T007 [US1] Implement rules FR-003..FR-006 with operator classes "destructive C1/C2/C5/C7/C8 share <= 0.05", "velocity C3/C4/C9 |d| <= floor on every eligible title", "C6 within floor on >= 95%", "C10 0 raises among titles inside every bound" in `src/analysis/range_gate.cpp`
+- [x] T008 [US1] Implement failure listing (all failures: set, seed, op, count, denominator, share with 6 decimals) and the zero-eligible handling per research-lakh.md amendment 2 (C1/C2/C5/C7/C8 at 0 eligible in a set → fail for that set; C3/C4/C9/C6/C10 at 0 eligible → "not applicable" with n, never a fail) in `src/analysis/range_gate.cpp`
+- [x] T009 [US1] Write the `mg.range_gate/1` record (sorted keys, LF, input pins, rules sha256s 4478ee85…/bc0ba35f…, `amendments: []`, `verdict` pass only when robustness and agreement pass; set `industrial96` carries the reuse disclosure) in `src/analysis/range_gate.cpp`
+- [x] T010 [US1] Add `studio range gate` (all three `--set` required; `--coverage`; optional `--agreement` → `pending` when absent; exit codes per contracts/cli.md) in `src/cli/studio/studio_range.cpp`
+- [x] T011 [US1] Write `tests/analysis/range_gate_check.cpp` gate cases: each planted boundary passes or fails as SC-001 says, failure entries, unknown → 0, byte-identical rerun (SC-004), 20,000-row timing under 2 minutes (SC-006), and exit codes 2 (missing set), 3 (unreadable table), 5 (pins mismatch) and 7 (output exists) per contracts/cli.md (FR-018b)
 
 ## Phase 4: User Story 2 - Agreement with the owner's picks (P1)
 
@@ -47,11 +47,11 @@ picks.
 
 **Goal**: one guard, every target path. **Independent test**: planted records for each state.
 
-- [ ] T018 [US3] Implement `optimisationTargetAllowed(profile)` → `TargetDecision {allowed, state none|fail|pending|sha_mismatch|pass|not_range, message}` reading pinned `analysis.gate.range-<genre>` records, exact `profile_sha256` match and `verdict == "pass"`; a test-only registry function takes record text (research.md R6) in `src/analysis/range_gate.cpp`
-- [ ] T019 [US3] Call the guard in campaign and staged-campaign job validation (`src/evolution/campaign.cpp`, `src/evolution/staged_campaign.cpp`), refusing with `range.not_gated`
+- [x] T018 [US3] Implement `optimisationTargetAllowed(profile)` → `TargetDecision {allowed, state none|fail|pending|sha_mismatch|pass|not_range, message}` reading pinned `analysis.gate.range-<genre>` records, exact `profile_sha256` match and `verdict == "pass"`; a test-only registry function takes record text (research.md R6) in `src/analysis/range_gate.cpp`
+- [x] T019 [US3] Call the guard in campaign and staged-campaign job validation (`src/evolution/campaign.cpp`, `src/evolution/staged_campaign.cpp`), refusing with `range.not_gated`
 - [ ] T020 [P] [US3] Call the guard in the MCP evolve tools taking weights (`src/mcp/tools/evolution_tools.cpp`)
-- [ ] T021 [P] [US3] Call the guard in `src/cli/suggest.cpp` (after MG-3706's "Range profiles unsupported") and in `studio chart headroom` (`src/cli/studio/studio_chart.cpp`)
-- [ ] T022 [US3] Call the guard at every other "target" site in `evidence/guard-sites.md` (factory ranking or acceptance in `src/cli/factory*.cpp`)
+- [x] T021 [P] [US3] Call the guard in `src/cli/suggest.cpp` (after MG-3706's "Range profiles unsupported") and in `studio chart headroom` (`src/cli/studio/studio_chart.cpp`)
+- [x] T022 [US3] Call the guard at every other "target" site in `evidence/guard-sites.md` (factory ranking or acceptance in `src/cli/factory*.cpp`)
 - [ ] T023 [US3] Add `target_allowed` and the gate state to range-profile analysis results (`src/analysis/chart_analysis.cpp` and the analyze composite writer) and print "not gated" when not allowed
 - [ ] T024 [US3] Write `tests/analysis/range_guard_check.cpp` plus CLI/MCP refusal cases: none, fail, pending, sha mismatch refused on every guarded path; matching pass accepted; funk, industrial, industrial-v2 unchanged (SC-002); analysis still works and reports "not gated"
 
