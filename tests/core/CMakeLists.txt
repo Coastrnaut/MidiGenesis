@@ -1588,6 +1588,13 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+
+# MG-3681 follow-up: a fallback route is refused (factory.route_mismatch); tier_gate, never full or windows_only.
+mg_test_program(mg_core_tests regress_route_check core_standalone/regress_route_check.cpp)
+target_link_libraries(regress_route_check PRIVATE mg_core)
+mg_apply_flags(regress_route_check)
+add_test(NAME regress.route_fallback COMMAND mg_core_tests regress_route_check "${CMAKE_CURRENT_BINARY_DIR}/regress_route")
+set_tests_properties(regress.route_fallback PROPERTIES PASS_REGULAR_EXPRESSION "regress.route_fallback: OK" TIMEOUT 300)
 # MG-3679: the arm evidence envelope (planted envelopes only).
 mg_test_program(mg_core_tests arm_envelope_check core_standalone/arm_envelope_check.cpp)
 target_link_libraries(arm_envelope_check PRIVATE mg_core)
