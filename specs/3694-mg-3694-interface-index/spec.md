@@ -9,6 +9,25 @@
 **Input**: Codex final handoff action 14 (N-b): one machine-readable list of the product's public interfaces, each with
 its owner, its spec and whether it is supported, and a check that keeps the list true.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead standing rule): each question took the recommended default; all are reversible lead decisions.
+
+- Q: Which test list holds the new checks, so the gate runs them? → A: MG_GATE_GOVERNANCE in tests/gate_scope.cmake
+  (product guards, like governance.r6_studio_action_audit); gate.cmake is not touched.
+- Q: When does a spec code span "name" an interface? → A: the span text equals the name, or starts with the name
+  followed by a space; for commands the name is tried with its program prefix (`midigenesis X`, `midigenesis_ws X`,
+  `midigenesis_ws studio X`, `studio X`) and bare. Substrings inside longer words never match.
+- Q: What is the name of an `mcp-route` row? → A: the parity map's CLI command text (for example `midigenesis
+  chart-replace`); its owner is resolved like a command and its reason is the parity note.
+- Q: How are matcher modes listed so that a new mode cannot be missed? → A: the check enumerates the mg.match/1 modes
+  from the matcher registry itself and refuses (input error) a listed mode the registry no longer accepts; a mode added
+  to the registry appears as `INDEX missing matcher <mode>` until the index is regenerated.
+- Q: How long may the check take? → A: under 60 seconds on the development machine (CTest timeout 300 s); the spec
+  search reads each spec.md once.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find who owns an interface (Priority: P1)
@@ -129,7 +148,7 @@ rows that are CLI-only by design carry `unsupported` for their MCP route with th
 - **SC-001**: 100% of registered interfaces of the ten kinds appear exactly once in the committed index, each with an
   owner that is in the ledger and a spec path.
 - **SC-002**: Each of the six planted defects is detected by the self-test (6 of 6), and the live check reports 0
-  defects on the branch tip.
+  defects on the branch tip, in under 60 seconds.
 - **SC-003**: The number of counted documents does not change (the index is JSON).
 - **SC-004**: At least one read-only schema version and every CLI-only chart route appear as not supported with a reason.
 
