@@ -15,7 +15,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T004 Reconfigure; run governance.gate_quiet, governance.build_token (FR-005, unchanged) and governance.gate_unknown_option; record the results in specs/3465-mg-3465-quiet-marker-refusal/quickstart.md
+- [X] T004 Reconfigure; run governance.gate_quiet, governance.build_token (FR-005, unchanged) and governance.gate_unknown_option; record the results in specs/3465-mg-3465-quiet-marker-refusal/quickstart.md
 
 ## Dependencies
 
