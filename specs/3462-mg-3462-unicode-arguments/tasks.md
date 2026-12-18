@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Move tools/repo_check/utf8_arguments.manifest to cmake/utf8_arguments.manifest with git mv (content unchanged) and point mg_repo_check at it in tools/repo_check/CMakeLists.txt (MSVC only)
+- [X] T001 Move tools/repo_check/utf8_arguments.manifest to cmake/utf8_arguments.manifest with git mv (content unchanged) and point mg_repo_check at it in tools/repo_check/CMakeLists.txt (MSVC only)
 
 ## Phase 2: Tests first
 
