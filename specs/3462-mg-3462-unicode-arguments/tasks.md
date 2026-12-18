@@ -13,11 +13,11 @@
 
 ## Phase 3: User Story 1 - the command-line program (P1)
 
-- [ ] T003 [US1] Add `target_sources(midigenesis PRIVATE "${PROJECT_SOURCE_DIR}/cmake/utf8_arguments.manifest")` under `if(MSVC)` in src/CMakeLists.txt
+- [X] T003 [US1] Add `target_sources(midigenesis PRIVATE "${PROJECT_SOURCE_DIR}/cmake/utf8_arguments.manifest")` under `if(MSVC)` in src/CMakeLists.txt
 
 ## Phase 4: User Story 2 - MCP server, visual host, repository checker (P2)
 
-- [ ] T004 [US2] Add the same manifest to midigenesis_mcp in src/CMakeLists.txt and to midigenesis_visualhost in src/visualhost/CMakeLists.txt (MSVC only)
+- [X] T004 [US2] Add the same manifest to midigenesis_mcp in src/CMakeLists.txt and to midigenesis_visualhost in src/visualhost/CMakeLists.txt (MSVC only)
 
 ## Phase 5: Polish
 
