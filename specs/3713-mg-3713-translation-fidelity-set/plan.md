@@ -1,113 +1,64 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Translation fidelity test set
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3713-translation-fidelity` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3713-mg-3713-translation-fidelity-set/spec.md`; frozen definition
+research-fidelity.md sha256 `ef73b4f74b57ed93f3b4579e46250dc71f87b94b906f548559fddfc8caa5e288`.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Four Qt-free `mg_evidence` commands. `fidelity-members` writes and hashes set A and set B member lists.
+`fidelity-compare` compares two MIDI files under the frozen equivalence and the 16 categories. `fidelity-run` drives
+the round trips through one recorded product binary. `fidelity-report` writes the aggregates, the Wilson bounds and the
+verdicts. The comparator library `tools/evidence/fidelity.{h,cpp}` reads files with `mg::midi::readSmf`, so the encoding
+normalisations of amendment 1 are never visible to it. chart → MIDI runs the product's `midigenesis midi-export` via
+`mg::platform::runCommand`. MIDI → chart is a named stage with no product importer today, so it yields category 2
+(`no_midi_to_mgchart_importer`). The run of record waits for the importer decision (spec clarification).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, MSVC (Windows primary), GCC/Clang (Linux, macOS)
+**Primary Dependencies**: mg_core (midi reader and writer, Json, sha256), mg_platform (runCommand); no Qt
+**Storage**: TSV and JSON files in an out-dir outside every Git working tree (MidiGenesis-tmp)
+**Testing**: CTest `evidence.fidelity_*`, synthetic SMFs written by the test itself
+**Target Platform**: Windows x64 for the run of record; Linux and macOS build and test
+**Project Type**: CLI subcommands of the existing evidence tool
+**Performance Goals**: 800 files of round trips in well under an hour at `--jobs 1`
+**Constraints**: byte-identical reruns, offline, no dataset file or per-song row committed
+**Scale/Scope**: 400 + 400 members; 16 categories; 7 normalisations
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core and tools (Principle on mg_core): the commands live in mg_evidence, which links mg_core and mg_platform only. PASS
+- C++ tooling, no new Python: PASS
+- Offline default: there is no network code, and the product binary is run with a fixed argument list and no provider flags. PASS
+- No copied music or corpora in the repo: the out-dir is refused inside a Git working tree, and the examples carry positions and numbers only. PASS
+- Spec Kit per MG id, checklists reviewed before analyze: followed. PASS
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3713-mg-3713-translation-fidelity-set/
+├── plan.md, research.md, data-model.md, quickstart.md, tasks.md
+├── contracts/cli.md
+└── checklists/
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/fidelity.h, fidelity.cpp          # comparator, categories, Wilson bound, member draw
+tools/evidence/fidelity_commands.cpp             # four commands
+tools/evidence/commands.h, commands.cpp          # register fidelityCommands()
+tools/evidence/CMakeLists.txt                    # sources
+tests/evidence/fidelity/test_fidelity.cpp        # planted cases
+tests/evidence/CMakeLists.txt                    # tests evidence.fidelity_*
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the existing evidence tool, as MG-3704's lakh commands did.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
