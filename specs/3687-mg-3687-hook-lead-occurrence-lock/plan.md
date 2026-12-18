@@ -1,113 +1,97 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-3687 hook and lead occurrence lock
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3686-3687` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The work splits into these pieces:
+- **Core.** One Qt-free module (`mgl/occurrence_lock`) makes a lock from an MG-3677 sidecar and checks it against a
+  chain of MG-3677 joins.
+- **CLI.** Two subcommands, `occurrences lock` and `occurrences lock-check`, are added to the existing `occurrences`
+  command.
+- **Review runner.** chart_review.py checks every candidate before scoring when the review plan names
+  `occurrence_lock`. It does this through the product commands only: `midi-export --occurrences` with lineage,
+  `occurrences join` and `occurrences lock-check`.
+
+Nothing changes without a lock.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20; the experiment Python (chart_review.py, review_evidence.py) as a thin caller.
+**Primary Dependencies**: MG-3677 `occurrenceSidecar`, `joinTrace` and `tracesOf`; MG-3607 `identityAnchorsFromJson`;
+the core JSON and sha256 helpers.
+**Storage**: the lock file (JSON) at a path the caller names. The runner writes its sidecars and joins only into its
+work folder.
+**Testing**:
+- a new core test `core.occurrence_lock` (synthetic sidecars and joins);
+- a new CLI test `cli.occurrence_lock` (real chart fixture: export, morph, join, lock-check);
+- a planted runner case in `cli.chart_review` or the review tests.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+The existing occurrence, review, experiment and morph tests must stay green.
+**Target Platform**: Windows primary; Linux and macOS through the same code.
+**Project Type**: CLI plus core library.
+**Performance Goals**: when a lock is named, each candidate step costs one extra export and one join, plus one
+lock-check per candidate. Nothing extra runs without a lock.
+**Constraints**:
+- Qt-free core, offline and deterministic.
+- No hashing in Python.
+- No change to scores, rule functions or rule constants.
+**Scale/Scope**: one module (~250 lines), two CLI subcommands, one runner hook and three tests.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: pass. The module lives in src/mgl, which belongs to mg_core.
+- Offline default: pass. No network or model call.
+- Python only as a thin caller: pass. The runner calls the CLI and hashes nothing itself.
+- Locks, transactional changes and approvals: pass. This adds an occurrence-level lock beside the track, chord and
+  note locks.
+- Historical hashes: pass. No fixture or golden output changes, and the rule hashes are unchanged (R6).
 
-[Gates determined based on constitution file]
+## Research decisions
 
-## Project Structure
+- **R1 Notation.** Hooks are the sidecar's `logical_id` values (`mg.occurrence.id/1`). The anchors link records the
+  MG-3607 file's sha256 and phrase ids. No third notation.
+  - Rejected: locking by tick span, which would be a new notation and would drift under morphs.
+- **R2 What counts as a change.** A join occurrence whose `logical_before` is locked counts, whatever its kind
+  (changed, trimmed, reverted or removed). An added note has no `logical_before`.
+- **R3 Chain of joins.** Bundles apply steps one after another, and midi ids are positional. So each step is joined
+  against the previous step's sidecar, and logical ids carry along the lineage. lock-check takes the joins in order:
+  - the first join's `before_sha256` must equal the lock's `sidecar_sha256`;
+  - each later join's `before_sha256` must equal the previous join's `after_sha256`;
+  - otherwise the result is `chart.lock.stale`.
+  - Rejected: one lineage over all the step traces, because midi ids shift between steps.
+- **R4 The lead lane.** The lead is validated against the sidecar's lane names and recorded. Locking applies to the
+  named hooks only. Each hook must be in the lead lane, or in a phrase lane when anchors are given (a "quote" phrase may
+  sit in any lane).
+- **R5 Steps without a trace.** When a step's chart bytes are unchanged, the runner carries the sidecar forward. When
+  they changed but no trace exists, the candidate is refused with `chart.lock.untraced`. The lock cannot vouch for it.
+- **R6 No rule-hash moves.** The runner hook lives in chart_review.py. Only `plan_scopes` gains one allowed key in
+  review_evidence.py, and `plan_scopes` is not one of the rule functions accept.py hashes (`rule_table`). The rule code
+  hashes and `constants_sha256` stay the same. The informational file hash of review_evidence.py changes, as it does with
+  any edit.
+- **R7 Pin.** The plan field is `occurrence_lock: {path, sha256}`. The runner checks the file's sha256 with the
+  existing `ev.file_hash` helper (review-serve), never hashlib. A mismatch is refused as a stale input.
+- **R8 Placement in evaluate.** After each step (applied or cached) and after a lane replace, the runner records
+  (previous sidecar, trace, new chart). Then, right before `runner.score`, it runs one `lock-check` over all the joins.
+- **R9 The base sidecar.** It is the review's base chart, exported once per run with the runner's credit. A lock made
+  from a different export fails the chain check as `chart.lock.stale`.
 
-### Documentation (this feature)
+## Data model
+
+- **Lock** `mg.chart.occurrence-lock/1`: {schema, id_scheme, sidecar_sha256, lead, hooks: [{logical_id, lane}] (sorted
+  by logical_id, unique, at least one), anchors: null | {sha256, phrases: [id...] (sorted)}}.
+- **Lock check** `mg.chart.lock-check/1`: {schema, lock_sha256, status pass|refused, code (null when pass), joins
+  (count), changed: [{logical_id, kind, occurrence_id, lane, section}] (join order)}.
+
+## Project structure
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/mgl/occurrence_lock.h      new
+src/mgl/occurrence_lock.cpp                    new
+src/cli/main.cpp                               occurrences lock | lock-check
+tests/core_standalone/occurrence_lock_check.cpp  new (core.occurrence_lock)
+tests/cli/occurrence_lock.cmake                new (cli.occurrence_lock)
+scripts/experiments/review/chart_review.py     lock hook in Runner and evaluate
+scripts/experiments/review/review_evidence.py  plan_scopes: occurrence_lock key
+docs/cli/README.md                             section
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |

@@ -89,7 +89,8 @@ its scores are exactly what they would be without the lock.
 
 ### Edge Cases
 
-- An op with no edit trace (no notes changed) passes without a check.
+- An op with no edit trace passes without a check when the chart bytes are unchanged.
+- An op that changed the chart but has no edit trace is refused with `chart.lock.untraced`.
 - A lock file whose sha256 differs from the plan's pin is refused as stale input, like every pinned review file.
 - Added notes have no "before" id, so they never trigger the lock, even in the lead lane.
 
@@ -106,7 +107,7 @@ its scores are exactly what they would be without the lock.
     `mg.chart.identity-anchors/1` file.
 
   Any violation is refused with `chart.lock.invalid`.
-- **FR-002**: A lock check MUST take a lock and an MG-3677 join and give `mg.chart.lock-check/1` {status pass |
+- **FR-002**: A lock check MUST take a lock and an ordered chain of MG-3677 joins (one per applied step) and give `mg.chart.lock-check/1` {status pass |
   refused, code, changed}. The codes are:
   - `chart.lock.stale`: the join's before sidecar is not the lock's;
   - `chart.lock.occurrence_changed`: a join occurrence whose `logical_before` is a locked id;
