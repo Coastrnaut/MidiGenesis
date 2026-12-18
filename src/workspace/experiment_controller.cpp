@@ -167,6 +167,7 @@ Json observationJson(const Observation& o) {
     j["cause"] = o.cause;
     j["measurement_excluded"] = o.measurementExcluded;
     if (o.editSize.isObject()) j["edit_size"] = o.editSize;  // decision 144: reporting only
+    if (o.audibility.isObject()) j["audibility"] = o.audibility;  // MG-3629 amendment 001
     j["detail"] = o.detail;
     return j;
 }
@@ -187,8 +188,39 @@ Observation observationFrom(const Json& j) {
     o.cause = j["cause"].asString();
     o.measurementExcluded = j["measurement_excluded"].asBool();
     if (j["edit_size"].isObject()) o.editSize = j["edit_size"];
+    if (j["audibility"].isObject()) o.audibility = j["audibility"];
     o.detail = j["detail"];
     return o;
+}
+
+void audibilityRefusal(Observation& o) {
+    if (o.state != "completed") return;
+    const Json& rec = o.audibility.isObject() ? o.audibility
+                      : o.detail.isObject() && o.detail["audibility"].isObject() ? o.detail["audibility"] : o.audibility;
+    if (!rec.isObject() || rec["outcome"].asString() == "ok") return;
+    const JsonArray empty;
+    const JsonArray& notes = rec["notes"].isArray() ? rec["notes"].asArray() : empty;
+    const Json* first = nullptr;
+    std::int64_t cells = 0;
+    for (const auto& n : notes)
+        if (n["status"].asString("refused") != "proven") {
+            ++cells;
+            if (!first) first = &n;
+        }
+    if (cells == 0) cells = rec["new_low_notes"].asInt();
+    std::string cause = "experiment.audibility: " + std::to_string(cells) +
+                        " velocity cell(s) without a passing MG-3627 guard";
+    if (first)
+        cause += "; first " + (*first)["track"].asString() + " key " + std::to_string((*first)["key"].asInt()) +
+                 " velocity " + std::to_string((*first)["velocity"].asInt()) + " at tick " +
+                 std::to_string((*first)["tick"].asInt());
+    else if (!rec["reason"].asString().empty())
+        cause += "; " + rec["reason"].asString();
+    if (rec.isObject() && !o.audibility.isObject()) o.audibility = rec;
+    o.state = "refused";
+    o.eligible = false;
+    o.strict = false;
+    o.cause = cause;
 }
 
 // ---- leases --------------------------------------------------------------------------------------------------------
@@ -351,6 +383,10 @@ Result<RunSummary> Controller::run(const Plan& p) {
     }
     runRec["run_id"] = runId;
     runRec["lease_generation"] = generation;
+    if (!opt_.catalogueRoot.empty()) {  // MG-3629 amendment 001: credit is counted once per title in the catalogue
+        std::error_code cec;
+        runRec["catalogue_root"] = pathToUtf8(fs::absolute(opt_.catalogueRoot, cec));
+    }
     // 9A: one route per run, read from and written to the title memory so it survives restarts.
     std::string route = runRec["route"].asString();
     if (!opt_.memoryRoot.empty()) {
@@ -559,6 +595,7 @@ Result<RunSummary> Controller::run(const Plan& p) {
                     sum.maxConcurrentAudio = std::max(sum.maxConcurrentAudio, activeAudio);
                 }
                 Observation o = exec_.evaluate(p, n);
+                audibilityRefusal(o);  // MG-3629 amendment 001 (FR-3): before the limits and the receipt
                 if (n.audio) {
                     {
                         std::lock_guard<std::mutex> g(mu);
@@ -940,6 +977,24 @@ Result<Json> credit(const fs::path& ws, const Verdict& v, const std::string& req
     c["pair"] = pj["pair"];
     c["sound"] = v.sound;
     c["rules_stamp"] = v.rulesStamp;
+    // MG-3629 amendment 001 (FR-6, MG-3628 T012): with a catalogue, one credit per title across workspaces. The same
+    // key from any workspace is the same credit; another key for a credited title is refused.
+    if (auto run = readJson(ws / "run.json"); run.ok() && !run.value()["catalogue_root"].asString().empty()) {
+        const fs::path shared = pathFromUtf8(run.value()["catalogue_root"].asString()) / "credits" / (v.title + ".json");
+        if (fs::exists(shared, ec)) {
+            auto held = readJson(shared);
+            if (!held.ok()) return Error{"experiment.credit_held", "the title's catalogue credit cannot be read"};
+            if (held.value()["key"].asString() != c["key"].asString())
+                return Error{"experiment.credit_held",
+                             "title " + v.title + " is already credited: " + held.value()["key"].asString()};
+        } else {
+            auto w = writeJsonOnce(shared, c);
+            if (!w.ok()) return w.error();
+            auto again = readJson(shared);  // a concurrent writer may have placed its own record first
+            if (!again.ok() || again.value()["key"].asString() != c["key"].asString())
+                return Error{"experiment.credit_held", "title " + v.title + " was credited by another workspace"};
+        }
+    }
     if (fs::exists(ws / "credit.json", ec)) {
         auto have = readJson(ws / "credit.json");
         if (!have.ok()) return have.error();

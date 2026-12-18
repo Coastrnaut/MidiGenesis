@@ -22,8 +22,8 @@ description: "Task list for MG-3635 MGChart Qt monitoring and revision review (b
 
 - [X] T005 [US1] Build the queue with text and state filters, sorting by title then run id, and keyboard (Ctrl+F, Escape, Up/Down, Return, F5) in src/gui/experiment_monitor_panel.cpp
 - [X] T006 [US1] Test filters and keyboard in tests/gui/test_experiment_monitor.cpp (queueFiltersAndKeyboard)
-- [ ] T007 [US1] List lifecycle controller workspaces (folder with `run.json` of schema `mg.experiment.run/1` and no `experiment.json`) in `FolderMonitorSource::listRuns` and resolve them in `runFolder`, with derived run id = first 32 hex of SHA-256 of the folder name; read state and stop from `run.json`, decision and promoted from `result.json`, title and question from `plan.json`, update time from `run.json`, in src/workspace/experiment_monitor.cpp
-- [ ] T008 [US1] Test a controller workspace in the queue (listed beside review runs with its run record's state and stop; details open; Cancel of a running controller run writes its cancel request; a retained one is refused `monitor.cancel.not_running`) in tests/gui/test_experiment_monitor.cpp
+- [X] T007 [US1] List lifecycle controller workspaces (folder with `run.json` of schema `mg.experiment.run/1` and no `experiment.json`) in `FolderMonitorSource::listRuns` and resolve them in `runFolder`, with derived run id = first 32 hex of SHA-256 of the folder name; read state and stop from `run.json`, decision and promoted from `result.json`, title and question from `plan.json`, update time from `run.json`, in src/workspace/experiment_monitor.cpp
+- [X] T008 [US1] Test a controller workspace in the queue (listed beside review runs with its run record's state and stop; details open; Cancel of a running controller run writes its cancel request; a retained one is refused `monitor.cancel.not_running`) in tests/gui/test_experiment_monitor.cpp
 
 ## Phase 4: User Story 2 - review revisions, scores and evidence (P1)
 
@@ -39,12 +39,12 @@ description: "Task list for MG-3635 MGChart Qt monitoring and revision review (b
 
 - [X] T013 [US4] Implement confirmed Cancel (queued or running only) and Roll back (generation-checked, verified prior only, journal line then atomic replace) in src/gui/experiment_monitor_panel.cpp and src/workspace/experiment_monitor.cpp
 - [X] T014 [US4] Test cancel (declined writes nothing, confirmed writes, finished refused, bad id refused) and rollback (stale generation refused, fresh read applies with generation +1 and journal, no prior refused, bad title refused) in tests/gui/test_experiment_monitor.cpp (cancelIsConfirmedAndBounded, rollbackChecksGeneration)
-- [ ] T015 [US4] Test the rollback refusal of an unverified prior revision (`monitor.rollback.unverified`, pointer unchanged) and the code of a bad title (`monitor.rollback.title`) in tests/gui/test_experiment_monitor.cpp
+- [X] T015 [US4] Test the rollback refusal of an unverified prior revision (`monitor.rollback.unverified`, pointer unchanged) and the code of a bad title (`monitor.rollback.title`) in tests/gui/test_experiment_monitor.cpp
 
 ## Phase 7: Polish
 
 - [X] T016 Keep the panel offline and confined to the named folder (FR-012: no network module linked or used by the panel and read model); share runStatus/cancelRun with the CLI (`midigenesis experiment status|cancel`) and keep the read model in src/workspace (Qt-free; guarded by the mg_core link closure check and governance.qt_free_core)
-- [ ] T017 Record the passing run of `test_experiment_monitor` in the product gate (gate 20261217T051341Z test-release.log) and, after T007/T008/T015, a targeted run of the test
+- [X] T017 Record the passing run of `test_experiment_monitor` in the product gate (gate 20261217T051341Z test-release.log) and, after T007/T008/T015, a targeted run of the test
 
 ## Dependencies
 
@@ -69,4 +69,11 @@ Open:
 
 ## Phase 8: Convergence
 
-- [ ] T018 Move the panel's rollback onto the MG-3632 revision store (title lease, generation-checked pointer, its journal) behind MonitorSource::rollback in src/workspace/experiment_monitor.cpp, so the studio and `midigenesis revisions` move one pointer, per plan: shared services and Clarifications Q4 (partial)
+- [X] T018 Move the panel's rollback onto the MG-3632 revision store (title lease, generation-checked pointer, its journal) behind MonitorSource::rollback in src/workspace/experiment_monitor.cpp, so the studio and `midigenesis revisions` move one pointer, per plan: shared services and Clarifications Q4 (partial)
+
+Verification 2026-12-18 (slot-3, branch feat/mg-3635-monitor-review on proto/1217 041a34025's parent): T007, T008 and T015
+are in proto (commit 2da9cb54a, lifecycleWorkspacesListed and the rollback refusals in rollbackChecksGeneration). T018
+is done under amendments/001.md (rollbackThroughRevisionStore). T017: targeted Release run, test_experiment_monitor
+Passed (3.75 s) with the revision store, experiment and workspace suites (32/33; the one failure,
+cli.experiment_atomic_bundles, is in scripts/experiments, untouched here: KeyError 'parts' after "stop: required
+comparison failed").

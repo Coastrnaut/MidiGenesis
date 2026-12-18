@@ -267,6 +267,50 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     (void)run(ws, three, "success.jsonl");
     check(!QDir(run3 + "/cells/003/attempt-2").exists(), "the timed-out cell is not resent without factory rerun");
 
+    // MG-3689: the fake claude's attempt record imports into a version 2 song record with the model the stream reported;
+    // a model swap never becomes an ok result, so it cannot be imported.
+    {
+        const QString h64(64, QLatin1Char('a'));
+        const QString song = d + "/song-v2";
+        const QString a1 = run1 + "/cells/001/attempt-1";
+        write(d + "/h2.json", QStringLiteral(R"({"schema":"mg.factory.song/2","run_id":"run1","cell":1,"purpose":"smoke","mock":true,)"
+                                             R"("build":{"version":"0","commit":"0","binary_sha256":"%1","gated":false},)"
+                                             R"("brief":{"sha256":"%1","seed":"1"},"prompt":{"schema":"mg.factory.prompt/1","sha256":"%1"},)"
+                                             R"("arm":{"label":"cli x fake","route":"cli","model":"claude-opus-5-5","effort":"high","tools":"none"},)"
+                                             R"("cli":{"version":"0.0.0-fake","flags":[],"argv_sha256":"%1","auth_mode":"subscription"},)"
+                                             R"("consent":"consent-fake","protocol_sha256":null})")
+                                      .arg(h64)
+                                      .toUtf8());
+        write(d + "/send.json", QStringLiteral(R"({"attempt":"first","user_sha256":"%1","system_sha256":"absent"})").arg(h64).toUtf8());
+        const QStringList tool = {"--author-kind", "tool", "--author", "midigenesis", "--author-version", "0"};
+        check(run(cli, {"factory", "record", "init", song, "--header", d + "/h2.json"}).code == 0, "v2: record init");
+        check(run(cli, QStringList{"factory", "record", "event", song, "--kind", "send", "--data", d + "/send.json"} + tool).code == 0, "v2: send");
+        write(song + "/reply.txt", read(a1 + "/reply.txt"));
+        Out imp = run(cli, QStringList{"factory", "record", "event", song, "--kind", "result", "--attempt", a1 + "/record.json", "--file", "reply.txt"} + tool);
+        const QByteArray log = read(song + "/events.jsonl");
+        const QString served = r1.value("model_served").toString();
+        check(imp.code == 0 && !served.isEmpty() && log.contains(QStringLiteral("\"served_model\":\"%1\"").arg(served).toUtf8()) &&
+                  log.contains("\"served_by\":\"cli\""),
+              "v2: the fake claude's served model is imported as the stream reported it");
+        check(run(cli, {"factory", "record", "check", song}).code == 0, "v2: the record checks clean");
+
+        const QString runSwap = d + "/run-v2swap";
+        QStringList swapArgs = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runSwap, "--fake-claude", fake};
+        Out planSwap = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runSwap});
+        (void)run(ws, {"factory", "consent", "--run", runSwap, "--plan-sha256", planSha(planSwap.out)});
+        (void)run(ws, {"factory", "usage", "--run", runSwap, "--five-hour", "10", "--weekly", "20"});
+        (void)run(ws, swapArgs, "model_swap.jsonl");
+        const QJsonObject r4 = record(runSwap, 1, 1);
+        check(!r4.isEmpty() && r4.value("reply_sha256").toString().isEmpty(), "model swap: no reply is kept as ok");
+        const QString song2 = d + "/song-v2-swap";
+        (void)run(cli, {"factory", "record", "init", song2, "--header", d + "/h2.json"});
+        (void)run(cli, QStringList{"factory", "record", "event", song2, "--kind", "send", "--data", d + "/send.json"} + tool);
+        write(song2 + "/reply.txt", "x");
+        Out swap = run(cli, QStringList{"factory", "record", "event", song2, "--kind", "result", "--attempt",
+                                        runSwap + "/cells/001/attempt-1/record.json", "--file", "reply.txt"} + tool);
+        check(swap.code == 5 && swap.err.contains("factory.record_attempt"), "v2: a model swap attempt is refused for import");
+    }
+
     // MG-3669: --detach (mock route): the command returns at once and the runner finishes the run on its own.
     write(d + "/mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"m\"\nEND OF SONG\n"}})");
     write(d + "/mockarm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"m","mock":"mock.json"})");

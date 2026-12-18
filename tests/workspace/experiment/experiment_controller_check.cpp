@@ -426,6 +426,92 @@ int controllerSection(const fs::path& root) {
         auto rv = parseVerdict(vj);
         CHECK(rv.ok() && credit(ws, rv.value()).error().code == "experiment.no_credit");
     }
+    // ---- MG-3629 amendment 001 (FR-3): a velocity cell without a passing MG-3627 guard refuses the step
+    {
+        auto rec = [](const std::string& outcome, bool withNote) {
+            Json a = Json::object();
+            a["outcome"] = outcome;
+            a["new_low_notes"] = 2;
+            a["reason"] = "no receipt";
+            Json notes = Json::array();
+            if (withNote) {
+                Json n = Json::object();
+                n["track"] = "08 Electric bass";
+                n["tick"] = 1920;
+                n["key"] = 40;
+                n["velocity"] = 22;
+                n["status"] = "unproven";
+                notes.push(n);
+            }
+            a["notes"] = notes;
+            return a;
+        };
+        Observation o = scored(.80, .80, .95, .95, "loud");
+        o.audibility = rec("refused", true);
+        audibilityRefusal(o);
+        CHECK(o.state == "refused" && !o.eligible && !o.strict &&
+              o.cause == "experiment.audibility: 1 velocity cell(s) without a passing MG-3627 guard; first 08 Electric "
+                         "bass key 40 velocity 22 at tick 1920");
+        Observation d = scored(.80, .80, .95, .95, "detail");
+        d.detail = Json::object();
+        d.detail["audibility"] = rec("refused", false);  // the review row's record, when the executor keeps it there
+        audibilityRefusal(d);
+        CHECK(d.state == "refused" && d.audibility.isObject() &&
+              d.cause == "experiment.audibility: 2 velocity cell(s) without a passing MG-3627 guard; no receipt");
+        Observation ok = scored(.80, .80, .95, .95, "ok");
+        ok.audibility = rec("ok", false);
+        audibilityRefusal(ok);
+        Observation none = scored(.80, .80, .95, .95, "none");
+        audibilityRefusal(none);
+        CHECK(ok.state == "completed" && ok.eligible && none.state == "completed" && none.eligible);
+        CHECK(observationFrom(observationJson(o)).audibility["outcome"].asString() == "refused");
+        // In a run: the refused step is never eligible or proposed, and the cause is kept in the result.
+        Json steps = Json::array();
+        steps.push(step("loud", {}, true, false, "a-loud"));
+        steps.push(step("quiet", {}, true, false, "a-quiet"));
+        const Plan p = parsePlan(planJson("147", "velocity", "147", steps)).value();
+        Fixture f;
+        f.by["loud"] = scored(.80, .80, .97, .97, "loud");
+        f.by["loud"].audibility = rec("refused", true);
+        f.by["quiet"] = scored(.80, .80, .91, .91, "quiet");
+        f.by["quiet"].audibility = rec("ok", false);
+        Controller c(root / "audibility", f, RunOptions{});
+        auto r = c.run(p);
+        CHECK(r.ok() && r.value().nodes[0].state == "refused" &&
+              r.value().nodes[0].reason.rfind("experiment.audibility: ", 0) == 0);
+        CHECK(r.value().result["proposal"].asString() == "quiet");
+    }
+    // ---- MG-3629 amendment 001 (FR-6, MG-3628 T012): one credit per title across workspaces in a catalogue
+    {
+        Json steps = Json::array();
+        steps.push(step("win", {}, true, false, "k-win"));
+        const Plan p1 = parsePlan(planJson("148", "first", "148", steps)).value();
+        const Plan p2 = parsePlan(planJson("148", "second", "148", steps)).value();
+        Fixture f;
+        f.by["win"] = scored(.80, .80, .95, .95, "k-win");
+        RunOptions o;
+        o.catalogueRoot = root / "credit-catalogue";
+        Verdict v;
+        v.title = "148";
+        v.verdict = "strict_pass";
+        v.pair = {hx("src-k-win"), hx("mid-k-win")};
+        v.rulesStamp = kRulesStamp;
+        Controller a(root / "creditA", f, o);
+        CHECK(a.run(p1).ok());
+        auto ca = credit(root / "creditA", v);
+        CHECK(ca.ok() && !ca.value()["already"].asBool() && fs::exists(o.catalogueRoot / "credits" / "148.json"));
+        Controller b(root / "creditB", f, o);  // the same plan and step from another workspace: the same credit
+        CHECK(b.run(p1).ok());
+        auto cb = credit(root / "creditB", v);
+        CHECK(cb.ok() && cb.value()["key"].asString() == ca.value()["key"].asString());
+        Controller x(root / "creditC", f, o);  // another plan for the credited title: refused, naming the holder
+        CHECK(x.run(p2).ok());
+        auto cx = credit(root / "creditC", v);
+        CHECK(!cx.ok() && cx.error().code == "experiment.credit_held" &&
+              cx.error().message.find(ca.value()["key"].asString()) != std::string::npos);
+        Controller y(root / "creditD", f, RunOptions{});  // no catalogue: the workspace rule only
+        CHECK(y.run(p2).ok() && credit(root / "creditD", v).ok());
+    }
     // ---- one writer per title across workspaces
     {
         Fixture f;

@@ -98758,18 +98758,19 @@
       "spec_path": "specs/1026-mg-1026-hash-helpers",
       "scope": "SHA-256 vectors and streaming, sha256HexLf, repo_check copies removed, oracle source unlinked from repo_check, one CRC-32, FNV bases; planted-contamination fixture shared with F33. Handle F08-4; group G6 (Wave 1b). Start: PRE. Files: hash helpers, tools/repo_check hash copies. Shared files: S1, S11. Draft predecessors: MG-1023",
       "acceptance": "R8F08-AC03, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T00:52:25+00:00",
-      "updated_utc": "2026-12-17T22:46:12+00:00",
+      "updated_utc": "2026-12-18T02:02:33+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only per research's settlement, conditional: reverts to paper if research's own recomputation/decoder condition is not met; spec kept, never deleted)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Converge 2026-12-12: T016 closed by 145372f5d; pass needs the recorded run of its test list.",
-        "decision 210 park 2026-12-17 (research 8 answers)"
+        "decision 210 park 2026-12-17 (research 8 answers)",
+        "owner decision 212 (2026-12-17): unparked until the evidence bundle, the recomputation list and research's decoder exist"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99089,21 +99090,22 @@
       "spec_path": "specs/1037-mg-1037-smf-oracle-contract-byte-fixtures",
       "scope": "oracle contract byte fixtures, offsets in oracle errors, reporting pairing mode. Handle F11-1; group G9 (Wave 2). Start: PRE. Files: tests/oracles/fileformat/**. Shared files: none. Draft predecessors: MG-1018, MG-1023",
       "acceptance": "R8F11-AC01, AC02, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each | salvaged notes open with damaged track named; strict check exits 5 | no crash in time box; planted out-of-bounds read found",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T02:22:51+00:00",
-      "updated_utc": "2026-12-17T22:46:15+00:00",
+      "updated_utc": "2026-12-18T02:02:22+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only per research's settlement, conditional: reverts to paper if research's own recomputation/decoder condition is not met; spec kept, never deleted)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review pending_amend RR12-0026 (full-review-b:468): add acceptance",
         "full review pending_amend RR16-0017 (full-review-b:752): add acceptance",
         "full review 2026-12-12: full review b_id R-IDEA-8070 (full-review-b-verify:196; full-review-b:62): fits; covered by MG-1037 tests/oracles/fileformat/SmfContract.cmake:143 (exact compare with expected, planted rows :160) ; add_test tests/oracles/CMakeLists.txt:98 oracle.smf_contract || full review pending_amend RR12-0026 (full-review-b:468): amend_ac; added AC: salvaged notes open with damaged track named; strict check exits 5 || full review pending_amend RR16-0017 (full-review-b:752): amend_ac; added AC: no crash in time box; planted out-of-bounds read found || full review research_a R-IDEA-30600 (research-a-review-07:111): delivered; covered by MG-1037 tests/oracles/CMakeLists.txt:98 oracle.smf_contract (SmfContract.cmake:150-195 planted wrong expectations; expected/g10b.tuples.txt ppq_not_integral, ac02_missing_off unclosed_note)",
         "Clause RR12-0026 moved to MG-3489 (2026-12-12); it is not covered by this feature. Clause RR16-0017 moved to MG-1094 as an amendment (2026-12-12), not covered by this feature.",
-        "decision 210 park 2026-12-17 (research 8 answers)"
+        "decision 210 park 2026-12-17 (research 8 answers)",
+        "owner decision 212 (2026-12-17): unparked until the evidence bundle, the recomputation list and research's decoder exist"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99121,18 +99123,19 @@
       "spec_path": "specs/1038-mg-1038-smf-product-oracle-overlap-compare",
       "scope": "product/oracle overlap compare, vel 0, channel/program/CC/bend; program-change rule. Handle F11-2; group G9 (Wave 2). Start: PRE. Files: src/midi/smf.cpp, smf.h (error text, clip helpers), tests/export/smf_contract/. Shared files: S12. Draft predecessors: MG-1037",
       "acceptance": "R8F11-AC03, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T02:43:29+00:00",
-      "updated_utc": "2026-12-17T22:46:18+00:00",
+      "updated_utc": "2026-12-18T02:02:35+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only per research's settlement, conditional: reverts to paper if research's own recomputation/decoder condition is not met; spec kept, never deleted)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review traces: a RR18-0014 (work coded in pending MG-1038)",
-        "decision 210 park 2026-12-17 (research 8 answers)"
+        "decision 210 park 2026-12-17 (research 8 answers)",
+        "owner decision 212 (2026-12-17): unparked until the evidence bundle, the recomputation list and research's decoder exist"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99421,14 +99424,14 @@
       "spec_path": "specs/1047-mg-1047-stats-oracle-independence-paired-exact",
       "scope": "independence extensions (planted linking), paired exact, proportions. Handle F33-a; group G11 (Wave 2). Start: PRE. Files: tests/oracles/stats_methods/**, cmake/OracleIndependence.cmake. Shared files: S18. Draft predecessors: MG-1026, MG-1015; research oracle-independence criteria",
       "acceptance": "R8F33-AC01, AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each | a C arm record with a declared context hash and a B record with the empty-context hash | MG-1047 pass not recorded on main | no combined ties-plus-zeros sample golden; allocated to MG-1047, pending; MG-1047 pass not recorded on main | MG-1047 spec 76-83 adds an all-ties Wilcoxon golden and n = 0 null bounds with reason 'n is 0'; the labels all_ties/no_data and effect 0 are not specified, so AC needs the status names | Show players whether an explanation has an independent input or shares the same annotation. Test guards with indirect dependency cases, e.g. separate profile rotations agree but both spell the source | bootstrap-index perturbation and decision-change detection not covered; bootstrap index perturbation (MG-1048) and identical mistranslation not covered; MG-1047 pass not recorded on main | \"not translated\" itself is unchecked: the check only catches shared >=8-digit constants and product header includes, plus PROTOCOL.md presence (Sources read/Not read lines are self-declared)",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:06:49+00:00",
-      "updated_utc": "2026-12-17T22:46:22+00:00",
+      "updated_utc": "2026-12-18T02:02:38+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only per research's settlement, conditional: reverts to paper if research's own recomputation/decoder condition is not met; spec kept, never deleted)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id R-IDEA-8038 (full-review-b:60): add acceptance",
@@ -99440,7 +99443,8 @@
         "full review research_a R-IDEA-0008 (research-a-review-01:3): narrow or add acceptance for the residual",
         "full review 2026-12-12: full review b_id R-IDEA-8038 (full-review-b:60): amend_ac; added AC: a C arm record with a declared context hash and a B record with the empty-context hash || full review a R-IDEA-8074 (codex-handoff-3-review:76): partial; residual to cover: MG-1047 pass not recorded on main || full review a codex-wave-009:97 (full-review-a2:80): partial; residual to cover: no combined ties-plus-zeros sample golden; allocated to MG-1047, pending; MG-1047 pass not recorded on main || full review b_id codex-wave-009:99 (full-review-b-verify:220; full-review-b:111): amend_ac; added AC: MG-1047 spec 76-83 adds an all-ties Wilcoxon golden and n = 0 null bounds with reason 'n is 0'; the labels all_ties/no_data and effect 0 are not specified, so AC needs the status names || full review b_id CX012-0035 (full-review-b:120): amend_ac; added AC: Show players whether an explanation has an independent input or shares the same annotation. Test guards with indirect dependency cases, e.g. separate profile rotations agree but both spell the source || full review a CX012-0115 (a-review-l2:9): partial; residual to cover: feature pending; bootstrap-index perturbation and decision-change detection not covered; MG-1047 pending; bootstrap index perturbation (MG-1048) and identical mistranslation not covered; MG-1047 pass not recorded on main || full review pending_amend codex-wave-009:49 (full-review-b-verify:221; full-review-b:805): fits; covered by MG-1047 tests/oracles/OracleIndependenceTest.cmake:9-10,57 (planted shared constant/header must be reported) ; add_test tests/oracles/CMakeLists.txt:54 governance.oracle_independence || full review research_a R-IDEA-0001 (research-a-review-01:2): delivered; covered by MG-1047 tests/oracles/OracleIndependenceTest.cmake:74,79 governance.oracle_independence || full review research_a R-IDEA-0008 (research-a-review-01:3): partial; residual to cover: \"not translated\" itself is unchecked: the check only catches shared >=8-digit constants and product header includes, plus PROTOCOL.md presence (Sources read/Not read lines are self-declared) || full review research_a R-IDEA-30604 (research-a-review-07:114): delivered; covered by MG-1047 tests/oracles/stats_methods/contract/goldens/exact_mcnemar.json + planted/mcnemar_p.json (oracle.stats_methods_contract, StatsMethodsContract.cmake); main.cpp:366 || full review research_a R-IDEA-7055 (research-a-review-11:68): delivered; covered by MG-1047 tests/oracles/stats_methods/main.cpp:366 exact_mcnemar; contract/goldens/exact_mcnemar.json + contract/planted/mcnemar_p.json; parity/cases.json:2015-2037 (oracle.stats_methods_contract, Register.cmake:24) || full review research_a R-IDEA-7125 (research-a-review-11:88): delivered; covered by MG-1047 tests/oracles/stats_methods/contract/goldens/exact_mcnemar.json; contract/planted/mcnemar_p.json; oracle.stats_methods_contract || full review research_a R-IDEA-8074 (research-a-review-12:24): delivered; covered by MG-1047 tests/oracles/stats_methods/contract/goldens/exact_mcnemar.json (oracle.stats_methods_contract via tests/oracles/stats_methods/StatsMethodsContract.cmake:62); planted/mcnemar_p.json || full review traces: a R-IDEA-8039 (work coded in pending MG-1047)",
         "Converge 2026-12-12: the exact binomial at n = 0 is null by the MG-1048 PD-02 ruling; Newcombe numerator per MG-1129. Clauses codex-wave-009:97, codex-wave-009:99, CX012-0035, CX012-0115, R-IDEA-0008 moved to MG-3512 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17 (research 8 answers)"
+        "decision 210 park 2026-12-17 (research 8 answers)",
+        "owner decision 212 (2026-12-17): unparked until the evidence bundle, the recomputation list and research's decoder exist"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99459,14 +99463,14 @@
       "spec_path": "specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity",
       "scope": "adjustments, bootstrap (index export format from F46), parity; r6_stats_parity rebind. Handle F33-b; group G11 (Wave 2). Start: PRE. Files: stats oracle goldens, tests/governance/CMakeLists.txt (rebind). Shared files: S11, S18. Draft predecessors: MG-1047, MG-1042",
       "acceptance": "R8F33-AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each | MG-1048 FR-021 (spec 313-315) fixes mg.stats.indices/1 with data_sha256 explicitly deferred to /2, so the reorder refusal is not in scope; non_estimable wording not specified | MC-agrees-while-fixed-index-catches contrast not asserted; allocated to MG-1048, pending; explicit off-by-one quantile mutant not planted | A bootstrap over bars of one song is refused or labelled with unit bar, not song | diagnostic names rule variant and verification scope",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:24:52+00:00",
-      "updated_utc": "2026-12-17T22:46:25+00:00",
+      "updated_utc": "2026-12-18T02:02:40+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only per research's settlement, conditional: reverts to paper if research's own recomputation/decoder condition is not met; spec kept, never deleted)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review b_id codex-wave-009:11 (full-review-b-verify:222; full-review-b:97): add acceptance",
@@ -99475,7 +99479,8 @@
         "full review pending_amend CX012-0051 (full-review-b:856): add acceptance",
         "full review 2026-12-12: full review b_id codex-wave-009:11 (full-review-b-verify:222; full-review-b:97): amend_ac; added AC: MG-1048 FR-021 (spec 313-315) fixes mg.stats.indices/1 with data_sha256 explicitly deferred to /2, so the reorder refusal is not in scope; non_estimable wording not specified || full review a codex-wave-009:59 (full-review-a2:75): partial; residual to cover: MC-agrees-while-fixed-index-catches contrast not asserted; allocated to MG-1048, pending; explicit off-by-one quantile mutant not planted || full review b_id codex-wave-009:98 (full-review-b:110): amend_ac; added AC: A bootstrap over bars of one song is refused or labelled with unit bar, not song || full review b_id codex-wave-010:43 (full-review-b-verify:223; full-review-b:117): fits; covered by MG-1048 proposed: cluster bootstrap with zero complete blocks returns unavailable with a reason and no division || full review pending_amend R-IDEA-8048 (full-review-b-verify:224; full-review-b:753): fits; covered by MG-1048 tests/oracles/stats_methods/parity/ThreeWayParity.cmake:241 (declared product functions missing from PROTOCOL.md fail) ; add_test tests/governance/CMakeLists.txt:232 governance.r6_stats_parity_native || full review pending_amend CX012-0051 (full-review-b:856): amend_ac; added AC: diagnostic names rule variant and verification scope || full review research_a R-IDEA-10134 (research-a-review-12:40): delivered; covered by MG-1048 tests/oracles/stats_methods/contract/goldens/wilson_ci.json:5-17,56-68 (oracle.stats_methods_contract); tests/oracles/stats_methods/parity/ThreeWayParity.cmake",
         "Clauses codex-wave-009:11, codex-wave-009:59, codex-wave-009:98, CX012-0051 moved to MG-3513 (2026-12-12); they are not covered by this feature.",
-        "decision 210 park 2026-12-17 (research 8 answers)"
+        "decision 210 park 2026-12-17 (research 8 answers)",
+        "owner decision 212 (2026-12-17): unparked until the evidence bundle, the recomputation list and research's decoder exist"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99493,21 +99498,22 @@
       "spec_path": "specs/1049-mg-1049-theory-oracle-key-finder-voice",
       "scope": "key finder, voice leading, spacing, cadence (hand goldens, native protocol file). Handle F34-a; group G11 (Wave 2). Start: PRE. Files: tests/oracles/theory/**. Shared files: S18. Draft predecessors: MG-1047 (S18 order), MG-1054 (soft: finding vocabulary). Later-id ordering (kept out of the Dependency line): MG-1054",
       "acceptance": "R8F34-AC01..AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each | product theory checkers vs the same hand goldens unasserted; allocated to MG-1049, pending; shared definitions vocabulary not independently checked | crossings counted only where voices actually cross",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:14:42+00:00",
-      "updated_utc": "2026-12-17T22:46:29+00:00",
+      "updated_utc": "2026-12-18T02:02:43+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only per research's settlement, conditional: reverts to paper if research's own recomputation/decoder condition is not met; spec kept, never deleted)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "full review a codex-wave-009:58 (full-review-a2:74): narrow or add acceptance for the residual",
         "full review pending_amend CX012-0076 (full-review-b:844): add acceptance",
         "full review 2026-12-12: full review b_id R-IDEA-8073 (full-review-b-verify:226; full-review-b:64): fits; covered by MG-1049 tests/oracles/theory/TheoryContract.cmake (empty/flat key golden per FR-007) ; add_test tests/oracles/theory/Register.cmake:14-16 oracle.theory_contract || full review a codex-wave-009:58 (full-review-a2:74): partial; residual to cover: product theory checkers vs the same hand goldens unasserted; allocated to MG-1049, pending; shared definitions vocabulary not independently checked || full review b_id CX012-0116 (full-review-b-verify:227; full-review-b:132): fits; covered by MG-1049 tests/oracles/theory/TheoryContract.cmake goldens (metadata trap, oblique no-finding, parallel fifths/octaves, spacing style) ; add_test tests/oracles/theory/Register.cmake:14-16 || full review pending_amend CX012-0076 (full-review-b:844): amend_ac; added AC: crossings counted only where voices actually cross",
         "Converge 2026-12-12: open by its own protocol: the primary profile tables (Krumhansl 1990, Temperley 2007) were not read. No primary claim may rest on key.estimate agreement alone. Clause codex-wave-009:58 moved to MG-3514 (2026-12-12); it is not covered by this feature.",
-        "decision 210 park 2026-12-17 (research 8 answers)"
+        "decision 210 park 2026-12-17 (research 8 answers)",
+        "owner decision 212 (2026-12-17): unparked until the evidence bundle, the recomputation list and research's decoder exist"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99526,19 +99532,20 @@
       "spec_path": "specs/1050-mg-1050-theory-oracle-parity-consumers",
       "scope": "parity and consumers; E51/E52 native entry call sites. Handle F34-b; group G11 (Wave 2). Start: PRE (entry call sites: WIN). Files: tests/core/CMakeLists.txt theory block, tools/evidence/entries E51/E52 call sites. Shared files: S8, S11. Draft predecessors: MG-1049, MG-1015",
       "acceptance": "R8F34-AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each",
-      "state": "blocked",
+      "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T03:20:24+00:00",
-      "updated_utc": "2026-12-17T22:46:32+00:00",
+      "updated_utc": "2026-12-18T02:02:45+00:00",
       "checks": [],
       "evidence": [],
-      "blocker": "parked: owner decision 210 (product-only per research's settlement, conditional: reverts to paper if research's own recomputation/decoder condition is not met; spec kept, never deleted)",
+      "blocker": "",
       "divergence": null,
       "notes": [
         "Dependency wording (lead 2026-12-10, a6; recorded as a note because MG-1050 has no gated revision yet, so mg_ledger wording refuses): in MG-1103 the dependency on MG-1050 is replaced by \"MG-1102 FR-008 plus MG-1049\" (MG-1103 spec, a7db82406).",
         "Converge 2026-12-12: the E51/E52 call sites still run the Python reference; the switch comes after the run window.",
-        "decision 210 park 2026-12-17 (research 8 answers)"
+        "decision 210 park 2026-12-17 (research 8 answers)",
+        "owner decision 212 (2026-12-17): unparked until the evidence bundle, the recomputation list and research's decoder exist"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -180619,9 +180626,300 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3682",
+      "name": "Normative MGChart format reference (all directives, both dialects)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3674"
+      ],
+      "slug": "mg-3682-mgchart-format-reference",
+      "spec_path": "specs/3682-mg-3682-mgchart-format-reference",
+      "scope": "docs (format reference), resources/factory/guides, tests",
+      "acceptance": "One normative document states every catalogue directive id (SEED, PART, SOUND, LAYER, PUMP, PROGRAM, BEND incl. the place form, DIP, SWELL, CC, section mute, CHORDS, TAKE incl. empty/preserve/order, swing forms, unknown words, repeated TEMPO in one bar) for funk and industrial: syntax, units (TAKE ticks at 480 PPQ, section-local), precedence (TAKE KICK vs KIT kick) and refusals; a test checks that every id in the manifest has exactly one reference entry and that the reference names no id the reader lacks; research can re-derive its MG-3674 oracle from the document alone (no code reading)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:19:55+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ask 17 Dec (MG-3674 oracle: 17 directive ids undefined in the FORMAT documents); lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3683",
+      "name": "Industrial CHART profile v2: calibration plan and versioned profile replacing authored:industrial-v1",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3636"
+      ],
+      "slug": "mg-3683-industrial-profile-calibration",
+      "spec_path": "specs/3683-mg-3683-industrial-profile-calibration",
+      "scope": "analysis (Qt-free core) weight profiles, docs, tests",
+      "acceptance": "A calibration plan agreed with research (round 10 Q46) names its sources, the dev population and the held-out check; the new profile is versioned (industrial-v2) beside v1, never replacing v1 scores in place; every CHART result names its profile version; planted tests show v1 scores byte-identical and v2 scores reproducible",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:36:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 221 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3684",
+      "name": "Per-song lead-lane map for the industrial titles",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3636"
+      ],
+      "slug": "mg-3684-industrial-lead-lane-map",
+      "spec_path": "specs/3684-mg-3684-industrial-lead-lane-map",
+      "scope": "resources (factory/industrial maps), analysis, accept.py",
+      "acceptance": "Each industrial title has a pinned lead-lane entry (lane code, source, reason); scoring with the map lifts coverage from 0.60 to every title having a scored lead, so melody and hook terms are scored; a title without an entry is reported unscored, never guessed; the map is fingerprinted in MANIFEST and the C++ and accept.py read the same file",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:36:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 221 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3685",
+      "name": "Industrial drum-kit keymap for the silent and length guards",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3678"
+      ],
+      "slug": "mg-3685-industrial-kit-keymap",
+      "spec_path": "specs/3685-mg-3685-industrial-kit-keymap",
+      "scope": "analysis must_sound, resources keymaps, accept.py",
+      "acceptance": "A versioned keymap for the industrial kit(s) used in REAPER renders is pinned and selected per profile; the silent_140 and lengths_141 guards and studio sound check use it for industrial songs; parity between C++ and the Python oracle holds on planted industrial cases; an unmapped note is reported, never cleared silently",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:36:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 221 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3686",
+      "name": "Title-anchored briefs and a per-parent provenance record (factory reply as a new parent)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3657",
+        "MG-3679"
+      ],
+      "slug": "mg-3686-factory-parent-provenance",
+      "spec_path": "specs/3686-mg-3686-factory-parent-provenance",
+      "scope": "factory runner and post (src/ai/factory, src/orchestration), accept.py, tests",
+      "acceptance": "A factory brief can name an existing title; the delivered reply becomes a new parent in a separate cohort with a provenance record (brief and prompt hashes, arm, CLI version, reply sha256, every transformation with before/after hashes, the credited export) written before any morph; accept and the reprover refuse a parent with no provenance record; covers research D220-b; historical V1->V2 provenance is reported unknown, never invented",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:42:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 225 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3687",
+      "name": "Hook and lead occurrence lock for chart-morph and experiment ops",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3677",
+        "MG-3676",
+        "MG-3645"
+      ],
+      "slug": "mg-3687-hook-lead-occurrence-lock",
+      "spec_path": "specs/3687-mg-3687-hook-lead-occurrence-lock",
+      "scope": "chart-morph, chart.experiment, analysis",
+      "acceptance": "A lock names the lead lane and hook occurrences by logical id (mg.occurrence.id/1); morph and experiment ops that would change a locked occurrence are refused with a named code before scoring; an op that keeps them passes unchanged; planted tests show refusal and pass cases and that unlocked lanes are unaffected",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:42:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 225 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3688",
+      "name": "Genre profile and per-kit keymap selection in accept.py and the factory judge",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3683",
+        "MG-3685",
+        "MG-3678"
+      ],
+      "slug": "mg-3688-genre-profile-keymap-selection",
+      "spec_path": "specs/3688-mg-3688-genre-profile-keymap-selection",
+      "scope": "accept.py, factory judge (src/analysis), resources keymaps",
+      "acceptance": "accept.py and the factory judge select the weight profile and kit keymap from the song genre (funk, industrial) with versions named in every verdict; a song whose genre has no keymap is refused, never scored with another genre keymap; C++/oracle parity on planted funk and industrial cases",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:42:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 225 (17 Dec), PM relay; lead allocation; fold with MG-3685 at specify time if scopes overlap"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3689",
+      "name": "Factory song record v2 (mg.factory.song/2): served model, route none, conformance purpose, trace in the post-step",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3659",
+        "MG-3657",
+        "MG-3649"
+      ],
+      "slug": "mg-3689-factory-song-record-v2",
+      "spec_path": "specs/3689-mg-3689-factory-song-record-v2",
+      "scope": "factory record and post (src/ai/factory, src/orchestration), tests",
+      "acceptance": "mg.factory.song/2 records the served model reported by the route (not only the requested one), route none and the conformance purpose, and the edit trace digest from the post-step; /1 records still read unchanged; a /2 record missing the served model is refused for study arms; MG-3686 references it by hash; planted tests with the fake claude and mock routes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T03:16:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R10 (Codex, eng-r10-assessment RR-15, research check 6); lead allocation under 231"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3690",
+      "name": "Interleaved, order-seeded factory runs with recorded cell positions",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3679"
+      ],
+      "slug": "mg-3690-factory-interleaved-order",
+      "spec_path": "specs/3690-mg-3690-factory-interleaved-order",
+      "scope": "factory runner (src/ai/factory), envelope, tests",
+      "acceptance": "A run plan may declare interleave with an order seed; cells of all arms run in the seeded interleaved order; each cell records its position in the posted order and the seed; the envelope pins the order hash; a resume continues in the same order; planted tests show byte-identical order for the same seed and a different order for a different seed; needed by X4 and research check 12",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T03:16:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R10 research check 12, X4 plan; lead allocation under 231"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3691",
+      "name": "Review checks generator-171 provenance from the edit trace",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3640",
+        "MG-3644",
+        "MG-3649"
+      ],
+      "slug": "mg-3691-accept-gen171-provenance",
+      "spec_path": "specs/3691-mg-3691-accept-gen171-provenance",
+      "scope": "review scripts (scripts/experiments/review accept.py, review_evidence.py), tests",
+      "acceptance": "accept.py derives the decision-171 category from the MG-3649 edit trace (generator id; no later tool changed pitch or duration of those notes) instead of trusting the --gen171 registration; a step whose trace shows a later pitch or duration edit is labelled gen171+post-edit and keeps the attack-count rule; a missing or unreadable trace refuses the gen171 label; planted tests for pure generator output, re-pitched and shortened cases; the rule hash moves and is listed as a new rule version",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T04:05:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research proposal 12-18 after the 163-s008 split diagnosis (f-programme/diag-163-s008.md); lead allocation under 231; scope of 171 itself waits for the owner ruling"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-17T22:53:27+00:00",
+  "updated_utc": "2026-12-18T04:05:40+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -180819,7 +181117,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2395,
+    "count": 2405,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

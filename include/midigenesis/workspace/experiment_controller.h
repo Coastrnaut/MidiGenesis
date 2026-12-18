@@ -98,10 +98,17 @@ struct Observation {
     // result for the report; never read by admission, ranking, the proposal or a verdict. Null when not supplied.
     Json editSize;
     Json detail;  // executor detail kept in the receipt
+    // MG-3629 amendment 001 (FR-3): the MG-3627 guard's audibility record of this step, when the guard ran. A
+    // completed step whose record is not "ok" is refused (audibilityRefusal). Null when not supplied.
+    Json audibility;
 };
 
 Json observationJson(const Observation& o);
 Observation observationFrom(const Json& j);
+// MG-3629 amendment 001 (FR-3): refuses a completed step that relies on a velocity cell without a passing MG-3627
+// guard. The record is the observation's `audibility`, else `detail.audibility`; outcome other than "ok" makes the step
+// refused, not eligible, with cause "experiment.audibility: ..." naming the first cell. No record: unchanged.
+void audibilityRefusal(Observation& o);
 
 class Executor {
 public:
