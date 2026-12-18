@@ -2,9 +2,12 @@
 #include "midigenesis/export/ab_audition.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <map>
 #include <set>
+
+#include "midigenesis/core/platform.h"
 
 namespace mg::exporter {
 
@@ -193,6 +196,77 @@ Result<AlignedStop> planAlignedStop(const AlignedAudition& plan, const std::vect
     out.cleared = true;
     out.resetSeconds = plan.originSeconds[static_cast<std::size_t>(current)];
     return out;
+}
+
+// ---------------- MG-1287 passage audition ----------------
+
+namespace {
+std::string megabytes(std::uint64_t bytes) {
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%.1f MB", double(bytes) / (1024.0 * 1024.0));
+    return buf;
+}
+std::string secondsText(double s) {
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%.2f", s);
+    return buf;
+}
+}  // namespace
+
+Result<PassageAudition> auditionPassage(const AbPair& pair, AbSide side, int fromBar, int toBar, std::uint64_t limitBytes,
+                                        const audio::RenderOptions& opt, RenderCache* cache) {
+    using R = Result<PassageAudition>;
+    const Composition& c = side == AbSide::A ? pair.a : pair.b;
+    if (fromBar < 1 || toBar < fromBar)
+        return R::fail("ab.audition.bars", "choose a first bar of 1 or more and a last bar not before it");
+    auto total = audio::renderFrames(c, opt);
+    if (!total) return total.error();
+    const double startSec = c.timeMap.tickToSeconds(c.timeMap.barToTick(fromBar - 1));
+    const double endSec = c.timeMap.tickToSeconds(c.timeMap.barToTick(toBar));
+    const auto first = static_cast<std::size_t>(std::llround(startSec * opt.sampleRate));
+    if (first >= total.value())
+        return R::fail("ab.audition.bars", "bar " + std::to_string(fromBar) + " starts after the end of side " + abSideName(side));
+    const std::size_t last = std::min(total.value(), static_cast<std::size_t>(std::llround(endSec * opt.sampleRate)));
+    PassageAudition p;
+    p.side = side;
+    p.fromBar = fromBar;
+    p.toBar = toBar;
+    p.firstFrame = first;
+    p.frames = last - first;
+    p.startSeconds = double(first) / opt.sampleRate;
+    p.endSeconds = double(last) / opt.sampleRate;
+    p.passageBytes = std::uint64_t(p.frames) * 2u * sizeof(float);
+    p.limitBytes = limitBytes;
+    if (p.passageBytes > limitBytes)
+        return R::fail("ab.audition.budget", "bars " + std::to_string(fromBar) + "-" + std::to_string(toBar) + " of " + abSideName(side) +
+                                                  " need " + megabytes(p.passageBytes) + " of audio, above the rendered-audio limit of " +
+                                                  megabytes(limitBytes) + "; nothing was rendered. Choose a shorter passage or raise the limit.");
+    const RenderKey key = makeRenderKey(std::string("audition:") + abSideName(side), c, nullptr, opt, {},
+                                        RenderRegion{static_cast<std::int64_t>(first), static_cast<std::int64_t>(p.frames)});
+    if (cache) {
+        if (auto hit = cache->find(key)) {
+            p.audio = hit;
+            p.reused = true;
+        }
+    }
+    if (!p.audio) {
+        auto buf = audio::renderRegion(c, opt, first, p.frames);
+        if (!buf) return buf.error();
+        p.audio = std::make_shared<const audio::Buffer>(std::move(buf.value()));
+        if (cache) cache->insert(key, p.audio);
+    }
+    const auto mem = mg::platform::processMemory();
+    p.memoryKnown = mem.privateBytes > 0 || mem.peakPrivateBytes > 0;
+    p.steadyMemoryBytes = mem.privateBytes > 0 ? std::uint64_t(mem.privateBytes) : 0;
+    p.peakMemoryBytes = std::max<std::uint64_t>(mem.peakPrivateBytes > 0 ? std::uint64_t(mem.peakPrivateBytes) : 0, p.steadyMemoryBytes);
+    p.keptBytes = cache ? cache->stats().bytes : 0;
+    p.text = std::string(p.reused ? "Replayed" : "Auditioned") + " bars " + std::to_string(fromBar) + "-" + std::to_string(toBar) + " of " +
+             abSideName(side) + " (" + secondsText(p.startSeconds) + "-" + secondsText(p.endSeconds) + " s, " + std::to_string(p.frames) +
+             " frames, " + megabytes(p.passageBytes) + " of audio, limit " + megabytes(limitBytes) + ", rendered on this computer); " +
+             (p.memoryKnown ? "peak memory " + megabytes(p.peakMemoryBytes) + ", steady memory " + megabytes(p.steadyMemoryBytes)
+                            : std::string("peak and steady memory use not known on this computer")) +
+             "; " + megabytes(p.keptBytes) + " kept for repeats.";
+    return p;
 }
 
 }  // namespace mg::exporter

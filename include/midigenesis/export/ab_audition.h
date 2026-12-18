@@ -8,12 +8,15 @@
 // candidate with another tempo map continues at the same bar and beat) and plays again only when it was playing. The
 // content keys name the exact material (record hash or revision token plus the mix key), so audio of anything else is
 // never reused. Pure: no Qt, no audio device, no network; part of mg_core.
+#include <cstdint>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/export/audio.h"
 #include "midigenesis/export/mixer.h"
+#include "midigenesis/export/render_cache.h"
 
 namespace mg::exporter {
 
@@ -86,5 +89,31 @@ struct AlignedStop {
 // Errors: ab.align.index.
 Result<AlignedStop> planAlignedStop(const AlignedAudition& plan, const std::vector<const Composition*>& variants, int current,
                                     double positionSeconds);
+
+// MG-1287 passage audition (contract: specs/1287-mg-1287-privacy-provider-a-b-player-musician-interact/contracts/
+// passage-audition.md). Bars fromBar..toBar (1-based, inclusive) of one side, through that side's own tempo map, are
+// rendered on this computer with the original synthesizer (audio::renderRegion: equal sample for sample to the same
+// frames of a whole render). The passage audio size is compared with the rendered-audio memory limit (MG-548) BEFORE
+// rendering; a larger passage is refused and nothing is rendered. With a render cache the passage is kept under scope
+// "audition:A" / "audition:B" and a repeat of exactly that passage is reused. The report names the passage bytes and the
+// program's peak and steady memory (platform seam; "not known" when the platform reports none). Nothing is sent and the
+// pair is never changed.
+struct PassageAudition {
+    AbSide side = AbSide::A;
+    int fromBar = 0, toBar = 0;
+    double startSeconds = 0.0, endSeconds = 0.0;
+    std::size_t firstFrame = 0, frames = 0;
+    std::uint64_t passageBytes = 0, limitBytes = 0;
+    bool memoryKnown = false;
+    std::uint64_t peakMemoryBytes = 0, steadyMemoryBytes = 0;  // process figures after the render (0 when unknown)
+    std::uint64_t keptBytes = 0;  // render cache bytes after the audition (0 without a cache)
+    bool reused = false;          // the cache held exactly this passage: nothing was rendered
+    AudioPtr audio;               // the passage (null only in a default-constructed report)
+    std::string text;             // one sentence with the facts
+};
+// Errors: ab.audition.bars (fromBar < 1, toBar < fromBar, or the first bar starts at/after the end of the side's
+// render), ab.audition.budget (passage bytes above limitBytes), audio.* (render errors).
+Result<PassageAudition> auditionPassage(const AbPair& pair, AbSide side, int fromBar, int toBar, std::uint64_t limitBytes,
+                                        const audio::RenderOptions& opt = {}, RenderCache* cache = nullptr);
 
 }  // namespace mg::exporter
