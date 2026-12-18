@@ -1578,3 +1578,9 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - the X1/X3/X4 approval cards;
   - draft the AI-use statement now, with the venue later;
   - the release list limited to 228c.
+
+**Split-verdict ruling (163-s008: CHART 90.022, gen171 lead-note addition).** accproto P15 gives STRICT-PASS; acc154 on the gated build gives NOT-STRICT ×3.
+- Neither prototype tool decides; the 203 frozen re-proof does.
+- Until then, a prospective step counts only if BOTH tools pass. A split goes in its own band, "split, unresolved", with both stamps, and is never counted.
+- gen171 crossings are marked as a separate category (decision 181).
+- Reported bands: 8 grandfathered / 2 prospective (both pass) / 1 split.
