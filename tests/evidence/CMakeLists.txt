@@ -512,3 +512,13 @@ foreach(_mg_harm families one_family_refused)
              COMMAND mg_evidence_harmonise_test ${_mg_harm} "${CMAKE_BINARY_DIR}/evidence/harmonise_${_mg_harm}")
     set_tests_properties(evidence.harmonise_${_mg_harm} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+
+# MG-3713: the translation fidelity comparator and runner on planted synthetic MIDI (16 loss categories, 7
+# normalisations), member lists and a stubbed product binary (the test executable itself). Never reads a dataset.
+add_executable(mg_evidence_fidelity_test "${CMAKE_CURRENT_LIST_DIR}/fidelity/test_fidelity.cpp")
+target_link_libraries(mg_evidence_fidelity_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_fidelity_test)
+foreach(_mg_fid compare members run)
+    add_test(NAME evidence.fidelity_${_mg_fid} COMMAND mg_evidence_fidelity_test ${_mg_fid})
+    set_tests_properties(evidence.fidelity_${_mg_fid} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()

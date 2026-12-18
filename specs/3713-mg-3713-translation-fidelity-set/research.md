@@ -14,8 +14,12 @@
 - **Alternatives**: matching parts by track name; rejected, because the definition says names are reported only.
 
 ## R4. Category order (first applicable wins)
-Per file: 1 parse, then 2 refusal. Then the note level per matched part: count dropped (3), added (4), merged or split (5), pitch (6), onset (7), duration (8), velocity (9). After that come part-level differences (10), then tempo (11), time signature (12), key (13), CC, bend, aftertouch and late program changes (14), text, lyric and marker events (15), and anything else (16). A note difference is classified as follows. First, notes are matched exactly. Unmatched notes are then paired, within the same part, by equal (onset, duration, velocity) with a different pitch (6), then equal (pitch, duration, velocity) with a different onset (7), then equal (pitch, onset, velocity) with a different duration (8), then equal (pitch, onset, duration) with a different velocity (9). Same-pitch remainders whose total sounding span is equal are counted as merged or split (5). What remains is dropped (3) or added (4). A part present in only one file is category 10 when a part with the same notes exists under another key. Otherwise its notes are dropped or added.
-- **Rationale**: this is a deterministic and testable reading of "first that applies". Each difference is counted once.
+Per file, a parse failure is 1 and a refusal is 2. Then, per matched part, the notes common to both sides are removed and the remainders are classified in the frozen order:
+- 5, merged or split: a pitch whose remaining notes differ in number on the two sides but sound for the same total time.
+- 6-9, one changed field: the remaining notes are paired by three equal fields with the fourth different. Pitch (6), then onset (7), then duration (8), then velocity (9).
+- 3 or 4, dropped or added: what none of 5-9 explains. These two categories describe an unexplained difference, so they are applied last; checking them first would swallow every change.
+
+A part present on only one side is category 10 when the other side has a part with identical notes under another (channel, program, drum flag). Otherwise its notes are dropped (3) or added (4). After the notes come tempo (11), time signature (12), key signature (13), controllers, bend, aftertouch and late program changes (14), text, lyric and marker events (15), and sysex or other meta events (16). Each difference is counted once.
 
 ## R5. Lossless verdict
 - **Decision**: a file is lossless when categories 1-12 are all zero. These cover the note, track and meta levels the definition requires. Categories 13-15 are reported only, by the definition. Category 16 (sysex and other meta) is reported with its description and is outside the three required levels.
