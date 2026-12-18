@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 143 | none 97, planned 15, studio 31 |
+| ia | 145 | none 99, planned 15, studio 31 |
 | legacy | 102 | legacy 77, planned 13, studio 12 |
 | mcp | 96 | mcp 73, planned 7, studio 16 |
 | experiments | 18 | planned 1, studio 17 |
@@ -128,6 +128,7 @@ None.
 | dialog:QFileDialog:Load key file | dialog | Load key file | planned | MG-685 |
 | dialog:QFileDialog:New song workspace folder | dialog | New song workspace folder | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Open project | dialog | Open project | none | studio commands open a song with --project DIR or --input FILE |
+| dialog:QFileDialog:Run folder | dialog | Run folder | none | studio commands open a song with --project DIR or --input FILE |
 | dialog:QFileDialog:Save alternative as new song | dialog | Save alternative as new song | none | saves a copy as a new song folder; headless: export the version and import it into a new directory |
 | dialog:QFileDialog:Save project | dialog | Save project | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | dialog:QFileDialog:SoundFont | dialog | SoundFont | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
@@ -140,6 +141,7 @@ None.
 | dialog:QInputDialog:Switch branch | dialog | Switch branch (choose) | studio | branch switch |
 | dialog:QInputDialog:Tuning | dialog | Tuning | studio | edit tuning |
 | dialog:QMessageBox | dialog | Confirmations (general) | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
+| dialog:QMessageBox:A factory run is going | dialog | A factory run is going | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |
 | dialog:QMessageBox:About MidiGenesis | dialog | About MidiGenesis | none | help or about content; the same text is in docs/ |
 | dialog:QMessageBox:Backup status | dialog | Backup status (message) | none | workspace backup, archive and storage upkeep of the studio; not a musical command |
 | dialog:QMessageBox:Cancel run | dialog | Cancel run | none | a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override) |

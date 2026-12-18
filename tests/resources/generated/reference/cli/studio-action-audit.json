@@ -989,6 +989,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QFileDialog:Run folder",
+      "kind": "dialog",
+      "name": "Run folder",
+      "task": "create",
+      "value": "studio commands open a song with --project DIR or --input FILE"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QFileDialog:Save alternative as new song",
       "kind": "dialog",
       "name": "Save alternative as new song",
@@ -1081,6 +1089,14 @@
       "kind": "dialog",
       "name": "Confirmations (general)",
       "task": "edit",
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QMessageBox:A factory run is going",
+      "kind": "dialog",
+      "name": "A factory run is going",
+      "task": "create",
       "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
@@ -2492,7 +2508,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 97,
+        "none": 99,
         "planned": 15,
         "studio": 31
       },
@@ -2508,7 +2524,7 @@
       }
     },
     "experiments": 18,
-    "ia": 143,
+    "ia": 145,
     "legacy": 102,
     "mcp": 96,
     "unmapped": 0,
