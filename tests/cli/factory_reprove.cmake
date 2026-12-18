@@ -264,6 +264,7 @@ execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk 
                 RESULT_VARIABLE rc ERROR_VARIABLE err)
 expect("post hsong failed ${rc}: ${err}" rc MATCHES "^(0|5)$")
 foreach(f hgood hbad)
+    file(MAKE_DIRECTORY "${P}/h/${f}")
     file(COPY_FILE "${DIR}/reply.txt" "${P}/h/${f}/source.txt")
     file(WRITE "${P}/h/${f}/prompt.txt" "planted prompt\n")
     file(COPY_FILE "${DIR}/hmake/hsong/attempt-1/song.mid" "${P}/h/${f}/song.mid")
