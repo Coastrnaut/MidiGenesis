@@ -4,6 +4,9 @@
 // document (revision token, undo state) unchanged and restore the selection from before the press; hovering a handle
 // shows a horizontal resize cursor and a hint; Alt+Shift / Alt+Ctrl arrows resize the end / start edge; a locked note
 // is refused.
+// MG-3531 (W7-36): a refused move of a locked note adds no undo step, and one Undo afterwards restores the song before
+// the last real edit, in a classic song and in a song workspace. MG_3531_PLANT=phantom records an extra undo step after
+// the refusal (the planted fault); the slot must then fail.
 #include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
@@ -14,6 +17,7 @@
 #include "pianoroll_raster.h"
 #include "roll_resize_bar.h"
 
+#include <QTemporaryDir>
 #include <QToolButton>
 
 #include <set>
@@ -30,7 +34,7 @@ struct Rig {
     gui::StudioDocument doc;
     gui::LayeredRollWidget view;
     std::unique_ptr<gui::LayeredRollEditor> editor;
-    explicit Rig(bool lockN1 = false, bool snap = false) {
+    explicit Rig(bool lockN1 = false, bool snap = false, const QString& workspace = {}) {
         mtf::fxTrack(song, "A");
         mtf::fxTrack(song, "B");
         A = song.tracks[0].id;
@@ -39,6 +43,7 @@ struct Rig {
         song.tracks[1].notes = {mtf::fxNote(song, 0, 480, 66)};
         n0 = song.tracks[0].notes[0].id;
         n1 = song.tracks[0].notes[1].id;
+        if (!workspace.isEmpty() && !doc.attachWorkspace(workspace, QStringLiteral("Roll undo")).ok()) qFatal("workspace attach failed");
         doc.setComposition(song, QStringLiteral("fixture"));
         view.resize(320, 120);
         editor = std::make_unique<gui::LayeredRollEditor>(&doc, &view);
@@ -95,6 +100,7 @@ private slots:
     void hoverShowsResizeHandle();
     void keyboardEdgeResize();
     void lockedNoteRefused();
+    void lockedRefusalAddsNoUndoStep();
     void clickResizeMatchesSnappedDrag();
     void activeTrackChangeRefusesDrag();
 };
@@ -221,6 +227,48 @@ void TestLayeredRollMove::lockedNoteRefused() {
     QCOMPARE(refused.count(), 1);
     QCOMPARE(refused.front().front().toString(), QStringLiteral("pianoroll.note_locked"));
     QCOMPARE(toJson(r.doc.comp()).dump(), before);
+}
+
+// MG-3531 (W7-36): real edit, refused locked move, Undo.
+void TestLayeredRollMove::lockedRefusalAddsNoUndoStep() {
+    const bool plant = qgetenv("MG_3531_PLANT") == "phantom";
+    for (const bool workspace : {false, true}) {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        Rig r(true, false, workspace ? dir.path() : QString());
+        QCOMPARE(r.doc.attached(), workspace);
+        const std::string beforeEdit = toJson(r.doc.comp()).dump();
+        // One real edit: move the unlocked note later by 640 ticks.
+        const QPoint p = r.body(r.n0);
+        QTest::mousePress(&r.view, Qt::LeftButton, {}, p);
+        r.moveTo(p + QPoint(80, 0), Qt::LeftButton, {});
+        QTest::mouseRelease(&r.view, Qt::LeftButton, {}, p + QPoint(80, 0));
+        QCOMPARE(r.note(r.n0)->start, Tick(1600));
+        const std::string afterEdit = toJson(r.doc.comp()).dump();
+        const int steps = undoSteps(r.doc);
+        QVERIFY(steps >= 1);
+        // The refused move of the locked note.
+        QSignalSpy refused(&r.view, &gui::LayeredRollWidget::editRefused);
+        const QPoint q = r.body(r.n1);
+        QTest::mousePress(&r.view, Qt::LeftButton, {}, q);
+        r.moveTo(q + QPoint(40, 0), Qt::LeftButton, {});
+        QTest::mouseRelease(&r.view, Qt::LeftButton, {}, q + QPoint(40, 0));
+        QCOMPARE(refused.count(), 1);
+        QCOMPARE(refused.front().front().toString(), QStringLiteral("pianoroll.note_locked"));
+        if (plant)  // the planted fault: the refusal records an undo step of its own
+            QVERIFY(r.doc.apply("phantom", [&](Composition& c) {
+                for (auto& t : c.tracks)
+                    for (auto& n : t.notes)
+                        if (n.id == r.n0) n.velocity = n.velocity > 1 ? n.velocity - 1 : 2;
+                return okStatus();
+            }));
+        QCOMPARE(toJson(r.doc.comp()).dump(), afterEdit);
+        QCOMPARE(undoSteps(r.doc), steps);
+        // One Undo brings back the song before the real edit, not an empty step.
+        QVERIFY(r.doc.canUndo());
+        r.doc.undo();
+        QCOMPARE(toJson(r.doc.comp()).dump(), beforeEdit);
+    }
 }
 
 // MG-2495 AC-1: click a note, then one button: the same song and the same history as a snapped drag of that edge.

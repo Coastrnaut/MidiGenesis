@@ -1300,7 +1300,7 @@ Json checkIdentity(const IdentityInput& parentIn, const IdentityInput& candidate
             if (!opened.ok()) return std::nullopt;
             theory::completeOpenedSong(opened->song, opened->report.tracksWithoutProgram);
             std::set<std::string> ids;
-            const auto metrics = analysis::computeMetrics(opened->song);
+            const auto metrics = analysis::computeMetricsLegacyV1(opened->song);
             total = metrics.size();
             for (const auto& m : metrics)
                 if (!m.unknown) ids.insert(m.id);

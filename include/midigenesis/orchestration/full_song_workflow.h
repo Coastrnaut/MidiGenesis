@@ -117,6 +117,8 @@ struct WindowAttempt {
     ai::FailureKind failureKind = ai::FailureKind::None;
     bool beforeSending = false;  // the failure happened before anything was sent
     int toolCalls = 0;
+    // MG-3518: its tool loop ended at the provider-call limit (the loop's limit flag, or the CLI backend's cli.max_turns)
+    bool stoppedAtToolLimit = false;
 };
 struct WindowReport {
     StudyWindow window;

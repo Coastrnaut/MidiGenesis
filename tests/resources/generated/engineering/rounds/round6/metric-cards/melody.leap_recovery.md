@@ -8,11 +8,11 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 |---|---|
 | family | baseline.melody |
 | kind | conformance |
-| formula | leaps \|iv\| > 4 on the melody line; recovered when the next interval has \|iv'\| <= 2 and opposite sign; recovered / leaps (1.0 with confidence 0.3 when there are no leaps) |
+| formula | leaps \|iv\| > 4 on the melody line; recovered when the next interval has \|iv'\| <= 2 and opposite sign; recovered / leaps (v2, MG-3527: unknown when there are no leaps; the legacy 1.0 with confidence 0.3 stays stored) |
 | units | ratio 0..1 (normalized; raw = value) |
 | scope | melody line |
 | direction | more leaps immediately answered by a contrary step |
-| unknown when | melody line shorter than five notes |
+| unknown when | melody line shorter than five notes, or no leaps larger than a major third |
 | source | round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031 |
 
 ## Validity record

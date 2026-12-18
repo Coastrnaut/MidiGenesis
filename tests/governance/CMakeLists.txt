@@ -364,6 +364,14 @@ add_test(NAME governance.gate_unknown_option
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/unknown_option_test.cmake")
 set_tests_properties(governance.gate_unknown_option PROPERTIES TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "gate_unknown_option: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+# MG-3465: cmake/gate.cmake refuses a run or prepare action while the quiet marker <token dir>/QUIET exists (path and
+# first line named, nothing written, gate.lock not taken); step, commands, GATE_TOKEN_DIR=OFF and no marker go on as
+# before. Private gate copy, repository and token folder; no build.
+add_test(NAME governance.gate_quiet
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gate_quiet"
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/gate_workflow/quiet_test.cmake")
+set_tests_properties(governance.gate_quiet PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "gate_quiet: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # MG-1202 (gate on Ninja + sccache presets): the manifest names a non-default preset family, resume refuses a family
 # change, a passing run writes pins-digest.txt; cmake/gate_family_parity.cmake compares a VS and a Ninja gate run of
 # one commit (per-test results, pinned files, property-check and golden tests). Planted inputs only, no build.
@@ -374,6 +382,13 @@ foreach(_mg1202_t gate_preset_family_manifest gate_family_parity)
     set_tests_properties(governance.${_mg1202_t} PROPERTIES TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "${_mg1202_t}: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 endforeach()
+# MG-3693: the gate manifest's "build" block (compiler banner, Qt version, preset, commit, clean tree, binary hashes;
+# "unknown", never blank) and cmake/drop_match.cmake (match, differs, no gate, refused). Planted inputs only, no build.
+add_test(NAME governance.gate_build_manifest
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gate_build_manifest"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/gate_build_manifest_test.cmake")
+set_tests_properties(governance.gate_build_manifest PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "gate_build_manifest: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # Gate step logs are committed evidence: cmake/gate.cmake redacts the home folder to %USERPROFILE% (lead chore 2026-12-05,
 # after gate AQ's configure logs carried it).
 add_test(NAME governance.r6_gate_redact_home

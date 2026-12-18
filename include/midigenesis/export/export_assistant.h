@@ -28,7 +28,9 @@ namespace mg::exporter {
 
 class SynthBackend;
 
-enum class AssistantKind : std::uint8_t { SongMidi, TrackMidi, StemMetadata, AudioPreview, SectionClip };
+// MG-3701: SoundFontRecord is the MG-3522 record "<preview>.soundfont.json", planned directly after each audio preview
+// when the instrument source plays a SoundFont; it is never counted as a preview.
+enum class AssistantKind : std::uint8_t { SongMidi, TrackMidi, StemMetadata, AudioPreview, SectionClip, SoundFontRecord };
 
 struct AssistantChoice {
     bool songMidi = true;
@@ -71,7 +73,10 @@ using ConfirmReplace = std::function<bool(const std::vector<std::string>& existi
 
 // Errors: export.nothing, production.no_parent, production.empty, production.clip_range (clips of a song without
 // sections) and production.* from building the stems.
-Result<AssistantPlan> planAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice);
+// MG-3701: `backend` is the instrument source that will play the previews; when it plays a SoundFont and audio previews
+// are selected, each preview is followed by its SoundFont record. Without it (or with oscillators) the plan is unchanged.
+Result<AssistantPlan> planAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice,
+                                          const SynthBackend* backend = nullptr);
 // MG-1529: `shown` is the plan the person looked at. When the planned files are no longer as that list says, or change while
 // `confirm` is open, nothing is written (export.target_changed) and the caller shows the list again.
 // Errors: as planAssistantExport, plus export.target_changed, export.plan_mismatch, export.io and production.*.

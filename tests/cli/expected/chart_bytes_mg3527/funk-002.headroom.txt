@@ -1,0 +1,1027 @@
+exit 0
+--- stdout
+{
+ "command": "chart headroom",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "best_witness": {
+   "found": false
+  },
+  "blocked_by": {
+   "E1": 0,
+   "HD1": 0,
+   "RG7": 0,
+   "acceptance": 0,
+   "bass_line": 0,
+   "held_ratio": 0,
+   "legato": 0,
+   "length_141": 0,
+   "pcset30": 0,
+   "silent_140": 0,
+   "stamp": 0,
+   "terms_equal_O": 0
+  },
+  "ceilings": [
+   {
+    "assumptions": {
+     "fixed_population": false,
+     "fixed_timing": true,
+     "frozen_terms": [
+      "expression.microtiming",
+      "expression.velocity_range",
+      "rhythm.meter_coherence",
+      "rhythm.syncopation"
+     ],
+     "guards": "ignored",
+     "other_known_terms": "at 1"
+    },
+    "bound_class": "conditional",
+    "id": "ceil_frozen5",
+    "note": "conditional on its assumptions; never compared with 0.90 and not a score",
+    "value": 0.828787787224663
+   }
+  ],
+  "chart_v2_assumptions": "frozen no-CHORDS (v2) contract; not extended to changed contracts; v1 official",
+  "current": {
+   "chart": 0.6893925119425498,
+   "chart_v2": 0.659033806780695,
+   "coverage": 0.4999999999999999,
+   "e1": {
+    "o": "unknown",
+    "slack": "unknown",
+    "value": "unknown"
+   },
+   "excluded": [
+    "harmony.cadence_strength",
+    "harmony.chord_tone_ratio",
+    "longform.energy_arc_fit",
+    "longform.final_resolution",
+    "longform.theme_recurrence",
+    "melody.motif_recurrence",
+    "melody.stepwise_ratio"
+   ],
+   "population": {
+    "vs_O": {
+     "era": "pre-171 shape",
+     "label": "fixed",
+     "lanes": {
+      "BASS": {
+       "added": 0,
+       "notes": 501,
+       "onsets": 501,
+       "ref_notes": 501,
+       "ref_onsets": 501,
+       "removed": 0
+      },
+      "BONE": {
+       "added": 0,
+       "notes": 21,
+       "onsets": 21,
+       "ref_notes": 21,
+       "ref_onsets": 21,
+       "removed": 0
+      },
+      "CLAV": {
+       "added": 0,
+       "notes": 491,
+       "onsets": 330,
+       "ref_notes": 491,
+       "ref_onsets": 330,
+       "removed": 0
+      },
+      "CONGA": {
+       "added": 0,
+       "notes": 88,
+       "onsets": 88,
+       "ref_notes": 88,
+       "ref_onsets": 88,
+       "removed": 0
+      },
+      "CYM": {
+       "added": 0,
+       "notes": 80,
+       "onsets": 80,
+       "ref_notes": 80,
+       "ref_onsets": 80,
+       "removed": 0
+      },
+      "EP": {
+       "added": 0,
+       "notes": 32,
+       "onsets": 8,
+       "ref_notes": 32,
+       "ref_onsets": 8,
+       "removed": 0
+      },
+      "FX": {
+       "added": 0,
+       "notes": 1,
+       "onsets": 1,
+       "ref_notes": 1,
+       "ref_onsets": 1,
+       "removed": 0
+      },
+      "GTL": {
+       "added": 0,
+       "notes": 1202,
+       "onsets": 548,
+       "ref_notes": 1202,
+       "ref_onsets": 548,
+       "removed": 0
+      },
+      "GTR": {
+       "added": 0,
+       "notes": 213,
+       "onsets": 71,
+       "ref_notes": 213,
+       "ref_onsets": 71,
+       "removed": 0
+      },
+      "HATS": {
+       "added": 0,
+       "notes": 613,
+       "onsets": 613,
+       "ref_notes": 613,
+       "ref_onsets": 613,
+       "removed": 0
+      },
+      "KICK": {
+       "added": 0,
+       "notes": 180,
+       "onsets": 180,
+       "ref_notes": 180,
+       "ref_onsets": 180,
+       "removed": 0
+      },
+      "ORGAN": {
+       "added": 0,
+       "notes": 30,
+       "onsets": 10,
+       "ref_notes": 30,
+       "ref_onsets": 10,
+       "removed": 0
+      },
+      "PERC": {
+       "added": 0,
+       "notes": 68,
+       "onsets": 68,
+       "ref_notes": 68,
+       "ref_onsets": 68,
+       "removed": 0
+      },
+      "SAX": {
+       "added": 0,
+       "notes": 36,
+       "onsets": 36,
+       "ref_notes": 36,
+       "ref_onsets": 36,
+       "removed": 0
+      },
+      "SNARE": {
+       "added": 0,
+       "notes": 347,
+       "onsets": 347,
+       "ref_notes": 347,
+       "ref_onsets": 347,
+       "removed": 0
+      },
+      "TOMS": {
+       "added": 0,
+       "notes": 6,
+       "onsets": 6,
+       "ref_notes": 6,
+       "ref_onsets": 6,
+       "removed": 0
+      },
+      "TPT": {
+       "added": 0,
+       "notes": 52,
+       "onsets": 52,
+       "ref_notes": 52,
+       "ref_onsets": 52,
+       "removed": 0
+      }
+     },
+     "lead_moving_intervals": 0,
+     "ref_lead_moving_intervals": 0
+    }
+   },
+   "sha256": "c61335994d1baa8222b44df932b5b5449fa64943e63caee4de97f29fdb107464"
+  },
+  "dialect": "funk",
+  "goal": {
+   "needed_points": 21.06074880574502,
+   "threshold": 0.9
+  },
+  "guard_rules": {
+   "e1_limit": 0.2,
+   "goal": 0.9,
+   "order": [
+    "RG7",
+    "HD1",
+    "pcset30",
+    "bass_line",
+    "legato",
+    "held_ratio",
+    "E1",
+    "silent_140",
+    "length_141",
+    "terms_equal_O",
+    "stamp",
+    "acceptance"
+   ],
+   "source": "RG7, HD1, pcset30, bass_line, legato, held_ratio, silent_140, length_141, stamp and acceptance from each witness's mg.accept.verdict/1 (bound by hashes.final.source); E1 and terms_equal_O computed here against O",
+   "stamp": "128-142+RG7+HD1+E1"
+  },
+  "interpretation": "Report only: CHART v1 is the basis (chart_v2 beside it); nothing is changed or rescored. Best values come only from passing witnesses, and no value combines different witnesses. The status is heuristic: it covers only the witnesses supplied and never retires an id. Ceilings are conditional on their listed assumptions. Slice rows are diagnostics of where a term is weak, not a decomposition of the composite.",
+  "lead_lane": "auto",
+  "original": {
+   "chart": 0.6893925119425498,
+   "sha256": "c61335994d1baa8222b44df932b5b5449fa64943e63caee4de97f29fdb107464"
+  },
+  "parent": {
+   "given": false
+  },
+  "proven_bound": {
+   "reason": "no bound over every authorised route (including decision-171 population changes) is computed; a search that finds no passing witness bounds nothing",
+   "value": "none"
+  },
+  "schema": "mg.chart.headroom/1",
+  "status": "no_witness",
+  "status_basis": "heuristic",
+  "terms": [
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 2.5625563620559837,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.4564814814814815,
+     "value": 0.4564814814814815
+    },
+    "current_points": 4.564814814814815,
+    "gain_to_best_points": "none",
+    "missing_points": 5.435185185185185,
+    "term": "arrangement.role_separation",
+    "weight_share": 0.04999999999999999,
+    "where": {
+     "bars": {
+      "below_full": 64,
+      "rows": [
+       {
+        "bar": 3,
+        "missing": 36.66666666666667,
+        "notes": 44,
+        "score": 0.16666666666666666
+       },
+       {
+        "bar": 41,
+        "missing": 35.96666666666667,
+        "notes": 78,
+        "score": 0.5388888888888889
+       },
+       {
+        "bar": 61,
+        "missing": 34.58333333333333,
+        "notes": 83,
+        "score": 0.5833333333333334
+       },
+       {
+        "bar": 33,
+        "missing": 31.625000000000004,
+        "notes": 69,
+        "score": 0.5416666666666666
+       },
+       {
+        "bar": 55,
+        "missing": 31.625000000000004,
+        "notes": 69,
+        "score": 0.5416666666666666
+       }
+      ]
+     },
+     "lanes": "not_applicable",
+     "pairs": {
+      "below_full": 39,
+      "rows": [
+       {
+        "missing": 1410.8333333333335,
+        "notes": 1693,
+        "pair": [
+         "GTL",
+         "CLAV"
+        ],
+        "score": 0.16666666666666666
+       },
+       {
+        "missing": 1052.625,
+        "notes": 1203,
+        "pair": [
+         "GTL",
+         "FX"
+        ],
+        "score": 0.125
+       },
+       {
+        "missing": 874.0833333333333,
+        "notes": 1234,
+        "pair": [
+         "GTL",
+         "EP"
+        ],
+        "score": 0.2916666666666667
+       },
+       {
+        "missing": 872.6666666666666,
+        "notes": 1232,
+        "pair": [
+         "GTL",
+         "ORGAN"
+        ],
+        "score": 0.2916666666666667
+       },
+       {
+        "missing": 815.3333333333334,
+        "notes": 1223,
+        "pair": [
+         "GTL",
+         "BONE"
+        ],
+        "score": 0.3333333333333333
+       }
+      ]
+     }
+    }
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 2.053037440287251,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 1.0,
+     "value": 1.0
+    },
+    "current_points": 20.0,
+    "gain_to_best_points": "none",
+    "missing_points": 0.0,
+    "term": "expression.microtiming",
+    "weight_share": 0.09999999999999998,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 2.6887520459288328,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.5826771653543307,
+     "value": 0.5826771653543307
+    },
+    "current_points": 5.8267716535433065,
+    "gain_to_best_points": "none",
+    "missing_points": 4.1732283464566935,
+    "term": "expression.velocity_range",
+    "weight_share": 0.04999999999999999,
+    "where": {
+     "bars": {
+      "below_full": 68,
+      "rows": [
+       {
+        "bar": 61,
+        "missing": 37.90551181102362,
+        "notes": 83,
+        "score": 0.5433070866141733
+       },
+       {
+        "bar": 41,
+        "missing": 36.85039370078741,
+        "notes": 78,
+        "score": 0.5275590551181102
+       },
+       {
+        "bar": 43,
+        "missing": 35.54330708661418,
+        "notes": 74,
+        "score": 0.5196850393700787
+       },
+       {
+        "bar": 17,
+        "missing": 32.66141732283465,
+        "notes": 68,
+        "score": 0.5196850393700787
+       },
+       {
+        "bar": 19,
+        "missing": 32.24409448818898,
+        "notes": 65,
+        "score": 0.5039370078740157
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 9,
+      "rows": [
+       {
+        "lane": "GTL",
+        "missing": 615.1968503937007,
+        "notes": 1202,
+        "score": 0.4881889763779528
+       },
+       {
+        "lane": "CLAV",
+        "missing": 220.37007874015748,
+        "notes": 491,
+        "score": 0.5511811023622047
+       },
+       {
+        "lane": "BASS",
+        "missing": 177.5196850393701,
+        "notes": 501,
+        "score": 0.6456692913385826
+       },
+       {
+        "lane": "GTR",
+        "missing": 172.748031496063,
+        "notes": 213,
+        "score": 0.1889763779527559
+       },
+       {
+        "lane": "TPT",
+        "missing": 48.724409448818896,
+        "notes": 52,
+        "score": 0.06299212598425197
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "harmony.cadence_strength",
+    "weight_share": 0.04999999999999999,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "harmony.chord_tone_ratio",
+    "weight_share": 0.09999999999999998,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 2.506074880574502,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.4,
+     "value": 0.4
+    },
+    "current_points": 4.0,
+    "gain_to_best_points": "none",
+    "missing_points": 6.0,
+    "term": "harmony.chromaticism",
+    "weight_share": 0.04999999999999999,
+    "where": {
+     "bars": {
+      "below_full": 68,
+      "rows": [
+       {
+        "bar": 61,
+        "missing": 83.0,
+        "notes": 83,
+        "score": 0.0
+       },
+       {
+        "bar": 57,
+        "missing": 74.0,
+        "notes": 74,
+        "score": 0.0
+       },
+       {
+        "bar": 62,
+        "missing": 74.0,
+        "notes": 74,
+        "score": 0.0
+       },
+       {
+        "bar": 33,
+        "missing": 69.0,
+        "notes": 69,
+        "score": 0.0
+       },
+       {
+        "bar": 17,
+        "missing": 68.0,
+        "notes": 68,
+        "score": 0.0
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 10,
+      "rows": [
+       {
+        "lane": "GTL",
+        "missing": 961.6,
+        "notes": 1202,
+        "score": 0.2
+       },
+       {
+        "lane": "BASS",
+        "missing": 300.59999999999997,
+        "notes": 501,
+        "score": 0.4
+       },
+       {
+        "lane": "CLAV",
+        "missing": 294.59999999999997,
+        "notes": 491,
+        "score": 0.4
+       },
+       {
+        "lane": "GTR",
+        "missing": 127.8,
+        "notes": 213,
+        "score": 0.4
+       },
+       {
+        "lane": "TPT",
+        "missing": 31.2,
+        "notes": 52,
+        "score": 0.4
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 1.9278203231359448,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.8747828828486938,
+     "value": 0.8747828828486938
+    },
+    "current_points": 17.495657656973876,
+    "gain_to_best_points": "none",
+    "missing_points": 2.5043423430261247,
+    "term": "harmony.scale_alignment",
+    "weight_share": 0.09999999999999998,
+    "where": {
+     "bars": {
+      "below_full": 25,
+      "rows": [
+       {
+        "bar": 42,
+        "missing": 30.68341608738828,
+        "notes": 69,
+        "score": 0.5553128103277061
+       },
+       {
+        "bar": 63,
+        "missing": 19.62724014336917,
+        "notes": 74,
+        "score": 0.7347670250896058
+       },
+       {
+        "bar": 55,
+        "missing": 18.188644004482633,
+        "notes": 69,
+        "score": 0.7363964637031503
+       },
+       {
+        "bar": 35,
+        "missing": 18.187709914168426,
+        "notes": 69,
+        "score": 0.7364100012439359
+       },
+       {
+        "bar": 36,
+        "missing": 17.944070429829107,
+        "notes": 70,
+        "score": 0.743656136716727
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 10,
+      "rows": [
+       {
+        "lane": "GTR",
+        "missing": 36.99999999999999,
+        "notes": 213,
+        "score": 0.8262910798122066
+       },
+       {
+        "lane": "BASS",
+        "missing": 34.830388315470096,
+        "notes": 501,
+        "score": 0.930478266835389
+       },
+       {
+        "lane": "CLAV",
+        "missing": 26.605911330049285,
+        "notes": 491,
+        "score": 0.9458128078817734
+       },
+       {
+        "lane": "BONE",
+        "missing": 8.799999999999999,
+        "notes": 21,
+        "score": 0.580952380952381
+       },
+       {
+        "lane": "EP",
+        "missing": 8.0,
+        "notes": 32,
+        "score": 0.75
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "longform.energy_arc_fit",
+    "weight_share": 0.09999999999999998,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "longform.final_resolution",
+    "weight_share": 0.04999999999999999,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "longform.theme_recurrence",
+    "weight_share": 0.04999999999999999,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "melody.motif_recurrence",
+    "weight_share": 0.09999999999999998,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "melody.stepwise_ratio",
+    "weight_share": 0.04999999999999999,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 2.1825707149597586,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.07649583438525624,
+     "value": 0.07649583438525624
+    },
+    "current_points": 0.7649583438525625,
+    "gain_to_best_points": "none",
+    "missing_points": 9.235041656147438,
+    "term": "rhythm.meter_coherence",
+    "weight_share": 0.04999999999999999,
+    "where": {
+     "bars": {
+      "below_full": 68,
+      "rows": [
+       {
+        "bar": 61,
+        "missing": 76.0,
+        "notes": 83,
+        "score": 0.08433734939759036
+       },
+       {
+        "bar": 41,
+        "missing": 74.0,
+        "notes": 78,
+        "score": 0.05128205128205128
+       },
+       {
+        "bar": 63,
+        "missing": 73.0,
+        "notes": 74,
+        "score": 0.013513513513513514
+       },
+       {
+        "bar": 59,
+        "missing": 68.0,
+        "notes": 74,
+        "score": 0.08108108108108109
+       },
+       {
+        "bar": 35,
+        "missing": 67.0,
+        "notes": 69,
+        "score": 0.028985507246376812
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 16,
+      "rows": [
+       {
+        "lane": "GTL",
+        "missing": 1139.0,
+        "notes": 1202,
+        "score": 0.0524126455906822
+       },
+       {
+        "lane": "HATS",
+        "missing": 568.0,
+        "notes": 613,
+        "score": 0.0734094616639478
+       },
+       {
+        "lane": "BASS",
+        "missing": 473.0,
+        "notes": 501,
+        "score": 0.05588822355289421
+       },
+       {
+        "lane": "CLAV",
+        "missing": 472.0,
+        "notes": 491,
+        "score": 0.038696537678207736
+       },
+       {
+        "lane": "SNARE",
+        "missing": 324.0,
+        "notes": 347,
+        "score": 0.06628242074927954
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 1.8673898765407717,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.8143524362535207,
+     "value": 0.8143524362535207
+    },
+    "current_points": 16.287048725070413,
+    "gain_to_best_points": "none",
+    "missing_points": 3.7129512749295857,
+    "term": "rhythm.syncopation",
+    "weight_share": 0.09999999999999998,
+    "where": {
+     "bars": {
+      "below_full": 68,
+      "rows": [
+       {
+        "bar": 62,
+        "missing": 17.650000000000055,
+        "notes": 74,
+        "score": 0.7614864864864858
+       },
+       {
+        "bar": 40,
+        "missing": 16.45000000000004,
+        "notes": 61,
+        "score": 0.7303278688524584
+       },
+       {
+        "bar": 61,
+        "missing": 15.850000000000051,
+        "notes": 83,
+        "score": 0.8090361445783126
+       },
+       {
+        "bar": 53,
+        "missing": 15.850000000000046,
+        "notes": 67,
+        "score": 0.7634328358208948
+       },
+       {
+        "bar": 57,
+        "missing": 15.500000000000055,
+        "notes": 74,
+        "score": 0.7905405405405398
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 16,
+      "rows": [
+       {
+        "lane": "GTL",
+        "missing": 186.0000000000173,
+        "notes": 1202,
+        "score": 0.845257903494162
+       },
+       {
+        "lane": "KICK",
+        "missing": 116.5,
+        "notes": 180,
+        "score": 0.35277777777777775
+       },
+       {
+        "lane": "HATS",
+        "missing": 107.80000000000487,
+        "notes": 613,
+        "score": 0.8241435562805793
+       },
+       {
+        "lane": "BASS",
+        "missing": 84.45000000000282,
+        "notes": 501,
+        "score": 0.8314371257484974
+       },
+       {
+        "lane": "CLAV",
+        "missing": 69.75000000000297,
+        "notes": 491,
+        "score": 0.8579429735234155
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   }
+  ],
+  "top_unresolved_guard": "none",
+  "use": "triage only; F19 decides credit",
+  "weights": "funk",
+  "witnesses": []
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
+--- stderr

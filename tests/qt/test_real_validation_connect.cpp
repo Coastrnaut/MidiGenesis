@@ -108,6 +108,7 @@ private:
         QDir().mkpath(path(folder));
         ai::KeyRingLedger l;
         if (!ai::addKey(l, "k1", firstKeyCapMicros).ok() || !ai::addKey(l, "k2").ok()) return {};
+        for (auto& k : l.keys) k.terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-01T00:00:00.000Z"};  // MG-3528
         l.keys[0].spentMicros = firstKeySpentMicros;
         const QString file = QDir(path(folder)).filePath("keyring-ledger.json");
         return ai::saveKeyRingLedger(file.toStdString(), l).ok() ? file : QString();
@@ -639,6 +640,7 @@ void TestRealValidationConnect::combinedCapCountsTheKeyRingOnly() {
     ai::KeyRingLedger l;
     QVERIFY(ai::addKey(l, "k1", 999'995'000, true).ok());
     QVERIFY(ai::addKey(l, "k2").ok());
+    for (auto& k : l.keys) k.terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-01T00:00:00.000Z"};  // MG-3528
     l.keys[0].spentMicros = 999'990'000;
     QCOMPARE(l.combinedCapMicros, std::int64_t(1'000'000'000));
     const QString ledger = QDir(path("ring-combined")).filePath("keyring-ledger.json");

@@ -1,0 +1,21 @@
+# MG-3527 planted chart: the lead moves only by steps (no leap over four semitones), so leap recovery has no input.
+# Written for the tests only.
+SONG "Stepwise Lead"
+TEMPO 100
+METRE 4/4
+KEY A B C# D E F# G
+
+PAT lead LEAD
+M @100 A4 2 B4 2 C#5 4 B4 2 A4 2 G4 4
+M A4 4 B4 2 C#5 2 D5 4 C#5 4
+
+PAT bass BASS len=0.9
+G x... x.x. x... x.x. | x... x.x. x... x.x. : A1 A1 E2 A1 D2 A1 E2 A1 A1 E2 A1 D2
+
+PAT kit KIT
+kick x... x... x... x... | x... x... x... x...
+
+SECTION "A" bars=2
+1-2 lead, bass, kit
+
+END OF SONG

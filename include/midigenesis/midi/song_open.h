@@ -38,6 +38,7 @@ struct OpenedSong {
 struct OpenOptions {
     bool lenient = false;  // MG-1604: read a damaged file as far as possible (readSmfLenient) and count what was lost
     bool estimate = false;  // MG-1602: fill missing sections and chords with a guess (analysis::estimateImportedForm)
+    bool keepReleaseVelocity = false;  // MG-3556: ImportOptions::keepReleaseVelocity (the person's own imports only)
 };
 
 // readFileBytes, but a file that is too large is refused with its size and the limit.

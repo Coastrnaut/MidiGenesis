@@ -125,7 +125,9 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
     }
     if (!file) return file.error();
     opened.format = file->format;
-    auto song = smfToComposition(file.value(), opened.report);
+    ImportOptions importOptions;
+    importOptions.keepReleaseVelocity = options.keepReleaseVelocity;  // MG-3556
+    auto song = smfToComposition(file.value(), opened.report, importOptions);
     if (!song) return song.error();
     opened.song = std::move(song).take();
     if (const int open = opened.report.danglingNoteOns; options.lenient && open > 0)

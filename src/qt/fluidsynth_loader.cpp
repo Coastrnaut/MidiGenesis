@@ -280,6 +280,7 @@ BackendResolution resolveFluid(const AudioBackendSettings& s, const QStringList&
     cfg.libraryPath = lib.value()->path().toStdString();
     cfg.soundFontPath = QDir::toNativeSeparators(s.soundFont).toStdString();
     cfg.gain = s.gain;
+    cfg.soundFontLicence = approval->license;  // MG-3522: recorded beside sound files made with it
     BackendResolution r;
     r.backend = std::make_shared<exporter::FluidSynthBackend>(api, cfg, info.value().sha256);
     r.usingFluidSynth = true;

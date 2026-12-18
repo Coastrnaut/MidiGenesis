@@ -8,11 +8,11 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 |---|---|
 | family | baseline.arrangement |
 | kind | conformance |
-| formula | median pitch of each non-empty pitched track; mean pairwise \|difference\| / 24 (1.0 with confidence 0.2 for a single track) |
+| formula | median pitch of each non-empty pitched track; mean pairwise \|difference\| / 24 (v2, MG-3527: unknown for fewer than two such tracks; the legacy 1.0 with confidence 0.2 stays stored) |
 | units | ratio 0..1 (normalized; raw = value) |
 | scope | song (pitched tracks) |
 | direction | tracks further apart in register |
-| unknown when | no pitched notes |
+| unknown when | no pitched notes, or fewer than two pitched tracks with notes |
 | source | round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031 |
 
 ## Validity record

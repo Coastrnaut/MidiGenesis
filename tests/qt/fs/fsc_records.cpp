@@ -174,6 +174,7 @@ class TestFscRecords : public QObject {
         QDir().mkpath(d);
         ai::KeyRingLedger l;
         if (!ai::addKey(l, "k1", 200'000'000, false).ok() || !ai::addKey(l, "k2").ok()) return {};
+        for (auto& k : l.keys) k.terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-01T00:00:00.000Z"};  // MG-3528
         const QString file = QDir(d).filePath("keyring-ledger.json");
         return ai::saveKeyRingLedger(file.toStdString(), l).ok() ? file : QString();
     }

@@ -622,6 +622,7 @@ Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRenderer
     cfg.libraryPath = r.library;
     cfg.soundFontPath = sf.value().path;
     cfg.gain = 0.6;
+    cfg.soundFontLicence = entry->license;  // MG-3522 (the listen packet writes no record; its outputs are unchanged)
     auto backend = std::make_shared<exporter::FluidSynthBackend>(api, cfg, sf.value().sha256);
     studio::ListenRenderer out;
     out.name = backend->name();

@@ -1743,6 +1743,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
 }
 
 Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
+    options.keepReleaseVelocity = true;  // MG-3556: the person's import keeps release velocity
     QString path;
     if (importPathProvider_) {
         path = importPathProvider_();

@@ -96,6 +96,29 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 key while the studio is closed. In the default studio, *View > Reset layout* forgets the saved layout of the
 current workspace and level.
 
+## Piano roll draws without the graphics card
+
+The piano roll draws in software by default. If you turned on accelerated drawing (`MIDIGENESIS_ROLL_RENDER=auto` or
+`on`), the studio may switch back to software while you work, for example when the graphics context is lost, a remote
+desktop session starts, no OpenGL context can be created, the OpenGL version is too old or only a software OpenGL
+renderer exists. It then says once: `Piano roll drawing switched to software rendering: <reason>. Editing is
+unchanged.` Nothing is lost: a drag that was in progress finishes as the same edit, and the selection and view stay
+as they were. Keep working; drawing may be slower on large songs. To stay on software drawing, set
+`MIDIGENESIS_ROLL_RENDER=off` or leave it unset. Tested by `test_render_fallback` and `core.pianoroll_render_fallback`.
+
+## A studio script run was stopped
+
+`midigenesis_ws studio run` runs a script of steps on a song. If the run is stopped in the middle (the terminal is
+closed, the process is killed or the machine loses power), what is left depends on how it ran:
+
+- With `--atomic` (recommended) the steps run on a draft branch and the song gets one version only when every step
+  has succeeded. A stopped run leaves the song exactly as before it started, or with every change, never half.
+- Without `--atomic` each step that finished is already a version of the song; the steps after the stop did not run.
+
+In both cases the song folder opens cleanly and every earlier version is still there. Check with
+`midigenesis_ws history <song>`, then run the script again (with `--atomic` there is nothing to undo first).
+Tested by `cli.r6_studio_script_kill_census`.
+
 ## Build and test problems
 
 - Fewer tests than expected (no `governance.*` or `oracle.*` tests), only when you build MidiGenesis from source:
@@ -205,6 +228,29 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
 (`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`). If the docks become unusable, delete that
 key while the studio is closed. In the default studio, *View > Reset layout* forgets the saved layout of the
 current workspace and level.
+
+### Piano roll draws without the graphics card
+
+The piano roll draws in software by default. If you turned on accelerated drawing (`MIDIGENESIS_ROLL_RENDER=auto` or
+`on`), the studio may switch back to software while you work, for example when the graphics context is lost, a remote
+desktop session starts, no OpenGL context can be created, the OpenGL version is too old or only a software OpenGL
+renderer exists. It then says once: `Piano roll drawing switched to software rendering: <reason>. Editing is
+unchanged.` Nothing is lost: a drag that was in progress finishes as the same edit, and the selection and view stay
+as they were. Keep working; drawing may be slower on large songs. To stay on software drawing, set
+`MIDIGENESIS_ROLL_RENDER=off` or leave it unset. Tested by `test_render_fallback` and `core.pianoroll_render_fallback`.
+
+### A studio script run was stopped
+
+`midigenesis_ws studio run` runs a script of steps on a song. If the run is stopped in the middle (the terminal is
+closed, the process is killed or the machine loses power), what is left depends on how it ran:
+
+- With `--atomic` (recommended) the steps run on a draft branch and the song gets one version only when every step
+  has succeeded. A stopped run leaves the song exactly as before it started, or with every change, never half.
+- Without `--atomic` each step that finished is already a version of the song; the steps after the stop did not run.
+
+In both cases the song folder opens cleanly and every earlier version is still there. Check with
+`midigenesis_ws history <song>`, then run the script again (with `--atomic` there is nothing to undo first).
+Tested by `cli.r6_studio_script_kill_census`.
 
 ### Build and test problems
 

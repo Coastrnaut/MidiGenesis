@@ -56,3 +56,8 @@ The plan has four parts:
 - tests/core/test_regressions.cpp
 - tests/core/CMakeLists.txt
 - specs/3657-mg-3657-factory-post/amendments/001.md
+
+## Phase 0/1 artifacts (backfilled 2026-12-18)
+
+[research.md](research.md), [data-model.md](data-model.md), [contracts/cases.md](contracts/cases.md),
+[quickstart.md](quickstart.md). Constitution re-check after design: unchanged, pass.

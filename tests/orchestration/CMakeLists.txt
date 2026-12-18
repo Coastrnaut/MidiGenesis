@@ -103,6 +103,8 @@ set_tests_properties(backlog.mg_3551.ac02_sent_requests_are_plain PROPERTIES PAS
 mg_test_program(mg_core_tests redaction_long_input_check core_standalone/redaction_long_input_check.cpp)
 target_link_libraries(redaction_long_input_check PRIVATE mg_core)
 mg_apply_flags(redaction_long_input_check)
+# MG-3520: CI time measured 2026-12-15..18 (specs/3520-mg-3520-redaction-test-margin): longest 0.69 s windows-ci, 0.31 s
+# linux-ci, 0.13 s macos-ci, so the 600 s limit is more than 800 times the longest; inputs unchanged.
 add_test(NAME core.redaction_long_input COMMAND mg_core_tests redaction_long_input_check)
 set_tests_properties(core.redaction_long_input PROPERTIES PASS_REGULAR_EXPRESSION "redaction_long_input_check: OK" TIMEOUT 600)
 

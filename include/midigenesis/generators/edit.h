@@ -41,6 +41,10 @@ struct RegenSpec {
     // hard register 0 <= low <= high <= 127 (regen.bad_register) that is never relaxed (regen.context_conflict).
     bool motif = false;
     std::optional<int> registerLow, registerHigh;
+    // MG-3560 (opt-in; off: unchanged): fresh notes fit the other tracks (listen_context.h), and with songMotif every
+    // section start of the region opens with the song's motif for the track (songMotif needs listen: regen.listen_required).
+    bool listen = false;
+    bool songMotif = false;
 };
 
 // MG-1059 FR-001: the regeneration scope, in the form the workspace's declared-scope check reads.
@@ -99,6 +103,9 @@ struct RegenReport {
     int motifOctaveShift = 0;
     int registerFolded = 0;
     int leftOutRegister = 0;        // fresh notes left out by the motif span or the register
+    // MG-3560 listening (zero unless requested).
+    int listenMoved = 0, listenLeftOut = 0;      // fresh notes moved off a clash / left out (no pitch fits)
+    int songMotifPlaced = 0, songMotifLeftOut = 0;  // section starts opened with the song's motif / where no shift fits
     std::vector<std::pair<StableId, ResolvedStrategy>> strategies;  // per selected track
     std::string eventHash;          // canonicalEventHash of the result over the selected tracks
     RegenScope scope;

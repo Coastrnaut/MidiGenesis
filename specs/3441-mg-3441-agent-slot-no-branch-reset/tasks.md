@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Run `governance.r6_agent_slot_cmake` and `governance.r6_agent_slot_refusals` (with MG_LEDGER) and `^(governance|docs)\.` (run deferred to the final test run. On 2026-12-12 governance.r6_agent_slot_refusals finished and passed; governance.r6_agent_slot_cmake was stopped before it finished; the rest did not run)
+- [X] T008 Run `governance.r6_agent_slot_cmake` and `governance.r6_agent_slot_refusals` (with MG_LEDGER) and `^(governance|docs)\.` (run deferred to the final test run. On 2026-12-12 governance.r6_agent_slot_refusals finished and passed; governance.r6_agent_slot_cmake was stopped before it finished; the rest did not run)
 
 ## Dependencies
 

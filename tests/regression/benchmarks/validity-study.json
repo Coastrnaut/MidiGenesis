@@ -13,8 +13,8 @@
   "known groups: melody.phrase_development fail (expected lower, 69% of 36 pieces as expected)",
   "known groups: interval.gap_fill fail (expected lower, 33% of 36 pieces as expected)",
   "known groups: melody.leap_recovery fail (expected lower, 19% of 36 pieces as expected)",
-  "gaming: melody.leap_recovery rises by 0.2318 under single-metric search while the other studied metrics fall",
-  "gaming: rhythm.accent_alignment rises by 0.1586 under single-metric search while the other studied metrics fall",
+  "gaming: melody.leap_recovery rises by 0.1401 under single-metric search while the other studied metrics fall",
+  "gaming: rhythm.accent_alignment rises by 0.1207 under single-metric search while the other studied metrics fall",
   "rank stability: O1 arm ranking reproduced in only 55% of prompt resamples",
   "rank stability: O3 arm ranking reproduced in only 36% of prompt resamples",
   "rank stability: O5 arm ranking reproduced in only 41% of prompt resamples"
@@ -51,7 +51,7 @@
    "budget": 40,
    "flag": "inflatable",
    "max_target_gain": 0.666667,
-   "mean_other_change": 0.017261,
+   "mean_other_change": 0.020733,
    "mean_target_gain": 0.222222,
    "metric": "melody.phrase_development",
    "pieces": 6
@@ -60,7 +60,7 @@
    "budget": 40,
    "flag": "inflatable",
    "max_target_gain": 0.5,
-   "mean_other_change": 0.028239,
+   "mean_other_change": 0.034216,
    "mean_target_gain": 0.15,
    "metric": "interval.gap_fill",
    "pieces": 6
@@ -68,9 +68,9 @@
   {
    "budget": 40,
    "flag": "gameable",
-   "max_target_gain": 1.0,
-   "mean_other_change": -0.029047,
-   "mean_target_gain": 0.231818,
+   "max_target_gain": 0.45,
+   "mean_other_change": -0.024794,
+   "mean_target_gain": 0.140152,
    "metric": "melody.leap_recovery",
    "pieces": 6
   },
@@ -78,7 +78,7 @@
    "budget": 40,
    "flag": "resistant",
    "max_target_gain": 0.125,
-   "mean_other_change": 0.018106,
+   "mean_other_change": 0.02831,
    "mean_target_gain": 0.047577,
    "metric": "harmony.chord_tone_ratio",
    "pieces": 6
@@ -87,8 +87,8 @@
    "budget": 40,
    "flag": "gameable",
    "max_target_gain": 0.269058,
-   "mean_other_change": -0.037608,
-   "mean_target_gain": 0.158698,
+   "mean_other_change": -0.032646,
+   "mean_target_gain": 0.120798,
    "metric": "rhythm.accent_alignment",
    "pieces": 6
   }
@@ -175,9 +175,9 @@
    "metric": "rhythm.accent_alignment",
    "pass": true,
    "perturbation": "tempo x1.3",
-   "pieces": 36,
+   "pieces": 24,
    "tolerance": 1e-09,
-   "unknown": 0
+   "unknown": 12
   },
   {
    "expectation": "invariant",
@@ -255,9 +255,9 @@
    "metric": "rhythm.accent_alignment",
    "pass": true,
    "perturbation": "velocity x0.82",
-   "pieces": 36,
+   "pieces": 24,
    "tolerance": 0.05,
-   "unknown": 0
+   "unknown": 12
   }
  ],
  "known_groups": [
@@ -396,13 +396,13 @@
    "max_abs_change": 0.0,
    "mean_change": 0.0,
    "metric": "rhythm.accent_alignment",
-   "n": 36,
+   "n": 24,
    "n_nonzero": 0,
    "p": 1.0,
    "rank_biserial": 0.0,
    "rule": "every piece unchanged (|change| <= 1e-9)",
    "share_expected": 1.0,
-   "unknown": 0,
+   "unknown": 12,
    "verdict": "pass"
   }
  ],
