@@ -48,6 +48,18 @@ struct PostResult {
     bool ready = false;
     Json record;  // mg.factory.post/1
 };
+// MG-3680: the post-step computation in memory. From the reply bytes, the options' inputs (pins, catalogues, parent chart,
+// binding, coverage receipt; read and hashed here) and the attempt numbers, it gives the mg.factory.post/1 record and the
+// attempt's files as bytes (reply.txt, chart.mgchart, song.mid and fingerprint.json when built, post.json last). Nothing
+// is written. postReply writes exactly these files; the re-proof (factory_reprove.h) compares the record with an archive.
+struct ComputedAttempt {
+    Json record;
+    std::vector<std::pair<std::string, std::string>> files;  // name, bytes (in write order)
+    std::string midiSha;                                      // empty when no MIDI was built
+};
+Result<ComputedAttempt> computeAttempt(const PostOptions& options, const std::string& replyBytes, int attempt,
+                                       std::optional<int> parentAttempt, const std::string& number);
+
 // Errors: factory.usage, factory.io, factory.holdout_path, factory.attempt_exists, factory.record_missing, and the MG-3659
 // record codes (factory.record_mismatch, factory.record_unrecorded, factory.record_chain, ...) when the folder is inconsistent.
 Result<PostResult> postReply(const PostOptions& options);

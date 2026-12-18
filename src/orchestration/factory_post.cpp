@@ -334,29 +334,18 @@ Result<Json> checkSong(const std::string& songDir) {
     return out;
 }
 
-Result<PostResult> postReply(const PostOptions& o) {
-    using R = Result<PostResult>;
-    static const std::set<std::string> kinds = {"first", "join", "repair", "hand", "rebuild"};
-    if (!kinds.count(o.kind)) return R::fail("factory.usage", "--kind must be first, join, repair, hand or rebuild");
+Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& replyBytes, int attempt, std::optional<int> parent,
+                                        const std::string& number) {
+    using R = Result<ComputedAttempt>;
     const auto ruleSet = judge::ruleSetFromName(o.rules);
     if (!ruleSet) return R::fail("factory.usage", "--rules must be judge-400 or judge-strict");
-    const std::string author = o.author.empty() ? toolAuthor() : o.author;
-    if (!validAuthor(author)) return R::fail("factory.usage", "--author must be person:NAME, tool:NAME@VERSION or agent:SESSION");
-    if (o.kind != "first" && o.reason.empty()) return R::fail("factory.usage", "a " + o.kind + " attempt needs --reason");
-    if (!o.binding.empty() && o.parentChart.empty()) return R::fail("factory.usage", "--binding belongs to a song with --parent");
-    if (!o.coverage.empty() && o.parentChart.empty()) return R::fail("factory.usage", "--coverage belongs to a song with --parent");
-    for (const auto& p : {o.reply, o.songDir, o.parentChart, o.binding, o.coverage})
+    for (const auto& p : {o.parentChart, o.binding, o.coverage})
         if (auto g = guardPath(p); !g.ok()) return g.error();
-    for (const auto& [n, p] : o.pins) {
-        if (n.empty()) return R::fail("factory.usage", "--pin needs NAME=FILE");
+    for (const auto& [n, p] : o.pins)
         if (auto g = guardPath(p); !g.ok()) return g.error();
-    }
-
-    // Every input is read and hashed before anything is written.
-    auto reply = readFile(o.reply, 16u * 1024u * 1024u);
-    if (!reply.ok()) return reply.error();
+    // Every input is read and hashed before anything is computed (and, in postReply, before anything is written).
     Json inputs = Json::object();
-    inputs["reply"] = sha256Hex(reply.value());
+    inputs["reply"] = sha256Hex(replyBytes);
     for (const auto& [n, p] : o.pins) {
         auto h = fileSha256(p);
         if (!h.ok()) return h.error();
@@ -394,37 +383,16 @@ Result<PostResult> postReply(const PostOptions& o) {
         }
     }
 
-    const fs::path dir = pathFromUtf8(o.songDir);
-    std::error_code ec;
-    if (!fs::is_directory(dir, ec)) return R::fail("factory.record_missing", "the song folder " + o.songDir + " does not exist (midigenesis factory record init)");
-    const std::string number = o.number.empty() ? pathToUtf8(dir.filename().empty() ? dir.parent_path().filename() : dir.filename()) : o.number;
 
-    if (auto st = recordReady(o.songDir); !st.ok()) return st.error();
-    const auto have = attempts(dir);
-    const int attempt = have.empty() ? 1 : have.back() + 1;
-    std::optional<int> parent;
-    if (attempt == 1 && o.kind != "first") return R::fail("factory.usage", "the first attempt of a song has --kind first");
-    if (attempt > 1) {
-        if (o.kind == "first") return R::fail("factory.usage", "attempt 1 exists: a later attempt names its kind (join, repair, hand, rebuild)");
-        parent = o.parentAttempt.value_or(have.back());
-        if (std::find(have.begin(), have.end(), *parent) == have.end())
-            return R::fail("factory.usage", "parent attempt " + std::to_string(*parent) + " does not exist");
-    }
-    const fs::path adir = dir / ("attempt-" + std::to_string(attempt));
-    if (!fs::create_directory(adir, ec)) return R::fail("factory.attempt_exists", pathToUtf8(adir) + " exists or cannot be created");
-    const std::string arel = "attempt-" + std::to_string(attempt) + "/";
-
+    ComputedAttempt out;
     Json files = Json::object(), outputs = Json::object();
-    std::vector<std::pair<std::string, std::string>> written;  // relative path, sha256
     auto put = [&](const std::string& name, const std::string& bytes) -> Status {
-        if (auto st = writeNew(adir / name, bytes); !st.ok()) return st;
-        const std::string h = sha256Hex(bytes);
-        files[name] = h;
-        written.emplace_back(arel + name, h);
+        files[name] = sha256Hex(bytes);
+        out.files.emplace_back(name, bytes);
         return okStatus();
     };
-    if (auto st = put("reply.txt", reply.value()); !st.ok()) return st.error();
-    const std::string chartText = chartOfReply(reply.value());
+    if (auto st = put("reply.txt", replyBytes); !st.ok()) return st.error();
+    const std::string chartText = chartOfReply(replyBytes);
     if (auto st = put("chart.mgchart", chartText); !st.ok()) return st.error();
     inputs["chart"] = sha256Hex(chartText);
 
@@ -606,7 +574,66 @@ Result<PostResult> postReply(const PostOptions& o) {
     record["files"] = files;
     record["reasons"] = reasons;
     record["state"] = reasons.size() ? "held" : "ready";
-    if (auto st = put("post.json", record.dump(1) + "\n"); !st.ok()) return st.error();
+    out.files.emplace_back("post.json", record.dump(1) + "\n");
+    out.record = record;
+    out.midiSha = midiSha;
+    return out;
+}
+
+Result<PostResult> postReply(const PostOptions& o) {
+    using R = Result<PostResult>;
+    static const std::set<std::string> kinds = {"first", "join", "repair", "hand", "rebuild"};
+    if (!kinds.count(o.kind)) return R::fail("factory.usage", "--kind must be first, join, repair, hand or rebuild");
+    if (!judge::ruleSetFromName(o.rules)) return R::fail("factory.usage", "--rules must be judge-400 or judge-strict");
+    const std::string author = o.author.empty() ? toolAuthor() : o.author;
+    if (!validAuthor(author)) return R::fail("factory.usage", "--author must be person:NAME, tool:NAME@VERSION or agent:SESSION");
+    if (o.kind != "first" && o.reason.empty()) return R::fail("factory.usage", "a " + o.kind + " attempt needs --reason");
+    if (!o.binding.empty() && o.parentChart.empty()) return R::fail("factory.usage", "--binding belongs to a song with --parent");
+    if (!o.coverage.empty() && o.parentChart.empty()) return R::fail("factory.usage", "--coverage belongs to a song with --parent");
+    for (const auto& p : {o.reply, o.songDir, o.parentChart, o.binding, o.coverage})
+        if (auto g = guardPath(p); !g.ok()) return g.error();
+    for (const auto& [n, p] : o.pins) {
+        if (n.empty()) return R::fail("factory.usage", "--pin needs NAME=FILE");
+        if (auto g = guardPath(p); !g.ok()) return g.error();
+    }
+
+    // Every input is read and hashed before anything is written.
+    auto reply = readFile(o.reply, 16u * 1024u * 1024u);
+    if (!reply.ok()) return reply.error();
+
+    const fs::path dir = pathFromUtf8(o.songDir);
+    std::error_code ec;
+    if (!fs::is_directory(dir, ec)) return R::fail("factory.record_missing", "the song folder " + o.songDir + " does not exist (midigenesis factory record init)");
+    const std::string number = o.number.empty() ? pathToUtf8(dir.filename().empty() ? dir.parent_path().filename() : dir.filename()) : o.number;
+
+    if (auto st = recordReady(o.songDir); !st.ok()) return st.error();
+    const auto have = attempts(dir);
+    const int attempt = have.empty() ? 1 : have.back() + 1;
+    std::optional<int> parent;
+    if (attempt == 1 && o.kind != "first") return R::fail("factory.usage", "the first attempt of a song has --kind first");
+    if (attempt > 1) {
+        if (o.kind == "first") return R::fail("factory.usage", "attempt 1 exists: a later attempt names its kind (join, repair, hand, rebuild)");
+        parent = o.parentAttempt.value_or(have.back());
+        if (std::find(have.begin(), have.end(), *parent) == have.end())
+            return R::fail("factory.usage", "parent attempt " + std::to_string(*parent) + " does not exist");
+    }
+    auto computed = computeAttempt(o, reply.value(), attempt, parent, number);
+    if (!computed.ok()) return computed.error();
+    const Json& record = computed.value().record;
+    const Json& inputs = record["inputs"];
+    const Json& reasons = record["reasons"];
+    const std::string& midiSha = computed.value().midiSha;
+    const fs::path adir = dir / ("attempt-" + std::to_string(attempt));
+    if (!fs::create_directory(adir, ec)) return R::fail("factory.attempt_exists", pathToUtf8(adir) + " exists or cannot be created");
+    const std::string arel = "attempt-" + std::to_string(attempt) + "/";
+    Json files = Json::object();
+    std::vector<std::pair<std::string, std::string>> written;  // relative path, sha256
+    for (const auto& [name, bytes] : computed.value().files) {
+        if (auto st = writeNew(adir / name, bytes); !st.ok()) return st.error();
+        const std::string h = sha256Hex(bytes);
+        files[name] = h;
+        written.emplace_back(arel + name, h);
+    }
 
     // MG-3659 record events: the attempt's chart (as a step, or as the join, repair, hand edit or rebuild it is), its MIDI,
     // its scores, and a held state with the reasons.
