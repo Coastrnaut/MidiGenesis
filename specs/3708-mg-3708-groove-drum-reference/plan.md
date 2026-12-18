@@ -1,113 +1,90 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Drum-part mode for `studio metrics batch` and the Groove funk drum reference
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3708-groove-drum-reference` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3708-mg-3708-groove-drum-reference/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Part A extends MG-3703's batch scorer in the Qt-free core with a drum-part extract, a drum-note map and N-bar windows,
+and exposes them as `--part drums`, `--drum-map` and `--window-bars` on `studio metrics batch`. Every row is computed by
+the same registry call `analyze --all` makes, on the extract, so rows equal `analyze --all` on the extract saved as a
+project. Part B adds `mg_evidence groove-reference list|stats`: the list step selects Groove beat files from info.csv;
+the stats step reads the two window tables, recomputes the descriptive velocity and microtiming statistics from the
+source files through a second Qt-free core unit, and writes one canonical JSON file of aggregates. No metric changes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC 19.4x primary; GCC/Clang on Linux and macOS CI)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (analysis registry, MIDI loader, project writer, statistics module `xstats`);
+the studio command layer (`midigenesis_studio_core`) for Part A's options; mg_evidence_lib for Part B
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files: TSV tables and lists, canonical JSON statistics file, TSV drum map
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest: `core.metrics_batch_units` (extended), `cli.metrics_batch` (extended with part-mode cases),
+new `evidence.groove_reference` (synthetic info.csv, synthetic MIDI written by the test program, planted values)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI tools over a Qt-free core library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: part mode costs no more than MG-3703 per scored song (windows are smaller songs); the real run
+(about 160 Groove beat files plus 200 funk songs) finishes in minutes
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; byte-identical reruns and `--jobs` invariance; no metric value change; MG-3703 output
+without the new options byte-identical; no dataset file, path or per-file value committed
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 1,600 Groove windows and about 4,000 funk 200 windows
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check |
+|---|---|
+| I Native toolchains | C++ and CMake only; no new language. Pass. |
+| II Offline, deterministic core | All logic in mg_core, offline; fixed bootstrap seed; byte-identical outputs tested. Pass. |
+| III Modular engines | Additive options and a new evidence command; registry untouched. Pass. |
+| IV MIDI correctness | Extracts keep the source tempo and meter maps, shifted by whole bars; rows checked against `analyze --all`. Pass. |
+| V Honest verification | Tests use synthetic MIDI with planted values; real-run numbers reported as measured. Pass. |
+| VI No unsupported claims | Interpretation and allowed-claim sentence in the file; descriptive-only label; no profile or target. Pass. |
+| VII Provenance, privacy, licence | Hashes of every input; S1265 attribution (CC BY 4.0); no dataset content committed. Pass. |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (no new dependency, no network, no Qt in core).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3708-mg-3708-groove-drum-reference/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/batch-part-mode.md
+├── contracts/groove-reference-command.md
+├── contracts/groove-statistics-file.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/metrics_batch.h      # + drum part, drum map, windows, part-mode rows and table
+src/analysis/metrics_batch.cpp
+include/midigenesis/analysis/drum_descriptives.h  # new: ghost share, gap, hat IQR, per-16th microtiming
+src/analysis/drum_descriptives.cpp
+src/cli/studio/studio_metrics_batch.cpp           # --part, --drum-map, --window-bars, summary fields
+tools/evidence/groove_reference.cpp               # new: mg_evidence groove-reference list|stats
+tools/evidence/commands.h, commands.cpp, CMakeLists.txt
+resources/analysis/statistics/groove-roland-to-gm.tsv          # fixed before scoring
+resources/analysis/statistics/groove-drum-reference-v1.json    # generated by the real run
+tests/cli/studio/metrics_batch/metrics_batch_check.cpp         # + extract, part units
+tests/cli/studio/metrics_batch/metrics_batch_cli.cmake         # + part-mode cases B6-B9
+tests/evidence/groove_reference/                               # new synthetic test
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the MG-3703 units in place; descriptive statistics get their own core unit because they
+are not registered metrics and must never enter the registry.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
