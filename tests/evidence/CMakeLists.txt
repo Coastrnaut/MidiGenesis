@@ -512,3 +512,11 @@ foreach(_mg_harm families one_family_refused)
              COMMAND mg_evidence_harmonise_test ${_mg_harm} "${CMAKE_BINARY_DIR}/evidence/harmonise_${_mg_harm}")
     set_tests_properties(evidence.harmonise_${_mg_harm} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+
+# MG-3708: groove-reference list|stats on a synthetic info.csv, synthetic kit songs and planted part-mode tables.
+add_executable(mg_evidence_groove_reference_test "${CMAKE_CURRENT_LIST_DIR}/groove_reference/test_groove_reference.cpp")
+target_link_libraries(mg_evidence_groove_reference_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_groove_reference_test)
+add_test(NAME evidence.groove_reference
+         COMMAND mg_evidence_groove_reference_test "${CMAKE_BINARY_DIR}/evidence/groove_reference")
+set_tests_properties(evidence.groove_reference PROPERTIES LABELS evidence TIMEOUT 300)

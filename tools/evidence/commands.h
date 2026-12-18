@@ -28,5 +28,6 @@ Command rolePassKCommand();               // MG-1274 (role_passk.cpp)
 Command harmoniseCompareCommand();        // MG-1510 (harmonise.cpp)
 Command reviewServeCommand();             // MG-3618 (review_serve.cpp: review package hashing and canonical JSON)
 std::vector<Command> cliBackendCommands();  // MG-1221 (cli_backend.cpp: backend-fields)
+std::vector<Command> grooveReferenceCommands();  // MG-3708 (groove_reference.cpp: groove-reference list|stats)
 
 }  // namespace mgevidence
