@@ -31,10 +31,11 @@ struct Difference {
 };
 struct Comparison {
     std::vector<Difference> differences;  // every difference, in walk order
+    std::vector<Difference> drift;        // numbers that differ but match within tolerance (kind "drift"), disclosed
     bool scoreDiffers() const;
     bool decisionDiffers() const;  // decision, missing or extra
 };
-// Numbers match when |a - b| <= tolerance x max(1, |a|, |b|); every other value, key set and list length exactly. Under
+// Numbers match when |a - b| <= tolerance x max(1, |a|, |b|) (a nonzero difference that matches is drift); every other value, key set and list length exactly. Under
 // a top-level "inputs" object, keys starting "catalogue:" are compared as the sorted list of their hashes
 // (path "/inputs/catalogue:*").
 Comparison compareRecords(const Json& archived, const Json& reproved, double tolerance = kReproveTolerance);

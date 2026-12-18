@@ -47,9 +47,12 @@ bool numbersMatch(const Json& a, const Json& b, double tol) {
     return std::fabs(x - y) <= tol * scale;
 }
 
-void walk(const std::string& path, const Json& a, const Json& b, double tol, std::vector<Difference>& out) {
+void walk(const std::string& path, const Json& a, const Json& b, double tol, Comparison& cmp) {
+    auto& out = cmp.differences;
     if (a.isNumber() && b.isNumber()) {
         if (!numbersMatch(a, b, tol)) out.push_back({path, "score", a, b});
+        else if (a.asDouble() != b.asDouble() || (a.isInt() && b.isInt() && a.asInt() != b.asInt()))
+            cmp.drift.push_back({path, "drift", a, b});
         return;
     }
     if (a.type() != b.type()) {
@@ -67,7 +70,7 @@ void walk(const std::string& path, const Json& a, const Json& b, double tol, std
             }
             const std::string p = path + "/" + pointerToken(k);
             if (!b.contains(k)) out.push_back({p, "missing", v, Json()});
-            else walk(p, v, b[k], tol, out);
+            else walk(p, v, b[k], tol, cmp);
         }
         for (const auto& [k, v] : b.asObject()) {
             if (inputs && k.rfind("catalogue:", 0) == 0) {
@@ -94,7 +97,7 @@ void walk(const std::string& path, const Json& a, const Json& b, double tol, std
             out.push_back({path + "#length", "decision", Json(static_cast<std::int64_t>(x.size())), Json(static_cast<std::int64_t>(y.size()))});
             return;
         }
-        for (std::size_t i = 0; i < x.size(); ++i) walk(path + "/" + std::to_string(i), x[i], y[i], tol, out);
+        for (std::size_t i = 0; i < x.size(); ++i) walk(path + "/" + std::to_string(i), x[i], y[i], tol, cmp);
         return;
     }
     if (a.dump() != b.dump()) out.push_back({path, "decision", a, b});
@@ -147,6 +150,14 @@ Json diffJson(const Difference& d) {
 }
 
 // Puts the differences (at most kReproveMaxDifferences) and their counts into a result.
+void putDrift(Json& result, const std::vector<Difference>& drift) {
+    Json list = Json::array();
+    for (const auto& d : drift)
+        if (list.size() < kReproveMaxDifferences) list.push(diffJson(d));
+    result["drift"] = list;
+    if (drift.size() > kReproveMaxDifferences) result["drift_count"] = static_cast<std::int64_t>(drift.size());
+}
+
 void putDifferences(Json& result, const std::vector<Difference>& diffs) {
     Json list = Json::array();
     std::map<std::string, std::int64_t> counts;
@@ -303,6 +314,7 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         s["item"] = id;
         s["made"] = made;
         s["scored"] = *scored;
+        s["parity"] = "not_proved";  // a song's made/scored parity is not proved by this command
         splits.push(s);
     }
 
@@ -413,6 +425,7 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         if (cmp.scoreDiffers()) addCode(r, "reprove.score_differs", "a number differs by more than 1e-12 of its size");
         if (cmp.decisionDiffers()) addCode(r, "reprove.decision_differs", "a decision, hash or field differs");
         putDifferences(r, cmp.differences);
+        putDrift(r, cmp.drift);
         results.push(r);
     }
 }
@@ -447,14 +460,7 @@ void reproveStep(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
     const Json scored = build(bb["id"].asString("unknown"), bb["reader_sha256"].asString());
     r["builds"]["scored"] = scored;
     r["credit_label"] = binding["credit_label"].asString();
-    if (scored["id"].asString() != made["id"].asString()) {
-        addCode(r, "reprove.build_split", "made on " + made["id"].asString() + ", scored on " + scored["id"].asString());
-        Json s = Json::object();
-        s["item"] = id;
-        s["made"] = made;
-        s["scored"] = scored;
-        splits.push(s);
-    }
+    const bool split = scored["id"].asString() != made["id"].asString();
 
     // The MIDI again from the chart, as midi-export builds it.
     const std::string chartSha = sha256Hex(chartText.value()), midiSha = sha256Hex(midi.value());
@@ -492,6 +498,10 @@ void reproveStep(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
     const std::string verdictPath = it["verdict"].isString() ? resolve(plan.base, it["verdict"])
                                                              : pathToUtf8(pathFromUtf8(bindingPath).parent_path() / "verdict.json");
     auto verdict = readFile(verdictPath);
+    std::optional<Json> archivedVerdict;
+    if (verdict.ok())
+        if (auto v = Json::parse(verdict.value()); v.ok() && sha256Hex(verdict.value()) == binding["verdict"]["sha256"].asString())
+            archivedVerdict = v.value();
     if (!verdict.ok()) {
         addCode(r, "reprove.input_mismatch", verdict.error().message);
     } else if (sha256Hex(verdict.value()) != binding["verdict"]["sha256"].asString()) {
@@ -510,7 +520,51 @@ void reproveStep(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
             if (cmp.scoreDiffers()) addCode(r, "reprove.score_differs", "a verdict number differs by more than 1e-12 of its size");
             if (cmp.decisionDiffers()) addCode(r, "reprove.decision_differs", "a verdict decision or field differs");
             putDifferences(r, cmp.differences);
+            putDrift(r, cmp.drift);
         }
+    }
+
+    // Made on one build, scored on another: quarantined until made/scored parity is proved. The proof is accept.py's
+    // verdict made on the made build (made_verdict) equal to the archived scored-build verdict (decisions exactly, numbers
+    // within 1e-12 of their size, all drift disclosed), with the step's own re-proof clean.
+    if (split) {
+        Json parity = Json::object();
+        std::string state = "not_proved";
+        if (!it["made_verdict"].isString()) {
+            parity["reason"] = "no verdict from the made build was given (made_verdict)";
+        } else if (!archivedVerdict) {
+            parity["reason"] = "the archived verdict is missing or not the one bound";
+        } else if (auto mv = readFile(resolve(plan.base, it["made_verdict"])); !mv.ok()) {
+            parity["reason"] = mv.error().message;
+        } else if (auto mj = Json::parse(mv.value()); !mj.ok()) {
+            parity["reason"] = "the made-build verdict is not JSON";
+        } else {
+            parity["made_verdict_sha256"] = sha256Hex(mv.value());
+            const auto cmp = compareRecords(mj.value(), *archivedVerdict);
+            Json d = Json::object();
+            putDifferences(d, cmp.differences);
+            putDrift(d, cmp.drift);
+            parity["differences"] = d["differences"];
+            parity["drift"] = d["drift"];
+            if (!cmp.differences.empty()) {
+                state = "failed";
+                parity["reason"] = "the made-build verdict differs from the scored-build verdict";
+            } else if (hasCodes(r)) {
+                parity["reason"] = "the step's own re-proof is not clean";
+            } else {
+                state = "proved";
+            }
+        }
+        parity["state"] = state;
+        r["parity"] = parity;
+        if (state != "proved")
+            addCode(r, "reprove.build_split", "made on " + made["id"].asString() + ", scored on " + scored["id"].asString() + "; parity " + state);
+        Json sp = Json::object();
+        sp["item"] = id;
+        sp["made"] = made;
+        sp["scored"] = scored;
+        sp["parity"] = state;
+        splits.push(sp);
     }
     results.push(r);
 }
@@ -531,7 +585,7 @@ bool inside(const fs::path& inner, const fs::path& outer) {
 
 Comparison compareRecords(const Json& archived, const Json& reproved, double tolerance) {
     Comparison c;
-    walk("", archived, reproved, tolerance, c.differences);
+    walk("", archived, reproved, tolerance, c);
     return c;
 }
 

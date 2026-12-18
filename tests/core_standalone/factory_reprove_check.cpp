@@ -43,7 +43,12 @@ MG_TEST_MAIN(factory_reprove_check) {
         const Json a = parse(R"({"state":"held","judge":{"value":0.5,"n":3},"reasons":[{"code":"x"}]})");
         check(fp::compareRecords(a, a).differences.empty(), "a record equals itself");
         Json b = parse(R"({"state":"held","judge":{"value":0.500000000000001,"n":3},"reasons":[{"code":"x"}]})");
-        check(fp::compareRecords(a, b).differences.empty(), "1e-15 drift is a match");
+        {
+            const auto d = fp::compareRecords(a, b);
+            check(d.differences.empty() && d.drift.size() == 1 && d.drift[0].path == "/judge/value",
+                  "1e-15 drift is a match and is disclosed as drift");
+            check(fp::compareRecords(a, a).drift.empty(), "no drift between equal records");
+        }
         b = parse(R"({"state":"held","judge":{"value":0.500001,"n":3},"reasons":[{"code":"x"}]})");
         auto c = fp::compareRecords(a, b);
         check(c.scoreDiffers() && !c.decisionDiffers() && c.differences.size() == 1 && c.differences[0].path == "/judge/value",

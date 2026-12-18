@@ -2855,7 +2855,11 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
   difference's JSON path and both values, at most 200), `reprove.input_mismatch` (a missing or different input, reply or
   verdict; the re-run is skipped), `reprove.record_problem` (the song record does not check clean), `reprove.midi_differs`,
   `reprove.binding`, `reprove.not_rescored` (no fresh verdict) and `reprove.build_split` (made on one build, scored on
-  another; listed in `build_splits` with both builds and kept quarantined until parity is shown).
+  another; listed in `build_splits` with both builds and its parity state). A split clears only with a made/scored parity
+  proof: the step item's `made_verdict` (accept.py's verdict on the made build) equals the archived verdict by the rule
+  below and the step's own re-proof is clean (`parity: proved`); otherwise `not_proved` or `failed`. The named cases
+  023-s003, 026-s003 and 131-s003 stay quarantined until then.
+- Numbers that differ but match within the tolerance are disclosed in `drift` (path and both values), never dropped.
 - Every result names its builds as `{id: version@commit, program_sha256}`: `made` (the song record header, or the step's
   `made_build`), `scored` (the binding's build, or a song's `scored_build`) and `reproved` (this program). The source's
   purpose is copied unchanged (`purpose_changed: false`): a dev record stays dev.

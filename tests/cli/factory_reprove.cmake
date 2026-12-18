@@ -177,4 +177,39 @@ string(JSON dpath GET "${rep}" results 6 differences 0 path)
 string(JSON dkind GET "${rep}" results 6 differences 0 kind)
 expect("drift difference: ${dpath} ${dkind}" dpath STREQUAL "/score" AND dkind STREQUAL "score")
 
+string(JSON tiny_drift GET "${rep}" results 1 drift 0 path)
+expect("1e-15 drift is disclosed: ${tiny_drift}" tiny_drift STREQUAL "/score")
+
+# 5. The named build-split cases (dev stand-ins with the ids 023-s003, 026-s003, 131-s003; never the private charts)
+# stay quarantined until made/scored parity is proved; a stand-in with a passing proof is reproved, its drift disclosed.
+set(proto "{\"id\":\"0.0.0-proto@1111111\",\"program_sha256\":\"${h64}\"}")
+set(base "${step},\"midi\":\"t/final.mid\",\"binding\":\"t/binding.json\",\"reverdict\":\"t/same.json\",\"made_build\":${proto}")
+file(WRITE "${P}/plan4.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"items\":[
+ {\"id\":\"023-s003\",${base}},
+ {\"id\":\"026-s003\",${base},\"made_verdict\":\"t/turned.json\"},
+ {\"id\":\"131-s003\",${base},\"made_verdict\":\"t/drift.json\"},
+ {\"id\":\"proved\",${base},\"made_verdict\":\"t/tiny.json\"}]}")
+run(5 factory reprove --plan "${P}/plan4.json" --out "${DIR}/out4" --json)
+set(rep "${out}")
+set(i 0)
+foreach(item 023-s003 026-s003 131-s003 proved)
+    codes_of("${rep}" ${i} got)
+    string(JSON state GET "${rep}" results ${i} state)
+    string(JSON parity GET "${rep}" results ${i} parity state)
+    string(JSON listed GET "${rep}" build_splits ${i} parity)
+    if(item STREQUAL "proved")
+        string(JSON pdrift GET "${rep}" results ${i} parity drift 0 path)
+        expect("proved stand-in: ${got} ${parity} ${pdrift}" state STREQUAL "reproved" AND parity STREQUAL "proved"
+               AND listed STREQUAL "proved" AND pdrift STREQUAL "/score")
+    else()
+        expect("${item} must stay quarantined: ${got} ${parity}" state STREQUAL "quarantined" AND got STREQUAL "reprove.build_split"
+               AND NOT parity STREQUAL "proved" AND listed STREQUAL parity)
+    endif()
+    math(EXPR i "${i} + 1")
+endforeach()
+string(JSON p0 GET "${rep}" results 0 parity state)
+string(JSON p1 GET "${rep}" results 1 parity state)
+string(JSON p2 GET "${rep}" results 2 parity state)
+expect("parity states: ${p0} ${p1} ${p2}" p0 STREQUAL "not_proved" AND p1 STREQUAL "failed" AND p2 STREQUAL "failed")
+
 message("cli.factory_reprove: OK")
