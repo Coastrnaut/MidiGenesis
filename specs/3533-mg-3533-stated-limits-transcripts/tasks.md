@@ -4,16 +4,16 @@
 
 ## Phase 1: User Story 1 - stated limits (P1)
 
-- [ ] T001 [P] [US1] Apply E2 to `docs/guides/privacy-security.md` "Nothing before you accept" (FR-001).
-- [ ] T002 [P] [US1] Apply E3 to `docs/guides/privacy-security.md` after "MidiGenesis cannot see what a local server
+- [x] T001 [P] [US1] Apply E2 to `docs/guides/privacy-security.md` "Nothing before you accept" (FR-001).
+- [x] T002 [P] [US1] Apply E3 to `docs/guides/privacy-security.md` after "MidiGenesis cannot see what a local server
   forwards or what a provider keeps." (FR-002).
-- [ ] T003 [P] [US1] Apply E4 to the introduction of `docs/guides/professional.md` (FR-003).
-- [ ] T004 [P] [US1] Apply E5 after the "Recover song" choices of `docs/guides/professional.md` (FR-004).
-- [ ] T005 [US1] E7 reason recorded in research.md "Row dispositions" (FR-005).
+- [x] T003 [P] [US1] Apply E4 to the introduction of `docs/guides/professional.md` (FR-003).
+- [x] T004 [P] [US1] Apply E5 after the "Recover song" choices of `docs/guides/professional.md` (FR-004).
+- [x] T005 [US1] E7 reason recorded in research.md "Row dispositions" (FR-005).
 
 ## Phase 2: User Story 2 - deleted transcripts are gone (P1)
 
-- [ ] T006 [US2] Add the case `deletedTextIsInNoWorkspaceFile` to `tests/gui/test_transcript_controls.cpp` (FR-006).
+- [x] T006 [US2] Add the case `deletedTextIsInNoWorkspaceFile` to `tests/gui/test_transcript_controls.cpp` (FR-006).
 
 ## Phase 3: Polish
 
