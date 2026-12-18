@@ -1,113 +1,85 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: experiment.py row helpers behind the review server (MG-3696, slice 1)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3696-thin-experiment` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3696-mg-3696-experiment-script-thinning/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Thirteen pure row helpers of `scripts/experiments/review/experiment.py` move into a new Qt-free C++ unit of
+`mg_evidence`. They are served as `rows.*` ops of the existing `mg_evidence review-serve` line protocol (MG-3618), which
+already runs once per Python process. The helpers are:
+- routes, observed, conditions and choose;
+- account, check_groups and group_results;
+- record and link_records;
+- key_status, term_values, term_points and bundle_fields.
+
+experiment.py keeps each name as a one-line wrapper. A wrapper sends the arguments and receives the answer as JSON text in
+Python's insertion order, then parses it with json.loads. It converts to the old type where needed: a set, a tuple, or the
+caller's own choice objects for routes.
+
+Equivalence is shown in three ways:
+1. A committed fixture of the old helpers' answers on planted cases. A one-time recorder makes it from the base
+   revision's experiment.py.
+2. A new test, core.experiment_rows_equiv, compares the new path to that fixture byte for byte.
+3. A planted funk-002 run is compared by hand, before and after, on the same binaries.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang); Python 3.12 for the wrappers and the test.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (mg::Json); mg_evidence_lib (canonjson: parseJson, pyFloatRepr).
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none. There is one committed test fixture (JSON).
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest core.experiment_rows_equiv (Python, `-I -B`), plus the existing core.experiment_*, cli.* review tests
+and mcp.chart_cli_parity.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 for the record; Linux and macOS build the same portable code.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI tool (mg_evidence) plus the experiment scripts.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one pipe round trip per helper call. `conditions` sends only the rows it reads: the dependencies and
+their alias targets.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**:
+- Qt-free;
+- `std::stable_sort` only;
+- no new `_WIN32`;
+- byte-identical answers;
+- Python semantics for equality, truth, number types and the order of errors.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 350 lines of C++ and about 160 lines fewer in experiment.py.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I (native toolchains): portable C++ in mg_evidence; no new platform branches. PASS
+- II (offline, deterministic core): no network, clock or randomness; pure functions. PASS
+- V (proportionate verification): the fixture comparison and the hand-checked run, plus the unchanged existing tests. PASS
+- VI (honest claims): the kept-in-Python list is explicit (spec, FR-008). PASS
+- CLAUDE.md, experiment Python: logic moves into Qt-free C++ behind a tool command, and equivalence is proven on
+  planted inputs before the old Python goes. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/evidence/experiment_rows.cpp          new: the 13 helpers, Python-semantics utilities, ordered answer writer
+tools/evidence/experiment_rows.h            new: Json rowsAnswer(op, request)
+tools/evidence/review_serve.cpp             dispatch "rows.*" ops; error kind "key"
+tools/evidence/CMakeLists.txt               add experiment_rows.cpp
+scripts/experiments/review/review_evidence.py  _ask raises KeyError for kind "key"
+scripts/experiments/review/experiment.py    13 helpers become wrappers over _rows(op, ...)
+scripts/experiments/review/tests/rows_equiv_test.py         new: planted cases, --record mode, comparison
+scripts/experiments/review/tests/rows_equiv.expected.json   new: old answers (base revision named)
+tests/cli/CMakeLists.txt                    register core.experiment_rows_equiv
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design decisions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+See [research.md](research.md). In short:
+1. The answer is carried as text written in insertion order.
+2. Python's equality, truth and number rules are reproduced.
+3. A missing key comes back as error kind "key" and becomes KeyError.
+4. `conditions` and `routes` send order-carrying lists instead of dicts.
+5. Sub-objects copied from inputs (delta, base.role) are written in sorted key order. Every producer already writes
+   them sorted (chart before midi), so this matches.
