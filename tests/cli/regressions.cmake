@@ -1,6 +1,8 @@
 # MG-3681: regression cases of the week's failures as product guards (specs/3681-mg-3681-product-regression-suite).
-# -DCASE= join_first_pass | credit_only | short_evidence | labels. Dev fixture funk-002 and planted files only; every
-# file is written under DIR. labels also needs -DCTEST= -DBUILD= -DCFG= -DLIST=.
+# -DCASE= join_first_pass | credit_only | short_evidence | labels | labels_planted. Dev fixture funk-002 and planted files
+# only; every file is written under DIR. labels and labels_planted also need -DCTEST= -DBUILD= -DCFG=, labels -DLIST=.
+# A list line "windows: NAME" names a guard registered on Windows only: labels requires it on a Windows host and skips it
+# elsewhere (-DHOST_WINDOWS=ON|OFF overrides the host, for the planted case).
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
 file(MAKE_DIRECTORY "${DIR}")
@@ -80,8 +82,26 @@ elseif(CASE STREQUAL "credit_only" OR CASE STREQUAL "short_evidence")
         refused(binding.receipt_mismatch factory binding-check "${DIR}/b.json" --chart "${C}" --midi "${DIR}/a.mid" --coverage "${DIR}/empty.json")
     endif()
 elseif(CASE STREQUAL "labels")
-    file(STRINGS "${LIST}" names REGEX "^[a-z_]")
+    if(NOT DEFINED HOST_WINDOWS)
+        set(HOST_WINDOWS "${CMAKE_HOST_WIN32}")
+    endif()
+    file(STRINGS "${LIST}" lines REGEX "^[a-z_]")
     set(bad "")
+    set(names "")
+    set(skipped 0)
+    foreach(line IN LISTS lines)
+        if(line MATCHES "^windows: ([a-z_][a-z0-9_.]*)$")
+            if(HOST_WINDOWS)
+                list(APPEND names "${CMAKE_MATCH_1}")
+            else()
+                math(EXPR skipped "${skipped} + 1")
+            endif()
+        elseif(line MATCHES "^[a-z_][a-z0-9_.]*$")
+            list(APPEND names "${line}")
+        else()
+            list(APPEND bad "${line}: not a test name or windows: NAME")
+        endif()
+    endforeach()
     foreach(t IN LISTS names)
         string(REPLACE "." "\\." rx "${t}")
         execute_process(COMMAND "${CTEST}" --test-dir "${BUILD}" -C "${CFG}" -N -R "^${rx}$" --show-only=json-v1
@@ -114,7 +134,26 @@ elseif(CASE STREQUAL "labels")
         message(FATAL_ERROR "regression guards not run by test-product: ${bad}")
     endif()
     list(LENGTH names k)
-    message("regress.labels: ${k} guards checked")
+    message("regress.labels: ${k} guards checked, ${skipped} Windows-only skipped")
+elseif(CASE STREQUAL "labels_planted")
+    # Planted lists through the labels case, on both host settings: a Windows-only guard that is not registered fails
+    # only on Windows, an unknown prefix fails everywhere, and a registered Windows-only guard passes everywhere.
+    function(labels list host expected)
+        file(WRITE "${DIR}/${list}.txt" "${ARGN}")
+        execute_process(COMMAND "${CMAKE_COMMAND}" -DCASE=labels "-DCTEST=${CTEST}" "-DBUILD=${BUILD}" "-DCFG=${CFG}"
+                                "-DLIST=${DIR}/${list}.txt" "-DDIR=${DIR}/run" "-DHOST_WINDOWS=${host}" -P "${CMAKE_CURRENT_LIST_FILE}"
+                        RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
+        if(NOT "${o}${e}" MATCHES "${expected}")
+            message(FATAL_ERROR "planted ${list} (Windows ${host}): expected ${expected}, got ${rc}\n${o}${e}")
+        endif()
+    endfunction()
+    set(missing "regress.labels\nwindows: regress.no_such_guard\n")
+    labels(missing ON "regress.no_such_guard: not registered" "${missing}")
+    labels(missing OFF "1 guards checked, 1 Windows-only skipped" "${missing}")
+    labels(prefix ON "macos: regress.labels: not a test name" "macos: regress.labels\n")
+    labels(prefix OFF "macos: regress.labels: not a test name" "macos: regress.labels\n")
+    labels(present ON "1 guards checked, 0 Windows-only skipped" "windows: regress.labels\n")
+    labels(present OFF "0 guards checked, 1 Windows-only skipped" "windows: regress.labels\n")
 else()
     message(FATAL_ERROR "unknown CASE ${CASE}")
 endif()

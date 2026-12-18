@@ -331,6 +331,10 @@ add_test(NAME regress.labels
             "-DLIST=${CMAKE_CURRENT_SOURCE_DIR}/cli/regress_cases.txt" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_labels"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
 set_tests_properties(regress.labels PROPERTIES PASS_REGULAR_EXPRESSION "regress.labels: OK" TIMEOUT 300)
+add_test(NAME regress.labels_planted
+    COMMAND ${CMAKE_COMMAND} "-DCASE=labels_planted" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}" "-DCFG=$<CONFIG>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_labels_planted" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
+set_tests_properties(regress.labels_planted PROPERTIES PASS_REGULAR_EXPRESSION "regress.labels_planted: OK" TIMEOUT 300)
 # MG-3673: chart-write --empty writes an explicit empty TAKE (specs/3673-*).
 add_test(NAME cli.chart_empty_take
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

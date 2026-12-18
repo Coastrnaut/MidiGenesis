@@ -532,6 +532,13 @@ int caseV2(const fs::path& fixtures) {
         EXPECT_ANALYSIS(plain.ok() && plain.value()["composite"]["profile_version"].asString() == weights + "-v1");
         Json legacy = plain.value();
         legacy.mutObject()["composite"].mutObject().erase("profile_version");
+        // expression.velocity_arc goes through std::sin, which Apple libm rounds 1 ULP away from the MSVC CRT: within
+        // 1e-12 of the Windows value it is hashed as that value (funk-002 0.08076000234814484, industrial-035 0.03768870221449946).
+        auto& metrics = legacy.mutObject()["metrics"].mutObject();
+        if (auto arc = metrics.find("expression.velocity_arc"); arc != metrics.end() && arc->second.isNumber()) {
+            const double windows = d == Dialect::Funk ? 0.08076000234814484 : 0.03768870221449946;
+            if (std::abs(arc->second.asDouble() - windows) <= 1e-12) arc->second = Json(windows);
+        }
         const auto golden = sha256Hex(legacy.dump());
         if (golden != (d == Dialect::Funk ? kV1GoldenFunk : kV1GoldenIndustrial))
             std::printf("chart_analysis_check v2: %s v1 golden %s\n", name.c_str(), golden.c_str());
