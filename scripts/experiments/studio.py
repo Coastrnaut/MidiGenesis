@@ -1329,13 +1329,13 @@ class api:
     @staticmethod
     def range_gate(client, *words, agreement: str = None, append: str = None, coverage: str = None, date: str = None,
                    out: str = None, overwrite: bool = None, profile_file: str = None, profile_resource: str = None,
-                   replace: bool = None, set: object = None, **host) -> Result:
+                   replace: bool = None, set: list = None, **host) -> Result:
         return client.call("range gate", *words, **given(locals()))
 
     @staticmethod
     def range_screen(client, *words, declaration: str = None, determinism: str = None, determinism_rerun: str = None,
                      e41: str = None, genre: str = None, out: str = None, overwrite: bool = None,
-                     prototype: bool = None, scored: object = None, statistics: str = None, variants: object = None,
+                     prototype: bool = None, scored: list = None, statistics: str = None, variants: list = None,
                      **host) -> Result:
         return client.call("range screen", *words, **given(locals()))
 

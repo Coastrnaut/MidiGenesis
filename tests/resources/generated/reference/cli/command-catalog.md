@@ -7668,7 +7668,14 @@ Parameter schema:
       "type": "boolean"
     },
     "scored": {
-      "description": "SET=TABLE metrics batch table of a set's variants (repeatable)"
+      "description": "SET=TABLE metrics batch table of a set's variants (repeatable)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array"
     },
     "statistics": {
       "description": "MG-3705 genre statistics file",
@@ -7676,7 +7683,14 @@ Parameter schema:
       "type": "string"
     },
     "variants": {
-      "description": "SET=LIST variants.tsv of the same set (repeatable)"
+      "description": "SET=LIST variants.tsv of the same set (repeatable)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array"
     }
   },
   "required": [
@@ -7703,6 +7717,9 @@ Output schema (`result`):
       "type": "string"
     },
     "kept_order": {
+      "items": {
+        "type": "string"
+      },
       "type": "array"
     },
     "no_profile": {
@@ -7914,7 +7931,14 @@ Parameter schema:
       "type": "boolean"
     },
     "set": {
-      "description": "NAME=VARIANTS,TABLE for funk200, industrial96 and lakh0 (repeatable; all three required)"
+      "description": "NAME=VARIANTS,TABLE for funk200, industrial96 and lakh0 (repeatable; all three required)",
+      "items": {
+        "maxLength": 8192,
+        "minLength": 3,
+        "type": "string"
+      },
+      "maxItems": 16,
+      "type": "array"
     }
   },
   "required": [
@@ -7937,6 +7961,9 @@ Output schema (`result`):
       "type": "string"
     },
     "failures": {
+      "items": {
+        "type": "object"
+      },
       "type": "array"
     },
     "out": {
