@@ -1720,3 +1720,8 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - Research reads this as in-place headroom at the velocity floor being exhausted for the octave method. Any further crossing depends on the owner's ruling on velocity receipts or relaxation, not on more search.
 - Verified music-crossing-denominators.tsv (sha d9834164…), rows 26-80, independently: 114 candidates (a59 41, a60 61, a61 12), 55 distinct titles, 1 crossing (025-s009).
 - Banked, non-crossing: 32 steps (a59 12, a60 19, a61 1) across 25 titles (7, 17, 1). Music's "7" and "17" are title counts. The paper uses steps, with the titles in brackets.
+
+### 2026-12-18 ~05:20 EST: industrial-v2 on P18 (6749c5f0e)
+- P18 sums checked. midigenesis.exe 599e3459…, studio_core 8672f1a6…. Research's own legacy-reader acceptance (97 check titles) is running; slot-5's run is information only.
+- Music's v2 pre-rank: 74/200 at 90+, of which calibrate 40/97, check 32/97, excluded 2/6. Ten titles at 100. The 4 lead-unknown titles have coverage 0.60 (070 at 100, 049 at 90.03), so research's report-only rule stands.
+- Pass-mark proposal sent to the PM for the owner: v2 is a guard, not an objective. Relative no-regression floor min(O, 0.726). Titles to work are chosen on non-v2 grounds, and no absolute mark is stated. Provisional until C1-C8.
