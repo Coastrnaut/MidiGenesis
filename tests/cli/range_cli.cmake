@@ -37,6 +37,10 @@ suggest(--batch "${WORK}/batch.txt" --out "${WORK}/batch.json" --dialect funk --
 file(WRITE "${WORK}/score.json" "{\"schema\": \"mg.suggest.score_batch.input/1\", \"dialect\": \"funk\", \"weights\": \"range-electronic\", \"lead\": \"LEAD\"}\n")
 suggest(--score-batch "${WORK}/score.json" --out "${WORK}/score-out.json")
 studio(7 "range.not_gated" chart headroom "${WORK}/song.mgchart" --original "${WORK}/song.mgchart" --dialect funk --weights range-rnb)
+# FR-024: the reporting-only path accepts --profile range-<genre>-v1 by name; no profile is built on this branch, so it
+# reports the unknown profile (not a gate refusal), and a non-range --profile is a validation error.
+studio(5 "score.unknown_profile" chart analyze "${WORK}/song.mgchart" --dialect funk --profile range-rnb-v1)
+studio(2 "" chart analyze "${WORK}/song.mgchart" --dialect funk --profile funk)
 
 file(WRITE "${WORK}/list.txt" "# planted\nmissing.mid\n")
 file(WRITE "${WORK}/empty.txt" "# nothing\n")
