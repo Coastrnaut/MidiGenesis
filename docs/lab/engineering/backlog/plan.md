@@ -10283,3 +10283,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3710 — Cross-genre CHART v2: Lakh plus GigaMIDI statistics, profiles and their gate run
 
 **Dependency:** MG-3709. **Spec slug:** mg-3710-cross-genre-chart-v2. **Scope:** Run MG-3704 scoring, MG-3705 statistics and MG-3706 profiles on the Lakh+GigaMIDI corpus; own funk and industrial profiles only where at least 200 files pass; an MG-3707-style gate run under the same frozen rules before any v2 profile is a target. **Acceptance:** v2 statistics and range-<genre>-v2 profiles versioned beside v1 (v1 unchanged); gate record per v2 profile; v2 never replaces v1 mid-stream; licence hold from release packaging (CC BY-NC).
+
+#### MG-3711 — Plan fields round-trip through exported MIDI (split from MG-2119 AC-5)
+
+**Dependency:** MG-2119. **Spec slug:** mg-3711-midi-plan-roundtrip. **Scope:** Write the chord map, section energy and tension, motifs and roles as mg: meta events in the SMF writer and restore them in the reader, with a deliberate, versioned fixture-hash change for every affected golden. **Acceptance:** Round-trip test restores every plan field; old files without the events still load; golden hash migration listed explicitly; Qt-free core.
