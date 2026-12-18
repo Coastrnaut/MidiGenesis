@@ -1583,6 +1583,12 @@ target_link_libraries(factory_ask_check PRIVATE mg_core)
 mg_apply_flags(factory_ask_check)
 add_test(NAME core.factory_ask COMMAND mg_core_tests factory_ask_check all)
 set_tests_properties(core.factory_ask PROPERTIES PASS_REGULAR_EXPRESSION "factory_ask_check: OK" TIMEOUT 120)
+# MG-1293: a no-answer length stop states the reasoning share only when reported; no cause asserted otherwise (mocks only).
+mg_test_program(mg_core_tests length_stop_reason_check ai/length_stop_reason_check.cpp)
+target_link_libraries(length_stop_reason_check PRIVATE mg_core)
+mg_apply_flags(length_stop_reason_check)
+add_test(NAME backlog.cap_0007.ac01_length_stop_reasoning_breakdown COMMAND mg_core_tests length_stop_reason_check)
+set_tests_properties(backlog.cap_0007.ac01_length_stop_reasoning_breakdown PROPERTIES PASS_REGULAR_EXPRESSION "length_stop_reason_check: OK" TIMEOUT 120)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)

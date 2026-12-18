@@ -36,8 +36,9 @@ Re-check after design: pass.
 include/midigenesis/ai/provider.h               # TokenUsage::reasoningReported
 src/ai/provider/resilience.cpp                  # normalizeResponse message, adviseFailure remediation
 src/qt/llm.cpp                                  # sets reasoningReported
-tests/core_standalone/length_stop_reason_check.cpp   # new
-tests/ai/CMakeLists.txt or the ai cmake file    # registration
+tests/ai/length_stop_reason_check.cpp           # new
+tests/core/CMakeLists.txt                       # registration (beside the ai checks)
+tests/qt/test_local_compatible.cpp              # adapter: reported breakdown reaches the message
 ```
 
 ## Phase 0/1 artifacts
