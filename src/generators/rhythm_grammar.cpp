@@ -294,7 +294,7 @@ void registerRhythmGrammarStrategies(GeneratorRegistry& r) {
     const std::vector<ParamSpec> params = {{"variant", 0.0, 2.0, 0.0, "0 = seeded; 1, 2 = fixed variants"}};
     // rg_hemiola's variant is a whole number: the figure reads round(variant) (0 seeded, 1 metric grouping first, 2
     // hemiola first), and Music's P7 sensitivity run found no distinct output for a fractional value, so fractions
-    // are refused (chart.morph.params_range, registry.param_integer). Default 0 is unchanged.
+    // are refused (params.integer on every surface, registry.param_integer in MGL). Default 0 is unchanged.
     const std::vector<ParamSpec> hemiolaParams = {{"variant", 0.0, 2.0, 0.0,
         "0 = seeded; 1 = metric grouping first; 2 = hemiola first; whole numbers only (Music P7: fractions gave no distinct output)",
         true}};

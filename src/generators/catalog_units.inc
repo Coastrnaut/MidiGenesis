@@ -67,4 +67,15 @@ const std::map<std::string, std::string>& unitOverrides() {
     };
     return units;
 }
+// MG-1545 control effects on the generator surface: the note fields a parameter is declared to change when the
+// strategy generates (catalog --control and MCP generator control compare their measurement with this when no
+// declaration is given). A profile's existing-part edit fields (performance_edit) are a different surface.
+const std::map<std::string, std::string>& controlEffectsByParam() {
+    static const std::map<std::string, std::string> effects{
+        // Music P9: variant picks which grouping comes first, so the generated figure moves its attacks (onset,
+        // duration), its chord tones (pitch) and its accents (velocity). Existing-part edits stay duration velocity.
+        {"rg_hemiola.variant", "duration onset pitch velocity"},
+    };
+    return effects;
+}
 }  // namespace

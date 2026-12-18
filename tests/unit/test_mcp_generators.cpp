@@ -215,7 +215,16 @@ void TestMcpGenerators::describeControlAndChordResponse() {
     QCOMPARE(ch["shift"].asInt(), static_cast<std::int64_t>(2));
     QVERIFY(ch["share_a"].asDouble() >= 0.0 && ch["share_a"].asDouble() <= 1.0);
     auto bad = f.call("generator.describe", args({{"strategy", Json("contour_arch")}, {"control", Json("no_such_param")}}));
-    QVERIFY(bad.isError && bad.text.find("control.unknown_param") != std::string::npos);
+    QVERIFY(bad.isError && bad.text.find("params.unknown") != std::string::npos);
+    // Music P9/P11, on the MCP surface: the shared validator refuses a fraction of rg_hemiola's whole-number variant,
+    // and with no declaration the contract's declared control effects leave nothing undeclared at variant 1.
+    auto frac = f.call("generator.describe", args({{"strategy", Json("rg_hemiola")}, {"control", Json("variant")},
+                                                   {"values", Json(JsonArray{Json(0.5)})}}));
+    QVERIFY2(frac.isError && frac.text.find("params.integer") != std::string::npos, frac.text.c_str());
+    auto one = f.call("generator.describe", args({{"strategy", Json("rg_hemiola")}, {"control", Json("variant")},
+                                                  {"values", Json(JsonArray{Json(1.0)})}}));
+    QVERIFY2(!one.isError, one.text.c_str());
+    QCOMPARE(one.structured["control_response"]["undeclared_effects"].dump(), std::string("[]"));
 }
 
 // MG-1544 AC-2 (lead 2026-12-12 21:23: off by default): without guard_pad_bass a run is the same as with false and

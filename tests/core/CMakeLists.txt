@@ -1658,6 +1658,12 @@ target_link_libraries(factory_rebuild_check PRIVATE mg_core)
 mg_apply_flags(factory_rebuild_check)
 add_test(NAME core.factory_rebuild COMMAND mg_core_tests factory_rebuild_check)
 set_tests_properties(core.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "factory_rebuild_check: OK" TIMEOUT 300)
+# MG-3674: no-LLM conformance companion, generator and runner (specs/3674-*).
+mg_test_program(mg_core_tests nollm_check core/test_nollm.cpp)
+target_link_libraries(nollm_check PRIVATE mg_core)
+mg_apply_flags(nollm_check)
+add_test(NAME core.nollm COMMAND mg_core_tests nollm_check)
+set_tests_properties(core.nollm PROPERTIES PASS_REGULAR_EXPRESSION "nollm_check: OK" TIMEOUT 300)
 
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).

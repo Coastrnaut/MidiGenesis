@@ -193,7 +193,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.experiment_atomic_bundles
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/atomic_bundles_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(cli.experiment_atomic_bundles PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+    # RUN_SERIAL: the runner gives each choice's chart review a wall-clock cap and waits on CPU pressure, so under a
+    # parallel ctest load a choice can come back unscored and the row loses its expected acceptance (seen 2026-12-17).
+    set_tests_properties(cli.experiment_atomic_bundles PROPERTIES RUN_SERIAL TRUE RESOURCE_LOCK experiment_review_scratch TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # MG-3678: the product's must-sound guards (studio sound check) against the review scripts' oracle, field by field.
     add_test(NAME cli.sound_parity
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/sound_parity_test.py"
@@ -213,6 +215,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
+# MG-3649: chart-morph results carry the mg.edit.trace/1 directive-to-occurrence trace.
+add_test(NAME cli.chart_edit_trace
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_edit_trace.cmake")
+set_tests_properties(cli.chart_edit_trace PROPERTIES PASS_REGULAR_EXPRESSION "chart_edit_trace: OK" TIMEOUT 300)
 add_test(NAME cli.chart_write
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
@@ -282,6 +289,12 @@ add_test(NAME cli.factory_pick
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_pick"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_pick.cmake")
 set_tests_properties(cli.factory_pick PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_pick: OK" TIMEOUT 300)
+# MG-3674: no-LLM conformance companion commands (specs/3674-*).
+add_test(NAME cli.nollm
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/nollm"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/nollm.cmake")
+set_tests_properties(cli.nollm PROPERTIES PASS_REGULAR_EXPRESSION "cli.nollm: OK" TIMEOUT 300)
 # MG-3667: twists as sheet variants through factory prompt (specs/3667-*).
 add_test(NAME cli.factory_twists
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
