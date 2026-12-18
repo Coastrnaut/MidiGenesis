@@ -6,7 +6,7 @@
   "type": "object",
   "required": ["schema", "count", "baseline_count", "note", "metrics"],
   "properties": {
-    "schema": { "const": "mg.metrics.v1" },
+    "schema": { "enum": ["mg.metrics.v1", "mg.metrics.v2"], "description": "MG-3527: v2 reports four missing-input fallbacks as unknown; the export format is unchanged" },
     "count": { "type": "integer", "minimum": 39, "description": "number of unique registered metric IDs" },
     "baseline_count": { "const": 39 },
     "distinct_after_dedup": { "type": "integer", "minimum": 0, "description": "MG-275 (additive): unique IDs after transitively merging metrics declared high-overlap; round-2 target >= 100" },

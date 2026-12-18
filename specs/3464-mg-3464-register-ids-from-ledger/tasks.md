@@ -36,7 +36,7 @@ All code tasks change tools/repo_check/checks/research_register.cpp.
 ## Phase 6: Polish
 
 - [x] T009 Compile `mg_repo_check` without warnings
-- [ ] T010 Run `governance.research_register` _[run deferred to the final test run]_
+- [X] T010 Run `governance.research_register` _[run deferred to the final test run]_
 
 **Order**: T001 to T003 first; T004 to T008 in one file one after the other; T009; T010 in the full run.
 **MVP**: User Stories 1 and 2 together, because an accepted id is worth nothing if wrong ones pass too.

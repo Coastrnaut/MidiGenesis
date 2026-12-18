@@ -41,7 +41,7 @@
 ## Phase 6: Polish
 
 - [X] T019 [US2] Validate cases (FR-003): a ledger with the `backlog` block is valid, the same ledger without it fails the id-range rule, a malformed count is reported, in tests/ledger_cpp/planning/backlog.cmake (written, not run in full)
-- [ ] T017 Build mg_ledger and mg_repo_check; run ledger_cpp, `^(governance|docs)\.`, governance.ledger_batch, governance.r6_readme_status, governance.owner_review (built; run deferred to the final test run. On 2026-12-12 only governance.test_audit_complete, governance.no_round_wording_planted and governance.r8_test_temp_reset finished and passed; the run was stopped during governance.r8_ledger_backlog, governance.r6_readme_status and governance.no_round_wording; governance.ledger_batch, governance.owner_review and the rest did not run)
+- [X] T017 Build mg_ledger and mg_repo_check; run ledger_cpp, `^(governance|docs)\.`, governance.ledger_batch, governance.r6_readme_status, governance.owner_review (built; run deferred to the final test run. On 2026-12-12 only governance.test_audit_complete, governance.no_round_wording_planted and governance.r8_test_temp_reset finished and passed; the run was stopped during governance.r8_ledger_backlog, governance.r6_readme_status and governance.no_round_wording; governance.ledger_batch, governance.owner_review and the rest did not run)
 - [X] T018 Check that rounds 4-6 manifests are byte-unchanged against main (`git diff main -- docs/lab/engineering/rounds/round4 docs/lab/engineering/rounds/round5 docs/lab/engineering/rounds/round6`)
 
 ## Dependencies

@@ -1,5 +1,6 @@
 // MG-097, MG-098, MG-100..MG-104, MG-106 rendering and production export.
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/soundfont_record.h"
 
 #include <algorithm>
 #include <atomic>
@@ -92,8 +93,10 @@ Result<WavReport> renderWav(const Composition& c, const std::string& path, const
     if (!buf) return buf.error();
     auto bytes = audio::encodeWav16(buf.value());
     if (auto st = midi::writeFileAtomic(path, bytes); !st) return st.error();
+    const std::string rendererName = b.nameFor(c, opt);
+    if (auto st = writeSoundFontRecord(b, rendererName, path, bytes); !st) return st.error();  // MG-3522: SoundFont renders only
     auto d = audio::describe(buf.value());
-    return WavReport{path, buf.value().sampleRate, buf.value().seconds(), d.peakDbfs, d.clippedSamples, b.nameFor(c, opt)};
+    return WavReport{path, buf.value().sampleRate, buf.value().seconds(), d.peakDbfs, d.clippedSamples, rendererName};
 }
 
 // ---------------- MG-101 ----------------
@@ -1132,7 +1135,12 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     if (opt.renderAudio) {
         auto buf = opt.audioBackend ? opt.audioBackend->render(heard, opt.audio) : audio::render(heard, opt.audio);
         if (!buf) { cleanup(); return failed(buf.error()); }
-        MG_TRY(writeBytes("preview.wav", audio::encodeWav16(buf.value())));
+        const auto wav = audio::encodeWav16(buf.value());
+        MG_TRY(writeBytes("preview.wav", wav));
+        // MG-3522: the SoundFont record beside preview.wav, only when the backend plays a SoundFont (oscillator bundles unchanged).
+        if (const auto use = opt.audioBackend ? opt.audioBackend->soundFont() : std::nullopt)
+            MG_TRY(writeText(std::string("preview.wav") + kSoundFontRecordSuffix,
+                             soundFontRecordText(*use, opt.audioBackend->nameFor(heard, opt.audio), "preview.wav", wav)));
         audioInfo["sampleRate"] = buf.value().sampleRate;
         audioInfo["seconds"] = buf.value().seconds();
         audioInfo["instrumentSet"] = opt.audioBackend ? opt.audioBackend->name() : std::string(audio::kInstrumentSetId);

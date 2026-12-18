@@ -73,7 +73,7 @@
       "direction": "more dissonant simultaneities (may be intentional)",
       "family": "baseline.harmony",
       "fixture": "dissonant_cluster, c_major_song",
-      "formula": "at every distinct pitched onset t, pairs of distinct pitches sounding at t; dissonant if |a-b| mod 12 in {1,2,6,10,11}; dissonant pairs / pairs (0 with confidence 0.2 when there are no pairs)",
+      "formula": "at every distinct pitched onset t, pairs of distinct pitches sounding at t; dissonant if |a-b| mod 12 in {1,2,6,10,11}; dissonant pairs / pairs (v2, MG-3527: unknown when there are no pairs; the legacy 0 with confidence 0.2 stays stored)",
       "id": "harmony.dissonance_rate",
       "kind": "descriptor",
       "overlap": "independent",
@@ -84,8 +84,8 @@
         0.35
       ],
       "units": "ratio 0..1 (normalized; raw = value)",
-      "unknown_when": "no pitched notes",
-      "version": 1
+      "unknown_when": "no pitched notes, or no two different pitches sound together",
+      "version": 2
     },
     {
       "baseline": true,
@@ -241,7 +241,7 @@
       "direction": "more leaps immediately answered by a contrary step",
       "family": "baseline.melody",
       "fixture": "c_major_song",
-      "formula": "leaps |iv| > 4 on the melody line; recovered when the next interval has |iv'| <= 2 and opposite sign; recovered / leaps (1.0 with confidence 0.3 when there are no leaps)",
+      "formula": "leaps |iv| > 4 on the melody line; recovered when the next interval has |iv'| <= 2 and opposite sign; recovered / leaps (v2, MG-3527: unknown when there are no leaps; the legacy 1.0 with confidence 0.3 stays stored)",
       "id": "melody.leap_recovery",
       "kind": "conformance",
       "overlap": "shared-input: melody.stepwise_ratio",
@@ -252,8 +252,8 @@
         1.0
       ],
       "units": "ratio 0..1 (normalized; raw = value)",
-      "unknown_when": "melody line shorter than five notes",
-      "version": 1
+      "unknown_when": "melody line shorter than five notes, or no leaps larger than a major third",
+      "version": 2
     },
     {
       "baseline": true,
@@ -577,7 +577,7 @@
       "direction": "beats louder than off-beats",
       "family": "baseline.rhythm",
       "fixture": "c_major_song, drums_only",
-      "formula": "0.5 + (mean velocity of on-beat notes - mean velocity of off-beat notes) / 64, clamped; 0.5 with confidence 0.2 if all notes are on or all off the beat",
+      "formula": "0.5 + (mean velocity of on-beat notes - mean velocity of off-beat notes) / 64, clamped (v2, MG-3527: unknown if all notes are on or all off the beat; the legacy 0.5 with confidence 0.2 stays stored)",
       "id": "rhythm.accent_alignment",
       "kind": "conformance",
       "overlap": "shared-input: rhythm.meter_coherence",
@@ -588,8 +588,8 @@
         0.75
       ],
       "units": "ratio 0..1 (normalized; raw = value)",
-      "unknown_when": "fewer than four notes",
-      "version": 1
+      "unknown_when": "fewer than four notes, or onsets only on or only off beats",
+      "version": 2
     },
     {
       "baseline": true,
@@ -633,7 +633,7 @@
       "direction": "tracks further apart in register",
       "family": "baseline.arrangement",
       "fixture": "c_major_song",
-      "formula": "median pitch of each non-empty pitched track; mean pairwise |difference| / 24 (1.0 with confidence 0.2 for a single track)",
+      "formula": "median pitch of each non-empty pitched track; mean pairwise |difference| / 24 (v2, MG-3527: unknown for fewer than two such tracks; the legacy 1.0 with confidence 0.2 stays stored)",
       "id": "arrangement.role_separation",
       "kind": "conformance",
       "overlap": "shared-input: arrangement.register_collisions",
@@ -644,8 +644,8 @@
         1.0
       ],
       "units": "ratio 0..1 (normalized; raw = value)",
-      "unknown_when": "no pitched notes",
-      "version": 1
+      "unknown_when": "no pitched notes, or fewer than two pitched tracks with notes",
+      "version": 2
     },
     {
       "baseline": true,
@@ -3729,5 +3729,5 @@
     }
   ],
   "note": "Metric values are explained estimates of measurable properties, not measures of musical taste or quality.",
-  "schema": "mg.metrics.v1"
+  "schema": "mg.metrics.v2"
 }

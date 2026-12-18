@@ -3,7 +3,8 @@
 //          from the anchors passes, (b) an anchor pitch edit fails at its tick, (c) onset and release shifts, attack
 //          added, deleted, split, merged, a same-count substitution and a lane reassignment fail with their kinds,
 //          (d) linked returns keep their own proofs and fail together, (e) outside-span bytes; the union and
-//          intersection of overlapping phrases, controls, conductor, unknown checks and anchors, determinism.
+//          intersection of overlapping phrases, controls, conductor, unknown checks and anchors, determinism, a changed
+//          scored metric set and an unmeasurable side (T011), a quote-role phrase (T012).
 //   mcp  - the MCP tool chart.identity_check returns the core object for the committed chart fixtures
 //          (tests/fixtures/chart/identity), and bad input is a typed error.
 // Argument 1 is the case, argument 2 the fixture folder (tests/fixtures/chart/identity). Reads only.
@@ -569,6 +570,56 @@ int caseCore() {
         std::printf("chart_identity_check: nudge into a locked note -> %s %s\n", r["status"].asString().c_str(),
                     r["first_failure"]["kind"].asString().c_str());
         CK(r["status"].asString() == "fail" && r["first_failure"]["kind"].asString() == "overlap_with_locked" && r["first_failure"]["tick"].asInt() == 1000);
+    }
+    // T011 (SC-13, decision 128): a changed scored metric set blocks (exit 5) even when every attack is kept. A program
+    // change on the lead (a report-only control) takes the lead's melody metrics out of the known set.
+    {
+        SongT c = parentSong();
+        c[0].other.push_back({0, {0xC0, 0}});
+        const Json r = run(parentSong(), c, anchorsJson());
+        std::printf("chart_identity_check: T011 metric set changed -> %s exit %lld %s %s\n", r["verdict"].asString().c_str(),
+                    static_cast<long long>(r["verdict_exit"].asInt()), r["first_failure"]["check"].asString().c_str(),
+                    r["first_failure"]["kind"].asString().c_str());
+        CK(r["verdict"].asString() == "fail" && r["verdict_exit"].asInt() == 5);
+        CK(r["first_failure"]["check"].asString() == "denominators" && r["first_failure"]["kind"].asString() == "metric_set_changed");
+        CK(r["denominators"]["status"].asString() == "fail" && r["denominators"]["lost"].size() > 0 && r["denominators"]["gained"].size() == 0);
+        CK(r["denominators"]["parent_known"].asInt() > r["denominators"]["candidate_known"].asInt());
+        for (const auto& ck : r["checks"].asArray())
+            if (ck["name"].asString() == "attacks") CK(ck["status"].asString() == "pass");
+        // the same file on both sides keeps the set: pass
+        CK(run(c, c, anchorsJson())["denominators"]["status"].asString() == "pass");
+        // a side that cannot be measured is unknown, never pass (exit 7)
+        IdentityInput p{"midi", "p", smf(parentSong())}, bad{"midi", "c", {'M', 'T', 'h', 'd', 0, 0}};
+        const Json u = checkIdentity(p, bad, identityAnchorsFromJson(anchorsJson()).value());
+        std::printf("chart_identity_check: T011 unreadable candidate -> %s exit %d\n", u["status"].asString().c_str(), identityExitCode(u));
+        CK(u["status"].asString() == "unknown" && identityExitCode(u) == 7);
+        bool denUnknown = false, listed = false;
+        for (const auto& ck : u["checks"].asArray())
+            if (ck["name"].asString() == "denominators") denUnknown = ck["status"].asString() == "unknown";
+        for (const auto& x : u["unknown"].asArray())
+            if (x.asString().rfind("denominators: the metric set cannot be measured on the candidate", 0) == 0) listed = true;
+        CK(denUnknown && listed);
+    }
+    // T012 (FR-18): a phrase of role quote, in any lane, is judged like a hook: a changed interval is reported
+    // (hook.interval_changed, report-only under decision 128, so the verdict passes).
+    {
+        Json q = JsonObject{{"schema", kIdentityAnchorsSchema}, {"phrases", Json::array()}};
+        q["phrases"].push(JsonObject{{"id", "bass-quote"}, {"lane", "Bass"}, {"start", 0}, {"end", 3840}, {"role", "quote"},
+                                     {"anchors", Json::array()}});
+        CK(run(parentSong(), parentSong(), q)["status"].asString() == "pass");
+        SongT c = parentSong();
+        find(c, 3, 960)->pitch = 41;  // the quote's +7 becomes +8
+        if (expectFail("T012 quote interval", c, "anchors", "Bass", 960, "hook.interval_changed", q)) return 1;
+        const Json r = run(parentSong(), c, q);
+        CK(r["first_failure"]["occurrence"].asString() == "quote 1" && r["first_failure"]["expected_interval"].asInt() == 7 &&
+           r["first_failure"]["actual_interval"].asInt() == 8);
+        CK(r["verdict"].asString() == "pass" && r["verdict_exit"].asInt() == 0);
+        // a pitch edit outside the quote's lane leaves the quote passing (the edit is reported as outside, report-only)
+        SongT o = parentSong();
+        find(o, 2, 3360)->pitch = 65;
+        const Json ro = run(parentSong(), o, q);
+        CK((*phrase(ro, "bass-quote"))["status"].asString() == "pass" && ro["verdict"].asString() == "pass");
+        CK(ro["first_failure"]["check"].asString() == "outside" && ro["first_failure"]["lane"].asString() == "Guitar");
     }
     // Malformed anchors are refused.
     {

@@ -194,6 +194,8 @@ struct NativeVariantOptions {
     bool contextAware = false;
     bool motif = false;
     std::optional<int> registerLow, registerHigh;
+    bool listen = false;     // MG-3560: RegenSpec::listen
+    bool songMotif = false;  // MG-3560: RegenSpec::songMotif
 };
 VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options);
 

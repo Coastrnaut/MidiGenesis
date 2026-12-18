@@ -3,6 +3,7 @@
 
 #include <algorithm>
 
+#include "midigenesis/generators/listen_context.h"
 #include "midigenesis/generators/motif_context.h"
 #include "midigenesis/generators/region_context.h"
 #include "midigenesis/orchestration/candidate_store.h"
@@ -15,10 +16,35 @@ namespace {
 constexpr const char* kPlainWords = "plain generation";
 
 // The model label of side B's job names the setting, so the stored record says how the candidate was made.
-std::string settingLabel(FairSetting s) { return "native, " + std::string(fairSettingWords(s)); }
+// MG-3560: the listening settings carry "listens: " so that they never read as the old labels below.
+std::string settingLabel(FairSetting s) {
+    if (s == FairSetting::Listens || s == FairSetting::ListensMotif) return "native, listens: " + std::string(fairSettingWords(s));
+    return "native, " + std::string(fairSettingWords(s));
+}
 // The label until amendment 001. The notes were made in the same way; only the name was wrong.
 std::string_view oldSettingLabel(FairSetting s) {
-    return s == FairSetting::JoinsBarsMotif ? "native, fits the other tracks and repeats the song's motif" : "native, fits the other tracks";
+    if (s == FairSetting::JoinsBarsMotif) return "native, fits the other tracks and repeats the song's motif";
+    if (s == FairSetting::JoinsBars) return "native, fits the other tracks";
+    return {};
+}
+
+SideMethod methodOf(FairSetting s) {
+    switch (s) {
+        case FairSetting::JoinsBars: return SideMethod::JoinsBars;
+        case FairSetting::JoinsBarsMotif: return SideMethod::JoinsBarsMotif;
+        case FairSetting::Listens: return SideMethod::Listens;
+        case FairSetting::ListensMotif: return SideMethod::ListensMotif;
+    }
+    return SideMethod::Other;
+}
+
+bool listening(FairSetting s) { return s == FairSetting::Listens || s == FairSetting::ListensMotif; }
+
+// The pairs that differ in exactly one setting (MG-1384 and MG-3560).
+bool oneSettingApart(SideMethod x, SideMethod y) {
+    const auto is = [&](SideMethod p, SideMethod q) { return (x == p && y == q) || (x == q && y == p); };
+    return is(SideMethod::Plain, SideMethod::JoinsBars) || is(SideMethod::JoinsBars, SideMethod::JoinsBarsMotif) ||
+           is(SideMethod::Plain, SideMethod::Listens) || is(SideMethod::Listens, SideMethod::ListensMotif);
 }
 
 void readMethod(const VariantJobSpec& spec, CandidateOrigin& out) {
@@ -29,9 +55,9 @@ void readMethod(const VariantJobSpec& spec, CandidateOrigin& out) {
         out.made = SideMethod::Plain;
         out.method = kPlainWords;
     }
-    for (FairSetting s : {FairSetting::JoinsBars, FairSetting::JoinsBarsMotif})
-        if (spec.model == settingLabel(s) || spec.model == oldSettingLabel(s)) {
-            out.made = s == FairSetting::JoinsBars ? SideMethod::JoinsBars : SideMethod::JoinsBarsMotif;
+    for (FairSetting s : {FairSetting::JoinsBars, FairSetting::JoinsBarsMotif, FairSetting::Listens, FairSetting::ListensMotif})
+        if (spec.model == settingLabel(s) || (!oldSettingLabel(s).empty() && spec.model == oldSettingLabel(s))) {
+            out.made = methodOf(s);
             out.method = std::string(fairSettingWords(s));
         }
 }
@@ -104,7 +130,13 @@ bool sameMusic(const CandidateRecord& a, const CandidateRecord& b) { return a.re
 }  // namespace
 
 std::string_view fairSettingWords(FairSetting s) {
-    return s == FairSetting::JoinsBarsMotif ? "joins the bars around it and repeats the motif of the bar before" : "joins the bars around it";
+    switch (s) {
+        case FairSetting::JoinsBarsMotif: return "joins the bars around it and repeats the motif of the bar before";
+        case FairSetting::Listens: return "fits the other tracks";
+        case FairSetting::ListensMotif: return "fits the other tracks and repeats the song's motif";
+        case FairSetting::JoinsBars: break;
+    }
+    return "joins the bars around it";
 }
 
 std::string CandidateOrigin::text(std::string_view side) const {
@@ -137,9 +169,12 @@ FairVerdict judgeFairness(const CandidateOrigin& a, const CandidateOrigin& b) {
         if (a.made == SideMethod::Other) v.differences.push_back("A was made in another way (" + a.method + ")");
         if (b.made == SideMethod::Other) v.differences.push_back("B was made in another way (" + b.method + ")");
         if (a.made != SideMethod::Other && b.made != SideMethod::Other) {
+            const auto old = [](SideMethod m) { return m == SideMethod::Plain || m == SideMethod::JoinsBars || m == SideMethod::JoinsBarsMotif; };
             if (a.made == b.made) v.differences.push_back("both sides were made the same way");
-            else if (a.made != SideMethod::JoinsBars && b.made != SideMethod::JoinsBars)
+            else if (old(a.made) && old(b.made) && !oneSettingApart(a.made, b.made))
                 v.differences.push_back("two settings differ (joining the bars around it and repeating the motif)");
+            else if (!oneSettingApart(a.made, b.made))  // MG-3560
+                v.differences.push_back("more than one setting differs (" + a.method + " and " + b.method + ")");
         }
     }
     v.fair = v.differences.empty();
@@ -178,6 +213,21 @@ Status checkFairRequest(const Composition& song, const FairPairRequest& request)
     scope.tracks = {request.track};
     scope.begin = song.timeMap.barToTick(from - 1);
     scope.end = song.timeMap.barToTick(to);
+    if (listening(request.setting)) {  // MG-3560: the generator listens over all the chosen bars (listen_context.h)
+        if (track->role == TrackRole::Drums || track->role == TrackRole::Percussion)
+            return Status::fail("fair_ab.drum_track", "the track '" + track->name + "' is a drum track and has no pitch to fit to the other tracks; choose a track with pitches");
+        bool heard = false;
+        for (const Track* o : edit::listenedTracks(song, request.track))
+            for (const auto& n : o->notes)
+                if (n.start < scope.end && n.end() > scope.begin) heard = true;
+        if (!heard)
+            return Status::fail("fair_ab.no_other_tracks",
+                                "no other track with pitches plays in the chosen bars, so there is nothing to fit to; choose other bars or unmute a track");
+        if (request.setting == FairSetting::ListensMotif && edit::songMotif(song, request.track).size() < 2)
+            return Status::fail("fair_ab.no_motif", "the track '" + track->name + "' has no bar with two notes, so the song has no motif for it; choose '" +
+                                                        std::string(fairSettingWords(FairSetting::Listens)) + "'");
+        return okStatus();
+    }
     const auto around = edit::buildRegionContext(song, scope, request.track);
     const std::string without = ", or make the track again without this setting";
     if (around.unavailable()) {
@@ -240,8 +290,10 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
         auto job = jobs.request(spec, actor);
         if (!job.ok()) return job.error();
         NativeVariantOptions options;
-        options.contextAware = true;
+        options.contextAware = !listening(setting);
         options.motif = setting == FairSetting::JoinsBarsMotif;
+        options.listen = listening(setting);  // MG-3560
+        options.songMotif = setting == FairSetting::ListensMotif;
         auto ran = jobs.run(job.value().id, nativeVariantGenerator(options), actor);
         if (!ran.ok()) return ran.error();
         const auto& row = ran.value().rows.front();
@@ -251,10 +303,10 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
     };
     std::string kept = "; side A is kept as an ordinary candidate";
     pair.a = plainHash;
-    if (request.setting == FairSetting::JoinsBarsMotif) {
+    if (request.setting == FairSetting::JoinsBarsMotif || request.setting == FairSetting::ListensMotif) {
         pair.plain = plainHash;
         kept = "; the candidates made so far are kept as ordinary ones";
-        auto a = withSetting(FairSetting::JoinsBars);
+        auto a = withSetting(request.setting == FairSetting::ListensMotif ? FairSetting::Listens : FairSetting::JoinsBars);
         if (!a.ok()) return Error{"fair_ab.side_a", "the version without the motif could not be made: " + a.error().message + kept};
         pair.a = a.value();
     }

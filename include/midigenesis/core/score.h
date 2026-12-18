@@ -25,6 +25,7 @@ struct Note {
     Articulation articulation = Articulation::Normal;
     bool locked = false;
     std::string motifId;  // optional: which motif instance produced this note
+    int releaseVelocity = 0;  // MG-3556: how fast the note ends, kept from an imported note-off; 0 = none (written as 64), else 1..127
     Tick end() const { return start + duration; }
     bool operator==(const Note&) const = default;
 };

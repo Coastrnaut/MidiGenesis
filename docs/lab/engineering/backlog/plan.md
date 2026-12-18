@@ -10271,3 +10271,31 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3707 — Cross-genre CHART gameability gate and listening check before it is optimised against
 
 **Dependency:** MG-3706. **Spec slug:** mg-3707-cross-genre-chart-gate. **Scope:** Run research's C1-C10 damaging-edit gate on the cross-genre profile; compare against the owner's 200 picks and pairs; only after both does the factory/morph optimiser accept it as a target. **Acceptance:** Gate report with each operator's raise rate (at most 5% of titles), agreement with the owner's picks reported; the optimiser refuses the profile as a target until the gate record exists.
+
+#### MG-3708 — Drum-lane mode for studio metrics batch and the Groove MIDI funk drum reference
+
+**Dependency:** MG-3703. **Spec slug:** mg-3708-groove-drum-reference. **Scope:** Add a drum-part lane mode (GM channel 10 / drum tracks) to studio metrics batch so single-part rhythm metrics run on the drum part only; score the Groove MIDI Dataset funk beats (eval repeats excluded, fixed hashed Roland-to-GM map, 4-bar windows) and the funk 200 drum lanes; aggregate statistics only (median, P5-P95, file-cluster bootstrap), velocity and microtiming descriptive only. **Acceptance:** Drum-lane rows equal analyze on a drums-only extract; rerun byte-identical; Groove statistics file (aggregates with S1265 attribution) and the funk-200 share-outside-range report; no profile, gate or optimisation target; nothing from the dataset or per-song rows in any repo.
+
+#### MG-3709 — GigaMIDI corpus selection with content-hash de-duplication against Lakh
+
+**Dependency:** MG-3704. **Spec slug:** mg-3709-gigamidi-selection. **Scope:** C++ giga-select (Qt-free, mg_evidence) analogous to lakh-select: read the GigaMIDI metadata CSV, assign label tiers G1 Musicmap, G2 tagtraum field, G3 artist majority from a hashed mapping file, de-duplicate by byte MD5 (Lakh first) then a shared note-content sha256 (drum flag, pitch, onset and duration at 1/48 beat; velocity, tempo, meta and track order ignored), apply research-lakh.md 1.4 filters and artist folds, write corpus.tsv in the MG-3704 schema plus a source column. **Acceptance:** Byte-identical reruns; every drop counted under one reason; content hash shared with lakh-select and tested on synthetic duplicates; counts match research amendment 4 tier counts; nothing from the dataset, no path lists or per-song rows in any repo.
+
+#### MG-3710 — Cross-genre CHART v2: Lakh plus GigaMIDI statistics, profiles and their gate run
+
+**Dependency:** MG-3709. **Spec slug:** mg-3710-cross-genre-chart-v2. **Scope:** Run MG-3704 scoring, MG-3705 statistics and MG-3706 profiles on the Lakh+GigaMIDI corpus; own funk and industrial profiles only where at least 200 files pass; an MG-3707-style gate run under the same frozen rules before any v2 profile is a target. **Acceptance:** v2 statistics and range-<genre>-v2 profiles versioned beside v1 (v1 unchanged); gate record per v2 profile; v2 never replaces v1 mid-stream; licence hold from release packaging (CC BY-NC).
+
+#### MG-3711 — Plan fields round-trip through exported MIDI (split from MG-2119 AC-5)
+
+**Dependency:** MG-2119. **Spec slug:** mg-3711-midi-plan-roundtrip. **Scope:** Write the chord map, section energy and tension, motifs and roles as mg: meta events in the SMF writer and restore them in the reader, with a deliberate, versioned fixture-hash change for every affected golden. **Acceptance:** Round-trip test restores every plan field; old files without the events still load; golden hash migration listed explicitly; Qt-free core.
+
+#### MG-3712 — Catalogue Electric Bass (picked) and Distortion Guitar with realistic ranges
+
+**Dependency:** MG-3702. **Spec slug:** mg-3712-catalogue-bass-guitar-ranges. **Scope:** Add Electric Bass (picked) and Distortion Guitar (GM programs as numbered in MGL PROGRAM, checked against the existing catalogue convention) to the instrument catalogue with realistic ranges (5-string bass low B0; 24-fret electric guitar high E6) so the range gate stops falling back to the synth_bass and nylon_guitar role defaults for them; review the other uncatalogued GM bass and guitar programs at the same time. **Acceptance:** Range gate reports the new instrument names and ranges for these programs; notes inside the realistic range pass and notes outside still fail; existing catalogued instruments and fixture hashes unchanged or changed deliberately with a listed migration; Qt-free core.
+
+#### MG-3713 — Translation fidelity test set: MGChart and MIDI round trips with exact note equivalence
+
+**Dependency:** MG-3712, MG-3709. **Spec slug:** mg-3713-translation-fidelity-set. **Scope:** A registered test set (the 400 funk originals plus fold-0 known songs from the combined Lakh + GigaMIDI corpus) and a C++ runner: MGChart -> MIDI -> MGChart for chart-sourced songs and MIDI -> MGChart -> MIDI for MIDI-sourced songs, comparing notes exactly (pitch, onset, duration, velocity, channel and track), plus track- and meta-level content; report every loss at note, track and meta level with its reason code. **Acceptance:** Set membership and pass rules fixed by research before any result; byte-identical reruns; one loss report with counts per reason and per level; baseline run once on the MG-3712 scorer build; only aggregate counts and hashes committed, dataset files and per-song rows stay in MidiGenesis-tmp; planted synthetic losses detected.
+
+#### MG-3714 — Whole-song MIDI to MGChart importer
+
+**Dependency:** MG-3712. **Spec slug:** mg-3714-midi-to-mgchart-importer. **Scope:** A Qt-free importer that turns a whole MIDI song (format 0 or 1, any PPQ, tempo map, time signatures, drums, programs, multiple parts) into one MGChart, with a CLI command and MCP tool; every note, part (channel, program, drum flag), tempo change and time signature carried over, and anything the MGChart format cannot hold refused or reported with a reason code, never silently dropped. **Acceptance:** MIDI -> MGChart -> MIDI keeps an identical (pitch, onset, duration, velocity) multiset per part plus tempo map and time signatures on planted fixtures (format 0 and 1, odd PPQ, tempo and meter changes, drums, overlapping notes); unrepresentable content reported per reason; byte-identical reruns; Qt-free core.

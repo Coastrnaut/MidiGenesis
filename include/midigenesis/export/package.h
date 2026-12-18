@@ -23,6 +23,9 @@ namespace mg::exporter {
 struct ScheduledEvent { std::size_t sample; bool noteOn; int channel; int pitch; int velocity; StableId note; };
 // Sample-accurate schedule of note on/off events (note-off before note-on at equal samples; every on has an off).
 std::vector<ScheduledEvent> schedule(const Composition& c, int sampleRate);
+// MG-3522: the SoundFont a backend plays, for the record beside a sound file (soundfont_record.h). name is the file name only;
+// licence is the text recorded when the SoundFont was approved (MG-294), empty when not known.
+struct SoundFontUse { std::string name, sha256, licence; };
 class SynthBackend {
 public:
     virtual ~SynthBackend() = default;
@@ -31,6 +34,8 @@ public:
     virtual std::string nameFor(const Composition&, const audio::RenderOptions&) const { return name(); }
     virtual bool available(std::string* why = nullptr) const = 0;
     virtual Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const = 0;
+    // MG-3522: the SoundFont this backend plays; none (the oscillator) means no record is written and no output changes.
+    virtual std::optional<SoundFontUse> soundFont() const { return std::nullopt; }
 };
 class OscillatorBackend : public SynthBackend {
 public:
@@ -49,6 +54,8 @@ struct BackendChoice { std::unique_ptr<SynthBackend> backend; std::string reason
 BackendChoice chooseBackend(const std::vector<SoundFontEntry>& soundfonts, bool fluidsynthLibraryPresent);
 
 // ---------------- MG-100 WAV render ----------------
+// MG-3522: with a backend that plays a SoundFont, "<path>.soundfont.json" (soundfont_record.h) is written beside the WAV
+// after it; the WAV bytes are the same. Error soundfont_record.io when that record cannot be written (the WAV stays).
 struct WavReport { std::string path; int sampleRate; double seconds; double peakDbfs; std::size_t clippedSamples; std::string instrumentSet; };
 Result<WavReport> renderWav(const Composition& c, const std::string& path, const audio::RenderOptions& opt = {}, const SynthBackend* backend = nullptr);
 

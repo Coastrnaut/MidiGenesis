@@ -124,7 +124,7 @@ gate("${A}" d1 o -DGATE_STEPS=pass-probe)
 check("o MATCHES \"^0[|]\"" "default-family run passes")
 top_keys("${EVA}/d1/manifest.json" k1)
 string(REPLACE ";" "," k1 "${k1}")
-check("k1 STREQUAL \"feature,run_id,source_revision,worktree_dirty,kind,environment,requested_steps,steps\""
+check("k1 STREQUAL \"feature,run_id,source_revision,worktree_dirty,kind,environment,requested_steps,steps,build\""
       "default-family manifest keeps its keys and order (${k1})")
 # Naming the host default explicitly is the same run: still no key.
 gate("${A}" d2 o -DGATE_STEPS=pass-probe "-DGATE_PRESET_FAMILY=${HOST}")
@@ -137,7 +137,7 @@ gate("${A}" n1 o -DGATE_STEPS=pass-probe -DGATE_PRESET_FAMILY=mgfix)
 check("o MATCHES \"^0[|]\"" "non-default-family run passes")
 top_keys("${EVA}/n1/manifest.json" k3)
 string(REPLACE ";" "," k3 "${k3}")
-check("k3 STREQUAL \"feature,run_id,source_revision,worktree_dirty,kind,preset_family,environment,requested_steps,steps\""
+check("k3 STREQUAL \"feature,run_id,source_revision,worktree_dirty,kind,preset_family,environment,requested_steps,steps,build\""
       "preset_family follows kind (${k3})")
 file(READ "${EVA}/n1/manifest.json" m3)
 string(JSON fam3 ERROR_VARIABLE e3 GET "${m3}" preset_family)

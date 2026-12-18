@@ -8,11 +8,11 @@ Generated (MG-733) by `midigenesis_ws studio metrics card --all --markdown <fold
 |---|---|
 | family | baseline.rhythm |
 | kind | conformance |
-| formula | 0.5 + (mean velocity of on-beat notes - mean velocity of off-beat notes) / 64, clamped; 0.5 with confidence 0.2 if all notes are on or all off the beat |
+| formula | 0.5 + (mean velocity of on-beat notes - mean velocity of off-beat notes) / 64, clamped (v2, MG-3527: unknown if all notes are on or all off the beat; the legacy 0.5 with confidence 0.2 stays stored) |
 | units | ratio 0..1 (normalized; raw = value) |
 | scope | song (all tracks) |
 | direction | beats louder than off-beats |
-| unknown when | fewer than four notes |
+| unknown when | fewer than four notes, or onsets only on or only off beats |
 | source | round-1 original formula audited by MG-257; field vocabulary MusPy S030 and jSymbolic 2.2 S031 |
 
 ## Validity record

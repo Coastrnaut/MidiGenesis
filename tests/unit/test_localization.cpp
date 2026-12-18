@@ -127,7 +127,12 @@ private slots:
     void familyDispatchMatchesRegistry() {
         for (const auto& [name, c] : metricReferenceFixtures()) {
             if (name == "reference_trance") continue;  // keep the suite fast; covered by the oracle and core.metric_baseline
-            const auto all = computeAllMetrics(c);
+            auto all = computeAllMetrics(c);
+            // MG-3527 option a: localization reads the baseline metrics as v1 did (computeMetricsLegacyV1)
+            const auto legacy = computeMetricsLegacyV1(c);
+            for (auto& v : all)
+                for (const auto& m : legacy)
+                    if (m.id == v.id) { v.unknown = m.unknown; v.explanation = m.explanation; }
             for (const auto& s : metricRegistry()) {
                 if (s.family == "audio") continue;
                 auto l = localizeMetric(c, s.id, LocalizationOptions{{SliceKind::Track}, 0.15});

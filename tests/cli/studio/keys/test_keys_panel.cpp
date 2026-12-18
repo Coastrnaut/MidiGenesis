@@ -81,6 +81,7 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
         ai::KeyRingLedger l;
         QVERIFY(ai::addKey(l, "k1", 2'000).ok());
         QVERIFY(ai::addKey(l, "k2").ok());
+        for (auto& k : l.keys) k.terms = ai::KeyTerms{"2026-11-01", "test fixture terms", "2026-12-01T00:00:00.000Z"};  // MG-3528
         ai::KeyRingSession s(l, [&](const ai::KeyRingLedger& x) { return ai::saveKeyRingLedger(ledger, x); }, {}, {},
                              [] { return std::string("2026-12-06T10:00:00.000Z"); });
         s.setCredentialCheck([&](const std::string& lb) { return vault->has(lb); });

@@ -15,6 +15,7 @@
 #include "midigenesis/ai/gen_census.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/orchestration/coordinator.h"
 
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
@@ -61,6 +62,9 @@ std::string reservationCheckOf(const QString& spendFile, double cap, double wors
 // to one string per request) while recording is on; recordRequests(true) also clears the list. Tests only.
 void recordRequests(bool on);
 std::vector<std::string> recordedRequests();
+// MG-3518: the offered tool names of each recorded request (comma separated, offer order; empty without tools), kept
+// apart from recordedRequests so the recorded request strings are unchanged. Tests only.
+std::vector<std::string> recordedToolNames();
 // MG-1080: one request (system, user text, one tool result) through a fresh Claude wire guard over a mock adapter that
 // echoes the given values back (a failure message when failureMessage is not empty, else the reply text) with the given
 // request id and stop reason. Mock runs only (--mock yes, temporary --spend-file, --out); returns the result code
@@ -142,4 +146,12 @@ inline constexpr const char* kWireDispatchOptionalFields[] = {"budget_profile_sh
 // Key-ring notice line (chore C15): written before the first call on the next key when the ring rolls over or stops;
 // `text` holds key labels, the reason and amounts only.
 inline constexpr const char* kWireNoticeFields[] = {"event", "kind", "text", "utc"};
+// MG-3475: the aisong record's model-written rule, version 2 (`generation.model_written_rule`; MG-1141's rule is 1).
+inline constexpr int kModelWrittenRule = 2;
+// Roles with no provider call path by design (today the revision specialist), listed in the record as
+// `generation.roles_offline_by_design`.
+const std::vector<std::string>& offlineByDesignRoles();
+// True when there is at least one outcome, none fell back, and every outcome came from a real model, except an outcome
+// of a listed role that is offline with 0 calls and no fallback (mocks never count).
+bool allRolesModelWritten(const std::vector<mg::orch::RoleOutcome>& outcomes);
 }  // namespace mgrv

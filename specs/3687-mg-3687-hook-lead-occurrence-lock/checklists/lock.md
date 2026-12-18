@@ -50,3 +50,13 @@ not change them.
 
 - [x] CHK021 Are the dependencies on MG-3677 (sidecar, lineage, join), MG-3649 (trace) and MG-3607 (anchors) documented? [Dependency, Plan Technical Context]
 - [x] CHK022 Is the assumption about the base sidecar (the runner's export with its credit) documented, together with its failure mode? [Assumption, Spec §Assumptions, Plan R9]
+
+## Backfill review (2026-12-18, research and data model)
+
+- [x] CHK023 Is every design decision and clarification recorded with its rationale and the rejected alternative? [Traceability, research.md]
+- [x] CHK024 Are the lock, join chain, lock check, plan pin and runner refusal each defined with their rules? [Completeness, data-model.md, Spec §FR-001..§FR-004]
+- [x] CHK025 Is the code vocabulary the same in spec, contract and data model, with `chart.lock.untraced` marked runner-only? [Consistency, Spec §FR-002, §FR-004, contracts/lock.md]
+- [x] CHK026 Is the `kind` field of a changed occurrence defined, with added notes excluded? [Clarity, Plan R2, data-model.md]
+- [x] CHK027 Is the opt-in rule (no pin, nothing changes) carried into the data model? [Consistency, Spec §FR-005]
+
+Fixed during the backfill review: CHK026 (the data model named `kind` without its values; now listed from R2).
