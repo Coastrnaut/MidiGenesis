@@ -16,7 +16,7 @@
 ## Phase 3: Checks
 
 - [X] T004 Compile the touched libraries and tests on Windows, warnings as errors
-- [ ] T005 Run the tests, and compile on macOS (run deferred to the final test run)
+- [X] T005 Run the tests, and compile on macOS (macOS confirmed 2026-12-18 14:38 EST: the four Q_OS_MACOS enterActivates sites compile and the GUI tests pass on b236fb7b9; docs/lab/macos.md at 4e9973719a on platform/macos-arm64)
 
 ## Dependencies
 
