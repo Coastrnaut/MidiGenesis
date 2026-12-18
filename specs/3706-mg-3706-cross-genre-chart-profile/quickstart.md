@@ -20,11 +20,11 @@ goldens).
 ```
 midigenesis studio range variants --list tests/resources/analysis/range/files.tsv --seeds 1,2,3 --genre-median 64 --out %TEMP%/mg3706v
 midigenesis studio range build --declaration tests/resources/analysis/range/declaration.json --statistics tests/resources/analysis/range/statistics.json --screen tests/resources/analysis/range/screen.json --genre rnb --out %TEMP%/range-rnb.json
-midigenesis analyze tests/resources/analysis/range/inside.mid --weights range-test
 ```
 
 Expected: variants.tsv lists 33 rows per file; the built profile equals `tests/resources/analysis/range/range-rnb.golden.json`
-byte for byte; the analysis names `range-test-v1` and the disclaimer.
+byte for byte. Scoring by name (`--weights range-<genre>`) needs a pinned resource, so it is checked in the
+check executables with a planted profile, and on the CLI once the first real profile is committed.
 
 ## 3. Real run (after MG-3705; outputs in MidiGenesis-tmp, only aggregates committed)
 
