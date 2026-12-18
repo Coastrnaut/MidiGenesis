@@ -1,113 +1,51 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Guides: Python in troubleshooting and SoundFont limits (MG-3530)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3529-3533-docs` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+(1) Reword the Python item of `docs/guides/troubleshooting.md` "Build and test problems" in both copies (short part and
+reference part) so it is addressed to people who build from source, says the studio needs no Python and calls the
+checks optional. (2) Add the CMake-script documentation check `docs.soundfont_limits`
+(`tests/docs/soundfont_limits/soundfont_limits.cmake`, the pattern of `docs.bench_field_name`): it reads
+`kMaxSoundFontBytes = 1ull << N` and `kMinFluidMajor = M` from `include/midigenesis/export/fluidsynth.h`, requires
+N >= 30 (a whole number of GiB, 2^(N-30)), and requires the professional guide's fallback paragraph to say
+"over <G> GiB" and "older than <M>.0" with no other "over ... GiB" or "older than ..." figure in it. Planted cases run
+in the same script: guide with another size, another version, no size statement; header with another size and another
+version. Registered from `tests/repo_check/CMakeLists.txt` and listed in `MG_GATE_DOCS` (`tests/gate_scope.cmake`).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Markdown; CMake 3.25 script mode
+**Primary Dependencies**: none (no build target; the test runs `cmake -P`)
+**Storage**: planted copies under the build folder (`<build>/docs/soundfont_limits`)
+**Testing**: `docs.soundfont_limits` (new), `docs.jargon_check`, `docs.guide_audit_facts` (reads troubleshooting.md)
+**Target Platform**: Windows of record; the script is platform-neutral
+**Project Type**: documentation plus a repository check
+**Performance Goals**: under 5 s (TIMEOUT 60 like the sibling check)
+**Constraints**: no product code change; no Python; no new tracked docs file
+**Scale/Scope**: 2 guide edits, 1 check script, 2 CMake lines, 1 gate-list word
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Tooling in C++/CMake (CLAUDE.md, cpp-first): the check is a CMake script. Pass.
+- V (honest verification): planted cases prove the check rejects drift; it states what it compared. Pass.
+- VI (no unsupported claims): the guide's numbers become checked facts. Pass.
+- No PASS_REGULAR_EXPRESSION, so no honesty-reasons entry is needed; the `tests/` prefix row of
+  `tests/governance/repo_structure/loc-classes.tsv` covers the new file. Pass.
+- Docs cap: no new docs file. Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+docs/guides/troubleshooting.md                         # two copies of the Python item
+tests/docs/soundfont_limits/soundfont_limits.cmake     # new check (registration + script mode)
+tests/repo_check/CMakeLists.txt                        # include the new check
+tests/gate_scope.cmake                                 # MG_GATE_DOCS gains soundfont_limits
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+No data model or contract beyond the two limits named in spec Key Entities.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase 0 and 1
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+See [research.md](research.md) and [quickstart.md](quickstart.md).
