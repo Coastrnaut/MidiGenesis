@@ -94,10 +94,12 @@ Arm mockArm(const fs::path& dir, const std::string& model) {
     return parseArm(j, dir).value();
 }
 
-Json planJson(std::int64_t seed, const std::string& tag) {
+// Run folders are relative to the plan file's folder (root/tag), so plans in fresh folders have the same bytes.
+Json planJson(std::int64_t seed, const std::string& tag = "") {
+    (void)tag;
     return Json(JsonObject{{"schema", Json(kInterleaveSchema)}, {"order_seed", Json(seed)},
-                           {"runs", Json(JsonArray{Json(JsonObject{{"name", Json("A")}, {"arm", Json("a.json")}, {"pool", Json("a.pool")}, {"run", Json(tag + "/runA")}}),
-                                                   Json(JsonObject{{"name", Json("B")}, {"arm", Json("b.json")}, {"pool", Json("b.pool")}, {"run", Json(tag + "/runB")}})})}});
+                           {"runs", Json(JsonArray{Json(JsonObject{{"name", Json("A")}, {"arm", Json("a.json")}, {"pool", Json("a.pool")}, {"run", Json("runA")}}),
+                                                   Json(JsonObject{{"name", Json("B")}, {"arm", Json("b.json")}, {"pool", Json("b.pool")}, {"run", Json("runB")}})})}});
 }
 
 struct Fixture {
@@ -121,7 +123,7 @@ struct Fixture {
         };
     }
     Result<InterleaveResult> go(std::int64_t seed, const std::string& tag, bool dry = false, std::optional<int> cap = std::nullopt) {
-        auto plan = parseInterleave(planJson(seed, tag), root, sha256Hex(planJson(seed, tag).dump()));
+        auto plan = parseInterleave(planJson(seed), root / tag, sha256Hex(planJson(seed).dump()));
         if (!plan.ok()) return Result<InterleaveResult>(plan.error());
         InterleaveOptions o;
         o.outDir = root / tag / "il";
@@ -132,9 +134,15 @@ struct Fixture {
     }
 };
 
+std::string joined(const std::vector<std::string>& v) {
+    std::string s;
+    for (const auto& x : v) s += x + " ";
+    return s;
+}
 std::vector<std::string> orderKeys(const fs::path& orderFile) {
     std::vector<std::string> v;
-    for (const auto& p : readJson(orderFile)["positions"].asArray()) v.push_back(p["run"].asString() + ":" + std::to_string(p["cell"].asInt()));
+    const Json doc = readJson(orderFile);  // kept alive for the loop
+    for (const auto& p : doc["positions"].asArray()) v.push_back(p["run"].asString() + ":" + std::to_string(p["cell"].asInt()));
     return v;
 }
 
@@ -169,7 +177,7 @@ MG_TEST_MAIN(factory_interleave_check) {
         dupName["runs"].mutArray()[1]["name"] = Json("A");
         check(refusedWith(dupName), "two runs with one name are refused");
         Json dupDir = planJson(1, "t");
-        dupDir["runs"].mutArray()[1]["run"] = Json("t/runA");
+        dupDir["runs"].mutArray()[1]["run"] = Json("runA");
         check(refusedWith(dupDir), "two runs with one folder are refused");
         Json extra = planJson(1, "t");
         extra["pilot"] = Json(2);
@@ -202,7 +210,8 @@ MG_TEST_MAIN(factory_interleave_check) {
         check(f.log.sends.empty(), "a dry run sends nothing");
         check(readFile(root / "dry1/il/order.json") == readFile(root / "dry2/il/order.json"),
               "the same seed gives a byte-identical order.json in fresh folders");
-        check(orderKeys(root / "dry1/il/order.json") != orderKeys(root / "dry3/il/order.json"), "another seed gives another order");
+        check(orderKeys(root / "dry1/il/order.json") != orderKeys(root / "dry3/il/order.json"),
+              "another seed gives another order: " + joined(orderKeys(root / "dry1/il/order.json")) + "| " + joined(orderKeys(root / "dry3/il/order.json")));
         const Json pinA = readJson(root / "dry1/runA/run.json")["interleave"];
         check(pinA["order_sha256"].asString() == d1.value().orderSha256 && pinA["order_seed"].asInt() == 7 && pinA["positions"].size() == 3,
               "each run.json pins the seed, the order hash and its cells' positions");
@@ -219,9 +228,11 @@ MG_TEST_MAIN(factory_interleave_check) {
         check(resumed.ok() && resumed.value().exitCode == 0 && resumed.value().state == "done" && resumed.value().handled == 6,
               "the resume finishes every position");
         const auto order = orderKeys(root / "go/il/order.json");
-        check(f.log.sends == order, "sends across the cap and the resume follow the positions exactly once");
+        check(f.log.sends == order, "sends across the cap and the resume follow the positions exactly once: sent " + joined(f.log.sends) +
+                                        "order " + joined(order));
         bool stamps = true;
-        for (const auto& p : readJson(root / "go/il/order.json")["positions"].asArray()) {
+        const Json goOrder = readJson(root / "go/il/order.json");
+        for (const auto& p : goOrder["positions"].asArray()) {
             const std::string run = p["run"].asString();
             char cell[8];
             std::snprintf(cell, sizeof cell, "%03d", static_cast<int>(p["cell"].asInt()));
