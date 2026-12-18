@@ -138,10 +138,12 @@ show a value that looks like a measurement.
   the format it has today. The reason is read from the metric's own detail ("unknown: <reason>").
 - **FR-003**: A metric limited by a cap MUST state the measured scope in its detail when the cap applied, as a
   suffix "(first N of M <unit>)", for example "(first 256 of 300 bars)". Its value MUST NOT change. The caps are:
-  - 256 bars: form, literature and rhythm-pattern metrics;
-  - 4096 intervals: interval repetition;
+  - 256 bars: rhythm.pattern_similarity;
+  - 4096 intervals: interval.longest_repeat;
   - 4096 samples: arrangement.polyphony;
-  - 65536 beats: the texture metrics.
+  - 65536 beats: texture.empty_beat_rate and texture.active_track_variance.
+  The form metrics ("; analysed the first B bars of N") and the literature segment metric ("(first 256 bars only)")
+  already state their scope at the 256-bar cap; their wording stays, so their details do not move.
 - **FR-004**: Diversity search MUST offer a version 2 descriptor rule that handles absent and unknown descriptors one
   way, and names each unknown descriptor in the search record. Version 1 (an absent descriptor reads 0.5, an unknown
   one its stored value) MUST stay, unchanged and the default, with its goldens. The output MUST record the rule

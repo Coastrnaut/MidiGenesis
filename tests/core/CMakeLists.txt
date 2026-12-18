@@ -98,6 +98,18 @@ target_link_libraries(song_metrics_check PRIVATE mg_core)
 mg_apply_flags(song_metrics_check)
 add_test(NAME core.song_metrics COMMAND mg_core_tests song_metrics_check)
 set_tests_properties(core.song_metrics PROPERTIES PASS_REGULAR_EXPRESSION "song_metrics_check: OK")
+# MG-3527: missing inputs read as unknown (mg.metrics.v2), composites leave them out, the v1 -> v2 migration table.
+mg_test_program(mg_core_tests metric_unknown_inputs_check core_standalone/metric_unknown_inputs_check.cpp)
+target_link_libraries(metric_unknown_inputs_check PRIVATE mg_core)
+mg_apply_flags(metric_unknown_inputs_check)
+add_test(NAME core.metric_unknown_inputs COMMAND mg_core_tests metric_unknown_inputs_check)
+set_tests_properties(core.metric_unknown_inputs PROPERTIES PASS_REGULAR_EXPRESSION "metric_unknown_inputs_check: OK")
+# MG-3527: diversity search descriptor rule v1 (default, unchanged) and v2, side by side on a planted search.
+mg_test_program(mg_core_tests diversity_descriptor_rule_check core_standalone/diversity_descriptor_rule_check.cpp)
+target_link_libraries(diversity_descriptor_rule_check PRIVATE mg_core)
+mg_apply_flags(diversity_descriptor_rule_check)
+add_test(NAME core.diversity_descriptor_rule COMMAND mg_core_tests diversity_descriptor_rule_check)
+set_tests_properties(core.diversity_descriptor_rule PROPERTIES PASS_REGULAR_EXPRESSION "diversity_descriptor_rule_check: OK")
 
 # MG-1248..MG-1253: literature metric family, planted known answers and planted failures per metric (Qt-free).
 mg_test_program(mg_core_tests literature_metrics_check core_standalone/literature_metrics_check.cpp)

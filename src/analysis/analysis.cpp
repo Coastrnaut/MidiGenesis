@@ -254,6 +254,12 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
     auto info = [&](const std::string& id) -> const MetricInfo& { for (auto& m : cat) if (m.id == id) return m; return cat.front(); };
     auto put = [&](const std::string& id, double v, double cf, std::string expl) { out.push_back({id, info(id).category, clamp01(v), clamp01(cf), false, std::move(expl)}); };
     auto unk = [&](const std::string& id, const std::string& why) { out.push_back(unknownMetric(info(id), why)); };
+    // MG-3527 (mg.metrics.v2): a missing input reads as unknown with its reason. The legacy fallback value and confidence
+    // stay stored so that readers which ignore the unknown flag (version-1 diversity descriptors, metrics.json) see the
+    // numbers they saw before; composites, the evaluation view and the chart report honour the flag.
+    auto unkLegacy = [&](const std::string& id, double legacy, double cf, const std::string& why) {
+        out.push_back({id, info(id).category, clamp01(legacy), clamp01(cf), true, "unknown: " + why});
+    };
 
     std::vector<const Note*> notes;
     for (const auto& t : c.tracks) if (pitched(t)) for (const auto& n : t.notes) notes.push_back(&n);
@@ -298,7 +304,7 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
                     if (ic == 1 || ic == 2 || ic == 6 || ic == 10 || ic == 11) ++dis;
                 }
         }
-        if (pairs == 0) put("harmony.dissonance_rate", 0.0, 0.2, "no simultaneous pitch pairs");
+        if (pairs == 0) unkLegacy("harmony.dissonance_rate", 0.0, 0.2, "no two different pitches sound together");
         else put("harmony.dissonance_rate", double(dis) / pairs, conf(static_cast<std::size_t>(pairs)), std::to_string(dis) + " of " + std::to_string(pairs) + " simultaneous pairs are dissonant (2nds, tritones, 7ths)");
         double moveSum = 0; int moves = 0;
         for (const auto& t : c.tracks) {
@@ -352,7 +358,7 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
             if (i && iv[i] * iv[i - 1] < 0) ++turns;
         }
         mput("melody.stepwise_ratio", nonzero ? double(steps) / nonzero : 0.0, conf(iv.size()), std::to_string(steps) + " steps of " + std::to_string(nonzero) + " moves");
-        if (leaps == 0) mput("melody.leap_recovery", 1.0, 0.3, "no leaps larger than a major third");
+        if (leaps == 0) unkLegacy("melody.leap_recovery", 1.0, 0.3, "no leaps larger than a major third" + msuffix);
         else mput("melody.leap_recovery", double(recovered) / leaps, conf(static_cast<std::size_t>(leaps), 16), std::to_string(recovered) + " of " + std::to_string(leaps) + " leaps recovered by contrary step");
         std::map<std::vector<int>, int> grams;
         for (std::size_t i = 0; i + 4 <= iv.size(); ++i) grams[{iv[i], iv[i + 1], iv[i + 2], iv[i + 3]}]++;
@@ -428,7 +434,7 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
         }
         if (sims == 0) unk("rhythm.groove_consistency", "single bar");
         else put("rhythm.groove_consistency", simSum / sims, conf(static_cast<std::size_t>(sims), 16), "mean bar-to-bar onset pattern similarity " + std::to_string(simSum / sims).substr(0, 4));
-        if (nOn == 0 || nOff == 0) put("rhythm.accent_alignment", 0.5, 0.2, "onsets only on or only off beats");
+        if (nOn == 0 || nOff == 0) unkLegacy("rhythm.accent_alignment", 0.5, 0.2, "onsets only on or only off beats");
         else put("rhythm.accent_alignment", 0.5 + (vOn / nOn - vOff / nOff) / 64.0, conf(all.size()), "mean on-beat velocity minus off-beat velocity " + std::to_string(vOn / nOn - vOff / nOff).substr(0, 5));
     }
     // ---- arrangement ----
@@ -452,7 +458,7 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
         put("arrangement.register_collisions", double(involved) / double(totalN), conf(totalN), std::to_string(involved) + " of " + std::to_string(totalN) + " notes in register collision with another track");
         std::vector<double> med;
         for (auto* t : ptracks) { if (t->notes.empty()) continue; std::vector<int> p; for (auto& n : t->notes) p.push_back(n.pitch); std::nth_element(p.begin(), p.begin() + static_cast<std::ptrdiff_t>(p.size() / 2), p.end()); med.push_back(p[p.size() / 2]); }
-        if (med.size() < 2) put("arrangement.role_separation", 1.0, 0.2, "single pitched track");
+        if (med.size() < 2) unkLegacy("arrangement.role_separation", 1.0, 0.2, "fewer than two pitched tracks with notes");
         else { double s = 0; int k = 0; for (std::size_t i = 0; i < med.size(); ++i) for (std::size_t j = i + 1; j < med.size(); ++j) { s += std::abs(med[i] - med[j]); ++k; }
                put("arrangement.role_separation", s / k / 24.0, conf(med.size(), 6), "mean median-pitch distance " + std::to_string(s / k).substr(0, 4) + " semitones"); }
         std::vector<double> counts; for (auto* t : ptracks) counts.push_back(double(t->notes.size()));
@@ -460,7 +466,10 @@ std::vector<MetricResult> computeMetrics(const Composition& c) {
         double polySum = 0; std::size_t samples = 0;
         Tick end = std::max<Tick>(1, c.endTick());
         for (Tick t = 0; t < end && samples < 4096; t += beat, ++samples) { int s = 0; for (auto* n : notes) if (n->start <= t && n->end() > t) ++s; polySum += s; }
-        put("arrangement.polyphony", polySum / double(std::max<std::size_t>(1, samples)) / 8.0, conf(samples), "mean simultaneous notes " + std::to_string(polySum / double(std::max<std::size_t>(1, samples))).substr(0, 4));
+        // MG-3527: the measured scope when the 4096-sample cap applied (value unchanged)
+        const std::size_t allSamples = static_cast<std::size_t>((end + beat - 1) / beat);
+        put("arrangement.polyphony", polySum / double(std::max<std::size_t>(1, samples)) / 8.0, conf(samples), "mean simultaneous notes " + std::to_string(polySum / double(std::max<std::size_t>(1, samples))).substr(0, 4) +
+            (allSamples > samples ? " (first " + std::to_string(samples) + " of " + std::to_string(allSamples) + " samples)" : std::string()));
     }
     if (c.tracks.empty()) unk("arrangement.instrumentation_coverage", "no tracks");
     else { int nonEmpty = static_cast<int>(std::count_if(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return !t.notes.empty(); }));

@@ -69,18 +69,23 @@ bool overlaps(const std::vector<Interval>& iv, Tick s, Tick e) {
     if (it == iv.begin()) return false;
     return std::prev(it)->end > s;
 }
-std::vector<Interval> beatsOf(const Composition& c, Tick lastEnd) {
+// MG-3527: total counts the beats past the cap too (up to kMaxCountedBeats, a bound for corrupt tick values), so a
+// capped detail can state its measured scope.
+constexpr std::size_t kMaxCountedBeats = 16 * kMaxBeats;
+std::vector<Interval> beatsOf(const Composition& c, Tick lastEnd, std::size_t& total) {
     std::vector<Interval> beats;
-    for (int b = 0; beats.size() < kMaxBeats; ++b) {
+    total = 0;
+    for (int b = 0; total < kMaxCountedBeats; ++b) {
         const Tick bs = c.timeMap.barToTick(b);
         if (bs >= lastEnd) break;
         const Tick tpb = c.timeMap.ticksPerBeat(b);
         const Tick n = tpb > 0 ? c.timeMap.ticksPerBar(b) / tpb : 0;
         if (n <= 0) break;
-        for (Tick k = 0; k < n && beats.size() < kMaxBeats; ++k) {
+        for (Tick k = 0; k < n && total < kMaxCountedBeats; ++k) {
             const Tick s = bs + k * tpb;
             if (s >= lastEnd) break;
-            beats.push_back({s, s + tpb});
+            ++total;
+            if (beats.size() < kMaxBeats) beats.push_back({s, s + tpb});
         }
     }
     return beats;
@@ -178,11 +183,15 @@ std::vector<MetricValue> computeTextureMetrics(const Composition& c) {
         for (const auto& n : t.notes)
             if (n.duration > 0) { anyNote = true; lastEnd = std::max(lastEnd, n.start + n.duration); }
     std::vector<Interval> beats;
+    std::size_t totalBeats = 0;
     std::vector<std::vector<Interval>> trackIv;
     if (anyNote) {
-        beats = beatsOf(c, lastEnd);
+        beats = beatsOf(c, lastEnd, totalBeats);
         for (const auto& t : c.tracks) trackIv.push_back(merged(t));
     }
+    const std::string beatScope = totalBeats <= beats.size() ? std::string()
+                                  : " (first " + std::to_string(beats.size()) + " of " + (totalBeats >= kMaxCountedBeats ? "more than " : "") +
+                                        std::to_string(totalBeats) + " beats)";
     std::vector<int> active;
     for (const auto& b : beats) {
         int a = 0;
@@ -193,7 +202,7 @@ std::vector<MetricValue> computeTextureMetrics(const Composition& c) {
     else {
         const auto empty = std::size_t(std::count(active.begin(), active.end(), 0));
         const double r = double(empty) / double(beats.size());
-        out.push_back(knownValue(specs[2], r, r, confidenceFor(beats.size(), 64), std::to_string(empty) + " of " + std::to_string(beats.size()) + " beats silent"));
+        out.push_back(knownValue(specs[2], r, r, confidenceFor(beats.size(), 64), std::to_string(empty) + " of " + std::to_string(beats.size()) + " beats silent" + beatScope));
     }
 
     // sustained overlap
@@ -229,7 +238,7 @@ std::vector<MetricValue> computeTextureMetrics(const Composition& c) {
         for (int a : active) v += (a - m) * (a - m);
         v /= double(active.size());
         out.push_back(knownValue(specs[5], v, v / 4.0, confidenceFor(beats.size(), 64),
-                                 "variance " + fmt(v) + " of sounding tracks per beat (mean " + fmt(m) + ") over " + std::to_string(beats.size()) + " beats"));
+                                 "variance " + fmt(v) + " of sounding tracks per beat (mean " + fmt(m) + ") over " + std::to_string(beats.size()) + " beats" + beatScope));
     }
 
     // density arc

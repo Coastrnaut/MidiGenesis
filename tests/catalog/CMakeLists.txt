@@ -66,7 +66,8 @@ mg_test_program(mg_core_tests metric_tool tools/metric_tool.cpp)
 target_link_libraries(metric_tool PRIVATE mg_core)
 mg_apply_flags(metric_tool)
 add_test(NAME core.metric_baseline COMMAND mg_core_tests metric_tool check "${PROJECT_SOURCE_DIR}")
-set_tests_properties(core.metric_baseline PROPERTIES TIMEOUT 300)
+# MG-3527: exit 77 (skipped, not passed) on a runtime whose pin set has no metrics/baseline_v2.txt recorded yet.
+set_tests_properties(core.metric_baseline PROPERTIES TIMEOUT 300 SKIP_RETURN_CODE 77)
 # The frozen baseline may never be silently regenerated: freeze must refuse to overwrite it.
 add_test(NAME core.metric_freeze_refuses COMMAND mg_core_tests metric_tool freeze "${PROJECT_SOURCE_DIR}/tests/fixtures/metrics/baseline_v1.txt")
 set_tests_properties(core.metric_freeze_refuses PROPERTIES WILL_FAIL TRUE)

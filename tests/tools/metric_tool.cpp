@@ -4,8 +4,9 @@
 //   metric_tool write-docs <dir> [<catalog dir>]  write metric-registry.json to <dir> and metric-catalog.md to
 //                                        <catalog dir> (default <dir>); the repository keeps the registry in
 //                                        docs/metrics and the catalog page in tests/resources/generated/reference/metrics
-//   metric_tool check <repo root>        compare snapshot with tests/fixtures/metrics/baseline_v1.txt and docs with
-//                                        regenerated text; exit 1 on any difference
+//   metric_tool check <repo root>        compare snapshot with tests/fixtures/metrics/baseline_v2.txt (MG-3527) and docs
+//                                        with regenerated text, and the v1 record with the declared v1->v2 migration;
+//                                        exit 1 on any difference, 77 (pending) on a runtime whose pin set has no v2 file
 //   metric_tool audio-describe <wav>     MG-269: the seven audio descriptors of a 16-bit PCM WAV file, as JSON
 //   metric_tool audio-render <fixture> <wav>  MG-269: write the fixture's 16-bit preview (the samples the registry describes)
 //   metric_tool diversity                MG-270: batch diversity report over the reference fixtures and two variants, as JSON
@@ -18,6 +19,8 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <regex>
+#include <set>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -417,7 +420,7 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
         }
         // the frozen baseline snapshot under tests/fixtures is the regression oracle of the 39 baseline metrics (core.metric_baseline)
         std::string frozen;
-        readFile(root / "tests" / "fixtures" / "metrics" / "baseline_v1.txt", frozen);
+        readFile(root / "tests" / "fixtures" / "metrics" / "baseline_v2.txt", frozen);
         std::vector<std::string> untested, frozenOnly;
         for (const auto& m : metricRegistry()) {
             if (corpus.find(m.id) != std::string::npos) continue;
@@ -470,17 +473,67 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
         std::filesystem::path root = argv[2];
         int failures = 0;
         std::string frozen;
+        const std::string now = baselineSnapshot(mg::testfx::metricReferenceFixtures());
+        // MG-3527 migration: the frozen v1 record (baseline_v1.txt) differs from the current snapshot only in the header's
+        // schema and in these lines, whose unknown flag went from 0 to 1 with value and confidence unchanged.
+        const std::set<std::string> v2Flips = {
+            "fixture=single_note id=harmony.dissonance_rate", "fixture=single_note id=arrangement.role_separation",
+            "fixture=drums_only id=rhythm.accent_alignment", "fixture=c_major_song id=rhythm.accent_alignment",
+            "fixture=dissonant_cluster id=melody.leap_recovery", "fixture=dissonant_cluster id=rhythm.accent_alignment",
+            "fixture=dissonant_cluster id=arrangement.role_separation", "fixture=syncopated_expressive id=arrangement.role_separation"};
+        const auto migration = [&](const std::string& v1, const std::string& label) {
+            const auto lines = [](const std::string& t) {
+                std::vector<std::string> v;
+                std::istringstream in(t);
+                for (std::string l; std::getline(in, l);) v.push_back(l);
+                return v;
+            };
+            const auto oldL = lines(v1), newL = lines(now);
+            std::size_t flips = 0;
+            int bad = 0;
+            if (oldL.size() != newL.size() || oldL.empty()) {
+                std::fprintf(stderr, "migration %s: %zu lines in the record, %zu now\n", label.c_str(), oldL.size(), newL.size());
+                return 1;
+            }
+            const std::string header = std::regex_replace(oldL[0], std::regex("schema=mg\\.metrics\\.v1 "), std::string("schema=") + kMetricSchemaVersion + " ");
+            if (header != newL[0]) { std::fprintf(stderr, "migration %s: header [%s] -> [%s]\n", label.c_str(), oldL[0].c_str(), newL[0].c_str()); ++bad; }
+            for (std::size_t i = 1; i < oldL.size(); ++i) {
+                const std::string& x = oldL[i];
+                const std::string& y = newL[i];
+                if (x == y) continue;
+                const auto cut = x.find(" unknown=0 ");
+                std::string flipped = x;
+                if (cut != std::string::npos) flipped.replace(cut, 11, " unknown=1 ");
+                if (cut != std::string::npos && v2Flips.count(x.substr(0, cut)) && flipped == y) ++flips;
+                else { std::fprintf(stderr, "migration %s: line %zu [%s] -> [%s] is not a declared v1->v2 change\n", label.c_str(), i + 1, x.c_str(), y.c_str()); ++bad; }
+            }
+            if (flips != v2Flips.size()) { std::fprintf(stderr, "migration %s: %zu of %zu declared flips found\n", label.c_str(), flips, v2Flips.size()); ++bad; }
+            else std::printf("migration %s: v1 record differs from the current snapshot only by the %zu declared v1->v2 flips\n", label.c_str(), flips);
+            return bad;
+        };
         // Chore C48-2: a math runtime with a runtime pin set (tests/fixtures/runtime-pins/<label>, recorded on that runtime)
-        // compares exactly against the set's metrics/baseline_v1.txt; core.r7_stats_runtime_pins checks that every
-        // decision there equals the frozen Windows baseline. Everywhere else the frozen baseline below, byte for byte.
-        std::filesystem::path baseline = root / "tests" / "fixtures" / "metrics" / "baseline_v1.txt";
+        // compares exactly against the set's metrics files; core.r7_stats_runtime_pins checks that every decision there
+        // equals the frozen Windows baseline. Everywhere else the frozen baselines below, byte for byte.
+        // MG-3527: baseline_v2.txt is the oracle; baseline_v1.txt stays frozen and is checked through the declared
+        // migration. A pin set with no v2 file (recorded only on its own runtime, never derived) leaves the v2 comparison
+        // pending on that runtime: the v1 migration check still runs, and the exit status is 77 (ctest: skipped).
+        const std::filesystem::path fixtures = root / "tests" / "fixtures" / "metrics";
+        std::filesystem::path v1 = fixtures / "baseline_v1.txt", v2 = fixtures / "baseline_v2.txt";
+        bool pending = false;
         const auto set = mg::testfx::runtimePinSetFor(root, mg::platform::mathRuntime());
         if (!set.empty() && std::filesystem::is_regular_file(set / "metrics" / "baseline_v1.txt")) {
-            baseline = set / "metrics" / "baseline_v1.txt";
+            v1 = set / "metrics" / "baseline_v1.txt";
+            pending = !std::filesystem::is_regular_file(set / "metrics" / "baseline_v2.txt");
+            if (!pending) v2 = set / "metrics" / "baseline_v2.txt";
             std::printf("math runtime %s: runtime pin set %s (chore C48-2)\n", mg::platform::mathRuntime().c_str(), set.filename().string().c_str());
         }
-        if (!readFile(baseline, frozen)) { std::fprintf(stderr, "missing frozen baseline\n"); return 2; }
-        for (const auto& d : diffSnapshots(frozen, baselineSnapshot(mg::testfx::metricReferenceFixtures()))) { std::fprintf(stderr, "baseline: %s\n", d.c_str()); ++failures; }
+        std::string recordV1;
+        if (!readFile(v1, recordV1)) { std::fprintf(stderr, "missing frozen baseline %s\n", v1.string().c_str()); return 2; }
+        failures += migration(recordV1, v1.filename().string());
+        if (!pending) {
+            if (!readFile(v2, frozen)) { std::fprintf(stderr, "missing frozen baseline %s\n", v2.string().c_str()); return 2; }
+            for (const auto& d : diffSnapshots(frozen, now)) { std::fprintf(stderr, "baseline: %s\n", d.c_str()); ++failures; }
+        }
         // The registry export stays in docs/metrics; the generated catalog page lives in the lab reference (RP-186).
         const std::tuple<const char*, const char*, std::string> docs[] = {
             {"tests/resources/generated/reference/metrics", "metric-catalog.md", registryMarkdown()}, {"docs/metrics", "metric-registry.json", registryJson()}};
@@ -493,6 +546,12 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
             }
         }
         if (failures) { std::fprintf(stderr, "metric_tool check: %d difference(s)\n", failures); return 1; }
+        if (pending) {
+            std::printf("metric_tool check: PENDING (runtime pin set %s has no metrics/baseline_v2.txt; record it on %s. The v1 "
+                        "migration and the docs passed; the v2 comparison was not run)\n",
+                        set.filename().string().c_str(), mg::platform::mathRuntime().c_str());
+            return 77;
+        }
         std::printf("metric_tool check: OK (%zu baseline metrics x 7 fixtures byte-identical; %zu metrics registered; schema %s)\n",
                     kBaselineMetricCount, metricCount(), kMetricSchemaVersion);
         return 0;
