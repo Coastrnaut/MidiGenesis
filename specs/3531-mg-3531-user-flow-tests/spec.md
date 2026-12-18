@@ -40,6 +40,14 @@ MG-3532's failure-path table (`tests/docs/failure_paths/failure-paths.tsv`) has 
 section (S-18 piano roll drawing fallback, C-06 killed studio script run); this slice writes those sections and closes the
 rows. S-19 has no automated test; it is the same path as W7-118 and stays a follow-up.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: How many fuzz cases, with which seed, and which kinds of bad proposal must they include? → A: 512 cases from seed 3531, drawn evenly from six classes: an unknown or empty kind; a change text that is not valid (truncated, random bytes, wrong shape); a change that touches the locked track; an over-limit change or reason; a whole-plan change with lines removed or garbled; and a valid change on the unlocked track (the control class). The invariant holds for every case, valid or not: the song's current version never changes without the person.
+- Q: What exactly shows that the studio "let go" of the workspace (W7-60)? → A: After the studio exits, the workspace's lock description reads released (a normal close, not a crash) and a write by the workspace command line to that workspace succeeds. The planted fault leaves the description reading held, as a crashed or still-running studio would, and the test must fail.
+- Q: Does the flow table reuse MG-3532's failure-path check or have its own? → A: Its own check beside its own table (tests/docs/user_flows/), written in the same style (registered test names read from the configured build), so MG-3532's check and table change only in the two rows this feature closes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One table says which flows are tested (Priority: P1)
@@ -118,7 +126,7 @@ workspace command line.
    **Then** the main window is shown and the program exits 0.
 2. **Given** the studio has exited, **When** the workspace command line writes a new version to that workspace, **Then**
    the write succeeds (the studio released the workspace).
-3. **Given** the planted fault (another holder keeps the workspace open while the write is tried), **When** the test runs,
+3. **Given** the planted fault (the lock description left reading held, as after a crash), **When** the test runs,
    **Then** it fails.
 
 ---
@@ -159,7 +167,7 @@ section in the troubleshooting guide that says what happened and what to do.
 - **FR-002**: A check MUST refuse a table with a malformed row, a repeated or missing flow id (the 19 audit ids exactly),
   an unknown state, a covered row without a test, an open row without a reason, or a test name not registered in the
   configured build; it MUST run on the real table and on one planted copy per refusal rule before printing its OK line.
-- **FR-003**: A fixed-seed fuzz test MUST send at least 400 generated proposals to the in-app propose tool of a
+- **FR-003**: A fixed-seed fuzz test (seed 3531, 512 cases in the six classes of the clarification) MUST send the generated proposals to the in-app propose tool of a
   composer-session role on a song with a locked track, and MUST assert after each: the song's current version is
   unchanged; a refused proposal staged nothing; an accepted proposal, staged through the session review, leaves the
   current version unchanged and its staged result keeps the locked track identical (or the stage is refused).
@@ -169,8 +177,9 @@ section in the troubleshooting guide that says what happened and what to do.
   afterwards restores the song before the last real edit, in a classic song and in a song workspace, with a planted mode
   that records an empty step and must fail.
 - **FR-006**: A test MUST start the real studio program offscreen on a workspace made by the workspace command line,
-  require the window shown and exit code 0, and then require a successful write to that workspace by the workspace
-  command line; a planted mode MUST make it fail.
+  require the window shown and exit code 0, and then require the lock description to read released and a successful
+  write to that workspace by the workspace command line; a planted mode that leaves the description reading held MUST
+  make it fail.
 - **FR-007**: The troubleshooting guide MUST gain one section on the piano roll's drawing fallback and one on a studio
   script run that was stopped in the middle; MG-3532's rows S-18 and C-06 MUST then name those sections and be marked
   covered.
@@ -191,7 +200,7 @@ section in the troubleshooting guide that says what happened and what to do.
 ### Measurable Outcomes
 
 - **SC-001**: The table has exactly 19 rows, one per audit flow, and the check passes on it and refuses each planted copy.
-- **SC-002**: The fuzz run sends at least 400 proposals with a fixed seed; 0 change the song's current version; 0 refused
+- **SC-002**: The fuzz run sends 512 proposals from seed 3531, at least 80 in each of the six classes; 0 change the song's current version; 0 refused
   proposals stage anything; 0 staged results change the locked track; the planted mode is caught.
 - **SC-003**: Each new flow test passes on the current build and fails under its planted fault (3 tests, 3 planted
   faults recorded).
