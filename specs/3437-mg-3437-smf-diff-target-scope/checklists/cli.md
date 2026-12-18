@@ -6,31 +6,31 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are the option's syntax and its source contract named? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Are all added output fields named with their meaning? [Completeness, Spec §FR-002, contracts/smf-diff-target.md]
-- [ ] CHK003 - Are refusal codes listed for every bad-target case, including different ticks per quarter note? [Completeness, Spec §FR-004]
+- [x] CHK001 - Are the option's syntax and its source contract named? [Completeness, Spec §FR-001]
+- [x] CHK002 - Are all added output fields named with their meaning? [Completeness, Spec §FR-002, contracts/smf-diff-target.md]
+- [x] CHK003 - Are refusal codes listed for every bad-target case, including different ticks per quarter note? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is "note change" defined precisely (which note fields, how a moved note counts)? [Clarity, Spec §FR-002, Edge Cases]
-- [ ] CHK005 - Is cell membership defined for notes crossing the bar range's end? [Clarity, Edge Cases]
+- [x] CHK004 - Is "note change" defined precisely (which note fields, how a moved note counts)? [Clarity, Spec §FR-002, Edge Cases]
+- [x] CHK005 - Is cell membership defined for notes crossing the bar range's end? [Clarity, Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK006 - Do the clarifications (identical/outcome unchanged) agree with FR-005? [Consistency]
-- [ ] CHK007 - Does the contract's refusal prefix match the spec's codes? [Consistency, contracts/smf-diff-target.md]
+- [x] CHK006 - Do the clarifications (identical/outcome unchanged) agree with FR-005? [Consistency]
+- [x] CHK007 - Does the contract's refusal prefix match the spec's codes? [Consistency, contracts/smf-diff-target.md]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 - Are the fixtures for 0 and >0 described so they can be reproduced? [Measurability, Spec §US1]
+- [x] CHK008 - Are the fixtures for 0 and >0 described so they can be reproduced? [Measurability, Spec §US1]
 
 ## Scenario Coverage
 
-- [ ] CHK009 - Is the "other track, same bars" planted case covered? [Coverage, Spec §US1 scenario 3]
+- [x] CHK009 - Is the "other track, same bars" planted case covered? [Coverage, Spec §US1 scenario 3]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK010 - Is it stated that no Music score, metric or chart number changes? [Assumption]
+- [x] CHK010 - Is it stated that no Music score, metric or chart number changes? [Assumption]
 
 ## Notes
 
