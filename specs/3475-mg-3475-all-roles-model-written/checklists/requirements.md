@@ -31,4 +31,4 @@
 
 ## Notes
 
-  not design.
+- Field names (`all_roles_model_written`, `model_written_rule`, `roles_offline_by_design`) and Q11 are product-facing record names, not design.
