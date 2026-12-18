@@ -215,13 +215,13 @@ MG_TEST_MAIN(soundfont_record_check) {
         CHECK(run.ok() && run.value().audioError.empty());
         const fs::path dest = parent / "Assist";
         for (const auto& rel : previews) {
-            const auto wav = readAll(dest / pathFromUtf8(rel));
-            const std::string rec = readText(dest / pathFromUtf8(rel + ".soundfont.json"));
-            CHECK(!wav.empty() && code(checkSoundFontRecord(rec, wav)) == "ok");
-            auto rj = Json::parse(rec);
+            const auto pwav = readAll(dest / pathFromUtf8(rel));
+            const std::string prec = readText(dest / pathFromUtf8(rel + ".soundfont.json"));
+            CHECK(!pwav.empty() && code(checkSoundFontRecord(prec, pwav)) == "ok");
+            auto rj = Json::parse(prec);
             CHECK(rj.ok() && rj.value()["sound_file"]["name"].asString() == pathToUtf8(pathFromUtf8(rel).filename()));
             CHECK(rj.value()["soundfont"]["licence"].asString() == cfg.soundFontLicence);
-            CHECK(rec.find(pathToUtf8(temp.path().filename())) == std::string::npos);  // no folder path
+            CHECK(prec.find(pathToUtf8(temp.path().filename())) == std::string::npos);  // no folder path
             CHECK(std::find(run.value().written.begin(), run.value().written.end(), rel + ".soundfont.json") != run.value().written.end());
         }
         CHECK(run.value().written.size() == wf.size() && run.value().replaced.empty());
@@ -237,15 +237,15 @@ MG_TEST_MAIN(soundfont_record_check) {
         CHECK(code(checkSoundFontRecord(readText(dest / pathFromUtf8(previews[1] + ".soundfont.json")), otherWav)) == "soundfont_record.mismatch");
 
         // FR-002: a second run marks the records as existing and replaces them only after the confirmation.
-        auto again = planAssistantExport(c, pathToUtf8(parent), ch, &fl);
-        CHECK(again.ok());
+        auto replan = planAssistantExport(c, pathToUtf8(parent), ch, &fl);
+        CHECK(replan.ok());
         int asked = 0;
         std::size_t existingRecords = 0;
         auto rerun = runAssistantExport(c, pathToUtf8(parent), ch, [&](const std::vector<std::string>& ex) {
             ++asked;
             for (const auto& e : ex) existingRecords += e.find(".soundfont.json") != std::string::npos;
             return true;
-        }, &fl, &again.value());
+        }, &fl, &replan.value());
         CHECK(rerun.ok() && asked == 1 && existingRecords == previews.size());
         CHECK(code(checkSoundFontRecord(readText(dest / pathFromUtf8(previews[1] + ".soundfont.json")), readAll(dest / pathFromUtf8(previews[1])))) == "ok");
 
