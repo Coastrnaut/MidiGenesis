@@ -151,6 +151,15 @@ note is an omission with reason `strategy`. Explicit changes add no attacks.
 It leaves the controller stream unchanged.
 Only note fields survive, including the duration effect of articulation.
 
+`--legacy-reader` (MG-3683 amendment 001, opt-in) on `chart-extract`,
+`chart-write`, `chart-replace` and `midi-export FILE.mgchart --dialect ...` reads
+a chart as `studio chart analyze` does, so archived charts with checker errors
+(an unknown pattern, a short bar) can be extracted, written back and exported.
+Only a fatal reading or a missing end-of-song line refuses. A write or replace may add
+no checker error the base did not have (`chart.write.check`). Every result names
+the mode as `reader` {mode legacy, amendment MG-3683/001, tolerated_errors};
+midi-export prints it on standard error. Without the flag nothing changes.
+
 `midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--out NEW.mgchart]`
 (MG-3644) writes the full notes of whole lanes in one step. The request is
 `{"schema":"mg.chart.replace/1","dialect":"funk","source_sha256":PARENT_SHA,

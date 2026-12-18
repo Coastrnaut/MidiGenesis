@@ -322,7 +322,16 @@ int runBind(const std::vector<std::string>& args, const std::optional<std::files
     std::error_code ec;
     if (!fs::exists(specDir / "spec.md", ec)) {
         const std::string& slug = pyRequireStr(pyItem(*f, "slug"), "slug");
-        const std::string desc = fid + " " + pyStr(pyItem(*f, "name"));
+        // The Windows command line cannot protect " or % inside a quoted argument (platform quoteArgument refuses
+        // them), so a ledger name such as `Metrics say "unknown" ...` made every start fail. The description only
+        // seeds create_new_feature.py's branch-name fallback (--short-name is given), so plain substitutes are enough.
+        std::string desc = fid + " ";
+        for (char c : pyStr(pyItem(*f, "name"))) {
+            if (c == '"') desc += '\'';
+            else if (c == '%') desc += " percent";
+            else if (c == '\r' || c == '\n') desc += ' ';
+            else desc += c;
+        }
         int attempts = 0;
         ProgramResult r = runSpecKitStep(py, {"-I", ".specify/scripts/python/create_new_feature.py", "--json",
                                               "--number", num, "--short-name", slug, desc},

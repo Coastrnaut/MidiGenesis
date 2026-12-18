@@ -26,3 +26,5 @@ endforeach()
 include("${PROJECT_SOURCE_DIR}/tests/docs/jargon/jargon.cmake")
 # MG-1909: the benchmark document says what its two "accepted" values mean (docs.bench_field_name).
 include("${PROJECT_SOURCE_DIR}/tests/docs/bench_field_name/bench_field_name.cmake")
+# MG-3530: the SoundFont limits in the professional guide equal the code's (docs.soundfont_limits).
+include("${PROJECT_SOURCE_DIR}/tests/docs/soundfont_limits/soundfont_limits.cmake")

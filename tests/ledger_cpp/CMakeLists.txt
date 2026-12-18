@@ -119,6 +119,16 @@ if(Python3_EXECUTABLE)
         PASS_REGULAR_EXPRESSION "bind_start_failure.cmake: all cases ok" TIMEOUT 300 LABELS "governance;ledger_cpp")
 endif()
 
+# Routine fix 2026-12-18: a ledger name with double quotes or % binds (the Windows command line cannot carry them).
+if(Python3_EXECUTABLE)
+    add_test(NAME governance.r6_ledger_cpp_bind_quotes
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
+                "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/bind_quotes"
+                -P "${_mg_ledger_dir}/bind_quotes.cmake")
+    set_tests_properties(governance.r6_ledger_cpp_bind_quotes PROPERTIES
+        PASS_REGULAR_EXPRESSION "bind_quotes.cmake: all cases ok" TIMEOUT 300 LABELS "governance;ledger_cpp")
+endif()
+
 # MG-987 (Round 7 L2): tools/ledger has no _WIN32, Windows SDK header or direct C runtime pipe call (the platform seam answers);
 # planted self-test included.
 add_test(NAME ledger_cpp.r7_portable
