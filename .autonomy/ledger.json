@@ -181171,9 +181171,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3701",
+      "name": "Export assistant audio previews record their SoundFont and licence",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3522"
+      ],
+      "slug": "mg-3701-export-assistant-soundfont-record",
+      "spec_path": "specs/3701-mg-3701-export-assistant-soundfont-record",
+      "scope": "The export assistant writes the MG-3522 SoundFont record beside each audio preview it renders with a SoundFont, listed in its plan before any file is written; oscillator previews and every other byte stay unchanged",
+      "acceptance": "AC-1: an assistant preview rendered with a SoundFont has a matching .soundfont.json that checkSoundFontRecord accepts and the plan lists it. AC-2: oscillator previews and plans are byte-identical. AC-3: a planted record beside the wrong file fails",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T13:22:08+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Follow-up named by MG-3522 (slot-2 decision 1); lead allocation 2026-12-18."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T12:45:00+00:00",
+  "updated_utc": "2026-12-18T13:22:33+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -181389,7 +181417,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2414,
+    "count": 2415,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
