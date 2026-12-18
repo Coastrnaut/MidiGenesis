@@ -13,7 +13,11 @@ set(pins
     "harness-industrial-prompt-pool.md|c1c4fd74e0650a2c6f23ed582f038ad47d61327c2591c534cd81fa38dd27e9f3"
     # Amendment 004: the example charts as sent (stripped, no final LF): funk example.txt, industrial before-r4.
     "harness-funk-example.txt|af453660e4bc3a692526d6be3bc49c4a0fa1a89626ec6a58088726b09ef28fe2"
-    "harness-industrial-example.txt|1957246d1e1c0602c1e5abdd59d150aa03d8dae443296be8a52cef4fafd3c284")
+    "harness-industrial-example.txt|1957246d1e1c0602c1e5abdd59d150aa03d8dae443296be8a52cef4fafd3c284"
+    # Amendment 005: the three industrial twist blocks as twists.py inserted them (X1 only).
+    "harness-industrial-twist-1.txt|2576f9ca65acf6c90c57e5c1d22d2d4cb14148debd5d04c4dcd841f2d11afb85"
+    "harness-industrial-twist-2.txt|703f69fdbc3fafe7156be3381918ba468cdc02804a4458d7837196822b721ce1"
+    "harness-industrial-twist-3.txt|e7badc554c649c8674379e10d678920226f41be6f5e4f91a74e8818786af5eb9")
 file(READ "${REPO}/resources/MANIFEST.json" manifest)
 foreach(p IN LISTS pins)
     string(REPLACE "|" ";" p "${p}")
@@ -52,6 +56,9 @@ foreach(p IN LISTS pins)
             message(FATAL_ERROR "${name}: ends with an LF; the pin is the send form (stripped)")
         endif()
     endif()
+    if(name MATCHES "twist" AND NOT lf MATCHES "^ONE TWIST FOR THIS SONG\n.*THE IDEA wins\.\n\n$")
+        message(FATAL_ERROR "${name}: not a twist block as inserted (marker line, text, blank line)")
+    endif()
     set(text_${name} "${lf}")
 endforeach()
 set(frame_old "The brief is a starting point, not a cage. Keep its tempo world, its colour and its surprise; everything else is yours.")
@@ -60,4 +67,4 @@ string(REPLACE "${frame_old}" "${frame_new}" pool "${text_harness-industrial-pro
 if(pool STREQUAL "${text_harness-industrial-prompt.md}" OR NOT pool STREQUAL "${text_harness-industrial-prompt-pool.md}")
     message(FATAL_ERROR "the industrial pool template is not the source template with the frame line swapped")
 endif()
-message("factory_harness: OK (7/7 pinned)")
+message("factory_harness: OK (10/10 pinned)")

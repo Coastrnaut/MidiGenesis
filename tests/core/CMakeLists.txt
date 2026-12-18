@@ -1659,7 +1659,7 @@ add_test(NAME core.factory_guides COMMAND mg_core_tests factory_guides_check)
 set_tests_properties(core.factory_guides PROPERTIES PASS_REGULAR_EXPRESSION "factory_guides_check: OK" TIMEOUT 300)
 # MG-3654 amendment 002 (owner decision 214): the 400's harness system texts and PROMPT templates (data, pinned).
 add_test(NAME core.factory_harness COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_harness.cmake")
-set_tests_properties(core.factory_harness PROPERTIES PASS_REGULAR_EXPRESSION "factory_harness: OK \\(7/7 pinned\\)" TIMEOUT 300)
+set_tests_properties(core.factory_harness PROPERTIES PASS_REGULAR_EXPRESSION "factory_harness: OK \\(10/10 pinned\\)" TIMEOUT 300)
 # MG-3654 amendment 003: the pinned guides are the bytes the 400 were sent (text-mode read, strip, LF prompt); planted.
 add_test(NAME core.factory_guide_continuity COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
     "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_guide_continuity" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_guide_continuity.cmake")

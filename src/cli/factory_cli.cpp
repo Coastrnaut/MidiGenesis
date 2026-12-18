@@ -33,7 +33,7 @@ int factoryUsage() {
                  "  midigenesis factory import POOL.tsv --profile ID --out POOL.json\n"
                  "  midigenesis factory sheets [--set fresh|legacy|harness|all]\n"
                  "  midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]\n"
-                 "        [--x1-brief-sha256 HEX [--sent-brief FILE]]\n"
+                 "        [--x1-brief-sha256 HEX [--sent-brief FILE] [--x1-twist 0-3]]\n"
                  "  midigenesis factory record init DIR --header FILE.json\n"
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
                  "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json]\n"
@@ -263,6 +263,11 @@ int cmdPrompt(const cli::ParsedOptions& o) {
     if (o.values.count("x1-brief-sha256")) {
         factory::ContinuityBrief x1;
         x1.recordedSha256 = o.values.at("x1-brief-sha256");
+        if (o.values.count("x1-twist")) {
+            const std::string& t = o.values.at("x1-twist");
+            if (t.size() != 1 || t[0] < '0' || t[0] > '3') return factoryFail(2, "cli.usage", "--x1-twist is 0, 1, 2 or 3");
+            x1.twist = t[0] - '0';
+        }
         if (o.values.count("sent-brief")) {
             int rc = 0;
             if (!readSmall(o.values.at("sent-brief"), x1.text, rc)) return rc;
@@ -273,7 +278,8 @@ int cmdPrompt(const cli::ParsedOptions& o) {
         }
         a = factory::assembleContinuity(sheet, b.value(), x1);
     } else {
-        if (o.values.count("sent-brief")) return factoryFail(2, "cli.usage", "--sent-brief needs --x1-brief-sha256");
+        if (o.values.count("sent-brief") || o.values.count("x1-twist"))
+            return factoryFail(2, "cli.usage", "--sent-brief and --x1-twist need --x1-brief-sha256");
         a = factory::assemblePrompt(sheet, b.value());
     }
     if (!a) return factoryFail(5, a.error().code, a.error().message);
@@ -512,7 +518,7 @@ int runFactoryCommand(int argc, char** argv) {
     else if (sub == "check-pool") t.valued = {};
     else if (sub == "import") t.valued = {"profile", "out"};
     else if (sub == "sheets") t.valued = {"set"};
-    else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir", "x1-brief-sha256", "sent-brief"};
+    else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir", "x1-brief-sha256", "sent-brief", "x1-twist"};
     else return factoryUsage();
     const auto o = cli::parseOptions(args, 3, t, "factory " + sub);
     if (o.help) return factoryUsage();
