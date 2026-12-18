@@ -11,6 +11,13 @@ reader or the importer and drops the reader's own error." AC-1: a file refused b
 code and text of that error, for example a track that ends too early; the song is unchanged [fail: every refusal says "is
 not a standard MIDI file"]. AC-2: a file that is not MIDI at all still says "is not a standard MIDI file".
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Should a refused MIDI file keep the old refusal code so existing callers see no change? → A: No; it gets `import.refused`, and only a file that is not MIDI keeps `import.not_midi`, so callers and tests can tell the two apart (autonomous default).
+- Q: Should the reader's error be shown in the status bar or in a dialog? → A: The status bar, as every other import refusal does; no new dialog (autonomous default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A refused MIDI file says why (Priority: P1)
