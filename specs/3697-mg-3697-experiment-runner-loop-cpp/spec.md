@@ -210,6 +210,9 @@ recommendation and coverage before and after the swap.
   - the random `run_id`;
   - the build identity, which changes by design because experiment.py and mg_evidence change: build.json's entries
     and result.json's `build`.
+  - run-to-run noise of the old loop itself (found at T003: two runs of the same code differ there): the random job
+    folder id inside each proof path, and the `manifest` digests, `bytes` and `peak_scratch_estimate` that include it;
+    and the run `receipt`, whose hash covers the clock fields.
 
   These fields are listed in the test by name.
 - **FR-008**: No Music-lane number may move. Scores, deltas, verdicts, categories, rankings, shortlists,

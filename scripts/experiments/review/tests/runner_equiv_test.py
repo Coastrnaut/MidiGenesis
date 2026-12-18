@@ -1,7 +1,7 @@
 """MG-3697: scripted runs of experiment.run(), recorded once from the old loop and replayed through the new one.
 
 Each case runs run() on the funk-002 dev fixture with scripted stand-ins for everything that is not a decision: the
-clock, the CPU counters, machine pressure, the run id, the comparisons, reproof, acceptance and the guards. Every file
+clock, the CPU counters, machine pressure, the run id and start time, the comparisons, reproof, acceptance and the guards. Every file
 the run writes (in write order) and the returned report (json.dumps text, keys unsorted, as stdout prints it) are
 compared byte for byte. Only the experiment.py digest and the build fingerprint made from it are masked, because they
 change by design; the clock is scripted, so every time field must match.
@@ -234,7 +234,8 @@ def run_case(name, c):
                                                      causes=["scripted"]),
                      audibility_guard=lambda *a: dict(outcome="ok"),
                      conditional_limit=lambda plan, ref: c.get("ceiling"),
-                     time=types.SimpleNamespace(monotonic=clock, time=time.time, time_ns=time.time_ns, sleep=lambda s: None),
+                     time=types.SimpleNamespace(monotonic=clock, time=time.time, time_ns=lambda: 1765000000000000000,
+                                                    sleep=lambda s: None),
                      uuid=types.SimpleNamespace(uuid4=lambda: types.SimpleNamespace(hex="0" * 32)))
     saved = {k: getattr(ex, k) for k in stand_ins}
     saved_q = (ex.q.Pressure, ex.q.tool_hashes)

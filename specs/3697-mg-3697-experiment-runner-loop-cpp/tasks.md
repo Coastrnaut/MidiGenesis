@@ -7,7 +7,9 @@ this one. T001-T003 run at the base revision before experiment.py changes.
 
 ## Phase 1: Setup (record the old loop at the base revision)
 
-- [ ] T001 Merge the MG-3696 branch (or the integration head that contains it) into feat/mg-3697-runner-loop. Name that revision in tasks.md as the base revision; the old `run()` at this revision is the oracle.
+- [x] T001 Merge the MG-3696 branch (or the integration head that contains it) into feat/mg-3697-runner-loop. Name that revision in tasks.md as the base revision; the old `run()` at this revision is the oracle.
+  - Done: f571f1fe9 (MG-3696 slice 1, slot-3) merged as 285d0bda7, the **base revision**. The only conflict was
+    .specify/feature.json (this branch's feature pointer kept).
 - [x] T002 Write the scripted-run harness and its planted cases in scripts/experiments/review/tests/runner_equiv_test.py.
   - The harness replaces these module names on experiment.py with scripted doubles: `time.monotonic` (with a check that the list is used up exactly), `q.Pressure`, `compare`, `cpu_seconds`, `process_cpu`, `uuid.uuid4`, and the helper calls that would start processes.
   - Every case of spec FR-006 is planted:
@@ -22,7 +24,22 @@ this one. T001-T003 run at the base revision before experiment.py changes.
     committed; T003 records at the real base revision.
   - Not covered: the audio hand-off (`objective`) and keymap paths. Their helpers are unchanged Python called
     through `call` actions.
-- [ ] T003 Run `python -I -B scripts/experiments/review/tests/runner_equiv_test.py --record` at the base revision. It writes scripts/experiments/review/tests/runner_equiv.expected.json with every file written, in write order, and the returned report as `json.dumps` text, and names the base revision. Commit it. Make the planted funk-002 dev run (quickstart step 5) and record its result.json, coverage.json and stdout digests here.
+- [x] T003 Run `python -I -B scripts/experiments/review/tests/runner_equiv_test.py --record` at the base revision. It writes scripts/experiments/review/tests/runner_equiv.expected.json with every file written, in write order, and the returned report as `json.dumps` text, and names the base revision. Commit it. Make the planted funk-002 dev run (quickstart step 5) and record its result.json, coverage.json and stdout digests here.
+  - Recorded at 285d0bda7 with that revision's binaries (copied out of the slot build): 22 cases. Two further replays
+    against the recording are byte-identical.
+  - Harness fix before recording: `time.time_ns` is now scripted too. The run receipt holds `started_ns`, so with the
+    real clock the receipts and result.json differed on every replay.
+  - Planted funk-002 dev run (the plan lives in the slot's scratch script devrun.py; 6 choices: three BASS velocity
+    edits, one with a duplicate key that becomes an alias, a control, a refused generator edit and a round-2 choice
+    with a condition; 2 workers; `Pressure.busy` replaced because the build machine is loaded). Two runs of the old
+    loop give the same masked digests:
+    - stdout `38239368b955cf0031a124853a9e08110f497fbd0df66c874dd15f9444fcdf94`
+    - result.json `4c06fa79bf401611883f723799c7d1976a29918ccb41a66dc04b3e4dc9eaf13d`
+    - coverage.json `874726441027b2215f97b13ed1e037dce9e52033f987d754ad2935fd0ddb1e73`
+    - no checkpoint (the run ends inside 30 s); stop `authorized choices exhausted`, no recommendation.
+  - Masked beyond the FR-007 list, because two runs of the same old code differ there: each comparison's job folder
+    carries a random id, so the proof paths, `manifest` digests, `bytes` and `peak_scratch_estimate` change; and the
+    run `receipt`, whose hash covers the clock fields. spec.md FR-007 names them.
 
 ## Phase 2: Foundational (engine skeleton and protocol)
 
