@@ -1,4 +1,4 @@
-// MG-3657: `midigenesis factory post|state|deliver|binding-check` (specs/3657-mg-3657-factory-post/contracts/factory-cli.md). The song
+// MG-3657: `midigenesis factory post|state|deliver|binding-check` (and MG-3680 `factory reprove`) (specs/3657-mg-3657-factory-post/contracts/factory-cli.md). The song
 // factory post-step over one model reply, the song's append-only change events and the record checker. Offline: no
 // provider, network or child process. Exit codes: 0 ready (or clean), 5 held (or a record mismatch), 2 usage, 3 input or
 // output problem. The brief and pool commands of the factory (MG-3653) live in their own file.
@@ -8,10 +8,13 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/arm_envelope.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_parity.h"
 #include "midigenesis/orchestration/factory_post.h"
+#include "midigenesis/orchestration/factory_reprove.h"
 
 using namespace mg;
 namespace fp = mg::orch::factory;
@@ -70,7 +73,9 @@ int usageFactory() {
                  "      [--fake-run DIR --expected FILE] --out REPORT.json [--json]\n"
                  "      (MG-3666 parity proof: re-judge a delivered catalogue against its status table, and count a batch run\n"
                  "       against an expected record; no model call; exit 0 clean, 5 a difference or missing song)\n"
-                 "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n";
+                 "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n"
+                 "  midigenesis factory reprove --plan PLAN.json --out DIR [--json]   (MG-3680: re-run the post-step on archived replies and\n"
+                 "      re-build title steps, no model call; DIR/reprove.json; exit 0 all reproved, 5 any quarantined)\n";
     return 2;
 }
 
@@ -254,6 +259,34 @@ int cmdState(int argc, char** argv) {
     return c["state"].asString() == "held" ? 5 : 0;
 }
 
+// MG-3680: factory reprove --plan FILE --out DIR [--json].
+int cmdReprove(int argc, char** argv) {
+    const auto p = parse(argc, argv, 3, {"plan", "out"}, {}, {"json"});
+    if (!p.error.empty()) return usageError(p.error);
+    if (!p.positional.empty()) return usageError("factory reprove takes no positional arguments");
+    fp::ReproveOptions o;
+    o.plan = p.one("plan");
+    o.out = p.one("out");
+    if (o.plan.empty() || o.out.empty()) return usageError("factory reprove needs --plan FILE and --out DIR");
+    o.reprovedBy = mg::envelope::thisBuild(mg::envelope::programSha256(pathFromUtf8(argv[0])));
+    auto r = fp::reprove(o);
+    if (!r.ok()) return fail(r.error());
+    const Json& rep = r.value().report;
+    if (p.flags.count("json")) {
+        std::cout << rep.dump(1) << "\n";
+    } else {
+        for (const auto& x : rep["results"].asArray()) {
+            std::string cs;
+            for (const auto& c : x["codes"].asArray()) cs += (cs.empty() ? "" : ",") + c["code"].asString();
+            std::cout << "reprove " << x["item"].asString() << (x["attempt"].isInt() ? " attempt " + std::to_string(x["attempt"].asInt()) : "")
+                      << " " << x["state"].asString() << (cs.empty() ? "" : " " + cs) << "\n";
+        }
+        std::cout << "reprove: " << r.value().reproved << " reproved, " << r.value().quarantined << " quarantined, " << r.value().splits
+                  << " build splits -> " << o.out << "/reprove.json\n";
+    }
+    return r.value().quarantined > 0 ? 5 : 0;
+}
+
 }  // namespace
 
 // Dispatched from main.cpp for `factory post|state|deliver|binding-check`.
@@ -309,5 +342,6 @@ int runFactoryPostCommand(int argc, char** argv) {
     if (sub == "deliver") return cmdDeliver(argc, argv);
     if (sub == "binding-check") return cmdBindingCheck(argc, argv);
     if (sub == "parity") return cmdParity(argc, argv);
+    if (sub == "reprove") return cmdReprove(argc, argv);
     return usageFactory();
 }
