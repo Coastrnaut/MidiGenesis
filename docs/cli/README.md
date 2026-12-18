@@ -2936,6 +2936,10 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio chart repair` | repair the chart check errors of the song's kept MG Chart source, or revise named blocks (--revise, --block), over captured replies only (no provider): at most 2 attempts, one byte budget per run, every send recorded before it goes and an open send closed only by --close-uncertain; the last valid candidate kept; never applies | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-repair) |
 | `studio chart headroom` | per-title headroom under the current guards: per weighted CHART term the value, the best passing witness's value and the points still needed for 90, where they sit, and the guard numbers per witness (read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-headroom) |
 | `studio chart check-corpus` | run chart check over one or more corpus manifests, raw reply and effective source apart, with totals per dialect, industrial 001-014 and raw_from=source apart | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check-corpus) |
+| `studio range variants` | write the C0-C10 edit variants of each listed MIDI (seeds, operators, lead lane; MG-3706 synthetic or research inputs) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-range-variants) |
+| `studio range screen` | screen the declared metrics of one genre into a range screen record (rules S1-S9; --prototype skips S4/S5) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-range-screen) |
+| `studio range build` | build a one-sided range profile (range-<genre>, --term-cap 8 or 16) from the declaration, statistics and screen | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-range-build) |
+| `studio range gate` | run the section 9 robustness gate on scored variant sets and write or append the mg.range_gate/1 record (MG-3707) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-range-gate) |
 | `studio branch list` | every branch with id, name, kind, head, archived flag and head sequence | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-list) |
 | `studio branch create` | new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-create) |
 | `studio branch switch` | verify --branch and report its head, undo state and pending work (switching writes nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-switch) |
@@ -3344,6 +3348,13 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | listen.sheet | 5 |
 | listen.* | 7 |
 | capability.* | 7 |
+| range.not_gated | 7 |
+| range.agreement_failed | 7 |
+| range.candidate_not_target | 7 |
+| range.declaration_late | 7 |
+| range.genre_ineligible | 7 |
+| range.too_few_terms | 7 |
+| range.* | 5 |
 | studio.consent.* | 8 |
 | studio.budget.* | 9 |
 | studio.provider.* | 10 |
