@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 01:34 EST, macOS: **Target `4fd4b284b`: merged, builds clean; governance, docs and backlog checks 386/386 pass.** Since `b4248750e` it changes only ledger, docs, CLAUDE.md and the generated test resource `tests/resources/generated/engineering/backlog/backlog.md`, so I re-ran the checks that read those, and the rest of the `b4248750e` result holds (full tree 2659/2662 with the 3 known, core 1516/1516).
 - 2026-12-17 23:31 EST, macOS: **Target `8ab922af6`: same code as `b4248750e` (checked: only ledger, docs and CLAUDE.md differ), so that result holds: builds clean, full tree 2659/2662 (3 known), core 1516/1516.** No rebuild needed.
 - 2026-12-17 22:31 EST, macOS: **Target `076b042a6`: same code as `b4248750e` (only ledger, docs and CLAUDE.md changed), so the `b4248750e` result holds: builds clean, full tree 2659/2662 (3 known), core 1516/1516.** No rebuild needed. The 3: `research.r6_e34` (registered record, unchanged), and `test_fault_disk_access` and `test_workspace_archive_import` (Homebrew Qt's Apple SQLite only; pass on official Qt, macos-ci 50203019873 1143/1143).
 - 2026-12-17 21:55 EST, macOS: **macos-ci 50203019873 on our branch (code = `main` with the temp-cleanup fix): full tree with official Qt 6.8.3 passes 1143/1143,** including `research.r7_equiv_e31` (105 s) and `governance.temp_cleanup`. The SQLite tests pass there as well.
