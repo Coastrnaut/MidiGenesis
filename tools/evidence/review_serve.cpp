@@ -12,10 +12,13 @@
 //   {"op":"rows.NAME",...}             -> {"text":T}         MG-3696: an experiment.py row helper's answer, T the JSON
 //                                                             text in the old key order (experiment_rows.cpp)
 //                                                             or {"raises":...}, the exception the old helper raised
+//   {"op":"runner.begin"|"runner.step"|"runner.end",...}       MG-3697: experiment.run()'s decisions as a step engine
+//                                                             (experiment_runner.cpp; contract in specs/3697-...)
 // A request that cannot be served gets {"error":REASON,"kind":"missing"|"io"|"value"}; the process keeps serving.
 #include "canonjson.h"
 #include "cli.h"
 #include "experiment_rows.h"
+#include "experiment_runner.h"
 #include "commands.h"
 #include "files.h"
 
@@ -110,6 +113,7 @@ Json answer(const std::string& line) {
         }
     }
     if (op->second.asString().rfind("rows.", 0) == 0) return rowsAnswer(op->second.asString().substr(5), r);
+    if (op->second.asString().rfind("runner.", 0) == 0) return runnerAnswer(op->second.asString().substr(7), r);
     return fault("value", "unknown op " + op->second.asString());
 }
 

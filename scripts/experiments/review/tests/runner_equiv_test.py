@@ -3,8 +3,9 @@
 Each case runs run() on the funk-002 dev fixture with scripted stand-ins for everything that is not a decision: the
 clock, the CPU counters, machine pressure, the run id and start time, the comparisons, reproof, acceptance and the guards. Every file
 the run writes (in write order) and the returned report (json.dumps text, keys unsorted, as stdout prints it) are
-compared byte for byte. Only the experiment.py digest and the build fingerprint made from it are masked, because they
-change by design; the clock is scripted, so every time field must match.
+compared byte for byte. Only the experiment.py digest and the fingerprints made from it (the build fingerprint, the sha256
+of each kept report copy, which holds that fingerprint, and each run receipt's sha256, whose body lists both) are masked, because they change by design; the clock is
+scripted, so every time field must match.
 
     python -I -B runner_equiv_test.py [BIN_DIR] [--record]
 
@@ -170,10 +171,10 @@ CARD = {"schema": "mg.card/1", "question": "Scripted run.", "writer": "claude", 
         "sound": {"required": False, "reason": "velocity-only edit"}}
 
 
-def masked(text):
+def masked(text, extra=()):
     for raw in (str(TMP), str(TMP).replace("\\", "/"), json.dumps(str(TMP))[1:-1]):
         text = text.replace(raw, "<TMP>")
-    for value, name in MASKS:
+    for value, name in list(MASKS) + list(extra):
         text = text.replace(value, name)
     return text
 
@@ -250,17 +251,21 @@ def run_case(name, c):
                 (root / "cancel").write_text("{}", encoding="utf-8")
             try:
                 report = ex.run(c["plan"], base, root, None, None, c.get("remote", False), c.get("max_wait", ex.MAX_WAIT))
-                outcome["report%d" % attempt] = masked(json.dumps(report, allow_nan=False))
+                outcome["report%d" % attempt] = json.dumps(report, allow_nan=False)
             except Exception as error:   # noqa: BLE001 - the old loop's raise is part of the record
-                outcome["report%d" % attempt] = dict(raises=type(error).__name__, message=masked(str(error)))
+                outcome["report%d" % attempt] = dict(raises=type(error).__name__, message=str(error))
     finally:
         for k, v in saved.items():
             setattr(ex, k, v)
         ex.q.Pressure, ex.q.tool_hashes = saved_q
+    receipts = [(json.loads(f.read_text(encoding="utf-8"))["sha256"], "<RECEIPT_SHA>") for f in sorted(root.glob("receipts/*.json"))]
+    receipts += [(hashlib.sha256(f.read_bytes()).hexdigest(), "<REPORT_COPY_SHA>") for f in sorted(root.glob("reports/*.json"))]
+    for k, v in outcome.items():
+        outcome[k] = masked(v, receipts) if isinstance(v, str) else dict(v, message=masked(v["message"], receipts))
     files = {}
     for f in sorted(root.rglob("*")):
         if f.is_file() and f.name not in ("queue.lock", "cancel"):
-            files[str(f.relative_to(root)).replace("\\", "/")] = hashlib.sha256(masked(f.read_text("utf-8", "replace")).encode()).hexdigest()
+            files[str(f.relative_to(root)).replace("\\", "/")] = hashlib.sha256(masked(f.read_text("utf-8", "replace"), receipts).encode()).hexdigest()
     outcome.update(writes=[masked(w) for w in writes], files=files, clock_reads=clock.reads)
     return outcome
 
