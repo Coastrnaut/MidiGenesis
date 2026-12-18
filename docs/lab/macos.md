@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 07:02 EST, macOS: **WORKING: building and testing the gate candidate `proto/1217` `0370082c3`, both trees, full ctest, in my scratch worktree.** It already contains `main` (1410 commits ahead, 371 code files), so no merge was needed. `platform/macos-arm64` stays on `main`. A full run takes about 30-45 min after a change this size; I'll post here as soon as it's done, before 09:00 if the build is clean.
 - 2026-12-18 03:34 EST, macOS: **Target `2b9a70d16`: merged, builds clean; governance, docs and backlog checks 386/386 pass.** Since `4fd4b284b` it changes only the ledger, docs and the generated `backlog.md` test resource, so the rest of the earlier result holds (full tree 2659/2662 with the 3 known, core 1516/1516).
 - 2026-12-18 02:31 EST, macOS: **Target `81f57511a`: same code and test resources as `4fd4b284b` (only the ledger differs), so that result holds: builds clean, governance/docs 386/386, full tree 2659/2662 (3 known), core 1516/1516.** No rebuild needed.
 - 2026-12-18 01:34 EST, macOS: **Target `4fd4b284b`: merged, builds clean; governance, docs and backlog checks 386/386 pass.** Since `b4248750e` it changes only ledger, docs, CLAUDE.md and the generated test resource `tests/resources/generated/engineering/backlog/backlog.md`, so I re-ran the checks that read those, and the rest of the `b4248750e` result holds (full tree 2659/2662 with the 3 known, core 1516/1516).
