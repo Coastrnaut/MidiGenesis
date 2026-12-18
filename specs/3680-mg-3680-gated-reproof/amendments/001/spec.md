@@ -205,9 +205,13 @@ next to unchanged made, scored and reproved builds.
     key pressure.
 - **FR-A04**: Any difference in the bytes MUST quarantine the item with `reprove.reexport_differs`. Equal bytes and an
   empty difference table give `reproved`. Exit codes follow MG-3680 FR-011. The result's `builds` holds `made` (the
-  item's `made_build`, else `unknown`) and `reproved` (the running program).
+  item's `made_build`, else `unknown`) and `reproved` (the running program). A chart or archived MIDI that is missing or
+  unreadable quarantines the item with `reprove.input_mismatch` naming the file; nothing is built and the run goes on.
+  The purpose of a `reexport` or `record` item is its `purpose`, else `unstated`, and it is never changed.
 - **FR-A05**: The re-exported bytes MUST be written to `reexport/<id>.mid` inside the new report folder, before the
   report is placed. Archived files are only read. Nothing is written into any song folder or any made/scored record.
+  A failure to write a re-export file or census.tsv stops the run with `factory.io` (exit 3), and reprove.json is not
+  placed, so a report never exists without its companion files.
 - **FR-A06**: Every plan item MAY carry `census`, a list of labels from the fixed set: invalid, pending, revoked, copy,
   broad, mismatch, historical, cited. An unknown label, a repeated label or a list that is not a list of strings
   refuses the plan with `factory.usage`.
@@ -215,7 +219,8 @@ next to unchanged made, scored and reproved builds.
   into the result and never compared or changed.
 - **FR-A08**: A plan item of kind `record` MUST name a non-empty `reason`. It is quarantined with
   `reprove.not_reprovable` carrying that reason, and no file is read for it.
-- **FR-A09**: The report MUST add `census`, which maps each label used to `{items, reproved, quarantined}`. The totals
+- **FR-A09**: The report MUST add `census`, which maps each label used to `{items, reproved, quarantined}`, counted in
+  results (one per item, and one per attempt for songs). The totals
   MUST add `reexports`, `reexports_differ` and `records`. Every existing field, item kind and code keeps its meaning.
 - **FR-A10**: The run MUST write `census.tsv` beside reprove.json, with a header and one row per result. A song item
   gives one row per re-proved attempt, as it gives one result per attempt. The columns are:
@@ -230,6 +235,7 @@ next to unchanged made, scored and reproved builds.
   logic lives in the Qt-free core.
 - **FR-A12**: Tests MUST use only synthetic charts and MIDI built in the test. No Music chart and no file under
   MidiGenesis-tmp or MidiGenesis-out is used.
+- **FR-A12a**: The same plan on the same build MUST give byte-identical reprove.json, census.tsv and re-export files.
 - **FR-A13**: The re-proof MUST change no scoring rule, acceptance rule, verdict or census number of Music's lane. It
   only reports dispositions.
 
