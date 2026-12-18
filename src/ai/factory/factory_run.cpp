@@ -3,6 +3,7 @@
 // by the STOP file, the PAUSE file, the cap and (routes on the subscription) consent and a fresh usage reading; its
 // record is written before the send and rewritten before the line is printed; a failure is recorded, never retried.
 #include <algorithm>
+#include <atomic>
 #include <ctime>
 #include <map>
 #include <set>
@@ -99,15 +100,18 @@ std::optional<UsageReading> typedInReading(const fs::path& run) {
     r.weeklyPercent = (*j)["weekly_percent"].asDouble(-1);
     r.readAt = (*j)["read_at"].asInt(0);
     r.source = (*j)["source"].asString();
+    r.sendsSeen = (*j)["sends_seen"].asInt(-1);
     return r;
 }
 
-UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std::int64_t now, std::optional<std::int64_t> lastSend) {
+UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std::int64_t now, std::optional<std::int64_t> lastSend,
+                      std::int64_t sendsStarted) {
     UsageReading r = j.value_or(UsageReading{});
     if (!j || !validateUsageReading(r).ok())
         return {"paused", "factory.usage_unknown",
                 "no valid usage reading: enter one with `factory usage --run DIR --five-hour P --weekly P`; nothing was sent"};
-    if (!readingFresh(r, now, lastSend))
+    // MG-3675 FR-010: by the per-send sequence when the reading carries one, never by whole-second times then.
+    if (r.sendsSeen >= 0 ? !readingFreshBySequence(r, now, sendsStarted) : !readingFresh(r, now, lastSend))
         return {"paused", "factory.usage_stale",
                 "the usage reading is older than 10 minutes or than the last send; enter a new one (a reading is valid for 10 "
                 "minutes and not after a send); nothing was sent"};
@@ -118,6 +122,14 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
     UsageCheck ok;
     ok.reading = r;
     return ok;
+}
+
+// "YYYY-MM-DD HH:MM EST" (US Eastern standard time, UTC-5) for the quiet-window lines (MG-3675 FR-007).
+std::string estTime(std::int64_t t) {
+    const std::tm tm = platform::utcCalendar(static_cast<std::time_t>(t - 5 * 3600));
+    char buf[32];
+    std::strftime(buf, sizeof buf, "%Y-%m-%d %H:%M EST", &tm);
+    return buf;
 }
 
 std::optional<std::int64_t> lastSendStart(const fs::path& run) {
@@ -227,12 +239,33 @@ Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::i
     if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
     return saveJson(runDir / "usage.json",
                     Json(JsonObject{{"five_hour_percent", Json(fiveHour)}, {"weekly_percent", Json(weekly)},
-                                    {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")}}));
+                                    {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")},
+                                    {"sends_seen", Json(startedSends(runDir))}}));
 }
 
 std::string planSha256(const Json& pin) { return sha256Hex(pin.dump()); }
 
-Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int64_t now) {
+std::int64_t startedSends(const fs::path& run) {
+    std::int64_t n = 0;
+    std::error_code ec;
+    if (!fs::exists(run / "cells")) return 0;
+    for (const auto& c : fs::directory_iterator(run / "cells", ec))
+        for (const auto& a : fs::directory_iterator(c.path(), ec))
+            if (fs::exists(a.path() / "record.json")) ++n;
+    return n;
+}
+
+std::string consentStale(const Json& c, const std::string& planSha, const std::string& cliVersion, const std::string& binarySha256,
+                         std::int64_t now, std::int64_t maxAgeSeconds) {
+    if (c["plan_sha256"].asString() != planSha) return "plan";
+    if (!cliVersion.empty() && c["cli_version"].asString() != cliVersion) return "cli_version";
+    const std::int64_t at = c["accepted_at"].asInt(0);
+    if (at <= 0 || now - at > maxAgeSeconds || at - now > 60) return "age";
+    if (!binarySha256.empty() && c["binary_sha256"].asString() != binarySha256) return "binary";
+    return "";
+}
+
+Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int64_t now, const std::string& binarySha256) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Status::fail("factory.run", "not a factory run folder");
     if (planSha256(*pin) != planSha)
@@ -242,6 +275,7 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
                     Json(JsonObject{{"label", (*pin)["label"]}, {"route", arm["route"]}, {"model", arm["model"]},
                                     {"cli_version", arm["cli_version"]}, {"plan_sha256", Json(planSha)},
                                     {"cells", Json(static_cast<std::int64_t>((*pin)["cells"].size()))},
+                                    {"binary_sha256", Json(binarySha256)},
                                     {"accepted_at", Json(now)}, {"accepted_at_utc", Json(iso(now))}}));
 }
 
@@ -286,6 +320,13 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir) {
                 s.nextAction = "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number);
             }
             if (s.state == "sending") s.state = "uncertain";
+            // MG-3675 FR-005: a recovery is a separate file; it is the attempt's outcome when the record never ended.
+            if (auto v = loadJson(attemptDir(runDir, s.number, s.attempt) / "recovery.json"); v && r && (*r)["state"].asString() == "sending") {
+                s.state = (*v)["state"].asString("uncertain");
+                s.cls = (*v)["class"].asString("uncertain");
+                s.code = (*v)["code"].asString();
+                s.nextAction = (*v)["next_action"].asString();
+            }
         }
         out.push_back(s);
     }
@@ -368,23 +409,29 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                      "; a fallback route is never used for the arm's cells; nothing was sent");
     if (rt.usesSubscriptionGuard()) {  // FR-014
         auto consent = loadJson(run / "consent.json");
-        if (!consent || (*consent)["plan_sha256"].asString() != res.planSha256)  // owner decision 201: the plan once
+        if (!consent)  // owner decision 201: the plan once; staleness is checked before each send (MG-3675 FR-003)
             return R::fail("consent.required",
                            "read the plan (every cell's brief and request hash, the arm, N and the pilot) and approve it with "
                            "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
     }
     // The work: one rerun cell, or every cell with no attempt yet (FR-003, FR-006, FR-007).
     // MG-3669: one runner per folder; a dead runner's unanswered send becomes uncertain (never resent).
-    auto taken = takeRunnerLock(run, now(), opt.liveness);
+    // MG-3675: each take raises the ownership epoch; the owner token is checked before each send, heartbeat and removal.
+    std::string owner;
+    auto taken = takeRunnerLock(run, now(), opt.liveness, &owner);
     if (!taken.ok()) return R(taken.error());
+    std::atomic<bool> superseded{false};
     struct Unlock {
         const fs::path& run;
-        ~Unlock() { releaseRunnerLock(run); }
-    } unlock{run};
-    appendEvent(run, now(), "runner_start");
-    if (!taken.value().isNull())
+        const std::string& owner;
+        ~Unlock() { releaseRunnerLock(run, owner); }  // removes only a lock that still names this owner
+    } unlock{run, owner};
+    const std::string epoch = std::to_string(taken.value()["epoch"].asInt());
+    appendEvent(run, now(), "runner_start", 0, 0, "running", "epoch " + epoch);
+    if (!taken.value()["reason"].asString().empty())
         appendEvent(run, now(), "takeover", 0, 0, taken.value()["reason"].asString(),
-                    "old pid " + std::to_string(taken.value()["old_pid"].asInt()));
+                    "old pid " + std::to_string(taken.value()["old_pid"].asInt()) + " old epoch " +
+                        std::to_string(taken.value()["old_epoch"].asInt()) + " new epoch " + epoch);
     (void)recoverSending(run, now());
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}, {"attended", Json(opt.attended)}}));
     (void)writeStatusTsv(run);
@@ -394,7 +441,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::thread beat([&] {
         std::unique_lock<std::mutex> lk(beatMutex);
         while (!beatCv.wait_for(lk, std::chrono::seconds(std::max(1, opt.heartbeatSeconds)), [&] { return beatStop; })) {
-            (void)heartbeatRunnerLock(run, now());
+            if (superseded) break;
+            if (!heartbeatRunnerLock(run, now(), owner).ok()) { superseded = true; break; }  // FR-002: never rewrite another's lock
             (void)writeStatusTsv(run);
         }
     });
@@ -427,6 +475,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
     std::optional<std::int64_t> lastSend = lastSendStart(run);
+    const std::int64_t sendsBefore = startedSends(run);  // FR-010: the per-send sequence starts from the folder's attempts
+    bool quietWaiting = false;
+    std::atomic<int> recordWrites{0};
+    auto writeRecord = [&](const fs::path& p, const Json& j) -> Status {  // FR-008: the test-only write seam
+        if (opt.failWriteAt > 0 && ++recordWrites == opt.failWriteAt)
+            return Status::fail("factory.io", "the record could not be written (planted write failure)");
+        return saveJson(p, j);
+    };
     const Json routeIdentity = rt.identity();
     const std::string purpose = pin.value()["purpose"].asString("dev");
     std::string version = thisBuild().engineVersion;  // "midigenesis <version>"
@@ -436,20 +492,63 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (auto c = platform::readLimited(run / "consent.json", std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
 
-    auto gate = [&]() -> bool {  // under m: may the next send start?
-        if (!halt.empty() || next >= work.size()) return false;
-        if (fs::exists(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return false; }
-        if (fs::exists(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return false; }
-        if (opt.capCells && res.sends >= *opt.capCells) { halt = "paused"; haltCode = "factory.cap"; haltMessage = "the cell cap is reached"; return false; }
+    enum Gate { kStop = 0, kGo = 1, kWait = 2 };
+    auto gate = [&]() -> int {  // under m: may the next send start?
+        if (!halt.empty() || next >= work.size()) return kStop;
+        if (superseded || !ownsRunnerLock(run, owner)) {  // MG-3675 FR-002
+            superseded = true;
+            halt = "stopped"; haltCode = "factory.runner_superseded";
+            haltMessage = "another runner took this run folder over; this runner sends nothing more";
+            appendEvent(run, now(), "superseded", 0, 0, "stopped", "factory.runner_superseded");
+            return kStop;
+        }
+        auto held = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
+            std::error_code ec;
+            return fs::exists(p, ec) || static_cast<bool>(ec);
+        };
+        if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
+        if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
+        if (opt.capCells && res.sends >= *opt.capCells) { halt = "paused"; haltCode = "factory.cap"; haltMessage = "the cell cap is reached"; return kStop; }
+        if (!opt.quietDir.empty() && (held(opt.quietDir / "QUIET") || held(opt.quietDir / "gate.lock"))) {  // FR-007
+            if (!quietWaiting) appendEvent(run, now(), "quiet_wait", 0, 0, "waiting", estTime(now()));
+            quietWaiting = true;
+            return kWait;
+        }
+        if (quietWaiting) {
+            quietWaiting = false;
+            appendEvent(run, now(), "quiet_end", 0, 0, "running", estTime(now()));
+        }
         if (rt.usesSubscriptionGuard()) {  // FR-009: re-read before every send
-            auto u = checkUsage(opt.usage ? opt.usage() : typedInReading(run), arm, now(), lastSend);
-            if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return false; }
+            auto c = loadJson(run / "consent.json");  // MG-3675 FR-003: the consent must still cover this send
+            const std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
+                                                     now(), opt.consentMaxAgeSeconds)
+                                      : std::string("plan");
+            if (!why.empty()) {
+                halt = "paused"; haltCode = "consent.stale";
+                haltMessage = "the consent no longer covers this send (" + why + "); read the plan and approve it again with "
+                              "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent";
+                appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
+                return kStop;
+            }
+            const std::int64_t seq = sendsBefore + res.sends;
+            std::optional<UsageReading> reading;
+            if (opt.usage) {
+                try { reading = opt.usage(); } catch (...) { reading.reset(); }
+                if (reading) reading->sendsSeen = seq;  // taken now, under the start lock: after every started send
+            } else {
+                reading = typedInReading(run);
+            }
+            auto u = checkUsage(reading, arm, now(), lastSend, seq);
+            if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return kStop; }
             Json before(JsonObject{{"five_hour_percent", Json(u.reading.fiveHourPercent)}, {"weekly_percent", Json(u.reading.weeklyPercent)},
                                    {"read_at", Json(u.reading.readAt)}});
             budget = Json(JsonObject{{"receipt_id", Json("usage:" + sha256Hex(before.dump()))}, {"usage_before", before},
-                                     {"usage_source", Json(opt.usage ? "reader" : "entered")}});
+                                     {"usage_source", Json(opt.usage ? (u.reading.source.empty() ? std::string("reader") : u.reading.source)
+                                                                     : std::string("entered"))}});
+            if (u.reading.source == "cli-usage-text")  // owner decision 218: the /usage text is the audit source, undocumented
+                budget["source_documented"] = Json(false);
         }
-        return true;
+        return kGo;
     };
 
     auto worker = [&]() {
@@ -460,9 +559,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::int64_t started = 0;
             Json rec;
             fs::path dir;
+            bool waitQuiet = false;
             {
                 std::lock_guard<std::mutex> lock(m);
-                if (!gate()) return;
+                const int g = gate();
+                if (g == kStop) return;
+                waitQuiet = g == kWait;
+                if (!waitQuiet) {
                 cell = work[next++];
                 attempt = lastAttempt(run, cell->number) + 1;
                 dir = attemptDir(run, cell->number, attempt);
@@ -478,13 +581,18 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                       {"started_at", Json(started)}, {"started_at_utc", Json(iso(started))}});
                 if (auto st = orderStamp.find(cell->number); st != orderStamp.end()) rec["order"] = st->second;  // MG-3690
                 if (!cell->anchor.isNull()) rec["anchor"] = cell->anchor;  // MG-3686
-                if (auto s = saveJson(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
+                if (auto s = writeRecord(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
                     halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
                     return;
                 }
                 lastSend = started;
                 appendEvent(run, started, "start", cell->number, attempt, "sending");
                 ++res.sends;
+                }
+            }
+            if (waitQuiet) {  // FR-007: outside the start lock; STOP and PAUSE still end the wait at the next look
+                std::this_thread::sleep_for(std::chrono::milliseconds(std::max(1, opt.quietPollMs)));
+                continue;
             }
             if (!sender) sender = rt.makeSender();
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
@@ -533,7 +641,21 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!out.identity.isNull()) rec["send_identity"] = out.identity;
             rec["ended_at"] = Json(ended);
             rec["ended_at_utc"] = Json(iso(ended));
-            const Status saved = saveJson(dir / "record.json", rec);  // before display (FR-005)
+            bool settled = true;
+            if (rt.usesSubscriptionGuard()) {  // MG-3675 FR-004: settle the budget receipt with an after-send reading
+                std::optional<UsageReading> after;
+                if (opt.usage) {  // the typed-in reading never settles: it is not valid after a send
+                    try { after = opt.usage(); } catch (...) { after.reset(); }
+                }
+                settled = after && validateUsageReading(*after).ok();
+                Json b = rec["budget"];
+                b["usage_after"] = settled ? Json(JsonObject{{"five_hour_percent", Json(after->fiveHourPercent)},
+                                                             {"weekly_percent", Json(after->weeklyPercent)}, {"read_at", Json(after->readAt)}})
+                                           : Json();
+                b["settled"] = Json(settled);
+                rec["budget"] = b;
+            }
+            const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
             appendEvent(run, ended, "end", cell->number, attempt, state, code);
@@ -549,6 +671,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else {
                     halt = "stopped"; haltCode = "factory.spend_refusal";
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
+                }
+            }
+            if (!settled) {
+                appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
+                if (halt.empty()) {
+                    halt = "paused"; haltCode = "factory.usage_unsettled";
+                    haltMessage = "cell " + std::to_string(cell->number) + ": no after-send usage reading settled its budget; enter a "
+                                  "reading with `factory usage`, then run again";
                 }
             }
         }
@@ -591,6 +721,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         res.code = "factory.uncertain";
         res.message = std::to_string(open) + " cells are pending, uncertain or failed; rerun them only with `factory rerun`";
         res.exitCode = 3;
+    }
+    if (superseded) {  // FR-002: the new owner keeps the folder's status; this runner only logs its end
+        res.state = "stopped";
+        res.code = "factory.runner_superseded";
+        res.message = "another runner took this run folder over; this runner sent nothing more";
+        res.exitCode = 5;
+        appendEvent(run, now(), "runner_end", 0, 0, res.state, res.code);
+        return res;
     }
     if (res.state == "paused" || res.state == "stopped" || res.state == "waiting_for_release")
         appendEvent(run, now(), res.state == "waiting_for_release" ? "release_wait" : res.state == "paused" ? "pause" : "stop", 0, 0,

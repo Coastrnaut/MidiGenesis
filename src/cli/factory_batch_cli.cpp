@@ -43,7 +43,8 @@ const char* kUsage =
     "       factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
     "            [--protocol-sha256 H --pin-lock-sha256 H (study only)] [--dialect funk|industrial|mixed]\n"
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
-    "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH]\n"
+    "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)]\n"
+    "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR]\n"
     "       factory release --run DIR --author NAME\n"
     "       factory usage --run DIR --five-hour P --weekly P\n"
     "       factory consent --run DIR --plan-sha256 SHA\n"
@@ -177,7 +178,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
-                                                 "--plan", "--out"};
+                                                 "--plan", "--out", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -202,7 +203,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     if (sub == "consent") {
-        auto s = fac::writeConsent(run, opt["--plan-sha256"], now);
+        auto s = fac::writeConsent(run, opt["--plan-sha256"], now, mg::envelope::programSha256(factoryProgram()));
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
         out << "consent recorded: this exact plan is approved (any other bytes are refused)\n";
         return 0;
@@ -313,7 +314,22 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         dialect = opt["--dialect"];
     }
     ro.dialect = dialect;
-    ro.programSha256 = mg::envelope::programSha256(factoryProgram());
+    ro.programSha256 = mg::envelope::programSha256(factoryProgram());  // MG-3675: also compared with consent.json
+    if (has("--consent-max-age-hours")) {
+        auto h = number(opt["--consent-max-age-hours"]);
+        if (!h || *h < 1 || *h > 168) return refuse(err, "cli.usage", "--consent-max-age-hours is 1..168");
+        ro.consentMaxAgeSeconds = *h * 3600;
+    }
+    if (has("--quiet-dir")) {
+        ro.quietDir = pathFromUtf8(opt["--quiet-dir"]);
+    } else if (const auto env = platform::getEnv("MG_BUILD_TOKEN_DIR"); env && !env->empty()) {
+        ro.quietDir = pathFromUtf8(*env);  // MG-3675 FR-007: the machine's build-token folder (QUIET, gate.lock)
+    }
+    if (has("--quiet-poll-ms")) {  // test seam
+        auto q = number(opt["--quiet-poll-ms"]);
+        if (!q || *q < 1 || *q > 600000) return refuse(err, "cli.usage", "--quiet-poll-ms is 1..600000");
+        ro.quietPollMs = static_cast<int>(*q);
+    }
     if (sub == "rerun") {
         auto c = number(opt["--cell"]);
         if (!c) return refuse(err, "cli.usage", "rerun needs --cell N");

@@ -253,4 +253,43 @@ file(WRITE "${DIR}/kit-bad.json" "{\"schema\":\"mg.kit.keymap/1\",\"lanes\":{\"0
 run(2 factory post "${DIR}/reply.txt" --dialect funk --song "${G}" --kind rebuild --reason r --keymap "${DIR}/kit-bad.json")
 run(0 factory record check "${G}")
 
+# MG-3689: a version 2 record: the chart event carries the trace state (none for a first reply, pending for a repair
+# without a trace, recorded with the trace file's sha256); another schema is refused before anything is written; the
+# version 1 songs above carry no trace.
+set(b64 "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+file(WRITE "${DIR}/header2.json" "{\"schema\":\"mg.factory.song/2\",\"run_id\":\"run-post\",\"cell\":1,\"purpose\":\"dev\",\"mock\":true,
+\"build\":{\"version\":\"0.0.0-test\",\"commit\":\"0000000\",\"binary_sha256\":\"${b64}\",\"gated\":false},\"brief\":{\"sha256\":\"${h64}\",\"seed\":\"7\"},
+\"prompt\":{\"schema\":\"mg.factory.prompt/1\",\"sha256\":\"${h64}\"},
+\"arm\":{\"label\":\"api dev\",\"route\":\"api\",\"model\":\"test-model\",\"effort\":\"default\",\"tools\":\"none\"},
+\"api\":{\"model_id\":\"test-model\",\"key_label\":\"dev\"},\"consent\":\"consent-dev\",\"protocol_sha256\":\"${h64}\"}")
+set(V "${DIR}/song-v2/009")
+run(0 factory record init "${V}" --header "${DIR}/header2.json")
+execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${V}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+expect("v2 first post: ${rc} ${err}" rc MATCHES "^(0|5)$")
+file(READ "${V}/events.jsonl" vlog)
+expect("v2 first: trace none: ${vlog}" vlog MATCHES "\"trace\":{\"state\":\"none\"}")
+execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${V}" --kind repair --reason "fix bar 12"
+                --owner-order "order-1" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+expect("v2 repair post: ${rc} ${err}" rc MATCHES "^(0|5)$")
+file(READ "${V}/events.jsonl" vlog)
+expect("v2 repair: trace pending: ${vlog}" vlog MATCHES "\"trace\":{\"state\":\"pending\"}")
+run(5 factory record check "${V}" --study)
+expect("v2 study: pending refused: ${out}" out MATCHES "record factory.record_trace_pending")
+file(WRITE "${DIR}/trace.json" "{\"schema\":\"mg.edit.trace/1\",\"lane\":\"BS\",\"section\":1,\"occurrences\":[]}")
+file(SHA256 "${DIR}/trace.json" tsha)
+execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${V}" --kind repair --reason "fix bar 13"
+                --owner-order "order-2" --trace "${DIR}/trace.json" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+expect("v2 traced repair: ${rc} ${err}" rc MATCHES "^(0|5)$")
+file(READ "${V}/events.jsonl" vlog)
+expect("v2 recorded trace: ${vlog}" vlog MATCHES "\"trace\":{\"sha256\":\"${tsha}\",\"state\":\"recorded\"}")
+run(5 factory record check "${V}" --study)
+expect("v2 study: resolved: ${out}" NOT out MATCHES "factory.record_trace_pending")
+file(WRITE "${DIR}/nottrace.json" "{\"schema\":\"mg.chart.review/1\"}")
+run(3 factory post "${DIR}/reply.txt" --dialect funk --song "${V}" --kind repair --reason "x" --owner-order "o" --trace "${DIR}/nottrace.json")
+expect("v2 wrong trace schema: ${err}" err MATCHES "factory.post_trace")
+expect("v2 wrong trace: nothing written" NOT EXISTS "${V}/attempt-4")
+run(0 factory record check "${V}")
+file(READ "${A}/events.jsonl" alog)
+expect("v1 events carry no trace" NOT alog MATCHES "\"trace\":")
+
 message(STATUS "cli.factory_post: OK")

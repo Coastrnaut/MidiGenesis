@@ -495,6 +495,7 @@ The factory sends one Create request per pool cell and keeps every attempt:
 midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose P]
                             [--protocol-sha256 H --pin-lock-sha256 H] [--dialect funk|industrial|mixed]
 midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run]
+                            [--quiet-dir DIR] [--consent-max-age-hours 1..168]
 midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
 midigenesis factory release --run DIR --author NAME
 midigenesis factory usage   --run DIR --five-hour P --weekly P
@@ -551,6 +552,22 @@ and no attempt started or ended for the stall limit (default 10 minutes) it prin
 failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, the `PAUSE` or `STOP` file,
 a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
 them.
+
+Unattended safeguards (MG-3675). Each lock take raises an ownership `epoch` in `runner.lock`; a stale claim is taken by a
+rename that only one runner can win, and the lock is read back before any send. A runner whose lock now names another
+owner sends nothing more, never heartbeats, removes or rewrites that lock, and stops (`factory.runner_superseded`, exit 5).
+`consent` also records the CLI version, the program's sha256 and the time; before each CLI send the consent must still
+match the plan, the CLI version the route reports and the running program, and be younger than the age limit
+(`--consent-max-age-hours 1..168`, default 24), or the run pauses (`consent.stale` with the reason). After each CLI send the
+runner asks the usage source again: the attempt's `budget` gains `usage_after` and `settled`, and an unsettled receipt
+pauses the run (`factory.usage_unsettled`); a typed-in reading never settles, so a typed-in run pauses after each send. A
+reading is fresh only when no send started since it was taken (`sends_seen`, a per-send count, not wall time). A reading
+from the Claude Code `/usage` text is recorded as `cli-usage-text` with `source_documented: false` (owner decision 218);
+a stale or missing reading is always a named refusal, never a send. Recovery of a send left without an outcome writes
+`recovery.json` (`mg.factory.recovery/1`) beside the attempt record, which is never rewritten. With a quiet folder
+(`--quiet-dir DIR`, else `MG_BUILD_TOKEN_DIR`), no send starts while `QUIET` or `gate.lock` is there; the wait start and end
+are logged (`quiet_wait`, `quiet_end`, in US Eastern time). Known limitation: on Windows a call's child processes started
+in the moment before the call joins its job object may outlive the call; the hung-call drill shows the tree still ends.
 
 Completion (owner decision 207): `run`, `watch` and `status --json` report delivered cells (state `replied`) of all
 cells per batch: `completion: delivered D of N (P%); target T% attended|unattended: met|below`. A `--detach` runner is
@@ -625,7 +642,12 @@ starts serial and admits a second worker only with measured headroom (run it thr
 whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
 withholds any forecast while a rate is zero or unknown. A supplied observation may carry `edit_size` (accept.py's
 fields); the report then lists it beside each gain with a per-chain total and points per 100 changes. It is reporting
-only (owner decision 144) and never changes a ranking, proposal or verdict.
+only (owner decision 144) and never changes a ranking, proposal or verdict. A supplied observation may also carry the
+MG-3627 guard's `audibility` record (or `detail.audibility`); when its outcome is not `ok` the step is refused, never
+eligible or proposed, with the cause `experiment.audibility: N velocity cell(s) without a passing MG-3627 guard; first
+...` (MG-3629 amendment 001). With `--catalogue`, credit is also counted once per title across workspaces in
+`CAT/credits/<title>.json`: the same plan and step from another workspace returns the same credit, and any other key
+for a credited title is refused (`experiment.credit_held`).
 
 The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
 SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
@@ -2198,7 +2220,8 @@ envelope names the sheet in `label.format_version` as `NAME sha256:HASH` (`creat
 decision 200). For each row of a harness status table (columns found by name: `number`, `state`, `reasons`, and
 `folder` when present) it re-reads the song's newest chart source (`source.txt`, `source-vN.txt`) and re-judges it
 with the post-step (`factory post`, rule set `judge-400` by default) in a scratch song folder beside the report, with
-no model call. Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
+no model call. Each scratch song's record is a version 2 record with route `none` and purpose `conformance` (a
+version 1 record when the program's sha256 cannot be read). Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
 `override` (listed in `--overrides`: number, rule, author, reason, tab separated), `import` (override rule `import`, not
 judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
 that differ only in the conductor's text events (the harness's credit line) count as equal, with the note
@@ -2235,6 +2258,32 @@ A song folder holds `record.json` (`mg.factory.song/1`), written once before the
 - with `--study`, `factory.record_not_study` for a record whose purpose is not study or which is a mock.
 
 A send with no result reads as state `uncertain`, never as a failure, and is not resent. `init` refuses an existing record with `factory.record_exists`. `show` lists the events and the chain head. No secret is ever written.
+
+Version 2 records (`mg.factory.song/2`, MG-3689) add to the header `build.binary_sha256`, `build.gated` (true needs
+`build.gate_ref`, the gate record it claims), `protocol_sha256` (a sha256 or null) and the optional MG-3690 order stamp
+`order {seed, position, order_sha256}`. They allow purpose `conformance` and route `none` (no `cli` or `api` block; a send
+is refused with `factory.record_route_none`; a study record cannot use it). Version 1 records are read and written as
+before.
+
+```text
+midigenesis factory record event DIR --kind result --attempt ATTEMPT.json --file REL [--file REL]... --author-kind K --author NAME ...
+```
+
+`--attempt` builds the result from the runner's attempt record (`mg.factory.attempt/1`): the reply hash, the model the
+route reported as serving the reply (`served_model`, with `served_by`, the route), the requested model from the header,
+the attempt file's sha256 and its order stamp. A named file must hold the reply. It refuses an attempt with no reply
+(`factory.record_attempt`) and a mock flag, cell, order or reply that disagree (`factory.record_attempt_mismatch`), and
+needs a version 2 record and `--kind result` without `--data` (exit 2).
+
+In a version 2 study record a `hand_edit` or `override` is refused (`factory.record_study_edit`); in other version 2
+records it is accepted and `check` and `show` print it as `flag factory.record_hand_edit|override: event N: REASON`
+(flags do not change the exit code). `check --study` of a version 2 record also refuses an ok result with no served model
+(`factory.record_no_served_model`), a null protocol (`factory.record_no_protocol`) and a pending edit trace
+(`factory.record_trace_pending`). `factory post ... --trace TRACE.json` names the chart's MG-3649 edit trace
+(`mg.edit.trace/1`, or a list of them; another schema is `factory.post_trace`); in a version 2 record the post-step's chart
+event carries `trace {state, sha256}`: `recorded` with the file's sha256, `none` for a first reply without one, and
+`pending` otherwise until a later `step` event named `trace` records it. Other records cite a song record by its header
+sha256 and chain head (MG-3686).
 
 ### Song factory rebuilds and run decisions (MG-3672)
 

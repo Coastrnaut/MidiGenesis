@@ -50,6 +50,9 @@ struct PostOptions {
     // MG-3680: set by a re-proof to the archived record's joined_reply (the runner's attempt record beside the reply is
     // not part of the archive); unset: read from the record beside the reply, as MG-3681 does.
     std::optional<bool> joinedReply;
+    // MG-3689: an mg.edit.trace/1 file (MG-3649) for this chart; another schema is factory.post_trace. For a version 2
+    // record the chart event carries trace {state none|pending|recorded, sha256}; version 1 events are unchanged.
+    std::string trace;
 };
 struct PostResult {
     int attempt = 0;

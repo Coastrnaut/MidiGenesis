@@ -288,8 +288,11 @@ def decision(row):
 
 
 def publish_directory(source,destination):
-    # Win32 rename refuses existing destinations. Only retry a confirmed sharing conflict.
-    for delay in (0,.025,.05,.1,.2):
+    # Win32 rename refuses existing destinations. Retry only a sharing conflict (32) or a transient access denial (5),
+    # which a scanner or indexer holding a just-written file inside the stage causes under load; the destination is
+    # checked again before every try.
+    delays=(0,.025,.05,.1,.2,.4,.8,1.6,2.4)
+    for delay in delays:
         if delay:
             time.sleep(delay)
         require(not destination.exists() and not destination.is_symlink(),"output already exists")
@@ -297,7 +300,7 @@ def publish_directory(source,destination):
             source.rename(destination)
             return
         except OSError as error:
-            if getattr(error,"winerror",None)!=32 or delay==.2:
+            if getattr(error,"winerror",None) not in (5,32) or delay==delays[-1]:
                 raise
 
 

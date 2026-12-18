@@ -19,12 +19,15 @@
 #include <QTreeWidget>
 #include <QtTest>
 #include <atomic>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <thread>
 
 #include "experiment_monitor_panel.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/experiment_controller.h"
+#include "midigenesis/workspace/revision_store.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -130,6 +133,7 @@ private slots:
     void rollbackChecksGeneration();
     void storeStatesAndDiff();
     void lifecycleWorkspacesListed();
+    void rollbackThroughRevisionStore();
 };
 
 void TestExperimentMonitor::queueFiltersAndKeyboard() {
@@ -436,6 +440,87 @@ void TestExperimentMonitor::lifecycleWorkspacesListed() {
     const auto refused = direct.requestCancel(idOf("life-retained"));
     QVERIFY(!refused.ok() && refused.error().code == "monitor.cancel.not_running");
     QVERIFY(!fs::exists(root / "life-retained" / "cancel"));
+}
+
+// MG-3635 amendment 001 (T018): a title whose pointer belongs to the MG-3632 revision store rolls back through the
+// store under the title lease; the panel never writes the store's pointer or journal itself.
+void TestExperimentMonitor::rollbackThroughRevisionStore() {
+    QTemporaryDir tmp;
+    const fs::path root = tmp.path().toStdString();
+    const std::string run = "abcdefabcdefabcdefabcdefabcdef01";
+    makeRun(root, run, "301", R"({"schema":"mg.experiment.result/1","stop":"done","decision":"select","promoted":true,"decisions":[]})");
+    const auto now = [] { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); };
+    rev::RevisionStore store(root);
+    exper::DigestPair p1{store.putArtifact("TITLE 301\nBASS c\n").value(), store.putArtifact("MThd-1").value()};
+    exper::DigestPair p2{store.putArtifact("TITLE 301\nBASS d\n").value(), store.putArtifact("MThd-2").value()};
+    rev::Revision o;
+    o.title = "301";
+    o.kind = "original";
+    o.pair = p1;
+    auto orig = store.addRevision(o);
+    QVERIFY2(orig.ok(), orig.ok() ? "" : orig.error().message.c_str());
+    QVERIFY(store.setTrusted("301", orig.value().id).ok());
+    rev::Revision st;
+    st.title = "301";
+    st.kind = "step";
+    st.parent = orig.value().id;
+    st.pair = p2;
+    auto step = store.addRevision(st);
+    QVERIFY(step.ok());
+    QVERIFY(exper::takeLease(root, "301", "lead", now(), 3600).ok());
+    rev::RevisionStore::Promotion pr;
+    pr.title = "301";
+    pr.candidate = step.value().id;
+    pr.expectedParent = orig.value().id;
+    pr.holder = "lead";
+    pr.expectedGeneration = 0;
+    auto promoted = store.promote(pr);
+    QVERIFY2(promoted.ok(), promoted.ok() ? "" : promoted.error().message.c_str());
+    const auto gen = store.pointer("301").value()->generation;
+    monitor::FolderMonitorSource direct(root);
+    // The details read the store pointer (one prior) and its mg.revision/1 records.
+    auto d = direct.detail(run);
+    QVERIFY(d.ok() && d.value().pointer && d.value().pointer->revision == step.value().id && d.value().pointer->generation == gen);
+    QCOMPARE(static_cast<int>(d.value().pointer->prior.size()), 1);
+    bool origVerified = false;
+    for (const auto& n : d.value().revisions) origVerified = origVerified || (n.id == orig.value().id && n.verified);
+    QVERIFY(origVerified);
+    // A live lease of another writer: refused, nothing changes.
+    auto held = direct.rollback("301", gen);
+    QVERIFY(!held.ok() && held.error().code == "monitor.rollback.lease");
+    QCOMPARE(QString::fromStdString(store.pointer("301").value()->revision), QString::fromStdString(step.value().id));
+    QVERIFY(exper::releaseLease(root, "301", "lead").ok());
+    // A stale generation: refused, nothing changes.
+    auto stale = direct.rollback("301", gen - 1);
+    QVERIFY(!stale.ok() && stale.error().code == "monitor.rollback.stale");
+    QCOMPARE(QString::fromStdString(store.pointer("301").value()->revision), QString::fromStdString(step.value().id));
+    // The rollback through the panel: the store restores the original, generation + 1, journalled; the lease is released.
+    ExperimentMonitorPanel panel(std::make_shared<monitor::FolderMonitorSource>(root));
+    panel.setConfirm([](const QString&, const QString&) { return true; });
+    QVERIFY(loadRuns(panel));
+    QVERIFY(select(panel, run));
+    QVERIFY(openDetail(panel));
+    auto* rollback = panel.findChild<QPushButton*>(QStringLiteral("monitorRollback"));
+    QVERIFY(rollback->isEnabled());
+    QSignalSpy done(&panel, &ExperimentMonitorPanel::actionFinished);
+    rollback->click();
+    QCOMPARE(done.count(), 1);
+    QVERIFY2(done.at(0).at(0).toBool(), qPrintable(done.at(0).at(1).toString()));
+    const auto after = store.pointer("301").value();
+    QVERIFY(after && after->revision == orig.value().id && after->generation == gen + 1);
+    auto journal = store.journal("301");
+    QVERIFY(journal.ok());
+    bool prepared = false, verified = false;
+    for (const auto& e : journal.value()) {
+        prepared = prepared || e["phase"].asString() == "rollback_prepared";
+        verified = verified || (e["phase"].asString() == "verified" && e["revision"].asString() == orig.value().id);
+    }
+    QVERIFY(prepared && verified);
+    auto lease = exper::readLease(root, "301");
+    QVERIFY(lease.ok() && lease.value() && lease.value()->released);
+    QVERIFY(!fs::exists(root / "pointers" / "301.journal"));  // never the folder-form journal
+    auto none = direct.rollback("301", gen + 1);
+    QVERIFY(!none.ok() && none.error().code == "monitor.rollback.no_prior");
 }
 
 MG_QTEST_MAIN(test_experiment_monitor, TestExperimentMonitor)

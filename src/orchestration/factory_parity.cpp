@@ -196,18 +196,28 @@ std::string afterConductor(const std::string& b) {
 // Re-judges one chart: a fresh scratch song folder with an MG-3659 record, then the post-step. Returns {state, reasons,
 // midi_sha256} or the post-step's error.
 Result<Json> rejudge(const std::string& chartPath, const std::string& profile, const std::string& songDir, const std::string& rules,
-                     const std::string& prints, const std::string& number) {
+                     const std::string& prints, const std::string& number, const std::string& binarySha256) {
     auto text = readText(pathFromUtf8(chartPath));
     if (!text.ok()) return text.error();
     std::error_code ec;
     fs::create_directories(pathFromUtf8(songDir), ec);
     const std::string sha = sha256Hex(text.value());
-    // A dev, mock record (no send ever happens in it): the MG-3659 header needs a route, so the re-judge names api with
-    // the model "none" and no key.
-    Json header = Json::parse(R"({"schema":"mg.factory.song/1","run_id":"parity","purpose":"dev","mock":true,
-        "build":{"version":"","commit":""},"prompt":{"schema":"mg.factory.prompt/1"},
-        "arm":{"label":"parity re-judge","route":"api","model":"none","effort":"default","tools":"none"},
-        "api":{"model_id":"none","key_label":"none"},"consent":"none: no send"})").value();
+    // MG-3666 amendment 003: a record that never sends is a version 2 conformance record with route none, naming the
+    // binary (gated unknown, so false) and no protocol. Without the program's hash a v2 header is not possible, so the
+    // re-judge then writes the version 1 record it wrote before (route api, model "none", no key).
+    Json header;
+    if (!binarySha256.empty()) {
+        header = Json::parse(R"({"schema":"mg.factory.song/2","run_id":"parity","purpose":"conformance","mock":true,
+            "build":{"version":"","commit":"","gated":false},"prompt":{"schema":"mg.factory.prompt/1"},
+            "arm":{"label":"parity re-judge","route":"none","model":"none","effort":"default","tools":"none"},
+            "protocol_sha256":null,"consent":"none: no send"})").value();
+        header["build"]["binary_sha256"] = binarySha256;
+    } else {
+        header = Json::parse(R"({"schema":"mg.factory.song/1","run_id":"parity","purpose":"dev","mock":true,
+            "build":{"version":"","commit":""},"prompt":{"schema":"mg.factory.prompt/1"},
+            "arm":{"label":"parity re-judge","route":"api","model":"none","effort":"default","tools":"none"},
+            "api":{"model_id":"none","key_label":"none"},"consent":"none: no send"})").value();
+    }
     // The re-judging build's identity, not a placeholder (lead follow-up to MG-3666).
     header["build"]["version"] = thisBuild().engineVersion;
     header["build"]["commit"] = thisBuild().sourceCommit;
@@ -418,7 +428,7 @@ Result<ParityResult> parity(const ParityOptions& o) {
                     row["rejudged"] = Json();
                 } else {
                     const std::string songDir = pathToUtf8(scratch / c.profile / number);
-                    auto r = rejudge(chartPath, c.profile, songDir, o.rules, c.prints, number);
+                    auto r = rejudge(chartPath, c.profile, songDir, o.rules, c.prints, number, o.binarySha256);
                     if (!r.ok()) {
                         outcome = "differ";
                         notes.push("post-step refused: " + r.error().code);
