@@ -53,6 +53,7 @@ const std::vector<Helper> kHelpers = {
     {"factory_run_page.cpp", "makeTable", 1, "control"},        // MG-3661 Run tables
     {"factory_run_page.cpp", "makeButton", 2, "control"},       // MG-3661 Run buttons
     {"factory_run_page.cpp", "named", 1, "control"},            // MG-3661 Run fields
+    {"factory_ask_view.cpp", "button", 0, "control"},           // MG-3665 ask view buttons
 };
 
 // Non-literal setObjectName sites that are helper bodies (or a documented dynamic family).
@@ -81,6 +82,7 @@ const std::set<std::pair<std::string, std::string>> kKnownDynamic = {
     {"factory_run_page.cpp", "t->setObjectName(objectName);"},   // MG-3661 makeTable() body
     {"factory_run_page.cpp", "b->setObjectName(objectName);"},   // MG-3661 makeButton() body
     {"factory_run_page.cpp", "w->setObjectName(objectName);"},   // MG-3661 named() body
+    {"factory_ask_view.cpp", "b->setObjectName(QString::fromLatin1(name));"},  // MG-3665 button() body
     {"global_transport_bar.cpp", "b->setObjectName(name);"},  // MG-396 button() helper body
     {"global_transport_bar.cpp", "l->setObjectName(name);"},  // MG-396 readoutLabel() helper body
     {"template_panel.cpp", "w->setObjectName(qs(\"promptTemplateParam_\" + p.id));"},  // MG-449 parameter editors

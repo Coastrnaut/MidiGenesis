@@ -15,6 +15,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory_ask.h"
+#include "midigenesis/orchestration/factory_ask_plan.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
@@ -88,7 +89,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
         if (!s) return refuse(err, "cli.usage", "--seed is a whole number");
         seed = static_cast<std::uint64_t>(*s);
     }
-    auto plan = mg::ai::planAsk(b, arm.value(), run, seed);
+    auto plan = mg::factory::planAsk(b, arm.value(), run, seed);
     if (!plan.ok()) return refuse(err, plan.error().code, plan.error().message);
     const int pilot = plan.value().pilot;
     const auto& a = arm.value();
