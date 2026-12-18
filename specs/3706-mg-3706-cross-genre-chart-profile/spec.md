@@ -61,8 +61,8 @@ decision; research's frozen rules win where they speak.
   200 Lakh fold-0 files of the profile's genre with the lowest sha256("3706:" + md5); seeds 1, 2 and 3. All variant MIDI
   and per-file tables stay in MidiGenesis-tmp.
 - Q: Which lane do the operators edit? → A: the lead lane (section 9): for funk charts the lane from parents.json; for
-  Lakh files the declared MIDI lead rule (highest-median pitched track with at least 30% bar coverage; ties by lowest
-  track index). Metrics that need a lead lane are computed with the MIDI rule on every input (section 3.7), so charts
+  Lakh files the declared MIDI lead rule `mg3706-highest-median-30pct-v1` (highest-median pitched track with at least
+  30% bar coverage; ties go to the lower index), implemented once in MG-3704 and reused here. Metrics that need a lead lane are computed with the MIDI rule on every input (section 3.7), so charts
   and Lakh files are measured alike.
 - Q: How are the C0-C10 random draws made? → A: same operator definitions as r7i_ops.py op_notes (sha256 b05c5921…) and
   research.md 4.4, with draws from a counter-based generator seeded by sha256("mg3706|<file sha256>|<op>|<seed>"), not
@@ -110,6 +110,14 @@ decision; research's frozen rules win where they speak.
   family order (form, groove, development, texture, tension and harmony, then melody), taking the family from the
   metric registry, with ties broken by the file's row order. Research accepted the design notes, including the release
   packaging hold.
+- Wording note (ownership change, relayed by the lead 2026-12-18; no FR or SC id changed): MG-3704 implements the
+  declared lead-lane rule as one shared, Qt-free function, because the stage 1 Lakh scoring needs it before MG-3706
+  exists. The rule is the "highest-median pitched track with at least 30% bar coverage; ties go to the lower index",
+  named `mg3706-highest-median-30pct-v1`. MG-3704 writes `lead_track` and `lead_median_pitch` to corpus.tsv and records
+  `lead_rule="mg3706-highest-median-30pct-v1"`. MG-3706 reuses that function and does not define its own: FR-021 and
+  the C10 genre median refer to it, and FR-007 accepts a lead-lane metric only when the statistics record that rule
+  name. If the shared function's wording or name ever differs from this text, MG-3706 refuses (`range.statistics_field`
+  naming `lead_rule`) instead of mixing rules.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -246,8 +254,8 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
 - **FR-006**: The screen MUST exclude a metric unknown on more than 10% of the genre's fitting-fold files, with IQR 0, or
   with one value on more than 80% of files.
 - **FR-007**: The screen MUST exclude a metric that needs a chord map, sections, a labelled chorus or planned
-  energy/tension; a lead-lane metric stays only when the statistics file records that it was computed with the declared
-  MIDI lead rule.
+  energy/tension; a lead-lane metric stays only when the statistics file records `lead_rule` =
+  `mg3706-highest-median-30pct-v1`, the declared MIDI lead rule.
 - **FR-008**: The screen MUST take a determinism record (two runs of 20 files byte-equal per metric) and exclude a metric
   that differed.
 - **FR-009**: The screen MUST take the scored C0-C10 variant table of the funk 200 and of the genre's 200 fold-0 Lakh
@@ -297,8 +305,9 @@ feature give byte-identical outputs; a planted range profile gives hand-computed
   (at least one note changed) and the variant file sha256; draws MUST come from a generator seeded by
   sha256("mg3706|<file sha256>|<op>|<seed>"), so reruns are byte-identical. A failing row MUST be written with status
   "failed" and its message, never dropped. One process MUST handle a whole list.
-- **FR-021**: The lead lane of a MIDI file without a given lane MUST follow the declared rule: the pitched (non-drum)
-  track with the highest median pitch among tracks with notes in at least 30% of bars, ties by lowest track index.
+- **FR-021**: The lead lane of a MIDI file without a given lane MUST follow the declared rule
+  `mg3706-highest-median-30pct-v1`: the highest-median pitched track with at least 30% bar coverage; ties go to the
+  lower index. MG-3706 MUST call MG-3704's shared Qt-free function for it and MUST NOT carry a second implementation.
 
 **Data boundaries**
 

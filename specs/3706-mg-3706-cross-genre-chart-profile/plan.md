@@ -10,7 +10,7 @@ research-lakh.md (sha256 4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0
 Add a fourth kind of weight profile, the **range profile**: per genre, 3-8 one-sided terms whose bounds are the
 human-transcription P5 or P95 from MG-3705's aggregate Lakh statistics (folds 1-4), each flat at 1 on its good side and
 falling to 0 over one IQR beyond the bound. Three pieces of Qt-free core code feed it: a C0-C10 damaging-edit operator
-library with the declared MIDI lead-lane rule, a metric screen applying research's nine rules, and a builder that turns a
+library that uses MG-3704's shared lead-lane rule (`mg3706-highest-median-30pct-v1`), a metric screen applying research's nine rules, and a builder that turns a
 pre-dated declaration plus the statistics and the screen record into a pinned `mg.range_profile/1` resource. A `studio
 range` command group (variants, screen, build) exposes them. Existing profiles and metric values stay byte-identical;
 suggest refuses range profiles; MG-3707 adds the optimisation refusal and the composite gate.
@@ -80,7 +80,7 @@ specs/3706-mg-3706-cross-genre-chart-profile/
 
 ```text
 include/midigenesis/analysis/
-├── edit_operators.h        # C0-C10, lead-lane rule, variant rows (new)
+├── edit_operators.h        # C0-C10 and variant rows (new); the lead-lane rule is MG-3704's shared function
 ├── range_profile.h         # declaration, statistics reader, screen, builder, term score (new)
 └── analysis.h              # WeightProfile gains range fields; termFit/compositeScore range branch
 src/analysis/
@@ -110,7 +110,7 @@ exactly the code paths they take today.
 
 - **Phase 0** (research.md): decisions R1-R10.
 - **Phase 1** (data-model.md, contracts/, quickstart.md): entities, the four documents, the CLI, validation scenarios.
-- **Implementation order** (tasks.md): migration goldens first; operators and lead rule; profile kind and scoring;
+- **Implementation order** (tasks.md): migration goldens first; operators (lead rule reused from MG-3704); profile kind and scoring;
   screen; builder; CLI; suggest refusal; declaration resource (as soon as research hands it over, before MG-3705
   computes statistics); profiles built only after MG-3705 lands.
 

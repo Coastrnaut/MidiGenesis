@@ -38,11 +38,12 @@ quality-metrics/research.md (sha256 bc0ba35f…); both stay in MidiGenesis-tmp/s
 
 ## R4. Lead lane rule (3.7)
 
-- **Decision**: candidate tracks: not channel 10, not drum role, with notes; coverage = bars with at least one note
-  onset or sustained note / total bars; keep coverage >= 0.30; pick the highest median pitch (type 7); ties by lowest
-  track index. No candidate → "no lead lane".
-- **Rationale**: research's declared rule, made exact. If MG-3703/3704 already ship an identical rule it is reused (one
-  function), and the plan's divergence note records which.
+- **Decision** (wording note, ownership change 2026-12-18): reuse MG-3704's shared Qt-free function, rule name
+  `mg3706-highest-median-30pct-v1`: the highest-median pitched track with at least 30% bar coverage; ties go to the
+  lower index; no candidate → "no lead lane". The details of coverage and median (drum tracks excluded, quantile rule)
+  are MG-3704's; MG-3706 adds none.
+- **Rationale**: one rule for the Lakh scoring, the screen, the profile and the operators, so the funk and industrial
+  charts are measured like the Lakh files (section 3.7).
 
 ## R5. Range profile inside WeightProfile
 

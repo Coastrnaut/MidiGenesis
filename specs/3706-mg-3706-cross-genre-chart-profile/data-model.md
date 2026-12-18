@@ -20,13 +20,13 @@
 
 Per genre: `genre`, `tier`, `eligible` (bool), `n_fit` (folds 1-4), `rotation` (0), `quantile_rule`, `computed_utc`,
 `lead_median_pitch_p50`, `spearman` (metric pair → rho). Per genre and metric: `n_known`, `unknown_share`, `p5`, `p25`,
-`p50`, `p75`, `p95`, `p5_ci` [lo, hi], `p95_ci` [lo, hi], `mode_share`, `lead_rule` (string or null). Plus the file's
+`p50`, `p75`, `p95`, `p5_ci` [lo, hi], `p95_ci` [lo, hi], `mode_share`, `lead_rule` (`mg3706-highest-median-30pct-v1` or null). Plus the file's
 `attribution` and its own sha256 (computed on read).
 
 ## Variant row (`mg.range_variants/1`, TSV, MidiGenesis-tmp only)
 
 `source_sha256, op, seed, lane, status (ok|failed|no_lead), changed_notes, eligible (0|1), variant_sha256, message`.
-Header lines (`#`) name the generator rule (R2), the operator readings (R3), the lead rule (R4) and the genre median G.
+Header lines (`#`) name the generator rule (R2), the operator readings (R3), the lead rule name `mg3706-highest-median-30pct-v1` and the genre median G.
 
 ## Screen record (`mg.range_screen/1`, committed per genre)
 
