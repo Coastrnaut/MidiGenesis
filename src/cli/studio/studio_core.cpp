@@ -84,6 +84,12 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
     static const std::vector<ErrorCodeRow> rows = {
         {"studio.internal", kExitInternal},
         {"studio.registry.*", kExitInternal},
+        {"range.not_gated", kExitRefused},         // MG-3706/MG-3707: an ungated range profile as an optimisation target
+        {"range.agreement_failed", kExitRefused},  // amendment 11: refused again after a failed listening agreement
+        {"range.declaration_late", kExitRefused},  // MG-3706
+        {"range.genre_ineligible", kExitRefused},  // MG-3706
+        {"range.too_few_terms", kExitRefused},     // MG-3706
+        {"range.*", kExitValidation},              // MG-3706: statistics_field, declaration, screen_pins, genre_unknown
         {"studio.usage.*", kExitUsage},
         {"studio.io.*", kExitIo},
         {"studio.parse.*", kExitParse},
@@ -197,6 +203,12 @@ int exitCodeFor(std::string_view codeView) {
         if (code == "keyring.ledger_corrupt") return kExitParse;
         if (code == "keyring.ledger_read" || code == "keyring.ledger_write") return kExitIo;
         return kExitRefused;  // cap_above_default, too_many_keys, duplicate_label, unknown_label, cap_below_spent, ...
+    }
+    // MG-3706/MG-3707: range profile refusals (rule refusals and the optimisation guard) and malformed range inputs.
+    if (startsWith(code, "range.")) {
+        if (code == "range.not_gated" || code == "range.agreement_failed" || code == "range.declaration_late" || code == "range.genre_ineligible" || code == "range.too_few_terms")
+            return kExitRefused;
+        return kExitValidation;  // range.statistics_field, range.declaration, range.screen_pins, range.genre_unknown
     }
     // midigenesis_ws codes (MG-332 and later), moved verbatim from src/cli_ws/ws_cli.cpp: numbers unchanged.
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",

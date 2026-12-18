@@ -9,6 +9,7 @@
 #include <string>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/range_profile.h"
 #include "midigenesis/analysis/lead_map.h"
 #include "midigenesis/analysis/section_trajectory.h"
 #include "midigenesis/core/project.h"
@@ -461,10 +462,40 @@ ChartTerms chartTerms(Composition& score, Dialect dialect, const std::string& le
     return out;
 }
 
+static Result<Json> analyzeChartWith(std::string_view source, Dialect dialect, const Json& options, bool reportingOnly);
+
 Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& options) {
+    return analyzeChartWith(source, dialect, options, false);
+}
+
+Result<Json> analyzeChartReport(std::string_view source, Dialect dialect, const Json& options) {
+    const std::string profileName = options["profile"].asString();
+    if (!options.contains("profile")) return analyzeChartWith(source, dialect, options, true);
+    // MG-3706 FR-024: --profile range-<genre>-v<N> adds the range report (every term, the terms out of bounds, the
+    // owner-suspect labels) beside the unchanged analysis; report only, never a target.
+    if (!analysis::rangeProfileName(profileName))
+        return Report::fail("chart.analysis.profile", "--profile names a range profile (range-<genre>-v<N>)");
+    auto range = analysis::embeddedRangeProfile(profileName);
+    if (!range) return range.error();
+    JsonObject opts;
+    if (options.isObject())
+        for (const auto& [k, v] : options.asObject())
+            if (k != "profile") opts[k] = v;
+    if (!opts.count("weights") || !opts["weights"].isString() || opts["weights"].asString().empty())
+        opts["weights"] = dialect == Dialect::Funk ? "funk" : "industrial";  // the dialect's own report beside the range report
+    auto report = analyzeChartWith(source, dialect, Json(std::move(opts)), true);
+    if (!report) return report;
+    Json out = report.value();
+    out["range_report"] = analysis::rangeTermReport(out["metrics"], range.value(), analysis::rangeGateState(range.value()));
+    return out;
+}
+
+// MG-3706: reportingOnly resolves a built range profile even without a gate record (scoring is reported, never a
+// target); every other caller resolves through weightProfileFor, which refuses an ungated range profile.
+static Result<Json> analyzeChartWith(std::string_view source, Dialect dialect, const Json& options, bool reportingOnly) {
     const auto weights = options["weights"].asString();
     if (weights.empty()) return Report::fail("chart.analysis.weights", "name a weight profile explicitly");
-    auto profile = analysis::weightProfileFor(weights);
+    auto profile = reportingOnly ? analysis::scoringProfileFor(weights) : analysis::weightProfileFor(weights);
     if (!profile.ok()) return profile.error();
     // MG-3683 amendment 002 (FR-020): a banded profile never scores the auto-selected lead lanes.
     if (analysis::bandedProfile(profile.value()) && !options.contains("lead_title") && !options.contains("lead_lane"))

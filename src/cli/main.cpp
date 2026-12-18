@@ -833,7 +833,7 @@ int cmdAnalyze(const Args& a) {
     const std::string& genre = choice.profile;
     const std::string& source = choice.source;
     if (!choice.note.empty()) out["profileNote"] = choice.note;
-    auto w = analysis::weightProfileFor(genre);
+    auto w = analysis::scoringProfileFor(genre);  // MG-3706: reporting only (a range profile is scored, never a target)
     if (w) {
         if (a.has("weight-details")) {
             Json terms = Json::object();

@@ -613,6 +613,7 @@ Json suggest(const std::string& path, const Options& o) {
     const auto d=chart::dialectFromName(dialect);
     const auto profile=analysis::weightProfileFor(weights);
     check(!o.contains("out"),"--out is accepted only with --batch");
+    check(profile || profile.error().code.rfind("range.",0)!=0,"Range profiles unsupported ("+(profile?std::string():profile.error().message)+")");  // MG-3706
     check(d && !lead.empty() && profile && !weights.empty() && o.contains("reference-midi"),
           "Supply --reference-midi, --dialect, --weights and --lead");
     check(!profile || !analysis::bandedProfile(profile.value()),"Banded profiles unsupported");  // MG-3683: bounds assume raw or point-target terms
@@ -1115,6 +1116,7 @@ int suggestBatch(const Options& o) {
     const auto weights=o.contains("weights")?get(o,"weights"):"funk";
     const auto d=chart::dialectFromName(dialect);
     const auto profile=analysis::weightProfileFor(weights);
+    check(profile || profile.error().code.rfind("range.",0)!=0,"Range profiles unsupported ("+(profile?std::string():profile.error().message)+")");  // MG-3706
     check(d && profile,"Unknown --dialect or --weights");
     check(!profile || !analysis::bandedProfile(profile.value()),"Banded profiles unsupported");  // MG-3683: bounds assume raw or point-target terms
     const double goal=numeric(o,"require-above",.90,0,1);
@@ -1208,6 +1210,10 @@ ScoreBatch readScoreBatch(const std::string& path) {
     const Json& doc=parsed.value();
     ScoreBatch b{doc["dialect"].asString(),doc["weights"].asString(),doc["lead"].asString(),{},{}};
     const auto d=chart::dialectFromName(b.dialect);
+    {
+        const auto wp=analysis::weightProfileFor(b.weights);
+        check(wp || wp.error().code.rfind("range.",0)!=0,"Range profiles unsupported ("+(wp?std::string():wp.error().message)+")");  // MG-3706
+    }
     check(d && analysis::weightProfileFor(b.weights),"Unknown dialect or weights");
     check(!analysis::bandedProfile(analysis::weightProfileFor(b.weights).value()),"Banded profiles unsupported");  // MG-3683
     check(chart::dialectInfo(*d).laneIndex(b.lead)>=0,"Unknown lead lane");
