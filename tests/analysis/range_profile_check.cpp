@@ -1,0 +1,359 @@
+// MG-3706 (US1, US2, US4; SC-002, SC-003, SC-009) and the MG-3707 guard (FR-015) on planted, synthetic inputs only: the
+// side-file conversion and declaration reader, the section 12 family rule and round-robin order, the Spearman clusters,
+// the statistics reader (MG-3705 contract, rotation 0) and its named refusals, the aggregate screen rules, the builder and
+// its refusals, the range profile reader, one-sided scoring (hand values, half a width outside = 0.5, a 1,000-move sweep
+// toward the median with no rise, unknown = 0) and the range.not_gated guard. `declare SIDES OUT` writes the declaration
+// resource from research's side file (used once to produce resources/analysis/range/declaration-v1.json).
+#include "mg_test_main.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <iterator>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/lead_map.h"
+#include "midigenesis/analysis/range_profile.h"
+#include "midigenesis/core/project.h"
+
+namespace {
+
+namespace an = mg::analysis;
+using mg::Json;
+using mg::JsonArray;
+using mg::JsonObject;
+
+#define RP_CHECK(x) do { if (!(x)) { std::printf("range_profile_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
+
+std::string readFile(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+}
+
+const char* kSides =
+    "metric_id\tside\treason\n"
+    "pitch.a\thigh\ttoo many pitch classes\n"
+    "form.a\tlow\tno form\n"
+    "rhythm.a\tlow\tno groove\n"
+    "texture.a\thigh\tcrowded\n"
+    "form.b\tlow\tno form b\n"
+    "rhythm.b\thigh\tbusy\n"
+    "expression.x\texcluded\tvelocity\n"
+    "texture.b\tlow\tthin\n"
+    "pitch.b\tlow\tnarrow\n"
+    "form.c\thigh\tcluttered form\n"
+    "rhythm.c\tlow\tno pulse\n"
+    "harmony.h\tnone\tstyle-dependent\n"
+    "texture.c\tlow\tbare\n"
+    "pitch.c\thigh\twide\n";
+
+int declaration() {
+    const std::string sha = mg::sha256Hex(std::string(kSides));
+    auto doc = an::convertSidesTable(kSides, sha, "planted.tsv", "0000000000", "2026-12-18T16:44:55Z");
+    RP_CHECK(doc.ok());
+    RP_CHECK(an::convertSidesTable(kSides, sha, "planted.tsv", "0000000000", "2026-12-18T16:44:55Z").value() == doc.value());
+    auto d = an::readRangeDeclaration(doc.value());
+    RP_CHECK(d.ok() && d->terms.size() == 12 && d->notTerms.size() == 2 && d->sha256 == mg::sha256Hex(doc.value()));
+    RP_CHECK(d->terms[0].metric == "pitch.a" && d->terms[0].side == "upper" && d->terms[0].family == "melody" && d->terms[0].position == 1);
+    RP_CHECK(d->terms[1].side == "lower" && d->terms[1].family == "form" && d->terms[1].reason == "no form");
+    RP_CHECK(d->notTerms[0].first == "expression.x" && d->notTerms[0].second == "excluded");
+    // Refusals: wrong sha256, repeated metric, unknown side, empty reason.
+    RP_CHECK(an::convertSidesTable(kSides, std::string(64, '0'), "p", "c", "t").error().code == "range.declaration");
+    const std::string rep = std::string(kSides) + "pitch.a\tlow\tagain\n";
+    RP_CHECK(an::convertSidesTable(rep, mg::sha256Hex(rep), "p", "c", "t").error().message.find("repeats") != std::string::npos);
+    const std::string bad = "metric_id\tside\treason\nx.y\tsideways\tr\n";
+    RP_CHECK(!an::convertSidesTable(bad, mg::sha256Hex(bad), "p", "c", "t").ok());
+    const std::string empty = "metric_id\tside\treason\nx.y\tlow\t\n";
+    RP_CHECK(!an::convertSidesTable(empty, mg::sha256Hex(empty), "p", "c", "t").ok());
+    // Family rule (section 12): named ids before prefixes.
+    RP_CHECK(an::rangeFamilyOf("arrangement.section_contrast") == "form" && an::rangeFamilyOf("song.section_contrast") == "form");
+    RP_CHECK(an::rangeFamilyOf("seam.x") == "form" && an::rangeFamilyOf("longform.x") == "form");
+    RP_CHECK(an::rangeFamilyOf("groove.x") == "groove" && an::rangeFamilyOf("rhythm.x") == "groove");
+    RP_CHECK(an::rangeFamilyOf("melody.motif_recurrence") == "development" && an::rangeFamilyOf("interval.longest_repeat") == "development");
+    RP_CHECK(an::rangeFamilyOf("development.x") == "development");
+    RP_CHECK(an::rangeFamilyOf("arrangement.polyphony") == "texture" && an::rangeFamilyOf("texture.x") == "texture");
+    RP_CHECK(an::rangeFamilyOf("song.melody_climax") == "tension_harmony" && an::rangeFamilyOf("voice.x") == "tension_harmony");
+    RP_CHECK(an::rangeFamilyOf("tension.x") == "tension_harmony" && an::rangeFamilyOf("harmony.x") == "tension_harmony");
+    RP_CHECK(an::rangeFamilyOf("melody.range_usage") == "melody" && an::rangeFamilyOf("interval.x") == "melody" && an::rangeFamilyOf("pitch.x") == "melody");
+    RP_CHECK(an::rangeFamilyOf("audio.x") == "other");
+    return 0;
+}
+
+int order() {
+    const std::string sha = mg::sha256Hex(std::string(kSides));
+    auto d = an::readRangeDeclaration(an::convertSidesTable(kSides, sha, "p", "c", "2026-12-18T16:44:55Z").value());
+    RP_CHECK(d.ok());
+    // Rounds over form, groove, development (empty), texture, tension/harmony (empty), melody.
+    const auto o = an::sectionTwelveOrder(d->terms);
+    const std::vector<std::string> want = {"form.a", "rhythm.a", "texture.a", "pitch.a", "form.b", "rhythm.b", "texture.b", "pitch.b",
+                                           "form.c", "rhythm.c", "texture.c", "pitch.c"};
+    RP_CHECK(o == want);
+    // Clusters: form.a ~ rhythm.a (0.9) keeps form.a; texture.b ~ pitch.c (-0.95) keeps texture.b; 0.8 exactly is no
+    // edge; a missing pair is no edge and is listed.
+    std::map<std::string, std::optional<double>> rho;
+    for (std::size_t i = 0; i < want.size(); ++i)
+        for (std::size_t j = i + 1; j < want.size(); ++j) rho[std::min(want[i], want[j]) + "|" + std::max(want[i], want[j])] = 0.1;
+    rho["form.a|rhythm.a"] = 0.9;
+    rho["pitch.c|texture.b"] = -0.95;
+    rho["form.b|rhythm.b"] = 0.8;
+    rho.erase("form.c|rhythm.c");
+    std::vector<std::string> missing;
+    const auto kept = an::clusterWinners(o, o, rho, &missing);
+    RP_CHECK(kept == (std::vector<std::string>{"form.a", "texture.a", "pitch.a", "form.b", "rhythm.b", "texture.b", "pitch.b",
+                                               "form.c", "rhythm.c", "texture.c"}));
+    RP_CHECK(missing == std::vector<std::string>{"form.c|rhythm.c"});
+    // The first 8 cluster survivors make the profile.
+    RP_CHECK(std::vector<std::string>(kept.begin(), kept.begin() + 8) ==
+             (std::vector<std::string>{"form.a", "texture.a", "pitch.a", "form.b", "rhythm.b", "texture.b", "pitch.b", "form.c"}));
+    // A chain a~b~c joins one component even when a and c are not close.
+    rho["form.a|form.b"] = 0.85;
+    rho["form.b|texture.a"] = 0.85;
+    const auto chain = an::clusterWinners(o, {"form.a", "texture.a", "form.b"}, rho);
+    RP_CHECK(chain == std::vector<std::string>{"form.a"});
+    return 0;
+}
+
+Json stat(double p5, double p25, double p50, double p75, double p95, double unknown = 0.0, double mode = 0.1, Json lead = Json()) {
+    return JsonObject{{"n_known", 1000}, {"n_unknown", 0}, {"unknown_share", unknown}, {"mode_share", mode}, {"lead_rule", lead},
+                      {"p5", p5}, {"p25", p25}, {"p50", p50}, {"p75", p75}, {"p95", p95},
+                      {"p5_ci", JsonArray{p5 - 0.01, p5 + 0.01}}, {"p25_ci", Json()}, {"p50_ci", Json()}, {"p75_ci", Json()},
+                      {"p95_ci", JsonArray{p95 - 0.01, p95 + 0.01}}};
+}
+
+std::string statistics(const std::string& computed = "2026-12-19T00:00:00Z") {
+    JsonObject stats{{"form.a", stat(0.2, 0.4, 0.5, 0.6, 0.8)},        {"texture.a", stat(0.1, 0.3, 0.4, 0.5, 0.7)},
+                     {"pitch.a", stat(0.3, 0.5, 0.6, 0.7, 0.9)},       {"form.b", stat(0.2, 0.3, 0.4, 0.5, 0.6)},
+                     {"rhythm.a", stat(0.1, 0.2, 0.3, 0.4, 0.5, 0.2)},  {"rhythm.b", stat(0.1, 0.3, 0.3, 0.3, 0.5)},
+                     {"texture.b", stat(0.1, 0.2, 0.3, 0.4, 0.5, 0.0, 0.9)}};
+    Json rot0 = JsonObject{{"rotation", 0}, {"held_out_fold", 0}, {"fit_folds", JsonArray{1, 2, 3, 4}}, {"n_fit", 800}, {"heldout_n", 200},
+                           {"fit_too_small", false}, {"stats", stats}};
+    Json rock = JsonObject{{"genre", "Rock"}, {"status", "profile"}, {"eligible", true}, {"tier", "T1"}, {"n", 1000},
+                           {"quantile_rule", "hyndman_fan_7"}, {"computed_utc", computed}, {"stats", stats},
+                           {"rotations", JsonArray{rot0}}, {"lead_median_pitch_p50", 71.5},
+                           {"spearman", JsonObject{{"form.a|texture.a", 0.2}, {"form.a|pitch.a", 0.1}, {"pitch.a|texture.a", 0.3}}}};
+    Json metal = JsonObject{{"genre", "Metal"}, {"status", "descriptive"}, {"eligible", false}, {"tier", Json()},
+                            {"quantile_rule", "hyndman_fan_7"}, {"computed_utc", computed}};
+    Json doc = JsonObject{{"schema", "mg.lakh.genre_statistics"}, {"schema_version", 1}, {"quantile_rule", "hyndman_fan_7"},
+                          {"computed_utc", computed}, {"attribution", JsonArray{JsonObject{{"id", "S1261"}, {"name", "Lakh MIDI Dataset"}}}},
+                          {"genres", JsonObject{{"Rock", rock}, {"Metal", metal}}}};
+    return doc.dump(2) + "\n";
+}
+
+std::string declarationDoc(const std::string& declared = "2026-12-18T16:44:55Z") {
+    return an::convertSidesTable(kSides, mg::sha256Hex(std::string(kSides)), "p", "c", declared).value();
+}
+
+int stats() {
+    const std::string text = statistics();
+    auto s = an::readGenreStatistics(text, "Rock");
+    RP_CHECK(s.ok() && s->eligible && s->tier == "T1" && s->nFit == 800 && s->quantileRule == "hyndman_fan_7");
+    RP_CHECK(s->leadMedianPitchP50 == 71.5 && s->spearman.at("form.a|texture.a") == 0.2 && s->sha256 == mg::sha256Hex(text));
+    RP_CHECK(s->metrics.at("form.a").p5 == 0.2 && std::abs(s->metrics.at("form.a").p95Ci->second - 0.81) < 1e-12);
+    auto metal = an::readGenreStatistics(text, "Metal");
+    RP_CHECK(metal.ok() && !metal->eligible);
+    RP_CHECK(an::readGenreStatistics(text, "Jazz").error().code == "range.genre_unknown");
+    // A missing field is a named refusal, never a default.
+    Json j = Json::parse(text).value();
+    j["genres"]["Rock"].mutObject().erase("spearman");
+    auto miss = an::readGenreStatistics(j.dump(2), "Rock");
+    RP_CHECK(!miss.ok() && miss.error().code == "range.statistics_field" && miss.error().message.find("spearman") != std::string::npos);
+    Json k = Json::parse(text).value();
+    k["genres"]["Rock"]["rotations"].mutArray()[0]["stats"]["form.a"].mutObject().erase("p95_ci");
+    miss = an::readGenreStatistics(k.dump(2), "Rock");
+    RP_CHECK(!miss.ok() && miss.error().message.find("Rock metric form.a: no field p95_ci") != std::string::npos);
+    return 0;
+}
+
+int screen() {
+    auto s = an::readGenreStatistics(statistics(), "Rock").value();
+    // S2 unknown share, S3 IQR and mode share.
+    RP_CHECK(an::rangeDistributionRules("form.a", s)[0].result == "pass" && an::rangeDistributionRules("form.a", s)[1].result == "pass");
+    RP_CHECK(an::rangeDistributionRules("rhythm.a", s)[0].result == "fail");   // unknown 20%
+    RP_CHECK(an::rangeDistributionRules("rhythm.b", s)[1].result == "fail");   // IQR 0
+    RP_CHECK(an::rangeDistributionRules("texture.b", s)[1].result == "fail");  // mode 90%
+    RP_CHECK(an::rangeDistributionRules("nothing.x", s)[0].result == "fail");
+    // S1, S8, S9 from E-41.
+    auto card = [](const std::string& id, JsonObject rel) { return Json(JsonObject{{"metric", id}, {"relations", rel}}); };
+    JsonObject good{{"transpose", "holds"}, {"tempo_scale", "holds"}, {"velocity_scale", "holds"}, {"time_shift:ticks", "holds"}};
+    JsonObject shift = good, vel = good, tr = good;
+    shift["time_shift:bars"] = "fails";
+    vel.erase("velocity_scale");
+    tr["transpose"] = "fails";
+    Json e41 = JsonObject{{"metrics", JsonArray{card("form.a", good), card("form.b", shift), card("texture.a", vel), card("pitch.a", tr),
+                                                card("rhythm.leap_recovery", good), card("expression.x", good)}}};
+    auto r = an::rangeE41Rules("form.a", e41);
+    RP_CHECK(r[0].result == "pass" && r[1].result == "pass" && r[2].result == "pass");
+    RP_CHECK(an::rangeE41Rules("form.b", e41)[0].result == "fail");
+    RP_CHECK(an::rangeE41Rules("texture.a", e41)[1].result == "fail");
+    RP_CHECK(an::rangeE41Rules("pitch.a", e41)[2].result == "fail");
+    RP_CHECK(an::rangeE41Rules("rhythm.leap_recovery", e41)[0].result == "fail");
+    RP_CHECK(an::rangeE41Rules("expression.x", e41)[0].result == "fail");
+    RP_CHECK(an::rangeE41Rules("absent.x", e41)[2].result == "fail");
+    // S7: lead-lane metrics need the declared lead rule.
+    s.metrics["melody.m"] = s.metrics["form.a"];
+    RP_CHECK(an::rangeChartOnlyRule("melody.m", s).result == "fail");
+    s.metrics["melody.m"].leadRule = "mg3706-highest-median-30pct-v1";
+    RP_CHECK(an::rangeChartOnlyRule("melody.m", s).result == "pass");
+    s.metrics["melody.m"].leadRule = "other-rule";
+    RP_CHECK(an::rangeChartOnlyRule("melody.m", s).result == "fail");
+    RP_CHECK(an::rangeChartOnlyRule("form.a", s).result == "pass");
+    return 0;
+}
+
+std::string screenDoc(const std::string& decl, const std::string& stats, std::vector<std::string> kept, const std::string& genre = "Rock") {
+    JsonArray k;
+    for (auto& m : kept) k.push_back(m);
+    Json j = JsonObject{{"schema", "mg.range_screen/1"}, {"genre", genre}, {"declaration_sha256", mg::sha256Hex(decl)},
+                        {"statistics_sha256", mg::sha256Hex(stats)}, {"e41_sha256", std::string(64, 'e')}, {"kept_order", k}};
+    return j.dump(2) + "\n";
+}
+
+int build() {
+    const std::string decl = declarationDoc(), st = statistics();
+    an::RangeBuildInput in{decl, st, screenDoc(decl, st, {"form.a", "texture.a", "pitch.a", "form.b"}), std::string(64, 'e'), "Rock"};
+    auto doc = an::buildRangeProfile(in);
+    RP_CHECK(doc.ok());
+    RP_CHECK(an::buildRangeProfile(in).value() == doc.value());  // byte-identical rerun
+    Json j = Json::parse(doc.value()).value();
+    RP_CHECK(j["schema"].asString() == "mg.range_profile/1" && j["name"].asString() == "range-rock" && j["version"].asString() == "range-rock-v1");
+    RP_CHECK(j["disclaimer"].asString() == an::kRangeDisclaimer && j["terms"].size() == 4 && j["quantile_rule"].asString() == "hyndman_fan_7");
+    const Json& t0 = j["terms"].asArray()[0];  // form.a lower: bound P5 0.2, width 0.6 - 0.4
+    RP_CHECK(t0["metric"].asString() == "form.a" && t0["side"].asString() == "lower" && t0["bound"].asDouble() == 0.2);
+    RP_CHECK(std::abs(t0["width"].asDouble() - 0.2) < 1e-15 && std::abs(t0["bound_ci"].asArray()[0].asDouble() - 0.19) < 1e-12);
+    const Json& t2 = j["terms"].asArray()[2];  // pitch.a upper: bound P95 0.9
+    RP_CHECK(t2["side"].asString() == "upper" && t2["bound"].asDouble() == 0.9);
+    RP_CHECK(j["inputs"]["declaration_sha256"].asString() == mg::sha256Hex(decl) && j["inputs"]["statistics_sha256"].asString() == mg::sha256Hex(st));
+    // Refusals.
+    an::RangeBuildInput late = in;
+    late.declarationText = declarationDoc("2026-12-20T00:00:00Z");
+    late.screenText = screenDoc(late.declarationText, st, {"form.a", "texture.a", "pitch.a"});
+    RP_CHECK(an::buildRangeProfile(late).error().code == "range.declaration_late");
+    an::RangeBuildInput metal = in;
+    metal.genre = "Metal";
+    RP_CHECK(an::buildRangeProfile(metal).error().code == "range.genre_ineligible");
+    an::RangeBuildInput few = in;
+    few.screenText = screenDoc(decl, st, {"form.a", "texture.a"});
+    RP_CHECK(an::buildRangeProfile(few).error().code == "range.too_few_terms");
+    an::RangeBuildInput pins = in;
+    pins.e41Sha256 = std::string(64, 'f');
+    RP_CHECK(an::buildRangeProfile(pins).error().code == "range.screen_pins");
+    an::RangeBuildInput undeclared = in;
+    undeclared.screenText = screenDoc(decl, st, {"form.a", "texture.a", "pitch.a", "harmony.h"});
+    RP_CHECK(an::buildRangeProfile(undeclared).error().code == "range.declaration");  // a non-declared metric is never a term
+    return 0;
+}
+
+const char* kProfile = R"({"schema": "mg.range_profile/1", "name": "range-test", "version": "range-test-v1", "genre": "Test",
+ "terms": [{"metric": "a.lo", "side": "lower", "bound": 0.4, "width": 0.2},
+           {"metric": "b.hi", "side": "upper", "bound": 0.6, "width": 0.1},
+           {"metric": "c.lo", "side": "lower", "bound": 0.0, "width": 0.5}]})";
+
+an::MetricResult metric(const std::string& id, double v, bool unknown = false) {
+    an::MetricResult m;
+    m.id = id;
+    m.value = v;
+    m.unknown = unknown;
+    return m;
+}
+
+int scoring() {
+    auto p = an::readRangeProfileDocument(kProfile);
+    RP_CHECK(p.ok() && an::rangeProfile(p.value()) && an::profileVersion(p.value()) == "range-test-v1" && p->sha256 == mg::sha256Hex(std::string(kProfile)));
+    RP_CHECK(!an::rangeProfile(an::weightProfileFor("funk").value()));
+    // Term scores (SC-002, to 1e-12): on the good side 1; half a width outside 0.5; a width or more outside 0.
+    RP_CHECK(an::termFit(p.value(), "a.lo", 0.9) == 1.0 && an::termFit(p.value(), "a.lo", 0.4) == 1.0);
+    RP_CHECK(std::abs(an::termFit(p.value(), "a.lo", 0.3) - 0.5) < 1e-12 && an::termFit(p.value(), "a.lo", 0.1) == 0.0);
+    RP_CHECK(an::termFit(p.value(), "b.hi", 0.0) == 1.0 && std::abs(an::termFit(p.value(), "b.hi", 0.65) - 0.5) < 1e-12);
+    RP_CHECK(an::termFit(p.value(), "b.hi", 0.9) == 0.0);
+    // Composite: mean over all terms, unknown scores 0 and is listed.
+    auto c = an::compositeScore({metric("a.lo", 0.3), metric("b.hi", 0.65), metric("c.lo", 0.0, true)}, p.value());
+    RP_CHECK(std::abs(c.score - 1.0 / 3.0) < 1e-12 && c.excluded == std::vector<std::string>{"c.lo"} && std::abs(c.coverage - 2.0 / 3.0) < 1e-12);
+    c = an::compositeScore({metric("a.lo", 0.7), metric("b.hi", 0.2), metric("c.lo", 0.9)}, p.value());
+    RP_CHECK(c.score == 1.0 && c.coverage == 1.0 && c.excluded.empty());
+    c = an::compositeScore({metric("a.lo", 0.7)}, p.value());  // absent metrics are unknown terms
+    RP_CHECK(std::abs(c.score - 1.0 / 3.0) < 1e-12 && c.excluded.size() == 2);
+    // SC-003: 1,000 moves toward the median from every start never raise a term above its good-side value.
+    std::uint64_t x = 88172645463325252ull;
+    auto next = [&] { x ^= x << 13; x ^= x >> 7; x ^= x << 17; return static_cast<double>(x % 1000000) / 1000000.0; };
+    int rises = 0;
+    for (int i = 0; i < 1000; ++i) {
+        for (const char* id : {"a.lo", "b.hi"}) {
+            const double median = std::string(id) == "a.lo" ? 0.55 : 0.5;
+            const double v = next();
+            const double moved = v + (median - v) * next();
+            const double before = an::termFit(p.value(), id, v), after = an::termFit(p.value(), id, moved);
+            const bool goodSide = std::string(id) == "a.lo" ? v >= 0.4 : v <= 0.6;
+            if (goodSide && after > before) ++rises;
+            if (goodSide && moved != v && after != 1.0) ++rises;
+        }
+    }
+    RP_CHECK(rises == 0);
+    // Reader refusals.
+    RP_CHECK(an::readRangeProfileDocument("{}").error().code == "score.unknown_profile");
+    std::string twoTerms = kProfile;
+    twoTerms.replace(twoTerms.find(",\n           {\"metric\": \"c.lo\""), std::string(",\n           {\"metric\": \"c.lo\", \"side\": \"lower\", \"bound\": 0.0, \"width\": 0.5}").size(), "");
+    RP_CHECK(!an::readRangeProfileDocument(twoTerms).ok());
+    std::string zero = kProfile;
+    zero.replace(zero.find("\"width\": 0.5"), 12, "\"width\": 0.0");
+    RP_CHECK(an::readRangeProfileDocument(zero).error().message.find("width") != std::string::npos);
+    // Selection only by name: no built range profile is embedded yet, so the lookup names the missing profile.
+    RP_CHECK(an::weightProfileFor("range-rnb").error().code == "score.unknown_profile");
+    RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb" && an::rangeProfileForDialect("industrial") == "range-electronic");
+    return 0;
+}
+
+int guard() {
+    auto p = an::readRangeProfileDocument(kProfile).value();
+    RP_CHECK(an::optimisationTargetAllowed(an::weightProfileFor("funk").value()).ok());
+    auto r = an::optimisationTargetAllowed(p);
+    RP_CHECK(!r.ok() && r.error().code == "range.not_gated");
+    auto record = [&](const std::string& sha, const std::string& verdict) {
+        return Json(JsonObject{{"schema", "mg.range_gate/1"}, {"profile_sha256", sha}, {"verdict", verdict}}).dump();
+    };
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "pass")).ok());
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(p.sha256, "fail")).error().code == "range.not_gated");
+    RP_CHECK(an::optimisationTargetAllowedBy(p, record(std::string(64, 'a'), "pass")).error().code == "range.not_gated");
+    RP_CHECK(an::optimisationTargetAllowedBy(p, std::nullopt).error().code == "range.not_gated");
+    RP_CHECK(an::optimisationTargetAllowedBy(p, std::string("not json")).error().code == "range.not_gated");
+    return 0;
+}
+
+int resource(const std::string& manifestPath) {
+    auto d = an::embeddedRangeDeclaration();
+    RP_CHECK(d.ok() && d->terms.size() == 80 && d->notTerms.size() == 53);  // 45 low + 35 high; 32 excluded + 21 none
+    const std::string manifest = readFile(manifestPath);
+    RP_CHECK(manifest.find("\"sha256\": \"" + d->sha256 + "\"") != std::string::npos);
+    Json j = Json::parse(an::embeddedResource(an::kRangeDeclarationResourceId)).value();
+    RP_CHECK(j["source"]["sha256"].asString() == "205798698a477698d1dd7de9166ad575371e5f4e2993b5aee6f2fb30ea08cc62");
+    RP_CHECK(j["source"]["commit"].asString() == "8dab39e11a" && j["declared_utc"].asString() == "2026-12-18T16:44:55Z");
+    for (const auto& t : d->terms) RP_CHECK(t.family == an::rangeFamilyOf(t.metric) && !t.reason.empty());
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(range_profile_check, int argc, char** argv) {
+    const std::string wanted = argc > 1 ? argv[1] : "";
+    int failed = 2;
+    if (wanted == "declare" && argc > 3) {  // declare SIDES OUT: research's side file -> the declaration resource
+        auto doc = an::convertSidesTable(readFile(argv[2]), "205798698a477698d1dd7de9166ad575371e5f4e2993b5aee6f2fb30ea08cc62",
+                                         "docs/lab/research-review-audit/lakh-range-sides-v1.tsv", "8dab39e11a", "2026-12-18T16:44:55Z");
+        if (!doc.ok()) { std::printf("range_profile_check declare: %s\n", doc.error().message.c_str()); return 1; }
+        std::ofstream(argv[3], std::ios::binary) << doc.value();
+        failed = 0;
+    }
+    if (wanted == "declaration") failed = declaration();
+    if (wanted == "order") failed = order();
+    if (wanted == "stats") failed = stats();
+    if (wanted == "screen") failed = screen();
+    if (wanted == "build") failed = build();
+    if (wanted == "scoring") failed = scoring();
+    if (wanted == "guard") failed = guard();
+    if (wanted == "resource") failed = resource(argc > 2 ? argv[2] : "");
+    if (failed == 0) std::printf("range_profile_check %s: OK\n", wanted.c_str());
+    return failed;
+}
