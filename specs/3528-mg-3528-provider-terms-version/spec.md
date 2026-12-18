@@ -15,6 +15,14 @@ provider terms recorded (`studio keys terms <key-label> --version ... --source .
 Jan 1 API experiments need terms recorded first. The CLI subscription route (factory runs, X1-X4, the industrial pilot
 option A) is not affected.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Where is the terms check made: at each entry point that starts a paid run, or once in the key ring's preflight that every paid API request passes through? → A: Once, in the key ring preflight (the CLI, the studio and the GUI all reach paid keys only through it), so no entry point can skip it. Reversible lead decision (autonomous run).
+- Q: Does the GUI keys panel get a terms editor in this feature? → A: No; terms are recorded with `studio keys terms`, and the panel shows the refusal message like any other key ring refusal. A panel editor can be a later id. Reversible lead decision (autonomous run).
+- Q: Is a key's terms reading required for keys that a request cannot reach (removed, exhausted, or after the key actually chosen)? → A: No; only the key the preflight would reserve on is checked (the active key, or the key it would roll over to). Reversible lead decision (autonomous run).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Record which provider terms apply to a paid key (Priority: P1)
@@ -113,6 +121,7 @@ A ledger written before this feature (no terms anywhere) loads, lists and saves 
 - **FR-007**: When every key a preflight could use has terms, the preflight's behaviour and records are unchanged.
 - **FR-008**: No part of any key is read, stored, logged or shown by this feature; tests use labels only and never key
   text.
+- **FR-010**: The GUI keys panel is not changed in this feature; its refusals show the FR-006 message.
 - **FR-009**: The CLI subscription route and the factory runner are not changed (they do not use the key ring).
 
 ### Key Entities
