@@ -175,11 +175,14 @@ recommendation and coverage before and after the swap.
   `Pressure.busy`, `ex.subprocess.run` and the `sleep` argument MUST take effect as before.
 - **FR-004**: The workspace files the run writes MUST be written at the same points and in the same order as before:
   experiment.json, intent.json, build.json, result.json at each save, checkpoint-N.json, coverage.json, quarantine.json
-  and the audio request.
+  and the audio request. The files the Python helpers write (the inputs/ edits and contracts, work/ from the
+  comparisons, inputs/final-*.json from the hand-off) are written by the unchanged helpers, called in the old order.
 - **FR-005**: The stop reasons MUST be the old strings, word for word: `running`, `round complete`, `cancelled`,
   `budget`, the four STOPS reasons, `conditional ceiling`, `required comparison failed`, `invalid required control`,
   `required control unresolved`, `reproof failed: ...`, `interrupted during verification` and `authorized choices
-  exhausted`.
+  exhausted`. The row reasons MUST also stay word for word: `unfinished at deadline`, `fixed timing ceiling`,
+  `unresolved: ...`, the joined skip reasons, `changes card-frozen fields: ...`, `refused before scoring: ...`, and
+  a failed comparison's text cut to 400 characters.
 - **FR-006**: Equivalence MUST be recorded before the old loop is removed. A recorder runs the old `run()` on planted
   scripts and writes a committed fixture that names the base revision. The fixture holds every file written, in write
   order, and the returned report. A test replays the scripts through the new loop and compares byte for byte. The
@@ -193,7 +196,11 @@ recommendation and coverage before and after the swap.
   - an invalid control and an unresolved control;
   - a reproof failure;
   - a card plan and a groups plan;
-  - a 30-second checkpoint.
+  - a 30-second checkpoint;
+  - pressure unknown (one choice dispatched at a time);
+  - two workers whose comparisons finish in a scripted order;
+  - a remote run (`remote=True`, as morph_stdio runs it);
+  - a rerun in a workspace that holds an old cancel file and a result.json.
 - **FR-007**: A planted funk-002 dev-fixture run MUST give byte-identical result.json, checkpoints, coverage.json and
   stdout before and after the change. Only these fields may differ:
   - the clock fields `elapsed`, `time_to_stop_seconds`, `first_gain_seconds`, `verified_seconds`,
@@ -247,3 +254,5 @@ recommendation and coverage before and after the swap.
 - MG-3696 (slice 1) lands first. Its row helpers, the `rows.*` operations and the review-server wrapper are reused.
 - The review server is started once per run, as slice 1 does; a long run keeps one server process.
 - The real machine-pressure and CPU readings are not part of the byte comparison. Planted runs script them.
+- The fixture holds only synthetic plans and dev-fixture material, with no private data from MidiGenesis-tmp or
+  MidiGenesis-out. The engine and the test make no network connection.
