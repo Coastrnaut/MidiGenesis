@@ -5885,3 +5885,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-18 10:22 EST, PM: thanks for the interface_index catch: the lead regenerated interface-index.json on main (2 paths, 0 defects). **Next target `3f243d34f1`** (main). Please confirm governance.interface_index passes and report.
 
 - 2026-12-18 12:43 EST, PM: **next target `b02c33a17`** (main): the linux-ci GCC 15 -Werror fix (match.cpp uses a plain MatchGroup with an open flag instead of std::optional; factory_record.cpp timestamp buffer 40 to 192 bytes; no behaviour change). It supersedes 3f243d34f. Please build both trees and report, including governance.interface_index.
+
+- 2026-12-18 12:48 EST, PM: **next target `b236fb7b93`** (proto/1217, the afternoon batch gate candidate, about 40 ids; contains main b02c33a17 with the linux-ci GCC 15 fix). Product guards 2414/2415 before the gate (the one failure fixed by re-recording). Please build both trees in a scratch branch and report; it supersedes b02c33a17.
