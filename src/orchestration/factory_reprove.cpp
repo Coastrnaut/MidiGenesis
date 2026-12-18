@@ -239,7 +239,7 @@ Result<Plan> readPlan(const std::string& path) {
             return R::fail("factory.usage", "item " + id + ": kind must be song or step");
         }
         // Every path of the item passes the holdout guard.
-        for (const char* f : {"dir", "chart", "midi", "binding", "verdict", "reverdict", "parent_chart", "coverage"})
+        for (const char* f : {"dir", "chart", "midi", "binding", "verdict", "reverdict", "parent_chart", "coverage", "keymap"})
             if (auto g = guardPath(resolve(plan.base, it[f])); !g.ok()) return g.error();
         if (it["catalogues"].isArray())
             for (const auto& c : it["catalogues"].asArray())
@@ -383,6 +383,9 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         o.parentChart = resolve(plan.base, it["parent_chart"]);
         o.binding = resolve(plan.base, it["binding"]);
         o.coverage = resolve(plan.base, it["coverage"]);
+        o.keymap = resolve(plan.base, it["keymap"]);
+        o.requireSound = it["require_sound"].asBool(false);
+        o.joinedReply = post["joined_reply"].asBool(false);
         if (it["pins"].isObject())
             for (const auto& [n, p] : it["pins"].asObject()) o.pins.emplace_back(n, resolve(plan.base, p));
         std::optional<int> parent;

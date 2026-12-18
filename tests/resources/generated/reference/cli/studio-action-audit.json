@@ -1450,6 +1450,12 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "factory parity",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
       "command": "factory pool",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -2521,7 +2527,7 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 81,
+        "legacy": 82,
         "planned": 13,
         "studio": 12
       },
@@ -2533,7 +2539,7 @@
     },
     "experiments": 18,
     "ia": 143,
-    "legacy": 106,
+    "legacy": 107,
     "mcp": 96,
     "unmapped": 0,
     "violations": 0

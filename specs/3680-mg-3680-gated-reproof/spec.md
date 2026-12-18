@@ -173,12 +173,13 @@ report equals the plan file's sha256.
   `{id, kind: song|step, ...}`; unknown kinds, duplicate ids, missing required fields or unknown attempts are refused with
   `factory.usage` (exit 2) before anything is written.
 - **FR-002** For a `song` item (`dir`, optional `attempt`, `catalogues`, `parent_chart`, `binding`, `coverage`, `pins`
-  NAME→FILE, `credit` defaulting to `MG Chart`), the re-proof MUST first check the song record (MG-3659 check); a record problem quarantines every
+  NAME→FILE, `credit` defaulting to `MG Chart`, `keymap` (MG-3678 kit key map), `require_sound` default false), the re-proof MUST first check the song record (MG-3659 check); a record problem quarantines every
   attempt of the item with `reprove.record_problem` and the problem codes.
 - **FR-003** For each re-proved attempt the re-proof MUST read `reply.txt` and `post.json`, check the reply's sha256 against
   the post record's `inputs.reply`, check every other recorded input against the plan item's files (`reprove.input_mismatch`
   on any missing or different input; every such problem is listed, and the re-run is skipped when any is found), and then run the same post-step computation as MG-3657 on the archived reply bytes
-  with the recorded dialect, kind, parent attempt, rule set and owner order, in memory only.
+  with the recorded dialect, kind, parent attempt, rule set, owner order and joined-reply mark (MG-3681; the runner's
+  attempt record is not part of the archive), in memory only.
 - **FR-004** The re-run MUST make no model call, open no network connection, start no other program, and write nothing into
   any song folder; it reads the archived bytes and writes only the report.
 - **FR-005** The re-run post record MUST be compared with the archived one: numbers match when

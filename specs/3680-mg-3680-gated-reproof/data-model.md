@@ -7,7 +7,7 @@
  "items": [
   {"id": "s1", "kind": "song", "dir": "songs/001", "attempt": 1,
    "catalogues": ["cat/prints.json"], "parent_chart": null, "binding": null, "coverage": null,
-   "pins": {"prompt": "prompt.txt"}, "credit": "MG Chart", "scored_build": {"id": "...", "program_sha256": "..."}},
+   "pins": {"prompt": "prompt.txt"}, "credit": "MG Chart", "keymap": null, "require_sound": false, "scored_build": {"id": "...", "program_sha256": "..."}},
   {"id": "t1", "kind": "step", "dialect": "funk", "chart": "t1/final.mgchart", "midi": "t1/final.mid",
    "binding": "t1/binding.json", "verdict": "t1/verdict.json", "reverdict": "t1/verdict-gated.json",
    "made_build": {"id": "0.9.0@abc", "program_sha256": "..."}, "purpose": "dev", "credit": "MG Chart"}

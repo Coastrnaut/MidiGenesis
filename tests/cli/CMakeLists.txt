@@ -196,6 +196,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # RUN_SERIAL: the runner gives each choice's chart review a wall-clock cap and waits on CPU pressure, so under a
     # parallel ctest load a choice can come back unscored and the row loses its expected acceptance (seen 2026-12-17).
     set_tests_properties(cli.experiment_atomic_bundles PROPERTIES RUN_SERIAL TRUE RESOURCE_LOCK experiment_review_scratch TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+    # MG-3678: the product's must-sound guards (studio sound check) against the review scripts' oracle, field by field.
+    add_test(NAME cli.sound_parity
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/sound_parity_test.py"
+                "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+    set_tests_properties(cli.sound_parity PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
     add_test(NAME cli.events
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"
@@ -228,6 +233,12 @@ add_test(NAME cli.chart_replace
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
 set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
 # MG-3657: the song factory post-step on MG-3659 records (specs/3657-*).
+# MG-3666: the factory parity proof on dev fixtures (re-judge planted rows; 200 planted cells on the scripted mock route).
+add_test(NAME cli.factory_parity
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}/chart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_parity"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_parity.cmake")
+set_tests_properties(cli.factory_parity PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_parity: OK" TIMEOUT 600)
 add_test(NAME cli.factory_post
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
@@ -255,6 +266,20 @@ add_test(NAME cli.factory_binding
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_binding"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_binding.cmake")
 set_tests_properties(cli.factory_binding PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_binding: OK" TIMEOUT 300)
+# MG-3681: regression cases of the week's failures as product guards (specs/3681-mg-3681-product-regression-suite).
+foreach(regress_case join_first_pass credit_only short_evidence)
+    add_test(NAME regress.${regress_case}
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DCASE=${regress_case}"
+                "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+                "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_${regress_case}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
+    set_tests_properties(regress.${regress_case} PROPERTIES PASS_REGULAR_EXPRESSION "regress.${regress_case}: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME regress.labels
+    COMMAND ${CMAKE_COMMAND} "-DCASE=labels" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}" "-DCFG=$<CONFIG>"
+            "-DLIST=${CMAKE_CURRENT_SOURCE_DIR}/cli/regress_cases.txt" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_labels"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
+set_tests_properties(regress.labels PROPERTIES PASS_REGULAR_EXPRESSION "regress.labels: OK" TIMEOUT 300)
 # MG-3673: chart-write --empty writes an explicit empty TAKE (specs/3673-*).
 add_test(NAME cli.chart_empty_take
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

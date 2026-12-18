@@ -2091,6 +2091,28 @@ midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json
 
 A sheet file may carry **twists** (MG-3667): `variants` (named texts, ids of a-z, 0-9 and -) and `assign`, either `{"rule": "mod", "divisor": D, "map": [D ids or "none"]}` (brief n gets `map[n mod D]`) or `{"rule": "seeded", "none_weight": W}`. The template then has one `<<TWIST>>` slot, filled with the chosen text (empty for none), and the manifest records `variant` {id, sha256, rule}. Twists are part of the sheet and its hash; a prompt is never edited after it is assembled. A bad table, or a mod rule with a single brief, is refused with `factory.sheet_variant`.
 
+### Song factory parity proof (MG-3666)
+
+`midigenesis factory parity --catalogue DIR --status FILE --profile funk|industrial [--overrides FILE]
+[--reason-map FILE] [--prints FILE] [--catalogue ...] [--rules judge-400|judge-strict] [--fake-run DIR
+--expected FILE] --out REPORT.json [--json]` proves the factory against the harness that made the 400 songs (owner
+decision 200). For each row of a harness status table (columns found by name: `number`, `state`, `reasons`, and
+`folder` when present) it re-reads the song's newest chart source (`source.txt`, `source-vN.txt`) and re-judges it
+with the post-step (`factory post`, rule set `judge-400` by default) in a scratch song folder beside the report, with
+no model call. Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
+`override` (listed in `--overrides`: number, rule, author, reason, tab separated), `import` (override rule `import`, not
+judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
+that differ only in the conductor's text events (the harness's credit line) count as equal, with the note
+`midi_credit_text_only`; a file whose note tracks are equal but whose conductor differs otherwise (tempo, key or
+markers as an older build wrote them) is not equal and is noted `midi_conductor_only`. With
+`--reason-map` (JSON, harness reason prefix to rule code) a held song's reasons are compared too. `--fake-run` counts an
+MG-3656 run folder (cells, states, joins, seam kinds, attempts, reruns, mock and real records) against an
+`mg.factory.parity.expected/1` record. The report `mg.factory.parity/1` holds rows, totals per profile, the run counts
+and differences, `backend` and `real_calls` (always 0), and its own sha256; it repeats byte for byte. The report is
+never written inside a catalogue or MidiGenesis-out (`factory.parity_out_path`), a missing column is named
+(`factory.parity_status_column`), and an API-key variable refuses the proof (`factory.parity_api_key`). Exit 0 clean,
+5 a difference or a missing song.
+
 ### Song factory records (MG-3659)
 
 ```text
@@ -2193,7 +2215,7 @@ midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR
   - the MIDI export sha256, or the product's refusal;
   - each edit's extract and write result.
   Where a stage did not run, it records `no product report`.
-- `--class take-bounds` (amendment 001) writes the single-directive TAKE-bounds class instead. It has 29 fixed cases,
+- `--class take-bounds` (amendment 001) writes the single-directive take-bounds class (the chart `TAKE` directive) instead. It has 29 fixed cases,
   T0001 onward: ticks just inside, at and past the section end, and the reader's 0..1e8 bounds. The default class is
   `mixed`.
 - No file states an expected effect. Research owns the expected outcomes and their adjudication (decision 209).
@@ -2654,6 +2676,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio audibility plan` | check the operator permit and pinned setup, then write the REAPER probe jobs of a cell list | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-plan) |
 | `studio audibility probe-cells` | list probe cells of existing notes at any velocity 1..127, with a control velocity | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-probe-cells) |
 | `studio audibility receipt` | turn each rendered probe measurement into one immutable receipt: pass, fail or unavailable | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-receipt) |
+| `studio sound check` | decisions 140 and 141 in the product: newly silent, unknown or unresolved notes against a kit key map (mg.kit.keymap/1, hashed into the result) and notes shorter than O's lane minimum; outcome pass, fail or pending (never pass without a key map) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-sound-check) |
 | `studio chart analyze` | inspect an MG Chart score with explicit weights and optional comparison charts | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-analyze) |
 | `studio chart check` | check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check) |
 | `studio chart from-score` | the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-from-score) |
@@ -2750,7 +2773,8 @@ connection and starts no other program.
 ```
 midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN] [--kind first|join|repair|hand|rebuild]
     [--parent-attempt N] [--author AUTHOR] [--reason TEXT] [--owner-order REF] [--catalogue FILE_OR_DIR]...
-    [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--json]
+    [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]...
+    [--keymap KIT.json [--require-sound]] [--json]
 midigenesis factory state DIR [--json]
 ```
 
@@ -2766,6 +2790,11 @@ midigenesis factory state DIR [--json]
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
   tuning) (MG-3670).
+- `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
+  `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
+  pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
+  (`factory.sound_silent`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
+  pass; `--require-sound` then holds the song (`factory.sound_pending`).
 - Attempt 1 is the first reply; later attempts name their kind and parent and are never first-pass. A `repair` or `hand`
   attempt without `--owner-order` is held with `factory.repair.no_owner_order`, which no override clears.
 - A song made from a parent needs its binding (`factory.accept.missing`, `.mismatch`, `.not_strict`); the coverage
@@ -2813,9 +2842,9 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
 
 - The plan (`mg.factory.reprove.plan/1`) lists items; paths are relative to the plan's folder:
   - `{"id", "kind": "song", "dir", "attempt"?, "catalogues"?, "parent_chart"?, "binding"?, "coverage"?, "pins"? {NAME: FILE},
-    "credit"? (default `MG Chart`), "scored_build"? {id, program_sha256}}`: each attempt (or the one named) runs the
-    post-step again in memory on its archived `reply.txt`, with the dialect, kind, parent, rule set and owner order its
-    `post.json` records and the inputs the item supplies.
+    "credit"? (default `MG Chart`), "keymap"?, "require_sound"? (default false), "scored_build"? {id, program_sha256}}`:
+    each attempt (or the one named) runs the post-step again in memory on its archived `reply.txt`, with the dialect, kind,
+    parent, rule set, owner order and joined-reply mark its `post.json` records and the inputs the item supplies.
   - `{"id", "kind": "step", "dialect", "chart", "midi", "binding", "verdict"? (default `verdict.json` beside the binding),
     "reverdict"?, "made_build" {id, program_sha256}, "purpose"?, "credit"?}`: the MIDI is built again from the chart and
     compared byte for byte, the mg.binding/1 record is checked against the bytes, and a verdict that accept.py made on this

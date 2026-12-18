@@ -42,6 +42,14 @@ struct PostOptions {
     std::vector<std::string> catalogues;  // fingerprint files or folders
     std::string parentChart, binding, coverage;  // accept and coverage (a song made from a parent)
     std::vector<std::pair<std::string, std::string>> pins;  // NAME, FILE: extra inputs pinned by sha256
+    // MG-3678: the render setup's kit key map (mg.kit.keymap/1). The record carries sound {status pass|fail|pending,
+    // keymap_sha256, silent, unknown, lanes}; a silent note holds the song (factory.sound_silent). Without a key map, or
+    // with an unknown note, sound is pending (never pass); requireSound then holds it (factory.sound_pending).
+    std::string keymap;
+    bool requireSound = false;
+    // MG-3680: set by a re-proof to the archived record's joined_reply (the runner's attempt record beside the reply is
+    // not part of the archive); unset: read from the record beside the reply, as MG-3681 does.
+    std::optional<bool> joinedReply;
 };
 struct PostResult {
     int attempt = 0;
