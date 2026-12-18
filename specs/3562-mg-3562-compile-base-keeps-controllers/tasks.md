@@ -29,8 +29,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T006 Build Release through the build token, run `ctest -R "^cli\.(compile_base_controllers|locks_before_saving|mgl_)"` and the mgl suite, then `ctest --preset agent-ninja-product` (tests/ and CMake changed)
-- [ ] T007 Confirm no chart test changes result: run the `chart` targeted tests
+- [X] T006 Build Release through the build token, run `ctest -R "^cli\.(compile_base_controllers|locks_before_saving|mgl_)"` and the mgl suite, then `ctest --preset agent-ninja-product` (tests/ and CMake changed)
+- [X] T007 Confirm no chart test changes result: run the `chart` targeted tests
 
 ## Dependencies
 
@@ -43,3 +43,11 @@ T004 and T005 are in one file; none run in parallel.
 ## Implementation strategy
 
 MVP is US1 (T001-T004); US2 adds the command-line case.
+
+## Converge (2026-12-18)
+
+Assessed the code against spec, plan, contracts and tasks after the final build: every functional requirement is built and
+covered by its planted cases; no unbuilt work remains, so no task is appended. Product guards on the branch: 2374/2377
+before the last fixes; the journey goldens and the diagnostic registry and quality reports were then regenerated and those
+tests pass. The one remaining failure, `core.r7_linux_build_part1` (std::errc needs <system_error> in
+src/export/production_midi.cpp:1277), is present at the branch base 73240b667 and is outside this group.

@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Build Release through the build token; run `r6_studio_branch`, the studio catalogue and option tests, the MCP merge test and the CLI reference checks; update generated CLI references if a test compares them; then `ctest --preset agent-ninja-product`
+- [X] T010 Build Release through the build token; run `r6_studio_branch`, the studio catalogue and option tests, the MCP merge test and the CLI reference checks; update generated CLI references if a test compares them; then `ctest --preset agent-ninja-product`
 
 ## Dependencies
 
@@ -35,3 +35,11 @@ T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 →
 ## Implementation strategy
 
 MVP: US1 and US2 through `studio branch merge`; US3 adds the second command line's case.
+
+## Converge (2026-12-18)
+
+Assessed the code against spec, plan, contracts and tasks after the final build: every functional requirement is built and
+covered by its planted cases; no unbuilt work remains, so no task is appended. Product guards on the branch: 2374/2377
+before the last fixes; the journey goldens and the diagnostic registry and quality reports were then regenerated and those
+tests pass. The one remaining failure, `core.r7_linux_build_part1` (std::errc needs <system_error> in
+src/export/production_midi.cpp:1277), is present at the branch base 73240b667 and is outside this group.

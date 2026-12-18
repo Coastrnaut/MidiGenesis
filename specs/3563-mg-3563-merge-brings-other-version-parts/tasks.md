@@ -25,7 +25,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Build Release through the build token; run the new test and the merge, promotion, workspace, studio branch and MCP song tests; then `ctest --preset agent-ninja-product`
+- [X] T009 Build Release through the build token; run the new test and the merge, promotion, workspace, studio branch and MCP song tests; then `ctest --preset agent-ninja-product`
 
 ## Dependencies
 
@@ -34,3 +34,11 @@ T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009.
 ## Implementation strategy
 
 MVP: US1 (T001-T004). US2 adds the naming and the doors.
+
+## Converge (2026-12-18)
+
+Assessed the code against spec, plan, contracts and tasks after the final build: every functional requirement is built and
+covered by its planted cases; no unbuilt work remains, so no task is appended. Product guards on the branch: 2374/2377
+before the last fixes; the journey goldens and the diagnostic registry and quality reports were then regenerated and those
+tests pass. The one remaining failure, `core.r7_linux_build_part1` (std::errc needs <system_error> in
+src/export/production_midi.cpp:1277), is present at the branch base 73240b667 and is outside this group.
