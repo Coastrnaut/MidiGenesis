@@ -1,131 +1,82 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Note release velocity is kept
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3556-3560`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-3556: a new note field keeps the release velocity of imported notes through edit and export; today the loss is only named. Acceptance: a note with a release velocity keeps it through import, edit and export, with one round-trip case."
+
+## Background
+
+A MIDI note ends with a note-off that carries a release velocity: how fast the key was let go. Some instruments use it (for example a release sample that is louder after a fast release). Today, when a person opens a MIDI file in the studio or imports it into a project, every release velocity other than the two usual values (0 and 64) is lost, and the import report says so ("release velocity of N notes not kept", MG-1604). Every song MidiGenesis writes ends its notes with release velocity 64.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - An imported note keeps its release velocity (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person opens a MIDI file in the studio (or imports it into a project) whose notes end with release velocities such as 20 or 110. The notes keep these values, editing a note's pitch, start or length keeps its value, and exporting the song writes it back on that note's note-off.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the whole feature: the loss stops for the person's own files.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: open a file whose notes have release velocities 20 and 110, move one note, export, open the export again: the two notes still end with 20 and 110.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a file with a note whose note-off carries 20, **When** the person opens it in the studio or imports it into a project, **Then** the note keeps release velocity 20 and the import report no longer says that release velocity was not kept for it.
+2. **Given** that note, **When** the person moves, lengthens or transposes it, **Then** it keeps release velocity 20.
+3. **Given** that song, **When** it is saved and opened again, or exported as MIDI, **Then** the note-off of that note carries 20.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Nothing else changes (Priority: P1)
 
-[Describe this user journey in plain language]
+Songs that never had a release velocity (everything MidiGenesis writes, every chart, every generated or composed note) and every other way of reading a MIDI file (chart commands, decompiling, analysis, reference files) behave exactly as before, byte for byte.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: delivered songs, chart MIDI exports and funk and industrial scores must not move (lead guard rail).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: export the existing goldens and pinned songs: their bytes are unchanged; read a file with release velocities through a chart or analysis command: the result is unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a song without release velocities, **When** it is saved or exported, **Then** the stored song and the MIDI bytes are identical to before.
+2. **Given** a file with release velocities, **When** a chart, decompile, analysis or reference command reads it, **Then** the result is as before (the release velocities are not taken into those paths).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A note-off with release velocity 64, or a note-on with velocity 0 used as a note-off: nothing is kept (that is the usual end), as today.
+- A new note made in the studio or by a generator has no release velocity; it is written with 64.
+- Two overlapping notes of the same key: the note that a note-off ends (first in, first out, as today) takes its release velocity.
+- A note split or copied: the copy keeps the release velocity; a merged note keeps the value of the note that ends it.
+- A damaged file opened as far as it can be read: notes read keep their release velocity the same way.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A note MUST be able to hold a release velocity from 1 to 127, or none.
+- **FR-002**: Opening a MIDI file in the studio and importing a MIDI file into a project MUST keep each note's release velocity when its note-off carries a value other than 0 and 64.
+- **FR-003**: Edits that keep a note (move, lengthen, transpose, change velocity, copy) MUST keep its release velocity.
+- **FR-004**: Saving a song MUST store the release velocity of the notes that have one, and opening the saved song MUST restore it; a song without any keeps its stored form exactly.
+- **FR-005**: Exporting a song as MIDI MUST write a note's release velocity on its note-off, and 64 for notes without one.
+- **FR-006**: The import report MUST name only the release velocities that were not kept; when all are kept, it says nothing about release velocity.
+- **FR-007**: Every other reader of MIDI files (chart commands, decompiling, analysis, reference and identity checks) MUST behave as before.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Release velocity**: a note's optional value 1..127 for how fast it ends; absent means the usual end (written as 64).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: One round-trip case: a file with release velocities 20 and 110 is imported, one note is edited, the song is saved, opened and exported, and both notes end with 20 and 110.
+- **SC-002**: The stored form and MIDI bytes of every existing golden, pinned song and chart export are unchanged (the existing golden and pin checks pass without new goldens).
+- **SC-003**: Reading the same file through a chart or analysis path gives the same result before and after.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Imported notes" are the notes of a MIDI file the person opens in the studio or imports into a project; those are the two places where the loss is named today.
+- Other readers of MIDI files leave the release velocity out on purpose (guard rail): they never write the person's song.
+- Release velocity is not shown or edited in the studio in this feature; it is kept, not designed.
