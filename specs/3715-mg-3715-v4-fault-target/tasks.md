@@ -39,6 +39,8 @@ Rewritten 2026-12-18 for owner decision 270, then for decision 271 (the frozen C
 - [X] T017 [US3] Wire the gate reasons range, parse, hook (record refused or changed hooks) and fault_rise into `checkTarget` (src/analysis/v4_target.cpp)
 - [ ] T018 [P] [US3] Core test cases `clash`, `wrong_chord`, `clutter`, `stab` in tests/analysis/v4_target_check.cpp
 
+- [X] T018a [US2] `editGates(parent, child)`: the parent-relative edit gates as one library function (FR-015, amendment 1 item 3), used by checkTarget, with a case in `analysis.fault_gate`
+
 ## Phase 6: CLI end to end
 
 - [ ] T019 [P] [US1] Planted chart fixtures in tests/fixtures/target/ (a v1 chart and v4 variants, a rules file with terms known on the fixture)

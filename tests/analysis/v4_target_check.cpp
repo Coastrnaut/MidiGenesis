@@ -366,6 +366,13 @@ int gateCase() {
         TG_CHECK(reasonsOf(v1, in)["reasons"].size() == 0);
         TG_CHECK(!tg::checkLockRecord(Json::parse(R"({"schema":"x"})").value()));
     }
+    {  // the edit gates alone, as the section 9 harness calls them (parent, child)
+        auto v4 = v1;
+        for (auto& n : lane(v4, "gtr").notes) n.pitch += 7;
+        const Json g = tg::editGates(v1, v4, r);
+        TG_CHECK(g["zero"].asBool() && g["reasons"].size() == 1 && g["reasons"].asArray()[0].asString() == "register");
+        TG_CHECK(!tg::editGates(v1, v1, r)["zero"].asBool());
+    }
     {  // range and parse are song-level: they zero v1 as well
         auto v4 = v1;
         lane(v4, "bass").notes[0].pitch = 10;

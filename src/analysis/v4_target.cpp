@@ -105,7 +105,8 @@ Result<Rules> parseRules(const std::string& textIn) {
         return invalid("id, version and genre must be non-empty strings");
     if (j.contains("provenance") && !j["provenance"].isString()) return invalid("provenance must be a string");
     r.provenance = j["provenance"].asString();
-    if (j.contains("definition_sha256") && j["definition_sha256"].asString() != kDefinitionSha256)
+    if (j.contains("definition_sha256") && j["definition_sha256"].asString() != kDefinitionSha256 &&
+        j["definition_sha256"].asString() != kDefinitionSha256Base)
         return invalid(std::string("definition_sha256 must name the frozen CHART definition ") + kDefinitionSha256);
     if (j.contains("aliases")) {
         if (!j["aliases"].isObject()) return invalid("aliases must map genre names to this file's genre");
@@ -660,6 +661,19 @@ Json rulesJson(const Rules& r, const CheckInputs& in) {
 Json sha(const std::string& s) { return s.empty() ? Json() : Json(s); }
 
 }  // namespace
+
+Json editGates(const SongInput& parent, const SongInput& child, const Rules& r, const CheckInputs& in) {
+    const Faults f1 = locateFaults(parent, r, in.plan, nullptr);
+    const Faults f4 = locateFaults(child, r, in.plan, in.hook ? &*in.hook : nullptr);
+    std::vector<std::string> failed;
+    Json out = Json::object();
+    out["gate"] = gateJson(parentRows(parent, child, r, f1, f4, in.hook), failed);
+    Json reasons = Json::array();
+    for (const auto& x : failed) reasons.push(Json(x));
+    out["reasons"] = reasons;
+    out["zero"] = Json(!failed.empty());
+    return out;
+}
 
 Json checkTarget(const SongInput& v1, const SongInput& v4, const Rules& r, const CheckInputs& in) {
     const Faults f1 = locateFaults(v1, r, in.plan, nullptr);

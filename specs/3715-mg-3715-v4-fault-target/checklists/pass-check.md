@@ -63,6 +63,7 @@ agent at the lead's request (autonomous run).
 - [x] CHK030 - Is the 0.5 floor stated with its boundary (a score of exactly 0.5 kept)? [Clarity, Spec §FR-002]
 - [x] CHK031 - Is the frozen definition cited by sha256 without copying its contents or dataset numbers? [Traceability, Spec Input]
 - [x] CHK032 - Are open items of the definition (hook returns count, section 6 agents' view, section 9) named as outside or open? [Gap, Spec Clarifications, Assumptions]
+- [x] CHK033 - Are amendment 1's code needs (unstable terms as gates, dropped families, edit gates callable on (parent, child)) traced to requirements? [Traceability, Spec §FR-004, §FR-015, Clarifications]
 
 ## Notes
 

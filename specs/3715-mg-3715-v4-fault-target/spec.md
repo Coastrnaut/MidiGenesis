@@ -15,7 +15,9 @@ gate checks only (research ruling: a family's v4 count may not rise above v1's; 
 Owner decision 271 (relayed by the lead, 2026-12-18) fixes the final shape, and MG-3715 owns it as the "graded" CHART
 kind: CHART = GATE × GRADED, GRADED the mean of six equal-weight families, each the mean of its graded terms, for every
 genre. The authoritative definition is frozen outside the repository as "CHART v2" (research-chart2.md, sha256
-`eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c`); where it differs from earlier briefs it wins. Its
+`eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c`), with amendment 1 now at sha256
+`541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6` (sections 1-6 unchanged, section 7 new); where it
+differs from earlier briefs it wins. Its
 contents and any dataset numbers are not copied here: this spec names only the rules the code follows.
 Background: the target dialogue rounds 1-6 (outside the repository).
 
@@ -45,6 +47,10 @@ Autonomous run (CLAUDE.md: reversible choices take the recommended option and ar
 - Q: How is "fewer hook returns than the plan declares" checked? → A: Not yet: the MG-3687 record carries no returns count.
   The hook reason fails when the lock-check record is refused (stale chain or changed locked occurrence) or lists
   changed hooks; the returns count is reported to the lead as open.
+- Q: What does amendment 1 (section 7) need from the code? → A: Unstable terms (C0 noise above 10% of the graded span)
+  are written into the genre file with role `gate`, as other character gates; a family with no graded term is dropped
+  (already FR-004); and the parent-relative edit gates are one library function taking (parent, child) for the
+  section 9 harness (FR-015). The noise and viability rulings are research's offline work.
 - Q: How fast must one title's check be? → A: Under 10 seconds for a typical title (about 3 minutes, 27 lanes) on the
   Windows development machine; the check makes no network access and starts no other program.
 
@@ -207,6 +213,9 @@ cause when it does not pass. Without the switch its output and verdicts are unch
 - **FR-013**: The acceptance script MUST gain an opt-in switch (`--target-rules FILE`, with `--target-plan` and
   `--target-hook-check`) that runs the check on the original and final charts with the contract's dialect, records the
   report and adds a cause on FAIL; without the switch nothing changes, including the rule hashes.
+- **FR-015**: The parent-relative edit gates (hook, note_count, register, chord_track, lanes, onset_shift, fault_rise,
+  velocity_only) MUST be callable on their own for any (parent, child) pair, returning whether the edit is zeroed and its
+  reasons, so the section 9 harness applies the same gates to operator variants.
 - **FR-014**: Synthetic rules files for two genres MUST ship under `resources/` labelled synthetic, with no corpus values.
 
 ### Key Entities

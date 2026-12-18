@@ -1,7 +1,8 @@
 # Data model: MG-3715
 
 The CHART follows the frozen definition "CHART v2" (sha256
-`eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c`, outside the repository). The values below are
+`541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6` with amendment 1, sections 1-6 unchanged from
+`eb471d31...`; outside the repository). The values below are
 synthetic examples, not the definition's term table or any dataset number.
 
 ## CHART rules `mg.target.chart/1` (one file per genre)
@@ -9,7 +10,7 @@ synthetic examples, not the definition's term table or any dataset number.
 ```json
 {"schema": "mg.target.chart/1", "id": "chart-synthetic-a", "version": "1", "genre": "synth-a",
  "aliases": {"funk": "synth-a"}, "provenance": "synthetic ...",
- "definition_sha256": "eb471d31...",
+ "definition_sha256": "541ce0f6...",
  "threshold": 0.9,
  "terms": [
    {"metric": "melody.pitch_entropy", "side": "lower", "family": "hook_development", "role": "graded",
@@ -30,7 +31,7 @@ synthetic examples, not the definition's term table or any dataset number.
 ```
 
 Validation (`target.rules.invalid`): schema; non-empty id, version and genre; aliases map to the file's own genre;
-`definition_sha256`, when present, equals the frozen definition's; threshold in [0, 1]; 1..64 terms, at least one
+`definition_sha256`, when present, names the frozen definition (541ce0f6... or the base text eb471d31...); threshold in [0, 1]; 1..64 terms, at least one
 graded; metric unique across terms and `stands_for` members; no metric naming velocity or loudness; family one of
 `hook_development`, `form_contrast`, `arrangement_texture`, `voice_leading_harmony`, `groove_lock`, `energy_arc`; role
 `graded` (p5 ≤ p25 ≤ p75 ≤ p95, p5 < p75 lower or p25 < p95 upper) or `gate` (p5 ≤ p95 only); gate values ≥ 0,

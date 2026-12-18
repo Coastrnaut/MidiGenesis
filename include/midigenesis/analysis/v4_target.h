@@ -1,6 +1,8 @@
 #pragma once
 // MG-3715 (owner decisions 268, 270 and 271): the graded CHART and the v4 per-title pass check, built from the frozen
-// definition "CHART v2" (research-chart2.md, sha256 eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c).
+// definition "CHART v2" (research-chart2.md, sha256 541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6 with
+// amendment 1; sections 1-6 unchanged from eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c). An unstable
+// term (amendment 1: C0 noise above 10% of its graded span) is written into the genre file with role "gate".
 //   CHART = GATE x GRADED. GRADED = the mean of the six fixed families that have a known graded term; a family's score
 //   is the mean of its known graded terms. A lower-side term scores 0 at P5 rising to 1 at P75 (flat above), an
 //   upper-side term 0 at P95 rising to 1 at P25 (flat below), and a score under 0.5 counts as 0. Genre-character terms
@@ -29,7 +31,9 @@ inline constexpr const char* kPlanSchema = "mg.target.plan/1";
 inline constexpr const char* kCheckSchema = "mg.target.check/1";
 inline constexpr const char* kScoreSchema = "mg.target.score/1";
 inline constexpr const char* kLockCheckSchema = "mg.chart.lock-check/1";
-inline constexpr const char* kDefinitionSha256 = "eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c";
+inline constexpr const char* kDefinitionSha256 = "541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6";
+// The first frozen text (sections 1-6, unchanged by amendment 1); a rules file may name either.
+inline constexpr const char* kDefinitionSha256Base = "eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c";
 
 struct Term {
     std::string metric, family;
@@ -132,6 +136,11 @@ struct CheckInputs {
     std::optional<Json> hook;
     std::string genreSource = "rules";  // where the genre came from: option, chart or rules
 };
+// The parent-relative edit gates of one edit (definition section 4; amendment 1 item 3: every operator application is
+// an edit of its pre-edit parent): hook (with in.hook), note_count, register, chord_track, lanes, onset_shift,
+// fault_rise and velocity_only. Returns {zero: bool, reasons: [failed names], gate: [rows in gateReasons() order, the
+// song-level reasons not_measured]}. Used by checkTarget and callable by the section 9 harness.
+Json editGates(const SongInput& parent, const SongInput& child, const Rules& rules, const CheckInputs& in = {});
 // mg.target.check/1 (verdict PASS when v4's CHART >= threshold).
 Json checkTarget(const SongInput& v1, const SongInput& v4, const Rules& rules, const CheckInputs& in);
 // mg.target.score/1 for one song (only the gate reasons that need no parent).

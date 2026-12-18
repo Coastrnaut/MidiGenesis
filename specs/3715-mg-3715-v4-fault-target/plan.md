@@ -4,7 +4,7 @@
 
 ## Summary
 
-Owner decisions 270 and 271, frozen definition "CHART v2" (sha256 eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c): CHART = GATE × GRADED, GRADED = mean of six equal-weight families (each the mean of its graded terms, a score under 0.5 counts as 0); genre-character terms are P5/P95 gates; PASS = CHART ≥ threshold (0.90).
+Owner decisions 270 and 271, frozen definition "CHART v2" (sha256 541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6, amendment 1; sections 1-6 as eb471d31...): CHART = GATE × GRADED, GRADED = mean of six equal-weight families (each the mean of its graded terms, a score under 0.5 counts as 0); genre-character terms are P5/P95 gates; PASS = CHART ≥ threshold (0.90).
 - **Core** (`analysis/v4_target`, Qt-free, mg_core): the rules reader (`mg.target.chart/1`), the term score, song
   loading (chart or MIDI), note matching, the six families, the 0.5 floor, the eleven gate reasons, the located fault families (pluggable, rule-defined,
   gate-only), and the report JSON (`mg.target.check/1`, `mg.target.score/1`).

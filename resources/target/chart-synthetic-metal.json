@@ -2,7 +2,7 @@
   "aliases": {
     "industrial": "metal"
   },
-  "definition_sha256": "eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c",
+  "definition_sha256": "541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6",
   "fault_families": {
     "clutter": {
       "classes": [
