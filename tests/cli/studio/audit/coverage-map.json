@@ -256,6 +256,8 @@
     "midigenesis render": "planned:MG-691",
     "midigenesis reproduce": "legacy:legacy_file",
     "midigenesis restyle": "legacy:legacy_file",
+    "midigenesis review-stdio check": "legacy:legacy_lab",
+    "midigenesis review-stdio tools": "legacy:legacy_lab",
     "midigenesis revisions": "legacy:legacy_experiment",
     "midigenesis score-check": "legacy:legacy_file",
     "midigenesis shape": "legacy:legacy_file",

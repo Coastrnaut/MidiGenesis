@@ -1798,6 +1798,18 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
+      "command": "review-stdio check",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
+      "command": "review-stdio tools",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "research or listening tool of the legacy CLI; stays available, not for the experiment runs"
+    },
+    {
       "command": "revisions",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -2593,7 +2605,7 @@
         "studio": 31
       },
       "legacy": {
-        "legacy": 89,
+        "legacy": 91,
         "planned": 13,
         "studio": 12
       },
@@ -2605,7 +2617,7 @@
     },
     "experiments": 18,
     "ia": 146,
-    "legacy": 114,
+    "legacy": 116,
     "mcp": 96,
     "unmapped": 0,
     "violations": 0
