@@ -3,6 +3,7 @@
 #include "mg_test_main.h"
 #include "mg_temp_dir.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -14,6 +15,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/export_assistant.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/soundfont_record.h"
@@ -162,6 +164,98 @@ MG_TEST_MAIN(soundfont_record_check) {
     auto pman = Json::parse(readText(pdir / "manifest.json"));
     CHECK(pman.ok() && !pman.value()["files"].contains("preview.wav.soundfont.json"));
     for (const auto& f : oscBundle.value().files) CHECK(f.find(".soundfont.json") == std::string::npos);
+
+    // MG-3701 (export assistant previews). US1: with a SoundFont source each preview is followed by its record in the
+    // plan, before anything is written; the run writes every record and each one names its own preview.
+    {
+        const fs::path parent = temp.path() / "assistant";
+        fs::create_directories(parent);
+        AssistantChoice ch;
+        ch.audioPreviews = true;
+        ch.name = "Assist";
+        auto bare = planAssistantExport(c, pathToUtf8(parent), ch);
+        auto withSf = planAssistantExport(c, pathToUtf8(parent), ch, &fl);
+        CHECK(bare.ok() && withSf.ok());
+        std::vector<std::string> previews;
+        for (const auto& f : bare.value().files)
+            if (f.kind == AssistantKind::AudioPreview) previews.push_back(f.relative);
+        CHECK(previews.size() >= 2);
+        CHECK(withSf.value().files.size() == bare.value().files.size() + previews.size());
+        std::size_t records = 0;
+        const auto& wf = withSf.value().files;
+        for (std::size_t i = 0; i < wf.size(); ++i) {
+            if (wf[i].kind != AssistantKind::SoundFontRecord) continue;
+            ++records;
+            CHECK(i > 0 && wf[i - 1].kind == AssistantKind::AudioPreview && wf[i].relative == wf[i - 1].relative + ".soundfont.json");
+        }
+        CHECK(records == previews.size());
+        CHECK(!fs::exists(parent / "Assist"));  // planning writes nothing
+
+        // US2: an oscillator source, or no previews, plans exactly the backend-less files.
+        OscillatorBackend oscB;
+        auto oscPlan = planAssistantExport(c, pathToUtf8(parent), ch, &oscB);
+        CHECK(oscPlan.ok() && oscPlan.value().files.size() == bare.value().files.size());
+        for (std::size_t i = 0; i < bare.value().files.size(); ++i) CHECK(oscPlan.value().files[i].relative == bare.value().files[i].relative);
+        AssistantChoice noAudio = ch;
+        noAudio.audioPreviews = false;
+        auto na = planAssistantExport(c, pathToUtf8(parent), noAudio, &fl);
+        auto naBare = planAssistantExport(c, pathToUtf8(parent), noAudio);
+        CHECK(na.ok() && naBare.ok() && na.value().files.size() == naBare.value().files.size());
+        for (const auto& f : na.value().files) CHECK(f.kind != AssistantKind::SoundFontRecord);
+
+        // FR-006: a plan shown without the SoundFont source is not the run's plan: refused, nothing written.
+        const auto yes = [](const std::vector<std::string>&) { return true; };
+        auto stale = runAssistantExport(c, pathToUtf8(parent), ch, yes, &fl, &bare.value());
+        CHECK(!stale.ok() && stale.error().code == "export.target_changed");
+        CHECK(!fs::exists(parent / "Assist"));
+
+        // SC-001: the run writes every preview and its record; each record passes the check against its own preview.
+        mgtest::resetMock();
+        auto run = runAssistantExport(c, pathToUtf8(parent), ch, yes, &fl, &withSf.value());
+        CHECK(run.ok() && run.value().audioError.empty());
+        const fs::path dest = parent / "Assist";
+        for (const auto& rel : previews) {
+            const auto wav = readAll(dest / pathFromUtf8(rel));
+            const std::string rec = readText(dest / pathFromUtf8(rel + ".soundfont.json"));
+            CHECK(!wav.empty() && code(checkSoundFontRecord(rec, wav)) == "ok");
+            auto rj = Json::parse(rec);
+            CHECK(rj.ok() && rj.value()["sound_file"]["name"].asString() == pathToUtf8(pathFromUtf8(rel).filename()));
+            CHECK(rj.value()["soundfont"]["licence"].asString() == cfg.soundFontLicence);
+            CHECK(rec.find(pathToUtf8(temp.path().filename())) == std::string::npos);  // no folder path
+            CHECK(std::find(run.value().written.begin(), run.value().written.end(), rel + ".soundfont.json") != run.value().written.end());
+        }
+        CHECK(run.value().written.size() == wf.size() && run.value().replaced.empty());
+
+        // US3 / SC-003: a record beside the wrong preview fails with soundfont_record.mismatch.
+        const std::string songRec = readText(dest / pathFromUtf8(previews[0] + ".soundfont.json"));
+        const auto otherWav = readAll(dest / pathFromUtf8(previews[1]));
+        CHECK(code(checkSoundFontRecord(songRec, otherWav)) == "soundfont_record.mismatch");
+        {
+            std::ofstream planted(dest / pathFromUtf8(previews[1] + ".soundfont.json"), std::ios::binary | std::ios::trunc);
+            planted << songRec;
+        }
+        CHECK(code(checkSoundFontRecord(readText(dest / pathFromUtf8(previews[1] + ".soundfont.json")), otherWav)) == "soundfont_record.mismatch");
+
+        // FR-002: a second run marks the records as existing and replaces them only after the confirmation.
+        auto again = planAssistantExport(c, pathToUtf8(parent), ch, &fl);
+        CHECK(again.ok());
+        int asked = 0;
+        std::size_t existingRecords = 0;
+        auto rerun = runAssistantExport(c, pathToUtf8(parent), ch, [&](const std::vector<std::string>& ex) {
+            ++asked;
+            for (const auto& e : ex) existingRecords += e.find(".soundfont.json") != std::string::npos;
+            return true;
+        }, &fl, &again.value());
+        CHECK(rerun.ok() && asked == 1 && existingRecords == previews.size());
+        CHECK(code(checkSoundFontRecord(readText(dest / pathFromUtf8(previews[1] + ".soundfont.json")), readAll(dest / pathFromUtf8(previews[1])))) == "ok");
+
+        // US2: an oscillator assistant run writes no record.
+        const fs::path oscParent = temp.path() / "assistant-osc";
+        fs::create_directories(oscParent);
+        auto oscRun = runAssistantExport(c, pathToUtf8(oscParent), ch, yes, &oscB);
+        CHECK(oscRun.ok());
+        for (const auto& w : oscRun.value().written) CHECK(w.find(".soundfont.json") == std::string::npos);
+    }
 
     std::printf("soundfont_record_check: OK\n");
     return 0;

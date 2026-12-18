@@ -12,6 +12,7 @@
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/export/soundfont_record.h"
 #include "midigenesis/midi/smf.h"
 
 namespace mg::exporter {
@@ -64,7 +65,8 @@ std::string stemBase(const Composition& c, std::size_t ti) {
 }
 }  // namespace
 
-Result<AssistantPlan> planAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice) {
+Result<AssistantPlan> planAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice,
+                                          const SynthBackend* backend) {
     using R = Result<AssistantPlan>;
     if (!choice.songMidi && !choice.trackMidi && !choice.stemMetadata && !choice.audioPreviews && !choice.sectionClips)
         return R::fail("export.nothing", "nothing is selected to export");
@@ -109,8 +111,14 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
         add("daw_import_checklist.md", AssistantKind::StemMetadata);
     }
     if (choice.audioPreviews) {
-        add("audio/" + plan.name + ".wav", AssistantKind::AudioPreview);
-        for (auto ti : stems) add("audio/" + stemBase(c, ti) + ".wav", AssistantKind::AudioPreview);
+        // MG-3701: with a SoundFont source each preview is followed by its MG-3522 record.
+        const bool records = backend && backend->soundFont().has_value();
+        auto preview = [&](const std::string& rel) {
+            add(rel, AssistantKind::AudioPreview);
+            if (records) add(rel + kSoundFontRecordSuffix, AssistantKind::SoundFontRecord);
+        };
+        preview("audio/" + plan.name + ".wav");
+        for (auto ti : stems) preview("audio/" + stemBase(c, ti) + ".wav");
     }
     return plan;
 }
@@ -118,7 +126,7 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
 Result<AssistantResult> runAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice,
                                            const ConfirmReplace& confirm, const SynthBackend* backend, const AssistantPlan* shown) {
     using R = Result<AssistantResult>;
-    auto planned = planAssistantExport(c, parentDir, choice);
+    auto planned = planAssistantExport(c, parentDir, choice, backend);
     if (!planned) return planned.error();
     AssistantResult res;
     res.plan = std::move(planned).take();
@@ -131,7 +139,7 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
         return res;
     }
     if (shown) {  // the question may have been open for a while
-        auto now = planAssistantExport(c, parentDir, choice);
+        auto now = planAssistantExport(c, parentDir, choice, backend);
         if (!now) return now.error();
         if (!now.value().sameTarget(res.plan)) return changed();
     }
@@ -148,14 +156,15 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
     if (!fs::create_directories(staging, ec) || ec) return R::fail("export.io", "cannot create the staging folder: " + ec.message());
 
     // MIDI and metadata: the MG-295 production export, unchanged, into the staging parent.
-    const bool needProduction = std::any_of(res.plan.files.begin(), res.plan.files.end(), [](const AssistantFile& f) { return f.kind != AssistantKind::AudioPreview; });
+    const auto audioPart = [](const AssistantFile& f) { return f.kind == AssistantKind::AudioPreview || f.kind == AssistantKind::SoundFontRecord; };
+    const bool needProduction = std::any_of(res.plan.files.begin(), res.plan.files.end(), [&](const AssistantFile& f) { return !audioPart(f); });
     std::set<std::string> produced;
     if (needProduction) {
         auto prod = exportProductionMidi(c, pathToUtf8(staging), productionOptions(c, choice, res.plan.name));
         if (!prod) return prod.error();
         produced.insert(prod.value().files.begin(), prod.value().files.end());
         for (const auto& f : res.plan.files)
-            if (f.kind != AssistantKind::AudioPreview && !produced.count(f.relative))
+            if (!audioPart(f) && !produced.count(f.relative))
                 return R::fail("export.plan_mismatch", "the production export did not produce the planned file " + f.relative);
     }
     auto place = [&](const AssistantFile& f, const std::vector<std::uint8_t>& bytes) -> Status {
@@ -172,7 +181,7 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
     };
     const fs::path stagedSong = staging / pathFromUtf8(res.plan.name);
     for (const auto& f : res.plan.files) {
-        if (f.kind == AssistantKind::AudioPreview) continue;
+        if (audioPart(f)) continue;
         auto bytes = midi::readFileBytes(pathToUtf8(stagedSong / pathFromUtf8(f.relative)));
         if (!bytes) return bytes.error();
         if (auto st = place(f, bytes.value()); !st) return st.error();
@@ -181,7 +190,8 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
     if (needProduction) res.sharedChannels = channelConflictText(c);  // MG-3546 amendment 001
 
     // Audio previews: the whole song, then each track soloed, with the selected instrument source.
-    for (const auto& f : res.plan.files) {
+    for (std::size_t fi = 0; fi < res.plan.files.size(); ++fi) {
+        const AssistantFile& f = res.plan.files[fi];
         if (f.kind != AssistantKind::AudioPreview) continue;
         Composition part = c;
         if (choice.excludeMuted)
@@ -200,7 +210,15 @@ Result<AssistantResult> runAssistantExport(const Composition& c, const std::stri
             res.audioError = f.relative + ": " + buf.error().message;
             break;
         }
-        if (auto st = place(f, audio::encodeWav16(buf.value())); !st) return st.error();
+        const auto wav = audio::encodeWav16(buf.value());
+        if (auto st = place(f, wav); !st) return st.error();
+        // MG-3701: the planned record right after its preview (planned only when the backend plays a SoundFont).
+        if (fi + 1 < res.plan.files.size() && res.plan.files[fi + 1].kind == AssistantKind::SoundFontRecord) {
+            const auto use = backend ? backend->soundFont() : std::nullopt;
+            if (!use) return R::fail("export.plan_mismatch", "the planned SoundFont record has no SoundFont source: " + res.plan.files[fi + 1].relative);
+            const std::string text = soundFontRecordText(*use, backend->nameFor(part, ro), pathToUtf8(pathFromUtf8(f.relative).filename()), wav);
+            if (auto st = place(res.plan.files[fi + 1], std::vector<std::uint8_t>(text.begin(), text.end())); !st) return st.error();
+        }
     }
     return res;
 }
