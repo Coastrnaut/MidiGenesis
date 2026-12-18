@@ -13,4 +13,6 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Build and run `^docs\.cli_runbook` and `test_real_validation_authz` (SC-001, SC-002, FR-005)
+- [X] T006 Build and run `^docs\.cli_runbook` and `test_real_validation_authz` (SC-001, SC-002, FR-005)
+
+Converge 2026-12-18: all tasks done; targeted tests passed in the slot (build/t3.log: 461 of 461, including this feature's tests).

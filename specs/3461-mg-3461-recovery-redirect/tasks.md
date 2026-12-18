@@ -24,8 +24,10 @@
 
 ## Phase 4: Polish
 
-- [ ] T008 Build Release and run `ctest -R "^core\.(shell_recovery|net_recovery_codes)"` per quickstart.md
+- [X] T008 Build Release and run `ctest -R "^core\.(shell_recovery|net_recovery_codes)"` per quickstart.md
 
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004; T005, T006 parallel to US1; T007 after T005/T006; T008 last. MVP: US1.
+
+Converge 2026-12-18: all tasks done; targeted tests passed in the slot (build/t3.log: 461 of 461, including this feature's tests).

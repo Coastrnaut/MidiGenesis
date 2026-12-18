@@ -15,8 +15,10 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Build and run `^test_real_validation_connect$` and the other real_validation tests (SC-003)
+- [X] T006 Build and run `^test_real_validation_connect$` and the other real_validation tests (SC-003)
 
 ## Dependencies
 
 T001-T005 in one file in order; T006 last.
+
+Converge 2026-12-18: all tasks done; targeted tests passed in the slot (build/t3.log: 461 of 461, including this feature's tests).
