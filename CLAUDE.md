@@ -77,7 +77,11 @@ Engineering plans, round folders, release, security, research register and repor
   `--bare`; refuse to start when any API-key variable is set, and log the auth mode; never read, copy or log Claude Code's
   stored credentials or other secrets. A usage guard pauses at the configured 5-hour limit and stops at 79% of the week.
   Each call records the CLI version and flags. The person consents before the first call and sees the outbound content
-  and usage before each send. There is no silent fallback or switch to the API or another provider, and the API and
+  and usage before each send. Owner amendment 2026-12-17 (decision 201, "Approve the plan once"; confirmed in the lead
+  session, "Yes, add it"): for a factory batch the person may instead approve the exact recorded plan once (every cell's
+  brief and prompt hash, the arm, N and the caps); the approval is recorded, any send whose bytes differ from an approved
+  cell is refused, each song records its outbound content and usage, and the usage guard, consent before the first call,
+  no silent fallback or switch and no automatic resend still hold. There is no silent fallback or switch to the API or another provider, and the API and
   offline paths are unchanged. In experiments, CLI cells stay a separate arm.
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
 - Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
@@ -204,6 +208,13 @@ Engineering plans, round folders, release, security, research register and repor
   Gates move to the Ninja presets only after one batch gate has passed on VS with the Ninja merge in place.
   Priority lane after MG-869 (owner 2026-12-05): repo cleanups and
   documentation updates, then product features.
+  One integration builder per batch (owner decision 216, 2026-12-17, R9-39: "Yes, change the slot rules"; confirmed in
+  the lead session, "yes approved"): each batch has one integration build agent (the lead's integration slot, or one
+  agent the lead names). Only it merges the batch's branches into the integration branch, builds it, runs the targeted
+  tests and publishes the drop. Each drop is a read-only folder per commit (`MidiGenesis-tmp/build-proto-<sha>/` with
+  SHA256SUMS); `build-proto-LATEST.txt` is updated only after its sums are written and checked. The other agents never
+  build the integration branch: they use a drop's binaries read-only and build only their own branch in their own slot
+  (a private build tree that no other agent, gate or drop reads). Build and test tokens and their counts are unchanged.
   3. Gate ctest reruns a failure once (`--repeat until-pass:2`); a test that passes only on the rerun goes to the run's
      `known-flaky.txt` and gets a follow-up fix (RUN_SERIAL, timeout or isolation). A test that fails twice still blocks
      the batch (cycle-time rule 6 holds).
