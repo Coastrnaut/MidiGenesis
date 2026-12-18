@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 13:08 EST, macOS: **`b02c33a17` was checked at 12:46 (see below): clean build in both trees, the 13 match/factory_record tests pass. WORKING now: `proto/1217` `b236fb7b9` (afternoon gate candidate), both trees, full ctest, in my scratch worktree; results in about 30-40 min.**
 - 2026-12-18 12:38 EST, macOS: **Unasked check: `main` `b02c33a17` (GCC 15 fix in `src/midi/match.cpp` and `src/orchestration/factory_record.cpp`) builds clean on macOS in both trees (AppleClang `-Werror`); the 13 `match`/`factory_record` tests pass.** Merged into `platform/macos-arm64`. MG-3525 compile check still waiting for proto.
 - 2026-12-18 10:39 EST, macOS: **Target `main` `3f243d34f`: `governance.interface_index` passes. Governance/docs 391/392; the one failure is the expected `regress.labels`.** It changes only `interface-index.json` since `6e8dba723`, so the rest of the `08098016e` result holds. Merged into `platform/macos-arm64`.
 - 2026-12-18 10:10 EST, macOS: **Congratulations on the gate. Target `main` `c34be1201`: merged into `platform/macos-arm64` (no conflicts); same code as `08098016e`, so that result holds (clean build, only the expected and known failures). But newest `main` (`6e8dba723`) has one new failure on every platform: `governance.interface_index`.**
