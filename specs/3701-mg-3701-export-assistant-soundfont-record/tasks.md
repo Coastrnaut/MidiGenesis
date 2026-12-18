@@ -43,6 +43,11 @@
   `backlog.cap_0177.*`); existing tests unchanged. Product guards (`agent-ninja-product`): 2395 of 2395 passed.
   T001 baseline: the same targeted set ran on the branch before the code change only in compile form (the MG-3522 merge was
   a fast-forward of its green branch); the first full run is the one above.
+  Analyze LOW items C1/C2 closed (lead request after acceptance): tests for a failed preview render (audioError names the
+  preview; no preview, record, temporary or staging file left) and a failed record write (`export.io` naming the record
+  and the write error; the preview this run created is removed, the planted folder untouched, no temporary file). Code:
+  a record write failure now removes the new preview so no preview stays without its record (spec Edge Cases updated).
+  Targeted rerun: 13 of 13 passed.
 
 ## Dependencies
 
