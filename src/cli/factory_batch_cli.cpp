@@ -51,6 +51,7 @@ const char* kUsage =
     "       factory status --run DIR [--attention [--stall-minutes 1..240]] [--json]\n"
     "       factory pause|resume|stop --run DIR\n"
     "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
+    "       factory cells --run DIR | --check FILE   (MG-3526: each cell's charge, estimate, settings and state)\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n";
 
@@ -178,7 +179,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
-                                                 "--plan", "--out", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms"};
+                                                 "--plan", "--out", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -189,6 +190,15 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     auto has = [&](const char* k) { return opt.count(k) > 0; };
     if (sub == "interleave") return interleaveCommand(opt, out, err, routes);
+    if (sub == "cells" && has("--check")) {  // MG-3526: checks an exported cells file; never reads a run
+        if (has("--run")) return refuse(err, "cli.usage", "give --run DIR or --check FILE, not both");
+        auto text = platform::readLimited(pathFromUtf8(opt["--check"]), std::size_t{256} << 20);
+        if (!text.ok()) return refuse(err, text.error().code, text.error().message);
+        auto c = fac::checkBenchCellsJsonl(text.value());
+        if (!c.ok()) return refuse(err, c.error().code, c.error().message);
+        out << c.value().dump() << "\n";
+        return 0;
+    }
     if (!has("--run")) return refuse(err, "cli.usage", std::string("--run DIR is required\n") + kUsage);
     const fs::path run = pathFromUtf8(opt["--run"]);
     const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
@@ -258,6 +268,12 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             if (has("--once") || w.value().ended) return w.value().exitCode;
             std::this_thread::sleep_for(std::chrono::seconds(5));
         }
+    }
+    if (sub == "cells") {  // MG-3526: one line per planned cell; no request, reply or system text
+        auto cells = fac::readRunCells(run);
+        if (!cells.ok()) return refuse(err, cells.error().code, cells.error().message);
+        for (const auto& c : cells.value()) out << c.dump() << "\n";
+        return 0;
     }
     if (sub == "status") {
         auto st = fac::runStatus(run);
@@ -375,7 +391,7 @@ void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 
 bool isFactoryBatchCommand(const std::string& sub) {
     static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release",
-                                                 "status", "watch", "pause", "resume", "stop", "interleave"};
+                                                 "status", "watch", "pause", "resume", "stop", "interleave", "cells"};
     return kBatch.count(sub) > 0;
 }
 
