@@ -119,6 +119,14 @@ refuses any path field. The CLI reads and writes the files the person names.
 The pairs, their shared refusal codes and the known differences are listed in
 `src/mcp/cli_parity.cpp` and checked by `mcp.chart_cli_parity`.
 
+Experiment runs are reached over the review stdio server (`morph_stdio.py`), not
+the main registry: `chart.experiment` with `action` `run`, `start`, `status`,
+`cancel` or `resume`. An `mg.experiment.controller/1` plan runs through the same
+lifecycle controller as `midigenesis lifecycle run` (MG-3629), names the run by
+its opaque `run_id` and never moves a pointer. See the
+[experiment lifecycle CLI](../cli/README.md#experiment-lifecycle-replay-cache-and-report)
+for plans, observations, credit and the report.
+
 For a single read-only performance proposal, call `chart.morph` with
 `{"catalog":true}` to inspect compatibility (unchanged by the versioned
 snapshot: `midigenesis catalog --metadata` and `tests/catalog/metadata.json`

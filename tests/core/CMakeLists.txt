@@ -1726,6 +1726,12 @@ target_link_libraries(nollm_check PRIVATE mg_core)
 mg_apply_flags(nollm_check)
 add_test(NAME core.nollm COMMAND mg_core_tests nollm_check)
 set_tests_properties(core.nollm PROPERTIES PASS_REGULAR_EXPRESSION "nollm_check: OK" TIMEOUT 300)
+# MG-3674 amendment 002: per-fixture mg.factory.song/2 conformance records with no-send MG-3686 provenance.
+mg_test_program(mg_core_tests nollm_records_check core_standalone/nollm_records_check.cpp)
+target_link_libraries(nollm_records_check PRIVATE mg_core)
+mg_apply_flags(nollm_records_check)
+add_test(NAME core.nollm_records COMMAND mg_core_tests nollm_records_check)
+set_tests_properties(core.nollm_records PROPERTIES PASS_REGULAR_EXPRESSION "nollm_records_check: OK" TIMEOUT 300)
 # MG-3682: the MGChart format reference (docs/mgl/chart.md) agrees with the MG-3674 catalogue; planted references are
 # refused; its labelled examples build with the stated facts (specs/3682-*).
 mg_test_program(mg_core_tests chart_reference_check core/test_chart_reference.cpp)

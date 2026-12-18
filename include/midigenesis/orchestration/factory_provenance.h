@@ -38,6 +38,15 @@ struct ForwardInput {
 // attempt's record). The result is sealed.
 Json buildForward(const ForwardInput& in);
 
+// MG-3674 amendment 002: the forward record of a conformance fixture that never sends (cohort conformance, operation
+// "nollm run", send null). `conformance` holds the run's hashes. The result is sealed.
+struct ConformanceInput {
+    std::string fixture;   // the fixture id (the record's title)
+    std::string chartSha;  // the fixture chart
+    std::string midiSha;   // the product's export ("" when none)
+    Json conformance;      // {outcomes_sha256, run_sha256, report_sha256}
+};
+Json buildConformance(const ConformanceInput& in);
 // A step record made from a parent record. Errors: provenance_changed (the parent's seal is wrong),
 // provenance_mismatch (the before chart or MIDI is not the parent's credited pair), provenance.usage.
 Result<Json> buildStep(const Json& parentRecord, const std::string& operation, const std::string& beforeChartSha,
