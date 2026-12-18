@@ -46,6 +46,11 @@ lines (start, duration, pitch, velocity in ticks from the section start, no same
 - Q: Source tempo or time signature missing at tick 0? → A: the export always writes a tempo and a time signature at
   tick 0; the importer uses 120 BPM and 4/4 (the MIDI defaults) and reports `chart.import.default_tempo` or
   `chart.import.default_metre`.
+- Q: Which exit codes does the CLI use? → A: 0 written; 2 usage; 3 input file unreadable; 4 refusal (a
+  `chart.import.*` code on standard error as `<code>: <message>`, report still printed); 6 output write failure. (Lead
+  default, matches the other chart commands.)
+- Q: Is there a speed target? → A: a planted 10,000-note song imports (with its self-check) in under 5 seconds on the
+  primary platform; no other performance requirement.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -171,6 +176,7 @@ same-pitch notes, 16 programs) are imported, exported and compared part by part.
 - **SC-003**: Two runs over every fixture give byte-identical charts and reports.
 - **SC-004**: All existing chart export tests and fixture hashes are unchanged (no chart without LANE lines changes).
 - **SC-005**: The CLI and the MCP tool give identical charts, reports and refusal codes on the fixtures.
+- **SC-006**: A planted 10,000-note song imports, self-check included, in under 5 seconds.
 
 ## Assumptions
 
