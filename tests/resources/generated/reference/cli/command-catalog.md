@@ -1807,11 +1807,8 @@ Output schema (`result`):
             "type": "number"
           },
           "terms": {
-            "description": "MG-3528: the provider terms recorded for the key (version, source, recorded_at), null when none",
-            "type": [
-              "object",
-              "null"
-            ]
+            "description": "MG-3528: the provider terms recorded for the key (version, source, recorded_at); absent when none",
+            "type": "object"
           }
         },
         "required": [
