@@ -20,7 +20,7 @@ The guarded list in tests/cli/regress_cases.txt is the machine-readable copy of 
 | warm-cache overwrite, overwritten cold receipt | blocked on MG-3650 | none | cache_state and an immutable cold receipt are not built |
 | credit hash, 134 credit-only | guarded | regress.credit_only, cli.factory_binding | `binding.midi_mismatch` |
 | 102-style hand edit | guarded | cli.factory_record, core.factory_record | `factory.record_mismatch`, `factory.record_unrecorded` |
-| unrecorded override | guarded | cli.factory_post, cli.factory_rebuild | post overrides from record events only; `factory.rebuild_builder` |
+| unrecorded override | guarded | cli.factory_post, cli.factory_rebuild | post reads overrides only from record events (an override without an event never counts); `factory.rebuild_builder` |
 | silent fallback | guarded | test_simple_mode | `ai.verb.not_connected` |
 | 006 ties | gap (Python-only) | cli.term_explanation (windows_only), core.experiment_controller | term_explanations tie |
 | 058 order | guarded | core.chart_lossless | `chart.write.order` |
@@ -31,7 +31,7 @@ The guarded list in tests/cli/regress_cases.txt is the machine-readable copy of 
 | stale parent, pointer races | guarded | core.experiment_controller, core.revision_store_lease | `experiment.stale_parent`, `experiment.stale_plan` |
 | missing or short evidence | guarded | regress.short_evidence, cli.factory_binding, core.factory_record | `binding.receipt_missing`, `binding.receipt_mismatch`, `factory.record_chain` |
 | alias migration | blocked | none | no mg.gen.cell/1 reader and no `factory migrate` yet |
-| route fallback | guarded | core.factory_run | `route_match` recorded; a mismatch is never pooled (MG-3655) |
+| route fallback | gap (recorded, not refused) | core.factory_run (route_match recorded) | refusing a mismatched route as a study sample is not built; reported to the lead |
 | join counted as first pass | guarded | regress.join_first_pass | post `first_pass` false and `joined_reply` (MG-3657 amendment 001) |
 | 112 title refusal | guarded | core.factory_run | `refused_by_model` gives held |
 | 148 repair | guarded | cli.factory_post | `factory.repair.no_owner_order` |

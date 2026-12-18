@@ -436,7 +436,16 @@ Result<PostResult> postReply(const PostOptions& o) {
     record["attempt"] = attempt;
     record["kind"] = o.kind;
     record["parent"] = parent ? Json(*parent) : Json();
-    record["first_pass"] = o.kind == "first";
+    // MG-3681 (amendment 001 to MG-3657): a reply the runner joined from several turns is never a first pass. The
+    // runner's attempt record (mg.factory.attempt/1) sits beside the reply; its `joined` object or turns > 1 marks it.
+    bool joinedReply = false;
+    if (auto rec = readFile(pathToUtf8(pathFromUtf8(o.reply).parent_path() / "record.json")); rec.ok()) {
+        const auto j = Json::parse(rec.value());
+        joinedReply = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" &&
+                      (j.value()["joined"].isObject() || j.value()["turns"].asInt() > 1);
+    }
+    record["first_pass"] = o.kind == "first" && !joinedReply;
+    if (joinedReply) record["joined_reply"] = true;
     record["credit"] = "none";
     if (!o.ownerOrder.empty()) record["owner_order"] = o.ownerOrder;
     record["title"] = "";
