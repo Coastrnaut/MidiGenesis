@@ -164,7 +164,7 @@ layer. Their MIDI was built at generation time by the harness's own Python build
 checked against the delivered songs (MG-3572). No MidiGenesis binary ran when the 400 were made. Second, the layer has
 been checked against the delivered 400 as a whole: on the parity run over the 400 (MG-3666), 392 songs agree and 8 are
 held by the current judge. Funk MIDI is equal on 200 of 200 apart from a credit line; on industrial, 17 are equal, 182
-have equal notes and a different conductor track, and 1 differs (067).
+have equal notes and a different conductor track, and 1 (067) has no MIDI because today's chart check refuses it (an earlier count listed it as differing; engineering traced that to a counting bug).
 <!-- CT-A9 (provenance disclosure); parity400 settled per brief; src: reframe-mgchart-study2.md §49 ("MG-3666 parity
 on the delivered 400", f-programme/parity400/parity-400.json); "Refinement (lead, via PM)" paragraph. MG-3572 scope
 not yet verified by research. -->
