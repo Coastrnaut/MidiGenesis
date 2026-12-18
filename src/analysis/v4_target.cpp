@@ -8,6 +8,8 @@
 #include <cstdint>
 #include <cstdlib>
 #include <initializer_list>
+#include <iterator>
+#include <tuple>
 #include <map>
 #include <set>
 #include <string>
