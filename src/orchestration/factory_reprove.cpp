@@ -607,6 +607,288 @@ void reproveStep(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
     results.push(r);
 }
 
+// ---------------- amendment 001: re-export of credited V2 sheets ----------------
+
+// One event of a Standard MIDI file: its track, absolute tick and full status and data bytes (running status written in
+// full). The end-of-track marker is left out.
+struct SmfEvent {
+    int track = 0;
+    std::uint64_t tick = 0;
+    std::string bytes;
+};
+struct SmfListing {
+    bool ok = false;
+    std::vector<std::vector<SmfEvent>> tracks;
+};
+
+// Reads only inside each track's declared length; a malformed file gives ok=false ("unparsed").
+SmfListing listSmf(const std::string& b) {
+    SmfListing out;
+    auto u = [&](std::size_t i) { return static_cast<unsigned char>(b[i]); };
+    auto be32 = [&](std::size_t i) {
+        return (std::size_t(u(i)) << 24) | (std::size_t(u(i + 1)) << 16) | (std::size_t(u(i + 2)) << 8) | std::size_t(u(i + 3));
+    };
+    if (b.size() < 14 || b.compare(0, 4, "MThd") != 0) return out;
+    const std::size_t headerLen = be32(4);
+    if (headerLen < 6 || 8 + headerLen > b.size()) return out;
+    const std::size_t declared = (std::size_t(u(10)) << 8) | u(11);
+    std::size_t pos = 8 + headerLen;
+    for (std::size_t t = 0; t < declared; ++t) {
+        if (pos + 8 > b.size() || b.compare(pos, 4, "MTrk") != 0) return out;
+        const std::size_t len = be32(pos + 4), start = pos + 8, end = start + len;
+        if (end > b.size() || end < start) return out;
+        std::vector<SmfEvent> events;
+        std::size_t i = start;
+        std::uint64_t tick = 0;
+        unsigned char running = 0;
+        auto varint = [&](std::uint64_t& v) {
+            v = 0;
+            for (int n = 0; n < 4; ++n) {
+                if (i >= end) return false;
+                const unsigned char c = u(i++);
+                v = (v << 7) | (c & 0x7f);
+                if (!(c & 0x80)) return true;
+            }
+            return false;
+        };
+        bool ended = false;
+        while (i < end && !ended) {
+            std::uint64_t delta = 0;
+            if (!varint(delta) || i >= end) return out;
+            tick += delta;
+            unsigned char status = u(i);
+            std::string bytes;
+            if (status == 0xff) {
+                if (i + 2 > end) return out;
+                const unsigned char type = u(i + 1);
+                const std::size_t from = i;
+                i += 2;
+                std::uint64_t n = 0;
+                if (!varint(n) || n > end - i) return out;
+                i += static_cast<std::size_t>(n);
+                if (type == 0x2f) {
+                    ended = true;
+                    continue;
+                }
+                bytes = b.substr(from, i - from);
+                running = 0;
+            } else if (status == 0xf0 || status == 0xf7) {
+                const std::size_t from = i++;
+                std::uint64_t n = 0;
+                if (!varint(n) || n > end - i) return out;
+                i += static_cast<std::size_t>(n);
+                bytes = b.substr(from, i - from);
+                running = 0;
+            } else {
+                if (status & 0x80) {
+                    running = status;
+                    ++i;
+                } else if (running == 0) {
+                    return out;
+                }
+                const unsigned char kind = running & 0xf0;
+                const std::size_t data = (kind == 0xc0 || kind == 0xd0) ? 1 : 2;
+                if (i + data > end) return out;
+                bytes = std::string(1, static_cast<char>(running)) + b.substr(i, data);
+                i += data;
+            }
+            events.push_back({static_cast<int>(t), tick, std::move(bytes)});
+        }
+        out.tracks.push_back(std::move(events));
+        pos = end;
+    }
+    out.ok = true;
+    return out;
+}
+
+std::string hexOf(const std::string& bytes) {
+    static const char* d = "0123456789abcdef";
+    std::string h;
+    for (unsigned char c : bytes) {
+        h += d[c >> 4];
+        h += d[c & 15];
+    }
+    return h;
+}
+
+// All tracks merged by tick, then track, then position in the track; `keep` selects the events compared.
+template <typename Keep>
+std::vector<SmfEvent> merged(const SmfListing& l, Keep keep) {
+    std::vector<SmfEvent> all;
+    for (const auto& t : l.tracks)
+        for (const auto& e : t)
+            if (keep(e)) all.push_back(e);
+    std::stable_sort(all.begin(), all.end(), [](const SmfEvent& a, const SmfEvent& b) {
+        return a.tick != b.tick ? a.tick < b.tick : a.track < b.track;
+    });
+    return all;
+}
+
+// Differing positions (each extra position of the longer list counts once) and the first difference.
+Json compareEvents(const std::vector<SmfEvent>& a, const std::vector<SmfEvent>& b) {
+    std::int64_t differing = 0;
+    Json first;
+    const std::size_t n = std::max(a.size(), b.size());
+    for (std::size_t i = 0; i < n; ++i) {
+        const SmfEvent* x = i < a.size() ? &a[i] : nullptr;
+        const SmfEvent* y = i < b.size() ? &b[i] : nullptr;
+        if (x && y && x->track == y->track && x->tick == y->tick && x->bytes == y->bytes) continue;
+        ++differing;
+        if (first.isNull()) {
+            first = Json::object();
+            const SmfEvent* e = x ? x : y;
+            first["track"] = static_cast<std::int64_t>(e->track);
+            first["tick"] = static_cast<std::int64_t>(e->tick);
+            first["archived"] = x ? Json(hexOf(x->bytes)) : Json();
+            first["reexported"] = y ? Json(hexOf(y->bytes)) : Json();
+        }
+    }
+    Json r = Json::object();
+    r["differing"] = differing;
+    r["first"] = first;
+    return r;
+}
+
+bool isControl(const SmfEvent& e) {
+    const unsigned char s = static_cast<unsigned char>(e.bytes[0]);
+    return s >= 0xa0 && s <= 0xef;  // key pressure, control change, program change, channel pressure, pitch bend
+}
+
+// The re-export of one credited V2 sheet with its V1 credit on this build. `bytesOut` receives the re-exported MIDI.
+void reproveReexport(const Plan& plan, const Json& it, const Json& reprovedBy, Json& results, std::map<std::string, std::string>& bytesOut) {
+    const std::string id = it["id"].asString();
+    Json r = newResult(id, "reexport");
+    r["purpose"] = it["purpose"].asString("unstated");
+    r["credit"] = it["credit"].asString();
+    Json builds = Json::object();
+    builds["made"] = it["made_build"].isObject() ? build(it["made_build"]["id"].asString("unknown"), it["made_build"]["program_sha256"].asString())
+                                                 : build("unknown", "unknown");
+    builds["reproved"] = reprovedBy;
+    r["builds"] = builds;
+    auto chartText = readFile(resolve(plan.base, it["chart"]), 16u * 1024u * 1024u);
+    auto archived = readFile(resolve(plan.base, it["midi"]));
+    if (!chartText.ok() || !archived.ok()) {
+        addCode(r, "reprove.input_mismatch", !chartText.ok() ? chartText.error().message : archived.error().message);
+        results.push(r);
+        return;
+    }
+    chart::ExpandOptions eo;
+    eo.credit = it["credit"].asString();
+    std::string rebuilt, why;
+    auto compiled = chart::compileChart(chartText.value(), *chart::dialectFromName(it["dialect"].asString()), eo);
+    if (!compiled.ok()) {
+        why = compiled.error().code + ": " + compiled.error().message;
+    } else {
+        for (const auto& p : compiled.value().doc.problems)
+            if (p.severity == chart::Severity::Error) {
+                why = p.text();
+                break;
+            }
+        if (why.empty() && compiled.value().smf.empty()) why = "the chart makes no sounding notes";
+        if (why.empty()) rebuilt.assign(compiled.value().smf.begin(), compiled.value().smf.end());
+    }
+    Json x = Json::object();
+    x["archived_sha256"] = sha256Hex(archived.value());
+    x["reexported_sha256"] = rebuilt.empty() ? Json() : Json(sha256Hex(rebuilt));
+    x["bytes_equal"] = !rebuilt.empty() && rebuilt == archived.value();
+    x["file"] = rebuilt.empty() ? Json() : Json("reexport/" + id + ".mid");
+    if (rebuilt.empty()) x["why"] = why;
+    const SmfListing la = listSmf(archived.value()), lb = rebuilt.empty() ? SmfListing{} : listSmf(rebuilt);
+    Json tracks = Json::object();
+    tracks["archived"] = la.ok ? Json(static_cast<std::int64_t>(la.tracks.size())) : Json();
+    tracks["reexported"] = lb.ok ? Json(static_cast<std::int64_t>(lb.tracks.size())) : Json();
+    x["tracks"] = tracks;
+    if (la.ok && lb.ok) {
+        auto conductor = [](const SmfListing& l, bool withText) {
+            std::vector<std::pair<std::uint64_t, std::string>> c;
+            if (!l.tracks.empty())
+                for (const auto& e : l.tracks[0])
+                    if (withText || !(e.bytes.size() > 1 && static_cast<unsigned char>(e.bytes[0]) == 0xff && e.bytes[1] == 0x01))
+                        c.emplace_back(e.tick, e.bytes);
+            return c;
+        };
+        x["conductor"] = conductor(la, true) == conductor(lb, true)     ? "equal"
+                         : conductor(la, false) == conductor(lb, false) ? "credit only"
+                                                                        : "differs";
+        x["events"] = compareEvents(merged(la, [](const SmfEvent&) { return true; }), merged(lb, [](const SmfEvent&) { return true; }));
+        x["controls"] = compareEvents(merged(la, isControl), merged(lb, isControl));
+    } else {
+        x["conductor"] = "unparsed";
+        x["events"] = "unparsed";
+        x["controls"] = "unparsed";
+    }
+    r["reexport"] = x;
+    if (rebuilt.empty())
+        addCode(r, "reprove.reexport_differs", "nothing was built from the chart: " + why);
+    else if (rebuilt != archived.value())
+        addCode(r, "reprove.reexport_differs", "the re-export differs from the archived V2 MIDI");
+    if (!rebuilt.empty()) bytesOut[id] = rebuilt;
+    results.push(r);
+}
+
+// A census row with nothing to re-prove: always quarantined with its reason; no file is read.
+void reproveRecord(const Json& it, const Json& reprovedBy, Json& results) {
+    Json r = newResult(it["id"].asString(), "record");
+    r["purpose"] = it["purpose"].asString("unstated");
+    r["reason"] = it["reason"].asString();
+    Json builds = Json::object();
+    builds["reproved"] = reprovedBy;
+    r["builds"] = builds;
+    addCode(r, "reprove.not_reprovable", it["reason"].asString());
+    results.push(r);
+}
+
+// One census.tsv value: tabs and line breaks become spaces; empty reads "-".
+std::string tsvValue(std::string v) {
+    for (char& c : v)
+        if (c == '\t' || c == '\r' || c == '\n') c = ' ';
+    return v.empty() ? std::string("-") : v;
+}
+
+std::string censusTsv(const Json& results) {
+    std::string out = "item\tkind\tlabels\tstate\tcodes\tmade\tscored\treproved\thistorical_maker\thistorical_scorer\tpurpose\n";
+    auto join = [](const Json& list, const char* field) {
+        std::string s;
+        for (const auto& x : list.asArray()) {
+            if (!s.empty()) s += ",";
+            s += field ? x[field].asString() : x.asString();
+        }
+        return s;
+    };
+    for (const auto& r : results.asArray()) {
+        std::string item = r["item"].asString();
+        if (r.contains("attempt")) item += " attempt " + std::to_string(r["attempt"].asInt());
+        const Json& b = r["builds"];
+        const std::string cols[] = {item, r["kind"].asString(), join(r["census"], nullptr), r["state"].asString(), join(r["codes"], "code"),
+                                    b["made"]["id"].asString(), b["scored"]["id"].asString(), b["reproved"]["id"].asString(),
+                                    r["historical"]["maker"].asString(), r["historical"]["scorer"].asString(), r["purpose"].asString()};
+        std::string line;
+        for (const auto& c : cols) line += (line.empty() ? "" : "\t") + tsvValue(c);
+        out += line + "\n";
+    }
+    return out;
+}
+
+// Writes one file of the new report folder through a temporary name.
+Status placeReportFile(const fs::path& dest, const std::string& text) {
+    std::error_code ec;
+    fs::create_directories(dest.parent_path(), ec);
+    const fs::path tmp = dest.parent_path() / (dest.filename().string() + ".tmp");
+    {
+        std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
+        if (!f) return Status::fail("factory.io", "cannot create " + pathToUtf8(tmp));
+        f.write(text.data(), static_cast<std::streamsize>(text.size()));
+        f.flush();
+        if (!f) return Status::fail("factory.io", "cannot write " + pathToUtf8(tmp));
+    }
+    auto st = platform::placeNewFile(tmp, dest);
+    if (!st.ok() && st.error().code != "io.folder_flush") {
+        fs::remove(tmp, ec);
+        return Status::fail("factory.io", "cannot place " + pathToUtf8(dest) + ": " + st.error().message);
+    }
+    return okStatus();
+}
+
 // True when `inner` is `outer` or lies inside it.
 bool inside(const fs::path& inner, const fs::path& outer) {
     std::error_code ec;
@@ -654,17 +936,44 @@ Result<ReproveResult> reprove(const ReproveOptions& o) {
             return R::fail("factory.usage", "the report folder lies inside the song folder of item " + it["id"].asString());
 
     Json results = Json::array(), splits = Json::array();
+    std::map<std::string, std::string> reexported;  // amendment 001: id -> re-exported MIDI bytes
+    std::map<std::string, const Json*> byId;
+    for (const auto& it : plan.value().items) byId[it["id"].asString()] = &it;
     for (const auto& it : plan.value().items) {
-        if (it["kind"].asString() == "song") reproveSong(plan.value(), it, o.reprovedBy, results, splits);
-        else reproveStep(plan.value(), it, o.reprovedBy, results, splits);
+        const std::string kind = it["kind"].asString();
+        if (kind == "song") reproveSong(plan.value(), it, o.reprovedBy, results, splits);
+        else if (kind == "step") reproveStep(plan.value(), it, o.reprovedBy, results, splits);
+        else if (kind == "reexport") reproveReexport(plan.value(), it, o.reprovedBy, results, reexported);
+        else reproveRecord(it, o.reprovedBy, results);
     }
     ReproveResult rr;
     Json finalResults = Json::array();
+    Json census = Json::object();
+    std::int64_t reexports = 0, reexportsDiffer = 0, records = 0;
     for (const auto& r0 : results.asArray()) {
         Json r = r0;
         r["state"] = hasCodes(r) ? "quarantined" : "reproved";
         if (hasCodes(r)) ++rr.quarantined;
         else ++rr.reproved;
+        // Amendment 001: census labels and historical maker/scorer, verbatim from the plan item.
+        const Json& item = *byId.at(r["item"].asString());
+        r["census"] = item["census"].isArray() ? item["census"] : Json::array();
+        Json hist = Json::object();
+        hist["maker"] = item["historical"]["maker"].isString() ? item["historical"]["maker"] : Json();
+        hist["scorer"] = item["historical"]["scorer"].isString() ? item["historical"]["scorer"] : Json();
+        r["historical"] = hist;
+        for (const auto& l : r["census"].asArray()) {
+            Json& c = census[l.asString()];
+            if (!c.isObject()) c = Json::parse(R"({"items":0,"reproved":0,"quarantined":0})").value();
+            c["items"] = c["items"].asInt() + 1;
+            const char* side = hasCodes(r) ? "quarantined" : "reproved";
+            c[side] = c[side].asInt() + 1;
+        }
+        if (r["kind"].asString() == "reexport") {
+            ++reexports;
+            if (hasCodes(r)) ++reexportsDiffer;
+        }
+        if (r["kind"].asString() == "record") ++records;
         finalResults.push(r);
     }
     rr.splits = static_cast<int>(splits.size());
@@ -681,7 +990,12 @@ Result<ReproveResult> reprove(const ReproveOptions& o) {
     totals["reproved"] = static_cast<std::int64_t>(rr.reproved);
     totals["quarantined"] = static_cast<std::int64_t>(rr.quarantined);
     totals["build_splits"] = static_cast<std::int64_t>(rr.splits);
+    totals["reexports"] = reexports;
+    totals["reexports_differ"] = reexportsDiffer;
+    totals["records"] = records;
     report["totals"] = totals;
+    report["census"] = census;
+    report["census_file"] = kReproveCensusFile;
     // MG-3676 amendment 001: step results per rule version, archived and reproved apart (songs carry no verdict).
     Json perVersion = Json::object();
     for (const char* side : {"archived", "reproved"}) {
@@ -698,6 +1012,10 @@ Result<ReproveResult> reprove(const ReproveOptions& o) {
 
     // Write once: a new folder, a temporary name, then the final name.
     if (!fs::create_directories(out, ec) || ec) return R::fail("factory.io", "cannot create " + o.out);
+    // Amendment 001: the re-exports and census.tsv first, so reprove.json never exists without them.
+    for (const auto& [id, bytes] : reexported)
+        if (auto st = placeReportFile(out / "reexport" / (id + ".mid"), bytes); !st.ok()) return st.error();
+    if (auto st = placeReportFile(out / kReproveCensusFile, censusTsv(finalResults)); !st.ok()) return st.error();
     const std::string text = report.dump(1) + "\n";
     const fs::path tmp = out / (std::string(kReproveFile) + ".tmp");
     {
