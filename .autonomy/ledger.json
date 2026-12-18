@@ -182095,14 +182095,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-18T07:12:17+00:00",
-      "updated_utc": "2026-12-18T18:32:57+00:00",
+      "updated_utc": "2026-12-18T18:34:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "owner decision 221 (17 Dec), PM relay; lead allocation",
-        "Research ruling 2026-12-18: close as superseded once CHART locks (one CHART, amendment 14; industrial measured by range-metal if it reaches 200, else range-electronic). Not gated as a product score. Attempt 2 (mg.v2.anchor/1, feat/mg-3683-v2-attempt2 923779b8cf, amendments/003.md) kept as the audit record: attempt 1 gameable (11 of 95 variants raised on industrial-035), anchor raised 0; C8 deviation per-section pitch classes. The C1-C8 rerun is optional and low priority after the CHART section 9 gate."
+        "Research ruling 2026-12-18: close as superseded once CHART locks (one CHART, amendment 14; industrial measured by range-metal if it reaches 200, else range-electronic). Not gated as a product score. Attempt 2 (mg.v2.anchor/1, feat/mg-3683-v2-attempt2 923779b8cf, amendments/003.md) kept as the audit record: attempt 1 gameable (11 of 95 variants raised on industrial-035), anchor raised 0; C8 deviation per-section pitch classes. The C1-C8 rerun is optional and low priority after the CHART section 9 gate.",
+        "Owner decision 258 (2026-12-18, PM session: \"Yes, close it (Recommended)\"): MG-3683 closes as superseded once CHART locks, replacing decision 235 revise-and-retest; industrial measured by CHART range-metal (electronic if metal under 200); the anchor rule kept only as a record for the paper."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -183226,7 +183227,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T18:33:08+00:00",
+  "updated_utc": "2026-12-18T18:34:28+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
