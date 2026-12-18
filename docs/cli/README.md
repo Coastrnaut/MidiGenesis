@@ -642,7 +642,12 @@ starts serial and admits a second worker only with measured headroom (run it thr
 whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
 withholds any forecast while a rate is zero or unknown. A supplied observation may carry `edit_size` (accept.py's
 fields); the report then lists it beside each gain with a per-chain total and points per 100 changes. It is reporting
-only (owner decision 144) and never changes a ranking, proposal or verdict.
+only (owner decision 144) and never changes a ranking, proposal or verdict. A supplied observation may also carry the
+MG-3627 guard's `audibility` record (or `detail.audibility`); when its outcome is not `ok` the step is refused, never
+eligible or proposed, with the cause `experiment.audibility: N velocity cell(s) without a passing MG-3627 guard; first
+...` (MG-3629 amendment 001). With `--catalogue`, credit is also counted once per title across workspaces in
+`CAT/credits/<title>.json`: the same plan and step from another workspace returns the same credit, and any other key
+for a credited title is refused (`experiment.credit_held`).
 
 The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
 SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
@@ -2220,7 +2225,8 @@ envelope names the sheet in `label.format_version` as `NAME sha256:HASH` (`creat
 decision 200). For each row of a harness status table (columns found by name: `number`, `state`, `reasons`, and
 `folder` when present) it re-reads the song's newest chart source (`source.txt`, `source-vN.txt`) and re-judges it
 with the post-step (`factory post`, rule set `judge-400` by default) in a scratch song folder beside the report, with
-no model call. Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
+no model call. Each scratch song's record is a version 2 record with route `none` and purpose `conformance` (a
+version 1 record when the program's sha256 cannot be read). Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
 `override` (listed in `--overrides`: number, rule, author, reason, tab separated), `import` (override rule `import`, not
 judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
 that differ only in the conductor's text events (the harness's credit line) count as equal, with the note

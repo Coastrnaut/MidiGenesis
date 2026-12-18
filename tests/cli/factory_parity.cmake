@@ -180,6 +180,24 @@ string(LENGTH "${bsha}" blen)
 expect("binary sha256 length ${blen}" blen EQUAL 64)
 message(STATUS "not built: a refused chart is midi_not_built, the report names its build")
 
+# MG-3666 amendment 003: the re-judge's scratch record is a version 2 conformance record with route none.
+file(READ "${DIR}/reports/parity.songs/funk/001/record.json" rec)
+string(JSON rschema GET "${rec}" schema)
+string(JSON rroute GET "${rec}" arm route)
+string(JSON rpurpose GET "${rec}" purpose)
+string(JSON rgated GET "${rec}" build gated)
+string(JSON rbin GET "${rec}" build binary_sha256)
+string(JSON rproto TYPE "${rec}" protocol_sha256)
+string(JSON rapi ERROR_VARIABLE noapi GET "${rec}" api)
+string(JSON rcli ERROR_VARIABLE nocli GET "${rec}" cli)
+string(JSON reportbin GET "${report}" build binary_sha256)
+expect("scratch record: ${rschema} ${rroute} ${rpurpose} gated ${rgated} protocol ${rproto}"
+       rschema STREQUAL "mg.factory.song/2" AND rroute STREQUAL "none" AND rpurpose STREQUAL "conformance"
+       AND (rgated STREQUAL "OFF" OR rgated STREQUAL "false") AND rproto STREQUAL "NULL")
+expect("scratch record names no api or cli block" noapi AND nocli)
+expect("scratch record binary ${rbin} equals the report's ${reportbin}" rbin STREQUAL reportbin)
+message(STATUS "amendment 003: the re-judge writes a route none conformance record")
+
 # ---- Part 2: 200 planted cells on the scripted mock route ------------------------------------------------------------
 set(rd "${DIR}/fake200")
 file(MAKE_DIRECTORY "${rd}")

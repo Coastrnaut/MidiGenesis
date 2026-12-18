@@ -60,3 +60,11 @@ failures are three fixed on this branch (both studio action audits: `factory par
 review rows for the factory judge sorts) plus five that come from proto (test_credentials, test_provider_settings on
 api_verb_route.h, docs.jargon_check on the MG-3674 TAKE line, ux.capability_map and its negative on the AI new-song
 window); the targeted rerun of 32 factory, edit-trace, audit and governance tests passes.
+
+## Phase 6: Convergence
+
+- [x] T015 Write each re-judge's scratch record as mg.factory.song/2 (route none, purpose conformance, mock true, no api or cli block, build.binary_sha256 from the report, build.gated false, protocol_sha256 null) in src/orchestration/factory_parity.cpp per amendment 003 FR-E1, FR-E2 (missing)
+- [x] T016 Pass the program sha256 into the re-judge and write the version 1 record when it is unknown per amendment 003 FR-E3 (missing)
+- [x] T017 tests/cli/factory_parity.cmake: read row 001's scratch record and check schema, route, purpose, no api or cli, gated false, binary_sha256 equal to the report's, protocol_sha256 null per amendment 003 Acceptance, FR-E4 (missing)
+
+Phase 6 (18 Dec, on proto b286589a5): Release build clean; `^cli\.factory_|^core\.factory_` 32 of 32 pass, `cli.factory_parity` with the amendment 003 checks.
