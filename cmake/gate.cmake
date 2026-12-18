@@ -1609,6 +1609,23 @@ if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT GATE_TOKEN_DIR STREQUAL "O
             set(_gate_tokdir "${_gate_mainroot}/.claude/worktrees/build-tokens")
         endif()
     endif()
+    # MG-3465: the quiet marker <token dir>/QUIET (cmake/build_token.cmake, "Quiet stretch") means no gate, build or
+    # test may start. A run or prepare action refuses at once, before gate.lock, a run folder, gate.owner or any step;
+    # a step action continues a workflow that has already started and is not refused (nor is the dry commands action,
+    # which never reaches this block). The first line of the marker (who and why) is shown, read through a separate
+    # command because the file may be deleted at any moment.
+    if(NOT _gate_tokdir STREQUAL "" AND GATE_ACTION MATCHES "^(run|prepare)$" AND EXISTS "${_gate_tokdir}/QUIET")
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E cat "${_gate_tokdir}/QUIET" OUTPUT_VARIABLE _gate_quiet_note
+                        ERROR_QUIET)
+        string(REGEX REPLACE "[\r\n].*" "" _gate_quiet_note "${_gate_quiet_note}")
+        set(_gate_quiet_why "")
+        if(NOT _gate_quiet_note STREQUAL "")
+            set(_gate_quiet_why " (${_gate_quiet_note})")
+        endif()
+        message(FATAL_ERROR "Gate refused: quiet stretch: ${_gate_tokdir}/QUIET exists${_gate_quiet_why}; no gate, "
+                            "build or test starts while it exists. Start the gate again once the timing run has ended "
+                            "and the marker is deleted.")
+    endif()
     if(NOT _gate_tokdir STREQUAL "")
         file(MAKE_DIRECTORY "${_gate_tokdir}")
         file(LOCK "${_gate_tokdir}/gate.lock" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE _gate_lockrc)
