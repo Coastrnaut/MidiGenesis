@@ -261,6 +261,10 @@ Result<Json> editTrace(const TraceRequest& q) {
     for (const auto& [k, v] : counts) c[k] = v;
     Json out = Json::object();
     out["schema"] = kEditTraceSchema;
+    // MG-3649 amendment 001 (carried by MG-3677): how before and after notes were paired, and the id scheme. The matcher
+    // object is open: MG-3676 (mg.match/1) adds its own fields beside schema and mode.
+    out["matcher"] = JsonObject{{"schema", Json("mg.edit.pair/1")}, {"mode", Json(q.indexed ? "index" : "events-pair")}};
+    out["id_scheme"] = JsonObject{{"schema", Json("mg.occurrence.id/1")}, {"logical", Json()}};
     out["dialect"] = std::string(dialectName(q.dialect));
     out["lane"] = q.lane;
     out["section"] = q.section;
