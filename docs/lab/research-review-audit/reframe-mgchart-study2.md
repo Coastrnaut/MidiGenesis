@@ -1635,3 +1635,9 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - **MG-3691 allocated** (main 8ab922af6): accept.py derives the 171 category from the MG-3649 edit trace, not from the flag. A post-edit gets "gen171+post-edit" and keeps the attack-count rule; a missing trace refuses the label. It is a new rule version. The scope of 171 itself waits for the owner.
 - **Twist pins** (MG-3654 amendment 005, 51880f4fe): harness-industrial-twist-1/2/3 (2576f9ca / 703f69fd / e7badc55), X1-only. Any other harness use refuses a twist block. **Local check: X1 rebuilds prompt.txt and system byte for byte for 386/386** (funk 200, industrial plain 116, twist 70). Declared exceptions: 01-14 and the 02/112 brief edits. This is a local engineering check; X1 proper runs on P17 under the decision-201 card.
 - **MG-3628 ruling (research):** passing receipts may clear below-floor velocity cells (decision 128), as a new rule version. Conditions: exact-match receipts only (controller-state cells stay unclearable); a side-by-side over all 1,032 steps posted before the merge; no retroactive credit (history reported as 'would pass under the MG-3628 version'); planted tests.
+- **X4 sheets verified by research** (f-programme/X4-sheets/; CHART 2 4d10a833…, CHART 3 f8494133…, diff cfa45f85…).
+  - SHA256SUMS passes.
+  - The appended block equals FORMAT-v2.md lines 10-30 exactly.
+  - system and template are identical; the example differs only in its first line.
+  - Treatment = the CHART 2→3 opt-in (3 places) + the FORMAT-v2 additions + MG-3673 item 9.
+  - Base = the product's built-in funk-chart2@1 (accepted). X4 measures the format version on the product sheet, not on the 400's legacy guide, and is never pooled with X1/R2.
