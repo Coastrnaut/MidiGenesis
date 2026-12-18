@@ -31,6 +31,7 @@ const std::vector<ComposerTab>& composerTabs() {
         {"next_step", "Next step", true, true},              // MG-460
         {"offline_fallback", "Offline fallback", false, false},  // MG-462
         {"cost_tokens", "Cost and tokens", false, false},        // MG-463
+        {"song_factory", "Song factory", false, false},          // MG-3661
     };
     return k;
 }
@@ -69,6 +70,8 @@ const std::vector<ComposerControl>& composerControls() {
         {"variants", "variantStatus", K::Progress, true},
         {"cost_tokens", "costCapTable", K::Progress, false},
         {"cost_tokens", "costTotals", K::Progress, true},
+        {"song_factory", "factoryBuild", K::Prompt, false},
+        {"song_factory", "factoryPoolState", K::Progress, true},
         // Error: understand what failed and recover.
         {"brief", "briefIssues", K::Error, true},
         {"offline_fallback", "offlineFallbackList", K::Error, false},

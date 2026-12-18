@@ -1,7 +1,7 @@
 #pragma once
 // MG-3665: "ask for N songs" in the studio. A Create sentence with a count and a known kind ("make 12 funk songs with a
 // long intro") opens this view instead of a single Create. It plans the batch through the one planning path
-// (mg::ai::planAsk: the MG-3653 pool, the person's words on every brief, MG-3656's plan with a pilot of min(4, N)) in a
+// (mg::factory::planAsk: the MG-3653 pool, the person's words on every brief, MG-3656's plan with a pilot of min(4, N)) in a
 // new folder under <studio data>/factory-runs and shows N, the pilot, the prompt sheet, the arm label, the jobs, the
 // guard figures and the worst case. Nothing is sent until Approve (never the default button), which records the one
 // approval of the exact plan (owner decision 201) and runs the pilot through MG-3656's runner on a worker thread. The
@@ -21,6 +21,7 @@
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/factory_ask.h"
+#include "midigenesis/orchestration/factory_ask_plan.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/chart.h"
 
@@ -66,7 +67,7 @@ public:
     QString runState() const { return state_; }  // planned | waiting_for_release | done | paused | stopped | incomplete
     QString runCode() const { return code_; }
     int sendsTotal() const { return sendsTotal_; }
-    const std::optional<mg::ai::AskPlan>& askPlan() const { return plan_; }
+    const std::optional<mg::factory::AskPlan>& askPlan() const { return plan_; }
 
     QPushButton* approveButton() const { return approve_; }
     QPushButton* releaseButton() const { return release_; }
@@ -96,7 +97,7 @@ private:
     std::int64_t now() const;
 
     Env env_;
-    std::optional<mg::ai::AskPlan> plan_;
+    std::optional<mg::factory::AskPlan> plan_;
     std::optional<mg::ai::factory::Arm> arm_;
     std::filesystem::path run_;
     QFutureWatcher<Result<mg::ai::factory::RunResult>> worker_;

@@ -1690,6 +1690,12 @@ target_link_libraries(factory_rebuild_check PRIVATE mg_core)
 mg_apply_flags(factory_rebuild_check)
 add_test(NAME core.factory_rebuild COMMAND mg_core_tests factory_rebuild_check)
 set_tests_properties(core.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "factory_rebuild_check: OK" TIMEOUT 300)
+# MG-3661: song records and play-first picks of a run folder (the studio panel's Qt-free helper).
+mg_test_program(mg_core_tests factory_songs_check core/test_factory_songs.cpp)
+target_link_libraries(factory_songs_check PRIVATE mg_core)
+mg_apply_flags(factory_songs_check)
+add_test(NAME core.factory_songs COMMAND mg_core_tests factory_songs_check)
+set_tests_properties(core.factory_songs PROPERTIES PASS_REGULAR_EXPRESSION "factory_songs_check: OK" TIMEOUT 300)
 # MG-3674: no-LLM conformance companion, generator and runner (specs/3674-*).
 mg_test_program(mg_core_tests nollm_check core/test_nollm.cpp)
 target_link_libraries(nollm_check PRIVATE mg_core)

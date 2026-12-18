@@ -37,13 +37,19 @@
 #include "notification_area.h"
 #include "offline_fallback_panel.h"
 #include "cost_token_panel.h"
+#include "factory_panel.h"
+#include "factory_run_page.h"
+#include "midigenesis/qt/factory_cli_route.h"
 #include "accessible_alerts.h"
 #include "ai_connection_wiring.h"
 
 #include "ai_song_flow.h"
 #include "composer_session.h"
 #include <QDir>
+#include <QPointer>
+#include <QThread>
 #include <QStandardPaths>
+#include <optional>
 #include "approval_inbox_panel.h"
 #include "compare_dock.h"
 #include "quick_start_wizard.h"
@@ -965,6 +971,41 @@ void StudioShell::buildShellDocks() {
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
+namespace {
+// MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
+// MG-3665's shared route (mg::qt::makeFactoryCliRoute) with the program of the studio's connected route, whose version
+// must equal the arm's. Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
+// its worker thread, so the connected route is read on the window's thread.
+ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
+    QPointer<QWidget> win(window);
+    return [win](const ai::factory::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<ai::factory::Route>> {
+        using R = Result<std::unique_ptr<ai::factory::Route>>;
+        if (arm.route == "mock") return ai::factory::makeMockRoute(arm);
+        if (arm.route != "cli")
+            return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
+        std::optional<qt::CliProgram> program;
+        auto read = [&] {
+            auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+            auto route = wiring ? wiring->cliRoute() : nullptr;
+            if (route && route->connected() && route->program()) program = *route->program();
+        };
+        if (!win || QThread::currentThread() == win->thread()) read();
+        else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
+        if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
+        if (program->cliVersion != arm.cliVersion)
+            return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +
+                                                      program->cliVersion + "; a new version is a new factory arm label. Nothing was sent");
+        qt::FactoryCliRouteFacts f;
+        f.program = *program;
+        f.model = arm.model;
+        f.effort = arm.effort;
+        f.maxTokens = arm.maxTokens;
+        f.timeoutMs = arm.wallLimitS * 1000;
+        return R(qt::makeFactoryCliRoute(std::move(f)));
+    };
+}
+}  // namespace
+
 void StudioShell::consolidateDocks() {
     // MG-399: one AI providers dock (Models setup + Provider studio) and one AI composer dock (Composer session +
     // workbench) holding the existing widgets; the old docks keep a placeholder and are never shown in this shell.
@@ -1280,6 +1321,13 @@ void StudioShell::consolidateDocks() {
         };
         connect(fallback, &OfflineFallbackPanel::statusPosted, this, post);
         connect(costs, &CostTokenPanel::statusPosted, this, post);
+        // MG-3661: the song factory (pools, prompt sheets, songs; the batch runner's page when it is in the build).
+        auto* factoryPanel = new FactoryPanel(composer);
+        // The Run page runs the same runner as `midigenesis_ws factory` on MG-3665's shared Claude Code route
+        // (mg::qt::makeFactoryCliRoute), through the studio's connected route (no second path, no program started here).
+        factoryPanel->setRunPage(new FactoryRunPage(factoryPanelRoutes(w_), factoryPanel));
+        addTab(factoryPanel, "song_factory", tr("Song factory"));
+        connect(factoryPanel, &FactoryPanel::statusPosted, this, post);
     }
     // The four Models controls proven identical to Provider studio controls (parity tests) are hidden here only.
     // Look-alike pairs with different meaning stay visible; the Setup one says where it belongs.

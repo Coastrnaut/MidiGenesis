@@ -573,6 +573,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     return res;
 }
 
+std::filesystem::path attemptFolder(const std::filesystem::path& runDir, int cell, int attempt) { return attemptDir(runDir, cell, attempt); }
+
 Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now) {
     namespace env = mg::envelope;
     const fs::path& run = opt.runDir;

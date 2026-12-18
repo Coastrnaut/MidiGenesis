@@ -73,6 +73,8 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir);
 // brief pool is converted by the factory commands before this, never guessed here).
 Result<std::vector<Cell>> parsePool(const Json& j);
 Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::string* sha256Out = nullptr);
+// The folder of one attempt of a cell: RUN/cells/NNN/attempt-K (MG-3661: the studio panel reads its record).
+std::filesystem::path attemptFolder(const std::filesystem::path& runDir, int cell, int attempt);
 
 // The exact outbound user text of a cell (MG-3589 Create request for its brief: one user turn, no system prompt).
 Result<std::string> cellRequestText(const Cell& c);
