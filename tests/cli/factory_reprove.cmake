@@ -257,4 +257,43 @@ expect("census.tsv: ${nrows} rows, ${row3}" nrows EQUAL 4 AND row3 MATCHES "^los
 snapshot("${P}/t" after_t)
 expect("archived chart and MIDI unchanged" before_t STREQUAL after_t)
 
+# 7. Amendment 001, lead addition: a harness list over planted harness folders (source, MIDI and prompt, no song record).
+# The "delivered" MIDI is the post-step's own judge-400 MIDI of the dev reply, made in a scratch song folder.
+run(0 factory record init "${DIR}/hmake/hsong" --header "${DIR}/header.json")
+execute_process(COMMAND "${EXE}" factory post "${DIR}/reply.txt" --dialect funk --song "${DIR}/hmake/hsong" --rules judge-400
+                RESULT_VARIABLE rc ERROR_VARIABLE err)
+expect("post hsong failed ${rc}: ${err}" rc MATCHES "^(0|5)$")
+foreach(f hgood hbad)
+    file(COPY_FILE "${DIR}/reply.txt" "${P}/h/${f}/source.txt")
+    file(WRITE "${P}/h/${f}/prompt.txt" "planted prompt\n")
+    file(COPY_FILE "${DIR}/hmake/hsong/attempt-1/song.mid" "${P}/h/${f}/song.mid")
+endforeach()
+file(SHA256 "${P}/h/hgood/song.mid" hm)
+file(SHA256 "${P}/h/hgood/prompt.txt" hp)
+file(SHA256 "${P}/t/v2.mid" v2sha)
+file(WRITE "${P}/h.tsv" "id\tkind\tfolder\tmidi\tmidi_sha256\tprompt_sha256\tarm\tchart\tcredit\tcensus
+hgood\tharness\th/hgood\tsong.mid\t${hm}\t${hp}\tfunk-harness-used-001-200@1\t\t\tcopy
+hbad\tharness\th/hbad\tsong.mid\t${hm}\t${h64}\tfunk-harness-used-001-200@1\t\t\t
+v2row\treexport\tt\tv2.mid\t${v2sha}\t\t\tfinal.mgchart\tV1 credit\tcited
+")
+file(WRITE "${P}/plan7.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"harness_lists\":[{\"file\":\"h.tsv\",\"dialect\":\"funk\"}]}")
+snapshot("${P}/h" before_h)
+run(5 factory reprove --plan "${P}/plan7.json" --out "${DIR}/out7" --json)
+set(rep "${out}")
+codes_of("${rep}" 0 h0)
+codes_of("${rep}" 1 h1)
+codes_of("${rep}" 2 h2)
+string(JSON hs0 GET "${rep}" results 0 state)
+string(JSON hr0 GET "${rep}" results 0 archived_judge rules)
+string(JSON nh GET "${rep}" totals harness)
+expect("harness folder reproved: ${hs0} ${h0} ${hr0}" hs0 STREQUAL "reproved" AND "${h0}x" STREQUAL "x" AND hr0 STREQUAL "judge-400")
+expect("listed prompt hash differs: ${h1}" h1 STREQUAL "reprove.harness_hash")
+expect("reexport row through the list: ${h2}" "${h2}x" STREQUAL "x")
+expect("harness total: ${nh}" nh EQUAL 2)
+file(STRINGS "${DIR}/out7/census.tsv" hrows)
+list(LENGTH hrows nhrows)
+expect("census.tsv rows: ${nhrows}" nhrows EQUAL 4)
+snapshot("${P}/h" after_h)
+expect("harness folders unchanged" before_h STREQUAL after_h)
+
 message("cli.factory_reprove: OK")

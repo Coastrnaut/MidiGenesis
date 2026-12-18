@@ -2,7 +2,8 @@
 // catalogue inputs by hash), the plan refusals (schema, ids, kinds, required fields, holdout-free paths, unknown
 // attempts), item failures that quarantine one item without stopping the run (missing song folder, missing step files),
 // the write-once report folder and the counts. Song and step re-runs on the funk-002 dev fixture are in
-// tests/cli/factory_reprove.cmake. Planted data only.
+// tests/cli/factory_reprove.cmake. Amendment 001: re-export, census and record items, and (lead addition) harness
+// items and harness lists over planted harness folders. Planted data only.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <chrono>
@@ -11,9 +12,13 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <optional>
+#include <set>
 #include <string>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/orchestration/factory_reprove.h"
 
@@ -317,6 +322,105 @@ MG_TEST_MAIN_ARGS(factory_reprove_check, int argc, char** argv) {
                   "FR-A12a: the same plan gives byte-identical outputs");
             check(bytes(root / "v2" / "same.mid") == v1 && bytes(root / "v2" / "sheet.mgchart") == chartText, "SC-A05: archived inputs unchanged");
         }
+
+        // --- amendment 001, lead addition (US4): planted harness folders (source, MIDI, prompt; no song record).
+        auto postMidi = [&](const std::string& credit, const std::string& rules, std::string& state, std::string& reasons) {
+            fp::PostOptions o;
+            o.dialect = chart::Dialect::Funk;
+            o.rules = rules;
+            o.credit = credit;
+            o.joinedReply = false;
+            auto c = fp::computeAttempt(o, chartText, 1, std::nullopt, "h");
+            std::string midi;
+            if (!c.ok()) return midi;
+            for (const auto& [n, b] : c.value().files)
+                if (n == "song.mid") midi = b;
+            state = c.value().record["state"].asString();
+            std::set<std::string> codes;
+            for (const auto& x : c.value().record["reasons"].asArray()) codes.insert(x.isObject() ? x["code"].asString(x["rule"].asString()) : x.asString());
+            for (const auto& x : codes) reasons += (reasons.empty() ? "" : ",") + x;
+            return midi;
+        };
+        std::string st400, rs400, stOther, rsOther, stStrict, rsStrict;
+        const std::string hMidi = postMidi("MG Chart", "judge-400", st400, rs400);
+        const std::string hOther = postMidi("Other credit", "judge-400", stOther, rsOther);
+        postMidi("MG Chart", "judge-strict", stStrict, rsStrict);
+        check(!hMidi.empty() && hMidi != hOther, "the post-step builds the planted harness MIDI, and the credit changes it");
+        const std::string prompt = "planted prompt\n";
+        const std::string pSha = sha256Hex(prompt), mSha = sha256Hex(hMidi), oSha = sha256Hex(hOther);
+        for (const char* f : {"exact", "nomidi", "nohash", "badprompt", "credit", "state"}) {
+            write(root / "h" / f / "source.txt", chartText);
+            write(root / "h" / f / "prompt.txt", prompt);
+            if (std::string(f) != "nomidi") write(root / "h" / f / "song.mid", std::string(f) == "credit" ? hOther : hMidi);
+        }
+        auto snapshot = [&]() {
+            std::map<std::string, std::string> m;
+            for (const auto& e : fs::recursive_directory_iterator(root / "h"))
+                if (e.is_regular_file()) {
+                    std::ifstream f(e.path(), std::ios::binary);
+                    m[e.path().string()] = std::string((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+                }
+            return m;
+        };
+        const auto before = snapshot();
+        const std::string flipped = st400 == "ready" ? "held" : "ready";
+        const std::string listHead = "id\tkind\tfolder\tmidi\tmidi_sha256\tprompt_sha256\tarm\tchart\tcredit\tstate\treasons\tcensus\tmaker\n";
+        auto row = [](std::initializer_list<std::string> cells) {
+            std::string l;
+            for (const auto& c : cells) l += (l.empty() ? "" : "\t") + c;
+            return l + "\n";
+        };
+        write(root / "h.tsv", listHead + row({"exact", "", "h/exact", "song.mid", mSha, pSha, "funk-harness-used-001-200@1", "", "", st400, rs400, "copy", "harness 1212"}) +
+                                  row({"nomidi", "harness", "h/nomidi", "song.mid", mSha, pSha, "a", "", "", "", "", "", ""}) +
+                                  row({"nohash", "harness", "h/nohash", "song.mid", mSha, "", "a", "", "", "", "", "", ""}) +
+                                  row({"badprompt", "harness", "h/badprompt", "song.mid", mSha, std::string(64, '0'), "a", "", "", "", "", "", ""}) +
+                                  row({"credit", "harness", "h/credit", "song.mid", oSha, pSha, "a", "", "", "", "", "", ""}) +
+                                  row({"state", "harness", "h/state", "song.mid", mSha, pSha, "a", "", "", flipped, rs400, "", ""}) +
+                                  row({"v2row", "reexport", "v2", "same.mid", sha256Hex(v1), "", "", "sheet.mgchart", "V1 credit", "", "", "cited", ""}) +
+                                  row({"v2bad", "reexport", "v2", "same.mid", std::string(64, 'a'), "", "", "sheet.mgchart", "V1 credit", "", "", "", ""}));
+        write(root / "h-nocol.tsv", "id\tfolder\tmidi\tmidi_sha256\tarm\n");
+        const std::string lists = R"({"schema":"mg.factory.reprove.plan/1","harness_lists":[{"file":"h.tsv","dialect":"funk"}])";
+        usage(R"({"schema":"mg.factory.reprove.plan/1","harness_lists":[{"file":"h-nocol.tsv","dialect":"funk"}]})", "a harness list without prompt_sha256");
+        usage(lists + R"(,"items":[{"id":"exact","kind":"record","reason":"x"}]})", "a list row repeats an item id");
+        usage(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"h","kind":"harness","dialect":"funk","folder":"h/exact","midi":"song.mid"}]})",
+              "a harness item without arm");
+        usage(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"h","kind":"harness","dialect":"funk","folder":"h/exact","midi":"song.mid","arm":"a","current_rules":"judge-9"}]})",
+              "a harness item with an unknown rule set");
+        auto hr = run(lists + R"(,"items":[{"id":"r2","kind":"record","reason":"lost"}]})", "out-h");
+        check(hr.ok(), "the harness plan runs");
+        if (hr.ok()) {
+            const Json& rep = hr.value().report;
+            std::map<std::string, Json> res;
+            for (const auto& x : rep["results"].asArray()) res[x["item"].asString()] = x;
+            auto codes = [&](const std::string& id) {
+                std::string c;
+                for (const auto& x : res[id]["codes"].asArray()) c += (c.empty() ? "" : ",") + x["code"].asString();
+                return c;
+            };
+            const Json& ex = res["exact"];
+            check(ex["state"].asString() == "reproved" && ex["archived_judge"]["rules"].asString() == "judge-400" &&
+                      ex["current_judge"]["rules"].asString() == "judge-strict" && ex["archived_judge"]["midi_sha256"].asString() == mSha &&
+                      ex["arm"].asString() == "funk-harness-used-001-200@1" && ex["harness_files"]["prompt"]["sha256"].asString() == pSha &&
+                      ex["census"].size() == 1 && ex["historical"]["maker"].asString() == "harness 1212",
+                  "SC-A07: an exact harness folder is reproved with both rule sets recorded");
+            check(ex["rule_change"].asBool() == (st400 != stStrict || rs400 != rsStrict), "rule_change discloses a rule-set difference");
+            check(codes("nomidi") == "reprove.harness_missing" && res["nomidi"]["codes"].asArray().at(0)["message"].asString().find("midi file") != std::string::npos,
+                  "a missing MIDI file: harness_missing naming it");
+            check(codes("nohash") == "reprove.harness_missing" && res["nohash"]["codes"].asArray().at(0)["message"].asString().find("prompt_sha256") != std::string::npos,
+                  "a missing prompt hash: harness_missing naming it");
+            check(codes("badprompt") == "reprove.harness_hash" && !res["badprompt"].contains("archived_judge"), "a different prompt hash: harness_hash, no re-judge");
+            check(codes("credit") == "reprove.midi_differs", "a MIDI built with another credit: midi_differs");
+            check(codes("state") == "reprove.decision_differs" && res["state"]["differences"].size() == 1, "a different archived state: decision_differs");
+            check(res["v2row"]["state"].asString() == "reproved" && codes("v2bad") == "reprove.harness_hash", "reexport rows: folder-relative, hash checked");
+            check(rep["totals"]["harness"].asInt() == 6 && rep["totals"]["reexports"].asInt() == 2 && rep["totals"]["records"].asInt() == 1 &&
+                      rep["totals"]["results"].asInt() == 9,
+                  "harness, reexport and record totals");
+            std::ifstream tf(root / "out-h" / "census.tsv", std::ios::binary);
+            const std::string tsv((std::istreambuf_iterator<char>(tf)), std::istreambuf_iterator<char>());
+            check(std::count(tsv.begin(), tsv.end(), '\n') == 10 && tsv.find("exact\tharness\tcopy\treproved\t") != std::string::npos,
+                  "SC-A08: one census.tsv row per result, harness rows included");
+        }
+        check(snapshot() == before, "SC-A08: every planted harness folder is byte-identical after the run");
     }
 
     std::error_code ec;
