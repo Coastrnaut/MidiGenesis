@@ -158,6 +158,20 @@ add_test(NAME evidence.r7_build_record
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
 set_tests_properties(evidence.r7_build_record PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_build_record: OK")
 
+# MG-3585: the evidence-build record for build inputs changed after EBR-007 matches its build, and the frozen MG-769
+# record is byte-unchanged (read-only; judged by exit code). The planted test proves four faults are refused.
+foreach(_mg3585_mode check planted)
+    set(_mg3585_name evidence.mg3585_record)
+    if(_mg3585_mode STREQUAL "planted")
+        set(_mg3585_name evidence.mg3585_record_planted)
+    endif()
+    add_test(NAME ${_mg3585_name}
+             COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}" "-DMODE=${_mg3585_mode}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/mg3585_${_mg3585_mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/mg3585_record/mg3585_record.cmake")
+    set_tests_properties(${_mg3585_name} PROPERTIES LABELS evidence TIMEOUT 120)
+endforeach()
+
 # MG-951/952: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots: every Context route,
 # the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).
 # MG-1083c2 (Round 8): evidence.r7_run_entry, evidence.r7_run_rendering and research.r7_runner_context
