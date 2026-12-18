@@ -406,7 +406,7 @@ MG_TEST_MAIN(factory_run_check) {
         Runner r;
         r.run = root / "jobs12";
         r.planted.subscription = true;
-        r.planted.delayMs = 300;
+        r.planted.delayMs = 1500;  // wide enough that 12 starts overlap on a loaded machine (each start reads the lock and consent)
         r.planted.answer = [](int) { return ok("x"); };
         std::atomic<std::int64_t> t{1800000000};
         std::atomic<int> readings{0};
