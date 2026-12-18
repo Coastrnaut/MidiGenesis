@@ -8,20 +8,21 @@ to the lead. Never re-record the baseline after T002.
 
 ## Phase 1: Setup
 
-- [ ] T001 Build the base revision in slot-4 (agent-ninja-release through the build token) and copy the
+- [x] T001 Build the base revision in slot-4 (agent-ninja-release through the build token) and copy the
   midigenesis_studio_core and midigenesis binaries out to the slot4-tw scratch folder for the recording.
 
 ## Phase 2: Foundational (the chart byte baseline, before any engine edit)
 
-- [ ] T002 Write tests/cli/chart_bytes_mg3527.cmake: it runs `studio chart analyze --json`,
+- [x] T002 Write tests/cli/chart_bytes_mg3527.cmake: it runs `studio chart analyze --json`,
   `studio chart headroom --json` and `suggest --json` (with `--reference-midi` from `midi-export`) on
   tests/fixtures/chart/funk-002.mgchart, industrial-035.mgchart, identity/parent.mgchart and the planted charts of
   T003, and compares every output byte for byte with tests/cli/expected/chart_bytes_mg3527/. `-DRECORD=ON` writes the
   expected files instead.
-- [ ] T003 [P] Write the planted charts in tests/fixtures/chart/unknown/: stepwise lead (no leap over 4 semitones),
-  one pitched track, unison only (no two different pitches together), and every onset on a beat.
-- [ ] T004 Record the baseline with the T001 binaries at the base revision, register core.chart_bytes_mg3527 in
-  tests/cli/CMakeLists.txt (gate scope and honesty reason), and commit the recording before T006.
+- [x] T003 [P] Write the planted charts in tests/fixtures/chart/unknown/: stepwise lead (no leap over 4 semitones),
+  one pitched track, unison only (no two different pitches together), and every onset off the beat (the dialects nudge
+  timing, so an all-on-beat chart cannot be written).
+- [x] T004 Record the baseline with the T001 binaries at the base revision, register cli.chart_bytes_mg3527 in
+  tests/cli/CMakeLists.txt, and commit the recording before T006.
 
 ## Open question for the lead (analyze finding C1, blocks T006, T007 and T010)
 
@@ -35,7 +36,7 @@ lead before any engine edit.
 
 ## Phase 3: User Story 1 - A missing input reads as unknown (P1)
 
-Independent test: core.metric_unknown_inputs passes; core.chart_bytes_mg3527 still matches.
+Independent test: core.metric_unknown_inputs passes; cli.chart_bytes_mg3527 still matches.
 
 - [ ] T005 [P] [US1] Write tests/core_standalone/metric_unknown_inputs_check.cpp: one planted song per metric; each
   is unknown with the fixed reason, the stored value is the legacy value, and a measured song is unchanged.
@@ -44,7 +45,7 @@ Independent test: core.metric_unknown_inputs passes; core.chart_bytes_mg3527 sti
   "no leaps larger than a major third"; rhythm.accent_alignment 0.5 "onsets only on or only off beats";
   arrangement.role_separation 1.0 "fewer than two pitched tracks with notes".
 - [ ] T007 [US1] Add the unknown rule to the four definitions in src/analysis/metric_registry.cpp.
-- [ ] T008 [US1] Build; run core.metric_unknown_inputs and core.chart_bytes_mg3527. On a chart byte mismatch, stop
+- [ ] T008 [US1] Build; run core.metric_unknown_inputs and cli.chart_bytes_mg3527. On a chart byte mismatch, stop
   and report to the lead.
 
 ## Phase 4: User Story 2 - A combined score says what it left out (P1)
@@ -75,6 +76,13 @@ Independent test: the composite cases of metric_unknown_inputs pass; the migrati
 - [ ] T015 Run the metric, chart, evaluation, MCP and evolution suites and `ctest --preset agent-ninja-product`;
   list every golden that moved, with its reason, below.
 - [ ] T016 Converge: every FR and SC has a task and a passing test.
+
+## Baseline record (T004)
+
+Recorded at ff7f8a6d9 (base 1fbff75a1 plus spec commits only; no engine edit) with binaries copied out of the slot
+build: 24 outputs (8 charts x analyze, headroom, suggest). Replayed twice, byte-identical. suggest's
+`elapsed_seconds` (wall time) is the one masked field. industrial-035's suggest is recorded as its refusal (exit 5,
+the reference hard gate's range check on the metal-hits lane); its analyze and headroom outputs are full reports.
 
 ## Moved goldens
 

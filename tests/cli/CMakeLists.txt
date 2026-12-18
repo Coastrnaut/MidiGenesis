@@ -1625,3 +1625,12 @@ if(TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_lead_title.cmake")
     set_tests_properties(cli.chart_lead_title PROPERTIES PASS_REGULAR_EXPRESSION "chart_lead_title: OK" TIMEOUT 300)
 endif()
+# MG-3527: the chart scorer's outputs stay byte-identical to the recording taken before the engine's missing-input
+# fallbacks became unknown (fixture and planted charts, no private data). A failure exits non-zero (FATAL_ERROR).
+if(TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.chart_bytes_mg3527
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DEXE=$<TARGET_FILE:midigenesis>"
+                "-DSRC=${PROJECT_SOURCE_DIR}" "-DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/chart_bytes_mg3527"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_bytes_mg3527" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_bytes_mg3527.cmake")
+    set_tests_properties(cli.chart_bytes_mg3527 PROPERTIES TIMEOUT 600)
+endif()

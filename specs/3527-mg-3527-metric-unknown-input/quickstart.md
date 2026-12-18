@@ -1,6 +1,6 @@
 # Quickstart: verify MG-3527
 
-1. At the base revision, before any engine edit, record the chart scorer outputs (`core.chart_bytes_mg3527
+1. At the base revision, before any engine edit, record the chart scorer outputs (`cli.chart_bytes_mg3527
    --record`). Commit the recording.
 2. Build (agent-ninja-release, through the build token).
 3. Run `ctest -R "metric_unknown_inputs|chart_bytes_mg3527|diversity_descriptor_rule"`. All must pass, and the chart

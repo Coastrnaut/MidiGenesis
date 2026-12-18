@@ -1,0 +1,653 @@
+exit 0
+--- stdout
+{
+ "command": "chart headroom",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "best_witness": {
+   "found": false
+  },
+  "blocked_by": {
+   "E1": 0,
+   "HD1": 0,
+   "RG7": 0,
+   "acceptance": 0,
+   "bass_line": 0,
+   "held_ratio": 0,
+   "legato": 0,
+   "length_141": 0,
+   "pcset30": 0,
+   "silent_140": 0,
+   "stamp": 0,
+   "terms_equal_O": 0
+  },
+  "ceilings": [
+   {
+    "assumptions": {
+     "fixed_population": false,
+     "fixed_timing": true,
+     "frozen_terms": [
+      "expression.microtiming",
+      "expression.velocity_range",
+      "melody.stepwise_ratio",
+      "rhythm.meter_coherence",
+      "rhythm.syncopation"
+     ],
+     "guards": "ignored",
+     "other_known_terms": "at 1"
+    },
+    "bound_class": "conditional",
+    "id": "ceil_frozen5",
+    "note": "conditional on its assumptions; never compared with 0.90 and not a score",
+    "value": 0.8212442117191928
+   }
+  ],
+  "chart_v2_assumptions": "frozen no-CHORDS (v2) contract; not extended to changed contracts; v1 official",
+  "current": {
+   "chart": 0.590474980949962,
+   "chart_v2": 0.585023739278248,
+   "coverage": 0.6499999999999998,
+   "e1": {
+    "o": 0.19509251599159175,
+    "slack": 0.2,
+    "value": 0.19509251599159175
+   },
+   "excluded": [
+    "harmony.cadence_strength",
+    "harmony.chord_tone_ratio",
+    "longform.energy_arc_fit",
+    "longform.final_resolution",
+    "longform.theme_recurrence"
+   ],
+   "population": {
+    "vs_O": {
+     "era": "pre-171 shape",
+     "label": "fixed",
+     "lanes": {
+      "BASS": {
+       "added": 0,
+       "notes": 12,
+       "onsets": 12,
+       "ref_notes": 12,
+       "ref_onsets": 12,
+       "removed": 0
+      },
+      "KICK": {
+       "added": 0,
+       "notes": 8,
+       "onsets": 8,
+       "ref_notes": 8,
+       "ref_onsets": 8,
+       "removed": 0
+      },
+      "LEAD": {
+       "added": 0,
+       "notes": 11,
+       "onsets": 11,
+       "ref_notes": 11,
+       "ref_onsets": 11,
+       "removed": 0
+      }
+     },
+     "lead_moving_intervals": 10,
+     "ref_lead_moving_intervals": 10
+    }
+   },
+   "sha256": "caf962c0ee332c4a64da7e29c3a7f4507add14f0d1e8159aaad9735feefb54fe"
+  },
+  "dialect": "funk",
+  "goal": {
+   "needed_points": 30.9525019050038,
+   "threshold": 0.9
+  },
+  "guard_rules": {
+   "e1_limit": 0.2,
+   "goal": 0.9,
+   "order": [
+    "RG7",
+    "HD1",
+    "pcset30",
+    "bass_line",
+    "legato",
+    "held_ratio",
+    "E1",
+    "silent_140",
+    "length_141",
+    "terms_equal_O",
+    "stamp",
+    "acceptance"
+   ],
+   "source": "RG7, HD1, pcset30, bass_line, legato, held_ratio, silent_140, length_141, stamp and acceptance from each witness's mg.accept.verdict/1 (bound by hashes.final.source); E1 and terms_equal_O computed here against O",
+   "stamp": "128-142+RG7+HD1+E1"
+  },
+  "interpretation": "Report only: CHART v1 is the basis (chart_v2 beside it); nothing is changed or rescored. Best values come only from passing witnesses, and no value combines different witnesses. The status is heuristic: it covers only the witnesses supplied and never retires an id. Ceilings are conditional on their listed assumptions. Slice rows are diagnostics of where a term is weak, not a decomposition of the composite.",
+  "lead_lane": "auto",
+  "original": {
+   "chart": 0.590474980949962,
+   "sha256": "caf962c0ee332c4a64da7e29c3a7f4507add14f0d1e8159aaad9735feefb54fe"
+  },
+  "parent": {
+   "given": false
+  },
+  "proven_bound": {
+   "reason": "no bound over every authorised route (including decision-171 population changes) is computed; a search that finds no passing witness bounds nothing",
+   "value": "none"
+  },
+  "schema": "mg.chart.headroom/1",
+  "status": "no_witness",
+  "status_basis": "heuristic",
+  "terms": [
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 5.023825247650493,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 1.0,
+     "value": 1.0
+    },
+    "current_points": 7.692307692307693,
+    "gain_to_best_points": "none",
+    "missing_points": 0.0,
+    "term": "arrangement.role_separation",
+    "weight_share": 0.04999999999999999,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 3.0119126238252467,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 1.0,
+     "value": 1.0
+    },
+    "current_points": 15.384615384615387,
+    "gain_to_best_points": "none",
+    "missing_points": 0.0,
+    "term": "expression.microtiming",
+    "weight_share": 0.09999999999999998,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 4.141935483870966,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.11811023622047244,
+     "value": 0.11811023622047244
+    },
+    "current_points": 0.9085402786190189,
+    "gain_to_best_points": "none",
+    "missing_points": 6.7837674136886745,
+    "term": "expression.velocity_range",
+    "weight_share": 0.04999999999999999,
+    "where": {
+     "bars": {
+      "below_full": 2,
+      "rows": [
+       {
+        "bar": 1,
+        "missing": 14.236220472440944,
+        "notes": 16,
+        "score": 0.11023622047244094
+       },
+       {
+        "bar": 2,
+        "missing": 13.11023622047244,
+        "notes": 15,
+        "score": 0.12598425196850394
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 2,
+      "rows": [
+       {
+        "lane": "BASS",
+        "missing": 11.433070866141732,
+        "notes": 12,
+        "score": 0.047244094488188976
+       },
+       {
+        "lane": "LEAD",
+        "missing": 10.48031496062992,
+        "notes": 11,
+        "score": 0.047244094488188976
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "harmony.cadence_strength",
+    "weight_share": 0.04999999999999999,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "harmony.chord_tone_ratio",
+    "weight_share": 0.09999999999999998,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 4.023825247650493,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.0,
+     "value": 0.0
+    },
+    "current_points": 0.0,
+    "gain_to_best_points": "none",
+    "missing_points": 7.692307692307693,
+    "term": "harmony.chromaticism",
+    "weight_share": 0.04999999999999999,
+    "where": {
+     "bars": {
+      "below_full": 2,
+      "rows": [
+       {
+        "bar": 1,
+        "missing": 16.0,
+        "notes": 16,
+        "score": 0.0
+       },
+       {
+        "bar": 2,
+        "missing": 15.0,
+        "notes": 15,
+        "score": 0.0
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 2,
+      "rows": [
+       {
+        "lane": "BASS",
+        "missing": 12.0,
+        "notes": 12,
+        "score": 0.0
+       },
+       {
+        "lane": "LEAD",
+        "missing": 11.0,
+        "notes": 11,
+        "score": 0.0
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 3.0119126238252467,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 1.0,
+     "value": 1.0
+    },
+    "current_points": 15.384615384615387,
+    "gain_to_best_points": "none",
+    "missing_points": 0.0,
+    "term": "harmony.scale_alignment",
+    "weight_share": 0.09999999999999998,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "longform.energy_arc_fit",
+    "weight_share": 0.09999999999999998,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "longform.final_resolution",
+    "weight_share": 0.04999999999999999,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": "unknown",
+     "reachable": "unknown"
+    },
+    "best": "none",
+    "current": "unknown",
+    "current_points": "unknown",
+    "gain_to_best_points": "unknown",
+    "missing_points": "unknown",
+    "term": "longform.theme_recurrence",
+    "weight_share": 0.04999999999999999,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 2.0119126238252467,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.0,
+     "value": 0.0
+    },
+    "current_points": 0.0,
+    "gain_to_best_points": "none",
+    "missing_points": 15.384615384615387,
+    "term": "melody.motif_recurrence",
+    "weight_share": 0.09999999999999998,
+    "where": {
+     "bars": {
+      "below_full": 2,
+      "rows": [
+       {
+        "bar": 1,
+        "missing": 16.0,
+        "notes": 16,
+        "score": 0.0
+       },
+       {
+        "bar": 2,
+        "missing": 15.0,
+        "notes": 15,
+        "score": 0.0
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 1,
+      "rows": [
+       {
+        "lane": "LEAD",
+        "missing": 11.0,
+        "notes": 11,
+        "score": 0.0
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 5.023825247650493,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 1.0,
+     "value": 1.0
+    },
+    "current_points": 7.692307692307693,
+    "gain_to_best_points": "none",
+    "missing_points": 0.0,
+    "term": "melody.stepwise_ratio",
+    "weight_share": 0.04999999999999999,
+    "where": "none"
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 4.4754381508762995,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.45161290322580644,
+     "value": 0.45161290322580644
+    },
+    "current_points": 3.4739454094292803,
+    "gain_to_best_points": "none",
+    "missing_points": 4.218362282878412,
+    "term": "rhythm.meter_coherence",
+    "weight_share": 0.04999999999999999,
+    "where": {
+     "bars": {
+      "below_full": 2,
+      "rows": [
+       {
+        "bar": 1,
+        "missing": 10.0,
+        "notes": 16,
+        "score": 0.375
+       },
+       {
+        "bar": 2,
+        "missing": 7.0,
+        "notes": 15,
+        "score": 0.5333333333333333
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 2,
+      "rows": [
+       {
+        "lane": "BASS",
+        "missing": 11.0,
+        "notes": 12,
+        "score": 0.08333333333333333
+       },
+       {
+        "lane": "LEAD",
+        "missing": 6.0,
+        "notes": 11,
+        "score": 0.45454545454545453
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   },
+   {
+    "alone": {
+     "assumptions": {
+      "fixed_population": true,
+      "fixed_timing": false,
+      "frozen_terms": "every other weighted term at its current score",
+      "guards": "ignored"
+     },
+     "bound_class": "conditional",
+     "needed_score": 2.5651384302768596,
+     "reachable": false
+    },
+    "best": "none",
+    "current": {
+     "score": 0.553225806451613,
+     "value": 0.553225806451613
+    },
+    "current_points": 8.51116625310174,
+    "gain_to_best_points": "none",
+    "missing_points": 6.873449131513647,
+    "term": "rhythm.syncopation",
+    "weight_share": 0.09999999999999998,
+    "where": {
+     "bars": {
+      "below_full": 2,
+      "rows": [
+       {
+        "bar": 2,
+        "missing": 7.85,
+        "notes": 15,
+        "score": 0.4766666666666667
+       },
+       {
+        "bar": 1,
+        "missing": 5.999999999999998,
+        "notes": 16,
+        "score": 0.6250000000000001
+       }
+      ]
+     },
+     "lanes": {
+      "below_full": 3,
+      "rows": [
+       {
+        "lane": "KICK",
+        "missing": 6.5,
+        "notes": 8,
+        "score": 0.1875
+       },
+       {
+        "lane": "LEAD",
+        "missing": 4.85,
+        "notes": 11,
+        "score": 0.5590909090909091
+       },
+       {
+        "lane": "BASS",
+        "missing": 2.499999999999998,
+        "notes": 12,
+        "score": 0.7916666666666669
+       }
+      ]
+     },
+     "pairs": "not_applicable"
+    }
+   }
+  ],
+  "top_unresolved_guard": "none",
+  "use": "triage only; F19 decides credit",
+  "weights": "funk",
+  "witnesses": []
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
+--- stderr

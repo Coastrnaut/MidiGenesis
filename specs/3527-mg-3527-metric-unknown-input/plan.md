@@ -28,7 +28,7 @@ cases. It must match byte for byte afterwards (FR-006); a mismatch stops the wor
 (diversity_search.cpp).
 **Storage**: none. There are committed test fixtures and regenerated goldens.
 **Testing**:
-- new CTests: `core.metric_unknown_inputs` (FR-001, FR-002, FR-003), `core.chart_bytes_mg3527` (FR-006) and
+- new CTests: `core.metric_unknown_inputs` (FR-001, FR-002, FR-003), `cli.chart_bytes_mg3527` (FR-006) and
   `core.diversity_descriptor_rule` (FR-004 migration);
 - the existing metric, chart, evaluation, MCP and evolution suites, plus the product guards.
 **Target Platform**: Windows x64 for the record; Linux and macOS build the same code.
