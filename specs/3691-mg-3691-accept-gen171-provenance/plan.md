@@ -1,113 +1,59 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Review checks generator-171 provenance from the edit trace
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3691-gen171-provenance` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+accept.py reads the step's MG-3649 edit traces, pinned in the contract (or given with `--trace`). From them it
+decides the decision-171 label: `gen171`, `gen171+post-edit`, `none` or `refused`. It applies the attack-count rule
+against the parent unless the label allows count changes. The decision logic lives in one new review_evidence
+function, `gen171_provenance`, hashed as rule `gen171_3691`. Because verdict() changes, the 128-142 hash moves; the
+reprover's version table gains the row "MG-3691".
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Python 3.12 (`python -I`) for the review scripts; C++20 for one header row.
+**Primary Dependencies**: none new. Existing review_evidence helpers, and the mg.edit.trace/1 traces written by
+midigenesis chart-morph, chart-write and chart-replace.
+**Storage**: none. Traces are read from files named in the contract.
+**Testing**: `cli.chart_accept` (scripts/experiments/review/tests/accept_test.py on the funk-002 dev fixture),
+`core.factory_reprove`; also `cli.chart_score_batch` (same verdict code).
+**Target Platform**: Windows x64 (record); the scripts are platform-neutral.
+**Project Type**: CLI review script plus a C++ table row.
+**Performance Goals**: trace reading is linear in occurrences; no new process start.
+**Constraints**: offline; Qt-free core untouched; rules stamp unchanged; old verdicts keep their versions.
+**Scale/Scope**: one step at a time; a trace has at most a few thousand occurrences.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | No build change; one header row | pass |
+| II Offline deterministic core | mg_core not touched; script offline, deterministic output (sorted lists) | pass |
+| III Safe integrations | No provider, network or download | pass |
+| IV Verified MIDI correctness | Attack counts read with the existing reader (`lanes`) | pass |
+| V Proportionate verification | Planted dev-fixture tests; targeted tests only | pass |
+| VI Honest claims | Label says exactly what the trace proves; the known limit (written generator output reads `none`) is stated | pass |
+| VII Provenance and privacy | Dev fixtures only; private runs keep hashes only | pass |
 
-[Gates determined based on constitution file]
+Python stays within the experiments/review exception (CLAUDE.md: the experiment pipeline in scripts/experiments).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+scripts/experiments/review/review_evidence.py   gen171_provenance, GEN171_RULE, trace reading/joining
+scripts/experiments/review/accept.py            contract traces, --post-edit-policy, attack-count rule, gen171 section,
+                                                rule_table/rule_modes entry gen171_3691
+scripts/experiments/review/tests/accept_test.py planted cases (cli.chart_accept)
+include/midigenesis/orchestration/factory_reprove.h  kRuleVersions row "MG-3691"
+tests/core_standalone/factory_reprove_check.cpp      the row is named
+docs/cli/README.md                              rule version list
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Phase 0 / 1 outputs
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+research.md, data-model.md, contracts/accept-gen171.md, quickstart.md.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Post-design Constitution Check
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No change: all pass.
