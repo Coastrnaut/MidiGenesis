@@ -1496,3 +1496,9 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - Industrial 067's "MIDI differs" in parity400 was a counting bug: the chart was refused, so there was no MIDI. A fix is queued, and industrial MIDI then reads 17 equal and 182 with equal notes, plus the 067 refusal.
   - Q8: the lead pins one ledger snapshot.
   - Q8 pinned: the R10-19 crosswalk uses main b4248750e, ledger sha256 6b08e2f8… (3,676 rows, 2,598 open) = d645e65b6 + the 212 unparks + MG-3682. MG-3683..3688 are listed separately. This settles Codex's 3,675 against engineering's 2,598: one counts rows, the other open ids.
+
+**parity400 rerun after the 067 fix** (MG-3666 amendment 002, proto d94d66ce6; binary ab39eba3…, source 79f420d9c; f-programme/parity400b/parity-400.json, file sha 7853e87f…, body 0b5a3d58…).
+- Funk: 199 agree and 1 differs (073, credit text only); MIDI equal 200/200.
+- Industrial: 193 agree and 7 differ (held by today's judge); MIDI equal 17, conductor-only 182, not built 1 (067, refused).
+- No note-level difference remains.
+- The report carries the build identity. MG-3666 goes to the 09:00 gate.
