@@ -37,6 +37,8 @@ Autonomous run: each answer is the recommended default, recorded as a reversible
   overrides the contract.
 - Q: How is C++/oracle parity shown? → A: both sides produce the selection record for funk and industrial, and both
   must equal one committed expected file field by field.
+- Q: Does genre selection also apply to acceptance batches (`--batch`)? → A: yes, with the same rules: the batch's
+  dialect and weights must equal the genre's, and the batch result carries the selection block once.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,6 +104,7 @@ expected file.
   post's dialect; with `--keymap` it is a usage error.
 - **FR-007**: The product and the acceptance script MUST produce identical selection records for funk and industrial,
   equal to one committed expected file.
+- **FR-002a**: Acceptance batches (`--batch`) MUST follow FR-002..FR-005 with the selection block on the batch result.
 - **FR-008**: Without genre selection every existing path (explicit weights, `--keymap`, `--keymap-profile`) MUST be
   unchanged.
 
