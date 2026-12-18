@@ -1,5 +1,6 @@
 """MG-3628: accept.py verdicts on the repository's funk fixture (the four private strict passes run by hand)."""
 import json
+import math
 from pathlib import Path
 import shutil
 import subprocess
@@ -347,6 +348,44 @@ with tempfile.TemporaryDirectory() as tmp:
     both = subprocess.run([sys.executable, "-I", "-B", str(here/"accept.py"), str(tmp/"c.json"), "--bin-dir", str(folder),
                            "--keymap", str(tmp/"k.json"), "--keymap-profile", "industrial"], capture_output=True)
     assert both.returncode == 2, both.stderr
+    # MG-3688: --genre takes the key map from the pinned genre table; the selection record equals the parity file the
+    # product's genre_selection_check also matches; funk (no pinned key map) and a weights mismatch are error verdicts;
+    # an unknown genre and --genre with a key map option are usage errors; a batch follows the same rules.
+    expected = json.loads((root/"tests/fixtures/genre/selection-expected.json").read_text(encoding="utf-8"))
+    sel, gkm = accept.select_genre("industrial")
+    assert sel == expected["industrial"] and gkm == km, sel
+    for g in ("funk", "techno"):
+        try:
+            accept.select_genre(g)
+            raise AssertionError("genre %s selected" % g)
+        except accept.Error as e:
+            assert str(e) == expected[g]["error"], e
+    ind = tmp/"ind.mgchart"
+    shutil.copyfile(root/"tests/fixtures/chart/industrial-035.mgchart", ind)
+    imid = tmp/"ind.mid"
+    subprocess.check_call([cli, "midi-export", ind, "--out", imid, "--dialect", "industrial", "--credit", "Pair I"])
+    ipair = {"source": {"path": ind.name, "sha256": sha(ind)}, "midi": {"path": imid.name, "sha256": sha(imid)}}
+    ic = dict(c, title="035", weights="industrial", dialect="industrial", lead="LEAD", final=ipair,
+              parent=dict(ipair, spans=[[1, 1]]), original=ipair)
+    (tmp/"ic.json").write_text(json.dumps(ic), encoding="utf-8")
+    rc, v = run(tmp/"ic.json", "--genre", "industrial")
+    # The dev fixture's own verdict does not matter here (its reference fails the scorer's range gate); the genre path
+    # must accept the contract and record the selection.
+    assert v["selection"] == expected["industrial"] and not any("genre" in x for x in v.get("causes", [])), v.get("causes")
+    rc, v = run(tmp/"c.json", "--genre", "funk")
+    assert rc == 3 and v["verdict"] == "error" and v["causes"] == [expected["funk"]["error"]] and "selection" not in v, v["causes"]
+    rc, v = run(tmp/"c.json", "--genre", "industrial")
+    assert rc == 3 and v["verdict"] == "error" and "differ from genre industrial" in v["causes"][0], v["causes"]
+    for extra in (["--genre", "techno"], ["--genre", "industrial", "--keymap-profile", "industrial"]):
+        r = subprocess.run([sys.executable, "-I", "-B", str(here/"accept.py"), str(tmp/"ic.json"), "--bin-dir", str(folder)]
+                           + extra, capture_output=True)
+        assert r.returncode == 2, (extra, r.stderr)
+    (tmp/"b.json").write_text(json.dumps(dict(schema="mg.suggest.score_batch.input/1", dialect="funk", weights="funk",
+                                              lead="CLAV")), encoding="utf-8")
+    r = subprocess.run([sys.executable, "-I", "-B", str(here/"accept.py"), "--batch", str(tmp/"b.json"), "--bin-dir",
+                        str(folder), "--genre", "funk"], capture_output=True)
+    bv = json.loads(r.stdout)
+    assert r.returncode == 3 and bv["schema"] == "mg.accept.batch/1" and bv["causes"] == [expected["funk"]["error"]], bv
     # Decision 168: e1_short_lead flags (report only) a lead under 24 moving intervals; in-process with a raised limit.
     import os   # noqa: E402
     os.environ["MG_BIN_DIR"] = str(folder)
@@ -415,6 +454,40 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(asked) == n and u["asked"] == 0
     rh = {r["id"]: r for r in ok["rule_hashes"]["rules"]}
     assert rh["velocity_3628"]["enabled"] and not rh["velocity_3628"]["blocking_mode"]
+    # MG-3628 T002 (amendment 007): the exclusive boundaries, on both sides. A gain of exactly 1e-9 (CHART or MIDI) is
+    # not above it and fails against both records; the next float above passes. A CHART score of exactly 0.90 is not
+    # above the goal; the next float above is. Scores are planted per (source, MIDI) key; three exports of the same
+    # chart differ only in their credit, so their notes, guards and known terms are equal.
+    pairs = {}
+    for k in ("original", "parent", "final"):
+        m = tmp/("edge-%s.mid" % k)
+        subprocess.check_call([cli, "midi-export", src, "--out", m, "--dialect", "funk", "--credit", "Edge " + k],
+                              stderr=subprocess.DEVNULL)
+        pairs[k] = {"source": {"path": src.name, "sha256": sha(src)}, "midi": {"path": m.name, "sha256": sha(m)}}
+    ec = dict(c, final=pairs["final"], parent=dict(pairs["parent"], spans=[[1, 1]]), original=pairs["original"])
+    planted = accept.suggest(cli, ec, accept.pinned(tmp, pairs["original"], "original"))
+
+    def edge(scores):
+        docs = {}
+        for k, (chart, midi) in scores.items():
+            d = json.loads(json.dumps(planted))
+            d["chart"]["score"], d["midi"]["score"] = chart, midi
+            docs[(pairs[k]["source"]["sha256"], pairs[k]["midi"]["sha256"])] = d
+        return accept.verdict(ec, tmp, folder, scored=docs, edit_sizes=False)
+    up = lambda x: math.nextafter(x, 1.0)
+    for side in (0, 1):
+        for gain, strict in ((accept.FLOOR, False), (up(accept.FLOOR), True)):
+            fin = [0.5, 0.5]
+            fin[side] = gain
+            ev = edge({"original": (0.0, 0.0), "parent": (0.0, 0.0), "final": tuple(fin)})
+            name = ("chart", "midi")[side]
+            assert all(r["delta"][name] == gain for r in ev["records"]), ev["records"]
+            assert [r["strict_gain"] for r in ev["records"]] == [strict, strict], (name, gain)
+            assert sum(x.startswith("gain against") for x in ev["causes"]) == (0 if strict else 2), ev["causes"]
+    for chart, strict in ((accept.GOAL, False), (up(accept.GOAL), True)):
+        ev = edge({"original": (0.5, 0.5), "parent": (0.6, 0.6), "final": (chart, 0.9)})
+        assert all(r["strict_gain"] for r in ev["records"]) and (ev["verdict"] == "strict pass") == strict, ev["causes"]
+        assert any(x.startswith("CHART 0.900000000000000 is not above 0.90") for x in ev["causes"]) != strict
 # The E1 measure, its fixtures and the registration order (run here so cli.chart_accept covers it in CTest).
 subprocess.check_call([sys.executable, "-I", "-B", str(here/"tests"/"entropy_rule_test.py"), "--bin-dir", str(folder)])
 print("accept_test: OK")

@@ -129,12 +129,21 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
                 "$<TARGET_FILE_DIR:midigenesis>")
     set_tests_properties(core.experiment_coverage PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 300
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3650: write-once run receipts (cold, warm, mixed; own-scope CPU) and the paired cold-run speed comparison;
+    # planted warm rerun and CPU scope error refused; experiment and Morph runs on the funk-002 dev fixture.
+    add_test(NAME core.experiment_receipts
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/receipts_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_receipts PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # MG-3651: the arm driver (a two-item arm on the funk-002 dev fixture: cap stop, resume, rerun, planted interrupted
     # item, arm.mixed on a changed declaration and on a merge, QUIET starts nothing).
     add_test(NAME core.experiment_arm
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/arm_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(core.experiment_arm PROPERTIES TIMEOUT 900
+    # It drives the same experiment pipeline as the tests below and failed once after 20 s under parallel load (a row
+    # failed, not the timeout), so it takes their scratch lock and runs beside none of them.
+    set_tests_properties(core.experiment_arm PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 900
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # Runner fixes (research's runner check of prototype 3): bounded wait under CPU, memory or disk pressure with a
     # split stop reason, the acceptance rules at the top of result.json, the run's own CPU time, kept ineligible rows.
@@ -1629,4 +1638,12 @@ if(TARGET midigenesis_studio_core)
                 "-DMANIFEST=${PROJECT_SOURCE_DIR}/resources/MANIFEST.json" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lead_title"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_lead_title.cmake")
     set_tests_properties(cli.chart_lead_title PROPERTIES PASS_REGULAR_EXPRESSION "chart_lead_title: OK" TIMEOUT 300)
+endif()
+# MG-3683: `studio chart calibrate` on a planted list (fixture chart under five titles, no private data).
+if(TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.chart_calibrate
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DCLI=$<TARGET_FILE:midigenesis>"
+                "-DCHART=${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_calibrate"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_calibrate.cmake")
+    set_tests_properties(cli.chart_calibrate PROPERTIES PASS_REGULAR_EXPRESSION "chart_calibrate: OK" TIMEOUT 300)
 endif()

@@ -98,7 +98,26 @@ OriginalityReport screenOriginality(const Composition& c, const ReferenceCorpus&
 
 // ---------------- MG-086 composite ----------------
 // MG-634: `basis` is "authored" (written for the genre), "derived:<authored profile>" or "neutral" (common weights only).
-struct WeightProfile { std::string name; std::map<std::string, double> weights; std::map<std::string, double> targets; std::string basis = "authored"; };
+// MG-3683: a banded profile (industrial-v2) also has per-term tolerances and scales; every built-in profile leaves them
+// empty, so its scoring is unchanged. version is empty for built-in profiles (reported as "<name>-v1"); sha256 is the
+// resource file's sha256 (LF form, as the manifest records it) for a profile loaded from a resource.
+struct WeightProfile {
+    std::string name;
+    std::map<std::string, double> weights;
+    std::map<std::string, double> targets;
+    std::string basis = "authored";
+    std::map<std::string, double> tolerances;
+    std::map<std::string, double> scales;
+    std::string version;
+    std::string sha256;
+};
+// MG-3683: the per-term score of the composite. With a tolerance: clamp(1 - max(0, |v - target| - tolerance) / scale,
+// 0, 1); else with a target: 1 - |v - target|; else the raw value.
+double termFit(const WeightProfile& profile, const std::string& id, double value);
+// MG-3683: "<name>-v1" for a built-in profile, else the profile's own version (industrial-v2).
+std::string profileVersion(const WeightProfile& profile);
+// MG-3683: true when any term is scored by a tolerance band.
+inline bool bandedProfile(const WeightProfile& profile) { return !profile.tolerances.empty(); }
 const std::vector<WeightProfile>& genreWeightProfiles();  // the authored profiles (unchanged order and values)
 // MG-634: one profile per catalogued preset, in catalogue order (authored, else derived or neutral).
 const std::vector<WeightProfile>& presetWeightProfiles();

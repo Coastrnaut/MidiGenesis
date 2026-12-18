@@ -206,10 +206,11 @@ Result<std::optional<Pointer>> RevisionStore::pointer(const std::string& title) 
     return std::optional<Pointer>{pointerFrom(j.value())};
 }
 
-Result<std::vector<Json>> RevisionStore::journal(const std::string& title) const {
+namespace {
+// Reads an append-only JSON Lines file; a torn last line is ignored.
+Result<std::vector<Json>> readJsonLines(const fs::path& f) {
     std::vector<Json> out;
     std::error_code ec;
-    const fs::path f = root_ / "journal" / (title + ".jsonl");
     if (!fs::exists(f, ec)) return out;
     auto text = platform::readLimited(f, 64u << 20);
     if (!text.ok()) return text.error();
@@ -217,11 +218,59 @@ Result<std::vector<Json>> RevisionStore::journal(const std::string& title) const
     const std::string& t = text.value();
     while (pos < t.size()) {
         const auto nl = t.find('\n', pos);
-        if (nl == std::string::npos) break;  // a torn last line is ignored
+        if (nl == std::string::npos) break;
         auto j = Json::parse(std::string_view(t).substr(pos, nl - pos));
         if (j.ok()) out.push_back(j.value());
         pos = nl + 1;
     }
+    return out;
+}
+bool lowerHex64(const std::string& s) {
+    return s.size() == 64 && std::all_of(s.begin(), s.end(), [](char ch) { return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); });
+}
+}  // namespace
+
+Result<std::vector<Json>> RevisionStore::journal(const std::string& title) const {
+    return readJsonLines(root_ / "journal" / (title + ".jsonl"));
+}
+
+Result<std::vector<Json>> RevisionStore::corrections(const std::string& title) const {
+    return readJsonLines(root_ / "corrections" / (title + ".jsonl"));
+}
+
+Result<Json> RevisionStore::recordCorrection(const Correction& c) {
+    if (c.title.size() != 3 || !lowerHex64(c.verdictSha256) || c.reason.empty())
+        return Error{"revision.correction_invalid", "a correction needs a three-digit title, a verdict sha256 and a reason"};
+    auto r = revision(c.revision);
+    if (!r.ok() || r.value().title != c.title || r.value().status != "verified" || !pairOnDisk(r.value().pair))
+        return Error{"revision.correction_unverified", "the restored result is not a verified revision of this title"};
+    auto held = corrections(c.title);
+    if (!held.ok()) return held.error();
+    if (!held.value().empty()) {  // one correction per title (FR-4)
+        const Json& e = held.value().front();
+        if (e["revision"].asString() == c.revision && e["verdict_sha256"].asString() == c.verdictSha256) {
+            Json out = Json::object();
+            out["already"] = true;
+            out["correction"] = e;
+            return out;
+        }
+        return Error{"revision.correction_held", "title " + c.title + " already has a correction for revision " +
+                                                     e["revision"].asString()};
+    }
+    Json e = Json::object();
+    e["schema"] = "mg.revision.correction/1";
+    e["title"] = c.title;
+    e["revision"] = c.revision;
+    e["pair"] = pairJson(r.value().pair);
+    e["verdict_sha256"] = c.verdictSha256;
+    e["reason"] = c.reason;
+    std::error_code ec;
+    fs::create_directories(root_ / "corrections", ec);
+    auto a = platform::appendDurable(root_ / "corrections" / (c.title + ".jsonl"), e.dump() + "\n");
+    if (!a.ok()) return a.error();
+    Json out = Json::object();
+    out["already"] = false;
+    out["correction"] = e;
     return out;
 }
 

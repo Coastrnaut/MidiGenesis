@@ -44,8 +44,7 @@ struct Scored {
 };
 
 double termScore(const analysis::WeightProfile& p, const std::string& id, double value) {
-    const auto t = p.targets.find(id);
-    return t == p.targets.end() ? value : 1.0 - std::abs(value - t->second);
+    return analysis::termFit(p, id, value);  // MG-3683: the composite's own per-term rule (FR-012a)
 }
 
 Scored scored(std::string id, const std::string& text, Json report, const analysis::WeightProfile& p) {

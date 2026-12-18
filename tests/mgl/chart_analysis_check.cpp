@@ -528,7 +528,11 @@ int caseV2(const fs::path& fixtures) {
         const Json options = JsonObject{{"weights", weights}};
         const auto plain = analyzeChart(text, d, options);
         EXPECT_ANALYSIS(plain.ok() && !plain.value().contains("chart_v2"));
-        const auto golden = sha256Hex(plain.value().dump());
+        // MG-3683: the composite names its profile version; the rest of the report is the pre-MG-3683 golden byte for byte.
+        EXPECT_ANALYSIS(plain.ok() && plain.value()["composite"]["profile_version"].asString() == weights + "-v1");
+        Json legacy = plain.value();
+        legacy.mutObject()["composite"].mutObject().erase("profile_version");
+        const auto golden = sha256Hex(legacy.dump());
         if (golden != (d == Dialect::Funk ? kV1GoldenFunk : kV1GoldenIndustrial))
             std::printf("chart_analysis_check v2: %s v1 golden %s\n", name.c_str(), golden.c_str());
         EXPECT_ANALYSIS(golden == (d == Dialect::Funk ? kV1GoldenFunk : kV1GoldenIndustrial));

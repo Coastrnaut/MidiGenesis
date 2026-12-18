@@ -924,6 +924,11 @@ class api:
         return client.call("chart analyze", *words, **given(locals()))
 
     @staticmethod
+    def chart_calibrate(client, *words, base: str = None, dialect: str = None, exclude: str = None, format: str = None,
+                        out_dir: str = None, overwrite: bool = None, split_seed: int = None, **host) -> Result:
+        return client.call("chart calibrate", *words, **given(locals()))
+
+    @staticmethod
     def chart_check(client, *words, dialect: str = None, lanes: str = None, layout: str = None, **host) -> Result:
         return client.call("chart check", *words, **given(locals()))
 

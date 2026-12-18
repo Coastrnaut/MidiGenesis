@@ -2,6 +2,7 @@
 import argparse
 import bisect
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -14,6 +15,7 @@ import review_evidence as ev
 
 import catalog_review as registry
 import coverage as cov
+import receipts as rc
 
 DYNAMICS = ("ex_accent_shaping", "ex_phrase_crescendo")
 
@@ -538,9 +540,32 @@ def morph(source, sha256, dialect, lane, section, lead, weights, strategy="both"
                     velocity_ceiling=report.get("velocity_ceiling"),metric_vectors=report["metric_vectors"],
                     unique_score_pairs=report["unique_score_pairs"], contrasting_ties=report["contrasting_ties"],
                     history_record=report.get("history_record"),replay=report.get("replay"),
+                    cache=dict(report.get("cache") or {},resumed=report.get("resumed",0)),  # MG-3650 receipt counts
                     elapsed_seconds=round(time.monotonic()-start,4),timed_out=report["timed_out"],
                     warning=report["warning"],near_ties=report["near_ties"],budget_seconds=seconds,**emitted,
                     **(charts.summary() if charts is not None else {})),records+untested())
+
+
+def run_receipt(result,folder,started_ns,began,cpu_start,cpu_scope):
+    """MG-3650: this Morph run's receipt. Reuse is measurements read from the history folder plus resumed checkpoint
+    rows; computed is measurements made now. Written once under FOLDER when one is known; scores are not touched."""
+    cache=result.get("cache") or result.get("comparison",{}).get("cache") or {}
+    reused=cache.get("stored_hits",0)+cache.get("resumed",0)
+    cpu,scope=rc.cpu_seconds()
+    bin_dir=Path(__file__).resolve().parent
+    hashes={p.name:ev.file_hash(p) for p in (bin_dir/n for n in ("morph.py","chart_review.py","review_evidence.py")) if p.is_file()}
+    hashes.update(rc.own_hashes())
+    for name in ("midigenesis","midigenesis_studio_core","mg_evidence"):
+        exe=Path(os.environ.get("MG_BIN_DIR") or bin_dir)/(name+(".exe" if os.name=="nt" else ""))
+        if exe.is_file():
+            hashes[exe.name]=ev.file_hash(exe)
+    receipt=rc.build("morph",started_ns,result.get("completion_reason") or result.get("decision"),time.monotonic()-began,
+                     cpu-cpu_start if scope==cpu_scope else None,cpu_scope,1,reused,cache.get("computed",0),hashes,
+                     dict(source_sha256=result.get("source_sha256")),None)
+    if folder is not None:
+        path,_=rc.write(folder,receipt)
+        receipt=dict(receipt,file=str(path))
+    return receipt
 
 
 def main():
@@ -581,8 +606,14 @@ def main():
     parser.add_argument("--batch-score",action="store_true",help="MG-3641: score every setting in one batch scorer "
                         "start (a screen: no recommendation)")
     parser.add_argument("--coverage-out",type=Path,help="also write the MG-3647 coverage receipt to this file")
+    parser.add_argument("--receipts",type=Path,help="MG-3650: keep this run's write-once receipt as DIR/run-NNNN.json "
+                        "(default HISTORY/receipts with --history); the receipt is always printed as run_receipt")
     args=parser.parse_args()
     coverage_out=vars(args).pop("coverage_out")
+    receipts_dir=vars(args).pop("receipts") or (args.history/"receipts" if args.history else None)
+    started_ns=time.time_ns()
+    began=time.monotonic()
+    cpu_start,cpu_scope=rc.cpu_seconds()
     try:
         destination=vars(args).pop("deliver")
         cr.require(destination is None or args.edits,"--deliver requires --edits")
@@ -632,6 +663,7 @@ def main():
             result=morph(**vars(args),max_seconds=900)  # MG-3641: local CLI runs up to 900 s
         if coverage_out and "coverage" in result:
             cov.write(coverage_out,result["coverage"]["receipt"])
+        result["run_receipt"]=run_receipt(result,receipts_dir,started_ns,began,cpu_start,cpu_scope)
         print(json.dumps(result,allow_nan=False,separators=(",",":")))
         if "coverage" in result:
             print(result["coverage"]["summary"],file=sys.stderr)
