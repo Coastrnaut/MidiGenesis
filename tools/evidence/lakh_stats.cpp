@@ -667,9 +667,33 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
 
     // Lakh T3: the artist group's Lakh T1/T2 labels over every Lakh corpus file (research rule 2.4, a variant group
     // counted as one artist by amendment 12; GigaMIDI's G3 is assigned by giga-select)
+    // With --artist-keys (MG-3704's artist_keys.tsv, every MSD track's artist key) the labels are counted MSD-wide, as
+    // rule 2.4 and amendment 10 rule 5 say ("at least 3 tracks labelled in T1 or T2"); a key in the corpus counts toward
+    // its artist group. Without it, over the corpus files only.
     std::map<int, std::map<std::string, int>> artistLabels;
-    for (const File& f : all)
-        if (f.tier == "T1" || f.tier == "T2") ++artistLabels[f.cluster][f.label];
+    if (in.artistKeys) {
+        const Tsv ak = parseTsv(*in.artistKeys, "artist_keys.tsv");
+        const int aTrack = columnOf(ak, "track", true, "artist_keys.tsv"), aKey = columnOf(ak, "artist_key", true, "artist_keys.tsv");
+        std::map<std::string, int> extra;  // MSD keys outside the corpus get their own ids after the corpus groups
+        int nextId = static_cast<int>(clusterOf.size());
+        for (const auto& r : ak.rows) {
+            const std::string& tr = cell(r, aTrack);
+            const std::string* label = nullptr;
+            if (auto x = t1.find(tr); x != t1.end()) label = &x->second;
+            else if (auto y = t2.find(tr); y != t2.end()) label = &y->second;
+            if (!label) continue;
+            const std::string& key = cell(r, aKey);
+            if (key.empty()) continue;
+            int id;
+            if (auto g = groupOfKey.find(key); g != groupOfKey.end()) id = clusterOf.at(g->second);
+            else if (auto e = extra.find(key); e != extra.end()) id = e->second;
+            else id = extra[key] = nextId++;
+            ++artistLabels[id][*label];
+        }
+    } else {
+        for (const File& f : all)
+            if (f.tier == "T1" || f.tier == "T2") ++artistLabels[f.cluster][f.label];
+    }
     std::int64_t multiLabel = 0;
     std::map<int, std::string> artistMajority;
     for (const auto& [cluster, counts] : artistLabels) {
@@ -733,6 +757,7 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
         JsonObject r;
         r["file"] = "research-lakh.md";
         r["sha256"] = sha256(in.rules);
+        r["t3_label_scope"] = in.artistKeys ? "MSD-wide (artist_keys.tsv)" : "corpus files";
         r["pinned_sha256"] = sha256(frozen);
         JsonArray sec;
         for (const char* x : {"1", "2", "7", "8", "10", "13", "14", "17", "19", "20", "21", "22", "24", "25", "26", "27", "28"}) sec.emplace_back(x);
@@ -754,6 +779,7 @@ Json computeStatistics(const Inputs& in, const std::string& rulesPin) {
         i["cd2c_sha256"] = sha256(in.cd2c);
         i["cd2_sha256"] = sha256(in.cd2);
         i["lastfm_export_sha256"] = in.lastfm ? Json(sha256(*in.lastfm)) : Json(nullptr);
+        i["artist_keys_sha256"] = in.artistKeys ? Json(sha256(*in.artistKeys)) : Json(nullptr);
         doc["inputs"] = Json(std::move(i));
     }
     doc["scorer_sha256"] = lakhSrc->table.scorer;

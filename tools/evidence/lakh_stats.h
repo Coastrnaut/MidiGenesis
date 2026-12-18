@@ -44,6 +44,7 @@ struct Inputs {
     std::string cd2c;
     std::string cd2;
     std::optional<std::string> lastfm;
+    std::optional<std::string> artistKeys;  // MG-3704 artist_keys.tsv: MSD-wide T1/T2 labels for the Lakh T3 majority
     std::string computedUtc;
     std::optional<std::string> leadRule;
     int jobs = 1;

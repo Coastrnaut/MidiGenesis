@@ -1,7 +1,7 @@
 // `mg_evidence lakh-stats` (MG-3705; contract specs/3705-mg-3705-lakh-genre-statistics/contracts/lakh-stats-command.md):
 //
 //   mg_evidence lakh-stats --rules RULES.md --corpus combined_corpus.tsv (--selection selection.json --table table.tsv)...
-//       --cd2c CD2C.cls --cd2 CD2.cls [--lastfm lastfm_tags.tsv] [--lead-rule NAME]
+//       --cd2c CD2C.cls --cd2 CD2.cls [--lastfm lastfm_tags.tsv] [--artist-keys artist_keys.tsv] [--lead-rule NAME]
 //       --computed-utc YYYY-MM-DDTHH:MM:SSZ [--jobs N] --out FILE [--replace]
 //
 // --corpus is giga-select's combined corpus (MG-3709: Lakh plus GigaMIDI, final folds, a source column). --selection
@@ -71,6 +71,7 @@ Outcome run(const Args& a) {
     in.cd2c = readOrFail(cd2c, "cd2c");
     in.cd2 = readOrFail(cd2, "cd2");
     if (auto l = a.value("lastfm")) in.lastfm = readOrFail(*l, "lastfm");
+    if (auto k = a.value("artist-keys")) in.artistKeys = readOrFail(*k, "artist-keys");
 
     const mg::Json doc = lakhstats::computeStatistics(in);
     const std::string bytes = lakhstats::render(doc);
@@ -90,7 +91,7 @@ Command lakhStatsCommand() {
     c.schema = "mg.lakh.genre_statistics.summary.v1";
     c.usage = "--rules F --corpus F (--selection F --table F)... --cd2c F --cd2 F [--lastfm F] "
               "[--lead-rule NAME] --computed-utc YYYY-MM-DDTHH:MM:SSZ [--jobs N] --out F [--replace]";
-    c.valueOptions = {"rules", "corpus", "cd2c", "cd2", "lastfm", "lead-rule", "computed-utc", "jobs", "out"};
+    c.valueOptions = {"rules", "corpus", "cd2c", "cd2", "lastfm", "artist-keys", "lead-rule", "computed-utc", "jobs", "out"};
     c.listOptions = {"selection", "table"};
     c.flagOptions = {"replace"};
     c.run = run;

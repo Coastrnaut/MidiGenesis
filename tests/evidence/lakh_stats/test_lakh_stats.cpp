@@ -70,6 +70,7 @@ struct World {
     std::vector<std::string> extraCd2c;  // label lines for tracks outside the corpus
     std::string tags;                    // Last.fm export
     std::string scorer = "5c0e5c0e";
+    int e2Artist = 0;
 
     Row& giga(int artistId, int fold, const std::string& genre, const std::string& tier) {
         Row& r = add(artistId, fold, genre);
@@ -138,6 +139,8 @@ World buildWorld() {
     }
     // T3 thresholds: E2 has 2 labelled tracks (no T3), E70 has 7 Eta + 3 Theta (70%: T3 Eta), E69 9 Eta + 4 Theta.
     const int e2 = nextArtist++, e70 = nextArtist++, e69 = nextArtist++;
+    w.e2Artist = e2;
+    w.extraCd2c.push_back(track(888888) + "\tEta");  // an MSD track of E2 outside the corpus (artist_keys case)
     for (int i = 0; i < 2; ++i) w.add(e2, e2 % 5, "Eta");
     w.add(e2, e2 % 5, "");
     for (int i = 0; i < 7; ++i) w.add(e70, e70 % 5, "Eta");
@@ -409,6 +412,20 @@ void rulesCase() {
           "Last.fm sets: conflict, top 3, 0.5 x strongest, >= 3 tags, case");
     check(!lf["funk"].contains("stats") && lf["funk"]["labels"]["Rock"].asInt() == 3, "under 100: n and labels only");
     check(lf["note"].asString().find("non-commercial") != std::string::npos, "S1264 note");
+    // MSD-wide T3 labels (artist_keys.tsv): E2's third labelled track is outside the corpus, so its unlabelled file
+    // becomes T3 Eta
+    {
+        lakhstats::Inputs in2 = inputsOf(w);
+        std::string ak = "track\tartist_key\n";
+        for (const Row& r : w.rows)
+            if (r.gTier.empty()) ak += track(r.n) + "\t" + r.keyPrefix + artist(r.artist) + "\n";
+        ak += track(888888) + "\t" + artist(w.e2Artist) + "\n";
+        in2.artistKeys = ak;
+        const Json d2 = lakhstats::computeStatistics(in2, plantedPin());
+        check(d2["genres"]["Eta"]["n_by_level"]["C"].asInt() == 20 && d2["rules"]["t3_label_scope"].asString().find("MSD") == 0,
+              "T3 counts MSD-wide labels with artist_keys.tsv");
+        check(d2["labels"]["by_tier"]["T3"].asInt() == 81, "one more T3 file");
+    }
     // industrial reference block (amendment 16)
     const Json& ir = doc["industrial_reference"];
     check(ir["label"].asString() == "industrial reference, few artists, descriptive" && ir["n"].asInt() == 50 &&
