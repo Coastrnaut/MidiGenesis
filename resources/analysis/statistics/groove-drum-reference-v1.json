@@ -1,0 +1,2443 @@
+{
+  "allowed_claim": "the funk 200's drum parts sit inside or outside the range of 39 human funk beats by 4 drummers on metric M",
+  "attribution": [
+    {
+      "cite": "Gillick, Roberts, Engel, Eck and Bamman, Learning to Groove with Inverse Sequence Transformations, ICML 2019",
+      "id": "S1265",
+      "licence": "CC BY 4.0",
+      "name": "Groove MIDI Dataset"
+    }
+  ],
+  "counts": {
+    "dropped_notes": 24868,
+    "drummers": {
+      "drummer1": {
+        "beats": 76,
+        "eval_excluded": 10,
+        "fill_beat_ratio": 5.368421,
+        "fills": 408
+      },
+      "drummer10": {
+        "beats": 10,
+        "eval_excluded": 0,
+        "fill_beat_ratio": 0.0,
+        "fills": 0
+      },
+      "drummer2": {
+        "beats": 17,
+        "eval_excluded": 0,
+        "fill_beat_ratio": 0.058824,
+        "fills": 1
+      },
+      "drummer3": {
+        "beats": 94,
+        "eval_excluded": 0,
+        "fill_beat_ratio": 0.042553,
+        "fills": 4
+      },
+      "drummer4": {
+        "beats": 9,
+        "eval_excluded": 0,
+        "fill_beat_ratio": 0.0,
+        "fills": 0
+      },
+      "drummer5": {
+        "beats": 44,
+        "eval_excluded": 10,
+        "fill_beat_ratio": 0.0,
+        "fills": 0
+      },
+      "drummer6": {
+        "beats": 15,
+        "eval_excluded": 0,
+        "fill_beat_ratio": 0.0,
+        "fills": 0
+      },
+      "drummer7": {
+        "beats": 98,
+        "eval_excluded": 10,
+        "fill_beat_ratio": 2.387755,
+        "fills": 234
+      },
+      "drummer8": {
+        "beats": 70,
+        "eval_excluded": 10,
+        "fill_beat_ratio": 0.0,
+        "fills": 0
+      },
+      "drummer9": {
+        "beats": 30,
+        "eval_excluded": 0,
+        "fill_beat_ratio": 0.0,
+        "fills": 0
+      }
+    },
+    "eval_excluded": 40,
+    "files_failed": 51,
+    "styles": {
+      "funk": {
+        "beats": 41,
+        "fills": 107
+      },
+      "hiphop": {
+        "beats": 30,
+        "fills": 61
+      },
+      "rock": {
+        "beats": 207,
+        "fills": 130
+      },
+      "soul": {
+        "beats": 12,
+        "fills": 35
+      }
+    }
+  },
+  "descriptive": {
+    "label": "human performance; the charts are quantised by design; not a target",
+    "styles": {
+      "funk": {
+        "files": 39,
+        "ghost_share": {
+          "median": 0.076923,
+          "n": 538,
+          "p5": 0.0,
+          "p95": 0.334896,
+          "unknown": 24
+        },
+        "hat_velocity_iqr": {
+          "median": 19.25,
+          "n": 551,
+          "p5": 6.5,
+          "p95": 40.25,
+          "unknown": 11
+        },
+        "microtiming_ms": {
+          "hat": [
+            {
+              "mean": -19.933211,
+              "n": 1186,
+              "position": 0,
+              "sd": 22.285485
+            },
+            {
+              "mean": -9.009601,
+              "n": 423,
+              "position": 1,
+              "sd": 25.021917
+            },
+            {
+              "mean": -16.52868,
+              "n": 1000,
+              "position": 2,
+              "sd": 21.471498
+            },
+            {
+              "mean": -6.669311,
+              "n": 666,
+              "position": 3,
+              "sd": 29.23977
+            },
+            {
+              "mean": -20.179001,
+              "n": 1011,
+              "position": 4,
+              "sd": 21.60825
+            },
+            {
+              "mean": -1.610169,
+              "n": 427,
+              "position": 5,
+              "sd": 24.420251
+            },
+            {
+              "mean": -12.147237,
+              "n": 1053,
+              "position": 6,
+              "sd": 21.959403
+            },
+            {
+              "mean": 2.436341,
+              "n": 676,
+              "position": 7,
+              "sd": 28.161685
+            },
+            {
+              "mean": -18.307963,
+              "n": 958,
+              "position": 8,
+              "sd": 20.319068
+            },
+            {
+              "mean": -7.555344,
+              "n": 478,
+              "position": 9,
+              "sd": 24.547312
+            },
+            {
+              "mean": -20.543328,
+              "n": 835,
+              "position": 10,
+              "sd": 20.900695
+            },
+            {
+              "mean": -4.672843,
+              "n": 590,
+              "position": 11,
+              "sd": 29.938932
+            },
+            {
+              "mean": -17.638372,
+              "n": 1402,
+              "position": 12,
+              "sd": 22.84305
+            },
+            {
+              "mean": -4.528629,
+              "n": 405,
+              "position": 13,
+              "sd": 23.138095
+            },
+            {
+              "mean": -16.787054,
+              "n": 848,
+              "position": 14,
+              "sd": 23.025664
+            },
+            {
+              "mean": -4.393514,
+              "n": 372,
+              "position": 15,
+              "sd": 26.126947
+            }
+          ],
+          "kick": [
+            {
+              "mean": -11.851304,
+              "n": 1972,
+              "position": 0,
+              "sd": 24.100514
+            },
+            {
+              "mean": -11.575983,
+              "n": 62,
+              "position": 1,
+              "sd": 53.001546
+            },
+            {
+              "mean": -18.052998,
+              "n": 694,
+              "position": 2,
+              "sd": 25.395042
+            },
+            {
+              "mean": 5.222525,
+              "n": 987,
+              "position": 3,
+              "sd": 30.366463
+            },
+            {
+              "mean": -13.163861,
+              "n": 212,
+              "position": 4,
+              "sd": 23.375071
+            },
+            {
+              "mean": 3.272838,
+              "n": 547,
+              "position": 5,
+              "sd": 22.59504
+            },
+            {
+              "mean": -1.269075,
+              "n": 289,
+              "position": 6,
+              "sd": 34.710796
+            },
+            {
+              "mean": 11.887103,
+              "n": 779,
+              "position": 7,
+              "sd": 29.127786
+            },
+            {
+              "mean": -13.068385,
+              "n": 837,
+              "position": 8,
+              "sd": 22.5146
+            },
+            {
+              "mean": -7.18945,
+              "n": 288,
+              "position": 9,
+              "sd": 28.593742
+            },
+            {
+              "mean": -18.912184,
+              "n": 1097,
+              "position": 10,
+              "sd": 26.690775
+            },
+            {
+              "mean": 4.844449,
+              "n": 490,
+              "position": 11,
+              "sd": 37.727467
+            },
+            {
+              "mean": -11.398397,
+              "n": 194,
+              "position": 12,
+              "sd": 25.189281
+            },
+            {
+              "mean": -5.401522,
+              "n": 338,
+              "position": 13,
+              "sd": 33.915352
+            },
+            {
+              "mean": -11.269132,
+              "n": 310,
+              "position": 14,
+              "sd": 31.374968
+            },
+            {
+              "mean": -2.578828,
+              "n": 200,
+              "position": 15,
+              "sd": 44.495868
+            }
+          ],
+          "snare": [
+            {
+              "mean": -34.014032,
+              "n": 635,
+              "position": 0,
+              "sd": 31.712301
+            },
+            {
+              "mean": 5.378751,
+              "n": 963,
+              "position": 1,
+              "sd": 32.84233
+            },
+            {
+              "mean": -17.909586,
+              "n": 424,
+              "position": 2,
+              "sd": 33.880139
+            },
+            {
+              "mean": -3.807155,
+              "n": 201,
+              "position": 3,
+              "sd": 41.364323
+            },
+            {
+              "mean": -6.168971,
+              "n": 1697,
+              "position": 4,
+              "sd": 20.9152
+            },
+            {
+              "mean": 14.461697,
+              "n": 980,
+              "position": 5,
+              "sd": 34.231618
+            },
+            {
+              "mean": -24.04127,
+              "n": 744,
+              "position": 6,
+              "sd": 33.013925
+            },
+            {
+              "mean": 7.882674,
+              "n": 1490,
+              "position": 7,
+              "sd": 33.812895
+            },
+            {
+              "mean": -23.843757,
+              "n": 808,
+              "position": 8,
+              "sd": 32.474346
+            },
+            {
+              "mean": 2.79645,
+              "n": 1281,
+              "position": 9,
+              "sd": 31.584238
+            },
+            {
+              "mean": -20.130184,
+              "n": 456,
+              "position": 10,
+              "sd": 31.706784
+            },
+            {
+              "mean": 0.302953,
+              "n": 643,
+              "position": 11,
+              "sd": 33.322358
+            },
+            {
+              "mean": -8.64878,
+              "n": 1495,
+              "position": 12,
+              "sd": 23.763004
+            },
+            {
+              "mean": 8.766975,
+              "n": 916,
+              "position": 13,
+              "sd": 35.833342
+            },
+            {
+              "mean": -14.522302,
+              "n": 923,
+              "position": 14,
+              "sd": 29.705988
+            },
+            {
+              "mean": 7.143551,
+              "n": 1560,
+              "position": 15,
+              "sd": 36.42829
+            }
+          ]
+        },
+        "non_4_4_onsets": 0,
+        "velocity_gap": {
+          "median": 33.25,
+          "n": 392,
+          "p5": 15.0,
+          "p95": 98.0,
+          "unknown": 170
+        }
+      },
+      "hiphop": {
+        "files": 28,
+        "ghost_share": {
+          "median": 0.087596,
+          "n": 192,
+          "p5": 0.0,
+          "p95": 0.422024,
+          "unknown": 0
+        },
+        "hat_velocity_iqr": {
+          "median": 17.125,
+          "n": 188,
+          "p5": 5.2625,
+          "p95": 64.8,
+          "unknown": 4
+        },
+        "microtiming_ms": {
+          "hat": [
+            {
+              "mean": -23.531039,
+              "n": 274,
+              "position": 0,
+              "sd": 27.218244
+            },
+            {
+              "mean": -15.668913,
+              "n": 184,
+              "position": 1,
+              "sd": 29.159347
+            },
+            {
+              "mean": -17.139087,
+              "n": 373,
+              "position": 2,
+              "sd": 25.632402
+            },
+            {
+              "mean": -17.446531,
+              "n": 176,
+              "position": 3,
+              "sd": 28.873243
+            },
+            {
+              "mean": -15.678283,
+              "n": 245,
+              "position": 4,
+              "sd": 24.6625
+            },
+            {
+              "mean": -14.248064,
+              "n": 223,
+              "position": 5,
+              "sd": 29.289934
+            },
+            {
+              "mean": -12.779344,
+              "n": 369,
+              "position": 6,
+              "sd": 26.078582
+            },
+            {
+              "mean": -20.601487,
+              "n": 163,
+              "position": 7,
+              "sd": 33.565601
+            },
+            {
+              "mean": -15.067395,
+              "n": 266,
+              "position": 8,
+              "sd": 26.471128
+            },
+            {
+              "mean": -15.717146,
+              "n": 214,
+              "position": 9,
+              "sd": 31.15826
+            },
+            {
+              "mean": -13.778689,
+              "n": 322,
+              "position": 10,
+              "sd": 24.990415
+            },
+            {
+              "mean": -25.856562,
+              "n": 143,
+              "position": 11,
+              "sd": 24.874157
+            },
+            {
+              "mean": -22.751335,
+              "n": 246,
+              "position": 12,
+              "sd": 24.084945
+            },
+            {
+              "mean": -10.14796,
+              "n": 211,
+              "position": 13,
+              "sd": 33.205537
+            },
+            {
+              "mean": -15.125764,
+              "n": 273,
+              "position": 14,
+              "sd": 27.839955
+            },
+            {
+              "mean": -20.013785,
+              "n": 114,
+              "position": 15,
+              "sd": 35.302558
+            }
+          ],
+          "kick": [
+            {
+              "mean": -17.169883,
+              "n": 608,
+              "position": 0,
+              "sd": 20.798484
+            },
+            {
+              "mean": 9.16871,
+              "n": 24,
+              "position": 1,
+              "sd": 30.32351
+            },
+            {
+              "mean": -13.865983,
+              "n": 334,
+              "position": 2,
+              "sd": 19.511018
+            },
+            {
+              "mean": -15.588814,
+              "n": 251,
+              "position": 3,
+              "sd": 28.602858
+            },
+            {
+              "mean": -30.822438,
+              "n": 46,
+              "position": 4,
+              "sd": 24.795646
+            },
+            {
+              "mean": -9.709656,
+              "n": 153,
+              "position": 5,
+              "sd": 27.976528
+            },
+            {
+              "mean": -18.753764,
+              "n": 315,
+              "position": 6,
+              "sd": 22.35655
+            },
+            {
+              "mean": 37.044384,
+              "n": 223,
+              "position": 7,
+              "sd": 37.631486
+            },
+            {
+              "mean": -13.37897,
+              "n": 369,
+              "position": 8,
+              "sd": 20.305002
+            },
+            {
+              "mean": -22.731914,
+              "n": 141,
+              "position": 9,
+              "sd": 32.637057
+            },
+            {
+              "mean": -19.925047,
+              "n": 266,
+              "position": 10,
+              "sd": 22.230853
+            },
+            {
+              "mean": -4.296021,
+              "n": 84,
+              "position": 11,
+              "sd": 34.458687
+            },
+            {
+              "mean": -22.981099,
+              "n": 132,
+              "position": 12,
+              "sd": 24.296631
+            },
+            {
+              "mean": -7.633126,
+              "n": 118,
+              "position": 13,
+              "sd": 39.96155
+            },
+            {
+              "mean": -17.802863,
+              "n": 151,
+              "position": 14,
+              "sd": 25.305692
+            },
+            {
+              "mean": 9.445148,
+              "n": 210,
+              "position": 15,
+              "sd": 40.257886
+            }
+          ],
+          "snare": [
+            {
+              "mean": -24.964098,
+              "n": 94,
+              "position": 0,
+              "sd": 42.390294
+            },
+            {
+              "mean": 11.190025,
+              "n": 111,
+              "position": 1,
+              "sd": 31.848498
+            },
+            {
+              "mean": 3.242171,
+              "n": 90,
+              "position": 2,
+              "sd": 50.062608
+            },
+            {
+              "mean": -9.307919,
+              "n": 80,
+              "position": 3,
+              "sd": 44.14763
+            },
+            {
+              "mean": -8.866621,
+              "n": 626,
+              "position": 4,
+              "sd": 21.912296
+            },
+            {
+              "mean": 15.906722,
+              "n": 119,
+              "position": 5,
+              "sd": 39.577968
+            },
+            {
+              "mean": -20.408569,
+              "n": 139,
+              "position": 6,
+              "sd": 42.428673
+            },
+            {
+              "mean": 21.820692,
+              "n": 266,
+              "position": 7,
+              "sd": 38.498852
+            },
+            {
+              "mean": -24.766383,
+              "n": 225,
+              "position": 8,
+              "sd": 39.875042
+            },
+            {
+              "mean": 6.023528,
+              "n": 210,
+              "position": 9,
+              "sd": 31.869552
+            },
+            {
+              "mean": -7.073166,
+              "n": 115,
+              "position": 10,
+              "sd": 48.951302
+            },
+            {
+              "mean": -4.571335,
+              "n": 170,
+              "position": 11,
+              "sd": 50.88599
+            },
+            {
+              "mean": -9.728826,
+              "n": 537,
+              "position": 12,
+              "sd": 28.327813
+            },
+            {
+              "mean": 6.284411,
+              "n": 244,
+              "position": 13,
+              "sd": 39.763336
+            },
+            {
+              "mean": -16.813501,
+              "n": 210,
+              "position": 14,
+              "sd": 38.56651
+            },
+            {
+              "mean": 6.474867,
+              "n": 159,
+              "position": 15,
+              "sd": 44.158124
+            }
+          ]
+        },
+        "non_4_4_onsets": 0,
+        "velocity_gap": {
+          "median": 88.0,
+          "n": 119,
+          "p5": 18.5,
+          "p95": 122.0,
+          "unknown": 73
+        }
+      },
+      "rock": {
+        "files": 160,
+        "ghost_share": {
+          "median": 0.047619,
+          "n": 1603,
+          "p5": 0.0,
+          "p95": 0.375,
+          "unknown": 9
+        },
+        "hat_velocity_iqr": {
+          "median": 19.5,
+          "n": 1367,
+          "p5": 3.575,
+          "p95": 94.75,
+          "unknown": 245
+        },
+        "microtiming_ms": {
+          "hat": [
+            {
+              "mean": -7.995127,
+              "n": 2599,
+              "position": 0,
+              "sd": 29.237538
+            },
+            {
+              "mean": 8.042775,
+              "n": 616,
+              "position": 1,
+              "sd": 41.056025
+            },
+            {
+              "mean": -5.705333,
+              "n": 1604,
+              "position": 2,
+              "sd": 30.252723
+            },
+            {
+              "mean": -5.107828,
+              "n": 767,
+              "position": 3,
+              "sd": 38.520495
+            },
+            {
+              "mean": -16.719401,
+              "n": 2126,
+              "position": 4,
+              "sd": 26.120443
+            },
+            {
+              "mean": 11.972968,
+              "n": 603,
+              "position": 5,
+              "sd": 40.183145
+            },
+            {
+              "mean": 1.156152,
+              "n": 2195,
+              "position": 6,
+              "sd": 30.603652
+            },
+            {
+              "mean": -8.670289,
+              "n": 686,
+              "position": 7,
+              "sd": 40.742557
+            },
+            {
+              "mean": -14.355406,
+              "n": 1899,
+              "position": 8,
+              "sd": 27.495474
+            },
+            {
+              "mean": 12.131144,
+              "n": 619,
+              "position": 9,
+              "sd": 37.806617
+            },
+            {
+              "mean": -2.648715,
+              "n": 1790,
+              "position": 10,
+              "sd": 30.135058
+            },
+            {
+              "mean": 0.181496,
+              "n": 728,
+              "position": 11,
+              "sd": 40.040914
+            },
+            {
+              "mean": -10.448471,
+              "n": 2676,
+              "position": 12,
+              "sd": 29.598116
+            },
+            {
+              "mean": 14.095792,
+              "n": 526,
+              "position": 13,
+              "sd": 40.935287
+            },
+            {
+              "mean": -4.084422,
+              "n": 1494,
+              "position": 14,
+              "sd": 32.081178
+            },
+            {
+              "mean": -5.903844,
+              "n": 624,
+              "position": 15,
+              "sd": 40.116731
+            }
+          ],
+          "kick": [
+            {
+              "mean": -9.281661,
+              "n": 4263,
+              "position": 0,
+              "sd": 24.403665
+            },
+            {
+              "mean": 1.360501,
+              "n": 261,
+              "position": 1,
+              "sd": 38.430291
+            },
+            {
+              "mean": -1.541078,
+              "n": 1412,
+              "position": 2,
+              "sd": 30.102496
+            },
+            {
+              "mean": -12.33028,
+              "n": 1257,
+              "position": 3,
+              "sd": 30.995846
+            },
+            {
+              "mean": 7.082744,
+              "n": 2050,
+              "position": 4,
+              "sd": 28.886978
+            },
+            {
+              "mean": 2.006841,
+              "n": 257,
+              "position": 5,
+              "sd": 38.960193
+            },
+            {
+              "mean": -8.497376,
+              "n": 1371,
+              "position": 6,
+              "sd": 27.355936
+            },
+            {
+              "mean": 0.07405,
+              "n": 1136,
+              "position": 7,
+              "sd": 42.65166
+            },
+            {
+              "mean": -10.973348,
+              "n": 2758,
+              "position": 8,
+              "sd": 22.222782
+            },
+            {
+              "mean": 8.816565,
+              "n": 339,
+              "position": 9,
+              "sd": 35.711424
+            },
+            {
+              "mean": -1.303797,
+              "n": 2106,
+              "position": 10,
+              "sd": 29.653975
+            },
+            {
+              "mean": -20.710672,
+              "n": 787,
+              "position": 11,
+              "sd": 33.820204
+            },
+            {
+              "mean": 1.108091,
+              "n": 1649,
+              "position": 12,
+              "sd": 28.706416
+            },
+            {
+              "mean": 10.63269,
+              "n": 346,
+              "position": 13,
+              "sd": 33.167192
+            },
+            {
+              "mean": -8.951894,
+              "n": 1380,
+              "position": 14,
+              "sd": 28.93393
+            },
+            {
+              "mean": 5.037841,
+              "n": 949,
+              "position": 15,
+              "sd": 38.889607
+            }
+          ],
+          "snare": [
+            {
+              "mean": -4.308395,
+              "n": 934,
+              "position": 0,
+              "sd": 34.813134
+            },
+            {
+              "mean": 3.631052,
+              "n": 1154,
+              "position": 1,
+              "sd": 31.538923
+            },
+            {
+              "mean": -1.843913,
+              "n": 1011,
+              "position": 2,
+              "sd": 32.934684
+            },
+            {
+              "mean": -0.668065,
+              "n": 650,
+              "position": 3,
+              "sd": 34.543147
+            },
+            {
+              "mean": -4.19206,
+              "n": 4373,
+              "position": 4,
+              "sd": 25.779429
+            },
+            {
+              "mean": -1.167366,
+              "n": 849,
+              "position": 5,
+              "sd": 34.505909
+            },
+            {
+              "mean": 2.167831,
+              "n": 995,
+              "position": 6,
+              "sd": 34.085139
+            },
+            {
+              "mean": -0.154794,
+              "n": 1516,
+              "position": 7,
+              "sd": 33.710217
+            },
+            {
+              "mean": -4.239332,
+              "n": 1420,
+              "position": 8,
+              "sd": 29.495626
+            },
+            {
+              "mean": 1.940162,
+              "n": 1507,
+              "position": 9,
+              "sd": 32.832107
+            },
+            {
+              "mean": 6.626002,
+              "n": 1621,
+              "position": 10,
+              "sd": 34.239806
+            },
+            {
+              "mean": -4.538941,
+              "n": 1028,
+              "position": 11,
+              "sd": 37.187075
+            },
+            {
+              "mean": -3.916625,
+              "n": 4396,
+              "position": 12,
+              "sd": 27.123978
+            },
+            {
+              "mean": 2.209482,
+              "n": 1121,
+              "position": 13,
+              "sd": 37.001569
+            },
+            {
+              "mean": 2.07385,
+              "n": 1372,
+              "position": 14,
+              "sd": 34.765592
+            },
+            {
+              "mean": -2.854947,
+              "n": 1690,
+              "position": 15,
+              "sd": 34.946591
+            }
+          ]
+        },
+        "non_4_4_onsets": 3362,
+        "velocity_gap": {
+          "median": 69.0,
+          "n": 865,
+          "p5": 19.1,
+          "p95": 118.0,
+          "unknown": 747
+        }
+      },
+      "soul": {
+        "files": 12,
+        "ghost_share": {
+          "median": 0.102564,
+          "n": 89,
+          "p5": 0.0,
+          "p95": 0.366507,
+          "unknown": 0
+        },
+        "hat_velocity_iqr": {
+          "median": 15.0,
+          "n": 88,
+          "p5": 3.5,
+          "p95": 42.325,
+          "unknown": 1
+        },
+        "microtiming_ms": {
+          "hat": [
+            {
+              "mean": -25.558648,
+              "n": 116,
+              "position": 0,
+              "sd": 25.922604
+            },
+            {
+              "mean": 4.793097,
+              "n": 14,
+              "position": 1,
+              "sd": 26.377647
+            },
+            {
+              "mean": -21.524043,
+              "n": 64,
+              "position": 2,
+              "sd": 16.701681
+            },
+            {
+              "mean": 43.419687,
+              "n": 27,
+              "position": 3,
+              "sd": 26.491401
+            },
+            {
+              "mean": -34.219728,
+              "n": 176,
+              "position": 4,
+              "sd": 18.304345
+            },
+            {
+              "mean": -6.377552,
+              "n": 1,
+              "position": 5,
+              "sd": null
+            },
+            {
+              "mean": -21.67591,
+              "n": 41,
+              "position": 6,
+              "sd": 18.412968
+            },
+            {
+              "mean": 10.895522,
+              "n": 71,
+              "position": 7,
+              "sd": 26.262511
+            },
+            {
+              "mean": -24.617038,
+              "n": 152,
+              "position": 8,
+              "sd": 22.929334
+            },
+            {
+              "mean": 17.866072,
+              "n": 20,
+              "position": 9,
+              "sd": 25.494588
+            },
+            {
+              "mean": -14.224309,
+              "n": 58,
+              "position": 10,
+              "sd": 16.077711
+            },
+            {
+              "mean": 34.332722,
+              "n": 37,
+              "position": 11,
+              "sd": 30.366593
+            },
+            {
+              "mean": -33.621618,
+              "n": 203,
+              "position": 12,
+              "sd": 20.614465
+            },
+            {
+              "mean": 26.918903,
+              "n": 10,
+              "position": 13,
+              "sd": 34.594806
+            },
+            {
+              "mean": -17.863702,
+              "n": 53,
+              "position": 14,
+              "sd": 15.917044
+            },
+            {
+              "mean": 13.225943,
+              "n": 67,
+              "position": 15,
+              "sd": 25.762035
+            }
+          ],
+          "kick": [
+            {
+              "mean": -20.913906,
+              "n": 341,
+              "position": 0,
+              "sd": 26.706185
+            },
+            {
+              "mean": 10.760221,
+              "n": 13,
+              "position": 1,
+              "sd": 44.155804
+            },
+            {
+              "mean": -25.282815,
+              "n": 54,
+              "position": 2,
+              "sd": 21.796346
+            },
+            {
+              "mean": 36.073404,
+              "n": 8,
+              "position": 3,
+              "sd": 38.147823
+            },
+            {
+              "mean": -20.621968,
+              "n": 138,
+              "position": 4,
+              "sd": 20.561966
+            },
+            {
+              "mean": 44.47495,
+              "n": 13,
+              "position": 5,
+              "sd": 23.595735
+            },
+            {
+              "mean": -26.71693,
+              "n": 109,
+              "position": 6,
+              "sd": 22.189928
+            },
+            {
+              "mean": 30.442192,
+              "n": 18,
+              "position": 7,
+              "sd": 29.022513
+            },
+            {
+              "mean": -28.516967,
+              "n": 192,
+              "position": 8,
+              "sd": 22.253162
+            },
+            {
+              "mean": 12.580314,
+              "n": 16,
+              "position": 9,
+              "sd": 32.948758
+            },
+            {
+              "mean": -13.703552,
+              "n": 175,
+              "position": 10,
+              "sd": 28.854306
+            },
+            {
+              "mean": 13.832902,
+              "n": 13,
+              "position": 11,
+              "sd": 39.704883
+            },
+            {
+              "mean": -26.643312,
+              "n": 125,
+              "position": 12,
+              "sd": 20.990014
+            },
+            {
+              "mean": 33.200738,
+              "n": 19,
+              "position": 13,
+              "sd": 28.907979
+            },
+            {
+              "mean": -23.364264,
+              "n": 105,
+              "position": 14,
+              "sd": 21.959608
+            },
+            {
+              "mean": -3.201455,
+              "n": 51,
+              "position": 15,
+              "sd": 37.230148
+            }
+          ],
+          "snare": [
+            {
+              "mean": -18.648615,
+              "n": 96,
+              "position": 0,
+              "sd": 25.331031
+            },
+            {
+              "mean": 7.616694,
+              "n": 120,
+              "position": 1,
+              "sd": 32.386644
+            },
+            {
+              "mean": -30.877976,
+              "n": 43,
+              "position": 2,
+              "sd": 32.914954
+            },
+            {
+              "mean": 17.697564,
+              "n": 20,
+              "position": 3,
+              "sd": 43.641191
+            },
+            {
+              "mean": -17.636863,
+              "n": 302,
+              "position": 4,
+              "sd": 18.674048
+            },
+            {
+              "mean": -2.112502,
+              "n": 51,
+              "position": 5,
+              "sd": 39.068437
+            },
+            {
+              "mean": -30.730342,
+              "n": 93,
+              "position": 6,
+              "sd": 21.576474
+            },
+            {
+              "mean": 7.101219,
+              "n": 92,
+              "position": 7,
+              "sd": 32.330482
+            },
+            {
+              "mean": -17.757575,
+              "n": 107,
+              "position": 8,
+              "sd": 25.6536
+            },
+            {
+              "mean": 0.582419,
+              "n": 154,
+              "position": 9,
+              "sd": 28.512302
+            },
+            {
+              "mean": -20.851677,
+              "n": 59,
+              "position": 10,
+              "sd": 35.338576
+            },
+            {
+              "mean": -3.16413,
+              "n": 68,
+              "position": 11,
+              "sd": 30.636446
+            },
+            {
+              "mean": -16.531445,
+              "n": 258,
+              "position": 12,
+              "sd": 21.910323
+            },
+            {
+              "mean": -5.380092,
+              "n": 97,
+              "position": 13,
+              "sd": 33.584971
+            },
+            {
+              "mean": -26.827463,
+              "n": 109,
+              "position": 14,
+              "sd": 27.976726
+            },
+            {
+              "mean": 0.541836,
+              "n": 117,
+              "position": 15,
+              "sd": 34.944525
+            }
+          ]
+        },
+        "non_4_4_onsets": 0,
+        "velocity_gap": {
+          "median": 53.5,
+          "n": 60,
+          "p5": 14.85,
+          "p95": 89.675,
+          "unknown": 29
+        }
+      }
+    }
+  },
+  "funk200": {
+    "files": 200,
+    "files_failed": 0,
+    "metrics": {
+      "rhythm.density_consistency": {
+        "above_p95": 0.290603,
+        "below_p5": 0.051332,
+        "n": 3565,
+        "outside": 0.341935,
+        "unknown": 33
+      },
+      "rhythm.diversity": {
+        "above_p95": 0.813184,
+        "below_p5": 0.000281,
+        "n": 3565,
+        "outside": 0.813464,
+        "unknown": 33
+      },
+      "rhythm.groove_consistency": {
+        "above_p95": 0.475456,
+        "below_p5": 0.024404,
+        "n": 3565,
+        "outside": 0.49986,
+        "unknown": 33
+      },
+      "rhythm.lhl_syncopation": {
+        "above_p95": 0.200561,
+        "below_p5": 0.0,
+        "n": 3565,
+        "outside": 0.200561,
+        "unknown": 33
+      },
+      "rhythm.measured_swing_ratio": {
+        "above_p95": 0.0,
+        "below_p5": 0.0,
+        "n": 1681,
+        "outside": 0.0,
+        "unknown": 1917
+      },
+      "rhythm.meter_coherence": {
+        "above_p95": 0.000842,
+        "below_p5": 0.0,
+        "n": 3565,
+        "outside": 0.000842,
+        "unknown": 33
+      },
+      "rhythm.onset_entropy": {
+        "above_p95": 0.335108,
+        "below_p5": 0.023536,
+        "n": 3569,
+        "outside": 0.358644,
+        "unknown": 29
+      },
+      "rhythm.pattern_similarity": {
+        "above_p95": 0.625176,
+        "below_p5": 0.008429,
+        "n": 3559,
+        "outside": 0.633605,
+        "unknown": 39
+      },
+      "rhythm.syncopation": {
+        "above_p95": 0.378962,
+        "below_p5": 0.000281,
+        "n": 3565,
+        "outside": 0.379243,
+        "unknown": 33
+      }
+    },
+    "windows": 3598
+  },
+  "inputs": {
+    "drum_map_sha256": "dd2ce5075e5194905ee60bdc987225d0e80142dec5476278bb9ac7ffe30e567b",
+    "funk_scorer_sha256": "b53317a87c9a184411e7f8bdd428d043e091ca792f20e5c5526cf38740bd5565",
+    "funk_status_sha256": "ad54fd92fb0bde66fb36b2dfb4ecbfb1c77392db60dee284b57052bf972b03ae",
+    "groove_scorer_sha256": "b53317a87c9a184411e7f8bdd428d043e091ca792f20e5c5526cf38740bd5565",
+    "research_sha256": "8e341126f07e0122dab5a953255d585d827e8b2a9896cae3554d6bc61324006f",
+    "zip_sha256": "651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e"
+  },
+  "interpretation": "descriptive reference; not a profile, gate, score term or target",
+  "method": {
+    "bootstrap": {
+      "cluster": "file",
+      "level": 0.95,
+      "resamples": 2000,
+      "seed": 3708,
+      "stage": "one (all windows of each drawn file)"
+    },
+    "quantile_rule": "hyndman_fan_7",
+    "window_bars": 4
+  },
+  "metrics": [
+    "rhythm.syncopation",
+    "rhythm.onset_entropy",
+    "rhythm.lhl_syncopation",
+    "rhythm.pattern_similarity",
+    "rhythm.groove_consistency",
+    "rhythm.density_consistency",
+    "rhythm.meter_coherence",
+    "rhythm.diversity",
+    "rhythm.measured_swing_ratio"
+  ],
+  "schema": "mg.groove.drum_reference",
+  "schema_version": 1,
+  "styles": {
+    "funk": {
+      "drummers": 4,
+      "files": 39,
+      "role": "reference",
+      "stats": {
+        "rhythm.density_consistency": {
+          "drummer_medians": {
+            "drummer1": 0.913467,
+            "drummer5": 0.92198,
+            "drummer7": 0.87795,
+            "drummer8": 0.812368
+          },
+          "median": 0.862096,
+          "median_ci": [
+            0.825644,
+            0.891592
+          ],
+          "n": 562,
+          "p5": 0.55699,
+          "p5_ci": [
+            0.521976,
+            0.607626
+          ],
+          "p95": 0.963481,
+          "p95_ci": [
+            0.955793,
+            0.969697
+          ],
+          "unknown": 0
+        },
+        "rhythm.diversity": {
+          "drummer_medians": {
+            "drummer1": 0.365625,
+            "drummer5": 0.260487,
+            "drummer7": 0.410901,
+            "drummer8": 0.425665
+          },
+          "median": 0.403629,
+          "median_ci": [
+            0.361847,
+            0.435972
+          ],
+          "n": 562,
+          "p5": 0.225738,
+          "p5_ci": [
+            0.199334,
+            0.262814
+          ],
+          "p95": 0.708562,
+          "p95_ci": [
+            0.654951,
+            0.734242
+          ],
+          "unknown": 0
+        },
+        "rhythm.groove_consistency": {
+          "drummer_medians": {
+            "drummer1": 0.75799,
+            "drummer5": 0.750794,
+            "drummer7": 0.711222,
+            "drummer8": 0.612121
+          },
+          "median": 0.6664,
+          "median_ci": [
+            0.621245,
+            0.708333
+          ],
+          "n": 562,
+          "p5": 0.404762,
+          "p5_ci": [
+            0.362332,
+            0.450357
+          ],
+          "p95": 0.895833,
+          "p95_ci": [
+            0.856595,
+            0.936111
+          ],
+          "unknown": 0
+        },
+        "rhythm.lhl_syncopation": {
+          "drummer_medians": {
+            "drummer1": 0.027525,
+            "drummer5": 0.004808,
+            "drummer7": 0.03066,
+            "drummer8": 0.023585
+          },
+          "median": 0.023148,
+          "median_ci": [
+            0.012712,
+            0.034683
+          ],
+          "n": 562,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.124867,
+          "p95_ci": [
+            0.099759,
+            0.14881
+          ],
+          "unknown": 0
+        },
+        "rhythm.measured_swing_ratio": {
+          "drummer_medians": {
+            "drummer1": 0.016868,
+            "drummer5": 0.017489,
+            "drummer7": 0.0,
+            "drummer8": 0.01376
+          },
+          "median": 0.012876,
+          "median_ci": [
+            0.006329,
+            0.04
+          ],
+          "n": 61,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 1.0,
+          "p95_ci": [
+            0.041094,
+            1.0
+          ],
+          "unknown": 501
+        },
+        "rhythm.meter_coherence": {
+          "drummer_medians": {
+            "drummer1": 0.0,
+            "drummer5": 0.0,
+            "drummer7": 0.0,
+            "drummer8": 0.0
+          },
+          "median": 0.0,
+          "median_ci": [
+            0.0,
+            0.0
+          ],
+          "n": 562,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.032258,
+          "p95_ci": [
+            0.02511,
+            0.04
+          ],
+          "unknown": 0
+        },
+        "rhythm.onset_entropy": {
+          "drummer_medians": {
+            "drummer1": 0.973585,
+            "drummer5": 0.975747,
+            "drummer7": 0.94949,
+            "drummer8": 0.955085
+          },
+          "median": 0.962299,
+          "median_ci": [
+            0.946046,
+            0.97559
+          ],
+          "n": 562,
+          "p5": 0.813479,
+          "p5_ci": [
+            0.619294,
+            0.864021
+          ],
+          "p95": 0.997993,
+          "p95_ci": [
+            0.995641,
+            0.99859
+          ],
+          "unknown": 0
+        },
+        "rhythm.pattern_similarity": {
+          "drummer_medians": {
+            "drummer1": 0.579167,
+            "drummer5": 0.575,
+            "drummer7": 0.641667,
+            "drummer8": 0.6
+          },
+          "median": 0.5875,
+          "median_ci": [
+            0.575,
+            0.6125
+          ],
+          "n": 562,
+          "p5": 0.5,
+          "p5_ci": [
+            0.4875,
+            0.525
+          ],
+          "p95": 0.874479,
+          "p95_ci": [
+            0.770781,
+            0.90625
+          ],
+          "unknown": 0
+        },
+        "rhythm.syncopation": {
+          "drummer_medians": {
+            "drummer1": 0.896967,
+            "drummer5": 0.898598,
+            "drummer7": 0.897842,
+            "drummer8": 0.89375
+          },
+          "median": 0.895137,
+          "median_ci": [
+            0.893564,
+            0.896591
+          ],
+          "n": 562,
+          "p5": 0.872369,
+          "p5_ci": [
+            0.867742,
+            0.877232
+          ],
+          "p95": 0.9,
+          "p95_ci": [
+            0.9,
+            0.9
+          ],
+          "unknown": 0
+        }
+      },
+      "thin": false,
+      "windows": 562
+    },
+    "hiphop": {
+      "drummers": 3,
+      "files": 28,
+      "role": "neighbour",
+      "stats": {
+        "rhythm.density_consistency": {
+          "drummer_medians": {
+            "drummer3": 0.905882,
+            "drummer7": 0.8242,
+            "drummer8": 0.823223
+          },
+          "median": 0.829435,
+          "median_ci": [
+            0.795997,
+            0.875481
+          ],
+          "n": 192,
+          "p5": 0.592263,
+          "p5_ci": [
+            0.385218,
+            0.673884
+          ],
+          "p95": 0.955588,
+          "p95_ci": [
+            0.938564,
+            0.963877
+          ],
+          "unknown": 0
+        },
+        "rhythm.diversity": {
+          "drummer_medians": {
+            "drummer3": 0.514481,
+            "drummer7": 0.393809,
+            "drummer8": 0.551786
+          },
+          "median": 0.500687,
+          "median_ci": [
+            0.429009,
+            0.578945
+          ],
+          "n": 192,
+          "p5": 0.268488,
+          "p5_ci": [
+            0.226589,
+            0.336317
+          ],
+          "p95": 0.759549,
+          "p95_ci": [
+            0.670473,
+            0.824597
+          ],
+          "unknown": 0
+        },
+        "rhythm.groove_consistency": {
+          "drummer_medians": {
+            "drummer3": 0.561605,
+            "drummer7": 0.654167,
+            "drummer8": 0.532479
+          },
+          "median": 0.59329,
+          "median_ci": [
+            0.511905,
+            0.659259
+          ],
+          "n": 192,
+          "p5": 0.324154,
+          "p5_ci": [
+            0.292735,
+            0.402628
+          ],
+          "p95": 0.857649,
+          "p95_ci": [
+            0.76952,
+            0.890981
+          ],
+          "unknown": 0
+        },
+        "rhythm.lhl_syncopation": {
+          "drummer_medians": {
+            "drummer3": 0.012571,
+            "drummer7": 0.058511,
+            "drummer8": 0.010638
+          },
+          "median": 0.024214,
+          "median_ci": [
+            0.010421,
+            0.041667
+          ],
+          "n": 192,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.122917,
+          "p95_ci": [
+            0.072368,
+            0.181157
+          ],
+          "unknown": 0
+        },
+        "rhythm.measured_swing_ratio": {
+          "drummer_medians": {
+            "drummer3": 0.0,
+            "drummer8": 0.018512
+          },
+          "median": 0.015695,
+          "median_ci": [
+            0.002071,
+            0.02677
+          ],
+          "n": 48,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 1.0,
+          "p95_ci": [
+            0.031915,
+            1.0
+          ],
+          "unknown": 144
+        },
+        "rhythm.meter_coherence": {
+          "drummer_medians": {
+            "drummer3": 0.0,
+            "drummer7": 0.0,
+            "drummer8": 0.0
+          },
+          "median": 0.0,
+          "median_ci": [
+            0.0,
+            0.0
+          ],
+          "n": 192,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.038017,
+          "p95_ci": [
+            0.030769,
+            0.046023
+          ],
+          "unknown": 0
+        },
+        "rhythm.onset_entropy": {
+          "drummer_medians": {
+            "drummer3": 0.87991,
+            "drummer7": 0.97141,
+            "drummer8": 0.90156
+          },
+          "median": 0.925745,
+          "median_ci": [
+            0.888244,
+            0.947122
+          ],
+          "n": 192,
+          "p5": 0.79478,
+          "p5_ci": [
+            0.78508,
+            0.847475
+          ],
+          "p95": 0.991291,
+          "p95_ci": [
+            0.984497,
+            0.995738
+          ],
+          "unknown": 0
+        },
+        "rhythm.pattern_similarity": {
+          "drummer_medians": {
+            "drummer3": 0.702083,
+            "drummer7": 0.575,
+            "drummer8": 0.65625
+          },
+          "median": 0.613542,
+          "median_ci": [
+            0.575,
+            0.6875
+          ],
+          "n": 192,
+          "p5": 0.494375,
+          "p5_ci": [
+            0.4625,
+            0.535641
+          ],
+          "p95": 0.864583,
+          "p95_ci": [
+            0.770833,
+            0.90625
+          ],
+          "unknown": 0
+        },
+        "rhythm.syncopation": {
+          "drummer_medians": {
+            "drummer3": 0.890991,
+            "drummer7": 0.898387,
+            "drummer8": 0.889474
+          },
+          "median": 0.892792,
+          "median_ci": [
+            0.888125,
+            0.897581
+          ],
+          "n": 192,
+          "p5": 0.867009,
+          "p5_ci": [
+            0.854348,
+            0.875417
+          ],
+          "p95": 0.9,
+          "p95_ci": [
+            0.9,
+            0.9
+          ],
+          "unknown": 0
+        }
+      },
+      "thin": false,
+      "windows": 192
+    },
+    "rock": {
+      "drummers": 9,
+      "files": 160,
+      "role": "descriptive",
+      "stats": {
+        "rhythm.density_consistency": {
+          "drummer_medians": {
+            "drummer1": 0.888305,
+            "drummer2": 0.916671,
+            "drummer3": 0.89638,
+            "drummer4": 0.687537,
+            "drummer5": 0.87343,
+            "drummer6": 0.862079,
+            "drummer7": 0.850649,
+            "drummer8": 0.801815,
+            "drummer9": 0.868467
+          },
+          "median": 0.879632,
+          "median_ci": [
+            0.856025,
+            0.893252
+          ],
+          "n": 1612,
+          "p5": 0.53772,
+          "p5_ci": [
+            0.475109,
+            0.62074
+          ],
+          "p95": 0.969697,
+          "p95_ci": [
+            0.962625,
+            0.973353
+          ],
+          "unknown": 0
+        },
+        "rhythm.diversity": {
+          "drummer_medians": {
+            "drummer1": 0.47325,
+            "drummer2": 0.381524,
+            "drummer3": 0.471455,
+            "drummer4": 0.55578,
+            "drummer5": 0.291574,
+            "drummer6": 0.55204,
+            "drummer7": 0.468087,
+            "drummer8": 0.533584,
+            "drummer9": 0.454672
+          },
+          "median": 0.455582,
+          "median_ci": [
+            0.406215,
+            0.490926
+          ],
+          "n": 1612,
+          "p5": 0.213884,
+          "p5_ci": [
+            0.158279,
+            0.274141
+          ],
+          "p95": 0.78959,
+          "p95_ci": [
+            0.757623,
+            0.824354
+          ],
+          "unknown": 0
+        },
+        "rhythm.groove_consistency": {
+          "drummer_medians": {
+            "drummer1": 0.665344,
+            "drummer2": 0.799684,
+            "drummer3": 0.616089,
+            "drummer4": 0.457071,
+            "drummer5": 0.75,
+            "drummer6": 0.619444,
+            "drummer7": 0.645455,
+            "drummer8": 0.573593,
+            "drummer9": 0.638889
+          },
+          "median": 0.66066,
+          "median_ci": [
+            0.610465,
+            0.709278
+          ],
+          "n": 1612,
+          "p5": 0.331418,
+          "p5_ci": [
+            0.280186,
+            0.374326
+          ],
+          "p95": 0.958333,
+          "p95_ci": [
+            0.884127,
+            0.979167
+          ],
+          "unknown": 0
+        },
+        "rhythm.lhl_syncopation": {
+          "drummer_medians": {
+            "drummer1": 0.004098,
+            "drummer2": 0.0,
+            "drummer3": 0.0,
+            "drummer4": 0.054054,
+            "drummer5": 0.004808,
+            "drummer6": 0.016304,
+            "drummer7": 0.012712,
+            "drummer8": 0.017442,
+            "drummer9": 0.005814
+          },
+          "median": 0.007813,
+          "median_ci": [
+            0.004309,
+            0.015625
+          ],
+          "n": 1612,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.119928,
+          "p95_ci": [
+            0.092502,
+            0.148996
+          ],
+          "unknown": 0
+        },
+        "rhythm.measured_swing_ratio": {
+          "drummer_medians": {
+            "drummer1": 0.169401,
+            "drummer2": 0.0,
+            "drummer3": 0.013333,
+            "drummer4": 0.060606,
+            "drummer5": 0.020974,
+            "drummer6": 0.350824,
+            "drummer7": 0.002142,
+            "drummer8": 0.45122,
+            "drummer9": 0.018124
+          },
+          "median": 0.031142,
+          "median_ci": [
+            0.013043,
+            0.267257
+          ],
+          "n": 438,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.869426,
+          "p95_ci": [
+            0.512137,
+            1.0
+          ],
+          "unknown": 1174
+        },
+        "rhythm.meter_coherence": {
+          "drummer_medians": {
+            "drummer1": 0.0,
+            "drummer2": 0.0,
+            "drummer3": 0.0,
+            "drummer4": 0.0,
+            "drummer5": 0.0,
+            "drummer6": 0.0,
+            "drummer7": 0.0,
+            "drummer8": 0.0,
+            "drummer9": 0.0
+          },
+          "median": 0.0,
+          "median_ci": [
+            0.0,
+            0.0
+          ],
+          "n": 1612,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.035714,
+          "p95_ci": [
+            0.031746,
+            0.04
+          ],
+          "unknown": 0
+        },
+        "rhythm.onset_entropy": {
+          "drummer_medians": {
+            "drummer1": 0.891135,
+            "drummer2": 0.923415,
+            "drummer3": 0.866625,
+            "drummer4": 0.940004,
+            "drummer5": 0.97387,
+            "drummer6": 0.938043,
+            "drummer7": 0.935039,
+            "drummer8": 0.910317,
+            "drummer9": 0.936654
+          },
+          "median": 0.919148,
+          "median_ci": [
+            0.887567,
+            0.938594
+          ],
+          "n": 1612,
+          "p5": 0.731125,
+          "p5_ci": [
+            0.696108,
+            0.758896
+          ],
+          "p95": 0.997882,
+          "p95_ci": [
+            0.992149,
+            0.999261
+          ],
+          "unknown": 0
+        },
+        "rhythm.pattern_similarity": {
+          "drummer_medians": {
+            "drummer1": 0.65,
+            "drummer2": 0.833333,
+            "drummer3": 0.721875,
+            "drummer4": 0.5625,
+            "drummer5": 0.5625,
+            "drummer6": 0.616667,
+            "drummer7": 0.6125,
+            "drummer8": 0.6375,
+            "drummer9": 0.614583
+          },
+          "median": 0.6625,
+          "median_ci": [
+            0.616667,
+            0.700208
+          ],
+          "n": 1612,
+          "p5": 0.515417,
+          "p5_ci": [
+            0.5,
+            0.525
+          ],
+          "p95": 0.9375,
+          "p95_ci": [
+            0.875,
+            0.96875
+          ],
+          "unknown": 0
+        },
+        "rhythm.syncopation": {
+          "drummer_medians": {
+            "drummer1": 0.897114,
+            "drummer2": 0.9,
+            "drummer3": 0.890909,
+            "drummer4": 0.897887,
+            "drummer5": 0.896154,
+            "drummer6": 0.9,
+            "drummer7": 0.89717,
+            "drummer8": 0.897,
+            "drummer9": 0.9
+          },
+          "median": 0.897906,
+          "median_ci": [
+            0.896429,
+            0.9
+          ],
+          "n": 1612,
+          "p5": 0.87075,
+          "p5_ci": [
+            0.867089,
+            0.874063
+          ],
+          "p95": 0.9,
+          "p95_ci": [
+            0.9,
+            0.9
+          ],
+          "unknown": 0
+        }
+      },
+      "thin": false,
+      "windows": 1612
+    },
+    "soul": {
+      "drummers": 2,
+      "files": 12,
+      "role": "neighbour",
+      "stats": {
+        "rhythm.density_consistency": {
+          "drummer_medians": {
+            "drummer5": 0.816697,
+            "drummer7": 0.830958
+          },
+          "median": 0.826285,
+          "median_ci": [
+            0.795297,
+            0.849558
+          ],
+          "n": 89,
+          "p5": 0.662521,
+          "p5_ci": [
+            0.557622,
+            0.70983
+          ],
+          "p95": 0.9387,
+          "p95_ci": [
+            0.917521,
+            0.951113
+          ],
+          "unknown": 0
+        },
+        "rhythm.diversity": {
+          "drummer_medians": {
+            "drummer5": 0.544705,
+            "drummer7": 0.4951
+          },
+          "median": 0.504876,
+          "median_ci": [
+            0.480964,
+            0.540796
+          ],
+          "n": 89,
+          "p5": 0.32308,
+          "p5_ci": [
+            0.30619,
+            0.365065
+          ],
+          "p95": 0.716392,
+          "p95_ci": [
+            0.642613,
+            0.775035
+          ],
+          "unknown": 0
+        },
+        "rhythm.groove_consistency": {
+          "drummer_medians": {
+            "drummer5": 0.585185,
+            "drummer7": 0.636966
+          },
+          "median": 0.626374,
+          "median_ci": [
+            0.583333,
+            0.681481
+          ],
+          "n": 89,
+          "p5": 0.394747,
+          "p5_ci": [
+            0.242063,
+            0.434407
+          ],
+          "p95": 0.804233,
+          "p95_ci": [
+            0.749577,
+            0.82963
+          ],
+          "unknown": 0
+        },
+        "rhythm.lhl_syncopation": {
+          "drummer_medians": {
+            "drummer5": 0.038462,
+            "drummer7": 0.018075
+          },
+          "median": 0.020833,
+          "median_ci": [
+            0.007576,
+            0.035824
+          ],
+          "n": 89,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.0625,
+          "p95_ci": [
+            0.052628,
+            0.078018
+          ],
+          "unknown": 0
+        },
+        "rhythm.measured_swing_ratio": {
+          "drummer_medians": {
+            "drummer5": 0.0,
+            "drummer7": 0.0
+          },
+          "median": 0.0,
+          "median_ci": [
+            0.0,
+            0.008614
+          ],
+          "n": 19,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.127806,
+          "p95_ci": [
+            0.005319,
+            1.0
+          ],
+          "unknown": 70
+        },
+        "rhythm.meter_coherence": {
+          "drummer_medians": {
+            "drummer5": 0.0,
+            "drummer7": 0.0
+          },
+          "median": 0.0,
+          "median_ci": [
+            0.0,
+            0.0
+          ],
+          "n": 89,
+          "p5": 0.0,
+          "p5_ci": [
+            0.0,
+            0.0
+          ],
+          "p95": 0.026667,
+          "p95_ci": [
+            0.019231,
+            0.033898
+          ],
+          "unknown": 0
+        },
+        "rhythm.onset_entropy": {
+          "drummer_medians": {
+            "drummer5": 0.927064,
+            "drummer7": 0.889891
+          },
+          "median": 0.89911,
+          "median_ci": [
+            0.834504,
+            0.927064
+          ],
+          "n": 89,
+          "p5": 0.762974,
+          "p5_ci": [
+            0.735234,
+            0.801421
+          ],
+          "p95": 0.97939,
+          "p95_ci": [
+            0.966273,
+            0.98773
+          ],
+          "unknown": 0
+        },
+        "rhythm.pattern_similarity": {
+          "drummer_medians": {
+            "drummer5": 0.5875,
+            "drummer7": 0.6375
+          },
+          "median": 0.6375,
+          "median_ci": [
+            0.5875,
+            0.7125
+          ],
+          "n": 89,
+          "p5": 0.505,
+          "p5_ci": [
+            0.479375,
+            0.5375
+          ],
+          "p95": 0.7825,
+          "p95_ci": [
+            0.753125,
+            0.8125
+          ],
+          "unknown": 0
+        },
+        "rhythm.syncopation": {
+          "drummer_medians": {
+            "drummer5": 0.9,
+            "drummer7": 0.9
+          },
+          "median": 0.9,
+          "median_ci": [
+            0.89358,
+            0.9
+          ],
+          "n": 89,
+          "p5": 0.872808,
+          "p5_ci": [
+            0.864407,
+            0.885655
+          ],
+          "p95": 0.9,
+          "p95_ci": [
+            0.9,
+            0.9
+          ],
+          "unknown": 0
+        }
+      },
+      "thin": false,
+      "windows": 89
+    }
+  }
+}
