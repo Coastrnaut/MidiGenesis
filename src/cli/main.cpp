@@ -80,6 +80,7 @@
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/mgl/chart_writer.h"
+#include "midigenesis/mgl/occurrences.h"
 #include "midigenesis/mgl/patch_profile.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
@@ -137,12 +138,13 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-write", {{"base", "out", "notes-from-midi", "track", "transpose", "transpose-degrees", "pitch-range", "note-indices"}, {"empty"}}},
         {"chart-extract", {{"dialect", "lane", "track", "section", "source-sha256", "boundary-policy", "out"}, {}}},
         {"chart-replace", {{"base", "out"}, {}}},
+        {"occurrences", {{"trace", "before", "after", "out"}, {}}},
         {"chart", {{"identity", "anchors", "dialect"}, {"json"}}},
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "reader-check"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
@@ -189,6 +191,8 @@ int usage() {
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT]\n"
+                 "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
+                 "  midigenesis occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]\n"
                  "  midigenesis experiment PLAN.json --workspace NEW_DIR [--workers 1..2] [--observations DIR]   (an mg.experiment.controller/1 plan runs as `lifecycle run`)\n"
                  "  midigenesis experiment resume PLAN.json --workspace DIR [--workers 1..2]   (continue an interrupted run; finished steps are reused)\n"
                  "  midigenesis experiment status|cancel WORKSPACE   (the run record as JSON; cancel asks a queued or running run to stop at its next step)\n"
@@ -2050,8 +2054,12 @@ int cmdChartMidiExport(const Args& a) {
     const auto dialect = chart::dialectFromName(a.get("dialect"));
     const bool preflight=a.has("reader-check");
     if (a.positional.size() != 1 || !dialect || (preflight ? a.has("out") : a.get("out").empty()) ||
-        a.opts.size() != (a.has("credit") ? 3u : 2u))
-        return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT]");
+        a.opts.size() != (a.has("credit") ? 3u : 2u) + (a.has("occurrences") ? 1u : 0u) + (a.has("lineage-sidecar") ? 1u : 0u) +
+                             (a.has("lineage-trace") ? 1u : 0u) ||
+        (preflight && a.has("occurrences")) || a.has("lineage-sidecar") != a.has("lineage-trace") ||
+        (a.has("lineage-sidecar") && !a.has("occurrences")))
+        return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT] [--occurrences FILE.json "
+                       "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]]");
     const auto& path = a.positional.front();
     if (!preflight && sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
     auto source = readText(path, 262144);
@@ -2086,12 +2094,69 @@ int cmdChartMidiExport(const Args& a) {
         std::cout<<report.dump()<<'\n';
         return 0;
     }
+    // MG-3677: the occurrence sidecar is built before anything is written, so a refused lineage writes nothing.
+    std::string sidecar;
+    if (a.has("occurrences")) {
+        if (a.get("occurrences").empty() || sameFile(a.get("occurrences"), a.get("out")) || sameFile(a.get("occurrences"), path))
+            return fail(2, "--occurrences needs its own file");
+        std::optional<chart::Lineage> lineage;
+        if (a.has("lineage-sidecar")) {
+            chart::Lineage l;
+            auto prev = readText(a.get("lineage-sidecar"), 64 * 1024 * 1024);
+            if (!prev) return fail(3, prev.error().message);
+            auto trace = readText(a.get("lineage-trace"), 64 * 1024 * 1024);
+            if (!trace) return fail(3, trace.error().message);
+            auto pj = Json::parse(prev.value());
+            auto tj = Json::parse(trace.value());
+            if (!pj || !tj) return fail(3, "a lineage file is not JSON");
+            auto traces = chart::tracesOf(tj.value());
+            if (!traces) return fail(5, "[" + traces.error().code + "] " + traces.error().message);
+            l.previous = pj.value();
+            l.previousText = prev.value();
+            l.traces = traces.value();
+            l.traceText = trace.value();
+            lineage = std::move(l);
+        }
+        auto side = chart::occurrenceSidecar(result.value(), source.value(), *dialect, lineage);
+        if (!side) return fail(5, "[" + side.error().code + "] " + side.error().message);
+        sidecar = side.value().dump() + "\n";
+    }
     if (auto st = midi::writeFileAtomic(a.get("out"), result.value().smf); !st) return fail(6, st.error().message);
+    if (!sidecar.empty())
+        if (auto st = writeTextAtomic(a.get("occurrences"), sidecar, false); !st) return fail(6, st.error().message);
+    return 0;
+}
+
+// MG-3677: `midigenesis occurrences join --trace T --before A --after B [--out F]`.
+int cmdOccurrences(const Args& a) {
+    if (a.positional.size() != 1 || a.positional[0] != "join" || a.get("trace").empty() || a.get("before").empty() ||
+        a.get("after").empty() || a.opts.size() != (a.has("out") ? 4u : 3u))
+        return fail(2, "occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]");
+    std::string text[3];
+    Json json[3];
+    const char* keys[3] = {"trace", "before", "after"};
+    for (int i = 0; i < 3; ++i) {
+        auto t = readText(a.get(keys[i]), 64 * 1024 * 1024);
+        if (!t) return fail(3, t.error().message);
+        auto j = Json::parse(t.value());
+        if (!j) return fail(3, std::string("--") + keys[i] + " is not JSON");
+        text[i] = t.value();
+        json[i] = j.value();
+    }
+    auto traces = chart::tracesOf(json[0]);
+    if (!traces) return fail(5, "[" + traces.error().code + "] " + traces.error().message);
+    auto joined = chart::joinTrace(traces.value(), text[0], json[1], text[1], json[2], text[2]);
+    if (!joined) return fail(5, "[" + joined.error().code + "] " + joined.error().message);
+    if (!a.has("out")) {
+        std::cout << joined.value().dump() << "\n";
+        return 0;
+    }
+    if (auto st = writeTextAtomic(a.get("out"), joined.value().dump() + "\n", false); !st) return fail(6, st.error().message);
     return 0;
 }
 
 int cmdMidiExport(const Args& a) {
-    if (a.has("dialect") || a.has("out") || a.has("credit") || a.has("reader-check")) return cmdChartMidiExport(a);
+    if (a.has("dialect") || a.has("out") || a.has("credit") || a.has("reader-check") || a.has("occurrences")) return cmdChartMidiExport(a);
     if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
     if (a.has("preview") && (a.has("dir") || a.has("name"))) return fail(2, "--preview writes nothing, so it goes without --dir and --name");
     for (const char* k : {"name", "articulations", "lanes", "clips"})
@@ -2579,7 +2644,8 @@ int main(int argc, char** argv) {
     if (cmd == "factory") {  // MG-3653: factory brief | pool | check-pool | record ...; MG-3657: post | state | deliver | binding-check
         try {
             const std::string sub = argc > 2 ? argv[2] : "";
-            if (sub == "post" || sub == "state" || sub == "deliver" || sub == "binding-check" || sub == "parity") return runFactoryPostCommand(argc, argv);
+            if (sub == "post" || sub == "state" || sub == "deliver" || sub == "binding-check" || sub == "parity" || sub == "reprove")
+                return runFactoryPostCommand(argc, argv);
             return runFactoryCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
@@ -2658,6 +2724,7 @@ int main(int argc, char** argv) {
         if (cmd == "score-check") return cmdScoreCheck(a);
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
+        if (cmd == "occurrences") return cmdOccurrences(a);
         if (cmd == "suggest") {
             if (a.has("batch")) return a.positional.empty() ? runSuggest("", a.opts) : usage();
             if (a.has("score-batch")) return runSuggest(a.positional.empty() ? "" : a.positional[0], a.opts);  // MG-3641

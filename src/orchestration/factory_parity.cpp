@@ -9,6 +9,7 @@
 #include <sstream>
 
 #include "midigenesis/analysis/corpus.h"
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -204,9 +205,12 @@ Result<Json> rejudge(const std::string& chartPath, const std::string& profile, c
     // A dev, mock record (no send ever happens in it): the MG-3659 header needs a route, so the re-judge names api with
     // the model "none" and no key.
     Json header = Json::parse(R"({"schema":"mg.factory.song/1","run_id":"parity","purpose":"dev","mock":true,
-        "build":{"version":"parity","commit":"parity"},"prompt":{"schema":"mg.factory.prompt/1"},
+        "build":{"version":"","commit":""},"prompt":{"schema":"mg.factory.prompt/1"},
         "arm":{"label":"parity re-judge","route":"api","model":"none","effort":"default","tools":"none"},
         "api":{"model_id":"none","key_label":"none"},"consent":"none: no send"})").value();
+    // The re-judging build's identity, not a placeholder (lead follow-up to MG-3666).
+    header["build"]["version"] = thisBuild().engineVersion;
+    header["build"]["commit"] = thisBuild().sourceCommit;
     header["cell"] = static_cast<std::int64_t>(std::max(1, std::atoi(number.c_str())));
     header["brief"] = JsonObject{{"sha256", sha}, {"seed", "0"}};
     header["prompt"]["sha256"] = sha;
@@ -232,7 +236,9 @@ Result<Json> rejudge(const std::string& chartPath, const std::string& profile, c
         reasons.insert(r.isObject() ? r["code"].asString(r["rule"].asString()) : r.asString());
     out["rules"] = strings(reasons);
     auto midi = fileSha256(pathToUtf8(pathFromUtf8(songDir) / ("attempt-" + std::to_string(post.value().attempt)) / "song.mid"));
-    out["midi_sha256"] = midi.ok() ? Json(midi.value()) : Json();
+    // fileSha256 gives "" for a file that does not exist: the post-step built no MIDI (a refused chart).
+    out["midi_sha256"] = midi.ok() && !midi.value().empty() ? Json(midi.value()) : Json();
+    out["midi_built"] = midi.ok() && !midi.value().empty();
     out["midi_path"] = pathToUtf8(pathFromUtf8(songDir) / ("attempt-" + std::to_string(post.value().attempt)) / "song.mid");
     return out;
 }
@@ -309,7 +315,7 @@ Result<ParityResult> parity(const ParityOptions& o) {
     using R = Result<ParityResult>;
     for (const char* name : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "MIDIGENESIS_DEV_ANTHROPIC_API_KEY"})
         if (const char* v = std::getenv(name); v && *v)
-            return R::fail("factory.parity_api_key", std::string("the parity proof makes no real call; unset ") + name);
+            return R::fail("factory.parity_key_variable", std::string("the parity proof makes no real call; unset ") + name);
     if (o.out.empty() || (o.catalogues.empty() && o.fakeRun.empty()))
         return R::fail("factory.usage", "factory parity needs --out and at least one --catalogue or --fake-run");
     if (!o.fakeRun.empty() && o.expected.empty()) return R::fail("factory.usage", "--fake-run needs --expected");
@@ -369,7 +375,7 @@ Result<ParityResult> parity(const ParityOptions& o) {
         in["overrides_sha256"] = c.overrides.empty() ? Json() : Json(fileSha256(c.overrides).value());
         inputs.push(in);
         std::map<std::string, std::int64_t> t{{"songs", 0}, {"agree", 0}, {"differ", 0}, {"override", 0}, {"import", 0},
-                                              {"missing", 0}, {"midi_equal", 0}, {"midi_differ", 0},
+                                              {"missing", 0}, {"midi_equal", 0}, {"midi_differ", 0}, {"midi_not_built", 0},
                                               {"midi_conductor_only", 0}, {"held_by_today", 0}};
         auto status_rows = status.value();
         std::stable_sort(status_rows.begin(), status_rows.end(), [](const auto& a, const auto& b) { return a.at("number") < b.at("number"); });
@@ -420,6 +426,7 @@ Result<ParityResult> parity(const ParityOptions& o) {
                     } else {
                         const std::string state = r.value()["state"].asString();
                         row["rejudged"] = JsonObject{{"state", state}, {"rules", r.value()["rules"]}};
+                        row["midi_built"] = r.value()["midi_built"];
                         // MG-3666 amendment 001 (owner decision 219): a delivered song that today's judge holds stays
                         // delivered; the catalogue marks it. The label never changes the recorded state or the outcome.
                         if (recorded == "delivered" && state == "held") {
@@ -434,7 +441,12 @@ Result<ParityResult> parity(const ParityOptions& o) {
                             if (recorded == "held" && got != recordedRules) notes.push("reasons_differ");
                         }
                         const std::string mid = newest(folder, ".mid", false);
-                        if (!mid.empty() && r.value()["midi_sha256"].isString()) {
+                        if (!mid.empty() && !r.value()["midi_built"].asBool()) {
+                            // Today's checker refused the chart, so no MIDI was built to compare: not a note difference.
+                            row["midi_equal"] = Json();
+                            ++t["midi_not_built"];
+                            notes.push("midi_not_built");
+                        } else if (!mid.empty() && r.value()["midi_sha256"].isString()) {
                             bool eq = fileSha256(mid).value() == r.value()["midi_sha256"].asString();
                             if (!eq) {
                                 // The harness wrote its credit line into the conductor; the re-judge writes none. Equal
@@ -464,6 +476,7 @@ Result<ParityResult> parity(const ParityOptions& o) {
                 }
             }
             if (!row.contains("midi_equal")) row["midi_equal"] = Json();
+            if (!row.contains("midi_built")) row["midi_built"] = Json();
             if (!row.contains("catalogue_label")) row["catalogue_label"] = Json();
             row["catalogue_state"] = recorded;  // decision 219: the delivered status is kept as recorded
             ++t[outcome];
@@ -506,6 +519,9 @@ Result<ParityResult> parity(const ParityOptions& o) {
     Json body = Json::object();
     body["schema"] = kParitySchema;
     body["rules"] = o.rules;
+    Json build = thisBuild().toJson();
+    build["binary_sha256"] = o.binarySha256.empty() ? Json() : Json(o.binarySha256);
+    body["build"] = build;
     body["inputs"] = inputs;
     body["rows"] = rows;
     body["totals"] = totals;

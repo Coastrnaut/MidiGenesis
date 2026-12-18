@@ -6,9 +6,17 @@
       "id": "cli-edit-trace-parity",
       "programs": [
         "chart_edit_trace.cmake",
-        "factory_parity.cmake"
+        "factory_parity.cmake",
+        "midi_export_occurrences.cmake"
       ],
-      "reason": "MG-3649 edit-trace and MG-3666 factory parity drivers. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or a count that differs; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+      "reason": "MG-3649 edit-trace, MG-3666 factory parity and MG-3677 occurrence sidecar drivers. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or a count that differs; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-factory-reprove-envelope-ask",
+      "programs": [
+        "factory_reprove.cmake"
+      ],
+      "reason": "MG-3680 factory reprove driver. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "cli-nollm",
