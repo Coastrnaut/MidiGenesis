@@ -14,7 +14,14 @@
 
 `path` (absolute), `md5`, `track`, `score` (shortest round-trip decimal), `fold` (0-4), `artist_key` (the casefolded,
 stripped artist name, escaped: `\` as `\\`, tab as `\t`; the fold is computed from the unescaped key). Header:
-`path\tmd5\ttrack\tscore\tfold\tartist_key`. Ascending md5.
+`path\tmd5\ttrack\tscore\tfold\tartist_key\tlead_track\tlead_median_pitch\tlead_name`. Ascending md5. `lead_track` is the index
+in the song's track list as `analyze` opens it, `lead_median_pitch` its median pitch (shortest decimal) and `lead_name`
+its name (escaped); all three empty when the rule finds no lead (FR-017).
+
+## Lead maps (lead_map.tsv, sample1000_lead_map.tsv)
+
+`# lead rule mg3706-highest-median-30pct-v1`, then `path<TAB>track name` for each mappable kept file (FR-018); the
+`--lead-lane-from` input of `studio metrics batch`.
 
 ## Artist keys (artist_keys.tsv)
 

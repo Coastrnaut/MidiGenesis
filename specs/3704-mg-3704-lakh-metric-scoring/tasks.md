@@ -47,6 +47,13 @@ Tests are requested by the spec (SC-001, synthetic folder only; FR-014: no test 
 - [ ] T016 [US3] Add case `summary` to tests/evidence/lakh/test_lakh.cpp (synthetic table with ok and error rows, bad header refused, mixed scorer hash refused, output searched for 32-hex strings and `TR` ids: none) and register `evidence.lakh_summary` in tests/evidence/CMakeLists.txt
 - [ ] T017 [US3] Run quickstart step 6 after stage 1 (and again after stage 2) and commit specs/3704-mg-3704-lakh-metric-scoring/evidence/summary.json and evidence/run.md (input sha256s, both sample sha256s, commit, counts, attribution, the scorer_sha256 and `git diff --stat main...` showing no file under src/analysis or other metric code changed, SC-006); check SC-005 over the committed files
 
+## Phase 6b: Shared lead-lane rule (lead addition 2026-12-18, FR-017/FR-018)
+
+- [ ] T020 [US1] Implement `mg::analysis::leadLaneByRule` (rule `mg3706-highest-median-30pct-v1`) in include/midigenesis/analysis/lead_lane_rule.h and src/analysis/lead_lane_rule.cpp (mg_core, Qt-free)
+- [ ] T021 [US1] lakh-select: lead columns in corpus.tsv, lead_map.tsv and sample1000_lead_map.tsv, lead counts in selection.json (tools/evidence/lakh_commands.cpp); lakh-summary records lead_mapped_rows and stage 1 lead_rule (tools/evidence/lakh.cpp)
+- [ ] T022 [US1] Tests on planted compositions and the synthetic folder (tests/evidence/lakh/test_lakh.cpp)
+- [ ] T023 After MG-3703 merges, switch leadOf() to MG-3703's `openSongForAnalysis` so the lead index and name come from the exact loader of the batch (tools/evidence/lakh_commands.cpp)
+
 ## Phase 7: Polish
 
 - [ ] T018 Build Release through the build token, run `ctest -R "^evidence\.lakh_"` and the touched-area evidence tests plus `ctest --preset agent-ninja-product` (tests/ and CMake changed), confirm the new sources hold no network or process-start call (FR-011), and regenerate any generated command catalogue that lists mg_evidence commands if a check requires it

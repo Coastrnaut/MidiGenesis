@@ -8,10 +8,10 @@ under W is committed.
 2. Select: `mg_evidence lakh-select --root C:/GIT/MidiGenesis-tmp/lakh --out-dir $W/select`
    Expect `steps.msd_mismatch.removed` = 895 and `one_per_track` kept = 18,110 (research-lakh.md section 8); report any
    difference with both numbers.
-3. Determinism (SC-003): `studio metrics batch --list $W/select/sample1000.tsv --all --out $W/s1.tsv --jobs 1`, then
+3. Determinism (SC-003): `studio metrics batch --list $W/select/sample1000.tsv --all --lead-lane-from $W/select/sample1000_lead_map.tsv --out $W/s1.tsv --jobs 1`, then
    the same with `--jobs 4` to `$W/s4.tsv`; the two sha256 values are equal. Run lakh-select twice into two folders; the
    four files are byte-identical.
-4. Stage 1 (gating): `studio metrics batch --list $W/select/corpus.tsv --all --out $W/stage1.tsv --jobs 4`. Hand stage 1
+4. Stage 1 (gating): `studio metrics batch --list $W/select/corpus.tsv --all --lead-lane-from $W/select/lead_map.tsv --out $W/stage1.tsv --jobs 4`. Hand stage 1
    to MG-3705 as soon as it is written.
 5. Stage 2 (background): `studio metrics batch --list $W/select/rest.tsv --all --out $W/stage2.tsv --jobs 4`.
 6. Summary: `mg_evidence lakh-summary --selection $W/select/selection.json --table $W/stage1.tsv [--rest-table

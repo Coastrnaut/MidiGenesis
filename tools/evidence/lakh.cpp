@@ -392,7 +392,7 @@ bool stageSummary(std::string_view table, JsonObject& out, std::string& error) {
             return false;
         }
     std::vector<std::int64_t> known(n, 0), unknown(n, 0);
-    std::int64_t rows = 0, scored = 0;
+    std::int64_t rows = 0, scored = 0, leadMapped = 0;
     std::map<std::string, std::int64_t> failedBy;
     std::string scorer;
     ++pos;
@@ -413,6 +413,7 @@ bool stageSummary(std::string_view table, JsonObject& out, std::string& error) {
             return false;
         }
         ++rows;
+        if (!cells[3].empty()) ++leadMapped;
         const std::string& status = cells[4];
         if (status == "ok") {
             ++scored;
@@ -442,6 +443,7 @@ bool stageSummary(std::string_view table, JsonObject& out, std::string& error) {
     out["failed"] = rows - scored;
     out["failed_by_reason"] = Json(std::move(fb));
     out["metric_count"] = static_cast<std::int64_t>(n);
+    out["lead_mapped_rows"] = leadMapped;
     out["metrics"] = Json(std::move(metrics));
     return true;
 }

@@ -13,6 +13,10 @@
 #include "files.h"
 #include "lakh.h"
 
+#include "midigenesis/analysis/lead_lane_rule.h"
+#include "midigenesis/midi/song_open.h"
+#include "midigenesis/theory/opened_song.h"
+
 #include <algorithm>
 #include <system_error>
 
@@ -63,6 +67,33 @@ void refuseInsideGit(const fs::path& dir) {
     }
 }
 
+// The lead lane of one kept file under the shared rule (FR-017), on the song as `analyze` opens a MIDI file.
+struct Lead {
+    std::string track, median, name;  // cells; empty when there is no lead lane
+    bool mapped = false;              // the name selects exactly this track for --melody-track
+    bool loadFailed = false;
+};
+Lead leadOf(const fs::path& file) {
+    Lead l;
+    auto opened = mg::midi::openSongFile(pathToUtf8(file));
+    if (!opened) {
+        l.loadFailed = true;
+        return l;
+    }
+    mg::midi::OpenedSong song = std::move(opened).take();
+    mg::theory::completeOpenedSong(song.song, song.report.tracksWithoutProgram);
+    const auto choice = mg::analysis::leadLaneByRule(song.song);
+    if (!choice.track) return l;
+    const auto& tracks = song.song.tracks;
+    const std::string& name = tracks[*choice.track].name;
+    l.track = std::to_string(*choice.track);
+    l.median = Json(*choice.medianPitch).dump();
+    l.name = name;
+    const bool plain = !name.empty() && name.find_first_of("\t\r\n") == std::string::npos;
+    l.mapped = plain && std::count_if(tracks.begin(), tracks.end(), [&](const mg::Track& t) { return t.name == name; }) == 1;
+    return l;
+}
+
 std::vector<std::string_view> lines(std::string_view text) {
     std::vector<std::string_view> out;
     std::size_t pos = 0;
@@ -81,8 +112,9 @@ Outcome runSelect(const Args& a) {
     const fs::path root = pathFromUtf8(required(a, "root"));
     const fs::path outDir = pathFromUtf8(required(a, "out-dir"));
     refuseInsideGit(outDir);
-    const std::vector<fs::path> outs = {outDir / "corpus.tsv", outDir / "artist_keys.tsv", outDir / "sample1000.tsv",
-                                        outDir / "rest.tsv", outDir / "selection.json"};
+    const std::vector<fs::path> outs = {outDir / "corpus.tsv",     outDir / "artist_keys.tsv", outDir / "sample1000.tsv",
+                                        outDir / "rest.tsv",       outDir / "selection.json",  outDir / "lead_map.tsv",
+                                        outDir / "sample1000_lead_map.tsv"};
     refuseExisting(outs, a.flag("overwrite"));
 
     // FR-002: input hashes before any MIDI file is read.
@@ -167,8 +199,10 @@ Outcome runSelect(const Args& a) {
                           "no_drum_track", "metre_4_4_below_90pct"})
         removed[r] = std::int64_t(0);
     const fs::path lmd = root / "lmd_full";
-    std::string corpus = "path\tmd5\ttrack\tscore\tfold\tartist_key\n";
-    std::vector<std::string> corpusRows;
+    const std::string corpusHeader = "path\tmd5\ttrack\tscore\tfold\tartist_key\tlead_track\tlead_median_pitch\tlead_name\n";
+    std::string corpus = corpusHeader;
+    std::vector<std::string> corpusRows, mapRows;
+    std::int64_t leadNone = 0, leadMapped = 0, leadUnmappable = 0, leadLoadFailed = 0;
     std::set<std::string> corpusMd5, keys;
     std::array<std::int64_t, 5> folds{};
     std::int64_t limitedKept = 0;
@@ -188,14 +222,26 @@ Outcome runSelect(const Args& a) {
         keys.insert(key);
         if (limitedTracks.count(k.track)) ++limitedKept;
         corpusMd5.insert(md5);
-        corpusRows.push_back(pathToUtf8(fs::absolute(file)) + "\t" + md5 + "\t" + k.track + "\t" + Json(k.score).dump() + "\t" +
-                             std::to_string(fold) + "\t" + lakh::escapeCell(key) + "\n");
+        const std::string path = pathToUtf8(fs::absolute(file));
+        const Lead lead = leadOf(file);
+        if (lead.loadFailed) ++leadLoadFailed;
+        else if (lead.track.empty()) ++leadNone;
+        else if (lead.mapped) ++leadMapped;
+        else ++leadUnmappable;
+        corpusRows.push_back(path + "\t" + md5 + "\t" + k.track + "\t" + Json(k.score).dump() + "\t" + std::to_string(fold) + "\t" +
+                             lakh::escapeCell(key) + "\t" + lead.track + "\t" + lead.median + "\t" + lakh::escapeCell(lead.name) + "\n");
+        mapRows.push_back(lead.mapped ? path + "\t" + lead.name + "\n" : std::string());
     }
     step("validity", corpusRows.size(), withArtist.size() - corpusRows.size());
-    std::string sample = "path\tmd5\ttrack\tscore\tfold\tartist_key\n";
+    std::string sample = corpusHeader;
+    std::string leadMap = "# lead rule " + std::string(mg::analysis::kLeadLaneRuleName) + "\n", sampleLeadMap = leadMap;
     for (std::size_t i = 0; i < corpusRows.size(); ++i) {
         corpus += corpusRows[i];
-        if (i < 1000) sample += corpusRows[i];
+        leadMap += mapRows[i];
+        if (i < 1000) {
+            sample += corpusRows[i];
+            sampleLeadMap += mapRows[i];
+        }
     }
 
     // Stage 2: every other lmd_full/*/*.mid, ascending md5, unfiltered.
@@ -234,6 +280,13 @@ Outcome runSelect(const Args& a) {
     summary["stage2_rows"] = restRows;
     summary["sample_rows"] = static_cast<std::int64_t>(std::min<std::size_t>(corpusRows.size(), 1000));
     summary["attribution"] = lakh::kAttribution;
+    JsonObject lead;
+    lead["rule"] = mg::analysis::kLeadLaneRuleName;
+    lead["mapped"] = leadMapped;
+    lead["no_lead"] = leadNone;
+    lead["name_not_unique_or_empty"] = leadUnmappable;
+    lead["load_failed"] = leadLoadFailed;
+    summary["lead"] = Json(std::move(lead));
     Json doc(std::move(summary));
 
     fs::create_directories(outDir, ec);
@@ -242,6 +295,8 @@ Outcome runSelect(const Args& a) {
     writeOrFail(outs[2], sample);
     writeOrFail(outs[3], rest);
     writeOrFail(outs[4], doc.dump(2) + "\n");
+    writeOrFail(outs[5], leadMap);
+    writeOrFail(outs[6], sampleLeadMap);
     return Outcome::ok(doc);
 }
 
@@ -261,6 +316,13 @@ Outcome runSummary(const Args& a) {
         stages[name] = Json(std::move(s));
     };
     stage("stage1", required(a, "table"));
+    {
+        // The stage 1 run is under the declared lead rule when its table maps lead tracks (studio metrics batch
+        // --lead-lane-from lead_map.tsv); the count of mapped rows is recorded beside it.
+        JsonObject& s1 = stages["stage1"].mutObject();
+        const bool mapped = s1["lead_mapped_rows"].asInt() > 0;
+        s1["lead_rule"] = mapped ? sel.value()["lead"]["rule"] : Json();
+    }
     if (const auto r = a.value("rest-table")) stage("stage2", *r);
     JsonObject doc;
     doc["schema"] = "mg.lakh.summary.v1";

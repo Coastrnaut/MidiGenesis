@@ -9,6 +9,7 @@
 
 #include "../../support/mg_temp_dir.h"
 
+#include "midigenesis/analysis/lead_lane_rule.h"
 #include "midigenesis/midi/smf.h"
 
 #include <iostream>
@@ -73,6 +74,8 @@ std::string smf(const Spec& s) {
     f.tracks.push_back(conductor);
     auto noteTrack = [&](int channel, int pitch) {
         mg::midi::RawTrack t;
+        const std::string name = channel == 9 ? "Drums" : "P" + std::to_string(channel);
+        t.events.push_back(meta(0, 0x03, std::vector<std::uint8_t>(name.begin(), name.end())));
         RawEvent on;
         on.tick = 0;
         on.status = static_cast<std::uint8_t>(0x90 | channel);
@@ -81,7 +84,8 @@ std::string smf(const Spec& s) {
         off.tick = end;
         off.status = static_cast<std::uint8_t>(0x80 | channel);
         off.data = {static_cast<std::uint8_t>(pitch), 0};
-        t.events = {on, off};
+        t.events.push_back(on);
+        t.events.push_back(off);
         return t;
     };
     for (int i = 0; i < s.pitched; ++i) f.tracks.push_back(noteTrack(i, 60 + i));
@@ -198,7 +202,41 @@ std::vector<std::string> cells(const std::string& row) {
     return out;
 }
 
+// The shared lead-lane rule on planted compositions (FR-017).
+void leadRuleCase() {
+    mg::Composition song;  // 4/4 at 480 PPQ: 1920 ticks per bar, 10 bars
+    auto track = [&](const char* name, mg::TrackRole role, std::vector<std::pair<int, int>> barsAndPitch) {
+        mg::Track t;
+        t.name = name;
+        t.role = role;
+        for (auto [bar, pitch] : barsAndPitch) {
+            mg::Note n;
+            n.start = bar * 1920;
+            n.duration = 1920;
+            n.pitch = pitch;
+            n.velocity = 80;
+            t.notes.push_back(n);
+        }
+        song.tracks.push_back(t);
+    };
+    track("high but sparse", mg::TrackRole::Lead, {{0, 90}, {9, 90}});           // 20% coverage
+    std::vector<std::pair<int, int>> all, half;
+    for (int b = 0; b < 10; ++b) all.push_back({b, b % 2 ? 66 : 62});              // median 64, 100%
+    for (int b = 0; b < 5; ++b) half.push_back({b, 64});                           // median 64, 50%
+    track("full", mg::TrackRole::Other, all);
+    track("half", mg::TrackRole::Other, half);
+    track("drums", mg::TrackRole::Drums, all);
+    check(mg::analysis::trackBarCoverage(song, song.tracks[0]) == 0.2, "coverage 2 of 10 bars");
+    check(mg::analysis::trackMedianPitch(song.tracks[1]) == 64.0, "even count median is the mean of the middle two");
+    const auto c = mg::analysis::leadLaneByRule(song);
+    check(c.track && *c.track == 1 && c.medianPitch && *c.medianPitch == 64.0, "highest median with 30% coverage; tie to the lower index");
+    song.tracks.erase(song.tracks.begin() + 1, song.tracks.begin() + 3);
+    check(!mg::analysis::leadLaneByRule(song).track, "no qualifying pitched track: no lead lane");
+    check(std::string(mg::analysis::kLeadLaneRuleName) == "mg3706-highest-median-30pct-v1", "rule name");
+}
+
 void selectCase(const fs::path& tmp) {
+    leadRuleCase();
     // Unit rules first.
     bool limited = true;
     check(lakh::artistKey("  The Band \t", limited) == "the band" && !limited, "artist key strips and folds ASCII");
@@ -246,12 +284,13 @@ void selectCase(const fs::path& tmp) {
     check(s["artist_keys"].asInt() == 3, "three artist keys among the kept (the band, artist tra5, the accented one)");
 
     const auto corpus = rows(read(tmp / "out" / "corpus.tsv"));
-    check(read(tmp / "out" / "corpus.tsv").rfind("path\tmd5\ttrack\tscore\tfold\tartist_key\n", 0) == 0, "corpus header");
+    check(read(tmp / "out" / "corpus.tsv").rfind("path\tmd5\ttrack\tscore\tfold\tartist_key\tlead_track\tlead_median_pitch\tlead_name\n", 0) == 0,
+          "corpus header");
     std::vector<std::string> md5s;
     std::map<std::string, std::vector<std::string>> byMd5;
     for (const auto& row : corpus) {
         const auto c = cells(row);
-        if (c.size() == 6) {
+        if (c.size() == 9) {
             md5s.push_back(c[1]);
             byMd5[c[1]] = c;
         }
@@ -264,6 +303,14 @@ void selectCase(const fs::path& tmp) {
         check(byMd5[md5(1)][4] == std::to_string(lakh::artistFold("the band")), "fold column is the artist fold");
     }
     if (byMd5.count(md5(5))) check(byMd5[md5(5)][2] == "TRA5", "equal scores keep the smaller md5");
+    if (byMd5.count(md5(1))) {
+        const auto& c = byMd5[md5(1)];
+        check(!c[6].empty() && c[7].rfind("62", 0) == 0 && c[8] == "P2", "lead lane: the highest-median pitched track P2 (pitch 62)");
+    }
+    const std::string leadMap = read(tmp / "out" / "lead_map.tsv");
+    check(leadMap.rfind("# lead rule mg3706-highest-median-30pct-v1\n", 0) == 0, "lead map names the rule");
+    check(rows(leadMap).size() == 4 && leadMap.find("\tP2\n") != std::string::npos, "every kept file mapped to its lead name");
+    check(s["lead"]["rule"].asString() == "mg3706-highest-median-30pct-v1" && s["lead"]["mapped"].asInt() == 4, "lead counts");
     const std::string rest = read(tmp / "out" / "rest.tsv");
     check(rest.find(md5(16)) != std::string::npos && rest.find(md5(10)) != std::string::npos &&
               rest.find(md5(1) + "\n") == std::string::npos, "rest.tsv holds the others, not the corpus");
@@ -274,7 +321,8 @@ void selectCase(const fs::path& tmp) {
 
     // Determinism.
     check(select(l.root, tmp / "out2").exit == 0, "second run passes");
-    for (const char* f : {"corpus.tsv", "artist_keys.tsv", "sample1000.tsv", "rest.tsv", "selection.json"})
+    for (const char* f : {"corpus.tsv", "artist_keys.tsv", "sample1000.tsv", "rest.tsv", "selection.json", "lead_map.tsv",
+                          "sample1000_lead_map.tsv"})
         check(read(tmp / "out" / f) == read(tmp / "out2" / f), std::string("byte-identical ") + f);
     // The selection summary holds no md5, path or track id.
     const std::string selText = read(tmp / "out" / "selection.json");
@@ -307,7 +355,7 @@ void summaryCase(const fs::path& tmp) {
     const std::string head = "file\tsha256\tscorer_sha256\tlead_track\trow_status\tm_a\tm_b\tstatus:m_a\tstatus:m_b\n";
     const std::string scorer = std::string(64, 'c');
     const std::string table = head +
-        "/x/" + md5(1) + ".mid\t" + std::string(64, 'a') + "\t" + scorer + "\t\tok\t1.5\t\tknown\tno lead lane\n" +
+        "/x/" + md5(1) + ".mid\t" + std::string(64, 'a') + "\t" + scorer + "\tP2\tok\t1.5\t\tknown\tno lead lane\n" +
         "/x/" + md5(2) + ".mid\t" + std::string(64, 'b') + "\t" + scorer + "\t\tok\t2\t3\tknown\tknown\n" +
         "/x/" + md5(5) + ".mid\t\t" + scorer + "\t\terror: parse: bad header\t\t\tnot scored\tnot scored\n";
     put(tmp / "t1.tsv", table);
@@ -325,6 +373,8 @@ void summaryCase(const fs::path& tmp) {
     check(s1["metrics"]["m_a"]["known"].asInt() == 2 && s1["metrics"]["m_b"]["known"].asInt() == 1 &&
               s1["metrics"]["m_b"]["unknown"].asInt() == 1, "known and unknown per metric");
     check(doc.value()["stages"]["stage2"]["failed_by_reason"]["io"].asInt() == 1, "stage 2 counted on its own");
+    check(s1["lead_mapped_rows"].asInt() == 1 && s1["lead_rule"].asString() == "mg3706-highest-median-30pct-v1",
+          "stage 1 records the lead rule when lead tracks are mapped");
     check(!std::regex_search(text, std::regex("(^|[^0-9a-f])[0-9a-f]{32}([^0-9a-f]|$)")), "no 32-hex md5 in the summary");
     check(text.find("TRZZ") == std::string::npos, "no track id in the summary");
     check(text.find("/x/") == std::string::npos && text.find(".mid") == std::string::npos, "no path in the summary");
