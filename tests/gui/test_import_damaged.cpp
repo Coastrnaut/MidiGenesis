@@ -123,7 +123,9 @@ void TestImportDamaged::refusesWithoutNotes() {
     const std::string before = edit::canonicalEventHash(w.document()->comp());
     const Status st = w.importMidiFileCommand();  // a question here would wait for an answer until the test's time limit
     QVERIFY(!st.ok());
-    QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.not_midi"));
+    // MG-3460 changed this refusal from import.not_midi to import.refused: the file has the MIDI signature, so the message
+    // now gives the reader's own reason. What MG-1604 asks for still holds: no question, no notes, the song unchanged.
+    QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.refused"));
     QCOMPARE(edit::canonicalEventHash(w.document()->comp()), before);
 }
 
@@ -153,7 +155,7 @@ void TestImportDamaged::refusalGivesTheReadersReason() {
         QVERIFY2(!shown.contains("is not a standard MIDI file") && !shown.contains(d.path()), qPrintable(shown));
         QCOMPARE(edit::canonicalEventHash(w.document()->comp()), before);
     }
-    path = d.filePath(QStringLiteral("notes.txt"));
+    path = d.filePath(QStringLiteral("notes.mid"));
     QVERIFY(save(path, Bytes{'n', 'o', 't', ' ', 'm', 'i', 'd', 'i'}));
     const Status st = w.importMidiFileCommand();
     QVERIFY(!st.ok());

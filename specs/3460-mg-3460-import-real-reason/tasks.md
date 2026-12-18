@@ -22,3 +22,7 @@
 ## Dependencies
 
 T001 -> T002; T003/T004 after T001; T005 after T003; T006 last. MVP: US1.
+
+## Converge
+
+- [X] T007 The MG-1604 slot refusesWithoutNotes expected import.not_midi for an MThd file refused in lenient mode, the case FR-001 changes; its code expectation now reads import.refused (no question, no notes, song unchanged still checked). The second MG-3460 case uses notes.mid, since a .txt file goes to the song-text import.
