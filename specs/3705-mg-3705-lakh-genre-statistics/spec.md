@@ -41,7 +41,8 @@ tables in MidiGenesis-tmp using these per-rotation bounds, because the chosen te
 
 **Amendment 001 (2026-12-18, research-lakh.md amendments 10-18, pin `0a62bada…eb26f28be`)**: one combined Lakh +
 GigaMIDI corpus, levels A/B/C, artist groups, per-source rotation 0 block; see `amendments/001.md`, which replaces the
-parts of this spec it names.
+parts of this spec it names. **Amendment 002** (research-lakh.md amendment 19, pin `c9cba21e…edc3209f4a`): a genre
+whose top 3 artist groups hold more than one third of its files is descriptive only; see `amendments/002.md`.
 
 **Predecessor**: MG-3704 (`mg_evidence lakh-select` applies the corpus rules of sections 1 and 8 and writes corpus.tsv
 and selection.json; MG-3703 `studio metrics batch` scores corpus.tsv into the stage 1 table and rest.tsv into the

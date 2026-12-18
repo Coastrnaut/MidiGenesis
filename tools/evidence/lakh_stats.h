@@ -21,9 +21,9 @@
 
 namespace mgevidence::lakhstats {
 
-// research-lakh.md through section 30 (amendment 18); sections 1-9 alone hash to 4478ee85... (the first pin).
-inline constexpr const char* kRulesPinSha256 = "0a62badaaf2dab882ff1200229f16a31105242018d3e9c6ea54bd2deb26f28be";
-inline constexpr const char* kRulesNextHeading = "## 31.";
+// research-lakh.md through section 32 (amendment 19); sections 1-9 alone hash to 4478ee85... (the first pin).
+inline constexpr const char* kRulesPinSha256 = "c9cba21ec4da3268f186ab5014055cd8c6053c418d2bd7dcd4e4d6edc3209f4a";
+inline constexpr const char* kRulesNextHeading = "## 33.";
 inline constexpr const char* kSchema = "mg.lakh.genre_statistics";
 inline constexpr int kResamples = 2000;
 inline constexpr std::size_t kMinFiles = 100;      // no statistic other than counts below this (FR-022)
