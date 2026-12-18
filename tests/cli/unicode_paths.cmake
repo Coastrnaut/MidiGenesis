@@ -109,11 +109,20 @@ else()
     message("NOTE midigenesis_visualhost not built here (no Qt): step 5 skipped")
 endif()
 
-# 6. Repository checker (AC-3): the same answer for the planted folder as for the ASCII twin, naming the folder.
-run(rcu "${REPO_CHECK}" check-package "${U}/pkg")
-run(rca "${REPO_CHECK}" check-package "${A}/pkg")
-string(FIND "${rcu_out}" "Zażółć 日本語" p)
-check("\"${rcu_rc}\" STREQUAL \"${rca_rc}\" AND p GREATER -1" "mg_repo_check check-package answers as for the ASCII folder and names the folder (exit ${rcu_rc}, ${rca_rc})")
+# 6. Repository checker (AC-3): the same answer for the planted folder as for the ASCII twin, and its --manifest
+#    file is written into the folder and records the package folder with its letters intact (JSON escapes them).
+run(rcu "${REPO_CHECK}" check-package "${U}/pkg" --manifest "${U}/package-manifest.json")
+run(rca "${REPO_CHECK}" check-package "${A}/pkg" --manifest "${A}/package-manifest.json")
+set(rc_names OFF)
+if(EXISTS "${U}/package-manifest.json")
+    file(READ "${U}/package-manifest.json" mj)
+    string(FIND "${mj}" [[Za\u017c\u00f3\u0142\u0107 \u65e5\u672c\u8a9e]] p1)
+    string(FIND "${mj}" "Zażółć 日本語" p2)
+    if(p1 GREATER -1 OR p2 GREATER -1)
+        set(rc_names ON)
+    endif()
+endif()
+check("\"${rcu_rc}\" STREQUAL \"${rca_rc}\" AND rc_names" "mg_repo_check check-package answers as for the ASCII folder and its manifest names the folder (exit ${rcu_rc}, ${rca_rc})")
 
 # 7. No run reported the mapping error (SC-002).
 check("\"${mapping_errors}\" STREQUAL \"\"" "no run printed \"${kMapping}\"${mapping_errors}")
