@@ -158,6 +158,21 @@ add_test(NAME evidence.r7_build_record
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
 set_tests_properties(evidence.r7_build_record PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_build_record: OK")
 
+# MG-3586: E43's validity_levels.json new version is pinned beside the kept old hash, the old hash names the real
+# previous file, and only MG-1253's three changes differ (read-only; judged by exit code). The planted test proves four
+# faults are refused.
+foreach(_mg3586_mode check planted)
+    set(_mg3586_name evidence.mg3586_e43_fixture)
+    if(_mg3586_mode STREQUAL "planted")
+        set(_mg3586_name evidence.mg3586_e43_fixture_planted)
+    endif()
+    add_test(NAME ${_mg3586_name}
+             COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}" "-DMODE=${_mg3586_mode}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/mg3586_${_mg3586_mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/mg3586_e43_fixture/mg3586_e43_fixture.cmake")
+    set_tests_properties(${_mg3586_name} PROPERTIES LABELS evidence TIMEOUT 120)
+endforeach()
+
 # MG-951/952: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots: every Context route,
 # the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).
 # MG-1083c2 (Round 8): evidence.r7_run_entry, evidence.r7_run_rendering and research.r7_runner_context
