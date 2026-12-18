@@ -23,7 +23,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-135 verified sources (S1264 registered, not verified); 139 features mapped to sources and
+136 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -332,12 +332,12 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Primary genre source for MG-3705: CD2C, with a single, unambiguous label per MSD track. The per-genre n is reported, and a genre with fewer than 200 matched files after filtering gets no profile.
 - Informs: MG-3705, MG-3706
 
-**S1264** Last.fm dataset, the official tag companion of the Million Song Dataset (S1262); <http://millionsongdataset.com/lastfm/>. Accessed 2026-12-18; verification: NOT verified. The page could not be read on 2026-12-18 (millionsongdataset.com refused connections; the labrosa mirror's certificate had expired; the archive copy was refused).
+**S1264** Last.fm dataset, the official song tags and song similarity collection for the Million Song Dataset (S1262); <http://millionsongdataset.com/lastfm/>. Cite the MSD publication (S1262) and name this web resource. Accessed 2026-12-18; verification: page read over plain HTTP on 2026-12-18 by the research lead (it was first relayed by engineering, then re-read independently; the HTTPS and mirror attempts had failed).
 
-- Claim (none verified): track-level Last.fm social tags with a value per tag, distributed as lastfm_tags.db (SQLite). The schema and value scale are to be read from the downloaded file itself and recorded.
-- Limitations / opposing findings: Social tags are noisy, popularity-biased and unevenly covered. A tag says what listeners called a track, not its style. The licence and requested citation are unknown until the page is read.
-- Provenance / licence: Downloaded to MidiGenesis-tmp/lakh/lastfm under the owner's approval ("yes, download all three"). Research statistics only; nothing enters a repository or the product. The licence must be checked before any Last.fm-based number is published.
-- Decision: The funk and industrial tag rule of research-lakh.md 2.5 (scale-free relative value >= 0.5, top 3 tags, at least 3 tags, conflicts excluded). The results are reported as a separate tier.
+- Claim (dataset page): 943,347 MSD tracks matched to Last.fm; 505,216 tracks with at least one tag; 522,366 unique tags; 8,598,630 track-tag pairs. Built from the Last.fm API track methods getTopTags and getSimilar. The downloaded lastfm_tags.db has tables tags, tids and tid_tag(tid, tag, val), with val from 0 to 100 and a track's strongest tag at 100 (read from the file).
+- Limitations / opposing findings: The page warns that matching errors exist between MSD songs and tracks, and that Last.fm data was matched using songs, so it is likely affected; a partial list of untrusted song-track pairs is linked. Social tags are noisy, popularity-biased and unevenly covered. A tag says what listeners called a track, not its style.
+- Provenance / licence: "Research only, strictly non-commercial." The page also says Last.fm has the right to advertise and refer to any work derived from the dataset. Downloaded to MidiGenesis-tmp/lakh/lastfm under the owner's approval ("yes, download all three"). Research statistics only; nothing enters a repository or the product.
+- Decision: The funk and industrial tag rule of research-lakh.md 2.5 (val >= 50 relative to the track's strongest tag, top 3 tags, at least 3 tags, conflicts excluded), reported as a separate tier. Observed: funk 78 and industrial 44 Lakh tracks, so they are descriptive only. The untrusted-pairs list is to be applied as an exclusion if downloaded.
 - Informs: MG-3705, MG-3706
 
 ### Evaluation of generative music and human studies (20)
