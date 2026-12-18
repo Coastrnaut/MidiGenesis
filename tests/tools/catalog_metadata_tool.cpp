@@ -6,6 +6,10 @@
 //   metadata-check ROOT        two derivations are identical, the committed snapshot is fresh, no breaking change
 //                              against it without a migration, and every parameter has an audited unit
 //   metadata-selftest          planted removals, unit changes, migrations, unknown fields and duplicate identities
+// MG-3645 amendment 001: a fixed baseline (tests/catalog/metadata-baseline.json, the first gated snapshot 3dfe8f526) is
+// compared with the committed snapshot as well, so a regenerated snapshot cannot hide a breaking change without a
+// migration row; class rows must name the baseline class (from) and the committed class (to); metadata-write refuses to
+// write a snapshot with an unmigrated breaking change against the baseline.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -144,7 +148,48 @@ int censusReport(const std::string& root, const std::string& outPath) {
 
 std::string snapshotText() { return catalogMetadata(GeneratorRegistry::builtin()).dump(1) + "\n"; }
 
+// MG-3645 amendment 001: problems between the fixed baseline and a snapshot (committed, or live before a write).
+std::vector<std::string> baselineProblems(const Json& baseline, const Json& snapshot, const Json& migrations) {
+    std::vector<std::string> out;
+    for (const auto& c : compareCatalogMetadata(baseline, snapshot, migrations))
+        out.push_back("breaking against the baseline " + c.kind + " " + c.id + (c.param.empty() ? "" : "." + c.param) + ": " + c.detail);
+    std::map<std::string, std::string> was, now;
+    for (const auto& e : baseline["entries"].asArray()) was[e["id"].asString()] = e["class"].asString();
+    for (const auto& e : snapshot["entries"].asArray()) now[e["id"].asString()] = e["class"].asString();
+    if (migrations.isArray())
+        for (const auto& m : migrations.asArray()) {
+            if (!m.isObject() || m["kind"].asString() != "class" || m["reason"].asString().empty()) continue;
+            const std::string id = m["id"].asString();
+            const std::string b = was.count(id) ? was[id] : "(none)", c = now.count(id) ? now[id] : "(none)";
+            if (m["from"].asString() != b || m["to"].asString() != c)
+                out.push_back("class row mismatch " + id + ": from " + m["from"].asString() + " to " + m["to"].asString() + ", baseline " + b +
+                              ", committed " + c);
+        }
+    return out;
+}
+
+bool loadBaseline(const std::string& root, Json& out) {
+    std::string text;
+    if (!readFile(catalogDir(root) / "metadata-baseline.json", text)) return false;
+    auto j = Json::parse(text);
+    if (!j || !j.value().isObject() || !j.value()["entries"].isArray()) return false;
+    out = j.value();
+    return true;
+}
+
 int metadataWrite(const std::string& root) {
+    Json baseline;
+    if (!loadBaseline(root, baseline)) {
+        std::printf("metadata-write: baseline tests/catalog/metadata-baseline.json missing or unreadable; nothing written\n");
+        return 1;
+    }
+    const auto migrations = loadJson(catalogDir(root) / "metadata-migrations.json");
+    const auto refused = baselineProblems(baseline, catalogMetadata(GeneratorRegistry::builtin()), migrations["migrations"]);
+    for (const auto& p : refused) std::printf("metadata-write: %s\n", p.c_str());
+    if (!refused.empty()) {
+        std::printf("metadata-write: nothing written\n");
+        return 1;
+    }
     if (!writeFile(catalogDir(root) / "metadata.json", snapshotText())) return 1;
     std::printf("wrote tests/catalog/metadata.json\n");
     return 0;
@@ -173,6 +218,16 @@ int metadataCheck(const std::string& root) {
         std::printf("metadata: breaking %s %s%s%s: %s\n", c.kind.c_str(), c.id.c_str(), c.param.empty() ? "" : ".",
                     c.param.c_str(), c.detail.c_str());
         ++problems;
+    }
+    Json baseline;
+    if (!loadBaseline(root, baseline)) {
+        std::printf("metadata: baseline tests/catalog/metadata-baseline.json missing or unreadable\n");
+        ++problems;
+    } else {
+        for (const auto& p : baselineProblems(baseline, committed.value(), migrations["migrations"])) {
+            std::printf("metadata: %s\n", p.c_str());
+            ++problems;
+        }
     }
     int unspecified = 0;
     for (const auto& e : current["entries"].asArray())
@@ -277,6 +332,22 @@ int metadataSelftest() {
     const auto other = mutate([](Json& j) { j["schema"] = "midigenesis.other"; });
     r = compareCatalogMetadata(base, other, nullptr);
     expect("other schema refused", r.size() == 1 && r[0].kind == "schema");
+
+    // MG-3645 amendment 001: a regenerated snapshot cannot hide a class change from the fixed baseline.
+    {
+        const auto moved = mutate([&](Json& j) { j["entries"].mutArray()[prof]["class"] = "planted_class"; });
+        const auto pidc = entries[prof]["id"].asString(), was = entries[prof]["class"].asString();
+        auto bp = baselineProblems(base, moved, nullptr);
+        expect("regenerated class change without a row fails",
+               bp.size() == 1 && bp[0].rfind("breaking against the baseline class " + pidc + ":", 0) == 0);
+        const Json row = JsonArray{JsonObject{{"id", pidc}, {"kind", "class"}, {"from", was}, {"to", "planted_class"},
+                                              {"commit", "0000000"}, {"reason", "planted"}}};
+        expect("regenerated class change with its row passes", baselineProblems(base, moved, row).empty());
+        const Json wrong = JsonArray{JsonObject{{"id", pidc}, {"kind", "class"}, {"from", "not_" + was}, {"to", "planted_class"},
+                                                {"commit", "0000000"}, {"reason", "planted"}}};
+        bp = baselineProblems(base, moved, wrong);
+        expect("class row with the wrong from fails", bp.size() == 1 && bp[0].rfind("class row mismatch " + pidc, 0) == 0);
+    }
 
     // Census: duplicate identities fail in either list; additions and disabled rows are reported, not failures.
     std::vector<std::string> ids;
