@@ -161,6 +161,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/batch_campaign.h"
 #include "midigenesis/orchestration/pairwise_judge.h"
 #include "midigenesis/orchestration/prompt_kit.h"
@@ -7242,7 +7243,7 @@ int cmdAiSong(const Args& a) {
     Json warnings = Json::array();
     std::map<std::string, std::int64_t> truncByRole, fbByRole;
     std::int64_t rolesTruncated = 0, rolesFallback = 0;
-    bool allModel = !coord.roleOutcomes().empty();
+    const bool allModel = mgrv::allRolesModelWritten(coord.roleOutcomes());  // MG-3475 (rule 2)
     for (const auto& o : coord.roleOutcomes()) {
         outcomes.push(orch::roleOutcomeToJson(o));
         if (o.truncatedResponses > 0) {
@@ -7254,7 +7255,6 @@ int cmdAiSong(const Args& a) {
             ++fbByRole[o.role];
             warnings.push(Json("offline fallback (announced): role " + o.role + ": " + orch::RunLog::sanitize(o.fallbackReason)));
         }
-        if (o.fallback || o.source != "model") allModel = false;
     }
     Json tbr = Json::object(), fbr = Json::object();
     for (const auto& [k, n] : truncByRole) tbr[k] = n;
@@ -7266,6 +7266,10 @@ int cmdAiSong(const Args& a) {
     g["roles_fallback"] = rolesFallback;
     g["all_roles_answered"] = rolesFallback == 0;
     g["all_roles_model_written"] = allModel;
+    Json offlineByDesign = Json::array();
+    for (const auto& r : mgrv::offlineByDesignRoles()) offlineByDesign.push(Json(r));
+    g["roles_offline_by_design"] = offlineByDesign;  // MG-3475
+    g["model_written_rule"] = static_cast<std::int64_t>(mgrv::kModelWrittenRule);
     g["fallback_announced"] = rolesFallback > 0 && static_cast<std::int64_t>(warnings.size()) == rolesFallback;
     out["warnings"] = warnings;
     // 5. Approval of every staged proposal (the person's decision for this run), refreshed after each approval.
@@ -9234,6 +9238,23 @@ int cmdPreflightProbe(const Args& a) {
 }  // namespace
 
 namespace mgrv {
+const std::vector<std::string>& offlineByDesignRoles() {
+    static const std::vector<std::string> k = {mg::orch::kRevisionSpecialistRole};
+    return k;
+}
+
+bool allRolesModelWritten(const std::vector<mg::orch::RoleOutcome>& outcomes) {
+    if (outcomes.empty()) return false;
+    const auto& listed = offlineByDesignRoles();
+    for (const auto& o : outcomes) {
+        if (o.fallback) return false;
+        if (o.source == "model") continue;
+        const bool byDesign = std::find(listed.begin(), listed.end(), o.role) != listed.end() && o.source == "offline" && o.calls == 0;
+        if (!byDesign) return false;
+    }
+    return true;
+}
+
 // MG-1078 T026: one row per command. kCommonOptions are read on the shared path before dispatch (authorization gate,
 // share resolution, preflight probe, song index, record stamping); each row lists the names that command's own code
 // reads. The rows were derived from the commands' call graphs; test_real_validation_authz checks that the union of the
