@@ -11,6 +11,17 @@ MG-835. A table lists every failure, cancel and recovery path of the studio, the
 servers, with the test that holds it and the guide section that describes it; a path without a test is shown as open.
 A check fails when a named test does not exist.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Where does the table live? → A: tests/docs/failure_paths/failure-paths.tsv, beside its check, a data file that is
+  not a counted document (the docs cap is unchanged); the guides are not edited.
+- Q: How are multiple tests and the guide section written in a row? → A: Tests are separated by commas; the guide is
+  `<file>#<heading text>`, with the heading text exactly as in the file (any heading level).
+- Q: Should an open row that has a test but no guide section be allowed? → A: Yes; it is open with the reason "no
+  guide section", and its tests are still checked.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A maintainer finds the test and guide section of any failure path (Priority: P1)
