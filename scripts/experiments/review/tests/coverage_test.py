@@ -81,6 +81,11 @@ got = cov.actual(row([dict(lane="CLAV", section=2, events=[event(9, "velocity")]
 assert got["counts"] == [["CLAV", 2, "added", 1], ["CLAV", 2, "duration", 1], ["CLAV", 2, "pitch", 2],
                          ["CLAV", 2, "removed", 1]], got["counts"]
 assert got["lead_counts"] == dict(changed=2, added=1, removed=1) and got["lead_event_ids"] == ["a", "b", "d", "e"], got
+assert got["matchers"] == [], got["matchers"]   # MG-3676: a trace without a matcher names none
+named = cov.actual(row([dict(lane="CLAV", section=2, events=[], edit_trace=dict(trace, matcher=cov.ev.MATCH_INDEX)),
+                        dict(lane="BASS", section=2, events=[event(1, "velocity")])]), "CLAV")
+assert named["matchers"] == [cov.ev.MATCH_EDIT, cov.ev.MATCH_INDEX], named["matchers"]   # sorted by their JSON form
+assert cov.record("named", {}, named, True, False)["matchers"] == named["matchers"]
 reverted_only = cov.actual(row([dict(lane="CLAV", section=2, events=[], edit_trace=dict(trace, occurrences=[
     occ("c", "reverted", "pitch")]))]), "CLAV")
 assert reverted_only["counts"] == [] and reverted_only["lead_sections"] == [], reverted_only

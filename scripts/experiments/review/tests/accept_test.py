@@ -174,6 +174,7 @@ with tempfile.TemporaryDirectory() as tmp:
         rc8, hv = run(tmp/contract, "--hookmap", str(tmp/"hook.json"))
         assert (hv["hook_survival"]["survival"], hv["hook_survival"]["label"]) == (survival, label), hv["hook_survival"]
         assert hv["hook_survival"]["map"] == dict(name="hook.json", sha256=sha(tmp/"hook.json"))
+        assert hv["hook_survival"]["matcher"] == accept.ev.MATCH_HOOK and hv["category_matcher"] == accept.ev.MATCH_EDIT
         assert (hv["verdict"], hv["causes"], hv["rules_stamp"]) == (base["verdict"], base["causes"], base["rules_stamp"])
         assert base["hook_survival"].startswith("not measured")
         assert next(r for r in hv["rule_hashes"]["rules"] if r["id"] == "hook_161")["enabled"]
