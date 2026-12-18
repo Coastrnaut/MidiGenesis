@@ -196,6 +196,7 @@
     "midigenesis factory pool": "legacy:legacy_file",
     "midigenesis factory binding-check": "legacy:legacy_file",
     "midigenesis factory deliver": "legacy:legacy_file",
+    "midigenesis factory parity": "legacy:legacy_file",
     "midigenesis factory post": "legacy:legacy_file",
     "midigenesis factory state": "legacy:legacy_file",
     "midigenesis experiment cancel": "legacy:legacy_experiment",

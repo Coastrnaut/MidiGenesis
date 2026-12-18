@@ -233,6 +233,12 @@ add_test(NAME cli.chart_replace
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_replace.cmake")
 set_tests_properties(cli.chart_replace PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_replace: OK" TIMEOUT 300)
 # MG-3657: the song factory post-step on MG-3659 records (specs/3657-*).
+# MG-3666: the factory parity proof on dev fixtures (re-judge planted rows; 200 planted cells on the scripted mock route).
+add_test(NAME cli.factory_parity
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}/chart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_parity"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_parity.cmake")
+set_tests_properties(cli.factory_parity PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_parity: OK" TIMEOUT 600)
 add_test(NAME cli.factory_post
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

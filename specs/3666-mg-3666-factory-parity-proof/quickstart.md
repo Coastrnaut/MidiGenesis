@@ -1,6 +1,6 @@
 # Quickstart: MG-3666
 
-1. Synthetic proof: `ctest -C Release -R "^core\.factory_parity$|^cli\.factory_parity_fake200$"`; both pass, the fake
+1. Synthetic proof: `ctest -C Release -R "^cli\.factory_parity$"`; it passes, the fake
    run reports 0 differences and 0 real calls.
 2. Operator proof on the 400 (outside CTest): `midigenesis factory parity --catalogue <funk album> --status
    <funk status.tsv> --profile funk --catalogue <industrial album> --status <industrial status.tsv> --profile
