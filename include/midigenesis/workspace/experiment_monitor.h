@@ -13,7 +13,8 @@
 // completed, retained and failed (an explicit `state` field of the run record wins over the derived one), immutable
 // JSON revision records and a generation-checked pointer. The two write operations (cancel, rollback) are the only
 // writes; both check what they change first and write atomically (new file, then rename). When MG-3632 lands its
-// store replaces FolderMonitorSource::rollback behind the same MonitorSource interface.
+// store replaces FolderMonitorSource::rollback behind the same MonitorSource interface. MG-3635 amendment 001: a title
+// whose pointer belongs to the MG-3632 store rolls back through RevisionStore::rollback under the title lease.
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -107,6 +108,8 @@ public:
 
 private:
     Result<std::filesystem::path> runFolder(const std::string& runId) const;
+    // MG-3635 amendment 001: the rollback of a title whose pointer belongs to the MG-3632 revision store.
+    Result<PointerState> storeRollback(const std::string& title, std::int64_t expectedGeneration);
     std::filesystem::path root_;
     std::int64_t staleSeconds_;
 };

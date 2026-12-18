@@ -1,6 +1,7 @@
 // MG-3635 (F26): Qt-free read model of the experiment monitor. See include/midigenesis/workspace/experiment_monitor.h.
 #include "midigenesis/workspace/experiment_monitor.h"
 #include "midigenesis/workspace/experiment_controller.h"
+#include "midigenesis/workspace/revision_store.h"
 
 #include <algorithm>
 #include <chrono>
@@ -179,6 +180,17 @@ std::vector<RevisionNode> storedRevisions(const fs::path& root) {
         if (!rec || !(*rec)["id"].isString()) continue;
         RevisionNode n;
         n.id = (*rec)["id"].asString();
+        if ((*rec)["schema"].asString() == "mg.revision/1") {  // MG-3635 amendment 001: an MG-3632 store record
+            n.parent = (*rec)["parent"].asString();
+            n.title = (*rec)["title"].asString();
+            n.label = (*rec)["alias"].asString().empty() ? n.id : (*rec)["alias"].asString();
+            n.state = (*rec)["status"].asString();
+            n.sourceSha = (*rec)["pair"]["source_sha256"].asString();
+            n.midiSha = (*rec)["pair"]["midi_sha256"].asString();
+            n.verified = n.state == "verified";
+            out.push_back(std::move(n));
+            continue;
+        }
         n.parent = (*rec)["parent"].asString();
         n.title = (*rec)["title"].asString();
         n.label = (*rec)["label"].asString(n.id);
@@ -189,7 +201,7 @@ std::vector<RevisionNode> storedRevisions(const fs::path& root) {
         n.verified = (*rec)["verified"].asBool();
         out.push_back(std::move(n));
     }
-    std::sort(out.begin(), out.end(), [](const RevisionNode& a, const RevisionNode& b) { return a.id < b.id; });
+    std::stable_sort(out.begin(), out.end(), [](const RevisionNode& a, const RevisionNode& b) { return a.id < b.id; });
     return out;
 }
 
@@ -204,8 +216,20 @@ std::optional<PointerState> loadPointer(const fs::path& root, const std::string&
     const Json& prior = (*rec)["prior"];
     if (prior.isArray())
         for (std::size_t i = 0; i < prior.size(); ++i) p.prior.push_back(prior.asArray()[i].asString());
+    else if (prior.isString() && !prior.asString().empty())
+        p.prior.push_back(prior.asString());  // MG-3635 amendment 001: the MG-3632 store's pointer names one prior
     return p;
 }
+
+// MG-3635 amendment 001: the title's pointer belongs to an MG-3632 revision store (one prior id, or the store journal).
+bool storePointer(const fs::path& root, const std::string& title) {
+    std::error_code ec;
+    if (fs::exists(root / "journal" / (title + ".jsonl"), ec)) return true;
+    const auto rec = loadJson(root / "pointers" / (title + ".json"), 1u << 20);
+    return rec && (rec->contains("txn") || (*rec)["prior"].isString());
+}
+
+double steadySeconds() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 Json pointerJson(const PointerState& p) {
     Json prior = Json::array();
@@ -474,6 +498,7 @@ Status cancelRun(const fs::path& workspace) {
 Result<PointerState> FolderMonitorSource::rollback(const std::string& title, std::int64_t expectedGeneration) {
     using R = Result<PointerState>;
     if (!validTitle(title)) return R::fail("monitor.rollback.title", "a title is 1-64 letters, digits, '-' or '_'");
+    if (storePointer(root_, title)) return storeRollback(title, expectedGeneration);
     auto current = loadPointer(root_, title);
     if (!current) return R::fail("monitor.rollback.no_pointer", "this title has no private selection pointer");
     if (current->generation != expectedGeneration)
@@ -499,6 +524,37 @@ Result<PointerState> FolderMonitorSource::rollback(const std::string& title, std
     auto back = loadPointer(root_, title);
     if (!back || back->revision != next.revision || back->generation != next.generation)
         return R::fail("monitor.rollback.readback", "the pointer read back differs from the one written");
+    return *back;
+}
+
+// MG-3635 amendment 001 (T018): the rollback through the MG-3632 revision store. The panel takes the title lease as
+// `studio-monitor`, the store checks the generation, journals and swaps its pointer, and the lease is released again.
+Result<PointerState> FolderMonitorSource::storeRollback(const std::string& title, std::int64_t expectedGeneration) {
+    using R = Result<PointerState>;
+    static const char* kHolder = "studio-monitor";
+    rev::RevisionStore store(root_);
+    auto cur = store.pointer(title);
+    if (!cur.ok() || !cur.value()) return R::fail("monitor.rollback.no_pointer", "this title has no readable store pointer");
+    if (cur.value()->generation != expectedGeneration)
+        return R::fail("monitor.rollback.stale", "the selection changed since it was read (generation " + std::to_string(cur.value()->generation) +
+                                                     ", expected " + std::to_string(expectedGeneration) + "); refresh and review again");
+    if (cur.value()->prior.empty()) return R::fail("monitor.rollback.no_prior", "there is no earlier selection to restore");
+    auto lease = exper::takeLease(root_, title, kHolder, steadySeconds(), 3600);
+    if (!lease.ok())
+        return R::fail("monitor.rollback.lease", "another writer holds the title lease (" + lease.error().message + "); nothing changed");
+    auto done = store.rollback(title, expectedGeneration, kHolder);
+    (void)exper::releaseLease(root_, title, kHolder);
+    if (!done.ok()) {
+        const std::string& c = done.error().code;
+        const std::string code = c == "revision.stale_generation"                          ? "monitor.rollback.stale"
+                                 : c == "revision.no_prior"                                ? "monitor.rollback.no_prior"
+                                 : c == "revision.missing" || c == "revision.evidence_changed" || c == "revision.digest" ? "monitor.rollback.unverified"
+                                 : c == "revision.lease"                                   ? "monitor.rollback.lease"
+                                                                                           : "monitor.rollback.store";
+        return R::fail(code, done.error().message + " (" + c + "); nothing changed");
+    }
+    auto back = loadPointer(root_, title);
+    if (!back) return R::fail("monitor.rollback.readback", "the store pointer could not be read back");
     return *back;
 }
 
