@@ -4,7 +4,7 @@
 
 ## Phase 1: Foundational
 
-- [ ] T001 Create scripts/experiments/review/receipts.py with:
+- [x] T001 Create scripts/experiments/review/receipts.py with:
   - `cpu_seconds()` and `process_cpu()`, moved from experiment.py;
   - the own-scope list;
   - `cache_state(reused, computed)`;
@@ -14,15 +14,15 @@
   - `speed(arms)`, with the codes in research R4;
   - a `speed` command line.
   Add receipts.py to `_experiment_files` in src/CMakeLists.txt.
-- [ ] T002 In scripts/experiments/review/review_evidence.py, have MeasurementCache count `stored_hits` (history-folder reads) and `computed` (compute calls), and add both to the `cache` block in finish().
+- [x] T002 In scripts/experiments/review/review_evidence.py, have MeasurementCache count `stored_hits` (history-folder reads) and `computed` (compute calls), and add both to the `cache` block in finish().
 
 ## Phase 2: User Story 1 - Every run leaves a receipt (P1)
 
-- [ ] T003 [US1] In scripts/experiments/review/experiment.py, re-export the CPU helpers from receipts. In save(), for a final reason:
+- [x] T003 [US1] In scripts/experiments/review/experiment.py, re-export the CPU helpers from receipts. In save(), for a final reason:
   - write `reports/result-NNNN.json`;
   - then write `receipts/run-NNNN.json`, with cache counts from scored unique rows, wall = elapsed, CPU and scope, workers, hashes split into binaries and scripts (plus receipts.py), and inputs;
   - put `receipt` into result.json.
-- [ ] T004 [US1] In scripts/experiments/review/morph.py:
+- [x] T004 [US1] In scripts/experiments/review/morph.py:
   - add `--receipts DIR`;
   - measure wall and CPU around the run;
   - take the cache counts from the result's `cache` block (pass `cache=report.get("cache")` through in morph()), plus the resumed rows;
@@ -31,7 +31,7 @@
 
 ## Phase 3: User Story 2 - Paired cold speed claims (P1)
 
-- [ ] T005 [US2] Write scripts/experiments/review/tests/receipts_test.py:
+- [x] T005 [US2] Write scripts/experiments/review/tests/receipts_test.py:
   - synthetic receipts for the success case and the refusals not_cold (planted warm), cpu_scope (planted containing-job scope), too_few, unpaired, not_alternating, damaged and arm_mixed;
   - write-once collision;
   - on funk-002, an experiment cold run then warm rerun (receipt 1 byte-identical, two report copies, the speed command refusing the warm receipt);

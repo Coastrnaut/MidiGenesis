@@ -10,4 +10,14 @@
 
 ## Recorded results
 
-(filled in after implementation)
+- receipts_test.py: OK.
+  - Write-once numbering and cache states passed.
+  - The speed comparison paired 3+3 cold runs (B/A wall 0.6, CPU 0.625). It refused arm_mixed, cpu_scope (planted
+    containing-job scope), not_alternating, not_cold (planted warm, and mixed), too_few, unpaired and damaged.
+  - Experiment: run-0001 cold and run-0002 warm (reused 1). Receipt 1 and report copy 1 were byte-identical after the
+    rerun, the decisions were equal, and the real warm receipt was refused.
+  - Morph with one history folder: run-0001 cold, then run-0002 warm (reused 102, computed 0), with the same MIDI per
+    setting.
+- Regression ctest `experiment|review|morph|entry_points|thin_wrappers|score_batch|chart_review|deliver|accept`: 66/66
+  passed, including governance.r7_thin_wrappers, core.experiment_entry_points, core.experiment_runner_fixes and
+  core.experiment_receipts.
