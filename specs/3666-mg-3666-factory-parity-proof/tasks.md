@@ -30,9 +30,27 @@
 
 - [x] T012 [P] docs/cli/README.md: command and report
 - [ ] T013 Build Release; run `^cli\.factory_parity$|^core\.factory_|^cli\.factory_`
-- [ ] T014 Operator proof on the 400 (outside CTest): report hash into the ledger evidence
+- [x] T014 Operator proof on the 400 (outside CTest): report hash into the ledger evidence
 
 ## Dependencies
 
 T001/T002 → T003 → T004 → T005 → T006 → T007/T008; T009 → T010 → T011 (after MG-3656); T012 any time; T013 then T014.
 MVP: US1 (T001-T008).
+
+## Converge (17 Dec)
+
+Assessed against FR-001..FR-010 and SC-001..SC-004: every requirement has code and a check in `cli.factory_parity`
+(part 1: agree, differ, override, import and missing rows planted, MIDI equal, credit-only, conductor-only and real MIDI
+differences, byte-identical repeat, out-path and status-column refusals; part 2: 200 cells on the scripted mock route
+at 12 jobs with line-end, repeat and cut-line joins, an empty second turn, model refusals, timeouts, a malformed reply,
+an unresolved seam and a spend stop, then a resume; counts equal the expected record, 0 real records; an API-key
+variable refuses the proof). No unbuilt work remains.
+
+T014 operator proof (outside CTest, read only on the MidiGenesis-out song folders, report under MidiGenesis-tmp
+f-programme/parity400, judge-400): funk 199 agree and 1 differ, industrial 193 agree and 7 differ, nothing missing; every
+difference is a song delivered by the harness that today's post-step holds (funk 073 range; industrial 007, 111, 143,
+174 bend reset; 019, 173 silence; 067 check error). MIDI: funk 200 of 200 equal apart from the harness credit line;
+industrial 17 equal, 182 with equal note tracks and a conductor written by the 12-12 build (no key signature), 1 whose
+notes differ (067). Report body sha256 e9011d1d9b573a12a35b2ac54a2d2658dc721b3bd623107a3be9b55ac30a0a31, repeated
+byte-identically. The eight differences go to the lead as findings, not fixes in this feature.
+
