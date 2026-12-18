@@ -7,6 +7,7 @@
 - Reads only the inputs in data-model.md. Checks three input sha256 values first (FR-002).
 - Writes `DIR/corpus.tsv`, `DIR/sample1000.tsv`, `DIR/rest.tsv`, `DIR/selection.json` via temp files renamed into place.
 - Prints the selection.json document (in the mg_evidence envelope with `--json`).
+- Refuses (5) an --out-dir inside a Git working tree (FR-016).
 - Exit: 0 written; 2 usage; 3 I/O (missing input, unwritable DIR); 5 validation (sha256 mismatch or missing entry,
   malformed match_scores.json); 7 an output exists without `--overwrite`.
 
