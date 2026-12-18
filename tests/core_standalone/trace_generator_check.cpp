@@ -27,6 +27,7 @@ namespace {
 using namespace mg;
 
 int failures = 0;
+std::string dumpDir;  // optional second argument: write the planted write traces there (for a by-hand reader check)
 void fail(const std::string& what) {
     std::printf("FAIL %s\n", what.c_str());
     ++failures;
@@ -135,6 +136,7 @@ int run(const std::string& dir) {
         q.directives = Json::parse(R"([{"op":"write","request_index":0}])").value();
         auto ref = chart::editTrace(q);
         if (!ref || ref.value().dump() != t.dump()) fail("write: undeclared trace differs from the plain trace");
+        if (!dumpDir.empty()) (void)writeTextAtomic(dumpDir + "/write-undeclared.json", t.dump(1) + "\n", false);
     }
     {
         Json d = w;
@@ -162,6 +164,7 @@ int run(const std::string& dir) {
             auto again = chart::writeChart(d);
             if (!again || again.value()["edit_trace"].dump() != t.dump()) fail("write: declared trace not byte-identical");
             std::printf("write full: %d stamped, generator %s\n", stamped, g.dump().c_str());
+            if (!dumpDir.empty()) (void)writeTextAtomic(dumpDir + "/write-declared.json", t.dump(1) + "\n", false);
         }
     }
     {
@@ -296,18 +299,29 @@ int run(const std::string& dir) {
 
     // ---- morph ----
     {
+        // The first of a few catalogue strategies that edits this lane (so its occurrences can be stamped).
         Json m1 = base;
         m1["source"] = source.value();
-        m1["morph"] = JsonObject{{"strategy", S}, {"seed", 7}};
-        auto r = chart::morphChart(m1);
-        if (!r) fail("morph: strategy refused " + r.error().code + " " + r.error().message);
+        std::string M;
+        Result<Json> r = Result<Json>::fail("morph", "no strategy edits the lane");
+        for (const char* id : {"ex_accent_shaping", "vl_register_aware", "comp_block", "gv_ghost_variation"}) {
+            m1["morph"] = JsonObject{{"strategy", id}, {"seed", 7}};
+            auto tryIt = chart::morphChart(m1);
+            if (tryIt && tryIt.value()["edit_trace"]["occurrences"].size() > 0) {
+                M = id;
+                r = std::move(tryIt);
+                break;
+            }
+        }
+        if (!r) fail("morph: " + r.error().message);
         else {
             const auto& t = r.value()["edit_trace"];
-            const Json* d = directiveOp(t, S);
+            const Json* d = directiveOp(t, M);
             if (!d || (*d)["generator"]["basis"].asString() != "ran" || (*d)["generator"].contains("declared_notes"))
                 fail("morph: strategy directive " + t["directives"].dump());
             const int stamped = checkStamps("morph strategy", t);
-            std::printf("morph strategy: %d stamped of %zu occurrences\n", stamped, t["occurrences"].size());
+            if (stamped < 1) fail("morph: no stamped occurrence");
+            std::printf("morph strategy %s: %d stamped of %zu occurrences\n", M.c_str(), stamped, t["occurrences"].size());
         }
         Json m2 = m1;
         m2["morph"]["changes"] = Json::parse(R"([{"index":3,"pitch":40}])").value();
@@ -315,8 +329,13 @@ int run(const std::string& dir) {
         if (!r2) fail("morph: strategy plus changes refused " + r2.error().code + " " + r2.error().message);
         else {
             const auto& t = r2.value()["edit_trace"];
-            if (!directiveOp(t, S) || !directiveOp(t, "changes")) fail("morph: mixed directives " + t["directives"].dump());
-            checkStamps("morph mixed", t);
+            if (!directiveOp(t, M.empty() ? S : M) || !directiveOp(t, "changes")) fail("morph: mixed directives " + t["directives"].dump());
+            const int stamped = checkStamps("morph mixed", t);
+            int changes = 0;
+            for (const auto& o : t["occurrences"].asArray())
+                if (t["directives"].asArray()[static_cast<std::size_t>(o["directive"].asInt())]["op"].asString() == "changes") ++changes;
+            if (changes < 1) fail("morph: mixed has no changes occurrence");
+            std::printf("morph mixed: %d stamped, %d changes occurrences unstamped\n", stamped, changes);
         }
         Json m3 = base;
         m3["source"] = source.value();
@@ -338,9 +357,10 @@ int run(const std::string& dir) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(trace_generator_check, int argc, char** argv) {
-    if (argc != 2) {
-        std::printf("usage: trace_generator_check CHART_DIR\n");
+    if (argc != 2 && argc != 3) {
+        std::printf("usage: trace_generator_check CHART_DIR [DUMP_DIR]\n");
         return 2;
     }
+    if (argc == 3) dumpDir = argv[2];
     return run(argv[1]);
 }
