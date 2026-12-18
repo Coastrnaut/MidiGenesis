@@ -123,7 +123,8 @@ The surfaces that already say "unknown" keep doing so.
   satisfied, and its text MUST say the check did not run.
 - **FR-005**: For every song whose notes-only and shipped estimates are defined, both reports MUST stay byte-identical,
   and the historical key estimate the rest of the product reads MUST not change.
-- **FR-006**: A test MUST run every surface of the survey on an empty and a drums-only song and fail if any reports
+- **FR-006**: A test MUST run the core surfaces of the survey (estimate, analyze metric, chart key, findings key check,
+  both adherence reports; `studio theory key` keeps its own existing test) on an empty and a drums-only song and fail if any reports
   C major or a key-derived pass or distance.
 
 ### Key Entities
@@ -150,3 +151,5 @@ The surfaces that already say "unknown" keep doing so.
 - The fit commands (`preview --fit-parent`) that write music in a key are not reports and are out of scope; a song
   without pitched notes gives them nothing to fit to.
 - Music's lane is unaffected (see Guard); research's frozen experiment results are not rerun.
+- MG-1054's instrument key field gave `pass` false for not_estimable; MG-3519 makes it null (AC-2: the check did not
+  run), so a song without pitched notes no longer lists the key among `failed_fields`. core.findings is updated to match.
