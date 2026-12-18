@@ -142,6 +142,8 @@ usage reader answering in the same second as a parallel send (no `factory.usage_
   `age`, `binary`) when the consent's plan sha differs from run.json, its CLI version differs from the version the
   route reports, it is older than the age limit (default 86400 s, `--consent-max-age-hours 1..168`), or its binary hash
   differs from the running program's. The run pauses (exit 4) and the attention list names `factory consent`.
+  A changed arm, pool, sheet or guide changes the pinned plan and is refused before any send with `factory.mixed` (MG-3656
+  FR-001), so it never reaches the consent check; the binary hash is the one input outside the plan.
 - **FR-004**: After each subscription send the runner asks the usage source for an after-send reading. The attempt's
   `budget` gains `usage_after` (or null) and `settled` (true only with a valid reading). An unsettled receipt pauses the
   run (`factory.usage_unsettled`) before the next start. The typed-in reading never settles (it is not valid after a
