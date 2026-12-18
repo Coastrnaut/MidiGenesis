@@ -46,6 +46,10 @@ Autonomous run. Each answer is the recommended default, recorded as a reversible
   → A: Exactly two arms, with the same number of runs, at least 3 each. Ordered by start time, the runs must alternate
   between the arms, and pair i is the i-th run of each arm. Every run must be cold, with own-scope CPU and an intact
   receipt. Within an arm, the binary and script hashes must agree.
+- Q: Does `result.json` still change from run to run?
+  → A: Yes. `result.json` stays the live view of the latest run, so existing readers keep working. The record is the
+  numbered report copy, written once when each run finishes, plus its receipt. A rerun adds new numbers and never
+  replaces an earlier one.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,7 +109,7 @@ are byte-identical to before the rerun.
   - the report copy and its hash, where one exists;
   - a hash over the whole receipt.
 - **FR-002**: Receipts and report copies MUST be written once, under numbered names (`run-NNNN.json`,
-  `result-NNNN.json`). An existing file is never replaced; the next number is taken.
+  `result-NNNN.json`). An existing file is never replaced; the next number is taken. `result.json` remains the live view of the latest run.
 - **FR-003**: A CPU figure from any scope other than the run's own MUST be recorded as missing, with the scope named.
 - **FR-004**: The speed comparison command MUST:
   - pair at least 3 cold runs per arm in alternating start order;
