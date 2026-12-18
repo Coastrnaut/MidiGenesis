@@ -1642,3 +1642,10 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - Treatment = the CHART 2→3 opt-in (3 places) + the FORMAT-v2 additions + MG-3673 item 9.
   - Base = the product's built-in funk-chart2@1 (accepted). X4 measures the format version on the product sheet, not on the 400's legacy guide, and is never pooled with X1/R2.
 - **MG-3628 side-by-side** (f-programme/mg3628-t014-side-by-side.md, amendment 006). New rule version: 128-142 ddf3b79d…, chain_revoked 8ab51a76…, velocity_3628 56ce3ec9…. Over 1,032 steps: 0 verdict changes, 0 newly strict, 0 receipts clear (receipts only for titles 019 and 075; 389 cells are controller state). The 8 sound-pending steps are outside the 8 and the 215. Research did not object to the merge. Paper: the receipt route is a mechanism with no clearing evidence so far.
+- **Third prospective crossing: 025-s009** (CHART 90.096; a59, P15, in place). Both tools STRICT-PASS, E1 -0.153, guards 0. Margin +0.096, above one span unit.
+  - **Change:** octave-only moves of upper backing notes, with the lead untouched. The role term goes 0.912 → 1.0.
+  - **Hook:** 0/14 kept, lost upstream in the parent chain, not in this step.
+  - **Sound flag:** 4 string notes sit on key 96, the kit's top sounding key.
+  - **Research note for the paper:** this is a metric-sensitivity case. The crossing comes entirely from moving backing notes by octaves to satisfy the role/register term. The paper reports it as such: the score rewards register placement, which a single octave move can satisfy without other musical change.
+  - **a60** is sweeping octave-role moves over the 23 titles at 89.00-89.33. Its search size is the winner's-curse denominator for any crossing it finds, and is reported with it.
+  - Bands: 8 / 3 prospective / 2 split.
