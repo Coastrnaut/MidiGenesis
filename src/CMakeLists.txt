@@ -133,7 +133,8 @@ if(MG_EXPERIMENT_PYTHON)
     set(_experiment_files
         experiment.py review_queue.py queue_store.py queue_render.py queue_evidence.py
         deliver_review.py catalog_review.py chart_review.py review_audio.py
-        review_evidence.py review_summary.py morph_stdio.py morph.py score_audit.py card.py accept.py coverage.py arm.py)
+        review_evidence.py review_summary.py morph_stdio.py morph.py score_audit.py card.py accept.py coverage.py arm.py
+        receipts.py)
     list(TRANSFORM _experiment_files PREPEND "${PROJECT_SOURCE_DIR}/scripts/experiments/review/")
     file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/experiment-python.txt"
         CONTENT "${MG_EXPERIMENT_PYTHON}\n")

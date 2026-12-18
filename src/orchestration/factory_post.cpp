@@ -16,6 +16,7 @@
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/analysis/factory_extra.h"
 #include "midigenesis/analysis/factory_judge.h"
+#include "midigenesis/analysis/genre_selection.h"
 #include "midigenesis/analysis/must_sound.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -357,6 +358,20 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         inputs["pin:" + n] = h.value();
     }
     std::optional<analysis::sound::Keymap> keymap;  // MG-3678
+    Json selection;                                  // MG-3688
+    if (o.genreKeymap) {
+        if (!o.keymap.empty()) return R::fail("factory.usage", "give --genre-keymap or --keymap, not both");
+        auto sel = analysis::genreSelection(chart::dialectName(o.dialect));
+        if (!sel.ok()) {
+            if (sel.error().code == "genre.no_keymap") return R::fail("factory.genre_no_keymap", sel.error().message);
+            return R::fail("factory.genre", sel.error().message);
+        }
+        auto km = analysis::sound::readKeymap(analysis::selectionKeymapText(sel.value()));
+        if (!km.ok()) return R::fail("factory.genre", "genre key map: " + km.error().message);
+        inputs["keymap"] = sha256Hex(analysis::selectionKeymapText(sel.value()));
+        keymap = std::move(km.value());
+        selection = sel.value();
+    }
     if (!o.keymap.empty()) {
         auto k = readFile(o.keymap);
         if (!k.ok()) return k.error();
@@ -613,6 +628,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         sound["first"] = soundAbs["first"];
     }
     record["sound"] = sound;
+    if (selection.isObject()) record["selection"] = selection;  // MG-3688: the versions this attempt was judged with
     if (sound["status"].asString() == "fail")
         reasons.push(reason("factory.sound_silent", std::to_string(sound["silent"].asInt()) + " notes the kit does not sound (decision 140, key map " +
                                                         keymap->sha256.substr(0, 12) + ")"));

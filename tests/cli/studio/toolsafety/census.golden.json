@@ -2006,7 +2006,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "42344097ff5684c312145d38a99843111941635eeb127039f62ff2b2b9176a5e",
+   "description_sha256": "ea1e61685d53520b7c3e39591e1201fb7d23a739276b2ff0070a3ca7f79df21b",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2016,7 +2016,7 @@
    "name": "melody.apply_motif",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "3726523530f26e773c34b5a1d12770a076bae134e3c7da2624c62e1d8ef1b7e5",
+   "schema_sha256": "75b8aeca44cd81def5bb6c326c19b524fce5f85af1bf778043fe8f475dc24df2",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

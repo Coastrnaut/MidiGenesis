@@ -1,0 +1,9 @@
+{
+  "schema": "mg.genre_selection/1",
+  "version": "genre-selection/1",
+  "note": "MG-3688 (owner decision 221): the weight profile, judge profile and kit keymap chosen from a song's genre. A genre without a keymap is refused under genre selection, never scored with another genre's map. industrial selects the v1 weights until research signs the industrial-v2 freeze (MG-3683); switching is a new version of this table.",
+  "genres": {
+    "funk": {"dialect": "funk", "weights": "funk", "weights_version": "funk-v1", "judge_profile": "funk", "keymap": null},
+    "industrial": {"dialect": "industrial", "weights": "industrial", "weights_version": "industrial-v1", "judge_profile": "industrial", "keymap": "kit.keymap.industrial-full5"}
+  }
+}

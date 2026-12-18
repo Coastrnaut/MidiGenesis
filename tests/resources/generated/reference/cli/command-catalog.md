@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 165
+Catalog version: mg.studio.catalog/1 minor 166
 
-Commands: 165. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 166. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -19449,6 +19449,14 @@ Output schema (`result`):
           ],
           "type": "string"
         },
+        "profile_sha256": {
+          "description": "MG-3683: sha256 of the profile resource; present only for a resource profile",
+          "type": "string"
+        },
+        "profile_version": {
+          "description": "MG-3683: <name>-v1 for a built-in profile, industrial-v2 for the calibrated profile",
+          "type": "string"
+        },
         "weights": {
           "type": "string"
         }
@@ -19824,6 +19832,143 @@ Output schema (`result`):
     "ceilings",
     "terms",
     "witnesses"
+  ],
+  "type": "object"
+}
+```
+
+## studio chart calibrate
+
+calibrate the industrial weight profile v2 beside v1 (MG-3683): a seeded title split, per-term median and IQR bands on the calibration half, v1 and v2 distributions on the check half; writes the profile, split and report; offline
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio chart calibrate {outdir}/none.tsv --json` -> exit 2: without --out-dir and --split-seed is studio.usage.chart
+- `studio chart calibrate {outdir}/none.tsv --out-dir {outdir} --split-seed 3683 --json` -> exit 3: a missing list is studio.io.chart
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "the list file: one title<TAB>chart path per line (three-digit titles; # lines ignored; relative paths from the list's folder)",
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "base": {
+      "description": "the v1 profile whose terms are calibrated",
+      "enum": [
+        "industrial"
+      ],
+      "type": "string"
+    },
+    "dialect": {
+      "description": "the only calibrated dialect",
+      "enum": [
+        "industrial"
+      ],
+      "type": "string"
+    },
+    "exclude": {
+      "description": "comma-separated titles kept out of both halves (pilot and R2 titles)",
+      "maxLength": 4096,
+      "type": "string"
+    },
+    "format": {
+      "description": "the industrial FORMAT document; its sha256 is recorded",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out_dir": {
+      "description": "required: existing folder for industrial-v2.json, split.tsv and report.json",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace existing outputs",
+      "type": "boolean"
+    },
+    "split_seed": {
+      "description": "required: the split seed (predeclared 3683)",
+      "type": "integer"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "check": {
+      "description": "v1 and v2 composite distributions (n, min, q1, median, q3, max) and per-title rows on the check split",
+      "type": "object"
+    },
+    "convention": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object"
+    },
+    "gate": {
+      "type": "string"
+    },
+    "profile_sha256": {
+      "type": "string"
+    },
+    "profile_version": {
+      "enum": [
+        "industrial-v2"
+      ],
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.profile_calibration/1"
+      ],
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "split_sha256": {
+      "type": "string"
+    },
+    "terms": {
+      "description": "per v1 term: known, unknown, q1, median, q3, iqr, kept",
+      "type": "object"
+    },
+    "written": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "profile_version",
+    "profile_sha256",
+    "split_sha256",
+    "seed",
+    "counts",
+    "terms",
+    "check",
+    "convention"
   ],
   "type": "object"
 }

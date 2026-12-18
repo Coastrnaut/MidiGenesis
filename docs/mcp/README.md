@@ -702,6 +702,10 @@ Contract: `specs/189-mg-189-melody-tools/contracts/melody-tools.md`.
 - `melody.apply_motif` (candidate_write; `candidate.write`, `score.read`): replaces a plan theme's `motif` (pitch names or `r`)
   and `rhythm` (fractions of a whole note) through an MGL `replace_motif` transaction; tracks that play the theme without an
   engine are re-tiled, locked tracks and sections are refused, the base revision must match; the project and files are unchanged.
+  MG-3590: with `track` (a plan track name or `id:<n>`) and `section` it edits that one cell only. The theme is first copied
+  for the cell (named `<theme>_<track>_<section>`; the result's `theme_clone` and `note` name it), so every other track and
+  section that plays the theme keeps its notes. A cell that cannot be cloned is refused with its `mgl.clone.*` code (for
+  example `mgl.clone.via_phrase`) and nothing is staged; `track` without `section` is `mcp.melody.cell`.
 
 ### Rhythm tools (MG-190)
 
