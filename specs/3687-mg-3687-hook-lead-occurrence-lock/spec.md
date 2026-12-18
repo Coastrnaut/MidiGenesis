@@ -1,131 +1,130 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Hook and lead occurrence lock for chart-morph and experiment ops
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3686-3687` (group branch with MG-3686)
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-3687 ledger row (owner decision 225, item N2). Lead brief 2026-12-18: "the hook/lead occurrence lock.
+Coordinate with MG-3607's anchors format (mg.chart.identity-anchors/1) and MG-3677's occurrence ids rather than
+inventing a third occurrence notation." Guard rail: no number Music's lane uses may move.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Lock a title's hook and lead before morphing (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A reviewer exports the parent chart with its MG-3677 occurrence sidecar. They then make a lock that names:
+- the lead lane;
+- the hook occurrences, by their logical ids (`mg.occurrence.id/1`, the sidecar's `logical_id`);
+- optionally, the MG-3607 identity-anchors file and its hook phrases that the occurrences come from.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+The lock is checked against the sidecar when it is made, so it can never name an occurrence that does not exist.
 
-[Describe this user journey in plain language]
+**Why this priority**: there is nothing to enforce without a valid lock.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: make a lock from a synthetic sidecar. Unknown ids, a missing lead lane, duplicate ids and
+anchors phrases that are not hooks are each refused with `chart.lock.invalid`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a sidecar and logical ids present in it, **When** a lock is made with a lead lane present in the sidecar,
+   **Then** the lock records:
+   - the sidecar sha256;
+   - the lead lane;
+   - each hook with its lane;
+   - the id scheme `mg.occurrence.id/1`.
+2. **Given** an id that is not in the sidecar, or a lead lane the sidecar does not have, **When** a lock is made,
+   **Then** it is refused with `chart.lock.invalid`, naming the first bad value.
+3. **Given** an identity-anchors file and phrase ids, **When** a lock is made, **Then** each phrase must exist with role
+   hook, answer or quote. The lock records the anchors file's sha256 and the phrase ids; otherwise the lock is
+   `chart.lock.invalid`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - An op that would change a locked occurrence is refused before scoring (Priority: P1)
 
-[Describe this user journey in plain language]
+An experiment or morph batch whose review plan names a lock applies its ops. When an op changes, trims, reverts or
+removes a locked occurrence, the candidate is refused with `chart.lock.occurrence_changed`, naming the logical ids
+and kinds. This happens before the candidate is scored. An op that leaves every locked occurrence alone passes, and
+its scores are exactly what they would be without the lock.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: this is the protection the owner asked for (decision 225, N2).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted joins (`mg.occurrences.join/1`) cover these cases:
+- a locked occurrence changed;
+- a locked occurrence removed;
+- an unlocked occurrence in the lead lane changed;
+- an unlocked lane changed;
+- a join against another sidecar.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a lock and a join whose occurrences include a locked logical id with kind changed, trimmed, reverted or
+   removed, **When** the lock is checked, **Then** the status is `refused` with code `chart.lock.occurrence_changed`,
+   and each such id is listed with its kind.
+2. **Given** a join that changes only unlocked occurrences (in the lead lane or in other lanes), **When** the lock is
+   checked, **Then** the status is `pass` and nothing is listed.
+3. **Given** a join made against a sidecar other than the lock's, **When** the lock is checked, **Then** the status is
+   `refused` with `chart.lock.stale`. A lock cannot vouch for other bytes.
+4. **Given** a review plan with `occurrence_lock` {path, sha256}, **When** a candidate's ops change a locked
+   occurrence, **Then** the candidate fails before its scores are computed, with the code in its reason.
+5. **Given** a review plan without `occurrence_lock`, **When** the same candidate runs, **Then** nothing about it
+   changes: no extra export, no extra field and the same scores.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- An op with no edit trace (no notes changed) passes without a check.
+- A lock file whose sha256 differs from the plan's pin is refused as stale input, like every pinned review file.
+- Added notes have no "before" id, so they never trigger the lock, even in the lead lane.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A lock (`mg.chart.occurrence-lock/1`) MUST be made only from an MG-3677 sidecar. It names:
+  - `id_scheme` `mg.occurrence.id/1`;
+  - `sidecar_sha256`;
+  - `lead`, a lane present in the sidecar;
+  - `hooks` [{logical_id, lane}], each id present and unique;
+  - `anchors`: null, or {sha256, phrases}, every phrase with role hook, answer or quote in an
+    `mg.chart.identity-anchors/1` file.
 
-*Example of marking unclear requirements:*
+  Any violation is refused with `chart.lock.invalid`.
+- **FR-002**: A lock check MUST take a lock and an MG-3677 join and give `mg.chart.lock-check/1` {status pass |
+  refused, code, changed}. The codes are:
+  - `chart.lock.stale`: the join's before sidecar is not the lock's;
+  - `chart.lock.occurrence_changed`: a join occurrence whose `logical_before` is a locked id;
+  - `chart.lock.invalid`: the input is malformed.
+- **FR-003**: The CLI MUST offer `occurrences lock` (make) and `occurrences lock-check`. Exit codes are 0 pass or
+  written, 5 refused, 2 usage and 3 input or output.
+- **FR-004**: When a review plan names `occurrence_lock` {path, sha256}, the review runner MUST check every candidate
+  before scoring it. That covers the morph ops, bundles, lane replaces and alternatives that chart.experiment and morph
+  batches run. The check is done through the product commands: export with sidecar and lineage, join, and lock-check.
+  A refusal fails the candidate with the code.
+- **FR-005**: Without `occurrence_lock` nothing changes: no command, field or score differs (opt-in, guard rail).
+- **FR-006**: The lock logic is in the Qt-free core, offline and deterministic. The review Python only calls the
+  product commands and does no hashing of its own (thin-wrapper rule).
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+### Key Entities
 
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Occurrence lock**: the lead lane and the hook logical ids of one parent export, with an optional anchors link.
+- **Lock check**: the result of a lock against one join.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: Each refusal code is shown by at least one planted case. The pass cases (an unlocked lead-lane note, an
+  unlocked lane, no trace) pass.
+- **SC-002**: With no lock in the plan, the review, experiment and morph tests pass unchanged.
+- **SC-003**: Making a lock and checking it twice from the same inputs gives byte-identical output.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The lock's sidecar is the one exported from the review's base chart with the review's credit. The runner rebuilds
+  that sidecar, and `chart.lock.stale` refuses any difference.
+- A bundle changes each lane and section scope at most once, so one lineage step covers it. A second change of the
+  same scope in one candidate fails the lineage, as MG-3677 refuses it, and never silently passes.
+- The lead lane is recorded and validated. Only the hook occurrences are locked; other lead-lane notes stay free
+  (acceptance: "unlocked lanes are unaffected"; the lead's non-hook notes are treated alike).
