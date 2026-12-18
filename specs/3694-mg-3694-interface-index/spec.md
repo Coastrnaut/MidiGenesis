@@ -23,8 +23,9 @@ Autonomous run (lead standing rule): each question took the recommended default;
 - Q: What is the name of an `mcp-route` row? → A: the parity map's CLI command text (for example `midigenesis
   chart-replace`); its owner is resolved like a command and its reason is the parity note.
 - Q: How are matcher modes listed so that a new mode cannot be missed? → A: the check enumerates the mg.match/1 modes
-  from the matcher registry itself and refuses (input error) a listed mode the registry no longer accepts; a mode added
-  to the registry appears as `INDEX missing matcher <mode>` until the index is regenerated.
+  from the matcher registry itself (each mode must map back to itself through the registry); a mode added to the
+  registry appears as `INDEX missing matcher <mode>` and a removed one as `INDEX extra matcher <mode>` until the index is
+  regenerated.
 - Q: How long may the check take? → A: under 60 seconds on the development machine (CTest timeout 300 s); the spec
   search reads each spec.md once.
 
