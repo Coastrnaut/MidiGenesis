@@ -3882,6 +3882,11 @@ Without `--title` the song is named after the brief, else after its preset. `com
 needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
 leaves `workspace.sqlite` and `workspace.lock` behind; delete that folder and run `create`).
 
+`compose` writes a whole new song, so on a song with locked material (a locked chord, track, note, section or region)
+it stops before writing anything with `ws.service.locked` (exit 7). The message names the first locked item the new
+song would change, for example `the locked chord Am of bar 2 (the new song puts Dm there)`, and how many more there are.
+Unlock it in the studio, or compose into a new song folder.
+
 ```
 midigenesis_ws create out/song1 --title "Song 1"
 midigenesis_ws compose out/song1 --preset pop --form intro:4,verse:8,chorus:8,outro:4 --seed 7 --rounds 2
