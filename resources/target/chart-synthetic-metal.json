@@ -1,0 +1,98 @@
+{
+  "aliases": {
+    "industrial": "metal"
+  },
+  "definition_sha256": "83210b00df0e9850e4e87448294e5535be8675d756a22f6fb9a64b70a57bf515",
+  "fault_families": {
+    "clutter": {
+      "classes": [
+        "comping"
+      ],
+      "min_beats": 2,
+      "min_lanes": 3
+    },
+    "parse": {},
+    "range": {}
+  },
+  "gate": {
+    "note_count_share": 0.15,
+    "note_count_slack": 1,
+    "onset_tolerance_quarters": 0.125,
+    "register_semitones": 5
+  },
+  "genre": "metal",
+  "id": "chart-synthetic-metal",
+  "programs": [
+    {
+      "class": "bass",
+      "from": 32,
+      "to": 39
+    },
+    {
+      "class": "comping",
+      "from": 24,
+      "to": 31
+    },
+    {
+      "class": "sustained",
+      "from": 48,
+      "to": 55
+    }
+  ],
+  "provenance": "synthetic: shape and plumbing only, no corpus values; the real per-genre file comes from research's offline run of the CHART v2 definition",
+  "schema": "mg.target.chart/1",
+  "terms": [
+    {
+      "family": "hook_development",
+      "metric": "pitch.repeated_ratio",
+      "p25": 0.3,
+      "p5": 0.1,
+      "p75": 0.6,
+      "p95": 0.9,
+      "role": "graded",
+      "side": "upper"
+    },
+    {
+      "family": "arrangement_texture",
+      "metric": "texture.polyphony_mean",
+      "p25": 0.2,
+      "p5": 0.0,
+      "p75": 0.5,
+      "p95": 0.9,
+      "role": "graded",
+      "side": "lower"
+    },
+    {
+      "family": "voice_leading_harmony",
+      "metric": "pitch.class_entropy_weighted",
+      "p25": 0.3,
+      "p5": 0.1,
+      "p75": 0.6,
+      "p95": 0.95,
+      "role": "graded",
+      "side": "upper"
+    },
+    {
+      "family": "groove_lock",
+      "metric": "rhythm.onset_entropy",
+      "p25": 0.1,
+      "p5": 0.0,
+      "p75": 0.3,
+      "p95": 0.6,
+      "role": "graded",
+      "side": "lower"
+    },
+    {
+      "family": "energy_arc",
+      "metric": "texture.empty_beat_rate",
+      "p25": 0.1,
+      "p5": 0.0,
+      "p75": 0.3,
+      "p95": 0.6,
+      "role": "graded",
+      "side": "upper"
+    }
+  ],
+  "threshold": 0.9,
+  "version": "1"
+}

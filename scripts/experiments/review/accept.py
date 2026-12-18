@@ -233,6 +233,22 @@ def parent_provenance(c, folder, exe, parent, require):
     return {"class": "legacy_step_record" if par.get("id") else "missing", "code": None, "record_sha256": None}
 
 
+def target_check(contract_path, bin_dir, rules, plan=None, hook_check=None):
+    """MG-3715: `midigenesis target check` (the graded CHART, decision 271) on O and the final chart with the contract's
+    dialect. Runs outside accept() and verdict(), so the rule code hashes stay unchanged. A run error raises."""
+    c = json.loads(contract_path.read_text(encoding="utf-8"))
+    o = pinned(contract_path.parent, c["original"], "original")
+    final = pinned(contract_path.parent, c["final"], "final")
+    cmd = [str(Path(bin_dir) / "midigenesis.exe"), "target", "check", str(o["source"]), str(final["source"]),
+           "--dialect", c["dialect"], "--rules", str(rules), "--json"]
+    cmd += ["--plan", str(plan)] if plan else []
+    cmd += ["--hook-check", str(hook_check)] if hook_check else []
+    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+    if p.returncode not in (0, 5):
+        raise Error("target check failed (exit %d): %s" % (p.returncode, p.stderr.strip()))
+    return json.loads(p.stdout)
+
+
 def contract_provenance(contract_path, bin_dir, require=False, historical=None):
     """MG-3686: parent_provenance() for a contract file (paths relative to it; the parent pair is pinned first). With
     historical (an mg.provenance.historical/1 record) an O parent carries the contract title's entry, or "not_listed"."""
@@ -1424,6 +1440,11 @@ def main():
                    "no provenance record (provenance_missing); without it only a factory-cohort parent is refused")
     p.add_argument("--historical", type=Path, help="MG-3686: the mg.provenance.historical/1 record; an O parent reports "
                    "the title's V1->V2 entry (transform often unknown)")
+    p.add_argument("--target-rules", type=Path, help="MG-3715: also run `target check` (graded CHART, decision 271) on O "
+                   "and the final chart with this genre rules file; a FAIL adds a cause and a strict pass becomes "
+                   "retained reference (default: no check)")
+    p.add_argument("--target-plan", type=Path, help="with --target-rules: the mg.target.plan/1 file")
+    p.add_argument("--target-hook-check", type=Path, help="with --target-rules: the MG-3687 lock-check record")
     p.add_argument("--out", type=Path, help="MG-3652: write verdict.json and binding.json (mg.binding/1) here together")
     p.add_argument("--coverage", type=Path, help="with --out: the coverage receipt to bind")
     p.add_argument("--trace", type=Path, help="with --out: the edit trace to bind")
@@ -1454,6 +1475,10 @@ def main():
     os.environ.setdefault("MG_BIN_DIR", str(a.bin_dir))   # review_evidence finds mg_evidence there too
     if a.out is not None and a.batch is not None:
         p.error("--out binds one accepted result; it does not go with --batch")
+    if (a.target_plan or a.target_hook_check) and a.target_rules is None:
+        p.error("--target-plan and --target-hook-check go with --target-rules")
+    if a.target_rules is not None and a.batch is not None:
+        p.error("--target-rules checks one contract; it does not go with --batch")
     if a.out is not None and any((a.out / n).exists() for n in ("verdict.json", "binding.json")):
         p.error("--out already holds verdict.json or binding.json; nothing is replaced")
     register = dict(report_only=True) if a.register_report_only else None
@@ -1497,6 +1522,14 @@ def main():
             prov = contract_provenance(a.contract, a.bin_dir, a.require_provenance, hist)
             result = accept(a.contract, a.bin_dir, edit_sizes=not a.no_edit_size, **common)
             result["provenance"] = prov
+            if a.target_rules is not None:   # MG-3715: opt-in, outside accept() and verdict()
+                tc = target_check(a.contract, a.bin_dir, a.target_rules, a.target_plan, a.target_hook_check)
+                result["target_check"] = tc
+                if tc["verdict"] != "PASS":
+                    result.setdefault("causes", []).append("target check FAIL: CHART %s < %s (%s)" % (
+                        tc["v4"]["chart"], tc["threshold"], ", ".join(tc["v4"]["reasons"]) or "below threshold"))
+                    if result.get("verdict") == "strict pass":
+                        result["verdict"] = "retained reference"
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
         result = dict(schema="mg.accept.batch/1" if a.batch is not None else "mg.accept.verdict/1", verdict="error",
                       causes=[str(e)], rules_stamp=RULES_STAMP,

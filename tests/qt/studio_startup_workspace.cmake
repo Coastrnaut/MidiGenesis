@@ -9,6 +9,7 @@
 # "released" (a normal close; a crashed or still-running studio leaves "held"); then midigenesis_ws compose must write
 # to the workspace (exit 0). Planted fault: a copy of the description with the state set to held must be refused by the
 # same release check. Any failure ends with FATAL_ERROR; the OK line is the last line.
+cmake_minimum_required(VERSION 3.25)
 foreach(v STUDIO WS WORK)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "studio_startup_workspace: -D${v}= is required")

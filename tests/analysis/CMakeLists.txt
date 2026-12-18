@@ -114,3 +114,12 @@ mg_apply_flags(genre_selection_check)
 add_test(NAME analysis.genre_selection_parity COMMAND mg_core_tests genre_selection_check parity
     "${PROJECT_SOURCE_DIR}/tests/fixtures/genre/selection-expected.json")
 set_tests_properties(analysis.genre_selection_parity PROPERTIES PASS_REGULAR_EXPRESSION "genre_selection_check parity: OK" TIMEOUT 300)
+# MG-3715: the graded CHART (decision 271) and the v4 pass check on planted songs: rules, term shapes, families, two
+# synthetic genres, every gate reason and each located fault family with its exemption.
+mg_test_program(mg_core_tests v4_target_check "${CMAKE_CURRENT_LIST_DIR}/v4_target_check.cpp")
+target_link_libraries(v4_target_check PRIVATE mg_core)
+mg_apply_flags(v4_target_check)
+foreach(_tg_case rules term_shapes families threshold genres gate blocks clash wrong_chord clutter stab)
+    add_test(NAME analysis.fault_${_tg_case} COMMAND mg_core_tests v4_target_check ${_tg_case})
+    set_tests_properties(analysis.fault_${_tg_case} PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check ${_tg_case}: OK" TIMEOUT 300)
+endforeach()

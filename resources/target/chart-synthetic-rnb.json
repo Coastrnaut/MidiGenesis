@@ -1,0 +1,210 @@
+{
+  "aliases": {
+    "funk": "rnb"
+  },
+  "definition_sha256": "83210b00df0e9850e4e87448294e5535be8675d756a22f6fb9a64b70a57bf515",
+  "fault_families": {
+    "clash": {
+      "classes": [
+        "comping",
+        "horn"
+      ],
+      "dominant_exempt": [
+        1,
+        3,
+        9
+      ],
+      "max_semitones": 12,
+      "min_sixteenths": 1,
+      "pc_distances": [
+        1,
+        11
+      ]
+    },
+    "clutter": {
+      "classes": [
+        "comping"
+      ],
+      "min_beats": 2,
+      "min_lanes": 3
+    },
+    "parse": {},
+    "range": {},
+    "stab": {
+      "max_sixteenths": 2
+    },
+    "wrong_chord": {
+      "approach_eighths": 1,
+      "beats": [
+        0,
+        2
+      ],
+      "classes": [
+        "bass",
+        "sustained"
+      ],
+      "min_sixteenths": 4,
+      "modal_b3_exempt": true,
+      "onset_tolerance_sixteenths": 0.5
+    }
+  },
+  "gate": {
+    "note_count_share": 0.15,
+    "note_count_slack": 1,
+    "onset_tolerance_quarters": 0.125,
+    "register_semitones": 5
+  },
+  "genre": "rnb",
+  "id": "chart-synthetic-rnb",
+  "lanes": [
+    {
+      "class": "bass",
+      "name": "08 Electric bass, finger and slap",
+      "program": 33,
+      "role": "bass"
+    },
+    {
+      "class": "comping",
+      "name": "10 Scratch guitar"
+    },
+    {
+      "class": "comping",
+      "name": "11 Chord chops guitar"
+    },
+    {
+      "class": "comping",
+      "name": "13 Clavinet"
+    },
+    {
+      "class": "comping",
+      "name": "14 Electric piano"
+    },
+    {
+      "class": "sustained",
+      "name": "15 Organ"
+    },
+    {
+      "class": "comping",
+      "name": "16 Acoustic piano"
+    },
+    {
+      "class": "horn",
+      "name": "17 Trumpet"
+    },
+    {
+      "class": "horn",
+      "name": "18 Alto sax"
+    },
+    {
+      "class": "horn",
+      "name": "19 Trombone"
+    },
+    {
+      "class": "horn",
+      "name": "20 Tenor sax"
+    },
+    {
+      "class": "sustained",
+      "name": "21 Strings"
+    },
+    {
+      "class": "lead",
+      "name": "22 Mono synth lead"
+    },
+    {
+      "class": "sustained",
+      "name": "23 Brass pad"
+    }
+  ],
+  "programs": [
+    {
+      "class": "bass",
+      "from": 32,
+      "to": 39
+    },
+    {
+      "class": "horn",
+      "from": 56,
+      "to": 71
+    },
+    {
+      "class": "sustained",
+      "from": 48,
+      "to": 55
+    }
+  ],
+  "provenance": "synthetic: shape and plumbing only, no corpus values; the real per-genre file comes from research's offline run of the CHART v2 definition",
+  "schema": "mg.target.chart/1",
+  "terms": [
+    {
+      "family": "hook_development",
+      "metric": "melody.pitch_entropy",
+      "p25": 0.2,
+      "p5": 0.1,
+      "p75": 0.4,
+      "p95": 0.6,
+      "role": "graded",
+      "side": "lower"
+    },
+    {
+      "family": "form_contrast",
+      "metric": "form.self_similarity_mean",
+      "p25": 0.3,
+      "p5": 0.1,
+      "p75": 0.6,
+      "p95": 0.9,
+      "role": "graded",
+      "side": "upper"
+    },
+    {
+      "family": "arrangement_texture",
+      "metric": "texture.polyphony_mean",
+      "p25": 0.2,
+      "p5": 0.0,
+      "p75": 0.5,
+      "p95": 0.9,
+      "role": "graded",
+      "side": "upper"
+    },
+    {
+      "family": "voice_leading_harmony",
+      "metric": "harmony.dissonance_rate",
+      "p25": 0.1,
+      "p5": 0.0,
+      "p75": 0.3,
+      "p95": 0.6,
+      "role": "graded",
+      "side": "upper"
+    },
+    {
+      "family": "groove_lock",
+      "metric": "rhythm.onset_entropy",
+      "p25": 0.3,
+      "p5": 0.1,
+      "p75": 0.6,
+      "p95": 0.9,
+      "role": "graded",
+      "side": "upper"
+    },
+    {
+      "family": "groove_lock",
+      "metric": "rhythm.syncopation",
+      "p5": 0.0,
+      "p95": 0.95,
+      "role": "gate",
+      "side": "upper"
+    },
+    {
+      "family": "energy_arc",
+      "metric": "texture.active_track_variance",
+      "p25": 0.05,
+      "p5": 0.0,
+      "p75": 0.2,
+      "p95": 0.5,
+      "role": "graded",
+      "side": "lower"
+    }
+  ],
+  "threshold": 0.9,
+  "version": "1"
+}

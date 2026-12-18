@@ -1,14 +1,14 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 116,
+    "cli": 117,
     "ia": 146,
     "matcher": 3,
     "mcp": 102,
     "mcp-route": 3,
-    "schema": 334,
+    "schema": 333,
     "sidecar": 1,
-    "studio": 172,
+    "studio": 167,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -900,6 +900,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3606-mg-3606-suggest-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "target check",
+      "owner": "MG-3715",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
       "support": "supported"
     },
     {
@@ -5502,51 +5512,6 @@
     },
     {
       "kind": "schema",
-      "name": "mg.range_declaration/1",
-      "owner": "MG-3706",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3706-mg-3706-cross-genre-chart-profile",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.range_gate/1",
-      "owner": "MG-3707",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3707-mg-3707-cross-genre-chart-gate",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.range_profile/1",
-      "owner": "MG-3706",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3706-mg-3706-cross-genre-chart-profile",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.range_screen/1",
-      "owner": "MG-3706",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3706-mg-3706-cross-genre-chart-profile",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.range_variants/1",
-      "owner": "MG-3706",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3706-mg-3706-cross-genre-chart-profile",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
       "name": "mg.realise.report/1",
       "owner": "MG-1276",
       "owner_source": "source-header",
@@ -6330,6 +6295,42 @@
     },
     {
       "kind": "schema",
+      "name": "mg.target.chart/1",
+      "owner": "MG-3715",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.target.check/1",
+      "owner": "MG-3715",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.target.plan/1",
+      "owner": "MG-3715",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.target.score/1",
+      "owner": "MG-3715",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.task.dag/1",
       "owner": "MG-358",
       "owner_source": "source-header",
@@ -7006,10 +7007,10 @@
     {
       "kind": "studio",
       "name": "chart headroom",
-      "owner": "MG-3707",
-      "owner_source": "spec",
+      "owner": "MG-3572",
+      "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/3707-mg-3707-cross-genre-chart-gate",
+      "spec_path": "specs/3572-mg-3572-chart-parity",
       "support": "supported"
     },
     {
@@ -7482,15 +7483,6 @@
     },
     {
       "kind": "studio",
-      "name": "metrics batch",
-      "owner": "MG-3703",
-      "owner_source": "spec",
-      "registry": "parity-map",
-      "spec_path": "specs/3703-mg-3703-studio-metrics-batch",
-      "support": "supported"
-    },
-    {
-      "kind": "studio",
       "name": "metrics card",
       "owner": "MG-733",
       "owner_source": "spec",
@@ -7703,42 +7695,6 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/685-mg-685-provider-consent-and-budget-commands-offline-def",
-      "support": "supported"
-    },
-    {
-      "kind": "studio",
-      "name": "range build",
-      "owner": "MG-3706",
-      "owner_source": "source-header",
-      "registry": "parity-map",
-      "spec_path": "specs/3706-mg-3706-cross-genre-chart-profile",
-      "support": "supported"
-    },
-    {
-      "kind": "studio",
-      "name": "range gate",
-      "owner": "MG-3707",
-      "owner_source": "spec",
-      "registry": "parity-map",
-      "spec_path": "specs/3707-mg-3707-cross-genre-chart-gate",
-      "support": "supported"
-    },
-    {
-      "kind": "studio",
-      "name": "range screen",
-      "owner": "MG-3706",
-      "owner_source": "spec",
-      "registry": "parity-map",
-      "spec_path": "specs/3706-mg-3706-cross-genre-chart-profile",
-      "support": "supported"
-    },
-    {
-      "kind": "studio",
-      "name": "range variants",
-      "owner": "MG-3706",
-      "owner_source": "source-header",
-      "registry": "parity-map",
-      "spec_path": "specs/3706-mg-3706-cross-genre-chart-profile",
       "support": "supported"
     },
     {

@@ -46,6 +46,8 @@
     {"id": "kit.keymap.industrial-full4", "kind": "kit.keymap", "path": "resources/kit/keymaps/industrial-full4.json", "schema_version": 1, "sha256": "cc5fcd49dcbb2d5afdb1328062b6ac9a8b26a1fc593e2917043f65993b677da9", "consumer": "mg_core", "mode": "embed"},
     {"id": "kit.keymap.industrial-full5", "kind": "kit.keymap", "path": "resources/kit/keymaps/industrial-full5.json", "schema_version": 1, "sha256": "20479aa448e25f57d4303388fdc7df02181192a7ba2ea6141b851d392b2dce09", "consumer": "mg_core", "mode": "embed"},
     {"id": "analysis.profile.industrial-v2", "kind": "analysis.profile", "path": "resources/analysis/profiles/industrial-v2.json", "schema_version": 1, "sha256": "55657830dca1e4840e68a0a2d5c0560301e45dce82f1b28eec6621a848eea12e", "consumer": "mg_core", "mode": "embed"},
-    {"id": "analysis.range.declaration-v1", "kind": "analysis.range", "path": "resources/analysis/range/declaration-v1.json", "schema_version": 1, "sha256": "a37b4744db916250c531b7be6fb748df4cc476c194c4455ce2ba35c87530e3ab", "consumer": "mg_core", "mode": "embed"}
+    {"id": "analysis.range.declaration-v1", "kind": "analysis.range", "path": "resources/analysis/range/declaration-v1.json", "schema_version": 1, "sha256": "a37b4744db916250c531b7be6fb748df4cc476c194c4455ce2ba35c87530e3ab", "consumer": "mg_core", "mode": "embed"},
+    {"id": "target.chart-synthetic-metal", "kind": "analysis.profile", "path": "resources/target/chart-synthetic-metal.json", "schema_version": 1, "sha256": "53ad3e55dfc4520a2b8dc3b964ac30e1ff1cb24f982b4250577d0bd77fc85e64", "consumer": "midigenesis", "mode": "data"},
+    {"id": "target.chart-synthetic-rnb", "kind": "analysis.profile", "path": "resources/target/chart-synthetic-rnb.json", "schema_version": 1, "sha256": "1e073d5723b1dda5bbc4bc6d898bf7942c7488bfe42dcf1d88271aa116bb94b0", "consumer": "midigenesis", "mode": "data"}
   ]
 }

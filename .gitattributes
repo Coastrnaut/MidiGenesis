@@ -227,3 +227,8 @@ resources/factory/guides/*.txt text eol=lf
 # MG-3706 range resources and the pre-feature composite goldens: LF everywhere (MANIFEST sha256 and an exact compare)
 resources/analysis/range/* text eol=lf
 tests/resources/analysis/range/goldens/* text eol=lf
+# MG-3715 target fixtures and CHART rules files: exact LF bytes (core.chart_lossless reads the charts; MANIFEST sha256)
+tests/fixtures/target/** -text
+resources/target/* text eol=lf
+# MG-3697/MG-3715: core.experiment_runner_equiv records accept.py's file sha256 (rule_hashes); LF in every checkout
+scripts/experiments/review/accept.py text eol=lf
