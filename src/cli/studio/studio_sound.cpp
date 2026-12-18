@@ -20,7 +20,7 @@ namespace snd = analysis::sound;
 using R = Result<Json>;
 
 const char* kUsage =
-    "usage: studio sound check CANDIDATE.mid [CHAIN.mid ...] [--parent PARENT.mid] [--original O.mid] [--keymap KIT.json] "
+    "usage: studio sound check CANDIDATE.mid [CHAIN.mid ...] [--parent PARENT.mid] [--original O.mid] [--keymap KIT.json | --keymap-profile industrial] "
     "[--proven CELLS.json] [--report-only] [--enforce]";
 
 Json schemaOf(const char* text) {
@@ -54,6 +54,14 @@ R cmdSoundCheck(Invocation& inv) {
     const bool reportOnly = inv.params["report_only"].asBool(), enforce = inv.params["enforce"].asBool();
 
     std::optional<snd::Keymap> keymap;
+    const std::string profile = inv.params["keymap_profile"].asString();  // MG-3685
+    if (!profile.empty() && !inv.params["keymap"].asString().empty())
+        return R::fail("studio.usage.sound", std::string("give --keymap or --keymap-profile, not both; ") + kUsage);
+    if (!profile.empty()) {
+        auto km = snd::profileKeymap(profile);
+        if (!km) return R::fail("studio.usage.sound_keymap", km.error().message);
+        keymap = std::move(km.value());
+    }
     if (const std::string kp = inv.params["keymap"].asString(); !kp.empty()) {
         auto b = bytesOf(kp, "the key map");
         if (!b) return R(b.error());
@@ -78,6 +86,7 @@ R cmdSoundCheck(Invocation& inv) {
     out["schema"] = snd::kCheckSchema;
     out["keymap_sha256"] = keymap ? Json(keymap->sha256) : Json();
     out["keymap_sources"] = keymap ? keymap->sources : Json();
+    if (!profile.empty()) out["keymap_profile"] = profile;
     if (parentPath.empty()) {
         out["mode"] = "absolute";
         out["absolute"] = keymap ? snd::absoluteSound(*keymap, cand.value()) : Json();
@@ -123,13 +132,14 @@ CatalogInfo soundCheckCatalog() {
         "parent": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the real parent MIDI (relative mode, decisions 140 and 141); without it each note's own key state is checked (absolute mode)"},
         "original": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "O, the original MIDI (relative mode)"},
         "keymap": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the render setup's kit key map (mg.kit.keymap/1); without it the status is pending, never pass"},
+        "keymap_profile": {"type": "string", "enum": ["industrial"], "description": "MG-3685: the pinned key map of a genre profile (industrial: kit full4), instead of --keymap"},
         "proven": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "cells an MG-3608 receipt proves audible: [{track, key, velocity, cc7, cc11, gate_ticks}]"},
         "report_only": {"type": "boolean", "description": "mark the sections non-blocking (diagnostics); counts and status unchanged"},
         "enforce": {"type": "boolean", "description": "refuse (exit 7) a fail or pending status"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["outcome", "schema", "status", "mode", "report_only"], "properties": {
         "outcome": {"type": "string", "enum": ["pass", "fail", "pending"]}, "schema": {"type": "string", "enum": ["mg.sound.check/1"]}, "status": {"type": "string", "enum": ["pass", "fail", "pending"]},
         "mode": {"type": "string", "enum": ["relative", "absolute"]}, "reason": {"type": "string"},
-        "report_only": {"type": "boolean"}, "lengths": {"type": "object"}}})json");
+        "report_only": {"type": "boolean"}, "lengths": {"type": "object"}, "keymap_profile": {"type": "string"}}})json");
     // keymap_sha256 (string or null), keymap_sources, silent and absolute (object or null) are always written but left
     // out of the schema: the catalog's schema subset has one type per property.
     c.outcomes = {"pass", "fail", "pending"};

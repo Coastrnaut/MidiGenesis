@@ -19356,6 +19356,11 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "lead_title": {
+      "description": "industrial title id: take the lead lane from the pinned MG-3684 map (unknown titles score no lead); not with lead_lane",
+      "pattern": "^[0-9]{3}$",
+      "type": "string"
+    },
     "loop_bars": {
       "description": "declared harmony loop in bars",
       "maximum": 4096,
@@ -19466,6 +19471,29 @@ Output schema (`result`):
     "key_estimate": {
       "properties": {
         "scale": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "lead_map": {
+      "description": "MG-3684: present only with lead_title; the industrial lead-lane map entry used; also lane (a string, or null when the title is unknown or absent) and source_sha256 (a string, or null when the title is absent)",
+      "properties": {
+        "map_sha256": {
+          "type": "string"
+        },
+        "source_matches": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "mapped",
+            "unknown",
+            "absent"
+          ],
+          "type": "string"
+        },
+        "title": {
           "type": "string"
         }
       },
@@ -20851,6 +20879,13 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "keymap_profile": {
+      "description": "MG-3685: the pinned key map of a genre profile (industrial: kit full4), instead of --keymap",
+      "enum": [
+        "industrial"
+      ],
+      "type": "string"
+    },
     "original": {
       "description": "O, the original MIDI (relative mode)",
       "maxLength": 4096,
@@ -20883,6 +20918,9 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "keymap_profile": {
+      "type": "string"
+    },
     "lengths": {
       "type": "object"
     },

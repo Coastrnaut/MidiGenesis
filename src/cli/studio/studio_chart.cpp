@@ -23,6 +23,7 @@
 // twelve guards with their numbers per witness and passing_witness | no_passing_witness | no_witness (heuristic; triage
 // only, F19 decides credit). Read only (specs/3642-mg-3642-title-headroom-report/).
 // Registered by addChartCommands (studio_core.h, studio_commands.cpp).
+#include <algorithm>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -271,7 +272,17 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
     if (!source.ok()) return R::fail("studio.io.chart", source.error().message);
     Json options = Json::object();
     options["weights"] = inv.params["weights"];
+    if (inv.params.contains("lead_lane") && inv.params.contains("lead_title"))
+        return R::fail("studio.usage.chart", "give --lead-title or --lead-lane, not both");
+    if (inv.params.contains("lead_title") && *dialect != chart::Dialect::Industrial)
+        return R::fail("studio.usage.chart", "--lead-title needs --dialect industrial (the MG-3684 map covers the industrial titles)");
+    if (inv.params.contains("lead_title")) {
+        const auto t = inv.params["lead_title"].asString();
+        if (t.size() != 3 || !std::all_of(t.begin(), t.end(), [](char c) { return c >= '0' && c <= '9'; }))
+            return R::fail("studio.usage.chart", "--lead-title must be a three-digit industrial title id, e.g. 001");
+    }
     if (inv.params.contains("lead_lane")) options["lead_lane"] = inv.params["lead_lane"];
+    if (inv.params.contains("lead_title")) options["lead_title"] = inv.params["lead_title"];  // MG-3684
     if (inv.params.contains("loop_bars")) options["loop_bars"] = inv.params["loop_bars"];
     if (inv.params.contains("original")) {  // MG-3637: the original (O) chart for CHART v2, read like the chart
         const auto originalFile = inv.params["original"].asString();
@@ -553,6 +564,7 @@ CatalogInfo analysisCatalog() {
         "dialect":{"type":"string","enum":["industrial","funk"],"description":"required chart dialect"},
         "weights":{"type":"string","minLength":1,"maxLength":128,"description":"required explicit composite profile"},
         "lead_lane":{"type":"string","minLength":1,"maxLength":32,"description":"use this sounding pitched lane alone for melody metrics, e.g. EP"},
+        "lead_title":{"type":"string","pattern":"^[0-9]{3}$","description":"industrial title id: take the lead lane from the pinned MG-3684 map (unknown titles score no lead); not with lead_lane"},
         "loop_bars":{"type":"integer","minimum":1,"maximum":4096,"description":"declared harmony loop in bars"},
         "references":{"type":"string","minLength":1,"maxLength":4096,"description":"JSON array of approved inline comparison charts"},
         "original":{"type":"string","minLength":1,"maxLength":4096,"description":"original (O) chart file; adds the CHART v2 candidate beside v1 (MG-3637)"}}})json");

@@ -37,7 +37,9 @@ def contract(folder):
         source.rename.side_effect=[transient,None]
         delivery.publish_directory(source,dest)
         assert source.rename.call_count==2
-        for failure in (PermissionError("denied"),transient):
+        denied=OSError(13,"access denied","stage",None,"output")
+        denied.winerror=5
+        for failure in (PermissionError("denied"),transient,denied):
             source.rename.reset_mock()
             source.rename.side_effect=failure
             try:
@@ -46,7 +48,7 @@ def contract(folder):
                 assert error is failure
             else:
                 raise AssertionError("failed rename reported success")
-            assert source.rename.call_count==(5 if failure is transient else 1)
+            assert source.rename.call_count==(1 if failure.__class__ is PermissionError and getattr(failure,"winerror",None) is None else 9)
         dest.mkdir()
         try:
             delivery.publish_directory(source,dest)

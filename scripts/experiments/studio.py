@@ -918,8 +918,9 @@ class api:
         return client.call("budget show", *words, **given(locals()))
 
     @staticmethod
-    def chart_analyze(client, *words, dialect: str = None, lead_lane: str = None, loop_bars: int = None,
-                      original: str = None, references: str = None, weights: str = None, **host) -> Result:
+    def chart_analyze(client, *words, dialect: str = None, lead_lane: str = None, lead_title: str = None,
+                      loop_bars: int = None, original: str = None, references: str = None, weights: str = None,
+                      **host) -> Result:
         return client.call("chart analyze", *words, **given(locals()))
 
     @staticmethod
@@ -1380,8 +1381,9 @@ class api:
         return client.call("song status", *words, **given(locals()))
 
     @staticmethod
-    def sound_check(client, *words, enforce: bool = None, keymap: str = None, original: str = None, parent: str = None,
-                    proven: str = None, report_only: bool = None, **host) -> Result:
+    def sound_check(client, *words, enforce: bool = None, keymap: str = None, keymap_profile: str = None,
+                    original: str = None, parent: str = None, proven: str = None, report_only: bool = None,
+                    **host) -> Result:
         return client.call("sound check", *words, **given(locals()))
 
     @staticmethod

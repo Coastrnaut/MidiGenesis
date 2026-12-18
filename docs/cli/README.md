@@ -661,7 +661,12 @@ starts serial and admits a second worker only with measured headroom (run it thr
 whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
 withholds any forecast while a rate is zero or unknown. A supplied observation may carry `edit_size` (accept.py's
 fields); the report then lists it beside each gain with a per-chain total and points per 100 changes. It is reporting
-only (owner decision 144) and never changes a ranking, proposal or verdict.
+only (owner decision 144) and never changes a ranking, proposal or verdict. A supplied observation may also carry the
+MG-3627 guard's `audibility` record (or `detail.audibility`); when its outcome is not `ok` the step is refused, never
+eligible or proposed, with the cause `experiment.audibility: N velocity cell(s) without a passing MG-3627 guard; first
+...` (MG-3629 amendment 001). With `--catalogue`, credit is also counted once per title across workspaces in
+`CAT/credits/<title>.json`: the same plan and step from another workspace returns the same credit, and any other key
+for a credited title is refused (`experiment.credit_held`).
 
 The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
 SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
@@ -2033,6 +2038,11 @@ in `midigenesis analyze`. The track name must match exactly one nonempty pitched
 track. Both selectors apply to the baseline melody metrics and their contribution
 to the composite. Other measurements, including extended metrics in `--all`,
 still use the full score. Omit the selector for automatic lead detection.
+For the 200 industrial titles, `--lead-title 001` (MG-3684, industrial only, not with `--lead-lane`) takes the lane
+from the pinned lead-lane map (`resources/factory/industrial/lead-lanes.tsv`) and adds `lead_map` (title, lane, state
+mapped, unknown or absent, the map's and the original chart's sha256, and whether this chart is that original). A title
+the map records as unknown, or does not list, scores no lead: its melody terms are unknown, never taken from another
+lane.
 
 Compare chart scores with chart scores and MIDI scores with MIDI scores. A
 chart line with fewer than five onsets has no measured melody values. Without
@@ -2234,7 +2244,8 @@ envelope names the sheet in `label.format_version` as `NAME sha256:HASH` (`creat
 decision 200). For each row of a harness status table (columns found by name: `number`, `state`, `reasons`, and
 `folder` when present) it re-reads the song's newest chart source (`source.txt`, `source-vN.txt`) and re-judges it
 with the post-step (`factory post`, rule set `judge-400` by default) in a scratch song folder beside the report, with
-no model call. Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
+no model call. Each scratch song's record is a version 2 record with route `none` and purpose `conformance` (a
+version 1 record when the program's sha256 cannot be read). Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
 `override` (listed in `--overrides`: number, rule, author, reason, tab separated), `import` (override rule `import`, not
 judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
 that differ only in the conductor's text events (the harness's credit line) count as equal, with the note
@@ -2885,7 +2896,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio audibility plan` | check the operator permit and pinned setup, then write the REAPER probe jobs of a cell list | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-plan) |
 | `studio audibility probe-cells` | list probe cells of existing notes at any velocity 1..127, with a control velocity | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-probe-cells) |
 | `studio audibility receipt` | turn each rendered probe measurement into one immutable receipt: pass, fail or unavailable | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-receipt) |
-| `studio sound check` | decisions 140 and 141 in the product: newly silent, unknown or unresolved notes against a kit key map (mg.kit.keymap/1, hashed into the result) and notes shorter than O's lane minimum; outcome pass, fail or pending (never pass without a key map) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-sound-check) |
+| `studio sound check` | decisions 140 and 141 in the product: newly silent, unknown or unresolved notes against a kit key map (mg.kit.keymap/1, hashed into the result; `--keymap-profile industrial` uses the pinned industrial kit map, MG-3685) and notes shorter than O's lane minimum; outcome pass, fail or pending (never pass without a key map) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-sound-check) |
 | `studio chart analyze` | inspect an MG Chart score with explicit weights and optional comparison charts | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-analyze) |
 | `studio chart check` | check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check) |
 | `studio chart from-score` | the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-from-score) |

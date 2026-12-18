@@ -172,6 +172,39 @@ int absolute() {
     return 0;
 }
 
+// MG-3685: the industrial profile's pinned map (kit full4): 18 lanes, Storm's measured silent key 47 on the guitar lanes,
+// the lead lanes ok only on triggers 60..104, the drum lanes and 24 (Noire) unmapped; an unknown profile is refused.
+int profile() {
+    auto km = snd::profileKeymap("industrial");
+    MS_CHECK(km.ok());
+    const auto& m = km.value();
+    MS_CHECK(m.lanes.size() == 18);
+    MS_CHECK(m.sha256.size() == 64);
+    const auto lane = [&](const char* name) -> const snd::LaneSpec* {
+        for (const auto& l : m.lanes)
+            if (l.name == name) return &l;
+        return nullptr;
+    };
+    const auto* chug = lane("12 Guitar left chug");
+    MS_CHECK(chug && chug->shift == 24);
+    MS_CHECK(snd::keyState(*chug, 23) == snd::KeyState::Silent);  // trigger 47
+    MS_CHECK(snd::keyState(*chug, 24) == snd::KeyState::Ok);      // trigger 48
+    MS_CHECK(snd::keyState(*chug, 19) == snd::KeyState::Unknown); // trigger 43: not probed
+    const auto* lead = lane("17 Lead synth");
+    MS_CHECK(lead && snd::keyState(*lead, 36) == snd::KeyState::Ok && snd::keyState(*lead, 35) == snd::KeyState::Unknown &&
+             snd::keyState(*lead, 81) == snd::KeyState::Unknown);
+    for (const char* unmapped : {"01 Kick", "02 Snare", "03 Hats", "04 Cymbals", "05 Toms", "06 Machine percussion",
+                                 "08 Big impacts", "24 Piano and bells"})
+        MS_CHECK(lane(unmapped) == nullptr);
+    MS_CHECK(m.sources["calibration"]["sha256"].asString() == "d9e6deec7684bcf740fdd0aee47f0c2c5c82597fb642ab6de4cd874deecb9e59");
+    auto again = snd::profileKeymap("industrial");
+    MS_CHECK(again.ok() && again.value().sha256 == m.sha256);
+    auto bad = snd::profileKeymap("funk");
+    MS_CHECK(!bad.ok() && bad.error().code == "sound.keymap_profile");
+    MS_CHECK(snd::keymapProfiles() == std::vector<std::string>{"industrial"});
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(must_sound_check, int argc, char** argv) {
@@ -182,6 +215,7 @@ MG_TEST_MAIN_ARGS(must_sound_check, int argc, char** argv) {
     if (wanted == "silent") failed = silent();
     if (wanted == "lengths") failed = lengths();
     if (wanted == "absolute") failed = absolute();
+    if (wanted == "profile") failed = profile();
     if (failed == 0) std::printf("must_sound_check %s: OK\n", wanted.c_str());
     return failed;
 }
