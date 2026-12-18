@@ -25,4 +25,4 @@
 ## Phase 5: Polish
 
 - [x] T009 Parity map, catalog/MCP goldens, docs/cli/README.md row; fix other tests that preflight a key ring (record terms in their setup)
-- [ ] T010 Targeted tests green (multikey, keys, studio catalogs, parity, CLI docs, touched areas)
+- [x] T010 Targeted tests green (multikey, keys, studio catalogs, parity, CLI docs, touched areas): 117 + 47 targeted tests; the `keys terms` CLI case is the catalog example (unknown label), run by cli.r6_studio_catalog_sufficiency

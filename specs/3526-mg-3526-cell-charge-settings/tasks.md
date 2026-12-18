@@ -20,4 +20,4 @@
 
 ## Phase 4: Polish
 
-- [ ] T008 docs/cli/README.md factory usage; targeted tests green (core.factory_*, cli factory tests)
+- [x] T008 docs/cli/README.md factory usage; targeted tests green (core.factory_*, cli factory tests)
