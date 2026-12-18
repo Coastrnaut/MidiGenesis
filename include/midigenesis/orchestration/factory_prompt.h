@@ -117,11 +117,19 @@ Result<AssembledPrompt> assemblePrompt(const PromptSheet& sheet, const FactoryBr
 // legacy-arm runs use fresh briefs and plain assemblePrompt). The manifest gains "continuity": {"mode": "x1",
 // "brief_source": "sent" | "regenerated", "brief_sha256"}. Errors: factory.continuity_brief (not a harness sheet, a
 // malformed recorded hash, or a brief whose sha256 differs from the recorded one), then assemblePrompt's.
+// Amendment 005: X1 also takes the song's recorded twist type (0 = none, 1-3 = the industrial harness twists of
+// industrial/cli/twists.py, pinned as factory.harness.industrial-twist-K) and inserts the pinned block exactly where the
+// harness did: right before the one "HOW TO WORK" line. A twist needs the industrial harness sheet and exactly one
+// "HOW TO WORK" (factory.continuity_brief otherwise); the manifest's continuity gains "twist" and "twist_sha256".
+// Outside X1 a harness sheet refuses any twist block in its assembled text (factory.harness_twist): R2 and new
+// legacy-arm runs send none.
 struct ContinuityBrief {
     std::string text;
     bool sent = false;
     std::string recordedSha256;
+    int twist = 0;
 };
+inline constexpr const char* kHarnessTwistMarker = "ONE TWIST FOR THIS SONG";
 Result<AssembledPrompt> assembleContinuity(const PromptSheet& sheet, const FactoryBrief& brief, const ContinuityBrief& x1);
 
 }  // namespace mg::factory

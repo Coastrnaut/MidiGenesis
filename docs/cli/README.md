@@ -2152,7 +2152,7 @@ Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation. The command makes no mo
 ```text
 midigenesis factory sheets [--set fresh|legacy|harness|all]
 midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json [--number N] [--out-dir DIR]
-    [--x1-brief-sha256 HEX [--sent-brief FILE]]
+    [--x1-brief-sha256 HEX [--sent-brief FILE] [--x1-twist 0-3]]
 ```
 
 `sheets` lists the six built-in prompt sheets (`funk-legacy@1`, `funk-chart2@1`, `funk-chart3@1` and the three `industrial-…@1`) with their dialect, chart version, placement and sha256. A sheet (`mg.factory.sheet/1`) pins:
@@ -2165,7 +2165,7 @@ midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json
 - `factory.sheet_profile` when the brief's profile does not match the sheet's dialect;
 - `factory.brief_range` for a brief that fails its checks.
 
-**Harness sheets** (MG-3654 amendment 004, `--set harness`): `funk-harness-used-001-200@1` and `industrial-harness-1212@1` send exactly the system text, template, format guide and example chart the earlier harness sent for the 400 songs' main runs, from embedded, fingerprinted resources (the legacy arm's byte lock). Their brief slot is filled as for any sheet. `--x1-brief-sha256 HEX` is X1, the continuity re-assembly of one of the 400: the brief slot takes the song's brief exactly as it was sent (`--sent-brief FILE`), or else the regenerated brief, and the prompt is refused with `factory.continuity_brief` (exit 5) unless that text hashes to the recorded per-song hash, or when the sheet is not a harness sheet. The manifest then records `continuity` {mode `x1`, brief_source `sent` or `regenerated`, brief_sha256}.
+**Harness sheets** (MG-3654 amendment 004, `--set harness`): `funk-harness-used-001-200@1` and `industrial-harness-1212@1` send exactly the system text, template, format guide and example chart the earlier harness sent for the 400 songs' main runs, from embedded, fingerprinted resources (the legacy arm's byte lock). Their brief slot is filled as for any sheet. `--x1-brief-sha256 HEX` is X1, the continuity re-assembly of one of the 400: the brief slot takes the song's brief exactly as it was sent (`--sent-brief FILE`), or else the regenerated brief, and the prompt is refused with `factory.continuity_brief` (exit 5) unless that text hashes to the recorded per-song hash, or when the sheet is not a harness sheet. `--x1-twist K` (amendment 005) inserts the pinned industrial twist block K (1-3, as the harness's twists.py wrote it) right before the one `HOW TO WORK` line. The manifest then records `continuity` {mode `x1`, brief_source `sent` or `regenerated`, brief_sha256, twist, twist_sha256}. Outside X1 a harness sheet refuses any twist block in its text with `factory.harness_twist` (exit 5).
 
 A sheet file may carry **twists** (MG-3667): `variants` (named texts, ids of a-z, 0-9 and -) and `assign`, either `{"rule": "mod", "divisor": D, "map": [D ids or "none"]}` (brief n gets `map[n mod D]`) or `{"rule": "seeded", "none_weight": W}`. The template then has one `<<TWIST>>` slot, filled with the chosen text (empty for none), and the manifest records `variant` {id, sha256, rule}. Twists are part of the sheet and its hash; a prompt is never edited after it is assembled. A bad table, or a mod rule with a single brief, is refused with `factory.sheet_variant`.
 

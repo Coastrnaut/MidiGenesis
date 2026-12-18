@@ -597,6 +597,9 @@ Result<AssembledPrompt> assembleContinuity(const PromptSheet& sheet, const Facto
     const std::string& want = x1.recordedSha256;
     if (want.size() != 64 || want.find_first_not_of("0123456789abcdef") != std::string::npos)
         return R::fail("factory.continuity_brief", "the recorded brief sha256 must be 64 lower-case hex digits");
+    if (x1.twist < 0 || x1.twist > 3) return R::fail("factory.continuity_brief", "the twist type must be 0, 1, 2 or 3");
+    if (x1.twist > 0 && (sheet.dialect != "industrial" || embeddedText("factory.harness.industrial-twist-" + std::to_string(x1.twist)).empty()))
+        return R::fail("factory.continuity_brief", "only the industrial harness sheet has twist blocks");
     if (hex(x1.text) != want)
         return R::fail("factory.continuity_brief", std::string("the ") + (x1.sent ? "sent" : "regenerated") + " brief hashes to " +
                                                        hex(x1.text) + ", not the recorded " + want + "; X1 takes the brief as it was sent");
@@ -650,6 +653,21 @@ Result<AssembledPrompt> assembleWith(const PromptSheet& sheet, const FactoryBrie
     if (user.empty() || user.size() > kMaxUserBytes)
         return R::fail("factory.sheet_too_long", "the assembled user text is " + std::to_string(user.size()) +
                                                      " bytes; it must be 1-" + std::to_string(kMaxUserBytes));
+    // Amendment 005: the twist block, X1 only; a harness sheet sends no twist outside X1.
+    std::string twistBlock;
+    if (x1 && x1->twist > 0) {
+        twistBlock = embeddedText("factory.harness.industrial-twist-" + std::to_string(x1->twist));
+        const std::string anchor = "HOW TO WORK";
+        const auto at = user.find(anchor);
+        if (at == std::string::npos || user.find(anchor, at + 1) != std::string::npos || user.find(kHarnessTwistMarker) != std::string::npos)
+            return R::fail("factory.continuity_brief", "the twist goes before the one HOW TO WORK line, and the text must hold exactly one and no twist yet");
+        user.insert(at, twistBlock);
+    } else if (isHarnessSheet(sheet) && user.find(kHarnessTwistMarker) != std::string::npos) {
+        return R::fail("factory.harness_twist", "a harness sheet sends no twist block outside X1 (the continuity re-assembly)");
+    }
+    if (user.size() > kMaxUserBytes)
+        return R::fail("factory.sheet_too_long", "the assembled user text is " + std::to_string(user.size()) + " bytes, over " +
+                                                     std::to_string(kMaxUserBytes));
     out.user = user;
 
     Json m = Json::object();
@@ -681,6 +699,8 @@ Result<AssembledPrompt> assembleWith(const PromptSheet& sheet, const FactoryBrie
         c["mode"] = "x1";
         c["brief_source"] = x1->sent ? "sent" : "regenerated";
         c["brief_sha256"] = x1->recordedSha256;
+        c["twist"] = x1->twist;
+        c["twist_sha256"] = twistBlock.empty() ? Json() : Json(hex(twistBlock));
         m["continuity"] = c;
     }
     if (!sheet.variants.empty()) {
