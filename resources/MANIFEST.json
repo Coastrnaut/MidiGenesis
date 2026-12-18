@@ -45,6 +45,8 @@
     {"id": "factory.genre.selection", "kind": "factory.genre", "path": "resources/factory/genre-selection.json", "schema_version": 1, "sha256": "ac77c5e07fabb6cccbc76242578ae7335b39d5b153096939d8e4775571f434c7", "consumer": "mg_core", "mode": "embed"},
     {"id": "kit.keymap.industrial-full4", "kind": "kit.keymap", "path": "resources/kit/keymaps/industrial-full4.json", "schema_version": 1, "sha256": "cc5fcd49dcbb2d5afdb1328062b6ac9a8b26a1fc593e2917043f65993b677da9", "consumer": "mg_core", "mode": "embed"},
     {"id": "kit.keymap.industrial-full5", "kind": "kit.keymap", "path": "resources/kit/keymaps/industrial-full5.json", "schema_version": 1, "sha256": "20479aa448e25f57d4303388fdc7df02181192a7ba2ea6141b851d392b2dce09", "consumer": "mg_core", "mode": "embed"},
-    {"id": "analysis.profile.industrial-v2", "kind": "analysis.profile", "path": "resources/analysis/profiles/industrial-v2.json", "schema_version": 1, "sha256": "55657830dca1e4840e68a0a2d5c0560301e45dce82f1b28eec6621a848eea12e", "consumer": "mg_core", "mode": "embed"}
+    {"id": "analysis.profile.industrial-v2", "kind": "analysis.profile", "path": "resources/analysis/profiles/industrial-v2.json", "schema_version": 1, "sha256": "55657830dca1e4840e68a0a2d5c0560301e45dce82f1b28eec6621a848eea12e", "consumer": "mg_core", "mode": "embed"},
+    {"id": "target.chart-synthetic-metal", "kind": "analysis.profile", "path": "resources/target/chart-synthetic-metal.json", "schema_version": 1, "sha256": "35fb8bb024efa08f240761017736f63816e979e523edd70b9d051547e3f3a466", "consumer": "midigenesis", "mode": "data"},
+    {"id": "target.chart-synthetic-rnb", "kind": "analysis.profile", "path": "resources/target/chart-synthetic-rnb.json", "schema_version": 1, "sha256": "d39386ad81aed1a0b6b060bb7a58383994484bc118d18624c04bd57851d86eb8", "consumer": "midigenesis", "mode": "data"}
   ]
 }
