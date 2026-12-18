@@ -150,7 +150,8 @@ int checkUndefined(const char* label, Composition c, const std::string& why) {
     Composition declared = c;
     declared.keyDeclared = true;
     declared.key = KeySignature{2, "minor"};
-    const AdherenceItem* dit = promptItem(promptAdherence(q, declared), "key");
+    const AdherenceReport dr = promptAdherence(q, declared);  // held: promptItem points into it
+    const AdherenceItem* dit = promptItem(dr, "key");
     CHECK(dit && dit->actual == "D minor (declared; from the notes the key " + why + ")" && dit->satisfied);
 
     // adherence instrument: realised and shipped "cannot be estimated" with null confidence; key verdict did not run.
@@ -177,7 +178,8 @@ int checkPitched() {
     CHECK(est.ok() && est.value().defined && est.value().key);
     ai::ConstraintSet q;
     q.key = KeySignature{2, "minor"};
-    const AdherenceItem* it = promptItem(promptAdherence(q, c), "key");
+    const AdherenceReport pr = promptAdherence(q, c);
+    const AdherenceItem* it = promptItem(pr, "key");
     CHECK(it && it->actual.find("(estimated from notes ") != std::string::npos);  // unchanged wording
     const auto plan = instrumentPlanFromMgl(kPlan);
     CHECK(plan.ok());
