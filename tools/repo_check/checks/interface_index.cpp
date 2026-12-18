@@ -508,7 +508,7 @@ Inputs planted() {
     Inputs in;
     in.audit = Json::parse(R"({"legacy":[{"program":"midigenesis","command":"lanes set"},{"program":"midigenesis_ws","command":"info"}],
         "ia":[{"id":"action:actionAbout"}],"mcp":[{"tool":"chart.morph"}]})").value();
-    in.parityMap = Json::parse(R"({"commands":{"chart patch":{"cli":[{"file":"src/cli/studio/patch.cpp"}]}}})").value();
+    in.parityMap = Json::parse(R"({"commands":{"chart patch":{"cli":[{"file":"planted/patch.cpp"}]}}})").value();
     in.chartParity = Json::parse(R"({"rows":[{"cli":"midigenesis chart-morph","tool":"chart.morph","server":"native","status":"parity","note":""},
         {"cli":"midigenesis suggest","tool":"chart.suggest","server":"review-stdio","status":"parity","note":""},
         {"cli":"midigenesis chart-replace","tool":"","server":"cli-only","status":"cli-only","note":"MG-30: no MCP tool yet"}]})").value();
@@ -524,7 +524,7 @@ Inputs planted() {
     addSpans(in, "050-mg-50-chart", "The tools `chart.morph` and `chart.suggest`.\n");
     addSpans(in, "060-mg-60-patch", "Late mention of `chart.morph`.\n");
     addSource(in, "include/midigenesis/x.h", "// MG-50: x\nconst char* a = \"mg.edit.trace/1\"; const char* b = \"mg.memory.event/1\";\n");
-    addSource(in, "src/cli/studio/patch.cpp", "// MG-60: chart patch\n");
+    addSource(in, "planted/patch.cpp", "// MG-60: chart patch\n");
     sortSchemaFiles(in);
     in.matchers = {"identity"};
     in.schemaFiles["mg.match/1"] = {"include/midigenesis/x.h"};
