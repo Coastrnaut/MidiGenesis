@@ -356,6 +356,9 @@ std::vector<mg::Json> postflight(const fs::path& root, const fs::path& run, cons
                  (get(*res, "outcome").asString() == "not_run" || get(*res, "outcome").asString() == "not_estimable")) {
             if (!truthy(get(*res, "reason")))
                 incomplete.push_back(eid + ": " + get(*res, "outcome").asString() + " without a reason");
+        } else if (const mg::Json w = get(*res, "weight");
+                   w.isString() && (w.asString() == "census" || w.asString() == "check" || w.asString() == "by_construction")) {
+            // MG-3478: census, check and by_construction primaries are counts or pass/fail with no interval or MDE.
         } else if (!prim.isObject() || !member(prim, "interval"))
             incomplete.push_back(eid + ": result without interval");
         else if (get(prim, "mde").isNull())
