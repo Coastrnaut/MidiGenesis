@@ -23,7 +23,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-135 verified sources; 139 features mapped to sources and
+135 verified sources (S1264 registered, not verified); 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -265,7 +265,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-212, MG-248, MG-268
 
 
-### MIR, self-similarity and symbolic feature sets (8)
+### MIR, self-similarity and symbolic feature sets (9)
 
 **S013** Christopher Harte; Mark Sandler; Martin Gasser (2006). *Detecting harmonic change in musical audio*. Proc. 1st ACM Workshop on Audio and Music Computing Multimedia (AMCMM '06), pp. 21-26. DOI 10.1145/1178723.1178727; <https://doi.org/10.1145/1178723.1178727>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1145/1178723.1178727; content via search snippets).
 
@@ -321,7 +321,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Claim (via S1261): The metadata and track identifiers that LMD-matched files are matched to; it supplies artist and track identity for the artist-level split and the join to genre labels.
 - Limitations / opposing findings: The MSD site was not reachable for verification. The Last.fm tag companion dataset was not verified and is not used until it is read.
 - Provenance / licence: Citation only. Identifiers and metadata are used for joins; no audio is used.
-- Decision: The join key for genre labels (S1263) and for the artist split.
+- Decision: The join key for genre labels (S1263, S1264) and for the artist split. The track list (unique_tracks.txt: track id, song id, artist, title) was downloaded with the owner's approval and supplies the artist key.
 - Informs: MG-3705
 
 **S1263** Hendrik Schreiber (2015). *Improving Genre Annotations for the Million Song Dataset*. Proc. 16th ISMIR 2015, Malaga, pp. 241-247. Dataset: tagtraum genre annotations CD1/CD2/CD2C; <https://www.tagtraum.com/msd_genre_datasets.html>. Accessed 2026-12-18; verification: dataset page read 2026-12-18.
@@ -330,6 +330,14 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Limitations / opposing findings: The labels are coarse genres, not styles. Funk is not a label and falls under a broader class (to be read from the label file, not assumed); Industrial is not a label either (Metal or Electronic). The CD2C label list was not read from the page itself.
 - Provenance / licence: "Research only, strictly non-commercial." Used only inside research statistics. It never ships with the product or enters the repository; only the derived counts and per-genre metric summaries are recorded.
 - Decision: Primary genre source for MG-3705: CD2C, with a single, unambiguous label per MSD track. The per-genre n is reported, and a genre with fewer than 200 matched files after filtering gets no profile.
+- Informs: MG-3705, MG-3706
+
+**S1264** Last.fm dataset, the official tag companion of the Million Song Dataset (S1262); <http://millionsongdataset.com/lastfm/>. Accessed 2026-12-18; verification: NOT verified. The page could not be read on 2026-12-18 (millionsongdataset.com refused connections; the labrosa mirror's certificate had expired; the archive copy was refused).
+
+- Claim (none verified): track-level Last.fm social tags with a value per tag, distributed as lastfm_tags.db (SQLite). The schema and value scale are to be read from the downloaded file itself and recorded.
+- Limitations / opposing findings: Social tags are noisy, popularity-biased and unevenly covered. A tag says what listeners called a track, not its style. The licence and requested citation are unknown until the page is read.
+- Provenance / licence: Downloaded to MidiGenesis-tmp/lakh/lastfm under the owner's approval ("yes, download all three"). Research statistics only; nothing enters a repository or the product. The licence must be checked before any Last.fm-based number is published.
+- Decision: The funk and industrial tag rule of research-lakh.md 2.5 (scale-free relative value >= 0.5, top 3 tags, at least 3 tags, conflicts excluded). The results are reported as a separate tier.
 - Informs: MG-3705, MG-3706
 
 ### Evaluation of generative music and human studies (20)
