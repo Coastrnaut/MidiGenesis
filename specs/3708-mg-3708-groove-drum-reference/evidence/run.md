@@ -15,7 +15,16 @@ Inputs: research-datasets.md sha256 8e341126f07e0122dab5a953255d585d827e8b2a9896
 funk 200 status.tsv ad54fd92fb0bde66fb36b2dfb4ecbfb1c77392db60dee284b57052bf972b03ae; scorer b53317a87c9a184411e7f8bdd428d043e091ca792f20e5c5526cf38740bd5565.
 Statistics file sha256: c1374abfb5ec7aaadb5a23d20abe0bfacbfb0a6e55e94365c42766aa36f166f8. Scan before commit: no '.mid', '/' or '\' anywhere in the file (no path, file name or per-window value).
 
-Reference: 39 funk beat files by 4 drummers, 562 windows. Funk 200 share of windows outside the Groove funk P5-P95
-(descriptive, not a target): syncopation 0.379, onset_entropy 0.359, lhl_syncopation 0.201, pattern_similarity 0.634,
-groove_consistency 0.500, density_consistency 0.342, meter_coherence 0.001, diversity 0.813, measured_swing_ratio 0.000
-(Groove funk has it known in only 61 of 562 windows).
+Reference (research wording): compared with 39 funk beats played by 4 session drummers in the Groove MIDI Dataset
+(Gillick et al. 2019, CC BY 4.0; S1265). Limits beside every number: (a) 4 drummers is a very small reference; (b) human
+performance versus composed (quantised) charts. No pass/fail and no score is built from it. Not shown to Music until v4's
+edit passes and blind set are hashed. Membership: 53 info.csv funk beats, 12 eval_session repeats excluded, 41 listed,
+2 shorter than one 4-bar window, 39 scored (research.md R8).
+
+Share of funk 200 windows outside the Groove funk P5-P95, all 9 metrics (descriptive, with the two limits above):
+syncopation 0.379, onset_entropy 0.359, lhl_syncopation 0.201, pattern_similarity 0.634, groove_consistency 0.500,
+density_consistency 0.342, meter_coherence 0.001, diversity 0.813, measured_swing_ratio 0.000 (known in only 61 of the
+562 Groove funk windows). Intervals are file-cluster bootstrap CIs, rough (files within only 4 drummers).
+
+The committed file (6b5453d0f) predates the research rulings; it is regenerated with the membership count, citation
+wording, limits, visibility and the rough label once builds may run again (T019).

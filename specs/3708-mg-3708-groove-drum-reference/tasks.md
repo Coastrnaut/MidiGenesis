@@ -58,3 +58,4 @@ MVP = US1 (the batch part mode): report its sha to the lead as soon as its tests
 ## Phase 7: Convergence
 
 - [ ] T018 Give the fill/beat file ratio per drummer inside the descriptive block (descriptive.fill_beat_ratio) in tools/evidence/groove_reference.cpp, checked in tests/evidence/groove_reference/test_groove_reference.cpp, per FR-015 (partial)
+- [ ] T019 Apply research's rulings (membership count per style, citation wording, two limits, no pass/fail, rough interval label, visibility) in tools/evidence/groove_reference.cpp, the test, research.md R8, spec FR-016a and evidence/run.md, then rebuild, rerun evidence.groove_reference and regenerate resources/analysis/statistics/groove-drum-reference-v1.json, per FR-016a (partial)

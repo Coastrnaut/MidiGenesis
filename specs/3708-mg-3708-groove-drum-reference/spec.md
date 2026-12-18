@@ -222,6 +222,12 @@ IQR and per-position microtiming.
   sha256, funk 200 status.tsv), the S1265 attribution (Groove MIDI Dataset, CC BY 4.0, Gillick et al. ICML 2019), the
   allowed-claim sentence and the interpretation "descriptive reference; not a profile, gate, score term or target". It
   MUST NOT hold any file name, path, per-file or per-window value.
+- **FR-016a**: (research rulings 2026-12-18) The file MUST also carry the step-by-step membership count per style
+  (`counts.membership`: info.csv beats, eval_session excluded, listed, shorter than one window, scored, scored per
+  drummer), the citation wording "compared with N funk beats played by D session drummers in the Groove MIDI Dataset
+  (Gillick et al. 2019, CC BY 4.0; S1265)", the two limits ("4 drummers is a very small reference"; "human performance
+  versus composed (quantised) charts"), "no pass/fail and no score built from it", the rough-interval label, and the
+  visibility rule (not shown to Music until v4's edit passes and blind set are hashed).
 - **FR-017**: Re-running the stats step on the same inputs MUST give a byte-identical file.
 - **FR-018**: No metric's value, unknown rule or registry entry changes; no profile, gate or optimisation target reads
   the statistics file.

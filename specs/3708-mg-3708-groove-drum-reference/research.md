@@ -48,3 +48,30 @@
 
 Map file pinned (T001): resources/analysis/statistics/groove-roland-to-gm.tsv, sha256
 `dd2ce5075e5194905ee60bdc987225d0e80142dec5476278bb9ac7ffe30e567b` (LF bytes; .gitattributes keeps LF).
+
+## R8 Research rulings of 2026-12-18 (via the lead)
+
+1. Membership count. Research's plan counted 53 funk beats; the reference scores 39. Step by step, from info.csv
+   (primary style = text before `/`, beat_type `beat`):
+
+   | Step | Funk beats | Per drummer |
+   |---|---|---|
+   | 1 info.csv funk beats | 53 | drummer1 12, drummer5 4, drummer7 15, drummer8 22 |
+   | 2 eval_session repeats excluded | -12 | 3 each of drummer1, 5, 7, 8 |
+   | 3 listed | 41 | drummer1 9, drummer5 1, drummer7 12, drummer8 19 |
+   | 4 shorter than one 4-bar window (onset bars 1-3) | -2 | drummer7 2 |
+   | 5 scored | 39 (562 windows) | drummer1 9, drummer5 1, drummer7 10, drummer8 19 |
+
+   The 107 funk fills are separate files and are never scored (fill/beat file ratio only). The same steps are written
+   per style under `counts.membership` of the statistics file.
+2. Metrics. All 9 named rhythm metrics are in the file (`metrics` and every style's `stats`); none was dropped. The lead
+   report quoted 4 of them as examples. rhythm.measured_swing_ratio is known in only 61 of the 562 funk windows (its own
+   unknown rule); the other 8 are known in all 562.
+3. Citation wording for any doc or report: "compared with 39 funk beats played by 4 session drummers in the Groove MIDI
+   Dataset (Gillick et al. 2019, CC BY 4.0; S1265)", never "unlike funk". Two limits stand beside every number: (a) 4
+   drummers is a very small reference; (b) human performance versus composed (quantised) charts. No pass/fail and no
+   score is built from it. The file carries `citation_wording`, `limits` and `use`.
+4. Intervals: file-cluster bootstrap (R5), labelled rough in `method.bootstrap.label` (files resampled within only 4
+   drummers).
+5. Visibility: not shown to Music until v4's edit passes and blind set are hashed (`visibility` in the file; the lead
+   controls when the branch reaches main).

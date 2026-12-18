@@ -127,8 +127,12 @@ Outcome runList(const Args& a) {
         if (!col.count(need)) invalid("groove_info", std::string("the info file has no column ") + need);
     struct Drummer { std::size_t beats = 0, fills = 0, evalExcluded = 0; };
     std::map<std::string, Drummer> drummers;
-    std::map<std::string, std::pair<std::size_t, std::size_t>> styles;  // beats, fills (non-eval)
-    for (const auto& s : kStyles) styles[s] = {0, 0};
+    struct Style {
+        std::size_t infoBeats = 0, evalBeats = 0, beats = 0, fills = 0;  // beats and fills outside eval sessions
+        std::map<std::string, std::size_t> beatsByDrummer;
+    };
+    std::map<std::string, Style> styles;  // research ruling 1: the step-by-step membership count per style
+    for (const auto& s : kStyles) styles[s] = {};
     std::size_t evalExcluded = 0, listed = 0;
     std::string list = "# MG-3708 Groove beat list: file (relative to this list)<TAB>drummer<TAB>style (stays outside every repository)\n";
     std::error_code ec;
@@ -141,17 +145,20 @@ Outcome runList(const Args& a) {
         const std::string drummer = f[col["drummer"]], session = f[col["session"]], type = f[col["beat_type"]];
         const std::string style = f[col["style"]].substr(0, f[col["style"]].find('/'));
         auto& d = drummers[drummer];
+        const bool beat = type == "beat";
+        auto it = styles.find(style);
+        if (it != styles.end() && beat) ++it->second.infoBeats;
         if (session.find("eval_session") != std::string::npos) {
             ++d.evalExcluded;
             ++evalExcluded;
+            if (it != styles.end() && beat) ++it->second.evalBeats;
             continue;
         }
-        const bool beat = type == "beat";
         (beat ? d.beats : d.fills) += 1;
-        auto it = styles.find(style);
         if (it == styles.end()) continue;
-        (beat ? it->second.first : it->second.second) += 1;
+        (beat ? it->second.beats : it->second.fills) += 1;
         if (!beat) continue;
+        ++it->second.beatsByDrummer[drummer];
         const fs::path file = (infoFolder / pathFromUtf8(f[col["midi_filename"]])).lexically_normal();
         const fs::path rel = file.lexically_relative(listFolder);
         list += pathToUtf8(rel.empty() ? file : rel) + "\t" + drummer + "\t" + style + "\n";
@@ -173,10 +180,15 @@ Outcome runList(const Args& a) {
     }
     counts["drummers"] = dj;
     mg::Json sj = mg::Json::object();
-    for (const auto& [name, bf] : styles) {
+    for (const auto& [name, st] : styles) {
         mg::Json o = mg::Json::object();
-        o["beats"] = count(bf.first);
-        o["fills"] = count(bf.second);
+        o["info_beats"] = count(st.infoBeats);
+        o["eval_beats_excluded"] = count(st.evalBeats);
+        o["beats"] = count(st.beats);
+        o["fills"] = count(st.fills);
+        mg::Json by = mg::Json::object();
+        for (const auto& [drummer, n] : st.beatsByDrummer) by[drummer] = count(n);
+        o["beats_by_drummer"] = by;
         sj[name] = o;
     }
     counts["styles"] = sj;
@@ -479,6 +491,28 @@ Outcome runStats(const Args& a) {
     for (const auto& [drummer, d] : (*countsJson)["drummers"].asObject()) ratio[drummer] = d["fill_beat_ratio"];
     descJson["fill_beat_ratio"] = ratio;
 
+    // Research ruling 1: the step-by-step membership count per style (info.csv beats -> eval sessions excluded -> listed
+    // -> shorter than one window -> scored), with the scored beats per drummer.
+    mg::Json membership = mg::Json::object();
+    for (const auto& style : kStyles) {
+        const mg::Json& c = (*countsJson)["styles"][style];
+        std::size_t shortFiles = 0;
+        for (const auto& f : failedFiles)
+            if (listed[f].style == style) ++shortFiles;
+        std::map<std::string, std::size_t> scoredBy;
+        for (const auto& f : styleFiles[style]) ++scoredBy[listed[f].drummer];
+        mg::Json o = mg::Json::object();
+        o["1_info_beats"] = c["info_beats"];
+        o["2_eval_session_excluded"] = c["eval_beats_excluded"];
+        o["3_listed"] = c["beats"];
+        o["4_failed_shorter_than_one_window"] = count(shortFiles);
+        o["5_scored"] = count(styleFiles[style].size());
+        mg::Json by = mg::Json::object();
+        for (const auto& [drummer, n] : scoredBy) by[drummer] = count(n);
+        o["scored_by_drummer"] = by;
+        membership[style] = o;
+    }
+
     // Counts, inputs, attribution.
     mg::Json counts = mg::Json::object();
     counts["drummers"] = (*countsJson)["drummers"];
@@ -486,6 +520,7 @@ Outcome runStats(const Args& a) {
     counts["eval_excluded"] = (*countsJson)["eval_excluded"];
     counts["files_failed"] = count(failedFiles.size());
     counts["dropped_notes"] = count(dropped);
+    counts["membership"] = membership;
     mg::Json inputs = mg::Json::object();
     auto hashOf = [&](const std::string& p, const char* what) {
         auto h = fileSha256(pathFromUtf8(p));
@@ -507,6 +542,7 @@ Outcome runStats(const Args& a) {
     boot["resamples"] = kResamples;
     boot["seed"] = static_cast<std::int64_t>(kSeed);
     boot["level"] = kLevel;
+    boot["label"] = "rough: files resampled within only 4 drummers, so drummer-to-drummer variation is under-represented";
     method["bootstrap"] = boot;
     mg::Json attribution = mg::Json::array();
     mg::Json s1265 = mg::Json::object();
@@ -522,8 +558,18 @@ Outcome runStats(const Args& a) {
     doc["schema"] = kStatsSchema;
     doc["schema_version"] = 1;
     doc["interpretation"] = "descriptive reference; not a profile, gate, score term or target";
+    // Research ruling 3: the citation wording and the two limits travel with every number; ruling 5: visibility.
     doc["allowed_claim"] = "the funk 200's drum parts sit inside or outside the range of " + std::to_string(styleFiles["funk"].size()) +
                            " human funk beats by " + std::to_string(styleDrummers["funk"].size()) + " drummers on metric M";
+    doc["citation_wording"] = "compared with " + std::to_string(styleFiles["funk"].size()) + " funk beats played by " +
+                              std::to_string(styleDrummers["funk"].size()) +
+                              " session drummers in the Groove MIDI Dataset (Gillick et al. 2019, CC BY 4.0; S1265)";
+    mg::Json limits = mg::Json::array();
+    limits.push("4 drummers is a very small reference");
+    limits.push("human performance versus composed (quantised) charts");
+    doc["limits"] = limits;
+    doc["use"] = "no pass/fail and no score built from it";
+    doc["visibility"] = "not shown to Music until v4's edit passes and blind set are hashed";
     doc["attribution"] = attribution;
     doc["inputs"] = inputs;
     doc["method"] = method;

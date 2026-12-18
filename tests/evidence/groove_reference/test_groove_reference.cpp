@@ -122,7 +122,9 @@ int main(int argc, char** argv) {
         check(at(*c, {"drummers", "drummer1", "beats"}) == 1 && at(*c, {"drummers", "drummer1", "fills"}) == 1 &&
                   at(*c, {"drummers", "drummer1", "fill_beat_ratio"}) == 1 && at(*c, {"drummers", "drummer2", "beats"}) == 3,
               "counts per drummer and the fill/beat ratio");
-        check(at(*c, {"styles", "funk", "beats"}) == 2 && at(*c, {"styles", "funk", "fills"}) == 1, "counts per style");
+        check(at(*c, {"styles", "funk", "beats"}) == 2 && at(*c, {"styles", "funk", "fills"}) == 1 && at(*c, {"styles", "funk", "info_beats"}) == 3 &&
+                  at(*c, {"styles", "funk", "eval_beats_excluded"}) == 1 && at(*c, {"styles", "funk", "beats_by_drummer", "drummer2"}) == 1,
+              "counts per style: info beats, eval excluded, listed, per drummer");
     }
     // Planted tables: Groove funk syncopation 1, 2, 3 (f1) and 4, 5 (f2); soul 10; the funk 200: 0.5, 3, 9 and a failure.
     writeBytes(work / "groove.tsv", metricsHeader() + row("d1/f1.mgproj", "0", "ok", "1") + row("d1/f1.mgproj", "1", "ok", "2") +
@@ -169,6 +171,12 @@ int main(int argc, char** argv) {
               "funk 200 shares outside the Groove funk P5-P95");
         check((*j)["funk200"]["metrics"]["rhythm.diversity"]["outside"].isNull(), "no range: share null");
         check((*j)["attribution"].asArray().at(0)["id"].asString() == "S1265", "S1265 attribution");
+        check(at(*j, {"counts", "membership", "funk", "1_info_beats"}) == 3 && at(*j, {"counts", "membership", "funk", "2_eval_session_excluded"}) == 1 &&
+                  at(*j, {"counts", "membership", "funk", "3_listed"}) == 2 && at(*j, {"counts", "membership", "funk", "5_scored"}) == 2,
+              "membership count step by step");
+        check((*j)["citation_wording"].asString().find("Groove MIDI Dataset (Gillick et al. 2019, CC BY 4.0; S1265)") != std::string::npos &&
+                  (*j)["limits"].isArray() && (*j)["method"]["bootstrap"]["label"].asString().rfind("rough", 0) == 0,
+              "citation wording, limits and the rough interval label");
         check(at(*j, {"descriptive", "fill_beat_ratio", "drummer1"}) == 1 && at(*j, {"descriptive", "fill_beat_ratio", "drummer2"}) == 0,
               "fill/beat file ratio per drummer in the descriptive block");
         check((*j)["allowed_claim"].asString().find("2 human funk beats by 2 drummers") != std::string::npos, "allowed claim with the counts");
