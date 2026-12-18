@@ -328,6 +328,14 @@ private:
             return;
         }
         auto it = in_.ledgerSpec.find(r.owner);
+        // A split id named in a source header (MG-1079b) that the ledger records under its base id.
+        if (it == in_.ledgerSpec.end() && r.ownerSource != "map" && !r.owner.empty() &&
+            std::islower(static_cast<unsigned char>(r.owner.back()))) {
+            if (auto b = in_.ledgerSpec.find(r.owner.substr(0, r.owner.size() - 1)); b != in_.ledgerSpec.end()) {
+                r.owner.pop_back();
+                it = b;
+            }
+        }
         if (it == in_.ledgerSpec.end()) {
             defects_.push_back("OWNER unknown " + k + " (" + r.owner + " is not in the ledger)");
             return;
@@ -484,7 +492,9 @@ int run(const Context& ctx) {
         }
     }
     std::vector<std::string> defects = ix.defects;
-    for (auto& d : compare(ix, readText(out))) defects.push_back(std::move(d));
+    auto committed = readText(out);  // a CRLF checkout compares as LF
+    if (committed) committed->erase(std::remove(committed->begin(), committed->end(), '\r'), committed->end());
+    for (auto& d : compare(ix, committed)) defects.push_back(std::move(d));
     for (const auto& d : defects) std::cout << d << "\n";
     std::cout << summary(ix, defects.size()) << "\n";
     return defects.empty() ? kExitOk : kExitDefects;
