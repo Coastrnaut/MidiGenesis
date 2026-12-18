@@ -85,7 +85,6 @@ switches, from the same verdict() code. Every pinned row carries `category` (dec
 import argparse
 from datetime import datetime
 import difflib
-import hashlib
 import inspect
 import json
 import os
@@ -125,7 +124,7 @@ def manifest_text(row_id, manifest=None):
     if len(rows) != 1:
         raise Error("resource %s is not in %s" % (row_id, manifest))
     raw = (manifest.parents[1] / rows[0]["path"]).read_bytes().replace(b"\r\n", b"\n")
-    if hashlib.sha256(raw).hexdigest() != rows[0]["sha256"]:
+    if ev.bytes_hash(raw) != rows[0]["sha256"]:
         raise Error("stale %s: %s differs from its MANIFEST sha256" % (row_id, rows[0]["path"]))
     return raw.decode("utf-8")
 
@@ -150,7 +149,7 @@ def lead_from_map(c, manifest=None):
     if lines[0] != "title\tlane\tsource_sha256\treason":
         raise Error("lead_map: unexpected header")
     rows = {f[0]: f for f in (line.split("\t") for line in lines[1:] if line)}
-    record = dict(title=title, map_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest())
+    record = dict(title=title, map_sha256=ev.bytes_hash(text.encode("utf-8")))
     if title not in rows:
         raise Error("lead_map: title %s absent (unscored)" % title)
     if rows[title][1] == "unknown":
