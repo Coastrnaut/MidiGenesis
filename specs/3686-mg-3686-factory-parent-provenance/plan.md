@@ -1,113 +1,94 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-3686 title-anchored briefs and per-parent provenance records
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3686-3687` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The work splits into these pieces:
+- **Records.** One Qt-free module builds and checks two records: the forward record (`mg.provenance.forward/1`), for a
+  factory parent or a later step, and the historical V1->V2 record (`mg.provenance.historical/1`).
+- **Writing.** The post-step writes a forward record into every attempt.
+- **CLI.** Three subcommands check a record, write a step record and build the historical record.
+- **Checks.** accept.py classifies the parent and refuses `provenance_missing` and `provenance_mismatch`. The reprover
+  quarantines an unrecorded parent chart and a record that disagrees with the re-run.
+- **Anchors.** Pool cells may carry an anchor, and the run record keeps it.
+- **No moved numbers.** Nothing that is scored changes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC/Clang presets); the experiment Python of scripts/experiments (accept.py) as a
+thin caller.
+**Primary Dependencies**: the existing core JSON, sha256 and file helpers, the MG-3659 song record (`frec::appendEvent`)
+and the post-step (`factory_post`).
+**Storage**: JSON files beside the attempt (`provenance.json`); the step and historical records go to paths the caller
+names.
+**Testing**: a new core test `core.factory_provenance` (C++, synthetic folders); additions to `cli.chart_accept`
+(accept_test.py) and to the reprove test; the existing factory post, run and reprove suites must stay green.
+**Target Platform**: Windows primary; Linux and macOS through the same code (no platform seam needed).
+**Project Type**: CLI plus core library.
+**Performance Goals**: a record is one small file. Building the historical record over 200 titles hashes at most
+1000 files.
+**Constraints**:
+- Qt-free core.
+- No network, model call or new process.
+- No change to post.json, scores or MIDI bytes (FR-009).
+- Holdout paths refused.
+**Scale/Scope**: one module (~400 lines), three CLI subcommands, two Python hooks and three tests.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I (platforms, Qt-free core): pass. Everything is in src/orchestration and src/ai, which are part of mg_core.
+- Offline default: pass. Nothing is sent, and the records only read local files.
+- Determinism and evidence: pass. Each record is sealed by its sha256, and the historical record is byte-stable.
+- Experiment Python is a thin wrapper: pass. accept.py calls `midigenesis factory provenance check`; the hashing and
+  comparison stay in C++ (governance.r7_thin_wrappers).
+- Preserve historical evidence: pass. Old attempts are never rewritten, and a missing record on an old attempt is
+  reported, not "repaired".
 
-[Gates determined based on constitution file]
+## Research decisions
+
+- **R1. The record sits beside post.json, never inside it.**
+  - Decision: write the record as its own file after the attempt's files.
+  - Rationale: the MG-3680 re-proof compares post.json byte for byte with an archive, and computeAttempt must stay
+    unchanged.
+  - Alternative rejected: a `provenance` block in post.json, which would quarantine every archived attempt.
+- **R2. The record file is registered as an MG-3659 event.**
+  - Decision: register it with a `step` event named `provenance` (input: the MIDI sha256, or the chart's when there is
+    no MIDI; output: the record's sha256).
+  - Rationale: `factory state` reports an unrecorded file as a record problem.
+- **R3. Accept classifies the parent; it does not search for records.**
+  - Decision: O is matched by pinned hashes, the forward record comes from the contract path, and a legacy step id is
+    accepted.
+  - Rationale: Music's existing chains must keep working overnight (lead guard rail). O's provenance is the
+    historical record by definition.
+- **R4. The historical transform is known only on a byte match.**
+  - Decision: a submission whose sha256 equals the V2 chart's sha256 gives a known transform; anything else is
+    `unknown`.
+  - Rationale: R10-1 says no record ties each edit to a session; anything more would be invented.
+- **R5. The step record is a forward record with cohort `step` and `parent_record_sha256`.**
+  - Decision: one schema for parents and steps, so the check is one function.
+  - Alternative rejected: a separate step schema.
+- **R6. The anchor is a label, not a gate.**
+  - Decision: a mismatched anchor digest adds `anchor_mismatch` to the record; it does not refuse the send.
+  - Rationale: the brief is a writing instruction; checks belong to accept.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/orchestration/factory_provenance.h   new: records, check, historical
+src/orchestration/factory_provenance.cpp                 new
+src/orchestration/factory_post.cpp                       write provenance.json, register the event
+src/orchestration/factory_reprove.cpp                    parent_provenance and own-record checks
+include/midigenesis/ai/factory.h, src/ai/factory/factory_spec.cpp, factory_run.cpp
+                                                         Cell.anchor parsed and carried in the attempt record
+src/cli/factory_post_cli.cpp                             `factory provenance check|step|historical`
+scripts/experiments/review/accept.py                     parent classification and the two refusals
+tests/core/test_factory_provenance.cpp                   new (core.factory_provenance)
+scripts/experiments/review/tests/accept_test.py          the planted accept cases
+tests/core/ (the reprove test)                           the two quarantine cases
+docs/cli/README.md                                       the three subcommands
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None. There is no new module edge: orchestration already reads ai factory types.
