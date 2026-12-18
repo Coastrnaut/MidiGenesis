@@ -10,7 +10,7 @@
 
 Refusals, nothing written:
 
-- `--track` with `--bars`, a bad `--bars` or a bad `--answers` text: usage error (`studio.usage.merge_options`, exit 2; `ws.cli.usage` in `midigenesis_ws`, its usage exit code).
+- `--track` with `--bars`, a bad `--bars` or a bad `--answers` text: usage error (`studio.usage.merge_options`, exit 2; `ws.cli.usage` in `midigenesis_ws`, its usage exit code). The shared action itself refuses such a request with `ws.merge.options`.
 - A key that is not a conflict of this merge, a key twice, or a choice not allowed for that conflict: `ws.merge.resolution`.
 - A conflict without an answer: `ws.merge.conflicts`, exit 7, as today.
 
