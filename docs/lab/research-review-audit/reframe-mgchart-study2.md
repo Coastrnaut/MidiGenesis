@@ -1641,3 +1641,4 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - system and template are identical; the example differs only in its first line.
   - Treatment = the CHART 2→3 opt-in (3 places) + the FORMAT-v2 additions + MG-3673 item 9.
   - Base = the product's built-in funk-chart2@1 (accepted). X4 measures the format version on the product sheet, not on the 400's legacy guide, and is never pooled with X1/R2.
+- **MG-3628 side-by-side** (f-programme/mg3628-t014-side-by-side.md, amendment 006). New rule version: 128-142 ddf3b79d…, chain_revoked 8ab51a76…, velocity_3628 56ce3ec9…. Over 1,032 steps: 0 verdict changes, 0 newly strict, 0 receipts clear (receipts only for titles 019 and 075; 389 cells are controller state). The 8 sound-pending steps are outside the 8 and the 215. Research did not object to the merge. Paper: the receipt route is a mechanism with no clearing evidence so far.
