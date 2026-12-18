@@ -184300,12 +184300,45 @@
       "scope": "Qt-free detectors that list located faults per lane and bar in a funk chart or MIDI file (pitch-class clashes between comping lanes, wrong-chord notes in bass and sustained-chord lanes, shared-onset clutter, horn stabs in declared stab lanes, out-of-range notes, parse failures, hook-return breaks from occurrence marks), each with frozen, hashed rules and corpus P95 thresholds from folds 1-4; plus a per-title v4 pass check against a configured threshold with anti-gaming guards (located edits only, frozen chord track, lanes and programs, register and note-count limits, no onset shifts, CHART floor), exposed as a CLI command and used by the accept step like the earlier > 0.90 bar",
       "acceptance": "Planted fixtures for every fault kind and every exemption (dominant tensions, sub-sixteenth notes, approach notes, hocket) give exact counts; each guard refuses its planted gaming edit; the rules file sha is recorded in every report; byte-identical reruns; Qt-free core; corpus thresholds come from a rules file, never computed at check time",
       "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-18T20:08:37+00:00",
-      "checks": [],
-      "evidence": [],
+      "attempts": 1,
+      "source_revision": "6c3f106c74140ab97bea4e46be83f966d33b388d",
+      "started_utc": "2026-12-18T20:14:45+00:00",
+      "updated_utc": "2026-12-18T23:02:40+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3715/20261218T222438Z/configure.log",
+          "log_sha256": "24acaee9cd8cee398b6999fd449edb8ac3dedbc83b397b632364579246d13e29",
+          "kind": "native-windows",
+          "run_id": "20261218T222438Z",
+          "tests": "^(analysis\\.fault_|cli\\.fault_check|core\\.experiment_runner_equiv)"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3715/20261218T222438Z/build-release.log",
+          "log_sha256": "8d3386c7fb16983321c9b656965946753c28eaa0171cbb79f6efa599ab4f44b7",
+          "kind": "native-windows",
+          "run_id": "20261218T222438Z",
+          "tests": "^(analysis\\.fault_|cli\\.fault_check|core\\.experiment_runner_equiv)"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-3715/20261218T222438Z/test-product.log",
+          "log_sha256": "d648b02c4cdf2df4256441d5401c8fd4c2176b2ccb9d455a55699842d354da25",
+          "kind": "native-windows",
+          "run_id": "20261218T222438Z",
+          "tests": "^(analysis\\.fault_|cli\\.fault_check|core\\.experiment_runner_equiv)"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-3715/20261218T222438Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -184317,7 +184350,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T22:26:57+00:00",
+  "updated_utc": "2026-12-18T23:02:40+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
