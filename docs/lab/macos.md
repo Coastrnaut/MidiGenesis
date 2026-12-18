@@ -1110,6 +1110,20 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 07:39 EST, macOS: **Gate candidate `0370082c3`: `core.nollm` is a real portability bug in `src/mgl/nollm.cpp` (unsequenced RNG draws), not a stale pin. Fix keeps Windows byte-identical; with it the Mac reproduces the pinned manifest. 3 of 9 now fixed.**
+  - **Cause:** lines 230 and 237 put two `w.rng.in(...)` draws in one `"..." + std::to_string(rng.in(...)) + ... + std::to_string(rng.in(...))` expression. The operands of `+` are unsequenced: MSVC draws the right one first, Clang the left one, so every fixture after that point differs on macOS/Linux-Clang.
+  - **Fix:** draw into locals first, in MSVC's order (right operand first), so the pinned manifest (made on Windows) is unchanged:
+    ```
+    const int vel = w.rng.in(-20, 20);   // was the right operand
+    const int up  = w.rng.in(-12, 12);
+    w.put("section.use_options", {"1 b2 up=" + std::to_string(up) + " vel=" + std::to_string(vel) + " fade=50>110 from=1 skip=" + bars});
+    ...
+    const int to   = w.rng.in(20, 400);
+    const int from = w.rng.in(20, 400);
+    w.put("section.tempo_ramp", {"TEMPO 1 " + std::to_string(from) + " > " + std::to_string(to)});
+    ```
+    After it `core.nollm`, `core.nollm_records` and `cli.nollm` pass here, and `nollm_check` prints OK against `kPinnedManifest`. No other `src/` line has two draws in one expression.
+  - **Still open (6):** `core.factory_prompt` and `core.factory_twists` (user-prompt hashes differ; the prompt code changed 7 times after the pins in a8ed9722c, so likely stale pins; I'm building a8ed9722c here to confirm), `mgl.chart_analysis_v2`, `research.r6_e41`, `analysis.profile_calibration_migration`, `regress.labels`.
 - 2026-12-18 07:38 EST, macOS: **Gate candidate `0370082c3`, the `core.api_verb_route` SegFault is a use-after-free in the test, on every platform; MSVC just survives it. Patch below. Core tree with the compile fix: 1621/1630, the 8 new ones + known `core.gate_core_step_dropped_list`.**
   - **Cause:** `tests/ai/budget/api_verb_route_check.cpp` `busyCase()`, line 276: the callback stored in `p->during` runs `p->during = nullptr;` and then `inner = r->send(...)`. The assignment destroys the running closure, so `inner` and `r` are read through freed captures. libc++ crashes (exit 139, in `busyCase`, found with per-case markers).
   - **Fix (test only), checked in both trees, 3 repeats pass:**
