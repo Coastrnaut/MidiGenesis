@@ -40,7 +40,7 @@ legacy key and score) is not changed.
 
 Answered with documented, reversible defaults (autonomous run).
 
-- Q: What exact words do the reports use? → A: "cannot be estimated (no pitched note sounds)" when the reason is empty, and "cannot be estimated (flat pitch-class distribution)" when every pitched note shares one pitch class.
+- Q: What exact words do the reports use? → A: "cannot be estimated (no pitched note sounds)" when the reason is empty, and "cannot be estimated (flat pitch-class distribution)" when all 12 pitch classes sound for exactly the same total time (no key can win).
 - Q: Does an undecidable key comparison count as a fail in the studio adherence report? → A: No: its pass value is empty (null), the status stays "not_estimable" and the reason names the cause; the prompt report's key item, which has only satisfied yes or no, is not satisfied and says the check did not run.
 - Q: Which output keeps its shape? → A: Every field stays; only values change in the undefined case (strings to the wording above, numbers to null), so readers of the JSON need no change.
 
@@ -99,7 +99,8 @@ The surfaces that already say "unknown" keep doing so.
 
 ### Edge Cases
 
-- A song whose only pitched notes all share one pitch class (flat distribution): the estimate is undefined too and the
+- A song in which all 12 pitch classes sound for the same total time (flat distribution, for example an even
+  chromatic run): the estimate is undefined too and the
   same wording applies, with the reason "flat pitch-class distribution".
 - A song that declares a key but has no pitched notes: the declared key is still shown as declared; only the estimate
   says it cannot be estimated.
@@ -122,13 +123,16 @@ The surfaces that already say "unknown" keep doing so.
   satisfied, and its text MUST say the check did not run.
 - **FR-005**: For every song whose notes-only and shipped estimates are defined, both reports MUST stay byte-identical,
   and the historical key estimate the rest of the product reads MUST not change.
+- **FR-007**: When the song declares no key and its notes-only estimate is undefined, the studio adherence report's
+  declared key MUST be empty (null) rather than the default C major. (A song with pitched notes and no declared key
+  keeps today's output under FR-005; that wider case is a follow-up, not this feature.)
 - **FR-006**: A test MUST run every surface of the survey on an empty and a drums-only song and fail if any reports
   C major or a key-derived pass or distance.
 
 ### Key Entities
 
-- **Undefined estimate**: the notes-only estimate has no key because no pitched note sounds ("empty") or every pitched
-  note shares a pitch class ("flat_distribution").
+- **Undefined estimate**: the notes-only estimate has no key because no pitched note sounds ("empty") or all 12 pitch
+  classes sound for the same total time ("flat_distribution").
 
 ## Success Criteria *(mandatory)*
 

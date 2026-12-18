@@ -578,9 +578,23 @@ AdherenceReport promptAdherence(const ai::ConstraintSet& q, const Composition& c
     if (q.tempo) addItem("tempo", std::to_string(*q.tempo).substr(0, 6), std::to_string(bpm).substr(0, 6), true, std::abs(*q.tempo - bpm) <= 0.5);
     auto est = estimateKey(c, KeyEvidence::NotesOnly);  // realised key from notes, not the chord map
     auto family = [](const std::string& s) { return (s == "minor" || s == "aeolian" || s == "harmonic_minor" || s == "melodic_minor") ? "minor" : s == "major" || s == "ionian" ? "major" : s; };
-    if (q.key) addItem("key", theory::spellPitchClass(q.key->tonic, false) + " " + q.key->scale,
-                       theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + " (estimated from notes " + theory::spellPitchClass(est.key.tonic, false) + " " + est.key.scale + ")",
-                       true, q.key->tonic == c.key.tonic && std::string(family(q.key->scale)) == family(c.key.scale));
+    if (q.key) {
+        const std::string requested = theory::spellPitchClass(q.key->tonic, false) + " " + q.key->scale;
+        const bool declaredMatch = q.key->tonic == c.key.tonic && std::string(family(q.key->scale)) == family(c.key.scale);
+        const std::string declared = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale;
+        // MG-3519: with no pitched note (or a flat distribution) there is no estimate; never show the legacy C major.
+        KeyOptions notesOnly;
+        notesOnly.mode = KeyMode::NotesOnly;
+        const auto full = estimateKeyWith(c, notesOnly);  // default options are valid
+        if (full.ok() && (!full.value().defined || !full.value().key)) {
+            const std::string why = keyNotEstimableText(full.value().reason);
+            if (c.keyDeclared) addItem("key", requested, declared + " (declared; from the notes the key " + why + ")", true, declaredMatch);
+            else addItem("key", requested, "not run: the key " + why, true, false);
+        } else {
+            addItem("key", requested, declared + " (estimated from notes " + theory::spellPitchClass(est.key.tonic, false) + " " + est.key.scale + ")",
+                    true, declaredMatch);
+        }
+    }
     if (q.meter) { auto m = c.timeMap.meterAtBar(0); addItem("meter", std::to_string(q.meter->first) + "/" + std::to_string(q.meter->second), std::to_string(m.numerator) + "/" + std::to_string(m.denominator), true, m.numerator == q.meter->first && m.denominator == q.meter->second); }
     if (q.durationSeconds) {
         double secs = c.timeMap.tickToSeconds(c.endTick());
