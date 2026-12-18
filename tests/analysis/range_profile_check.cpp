@@ -318,6 +318,25 @@ int candidate() {
     RP_CHECK(an::rangeLatestLockedBy("range-rock", gate(two), docs)->sha256 == adoptedSha);  // the adopted lock is latest
     RP_CHECK(an::rangeLockedBySha256By("range-rock", P.sha256, gate(two), docs)->sha256 == P.sha256);
     RP_CHECK(an::rangeLockedBySha256By("range-rock", std::string(64, 'f'), gate(two), docs).error().code == "range.not_gated");
+    // Decision 259: an industrial block is never a profile source, even when marked eligible; no range-industrial name
+    // is selectable; a descriptive-only block is refused.
+    Json ind = st;
+    ind["genres"]["Industrial"] = ind["genres"]["Rock"];
+    ind["genres"]["Industrial"]["genre"] = "Industrial";
+    const std::string indText = ind.dump(2) + "\n";
+    Json iscr = scr;
+    iscr["genre"] = "Industrial";
+    iscr["statistics_sha256"] = mg::sha256Hex(indText);
+    an::RangeBuildInput iin{decl, indText, iscr.dump(2) + "\n", std::string(64, 'e'), "Industrial"};
+    RP_CHECK(an::buildRangeProfile(iin).error().code == "range.genre_ineligible");
+    ind["genres"]["Industrial"]["eligible"] = false;
+    ind["genres"]["Industrial"]["status"] = "descriptive";
+    an::RangeBuildInput din = iin;
+    din.statisticsText = ind.dump(2) + "\n";
+    RP_CHECK(an::buildRangeProfile(din).error().code == "range.genre_ineligible");
+    RP_CHECK(an::embeddedRangeProfile("range-industrial").error().code == "range.genre_ineligible");
+    RP_CHECK(an::rangeLatestLockedBy("range-industrial", std::nullopt, {}).error().code == "range.genre_ineligible");
+    RP_CHECK(an::weightProfileFor("range-industrial").error().code == "range.genre_ineligible");
     // A prototype screen (S4/S5 not run) builds a profile marked prototype that never locks, even with a passing record.
     Json pscr = scr;
     pscr["prototype"] = true;
@@ -379,7 +398,7 @@ int build() {
     RP_CHECK(std::string(an::kRangeDefaultVersion).empty());
     RP_CHECK(an::rangeProfileResourceId("range-rock") == "analysis.profile.range-rock");
     RP_CHECK(an::rangeProfileResourceId("range-hip-hop") == "analysis.profile.range-hip-hop");
-    RP_CHECK(j["inputs"]["amended_rules_sha256"].asString() == an::kRangeAmendment14Sha256);
+    RP_CHECK(j["inputs"]["amended_rules_sha256"].asString() == an::kRangeAmendment16Sha256);
     RP_CHECK(!j["terms"].asArray()[0].contains("by_source"));  // no per-source block without per-source statistics
     an::RangeBuildInput undeclared = in;
     undeclared.screenText = screenDoc(decl, st, {"form.a", "texture.a", "pitch.a", "harmony.h"});
@@ -504,7 +523,7 @@ int report(const std::string& funkPath) {
     Json rr = an::rangeTermReport(base.value()["metrics"], rp, an::RangeGateState{});
     RP_CHECK(rr["terms"].asArray()[3]["metric"].asString() == "rhythm.syncopation" &&
              rr["terms"].asArray()[3]["value"].asDouble() == base.value()["metrics"]["rhythm.syncopation"].asDouble());
-    RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb" && an::rangeProfileForDialect("industrial") == "range-electronic");
+    RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb" && an::rangeProfileForDialect("industrial") == "range-metal");
     RP_CHECK(an::rangeProfileForDialect("industrial", "v3") == "range-electronic-v3" && an::rangeProfileForDialect("jazz").empty());
     return 0;
 }

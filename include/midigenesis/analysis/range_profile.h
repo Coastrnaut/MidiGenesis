@@ -56,6 +56,11 @@ inline constexpr int kRangeMinTerms = 3;
 inline constexpr int kRangeCandidateTerms = 16;
 inline constexpr const char* kRangeAmendment15Sha256 = "9332173b15b526e93c08cbcfcb82e39f24749da311ef66472a20ad2fbf29702c";
 inline constexpr const char* kRangeDiagnosticLabel = "unscored diagnostic";
+// Amendment 16 (decision 259, research-lakh.md sha256 0601864f...): industrial has a descriptive-only reference range;
+// industrial charts are scored against range-metal. No range-industrial profile is ever built, selected or gated.
+inline constexpr const char* kRangeAmendment16Sha256 = "0601864fa541a0828822a21b677adea01d11cc3aa73b4c7f1702bd7bdc73e436";
+inline constexpr const char* kIndustrialReferenceLabel = "industrial reference, few artists, descriptive";
+bool rangeIndustrialName(const std::string& name);
 inline constexpr double kRangeClusterRho = 0.8;
 
 // ---- declaration ----

@@ -22,6 +22,12 @@ Error profileError(const std::string& why) { return Error{"score.unknown_profile
 
 bool startsWith(const std::string& s, std::string_view p) { return s.compare(0, p.size(), p) == 0; }
 
+std::string lowerSlug(const std::string& genre) {
+    std::string slug;
+    for (char c : genre) slug += static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : (c == ' ' || c == '_' ? '-' : c));
+    return slug;
+}
+
 std::string lastPart(const std::string& id) {
     const auto dot = id.rfind('.');
     return dot == std::string::npos ? id : id.substr(dot + 1);
@@ -560,6 +566,8 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
     if (!(decl->declaredUtc < stats->computedUtc))
         return Error{"range.declaration_late", "the declaration (" + decl->declaredUtc + ") is not earlier than the statistics (" + stats->computedUtc + ")"};
     if (!stats->eligible) return Error{"range.genre_ineligible", "genre " + in.genre + " is not eligible for a profile (descriptive only)"};
+    if (rangeIndustrialName("range-" + lowerSlug(in.genre)))
+        return Error{"range.genre_ineligible", "the industrial reference is descriptive only (decision 259); industrial charts use range-metal"};
     auto screenJson = Json::parse(in.screenText);
     if (!screenJson.ok() || screenJson.value()["schema"].asString() != kRangeScreenSchema)
         return Error{"range.screen_pins", "the screen record is not mg.range_screen/1"};
@@ -640,7 +648,7 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
                    {"diagnostics", diagnostics},
                    {"inputs", JsonObject{{"declaration_sha256", decl->sha256}, {"statistics_sha256", stats->sha256},
                                          {"screen_sha256", sha256Hex(in.screenText)}, {"e41_sha256", in.e41Sha256},
-                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment15Sha256}}},
+                                         {"rules_sha256", kRangeRulesSha256}, {"amended_rules_sha256", kRangeAmendment16Sha256}}},
                    {"attribution", stats->attribution},
                    {"disclaimer", kRangeDisclaimer}};
     return canonical(Json(std::move(doc)));
@@ -684,6 +692,8 @@ std::string rangeOwnerSuspectTag(const std::string& metric) {
 
 bool rangeProfileName(const std::string& name) { return startsWith(name, "range-") && name.size() > 6; }
 
+bool rangeIndustrialName(const std::string& name) { return startsWith(name, "range-industrial"); }
+
 bool rangeCandidateName(const std::string& name) {
     const auto dash = name.rfind("-c");
     return rangeProfileName(name) && dash != std::string::npos && dash > 6 && dash + 2 < name.size() &&
@@ -697,6 +707,8 @@ std::string rangeProfileResourceId(const std::string& name) {
 
 Result<WeightProfile> embeddedRangeProfile(const std::string& name) {
     if (!rangeProfileName(name)) return profileError("'" + name + "' is not a range profile name");
+    if (rangeIndustrialName(name))
+        return Error{"range.genre_ineligible", "there is no range-industrial profile (decision 259): industrial charts use range-metal"};
     const auto text = embeddedResource(rangeProfileResourceId(name));
     if (text.empty()) return Error{"score.unknown_profile", "no weight profile for '" + name + "' (no built range profile)"};
     auto p = readRangeProfileDocument(text);
@@ -707,10 +719,7 @@ Result<WeightProfile> embeddedRangeProfile(const std::string& name) {
 std::string rangeProfileForDialect(const std::string& dialect, const std::string& version) {
     const std::string suffix = version.empty() ? std::string() : "-" + version;
     if (dialect == "funk") return "range-rnb" + suffix;
-    if (dialect == "industrial") {
-        const std::string metal = "range-metal" + suffix;
-        return embeddedResource("analysis.profile." + metal).empty() ? "range-electronic" + suffix : metal;
-    }
+    if (dialect == "industrial") return "range-metal" + suffix;  // decision 259 / amendment 16
     return {};
 }
 
@@ -836,6 +845,8 @@ std::string rangeProfileLabel(const WeightProfile& profile, const RangeGateState
 Result<WeightProfile> rangeLatestLockedBy(const std::string& name, const std::optional<std::string>& gateText,
                                           const std::map<std::string, std::string>& documents) {
     if (!rangeProfileName(name)) return profileError("'" + name + "' is not a range profile name");
+    if (rangeIndustrialName(name))
+        return Error{"range.genre_ineligible", "there is no range-industrial profile (decision 259): industrial charts use range-metal"};
     if (rangeCandidateName(name))
         return Error{"range.candidate_not_target", "candidate profile " + name + " is never an optimisation target; adoption is an owner step (amendment 15)"};
     const auto records = gateRecords(gateText);
