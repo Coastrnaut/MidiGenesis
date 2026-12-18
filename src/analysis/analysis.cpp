@@ -849,4 +849,34 @@ CompositeScore compositeScore(const std::vector<MetricResult>& metrics, const We
     return s;
 }
 
+AnchoredComposite anchoredComposite(const std::vector<MetricResult>& candidate, const std::vector<MetricResult>& original,
+                                    const WeightProfile& profile) {
+    AnchoredComposite a;
+    a.original = compositeScore(original, profile);
+    CompositeScore& s = a.candidate;
+    double totalW = 0, knownW = 0, acc = 0;
+    for (const auto& [id, w] : profile.weights) {  // std::map: ids in order, so capped and lost are sorted
+        if (w <= 0) continue;
+        totalW += w;
+        const auto o = findMetric(original, id);
+        if (!o || o->unknown) { s.excluded.push_back(id); continue; }
+        const double of = termFit(profile, id, o->value);
+        const auto c = findMetric(candidate, id);
+        double v = 0.0;
+        if (!c || c->unknown) {
+            a.lost.push_back(id);
+        } else {
+            const double cf = termFit(profile, id, c->value);
+            if (cf > of) a.capped.push_back(id);
+            v = std::min(cf, of);
+        }
+        knownW += w;
+        acc += w * v;
+        s.contributions.push_back({id, w * v});
+    }
+    s.score = knownW > 0 ? acc / knownW : 0.0;
+    s.coverage = totalW > 0 ? knownW / totalW : 0.0;
+    return a;
+}
+
 }  // namespace mg::analysis

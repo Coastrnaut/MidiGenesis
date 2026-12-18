@@ -140,6 +140,18 @@ struct CompositeScore {
 };
 // With targets, a metric scores 1 - |value - target|; without, the raw value is used.
 CompositeScore compositeScore(const std::vector<MetricResult>& metrics, const WeightProfile& profile);
+// MG-3683 amendment 003 (FR-024): the banded composite anchored to the title's original O. Each positive-weight term
+// known in O credits min(termFit(candidate), termFit(O)); a term known in O and unknown in the candidate credits 0 and
+// keeps its weight (lost); a term unknown in O is excluded. score is the weighted mean over O's known terms and
+// coverage is O's, so a candidate never scores above O, and O against itself equals compositeScore(O).
+struct AnchoredComposite {
+    CompositeScore candidate;            // the anchored composite (excluded = terms unknown in O)
+    CompositeScore original;             // O's own composite (compositeScore)
+    std::vector<std::string> capped;     // terms whose candidate fit exceeded O's (sorted)
+    std::vector<std::string> lost;       // terms known in O and unknown in the candidate (sorted)
+};
+AnchoredComposite anchoredComposite(const std::vector<MetricResult>& candidate, const std::vector<MetricResult>& original,
+                                    const WeightProfile& profile);
 // MG-634, MG-895: the composite's profile choice, shared by `midigenesis analyze` and `studio analyze --composite`:
 // explicit weights when given, else the profile of the preset recorded in the song, else the announced default
 // profile (note says why). source is "explicit", "project" or "default"; note is empty unless the default was used.
