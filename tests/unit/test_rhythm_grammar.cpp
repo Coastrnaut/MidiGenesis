@@ -352,6 +352,7 @@ private slots:
     void propertyMatrixSeparatesStrategies();
     void typedErrors();
     void contextChordsAreOnlyRead();
+    void hemiolaVariantTwoIsHemiolaFirst();
     void baselineFingerprintsUnchanged() { verifyBaselineFingerprints(); }
 };
 
@@ -471,6 +472,32 @@ void TestRhythmGrammar::contextChordsAreOnlyRead() {
         QVERIFY(rg::rhythmFigure(id, in, rng).ok());
         QCOMPARE(in.ctx.chords, before);
     }
+}
+
+// Music P14: rg_hemiola's variant 2 is a real variant (hemiola first), not a no-op. The seeded default plays exactly the
+// figure of 1 or of 2, so 2 equals the default only on seeds that pick hemiola first; on the others it differs.
+void TestRhythmGrammar::hemiolaVariantTwoIsHemiolaFirst() {
+    int asOne = 0, asTwo = 0;
+    for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+        const auto v0 = runVariant("rg_hemiola", in44(), 0, seed), v1 = runVariant("rg_hemiola", in44(), 1, seed),
+                   v2 = runVariant("rg_hemiola", in44(), 2, seed);
+        QVERIFY2(v1 != v2, ("variant 1 and 2 differ, seed " + std::to_string(seed)).c_str());
+        QVERIFY2(v0 == v1 || v0 == v2, ("the default plays the figure of 1 or 2, seed " + std::to_string(seed)).c_str());
+        asOne += v0 == v1;
+        asTwo += v0 == v2;
+    }
+    QVERIFY2(asOne > 0 && asTwo > 0, "the seed picks both orders, so 2 differs from the default on some seeds");
+    StrategyInput in = in44();
+    in.params["variant"] = 2.0;
+    RandomStream r2(1), r1(1);
+    auto two = rg::rhythmFigure("rg_hemiola", in, r2);
+    in.params["variant"] = 1.0;
+    auto one = rg::rhythmFigure("rg_hemiola", in, r1);
+    QVERIFY(two.ok() && one.ok() && !two.value().events.empty() && !one.value().events.empty());
+    // hemiola first: three equal notes across the first two bars, so the first note is longer than variant 1's beat
+    QVERIFY(two.value().events.front().duration > one.value().events.front().duration);
+    auto info = GeneratorRegistry::builtin().info("rg_hemiola");
+    QVERIFY(info.ok() && info.value().params[0].max == 2.0 && info.value().params[0].description.find("2 = hemiola first") != std::string::npos);
 }
 
 MG_QTEST_GUILESS_MAIN(test_rhythm_grammar, TestRhythmGrammar)
