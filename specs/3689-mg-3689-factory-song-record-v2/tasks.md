@@ -5,44 +5,44 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `kSongSchemaV2`, `RecordCheck::flags`, `resultFromAttempt` declarations in include/midigenesis/orchestration/factory_record.h and `PostOptions::trace` in include/midigenesis/orchestration/factory_post.h
+- [X] T001 Add `kSongSchemaV2`, `RecordCheck::flags`, `resultFromAttempt` declarations in include/midigenesis/orchestration/factory_record.h and `PostOptions::trace` in include/midigenesis/orchestration/factory_post.h
 
 ## Phase 2: Foundational
 
-- [ ] T002 Branch `validateHeader` on schema in src/orchestration/factory_record.cpp: version 1 path unchanged; version 2 adds "build.binary_sha256 (sha256)", "build.gated true or false; true needs build.gate_ref", "protocol_sha256 sha256 or null", optional order {seed whole number, position from 1, order_sha256 sha256}, purpose conformance, route none (no cli/api block; study refuses none)
+- [X] T002 Branch `validateHeader` on schema in src/orchestration/factory_record.cpp: version 1 path unchanged; version 2 adds "build.binary_sha256 (sha256)", "build.gated true or false; true needs build.gate_ref", "protocol_sha256 sha256 or null", optional order {seed whole number, position from 1, order_sha256 sha256}, purpose conformance, route none (no cli/api block; study refuses none)
 
 ## Phase 3: User Story 1 - served model (P1)
 
-- [ ] T003 [US1] Version 2 result data rules in src/orchestration/factory_record.cpp: served_model non-empty text with served_by required together; requested_model, attempt_record_sha256 (sha256) and order optional
-- [ ] T004 [US1] Implement `resultFromAttempt(header, attempt, namedFiles)` in src/orchestration/factory_record.cpp: refuses factory.record_attempt (schema not mg.factory.attempt/1 or no reply) and factory.record_attempt_mismatch (mock, cell, order, reply hash not among named files)
-- [ ] T005 [US1] `factory record event --attempt FILE` in src/cli/factory_cli.cpp (exit 2 usage with --data, another kind or a version 1 record; 3 unreadable; 5 refusal)
-- [ ] T006 [US1] Study rule factory.record_no_served_model in `checkRecord` (src/orchestration/factory_record.cpp)
+- [X] T003 [US1] Version 2 result data rules in src/orchestration/factory_record.cpp: served_model non-empty text with served_by required together; requested_model, attempt_record_sha256 (sha256) and order optional
+- [X] T004 [US1] Implement `resultFromAttempt(header, attempt, namedFiles)` in src/orchestration/factory_record.cpp: refuses factory.record_attempt (schema not mg.factory.attempt/1 or no reply) and factory.record_attempt_mismatch (mock, cell, order, reply hash not among named files)
+- [X] T005 [US1] `factory record event --attempt FILE` in src/cli/factory_cli.cpp (exit 2 usage with --data, another kind or a version 1 record; 3 unreadable; 5 refusal)
+- [X] T006 [US1] Study rule factory.record_no_served_model in `checkRecord` (src/orchestration/factory_record.cpp)
 
 ## Phase 4: User Story 2 - build and protocol (P1)
 
-- [ ] T007 [US2] Study rule factory.record_no_protocol in `checkRecord` (src/orchestration/factory_record.cpp)
+- [X] T007 [US2] Study rule factory.record_no_protocol in `checkRecord` (src/orchestration/factory_record.cpp)
 
 ## Phase 5: User Story 3 - route none, conformance (P2)
 
-- [ ] T008 [US3] Refuse a send in a route none record at append and in check (factory.record_route_none) in src/orchestration/factory_record.cpp
+- [X] T008 [US3] Refuse a send in a route none record at append and in check (factory.record_route_none) in src/orchestration/factory_record.cpp
 
 ## Phase 6: User Story 4 - trace state (P2)
 
-- [ ] T009 [US4] Post-step trace in src/orchestration/factory_post.cpp: read and schema-check `PostOptions::trace` (factory.post_trace, before any write); for version 2 records add trace {state none|pending|recorded, sha256} to the chart event; `factory post --trace FILE` in the CLI post command
-- [ ] T010 [US4] Trace state tracking in `checkRecord` (latest chart event; a step named trace resolves it) and study rule factory.record_trace_pending
+- [X] T009 [US4] Post-step trace in src/orchestration/factory_post.cpp: read and schema-check `PostOptions::trace` (factory.post_trace, before any write); for version 2 records add trace {state none|pending|recorded, sha256} to the chart event; `factory post --trace FILE` in the CLI post command
+- [X] T010 [US4] Trace state tracking in `checkRecord` (latest chart event; a step named trace resolves it) and study rule factory.record_trace_pending
 
 ## Phase 7: User Story 5 - hand edits and overrides (P2)
 
-- [ ] T011 [US5] Refuse hand_edit and override at append in version 2 study records (factory.record_study_edit); check reports them; flags for other version 2 records; check and show print `flag` lines in src/cli/factory_cli.cpp
+- [X] T011 [US5] Refuse hand_edit and override at append in version 2 study records (factory.record_study_edit); check reports them; flags for other version 2 records; check and show print `flag` lines in src/cli/factory_cli.cpp
 
 ## Phase 8: Tests and User Story 6 (P3, order and version 1)
 
-- [ ] T012 [P] [US6] New tests/core_standalone/factory_record_v2_check.cpp plus core.factory_record_v2 in tests/core/CMakeLists.txt: planted routes through runFactory (served model differs from requested; none reported; interleaved order stamp), every refusal code of FR-002..FR-009, version 1 unchanged
-- [ ] T013 [P] [US1] Version 2 CLI cases in tests/cli/factory_record.cmake and a fake claude model_swap import case in tests/cli/factory/test_factory_cli_route.cpp
+- [X] T012 [P] [US6] New tests/core_standalone/factory_record_v2_check.cpp plus core.factory_record_v2 in tests/core/CMakeLists.txt: planted routes through runFactory (served model differs from requested; none reported; interleaved order stamp), every refusal code of FR-002..FR-009, version 1 unchanged
+- [X] T013 [P] [US1] Version 2 CLI cases in tests/cli/factory_record.cmake and a fake claude model_swap import case in tests/cli/factory/test_factory_cli_route.cpp
 
 ## Phase 9: Polish
 
-- [ ] T014 docs/cli/README.md: version 2 record section; build and run the targeted tests of quickstart.md
+- [X] T014 docs/cli/README.md: version 2 record section; build and run the targeted tests of quickstart.md
 
 ## Dependencies
 
