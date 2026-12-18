@@ -4,15 +4,19 @@
 
 ## Summary
 
-- **Core** (`analysis/v4_target`, Qt-free, mg_core): rules readers (G and F), the term score and composite, song
-  loading (chart or MIDI), the seven v1-to-v4 guards, the located fault detectors (pluggable, rule-defined, used as no-rise
-  guards), and the report JSON (`mg.target.check/1`, `mg.target.score/1`).
-- **CLI**: a new `midigenesis target` command with two subcommands, `target check V1 V4` and `target score FILE`.
-- **Rules**: synthetic defaults `resources/target/g-synthetic.json` and `resources/target/f-synthetic.json`, labelled
-  synthetic, listed in `resources/MANIFEST.json`.
-- **Acceptance step**: accept.py gains `--target-rules FILE` (plus `--target-fault-rules`, `--target-plan`), which
-  runs `target check` on O and the final chart in `main()`, outside `accept()` and `verdict()`, so the rule code
-  hashes stay unchanged (as MG-3686 did). Without the switch nothing changes.
+Owner decision 270: one CHART = equal-weight mean of graded terms × gate; PASS = CHART ≥ threshold (0.90).
+- **Core** (`analysis/v4_target`, Qt-free, mg_core): the rules reader (`mg.target.chart/1`), the term score, song
+  loading (chart or MIDI), note matching, the eleven gate reasons, the located fault families (pluggable, rule-defined,
+  gate-only), and the report JSON (`mg.target.check/1`, `mg.target.score/1`).
+- **CLI**: a new `midigenesis target` command, `target check V1 V4` and `target score FILE`.
+- **Rules**: a synthetic default `resources/target/chart-synthetic.json`, labelled synthetic, in `resources/MANIFEST.json`.
+- **Acceptance step**: accept.py gains `--target-rules FILE` (with `--target-plan`, `--target-hook-check`), which runs
+  `target check` on O and the final chart in `main()`, outside `accept()` and `verdict()`, so the rule code hashes stay
+  unchanged (as MG-3686 did). Without the switch nothing changes.
+- **MG-3706 coordination**: the range code (src/analysis/range_*, branch feat/mg-3706-3707-cross-genre-chart) has a
+  different one-sided score shape (bound and width), its own declaration, statistics and gate-record machinery, and is
+  unmerged. Merging the graded kind into it would collide with that 1000-line unit, so this feature keeps its own files
+  and a small schema that the range code can read later.
 
 ## Technical Context
 
@@ -31,16 +35,16 @@ through a case in the same CMake script using `cli.fault_check_accept` only when
 **Performance Goals**: one title under 10 s (SC-007): two song loads, two metric passes, linear guards.
 **Constraints**: Qt-free and network-free core; no corpus read at check time; deterministic output (sorted keys,
 fixed number formatting from the core JSON writer).
-**Scale/Scope**: one module (~900 lines), one CLI file (~200 lines), two rules files, two tests, one accept.py switch.
+**Scale/Scope**: one module (~900 lines), one CLI file (~200 lines), one rules file, two tests, one accept.py switch.
 
 ## Constitution Check
 
 - Principle II (offline, deterministic, Qt-free core): pass. src/analysis is in mg_core; no network, no Qt.
 - Principle V (proportionate verification): pass. Planted cases per rule; the gate runs them.
-- Principle VI (honest quality): pass. The rules files are labelled synthetic; G and F are estimates, never listening.
+- Principle VI (honest quality): pass. The rules file is labelled synthetic; CHART is an estimate, never listening.
 - Lakh rule (CLAUDE.md 2026-12-18): pass. No dataset is read; percentiles arrive only as a rules file. G's
-  "rise to P75" is research's proposal; whether it may become a target is the owner's amendment (round 9), and the
-  shipped file is synthetic. The check itself only reads the file it is given.
+  rise to P75 is owner decision 270; whether the CHART may be optimised against is decided outside this check (the
+  Lakh rule's gameability check). The check itself only reads the file it is given.
 - Python rule: pass. accept.py only calls the product command and copies its result.
 
 ## Research decisions
@@ -56,9 +60,8 @@ src/analysis/v4_target_faults.cpp            new (fault detectors)
 src/cli/target_cli.cpp                       new (target check | score)
 src/cli/main.cpp                             dispatch + usage line
 src/CMakeLists.txt                           sources
-resources/target/g-synthetic.json            new
-resources/target/f-synthetic.json            new
-resources/MANIFEST.json                      two rows
+resources/target/chart-synthetic.json        new
+resources/MANIFEST.json                      one row
 tests/analysis/v4_target_check.cpp           new (analysis.fault_*)
 tests/analysis/CMakeLists.txt                registration
 tests/cli/fault_check.cmake                  new (cli.fault_check)

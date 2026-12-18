@@ -37,3 +37,12 @@ rules files labelled synthetic (Principle VI); no dataset read (Lakh rule).
 critical 0.
 
 **Next actions**: no critical issue; proceed to implement, folding C1 and C2 into T021 and T025.
+
+## Re-run after owner decision 270 (2026-12-18)
+
+Spec, plan and tasks were rewritten for one CHART (graded mean × gate). Coverage: FR-001 T002/T005; FR-002 T006/T012;
+FR-003 T007/T008/T020; FR-004, FR-005 T009/T010/T012; FR-006, FR-007 T013; FR-008 T013/T014/T017/T018; FR-009
+T015/T016/T018; FR-010, FR-011, FR-012 T010/T011/T020; FR-013 T021/T022; FR-014 T002/T003. C1 and C2 are folded into
+T020 and T024. I1 is gone (one gate with eleven reasons). 14 FR, 7 SC, 24 tasks, coverage 100%, critical 0.
+Open for the lead: the unlocated-edit reason is kept from the original brief though decision 270 does not list it
+(spec Clarifications).
