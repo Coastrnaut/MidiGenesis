@@ -1554,3 +1554,27 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - **Search denominator:** lower bounds only (017: 11 steps, 33 candidates for a58 across 8 titles; 124: 4 steps, 169 candidates in its arms). The full per-title denominator, all agents included, is owed before publication.
   - **MG-3676:** not tested yet; Music runs accproto on the first drop that carries it.
   - v3-best now reports "8 STRICT + 2 PROSPECTIVE STRICT" in separate bands.
+
+**Codex final handoff checked** (steer-dialogue/research-handoff-check.md, sha 576f8b17…; PDF 71ede08f…).
+- Research accepts it with changes and disagrees with none of the 34 actions. Of the 15 that involve research, it accepts 7 as written and 8 with changes.
+- Main issue: its snapshot is from 22:06 EST, so 12 items are stale or wrong:
+  - the 2 prospective crossings;
+  - the parity400 rerun;
+  - the MG-3676 rule version (4 of its 10 flips are among the 12 pre-E1 cases);
+  - the 09-14 guide (no pinned guide was sent);
+  - the sent-provenance and example pins;
+  - the twist set;
+  - the R2 floor question;
+  - the manuscript status;
+  - the X plans;
+  - decisions 231/232 and gate 222's result;
+  - the attribution of V2's three workers (to Music A);
+  - the "never claimed" list.
+- The 32-item checklist: 7 done, 16 in progress, 9 not started.
+- Six owner items:
+  - R2 floor 155;
+  - R2 cap: clamp the table rather than raise it;
+  - the meaning of 206;
+  - the X1/X3/X4 approval cards;
+  - draft the AI-use statement now, with the venue later;
+  - the release list limited to 228c.
