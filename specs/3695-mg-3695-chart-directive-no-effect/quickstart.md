@@ -18,4 +18,4 @@
 - Targeted ctest (`chart|mgl|nollm|factory|^catalog\.`): 289/289 passed, including core.chart_reference and
   core.chart_format3.
 - `ctest --preset agent-ninja-product`: 2361/2361 passed (export.musicxml_xsd skipped as usual).
-- After merging origin/proto/1217 at 022bec9ac: rebuilt, and re-ran the targeted tests (see the T006 commit).
+- After merging origin/proto/1217 at 022bec9ac: rebuilt, and re-ran the targeted tests: 290/290 passed. Catalog metadata-check: 293 entries, 0 problems.

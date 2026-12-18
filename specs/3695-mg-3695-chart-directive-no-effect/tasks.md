@@ -27,7 +27,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T006 Build Release through the build token. Run the test-pool ctest `chart_reference|chart_format3|^(chart|mgl|nollm)\.` and the factory tests (`^(core|cli)\.factory_`). Record the results in quickstart.md.
+- [x] T006 Build Release through the build token. Run the test-pool ctest `chart_reference|chart_format3|^(chart|mgl|nollm)\.` and the factory tests (`^(core|cli)\.factory_`). Record the results in quickstart.md.
 
 ## Dependencies
 
