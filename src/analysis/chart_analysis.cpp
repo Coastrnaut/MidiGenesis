@@ -83,7 +83,7 @@ Json leadRows(const Composition& score, Dialect dialect, std::vector<analysis::M
         solo.tracks = {t};
         solo.tracks.front().role = TrackRole::Lead;
         solo.tracks.front().notes = std::move(line);
-        for (const auto& m : analysis::computeMetrics(solo)) {
+        for (const auto& m : analysis::computeMetricsLegacyV1(solo)) {
             if (m.category != analysis::MetricCategory::Melody || m.unknown || !std::isfinite(m.value)) continue;
             if (!moves && m.id == "melody.stepwise_ratio") continue;
             if (!hasLeap && m.id == "melody.leap_recovery") continue;
@@ -451,7 +451,7 @@ ChartTerms chartTerms(Composition& score, Dialect dialect, const std::string& le
             }
         }
     }
-    out.metrics = analysis::computeMetrics(score);
+    out.metrics = analysis::computeMetricsLegacyV1(score);
     out.leads = leadRows(score, dialect, out.metrics, leadLane);
     const auto missing = unsupportedMetrics(score);
     const bool keyUnknown = out.keyEstimate["status"].asString() == "unknown";

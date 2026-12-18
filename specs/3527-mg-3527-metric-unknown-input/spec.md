@@ -189,9 +189,19 @@ show a value that looks like a measurement.
 - Pending, recorded on their own runtimes and never derived: baseline_v2.txt for the glibc-2.39, glibc-2.43 and macOS 27
   runtime-pin sets. Until then the v2 comparison on those runtimes reports pending (ctest skipped), not passed.
 
+## Legacy readers (lead, 2026-12-18, option a)
+
+The chart scorer, suggest's MIDI scorer and its slices (metric localization) and the chart identity check read the four
+metrics as mg.metrics.v1 did: known, with the stored legacy value and the v1 detail (`computeMetricsLegacyV1`). Their
+output stays byte-identical. Composites, the evaluation view, the metric card, the frozen baseline and every other reader
+of `computeMetrics` see v2.
+
 ## Follow-up candidates (not in this feature)
 
 - The export package's metrics.json prints the stored value beside `unknown: true` for every unknown metric. Printing
   null there would move export goldens beyond these four metrics. Recorded as an RP-713 follow-up candidate (lead,
   2026-12-18).
 - Making diversity descriptor rule v2 the default (lead, 2026-12-18: v1 stays the default).
+- Owner question (lead, 2026-12-18, option b not taken): let the chart scorer, suggest's MIDI scorer and slices, metric
+  localization and the chart identity check honour the v2 unknown flag too. That would move Music-lane numbers (for
+  example funk-002's role_separation slice deviations), so it needs the owner.

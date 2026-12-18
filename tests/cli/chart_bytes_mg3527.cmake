@@ -4,8 +4,12 @@
 # report).
 # Each chart runs `studio chart analyze --json`, `studio chart headroom --json` (against itself; the identity candidate
 # against its parent) and `suggest --json` with a reference MIDI exported from the same chart. The exit status, the
-# standard output and the standard error of every run are compared byte for byte, except suggest's
-# elapsed_seconds (wall time), which is masked.
+# standard output and the standard error of every run are compared byte for byte, except these suggest fields, masked
+# on both sides with their reasons (lead, 2026-12-18):
+#  - elapsed_seconds: wall time;
+#  - reader.executable_sha256: the sha256 of the midigenesis executable itself, so it changes with every rebuild;
+#  - fixed_timing.proof.inputs.reader_sha256: the same executable hash, as an input of the timing proof;
+#  - fixed_timing.proof.proof_sha256: the hash of that proof, which includes the executable hash.
 # Inputs: -DCORE= (midigenesis_studio_core) -DEXE= (midigenesis) -DSRC= (repo root) -DEXPECTED= -DWORK=
 #         -DRECORD=ON writes the expected files instead of comparing.
 cmake_minimum_required(VERSION 3.25)
@@ -40,7 +44,7 @@ endforeach()
 function(capture tag)
     execute_process(COMMAND ${ARGN} WORKING_DIRECTORY "${WORK}"
                     RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
-    # suggest reports its own wall time; that one field is masked, every other byte is compared.
+    # suggest reports its own wall time; that field is masked when recording and comparing.
     string(REGEX REPLACE "\"elapsed_seconds\":[0-9.eE+-]+" "\"elapsed_seconds\":\"<masked>\"" out "${out}")
     set(have "exit ${rc}\n--- stdout\n${out}--- stderr\n${err}")
     math(EXPR n "${_runs} + 1")
@@ -56,6 +60,11 @@ function(capture tag)
         return()
     endif()
     file(READ "${EXPECTED}/${tag}.txt" want)
+    # The three executable-dependent hashes (see the header) are masked on both sides, so the recording stays as taken.
+    foreach(key executable_sha256 reader_sha256 proof_sha256)
+        string(REGEX REPLACE "\"${key}\":\"[0-9a-f]+\"" "\"${key}\":\"<masked>\"" have "${have}")
+        string(REGEX REPLACE "\"${key}\":\"[0-9a-f]+\"" "\"${key}\":\"<masked>\"" want "${want}")
+    endforeach()
     if(NOT have STREQUAL want)
         file(WRITE "${WORK}/${tag}.actual.txt" "${have}")
         message(STATUS "FAIL: ${tag}: output differs from the recording (actual in ${WORK}/${tag}.actual.txt)")

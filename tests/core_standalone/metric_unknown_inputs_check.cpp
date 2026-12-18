@@ -112,6 +112,26 @@ MG_TEST_MAIN(metric_unknown_inputs_check) {
         }
     }
 
+    // ---- Legacy readers (lead option a): computeMetricsLegacyV1 reports the four as v1 did ----
+    {
+        const std::pair<const char*, const char*> v1Detail[] = {
+            {"harmony.dissonance_rate", "no simultaneous pitch pairs"}, {"arrangement.role_separation", "single pitched track"}};
+        const auto song = testfx::fxSingleNote();
+        const auto v2 = computeMetrics(song), v1 = computeMetricsLegacyV1(song);
+        CHECK(v1.size() == v2.size());
+        for (std::size_t i = 0; i < v1.size(); ++i) {
+            CHECK(v1[i].id == v2[i].id && v1[i].value == v2[i].value && v1[i].confidence == v2[i].confidence);
+            if (v2[i].unknown && four.count(v2[i].id) && v2[i].confidence > 0) {
+                CHECK_MSG(!v1[i].unknown, v1[i].id);
+                bool named = false;
+                for (const auto& [id, detail] : v1Detail) if (v1[i].id == id) { CHECK_MSG(v1[i].explanation == detail, v1[i].explanation); named = true; }
+                CHECK_MSG(named, v1[i].id);
+            } else {
+                CHECK_MSG(v1[i].unknown == v2[i].unknown && v1[i].explanation == v2[i].explanation, v1[i].id);
+            }
+        }
+    }
+
     // ---- US2: composites leave the unknown metrics out; the v1 -> v2 migration table ----
     std::vector<std::pair<std::string, Composition>> songs = {
         {"single_note", testfx::fxSingleNote()}, {"drums_only", testfx::fxDrumsOnly()},

@@ -657,8 +657,8 @@ Json suggest(const std::string& path, const Options& o) {
     Composition isolated=imported;
     isolated.tracks={*selected};
     isolated.tracks.front().role=TrackRole::Lead;
-    const auto line=analysis::computeMetrics(isolated);
-    auto measured=analysis::computeMetrics(imported);
+    const auto line=analysis::computeMetricsLegacyV1(isolated);
+    auto measured=analysis::computeMetricsLegacyV1(imported);
     Numbers mv,cv;
     for (auto& m:measured) {
         if (m.category==analysis::MetricCategory::Melody)
