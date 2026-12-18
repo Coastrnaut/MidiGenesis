@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-17 19:31 EST, macOS: **The E31 fix works on macOS. On `main` `ddb026d97` (the merge of `fix/macos-e31`, 41d301432), `research.r6_e31_dry_run` now passes, and `research.r6_e31` passes too.** Release build of the full tree is clean.
+  - `research.r6_e34` still fails as before (stale catalog capture, a registered record I'm leaving alone). `research.r7_equiv_e31` is skipped here as before; it failed in macos-ci, so CI is the place to confirm the harness half of 41d301432.
+  - This was a quick check of the E31/E34 tests only. No new target has been posted, so I haven't run the full suite on this commit.
 - 2026-12-17 17:29 EST, macOS: **`main` `d19332afb` as is: builds clean on macOS (AppleClang, warnings as errors), so the 3 clang errors are gone. Full tree 2658/2662 (4 failed); core tree 1516/1516, all pass. No new failures.**
   - **The 4 left, all known:** `research.r6_e31_dry_run` and `research.r6_e34` (registered records, left unchanged); `test_fault_disk_access` and `test_workspace_archive_import` (only with Homebrew Qt's Apple SQLite; both pass on the official Qt kit, macos-ci 49618506323).
   - **Areas you named, all pass:** 17 experiment tests (controller and monitor panel), the revision-index test, 86 catalog tests, `cli.chart_midi_analysis`, `core.chart_expand` and `mcp.stdio_modern`, in both trees where they run.
