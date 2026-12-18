@@ -644,8 +644,13 @@ def motion_check(changes, tracks, rules):
 
 def plan_scopes(plan, edits, lane, section):
     require(isinstance(plan, dict) and set(plan) <= {"hypothesis","goal","locks","stops","all_lanes","track_activity",
-            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits","motion","timing_links","keep_beat_slots","keep_control_order"},
+            "windows","repeat","kit","audio","profiles","require_measured","max_warnings","floors","lane_ranges","velocity_limits","motion","timing_links","keep_beat_slots","keep_control_order",
+            "occurrence_lock"},
             "unrecognized plan field")
+    lock=plan.get("occurrence_lock")   # MG-3687: a pinned mg.chart.occurrence-lock/1 file (checked by chart_review)
+    require(lock is None or (isinstance(lock,dict) and set(lock)=={"path","sha256"} and isinstance(lock["path"],str)
+            and lock["path"] and isinstance(lock["sha256"],str) and len(lock["sha256"])==64
+            and all(c in "0123456789abcdef" for c in lock["sha256"])),"occurrence_lock needs a path and a sha256")
     require(isinstance(plan.get("hypothesis",""),str), "invalid hypothesis")
     readings=plan.get("track_activity",[])
     require(isinstance(readings,list) and len(readings)<=2048,"expected a bounded list of track readings")

@@ -2148,7 +2148,7 @@ int writeOrPrint(const Args& a, const Json& j) {
         std::cout << j.dump() << "\n";
         return 0;
     }
-    if (std::filesystem::exists(std::filesystem::u8path(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
+    if (std::filesystem::exists(pathFromUtf8(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
     if (auto st = writeTextAtomic(a.get("out"), j.dump() + "\n", false); !st) return fail(3, st.error().message);
     return 0;
 }
@@ -2167,7 +2167,7 @@ int cmdOccurrenceLock(const Args& a) {
         a.get("out").empty() || (anchored && (a.get("anchors").empty() || a.get("phrase").empty())) ||
         a.opts.size() != (anchored ? 6u : 4u))
         return fail(2, "occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json");
-    if (std::filesystem::exists(std::filesystem::u8path(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
+    if (std::filesystem::exists(pathFromUtf8(a.get("out")))) return fail(3, "--out exists: " + a.get("out"));
     auto side = readJsonFile(a.get("sidecar"), "sidecar");
     if (!side) return fail(3, side.error().message);
     std::optional<chart::LockAnchors> link;
@@ -2196,7 +2196,13 @@ int cmdOccurrenceLockCheck(const Args& a) {
     auto check = chart::checkLock(lock.value().second, lock.value().first, joins);
     if (!check) return fail(5, "[" + check.error().code + "] " + check.error().message);
     if (const int rc = writeOrPrint(a, check.value()); rc != 0) return rc;
-    return check.value()["status"].asString() == "pass" ? 0 : 5;
+    if (check.value()["status"].asString() == "pass") return 0;
+    std::string ids;
+    for (const auto& c : check.value()["changed"].asArray())
+        ids += (ids.empty() ? "" : ", ") + c["logical_id"].asString() + " (" + c["kind"].asString() + ")";
+    std::cerr << "[" << check.value()["code"].asString() << "] "
+              << (ids.empty() ? std::string("the joins do not continue the lock's sidecar") : "locked occurrences changed: " + ids) << "\n";
+    return 5;
 }
 
 int cmdOccurrences(const Args& a) {

@@ -143,6 +143,13 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
                 "$<TARGET_FILE_DIR:midigenesis>")
     set_tests_properties(core.experiment_runner_fixes PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3687: a review plan's occurrence lock refuses a locked edit before scoring and leaves an untouched lock's scores
+    # unchanged (funk-002).
+    add_test(NAME cli.occurrence_lock_review
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/occurrence_lock_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(cli.occurrence_lock_review PROPERTIES PASS_REGULAR_EXPRESSION "occurrence_lock_test: OK" TIMEOUT 900
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")
     # MG-3648: experiment.py scaffold derives an indexed edit-list plan from a step and its parent; round trip on
     # funk-002 (the plan reproduces the step's sha256), $fields, kit/mix refusal and step refusals.
     add_test(NAME core.experiment_scaffold

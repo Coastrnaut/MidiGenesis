@@ -14,8 +14,9 @@ namespace mg::chart {
 namespace {
 Result<Json> invalid(const std::string& message) { return Result<Json>::fail("chart.lock.invalid", message); }
 bool isHex64(const Json& j) {
-    if (!j.isString() || j.asString().size() != 64) return false;
-    return std::all_of(j.asString().begin(), j.asString().end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+    if (!j.isString()) return false;
+    const std::string v = j.asString();
+    return v.size() == 64 && std::all_of(v.begin(), v.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
 }
 }  // namespace
 
