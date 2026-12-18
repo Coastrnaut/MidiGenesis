@@ -1604,3 +1604,7 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - Bands: 8 / 2 prospective / 2 split (both gen171).
   - a58's other five titles (129, 049, 189, 051, 078) cannot reach 90 under E1; Music states stepwise caps for them.
   - The hook map for 166-s006 has been asked for. It is a pad edit, so the hook may survive, which would make it the first crossing to keep its hook.
+- **166-s006 also replaces its hook** (map ed36316d…: 13 occurrences, 0 exact, 0 transposed, 13 lost; E1 -0.1215). The pad edit re-walked the brass pad's top line, which carries the hook in this title.
+  - Music states that EVERY step at or above 90 so far loses every hook occurrence: the 8 grandfathered, 017-s011, 124-s004, 163-s008 and 166-s006.
+  - Research records this as Music's report (ent160 hook maps, report-only under decision 161, matcher hook-legacy-ppq8). Before the paper states it as a finding, research re-derives the 12 from the hook-map files independently, with the map hashes and matcher version cited.
+- **a58's caps** are "estimated ceilings from single-term analysis (witness-grade)", not proven bounds. They come from a58's stepmax.py and rolebound.py, one term at a time with the others held fixed. MG-3642 would supersede them.
