@@ -80,3 +80,4 @@ MVP is US1 (T002-T005, T008). US2/US3 sit in the same helper; US4 is two small w
   - Every O matches the title's registered parent in research's r7 parents.json.
   - The maximum difference from scores.json is 0.0, within 1e-6.
   - Official crossings: 0 of 13. cap05 crossings: 5. The raw (decision 184) reading has 13.
+- T014: 23 of the 24 tests matching cli.chart_* / cli.morph_score_batch / cli.experiment_* / core.experiment_* passed, including velocity_official, accept, score_batch, runner_fixes, arm and atomic_bundles. core.experiment_entry_points was refused by register_queue's memory-pressure guard: about 3.5 GB was free, and the guard needs at least 10 GB. That module is unchanged, and the test passed in the earlier T011 run.
