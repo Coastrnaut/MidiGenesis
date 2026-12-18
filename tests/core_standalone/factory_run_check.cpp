@@ -451,6 +451,9 @@ MG_TEST_MAIN(factory_run_check) {
         Runner q;
         q.run = root / "plant96";
         q.planted.subscription = true;
+        // The usage source is also read after each send (to settle its budget). Hold the first sends until 4 are in
+        // flight, so the first 4 readings are the 4 start readings on a loaded runner too (CI saw 3 starts otherwise).
+        q.planted.gather = 4;
         q.planted.answer = [](int) { return ok("x"); };
         auto planned2 = q.go(arm, pool(12), plan);
         (void)writeConsent(q.run, planned2.value().planSha256, q.clock);
