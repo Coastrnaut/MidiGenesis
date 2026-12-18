@@ -9,6 +9,7 @@
 #include <array>
 #include <cmath>
 #include <iterator>
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
@@ -410,17 +411,11 @@ Result<Json> morphChart(const Json& request) {
                 return R::fail("chart.morph.params", "Use an object of op parameter names and numbers");
             const auto info = gen::GeneratorRegistry::builtin().info(id);
             if (!info) return info.error();
+            // The shared validator (params.unknown, params.number, params.range, params.integer), as catalog --control.
             for (const auto& [name, value] : morph["params"].asObject()) {
-                const gen::ParamSpec* spec = nullptr;
-                for (const auto& p : info.value().params)
-                    if (p.name == name) spec = &p;
-                if (!spec)
-                    return R::fail("chart.morph.params_unknown", "Parameter " + name + " is not a parameter of " + id);
-                if (!value.isNumber())
-                    return R::fail("chart.morph.params", "Parameter " + name + " of " + id + " must be a number");
-                if (auto st = gen::checkParamValue(*spec, value.asDouble()); !st)
-                    return R::fail("chart.morph.params_range", "Parameter " + name + " of " + id + ": " + st.error().message);
-                input.params[name] = value.asDouble();
+                const double v = value.isNumber() ? value.asDouble() : std::numeric_limits<double>::quiet_NaN();
+                if (auto st = gen::checkStrategyParam(info.value(), name, v); !st) return st.error();
+                input.params[name] = v;
             }
         }
         input.ctx.timeMap = score.timeMap;

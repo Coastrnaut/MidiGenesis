@@ -1554,6 +1554,12 @@ target_link_libraries(cli_usage_reader_check PRIVATE mg_core)
 mg_apply_flags(cli_usage_reader_check)
 add_test(NAME core.cli_usage_reader COMMAND mg_core_tests cli_usage_reader_check all)
 set_tests_properties(core.cli_usage_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli_usage_reader_check: OK" TIMEOUT 120)
+# MG-3665: the "ask for N songs" batch request parser (Qt-free).
+mg_test_program(mg_core_tests factory_ask_check ai/factory_ask_check.cpp)
+target_link_libraries(factory_ask_check PRIVATE mg_core)
+mg_apply_flags(factory_ask_check)
+add_test(NAME core.factory_ask COMMAND mg_core_tests factory_ask_check all)
+set_tests_properties(core.factory_ask PROPERTIES PASS_REGULAR_EXPRESSION "factory_ask_check: OK" TIMEOUT 120)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
@@ -1582,6 +1588,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3679: the arm evidence envelope (planted envelopes only).
+mg_test_program(mg_core_tests arm_envelope_check core_standalone/arm_envelope_check.cpp)
+target_link_libraries(arm_envelope_check PRIVATE mg_core)
+mg_apply_flags(arm_envelope_check)
+add_test(NAME core.arm_envelope COMMAND mg_core_tests arm_envelope_check)
+set_tests_properties(core.arm_envelope PROPERTIES PASS_REGULAR_EXPRESSION "arm_envelope_check: OK" TIMEOUT 300)
 # MG-3669: runner lock, restart recovery, events.log, status.tsv, watch, stall alarm and the needs-a-person list.
 mg_test_program(mg_core_tests factory_watch_check core_standalone/factory_watch_check.cpp)
 target_link_libraries(factory_watch_check PRIVATE mg_core)
@@ -1658,6 +1670,12 @@ target_link_libraries(factory_rebuild_check PRIVATE mg_core)
 mg_apply_flags(factory_rebuild_check)
 add_test(NAME core.factory_rebuild COMMAND mg_core_tests factory_rebuild_check)
 set_tests_properties(core.factory_rebuild PROPERTIES PASS_REGULAR_EXPRESSION "factory_rebuild_check: OK" TIMEOUT 300)
+# MG-3674: no-LLM conformance companion, generator and runner (specs/3674-*).
+mg_test_program(mg_core_tests nollm_check core/test_nollm.cpp)
+target_link_libraries(nollm_check PRIVATE mg_core)
+mg_apply_flags(nollm_check)
+add_test(NAME core.nollm COMMAND mg_core_tests nollm_check)
+set_tests_properties(core.nollm PROPERTIES PASS_REGULAR_EXPRESSION "nollm_check: OK" TIMEOUT 300)
 
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).

@@ -8298,6 +8298,12 @@
    "name": "Rhythm: hemiola",
    "params": [
     {
+     "control_effects": [
+      "duration",
+      "onset",
+      "pitch",
+      "velocity"
+     ],
      "default": 0.0,
      "integer": true,
      "max": 2.0,

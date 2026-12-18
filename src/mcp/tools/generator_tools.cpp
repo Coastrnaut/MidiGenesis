@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/control_response.h"
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/math.h"
@@ -308,7 +309,8 @@ ToolOutcome describe(const Json& a, ToolContext&) {
     if (a.contains("control")) {
         std::vector<double> values;
         for (const auto& v : a["values"].isArray() ? a["values"].asArray() : JsonArray{}) values.push_back(v.asDouble());
-        std::set<std::string> declared;
+        std::set<std::string> declared = a.contains("declares") ? std::set<std::string>{}
+                                                                  : gen::declaredControlEffects(s.id, a["control"].asString());
         for (const auto& d : a["declares"].isArray() ? a["declares"].asArray() : JsonArray{}) declared.insert(d.asString());
         auto rep = gen::controlResponse(registry(), s.id, gen::catalogFixtureInput(s), a["control"].asString(), values, declared,
                                         gen::kCatalogFixtureSeed);

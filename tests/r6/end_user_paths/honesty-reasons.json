@@ -3,6 +3,21 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "cli-edit-trace-parity",
+      "programs": [
+        "chart_edit_trace.cmake",
+        "factory_parity.cmake"
+      ],
+      "reason": "MG-3649 edit-trace and MG-3666 factory parity drivers. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or a count that differs; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "cli-nollm",
+      "programs": [
+        "nollm.cmake"
+      ],
+      "reason": "MG-3674 nollm generate/run driver. Every case calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or differing bytes; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "cli-backend-drivers",
       "programs": [
         "fields.cmake",
@@ -630,6 +645,13 @@
         "factory_pick.cmake"
       ],
       "reason": "MG-3673 empty TAKE, MG-3663/3672 factory pool, prompt, record, notes, twists and rebuild, and MG-3646 preview fit, MG-3657 post, MG-3658 deliver, MG-3652 binding check and MG-3664 pick CLI drivers. Each stops at the first failed case with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the script's last statement, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mg-3681-regression-suite",
+      "programs": [
+        "regressions.cmake"
+      ],
+      "reason": "MG-3681 regression cases (join first pass, credit-only, short evidence, labels). Each case stops at the first failed check with message(FATAL_ERROR) (non-zero exit, no OK line); `regress.<case>: OK` is the script's last statement, so the pattern adds nothing to the exit code."
     }
   ]
 }

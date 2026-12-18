@@ -2,6 +2,8 @@
 // cell pending, uncertain or failed, 4 paused, 5 stopped, 2 refused or usage error, 7 route not in this host.
 #include "factory_batch_cli.h"
 
+#include "midigenesis/ai/arm_envelope.h"
+
 #include <chrono>
 #include <ctime>
 #include <map>
@@ -11,6 +13,8 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/factory_ask.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 
@@ -25,7 +29,7 @@ namespace {
 // MG-3653 brief pool (mg.factory.pool/1). A brief becomes a cell: its number, title and seed, and as the Create
 // sentence MG-3654's generated brief block. The file's sha256 and schema are pinned in run.json. Any other schema is
 // refused (factory.pool_schema); a shape is never guessed.
-Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::string& sha, std::string& schema) {
+Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::string& sha, std::string& schema, std::string& dialect) {
     using R = Result<std::vector<fac::Cell>>;
     auto text = platform::readLimited(file, std::size_t{64} << 20);
     if (!text.ok()) return R(text.error());
@@ -41,7 +45,10 @@ Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::s
     if (!briefs.isArray() || briefs.size() == 0)
         return R::fail("factory.pool", "the MG-3653 pool has no briefs");
     JsonArray cells;
+    std::set<std::string> dialects;  // MG-3679: the envelope label's dialect from the briefs' profiles
     for (const auto& b : briefs.asArray()) {
+        const std::string profile = b["profile"].asString();
+        dialects.insert(profile.rfind("funk", 0) == 0 ? "funk" : profile.rfind("industrial", 0) == 0 ? "industrial" : "unknown");
         auto brief = mg::factory::briefFromJson(b);
         if (!brief.ok()) return R::fail("factory.pool", "an MG-3653 brief cannot be read: " + brief.error().message);
         const auto& fb = brief.value();
@@ -49,7 +56,13 @@ Result<std::vector<fac::Cell>> readCellsOrBriefPool(const fs::path& file, std::s
                                         {"brief", Json("Create a song from this brief.\n" + mg::factory::briefBlock(fb))},
                                         {"seed", Json(static_cast<std::int64_t>(fb.seed & 0x7fffffffffffffffULL))}}));
     }
+    dialect = dialects.count("unknown") ? "unknown" : dialects.size() > 1 ? "mixed" : *dialects.begin();
     return fac::parsePool(Json(JsonObject{{"schema", Json(fac::kCellsSchema)}, {"cells", Json(cells)}}));
+}
+
+fs::path& factoryProgram() {
+    static fs::path p;
+    return p;
 }
 
 int refuse(std::ostream& err, const std::string& code, const std::string& message) {
@@ -59,7 +72,9 @@ int refuse(std::ostream& err, const std::string& code, const std::string& messag
 }
 
 const char* kUsage =
-    "usage: factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
+    "usage: factory ask --arm ARM.json --run NEW_DIR --sentence \"make 12 funk songs ...\" [--seed S]\n"
+    "       factory plan --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose study|pilot|smoke|dev|conformance]\n"
+    "            [--protocol-sha256 H --pin-lock-sha256 H (study only)] [--dialect funk|industrial|mixed]\n"
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH]\n"
     "       factory release --run DIR --author NAME\n"
@@ -87,6 +102,45 @@ std::optional<double> percent(const std::string& s) {
     }
 }
 
+// MG-3665 "ask for N songs", the runner half: one sentence ("make 12 funk songs with a long intro") becomes an MG-3653
+// brief pool of that kind, a cell list carrying the person's other words on every brief, and a planned run with a pilot
+// of min(4, N). Nothing is sent: the plan is shown once for one approval (factory consent, owner decision 201), then
+// factory run sends the pilot and waits for factory release (FR-017).
+int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std::int64_t now, std::ostream& out, std::ostream& err) {
+    if (!opt.count("--arm") || !opt.count("--sentence")) return refuse(err, "cli.usage", "ask needs --arm ARM.json and --sentence TEXT");
+    auto req = mg::ai::parseBatchRequest(opt["--sentence"]);
+    if (!req.ok()) return refuse(err, req.error().code, req.error().message);
+    if (!req.value())
+        return refuse(err, "factory.ask.not_batch",
+                      "the sentence names no count of songs of a known kind (for example \"make 12 funk songs\"); nothing was planned");
+    const auto& b = *req.value();
+    auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
+    if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
+    std::uint64_t seed = static_cast<std::uint64_t>(now);
+    if (opt.count("--seed")) {
+        auto s = number(opt["--seed"]);
+        if (!s) return refuse(err, "cli.usage", "--seed is a whole number");
+        seed = static_cast<std::uint64_t>(*s);
+    }
+    auto plan = mg::ai::planAsk(b, arm.value(), run, seed);
+    if (!plan.ok()) return refuse(err, plan.error().code, plan.error().message);
+    const int pilot = plan.value().pilot;
+    const auto& a = arm.value();
+    out << "songs " << b.count << " (" << b.profile << ")" << (b.note.empty() ? "" : ", note: " + b.note) << "\n";
+    out << "pilot " << pilot << (pilot < b.count ? "; the other " + std::to_string(b.count - pilot) + " wait for factory release" : "; no release step")
+        << "\n";
+    out << "arm " << a.route << " " << a.model << " sheet " << a.sheet << " label " << a.label << "\n";
+    out << "jobs " << fac::kDefaultJobs << " (at most " << fac::kMaxJobs << ")\n";
+    if (a.route == "cli")
+        out << "guard: pause at " << a.pauseLimit << "% of the five-hour window, stop at " << mg::ai::kCliWeeklyStopPercent
+            << "% of the week; consent before the first send\n";
+    out << "worst case: " << b.count << " sends of at most " << a.maxTokens << " output tokens each; nothing is resent\n";
+    out << "plan sha256 " << plan.value().planSha256 << "\n";
+    out << "nothing was sent. Approve once: factory consent --run " << opt["--run"] << " --plan-sha256 " << plan.value().planSha256
+        << "\nthen: factory run --arm " << opt["--arm"] << " --pool " << (run / "cells.json").generic_string() << " --run " << opt["--run"] << "\n";
+    return 0;
+}
+
 }  // namespace
 
 HostRoutes mockOnlyRoutes() {
@@ -106,7 +160,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--claude", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
-                                                 "--stall-minutes", "--stall-seconds"};
+                                                 "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended"};
     std::map<std::string, std::string> opt;
     for (std::size_t i = 1; i < args.size(); ++i) {
@@ -120,6 +174,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     const fs::path run = pathFromUtf8(opt["--run"]);
     const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
 
+    if (sub == "ask") return askCommand(opt, run, now, out, err);
     if (sub == "usage") {
         auto f = percent(opt["--five-hour"]), w = percent(opt["--weekly"]);
         if (!f || !w) return refuse(err, "cli.usage", "--five-hour P and --weekly P are percentages 0..100");
@@ -193,7 +248,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         } else {
             for (const auto& c : st.value()["cells"].asArray())
                 out << c["number"].asInt() << " " << c["state"].asString() << " attempt " << c["attempt"].asInt()
-                    << (c["code"].asString().empty() ? "" : " " + c["code"].asString()) << "  " << c["title"].asString()
+                    << (c["code"].asString().empty() ? "" : " " + c["code"].asString())
+                    << (c["class"].asString().empty() ? "" : " class " + c["class"].asString()) << "  " << c["title"].asString()
                     << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString()) << "\n";
             out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
         }
@@ -203,8 +259,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (!has("--arm") || !has("--pool")) return refuse(err, "cli.usage", "--arm and --pool are required");
     auto arm = fac::readArm(pathFromUtf8(opt["--arm"]));
     if (!arm.ok()) return refuse(err, arm.error().code, arm.error().message);
-    std::string poolSha, poolSchema;
-    auto pool = readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema);
+    std::string poolSha, poolSchema, dialect = "unknown";
+    auto pool = readCellsOrBriefPool(pathFromUtf8(opt["--pool"]), poolSha, poolSchema, dialect);
     if (!pool.ok()) return refuse(err, pool.error().code, pool.error().message);
 
     fac::RunOptions ro;
@@ -229,6 +285,16 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (has("--purpose")) {
         ro.purpose = opt["--purpose"];  // checked by the plan (factory.purpose)
     }
+    ro.protocolSha256 = opt["--protocol-sha256"];  // MG-3679: checked by the plan (study.unpinned, study.purpose)
+    ro.pinLockSha256 = opt["--pin-lock-sha256"];
+    if (has("--dialect")) {
+        if (dialect != "unknown") return refuse(err, "cli.usage", "--dialect is for a cell list; a brief pool names its dialect by its profiles");
+        static const std::set<std::string> kDialects{"funk", "industrial", "mixed"};
+        if (!kDialects.count(opt["--dialect"])) return refuse(err, "cli.usage", "--dialect is funk, industrial or mixed");
+        dialect = opt["--dialect"];
+    }
+    ro.dialect = dialect;
+    ro.programSha256 = mg::envelope::programSha256(factoryProgram());
     if (sub == "rerun") {
         auto c = number(opt["--cell"]);
         if (!c) return refuse(err, "cli.usage", "rerun needs --cell N");
@@ -238,7 +304,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (!detach)
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
-        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema); !pin.ok())
+        if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
         std::vector<std::string> again{"factory"};
         for (const auto& a : args)
@@ -270,8 +336,10 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     return r.exitCode;
 }
 
+void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
+
 bool isFactoryBatchCommand(const std::string& sub) {
-    static const std::set<std::string> kBatch = {"plan",   "run",   "rerun", "usage", "consent", "release",
+    static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release",
                                                  "status", "watch", "pause", "resume", "stop"};
     return kBatch.count(sub) > 0;
 }

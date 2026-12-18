@@ -15,6 +15,7 @@
 #include <QCoreApplication>
 
 #include "midigenesis/core/fs.h"
+#include "../cli/factory_batch_cli.h"
 #include "ws_cli.h"
 
 #ifdef _WIN32
@@ -28,12 +29,14 @@ int wmain(int argc, wchar_t** argv) {
     _setmode(_fileno(stdin), _O_BINARY);
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.push_back(mg::pathToUtf8(std::filesystem::path(argv[i])));
+    mg::cli::setFactoryProgram(std::filesystem::path(argv[0]));  // MG-3679: hashed into the run envelope
     return mg::wscli::run(args, std::cout, std::cerr, std::cin);
 }
 #else
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
     std::vector<std::string> args(argv + 1, argv + argc);
+    mg::cli::setFactoryProgram(mg::pathFromUtf8(argv[0]));  // MG-3679: hashed into the run envelope
     return mg::wscli::run(args, std::cout, std::cerr, std::cin);
 }
 #endif

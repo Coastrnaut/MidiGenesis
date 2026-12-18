@@ -5,6 +5,7 @@
 // the existing-part surfaces that reach it (performance profile, policy selector, policy action). The committed
 // snapshot tests/catalog/metadata.json is derived from catalogMetadata() and checked by compareCatalogMetadata().
 // Contract: specs/3617-mg-3617-mgchart-versioned-capability-interface/contracts/catalog-metadata.md
+#include <set>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,11 @@ std::string catalogClass(const std::string& id);
 
 // Unit of a parameter from the audited unit table (MG-3615). "unspecified" when the table has no entry.
 std::string paramUnit(const std::string& strategyId, const std::string& paramName);
+
+// The note fields (duration, onset, pitch, velocity, count) a parameter is declared to change on the generator
+// surface; empty when the contract declares none. catalog --control and MCP generator control use it when the
+// request gives no declaration.
+std::set<std::string> declaredControlEffects(const std::string& strategyId, const std::string& paramName);
 
 // The versioned snapshot: {schema, schema_version, unknown_fields:"ignore", count, entries:[...]} sorted by id.
 Json catalogMetadata(const GeneratorRegistry& registry);

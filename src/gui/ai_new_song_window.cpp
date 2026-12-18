@@ -84,39 +84,42 @@ void AiNewSongWindow::store() {
         return;
     }
     const std::string writer = score.metadata.count(cp::kWriterKey) ? score.metadata.at(cp::kWriterKey) : std::string("claude");
-    if (!doc_ || doc_->workspaceService()) {
-        status_->setText(tr("A song is already open in this window; the new song was not saved. Your reply is kept here."));
+    auto stored = storeChartSong(doc_, songsFolder_, firstWords(property("mgSentence").toString(), 6), source.value(), *dialect, writer);
+    if (!stored.ok()) {
+        status_->setText(QString::fromStdString(stored.error().message));
         return;
     }
+    const QString dir = stored.value();
+    saved_ = dir;
+    emit songStored(dir);
+    accept();
+}
+
+Result<QString> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
+                                                const std::string& chartText, chart::Dialect dialect, const std::string& writer) {
+    using R = Result<QString>;
+    if (!doc || doc->workspaceService())
+        return R::fail("ai.new_song.open", tr("A song is already open in this window; the new song was not saved. Your reply is kept here.").toStdString());
     // The quick start's folder rule; " 2", " 3", ... until the place is free.
-    const QString title = firstWords(property("mgSentence").toString(), 6);
     const std::string base = composer::proposeFolderName(title.toStdString());
     QString dir;
     for (int n = 1; n < 100 && dir.isEmpty(); ++n) {
         const std::string folder = n == 1 ? base : base + " " + std::to_string(n);
-        const auto check = composer::checkLocation(songsFolder_.toStdString(), folder, {});
+        const auto check = composer::checkLocation(songsFolder.toStdString(), folder, {});
         if (!check.ok()) continue;
         const QString path = QString::fromStdString(check.path);
         if (!occupied(path)) dir = path;
     }
-    if (dir.isEmpty() || !QDir().mkpath(dir)) {
-        status_->setText(tr("The song folder cannot be created in %1 (permissions or disk). Nothing was saved; your reply is kept here.").arg(songsFolder_));
-        return;
-    }
-    if (auto st = doc_->attachWorkspace(dir, title.isEmpty() ? QString::fromLatin1(composer::kUntitledFolder) : title); !st.ok()) {
-        status_->setText(tr("The song workspace could not be created (%1). Your reply is kept here.").arg(QString::fromStdString(st.error().message)));
-        return;
-    }
+    if (dir.isEmpty() || !QDir().mkpath(dir))
+        return R::fail("ai.new_song.folder", tr("The song folder cannot be created in %1 (permissions or disk). Nothing was saved; your reply is kept here.").arg(songsFolder).toStdString());
+    if (auto st = doc->attachWorkspace(dir, title.isEmpty() ? QString::fromLatin1(composer::kUntitledFolder) : title); !st.ok())
+        return R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1). Your reply is kept here.").arg(QString::fromStdString(st.error().message)).toStdString());
     ws::Actor person = ws::Actor::user();
     person.fileImport = true;
-    auto imported = cp::importChart(*doc_->workspaceService(), "main", source.value(), *dialect, writer, person);
-    if (!imported.ok()) {
-        status_->setText(tr("The chart could not be stored in the new song (%1).").arg(QString::fromStdString(imported.error().message)));
-        return;
-    }
-    saved_ = dir;
-    emit songStored(dir);
-    accept();
+    auto imported = cp::importChart(*doc->workspaceService(), "main", chartText, dialect, writer, person);
+    if (!imported.ok())
+        return R::fail("ai.new_song.import", tr("The chart could not be stored in the new song (%1).").arg(QString::fromStdString(imported.error().message)).toStdString());
+    return R(dir);
 }
 
 }  // namespace mg::gui

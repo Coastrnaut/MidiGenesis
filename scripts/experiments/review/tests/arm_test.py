@@ -2,6 +2,9 @@
 after item 1 (INCOMPLETE, item 2 pending), a resume runs item 2 only, --rerun keeps attempt 1, a planted started item
 resumes in its own workspace, a changed declaration and a merge of two arms are refused (arm.mixed), QUIET starts no
 item; receipt rules on planted MG-3647 receipts (COMPLETE only with every item finished and every lane accounted for).
+MG-3679: every invocation writes envelope.json (treatment morph, nine label fields, one outcome per item); declared
+controls (3 unchanged, 3 same-seed) are recorded as controls, never attempts, and a planted differing control is flagged;
+a study without its two hashes is refused (study.unpinned).
 
     python -I -B arm_test.py [BIN_DIR]      (BIN_DIR or MG_BIN_DIR holds midigenesis and mg_evidence)
 """
@@ -107,10 +110,47 @@ with tempfile.TemporaryDirectory(prefix="mg-3651-") as tmp:
                            else "INCOMPLETE"), r
     print("resume OK:", r["summary"], flush=True)
 
+    # MG-3679: the envelope of the arm (no controls declared: a morph arm is flagged controls.incomplete, exit 3).
+    envelope = lambda *a: subprocess.run([str(BIN / ("midigenesis" + EXE)), "envelope", *a], capture_output=True, text=True, timeout=120)
+    env = json.loads((ws / "envelope.json").read_text())
+    assert env["treatment"] == "morph" and env["driver"] == "experiment_arm" and len(env["label"]) == 9, env
+    assert [o["cell"] for o in env["outcomes"]] == ["bass", "clav"] and {o["state"] for o in env["outcomes"]} == {"delivered"}
+    assert env["cells"][0]["parent_sha256"] == template["reference"]["source"]["sha256"] and env["label"]["dialect"] == "funk"
+    assert env["coverage"]["receipt_sha256"] == r["sha256"] and env["controls"] == []
+    p = envelope("check", str(ws / "envelope.json"))
+    assert p.returncode == 3 and "flag controls.incomplete" in p.stdout, (p.stdout, p.stderr)
+    p = envelope("check", str(ws / "envelope.json"), "--study")
+    assert p.returncode == 2 and "study." in p.stderr, p.stderr
+    refused("study.unpinned", A.run_arm, dict(decl, purpose="study"), inputs, tmp / "study")
+    assert not (tmp / "study").exists()
+    print("envelope OK", flush=True)
+
     r = A.run_arm(decl, inputs, ws, rerun="clav")   # attempt 2 beside attempt 1
     rec = json.loads((ws / "items/clav/item.json").read_text())
     assert [a["attempt"] for a in rec["attempts"]] == [1, 2] and (ws / "items/clav/run-1").is_dir() and (ws / "items/clav/run-2").is_dir()
     refused("", A.run_arm, decl, inputs, ws, "nobody")
+
+    # MG-3679: declared controls, 3 unchanged and 3 same-seed on one fixture; never attempts; a planted difference is flagged.
+    ws4 = tmp / "arm4"
+    ctl = dict(decl, items=decl["items"][:1], settings=dict(max_wait=0),
+               controls=[dict(kind="unchanged", item="bass"), dict(kind="same_seed", item="bass")])
+    A.run_arm(ctl, inputs, ws4)
+    env = json.loads((ws4 / "envelope.json").read_text())
+    assert len(env["controls"]) == 6 and env["verdict"]["reasons"] == [], env["controls"]
+    assert len(json.loads((ws4 / "items/bass/item.json").read_text())["attempts"]) == 1   # controls are not attempts
+    assert envelope("check", str(ws4 / "envelope.json")).returncode == 0
+    planted = json.loads((ws4 / "controls/same_seed-bass-3/control.json").read_text())
+    A.atomic(ws4 / "controls/same_seed-bass-3/control.json", dict(planted, output_sha256="0" * 64))
+    A.run_arm(ctl, inputs, ws4)   # every item finished: nothing runs again; the envelope is written again
+    env = json.loads((ws4 / "envelope.json").read_text())
+    assert "controls.disagreement" in env["verdict"]["reasons"], env["verdict"]
+    p = envelope("check", str(ws4 / "envelope.json"))
+    assert p.returncode == 3 and "flag controls.disagreement" in p.stdout, p.stdout
+    edited = ws4 / "edited.json"
+    edited.write_text(json.dumps(dict(env, verdict=dict(env["verdict"], reasons=[]))))
+    p = envelope("check", str(edited))
+    assert p.returncode == 2 and "envelope.edited" in p.stderr, p.stderr
+    print("controls OK", flush=True)
 
     # A planted started item (interrupted mid-run) resumes in its own workspace.
     ws2 = tmp / "arm2"

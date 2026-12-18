@@ -16,8 +16,8 @@ record. Implementation starts when MG-3656 is on proto/1217.
 **Primary Dependencies**: mg_core (orchestration/factory_post.h, analysis/factory_judge.h, mgl chart and midi export,
 MG-3659 record API); MG-3656 batch runner and MG-1205 fake claude for the run half
 **Storage**: report JSON in a run folder; scratch song folders under it
-**Testing**: CTest: `core.factory_parity` (synthetic catalogue, planted rows), `cli.factory_parity_fake200` (200 cells,
-fake claude, 12 jobs, expected record)
+**Testing**: CTest: `cli.factory_parity` (synthetic catalogue, planted rows; then 200 cells on the scripted mock route,
+12 jobs, expected record)
 **Target Platform**: Windows x64 (runs of record), Linux and macOS dev
 **Performance Goals**: the 400 re-judged in under 10 minutes on the dev machine (no model call); 200 fake cells under
 5 minutes
@@ -41,10 +41,9 @@ private content committed
 include/midigenesis/orchestration/factory_parity.h   ParityOptions, parity(), statusRows()
 src/orchestration/factory_parity.cpp                   re-judge, compare, totals, report
 src/cli/factory_post_cli.cpp                           `factory parity` subcommand (beside post/deliver/state)
-tests/fixtures/factory/parity/                         synthetic catalogue (dev-fixture charts), status.tsv, overrides,
-                                                       harness-reason map, fake200 expected record and plan
-tests/core_standalone/factory_parity_check.cpp         core.factory_parity
-tests/cli/factory_parity_fake200.cmake                 cli.factory_parity_fake200 (MG-3656 runner, fake claude)
+tests/cli/factory_parity.cmake                         cli.factory_parity: synthetic catalogue from the dev-fixture
+                                                       charts, planted status and overrides; 200 planted cells on the
+                                                       MG-3656 runner's scripted mock route and the expected record
 docs/cli/README.md                                     command and report
 ```
 

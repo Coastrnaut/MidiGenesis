@@ -417,7 +417,8 @@ when every item is finished, 3 when the arm stopped early, 2 on a refusal.
 The factory sends one Create request per pool cell and keeps every attempt:
 
 ```text
-midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N]
+midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N] [--purpose P]
+                            [--protocol-sha256 H --pin-lock-sha256 H] [--dialect funk|industrial|mixed]
 midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run]
 midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
 midigenesis factory release --run DIR --author NAME
@@ -467,12 +468,12 @@ a second runner (`factory.runner_busy`) until its holder is gone (process ended,
 is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
 resent, only `factory rerun --cell N` sends it again. `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
-detached runner. The runner appends `events.log` (UTC, kind, cell, attempt, state, code) and rewrites `status.tsv`
+detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`
 (cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
 every 5 s, and ends with 0 done, 3 needs a person, 4 paused or waiting for release, 5 stopped, 6 stalled: when work waits
 and no attempt started or ended for the stall limit (default 10 minutes) it prints one `STALL` line and writes
 `stall.json`; it never ends, restarts or resends anything. `status --attention` lists every held, uncertain, refused or
-failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, PAUSE or STOP,
+failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, the `PAUSE` or `STOP` file,
 a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
 them.
 
@@ -2090,6 +2091,28 @@ midigenesis factory prompt --sheet ID@VER|FILE.json --brief BRIEF.json|POOL.json
 
 A sheet file may carry **twists** (MG-3667): `variants` (named texts, ids of a-z, 0-9 and -) and `assign`, either `{"rule": "mod", "divisor": D, "map": [D ids or "none"]}` (brief n gets `map[n mod D]`) or `{"rule": "seeded", "none_weight": W}`. The template then has one `<<TWIST>>` slot, filled with the chosen text (empty for none), and the manifest records `variant` {id, sha256, rule}. Twists are part of the sheet and its hash; a prompt is never edited after it is assembled. A bad table, or a mod rule with a single brief, is refused with `factory.sheet_variant`.
 
+### Song factory parity proof (MG-3666)
+
+`midigenesis factory parity --catalogue DIR --status FILE --profile funk|industrial [--overrides FILE]
+[--reason-map FILE] [--prints FILE] [--catalogue ...] [--rules judge-400|judge-strict] [--fake-run DIR
+--expected FILE] --out REPORT.json [--json]` proves the factory against the harness that made the 400 songs (owner
+decision 200). For each row of a harness status table (columns found by name: `number`, `state`, `reasons`, and
+`folder` when present) it re-reads the song's newest chart source (`source.txt`, `source-vN.txt`) and re-judges it
+with the post-step (`factory post`, rule set `judge-400` by default) in a scratch song folder beside the report, with
+no model call. Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
+`override` (listed in `--overrides`: number, rule, author, reason, tab separated), `import` (override rule `import`, not
+judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
+that differ only in the conductor's text events (the harness's credit line) count as equal, with the note
+`midi_credit_text_only`; a file whose note tracks are equal but whose conductor differs otherwise (tempo, key or
+markers as an older build wrote them) is not equal and is noted `midi_conductor_only`. With
+`--reason-map` (JSON, harness reason prefix to rule code) a held song's reasons are compared too. `--fake-run` counts an
+MG-3656 run folder (cells, states, joins, seam kinds, attempts, reruns, mock and real records) against an
+`mg.factory.parity.expected/1` record. The report `mg.factory.parity/1` holds rows, totals per profile, the run counts
+and differences, `backend` and `real_calls` (always 0), and its own sha256; it repeats byte for byte. The report is
+never written inside a catalogue or MidiGenesis-out (`factory.parity_out_path`), a missing column is named
+(`factory.parity_status_column`), and an API-key variable refuses the proof (`factory.parity_api_key`). Exit 0 clean,
+5 a difference or a missing song.
+
 ### Song factory records (MG-3659)
 
 ```text
@@ -2173,6 +2196,65 @@ Refusals exit with code 5:
 | `factory.pick_empty` | No song is eligible. |
 
 An I/O failure exits with code 3.
+
+### No-LLM conformance companion (MG-3674)
+
+These commands generate synthetic, non-musical charts that use every chart directive type in both dialects and in
+chart versions 1, 2 and 3. They then record what the product itself reports for each chart.
+
+```text
+midigenesis nollm generate --seed S --count N --out DIR
+midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR
+```
+
+- **generate** writes `F0001.chart` .. and `manifest.json` (`mg.nollm.fixtures/1`). For each chart the manifest gives
+  its seed, sha256, dialect, version, directives with their line numbers, and seeded edit plans (repitch, add, remove,
+  replace, empty). The output is byte-identical for the same seed and count.
+- **run** needs research's posted sha256 of its frozen expected outcomes. For each chart it records:
+  - the chart check verbatim;
+  - the MIDI export sha256, or the product's refusal;
+  - each edit's extract and write result.
+  Where a stage did not run, it records `no product report`.
+- `--class take-bounds` (amendment 001) writes the single-directive take-bounds class (the chart `TAKE` directive) instead. It has 29 fixed cases,
+  T0001 onward: ticks just inside, at and past the section end, and the reader's 0..1e8 bounds. The default class is
+  `mixed`.
+- No file states an expected effect. Research owns the expected outcomes and their adjudication (decision 209).
+- Both commands refuse, with exit 5, a folder that is not empty (`nollm.out_not_empty`) or that lies inside
+  MidiGenesis-out (`nollm.out_repo`).
+- Other refusals, also exit 5: `nollm.count` (count outside 1..5000), `nollm.outcomes_hash`, `nollm.manifest` and
+  `nollm.fixture_digest`.
+- Usage errors exit 2.
+
+### Arm evidence envelope (MG-3679)
+
+Every factory run or rerun (not plan or a dry run) and every experiment arm (MG-3651) writes `envelope.json` in its
+folder (`mg.arm.envelope/1`): the treatment (`gen`, `morph` or `conformance`), purpose, the nine label fields (dialect,
+route, model, cli_version, effort, flags, format_version, judge_version, brief_pool_sha256), the intended cells with
+their parent hashes, one outcome per cell (`delivered` with its output sha256, `refused`/`failed` with a code, `alias`,
+`omitted` with a reason, `pending`), scope, parameters, the builds that made and scored the items, the declared controls,
+coverage, the verdict and its reasons, and its own sha256. It holds facts and hashes only.
+
+```text
+midigenesis envelope write --draft DRAFT.json --dir ARM_DIR
+midigenesis envelope check ENVELOPE.json [--study]
+midigenesis envelope pool A.json B.json ... [--out POOL.json]
+```
+
+- **write** completes a draft (the writer fills `schema`, `state`, `study_eligible`, `written_at`, `envelope_sha256`
+  and the control reasons) and refuses a draft that sets any of them (`envelope.override`).
+- **check** exits 0 when valid, 3 when the controls are flagged (`controls.disagreement`: repeats of one kind, fixture
+  and build differ; `controls.incomplete`: a morph or conformance arm has fewer than 3 `unchanged` and 3 `same_seed`
+  controls per fixture and build), 2 when refused: `envelope.schema`, `envelope.override` (an unknown field, or an
+  `override`/`overrides` key anywhere), `envelope.edited` (the content does not match its hash or its derived values),
+  `envelope.reconcile` (an outcome for an unknown cell, two outcomes for one cell, a cell without one, an alias of a
+  cell that was not delivered). `--study` also refuses `study.purpose`, `study.unpinned`, `study.label` (dialect
+  unknown) and `study.controls`.
+- **pool** joins envelopes of one treatment and one label only (`envelope.treatment_mixed`, `envelope.label_mixed`).
+- `factory plan|run --purpose study` needs `--protocol-sha256` and `--pin-lock-sha256` (pinned in `run.json`);
+  without them nothing is planned or sent (`study.unpinned`). The hashes on another purpose are refused
+  (`study.purpose`). The dialect comes from an MG-3653 pool's profiles or from `--dialect` for a cell list.
+- An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
+  parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
 
 ### Production MIDI export
 
@@ -2594,6 +2676,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio audibility plan` | check the operator permit and pinned setup, then write the REAPER probe jobs of a cell list | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-plan) |
 | `studio audibility probe-cells` | list probe cells of existing notes at any velocity 1..127, with a control velocity | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-probe-cells) |
 | `studio audibility receipt` | turn each rendered probe measurement into one immutable receipt: pass, fail or unavailable | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-receipt) |
+| `studio sound check` | decisions 140 and 141 in the product: newly silent, unknown or unresolved notes against a kit key map (mg.kit.keymap/1, hashed into the result) and notes shorter than O's lane minimum; outcome pass, fail or pending (never pass without a key map) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-sound-check) |
 | `studio chart analyze` | inspect an MG Chart score with explicit weights and optional comparison charts | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-analyze) |
 | `studio chart check` | check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check) |
 | `studio chart from-score` | the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-from-score) |
@@ -2690,7 +2773,8 @@ connection and starts no other program.
 ```
 midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN] [--kind first|join|repair|hand|rebuild]
     [--parent-attempt N] [--author AUTHOR] [--reason TEXT] [--owner-order REF] [--catalogue FILE_OR_DIR]...
-    [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--json]
+    [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]...
+    [--keymap KIT.json [--require-sound]] [--json]
 midigenesis factory state DIR [--json]
 ```
 
@@ -2706,6 +2790,11 @@ midigenesis factory state DIR [--json]
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
   tuning) (MG-3670).
+- `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
+  `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
+  pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
+  (`factory.sound_silent`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
+  pass; `--require-sound` then holds the song (`factory.sound_pending`).
 - Attempt 1 is the first reply; later attempts name their kind and parent and are never first-pass. A `repair` or `hand`
   attempt without `--owner-order` is held with `factory.repair.no_owner_order`, which no override clears.
 - A song made from a parent needs its binding (`factory.accept.missing`, `.mismatch`, `.not_strict`); the coverage
