@@ -70,7 +70,7 @@ this one. T001-T003 run at the base revision before experiment.py changes.
   - finalists as copy edits; batches; batch_costs;
   - the audibility and keymap calls; the decision 140 refusal text; the shortlist and recommendation;
   - qualified_titles_per_minute; the handoff call; save("authorized choices exhausted").
-- [ ] T014 [US1] Remove the old `run()` body from scripts/experiments/review/experiment.py. `run()` is at most 120 lines (SC-004).
+- [ ] T014 [US1] Remove the old `run()` body from scripts/experiments/review/experiment.py. `run()` and its action driver are together at most 160 lines (SC-004).
 - [ ] T015 [US1] Register CTest `core.experiment_runner_equiv` in tests/cli/CMakeLists.txt (python -I -B, needs mg_evidence). Build and run it; all scripted cases must be byte-identical (SC-001).
 
 ## Phase 4: User Story 2 - every importer keeps working unchanged (P1)
@@ -88,7 +88,7 @@ this one. T001-T003 run at the base revision before experiment.py changes.
 ## Phase 6: Polish
 
 - [ ] T018 Update docs/cli/README.md (review-serve runner ops) and the "Kept in Python" notes. Run the targeted tests and `ctest --preset agent-ninja-product`, because tests/ and CMake changed.
-- [ ] T019 Line count check: experiment.py is at least 200 lines shorter than at the base revision (SC-004). Commit, then report the branch and sha to the lead.
+- [ ] T019 Line count check: experiment.py is at least 150 lines shorter than at the base revision (SC-004). Commit, then report the branch and sha to the lead.
 
 ## Dependencies
 

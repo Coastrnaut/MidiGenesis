@@ -165,7 +165,7 @@ recommendation and coverage before and after the swap.
 
 - **FR-001**: The decisions of `run()` listed in "Why the loop is split" MUST be computed in Qt-free C++ behind
   `mg_evidence review-serve`, as `runner.*` operations that take events and return the next action.
-- **FR-002**: `run()` in experiment.py MUST become a step loop of at most 120 lines. It does only the work listed
+- **FR-002**: `run()` in experiment.py and its action driver MUST together be at most 160 lines. It does only the work listed
   in "Why the loop is split": it reads the clock, CPU, pressure and the cancel file, writes files, runs comparisons on
   a thread pool and calls the Python helpers the C++ names.
 - **FR-003**: Every name that the review tests, arm.py and morph_stdio.py import or patch MUST stay importable from
@@ -248,13 +248,15 @@ recommendation and coverage before and after the swap.
 - **SC-002**: The dev-fixture run differs only in the fields listed in FR-007.
 - **SC-003**: Every `*_test.py` and `test_*.py` under scripts/experiments/review/tests/ and every `cli.experiment_*`
   test passes with no edit to a test file, and `entry_points.expected.json` is unchanged.
-- **SC-004**: `run()` is at most 120 lines, and experiment.py shrinks by at least 200 lines.
+- **SC-004**: `run()` and its action driver are together at most 160 lines, and experiment.py shrinks by at least
+  150 lines against the base revision.
 - **SC-005**: No Music-lane number moves on the dev-fixture run (FR-008).
 
 ## Assumptions
 
 - MG-3696 (slice 1) lands first. Its row helpers, the `rows.*` operations and the review-server wrapper are reused.
-- The review server is started once per run, as slice 1 does; a long run keeps one server process.
+- The review server is started once per Python process, as slice 1 does. Each run has its own session in it
+  (research R6).
 - The real machine-pressure and CPU readings are not part of the byte comparison. Planted runs script them.
 - The fixture holds only synthetic plans and dev-fixture material, with no private data from MidiGenesis-tmp or
   MidiGenesis-out. The engine and the test make no network connection.

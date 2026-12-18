@@ -13,4 +13,4 @@ Prerequisites: MG-3696 merged; slot build through the build token.
 5. Dev run by hand, before and after the swap on the same binaries: the planted funk-002 plan with
    `--workspace <tmp>`. Compare result.json, checkpoints, coverage.json and stdout with the FR-007 fields masked, and
    record both digests in tasks.md.
-6. Line count: `run()` is at most 120 lines, and experiment.py is at least 200 lines shorter (SC-004).
+6. Line count: `run()` and its action driver are together at most 160 lines, and experiment.py is at least 150 lines shorter (SC-004).

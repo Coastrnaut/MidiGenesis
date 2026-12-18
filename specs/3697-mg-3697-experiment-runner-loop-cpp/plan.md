@@ -47,7 +47,7 @@ small next to a comparison, which takes seconds. The poll interval stays 0.2 s.
 - no new `_WIN32`;
 - Python's float, round and int rules;
 - the old stop strings, word for word.
-**Scale/Scope**: about 700 lines of C++; `run()` shrinks from about 345 lines to at most 120.
+**Scale/Scope**: about 700 lines of C++; `run()` (about 345 lines) becomes `run()` plus an action driver, together at most 160 lines.
 
 ## Constitution Check
 
