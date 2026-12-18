@@ -30,3 +30,7 @@
 ## Dependencies
 
 T001 -> T002 -> T004..T008. T003 before T005 and T008.
+
+## Phase 7: Convergence
+
+- [x] T010 Document `factory post --genre-keymap` and the selection record in docs/cli/README.md per FR-006 (partial)
