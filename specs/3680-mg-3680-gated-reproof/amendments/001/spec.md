@@ -142,7 +142,8 @@ exactly that many rows, and the per-label counts add up.
 3. **Given** an item with a label outside the fixed set, or a `record` item without a reason, **When** the plan is read,
    **Then** it is refused with `factory.usage` and nothing is written.
 4. **Given** labelled items, **When** the report is written, **Then** `census` in reprove.json lists, for each label
-   used, the number of items, how many were reproved and how many were quarantined.
+   used, the number of results (one per item, one per attempt for songs), how many were reproved and how many were
+   quarantined.
 
 ---
 
