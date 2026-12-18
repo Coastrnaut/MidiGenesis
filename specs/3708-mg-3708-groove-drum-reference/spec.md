@@ -47,7 +47,8 @@ charts are quantised by design, so these numbers never steer an edit (decisions 
 - Q: How are windows cut? → A: From bar 0 of the file's own bar grid (its tempo and meter events), in non-overlapping
   runs of N bars. The song's length in bars is the bar of the last drum-note onset plus one. Only complete windows are
   scored; the trailing partial window is counted, not scored. A window keeps the notes whose onset lies inside it,
-  shifted so the window starts at tick 0, with any duration cut at the window's end. Empty windows inside the song are
+  shifted so the window starts at tick 0, with any duration cut at the window's end. Sections overlapping the window
+  are cut to it and shifted the same way; the drum tracks' control events inside the window are kept and shifted. Empty windows inside the song are
   scored (their metrics are unknown by the metrics' own rules).
 - Q: Which Groove files and labels? → A: Beat files only (beat_type `beat`). The style is the primary label (the text
   before `/` in `style`). Funk is the reference; soul and hiphop are shown beside it as neighbours; rock is descriptive
@@ -201,15 +202,18 @@ IQR and per-position microtiming.
   rhythm.lhl_syncopation, rhythm.pattern_similarity, rhythm.groove_consistency, rhythm.density_consistency,
   rhythm.meter_coherence, rhythm.diversity, rhythm.measured_swing_ratio) the file MUST give n windows (known), n unknown,
   n files, median, P5, P95 (type 7), 95% file-cluster bootstrap CIs for each (2,000 resamples, seed 3708), the median
-  per drummer, and `thin` when the style has fewer than 2 files.
-- **FR-014**: For the funk 200 the file MUST give, per metric, n windows (known), n unknown and the share of known
+  per drummer, and `thin` when the style has fewer than 2 files (CIs null then). A Groove window enters a style's
+  statistics when its row status is `ok` and its `file` cell matches a list entry, whose style it takes; files whose row
+  failed are counted in `files_failed`.
+- **FR-014**: The funk 200 are the 200 `.mid` files named in the `file` column of funk/v3-best/status.tsv (pinned in
+  Inputs), scored with `--part drums --window-bars 4` and no map. For them the file MUST give, per metric, n windows (known), n unknown and the share of known
   windows below the Groove funk P5 and above its P95 (and their sum). Windows equal to a bound are inside.
 - **FR-015**: The descriptive block (label: "human performance; the charts are quantised by design; not a target") MUST
   give, per Groove style, over its windows: ghost-note share and velocity gap (snare 38 and 40; ghost = velocity < 0.5 x
   the window's median snare velocity; gap = median non-ghost minus median ghost velocity, unknown without ghosts or
   without non-ghosts; a window without snare hits is unknown), hi-hat velocity IQR (42, 46 and 44; type 7; unknown with
   fewer than 2 hits), and microtiming per 16th position 0..15 for kick (35, 36), snare (37, 38, 40) and hat (42, 44, 46):
-  mean and SD in ms of each onset's offset from the nearest 16th grid point (positive = late), on 4/4 bars only (other
+  mean and sample SD (n - 1 divisor; null with fewer than 2 onsets) in ms of each onset's offset from the nearest 16th grid point (positive = late), on 4/4 bars only (other
   onsets skipped and counted as `non_4_4_onsets`). Each is summarised by its
   median and P5-P95 over windows (ghost share, gap, IQR) or pooled over onsets (microtiming: n, mean, SD per position),
   plus the fill/beat file ratio per drummer. Kick-bass interlock and an anticipation metric are not computed.
