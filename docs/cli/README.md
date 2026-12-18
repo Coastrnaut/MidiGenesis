@@ -3042,7 +3042,7 @@ midigenesis factory provenance historical --inventory TSV --out F [--json]
 `check` exits 0 for `ok`. It exits 5 for `provenance_changed` (the seal does not match), `provenance_mismatch` (the
 files are not the credited pair) or `provenance_chain` (the record does not name that parent record).
 
-`historical` builds the V1->V2 record (`mg.provenance.historical/1`) from an inventory TSV with the columns title,
+`historical` builds the V1->V2 record (`mg.provenance.historical/1`) from a tab-separated inventory file with the columns title,
 v1_chart, v1_midi, v2_chart, v2_midi and submission. It records the sha256 of each file that exists, and `unknown`
 otherwise. A transform is known only when a Music B submission's bytes equal the V2 chart; every other transform reads
 `unknown`. The output is deterministic, and holdout paths are refused.
