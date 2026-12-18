@@ -151,6 +151,7 @@ message(STATUS "decision 219: delivered songs held today keep delivered and carr
 # `midi_not_built` (its own total), never `midi_differ`. The report names the build: engine version, source commit and
 # the program's sha256.
 set(cat3 "${DIR}/album-notbuilt")
+file(MAKE_DIRECTORY "${cat3}")
 song(012 "${FIXTURES}/funk-002.mgchart" funk)
 file(RENAME "${cat}/012 Song 012" "${cat3}/012 Song 012")
 file(WRITE "${cat3}/012 Song 012/source.txt" "planted: a delivered song whose text today's checker refuses\n")
@@ -174,7 +175,7 @@ expect("the first catalogue builds every MIDI (${g0})" g0 EQUAL 0)
 string(JSON bsha GET "${rnb}" build binary_sha256)
 string(JSON bcommit GET "${rnb}" build sourceCommit)
 string(JSON bversion GET "${rnb}" build engineVersion)
-expect("build identity: ${bsha} ${bcommit} ${bversion}" bsha MATCHES "^[0-9a-f]+$" AND NOT bcommit STREQUAL "" AND NOT bcommit STREQUAL "parity" AND bversion MATCHES "^midigenesis ")
+expect("build identity: ${bsha} ${bcommit} ${bversion}" bsha MATCHES "^[0-9a-f]+$" AND bcommit MATCHES "^([0-9a-f]+(-dirty)?|unknown)$" AND bversion MATCHES "^midigenesis ")
 string(LENGTH "${bsha}" blen)
 expect("binary sha256 length ${blen}" blen EQUAL 64)
 message(STATUS "not built: a refused chart is midi_not_built, the report names its build")
