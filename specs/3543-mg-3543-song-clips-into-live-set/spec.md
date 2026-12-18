@@ -12,6 +12,18 @@ file-level prototype (December 12) says it looks feasible. Building it would cha
 automatic DAW control, project file (.als) generation or plugin hosting"). Ledger acceptance: the owner's trial in
 Live decides; until then nothing is built and the item stays a study.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Does this study produce a new trial file? → A: No. The private prototype already wrote one in the owner's
+  private folder; the study points to it in words and repeats its look-for list. Nothing new is generated.
+- Q: What ledger state follows from this work? → A: The item stays pending as a study. This work does not make it
+  pass; the lead records the owner's trial outcome later (FR-009).
+- Q: Should the study compare the REAPER-automated route, given the owner's DAW rule? → A: Yes, briefly: MidiGenesis
+  already automates REAPER; a Live route matters only because the owner's instruments and mix live in his Live
+  template. The study states this trade-off (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The owner learns whether it can work and what it would cost (Priority: P1)
@@ -96,6 +108,8 @@ observable pass sign.
   never a gate step.
 - **FR-009**: The item stays a study (not recorded pass) until the owner's trial outcome is recorded; the spec folder
   records the study, not a delivered feature.
+- **FR-010**: The study MUST state briefly how the Live route compares with the existing REAPER-automated route
+  (what each keeps of the owner's sounds and what each needs from the owner).
 
 ### Key Entities
 
