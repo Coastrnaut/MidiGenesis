@@ -473,10 +473,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             appendEvent(run, now(), "superseded", 0, 0, "stopped", "factory.runner_superseded");
             return kStop;
         }
-        if (fs::exists(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
-        if (fs::exists(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
+        auto held = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
+            std::error_code ec;
+            return fs::exists(p, ec) || static_cast<bool>(ec);
+        };
+        if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
+        if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
         if (opt.capCells && res.sends >= *opt.capCells) { halt = "paused"; haltCode = "factory.cap"; haltMessage = "the cell cap is reached"; return kStop; }
-        if (!opt.quietDir.empty() && (fs::exists(opt.quietDir / "QUIET") || fs::exists(opt.quietDir / "gate.lock"))) {  // FR-007
+        if (!opt.quietDir.empty() && (held(opt.quietDir / "QUIET") || held(opt.quietDir / "gate.lock"))) {  // FR-007
             if (!quietWaiting) appendEvent(run, now(), "quiet_wait", 0, 0, "waiting", estTime(now()));
             quietWaiting = true;
             return kWait;

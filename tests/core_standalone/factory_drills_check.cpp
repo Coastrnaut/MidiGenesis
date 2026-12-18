@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <stdexcept>
@@ -47,6 +48,15 @@ std::string readFile(const fs::path& p) {
     return std::string(std::istreambuf_iterator<char>(i), {});
 }
 Json readJson(const fs::path& p) { return Json::parse(readFile(p)).value(); }
+// An exception in a drill thread is a named failure, never a silent end of the program.
+void guarded(const char* what, const std::function<void()>& f) {
+    try {
+        f();
+    } catch (const std::exception& e) {
+        std::printf("FAIL %s: exception %s\n", what, e.what());
+        ++failures;
+    }
+}
 bool has(const std::string& text, const std::string& what) { return text.find(what) != std::string::npos; }
 
 std::vector<Cell> pool(int n) {
@@ -162,9 +172,11 @@ MG_TEST_MAIN(factory_drills_check) {
         std::vector<std::thread> t;
         for (int k = 0; k < 2; ++k)
             t.emplace_back([&] {
-                auto r = takeRunnerLock(d, kT0, real);
-                if (r.ok()) ++owners;
-                else if (r.error().code == "factory.runner_busy") ++busy;
+                guarded("lock race", [&] {
+                    auto r = takeRunnerLock(d, kT0, real);
+                    if (r.ok()) ++owners;
+                    else if (r.error().code == "factory.runner_busy") ++busy;
+                });
             });
         for (auto& x : t) x.join();
         check(owners == 1 && busy == 1, "race " + std::to_string(i) + ": exactly one owner, the other runner_busy");
@@ -178,11 +190,11 @@ MG_TEST_MAIN(factory_drills_check) {
         Drill b(a.run);
         b.planted.subscription = false;
         std::optional<Result<RunResult>> ra, rb;
-        std::thread ta([&] { ra = a.go(arm, pool(2)); });
+        std::thread ta([&] { guarded("run race", [&] { ra = a.go(arm, pool(2)); }); });
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
         rb = b.go(arm, pool(2));
         ta.join();
-        check(ra->ok() && ra->value().state == "done" && !rb->ok() && rb->error().code == "factory.runner_busy" && b.planted.sends == 0,
+        check(ra && rb && ra->ok() && ra->value().state == "done" && !rb->ok() && rb->error().code == "factory.runner_busy" && b.planted.sends == 0,
               "two runners on one folder: one runs, the loser is refused and sends nothing");
     }
 
@@ -367,12 +379,12 @@ MG_TEST_MAIN(factory_drills_check) {
         o.quietDir = q;
         o.quietPollMs = 20;
         std::optional<Result<RunResult>> r;
-        std::thread t([&] { r = d.go(arm, pool(2), o); });
+        std::thread t([&] { guarded("quiet", [&] { r = d.go(arm, pool(2), o); }); });
         std::this_thread::sleep_for(std::chrono::milliseconds(300));
         check(d.planted.sends == 0, "QUIET present: no send starts");
         fs::remove(q / "QUIET");
         t.join();
-        check(r->ok() && r->value().state == "done" && d.planted.sends == 2, "QUIET removed: the run goes on");
+        check(r && r->ok() && r->value().state == "done" && d.planted.sends == 2, "QUIET removed: the run goes on");
         const std::string ev = readFile(d.run / "events.log");
         check(has(ev, "quiet_wait") && has(ev, "quiet_end") && has(ev, " EST"), "the wait start and end are logged in EST");
 
@@ -380,12 +392,12 @@ MG_TEST_MAIN(factory_drills_check) {
         g.planted.subscription = false;
         writeFile(q / "gate.lock", "");
         std::optional<Result<RunResult>> gr;
-        std::thread gt([&] { gr = g.go(arm, pool(2), o); });
+        std::thread gt([&] { guarded("gate.lock", [&] { gr = g.go(arm, pool(2), o); }); });
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
         check(g.planted.sends == 0, "gate.lock held: no send starts");
         writeFile(g.run / "STOP", "");
         gt.join();
-        check(gr->ok() && gr->value().code == "factory.stop_file" && g.planted.sends == 0, "STOP ends the wait with nothing sent");
+        check(gr && gr->ok() && gr->value().code == "factory.stop_file" && g.planted.sends == 0, "STOP ends the wait with nothing sent");
         fs::remove(q / "gate.lock");
     }
 
