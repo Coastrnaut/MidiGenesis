@@ -32,8 +32,7 @@ for a locked chord, the count of the rest, "nothing was written" and the way on.
 ```text
 src/orchestration/full_song_workflow.cpp   # lock check before the plan-stage save; describeComposeLock helper
 tests/cli/compose_locked.cmake             # the CLI driver (locked fixture, lock-free song, planted old message)
-tests/cli/CMakeLists.txt                   # registers cli.compose_locked
-tests/r6/end_user_paths/honesty-reasons.json  # the driver's honesty row
+tests/cli/CMakeLists.txt                   # registers cli.compose_locked (judged by exit code; no honesty reason needed)
 ```
 
 ## Design
