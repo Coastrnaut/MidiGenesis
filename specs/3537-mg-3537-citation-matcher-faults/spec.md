@@ -14,6 +14,19 @@ counted links of the current paper are the same before and after, or each change
 facts, not citations. Research delivered the fixes in its own tools on research/paper: 10779d87b (search client),
 8f50caf6a (precise citation matching) and 9aa264845 (register field checks), all RP-735.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: How does a case "fail before" when the old tool had no such mode or check? → A: The same planted input goes
+  through the old tool's nearest path (the plain matcher, the old request function, the old generator's exit code);
+  the case fails before when that result differs from the wanted one.
+- Q: Does the lead's note on `scripts/experiments/citations.py` mean that file changes? → A: No. The faults are in
+  research's matcher, register generator and search client under docs/lab/paper/tools; citations.py only reads the
+  counting rule, so it is left as it is (FR-005).
+- Q: Which matcher outputs must be unchanged for AC-2? → A: The counted outputs, the review counts, and the plain
+  matcher's output for all 20 claims (C01-C20).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reviewer trusts the matcher's hits (Priority: P1)
@@ -99,7 +112,7 @@ the same inputs and compare.
 - **FR-002**: Each register-field and search-client fault fixed under RP-735 MUST likewise have a planted case that
   fails before and passes after (AC-1).
 - **FR-003**: The counted links MUST be byte-identical before and after; any change would be listed (AC-2).
-- **FR-004**: The plain matcher's results and the review counts MUST be unchanged; the precise mode is opt-in.
+- **FR-004**: The plain matcher's results for all 20 claims and the review counts MUST be unchanged; the precise mode is opt-in.
 - **FR-005**: The fixes live in research-owned files on research/paper. Engineering MUST NOT re-implement or
   cherry-pick them (lead decision 2026-12-18); `scripts/experiments/citations.py` is not changed (it reads the
   counting rule, not the matcher), and no hashing is added.
