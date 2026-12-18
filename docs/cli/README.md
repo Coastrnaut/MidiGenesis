@@ -564,6 +564,23 @@ the same request. A reply in several turns is flagged; `joined.txt` joins it by 
 every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
 the route is not in this program.
 
+#### Song factory: cell charge, estimate and settings (MG-3526)
+
+```text
+midigenesis factory cells --run DIR        (one JSON line per planned cell, in cell order)
+midigenesis factory cells --check FILE     (checks such lines)
+```
+
+Each attempt record carries a `bench` part (`mg.bench_cell/1`), written before the send and again with the outcome:
+`state` (done, stopped, refused, not_run), `charge` (`billed_usd` and its `source`: 0 for the mock, null for the CLI on
+the subscription, which bills no single call, null for a route that reports no bill), `estimate_usd` (that one call's
+estimate from the route, else null), `settings` (route, model, effort, max_tokens, wall_limit_s, cli_version, sheet,
+sheet_sha256, binary_sha256) and `reached_model`. `cells --run` lists every planned cell: a cell with no attempt is
+not_run, and a record written before this part existed is read and marked `old` (its state only). `cells --check`
+refuses a line missing a field (`factory.cell_incomplete`, naming the line and field) and a cut file (no final newline,
+a line that does not parse, or an empty file: `factory.cell_cut_line`); old lines are counted. Neither prints request,
+reply or system text, and neither changes the run.
+
 #### Song factory: detach, watch and the needs-a-person list (MG-3669)
 
 ```text
@@ -2867,6 +2884,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio keys import` | import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-import) |
 | `studio keys remove` | remove a Claude key: its credential is deleted, its spend stays in the ledger; the next key becomes active | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-remove) |
 | `studio keys caps` | set a key's cap (--cap-usd, above 200 US dollars only with --owner-override) or clear its exhausted mark; the combined cap is fixed | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-caps) |
+| `studio keys terms` | record the provider terms that apply to a key: --version (version or date) and --source (where they were read); a paid request on the key ring refuses a key without terms (keyring.terms_missing). Never key text | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-terms) |
 | `studio role list` | the 20 role profiles with their curated tool counts (no new role) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-role-list) |
 | `studio role show` | one role: its curated propose-only tool subset (at most 20 strict tools) with each tool's class | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-role-show) |
 | `studio role run` | run one role task (--task TEXT) on the in-process mock or replay provider (--provider); every change is a staged proposal, main never changes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-role-run) |

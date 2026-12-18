@@ -1601,6 +1601,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3526: the bench part of attempt records and the cells reader.
+mg_test_program(mg_core_tests factory_cells_check core_standalone/factory_cells_check.cpp)
+target_link_libraries(factory_cells_check PRIVATE mg_core)
+mg_apply_flags(factory_cells_check)
+add_test(NAME core.factory_cells COMMAND mg_core_tests factory_cells_check)
+set_tests_properties(core.factory_cells PROPERTIES PASS_REGULAR_EXPRESSION "factory_cells_check: OK" TIMEOUT 300)
 # MG-3690: interleaved, order-seeded factory runs over a planted route (no model, no connection).
 mg_test_program(mg_core_tests factory_interleave_check core_standalone/factory_interleave_check.cpp)
 target_link_libraries(factory_interleave_check PRIVATE mg_core)

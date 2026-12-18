@@ -667,6 +667,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                       {"started_at", Json(started)}, {"started_at_utc", Json(iso(started))}});
                 if (auto st = orderStamp.find(cell->number); st != orderStamp.end()) rec["order"] = st->second;  // MG-3690
                 if (!cell->anchor.isNull()) rec["anchor"] = cell->anchor;  // MG-3686
+                rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256,
+                                         "sending", "", Json(), false);  // MG-3526: a dead runner leaves a stopped cell
                 if (auto s = writeRecord(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
                     halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
                     return;
@@ -742,6 +744,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 b["settled"] = Json(settled);
                 rec["budget"] = b;
             }
+            rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, state,
+                                     oc.cls, out.identity, !resp.model.empty() || resp.usage.reported);  // MG-3526
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }

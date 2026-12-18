@@ -19,9 +19,10 @@
         "factory_reprove.cmake",
         "chart_lead_title.cmake",
         "chart_calibrate.cmake",
-        "chart_legacy_reader.cmake"
+        "chart_legacy_reader.cmake",
+        "factory_cells.cmake"
       ],
-      "reason": "MG-3680 factory reprove, MG-3684 chart lead-title, MG-3683 chart calibrate and MG-3683 amendment 001 legacy reader drivers. Every failed check ends in message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+      "reason": "MG-3680 factory reprove, MG-3684 chart lead-title, MG-3683 chart calibrate and MG-3683 amendment 001 legacy reader and MG-3526 factory cells drivers. Every failed check ends in message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "cli-nollm",

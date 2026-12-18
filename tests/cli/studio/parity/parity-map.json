@@ -422,6 +422,17 @@
         }
       ]
     },
+    "keys terms": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_keys.cpp",
+          "calls": [
+            "session.recordTerms("
+          ]
+        }
+      ]
+    },
     "role list": {
       "kind": "cli_only",
       "cli": [
