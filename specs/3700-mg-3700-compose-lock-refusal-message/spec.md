@@ -10,6 +10,16 @@
 
 Today, composing into a song whose harmony has a locked bar (the workbench fixture: `HARMONY { C | Am | F | G; LOCK BAR 2 }`) stops with `ws.service.not_permitted` "only the person can lock or unlock material". The person did not ask compose to change a lock. Compose writes a whole new song, and that new song would replace the locked material. The message names neither.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: Does compose refuse when the song has a lock the new song would happen to leave unchanged? → A: Yes; compose would still drop the lock itself, so any lock refuses (FR-001); the message then says compose would remove that lock.
+- Q: Where is the check made: in the command line only, or in the shared full-song workflow? → A: In the shared workflow, before its first write, so the command line and the MCP song tool give the same refusal.
+- Q: Which exit code does the command line use? → A: 7 (refused), as today and as for every other lock refusal; only the code and message change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The refusal says what is locked and what compose would change (Priority: P1)
