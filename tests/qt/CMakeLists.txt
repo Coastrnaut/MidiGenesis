@@ -722,6 +722,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown)
     set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3531 (W7-60): the studio program opens an existing song workspace made by midigenesis_ws, shows the window on
+    # that song, exits normally and releases the workspace (lock description "released", then a write by the command
+    # line). Judged by its exit code; the planted held description is refused inside the script.
+    if(TARGET midigenesis_ws)
+        add_test(NAME studio.startup_workspace COMMAND ${CMAKE_COMMAND} "-DSTUDIO=$<TARGET_FILE:midigenesis_studio>"
+            "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_startup_workspace"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/qt/studio_startup_workspace.cmake")
+        set_tests_properties(studio.startup_workspace PROPERTIES TIMEOUT 120 RESOURCE_LOCK qt-offscreen ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
 
     # MG-319 governance.workspace_schema_oracle; MG-967 (the platform plan HA, decision D1): converted from Python's sqlite3 to
     # Qt's SQLite engine with hand-written SQL and constants (moved here from tests/governance/CMakeLists.txt, whose
