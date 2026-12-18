@@ -23,7 +23,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-132 verified sources; 139 features mapped to sources and
+135 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -265,7 +265,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-212, MG-248, MG-268
 
 
-### MIR, self-similarity and symbolic feature sets (5)
+### MIR, self-similarity and symbolic feature sets (8)
 
 **S013** Christopher Harte; Mark Sandler; Martin Gasser (2006). *Detecting harmonic change in musical audio*. Proc. 1st ACM Workshop on Audio and Music Computing Multimedia (AMCMM '06), pp. 21-26. DOI 10.1145/1178723.1178727; <https://doi.org/10.1145/1178723.1178727>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1145/1178723.1178727; content via search snippets).
 
@@ -307,6 +307,30 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: Feature list used as coverage checklist for the descriptor catalog; correlated-feature audit before weighting.
 - Informs: MG-257, MG-258, MG-259, MG-263, MG-265, MG-275
 
+
+**S1261** Colin Raffel (2016). *Learning-Based Methods for Comparing Sequences, with Applications to Audio-to-MIDI Alignment and Matching*. PhD thesis, Columbia University. Dataset: the Lakh MIDI Dataset v0.1; <https://colinraffel.com/projects/lmd/>. Accessed 2026-12-18; verification: project page read 2026-12-18.
+
+- Claim (project page): LMD-full has 176,581 MIDI files, deduplicated by MD5 and named by checksum. LMD-matched is a subset of 45,129 files matched to Million Song Dataset entries, with match confidence in match_scores.json. LMD-aligned is the same files aligned to MSD preview audio.
+- Limitations / opposing findings: A few thousand files are likely corrupt. Deduplication is by MD5 only, so near-duplicate transcriptions remain. Matching is "intentionally somewhat invariant to differences in instrumentation", so harmonically similar songs can be mismatched (the page's example is house transcriptions matched to remixes). The files are transcriptions of mostly copyrighted songs by unknown transcribers, and no musical quality label exists: "written by a person" does not mean "good".
+- Provenance / licence: CC-BY 4.0 (dataset). Downloaded to MidiGenesis-tmp/lakh under the owner's approval and the CLAUDE.md amendment 31796961f. Statistics only: no MIDI file, excerpt or note sequence enters any repository, the product or the paper. Attribution: cite Raffel 2016 and the MSD (S1262).
+- Decision: Per-genre metric distributions (MG-3705) and one-sided human-range terms (MG-3706), on LMD-matched only, with near-duplicates and corrupt files removed and an artist-level split. Never a quality target without the MG-3707 gate and agreement with the owner's picks.
+- Informs: MG-3704, MG-3705, MG-3706, MG-3707
+
+**S1262** Thierry Bertin-Mahieux; Daniel P. W. Ellis; Brian Whitman; Paul Lamere (2011). *The Million Song Dataset*. Proc. 12th ISMIR 2011, pp. 591-596. <http://millionsongdataset.com/>. Accessed 2026-12-18; verification: citation as given on the Lakh project page (S1261). The MSD site itself refused connections on 2026-12-18 and was not read.
+
+- Claim (via S1261): The metadata and track identifiers that LMD-matched files are matched to; it supplies artist and track identity for the artist-level split and the join to genre labels.
+- Limitations / opposing findings: The MSD site was not reachable for verification. The Last.fm tag companion dataset was not verified and is not used until it is read.
+- Provenance / licence: Citation only. Identifiers and metadata are used for joins; no audio is used.
+- Decision: The join key for genre labels (S1263) and for the artist split.
+- Informs: MG-3705
+
+**S1263** Hendrik Schreiber (2015). *Improving Genre Annotations for the Million Song Dataset*. Proc. 16th ISMIR 2015, Malaga, pp. 241-247. Dataset: tagtraum genre annotations CD1/CD2/CD2C; <https://www.tagtraum.com/msd_genre_datasets.html>. Accessed 2026-12-18; verification: dataset page read 2026-12-18.
+
+- Claim (dataset page): CD1 has 133,676 labels, built from BGD, LFMGD and Top-MAGD with the same labels as Top-MAGD. CD2 has 280,831 labels and adds Metal and Punk (International = World; Vocal removed); some of its labels are ambiguous. CD2C has 191,401 labels: CD2 without the ambiguous annotations.
+- Limitations / opposing findings: The labels are coarse genres, not styles. Funk is not a label and falls under a broader class (to be read from the label file, not assumed); Industrial is not a label either (Metal or Electronic). The CD2C label list was not read from the page itself.
+- Provenance / licence: "Research only, strictly non-commercial." Used only inside research statistics. It never ships with the product or enters the repository; only the derived counts and per-genre metric summaries are recorded.
+- Decision: Primary genre source for MG-3705: CD2C, with a single, unambiguous label per MSD track. The per-genre n is reported, and a genre with fewer than 200 matched files after filtering gets no profile.
+- Informs: MG-3705, MG-3706
 
 ### Evaluation of generative music and human studies (20)
 
