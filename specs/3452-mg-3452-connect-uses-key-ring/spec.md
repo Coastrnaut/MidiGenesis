@@ -11,6 +11,14 @@ resolves the key through the key ring as bench and aisong do, instead of failing
 with a mock key ring and no key file shows connect resolves the ring key; no key value is printed or logged; no network
 in the test. Brief: never read or log key text.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Should a key-ring connect book anything to the ring or its share? → A: No; connect only lists models (no paid request), so nothing is reserved or charged and the ledger's amounts are unchanged (conservative default).
+- Q: Should `--key-file` beside `--share` be ignored (as bench does) or refused? → A: Refused with exit 2, so an operator never believes a key file was used (conservative security default).
+- Q: Does the connect check still store the key under its test-scoped credential target and delete it after? → A: Yes, unchanged from the key-file route; the target is removed and verified absent (autonomous default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Connect check on the key ring (Priority: P1)
@@ -63,6 +71,7 @@ connects to the mock model list and records the ring key's label.
   characters; the key text MUST NOT be printed, logged or written.
 - **FR-003**: With `--share`, `--key-file` MUST be refused (exit 2) before anything is read or sent.
 - **FR-004**: Without `--share`, connect is unchanged.
+- **FR-006**: A key-ring connect MUST NOT reserve or charge any amount in the key-ring ledger or the share's spend file.
 - **FR-005**: When the ring has no usable key or cannot be opened, connect MUST record the reason code, send nothing and
   exit non-zero.
 
