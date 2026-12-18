@@ -20,6 +20,21 @@ Slice 1 moves the pure row helpers of `scripts/experiments/review/experiment.py`
 - Twelve review test files and arm.py import about 30 experiment.py names. Some of them swap in test doubles for `ex.subprocess`, `ex.q` and `Pressure.busy`. Each name must therefore stay importable and behave the same.
 - Music runs morphs and experiments through these scripts every night.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: How is the old Python's behaviour kept for comparison once it is removed? → A: Before the swap, a one-time
+  recorder runs the old helpers on the planted cases and writes their answers as JSON text, with insertion order kept,
+  to a committed fixture. That fixture names the base revision. The new path is checked against it by an automated test.
+- Q: How is the whole-run byte identity (FR-006) checked? → A: Once, by hand. A planted funk-002 dev-fixture run is
+  made before and after the swap on the same binaries. Both result.json and stdout are compared with the workspace
+  path and the listed time fields masked. Both digests are recorded in tasks.md. The automated suite checks the
+  helpers themselves (FR-005), and the existing experiment tests cover the run.
+- Q: How do answers keep Python's key order when the C++ JSON object is a sorted map? → A: The server writes each
+  helper answer as JSON text in the old insertion order, and the wrapper parses it with json.loads, which keeps the
+  text's order.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pure row helpers run in C++ (Priority: P1)
