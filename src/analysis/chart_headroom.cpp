@@ -425,7 +425,8 @@ R headroomReport(const Json& input) {
         if (withO) o["original"] = original;
         return analyzeChart(text, *dialect, o);
     };
-    auto oReport = analyse(original, false);
+    // MG-3683 amendment 003 (FR-028): a banded profile anchors to O, so O is analysed with itself as its original.
+    auto oReport = analyse(original, analysis::bandedProfile(p));
     if (!oReport.ok()) return oReport.error();
     const Scored O = scored("original", original, std::move(oReport).take(), p);
     const auto& currentText = input["current"].asString();

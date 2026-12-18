@@ -469,6 +469,10 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     // MG-3683 amendment 002 (FR-020): a banded profile never scores the auto-selected lead lanes.
     if (analysis::bandedProfile(profile.value()) && !options.contains("lead_title") && !options.contains("lead_lane"))
         return Report::fail("chart.analysis.lead_required", "pass --lead-title or --lead-lane with --weights " + weights);
+    // MG-3683 amendment 003 (FR-025): a banded profile scores an edit against its original, never on its own.
+    if (analysis::bandedProfile(profile.value()) && !options.contains("original"))
+        return Report::fail("chart.analysis.original_required",
+                            "pass --original with --weights " + weights + ": industrial-v2 scores an edit against its original");
     const auto loop = options["loop_bars"].asInt();
     if (options.contains("loop_bars") && (!options["loop_bars"].isInt() || loop < 1 || loop > 4096))
         return Report::fail("chart.analysis.loop", "loop_bars must be an integer from 1 to 4096");
@@ -539,7 +543,13 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     out["leads"] = std::move(terms.leads);
     out["metrics"] = Json::object();
     for (const auto& m : metrics) out["metrics"][m.id] = m.unknown ? Json("unknown") : Json(m.value);
-    const auto composite = analysis::compositeScore(metrics, profile.value());
+    const bool banded = analysis::bandedProfile(profile.value());
+    std::optional<analysis::AnchoredComposite> anchored;  // MG-3683 amendment 003 (FR-024): banded profiles only
+    if (banded) {
+        auto originalCopy = *original;  // chartTerms reads a working copy; chart_v2 below sees O untouched
+        anchored = analysis::anchoredComposite(metrics, chartTerms(originalCopy, dialect, leadLane).metrics, profile.value());
+    }
+    const auto composite = anchored ? anchored->candidate : analysis::compositeScore(metrics, profile.value());
     Json excluded = Json::array();
     for (const auto& id : composite.excluded) excluded.push(id);
     out["composite"] = JsonObject{{"name", "C_W"}, {"weights", weights}, {"basis", profile.value().basis},
@@ -547,9 +557,21 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         {"value", composite.coverage > 0 ? Json(composite.score) : Json("unknown")},
         {"profile_version", analysis::profileVersion(profile.value())}};  // MG-3683: every CHART result names it
     if (!profile.value().sha256.empty()) out["composite"]["profile_sha256"] = profile.value().sha256;
-    if (analysis::bandedProfile(profile.value())) {  // MG-3683 amendment 002 (FR-021); the value is unchanged
-        out["composite"]["complete"] = composite.coverage > 0 && composite.excluded.empty();
-        out["composite"]["missing_terms"] = excluded;
+    if (anchored) {  // MG-3683 amendment 002 (FR-021), with amendment 003's lost terms counted as missing (FR-026)
+        auto missingIds = composite.excluded;
+        missingIds.insert(missingIds.end(), anchored->lost.begin(), anchored->lost.end());
+        std::sort(missingIds.begin(), missingIds.end());
+        Json missing = Json::array(), capped = Json::array(), lost = Json::array();
+        for (const auto& id : missingIds) missing.push(id);
+        for (const auto& id : anchored->capped) capped.push(id);
+        for (const auto& id : anchored->lost) lost.push(id);
+        out["composite"]["complete"] = composite.coverage > 0 && composite.excluded.empty() && anchored->lost.empty();
+        out["composite"]["missing_terms"] = std::move(missing);
+        const auto& o = anchored->original;
+        out["composite"]["anchor"] = JsonObject{{"rule", "mg.v2.anchor/1"},
+            {"original_sha256", sha256Hex(options["original"].asString())},
+            {"original_value", o.coverage > 0 ? Json(o.score) : Json("unknown")},
+            {"capped", std::move(capped)}, {"lost", std::move(lost)}};
     }
 
     out["sections"] = Json::array();
@@ -587,7 +609,7 @@ Json analysisOutputSchema() {
       "properties":{"schema":{"type":"string","enum":["mg.chart.analysis/1"]},"dialect":{"type":"string","enum":["industrial","funk"]},
       "interpretation":{"type":"string"},"diagnostics":{"type":"integer"},"likeness":{"type":"object","properties":{"references":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"}}}}}},
       "key_estimate":{"type":"object","properties":{"scale":{"type":"string"}}},
-      "leads":{"type":"array","items":{"type":"object","properties":{"lane":{"type":"string"}}}},"metrics":{"type":"object"},"composite":{"type":"object","properties":{"name":{"type":"string","enum":["C_W"]},"weights":{"type":"string"},"basis":{"type":"string"},"excluded":{"type":"array","items":{"type":"string"}},"profile_version":{"type":"string","description":"MG-3683: <name>-v1 for a built-in profile, industrial-v2 for the calibrated profile"},"profile_sha256":{"type":"string","description":"MG-3683: sha256 of the profile resource; present only for a resource profile"},"complete":{"type":"boolean","description":"MG-3683 amendment 002: banded profiles only; false when a term is unknown (partial, never compared with a pass mark)"},"missing_terms":{"type":"array","items":{"type":"string"},"description":"MG-3683 amendment 002: banded profiles only; the unknown terms"}}},
+      "leads":{"type":"array","items":{"type":"object","properties":{"lane":{"type":"string"}}}},"metrics":{"type":"object"},"composite":{"type":"object","properties":{"name":{"type":"string","enum":["C_W"]},"weights":{"type":"string"},"basis":{"type":"string"},"excluded":{"type":"array","items":{"type":"string"}},"profile_version":{"type":"string","description":"MG-3683: <name>-v1 for a built-in profile, industrial-v2 for the calibrated profile"},"profile_sha256":{"type":"string","description":"MG-3683: sha256 of the profile resource; present only for a resource profile"},"complete":{"type":"boolean","description":"MG-3683 amendment 002: banded profiles only; false when a term is unknown (partial, never compared with a pass mark)"},"missing_terms":{"type":"array","items":{"type":"string"},"description":"MG-3683 amendment 002: banded profiles only; the unknown terms (amendment 003: and the lost terms)"},"anchor":{"type":"object","description":"MG-3683 amendment 003: banded profiles only; the composite is anchored to the original O (each term credits at most O's fit)","properties":{"rule":{"type":"string","enum":["mg.v2.anchor/1"]},"original_sha256":{"type":"string"},"capped":{"type":"array","items":{"type":"string"}},"lost":{"type":"array","items":{"type":"string"}}}}}},
       "sections":{"type":"array","items":{"type":"object","properties":{"section":{"type":"string"}}}},"loop_bars":{"type":"object"},
       "patterns":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"}}}},
       "chart_v2":{"type":"object","description":"MG-3637: present only with original; the CHART v2 candidate beside the official v1","properties":{"version":{"type":"string","enum":["mg.chart.v2/1"]},"definition_sha256":{"type":"string"},"status":{"type":"string","enum":["candidate"]}}},
