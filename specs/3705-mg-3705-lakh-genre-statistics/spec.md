@@ -22,7 +22,9 @@ counts, mismatch exclusion). Sections 1-9 are frozen; a later change arrives onl
 file, and this feature follows an amendment only through a new spec amendment (`amendments/NNN.md`) that names the new
 file hash. Research owns the genre tag choice (ledger note).
 
-**Predecessor**: MG-3704 (the Lakh score table; it uses MG-3703 `studio metrics batch`). **Consumer**: MG-3706 (the
+**Predecessor**: MG-3704 (`mg_evidence lakh-select` applies the corpus rules of sections 1 and 8 and writes corpus.tsv
+and selection.json; MG-3703 `studio metrics batch` scores corpus.tsv into the stage 1 table and rest.tsv into the
+optional stage 2 table). **Consumer**: MG-3706 (the
 cross-genre CHART profile), which owns the metric screen of rules section 3 and the profile form of section 4.
 
 ## Clarifications
@@ -31,9 +33,13 @@ cross-genre CHART profile), which owns the metric screen of rules section 3 and 
 
 Autonomous run: each answer is a reversible lead default (CLAUDE.md), reported to research in the next summary.
 
-- Q: How is the artist name casefolded for the artist key, given that the rules name Python-style casefolding and the
-  tool is C++? → A: Surrounding spaces stripped, ASCII letters lowercased, every other byte kept. The number of artist
-  keys that contain non-ASCII bytes is reported, so research can see how many keys could fold differently.
+- Q: Where do the artist key and the fold come from? → A (research condition, relayed by the lead 2026-12-18): from
+  MG-3704's corpus.tsv (`lakh-select`), which writes the C++ casefolded artist key and the fold per kept file. MG-3705
+  reads both columns and never recomputes them, so one artist key is used everywhere (T3, folds, cluster bootstrap).
+  Research's planning counts (rules 7 and 8) are not binding.
+- Q: Does MG-3705 apply the corpus rules (match cut, mismatch exclusion, one file per track, validity filters)? → A: No.
+  MG-3704's `lakh-select` applies them; MG-3705 takes corpus.tsv as the kept set and copies selection.json's step and
+  drop counts into the output unchanged.
 - Q: Which tier set does a genre that never reaches 200 files use for its descriptive quantiles? → A: The smallest of
   T1, T1+T2, T1+T2+T3 that reaches 100 files (least pooling, the same principle as the profile tier); n is reported for
   every tier set of every genre.
@@ -64,7 +70,7 @@ every genre's status, tier, counts and quantiles against hand-computed values.
 
 **Acceptance Scenarios**:
 
-1. **Given** a genre with at least 200 files in T1 after the corpus rules, **When** the command runs, **Then** the genre
+1. **Given** a genre with at least 200 corpus files in T1, **When** the command runs, **Then** the genre
    is `profile` with tier `T1`, has whole-genre quantiles, five per-fold quantile rows (each fitted on the other four
    folds) and bootstrap CIs, and is not flagged thin.
 2. **Given** a genre with fewer than 200 files in T1 but at least 200 in T1+T2, **When** the command runs, **Then** its
@@ -84,18 +90,18 @@ of how many files each rule removed, so the paper can state n, filters and licen
 **Why this priority**: The all-genre range is the fallback for genres without a profile, and the drop counts are the
 evidence that the frozen rules were applied.
 
-**Independent Test**: On the synthetic fixture, every planted drop reason (low match score, duplicate per MSD track,
-mismatch list, duration, track count, drum track, metre) is counted exactly once, and the all-genre n equals the input
-count minus the drops.
+**Independent Test**: On the synthetic fixture (a generated corpus.tsv, selection.json and stage 1 table), the output's
+selection counts equal selection.json's, the all-genre n equals the corpus rows whose table row is `ok`, and failed
+rows are counted, not used.
 
 **Acceptance Scenarios**:
 
-1. **Given** files that match the same MSD track, **When** the command runs, **Then** only the highest-scoring one is
-   kept (ties: the smallest MD5) and the others are counted under `duplicate_track`.
-2. **Given** a file whose MSD track is on the mismatch list, **When** the command runs, **Then** it is excluded from
-   every tier, from the Last.fm sets and from the all-genre statistics, and counted under `msd_mismatch`.
-3. **Given** the optional LMD-full score table, **When** the command runs, **Then** its statistics appear only in a
-   separate `all_lakh_full` block marked "no genre", never mixed with the matched corpus.
+1. **Given** selection.json, **When** the command runs, **Then** its step and drop counts appear unchanged in the
+   output's `selection` block.
+2. **Given** a corpus row whose stage 1 table row has a `row_status` other than `ok`, **When** the command runs,
+   **Then** the file is excluded from every population and counted under `score_failed`.
+3. **Given** the optional stage 2 table, **When** the command runs, **Then** its statistics appear only in a separate
+   `all_lakh_full` block (stage 1 and stage 2 `ok` rows, no filter, no genre), never mixed with the matched corpus.
 
 ---
 
@@ -141,12 +147,10 @@ in the synthetic inputs.
 - A metric is unknown for every file of a genre: its quantiles are written as `null` with the unknown count; the genre
   status still follows the file count.
 - A metric has fewer than 2 known values in a fold-fit set: that fold row is `null` for the metric.
-- A file maps to several MSD tracks with equal best score: it is assigned to the smallest track id.
-- An artist name shared by different artists: they share one key (rules 2.4); the number of artist keys carrying more
-  than one MSD artist name spelling cannot be measured from the track list, so the command reports the number of keys
-  that hold tracks under more than one CD2C label instead, as the proxy research asked for.
-- An artist name with non-ASCII letters: the artist key lowercases ASCII letters only; the count of keys with non-ASCII
-  bytes is reported (see Clarifications).
+- A corpus row without a stage 1 table row, or a table row whose `file` is not in corpus.tsv: the command refuses
+  (`lakh.join`), because the two files come from one MG-3704 run.
+- Different artists who share a name share one key (rules 2.4); the track list carries no artist id, so the command
+  reports, as the available proxy, the number of artist keys whose T1/T2-labelled tracks carry more than one label.
 - The score table holds metric columns not in the registry: they are reported as they are (MG-3706 screens).
 - The observed counts differ from research's planning counts (rules 7 and 8) or a genre's tier differs from the lead's
   expectation (Rock, Pop, Country T1; Electronic, RnB T1+T2; Metal descriptive): the file reports what the rules give;
@@ -159,9 +163,9 @@ in the synthetic inputs.
 **Inputs and boundaries**
 
 - **FR-001**: The feature MUST provide one offline command, `mg_evidence lakh-stats`, that reads only explicitly named
-  input files: the MG-3704 matched score table, optionally the MG-3704 LMD-full score table, the Lakh match scores, the
-  MSD track list, the tagtraum CD2C and CD2 label files, the MSD mismatch list, optionally a Last.fm tag export, and the
-  pinned rules file. It MUST make no network connection and download nothing.
+  input files: MG-3704's corpus.tsv and selection.json, the stage 1 score table, optionally the stage 2 score table, the
+  tagtraum CD2C and CD2 label files, optionally a Last.fm tag export, and the pinned rules file. It MUST make no network
+  connection and download nothing.
 - **FR-002**: The command MUST record the sha256 of every input file (never its path) and refuse to run when the rules
   file's sha256 is not the pinned value `4478ee85…0c412d1c91` or a value named in a spec amendment.
 - **FR-003**: The build, the tests and the gates MUST never read the Lakh dataset or any file in MidiGenesis-tmp; the
@@ -169,29 +173,28 @@ in the synthetic inputs.
 - **FR-004**: No metric value MUST change: the command reads the score table's values and never recomputes or edits a
   metric.
 
-**Corpus rules (rules section 1 and 8)**
+**Corpus (rules sections 1 and 8, applied by MG-3704)**
 
-- **FR-005**: A file MUST be kept only if its best match score is at least 0.5; each file is assigned to its single
-  best-scoring MSD track (ties: smallest track id).
-- **FR-006**: Where several kept files map to one MSD track, only the one with the highest score MUST be kept (ties:
-  smallest MD5).
-- **FR-007**: A file MUST be dropped if its MSD track is on the mismatch list (rules 8), from every tier, set and
-  statistic.
-- **FR-008**: A file MUST be dropped unless it parsed, lasts 60-600 s, has at least 3 pitched tracks and one drum track
-  (channel 10), and is in 4/4 for at least 90% of its length, using the per-file facts carried by the score table
-  (input contract); a file without a facts value is dropped as `facts_missing`.
-- **FR-009**: Each drop MUST be counted under exactly one reason, in this order: `match_score`, `duplicate_track`,
-  `msd_mismatch`, `parse`, `duration`, `pitched_tracks`, `drum_track`, `metre`, `facts_missing`.
-- **FR-010**: Each kept file MUST get artist fold = sha256("lakh:" + artist key) mod 5 (the digest read as a big-endian
-  unsigned integer), where the artist key is the track list's artist name with surrounding spaces stripped and ASCII
-  letters lowercased.
+- **FR-005**: The kept set MUST be exactly the rows of corpus.tsv; the command MUST NOT re-apply or alter any corpus
+  rule (match cut, mismatch exclusion, one file per track, validity filters).
+- **FR-006**: The artist key and the fold of each file MUST be read from corpus.tsv and never recomputed; they are used
+  for T3, for the fold rows and for the cluster bootstrap.
+- **FR-007**: The command MUST join corpus.tsv to the stage 1 table on the file entry (corpus path = table `file`) and
+  refuse (`lakh.join`) unless both hold the same set of files.
+- **FR-008**: A file whose table `row_status` is not `ok` MUST be excluded from every population and counted under
+  `score_failed`.
+- **FR-009**: The `selection` block of the output MUST copy selection.json's step and drop counts unchanged, with its
+  sha256; MG-3705 adds only `score_failed` and the label counts.
+- **FR-010**: The command MUST refuse (`lakh.scorer`) a table whose `scorer_sha256` differs between rows, and record the
+  scorer sha256 in the output.
 
 **Labels and tiers (rules 2.1-2.4)**
 
 - **FR-011**: T1 MUST be the CD2C label of the track; T2, for a track without T1, its CD2 majority label (field 2),
   with tracks that also carry a minority label (field 3) kept in T2 and counted; T3, for a track without T1 or T2, its
   artist's label when that artist key has at least 3 tracks labelled in T1 or T2 and one label holds at least 70% of
-  them.
+  them. The artist's labelled tracks are counted over the corpus.tsv files (the only files that carry the shared
+  artist key); research's planning counts are not binding.
 - **FR-012**: The genre list MUST be read from the CD2C file itself and written with the file's sha256; no label is
   assumed.
 - **FR-013**: For each genre the profile tier MUST be the smallest of T1, T1+T2, T1+T2+T3 that reaches 200 kept files.
@@ -206,13 +209,16 @@ in the synthetic inputs.
 
 - **FR-016**: For every metric column, every reported population MUST give n known, n unknown and P5, P25, P50, P75,
   P95 over the known values (quantile type 7).
-- **FR-017**: `profile` and `descriptive` populations MUST give a 95% bootstrap CI for each of the five quantiles,
+- **FR-017**: Every population that reports quantiles (genres, T1-only, all-genre, Last.fm sets, fold-fit sets) MUST give a 95% bootstrap CI for each of the five quantiles,
   as a percentile interval over 2,000 resamples of artist keys (cluster bootstrap), seeded with the first 8 bytes of
   sha256("3705:" + population name + "|" + metric id), so the result is deterministic.
-- **FR-018**: A `profile` genre MUST give five fold rows: for fold k, the five quantiles fitted on the other four folds
-  and the held-out n of fold k.
+- **FR-018**: A `profile` genre MUST give five fold rows: for fold k, the five quantiles (with CIs as FR-017) fitted on
+  the other four folds, the held-out n of fold k, and per metric the number of held-out known values below the fitted
+  P5 and above the fitted P95 (the aggregate held-out coverage of rules section 5).
 - **FR-019**: The all-genre block MUST cover every kept file, labelled or not, with the same statistics as a `profile`
-  genre except fold rows (n known/unknown, quantiles, CIs), plus counts of files per tier and unlabelled.
+  genre except fold rows (n known/unknown, quantiles, CIs), plus counts of files per tier and unlabelled. The optional
+  `all_lakh_full` block covers the `ok` rows of the stage 1 and stage 2 tables with no filter and no genre; stage 2
+  files have no artist key, so its CIs resample files (marked `bootstrap_unit: file`).
 - **FR-020**: When the Last.fm export is given, the funk set {"funk", "p-funk"} and the industrial set {"industrial",
   "industrial metal", "industrial rock"} MUST be built by exact casefolded match with the scale-free rule (tag value >=
   0.5 x the track's strongest tag value, tag in the track's top 3 by value, at least 3 tags), excluding tracks in both
@@ -225,8 +231,8 @@ in the synthetic inputs.
   with a schema id and version, the rules-file sha256, every input sha256, the scorer sha from the score table, the
   attribution block (S1261 Lakh MIDI Dataset, CC-BY 4.0, Raffel 2016; S1262 Million Song Dataset, Bertin-Mahieux et al.
   2011; S1263 tagtraum genre annotations, Schreiber 2015, research-only and non-commercial; S1264 Last.fm dataset for
-  the MSD, licence unverified), the drop counts, the per-tier counts, the shared-name and non-ASCII artist-key counts,
-  and the genre, all-genre and Last.fm blocks.
+  the MSD, licence unverified), the selection block, the per-tier counts, the shared-name proxy count, and the genre,
+  all-genre, `all_lakh_full` (when given) and Last.fm blocks.
 - **FR-022**: The output MUST contain no per-file row, file name, path, MD5, MSD track id, song id, title or artist
   name, and no statistic over fewer than 100 files other than counts.
 - **FR-023**: The output MUST be byte-identical for identical inputs: canonical JSON (sorted keys, two-space indent, LF,
@@ -239,10 +245,11 @@ in the synthetic inputs.
 
 ### Key Entities
 
-- **Score table row** (input, MG-3704, MidiGenesis-tmp only): one file's MD5, its metric values (empty = unknown) and
-  its corpus facts (parsed, duration, pitched tracks, drum track, 4/4 share); the table carries the scorer sha.
-- **Kept file** (in memory only): a file after the corpus rules, with its MSD track, artist key, fold, and T1/T2/T3
-  labels.
+- **Corpus row** (input, MG-3704 corpus.tsv, MidiGenesis-tmp only): one kept file's path, MD5, MSD track id, match
+  score, artist key and fold.
+- **Score table row** (input, MG-3703 format, MidiGenesis-tmp only): the file entry, row status, scorer sha256 and its
+  metric values (empty = unknown).
+- **Kept file** (in memory only): a corpus row joined with its `ok` table row and its T1/T2/T3 labels.
 - **Population**: a set of kept files (a genre at a tier set, all genres, a Last.fm set, a fold-fit set) and its per-metric
   statistics.
 - **Genre block**: genre, status (`profile`, `descriptive`, `count_only`), thin flag, tier set, n per tier, statistics,
@@ -259,8 +266,9 @@ in the synthetic inputs.
   real inputs (recorded sha256 of both runs) (AC-3).
 - **SC-003**: A scan of the committed file and the branch diff finds 0 MD5s, MSD track ids, song ids, file paths or
   artist names from the inputs (AC-4).
-- **SC-004**: On the synthetic fixture, 100% of planted cases (each drop reason, each tier, each status boundary at 99,
-  100, 199 and 200 files, the Last.fm conflict and top-3 rules, the mismatch exclusion) give the hand-computed result.
+- **SC-004**: On the synthetic fixture, 100% of planted cases (each tier, the T3 3-track and 70% thresholds, each status
+  boundary at 99, 100, 199 and 200 files, failed score rows, the join refusal, the Last.fm conflict and top-3 rules)
+  give the hand-computed result.
 - **SC-005**: The run on the real inputs reports, for each genre, the observed tier beside the lead's expected tier
   (Rock, Pop, Country T1; Electronic, RnB T1+T2; Metal descriptive) and every difference is sent to research.
 - **SC-006**: The metric values in the score table are unchanged by the run (the input sha256 before and after is
@@ -268,11 +276,12 @@ in the synthetic inputs.
 
 ## Assumptions
 
-- MG-3704 delivers the score table defined in contracts/lakh-score-table.md (MD5 column, scorer sha, metric columns from
-  MG-3703, and the five corpus-fact columns). If MG-3704 already applies some section-1 filters, the corresponding drop
-  counts here are simply 0 and MG-3704's counts are reported by MG-3704.
-- The dataset and label files are in MidiGenesis-tmp (lakh/, msd/, tagtraum/, msd-mismatch/, lastfm/) as downloaded on
-  the owner's instruction; the command takes their paths as arguments.
+- MG-3704 delivers corpus.tsv with an `artist_key` column beside path, MD5, track, score and fold (research's condition,
+  relayed by the lead), selection.json (`mg.lakh.selection.v1`) and the MG-3703 tables, as fixed in
+  contracts/lakh-score-table.md. A difference in MG-3704's final column names is absorbed by a wording note, not a
+  behaviour change.
+- The dataset and label files are in MidiGenesis-tmp as downloaded on the owner's instruction; the command takes their
+  paths as arguments.
 - The Last.fm tag database is SQLite; the product has no SQLite library outside the Qt workspace, so the command reads a
   tab-separated export (track id, tag, value) made once with the `sqlite3` command-line program; the export command is in
   quickstart.md and the export's sha256 is recorded.

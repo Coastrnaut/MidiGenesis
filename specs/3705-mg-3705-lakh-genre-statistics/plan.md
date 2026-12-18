@@ -1,113 +1,113 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Per-genre and all-genre metric statistics from the Lakh scores
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3705-lakh-genre-statistics` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3705-mg-3705-lakh-genre-statistics/spec.md`; rules file `research-lakh.md`
+sha256 `4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91` (sections 1, 2, 7, 8).
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new `mg_evidence lakh-stats` command joins the MG-3704 per-file score table with the Lakh match scores, the MSD track
+list, the MSD mismatch list, the tagtraum CD2C and CD2 labels and (optionally) a Last.fm tag export, all read from
+MidiGenesis-tmp. It applies the frozen corpus rules, assigns T1/T2/T3 labels and artist folds, decides each genre's
+status and tier set, and writes one canonical JSON file of aggregate statistics:
+`resources/analysis/statistics/lakh-genre-statistics-v1.json`. Quantiles reuse the core's `quantile7`; the cluster
+bootstrap reuses the core's seeded random stream and cluster draw. The tests build synthetic inputs in code; nothing in
+the build, tests or gates reads the dataset.
+
+Implementation waits for MG-3704 (the score table). Everything up to tasks is done now (schedule rule 2, pipelined Spec
+Kit); the input contract [contracts/lakh-score-table.md](contracts/lakh-score-table.md) is the hand-off to MG-3704.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC and the repo presets; portable standard C++ for Linux and macOS CI). No Python.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (`mg::Json`, sha256 in `core/hash.h`, `analysis/experiment_stats.h`:
+`quantile7`, `RandomStream`, `drawClusterUnits`, `limits`). mg_evidence_lib's `canonjson` writer. No Qt, no network, no
+SQLite.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: input files outside the repo (paths as arguments); one committed output JSON (about 2-4 MB estimated:
+about 130 metrics x about 25 quantile populations x 15 numbers, plus fold rows for about 5 profile genres).
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest programs in `tests/evidence/lakh_stats/`, registered as `evidence.lakh_stats_rules`,
+`evidence.lakh_stats_determinism`, `evidence.lakh_stats_no_per_song` and `evidence.lakh_stats_refusals`. Each
+generates its synthetic inputs into the test's binary folder at run time (made-up ids such as `TRSYN0000000001`, made-up
+artist names, made-up metric values); no fixture file holds Lakh-derived data.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 for the run of record; the code is portable and builds in Linux and macOS CI.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI command in the evidence tool (Qt-free, never installed).
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the real run finishes within 30 minutes on the dev machine at below-normal priority (estimated
+cost dominated by the all-genre bootstrap: 2,000 resamples x about 130 metrics x about 18,000 values, five quantiles from
+one partial sort per resample). The synthetic tests each finish within 60 s.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: byte-identical output (FR-023); no per-song data (FR-022); no metric value change (FR-004); rules file
+hash pinned (FR-002); the core stays Qt-free; the tool refuses before writing anything.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 45,000 score rows (matched) plus optional about 177,000 (full); 15 CD2C genres; 2 Last.fm sets.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I (Native toolchains): C++20 and CMake in the existing evidence tool; no new language, no Python. Pass.
+- II (Offline, deterministic core): no network or download; seeded bootstrap; canonical output; the core gains no
+  dependency. Pass.
+- III (Modular, safe integrations): the dataset is optional, outside the repo, read only by a hand-run command; the
+  licences of S1261-S1264 are recorded in the output; S1264's unverified licence keeps the Last.fm block research-only.
+  Pass.
+- IV (MIDI correctness): no MIDI parsing here (MG-3704 does it). Pass.
+- V (Proportionate verification): the four feature tests plus the evidence area tests; product guards because CMake
+  changes. Pass.
+- VI (Honest claims): the file states it describes human transcriptions, not quality; observed vs expected tiers are
+  reported, not adjusted. Pass.
+- VII (Provenance, privacy, licence): attribution block; no per-song data; tagtraum labels never ship as labels (only
+  counts and statistics). Pass.
 
-[Gates determined based on constitution file]
+Re-check after design: unchanged, pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3705-mg-3705-lakh-genre-statistics/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   ├── lakh-stats-command.md
+│   ├── lakh-score-table.md
+│   └── lakh-genre-statistics-file.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/
+├── lakh_stats.h              # data types and pure functions (parsers, corpus rules, tiers, folds, statistics, writer)
+├── lakh_stats.cpp
+├── lakh_stats_commands.cpp   # argument parsing, refusals, file reading and the atomic write
+├── commands.h / main.cpp     # registration of `lakh-stats` (one line each)
+└── CMakeLists.txt            # the two new sources
+tests/evidence/
+├── lakh_stats/
+│   ├── lakh_stats_test.cpp   # synthetic input generator and the four test modes
+│   └── CMakeLists.txt
+└── CMakeLists.txt            # add_subdirectory(lakh_stats)
+resources/analysis/statistics/
+└── lakh-genre-statistics-v1.json   # written by the real run, committed once
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the evidence tool already holds the Qt-free experiment and evidence commands and links mg_core's
+statistics; a new studio command would pull this research-only aggregation into the product CLI. The output goes under
+`resources/analysis/` beside the CHART profiles that MG-3706 will build, and outside `docs/`, so the tracked docs count
+is unchanged.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation. One custom loop: the bootstrap computes all five quantiles from one resample (instead of five
+calls of `clusterBootstrapCi`), using the same core random stream and cluster draw; see research.md R3.
