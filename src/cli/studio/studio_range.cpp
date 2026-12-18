@@ -152,7 +152,7 @@ Result<std::map<std::string, std::string>> pairs(const Json& v, const char* opti
 
 Result<Json> cmdScreen(Invocation& inv) {
     const Json& p = inv.params;
-    const bool prototype = p["prototype"].isBool() && p["prototype"].asBool();
+    const bool prototype = (p["prototype"].isBool() && p["prototype"].asBool()) || p["prototype"].asString() == "true";
     for (const char* k : {"declaration", "statistics", "genre", "e41", "out"})
         if (text(p, k).empty()) return usage("give --declaration, --statistics, --genre, --e41 and --out");
     if (prototype && (p.contains("determinism") || p.contains("scored")))
@@ -230,6 +230,11 @@ Result<Json> cmdBuild(Invocation& inv) {
     auto e41 = readText(text(p, "e41"), "E-41 file");
     if (!e41) return e41.error();
     in.e41Sha256 = sha256Hex(e41.value());
+    if (p.contains("term_cap")) {  // amendment 15: 8 (primary range-<genre>) or 16 (candidate range-<genre>-c16)
+        const std::string cap = p["term_cap"].isNumber() ? std::to_string(p["term_cap"].asInt()) : p["term_cap"].asString();
+        if (cap != "8" && cap != "16") return usage("--term-cap takes 8 or 16");
+        in.termCap = std::stoi(cap);
+    }
     auto doc = analysis::buildRangeProfile(in);
     if (!doc) return doc.error();
     auto written = inv.writeOutput(text(p, "out"), doc.value(), "json");
@@ -238,6 +243,7 @@ Result<Json> cmdBuild(Invocation& inv) {
     Json r = Json::object();
     r["schema"] = analysis::kRangeProfileSchema;
     r["version"] = profile ? profile.value().version : std::string();
+    r["name"] = profile ? profile.value().name : std::string();
     r["profile_sha256"] = sha256Hex(doc.value());
     r["terms"] = Json(static_cast<std::uint64_t>(profile ? profile.value().sides.size() : 0));
     r["gated"] = false;  // MG-3707 decides; until then the profile is never an optimisation target (range.not_gated)
@@ -309,6 +315,7 @@ void addRangeCommands(Registry& r) {
                                "without the declaration and statistics the command is refused with studio.usage.range"}});
     screen.songOptional = true;
     screen.valueOptions = {"declaration", "statistics", "genre", "e41", "determinism", "determinism-rerun", "scored", "variants"};
+    screen.flags = {"prototype"};
     r.add(std::move(screen));
 
     CommandRow build{"range build", "one-sided range profile of one genre from its screen record (MG-3706)", nullptr, false, {0, 1, 2, 3, 5, 7}, cmdBuild};
@@ -318,6 +325,7 @@ void addRangeCommands(Registry& r) {
         "screen": {"type": "string", "minLength": 1, "description": "mg.range_screen/1 record of the genre"},
         "e41": {"type": "string", "minLength": 1, "description": "E-41 metric card results the screen used"},
         "genre": {"type": "string", "minLength": 1, "description": "genre label"},
+        "term_cap": {"type": "integer", "enum": [8, 16], "description": "8: the primary range-<genre> (default); 16: the candidate range-<genre>-c16 (amendment 15)"},
         "out": {"type": "string", "minLength": 1, "description": "the profile to write"},
         "overwrite": {"type": "boolean", "description": "replace an existing profile"}}})json",
                             R"json({"type": "object", "required": ["schema", "version", "profile_sha256", "terms", "gated", "out", "interpretation"], "properties": {
@@ -327,7 +335,7 @@ void addRangeCommands(Registry& r) {
                             {{{"studio", "range", "build", "--genre", "Rock", "--out", "{outdir}/profile.json", "--json"}, 2,
                               "without the declaration, statistics and screen the command is refused with studio.usage.range"}});
     build.songOptional = true;
-    build.valueOptions = {"declaration", "statistics", "screen", "e41", "genre"};
+    build.valueOptions = {"declaration", "statistics", "screen", "e41", "genre", "term-cap"};
     r.add(std::move(build));
 }
 
