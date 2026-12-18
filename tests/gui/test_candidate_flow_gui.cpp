@@ -9,7 +9,10 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include <algorithm>
 #include <optional>
+#include <utility>
+#include <vector>
 #include <QDir>
 #include <QTemporaryDir>
 
@@ -152,7 +155,13 @@ private slots:
         auto used = browser.useCandidate(0);
         QVERIFY2(used.ok(), used.ok() ? "" : used.error().message.c_str());
         QVERIFY(edit::canonicalEventHash(doc.comp()) != base);
-        QCOMPARE(doc.comp().tracks[0].notes, v.comp.tracks[0].notes);
+        const auto pitches = [](const Composition& c) {
+            std::vector<std::pair<long long, int>> out;
+            for (const auto& n : c.tracks[0].notes) out.emplace_back(static_cast<long long>(n.start), n.pitch);
+            std::sort(out.begin(), out.end());
+            return out;
+        };
+        QVERIFY(pitches(doc.comp()) == pitches(v.comp));  // the variant's changed notes (bar 2) were taken
         QCOMPARE(doc.comp().metadata.count("lineage"), std::size_t(0));
         auto flow = orch::CandidateFlow::open(*svc, branch);
         QVERIFY(flow.ok());

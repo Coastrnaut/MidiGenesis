@@ -449,7 +449,7 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
     // MG-3590 FR-009/FR-013: a motif edit scoped to one cell (track and section) of a shared theme first clones the theme
     // for that cell in the candidate's plan copy (MG-3577), then replaces the copy's motif, so every other consumer of
     // the theme keeps its notes. A clone refusal (mgl.clone.*) stages nothing. The project itself never changes.
-    std::string clone;
+    std::string clone, cellTrack;
     Result<const Candidate*> c = Error{"mcp.workspace.unavailable", ""};
     if (a.contains("track") || a.contains("section")) {
         if (!a.contains("track") || !a.contains("section"))
@@ -467,7 +467,10 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
         }
         if (mgl::revisionOf(work) != tx.baseRevision)
             return fail("mcp.workspace.transaction_refused", "mgl.tx.stale_revision: base_revision is not the project's current revision");
-        auto cl = mgl::cloneThemeForCell(work.plan, op.theme, a["track"].asString(), a["section"].asString());
+        const auto track = resolvePlanTrackRef(work.score, work.plan, a["track"].asString());  // MG-3591: a name or id:<n>
+        if (!track.ok()) return fail(track.error().code, track.error().message, "/track");
+        cellTrack = track.value();
+        auto cl = mgl::cloneThemeForCell(work.plan, op.theme, track.value(), a["section"].asString());
         if (!cl.ok()) return fail(cl.error());
         mgl::Project result = work;
         result.plan = cl.value().plan;
@@ -506,7 +509,7 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
     r["provenance"] = std::move(prov);
     if (!clone.empty()) {
         r["theme_clone"] = Json(clone);
-        r["note"] = Json("theme cloned for " + a["track"].asString() + "/" + a["section"].asString());
+        r["note"] = Json("theme cloned for " + cellTrack + "/" + a["section"].asString());
     }
     return ok(std::move(r));
 }
@@ -645,7 +648,7 @@ void registerMelodyTools(ToolRegistry& r) {
             objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)}, {"candidate_id", parse(kCandidateIdSchema)},
                           {"base_revision", parse(kRevisionSchema)}, {"theme", stringSchema(1, 64, "theme name in the plan")}, {"motif", motifNames},
                           {"rhythm", rhythm},
-                          {"track", stringSchema(1, 64, "with section: edit this track's cell only (the theme is cloned for it first)")},
+                          {"track", laneRefSchema("with section: edit this plan track's cell only (the theme is cloned for it first)")},
                           {"section", stringSchema(1, 64, "with track: edit this section's cell only")}},
                          {"session_id", "project_id", "base_revision", "theme", "motif", "rhythm"}),
             parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
