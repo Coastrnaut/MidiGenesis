@@ -10,6 +10,14 @@
 cell holds the billed charge, the estimate, the settings and its state (done, stopped, refused, not run). AC-2: The reader
 refuses a cell without one of the fields and a cut last line; old files are read and marked old."
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Should the attempt record's schema name change to a new version (mg.factory.attempt/2) when the bench part is added? → A: No; the bench part carries its own schema `mg.bench_cell/1` and is an added field only, so existing readers of mg.factory.attempt/1 keep working and the old-form test is "no bench part". Reversible lead decision (autonomous run).
+- Q: Does `factory status` (and the watch) change its output? → A: No; the cells view is a separate verb, `factory cells`, so status and watch output stay byte-identical. Reversible lead decision (autonomous run).
+- Q: What is a "cut last line" in a run folder, which has one JSON file per attempt rather than a lines file? → A: The line rule applies to the JSONL export read by `factory cells --check`; in a run folder an attempt record that does not parse is refused (factory.cell_unreadable, naming the cell). Reversible lead decision (autonomous run).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each cell carries its own charge, estimate, settings and state (Priority: P1)
@@ -87,6 +95,8 @@ naming it; one with its last line cut fails; an old-form line is counted as old.
   final newline or that does not parse is refused (factory.cell_cut_line, line); old lines are counted, not refused. On
   success it prints {lines, old, states}.
 - **FR-007**: The reader and the export never print request, reply or system text.
+- **FR-008**: In a run folder, an attempt record that does not parse is refused (factory.cell_unreadable, naming the cell).
+  `factory status` and `factory watch` output is unchanged.
 
 ### Key Entities
 
