@@ -13,6 +13,28 @@ recorded lineage and is never derived from pitch or time alone; MG-3649 traces, 
 conformance companion join on it; a planted lineage fixture and two runs give byte-identical sidecars. Includes an
 MG-3649 amendment: version markers for the trace's matcher and id fields, so MG-3676 (mg.match/1) can name its mode.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run; each answer is the recommended default, recorded as a reversible lead-agent decision.
+
+- Q: How does a person ask for the sidecar and the lineage? → A: `midi-export CHART --dialect D --out FILE.mid
+  --occurrences SIDECAR.json`, plus `--lineage-sidecar PREV.json --lineage-trace TRACE.json` together (one without the
+  other is a usage error). The join is `midigenesis occurrences join --trace TRACE.json --before PREV.json --after
+  NEW.json`.
+- Q: What exactly is the logical id? → A: "L" followed by the first 16 hex of sha256(lineage root chart sha256, a unit
+  separator, the expanded occurrence key). The root is the chart sha256 of the export that first gave the id; a
+  lineage export copies inherited ids unchanged and roots new ones at its own chart. Pitch and time are never inputs.
+- Q: What is the source span? → A: the first and last chart line of the statement that placed the root written event
+  (MG-3595 placement), from 1; for a derived note the span of the deriving statement is added. Columns are not
+  recorded.
+- Q: What trace files does the lineage accept? → A: a bare mg.edit.trace/1 object, a command result holding
+  `edit_trace`, or a chart-replace result holding several scope traces (all are applied; an occurrence id listed twice
+  is refused).
+- Q: How are note-on and note-off ids written? → A: "t<track>.m<message index>" over every MIDI message of the track
+  in file order, from 0, so they name exact messages; an unterminated note's note-off id is empty.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One identity record per exported note (Priority: P1)
@@ -119,7 +141,7 @@ name the occurrence id scheme.
 
 ### Functional Requirements
 
-- **FR-001**: midi-export MUST write an occurrence sidecar when asked, and only then; without the option the MIDI
+- **FR-001**: midi-export MUST write an occurrence sidecar when asked (`--occurrences`), and only then; without the option the MIDI
   bytes MUST be unchanged.
 - **FR-002**: The sidecar MUST name its schema, the sha256 of the MIDI bytes it describes, the sha256 of the chart, the
   dialect, the timing rules and the id scheme.
