@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 167
+Catalog version: mg.studio.catalog/1 minor 168
 
-Commands: 167. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 168. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -7458,10 +7458,7 @@ Output schema (`result`):
   "description": "mg.metrics_batch.summary.v1: the table's row counts, its scorer digest and the written file",
   "properties": {
     "drum_map_sha256": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "failed": {
       "minimum": 0,
@@ -7515,16 +7512,12 @@ Output schema (`result`):
       "type": "string"
     },
     "window_bars": {
-      "type": [
-        "integer",
-        "null"
-      ]
+      "minimum": 1,
+      "type": "integer"
     },
     "windows": {
-      "type": [
-        "integer",
-        "null"
-      ]
+      "minimum": 0,
+      "type": "integer"
     }
   },
   "required": [
