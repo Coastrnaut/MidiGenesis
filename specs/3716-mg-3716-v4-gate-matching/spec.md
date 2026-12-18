@@ -30,6 +30,17 @@ gates refused ordinary edits:
   percent. The same jitter, with velocities changed, also made the old tolerated-move step (which required equal pitch,
   length and velocity) fail, so removed notes paired with same-pitch notes a beat away and read as shifts.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Should the 15 percent band be rounded up to a whole note, so a lane-section of 1-6 notes may always change by one? → A: No; the band is applied literally (change greater than 0.15 times the parent count plus slack fails), as the ledger acceptance states; the pilot failures came from jitter and matching, not from the band.
+- Q: How far before a section's bar line may an attack sound and still count in that section? → A: Up to half the onset tolerance (a sixty-fourth note in the locked files); a sixteenth-note pickup stays in the previous section.
+- Q: Should the onset pairing ignore duration and velocity changes as well as pitch? → A: Yes; position is the onset only, so a humanizer velocity change or a lengthened note at the same onset is not a move (velocity_only is judged separately and is unchanged).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A re-pitched note is not a moved note (Priority: P1)
