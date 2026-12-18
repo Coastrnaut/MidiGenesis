@@ -33,6 +33,23 @@ def refused(code, fn, *args):
     raise AssertionError("expected " + code)
 
 
+def why_failed(ws):
+    """The reason of every failed row in the arm's run results, so that a failure under load says what broke."""
+    found = []
+    def walk(x):
+        if isinstance(x, dict):
+            if x.get("state") == "failed" and "reason" in x:
+                found.append(x["reason"])
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    for path in sorted(ws.glob("items/*/run-*/result.json")):
+        walk(json.loads(path.read_text(encoding="utf-8")))
+    return found
+
+
 with tempfile.TemporaryDirectory(prefix="mg-3651-") as tmp:
     tmp = Path(tmp)
     pkg = tmp / "package"   # the package as mg_offline_experiment installs it beside the binaries
@@ -90,7 +107,7 @@ with tempfile.TemporaryDirectory(prefix="mg-3651-") as tmp:
 
     ws = tmp / "arm"
     r = A.run_arm(decl, inputs, ws)   # cap 1: item 1 only
-    assert r["stop"] == "cap" and [i["state"] for i in r["items"]] == ["finished", "pending"], r["items"]
+    assert r["stop"] == "cap" and [i["state"] for i in r["items"]] == ["finished", "pending"], (r["items"], why_failed(ws))
     assert r["status"] == "INCOMPLETE" and json.loads((ws / "arm-receipt.json").read_text())["sha256"] == r["sha256"]
     first = (ws / "items/bass/item.json").read_bytes()
     assert json.loads(first)["attempts"][0]["receipt_sha256"] == json.loads((ws / "items/bass/run-1/coverage.json").read_text())["sha256"]
