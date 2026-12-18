@@ -24,4 +24,4 @@
 
 ## Phase 5: Convergence
 
-- [ ] T009 Add a CLI test of `factory cells` (--check on planted complete, incomplete and cut files; --run on a folder that is not a run) per US2/AC1-4 (partial)
+- [x] T009 Add a CLI test of `factory cells` (--check on planted complete, incomplete and cut files; --run on a folder that is not a run) per US2/AC1-4 (partial)
