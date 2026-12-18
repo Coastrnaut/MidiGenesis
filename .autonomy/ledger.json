@@ -180917,9 +180917,121 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3692",
+      "name": "Chart tools record the catalogue generator id in the MG-3649 edit trace",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3691"
+      ],
+      "slug": "mg-3692-chart-trace-generator-id",
+      "spec_path": "specs/3692-mg-3692-chart-trace-generator-id",
+      "scope": "chart-write, chart-replace and chart-morph traces (Qt-free core)",
+      "acceptance": "AC-1: when a chart edit's notes come from a catalogue generator strategy, the MG-3649 trace records the strategy id and catalogue version for each generated note span. | AC-2: MG-3691 labels such a step gen171 from the trace alone; a hand edit or policy editor (input_policy) never carries a generator id. | AC-3: old traces without the field read as none, unchanged. | AC-4: planted tests for write, replace and morph; no Music number moves for steps registered before the MG-3691 cut",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T06:01:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research review of MG-3691 (3c), lead 2026-12-18: without it the decision-171 exemption cannot be earned in practice."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3693",
+      "name": "Gate manifest binds compiler version and binary hashes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3641"
+      ],
+      "slug": "mg-3693-gate-binary-manifest",
+      "spec_path": "specs/3693-mg-3693-gate-binary-manifest",
+      "scope": "cmake/gate.cmake manifest and drop SHA256SUMS",
+      "acceptance": "AC-1: each gate manifest records the full compiler version (cl banner), Qt version, preset, commit, clean-tree flag and the sha256 of every built executable and DLL. | AC-2: a prototype drop's SHA256SUMS can be matched to the gate manifest of the same commit by a command that reports match, differs or no gate. | AC-3: an unreadable compiler version is recorded as unknown, never blank",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T06:01:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex final handoff action 13 (N-a), engineering handoff check 2026-12-17."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3694",
+      "name": "Index of public interfaces with unsupported list",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3634"
+      ],
+      "slug": "mg-3694-interface-index",
+      "spec_path": "specs/3694-mg-3694-interface-index",
+      "scope": "docs and a generated index of CLI, MCP, IA, studio actions, schemas, matchers, sidecars, bindings and traces",
+      "acceptance": "AC-1: one generated index lists every CLI command, MCP tool, studio action, schema id, matcher, sidecar, binding and trace format with its owning MG id and spec path. | AC-2: a check fails when a registered interface is missing from the index or the index names one that does not exist. | AC-3: interfaces that exist but are unsupported are listed as such",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T06:01:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex final handoff action 14 (N-b), engineering handoff check 2026-12-17."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3695",
+      "name": "CHART 3 warning for directives with no MIDI effect",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3682"
+      ],
+      "slug": "mg-3695-chart-directive-no-effect",
+      "spec_path": "specs/3695-mg-3695-chart-directive-no-effect",
+      "scope": "MGChart checker (Qt-free core)",
+      "acceptance": "AC-1: in CHART 3 a SOUND or PROGRAM line (and any other directive the MG-3682 reference lists as having no MIDI effect) gives warning chart.directive.no_effect naming the line. | AC-2: CHART 2 output is byte-identical; the MIDI is unchanged in both versions; warnings never hold delivery. | AC-3: the MG-3682 reference names the code",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T06:01:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research review of MG-3682 (optional, low priority), 2026-12-18."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T04:05:40+00:00",
+  "updated_utc": "2026-12-18T06:02:06+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -181117,7 +181229,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2405,
+    "count": 2409,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
