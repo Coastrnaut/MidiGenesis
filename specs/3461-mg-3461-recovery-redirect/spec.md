@@ -12,6 +12,13 @@ the request elsewhere, that the request did not follow, and what to do (check th
 key or the payload. AC-2: a check lists every net.* code raised in src/qt and fails when one has no recovery entry [fail:
 planted code net.planted without an entry].
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Should the check cover only `net.redirect` or every network refusal code of the network layer? → A: Every code except `net.ok_*` (the ledger's AC-2 wording); entries are added for all 18 so the check passes today (autonomous default).
+- Q: Should a network message name the endpoint host to help the person? → A: No; fixed text only, so no address, key or payload can leak (conservative security default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A refused redirect explains itself (Priority: P1)
