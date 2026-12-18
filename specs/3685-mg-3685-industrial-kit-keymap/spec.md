@@ -31,6 +31,21 @@ What has a measurement record (all private, read only; only hashes are committed
 No calibration record exists for the drums (01-05, all played by Studio Drummer in full4), the sample lanes 06 and 08,
 and 24 (Noire); those lanes are left out of the map, so their new keys are reported unknown.
 
+## Clarifications
+
+### Session 2026-12-17
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
+
+- Q: Which profile names exist? → A: only `industrial` (kit full4); funk keeps passing a keymap file until its own
+  map is pinned.
+- Q: Does the factory post-step (`factory post --keymap`) also take the profile? → A: no; the factory judge's
+  selection is MG-3688.
+- Q: Should the Kontakt lanes' measured ranges include keys the renderer would move by an octave (44-46 on the Storm
+  lanes)? → A: yes; the map records what was measured to sound, and 47 (measured silent) stays silent.
+- Q: Which keymap document does the product hash when the profile is used? → A: the embedded bytes, parsed and
+  fingerprinted exactly as a file with the same bytes (so the hash equals the oracle's fingerprint).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Industrial songs are checked against the industrial kit (Priority: P1)
