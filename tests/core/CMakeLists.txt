@@ -1594,6 +1594,12 @@ target_link_libraries(factory_interleave_check PRIVATE mg_core)
 mg_apply_flags(factory_interleave_check)
 add_test(NAME core.factory_interleave COMMAND mg_core_tests factory_interleave_check)
 set_tests_properties(core.factory_interleave PROPERTIES PASS_REGULAR_EXPRESSION "factory_interleave_check: OK" TIMEOUT 300)
+# MG-3689 core.factory_record_v2: the version 2 song record over planted routes and the mock route.
+mg_test_program(mg_core_tests factory_record_v2_check core_standalone/factory_record_v2_check.cpp)
+target_link_libraries(factory_record_v2_check PRIVATE mg_core)
+mg_apply_flags(factory_record_v2_check)
+add_test(NAME core.factory_record_v2 COMMAND mg_core_tests factory_record_v2_check)
+set_tests_properties(core.factory_record_v2 PROPERTIES PASS_REGULAR_EXPRESSION "factory_record_v2_check: OK" TIMEOUT 300)
 
 # MG-3681 follow-up: a fallback route is refused (factory.route_mismatch); tier_gate, never full or windows_only.
 mg_test_program(mg_core_tests regress_route_check core_standalone/regress_route_check.cpp)
@@ -1619,6 +1625,12 @@ target_link_libraries(factory_watch_check PRIVATE mg_core)
 mg_apply_flags(factory_watch_check)
 add_test(NAME core.factory_watch COMMAND mg_core_tests factory_watch_check)
 set_tests_properties(core.factory_watch PROPERTIES PASS_REGULAR_EXPRESSION "factory_watch_check: OK" TIMEOUT 300)
+# MG-3675: the unattended-readiness drills (ownership, consent, settlement, recovery, quiet windows); no program, no model
+mg_test_program(mg_core_tests factory_drills_check core_standalone/factory_drills_check.cpp)
+target_link_libraries(factory_drills_check PRIVATE mg_core)
+mg_apply_flags(factory_drills_check)
+add_test(NAME core.factory_drills COMMAND mg_core_tests factory_drills_check)
+set_tests_properties(core.factory_drills PROPERTIES PASS_REGULAR_EXPRESSION "factory_drills_check: OK" TIMEOUT 300)
 
 # MG-3590: the candidate flow (keep, list, apply, discard, undo over the song workspace; save and reopen; the stop between
 # commit and confirmation; legacy records; two windows; orphans; autonomy and the theme clone).
@@ -1708,6 +1720,14 @@ target_link_libraries(nollm_check PRIVATE mg_core)
 mg_apply_flags(nollm_check)
 add_test(NAME core.nollm COMMAND mg_core_tests nollm_check)
 set_tests_properties(core.nollm PROPERTIES PASS_REGULAR_EXPRESSION "nollm_check: OK" TIMEOUT 300)
+# MG-3682: the MGChart format reference (docs/mgl/chart.md) agrees with the MG-3674 catalogue; planted references are
+# refused; its labelled examples build with the stated facts (specs/3682-*).
+mg_test_program(mg_core_tests chart_reference_check core/test_chart_reference.cpp)
+target_link_libraries(chart_reference_check PRIVATE mg_core)
+mg_apply_flags(chart_reference_check)
+add_test(NAME core.chart_reference COMMAND mg_core_tests chart_reference_check "${PROJECT_SOURCE_DIR}/docs/mgl/chart.md"
+         "${CMAKE_CURRENT_BINARY_DIR}/chart_reference")
+set_tests_properties(core.chart_reference PROPERTIES PASS_REGULAR_EXPRESSION "chart_reference_check: OK" TIMEOUT 300)
 
 # MG-3592 T009: the 24 captured proof D cases and the round trips on the Qt-free verb layer and candidate flow (no program
 # start, no network; the GUI half is test_proof_d_cases).

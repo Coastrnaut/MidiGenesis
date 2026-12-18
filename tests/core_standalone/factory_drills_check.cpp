@@ -1,0 +1,435 @@
+// MG-3675 Qt-free drills: the factory runner's unattended-readiness safeguards over a planted route (no program is
+// started, no model is called, no connection is opened). Drills: a stale-claim race leaves one owner and the loser
+// sends nothing; a superseded runner refuses its next send, heartbeat and lock removal; consent stale by plan, CLI
+// version, age and binary; a changed pool after consent; after-send settlement missing, failing and typed-in; a reader
+// answering in the same second as parallel sends (per-send sequence); a reading taken before a send; a kill during send
+// and after the reply before the final record (recovery.json, the record never rewritten, nothing resent); the first
+// record write failing (disk full); QUIET and gate.lock hold every start with EST lines; malformed reply, usage limit and
+// refusal classes.
+#include "mg_test_main.h"
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <map>
+#include <mutex>
+#include <stdexcept>
+#include <string>
+#include <thread>
+
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+namespace fs = std::filesystem;
+using namespace mg;
+using namespace mg::ai;
+using namespace mg::ai::factory;
+
+void writeFile(const fs::path& p, const std::string& s) {
+    fs::create_directories(p.parent_path());
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+std::string readFile(const fs::path& p) {
+    std::ifstream i(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(i), {});
+}
+Json readJson(const fs::path& p) { return Json::parse(readFile(p)).value(); }
+// An exception in a drill thread is a named failure, never a silent end of the program.
+void guarded(const char* what, const std::function<void()>& f) {
+    try {
+        f();
+    } catch (const std::exception& e) {
+        std::printf("FAIL %s: exception %s\n", what, e.what());
+        ++failures;
+    }
+}
+bool has(const std::string& text, const std::string& what) { return text.find(what) != std::string::npos; }
+// Waits (at most 30 s) until a file holds a text: drills never depend on how fast a loaded machine starts a run.
+void waitFor(const fs::path& p, const std::string& what) {
+    for (int i = 0; i < 3000 && !has(readFile(p), what); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+}
+
+std::vector<Cell> pool(int n) {
+    std::vector<Cell> v;
+    for (int i = 1; i <= n; ++i) v.push_back(Cell{i, "Song " + std::to_string(i), "a funk song number " + std::to_string(i), 2700 + i});
+    return v;
+}
+
+struct Planted {
+    std::atomic<int> sends{0};
+    int delayMs = 10;
+    bool subscription = true;
+    std::string cliVersion;
+    std::function<SendOutcome(int cell)> answer;
+    std::map<std::string, int> numberByText;
+};
+class PlantedSender : public RouteSender {
+public:
+    explicit PlantedSender(Planted& p) : p_(p) {}
+    SendOutcome send(const StructuredRequest& req, const fs::path&) override {
+        ++p_.sends;
+        std::this_thread::sleep_for(std::chrono::milliseconds(p_.delayMs));
+        return p_.answer(p_.numberByText.at(req.turns.front().text));
+    }
+
+private:
+    Planted& p_;
+};
+class PlantedRoute : public Route {
+public:
+    explicit PlantedRoute(Planted& p) : p_(p) {}
+    std::string name() const override { return p_.subscription ? "cli" : "mock"; }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return p_.subscription; }
+    Json identity() const override {
+        Json j(JsonObject{{"route", Json("planted")}});
+        if (!p_.cliVersion.empty()) j["cli_version"] = Json(p_.cliVersion);
+        return j;
+    }
+    std::unique_ptr<RouteSender> makeSender() override { return std::make_unique<PlantedSender>(p_); }
+
+private:
+    Planted& p_;
+};
+
+SendOutcome ok(const std::string& text) {
+    SendOutcome o;
+    o.response.ok = true;
+    o.response.text = text;
+    o.response.isMock = true;
+    return o;
+}
+SendOutcome failed(FailureKind k, const std::string& code, const std::string& msg) {
+    SendOutcome o;
+    o.response.failure = makeFailure(k, code, msg);
+    return o;
+}
+
+Arm mockArm(const fs::path& dir) {
+    writeFile(dir / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
+    Json j(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}});
+    return parseArm(j, dir).value();
+}
+
+const std::int64_t kT0 = 1800000000;
+
+// A run folder with a plan, a consent for it and a usage source that always answers fresh (unless told otherwise).
+struct Drill {
+    fs::path run;
+    Planted planted;
+    std::int64_t clock = kT0;
+    std::function<std::optional<UsageReading>()> usage;
+    Drill(const fs::path& r) : run(r) {
+        planted.answer = [](int) { return ok("SONG \"x\"\n"); };
+        usage = [this]() -> std::optional<UsageReading> { return UsageReading{10.0, 20.0, clock, "cli-usage-text"}; };
+    }
+    Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, RunOptions o = {}) {
+        for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
+        o.runDir = run;
+        if (!o.clock) o.clock = [this] { return clock; };
+        if (!o.usage && usage) o.usage = usage;
+        RouteResolver r = [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
+            return std::unique_ptr<Route>(new PlantedRoute(planted));
+        };
+        return runFactory(arm, cells, "pool-sha", r, o);
+    }
+    std::string plan(const Arm& arm, int n) {
+        RunOptions o;
+        o.dryRun = true;
+        return go(arm, pool(n), o).value().planSha256;
+    }
+    void consent(const Arm& arm, int n) { (void)writeConsent(run, plan(arm, n), clock); }
+};
+
+}  // namespace
+
+MG_TEST_MAIN(factory_drills_check) {
+    const fs::path root = fs::temp_directory_path() / ("mg_factory_drills_" + std::to_string(platform::currentProcessId()));
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    fs::create_directories(root);
+    const Arm arm = mockArm(root);
+    const long long self = platform::currentProcessId();
+    const Liveness real{[self](long long pid, const std::string&) { return pid == self; }, "test-host"};
+
+    // --- ownership: 20 planted stale-claim races (a dead holder, an old claim) leave exactly one owner each time
+    for (int i = 0; i < 20; ++i) {
+        const fs::path d = root / ("race" + std::to_string(i));
+        fs::create_directories(d / "runner.lock.claim");
+        fs::last_write_time(d / "runner.lock.claim", fs::file_time_type::clock::now() - std::chrono::hours(1));
+        writeFile(d / "runner.lock", R"({"pid":999999991,"start_time":"","host":"test-host","started_at":1,"heartbeat_at":1,"owner":"dead","epoch":4})");
+        std::atomic<int> owners{0}, busy{0};
+        std::vector<std::thread> t;
+        for (int k = 0; k < 2; ++k)
+            t.emplace_back([&] {
+                guarded("lock race", [&] {
+                    auto r = takeRunnerLock(d, kT0, real);
+                    if (r.ok()) ++owners;
+                    else if (r.error().code == "factory.runner_busy") ++busy;
+                });
+            });
+        for (auto& x : t) x.join();
+        check(owners == 1 && busy == 1, "race " + std::to_string(i) + ": exactly one owner, the other runner_busy");
+        check(readJson(d / "runner.lock")["epoch"].asInt() == 5, "race " + std::to_string(i) + ": the epoch rose by one");
+    }
+    // the loser of a run race sends nothing
+    {
+        Drill a(root / "runrace");
+        a.planted.subscription = false;
+        a.planted.delayMs = 200;
+        Drill b(a.run);
+        b.planted.subscription = false;
+        std::optional<Result<RunResult>> ra, rb;
+        std::thread ta([&] { guarded("run race", [&] { ra = a.go(arm, pool(2)); }); });
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        rb = b.go(arm, pool(2));
+        ta.join();
+        // Either runner may take the lock first on a loaded machine: exactly one runs, the other is refused and sends nothing.
+        const bool aWon = ra && ra->ok() && ra->value().state == "done" && rb && !rb->ok() && rb->error().code == "factory.runner_busy" &&
+                          b.planted.sends == 0;
+        const bool bWon = rb && rb->ok() && rb->value().state == "done" && ra && !ra->ok() && ra->error().code == "factory.runner_busy" &&
+                          a.planted.sends == 0;
+        check(aWon != bWon && a.planted.sends + b.planted.sends == 2,
+              "two runners on one folder: one runs, the loser is refused and sends nothing");
+    }
+
+    // --- a superseded runner refuses its next send, heartbeat and lock removal; the new lock is left byte-identical
+    {
+        Drill d(root / "superseded");
+        d.planted.subscription = false;
+        const std::string other = R"({"pid":)" + std::to_string(self) +
+                                  R"(,"start_time":"","host":"test-host","started_at":1,"heartbeat_at":1,"owner":"another-runner","epoch":99})";
+        d.planted.answer = [&](int n) {
+            if (n == 1) writeFile(d.run / "runner.lock", other);  // another runner takes the folder over during cell 1
+            return ok("SONG \"x\"\n");
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto r = d.go(arm, pool(3), o);
+        check(r.ok() && r.value().code == "factory.runner_superseded" && r.value().exitCode == 5 && d.planted.sends == 1,
+              "superseded after cell 1: stopped, no further send");
+        check(readFile(d.run / "runner.lock") == other, "the new owner's lock is never removed or rewritten");
+        check(heartbeatRunnerLock(d.run, kT0, "mine").error().code == "factory.runner_superseded", "a superseded heartbeat is refused");
+        releaseRunnerLock(d.run, "mine");
+        check(readFile(d.run / "runner.lock") == other, "a superseded cleanup leaves the lock");
+        check(has(readFile(d.run / "events.log"), "superseded"), "the superseded stop is logged");
+    }
+
+    // --- consent stale: age, plan, CLI version, binary; a changed pool after consent
+    {
+        Drill d(root / "consent");
+        const std::string sha = d.plan(arm, 2);
+        (void)writeConsent(d.run, sha, kT0 - 90000);
+        auto age = d.go(arm, pool(2));
+        check(age.ok() && age.value().code == "consent.stale" && has(age.value().message, "(age)") && age.value().exitCode == 4 &&
+                  d.planted.sends == 0, "consent older than 24 h: paused, nothing sent");
+        RunOptions week;
+        week.consentMaxAgeSeconds = 168 * 3600;
+        auto longer = d.go(arm, pool(2), week);
+        check(longer.ok() && longer.value().state == "done", "a longer age limit (--consent-max-age-hours) covers it");
+
+        Drill p(root / "consent-plan");
+        p.consent(arm, 2);
+        Json c = readJson(p.run / "consent.json");
+        c["plan_sha256"] = Json(std::string(64, 'a'));
+        writeFile(p.run / "consent.json", c.dump());
+        auto plan = p.go(arm, pool(2));
+        check(plan.ok() && plan.value().code == "consent.stale" && has(plan.value().message, "(plan)") && p.planted.sends == 0,
+              "consent for another plan: refused");
+
+        Drill v(root / "consent-cli");
+        v.consent(arm, 2);
+        v.planted.cliVersion = "9.9.9";  // the route reports a CLI version the consent did not name
+        auto cli = v.go(arm, pool(2));
+        check(cli.ok() && cli.value().code == "consent.stale" && has(cli.value().message, "(cli_version)") && v.planted.sends == 0,
+              "a changed CLI version: refused");
+
+        Drill b(root / "consent-binary");
+        b.consent(arm, 2);
+        RunOptions other;
+        other.programSha256 = std::string(64, 'b');
+        auto bin = b.go(arm, pool(2), other);
+        check(bin.ok() && bin.value().code == "consent.stale" && has(bin.value().message, "(binary)") && b.planted.sends == 0,
+              "a different program binary: refused");
+
+        Drill m(root / "consent-pool");
+        m.consent(arm, 2);
+        auto changed = m.go(arm, pool(3));
+        check(!changed.ok() && changed.error().code == "factory.mixed" && m.planted.sends == 0,
+              "a changed pool after consent: refused before any send");
+    }
+
+    // --- settlement: a missing, failing or typed-in after-send reading leaves the receipt unsettled and pauses
+    {
+        Drill d(root / "settle-missing");
+        d.consent(arm, 3);
+        int calls = 0;
+        d.usage = [&]() -> std::optional<UsageReading> {
+            if (++calls == 1) return UsageReading{10.0, 20.0, d.clock, "cli-usage-text"};
+            return std::nullopt;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto r = d.go(arm, pool(3), o);
+        check(r.ok() && r.value().code == "factory.usage_unsettled" && r.value().exitCode == 4 && d.planted.sends == 1,
+              "a missing after-send reading: paused after one send");
+        const Json rec = readJson(d.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(!rec["budget"]["settled"].asBool(true) && rec["budget"]["usage_after"].isNull(), "the receipt records settled false");
+        check(rec["budget"]["usage_source"].asString() == "cli-usage-text" && !rec["budget"]["source_documented"].asBool(true),
+              "owner decision 218: a /usage text reading is recorded as cli-usage-text, undocumented");
+
+        Drill f(root / "settle-throws");
+        f.consent(arm, 2);
+        int fc = 0;
+        f.usage = [&]() -> std::optional<UsageReading> {
+            if (++fc > 1) throw std::runtime_error("reader failed");
+            return UsageReading{10.0, 20.0, f.clock, "cli-usage-text"};
+        };
+        auto fr = f.go(arm, pool(2), o);
+        check(fr.ok() && fr.value().code == "factory.usage_unsettled" && f.planted.sends == 1, "a failing after-send reader: paused");
+
+        Drill t(root / "settle-typed");
+        t.consent(arm, 2);
+        t.usage = nullptr;
+        (void)writeUsage(t.run, 10, 20, t.clock);
+        auto tr = t.go(arm, pool(2), o);
+        check(tr.ok() && tr.value().code == "factory.usage_unsettled" && t.planted.sends == 1, "a typed-in reading never settles");
+        auto again = t.go(arm, pool(2), o);
+        check(again.ok() && again.value().code == "factory.usage_stale" && t.planted.sends == 1,
+              "the typed-in reading taken before that send never allows another start (named refusal)");
+        fs::remove(t.run / "usage.json");
+        auto none = t.go(arm, pool(2), o);
+        check(none.ok() && none.value().code == "factory.usage_unknown" && t.planted.sends == 1, "no reading: a named refusal, no send");
+        (void)writeUsage(t.run, 10, 20, t.clock);  // taken after the send: sends_seen 1
+        auto fresh = t.go(arm, pool(2), o);
+        check(fresh.ok() && t.planted.sends == 2, "a typed-in reading taken after the last send allows one start");
+    }
+
+    // --- same-second reader with parallel sends: fresh by sequence, never usage_stale
+    {
+        Drill d(root / "same-second");
+        d.consent(arm, 8);
+        d.planted.delayMs = 50;
+        RunOptions o;
+        o.jobs = 4;
+        auto r = d.go(arm, pool(8), o);  // the clock and every reading stay in the same second
+        check(r.ok() && r.value().state == "done" && d.planted.sends == 8, "jobs 4, 8 sends, one second: no usage_stale");
+        check(!has(readFile(d.run / "events.log"), "usage_stale"), "no stale pause logged");
+    }
+
+    // --- recovery: a kill during send, and after the reply before the final record
+    {
+        Drill d(root / "kill-send");
+        d.planted.subscription = false;
+        RunOptions plan;
+        plan.dryRun = true;
+        (void)d.go(arm, pool(2), plan);
+        const fs::path rec = d.run / "cells" / "001" / "attempt-1" / "record.json";
+        writeFile(rec, R"({"schema":"mg.factory.attempt/1","cell":1,"attempt":1,"state":"sending","started_at":1800000000})");
+        const std::string before = readFile(rec);
+        auto r = d.go(arm, pool(2));
+        check(r.ok() && d.planted.sends == 1 && readFile(rec) == before, "a kill during send: never resent, record.json not rewritten");
+        const Json rv = readJson(d.run / "cells" / "001" / "attempt-1" / "recovery.json");
+        check(rv["schema"].asString() == kRecoverySchema && rv["state"].asString() == "uncertain" &&
+                  rv["code"].asString() == "factory.runner_gone", "the recovery is a new file");
+        auto states = cellStates(d.run);
+        check(states.ok() && states.value()[0].state == "uncertain" && states.value()[0].code == "factory.runner_gone",
+              "status reads the recovery as the outcome");
+        auto att = attention(d.run, kT0, kDefaultStallSeconds);
+        check(att.ok() && has(att.value().dump(), "rerun --cell 1"), "the uncertain cell is listed for a person");
+        check(has(readFile(d.run / "events.log"), "\tuncertain\t1\t1\t"), "the recovery is an event");
+
+        Drill k(root / "kill-reply");
+        k.planted.subscription = false;
+        RunOptions seam;
+        seam.jobs = 1;
+        seam.failWriteAt = 2;  // the final record write of cell 1 fails after the reply is saved
+        auto kr = k.go(arm, pool(2), seam);
+        check(kr.ok() && kr.value().state == "stopped" && kr.value().code == "factory.io" && k.planted.sends == 1,
+              "the final write fails: the run stops");
+        const fs::path krec = k.run / "cells" / "001" / "attempt-1" / "record.json";
+        const std::string kept = readFile(krec);
+        check(fs::exists(k.run / "cells" / "001" / "attempt-1" / "reply.txt"), "the saved reply is kept for the person");
+        auto restart = k.go(arm, pool(2));
+        check(restart.ok() && k.planted.sends == 2 && readFile(krec) == kept &&
+                  fs::exists(k.run / "cells" / "001" / "attempt-1" / "recovery.json"),
+              "the restart: cell 1 uncertain and not resent, cell 2 sent");
+
+        Drill w(root / "disk-full");
+        w.planted.subscription = false;
+        RunOptions first;
+        first.failWriteAt = 1;
+        auto wr = w.go(arm, pool(2), first);
+        check(wr.ok() && wr.value().state == "stopped" && w.planted.sends == 0, "the first record write fails: nothing sent");
+    }
+
+    // --- quiet windows: QUIET and gate.lock hold every start; the wait is logged in EST; STOP ends it
+    {
+        const fs::path q = root / "tokens";
+        fs::create_directories(q);
+        Drill d(root / "quiet");
+        d.planted.subscription = false;
+        writeFile(q / "QUIET", "");
+        RunOptions o;
+        o.quietDir = q;
+        o.quietPollMs = 20;
+        std::optional<Result<RunResult>> r;
+        std::thread t([&] { guarded("quiet", [&] { r = d.go(arm, pool(2), o); }); });
+        waitFor(d.run / "events.log", "quiet_wait");
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        check(d.planted.sends == 0, "QUIET present: no send starts");
+        fs::remove(q / "QUIET");
+        t.join();
+        check(r && r->ok() && r->value().state == "done" && d.planted.sends == 2, "QUIET removed: the run goes on");
+        const std::string ev = readFile(d.run / "events.log");
+        check(has(ev, "quiet_wait") && has(ev, "quiet_end") && has(ev, " EST"), "the wait start and end are logged in EST");
+
+        Drill g(root / "gate-lock");
+        g.planted.subscription = false;
+        writeFile(q / "gate.lock", "");
+        std::optional<Result<RunResult>> gr;
+        std::thread gt([&] { guarded("gate.lock", [&] { gr = g.go(arm, pool(2), o); }); });
+        waitFor(g.run / "events.log", "quiet_wait");
+        check(g.planted.sends == 0, "gate.lock held: no send starts");
+        writeFile(g.run / "STOP", "");
+        gt.join();
+        check(gr && gr->ok() && gr->value().code == "factory.stop_file" && g.planted.sends == 0, "STOP ends the wait with nothing sent");
+        fs::remove(q / "gate.lock");
+    }
+
+    // --- reply classes: malformed reply, usage limit, refusal
+    {
+        Drill d(root / "classes");
+        d.consent(arm, 3);
+        d.planted.answer = [](int n) {
+            if (n == 1) return failed(FailureKind::MalformedResponse, "cli.malformed", "no result event");
+            if (n == 2) return failed(FailureKind::PolicyRefused, "cli.refused", "the request was refused");
+            return failed(FailureKind::SpendLimit, "cli.usage_limit", "the subscription usage limit was reached");
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto r = d.go(arm, pool(3), o);
+        auto s = cellStates(d.run).value();
+        check(r.ok() && r.value().code == "factory.spend_refusal" && r.value().exitCode == 5 && d.planted.sends == 3,
+              "a usage limit stops the run");
+        check(s[0].cls == "malformed" && s[1].cls != "ok" && s[2].state != "replied", "malformed and refused replies are classed, never ok");
+    }
+
+    fs::remove_all(root, ec);
+    if (failures == 0) std::printf("factory_drills_check: OK\n");
+    return failures == 0 ? 0 : 1;
+}
