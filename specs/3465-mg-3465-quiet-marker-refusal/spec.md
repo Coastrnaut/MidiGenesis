@@ -12,6 +12,16 @@
 
 The quiet marker is the file `QUIET` in the shared build-token folder (`.claude/worktrees/build-tokens/QUIET`). It tells everyone on the machine that a timing run needs the machine alone: no gate, build or test run may start. The build token wrapper (`cmake/build_token.cmake`) already holds this for every pool: no new command starts while the marker exists, the message names the file, its first line and since when, and running commands go on (governance.build_token, cases 31-34). The gate runner (`cmake/gate.cmake`) takes no token and does not look at the marker, so on 2026-12-12 a gate started inside a quiet window.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: recommended defaults taken and recorded.
+
+- Q: Should the gate wait for the quiet window to end, like the token wrapper's wait mode, or refuse at once? → A: Refuse at once with a non-zero exit. The gate never waits, and a scheduled gate is simply started again later.
+- Q: Which gate actions count as starting? → A: run and prepare start a gate and are refused. step continues a workflow that has already started and is not refused. The dry commands action starts no program and is not refused.
+- Q: Should the build token wrapper change? → A: No. It already refuses every pool and names the file and its first line, so it stays as it is and its tests are only re-run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A gate does not start in a quiet window (Priority: P1)
@@ -56,7 +66,7 @@ Whoever runs a timing window needs a gate started during it to refuse before doi
 
 - **FR-001**: The gate MUST refuse a run or prepare action while `<token folder>/QUIET` exists, exiting non-zero with a message that names the marker's path and its first line.
 - **FR-002**: The refusal MUST happen before the gate lock is taken and before any run folder, gate.owner record, step or program starts.
-- **FR-003**: The gate MUST NOT refuse a step action (it continues a started workflow), and MUST NOT change any behaviour when the marker does not exist.
+- **FR-003**: The gate MUST NOT refuse a step action (it continues a started workflow) or the dry commands action (it starts no program), and MUST NOT change any behaviour when the marker does not exist.
 - **FR-004**: The gate MUST read the marker from the same token folder it uses for the gate lock (GATE_TOKEN_DIR, else MG_BUILD_TOKEN_DIR, else the shared folder beside the main checkout), and skip it when that folder is switched off.
 - **FR-005**: The build token wrapper's existing quiet behaviour (all pools, message with path and first line, running commands continue) MUST stay unchanged and keep passing its tests.
 - **FR-006**: A test MUST check FR-001..FR-003 on a private copy of the gate in a temporary repository with a private token folder, so it never touches the shared token folder.
