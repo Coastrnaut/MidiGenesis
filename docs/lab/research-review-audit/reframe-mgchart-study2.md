@@ -1527,3 +1527,12 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
     - 09: an unkept early template.
   - So X1's continuity check must use each song's SENT brief, not one regenerated from pool.tsv.
   - R2 uses fresh briefs, so this rule affects X1 only; R2's arm lock is template + guide + example + system.
+
+**MG-3676, named note matchers (proto e118be5f9).**
+- Rule hashes: 128-142 47f9e17c… → 6e6dd77c…; chain_revoked c06bf6c9… → 638b6147…. silent_140, lengths_141 and hook_161 are unchanged.
+- Over 1,032 steps:
+  - the silent verdict flips on 10: 002-s001, 010-s005, 010-s006, 019-s004, 019-s005, 027-s009, 076-s005, 089-s006, 089-s007, 200-s001;
+  - 68 more change counts only;
+  - the 8 hook steps are byte-identical.
+- Research ruling: this is a NEW rule version. Earlier stamps stand; history is judged under its own matcher, and counts are reported per version.
+- Asked: whether any of the 10 is among the 8 or the 215, and whether revoked.tsv a69dfd52 is reproduced.
