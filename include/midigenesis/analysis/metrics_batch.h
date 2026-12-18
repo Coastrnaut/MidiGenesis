@@ -6,9 +6,9 @@
 // Contract: specs/3703-mg-3703-studio-metrics-batch/contracts/cli.md.
 #include <cstddef>
 #include <filesystem>
-#include <iosfwd>
 #include <map>
 #include <optional>
+#include <ostream>
 #include <string>
 #include <string_view>
 #include <vector>

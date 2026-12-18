@@ -36,9 +36,9 @@
 
 ## Phase 7: Polish
 
-- [ ] T014 Regenerate the generated catalogue, CLI reference, parity map, action audit and interface index (cmake/regen_generated.cmake)
+- [X] T014 Regenerate the generated catalogue, CLI reference, parity map, action audit and interface index (cmake/regen_generated.cmake)
 - [X] T015 Document the command in docs/cli/README.md (one entry)
-- [ ] T016 Targeted tests (feature tests, cli studio suite, metric/analyze tests) and `ctest --preset agent-ninja-product`
+- [X] T016 Targeted tests (feature tests, cli studio suite, metric/analyze tests) and `ctest --preset agent-ninja-product`
 
 ## Dependencies
 
