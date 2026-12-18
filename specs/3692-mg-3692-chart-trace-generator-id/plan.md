@@ -1,113 +1,66 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Chart tools record the catalogue generator id in the edit trace
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3692-trace-generator` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The MG-3649 edit trace gains a generator object on generator directives and a `strategy@version` id on the occurrences
+they produced. chart-morph fills it for the catalogue strategy it ran (`basis: "ran"`). chart-write and chart-replace
+take an optional `generated` declaration (catalogue-checked) and give each declared span its own directive whose op is
+the strategy id (`basis: "declared"`). Traces with no generator stay byte-identical. No reader changes: MG-3691's
+op-based reader already counts such a directive as a generator.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang), CMake presets
+**Primary Dependencies**: mg_core only (`mgl`, `generators` registry); no Qt, no network
+**Storage**: none (traces are returned in tool results; callers keep them)
+**Testing**: CTest: new `core.trace_generator` (Qt-free standalone check), existing `core.edit_trace`,
+`cli.chart_edit_trace`, `cli.chart_replace`, MCP chart tool tests
+**Target Platform**: Windows x64 (record), Linux, macOS (dev)
+**Project Type**: library + CLI + MCP tool surface
+**Performance Goals**: no measurable change (one catalogue digest per edit, computed once per process)
+**Constraints**: traces with no generator byte-identical (FR-008); declared writes give the same chart and MIDI bytes
+**Scale/Scope**: three tools, one trace format, ~300 lines of code and tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I Native toolchains: C++/CMake only; no new `_WIN32`. PASS
+- II Local-first, deterministic core: Qt-free, offline; the digest and ids are deterministic. PASS
+- III Modular engines: catalogue read through the existing registry. PASS
+- IV Verified MIDI correctness: chart and MIDI bytes unchanged by a declaration, checked by test. PASS
+- V Proportionate verification: one new standalone check plus targeted existing suites. PASS
+- VI Honest quality, no unsupported claims: `basis` separates a declared span from a span the tool ran; the trace never
+  claims a regeneration it did not do. PASS
+- VII Provenance: adds provenance; no secrets, no copied music (synthetic fixture charts only). PASS
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3692-mg-3692-chart-trace-generator-id/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/trace-generator.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/mgl/edit_trace.h      TraceRequest: per-directive generator object, after-note directive map
+src/mgl/edit_trace.cpp                    copy generator onto directives; stamp occurrences of generator directives
+src/mgl/chart_writer.cpp                  morph: generator for its strategy; write/replace: `generated` validation and spans
+include/midigenesis/generators/catalog_metadata.h, src/generators/catalog_metadata.cpp
+                                          catalogueSha256(registry) shared with the reproducibility manifest
+src/export/package.cpp                    uses catalogueSha256 (same value, FR-009)
+src/mcp/tools/mgl_tools.cpp               `generated` in the chart-write and chart-replace input schemas
+docs/cli/README.md                        chart-write / chart-replace `generated`; trace generator fields
+tests/core_standalone/trace_generator_check.cpp + tests/catalog/CMakeLists.txt  core.trace_generator
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: all logic in mg_core (`mgl`), reusing the generator registry; surfaces only pass JSON through.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
