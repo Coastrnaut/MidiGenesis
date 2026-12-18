@@ -23,7 +23,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 
 - [x] T004 Register the test and its audit row in `tests/test-audit.tsv`; compile
 - [x] T008 Row for `studio part add` in `docs/cli/README.md`
-- [ ] T005 Run the tests. Run deferred to the final test run.
+- [x] T005 Run the tests: core.part_proposals and the studio part, parity and catalog tests green on 2026-12-18 (feat/mg-3521-3523).
 
 ## Order
 
