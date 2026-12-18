@@ -3010,7 +3010,7 @@ connection and starts no other program.
 midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN] [--kind first|join|repair|hand|rebuild]
     [--parent-attempt N] [--author AUTHOR] [--reason TEXT] [--owner-order REF] [--catalogue FILE_OR_DIR]...
     [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]...
-    [--keymap KIT.json [--require-sound]] [--json]
+    [--keymap KIT.json | --genre-keymap] [--require-sound] [--json]
 midigenesis factory state DIR [--json]
 ```
 
@@ -3031,6 +3031,10 @@ midigenesis factory state DIR [--json]
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
   (`factory.sound_silent`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
   pass; `--require-sound` then holds the song (`factory.sound_pending`).
+- `--genre-keymap` (MG-3688) takes the key map from the pinned genre table (`resources/factory/genre-selection.json`,
+  the table `accept.py --genre` reads) for the dialect's genre, and `post.json` carries `selection` {genre,
+  table_version, dialect, weights, weights_version, judge_profile, keymap, keymap_sha256}. A genre without a pinned key
+  map (funk) is refused with `factory.genre_no_keymap` and nothing is written; with `--keymap` it is a usage error.
 - Attempt 1 is the first reply; later attempts name their kind and parent and are never first-pass. A `repair` or `hand`
   attempt without `--owner-order` is held with `factory.repair.no_owner_order`, which no override clears.
 - A song made from a parent needs its binding (`factory.accept.missing`, `.mismatch`, `.not_strict`); the coverage

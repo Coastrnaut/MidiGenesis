@@ -4,6 +4,7 @@
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/analysis/key_estimate.h"
+#include "midigenesis/analysis/profile_calibration.h"
 
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/preset_alias.h"
@@ -761,13 +762,14 @@ const std::vector<WeightProfile>& extraWeightProfiles() {
 bool unpitchedSoundLane(const std::string& weights, const std::string& trackName) {
     // MG-3636: under the industrial profile the metal-hit and impact lanes select samples, not notes in the key. A
     // fixed lane list (never data-driven), analysis only: channels and exported bytes are unchanged.
-    return weights == "industrial" && (trackName == "07 Metal hits" || trackName == "08 Big impacts");
+    return (weights == "industrial" || weights == kIndustrialV2Profile) && (trackName == "07 Metal hits" || trackName == "08 Big impacts");
 }
 
 Result<WeightProfile> weightProfileFor(const std::string& genre) {
     for (const auto& p : genreWeightProfiles()) if (p.name == genre) return p;
     for (const auto& p : presetWeightProfiles()) if (p.name == genre) return p;  // MG-634: every catalogued preset
     for (const auto& p : extraWeightProfiles()) if (p.name == genre) return p;  // MG-3636: industrial
+    if (genre == kIndustrialV2Profile) return industrialV2Profile();  // MG-3683: the calibrated resource profile
     return Result<WeightProfile>::fail("score.unknown_profile", "no weight profile for '" + genre + "'");
 }
 
@@ -781,6 +783,21 @@ CompositeChoice chooseCompositeProfile(const Composition& c, const std::optional
     return {gen::kPromptFallbackPreset, "default", std::move(note)};
 }
 
+double termFit(const WeightProfile& profile, const std::string& id, double value) {
+    const auto t = profile.targets.find(id);
+    if (t == profile.targets.end()) return value;
+    const auto tol = profile.tolerances.find(id);
+    if (tol == profile.tolerances.end()) return 1.0 - std::abs(value - t->second);
+    const auto sc = profile.scales.find(id);
+    const double scale = sc == profile.scales.end() ? 1.0 : sc->second;
+    const double outside = std::max(0.0, std::abs(value - t->second) - tol->second);
+    return std::clamp(1.0 - outside / scale, 0.0, 1.0);
+}
+
+std::string profileVersion(const WeightProfile& profile) {
+    return profile.version.empty() ? profile.name + "-v1" : profile.version;
+}
+
 CompositeScore compositeScore(const std::vector<MetricResult>& metrics, const WeightProfile& profile) {
     CompositeScore s;
     double totalW = 0, knownW = 0, acc = 0;
@@ -789,8 +806,7 @@ CompositeScore compositeScore(const std::vector<MetricResult>& metrics, const We
         totalW += w;
         auto m = findMetric(metrics, id);
         if (!m || m->unknown) { s.excluded.push_back(id); continue; }
-        auto t = profile.targets.find(id);
-        double v = t == profile.targets.end() ? m->value : 1.0 - std::abs(m->value - t->second);
+        const double v = termFit(profile, id, m->value);
         knownW += w;
         acc += w * v;
         s.contributions.push_back({id, w * v});

@@ -17,9 +17,10 @@
       "id": "cli-factory-reprove-envelope-ask",
       "programs": [
         "factory_reprove.cmake",
-        "chart_lead_title.cmake"
+        "chart_lead_title.cmake",
+        "chart_calibrate.cmake"
       ],
-      "reason": "MG-3680 factory reprove and MG-3684 chart lead-title drivers. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+      "reason": "MG-3680 factory reprove, MG-3684 chart lead-title and MG-3683 chart calibrate drivers. Every failed check ends in message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing code or a differing field; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "cli-nollm",
