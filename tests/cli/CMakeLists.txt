@@ -328,6 +328,12 @@ add_test(NAME cli.factory_prompt
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_prompt"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_prompt.cmake")
 set_tests_properties(cli.factory_prompt PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_prompt: OK" TIMEOUT 300)
+# MG-3526: factory cells (specs/3526-*).
+add_test(NAME cli.factory_cells
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_cells"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_cells.cmake")
+set_tests_properties(cli.factory_cells PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_cells: OK" TIMEOUT 300)
 # MG-3659: song factory per-song records (specs/3659-*).
 add_test(NAME cli.factory_record
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
