@@ -78,9 +78,9 @@ sha256 4478ee85…0c412d1c91.
 
 ## R10. Number formatting and canonical form
 
-- Decision: mg_evidence's canonical JSON writer (sorted keys, two-space indent, LF, final newline); statistics as JSON
-  numbers formatted from the value rounded half-away-from-zero to 6 decimals, trailing zeros removed (`1.5`, `0`,
-  `-0.000001`), `-0` written as `0`.
+- Decision: mg_evidence's canonical JSON writer, pretty form (sorted keys, two-space indent, LF, final newline);
+  statistics rounded half-away-from-zero to 6 decimals, then written by the writer's shortest-repr float form
+  (`1.5`, `0.123457`, `5e-06`), `-0` written as `0`.
 - Rationale: byte identity across platforms without depending on shortest round-trip formatting of the C++ library.
 
 ## R11. Output size and privacy

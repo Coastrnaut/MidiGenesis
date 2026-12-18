@@ -27,7 +27,8 @@ section 10 of research-lakh.md (Last.fm sets under 100 files: n and label counts
 reaching 100; CIs: 2,000 artist-key cluster resamples with a recorded seed, files resampled only where there is no
 artist; Last.fm: a TSV export kept in MidiGenesis-tmp/lakh, its sha256 and exact command recorded beside the result).
 Sections 1-9 are unchanged and the 4478ee85 pin stands for them; the file with section 10 appended has sha256
-`6acc66cbe8fbbee7e1d1bdffefc5a47a3e343e2a42d7835c7c7b30c9b84b62bb`, which FR-002 also accepts. S1264 is verified by research (research only, strictly
+`6acc66cb…`; FR-002 checks the frozen part (sections 1-9), so later amendments (sections 11-13 by 2026-12-18) need no
+new pin. S1264 is verified by research (research only, strictly
 non-commercial). No FR or SC id changes.
 
 **Wording note (2026-12-18, MG-3706 hand-off)**: checked against MG-3706's FR-002 and data model
@@ -184,8 +185,10 @@ in the synthetic inputs.
   tagtraum CD2C and CD2 label files, optionally a Last.fm tag export, and the pinned rules file. It MUST make no network
   connection and download nothing.
 - **FR-002**: The command MUST record the sha256 of every input file (never its path) and refuse to run when the rules
-  file's sha256 is neither the pinned value `4478ee85…0c412d1c91` (sections 1-9) nor `6acc66cb…c9b84b62bb` (the same
-  sections plus amendment 1, section 10), or a value named in a later spec amendment.
+  file's frozen part does not hash to the pinned value `4478ee85…0c412d1c91`. The frozen part is the whole file when
+  it has no amendment, otherwise the bytes before the blank line that precedes the `## 10.` heading (sections 1-9,
+  ending with their final line break); amendments (sections 10 onward) may grow without changing the pin. Both the
+  whole-file and the frozen-part sha256 are recorded.
 - **FR-003**: The build, the tests and the gates MUST never read the Lakh dataset or any file in MidiGenesis-tmp; the
   in-repo tests MUST use synthetic inputs only.
 - **FR-004**: No metric value MUST change: the command reads the score table's values and never recomputes or edits a
@@ -262,9 +265,9 @@ in the synthetic inputs.
 - **FR-022**: The output, stdout and every error message MUST contain no per-file row, file name, path, MD5, MSD track
   id, song id, title, artist name or artist key, and the output no statistic over fewer than 100 files other than
   counts; an error names only the argument that failed.
-- **FR-023**: The output MUST be byte-identical for identical inputs: canonical JSON (sorted keys, two-space indent, LF,
-  final newline), statistics rounded half-away-from-zero to 6 decimal places in fixed notation with trailing zeros
-  removed, counts as integers, missing statistics as `null`, no clock reading (`computed_utc` is an argument, FR-028) and no
+- **FR-023**: The output MUST be byte-identical for identical inputs: canonical JSON in the evidence tool's pretty form
+  (sorted keys, two-space indent, LF, final newline), statistics rounded half-away-from-zero to 6 decimal places and
+  written as the shortest repr of the rounded value (`-0` as `0`), counts as integers, missing statistics as `null`, no clock reading (`computed_utc` is an argument, FR-028) and no
   host data.
 - **FR-024**: A later version of the statistics (new inputs, new rules amendment) MUST be a new file version
   (`-v2.json`); `-v1` is never rewritten after it is committed and recorded.
