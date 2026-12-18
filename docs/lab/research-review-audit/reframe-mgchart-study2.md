@@ -1584,3 +1584,13 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - Until then, a prospective step counts only if BOTH tools pass. A split goes in its own band, "split, unresolved", with both stamps, and is never counted.
 - gen171 crossings are marked as a separate category (decision 181).
 - Reported bands: 8 grandfathered / 2 prospective (both pass) / 1 split.
+
+**CORRECTION to the MG-3676 entry above (2026-12-18, from the lead; f-programme/mg3676-rule-version.md).**
+- MG-3676 changes NO verdict and no cause. It only adds report fields naming the matcher.
+- The two hashes moved because verdict() is hashed into both rules; every verdict still pairs with edit-2tick v1.
+- The "10 flips / 68 count-only" were a WHAT-IF (edit-2tick vs identity, finals paired directly with O), NOT effects of MG-3676. Research misread them.
+- Under every rule version, decision 140 refuses all 10 and all 68.
+  - None is in the 8.
+  - 3 of the 10 and 5 of the 68 are in the 215, all retained reference.
+- **Reprover:** three listed rule versions (pre-3678 851e406c; MG-3678 47f9e17c + c06bf6c9; MG-3676 6e6dd77c + 638b6147). Mixed or unlisted hashes read as "unknown", and counts are reported per version.
+- **revoked.tsv:** its first 180 rows reproduce a69dfd52 exactly. The current file (54d101c3…) adds 051-s005 (decision-141 length), making 181 events / 179 steps / 104 titles.
