@@ -56,7 +56,7 @@ set(MG_GATE_FULL_GOVERNANCE
     ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_cmake r6_agent_slot_refusals
     r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home
     r6_gate_workflow_manifest_equal r6_gate_workflow_resume r6_ledger_cpp_bind_diff
-    r6_ledger_cpp_bind_start_failure r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff
+    r6_ledger_cpp_bind_start_failure r6_ledger_cpp_bind_quotes r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff
     r6_ledger_cpp_negative r6_ledger_cpp_record_diff r6_ledger_cpp_roundtrip r6_ledger_cpp_set_diff
     r6_ledger_cpp_validate_diff r6_mg_ledger_commands r6_no_python_tooling r6_no_python_tooling_selftest
     r6_oracle_metric_family_parity r6_oracle_stats_parity r6_owner_tools_cmake r6_perf_runner_cmake
