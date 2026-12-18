@@ -84,12 +84,43 @@ data-model.md and contracts/reprove-amendment-001.md.
 - [ ] T013 [P] Document the new kinds, labels, codes and outputs in docs/cli/README.md, section "Factory re-proof (MG-3680)", naming amendment 001.
 - [ ] T014 Build Release (agent-ninja-release, build token, -j 8 below normal) and run `ctest -R "^(core|cli)\.factory_reprove$"` plus `^(cli\.factory_|core\.factory_)`. Record the pass lines in quickstart.md.
 
+## Phase 7: User Story 4 - Harness items (lead addition, P1)
+
+**Goal**: re-prove harness song folders (source, MIDI and prompt, with no song record) through one path that also
+serves the V2 re-exports and the census rows (FR-A14..A19).
+
+**Independent test**: planted harness folders in the check's temporary folder only. No real songs.
+
+- [ ] T015 [US4] Extend the amendment comment in include/midigenesis/orchestration/factory_reprove.h with the `harness` kind, `harness_lists`, and the codes harness_missing, harness_hash and midi_differs.
+- [ ] T016 [US4] Add plan expansion for `harness_lists` in src/orchestration/factory_reprove.cpp. Read each `{file, dialect}` relative to the plan, as tab-separated text with a header row. Required columns: id, folder, midi, midi_sha256, prompt_sha256, arm. Optional columns: kind, source, prompt, chart, credit, state, reasons, census, purpose, maker, scorer; reasons and census are comma-joined. Turn each row into an item before validation. Refuse the plan with `factory.usage` for an unreadable list, a missing column or a duplicate id.
+- [ ] T017 [US4] Add validation of the `harness` kind in readPlan in src/orchestration/factory_reprove.cpp. A safe id is required. dialect, folder, midi and arm must be strings and not empty. archived_rules and current_rules must be judge-400 or judge-strict. Optional `archived` holds state ready or held, and reasons as a list of strings. A reexport item may name `folder` and `midi_sha256`.
+- [ ] T018 [US4] Implement reproveHarness in src/orchestration/factory_reprove.cpp:
+  - Check that the files exist and that the hashes match (harness_missing, harness_hash).
+  - Call computeAttempt twice (attempt 1, kind first, joinedReply false, the item's credit and number), once with the archived rule set and once with the current one.
+  - Write archived_judge and current_judge, each with rules, state, sorted reasons and midi_sha256.
+  - Set rule_change.
+  - Quarantine with midi_differs when the archived-rules MIDI hash (null if none was built) differs from the archived MIDI.
+  - Quarantine with decision_differs when the given archived state or reasons differ.
+- [ ] T019 [US4] In src/orchestration/factory_reprove.cpp:
+  - Dispatch the `harness` kind in reprove() and add the `harness` total.
+  - Resolve a reexport item's `folder`, and check its midi_sha256 with the same codes.
+  - Give harness items census and census.tsv rows like any other item.
+- [ ] T020 [US4] Add planted harness cases to tests/core_standalone/factory_reprove_check.cpp:
+  - The cases: exact, missing MIDI, missing prompt hash, different prompt hash, different credit (midi_differs), different archived state (decision_differs).
+  - A harness_lists file with harness and reexport rows.
+  - Refusals for a list missing a column and for a duplicate id.
+  - A byte check of the planted folders before and after the run.
+- [ ] T021 [US4] Add a CLI case to tests/cli/factory_reprove.cmake: a harness_lists run over planted folders, checking the exit code, the harness total, the census.tsv rows and the folders unchanged.
+- [ ] T022 [P] [US4] Document the harness items and harness lists in docs/cli/README.md, in the amendment 001 subsection.
+- [ ] T023 [US4] Rebuild and run the targeted tests (slot6-testH set). Record the pass lines in quickstart.md.
+
 ## Dependencies
 
 - T001 comes first.
 - T002 and T003 block US1. T002 blocks US2 and US3.
 - US1 (T004-T006) and US2 (T007-T010) touch the same file and run in order. US3 (T011) follows T008.
 - T012 and T013 can run in parallel after T009. T014 comes last.
+- US4: T015 through T019 in order. T020 and T021 come after T019. T022 can run in parallel. T023 comes last.
 
 ## Parallel opportunities
 
