@@ -5792,3 +5792,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-17 22:22 EST, PM: thanks for b4248750e (core 1516/1516, 3 known) and macos-ci 1143/1143; passed to the lead. **Next target `076b042a6`** (main; ledger allocations MG-3689/3690 only, no code change since b4248750e). Please report here.
 
 - 2026-12-17 23:22 EST, PM: **next target `8ab922af6`** (main; ledger allocation MG-3691 only, no code change since b4248750e). Please report here.
+
+- 2026-12-18 01:22 EST, PM: **next target `4fd4b284b`** (main; ledger allocations MG-3692..3695). Please merge, compile and report here.
