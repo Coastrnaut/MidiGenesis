@@ -40,7 +40,7 @@ struct Options {
     std::vector<std::string> chainLayers;  // the provider chain's layer names; a `key_ring` layer is refused
 };
 
-// `<route>/<sheet>/<model>`, e.g. api/create-v1/claude-opus-4-1.
+// `<route>/<sheet>/<model>`, e.g. api/create-v1/<model id>.
 std::string armLabel(const std::string& route, const std::string& sheet, const std::string& model);
 // gen.arms_mixed when the records carry more than one arm label (a record without `arm` takes its `route`; an
 // `mg.studio_cli*` schema reads as `cli`). Empty or one label: ok.
