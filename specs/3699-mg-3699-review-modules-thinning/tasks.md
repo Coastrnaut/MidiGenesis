@@ -44,8 +44,13 @@
   recorded from f571f1fe9 (every helper's normal path, ties, empty inputs, every require, KeyError, TypeError and
   ZeroDivisionError path); core.experiment_rows_equiv 101/101 after the move into py_values.h. Note: the shared header
   uses the namespace `mgevidence::pysem`, because `mgevidence::py` already belongs to pyvalue.h.
-- [ ] T010 Run the targeted tests (experiment, review cli, mcp.chart_cli_parity) and, because tests/ and CMake files
+- [X] T010 Run the targeted tests (experiment, review cli, mcp.chart_cli_parity) and, because tests/ and CMake files
   change, the product guards (`agent-ninja-product`); record the results here (SC-002).
+  Record: targeted run (36 tests: core.experiment_*, core.review_*, the review cli tests, cli.factory_deliver,
+  cli.chart_edit_trace, core.differential_harness, mcp.chart_cli_parity) 35/36 passed unedited; core.experiment_receipts
+  hit its 600 s timeout under the parallel load and then passed alone twice (68 s and 214 s under other slots' load; the
+  f571f1fe9 package 63 s), and morph.py, its slow step, runs equally fast old and new (T011). Product guards
+  (`agent-ninja-product`): 2388/2388 passed.
 - [X] T011 Run the planted funk-002 run before and after with MG-3696's comparison and the FR-006 masking; record the
   outcome (SC-003, SC-005) and the line counts (SC-004) here.
   Record: planted funk-002 experiment run (9 choices) through the f571f1fe9 package and through this branch's package,
