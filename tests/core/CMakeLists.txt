@@ -1582,6 +1582,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3679: the arm evidence envelope (planted envelopes only).
+mg_test_program(mg_core_tests arm_envelope_check core_standalone/arm_envelope_check.cpp)
+target_link_libraries(arm_envelope_check PRIVATE mg_core)
+mg_apply_flags(arm_envelope_check)
+add_test(NAME core.arm_envelope COMMAND mg_core_tests arm_envelope_check)
+set_tests_properties(core.arm_envelope PROPERTIES PASS_REGULAR_EXPRESSION "arm_envelope_check: OK" TIMEOUT 300)
 # MG-3669: runner lock, restart recovery, events.log, status.tsv, watch, stall alarm and the needs-a-person list.
 mg_test_program(mg_core_tests factory_watch_check core_standalone/factory_watch_check.cpp)
 target_link_libraries(factory_watch_check PRIVATE mg_core)
