@@ -1,113 +1,97 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Industrial weight profile v2, calibrated beside v1 (MG-3683)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3683-3688` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3683-mg-3683-industrial-profile-calibration/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add banded terms to the core weight profile (per-term tolerance and scale, empty for every existing profile so v1 math
+is untouched), a calibration routine in the Qt-free core that splits the industrial titles by seed and derives a v2
+profile from the calibration half (median target, IQR band, equal weights), a `studio chart calibrate` command that
+writes the profile, split and report, a pinned `industrial-v2` resource loaded by name, and a profile version on every
+chart analysis composite. Score-bounds (suggest) refuses banded profiles. A migration test pins v1 values for the funk
+and industrial fixtures.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, GCC, Clang), CMake
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (analysis, chart dialects, embedded resources); no Qt, no network
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files: the committed profile resource (resources/analysis/profiles/industrial-v2.json); calibration
+outputs in a caller-chosen folder
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest: a core unit test (band rule, quartiles, split, profile document round trip, v1 migration pins), a
+CLI test (calibrate twice on planted charts, byte-identical; refusals), suggest refusal, golden updates
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (dev)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: calibrate 200 charts in under 2 minutes on the dev machine (each chart is analysed once)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: v1 and every built-in profile byte-identical; deterministic output bytes; private charts read by path,
+never copied into the repository
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 200 titles, 5-8 terms
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Principle I (Windows primary, platform seams): no platform code. PASS
+- Qt-free core: the profile, band rule and calibration live in src/analysis (mg_core); the command is a studio command
+  over the core. PASS
+- Offline: no provider, no network. PASS
+- Evidence and privacy: only derived numbers, titles and hashes are committed; the charts stay private. PASS
+- Preserve historical numbers: v1 values are pinned by a migration test; v2 is a new version, never in place. PASS
+- Spec Kit: one specs folder; MG id bound. PASS
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3683-mg-3683-industrial-profile-calibration/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/calibrate-cli.md, contracts/weight-profile.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/analysis.h          # WeightProfile tolerances/scales/version/sha256; termFit(); profileVersion()
+include/midigenesis/analysis/profile_calibration.h  # new: split, quartiles, profile document read/write, calibrate
+src/analysis/analysis.cpp                        # compositeScore uses termFit; weightProfileFor("industrial-v2")
+src/analysis/profile_calibration.cpp             # new
+src/analysis/chart_analysis.cpp                  # composite.profile_version (+ profile_sha256 for a resource profile)
+src/analysis/chart_headroom.cpp                  # term score through termFit (v1 identical)
+src/cli/suggest.cpp                              # refuse banded profiles
+src/cli/studio/studio_chart.cpp                  # `studio chart calibrate`
+resources/analysis/profiles/industrial-v2.json   # the calibrated profile (derived numbers, titles, hashes)
+resources/MANIFEST.json, cmake/MidiGenesisResources.cmake  # kind analysis.profile, embedded beside the guides
+tests/analysis/profile_calibration_check.cpp     # core test
+tests/cli/chart_calibrate.cmake                  # CLI test on planted charts
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the calibration is a core routine so the same code computes the committed numbers and the test
+numbers; the CLI only reads files and writes outputs.
+
+## Design notes
+
+- Band rule (FR-010): `fit = clamp(1 - max(0, |v - target| - tolerance) / scale, 0, 1)` when the profile has a
+  tolerance for the term; otherwise the existing rule (target: `1 - |v - t|`, none: raw value). One function, `termFit`,
+  used by compositeScore and the headroom report, so all CHART paths agree.
+- Profile version (FR-011): `profileVersion(p)` = p.version when set (resource profiles), else `<name>-v1`. The resource
+  profile also carries the sha256 of its file (manifest form, CRLF folded to LF); the analysis composite prints it as
+  `profile_sha256`.
+- `unpitchedSoundLane` treats `industrial-v2` like `industrial` (same measurement, lanes 07 and 08 unpitched).
+- Calibration is computed on the chart analysis metrics with weights `industrial` and lead from the MG-3684 map, so v2
+  measures exactly what v1 measures; only the per-term scoring changes.
+- The committed profile is produced by running the command on the 200 private charts (industrial/cli/built/NNN/
+  song.mgchart is not committed; the list file lives in the scratchpad). The report goes to research with the split.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
