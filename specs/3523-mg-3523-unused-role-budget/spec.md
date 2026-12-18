@@ -76,7 +76,8 @@ After the batch, the person sees for each role its first share, what it used, wh
 - A role that fails, is cancelled or runs out of budget ends like any other role: its rest moves.
 - A role's use after its reported usage settles below the reservation: the difference returns to that role's share (it is still its own until it ends).
 - Time (wall clock) is not shared: it stays one batch limit.
-- Cancelling the batch: nothing moves after the cancel; the report shows the state at the cancel.
+- Cancelling the batch: requests after the cancel are refused as today; roles that end still hand on their rest, which can only be refused; the report shows the final state.
+- A request made with the mode on from outside any role (for example from a thread a role started itself) is refused with `budget.role_share` and nothing is sent.
 
 ## Requirements *(mandatory)*
 
@@ -86,9 +87,9 @@ After the batch, the person sees for each role its first share, what it used, wh
 - **FR-002**: With shares on, each role of the batch MUST get a first share of each limited dimension (calls, tokens): the limit divided by the number of roles, rounded down, plus one unit each for the first roles in plan order until the remainder is used up. The sum of first shares MUST equal the limit.
 - **FR-003**: Before every send a request MUST reserve its worst case (one call; its input estimate plus its maximum output tokens) against its role's share; when the role's remaining share (share minus used minus open reservations) is below that worst case in any limited dimension, the request MUST be refused with code `budget.role_share`, naming the dimension, the share and the request, and nothing MUST be sent.
 - **FR-004**: The existing total check MUST still apply to every request after the role check; a request over the total MUST be refused with the existing code and nothing sent. The total MUST never be passed.
-- **FR-005**: When a role ends (any outcome), its rest (share minus used minus open reservations, never below 0) MUST be moved to the roles still working: split evenly, rounded down, then one unit each to the roles still working in plan order until the remainder is used up. Roles already ended MUST receive nothing; with no role still working nothing moves.
-- **FR-006**: The rule and the order of FR-002 and FR-005 MUST be written into the batch's report as text and as the plan order of roles.
-- **FR-007**: The batch report MUST carry, with shares on, one entry per role and limited dimension: key, role, first share, used, moved in, moved out, final share; first share + moved in - moved out MUST equal the final share.
+- **FR-005**: When a role ends (any outcome), its rest (share minus used minus open reservations, never below 0) MUST be moved to the roles still working: split evenly, rounded down, then one unit each to the roles still working in plan order until the remainder is used up. A role is still working until its work has returned, including a role waiting for a free worker. Roles already ended MUST receive nothing; with no role still working nothing moves and the rest is reported as stranded (unused under the total).
+- **FR-006**: The rule and the order of FR-002 and FR-005 MUST be written into the batch's report as text and as the plan order of roles, together with the order in which the roles ended (the moves depend on it when several roles run at once).
+- **FR-007**: The batch report MUST carry, with shares on, one entry per role and limited dimension: key, role, first share, used, moved in, moved out, final share and stranded; first share + moved in - moved out MUST equal the final share, and the final shares MUST sum to the limit.
 - **FR-008**: The share mode MUST add no outbound path, resend nothing and never switch provider or key; a refused request is not retried by the mode.
 - **FR-009**: The mode MUST be turned on only by the caller of the batch; no caller turns it on by default and no CLI flag or setting is added.
 - **FR-010**: A call MUST count as used when its reservation is granted; tokens MUST count as used when the request settles (reported tokens, or the whole reservation when none are reported). The unused part of a reservation that settles after its role ended MUST NOT be moved to any role.
