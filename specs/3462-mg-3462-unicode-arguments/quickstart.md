@@ -19,4 +19,5 @@
 - Targeted (slot7-targeted22.log): 43 of 43 passed (cli.generate, cli.validate_generated, cli.chart_diagnostics,
   cli.unicode_paths, governance.repo_search_selftest, mcp.*, visualhost.*).
 - Product guards (slot7-product18.log): 2393 of 2395 passed. core.experiment_arm failed and core.chart_lossless timed
-  out (300 s) under -j 8; neither touches the changed programs' arguments, and both were rerun alone (slot7-targeted23.log).
+  out (300 s) under -j 8; neither touches the changed programs' arguments, and both passed when rerun alone (slot7-targeted23.log: experiment_arm 82 s, chart_lossless 193 s, close to its
+  300 s limit under load, a known-flaky candidate).

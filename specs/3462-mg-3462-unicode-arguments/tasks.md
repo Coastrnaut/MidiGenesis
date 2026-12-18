@@ -21,7 +21,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T005 Reconfigure, build Release, run cli.unicode_paths plus cli.generate, cli.validate_generated, cli.chart_diagnostics, governance.repo_search_selftest and `^(mcp\.|visualhost\.)` with QT_QPA_PLATFORM=offscreen (analysis C1); write the results into quickstart.md Evidence
+- [X] T005 Reconfigure, build Release, run cli.unicode_paths plus cli.generate, cli.validate_generated, cli.chart_diagnostics, governance.repo_search_selftest and `^(mcp\.|visualhost\.)` with QT_QPA_PLATFORM=offscreen (analysis C1); write the results into quickstart.md Evidence
 
 ## Dependencies
 
