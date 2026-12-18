@@ -127,7 +127,10 @@ unchanged.
 - A term known on the calibration split but unknown for a scored chart: excluded from that chart's composite as today
   (coverage falls), never guessed.
 - An IQR of 0 (every calibration value equal): the scale floor 0.01 applies and is recorded.
-- A v2 profile file whose sha256 does not match the manifest: the analysis refuses to load it.
+- A v2 profile file whose sha256 does not match the manifest: the build refuses it (the resource manifest check), so
+  no binary carries an unpinned profile.
+- A profile document that is malformed (missing term fields, a negative scale): loading it fails with
+  `score.unknown_profile` naming the reason, never a silent fallback to v1.
 
 ## Requirements *(mandatory)*
 
@@ -158,6 +161,8 @@ unchanged.
 - **FR-011**: Every chart analysis composite MUST name its profile version (`<name>-v1` for the built-in profiles,
   `industrial-v2` for v2) and, for a resource profile, the profile file's sha256.
 - **FR-012**: Score-bounds (suggest) MUST refuse a banded profile with the error "Banded profiles unsupported".
+- **FR-012a**: The headroom report MUST score each term with the same per-term rule as the composite (FR-010), so its
+  numbers agree with the analysis under every profile; for v1 profiles its output is unchanged.
 - **FR-013**: No private chart, MIDI or Music file MUST be committed; only the derived profile, split, report tables and
   hashes.
 - **FR-014**: The calibration MUST be available offline, with no provider contact, and MUST NOT need Qt.
