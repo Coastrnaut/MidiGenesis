@@ -12,7 +12,9 @@
 // specs/919-mg-919-studio-lab-control-and-perturb/contracts/lab-inputs-cli.md. Qt-free.
 #include <charconv>
 #include <filesystem>
+#include <algorithm>
 #include <fstream>
+#include <map>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -166,6 +168,42 @@ R cmdSmfDiff(Invocation& inv) {
     }
     j["identical"] = identical;
     j["outcome"] = identical ? "identical" : "different";
+    if (inv.params["target"].isString()) {  // MG-3437: note changes outside and inside one track's bars (MG-3436 cell rule)
+        auto scope = sd::parseBarScope(str(inv, "target"));
+        if (!scope) return validation(scope.error());
+        if (a.value().ppq != b.value().ppq)
+            return R::fail("studio.usage.target", "--target needs two files with the same ticks per quarter note");
+        auto cellA = sd::locateCell(a.value(), scope.value());
+        if (!cellA) return validation(cellA.error());
+        auto cellB = sd::locateCell(b.value(), scope.value());
+        if (!cellB) return validation(cellB.error());
+        // Each file's notes split by the cell of that file; a change is a note in one multiset and not the other.
+        auto split = [](const std::vector<sd::Note>& ns, const sd::CellTicks& c, std::map<sd::Note, std::int64_t>& in,
+                        std::map<sd::Note, std::int64_t>& out) {
+            for (const auto& n : ns) {
+                const bool inside = static_cast<std::size_t>(n[0]) == c.track && n[1] >= c.begin && n[1] < c.end;
+                ++(inside ? in : out)[n];
+            }
+        };
+        std::map<sd::Note, std::int64_t> inA, outA, inB, outB;
+        split(sd::notes(a.value()), cellA.value(), inA, outA);
+        split(sd::notes(b.value()), cellB.value(), inB, outB);
+        auto changes = [](const std::map<sd::Note, std::int64_t>& x, const std::map<sd::Note, std::int64_t>& y) {
+            std::int64_t n = 0;
+            for (const auto& [k, c] : x) {
+                const auto it = y.find(k);
+                n += std::max<std::int64_t>(0, c - (it == y.end() ? 0 : it->second));
+            }
+            for (const auto& [k, c] : y) {
+                const auto it = x.find(k);
+                n += std::max<std::int64_t>(0, c - (it == x.end() ? 0 : it->second));
+            }
+            return n;
+        };
+        j["target"] = sd::barScopeText(scope.value());
+        j["out_of_scope_changes"] = changes(outA, outB);
+        j["in_scope_changes"] = changes(inA, inB);
+    }
     return j;
 }
 
@@ -550,14 +588,15 @@ void addMusicInputCommands(Registry& r) {
            false, cmdSmfDiff,
            info("\"a\": " + file("first SMF") + ", \"b\": " + file("second SMF (its ticks are scaled to the first file's ppq for notes and maps)") +
                     ", \"what\": " + choice("\"events\", \"notes\", \"maps\"", "what to compare (default events)") +
-                    ", \"drop_report\": " + file("export drop report (JSON with items) for --what notes: which differences it covers"),
+                    ", \"drop_report\": " + file("export drop report (JSON with items) for --what notes: which differences it covers") +
+                    ", \"target\": " + file("TRACK:N or TRACK:N-M (MG-3436 cell scope): also count the note changes outside and inside those bars of that track"),
                 "[\"a\", \"b\"]",
                 R"({"type": "object", "description": "first_difference (events) is an object, or null when the files are identical", "required": ["schema", "what", "inputs", "identical", "outcome"], "properties": {"schema": {"type": "string", "enum": ["mg.smf.diff/1"]},
                     "what": {"type": "string"}, "inputs": {"type": "object"}, "identical": {"type": "boolean"}, "outcome": {"type": "string", "enum": ["identical", "different"]},
                     "notes_a": {"type": "integer"}, "notes_b": {"type": "integer"}, "exact": {"type": "integer"},
                     "lost": {"type": "integer"}, "added": {"type": "integer"}, "diffs": {"type": "array", "items": {"type": "object"}}, "f1": {"type": "object"},
                     "tempo_identical": {"type": "boolean"}, "metre_identical": {"type": "boolean"}, "reported": {"type": "array", "items": {"type": "object"}}, "unreported": {"type": "array", "items": {"type": "object"}},
-                    "drop_items": {"type": "integer"}}})",
+                    "drop_items": {"type": "integer"}, "target": {"type": "string"}, "out_of_scope_changes": {"type": "integer"}, "in_scope_changes": {"type": "integer"}}})",
                 {"identical", "different"},
                 {{{"studio", "smf", "diff", "--a", "{outdir}/a.mid", "--json"}, 2, "--b is required"},
                  {{"studio", "smf", "diff", "--a", "{outdir}/a.mid", "--b", "{outdir}/b.mid", "--json"}, 3, "files that do not exist cannot be read"}}));
