@@ -466,6 +466,9 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     if (weights.empty()) return Report::fail("chart.analysis.weights", "name a weight profile explicitly");
     auto profile = analysis::weightProfileFor(weights);
     if (!profile.ok()) return profile.error();
+    // MG-3683 amendment 002 (FR-020): a banded profile never scores the auto-selected lead lanes.
+    if (analysis::bandedProfile(profile.value()) && !options.contains("lead_title") && !options.contains("lead_lane"))
+        return Report::fail("chart.analysis.lead_required", "pass --lead-title or --lead-lane with --weights " + weights);
     const auto loop = options["loop_bars"].asInt();
     if (options.contains("loop_bars") && (!options["loop_bars"].isInt() || loop < 1 || loop > 4096))
         return Report::fail("chart.analysis.loop", "loop_bars must be an integer from 1 to 4096");
@@ -544,6 +547,10 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
         {"value", composite.coverage > 0 ? Json(composite.score) : Json("unknown")},
         {"profile_version", analysis::profileVersion(profile.value())}};  // MG-3683: every CHART result names it
     if (!profile.value().sha256.empty()) out["composite"]["profile_sha256"] = profile.value().sha256;
+    if (analysis::bandedProfile(profile.value())) {  // MG-3683 amendment 002 (FR-021); the value is unchanged
+        out["composite"]["complete"] = composite.coverage > 0 && composite.excluded.empty();
+        out["composite"]["missing_terms"] = excluded;
+    }
 
     out["sections"] = Json::array();
     for (const auto& s : score.sections) {
@@ -580,7 +587,7 @@ Json analysisOutputSchema() {
       "properties":{"schema":{"type":"string","enum":["mg.chart.analysis/1"]},"dialect":{"type":"string","enum":["industrial","funk"]},
       "interpretation":{"type":"string"},"diagnostics":{"type":"integer"},"likeness":{"type":"object","properties":{"references":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"}}}}}},
       "key_estimate":{"type":"object","properties":{"scale":{"type":"string"}}},
-      "leads":{"type":"array","items":{"type":"object","properties":{"lane":{"type":"string"}}}},"metrics":{"type":"object"},"composite":{"type":"object","properties":{"name":{"type":"string","enum":["C_W"]},"weights":{"type":"string"},"basis":{"type":"string"},"excluded":{"type":"array","items":{"type":"string"}},"profile_version":{"type":"string","description":"MG-3683: <name>-v1 for a built-in profile, industrial-v2 for the calibrated profile"},"profile_sha256":{"type":"string","description":"MG-3683: sha256 of the profile resource; present only for a resource profile"}}},
+      "leads":{"type":"array","items":{"type":"object","properties":{"lane":{"type":"string"}}}},"metrics":{"type":"object"},"composite":{"type":"object","properties":{"name":{"type":"string","enum":["C_W"]},"weights":{"type":"string"},"basis":{"type":"string"},"excluded":{"type":"array","items":{"type":"string"}},"profile_version":{"type":"string","description":"MG-3683: <name>-v1 for a built-in profile, industrial-v2 for the calibrated profile"},"profile_sha256":{"type":"string","description":"MG-3683: sha256 of the profile resource; present only for a resource profile"},"complete":{"type":"boolean","description":"MG-3683 amendment 002: banded profiles only; false when a term is unknown (partial, never compared with a pass mark)"},"missing_terms":{"type":"array","items":{"type":"string"},"description":"MG-3683 amendment 002: banded profiles only; the unknown terms"}}},
       "sections":{"type":"array","items":{"type":"object","properties":{"section":{"type":"string"}}}},"loop_bars":{"type":"object"},
       "patterns":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"}}}},
       "chart_v2":{"type":"object","description":"MG-3637: present only with original; the CHART v2 candidate beside the official v1","properties":{"version":{"type":"string","enum":["mg.chart.v2/1"]},"definition_sha256":{"type":"string"},"status":{"type":"string","enum":["candidate"]}}},

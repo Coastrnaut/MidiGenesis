@@ -66,7 +66,7 @@ set_tests_properties(analysis.lead_map_embedded PROPERTIES PASS_REGULAR_EXPRESSI
 mg_test_program(mg_core_tests profile_calibration_check "${CMAKE_CURRENT_LIST_DIR}/profile_calibration_check.cpp")
 target_link_libraries(profile_calibration_check PRIVATE mg_core)
 mg_apply_flags(profile_calibration_check)
-foreach(_pc_case bands quantiles document calibrate migration resource)
+foreach(_pc_case bands quantiles document calibrate migration resource partial)
     add_test(NAME analysis.profile_calibration_${_pc_case} COMMAND mg_core_tests profile_calibration_check ${_pc_case}
         "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/funk-002.mgchart" "${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart")
     set_tests_properties(analysis.profile_calibration_${_pc_case} PROPERTIES PASS_REGULAR_EXPRESSION "profile_calibration_check ${_pc_case}: OK" TIMEOUT 300)

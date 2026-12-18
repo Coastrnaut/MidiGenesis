@@ -19504,7 +19504,18 @@ Output schema (`result`):
         "basis": {
           "type": "string"
         },
+        "complete": {
+          "description": "MG-3683 amendment 002: banded profiles only; false when a term is unknown (partial, never compared with a pass mark)",
+          "type": "boolean"
+        },
         "excluded": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "missing_terms": {
+          "description": "MG-3683 amendment 002: banded profiles only; the unknown terms",
           "items": {
             "type": "string"
           },
