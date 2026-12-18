@@ -9,6 +9,6 @@ Output, first line: `drop-match: match`, `drop-match: differs`, `drop-match: no 
   sha256.
 - differs (exit 1): `manifest: <path of the most recent passed gate>`, then `<name>: drop <sha> gate <sha>` or
   `<name>: drop <sha> gate not in the gate`, sorted by name.
-- no gate (exit 2): `commit: <sha>`. No passed manifest with a build block has a source_revision starting with it.
-- refused (exit 3): missing drop, missing SHA256SUMS, a malformed line (`line N`), no or short commit.
+- no gate (exit 2): `commit: <sha>`. The evidence folder is missing, or no passed manifest with a build block has a source_revision starting with it.
+- refused (exit 3): missing drop, missing SHA256SUMS, no `.exe` or `.dll` entry, a malformed line (`line N`), no or short commit.
 The command writes nothing.

@@ -102,7 +102,9 @@ commit and reports `match`, `differs` (naming each file that is missing or has a
 
 - Several passed gates of the same commit: `match` when any one of them matches all drop binaries; otherwise `differs`
   against the most recent one (latest last-step `finished_utc`, then run id).
-- A drop's non-binary files (scripts, README) are not compared.
+- A drop's non-binary files (scripts, README) are not compared. A drop with no `.exe` or `.dll` entry is refused
+  (exit 3): there is nothing to match.
+- A missing evidence folder means no passed gate: `no gate` (exit 2).
 - Binaries in the gate but not in the drop do not make a drop differ (a drop carries a subset).
 - A short commit (at least 7 hex characters) in the drop folder name matches a manifest whose full commit starts with
   it; an explicit commit argument overrides the folder name; a shorter or non-hex commit is refused (exit 3).
@@ -115,7 +117,7 @@ commit and reports `match`, `differs` (naming each file that is missing or has a
 
 - **FR-001**: Every gate manifest MUST carry a `build` block after `steps` (and before `gate_worktree` when present).
   Existing keys keep their names and order.
-- **FR-002**: `build` MUST hold `compiler_version`, `qt_version`, `preset`, `commit`, `clean_tree`, `output_dir`,
+- **FR-002**: `build` MUST hold `compiler_version`, `compiler_path` (null when not found), `qt_version`, `preset`, `commit`, `clean_tree`, `output_dir`,
   `output_present` and `binaries` [{`name`, `sha256`}].
 - **FR-003**: `compiler_version` MUST be the full first version line the build's C++ compiler prints (for `cl`, the
   banner line containing "Version"; otherwise the first line of `--version`). It MUST be `unknown` when no build cache
@@ -129,7 +131,8 @@ commit and reports `match`, `differs` (naming each file that is missing or has a
   name `build-proto-<sha>`, read the passed gate manifests with a `build` block for that commit from an evidence folder
   (default `.autonomy/evidence`), and report `match` (exit 0), `differs` (exit 1) or `no gate` (exit 2), with the
   manifest path and each differing file.
-- **FR-008**: The command MUST refuse (exit 3) on a missing drop folder, a missing `SHA256SUMS`, a line that is not
+- **FR-008**: The command MUST refuse (exit 3) on a missing drop folder, a missing `SHA256SUMS`, a drop with no `.exe`
+  or `.dll` entry, a line that is not
   `<64 hex> *<path>` or `<64 hex>  <path>` (naming the line number), or no commit of at least 7 hex characters; it MUST
   never report `match` then.
 - **FR-009**: Both parts MUST stay offline, run no build, never write the evidence folder or the drop, and add no
@@ -156,7 +159,8 @@ commit and reports `match`, `differs` (naming each file that is missing or has a
 ## Assumptions
 
 - The Release output folder is `build/<preset family>/Release`, as the gate's other steps already use.
-- The C++ compiler and Qt package are read from that family's build cache (`CMAKE_CXX_COMPILER`, `Qt6_DIR`).
+- The C++ compiler's full path is read from the family's generated compiler record (the cache entry under the presets
+  is the bare name `cl`); the Qt package folder from the cache (`Qt6_DIR`).
 - Comparing by file name inside `bin/` is enough; drops place all binaries in one `bin/` folder.
 - The command is a CMake script, like the gate itself; the matching does not need to be fast.
 - Nothing on this branch is pushed before 09:30 EST on 2026-12-18 (the 09:00 gate uses the gate runner).
