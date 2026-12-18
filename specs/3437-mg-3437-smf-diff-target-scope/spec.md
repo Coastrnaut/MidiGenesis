@@ -10,6 +10,13 @@
 outside the edited bars" (AC-1); "0 on a scoped edit fixture; greater than 0 on a planted out-of-scope change" (AC-2).
 The cell scope is the one MG-3436 defined (specs/3436-mg-3436-plan-cell-edit-isolation/contracts/cell-scope.md).
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Should `--target` change the `identical` and `outcome` fields? → A: No; they keep comparing the whole files, and the two counts are added beside them (autonomous default, keeps FR-005).
+- Q: How is a note's track matched between the two files? → A: By the track's position in the file, as the existing note comparison does; the target track itself is found by name in each file (autonomous default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A researcher checks that an edit stayed in its bars (Priority: P1)
