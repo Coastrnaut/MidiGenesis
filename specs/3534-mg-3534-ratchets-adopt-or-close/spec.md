@@ -79,7 +79,8 @@ named home (a registered test, a file, a gate step or an id) or a reason why non
 ### Functional Requirements
 
 - **FR-001**: docs/lab/engineering/backlog.md MUST gain one section listing P3, P7 and every RP-773 process ask, one
-  row each, with the state (done, not adopted, record only, open), the evidence and the home or reason.
+  row each, with the state (done, not adopted, record only, not carried, open), the evidence and the home or reason;
+  "not carried" means an ask with no current owner and a stated reason.
 - **FR-002**: The P3 and P7 rows MUST each give the reason and a concrete condition to look again.
 - **FR-003**: A "done" row MUST name a registered test (present in `ctest -N` of the current Release tree) or a gate
   step; a test that is no longer registered MUST NOT be named as the current holder.
