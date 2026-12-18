@@ -17,6 +17,26 @@ Background (research/paper, mgchart-manuscript.md section 3): every O-based figu
 of 12-15. The reply texts and V2 must never be joined as one "reply to final" chain until a per-title record links
 reply, factory MIDI and V2.
 
+## Clarifications
+
+### Session 2026-12-18
+
+These were resolved autonomously with the recommended option, under the standing autonomy rule. Each is a
+reversible decision.
+
+- Q: How does accept find the forward record of a parent that is not O? → A: Through an optional `provenance` path on
+  the contract's parent entry, relative to the contract's folder, like the other pinned paths. There is no global
+  search.
+- Q: How does accept decide that a parent "is O"? → A: The parent's pinned chart and MIDI sha256 both equal the
+  original's.
+- Q: Where does the post-step find the runner's send record for a reply? → A: The runner's attempt `record.json` in
+  the reply's folder, as MG-3681 reads it. If it is absent or unreadable, every send field is `unknown`.
+- Q: Which bytes give the arm hash? → A: The run pin's `arm` object (run.json), hashed as its JSON text exactly as
+  pinned. If there is no run pin, `arm_sha256` is `unknown`.
+- Q: What is the historical inventory format? → A: A tab-separated file with one row per title: title, v1_chart,
+  v1_midi, v2_chart, v2_midi, submission. Empty cells are allowed and become `unknown`. Paths are relative to the
+  inventory's folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A factory reply becomes a new parent with its own provenance (Priority: P1)
