@@ -129,6 +129,47 @@ std::string orderSha256(std::int64_t seed, const Json& positions) {
     return sha256Hex(Json(JsonObject{{"order_seed", Json(seed)}, {"positions", positions}}).dump());
 }
 
+Result<std::vector<OrderPosition>> explicitOrder(const Json& order, const std::vector<std::string>& names,
+                                                 const std::vector<std::vector<int>>& cells) {
+    using R = Result<std::vector<OrderPosition>>;
+    const auto badOrder = [](const std::string& m) { return R::fail("factory.order", m + "; nothing was written or sent"); };
+    if (!order.isObject()) return badOrder("the order file is not a JSON object");
+    for (const auto& [k, v] : order.asObject())
+        if (k != "schema" && k != "positions") return badOrder("the order file has the unknown field " + k + " (it holds schema and positions only)");
+    if (order["schema"].asString() != kOrderSchema) return badOrder(std::string("schema is not ") + kOrderSchema);
+    if (!order["positions"].isArray()) return badOrder("positions is not an array");
+    std::size_t total = 0;
+    std::set<std::pair<int, int>> open;
+    for (std::size_t r = 0; r < cells.size(); ++r)
+        for (int c : cells[r]) {
+            open.insert({static_cast<int>(r), c});
+            ++total;
+        }
+    const auto& ps = order["positions"].asArray();
+    if (ps.size() != total)
+        return badOrder("positions holds " + std::to_string(ps.size()) + " entries; the plan has " + std::to_string(total) + " (run, cell) pairs");
+    std::vector<OrderPosition> out;
+    for (std::size_t i = 0; i < ps.size(); ++i) {
+        const Json& p = ps[i];
+        const std::string w = "positions[" + std::to_string(i) + "]";
+        if (!p.isObject()) return badOrder(w + " is not an object");
+        for (const auto& [k, v] : p.asObject())
+            if (k != "position" && k != "run" && k != "cell") return badOrder(w + " has the unknown field " + k);
+        if (!p["position"].isInt() || p["position"].asInt() != static_cast<std::int64_t>(i + 1))
+            return badOrder(w + ".position is " + std::to_string(i + 1) + " (positions run 1..N in order)");
+        const auto it = std::find(names.begin(), names.end(), p["run"].asString());
+        if (!p["run"].isString() || it == names.end()) return badOrder(w + ".run is not a run of the plan");
+        const int r = static_cast<int>(it - names.begin());
+        if (!p["cell"].isInt()) return badOrder(w + ".cell is not a cell number");
+        const int c = static_cast<int>(p["cell"].asInt());
+        if (std::find(cells[r].begin(), cells[r].end(), c) == cells[r].end())
+            return badOrder(w + ": run " + names[r] + " has no cell " + std::to_string(c));
+        if (!open.erase({r, c})) return badOrder(w + ": run " + names[r] + " cell " + std::to_string(c) + " is listed twice");
+        out.push_back({static_cast<int>(i + 1), r, c});
+    }
+    return out;
+}
+
 Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& load, const RouteResolver& resolve,
                                        const InterleaveOptions& opt) {
     using R = Result<InterleaveResult>;
@@ -144,7 +185,18 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         for (const auto& c : l.value().cells) pairs.emplace_back(static_cast<int>(r), c.number);
         runs.push_back(std::move(l.value()));
     }
-    const auto order = makeOrder(plan.orderSeed, pairs);
+    std::vector<OrderPosition> order;
+    if (opt.order.isNull()) {
+        order = makeOrder(plan.orderSeed, pairs);
+    } else {  // MG-3690 amendment 001: research's posted positions
+        std::vector<std::string> names;
+        std::vector<std::vector<int>> cellNumbers(runs.size());
+        for (const auto& r : plan.runs) names.push_back(r.name);
+        for (const auto& [r, c] : pairs) cellNumbers[static_cast<std::size_t>(r)].push_back(c);
+        auto ex = explicitOrder(opt.order, names, cellNumbers);
+        if (!ex.ok()) return R(ex.error());
+        order = std::move(ex.value());
+    }
     JsonArray positions;
     for (const auto& p : order)
         positions.push_back(Json(JsonObject{{"position", Json(p.position)}, {"run", Json(plan.runs[p.run].name)}, {"cell", Json(p.cell)}}));
@@ -153,8 +205,12 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
     for (std::size_t r = 0; r < runs.size(); ++r)
         runRows.push_back(Json(JsonObject{{"name", Json(plan.runs[r].name)}, {"label", Json(runs[r].arm.label)},
                                           {"pool_sha256", Json(runs[r].poolSha256)}}));
-    const Json orderDoc(JsonObject{{"schema", Json(kOrderSchema)}, {"order_seed", Json(plan.orderSeed)}, {"plan_sha256", Json(plan.sha256)},
-                                   {"runs", Json(runRows)}, {"positions", Json(positions)}, {"order_sha256", Json(orderSha)}});
+    Json orderDoc(JsonObject{{"schema", Json(kOrderSchema)}, {"order_seed", Json(plan.orderSeed)}, {"plan_sha256", Json(plan.sha256)},
+                             {"runs", Json(runRows)}, {"positions", Json(positions)}, {"order_sha256", Json(orderSha)}});
+    if (!opt.order.isNull()) {  // MG-3690 amendment 001: the order came from a posted file, not the seed
+        orderDoc["order_source"] = Json("explicit");
+        orderDoc["order_file_sha256"] = Json(opt.orderFileSha256);
+    }
     const fs::path orderFile = opt.outDir / "order.json";
     if (fs::exists(orderFile)) {
         auto old = loadJsonFile(orderFile);
@@ -182,7 +238,8 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
             const bool planned = fs::exists(plan.runs[r].run / "run.json");
             if ((pass == 0) != planned) continue;
             auto pin = planRun(runs[r].arm, runs[r].cells, runs[r].poolSha256, plan.runs[r].run, 0, opt.base.purpose,
-                               runs[r].poolSchema, opt.base.protocolSha256, opt.base.pinLockSha256, pins[r]);
+                               runs[r].poolSchema, opt.base.protocolSha256, opt.base.pinLockSha256, pins[r], Json(), false,
+                               opt.base.purposeGiven);
             if (!pin.ok()) return R::fail(pin.error().code, "run " + plan.runs[r].name + ": " + pin.error().message);
             planShas[r] = planSha256(pin.value());
         }

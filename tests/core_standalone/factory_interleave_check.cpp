@@ -3,11 +3,14 @@
 // folders and another seed another order; sends follow the positions across runs; every record carries its order
 // stamp; both envelopes pin the order hash and pass the check; progress.tsv lines; a cap then a resume sends every
 // position once in order; a changed seed in the same folder is refused with nothing sent; a missing consent halts at its
-// position.
+// position. Amendment 001: study pins on interleaved runs, factory.purpose_changed, and an explicit order (followed
+// exactly; malformed files refused; another order in the same folder refused).
 #include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
+#include <functional>
+#include <optional>
 #include <fstream>
 #include <map>
 #include <mutex>
@@ -122,7 +125,8 @@ struct Fixture {
             return std::unique_ptr<Route>(new LogRoute(log, subscriptionB && a.label == armB.label));
         };
     }
-    Result<InterleaveResult> go(std::int64_t seed, const std::string& tag, bool dry = false, std::optional<int> cap = std::nullopt) {
+    Result<InterleaveResult> go(std::int64_t seed, const std::string& tag, bool dry = false, std::optional<int> cap = std::nullopt,
+                                const std::function<void(InterleaveOptions&)>& more = {}) {
         auto plan = parseInterleave(planJson(seed), root / tag, sha256Hex(planJson(seed).dump()));
         if (!plan.ok()) return Result<InterleaveResult>(plan.error());
         InterleaveOptions o;
@@ -130,6 +134,7 @@ struct Fixture {
         o.dryRun = dry;
         o.capCells = cap;
         o.base.clock = [] { return std::int64_t{1800000000}; };
+        if (more) more(o);
         return runInterleave(plan.value(), loader(), resolver(), o);
     }
 };
@@ -276,6 +281,110 @@ MG_TEST_MAIN(factory_interleave_check) {
         const std::string progress = readFile(root / "consent/il/progress.tsv");
         check(progress.find("\trefused\tconsent.required") != std::string::npos, "progress.tsv names the refusal");
         f.subscriptionB = false;
+    }
+
+    // --- amendment 001: study pins and the purpose refusal
+    {
+        const std::string h1(64, 'a'), h2(64, 'b');
+        auto study = [&](InterleaveOptions& o) {
+            o.base.purpose = "study";
+            o.base.purposeGiven = true;
+            o.base.protocolSha256 = h1;
+            o.base.pinLockSha256 = h2;
+        };
+        auto unpinned = f.go(3, "nostudy", true, std::nullopt, [](InterleaveOptions& o) {
+            o.base.purpose = "study";
+            o.base.purposeGiven = true;
+        });
+        check(!unpinned.ok() && unpinned.error().code == "study.unpinned" && !fs::exists(root / "nostudy/runA/run.json"),
+              "a study interleave without the hashes is refused and writes no run");
+        auto s = f.go(3, "study", true, std::nullopt, study);
+        bool pinned = s.ok();
+        for (const char* r : {"runA", "runB"}) {
+            const Json pin = readJson(root / "study" / r / "run.json");
+            pinned = pinned && pin["purpose"].asString() == "study" && pin["study"]["protocol_sha256"].asString() == h1 &&
+                     pin["study"]["pin_lock_sha256"].asString() == h2 && pin.contains("interleave");
+        }
+        check(pinned, "a study interleave pins purpose and both hashes in every run.json");
+        const std::string before = readFile(root / "study/runA/run.json");
+        auto pilot = planRun(f.armA, pool("A", 3), sha256Hex(std::string("pool A")), root / "study/runA", 0, "pilot", kCellsSchema, "", "",
+                             Json(), Json(), false, true);
+        check(!pilot.ok() && pilot.error().code == "factory.purpose_changed" && readFile(root / "study/runA/run.json") == before,
+              "naming another purpose on an interleaved folder is refused and changes nothing");
+        auto kept = planRun(f.armA, pool("A", 3), sha256Hex(std::string("pool A")), root / "study/runA");
+        check(kept.ok() && kept.value()["purpose"].asString() == "study", "without --purpose the planned study purpose is kept");
+        auto again = f.go(3, "study", true, std::nullopt, study);
+        check(again.ok(), "the same study interleave plans again");
+        f.log.sends.clear();
+        auto sent = f.go(3, "study", false, std::nullopt, [](InterleaveOptions&) {});
+        check(sent.ok() && sent.value().state == "done" && f.log.sends.size() == 6, "a later interleave without the options sends the study runs");
+        bool env = true;
+        for (const char* r : {"runA", "runB"}) {
+            auto e = envelope::readEnvelope(root / "study" / r / "envelope.json");
+            env = env && e.ok() && envelope::checkEnvelope(e.value()).empty() && e.value()["purpose"].asString() == "study";
+        }
+        check(env, "both study envelopes pass the check");
+    }
+
+    // --- amendment 001: an explicit order
+    {
+        auto pos = [](int p, const char* run, int cell) {
+            return Json(JsonObject{{"position", Json(p)}, {"run", Json(run)}, {"cell", Json(cell)}});
+        };
+        // back-to-back pairs: cell i of A and B together, B first for cell 2
+        const std::vector<std::pair<const char*, int>> wanted{{"A", 1}, {"B", 1}, {"B", 2}, {"A", 2}, {"A", 3}, {"B", 3}};
+        auto orderWith = [&](std::vector<std::pair<const char*, int>> list) {
+            JsonArray a;
+            for (std::size_t i = 0; i < list.size(); ++i) a.push_back(pos(static_cast<int>(i + 1), list[i].first, list[i].second));
+            return Json(JsonObject{{"schema", Json(kOrderSchema)}, {"positions", Json(a)}});
+        };
+        const Json good = orderWith(wanted);
+        auto with = [&](Json o) {
+            return [o](InterleaveOptions& io) {
+                io.order = o;
+                io.orderFileSha256 = sha256Hex(o.dump());
+            };
+        };
+        f.log.sends.clear();
+        auto r = f.go(4, "explicit", false, std::nullopt, with(good));
+        std::vector<std::string> expect;
+        for (const auto& [run, cell] : wanted) expect.push_back(std::string(run) + ":" + std::to_string(cell));
+        check(r.ok() && r.value().state == "done" && f.log.sends == expect, "the sends follow the explicit order exactly: " + joined(f.log.sends));
+        const Json doc = readJson(root / "explicit/il/order.json");
+        check(orderKeys(root / "explicit/il/order.json") == expect && doc["order_source"].asString() == "explicit" &&
+                  doc["order_file_sha256"].asString() == sha256Hex(good.dump()) &&
+                  doc["order_sha256"].asString() == orderSha256(4, doc["positions"]),
+              "order.json records the explicit positions, their source and file hash; the order hash keeps its formula");
+        const Json rec = readJson(root / "explicit/runB/cells/002/attempt-1/record.json");
+        check(rec["order"]["position"].asInt() == 3 && rec["order"]["order_sha256"].asString() == r.value().orderSha256,
+              "records carry the explicit position");
+        const Json seeded = readJson(root / "dry1/il/order.json");
+        check(!seeded.contains("order_source") && !seeded.contains("order_file_sha256"), "a seeded order.json is unchanged (no new fields)");
+
+        const std::size_t before = f.log.sends.size();
+        auto other = f.go(4, "explicit", false, std::nullopt, with(orderWith({{"B", 1}, {"A", 1}, {"B", 2}, {"A", 2}, {"A", 3}, {"B", 3}})));
+        auto none = f.go(4, "explicit");
+        check(!other.ok() && other.error().code == "factory.order_changed" && !none.ok() && none.error().code == "factory.order_changed" &&
+                  f.log.sends.size() == before,
+              "another order, or none, in the same folder is refused and sends nothing");
+
+        auto refused = [&](const std::string& tag, Json o) {
+            auto x = f.go(4, tag, true, std::nullopt, with(o));
+            return !x.ok() && x.error().code == "factory.order" && !fs::exists(root / tag / "runA" / "run.json") && !fs::exists(root / tag / "il");
+        };
+        check(refused("o1", orderWith({{"A", 1}, {"B", 1}, {"B", 2}, {"A", 2}, {"A", 3}})), "a missing pair is refused");
+        check(refused("o2", orderWith({{"A", 1}, {"B", 1}, {"B", 2}, {"A", 2}, {"A", 3}, {"A", 3}})), "a duplicate pair is refused");
+        check(refused("o3", orderWith({{"A", 1}, {"C", 1}, {"B", 2}, {"A", 2}, {"A", 3}, {"B", 3}})), "an unknown run is refused");
+        check(refused("o4", orderWith({{"A", 1}, {"B", 9}, {"B", 2}, {"A", 2}, {"A", 3}, {"B", 3}})), "an unknown cell is refused");
+        Json swapped = good;
+        JsonArray ps = swapped["positions"].asArray();
+        ps[0]["position"] = Json(2);
+        ps[1]["position"] = Json(1);
+        swapped["positions"] = Json(ps);
+        check(refused("o5", swapped), "positions out of order are refused");
+        Json extra = good;
+        extra["order_seed"] = Json(4);
+        check(refused("o6", extra), "an extra key is refused");
     }
 
     std::error_code ec;
