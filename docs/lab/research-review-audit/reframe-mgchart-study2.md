@@ -1779,3 +1779,8 @@ Limits:
 - Answers: "no difference" on all 15 items (13 pairs and 2 catches). answers.tsv sha256 11e9c687…f2cf1b. Research checked it, and it matches the hash Music sent before unblinding. key.tsv (43c4b5b4…), key2.tsv (96354b16…) and RULE.txt (1911c615…) match research's own pre-listen hashes (research-r/velterm/a64-prelisten-research.sha256). The keys were therefore not changed after the answers were given.
 - Under RULE.txt the widened step is preferred in 0 of 13 pairs (9 needed), so **the 0.5 cap on loudness-spread credit stays.** No unblinding is needed for the verdict, because "no difference" carries no direction.
 - Reading: this is informal, unblinded-to-design listening by one listener and is not evidence. It is consistent with the velocity-range finding: on loudness-matched renders, the spread widening that carries all 13 crossings over 90 was not audible to the owner. The paper cites no listening, and the gameability case rests on the scorer arithmetic (velterm.tsv) alone.
+
+### 2026-12-18 ~10:41 EST: owner: no credit for loudness spread (replaces the 0.5 cap)
+- Owner, research session, verbatim: "yes, give the loudness spread no credit". The owner asked after the blind A/B, which found no difference on 15/15. This is a new rule set after that result; it is not a reading of RULE.txt.
+- Rule: a crossing counts only if CHART >= 90 with expression.velocity_range held at O's value. The official count is **0 of 13** (velterm.tsv: 8 strict 88.97-89.59, 3 prospective 88.79-89.25, 2 SPLIT 89.09-89.66). The provisional 0.5 cap (five steps) is withdrawn.
+- The decision-184 counts (8 strict, flagged) and the 0.5-cap count stay reported beside it for the record. Future crossings are counted with velocity_range at O.
