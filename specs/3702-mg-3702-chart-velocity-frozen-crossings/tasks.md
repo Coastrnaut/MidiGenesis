@@ -56,7 +56,7 @@
 
 ## Phase 8: Polish and verification
 
-- [ ] T011 Re-run cmake configure, then build Release through the build token. Run the targeted tests through the test token: `^cli\.chart_(velocity_official|accept|score_batch)$|^core\.experiment_(witness|runner_fixes|arm)$`, plus `ctest --preset agent-ninja-product` because tests/ CMake changed.
+- [x] T011 Re-run cmake configure, then build Release through the build token. Run the targeted tests through the test token: `^cli\.chart_(velocity_official|accept|score_batch)$|^core\.experiment_(witness|runner_fixes|arm)$`, plus `ctest --preset agent-ninja-product` because tests/ CMake changed.
 - [x] T012 Run the real-case check locally, outside the repository: re-score research's 13 steps and their Os with scorer-f19 (sha256 57375d3d...). Compare with velterm/scores.json (sha256 0a420b4c...) to 1e-6, then apply official_reading. Record only the hash and the counts here (official 0/13, cap05 5).
 
 ## Dependencies
@@ -69,6 +69,7 @@ MVP is US1 (T002-T005, T008). US2/US3 sit in the same helper; US4 is two small w
 
 ## Evidence (2026-12-18)
 
+- T011: agent-ninja-product passed 2394/2395. core.experiment_arm failed three times on the runner's memory-pressure guard (it needs at least 10 GB free while the suite runs). It does not use acceptance, and it passed alone (65.5 s).
 - T008/T009: cli.chart_velocity_official passed. cli.chart_accept, cli.chart_score_batch, cli.morph_score_batch, core.experiment_witness, core.experiment_contract, core.experiment_runner_fixes and core.experiment_entry_points also passed. Scores and stamp are unchanged.
 - T012 (local only, nothing copied into the repository): scorer sha256 57375d3d4f5848f67f3ae0dbf2d24756a998ac74a944edc25f3e20abebd58e9a; velterm scores.json sha256 0a420b4cf71d444822db90487b38eb282e8ceef38835ad00c967592c0f437cb0.
   - Every O matches the title's registered parent in research's r7 parents.json.
