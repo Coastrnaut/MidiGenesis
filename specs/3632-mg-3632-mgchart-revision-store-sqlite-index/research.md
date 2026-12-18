@@ -65,3 +65,13 @@ in src/workspace_qt (Qt Core and Qt Sql). No requirement or number changes.
   without a lease. It never touches the pointer, the trusted original or the journal.
 - **Rationale**: MG-3628 FR-4 counts at most one id per title, and a restored historical result must not rewrite
   history.
+
+## Dependencies and placement
+
+- The core code lives in src/workspace and include/midigenesis/workspace, which are part of mg_core and link no Qt.
+  T001 says "src/core"; the store sits beside the MG-3629 controller in the same Qt-free library, as plan.md says.
+- MG-3629: the title lease and the digest pair type. MG-3609: title memory, which holds the 9A allowance.
+- MG-3628 FR-4: one correction per title (amendment 001). MG-3631 (replay cache) is named as a dependency in spec.md;
+  the store does not call it.
+- F25 (CLI and MCP parity): the commands that will expose the store. Until then it is a library.
+
