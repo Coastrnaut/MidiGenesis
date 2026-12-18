@@ -2,26 +2,26 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add resources/factory/genre-selection.json (mg.genre_selection/1, version genre-selection/1; funk keymap null, industrial keymap kit.keymap.industrial-full5, weights_version funk-v1 / industrial-v1), its MANIFEST row factory.genre.selection (kind factory.genre, embed mg_core) and the kind in cmake/MidiGenesisResources.cmake
+- [x] T001 Add resources/factory/genre-selection.json (mg.genre_selection/1, version genre-selection/1; funk keymap null, industrial keymap kit.keymap.industrial-full5, weights_version funk-v1 / industrial-v1), its MANIFEST row factory.genre.selection (kind factory.genre, embed mg_core) and the kind in cmake/MidiGenesisResources.cmake
 
 ## Phase 2: Foundational
 
-- [ ] T002 Core selection in include/midigenesis/analysis/genre_selection.h and src/analysis/genre_selection.cpp: genreSelection(genre) -> record or genre.unknown / genre.no_keymap / genre.table
-- [ ] T003 Add tests/fixtures/genre/selection-expected.json (the parity oracle)
+- [x] T002 Core selection in include/midigenesis/analysis/genre_selection.h and src/analysis/genre_selection.cpp: genreSelection(genre) -> record or genre.unknown / genre.no_keymap / genre.table
+- [x] T003 Add tests/fixtures/genre/selection-expected.json (the parity oracle)
 
 ## Phase 3: US1+US2 - Acceptance by genre (P1)
 
-- [ ] T004 [US1] accept.py: --genre (single and --batch), select_genre() reading the MANIFEST-checked table, contract weights/dialect check, keymap from the table, verdict["selection"]; conflicts with --keymap/--keymap-profile are usage errors, in scripts/experiments/review/accept.py
-- [ ] T005 [US1] accept_test.py cases: industrial selection equals the expected file; funk refused; weights mismatch error; flag conflict; one --batch case carrying selection, in scripts/experiments/review/tests/accept_test.py
+- [x] T004 [US1] accept.py: --genre (single and --batch), select_genre() reading the MANIFEST-checked table, contract weights/dialect check, keymap from the table, verdict["selection"]; conflicts with --keymap/--keymap-profile are usage errors, in scripts/experiments/review/accept.py
+- [x] T005 [US1] accept_test.py cases: industrial selection equals the expected file; funk refused; weights mismatch error; flag conflict; one --batch case carrying selection, in scripts/experiments/review/tests/accept_test.py
 
 ## Phase 4: US3 - Factory post by genre (P1)
 
-- [ ] T006 [US3] PostOptions.genreKeymap and --genre-keymap (include/midigenesis/orchestration/factory_post.h, src/orchestration/factory_post.cpp, src/cli/factory_post_cli.cpp): keymap from the table, record["selection"], factory.genre_no_keymap, factory.usage with --keymap
-- [ ] T007 [US3] factory post CLI case for --genre-keymap (industrial records selection; funk refused) in the existing factory post test
+- [x] T006 [US3] PostOptions.genreKeymap and --genre-keymap (include/midigenesis/orchestration/factory_post.h, src/orchestration/factory_post.cpp, src/cli/factory_post_cli.cpp): keymap from the table, record["selection"], factory.genre_no_keymap, factory.usage with --keymap
+- [x] T007 [US3] factory post CLI case for --genre-keymap (industrial records selection; funk refused) in the existing factory post test
 
 ## Phase 5: US4 - Parity (P2)
 
-- [ ] T008 [US4] Core test tests/analysis/genre_selection_check.cpp: both genres against selection-expected.json, unknown genre, table/version consistency
+- [x] T008 [US4] Core test tests/analysis/genre_selection_check.cpp: both genres against selection-expected.json, unknown genre, table/version consistency
 
 ## Phase 6: Polish
 
