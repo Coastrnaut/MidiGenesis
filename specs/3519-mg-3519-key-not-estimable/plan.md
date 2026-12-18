@@ -34,8 +34,9 @@ Gate: pass (re-checked after design: pass).
 ## Design
 
 - `promptAdherence`: compute `estimateKeyWith(c, NotesOnly)` once. Defined: the existing text and verdict, unchanged.
-  Undefined: actual = (declared key text + " (key cannot be estimated from notes: <cause>)") when `c.keyDeclared`, else
-  "not run: the key cannot be estimated (<cause>)", satisfied = declared comparison when declared, else false.
+  Undefined: actual = declared key text + " (declared; from the notes the key cannot be estimated (<cause>))" when
+  `c.keyDeclared`, else "not run: the key cannot be estimated (<cause>)"; satisfied = the declared comparison when
+  declared, else false.
 - `adherenceInstrumentJson`: compute `estimateKeyWith` for NotesOnly and Shipped. Undefined notes-only: the key field's
   actual = "cannot be estimated (<cause>)", margin null, pass null (status not_estimable and reason from the existing
   verdict); `realised_key.key` = that wording, `confidence` null. Undefined shipped: `shipped.key` = the wording,
@@ -48,7 +49,7 @@ Gate: pass (re-checked after design: pass).
 src/analysis/analysis.cpp                              # promptAdherence key item
 src/analysis/adherence/adherence_instrument.cpp        # key field, realised_key, shipped
 tests/core_standalone/key_not_estimable_check.cpp      # NEW: core.key_not_estimable
-tests/core/CMakeLists.txt                              # register it
+tests/brief_adherence.cmake                            # register it beside core.brief_adherence
 ```
 
 ## Complexity Tracking
