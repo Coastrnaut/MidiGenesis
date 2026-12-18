@@ -23,7 +23,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 ## Totals
 
-136 verified sources; 139 features mapped to sources and
+138 verified sources; 139 features mapped to sources and
 26 with an explicit "No external source needed" rationale (165/165);
 15 excluded candidates.
 
@@ -265,7 +265,7 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Informs: MG-212, MG-248, MG-268
 
 
-### MIR, self-similarity and symbolic feature sets (9)
+### MIR, self-similarity and symbolic feature sets (11)
 
 **S013** Christopher Harte; Mark Sandler; Martin Gasser (2006). *Detecting harmonic change in musical audio*. Proc. 1st ACM Workshop on Audio and Music Computing Multimedia (AMCMM '06), pp. 21-26. DOI 10.1145/1178723.1178727; <https://doi.org/10.1145/1178723.1178727>. Accessed 2026-11-30; verification: bibliographic record (Crossref API record api.crossref.org/works/10.1145/1178723.1178727; content via search snippets).
 
@@ -339,6 +339,22 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Provenance / licence: "Research only, strictly non-commercial." The page also says Last.fm has the right to advertise and refer to any work derived from the dataset. Downloaded to MidiGenesis-tmp/lakh/lastfm under the owner's approval ("yes, download all three"). Research statistics only; nothing enters a repository or the product.
 - Decision: The funk and industrial tag rule of research-lakh.md 2.5 (val >= 50 relative to the track's strongest tag, top 3 tags, at least 3 tags, conflicts excluded), reported as a separate tier. Observed: funk 78 and industrial 44 Lakh tracks, so they are descriptive only. The untrusted-pairs list is to be applied as an exclusion if downloaded.
 - Informs: MG-3705, MG-3706
+
+**S1265** Jon Gillick; Adam Roberts; Jesse Engel; Douglas Eck; David Bamman (2019). *Learning to Groove with Inverse Sequence Transformations*. ICML 2019. Dataset: Groove MIDI Dataset v1.0.0; <https://magenta.tensorflow.org/datasets/groove>. Accessed 2026-12-18; verification: dataset page read 2026-12-18.
+
+- Claim (dataset page): 1,150 MIDI files (503 beats, 647 fills), 13.6 hours of human-performed drumming by 10 drummers on a Roland TD-11 with a metronome; info.csv gives style (18 primary styles including funk), bpm, beat or fill, time signature and split. Roland pitches differ from General MIDI; the page gives the mapping.
+- Limitations / opposing findings: Drums only, one electronic kit and few drummers (funk: 53 beats from 4 drummers). Performances are human-timed and velocity-varied, while the charts are quantised.
+- Provenance / licence: "Creative Commons Attribution 4.0 International (CC BY 4.0)", by Google LLC. Downloaded to MidiGenesis-tmp/groove under the owner's approval ("yes, download the groove dataset too"); MIDI-only zip sha256 651cbc52... as published. Statistics only.
+- Decision: A descriptive drum-groove reference for the funk 200 (research-datasets.md); not a profile, not a target.
+- Informs: MG-3703, MG-3705
+
+**S1266** Keon Ju Maverick Lee; Jeff Ens; Sara Adkins; Pedro Sarmento; Mathieu Barthet; Philippe Pasquier (2025). *The GigaMIDI Dataset with Features for Expressive Music Performance Detection*. TISMIR 8(1), 1-19. <https://huggingface.co/datasets/Metacreation/GigaMIDI>. Accessed 2026-12-18; verification: dataset card, file tree, GitHub README and LICENSE read 2026-12-18.
+
+- Claim (dataset card): 2,136,218 MIDI files, MD5-deduplicated, encompassing MetaMIDI, Lakh MIDI, XMIDI, top-MAGD and MASD; fields include human-curated Musicmap style labels, scraped styles, Discogs/Last.fm/tagtraum style fields, artist and title, NOMML expressive-track levels and loop annotations.
+- Limitations / opposing findings: Coverage of the curated style labels is not stated. Several label sources disagree. It overlaps Lakh, so a cross-source de-duplication is needed (research-datasets.md).
+- Provenance / licence: "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)"; gated, and the owner accepted the conditions himself. Non-commercial research only: never shipped and held from release packaging. Statistics only.
+- Decision: An extra corpus for the cross-genre range profiles, with its own label tiers (amendment 4).
+- Informs: MG-3704, MG-3705, MG-3706
 
 ### Evaluation of generative music and human studies (20)
 
