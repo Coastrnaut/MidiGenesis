@@ -301,6 +301,7 @@
     "chart.check": "studio:chart check",
     "chart.headroom": "studio:chart headroom",
     "chart.export_midi": "mcp:mcp_musical",
+    "chart.import_midi": "mcp:mcp_musical",
     "chart.extract": "mcp:mcp_musical",
     "chart.identity_check": "mcp:mcp_musical",
     "chart.format_preview": "studio:chart format",
