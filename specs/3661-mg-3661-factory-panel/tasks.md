@@ -71,9 +71,8 @@ start; the table ends with the mock states; the run folder equals the one `facto
 pool and mock (timestamps aside); Pause/Stop flags; Rerun of a held cell makes attempt 2 of that cell only; a cli arm
 with the mock-only resolver shows `factory.route_unavailable` and nothing starts.
 
-- [x] T013 [US2] Move the host resolver from src/cli_ws/factory_host.* into include/midigenesis/qt/factory_routes.h
-  and src/qt/factory_routes.cpp (`mg::qt::resolveFactoryRoute(arm, options)`, same body); src/cli_ws/factory_host.cpp
-  wraps it; the CLI's pool reader moves into orchestration as `mg::factory::readCellsOrBriefPool` (one reader for both);
+- [x] T013 [US2] Use MG-3665's shared Claude Code route (`mg::qt::makeFactoryCliRoute`, merged from
+  feat/mg-3665-ask-for-n; lead ruling: no second move of the host resolver); the CLI's pool reader moves into orchestration as `mg::factory::readCellsOrBriefPool` (one reader for both);
   the threat register names no factory_host entry; `cli.factory*` tests stay green
 - [x] T014 [US2] Write src/gui/factory_run_page.h/.cpp: arm and pool files (arm facts shown read only), jobs, cap, pilot, Plan (dry
   run as `factory plan`; the runner refuses another plan), plan table with `factoryCellRequest`, plan sha256, Approve (`writeConsent`),
@@ -82,7 +81,8 @@ with the mock-only resolver shows `factory.route_unavailable` and nothing starts
   `cellStates` and `runStatus` re-read after each printed attempt and every second while running, Rerun this cell
   (held, failed or uncertain only), blank usage or cost when absent
 - [x] T015 [US2] Close during a run in src/gui/factory_run_page.cpp and the shell: ask, write STOP, wait for the worker
-- [x] T016 [US2] Pass `mg::qt::resolveFactoryRoute` from src/gui/studio_shell.cpp into the panel
+- [x] T016 [US2] Pass the studio resolver (mock, or the connected Claude Code route through `mg::qt::makeFactoryCliRoute`)
+  from src/gui/studio_shell.cpp into the panel
 - [x] T017 [P] [US2] tests/gui/test_factory_panel.cpp: the Run cases above, plus the CLI parity check against a run
   made by `runFactory` called directly with the same inputs
 

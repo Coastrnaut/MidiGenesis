@@ -37,7 +37,8 @@ would make both ambiguous. `factoryRunDir` "Run folder" (Alt+D) sits above the p
 ## Injection (tests)
 
 - `FactoryPanel(QWidget* parent, QString settingsFile)`; the Run page (`FactoryRunPage(Routes, ...)`, `Routes` with the
-  signature of `mg::ai::factory::RouteResolver`; the studio passes `mg::qt::resolveFactoryRoute`, which `midigenesis_ws factory` also calls) is added with `setRunPage`. Until then the Run tab says the runner is not in this
+  signature of `mg::ai::factory::RouteResolver`; the studio's resolver gives the scripted mock, or the connected Claude Code route built by MG-3665's
+  `mg::qt::makeFactoryCliRoute`, the route `midigenesis_ws factory` also builds) is added with `setRunPage`. Until then the Run tab says the runner is not in this
   build and offers no controls.
 - `setFilePicker(...)` replaces the file dialogs (tests return scratch paths).
 - `setSynchronous(bool)` runs Start on the calling thread (tests).

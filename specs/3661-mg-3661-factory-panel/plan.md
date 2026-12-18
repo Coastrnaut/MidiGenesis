@@ -61,9 +61,8 @@ src/orchestration/factory_songs.cpp                 NEW  Qt-free (mg_core glob)
 src/gui/factory_panel.h / .cpp                      NEW  FactoryPanel: Briefs, Sheets, Songs pages
 src/gui/factory_run_page.h / .cpp                   NEW  Run page (MG-3656 runner on a worker thread); built last
 src/gui/studio_shell.cpp                            EDIT add the "Song factory" tab to the AI composer
-include/midigenesis/qt/factory_routes.h, src/qt/factory_routes.cpp
-                                                    MOVED the host resolver from src/cli_ws/factory_host.cpp
-                                                         (mg::qt::resolveFactoryRoute); factory_host wraps it
+src/gui/studio_shell.cpp (factoryPanelRoutes)       NEW  the Run page's resolver: mock, or the connected Claude Code
+                                                         route through MG-3665's mg::qt::makeFactoryCliRoute
 include/midigenesis/ai/factory.h, src/ai/factory/*  EDIT attemptFolder(run, cell, attempt)
 include/midigenesis/orchestration/factory_cells.h, src/orchestration/factory_cells.cpp
                                                      NEW  readCellsOrBriefPool moved here from the CLI (one pool reader;

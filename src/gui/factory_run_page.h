@@ -1,7 +1,7 @@
 #pragma once
 // MG-3661: the Run page of the Song factory panel. It drives the MG-3656 batch runner exactly as `midigenesis_ws factory
 // plan|consent|usage|run|rerun|pause|resume|stop` does: the same arm and pool readers, the same run folder, the same
-// flag files and the same route resolver (include/midigenesis/qt/factory_routes.h in the studio). Plan shows the
+// flag files and the same Claude Code route (MG-3665 mg::qt::makeFactoryCliRoute in the studio). Plan shows the
 // recorded plan and its sha256; nothing is sent until the person approves that exact plan once (owner decision 201;
 // the runner refuses consent.required otherwise and refuses any send whose bytes differ). The page has no send loop,
 // retry or resend of its own: a rerun is the person's action on one cell. A route the resolver lacks is shown as
@@ -35,7 +35,8 @@ class FactoryPanel;
 class FactoryRunPage : public QWidget {
     Q_OBJECT
 public:
-    // routes: the host's resolver (the studio passes mg::qt::resolveFactoryRoute; tests a mock-only resolver).
+    // routes: the host's resolver (the studio resolves the mock or the connected Claude Code route through
+    // mg::qt::makeFactoryCliRoute; tests pass a mock-only resolver).
     FactoryRunPage(ai::factory::RouteResolver routes, FactoryPanel* panel, QWidget* parent = nullptr);
     ~FactoryRunPage() override;  // a running batch is stopped (STOP flag) and waited for
 

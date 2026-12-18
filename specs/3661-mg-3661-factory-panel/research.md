@@ -17,9 +17,10 @@
 
 ## R3 The route resolver
 
-- Decision: the panel takes MG-3656's `RouteResolver` (arm, run folder → Route). The resolver body moved from
-  src/cli_ws/factory_host.cpp into mg_qt as `mg::qt::resolveFactoryRoute(arm, options)`; `midigenesis_ws` calls it
-  through its thin `factoryHostRoutes()`, and the studio shell passes it to the panel. The CLI's pool reader moved into
+- Decision: the panel takes MG-3656's `RouteResolver` (arm, run folder → Route). The Claude Code route itself is
+  MG-3665's `mg::qt::makeFactoryCliRoute` in mg_qt, which `midigenesis_ws factory` also builds (lead ruling: MG-3661 uses
+  it rather than moving the host resolver); the studio shell's resolver gives the mock or that route with the connected
+  program, whose version must equal the arm's. The CLI's pool reader moved into
   orchestration (`mg::factory::readCellsOrBriefPool`) for the same reason; not into the runner library, which would add
   an ai -> orchestration module edge (a cycle).
   Tests pass `makeMockRoute` through a resolver that refuses every other route.

@@ -1,17 +1,11 @@
-// MG-3661: the song factory's route resolver (see the header). Moved unchanged from src/cli_ws/factory_host.cpp
-// (MG-3656), where the Claude Code CLI route was written; the program is found by the studio route's finder
-// (`claude --version`, the only extra start, in the allowlisted src/qt/cli_studio_route.cpp) and its version must equal
-// the arm's.
-#include "midigenesis/qt/factory_routes.h"
-
-#include <QString>
+// MG-3656 / MG-3665: the factory's Claude Code CLI route (see factory_cli_route.h).
+#include "midigenesis/qt/factory_cli_route.h"
 
 #include <algorithm>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/qt/claude_cli.h"
-#include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
 
@@ -23,16 +17,9 @@ using namespace mg::ai;
 
 namespace {
 
-struct CliRouteFacts {
-    CliProgram program;
-    std::string model, effort;
-    int maxTokens = 8192;
-    int timeoutMs = 600000;
-};
-
 class CliSender : public fac::RouteSender {
 public:
-    explicit CliSender(const CliRouteFacts& f) : f_(f) {}
+    explicit CliSender(const FactoryCliRouteFacts& f) : f_(f) {}
     fac::SendOutcome send(const StructuredRequest& req, const fs::path& attemptDir) override {
         fac::SendOutcome o;
         ClaudeCodeCliConfig cfg;
@@ -43,6 +30,7 @@ public:
         cfg.run.idleTimeoutMs = f_.timeoutMs;  // MG-3668: the arm's wall limit is the only limit of a factory call
         cfg.run.endProcessTree = true;        // MG-3668: the call and everything it started end at the limit
         cfg.run.extraEnv = f_.program.extraEnv;
+        cfg.run.environmentSource = f_.program.environmentSource;  // as the studio route (test seam; default: this process)
         cfg.run.transcriptDir = QString::fromStdString(pathToUtf8(attemptDir));
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
         const std::string expected = req.turns.empty() ? std::string() : req.turns.front().text;
@@ -84,12 +72,12 @@ public:
     }
 
 private:
-    CliRouteFacts f_;
+    FactoryCliRouteFacts f_;
 };
 
 class CliRoute : public fac::Route {
 public:
-    explicit CliRoute(CliRouteFacts f) : f_(std::move(f)) {}
+    explicit CliRoute(FactoryCliRouteFacts f) : f_(std::move(f)) {}
     std::string name() const override { return "cli"; }
     bool isMock() const override { return f_.program.fake; }
     bool usesSubscriptionGuard() const override { return true; }
@@ -100,47 +88,13 @@ public:
     std::unique_ptr<fac::RouteSender> makeSender() override { return std::make_unique<CliSender>(f_); }
 
 private:
-    CliRouteFacts f_;
+    FactoryCliRouteFacts f_;
 };
 
 }  // namespace
 
-Result<std::unique_ptr<fac::Route>> resolveFactoryRoute(const fac::Arm& arm, const FactoryRouteOptions& opt) {
-    using R = Result<std::unique_ptr<fac::Route>>;
-    if (arm.route == "mock") return fac::makeMockRoute(arm);
-    if (arm.route != "cli")
-        return R::fail("factory.route_unavailable", "the " + arm.route + " route is not available yet (MG-3655 adds the API route)");
-    CliRouteFacts f;
-    f.model = arm.model;
-    f.effort = arm.effort;
-    f.maxTokens = arm.maxTokens;
-    f.timeoutMs = arm.wallLimitS * 1000;
-    auto fake = opt.find("--fake-claude");
-    if (fake != opt.end()) {
-        f.program.program = QString::fromStdString(fake->second);
-        f.program.prefixArgs = {QStringLiteral("fake_claude_cli")};
-        f.program.fake = true;
-        f.program.cliVersion = arm.cliVersion;  // the fake has no version of its own
-        for (const char* name : {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID"})
-            if (const auto v = platform::getEnv(name)) f.program.extraEnv[name] = *v;
-        // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
-        if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
-            try {
-                f.timeoutMs = std::clamp(std::stoi(t->second), 100, 600000);
-            } catch (...) {
-                return R::fail("cli.usage", "--fake-wall-limit-ms is a number of milliseconds");
-            }
-        }
-    } else {
-        auto given = opt.find("--claude");
-        auto prog = CliStudioRoute::findProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
-        if (!prog) return R::fail("factory.cli_missing", "Claude Code was not found or did not answer --version; nothing was sent");
-        if (prog->cliVersion != arm.cliVersion)
-            return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the program is " +
-                                                      prog->cliVersion + "; a new version is a new factory arm label");
-        f.program = *prog;
-    }
-    return R(std::unique_ptr<fac::Route>(new CliRoute(std::move(f))));
+std::unique_ptr<fac::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts) {
+    return std::unique_ptr<fac::Route>(new CliRoute(std::move(facts)));
 }
 
 }  // namespace mg::qt

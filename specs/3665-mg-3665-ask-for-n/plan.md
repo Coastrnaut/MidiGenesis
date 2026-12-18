@@ -48,3 +48,12 @@ tests/gui/test_factory_ask.cpp
 ## Complexity Tracking
 
 None.
+
+## Shared paths (convergence T012)
+
+- One planning path: `mg::ai::planAsk` (src/ai/factory_ask.cpp, Qt-free) builds the pool, the cells with the note and
+  the MG-3656 plan; the view and `midigenesis factory ask` (src/cli/factory_batch_cli.cpp) both call it.
+- One Claude Code route: MG-3656's CLI route moved from src/cli_ws/factory_host.cpp to src/qt/factory_cli_route.cpp
+  (`mg::qt::makeFactoryCliRoute`), used by `midigenesis_ws factory` and the studio view.
+- AiNewSongWindow::storeChartSong is the one new-song path (MG-3660's Apply and the view's Open).
+
