@@ -1,113 +1,73 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: metrics say "unknown" when their input is missing (MG-3527)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3527-metric-unknown` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Four engine metrics (dissonance_rate, leap_recovery, accent_alignment, role_separation) report unknown with a reason
+when their input is missing, instead of 0.0, 1.0 or 0.5. The old fallback stays in the stored value, so the readers
+that must not move still see it:
+- the chart scorer, which must stay byte-identical (FR-006);
+- version-1 diversity descriptors (FR-004).
+
+User-facing outputs already show unknown metrics as "unknown" or null.
+
+Changes:
+- Composites leave the four metrics out where they are now unknown, and list them, as they already do for other
+  unknown metrics.
+- Diversity search gains a version-2 descriptor rule, chosen by name. Version 1 stays the default, so its goldens hold.
+- Capped metrics state the measured scope in their detail.
+
+Before any engine change, a chart byte harness records the chart scorer's outputs on the dev fixtures and on planted
+cases. It must match byte for byte afterwards (FR-006); a mismatch stops the work and is reported to the lead.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang).
+**Primary Dependencies**: mg_core analysis (analysis.cpp, metric_registry.cpp, chart_analysis.cpp) and evolution
+(diversity_search.cpp).
+**Storage**: none. There are committed test fixtures and regenerated goldens.
+**Testing**:
+- new CTests: `core.metric_unknown_inputs` (FR-001, FR-002, FR-003), `core.chart_bytes_mg3527` (FR-006) and
+  `core.diversity_descriptor_rule` (FR-004 migration);
+- the existing metric, chart, evaluation, MCP and evolution suites, plus the product guards.
+**Target Platform**: Windows x64 for the record; Linux and macOS build the same code.
+**Project Type**: core library and CLI.
+**Performance Goals**: no change. The reasons and scope notes are string work on paths that already run.
+**Constraints**:
+- Qt-free core;
+- deterministic;
+- the chart scorer byte-identical;
+- no silent golden edits;
+- the "confidence" field untouched (MG-2065).
+**Scale/Scope**: about 150 lines of C++ and three tests.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- II (offline, deterministic core): pure analysis changes in mg_core. PASS
+- IV (verified MIDI correctness): no MIDI writing changes. PASS
+- V (proportionate verification): planted cases per metric, the chart byte harness and the migration test. PASS
+- VI (honest claims): unknown is never shown as a measurement, and the composites name what they left out. PASS
+- Lead guard rail: every changed value or composite is versioned, regenerated with a reason, and covered by the
+  migration test. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS. The stored legacy value (research R1) is the one trade-off, and it is documented.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/analysis/analysis.cpp                   four fallbacks -> unknown(reason), stored value kept; scope notes at caps
+src/analysis/metric_registry.cpp            definitions of the four metrics gain their unknown rule
+src/analysis/metric_interval.cpp, metric_literature.cpp, metric_rhythm.cpp, metric_texture.cpp, metric_form.cpp
+                                            scope note when a cap applied (value unchanged)
+src/evolution/diversity_search.cpp          descriptor rule v1 (default, today's) and v2; rule version in the output
+include/midigenesis/evolution/diversity_search.h   DiversityConfig descriptor rule field
+tests/core_standalone/metric_unknown_inputs_check.cpp   planted songs per metric and per cap; composite exclusions
+tests/cli/chart_bytes_mg3527.cmake + expected/          recorded chart scorer outputs (taken before the engine change)
+tests/core_standalone/diversity_descriptor_rule_check.cpp  v1 vs v2 on a planted search (migration)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design decisions
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+See [research.md](research.md): R1 (stored legacy value), R2 (the chart byte harness first), R3 (the descriptor rule
+v2), R4 (cap scope notes), R5 (which goldens may move, and historical evidence).
