@@ -181143,9 +181143,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3700",
+      "name": "Compose refusal on a locked song names the lock, not person-only locking",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3531"
+      ],
+      "slug": "mg-3700-compose-lock-refusal-message",
+      "spec_path": "specs/3700-mg-3700-compose-lock-refusal-message",
+      "scope": "`midigenesis_ws compose` on a song with a locked bar stops with ws.service.not_permitted \"only the person can lock or unlock material\", which misleads: compose did not try to change a lock. The refusal names the locked material and what compose would have changed; the lock stays protected",
+      "acceptance": "AC-1: compose on a song with a locked bar refuses with a code and message naming the locked bar and the conflicting change; nothing is written. AC-2: compose on a song without locks is byte-identical. AC-3: a planted case with the old message fails the test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T12:44:55+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Found by MG-3531 (slot-7, W7-60 test); lead allocation 2026-12-18."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T08:08:44+00:00",
+  "updated_utc": "2026-12-18T12:45:00+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -181361,7 +181389,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2413,
+    "count": 2414,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

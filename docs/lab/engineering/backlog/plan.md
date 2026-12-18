@@ -10239,3 +10239,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3699 — Review modules morph, chart_review, catalog_review and deliver_review thinned (MG-3696 split, slice 4)
 
 **Dependency:** MG-3697, MG-3698. **Spec slug:** mg-3699-review-modules-thinning. **Scope:** The four review modules move their logic into Qt-free C++ behind studio commands, one module per amendment or slice, each byte-identical on planted inputs before its Python goes. **Acceptance:** AC-1: each module is a short step script. AC-2: all review tests pass unchanged; outputs byte-identical. AC-3: no Music-lane number moves.
+
+#### MG-3700 — Compose refusal on a locked song names the lock, not person-only locking
+
+**Dependency:** MG-3531. **Spec slug:** mg-3700-compose-lock-refusal-message. **Scope:** `midigenesis_ws compose` on a song with a locked bar stops with ws.service.not_permitted "only the person can lock or unlock material", which misleads: compose did not try to change a lock. The refusal names the locked material and what compose would have changed; the lock stays protected. **Acceptance:** AC-1: compose on a song with a locked bar refuses with a code and message naming the locked bar and the conflicting change; nothing is written. AC-2: compose on a song without locks is byte-identical. AC-3: a planted case with the old message fails the test.
