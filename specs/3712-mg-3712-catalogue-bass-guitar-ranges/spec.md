@@ -1,131 +1,101 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Catalogue the General MIDI bass and guitar programs with realistic ranges (MG-3712)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3712-catalogue-ranges`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-3712, the lead's brief and research's conditions (2026-12-18). Music found that the range gate
+falls back to role defaults for PROGRAM 34 (Electric Bass, picked, checked against synth_bass E1..G4) and PROGRAM 30
+(Distortion Guitar, checked against nylon_guitar E2..B5). About 93 of 100 range faults in 31 funk titles come from this
+fallback, not from musical faults.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The gate checks a picked bass or a distortion guitar against its own range (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A song has a bass track on PROGRAM 34 or a guitar track on PROGRAM 30. The range gate checks it against the range of
+that instrument and names it, instead of another instrument's role-default range.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it is the whole ledger row; the false faults block titles for an artifact.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: planted songs with notes just inside and just outside each new range; the gate passes the inside
+note and fails the outside note, naming the new instrument and saying the range comes from the track's PROGRAM.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a bass track on PROGRAM 34 with a B0 (23) note, **When** the range gate runs, **Then** it passes.
+2. **Given** the same track with an A#0 (22) note, **When** the gate runs, **Then** it fails and the message names
+   `picked_bass`, its range B0..G4 (23..67) and "from PROGRAM 34".
+3. **Given** a guitar track on PROGRAM 30 with an E6 (88) note, **When** the gate runs, **Then** it passes; F6 (89) fails
+   naming `distortion_guitar` E2..E6 (40..88).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 2 - Every other General MIDI bass and guitar program has a range too (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** any program in the General MIDI guitar family (24..31) or bass family (32..39) on a track of the matching
+   role, **When** the gate runs, **Then** the range used comes from that program (no role-default fallback), with notes
+   at its low and high ends passing and one semitone beyond failing.
 
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 3 - Nothing else moves without a listed reason (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the instruments catalogued before this change, **When** they are looked up, **Then** their names, programs
+   and ranges are unchanged.
+2. **Given** the scorer before this change (the Lakh stage 1 table's binary) and after it, **When** both score the same
+   400 songs (200 Lakh files and the 200 funk parents), **Then** the metric tables are compared and the result (equal, or
+   the list of changed metric ids with the reason) is recorded.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A track whose role does not match the program's family (for example a Lead track on PROGRAM 30) keeps today's
+  behaviour: the catalogue entry is per role and program.
+- A song with a declared tuning or an opened synth bass keeps the tuning rule (MG-3538/3547), which comes first.
+- Program numbers are 0-based (MGL PROGRAM 0..127); PROGRAM 34 is General MIDI program 35, "Electric Bass (pick)".
+- Generation is not changed: the new entries are not new choices for program-swap mutations or new instrument names
+  offered by the editor (see Clarifications).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every General MIDI guitar program (0-based 24..31) and bass program (32..39) MUST have a catalogued range
+  for its role; the uncatalogued ones (25, 26, 28, 29, 30, 31, 32, 34, 35, 36, 37, 39) are added.
+- **FR-002**: Every new range MUST come from a declared outside reference (the General MIDI 1 program list for the
+  instrument identity, and the instrument's standard playable range: string count, tuning and fret count), cited in
+  research.md. No range is tuned to any song or title.
+- **FR-003**: PROGRAM 34 MUST read as a picked electric bass with a 5-string range B0..G4 (23..67); PROGRAM 30 as a
+  24-fret electric guitar E2..E6 (40..88).
+- **FR-004**: The range gate message MUST name the new instrument and say the range comes from the track's PROGRAM.
+- **FR-005**: The instruments catalogued before this change MUST keep their names, programs and ranges.
+- **FR-006**: The scorer equivalence check MUST be run: the metric tables of the Lakh stage 1 scorer and of this build
+  on the same 400 songs, compared column by column; the committed result is "equal" or the list of changed metric ids
+  with the reason. The songs and tables stay outside the repository.
+- **FR-007**: Every fixture or golden hash that changes MUST be listed with its reason; none is expected.
+- **FR-008**: The core stays Qt-free.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Catalogue entry**: name, role, General MIDI program, lowest and highest sounding pitch, polyphony.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For each of the 12 new programs, a note at each end of its range passes and a note one semitone beyond
+  fails (48 planted checks).
+- **SC-002**: The PROGRAM 34 and PROGRAM 30 gate messages name `picked_bass` and `distortion_guitar`.
+- **SC-003**: 0 changes to the existing catalogue entries.
+- **SC-004**: The equivalence result is recorded; the count of the 35 blocked funk titles that clear the range gate with
+  the new catalogue is reported (a count only).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Standard instruments: 4-string bass E1 (28) to G4 (67) with 24 frets (the existing electric_bass entry); 5-string adds
+  low B0; acoustic (upright) bass E1 to about G4; guitar in standard tuning from E2 (40), the high end set by the fret
+  count (19 frets B5, 20 frets C6, 22 frets D6, 24 frets E6).
+- This changes range-gate verdicts for songs using these programs; that is the purpose. Whether any registered metric
+  moves is answered by FR-006.
