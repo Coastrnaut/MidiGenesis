@@ -83,7 +83,8 @@ naming it; one with its last line cut fails; an old-form line is counted as old.
   `sheet_sha256`, `binary_sha256`}, `reached_model` (true or false). Every field is always present (null where unknown).
 - **FR-002**: The bench part is written with the record before the send (state stopped) and rewritten with the final
   record. No existing field of the attempt record, no cap, consent, plan, order or send behaviour changes.
-- **FR-003**: State mapping: replied and held -> done; refused -> refused; failed, sending and uncertain -> stopped; a
+- **FR-003**: State mapping: replied and delivered -> done; held -> refused when the model refused (class
+  refused_by_model), else done (a held seam has a reply); refused -> refused; failed, sending and uncertain -> stopped; a
   planned cell with no attempt -> not_run.
 - **FR-004**: Charge: route mock -> billed 0, source "mock: no charge"; route cli -> billed null, source "subscription:
   not billed per call"; route api -> billed null, source "not reported by the route". The estimate is the one call's

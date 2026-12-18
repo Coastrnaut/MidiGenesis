@@ -17,6 +17,7 @@
 #include <optional>
 #include <tuple>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/ai/cli_send_guard.h"
@@ -240,6 +241,24 @@ struct CellState {
     std::string nextAction;
 };
 Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir);
+
+// MG-3526: the bench part of an attempt record (`bench`, mg.bench_cell/1): the cell's state (done | stopped | refused |
+// not_run), its billed charge {billed_usd number|null, source}, the one call's cost estimate, its settings and whether a
+// model answered. Added to mg.factory.attempt/1 records; no other field changes. A record without it is "old".
+// Contract: specs/3526-mg-3526-cell-charge-settings/contracts/factory-cells.md.
+inline constexpr const char* kBenchCellSchema = "mg.bench_cell/1";
+// The bench state of an attempt record state (replied, delivered, held, refused, failed, sending, uncertain) and class.
+std::string benchState(const std::string& recordState, const std::string& cls);
+// The bench part for one attempt: `out` is null before the send (state stopped, estimate null, reached_model false).
+Json benchPart(const Arm& arm, const std::string& routeName, const std::string& cliVersion, const std::string& binarySha256,
+               const std::string& recordState, const std::string& cls, const Json& sendIdentity, bool reachedModel);
+// Every planned cell of a run in cell order: {cell, title, attempt, old, bench}. A cell with no attempt is not_run; a
+// record without a bench part is old (bench = {state} mapped from the record). Errors factory.run, factory.cell_unreadable.
+Result<std::vector<Json>> readRunCells(const std::filesystem::path& runDir);
+// Checks lines in that form. Errors: factory.cell_cut_line (empty text, a last line without its final newline, or a line
+// that does not parse), factory.cell_incomplete (a bench line missing a field or with a wrong type). Returns
+// {lines, old, states:{done, stopped, refused, not_run}}.
+Result<Json> checkBenchCellsJsonl(std::string_view text);
 Result<Json> runStatus(const std::filesystem::path& runDir);
 
 // Owner decision 207: a batch counts as working when at least 80% (unattended) or 95% (attended) of its cells finish
