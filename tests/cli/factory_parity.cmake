@@ -59,7 +59,7 @@ else()
     set(other delivered)
 endif()
 file(WRITE "${DIR}/status.tsv" "number\ttitle\tstate\treply_time\treasons\tremarks\tfolder\n"
-     "001\tA\t${same}\t\t\t\t\n002\tB\t${other}\t\t\t\t\n003\tC\t${other}\t\t\t\t\n004\tD\tdelivered\t\t\t\t\n005\tE\tdelivered\t\t\t\t\n
+     "001\tA\t${same}\t\t\t\t\n002\tB\t${other}\t\t\t\t\n003\tC\t${other}\t\t\t\t\n004\tD\tdelivered\t\t\t\t\n005\tE\tdelivered\t\t\t\t\n"
      "006\tF\t${same}\t\t\t\t\n007\tG\t${same}\t\t\t\t\n")
 file(WRITE "${DIR}/overrides.tsv" "number\trule\tauthor\treason\n003\tfactory.likeness.riff\tperson:dev\tplanted exemption\n004\timport\tperson:dev\tdelivered by hand\n")
 set(args factory parity --catalogue "${cat}" --status "${DIR}/status.tsv" --profile funk --overrides "${DIR}/overrides.tsv")
