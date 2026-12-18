@@ -34,6 +34,8 @@ Answered with documented, reversible defaults (autonomous run; recorded as lead-
 - Q: What about a typed value ("Manual value")? → A: The window does not offer it, so the command does not either.
 - Q: What does an answer that is not allowed for its conflict do? → A: It is refused with the existing code `ws.merge.resolution` (for example `take_incoming` for a plan or lock question), and nothing is written. Answers to keys that are not conflicts of this merge are refused the same way.
 - Q: What does the report show? → A: The conflicts as today, and `answered`: one `KEY=CHOICE` per conflict that was answered. When every conflict is answered, the merge is stored like the window's; when one is left, it is refused with exit 7 as today and nothing is written.
+- Q: Do answered merges still need `--accept-semantic` when the merged song has musical clashes? → A: Yes. The answers decide the conflicts; the musical-clash check runs on the answered result as today and still needs its own approval.
+- Q: Do the options apply to a promotion (`studio branch promote`, `midigenesis_ws promote`)? → A: No. The window asked about is "Merge into branch"; promotion has its own window and is not changed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -91,6 +93,7 @@ A musician wants only the bass of a branch, or only bars 5 to 8, as in the windo
 - **FR-005**: A merge whose conflicts are all answered MUST be stored as the window stores it; one with an unanswered conflict MUST be refused with exit 7 as today.
 - **FR-006**: The report MUST list the answers given (`answered`, `KEY=CHOICE`, in the conflicts' order).
 - **FR-007**: Without the new options, both commands MUST behave exactly as before.
+- **FR-008**: The musical-clash approval (`--accept-semantic`) MUST apply to the answered result as it does to an unanswered one.
 
 ### Key Entities
 
