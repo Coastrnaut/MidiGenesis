@@ -50,6 +50,13 @@ build identities; it stays quarantined until parity between them is shown.
   later decision (an owner order or a parity proof on both builds) clears it outside this command.
 - Q: Where is the report written? → A: to a new output folder named by `--out` that must not exist yet and must not lie
   inside any song folder of the plan, so no song record gains an unrecorded file.
+- Q: Does a missing or unreadable file named by one item stop the whole run? → A: no; that item is quarantined with
+  `reprove.input_mismatch` naming the file, and the other items continue. Only an unreadable or invalid plan, or an output
+  failure, stops the run (exit 3 or 2).
+- Q: Which MIDI credit text is used when re-building, since the post record does not store it? → A: the plan item's
+  `credit`, default `MG Chart` (the post-step's default); a different credit shows up as a MIDI hash difference.
+- Q: How large may a plan be, and how is the report written? → A: at most 10000 items and a 16 MiB plan file; the report is
+  written to a temporary name in the new folder and renamed into place, so a stopped run leaves no partial reprove.json.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -166,7 +173,7 @@ report equals the plan file's sha256.
   `{id, kind: song|step, ...}`; unknown kinds, duplicate ids, missing required fields or unknown attempts are refused with
   `factory.usage` (exit 2) before anything is written.
 - **FR-002** For a `song` item (`dir`, optional `attempt`, `catalogues`, `parent_chart`, `binding`, `coverage`, `pins`
-  NAME→FILE, `credit`), the re-proof MUST first check the song record (MG-3659 check); a record problem quarantines every
+  NAME→FILE, `credit` defaulting to `MG Chart`), the re-proof MUST first check the song record (MG-3659 check); a record problem quarantines every
   attempt of the item with `reprove.record_problem` and the problem codes.
 - **FR-003** For each re-proved attempt the re-proof MUST read `reply.txt` and `post.json`, check the reply's sha256 against
   the post record's `inputs.reply`, check every other recorded input against the plan item's files (`reprove.input_mismatch`
@@ -198,6 +205,9 @@ report equals the plan file's sha256.
 - **FR-010** The report `reprove.json` (`mg.factory.reprove/1`) MUST hold the plan sha256, the re-proving build, the items
   (state `reproved` or `quarantined`, codes, differences, builds, purpose), `build_splits` and the totals. It is written
   once into a new folder; an existing folder, a folder inside any song folder of the plan, or a holdout path is refused.
+- **FR-010a** A file named by an item that is missing or unreadable quarantines that item with `reprove.input_mismatch`
+  and the run continues; a plan over 10000 items or 16 MiB is refused with `factory.usage`; `reprove.json` is written to a
+  temporary name and renamed into place.
 - **FR-011** Exit codes: 0 when every item is reproved, 5 when any is quarantined, 2 usage, 3 input or output failure.
 - **FR-012** The re-proof logic (plan reading, comparison, step and song re-runs) MUST live in the Qt-free core; the
   post-step's own computation is shared, not copied, so a re-proof and a post always compute the same record.
