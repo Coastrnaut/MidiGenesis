@@ -402,14 +402,28 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
     // Realised key: notes only. The declared key and the chord map are never read for the verdict.
     const KeyEstimate realised = estimateKey(score, KeyEvidence::NotesOnly);
     const KeyEstimate shipped = estimateKey(score, KeyEvidence::NotesAndFinalChord);
+    // MG-3519: an undefined estimate (no pitched note, or a flat distribution) is reported as "cannot be estimated",
+    // never as the legacy C major; its key verdict did not run (pass and margin null). Defined estimates are unchanged.
+    std::optional<std::string> realisedUndefined, shippedUndefined;
+    {
+        KeyOptions o;
+        o.mode = KeyMode::NotesOnly;
+        if (const auto r = estimateKeyWith(score, o); r.ok() && (!r.value().defined || !r.value().key))
+            realisedUndefined = keyNotEstimableText(r.value().reason);
+        if (const auto r = estimateKeyWith(score, KeyOptions{}); r.ok() && (!r.value().defined || !r.value().key))
+            shippedUndefined = keyNotEstimableText(r.value().reason);
+    }
     std::string rule = "tonic_and_mode";
     if (pt.key) {
         // MG-1054 (FR-006): the shared notes-only verdict; pass only when met (never on an undefined, tied or
         // third-poor estimate), modal targets need the tonic too.
         const KeyVerdict v = keyVerdictNotesOnly(*pt.key, score);
         rule = v.rule;
-        Json f = fieldJson(true, keyText(*pt.key), keyText(realised.key), v.status == "met", tonicDistance(pt.key->tonic, realised.key.tonic),
-                           "semitones", "notes-only realised key equals the plan key (rule)");
+        Json f = realisedUndefined
+                     ? fieldJson(true, keyText(*pt.key), *realisedUndefined, std::nullopt, std::nullopt, "semitones",
+                                 "notes-only realised key equals the plan key (rule)")
+                     : fieldJson(true, keyText(*pt.key), keyText(realised.key), v.status == "met", tonicDistance(pt.key->tonic, realised.key.tonic),
+                                 "semitones", "notes-only realised key equals the plan key (rule)");
         f["rule"] = Json(rule);
         f["evidence"] = Json("notes_only");
         f["status"] = Json(v.status);
@@ -419,12 +433,12 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
         f["tied_keys"] = Json(std::move(tied));
         svp["key"] = std::move(f);
     } else {
-        svp["key"] = notGiven(keyText(realised.key), "semitones", "notes-only realised key equals the plan key (rule)");
+        svp["key"] = notGiven(realisedUndefined ? *realisedUndefined : keyText(realised.key), "semitones", "notes-only realised key equals the plan key (rule)");
     }
-    out["realised_key"] = Json(JsonObject{{"evidence", Json("notes_only")}, {"key", Json(keyText(realised.key))},
-                                          {"confidence", Json(round6(realised.correlation))}, {"rule", Json(rule)}});
-    out["shipped"] = Json(JsonObject{{"evidence", Json("notes_and_final_chord")}, {"key", Json(keyText(shipped.key))},
-                                     {"confidence", Json(round6(shipped.correlation))}, {"label", Json("shipped")},
+    out["realised_key"] = Json(JsonObject{{"evidence", Json("notes_only")}, {"key", Json(realisedUndefined ? *realisedUndefined : keyText(realised.key))},
+                                          {"confidence", realisedUndefined ? Json() : Json(round6(realised.correlation))}, {"rule", Json(rule)}});
+    out["shipped"] = Json(JsonObject{{"evidence", Json("notes_and_final_chord")}, {"key", Json(shippedUndefined ? *shippedUndefined : keyText(shipped.key))},
+                                     {"confidence", shippedUndefined ? Json() : Json(round6(shipped.correlation))}, {"label", Json("shipped")},
                                      {"note", Json("the shipped default estimate; it reads the last chord-map root and feeds no verdict")}});
     out["declared_key"] = Json(keyText(score.key));
 

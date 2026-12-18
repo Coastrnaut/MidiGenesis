@@ -158,6 +158,35 @@ add_test(NAME evidence.r7_build_record
                  -P "${CMAKE_CURRENT_LIST_DIR}/build_record/build_record.cmake")
 set_tests_properties(evidence.r7_build_record PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_build_record: OK")
 
+# MG-3586: E43's validity_levels.json new version is pinned beside the kept old hash, the old hash names the real
+# previous file, and only MG-1253's three changes differ (read-only; judged by exit code). The planted test proves four
+# faults are refused.
+foreach(_mg3586_mode check planted)
+    set(_mg3586_name evidence.mg3586_e43_fixture)
+    if(_mg3586_mode STREQUAL "planted")
+        set(_mg3586_name evidence.mg3586_e43_fixture_planted)
+    endif()
+    add_test(NAME ${_mg3586_name}
+             COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}" "-DMODE=${_mg3586_mode}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/mg3586_${_mg3586_mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/mg3586_e43_fixture/mg3586_e43_fixture.cmake")
+    set_tests_properties(${_mg3586_name} PROPERTIES LABELS evidence TIMEOUT 120)
+endforeach()
+
+# MG-3585: the evidence-build record for build inputs changed after EBR-007 matches its build, and the frozen MG-769
+# record is byte-unchanged (read-only; judged by exit code). The planted test proves four faults are refused.
+foreach(_mg3585_mode check planted)
+    set(_mg3585_name evidence.mg3585_record)
+    if(_mg3585_mode STREQUAL "planted")
+        set(_mg3585_name evidence.mg3585_record_planted)
+    endif()
+    add_test(NAME ${_mg3585_name}
+             COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}" "-DMODE=${_mg3585_mode}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/mg3585_${_mg3585_mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/mg3585_record/mg3585_record.cmake")
+    set_tests_properties(${_mg3585_name} PROPERTIES LABELS evidence TIMEOUT 120)
+endforeach()
+
 # MG-951/952: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots: every Context route,
 # the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).
 # MG-1083c2 (Round 8): evidence.r7_run_entry, evidence.r7_run_rendering and research.r7_runner_context
@@ -513,6 +542,7 @@ foreach(_mg_harm families one_family_refused)
     set_tests_properties(evidence.harmonise_${_mg_harm} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
 
+<<<<<<< HEAD
 # MG-3713: the translation fidelity comparator and runner on planted synthetic MIDI (16 loss categories, 7
 # normalisations), member lists and a stubbed product binary (the test executable itself). Never reads a dataset.
 add_executable(mg_evidence_fidelity_test "${CMAKE_CURRENT_LIST_DIR}/fidelity/test_fidelity.cpp")
@@ -522,3 +552,23 @@ foreach(_mg_fid compare members run)
     add_test(NAME evidence.fidelity_${_mg_fid} COMMAND mg_evidence_fidelity_test ${_mg_fid})
     set_tests_properties(evidence.fidelity_${_mg_fid} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+=======
+# MG-3587: the new validity cards and summary version (2f8f8241e) held read-only: the fold index lists exactly the
+# card-results files on disk with their digests; the committed metric cards equal the shipped renderer's output from
+# those files; previous-untested-1488/ equals its content at 2f8f8241e; the summary's rows, E41 standing and version
+# trace to the cards by string comparison. The planted run refuses one fault per hold. Needs the studio CLI (Qt).
+if(TARGET midigenesis_ws)
+    foreach(_mg3587_mode check planted)
+        set(_mg3587_name evidence.mg3587_validity_cards)
+        if(_mg3587_mode STREQUAL "planted")
+            set(_mg3587_name evidence.mg3587_validity_cards_planted)
+        endif()
+        add_test(NAME ${_mg3587_name}
+                 COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}"
+                         "-DSTUDIO=$<TARGET_FILE:midigenesis_ws>" "-DMODE=${_mg3587_mode}"
+                         "-DWORK=${CMAKE_BINARY_DIR}/evidence/mg3587_${_mg3587_mode}"
+                         -P "${CMAKE_CURRENT_LIST_DIR}/mg3587_validity_cards/mg3587_validity_cards.cmake")
+        set_tests_properties(${_mg3587_name} PROPERTIES LABELS evidence TIMEOUT 300)
+    endforeach()
+endif()
+>>>>>>> main

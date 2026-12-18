@@ -67,6 +67,9 @@ KeyProfileInfo keyProfileInfo(KeyProfile p);
 std::string keyModeName(KeyMode m);        // shipped | notes_only
 std::string keyProfileName(KeyProfile p);  // kk | temperley
 std::string keyInputName(KeyInput i);      // duration | count
+// MG-3519: the words reports use for an undefined estimate: "cannot be estimated (no pitched note sounds)" for reason
+// "empty" (and any other reason), "cannot be estimated (flat pitch-class distribution)" for "flat_distribution".
+std::string keyNotEstimableText(const std::string& reason);
 
 // Canonical JSON form (sorted keys), fields of specs/736-*/data-model.md.
 Json toJson(const KeyEstimateResult& r);

@@ -281,8 +281,7 @@ std::string rowFor(const Member& m, const std::string& exe, const std::string& i
     };
     auto importStage = [&](const fs::path& midi, const fs::path& chart) -> Stage {
         if (importCommand.empty()) return {false, "no_midi_to_mgchart_importer"};
-        std::vector<std::string> args{importCommand, pathToUtf8(midi)};
-        if (!m.dialect.empty()) { args.push_back("--dialect"); args.push_back(m.dialect); }
+        std::vector<std::string> args{importCommand, pathToUtf8(midi)};  // MG-3714: chart-import FILE.mid --out SONG.mgchart
         args.push_back("--out");
         args.push_back(pathToUtf8(chart));
         return product(args);

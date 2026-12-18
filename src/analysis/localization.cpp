@@ -1,5 +1,5 @@
 // MG-272 metric localization (see localization.h). Each slice is a copy of the composition keeping only the
-// slice's notes; the metric is recomputed with the unchanged registry computation (baseline via computeMetrics,
+// slice's notes; the metric is recomputed with the unchanged registry computation (baseline via computeMetricsLegacyV1 since MG-3527,
 // round-2 families via detail::computeFamilyMetrics). The typical value per kind is the median of the known slice
 // values (robust to the outlier being searched for; Hampel 1974). Suggestions are advisory text. Qt-free.
 #include "midigenesis/analysis/localization.h"
@@ -31,7 +31,7 @@ std::string fmt3(double v) {
 // The metric's value on composition `c` (registry definitions, unchanged).
 MetricValue metricOn(const Composition& c, const MetricSpec& spec) {
     if (spec.baseline) {
-        for (const auto& m : computeMetrics(c))
+        for (const auto& m : computeMetricsLegacyV1(c))
             if (m.id == spec.id) return {m.id, m.value, spec.units, m.value, m.confidence, m.unknown, m.explanation};
     } else {
         for (auto& v : detail::computeFamilyMetrics(c, spec.family))

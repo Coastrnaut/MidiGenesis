@@ -43,6 +43,15 @@ implemented. Each item was reviewed against spec.md, plan.md and contracts/prove
 - [x] CHK017 Are R10-8 and O-5 explicitly excluded? [Scope, Spec §Input, §Assumptions]
 - [x] CHK018 Is wiring Music's experiment scripts to the step command declared out of scope? [Scope, Spec §Assumptions]
 
+## Backfill review (2026-12-18, research and data model)
+
+- [x] CHK019 Is every design decision and clarification recorded with its rationale and the rejected alternative? [Traceability, research.md]
+- [x] CHK020 Are the forward, step and historical records, the anchor and the inventory each defined with their rules? [Completeness, data-model.md, Spec §FR-001..§FR-008]
+- [x] CHK021 Are the check results (ok, provenance_changed, provenance_mismatch, provenance_chain) named the same in spec, contract and data model? [Consistency, Spec §FR-005, contracts/provenance.md]
+- [x] CHK022 Are the accept classes and refusal conditions stated identically in spec, contract and data model? [Consistency, Spec §FR-006]
+- [x] CHK023 Are the record fields the contract adds beyond FR-003 (flags, operation) defined where they are used? [Clarity, contracts/provenance.md, data-model.md]
+- [x] CHK024 Is the step-record chain relationship (parent seal, after pair credited) stated? [Clarity, Spec §FR-004, data-model.md]
+
 ## Notes
 
 - Fixed during review: CHK010. Requiring a record for every parent by default would have refused Music's existing

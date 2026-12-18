@@ -85,8 +85,9 @@ target_link_libraries(section_lock_notes_check PRIVATE mg_core)
 mg_apply_flags(section_lock_notes_check)
 add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_check)
 set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
-# MG-3561: locked bars are heard as before in the song workspace; the place of a section. Written and compiled, not run.
-foreach(_check locked_bars_workspace section_place)
+# MG-3561: locked bars are heard as before in the song workspace; the place of a section; songs without locks keep their
+# versions and fingerprints (lockfree_versions, T020: its --list output is compared between builds before and after).
+foreach(_check locked_bars_workspace section_place lockfree_versions)
     mg_test_program(mg_core_tests ${_check}_check core_standalone/${_check}_check.cpp)
     target_link_libraries(${_check}_check PRIVATE mg_core)
     mg_apply_flags(${_check}_check)
@@ -353,11 +354,12 @@ set_tests_properties(workspace.title_memory PROPERTIES PASS_REGULAR_EXPRESSION "
 # MG-3629 (F20) and MG-3630 (F21): the experiment lifecycle controller on synthetic fixtures (plan validation, 124 linked
 # drill serial = parallel = interrupted and resumed, roles-124, cancel, stale plan and parent, unknown predicates, required
 # controls, limits, proposal and credit, title lease; 9A through MG-3609 title memory; admission, QUIET, disk pressure,
-# the exclusive audio lease, 30/90/300 s budgets and the 001 interruption after 53 of 54). Qt-free, offline.
+# the exclusive audio lease, 30/90/300 s budgets and the 001 interruption after 53 of 54; the FR-8 forced-overload drill,
+# core.experiment_overload). Qt-free, offline.
 mg_test_program(mg_core_tests experiment_controller_check workspace/experiment/experiment_controller_check.cpp)
 target_link_libraries(experiment_controller_check PRIVATE mg_core)
 mg_apply_flags(experiment_controller_check)
-foreach(_mg_section controller rotation_9a limits)
+foreach(_mg_section controller rotation_9a limits overload)
     string(REPLACE "_9a" "" _mg_arg "${_mg_section}")
     if(_mg_arg STREQUAL "rotation")
         set(_mg_arg rotation)

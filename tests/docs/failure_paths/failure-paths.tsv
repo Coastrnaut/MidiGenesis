@@ -24,14 +24,14 @@ S-14	studio	failure	The budget would be crossed or the reservation cannot be sav
 S-15	studio	failure	Consent is missing or revoked while a request is being prepared	test_consent_gate,test_fault_consent_race	docs/guides/ai-composer.md#Consent	covered	
 S-16	studio	failure	A change prepared against an older version of the song is refused as stale, also when the person edits at the same time	core.workspace_stale_accept,test_fault_edit_race	docs/guides/ai-composer.md#What is saved and when	covered	
 S-17	studio	failure	The preview synthesizer or its SoundFont cannot be used and the built-in sound is used instead	test_fluidsynth_backend,test_fluidsynth_loader	docs/guides/professional.md#Fallback reasons	covered	
-S-18	studio	failure	The piano roll cannot use GPU drawing and falls back to plain drawing	test_render_fallback,core.pianoroll_render_fallback	-	open	no guide section describes the drawing fallback
+S-18	studio	failure	The piano roll cannot use GPU drawing and falls back to plain drawing	test_render_fallback,core.pianoroll_render_fallback	docs/guides/troubleshooting.md#Piano roll draws without the graphics card	covered	
 S-19	studio	failure	The studio does not start because a DLL or the Qt platform plugin is missing	-	docs/guides/troubleshooting.md#Studio does not start: missing DLLs or platform plugin	open	no automated test: it is part of the owner clean-machine check
 C-01	cli	failure	A command gets wrong usage or an unknown option and exits with the usage code	cli.usage_exit_code,cli.unknown_option,cli.r6_exit_codes_exact	docs/guides/troubleshooting.md#CLI exit codes	covered	
 C-02	cli	failure	An input file is missing	cli.missing_file,cli.midi_export_missing_input,cli.mgl_validate_missing_file	docs/guides/troubleshooting.md#CLI errors	covered	
 C-03	cli	failure	An MGL plan or score is invalid and is refused before anything is written	cli.mgl_lint_invalid_plan,cli.mgl_compile_refused_score	docs/guides/troubleshooting.md#CLI errors	covered	
 C-04	cli	failure	An edit would change a locked track, note or chord and is refused	cli.occurrence_lock,cli.r7_lock_cases	docs/cli/README.md#Locks	covered	
 C-05	cli	recovery	An interrupted composition campaign resumes from its checkpoint, and a missing checkpoint is refused	cli.campaign_interrupted,cli.campaign_resume,cli.campaign_resume_missing	docs/guides/build.md#Reference: Composition campaigns (MG-129)	covered	
-C-06	cli	failure	A studio script is killed in the middle of a run and leaves no half-written song	cli.r6_studio_script_kill_census	-	open	no guide section describes a killed script run
+C-06	cli	failure	A studio script is killed in the middle of a run and leaves no half-written song	cli.r6_studio_script_kill_census	docs/guides/troubleshooting.md#A studio script run was stopped	covered	
 T-01	tools	failure	The tool server is started with an unknown grant or a bad root folder	mcp.stdio_bad_grant,mcp.stdio_bad_root	docs/mcp/README.md#Grants and permissions	covered	
 T-02	tools	failure	A tool that changes a project is called without the grant and is refused	mcp.stdio_grant_project_mutate,test_mcp_permissions	docs/mcp/README.md#Grants and permissions	covered	
 T-03	tools	failure	A call goes over a limit: time, message size, rate, result size or open projects	test_mcp_quotas,unit.mcp_mgl_registers_bounds	docs/mcp/README.md#Running and limits	covered	

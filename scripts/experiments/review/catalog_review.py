@@ -78,79 +78,13 @@ def make_events(part, scope, plan, primary):
     return result
 
 
+OBSERVED = ("id", "velocity", "beat", "duration", "start", "pitch", "section", "lane", "index", "role", "lead")
+
+
 def observations(scopes, link_roles=()):
-    """Choose diagnostic examples, not alterations. Ties follow input order."""
-    findings={}
-    def record(kind, events, value, **details):
-        if link_roles and not any(not e["role"] or e["role"] in link_roles for e in events):
-            return
-        if kind not in findings or value>findings[kind][0]:
-            findings[kind]=(value,dict(measure=kind,events=[n["id"] for n in events],observed=details))
-    by_section=defaultdict(list)
-    by_lane=defaultdict(list)
-    for line in scopes:
-        by_section[line[0]["section"]].append(line)
-        by_lane[line[0]["lane"]].append(line)
-        a,b=min(line,key=lambda n:n["velocity"]),max(line,key=lambda n:n["velocity"])
-        record("dynamics",[a,b],b["velocity"]-a["velocity"],velocity_span=b["velocity"]-a["velocity"])
-        record("ghost",[a],-a["velocity"],quietest_velocity=a["velocity"])
-        record("accent",[b],b["velocity"],peak_velocity=b["velocity"],beat=b["beat"])
-        longest=max(line,key=lambda n:n["duration"])
-        record("occupancy",[longest],longest["duration"],held_ticks=longest["duration"])
-        for n in line:
-            offset=(n["start"]+60)%120-60
-            record("grid",[n],abs(offset),ticks_from_sixteenth=offset)
-        for x,y in zip(line,line[1:]):
-            distance=y["start"]-x["start"]
-            gap=distance-x["duration"]
-            pitch=y["pitch"]-x["pitch"]
-            record("interval",[x,y],abs(pitch),semitones=pitch,attack_distance=distance)
-            record("pulse",[x,y],distance,attack_distance=distance)
-            record("release",[x,y],-gap,gap_ticks=gap,overlap_ticks=max(0,-gap))
-            if gap<0:
-                record("spacing",[x,y],abs(pitch),span_semitones=abs(pitch),overlap_ticks=-gap)
-            if pitch%12==0:
-                record("common",[x,y],-abs(gap),common_pitch_class=x["pitch"]%12,gap_ticks=gap)
-    for lines in by_lane.values():
-        ordered=sorted(lines,key=lambda line:line[0]["section"])
-        for left,right in zip(ordered,ordered[1:]):
-            for x,y in zip(left,right):
-                d=y["pitch"]-x["pitch"]
-                record("return",[x,y],abs(d),aligned_index=x["index"],pitch_difference=d,
-                       attack_shift=y["start"]-x["start"],duration_shift=y["duration"]-x["duration"])
-    for lines in by_section.values():
-        for i,left in enumerate(lines):
-            for right in lines[i+1:]:
-                for a,b in ((left,right),(right,left)):
-                    j=0
-                    for k,x in enumerate(a):
-                        while j+1<len(b) and b[j+1]["start"]<=x["start"]:
-                            j+=1
-                        for n in range(j,min(j+2,len(b))):
-                            y=b[n]
-                            d=y["start"]-x["start"]
-                            gap=d-x["duration"]
-                            pitch=y["pitch"]-x["pitch"]
-                            if d>=0:
-                                record("response",[x,y],-abs(gap),response_gap=gap,interval=pitch)
-                                if gap>=0:
-                                    record("handoff",[x,y],-gap,open_ticks=gap)
-                            if abs(d)<=120:
-                                record("synchrony",[x,y],abs(d),attack_offset=d)
-                                if k and n:
-                                    record("parallel",[a[k-1],x,b[n-1],y],-abs(d),
-                                           motion=[x["pitch"]-a[k-1]["pitch"],y["pitch"]-b[n-1]["pitch"]])
-                            overlap=min(x["duration"],d+y["duration"])-max(0,d)
-                            if overlap>0:
-                                record("spacing",[x,y],128-abs(pitch),span_semitones=abs(pitch),overlap_ticks=overlap)
-                                record("harmony",[x,y],overlap,interval_class=abs(pitch)%12,overlap_ticks=overlap)
-                                if pitch%12==0:
-                                    record("common",[x,y],overlap,common_pitch_class=x["pitch"]%12,overlap_ticks=overlap)
-                                if x["lead"]:
-                                    record("foreground",[x,y],y["velocity"]-x["velocity"],
-                                           competing_velocity_minus_lead=y["velocity"]-x["velocity"],
-                                           overlap_ticks=overlap, audibility="not measured")
-    return {k:v[1] for k,v in findings.items()}
+    """Choose diagnostic examples, not alterations. Ties follow input order (MG-3699: computed in review-serve)."""
+    return cr._serve("observations", scopes=[[cr._pick(n, *OBSERVED) for n in line] for line in scopes],
+                     link_roles=list(link_roles))
 
 def classify(registry, lines):
     table={n["id"]:n for line in lines for n in line}

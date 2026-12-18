@@ -1,0 +1,18 @@
+# MG-3527 planted chart: one pitched lane over drums, so role separation and dissonance have no input.
+# Written for the tests only.
+SONG "Single Lane"
+TEMPO 100
+METRE 4/4
+KEY A B C# D E F# G
+
+PAT lead LEAD
+M @100 A4 2 C#5 2 E5 4 D5 2 B4 2 A4 4
+M E5 4 C#5 2 A4 2 B4 4 A4 4
+
+PAT kit KIT
+kick x... x... x... x... | x... x... x... x...
+
+SECTION "A" bars=2
+1-2 lead, kit
+
+END OF SONG

@@ -307,7 +307,9 @@ std::vector<MetricValue> computeRhythmMetrics(const Composition& c, const Rhythm
             }
         if (n == 0) out.push_back(unknownValue(specs[4], "fewer than two bars of equal length with onsets"));
         else out.push_back(knownValue(specs[4], sum / double(n), sum / double(n), confidenceFor(keep.size(), 16),
-                                      "mean onset-pattern similarity " + fmt(sum / double(n)) + " over " + std::to_string(n) + " bar pairs (" + std::to_string(keep.size()) + " bars)" + sw));
+                                      "mean onset-pattern similarity " + fmt(sum / double(n)) + " over " + std::to_string(n) + " bar pairs (" + std::to_string(keep.size()) + " bars)" + sw +
+                                          // MG-3527: the measured scope when the 256-bar cap applied (value unchanged)
+                                          (perBar.size() > keep.size() ? " (first " + std::to_string(keep.size()) + " of " + std::to_string(perBar.size()) + " bars)" : std::string())));
     }
     // 6 metric accent alignment
     {

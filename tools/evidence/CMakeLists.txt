@@ -15,6 +15,8 @@ add_library(mg_evidence_lib STATIC
     hash_commands.cpp  # sha256 and lane-files (study400 scripts)
     review_serve.cpp  # MG-3618: hashing and canonical JSON for the review package
     experiment_rows.cpp  # MG-3696: experiment.py's row helpers (review-serve rows.* ops)
+    review_modules.cpp  # MG-3699: the review modules' helpers (review-serve review.* ops)
+    experiment_runner.cpp  # MG-3697: experiment.run()'s decisions as a step engine (review-serve runner.* ops)
     refusals.cpp
     secret.cpp
     experiments.cpp

@@ -68,14 +68,9 @@ def kept_refusal(root, row):
 
 def match(catalogue, row):
     # Observation overlap is not evidence that a generator produced the supplied edit.
-    ids={}
-    for scope in row.get("evidence",[]):
-        for e in scope["events"]:
-            if e["index"] is None:
-                continue
-            ids[e["id"]]={k for k in ("start","duration","pitch","velocity") if e["before"][k]!=e["after"][k]}
-    return sorted({item["evidence"] for item in catalogue["entries"] if item["manual_review"]
-                   and any(ids.get(i,set()).intersection(keys) for i,keys in item["available"].items())})
+    slim = {"entries": [cr._pick(i, "manual_review", "available", "evidence") for i in catalogue["entries"]]} \
+        if "entries" in catalogue else {}
+    return cr._serve("match", catalogue=slim, row=cr._pick(row, "evidence"))
 
 
 def execute(args):

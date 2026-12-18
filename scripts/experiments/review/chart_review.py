@@ -5,7 +5,6 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 import json
 import math
-import re
 from pathlib import Path
 import subprocess
 import sys
@@ -24,6 +23,23 @@ def digest(data):
 
 
 require = ev.require  # MG-3618 (F11): one shared check, in review_evidence
+
+
+_RAISES = dict(ValueError=ValueError, TypeError=TypeError, ZeroDivisionError=ZeroDivisionError)
+
+
+def _serve(op, **args):
+    """MG-3699: the pure helpers of the review modules run in mg_evidence review-serve (tools/evidence/review_modules.cpp).
+    The answer comes back as JSON text in the old key order, or as the exception the old code raised."""
+    reply = ev._ask(dict(args, op="review." + op))
+    if "raises" in reply:
+        raise KeyError(reply["key"]) if reply["raises"] == "KeyError" else _RAISES[reply["raises"]](reply["message"])
+    return json.loads(reply["text"])
+
+
+def _pick(d, *keys):
+    """Only the fields a helper reads, so a call sends little; a missing field stays missing."""
+    return {k: d[k] for k in keys if k in d}
 
 
 def number(value):
@@ -359,34 +375,11 @@ def blank_cost():
     return dict(changed=0, added=0, removed=0, ambiguous_matches=0, fields={f: 0 for f in FIELDS})
 
 
-def field_changes(old, new):
-    return dict(pitch=old["pitch"] != new["pitch"], start=old["start"] != new["start"],
-                release=old["start"] + old["duration"] != new["start"] + new["duration"],
-                velocity=old["velocity"] != new["velocity"])
-
-
 def match_cost(removed, added, tolerance=2):
     """Pair the notes that left a scope with the notes that arrived by onset (within `tolerance` ticks, same pitch
     first). A paired note is one changed mutation whatever fields changed (field totals beside it); the rest are gross
     additions and removals. A pairing decided among several candidates is counted in ambiguous_matches."""
-    out = blank_cost()
-    new = sorted(added, key=lambda n: (n["start"], n["pitch"]))
-    used = [False] * len(new)
-    for o in sorted(removed, key=lambda n: (n["start"], n["pitch"])):
-        near = [j for j, n in enumerate(new) if not used[j] and abs(n["start"] - o["start"]) <= tolerance]
-        if not near:
-            out["removed"] += 1
-            continue
-        same = [j for j in near if new[j]["pitch"] == o["pitch"]]
-        pick = (same or near)[0]
-        if len(same or near) > 1:
-            out["ambiguous_matches"] += 1
-        used[pick] = True
-        out["changed"] += 1
-        for f, v in field_changes(o, new[pick]).items():
-            out["fields"][f] += v
-    out["added"] = used.count(False)
-    return out
+    return _serve("match_cost", removed=removed, added=added, tolerance=tolerance)
 
 
 def review_label(changes):
@@ -403,30 +396,13 @@ def review_label(changes):
 def scope_cost(change):
     """Gross mutations of one written scope: changed existing events (each once), added and removed notes. Indexed
     evidence is used when the readback mapped every changed event; otherwise notes are paired by onset."""
-    events = change.get("events", [])
-    if events and all(e.get("index") is not None and "before" in e and "after" in e for e in events):
-        out = blank_cost()
-        out["changed"] = len(events)
-        for e in events:
-            for f, v in field_changes(e["before"], e["after"]).items():
-                out["fields"][f] += v
-        out["removed"] = len(change.get("omissions", []))
-        out["added"] = max(0, change["after_count"] - change["before_count"] + out["removed"])
-        return out
-    return match_cost(change.get("removed", []), change.get("added", []))
+    return _serve("scope_cost", change=_pick(change, "events", "omissions", "before_count", "after_count", "removed",
+                                             "added"))
 
 
 def expanded_cost(changes):
     """MG-3644 (round 6): the gross per-note mutation count of a whole choice against its parent."""
-    out = blank_cost()
-    for c in changes:
-        for k in ("changed", "added", "removed", "ambiguous_matches"):
-            out[k] += c["cost"][k]
-        for f in FIELDS:
-            out["fields"][f] += c["cost"]["fields"][f]
-    out["total"] = out["changed"] + out["added"] + out["removed"]
-    out["lanes_touched"] = sorted({c["lane"] for c in changes if c["cost"]["changed"] + c["cost"]["added"]
-                                   + c["cost"]["removed"]})
+    out = _serve("expanded_cost", changes=[_pick(c, "lane", "cost") for c in changes])
     out.update(limit=MUTATION_CAP, within_limit=out["total"] <= MUTATION_CAP, method=METHOD)
     return out
 
@@ -477,44 +453,13 @@ def mutation_cost(edit, changes, cost, parent, final_sha, legacy, replaced):
 
 def name_overlap(message, edit, lane, section, scope):
     """MG-3644 (FR-004): add the bundle positions (1-based, with parts) of the edits behind a writer overlap refusal."""
-    found = re.search(r"chart\.write\.overlap.*?pitch (\d+) at absolute tick (\d+)", message)
-    if not found or not isinstance(edit, dict) or "bundle" not in edit:
-        return message
-    pitch, tick = int(found.group(1)), int(found.group(2))
-    notes, begin = scope["request"]["notes"], scope["begin_tick"]
-    final, positions = {}, {}
-    for i, item in enumerate(edit["bundle"], 1):
-        if item.get("lane", lane) != lane or item.get("section") != section or type(item.get("index")) is not int:
-            continue
-        if not 1 <= item["index"] <= len(notes):
-            continue
-        note = final.setdefault(item["index"], dict(notes[item["index"]-1]))
-        note.update({k: v for k, v in item.items() if k in ("start", "duration", "pitch")})
-        positions.setdefault(item["index"], []).append(i)
-    near = sorted((abs(begin + n["start"] - tick), x) for x, n in final.items() if n["pitch"] == pitch)[:2]
-    named = sorted(i for _, x in near for i in positions[x])[:8]
-    if not named:
-        return message
-    return message + "; bundle positions " + ", ".join("%d (part %d)" % (i, (i - 1)//512 + 1) for i in sorted(named))
+    return _serve("name_overlap", message=message, edit=edit, lane=lane, section=section, scope=scope)
 
 
 def lead_selection(op, scope, line, lead):
     """Resolve a supplied pitch policy only on editable top-line arrivals."""
-    req=scope["request"]
-    require(op["select"]=="lead_moves_over_two" and req["lane"]==lead,
-            "lead_moves_over_two requires the pinned lead lane")
-    require(set(op)<={"select","scope_sha256","indices","policy"} and
-            isinstance(op.get("policy"),dict) and set(op["policy"]) in ({"transpose"},{"map_keys"}),
-            "choose one explicit transpose or map_keys for lead_moves_over_two")
-    require(op.get("scope_sha256",req["scope_sha256"])==req["scope_sha256"],"stale policy scope")
-    notes=req["notes"]
-    allowed=op.get("indices",list(range(1,len(notes)+1)))
-    require(isinstance(allowed,list) and allowed and all(type(i) is int and 1<=i<=len(notes) for i in allowed)
-            and len(set(allowed))==len(allowed),"invalid original lead indices")
-    arrivals={(t,p) for (_,prev),(t,p) in zip(line,line[1:]) if abs(p-prev)>2}
-    targets=[i for i in allowed if (scope["begin_tick"]+notes[i-1]["start"],notes[i-1]["pitch"]) in arrivals]
-    require(targets,"no editable top-line arrivals over two semitones in selection")
-    return {"morph":{"indices":sorted(targets),"policy":op["policy"]}}
+    indices = _serve("lead_selection", step=op, scope=scope, line=line, lead=lead)
+    return {"morph":{"indices":indices,"policy":op["policy"]}}
 
 
 def tick_at_offset(seconds, origin, millis, begin, end):
@@ -843,16 +788,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
 
 
 def omissions(items):
-    trials = [dict(omitted=i+1, indices=[i+1]) for i in range(len(items))]
-    for field in ("section","group","lane"):
-        subsets = {}
-        for i, item in enumerate(items, 1):
-            if field in item:
-                subsets.setdefault(item[field], []).append(i)
-        for name, indices in subsets.items():
-            if 1 < len(indices) < len(items):
-                trials.append(dict(by=field, label=name, indices=indices))
-    return trials
+    return _serve("omissions", items=items)
 
 
 def run_rows(runner, report, edits, args, base, part, track, baseline, reference, profile):
@@ -996,29 +932,11 @@ def run_rows(runner, report, edits, args, base, part, track, baseline, reference
 
 
 def compare(baseline, reference, scores, metrics):
-    delta = {k: scores[k] - baseline[k] for k in ("chart", "midi")}
-    changes = {k: {name: val - reference[k][name] for name, val in metrics[k].items()
-                   if name in reference[k] and val != reference[k][name]} for k in metrics}
-    comparable = (all(scores[k] == baseline[k] for k in ("chart_coverage", "midi_coverage", "excluded", "basis"))
-                  and all(metrics[k].keys() == reference[k].keys() for k in metrics))
-    if not scores["hard_gate"]:
-        reason = "MIDI hard gate failed"
-    elif scores["midi_sha256"] == baseline["midi_sha256"]:
-        reason = "identical MIDI"
-    elif scores["warnings"] > baseline["warnings"]:
-        reason = "additional chart warnings"
-    elif not comparable:
-        reason = "measurement coverage changed"
-    elif min(delta.values()) <= 1e-9:
-        reason = "both scores must improve"
-    else:
-        reason = "eligible"
-    coverage_changes = {side:dict(lost=sorted(reference[side].keys()-metrics[side].keys()),
-                                  gained=sorted(metrics[side].keys()-reference[side].keys()),
-                                  before=baseline[side+"_coverage"],after=scores[side+"_coverage"])
-                        for side in ("chart","midi")}
-    return dict(scores=scores, delta=delta, metric_delta=changes, status=reason, comparable=comparable,
-                coverage_changes=coverage_changes)
+    a = _serve("compare", baseline=baseline, reference=reference, scores=scores, metrics=metrics)
+    changes = {k: {name: a["metric_delta"][k][name] for name in metrics[k] if name in a["metric_delta"][k]}
+               for k in metrics}  # the caller's metric order
+    return dict(scores=scores, delta=a["delta"], metric_delta=changes, status=a["status"], comparable=a["comparable"],
+                coverage_changes=a["coverage_changes"])
 
 
 def rank(row):
@@ -1046,43 +964,15 @@ def patch_profile(path, dialect, lane, cli):
 
 def check_patch(row, added, profile):
     # The caller knows the loaded patch. MIDI alone cannot prove a sample sounded.
-    keys = {n["pitch"] for n in added}
-    blocked = set()
-    if profile:
-        blocked = keys.intersection(profile.get("blocked_keys", []))
-        if "allowed_keys" in profile:
-            blocked.update(keys.difference(profile["allowed_keys"]))
-    quiet, unknown = [], set()
-    bands = (profile or {}).get("velocity_bands", [])
-    for pitch, velocity in sorted({(n["pitch"], n["velocity"]) for n in added if "velocity" in n}):
-        probe = next((b for b in bands if b["key"] == pitch and b["low"] <= velocity <= b["high"]), None)
-        if not probe:
-            if bands:
-                unknown.add((pitch, velocity))
-        elif probe["db"] < profile["floor_db"]:
-            quiet.append(dict(key=pitch, velocity=velocity, db=probe["db"]))
-    row["patch_check"] = dict(status="blocked" if blocked or quiet else "unverified",
-                              blocked_keys=sorted(blocked), changed_keys=sorted(keys),
-                              below_floor=quiet, unmeasured=sorted(unknown))
-    if row["status"] == "eligible":
-        if blocked:
-            row["status"] = "patch key blocked"
-        elif quiet:
-            row["status"] = "patch velocity below floor"
+    a = _serve("check_patch", added=added, profile=profile)
+    a["patch_check"]["unmeasured"] = [tuple(pair) for pair in a["patch_check"]["unmeasured"]]
+    row["patch_check"] = a["patch_check"]
+    if row["status"] == "eligible" and a["refusal"]:
+        row["status"] = a["refusal"]
 
 
 def near_ties(rows, ranking, tolerance):
-    if not ranking:
-        return []
-    top = rows[ranking[0]-1]["scores"]
-    ties = []
-    for index in ranking[1:]:
-        other = rows[index-1]["scores"]
-        gaps = {key: other[key] - top[key] for key in ("chart", "midi")}
-        close = [key for key, gap in gaps.items() if abs(gap) <= tolerance]
-        if close:
-            ties.append(dict(index=index, close_on=close, gaps=gaps, both=len(close) == 2))
-    return ties
+    return _serve("near_ties", rows=[_pick(r, "scores") for r in rows], ranking=ranking, tolerance=tolerance)
 
 
 def diagnostic_options(parser):

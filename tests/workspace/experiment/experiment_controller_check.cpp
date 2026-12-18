@@ -7,6 +7,8 @@
 //               reopens
 //   limits      admission (serial start, QUIET, disk pressure, cpu, unknown token), worker cap, the exclusive audio
 //               lease, 30/90/300 s budgets at 1 and 2 workers, the 001 interruption after 53 of 54
+//   overload    FR-8/SC-4 forced overload: disk pressure before the third step, `last_good` in run.json, the resume
+//               restores from it; a tampered last-good receipt falls back to the newest step that still verifies
 // Offline, Qt-free; every number is synthetic. Second argument: a scratch folder (wiped).
 #include "mg_test_main.h"
 
@@ -752,9 +754,85 @@ int limitsSection(const fs::path& root) {
 
 }  // namespace
 
+// FR-8, SC-4: the forced-overload drill. A three-step chain runs with headroom until disk pressure is forced before the
+// third step. run.json then names the newest verified step as `last_good`; the resume restores from it (reused, never
+// evaluated again) and ends with the bytes of an uninterrupted run. A tampered last-good receipt falls back to the
+// newest step that still verifies, and the tampered step runs again.
+int overloadSection(const fs::path& root) {
+    Resources good;
+    good.cpuLoad = 0.1;
+    good.memoryBytes = 32ll << 30;
+    good.scratchFreeBytes = 100ll << 30;
+    good.tokenFree = true;
+    Json chain = Json::array();
+    chain.push(step("first", {}, true, false, "o-1"));
+    chain.push(step("second", {{"first", "scored", true}}, true, false, "o-2"));
+    chain.push(step("third", {{"second", "scored", true}}, true, false, "o-3"));
+    const Plan po = parsePlan(planJson("003", "overload", "003", chain)).value();
+    auto fixture = [](Fixture& g) {
+        g.by["first"] = scored(.8, .8, .81, .79, "o1");
+        g.by["second"] = scored(.8, .8, .79, .81, "o2");
+        g.by["third"] = scored(.8, .8, .82, .81, "o3");
+    };
+    std::string reference;
+    {
+        Fixture g;
+        fixture(g);
+        FixedProbe pr;
+        pr.value = good;
+        RunOptions o;
+        o.probe = &pr;
+        Controller c(root / "ref", g, o);
+        auto r = c.run(po);
+        CHECK(r.ok() && r.value().evaluated == 3);
+        reference = readAll(root / "ref" / "result.json");
+        CHECK(exper::status(root / "ref").value()["last_good"].asString() == "third");
+        CHECK(!exper::status(root / "ref").value().contains("restored_from"));
+    }
+    for (const bool tamper : {false, true}) {
+        const fs::path ws = root / (tamper ? "tampered" : "overload");
+        Fixture g;
+        fixture(g);
+        FixedProbe pr;
+        pr.value = good;
+        int samples = 0;
+        pr.onSample = [&](Resources& r) { if (++samples >= 3) r.scratchFreeBytes = 1ll << 20; };  // forced overload
+        RunOptions o;
+        o.probe = &pr;
+        {
+            Controller c(ws, g, o);
+            auto r = c.run(po);
+            CHECK(r.ok() && r.value().state == "paused" && r.value().stop == "paused: disk pressure");
+            CHECK(r.value().evaluated == 2 && r.value().nodes[2].state == "pending");
+            auto st = exper::status(ws);
+            CHECK(st.ok() && st.value()["last_good"].asString() == "second");
+        }
+        if (tamper) {
+            const fs::path rec = ws / "receipts" / "second.json";
+            auto j = readJson(rec);  // the receipt digest no longer matches after a score is changed
+            CHECK(j.ok());
+            Json t = j.value();
+            t["observation"]["chart"] = 0.78;
+            CHECK(writeJson(rec, t).ok());
+        }
+        pr.onSample = nullptr;
+        pr.value = good;
+        Controller c(ws, g, o);
+        auto r = c.run(po);
+        CHECK(r.ok() && r.value().state == "retained");
+        auto st = exper::status(ws);
+        CHECK(st.ok() && st.value()["restored_from"].asString() == (tamper ? "first" : "second"));
+        CHECK(st.value()["last_good"].asString() == "third");
+        CHECK(g.calls["first"] == 1 && g.calls["second"] == (tamper ? 2 : 1) && g.calls["third"] == 1);
+        CHECK(r.value().reused == (tamper ? 1 : 2) && r.value().evaluated == (tamper ? 2 : 1));
+        CHECK(readAll(ws / "result.json") == reference);
+    }
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(experiment_controller_check, int argc, char** argv) {
     if (argc < 3) {
-        std::printf("usage: experiment_controller_check controller|rotation|limits SCRATCH\n");
+        std::printf("usage: experiment_controller_check controller|rotation|limits|overload SCRATCH\n");
         return 2;
     }
     const std::string section = argv[1];
@@ -766,6 +844,7 @@ MG_TEST_MAIN_ARGS(experiment_controller_check, int argc, char** argv) {
     if (section == "controller") rc = controllerSection(root);
     else if (section == "rotation") rc = rotationSection(root);
     else if (section == "limits") rc = limitsSection(root);
+    else if (section == "overload") rc = overloadSection(root);
     if (rc == 0) std::printf("experiment_controller_check: OK %s\n", section.c_str());
     return rc;
 }

@@ -1061,6 +1061,15 @@ int runtimePinsCheck(const std::string& rootArg) {
             compareBaseline(readAll((set / "metrics" / "baseline_v1.txt").string()), readAll(baseBaseline.string()), "metrics/baseline_v1.txt", r);
             ++files;
         }
+        // MG-3527: the v2 metric baseline is recorded on each runtime itself (never derived from v1); until it is, the
+        // set's v2 comparison is pending and core.metric_baseline reports skipped on that runtime.
+        if (fs::is_regular_file(set / "metrics" / "baseline_v2.txt")) {
+            compareBaseline(readAll((set / "metrics" / "baseline_v2.txt").string()), readAll((baseBaseline.parent_path() / "baseline_v2.txt").string()),
+                            "metrics/baseline_v2.txt", r);
+            ++files;
+        } else if (fs::is_regular_file(set / "metrics" / "baseline_v1.txt")) {
+            std::printf("runtime pin set %s: metrics/baseline_v2.txt pending (record it on that runtime)\n", label.c_str());
+        }
         if (fs::is_directory(set / "goldens", ec)) {  // goldens/<repository-relative path>: JSON expected files of cmake tests
             for (const auto& e : fs::recursive_directory_iterator(set / "goldens", ec)) {
                 if (!e.is_regular_file()) continue;

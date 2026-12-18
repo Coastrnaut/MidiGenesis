@@ -518,11 +518,139 @@ int checkToolLoopTurns() {
     return 0;
 }
 
+// MG-3523: per-job shares of the shared budget (specs/3523-mg-3523-unused-role-budget). Mock provider only.
+std::int64_t shareField(const Json& block, const char* dim, std::size_t job, const char* field) {
+    return block["dimensions"][dim]["jobs"].asArray()[job][field].asInt();
+}
+
+bool shareArithmetic(const Json& block, const char* dim) {
+    std::int64_t sum = 0;
+    for (const auto& e : block["dimensions"][dim]["jobs"].asArray()) {
+        if (e["first"].asInt() + e["moved_in"].asInt() - e["moved_out"].asInt() != e["final"].asInt()) return false;
+        sum += e["final"].asInt();
+    }
+    return sum == block["dimensions"][dim]["limit"].asInt();
+}
+
+int checkRoleShares() {
+    // Calls: 10 over 3 jobs -> 4/3/3; the first ends after 1 call -> its rest 3 goes 2 to b, 1 to c.
+    {
+        SharedBudget b(SharedBudgetLimits{10, 0, 0});
+        CHECK(b.enableRoleShares({"a", "b", "c"}).ok());
+        CHECK(!b.enableRoleShares({"a"}).ok());  // twice
+        Json j = b.roleSharesJson();
+        CHECK(shareField(j, "calls", 0, "first") == 4 && shareField(j, "calls", 1, "first") == 3 && shareField(j, "calls", 2, "first") == 3);
+        CHECK(j["dimensions"]["tokens"].isNull() && j["rule"].asString() == kRoleSharesRule);
+        {
+            SharedBudget::ShareHolderScope s(b, "a");
+            auto t = b.reserve(0);
+            CHECK(t.ok());
+            b.settle(t.value(), 0);
+        }
+        b.finishShare("a");
+        b.finishShare("a");  // no effect
+        j = b.roleSharesJson();
+        CHECK(shareField(j, "calls", 0, "moved_out") == 3 && shareField(j, "calls", 0, "final") == 1);
+        CHECK(shareField(j, "calls", 1, "moved_in") == 2 && shareField(j, "calls", 1, "final") == 5);
+        CHECK(shareField(j, "calls", 2, "moved_in") == 1 && shareField(j, "calls", 2, "final") == 4);
+        CHECK(shareArithmetic(j, "calls"));
+        {
+            SharedBudget::ShareHolderScope s(b, "a");  // ended: refused
+            auto t = b.reserve(0);
+            CHECK(!t.ok() && t.error().code == kRoleShareRefused);
+        }
+        {
+            auto t = b.reserve(0);  // no job named: refused
+            CHECK(!t.ok() && t.error().code == kRoleShareRefused);
+        }
+        {
+            SharedBudget::ShareHolderScope s(b, "b");
+            for (int i = 0; i < 5; ++i) CHECK(b.reserve(0).ok());  // 5 > its first share of 3
+            auto t = b.reserve(0);
+            CHECK(!t.ok() && t.error().code == kRoleShareRefused && t.error().message.find("job b (calls): share left 0, request 1") != std::string::npos);
+        }
+        b.finishShare("b");
+        b.finishShare("c");  // nobody left: c's rest of 4 is stranded
+        j = b.roleSharesJson();
+        CHECK(shareField(j, "calls", 2, "stranded") == 4 && shareField(j, "calls", 2, "final") == 4 && shareArithmetic(j, "calls"));
+        CHECK(j["end_order"].asArray().size() == 3 && j["end_order"].asArray()[1].asString() == "b");
+        CHECK(b.usage().calls == 6 && b.usage().calls <= 10);
+        SharedBudget late(SharedBudgetLimits{10, 0, 0});
+        CHECK(late.reserve(0).ok() && !late.enableRoleShares({"a"}).ok());  // after a reservation
+        SharedBudget dup(SharedBudgetLimits{10, 0, 0});
+        CHECK(!dup.enableRoleShares({"a", "a"}).ok() && !dup.enableRoleShares({}).ok());
+        SharedBudget off(SharedBudgetLimits{10, 0, 0});
+        CHECK(off.roleSharesJson().isNull() && !off.roleSharesOn());
+    }
+    // Tokens: 1000 over x, y. Over the share is refused even though the total has room; an open reservation at the end
+    // stays charged; a request inside its share but over the total keeps the total's code.
+    {
+        SharedBudget b(SharedBudgetLimits{0, 1000, 0});
+        CHECK(b.enableRoleShares({"x", "y"}).ok());
+        SharedBudget::Ticket open;
+        {
+            SharedBudget::ShareHolderScope s(b, "x");
+            auto t = b.reserve(600);
+            CHECK(!t.ok() && t.error().code == kRoleShareRefused && b.usage().calls == 0);
+            auto u = b.reserve(400);
+            CHECK(u.ok());
+            open = u.value();
+        }
+        b.finishShare("x");  // rest 100 -> y (600); the open 400 stays with x
+        Json j = b.roleSharesJson();
+        CHECK(shareField(j, "tokens", 0, "final") == 400 && shareField(j, "tokens", 1, "final") == 600 && shareArithmetic(j, "tokens"));
+        b.settle(open, 900);  // reported above the reservation: charged to x after it ended, nothing moves
+        j = b.roleSharesJson();
+        CHECK(shareField(j, "tokens", 0, "used") == 900 && shareField(j, "tokens", 0, "final") == 400);
+        {
+            SharedBudget::ShareHolderScope s(b, "y");
+            auto t = b.reserve(200);  // within y's share (600), over the total (900 + 200 > 1000)
+            CHECK(!t.ok() && t.error().code == "orch.parallel.budget_tokens");
+            CHECK(b.reserve(100).ok());
+        }
+        CHECK(b.usage().peakTokens <= 1000);
+    }
+    // Batch on the mock: 10 calls over three jobs, one worker (fixed end order). note0 wants 1 call, note1 and note2 6.
+    World w;
+    setup(w);
+    {
+        CountingProvider mock;
+        SharedBudget budget(SharedBudgetLimits{10, 0, 0});
+        ParallelOptions o{1};
+        o.roleShares = true;
+        auto r = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base,
+                                  {callingJob("note0", mock, 1), callingJob("note1", mock, 6), callingJob("note2", mock, 6)}, budget, o);
+        CHECK(r.ok() && r.value().roleShares);
+        const Json& j = *r.value().roleShares;
+        CHECK(mock.sends == 10 && r.value().budget.calls == 10 && r.value().budget.refused == 2);  // refused requests: 0 sends
+        CHECK(shareField(j, "calls", 0, "used") == 1 && shareField(j, "calls", 1, "used") == 5 && shareField(j, "calls", 2, "used") == 4);
+        CHECK(shareField(j, "calls", 1, "first") == 3);  // note1 made 5 calls on a first share of 3
+        CHECK(shareArithmetic(j, "calls") && j["order"].asArray()[2].asString() == "note2" && j["end_order"].asArray()[0].asString() == "note0");
+        CHECK(j["dimensions"]["calls"]["jobs"].asArray()[0]["role"].asString() == "reviewer");
+        // Shares on, a job refused at its first call: budget_exhausted with the share code.
+        CountingProvider mock2;
+        SharedBudget tight(SharedBudgetLimits{1, 0, 0});
+        auto r2 = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, {callingJob("note3", mock2, 2), callingJob("note4", mock2, 2)}, tight, o);
+        CHECK(r2.ok() && mock2.sends == 1);
+        CHECK(r2.value().jobs[1].outcome == JobOutcome::BudgetExhausted && r2.value().jobs[1].errorCode == kRoleShareRefused);
+    }
+    // Off (default): no block; the report is as before.
+    {
+        CountingProvider mock;
+        SharedBudget budget(SharedBudgetLimits{10, 0, 0});
+        auto r = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base,
+                                  {callingJob("note0", mock, 1), callingJob("note1", mock, 6), callingJob("note2", mock, 6)}, budget, ParallelOptions{1});
+        CHECK(r.ok() && !r.value().roleShares && mock.sends == 10 && !budget.roleSharesOn());
+    }
+    std::printf("role shares: 4/3/3, rest moved 2+1 in plan order, stranded with no receiver, share and total refusals send nothing, report arithmetic holds; off by default\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(parallel_roles_core_check) {
     try {
-        if (checkMergeAndDeterminism() || checkConflictMatrixAndRefusals() || checkSharedBudget() || checkToolLoopTurns()) return 1;
+        if (checkMergeAndDeterminism() || checkConflictMatrixAndRefusals() || checkSharedBudget() || checkToolLoopTurns() || checkRoleShares()) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;

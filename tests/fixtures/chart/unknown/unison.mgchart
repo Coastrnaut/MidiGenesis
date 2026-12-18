@@ -1,0 +1,19 @@
+# MG-3527 planted chart: two pitched lanes in unison only, so no two different pitches sound together.
+# Written for the tests only.
+SONG "Unison Only"
+TEMPO 100
+METRE 4/4
+KEY A B C# D E F# G
+
+PAT lead LEAD
+M @100 A4 2 C#5 2 E5 4 D5 2 B4 2 A4 4
+M E5 4 C#5 2 A4 2 B4 4 A4 4
+
+PAT double TPT
+M @90 A4 2 C#5 2 E5 4 D5 2 B4 2 A4 4
+M E5 4 C#5 2 A4 2 B4 4 A4 4
+
+SECTION "A" bars=2
+1-2 lead, double
+
+END OF SONG

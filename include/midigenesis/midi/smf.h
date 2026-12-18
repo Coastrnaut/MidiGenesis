@@ -176,6 +176,9 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);
 // other). Off by default, so every existing import stays as it was.
 struct ImportOptions {
     bool keepEmptyLanes = false;
+    // MG-3556: keep a note-off's release velocity (neither 0 nor 64) on its note. Off for every reader but the person's own
+    // imports (the studio's MIDI import, midigenesis_ws import), so charts, analysis and checks read as before.
+    bool keepReleaseVelocity = false;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report, const ImportOptions& options);
 

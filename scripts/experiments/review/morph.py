@@ -28,40 +28,9 @@ DEEP_COUNT, DEEP_SECONDS = 200, 300   # MG-3641 --deep: experiment.py's deep bud
 
 
 def grid_diagnostics(name, candidates, metres, length, tolerance=0):
-    """Explain exact-grid percussion skips without changing any onset."""
-    toms={50,48,47,45,43,41}
-    if name not in ("pc_brush_accents","pc_tom_fill","pc_phrase_boundary_fills","tr_drum_fill"):
-        return {}
-    keys=({38} if name=="pc_brush_accents" else toms|{38} if name=="pc_phrase_boundary_fills" else toms)
-    ends=[m["start"] for m in metres[1:]]+[length]
-    points=[]
-    windows=[]
-    for i,(m,end) in enumerate(zip(metres,ends)):
-        beat=1920//m["denominator"]
-        step=beat//(2 if m["numerator"]==6 and name!="tr_drum_fill" else 4)
-        slots=(end-m["start"])//step
-        final=i+1==len(metres)
-        if name=="tr_drum_fill" and not final:
-            continue
-        if name=="pc_phrase_boundary_fills" and not final and (i+1)%(4 if len(metres)>=4 else 2):
-            continue
-        offset=slots//2 if name in ("pc_tom_fill","pc_phrase_boundary_fills") else 0
-        windows.append((m["start"]+offset*step,end))
-        points.extend(m["start"]+j*step for j in range(offset,slots))
-    relevant=[n for n in candidates if n["pitch"] in keys]
-    distances=[]
-    for n in relevant:
-        i=bisect.bisect_left(points,n["start"])
-        if points:
-            distances.append(min(abs(t-n["start"]) for t in points[max(0,i-1):i+1]))
-    distances.sort()
-    def pct(k):
-        return distances[((len(distances)-1)*k)//100] if distances else None
-    return dict(matching_keys=len(relevant),in_profile_window=sum(
-                    any(a<=n["start"]<b for a,b in windows) for n in relevant),exact_profile_slots=distances.count(0),
-                nearest_slot_ticks=pct(0),median_slot_ticks=pct(50),p95_slot_ticks=pct(95),
-                max_slot_ticks=pct(100),tolerance_ticks=tolerance,
-                within_distance=sum(d<=tolerance for d in distances),profile_grid="nearest" if tolerance else "exact")
+    """Explain exact-grid percussion skips without changing any onset (MG-3699: computed in review-serve)."""
+    return cr._serve("grid_diagnostics", name=name, candidates=candidates, metres=metres, length=length,
+                     tolerance=tolerance)
 
 
 def settings(notes, profiles, deadline, pins, max_strength=1.0, count=COUNT):
@@ -108,19 +77,8 @@ def settings(notes, profiles, deadline, pins, max_strength=1.0, count=COUNT):
 
 
 def choose_profiles(controls,strategy,focus,pins):
-    if focus is not None:
-        cr.require(strategy in ("both","all") and isinstance(focus,list) and 1<=len(focus)<=COUNT
-                   and all(isinstance(n,str) and n in controls for n in focus)
-                   and len(focus)==len(set(focus)), "choose unique supported editors in focus")
-    chosen=list(focus or (DYNAMICS if strategy=="both" else controls if strategy=="all" else (strategy,)))
-    cr.require(isinstance(pins,list) and len(pins)<=COUNT, "pin up to 50 prior settings")
-    for pin in pins:
-        cr.require(isinstance(pin,dict) and set(pin)=={"strategy","strength"} and
-                   isinstance(pin["strategy"],str) and pin["strategy"] in controls and
-                   type(pin["strength"]) in (int,float) and 0<pin["strength"]<=1,
-                   "each pin requires a supported strategy and strength in (0,1]")
-        cr.require(pin["strategy"] in chosen, "include every pin in the selected profiles")
-    return chosen
+    return cr._serve("choose_profiles", controls=list(controls), strategy=strategy, focus=focus, pins=pins,
+                     count=COUNT, dynamics=list(DYNAMICS))
 
 
 def emit(path, edits, indices, count=COUNT):
