@@ -196,6 +196,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # RUN_SERIAL: the runner gives each choice's chart review a wall-clock cap and waits on CPU pressure, so under a
     # parallel ctest load a choice can come back unscored and the row loses its expected acceptance (seen 2026-12-17).
     set_tests_properties(cli.experiment_atomic_bundles PROPERTIES RUN_SERIAL TRUE RESOURCE_LOCK experiment_review_scratch TIMEOUT 900 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+    # MG-3678: the product's must-sound guards (studio sound check) against the review scripts' oracle, field by field.
+    add_test(NAME cli.sound_parity
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/sound_parity_test.py"
+                "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+    set_tests_properties(cli.sound_parity PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
     add_test(NAME cli.events
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"

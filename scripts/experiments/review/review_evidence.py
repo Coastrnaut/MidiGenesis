@@ -1357,6 +1357,15 @@ def silent_new(keymap, child_raw, parent_raw, original_raw=None, report_only=Fal
                 codes=codes, refused=not report_only and bool(codes))
 
 
+def controller_unclearable(section):
+    """MG-3678 amendment 001 (research ruling, 17 Dec): a known limit. Receipts do not record controller state, so a
+    receipt never clears a cell whose cc7 or cc11 is set. The uncleared cells of a silent_new section that carry either
+    controller are listed as "unclearable: controller state", beside (not instead of) the silent, unknown and
+    unresolved counts, which still block as before."""
+    cells = [c for c in section.get("cells", []) if c.get("cc7") is not None or c.get("cc11") is not None]
+    return dict(reason="controller state", count=len(cells), cells=cells)
+
+
 def cell_key(n):
     """The identity of an audibility cell: track, written key, velocity, cc7 and cc11 at the attack, and the gate."""
     return (n.get("track_name", n.get("track")), n.get("pitch", n.get("key")), n["velocity"], n.get("cc7"),

@@ -53,7 +53,8 @@ int usageFactory() {
                  "  midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN]\n"
                  "      [--kind first|join|repair|hand|rebuild] [--parent-attempt N] [--author AUTHOR] [--reason TEXT]\n"
                  "      [--owner-order REF] [--catalogue FILE_OR_DIR]... [--parent PARENT.mgchart --binding BINDING.json\n"
-                 "      [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--credit TEXT] [--rules judge-400|judge-strict] [--json]\n"
+                 "      [--coverage RECEIPT.json]] [--pin NAME=FILE]... [--credit TEXT] [--rules judge-400|judge-strict]\n"
+                 "      [--keymap KIT.json [--require-sound]] [--json]\n"
                  "      (check, MIDI with every lane, judge guards, likeness, accept/coverage binding; a new attempt folder;\n"
                  "       exit 0 ready, 5 held)\n"
                  "      (DIR is an MG-3659 song record: midigenesis factory record init; overrides and hand edits are record\n"
@@ -87,8 +88,8 @@ std::string codes(const Json& reasons) {
 int cmdPost(int argc, char** argv) {
     const auto p = parse(argc, argv, 3,
                          {"dialect", "song", "number", "kind", "parent-attempt", "author", "reason", "owner-order", "parent", "binding",
-                          "coverage", "credit", "rules"},
-                         {"catalogue", "pin"}, {"json"});
+                          "coverage", "credit", "rules", "keymap"},
+                         {"catalogue", "pin"}, {"json", "require-sound"});
     if (!p.error.empty()) return usageError(p.error);
     if (p.positional.size() != 1) return usageError("factory post takes one reply file");
     const auto dialect = chart::dialectFromName(p.one("dialect"));
@@ -116,6 +117,8 @@ int cmdPost(int argc, char** argv) {
     o.parentChart = p.one("parent");
     o.binding = p.one("binding");
     o.coverage = p.one("coverage");
+    o.keymap = p.one("keymap");  // MG-3678
+    o.requireSound = p.flags.count("require-sound") > 0;
     if (auto it = p.values.find("pin"); it != p.values.end())
         for (const auto& pin : it->second) {
             const auto eq = pin.find('=');
