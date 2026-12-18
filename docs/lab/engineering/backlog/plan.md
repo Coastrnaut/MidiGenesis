@@ -10195,3 +10195,11 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3688 — Genre profile and per-kit keymap selection in accept.py and the factory judge
 
 **Dependency:** MG-3683, MG-3685, MG-3678. **Spec slug:** mg-3688-genre-profile-keymap-selection. **Scope:** accept.py, factory judge (src/analysis), resources keymaps. **Acceptance:** accept.py and the factory judge select the weight profile and kit keymap from the song genre (funk, industrial) with versions named in every verdict; a song whose genre has no keymap is refused, never scored with another genre keymap; C++/oracle parity on planted funk and industrial cases.
+
+#### MG-3689 — Factory song record v2 (mg.factory.song/2): served model, route none, conformance purpose, trace in the post-step
+
+**Dependency:** MG-3659, MG-3657, MG-3649. **Spec slug:** mg-3689-factory-song-record-v2. **Scope:** factory record and post (src/ai/factory, src/orchestration), tests. **Acceptance:** mg.factory.song/2 records the served model reported by the route (not only the requested one), route none and the conformance purpose, and the edit trace digest from the post-step; /1 records still read unchanged; a /2 record missing the served model is refused for study arms; MG-3686 references it by hash; planted tests with the fake claude and mock routes.
+
+#### MG-3690 — Interleaved, order-seeded factory runs with recorded cell positions
+
+**Dependency:** MG-3656, MG-3679. **Spec slug:** mg-3690-factory-interleaved-order. **Scope:** factory runner (src/ai/factory), envelope, tests. **Acceptance:** A run plan may declare interleave with an order seed; cells of all arms run in the seeded interleaved order; each cell records its position in the posted order and the seed; the envelope pins the order hash; a resume continues in the same order; planted tests show byte-identical order for the same seed and a different order for a different seed; needed by X4 and research check 12.

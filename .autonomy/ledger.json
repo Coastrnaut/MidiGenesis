@@ -180828,9 +180828,68 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3689",
+      "name": "Factory song record v2 (mg.factory.song/2): served model, route none, conformance purpose, trace in the post-step",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3659",
+        "MG-3657",
+        "MG-3649"
+      ],
+      "slug": "mg-3689-factory-song-record-v2",
+      "spec_path": "specs/3689-mg-3689-factory-song-record-v2",
+      "scope": "factory record and post (src/ai/factory, src/orchestration), tests",
+      "acceptance": "mg.factory.song/2 records the served model reported by the route (not only the requested one), route none and the conformance purpose, and the edit trace digest from the post-step; /1 records still read unchanged; a /2 record missing the served model is refused for study arms; MG-3686 references it by hash; planted tests with the fake claude and mock routes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T03:16:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R10 (Codex, eng-r10-assessment RR-15, research check 6); lead allocation under 231"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3690",
+      "name": "Interleaved, order-seeded factory runs with recorded cell positions",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3679"
+      ],
+      "slug": "mg-3690-factory-interleaved-order",
+      "spec_path": "specs/3690-mg-3690-factory-interleaved-order",
+      "scope": "factory runner (src/ai/factory), envelope, tests",
+      "acceptance": "A run plan may declare interleave with an order seed; cells of all arms run in the seeded interleaved order; each cell records its position in the posted order and the seed; the envelope pins the order hash; a resume continues in the same order; planted tests show byte-identical order for the same seed and a different order for a different seed; needed by X4 and research check 12",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T03:16:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R10 research check 12, X4 plan; lead allocation under 231"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T02:42:50+00:00",
+  "updated_utc": "2026-12-18T03:16:41+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -181028,7 +181087,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2402,
+    "count": 2404,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
