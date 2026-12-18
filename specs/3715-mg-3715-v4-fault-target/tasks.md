@@ -54,7 +54,7 @@ Rewritten 2026-12-18 for owner decision 270, then for decision 271 (the frozen C
 ## Phase 8: Polish
 
 - [X] T023 [P] CLI reference and generated catalogs for the new command (docs/cli and the generated reference files the governance checks read), regenerated with the repository's tools
-- [ ] T024 Build `midigenesis` and `mg_core_tests`, run `^(analysis\.fault_|cli\.fault_check)` and the CLI and analysis area tests (print one fixture check's time), then the product guards when tests/ or CMake changed
+- [X] T024 Build `midigenesis` and `mg_core_tests`, run `^(analysis\.fault_|cli\.fault_check)` and the CLI and analysis area tests (print one fixture check's time), then the product guards when tests/ or CMake changed
 
 ), then the product guards when tests/ or CMake changed
 
