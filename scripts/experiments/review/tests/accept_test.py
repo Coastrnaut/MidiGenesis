@@ -62,6 +62,14 @@ with tempfile.TemporaryDirectory() as tmp:
     assert v["chain"]["first_failure"] == {"step": "final", "codes": ["chain_not_improving"]}
     # MG-3686: the parent is O, so its provenance is the historical record (never refused).
     assert v["provenance"] == {"class": "historical", "code": None, "record_sha256": None}, v["provenance"]
+    # With a historical record the O parent carries its title's entry (built by the product from an inventory).
+    (tmp/"inv.tsv").write_text("fixture\t\t\t%s\t%s\t\nother\t\t\t\t\t\n" % (src.name, mid.name), encoding="utf-8")
+    subprocess.check_call([cli, "factory", "provenance", "historical", "--inventory", tmp/"inv.tsv", "--out", tmp/"hist.json"],
+                          stdout=subprocess.DEVNULL)
+    rc_h, v_h = run(tmp/"c.json", "--historical", str(tmp/"hist.json"))
+    entry = v_h["provenance"]["historical"]
+    assert entry["title"] == "fixture" and entry["transform"] == "unknown" and entry["v2"]["chart_sha256"] == sha(src), v_h["provenance"]
+    assert (rc_h, v_h["verdict"]) == (rc, v["verdict"]), "the historical entry never moves a verdict"
     # A factory parent: the product's post-step makes attempt-1 with its provenance record (a hand reply: send unknown).
     h64 = "a" * 64
     hdr = dict(schema="mg.factory.song/1", run_id="run-prov", cell=1, purpose="dev", mock=True,

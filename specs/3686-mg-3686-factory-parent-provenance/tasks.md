@@ -101,3 +101,8 @@
   only T003.
 - T008, T011 and T012 can be written in parallel once their APIs exist.
 - MVP: Phases 1-3.
+
+## Phase 7: Convergence
+
+- [x] T016 Add `--historical FILE` to scripts/experiments/review/accept.py. With an O parent, the provenance section carries that title's entry from the mg.provenance.historical/1 record (matched by the contract title; `not_listed` when absent). Add the case to accept_test.py, per US2/AC5 (partial).
+- [x] T017 Add parsePool anchor cases (a valid anchor carried into Cell.anchor; a malformed anchor refused with factory.pool) to a core factory test, per FR-001 (partial).

@@ -144,6 +144,18 @@ MG_TEST_MAIN(factory_run_check) {
         Json dup = Json::parse(R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"A","brief":"x","seed":1},{"number":1,"title":"B","brief":"y","seed":2}]})").value();
         auto p = parsePool(dup);
         check(!p.ok() && p.error().code == "factory.pool", "duplicate number refused");
+        // MG-3686: a cell may name an anchor (an existing title and optional parent digests); a malformed one is refused.
+        const std::string a64(64, 'a');
+        auto anchored = parsePool(Json::parse(R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"A","brief":"x","seed":1,"anchor":{"title":"funk 058","chart_sha256":")" + a64 + R"("}}]})").value());
+        check(anchored.ok() && anchored.value()[0].anchor["title"].asString() == "funk 058" &&
+                  anchored.value()[0].anchor["chart_sha256"].asString() == a64, "an anchor is carried into the cell");
+        auto plain = parsePool(Json::parse(R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"A","brief":"x","seed":1}]})").value());
+        check(plain.ok() && plain.value()[0].anchor.isNull(), "an unanchored cell has a null anchor");
+        for (const char* bad : {R"("anchor":"funk 058")", R"("anchor":{"chart_sha256":"x"})", R"("anchor":{"title":"t","chart_sha256":"ABC"})",
+                                R"("anchor":{"title":"t","extra":1})"}) {
+            auto r = parsePool(Json::parse(std::string(R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"A","brief":"x","seed":1,)") + bad + "}]}").value());
+            check(!r.ok() && r.error().code == "factory.pool", std::string("malformed anchor refused: ") + bad);
+        }
         auto brief = parsePool(Json::parse(R"({"schema":"mg.factory.pool/1","briefs":[]})").value());
         auto odd = parsePool(Json::parse(R"({"schema":"mg.factory.x/1","cells":[]})").value());
         check(!brief.ok() && brief.error().code == "factory.pool_schema" && !odd.ok() && odd.error().code == "factory.pool_schema",

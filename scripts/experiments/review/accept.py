@@ -153,15 +153,22 @@ def parent_provenance(c, folder, exe, parent, require):
     return {"class": "legacy_step_record" if par.get("id") else "missing", "code": None, "record_sha256": None}
 
 
-def contract_provenance(contract_path, bin_dir, require=False):
-    """MG-3686: parent_provenance() for a contract file (paths relative to it; the parent pair is pinned first)."""
+def contract_provenance(contract_path, bin_dir, require=False, historical=None):
+    """MG-3686: parent_provenance() for a contract file (paths relative to it; the parent pair is pinned first). With
+    historical (an mg.provenance.historical/1 record) an O parent carries the contract title's entry, or "not_listed"."""
     contract_path = Path(contract_path).resolve()
     c = json.loads(contract_path.read_text(encoding="utf-8"))
     if not isinstance(c.get("parent"), dict) or not isinstance(c.get("original"), dict):
         raise Error("contract needs parent and original")
     parent = pinned(contract_path.parent, c["parent"], "parent")
     pinned(contract_path.parent, c["original"], "original")
-    return parent_provenance(c, contract_path.parent, Path(bin_dir) / "midigenesis.exe", parent, require)
+    prov = parent_provenance(c, contract_path.parent, Path(bin_dir) / "midigenesis.exe", parent, require)
+    if historical is not None and prov["class"] == "historical":
+        if historical.get("schema") != "mg.provenance.historical/1":
+            raise Error("--historical is not an mg.provenance.historical/1 record")
+        prov["historical"] = next((t for t in historical.get("titles", []) if t.get("title") == c.get("title")), "not_listed")
+        prov["historical_record_sha256"] = historical.get("sha256")
+    return prov
 
 
 def run(exe, args, timeout=300):
@@ -1180,6 +1187,8 @@ def main():
                    "report only")
     p.add_argument("--require-provenance", action="store_true", help="MG-3686: refuse a parent that is not O and names "
                    "no provenance record (provenance_missing); without it only a factory-cohort parent is refused")
+    p.add_argument("--historical", type=Path, help="MG-3686: the mg.provenance.historical/1 record; an O parent reports "
+                   "the title's V1->V2 entry (transform often unknown)")
     p.add_argument("--out", type=Path, help="MG-3652: write verdict.json and binding.json (mg.binding/1) here together")
     p.add_argument("--coverage", type=Path, help="with --out: the coverage receipt to bind")
     p.add_argument("--trace", type=Path, help="with --out: the edit trace to bind")
@@ -1225,7 +1234,8 @@ def main():
         else:
             # MG-3686: the parent's provenance is classified (and a refusal raised) before any score. It runs here,
             # outside accept() and verdict(), so the 128-142 rule code hash and Music's rule versions stay unchanged.
-            prov = contract_provenance(a.contract, a.bin_dir, a.require_provenance)
+            hist = json.loads(a.historical.read_text(encoding="utf-8")) if a.historical else None
+            prov = contract_provenance(a.contract, a.bin_dir, a.require_provenance, hist)
             result = accept(a.contract, a.bin_dir, edit_sizes=not a.no_edit_size, **common)
             result["provenance"] = prov
     except (Error, ValueError, OSError, KeyError, json.JSONDecodeError) as e:
