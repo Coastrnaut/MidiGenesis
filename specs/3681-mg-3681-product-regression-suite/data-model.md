@@ -9,6 +9,9 @@
 | Guard (ctest) | ctest names for `guarded` (each unlabeled for the gate); the current windows_only tests for `gap`; none for `blocked` |
 | Product guard | the product code or refusal code that holds the case |
 
+FR-001 names three statuses. The table also uses `gap` (Python-only by the lead ruling of 17 Dec, research R2) and
+`rule` (the fixture rule of FR-004, not a case to guard). Both are recorded readings of FR-001; spec.md stays as gated.
+
 ## Guarded list (tests/cli/regress_cases.txt)
 
 One ctest name per line (`#` comments allowed): the machine-readable copy of the guarded column. `regress.labels`
