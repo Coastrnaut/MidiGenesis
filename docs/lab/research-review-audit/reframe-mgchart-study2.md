@@ -1687,3 +1687,10 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - A-xx: most are resolved, with the lead policies kept. A-29..A-40 are new open items.
   - Dev only: selftest 101/0, synthetic sweep 1,012/0. Still no freeze (decision 220).
   - Follow-up running: split the 29 changed ids into "gap filled" and "FORMAT doc contradicted by implementation". The second kind is a guide-vs-parser mismatch for the fidelity claim.
+- **Guide vs implementation: 4 contradictions** (oracle 08b4c49, work/mg3682-rederive.md). Of the 29 changed ids, 25 only filled gaps; in 4, the FORMAT docs the model saw say one thing and the reference/parser does another. All four concern timing, length or line order, none pitch:
+  1. **pattern.grid:** the docs say a hit plus r dashes rings r+1 steps; the parser gives r+0.85.
+  2. **pattern.melody:** the docs give the written length; the parser plays max(0.6×len, len−0.15).
+  3. **section.use_flag `over`:** the docs say "replaces"; the parser makes it act only on uses written before it.
+  4. **section.derive and LAYER `min=`:** the parser uses L ≥ min−0.4.
+  - Borderline: lines under a pattern copy with no BAR line (no dev chart does this).
+  - **For the paper:** a documented fidelity gap between what the model is told and what the MIDI contains. Sent to engineering to confirm against the parser.
