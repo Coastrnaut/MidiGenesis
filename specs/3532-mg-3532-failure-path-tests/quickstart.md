@@ -8,4 +8,12 @@
 
 ## Result
 
-(filled in after implement)
+Run 2026-12-18 on feat/mg-3532-3535 (configure and Release build through the build token, 1155 steps, rc 0):
+
+- tests/docs/failure_paths/failure-paths.tsv: 33 rows, 19 studio, 6 cli, 8 tools; 30 covered, 3 open (S-18 raster
+  drawing fallback: no guide section; S-19 studio does not start for a missing DLL or platform plugin: no automated
+  test; C-06 killed studio script: no guide section).
+- docs.failure_paths: passed, `failure_paths: OK 33 paths (30 covered, 3 open); 6 planted cases rejected` (1.24 s).
+- Targeted run (build/t3532.log): docs.failure_paths, docs.soundfont_limits, docs.jargon_check (plus negative and
+  selftest) and build.tiers: 6/6 passed.
+- `ctest --preset agent-ninja-product` (build/p3532.log): 100% tests passed out of 2386.
