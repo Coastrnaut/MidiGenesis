@@ -16,6 +16,20 @@ optional free-text "where". A later reader cannot tell which seconds of the song
 renderer, when, or which version of the song it was: after a repair or a rebuild the note may describe bytes that no
 longer exist.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous defaults (reversible decisions, nobody was asked).
+
+- Q: Where is the issue report kept? → A: In the song's own record, as a person-authored `listen` event (the existing
+  listening-note kind, MG-3663), so one record holds the song's whole history.
+- Q: In what unit is the excerpt given? → A: Seconds from the song start (decimal), checked against the MIDI file's length.
+- Q: Which revision is named? → A: The last recorded MIDI file of the song and its recorded sha256; a file changed since its
+  record is refused rather than guessed.
+- Q: Is the renderer required? → A: Yes; without it the report is refused. The runner does not render; the person names it.
+- Q: Which time is kept? → A: The time the person listened (`heard_utc`, defaults to now) beside the event's record time.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Report an issue heard in a song (Priority: P1)

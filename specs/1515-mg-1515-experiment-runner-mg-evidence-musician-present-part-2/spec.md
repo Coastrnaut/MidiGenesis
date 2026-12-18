@@ -16,6 +16,21 @@ uncertain, with a failure code), every repair and the song's state. The batch ru
 class per cell (MG-3668), but a musician looking at one song's record sees only the state `failed` or `held` and must read
 the raw event log to learn why, and whether anyone tried to repair the song.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous defaults (reversible decisions, nobody was asked).
+
+- Q: What is a "failed AI run"? → A: A song whose state is not replied or delivered; replied songs are listed with class
+  `none` so the counts cover the batch.
+- Q: Which class list? → A: A fixed list that reuses the batch runner's class names (MG-3668) and adds the song-record
+  cases (interrupted, held, not_sent, record_broken); an unmatched code is `other` and keeps its code.
+- Q: Where does the class come from when codes vary by provider? → A: From the result's outcome first, then from words in
+  the failure code (spend, credit, billing, usage limit; rate, overload; malformed, empty, parse).
+- Q: What is "a repair was tried"? → A: Any `repair` event or any send with attempt `repair-N` in the record.
+- Q: Is the report written anywhere? → A: No; it is printed (table or JSON), read-only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See why each AI run failed (Priority: P1)

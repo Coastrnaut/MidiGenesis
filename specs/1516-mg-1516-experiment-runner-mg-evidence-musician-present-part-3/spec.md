@@ -16,6 +16,21 @@ While a musician works a song with the experiment runner, scratch fragments pile
 trial MIDI clips, cut-out phrases. Some of them the musician wants to reuse later. There is no way to say "keep this one",
 and nothing tidies the rest or says how much room the disk has afterwards.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous defaults (reversible decisions, nobody was asked).
+
+- Q: Which files are fragments? → A: Regular files directly in the workspace's `fragments/` folder; nothing else is ever
+  deleted.
+- Q: How is a fragment marked for reuse? → A: `fragments mark` writes its name into `fragments/reuse.json`; the list is
+  the only mark.
+- Q: Are recorded files safe even when unmarked? → A: Yes; any fragment named by the song record's events is kept as
+  `kept_recorded`.
+- Q: Which "space available"? → A: The bytes available to the user on the workspace's disk, read after the cleanup.
+- Q: Is there a dry run? → A: Yes, `--dry-run` reports and deletes nothing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Mark fragments for reuse, then clean up (Priority: P1)

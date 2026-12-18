@@ -18,6 +18,21 @@ refused, some stopped part way and some cannot be told apart from a send that ma
 musician who wants the finished songs in one library folder copies them by hand and knows only how many files landed.
 Nothing says how many songs were left out, or why.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous defaults (reversible decisions, nobody was asked).
+
+- Q: Is a held song refused or interrupted? → A: Refused (reason `held`): a person or a check decided not to deliver it.
+- Q: Is a send with no result interrupted or ambiguous? → A: Ambiguous (`uncertain_send`): it may have reached the provider
+  (MG-3675 never calls it failed), so nobody can say it did not happen.
+- Q: Does a replied but not yet delivered song count as completed? → A: Yes, when its recorded MIDI file is on disk
+  unchanged; the reason (`replied` or `delivered`) tells them apart.
+- Q: What does "committed" mean? → A: The batch folder appears under its final name only after every file and the report
+  are written and checked (a rename); a failed export leaves no batch under that name.
+- Q: May an export overwrite or add to an existing batch? → A: No. A taken name is refused; each export is a new batch.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export a batch and read its counts (Priority: P1)

@@ -17,6 +17,21 @@ make further notes from them (a DERIVE line in a section, a LAYER over sections)
 built note came from (MG-3595). A musician reading a song cannot see, section by section, which notes were written in the
 chart and which the builder made, nor what changed in each section since an earlier version of the chart.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous defaults (reversible decisions, nobody was asked).
+
+- Q: What counts as "written by an engine"? → A: A note the chart builder makes on its own from another note (DERIVE lines
+  and LAYERs). Written events and literal takes are authored.
+- Q: A section with both? → A: Source `mixed`, with both counts; the two counts always add up to the section's notes.
+- Q: What is compared for edit deltas? → A: Two chart versions the musician names (`--chart` and `--before`), section by
+  name and occurrence, notes as (lane, position from the section start, pitch, length, velocity).
+- Q: What is an unknown? → A: A fact the report cannot give: `no_earlier_version`, `new_section`, and at song level
+  `unplaced_notes` and `removed_sections`. Unknowns are listed, never filled with a guess.
+- Q: Is the chart's own syntax checked? → A: Only as far as the builder needs; a chart it cannot build is refused.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read each section's source and changes (Priority: P1)
