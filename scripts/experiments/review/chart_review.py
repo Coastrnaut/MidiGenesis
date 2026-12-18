@@ -769,7 +769,7 @@ def evaluate(runner, base, part, edit, lead, track, baseline, reference, profile
     # the mutation cost, but a tie it settled is "171-ambiguous" here, never "171-none".
     label = review_label(changes)
     row.update(category=label["category"], category_added=label["added"], category_removed=label["removed"],
-               category_ambiguous=label["ambiguous"])
+               category_ambiguous=label["ambiguous"], category_matcher=ev.MATCH_EDIT)   # MG-3676
     if replaced is not None:
         row["replaced_lanes"]=replaced
     runner.remaining()

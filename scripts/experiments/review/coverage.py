@@ -105,6 +105,7 @@ def actual(row, lead):
     """What the applied edit really did, from the review row's evidence blocks (empty for an unscored row)."""
     counts, ids, sections = {}, set(), set()
     lead_counts = dict(changed=0, added=0, removed=0)
+    used = []   # MG-3676: the matcher of every block counted (the trace's own, or edit-2tick for the evidence path)
 
     def bump(key, n=1):
         if n:
@@ -113,6 +114,7 @@ def actual(row, lead):
         lane, section = block["lane"], block["section"]
         hit = traced(block, lane == lead, bump, ids, lead_counts)
         if hit is not None:
+            used.append(block["edit_trace"].get("matcher"))
             if hit:
                 sections.add(section)
             continue
@@ -122,6 +124,7 @@ def actual(row, lead):
                 bump((lane, section, NAMES.get(f, f)))
         omitted = block.get("omissions", [])
         fields, paired, new, gone = replaced(block, changed)
+        used.append(ev.MATCH_EDIT)
         for f in fields:
             bump((lane, section, f))
         gone = max(len(omitted), gone)
@@ -134,7 +137,8 @@ def actual(row, lead):
                 lead_counts[k] += n
             sections.add(section)
     return dict(counts=sorted([*k, n] for k, n in counts.items()), lead_event_ids=sorted(ids),
-                lead_added=lead_counts["added"], lead_counts=lead_counts, lead_sections=sorted(sections))
+                lead_added=lead_counts["added"], lead_counts=lead_counts, lead_sections=sorted(sections),
+                matchers=ev.matchers_of(used))
 
 
 def record(rid, asked, done=None, scored=False, accepted=False, outcome=None, reason=None):
@@ -159,7 +163,7 @@ def record(rid, asked, done=None, scored=False, accepted=False, outcome=None, re
                 lanes=sorted({str(k[0]) for k in asked}), counts=rows, lead_changed=lead,
                 lead_event_ids=done["lead_event_ids"] if lead else [], lead_added=done["lead_added"] if lead else 0,
                 lead_counts=lead_counts if lead else dict(changed=0, added=0, removed=0),
-                lead_sections=done["lead_sections"] if lead else [])
+                lead_sections=done["lead_sections"] if lead else [], matchers=done.get("matchers", []))
 
 
 def expected(bin_dir, chart, dialect, sections):
@@ -241,6 +245,7 @@ def receipt(records, expect, lead, parent_sha256):
                 requests={o: sum(r["outcome"] == o for r in records) for o in OUTCOMES},
                 totals=[totals[k] for k in sorted(totals, key=lambda k: (str(k[0]), k[1], k[2]))],
                 lead_tested=bool(lead_events), lead_event_ids=lead_ids, lead_counts=lead_gross, status=status,
+                matchers=ev.matchers_of(m for r in records for m in r.get("matchers", [])),
                 summary=summary,
                 records=records)
     return dict(body, sha256=ev.fingerprint(body))
