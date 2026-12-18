@@ -2287,6 +2287,21 @@ midigenesis envelope pool A.json B.json ... [--out POOL.json]
   (`study.purpose`). The dialect comes from an MG-3653 pool's profiles or from `--dialect` for a cell list.
 - An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
   parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
+- Amendment 001 (all fields optional):
+  - `guards` lists `{name, cell, scope: absolute|root_relative, applicability: applied|inapplicable, reason, result}`.
+    A root-relative guard applied to a root cell (no parent, or any cell of a factory run) is refused with
+    `envelope.guard_self_root`: record it as `inapplicable` with a reason. Other applicability errors are refused with
+    `envelope.guard_applicability`.
+  - `verdict.success: true` is refused with `envelope.success_unsupported` in any of these cases:
+    - a `controls.*` reason is shown;
+    - an outcome is pending;
+    - an applied guard is pending or failed;
+    - a cell's `first_attempt` is `held`, or an attempt greater than 1 does not name its first attempt.
+  - An `unchanged` control names `input_sha256`, the bytes it must reproduce. A morph or conformance arm is flagged
+    with:
+    - `controls.changed_output` when the output differs from `input_sha256`;
+    - `controls.unchecked` when `input_sha256` is not named;
+    - `controls.unrepeated` when there are fewer than 2 distinct repeats per fixture and build.
 
 ### Production MIDI export
 

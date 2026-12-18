@@ -52,9 +52,18 @@ Json draft(const std::string& treatment = "gen", const std::string& purpose = "d
                            {"verdict", Json(JsonObject{{"value", Json("completion below target")}, {"reasons", Json::array()}})}});
 }
 
-Json control(const std::string& kind, int repeat, const std::string& out) {
-    return Json(JsonObject{{"kind", Json(kind)}, {"fixture", Json(kP)}, {"build", Json("midigenesis 0.1@abc")},
-                           {"repeat", Json(std::int64_t{repeat})}, {"output_sha256", Json(out)}});
+// Unchanged controls name the bytes they reproduce (amendment 001); `input` "-" leaves input_sha256 out.
+Json control(const std::string& kind, int repeat, const std::string& out, const std::string& input = "") {
+    Json c(JsonObject{{"kind", Json(kind)}, {"fixture", Json(kP)}, {"build", Json("midigenesis 0.1@abc")},
+                      {"repeat", Json(std::int64_t{repeat})}, {"output_sha256", Json(out)}});
+    if (kind == "unchanged" && input != "-") c["input_sha256"] = Json(input.empty() ? out : input);
+    return c;
+}
+
+Json guard(const std::string& cell, const std::string& scope, const std::string& applicability, const std::string& result,
+           const std::string& reason = "") {
+    return Json(JsonObject{{"name", Json("parent_distance")}, {"cell", Json(cell)}, {"scope", Json(scope)},
+                           {"applicability", Json(applicability)}, {"reason", Json(reason)}, {"result", Json(result)}});
 }
 
 std::string firstCode(const std::vector<env::Problem>& p) { return p.empty() ? std::string() : p.front().code; }
@@ -159,6 +168,92 @@ MG_TEST_MAIN(arm_envelope_check) {
         gen["controls"] = Json(JsonArray{control("repeat", 1, kA), control("repeat", 2, kB)});
         auto r = env::completeDraft(gen, 1);
         check(r.ok() && env::flags(r.value()).empty(), "generation repeats are descriptive: never flagged");
+    }
+
+    // --- amendment 001: guard applicability, success flag, repeated changed-output checks
+    {
+        Json d = draft("gen");
+        d["guards"] = Json(JsonArray{guard("1", "root_relative", "inapplicable", "", "a factory root cannot pass against itself"),
+                                     guard("1", "absolute", "applied", "pass")});
+        auto ok = env::completeDraft(d, 1);
+        check(ok.ok(), "an inapplicable root-relative guard on a root and an applied absolute guard pass");
+        Json self = d;
+        self["guards"] = Json(JsonArray{guard("1", "root_relative", "applied", "pass")});
+        auto sr = env::completeDraft(self, 1);
+        check(!sr.ok() && sr.error().code == "envelope.guard_self_root", "an applied root-relative guard on a factory root is refused");
+        Json unk = d;
+        unk["guards"] = Json(JsonArray{guard("1", "absolute", "skipped", "")});
+        auto u = env::completeDraft(unk, 1);
+        check(!u.ok() && u.error().code == "envelope.guard_applicability", "an unknown applicability is refused");
+        Json noreason = d;
+        noreason["guards"] = Json(JsonArray{guard("1", "root_relative", "inapplicable", "")});
+        auto nr = env::completeDraft(noreason, 1);
+        check(!nr.ok() && nr.error().code == "envelope.guard_applicability", "an inapplicable guard without a reason is refused");
+        Json other = d;
+        other["guards"] = Json(JsonArray{guard("9", "absolute", "applied", "pass")});
+        check(!env::completeDraft(other, 1).ok(), "a guard on a cell that is not intended is refused");
+
+        // Success flag.
+        Json s = d;
+        s["verdict"]["success"] = Json(true);
+        check(env::completeDraft(s, 1).ok(), "success with complete evidence passes");
+        Json pend = s;
+        pend["outcomes"].mutArray()[3] = outcome("4", "pending");
+        auto p = env::completeDraft(pend, 1);
+        check(!p.ok() && p.error().code == "envelope.success_unsupported", "success over a pending outcome is refused");
+        Json pg = s;
+        pg["guards"] = Json(JsonArray{guard("1", "absolute", "applied", "pending")});
+        auto g = env::completeDraft(pg, 1);
+        check(!g.ok() && g.error().code == "envelope.success_unsupported", "success over a pending guard is refused");
+        Json held = s;
+        held["outcomes"].mutArray()[0]["attempt"] = Json(std::int64_t{2});
+        held["outcomes"].mutArray()[0]["first_attempt"] = Json("held");
+        auto h = env::completeDraft(held, 1);
+        check(!h.ok() && h.error().code == "envelope.success_unsupported", "success over a held first attempt is refused");
+        Json unknown = s;
+        unknown["outcomes"].mutArray()[0]["attempt"] = Json(std::int64_t{2});
+        auto k = env::completeDraft(unknown, 1);
+        check(!k.ok() && k.error().code == "envelope.success_unsupported", "success when the first attempt is not named is refused");
+        Json repaired = unknown;
+        repaired["outcomes"].mutArray()[0]["first_attempt"] = Json("failed");
+        check(env::completeDraft(repaired, 1).ok(), "success with a named, unheld first attempt passes");
+        Json badfirst = repaired;
+        badfirst["outcomes"].mutArray()[0]["first_attempt"] = Json("maybe");
+        check(!env::completeDraft(badfirst, 1).ok(), "an unknown first_attempt state is refused");
+        Json ms = draft("morph");
+        ms["verdict"]["success"] = Json(true);
+        auto m = env::completeDraft(ms, 1);
+        check(!m.ok() && m.error().code == "envelope.success_unsupported", "success with missing controls is refused");
+
+        // Changed-output checks for unchanged controls.
+        auto withControls = [&](int changedAt, bool unchecked, int repeats) {
+            Json x = draft("morph");
+            JsonArray cs;
+            for (int i = 1; i <= 3; ++i) {
+                const int r = repeats == 1 ? 1 : i;
+                cs.push_back(control("unchanged", r, i == changedAt ? kB : kP, unchecked ? "-" : kP));
+                cs.push_back(control("same_seed", i, kA));
+            }
+            x["controls"] = Json(cs);
+            return env::completeDraft(x, 1);
+        };
+        auto clean = withControls(0, false, 3);
+        check(clean.ok() && env::flags(clean.value()).empty(), "3 repeated unchanged controls that reproduce their input: no flag");
+        auto changed = withControls(2, false, 3);
+        check(changed.ok() && hasReason(changed.value(), "controls.changed_output"), "an unchanged control whose output changed is flagged");
+        auto unchecked = withControls(0, true, 3);
+        check(unchecked.ok() && hasReason(unchecked.value(), "controls.unchecked"), "an unchanged control without input_sha256 is flagged");
+        auto once = withControls(0, false, 1);
+        check(once.ok() && hasReason(once.value(), "controls.unrepeated"), "unchanged controls of one repeat are flagged");
+        Json cs = draft("morph");
+        cs["controls"] = clean.value()["controls"];
+        cs["verdict"]["success"] = Json(true);
+        check(env::completeDraft(cs, 1).ok(), "success with repeated, reproduced controls passes");
+        Json cc = draft("morph");
+        cc["controls"] = changed.value()["controls"];
+        cc["verdict"]["success"] = Json(true);
+        auto ccr = env::completeDraft(cc, 1);
+        check(!ccr.ok() && ccr.error().code == "envelope.success_unsupported", "success over a changed unchanged control is refused");
     }
 
     // --- study
