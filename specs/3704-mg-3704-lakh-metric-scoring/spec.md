@@ -38,6 +38,15 @@ MidiGenesis-tmp. Genre labels and genre statistics belong to MG-3705 and are out
   with stage 1 reported on its own; refused and unparseable files are counted per stage.
 - Q: Are the MSD mismatch tracks excluded? → A (lead, from research-lakh.md section 8): yes, as an input step before the
   one-per-track step, across every tier; research expects 895 files removed and 18,110 left before the validity filters.
+- Q: Which casefolding defines the artist key, given that research's planning counts used a full Unicode casefold? → A
+  (agent default, reversible): ASCII and simple one-to-one case folding of the Latin-1 Supplement, Latin Extended-A,
+  Greek and Cyrillic uppercase letters, nothing else; the selection reports how many kept tracks have an artist name
+  with a letter outside those blocks or a character that full casefolding would expand (such as `ß`). The fold written
+  in corpus.tsv is authoritative: MG-3705 reads it and never recomputes folds.
+- Q: In a multi-track file, which tempo and time-signature events count? → A: events from every track chunk, merged by
+  tick; at equal ticks the event of the later track chunk (then the later event in that chunk) wins.
+- Q: What does the 1,000-file determinism check compare? → A: two stage 1 batch runs over sample1000.tsv, the first with
+  `--jobs 1` and the second with `--jobs 4`; their table sha256 values must be equal, and both are recorded.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -162,12 +171,16 @@ MSD track id, artist name or per-file value, only counts.
   of the length.
 - **FR-004**: A pitched track is an SMF track chunk holding at least one note on a channel other than 10 (channel index
   9); a drum track is a track chunk holding at least one note on channel 10. A chunk holding both counts as both.
+- **FR-004b**: Tempo and time-signature events are read from every track chunk and merged by tick; at equal ticks the
+  later track chunk's event (then the later event within it) wins.
 - **FR-005**: The 4/4 share is the share of the file's length in ticks (from 0 to the end used in FR-006's length)
   governed by a 4/4 time signature, with no event meaning 4/4.
 - **FR-006**: Length in seconds is the time of the last note-off or end-of-track event under the tempo map (120 BPM
   before the first tempo event).
 - **FR-007**: The artist key is the artist name field of `unique_tracks.txt` (fourth `<SEP>` field is the title, third
-  is the artist), with surrounding spaces stripped and casefolded; the fold is the sha256 of the UTF-8 text
+  is the artist), with surrounding spaces stripped and casefolded (ASCII plus simple one-to-one folding of the Latin-1
+  Supplement, Latin Extended-A, Greek and Cyrillic uppercase letters; the count of kept tracks whose name has a letter
+  outside those rules is reported in selection.json); the fold is the sha256 of the UTF-8 text
   `lakh:` + key, read as a big-endian unsigned number, mod 5.
 - **FR-008**: The command MUST write into DIR: `corpus.tsv` (header; one row per kept file in ascending MD5 order with the
   absolute file path, MD5, MSD track id, match score, fold), `sample1000.tsv` (the first 1,000 rows of corpus.tsv),
@@ -211,7 +224,7 @@ MSD track id, artist name or per-file value, only counts.
 - **SC-001**: On the synthetic test folder, the selected list and every drop count equal the hand-computed values.
 - **SC-002**: On the real dataset, the mismatch step removes 895 files and leaves 18,110 files after the one-per-track
   step (research's count, section 8); any difference is reported with both numbers.
-- **SC-003**: Two batch runs over the 1,000-file sample give tables with the same sha256; two selection runs give
+- **SC-003**: Two batch runs over the 1,000-file sample (`--jobs 1` and `--jobs 4`) give tables with the same sha256; two selection runs give
   byte-identical outputs.
 - **SC-004**: Every selected file is accounted for: scored rows plus failed rows equal the corpus size, and every drop
   is counted under exactly one reason (the kept count plus every removed count equals the number of distinct
@@ -227,8 +240,8 @@ MSD track id, artist name or per-file value, only counts.
 
 - `studio metrics batch` (MG-3703) is merged before implementation; this feature does not change it.
 - The artist key is the casefolded name because unique_tracks.txt has no artist id (research-lakh.md section 7).
-  Casefolding uses Unicode simple case folding for ASCII and Latin-1 letters and leaves other characters as they are; a
-  name that differs only in other scripts' case maps to different keys (rare; recorded as a limitation).
+  Casefolding is limited (see Clarifications); names differing only in case outside the folded blocks map to different
+  keys, a limitation whose size is reported.
 - LMD-full outside the stage 1 corpus is scored only in stage 2 and only for an all-Lakh reference with no genre
   (lead clarification 2026-12-18); per-genre statistics use stage 1 only.
 - Running the full scoring on the real dataset is an operator step in the quickstart, not a test; it reads files only
