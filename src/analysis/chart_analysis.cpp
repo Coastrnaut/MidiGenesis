@@ -9,6 +9,7 @@
 #include <string>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/lead_map.h"
 #include "midigenesis/analysis/section_trajectory.h"
 #include "midigenesis/core/project.h"
 
@@ -474,8 +475,32 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     if (!built.ok()) return built.error();
     auto score = std::move(built).take();
     laneClasses(score, weights);
-    const auto leadLane = options["lead_lane"].asString();
-    if (options.contains("lead_lane")) {
+    auto leadLane = options["lead_lane"].asString();
+    // MG-3684: a title instead of a lane takes the lane from the pinned industrial lead-lane map; an unknown or absent
+    // title scores no lead (an impossible lane code), never a guessed one.
+    Json leadMap;
+    if (options.contains("lead_title")) {
+        const auto title = options["lead_title"].asString();
+        if (options.contains("lead_lane"))
+            return Report::fail("chart.analysis.lead_title", "give lead_title or lead_lane, not both");
+        if (dialect != Dialect::Industrial)
+            return Report::fail("chart.analysis.lead_title", "lead_title needs the industrial dialect (the map covers the industrial titles)");
+        if (!options["lead_title"].isString() || title.size() != 3 ||
+            !std::all_of(title.begin(), title.end(), [](char c) { return c >= '0' && c <= '9'; }))
+            return Report::fail("chart.analysis.lead_title", "lead_title must be three digits, e.g. 001");
+        auto map = analysis::industrialLeadMap();
+        if (!map.ok()) return map.error();
+        const auto* entry = analysis::findLead(map.value(), title);
+        const auto sourceSha = sha256Hex(std::string(source));
+        leadMap = JsonObject{{"title", title},
+            {"lane", entry && entry->known() ? Json(entry->lane) : Json()},
+            {"state", !entry ? "absent" : entry->known() ? "mapped" : "unknown"},
+            {"source_sha256", entry ? Json(entry->sourceSha256) : Json()},
+            {"map_sha256", map.value().sha256},
+            {"source_matches", entry && entry->known() && entry->sourceSha256 == sourceSha}};
+        leadLane = entry && entry->known() ? entry->lane : std::string("-");
+    }
+    if (options.contains("lead_lane") || (leadMap.isObject() && leadMap["state"].asString() == "mapped")) {
         const auto& lanes = dialectInfo(dialect).lanes;
         std::size_t i = 0;
         while (i < lanes.size() && lanes[i].code != leadLane) ++i;
@@ -540,6 +565,7 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     }
     // MG-3599: a version-2 chart's chord metrics read its declared chords (never inferred); version 1 has no such field.
     if (doc.version >= 2) out["chords"] = JsonObject{{"source", "declared"}, {"count", static_cast<std::int64_t>(score.chords.size())}};
+    if (leadMap.isObject()) out["lead_map"] = std::move(leadMap);
     return out;
 }
 
@@ -553,6 +579,7 @@ Json analysisOutputSchema() {
       "sections":{"type":"array","items":{"type":"object","properties":{"section":{"type":"string"}}}},"loop_bars":{"type":"object"},
       "patterns":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"}}}},
       "chart_v2":{"type":"object","description":"MG-3637: present only with original; the CHART v2 candidate beside the official v1","properties":{"version":{"type":"string","enum":["mg.chart.v2/1"]},"definition_sha256":{"type":"string"},"status":{"type":"string","enum":["candidate"]}}},
-      "chords":{"type":"object","description":"version 2 only: the declared chord list the chord metrics read","properties":{"source":{"type":"string","enum":["declared"]},"count":{"type":"integer"}}}}})js").value();
+      "chords":{"type":"object","description":"version 2 only: the declared chord list the chord metrics read","properties":{"source":{"type":"string","enum":["declared"]},"count":{"type":"integer"}}},
+      "lead_map":{"type":"object","description":"MG-3684: present only with lead_title; the industrial lead-lane map entry used","properties":{"title":{"type":"string"},"lane":{"type":["string","null"]},"state":{"type":"string","enum":["mapped","unknown","absent"]},"source_sha256":{"type":["string","null"]},"map_sha256":{"type":"string"},"source_matches":{"type":"boolean"}}}}})js").value();
 }
 }  // namespace mg::chart
