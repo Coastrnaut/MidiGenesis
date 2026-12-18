@@ -1438,6 +1438,91 @@ def silent_with_receipts(keymap, child_raw, parent_raw, original_raw=None, repor
                                    refused=[r for r in rows if r.get("status") != "proven"][:10]))
 
 
+VELOCITY_RULE = dict(version="MG-3628", match="exact: title, track, written key, velocity, trigger shift (keymap), mix, "
+                     "kit and the receipt's probe build; cc7/cc11 at the attack never clear (MG-3678 amendment 001)")
+
+
+def receipt_matches(r, title, cell, shift, mix, kit, build):
+    """MG-3628 T014: does one MG-3608 receipt body prove one below-floor velocity cell exactly? Same title, track,
+    written key and velocity, a passing verdict measured from a WAV, trigger - key equal to the keymap's shift, no
+    controller or keyswitch at the attack, the asked mix and kit (template FX state) and the asked probe build, with
+    the probe script pinned. Returns "" when it matches, else the first field that differs."""
+    c, pins = r.get("cell") or {}, r.get("pins") or {}
+    cc = c.get("cc") or {}
+    checks = (("cell", (c.get("title"), c.get("track"), c.get("key"), c.get("velocity")) ==
+               (title, cell["track"], cell["key"], cell["velocity"])),
+              ("verdict", r.get("verdict") == "pass" and r.get("measured_from") == "wav"),
+              ("trigger shift", isinstance(c.get("trigger"), int) and isinstance(c.get("key"), int)
+               and c["trigger"] - c["key"] == shift),
+              ("controller state", cc.get("cc7") is None and cc.get("cc11") is None and c.get("keyswitch") is None),
+              ("mix", mix is not None and c.get("mix_sha256") == mix == pins.get("mix_sha256")),
+              ("kit", kit is not None and pins.get("kit_sha256") == kit == (c.get("template") or {}).get("fx_state_sha256")),
+              ("build", build is not None and pins.get("probe_binary_sha256") == build),
+              ("probe script", isinstance(pins.get("probe_script_sha256"), str) and len(pins["probe_script_sha256"]) == 64))
+    return next((name for name, ok in checks if not ok), "")
+
+
+def velocity_receipts(cells, title, receipts, studio, setup=None, keymap=None, build=None, runner=None):
+    """MG-3628 T014 (FR-5, FR-12): clear below-floor velocity cells with MG-3608 receipts, only on an exact match.
+    cells: {track, key, velocity, cc7, cc11} per note below the parent's or O's lane minimum. A cell with cc7 or cc11
+    at the attack is never cleared ("unclearable: controller state", MG-3678 amendment 001). The others need the
+    keymap's lane shift, the setup's mix and kit, the product's proof (`studio audibility check --keys`) and a receipt
+    file that receipt_matches; a receipt from another build, kit, mix or keymap shift does not count. Returns
+    {cleared (cell keys), unclearable, refused, receipt_sha256, asked, build, kit, mix, keymap_sha256, rule}."""
+    lanes = read_keymap(keymap) if keymap else {}
+    mix = setup_mix(setup)
+    kit = None
+    if setup:
+        try:
+            kit = (json.loads(Path(setup).read_text(encoding="utf-8")).get("template") or {}).get("fx_state_sha256")
+        except (OSError, ValueError, AttributeError):
+            kit = None
+    out = dict(rule=VELOCITY_RULE, build=build, kit=kit, mix=mix, asked=0, cleared=[], unclearable=[], refused=[],
+               receipt_sha256=[], keymap_sha256=None if keymap is None else fingerprint(keymap))
+    ask = []
+    for c in cells:
+        if c.get("cc7") is not None or c.get("cc11") is not None:
+            out["unclearable"].append(dict(c, reason="controller state"))
+            continue
+        name = c["track"]
+        lane = name if name in lanes else next((k for k in lanes if k.lower() in name.lower().split()), None)
+        if lane is None:
+            out["refused"].append(dict(c, reason="no keymap lane: trigger shift unknown"))
+            continue
+        ask.append(dict(c, shift=lanes[lane]["shift"], keyswitch=None))
+    if receipts is None or not ask:
+        out["refused"] += [dict(c, reason="no receipts supplied") for c in ask] if receipts is None else []
+        return out
+    out["asked"] = len(ask)
+    proven, _ = audibility_cells(ask, title, receipts, studio, setup, runner)
+    bodies = []
+    for f in sorted(Path(receipts).rglob("*.json")):
+        try:
+            body = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(body, dict) and isinstance(body.get("cell"), dict) and isinstance(body.get("pins"), dict):
+            bodies.append((f, body))
+    for c in ask:
+        if cell_key(c) not in proven:
+            out["refused"].append(dict(c, reason="the product found no proving receipt"))
+            continue
+        why, hit = [], []
+        for f, body in bodies:
+            d = receipt_matches(body, title, c, c["shift"], mix, kit, build)
+            if not d:
+                hit.append(file_hash(f))
+            elif d != "cell":
+                why.append(d)
+        if hit:
+            out["cleared"].append(cell_key(c))
+            out["receipt_sha256"] += hit
+        else:
+            out["refused"].append(dict(c, reason="no receipt matches exactly: " + (why[0] if why else "none for this cell")))
+    out["receipt_sha256"] = sorted(set(out["receipt_sha256"]))
+    return out
+
+
 CATEGORY_ADD_REMOVE, CATEGORY_NONE, CATEGORY_AMBIGUOUS = "171-add-remove", "171-none", "171-ambiguous"
 
 
