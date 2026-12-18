@@ -168,12 +168,12 @@ int main(int argc, char** argv) {
                   std::abs(at(*j, {"funk200", "metrics", sy, "outside"}) - 0.666667) < 1e-12,
               "funk 200 shares outside the Groove funk P5-P95");
         check((*j)["funk200"]["metrics"]["rhythm.diversity"]["outside"].isNull(), "no range: share null");
-        check((*j)["attribution"][static_cast<std::size_t>(0)]["id"].asString() == "S1265", "S1265 attribution");
+        check((*j)["attribution"].asArray().at(0)["id"].asString() == "S1265", "S1265 attribution");
         check((*j)["allowed_claim"].asString().find("2 human funk beats by 2 drummers") != std::string::npos, "allowed claim with the counts");
         check(at(*j, {"descriptive", "styles", "funk", "files"}) == 2 && at(*j, {"descriptive", "styles", "funk", "ghost_share", "median"}) > 0.3 &&
                   at(*j, {"descriptive", "styles", "funk", "velocity_gap", "median"}) == 70,
               "descriptive ghost share and velocity gap");
-        const mg::Json& kick0 = (*j)["descriptive"]["styles"]["funk"]["microtiming_ms"]["kick"][static_cast<std::size_t>(0)];
+        const mg::Json& kick0 = (*j)["descriptive"]["styles"]["funk"]["microtiming_ms"]["kick"].asArray().at(0);
         check(kick0["n"].asDouble() == 16 && std::abs(kick0["mean"].asDouble() - 10.0) < 1e-6 && kick0["sd"].asDouble() == 0,
               "kick microtiming +10 ms at position 0 (2 files x 8 bars = 16 onsets)");
     }

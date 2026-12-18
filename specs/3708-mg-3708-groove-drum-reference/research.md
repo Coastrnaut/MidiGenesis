@@ -29,7 +29,11 @@
 ## R5 Statistics
 - Decision: `xstats::quantile7` and `xstats::clusterBootstrapCi` (statistics module, MG-899) with 2,000 resamples, seed
   3708, level 0.95; clusters = files; each style separately.
-- Rationale: the existing engine is the stats.py port already proven equivalent; no new statistics code.
+- Rationale: quantile7, drawIndices and limits are the statistics module's (the stats.py port).
+- Implementation note: the module's clusterBootstrapCi draws two stages (files, then windows inside each drawn file);
+  the spec asks for all windows of each drawn file, so the stats step draws files only (drawIndices) and takes the
+  percentile limits with the module's `limits`. Each style and metric uses its own substream of seed 3708
+  (`<style>/<metric>/<statistic>`), so adding a metric never moves another's CI.
 
 ## R6 Descriptive statistics
 - Decision: a core unit computes, per window extract, the addendum's values; the stats step reopens each listed file,

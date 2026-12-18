@@ -168,7 +168,8 @@ IQR and per-position microtiming.
 
 - **FR-001**: `studio metrics batch` MUST accept `--part drums`. The drum part is every track on channel 10 (index 9) or
   with role Drums or Percussion, kept in song order; every other track, and every control event outside the drum part,
-  is removed before scoring. Sections, tempo, meter, key and metadata are kept.
+  is removed before scoring, and so are chords and motifs (they describe the pitched parts). Sections, tempo, meter, key
+  and metadata are kept.
 - **FR-002**: `--drum-map FILE` (needs `--part drums`) MUST read lines `FROM<TAB>TO`, FROM and TO MIDI pitches 0..127, TO
   empty or `-` meaning drop. Blank and `#` lines are skipped and trailing CRs removed. A malformed line or a repeated FROM
   is refused before any scoring with `studio.validation.drum_map` (exit 5). Drum notes whose pitch is listed are moved
@@ -189,7 +190,7 @@ IQR and per-position microtiming.
 - **FR-008**: Part-mode tables MUST be byte-identical across reruns, working folders and `--jobs` values.
 - **FR-009**: The drum-part and window extraction MUST live in the Qt-free core and change no metric's computation.
 - **FR-010**: `mg_evidence groove-reference list --info INFO.csv --out LIST.tsv --counts COUNTS.json` MUST write a batch
-  list (path relative to the info.csv folder, then tab, drummer, style) of the beat files of the styles funk, soul,
+  list (the file relative to the list's own folder, then tab, drummer, style) of the beat files of the styles funk, soul,
   hiphop and rock outside eval sessions, in info.csv order, and a counts file: beats and fills per drummer and style,
   eval files excluded, and the fill/beat file ratio per drummer. The list stays outside every repository.
 - **FR-011**: The Roland-to-GM map MUST be committed as resources/analysis/statistics/groove-roland-to-gm.tsv with the

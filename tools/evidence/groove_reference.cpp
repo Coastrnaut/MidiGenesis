@@ -110,7 +110,6 @@ mg::Json num(double x) {
     if (r == 0.0) r = 0.0;
     return mg::Json(r);
 }
-mg::Json num(const std::optional<double>& x) { return x ? num(*x) : mg::Json(); }
 mg::Json count(std::size_t n) { return mg::Json(static_cast<std::int64_t>(n)); }
 
 // ---------------------------------------------------------------- list
@@ -131,7 +130,10 @@ Outcome runList(const Args& a) {
     std::map<std::string, std::pair<std::size_t, std::size_t>> styles;  // beats, fills (non-eval)
     for (const auto& s : kStyles) styles[s] = {0, 0};
     std::size_t evalExcluded = 0, listed = 0;
-    std::string list = "# MG-3708 Groove beat list: midi_filename<TAB>drummer<TAB>style (stays outside every repository)\n";
+    std::string list = "# MG-3708 Groove beat list: file (relative to this list)<TAB>drummer<TAB>style (stays outside every repository)\n";
+    std::error_code ec;
+    const fs::path infoFolder = fs::absolute(pathFromUtf8(info), ec).parent_path();
+    const fs::path listFolder = fs::absolute(pathFromUtf8(out), ec).parent_path();
     for (std::size_t r = 1; r < rows.size(); ++r) {
         if (rows[r].empty()) continue;
         const auto f = csvFields(rows[r]);
@@ -150,7 +152,9 @@ Outcome runList(const Args& a) {
         if (it == styles.end()) continue;
         (beat ? it->second.first : it->second.second) += 1;
         if (!beat) continue;
-        list += f[col["midi_filename"]] + "\t" + drummer + "\t" + style + "\n";
+        const fs::path file = (infoFolder / pathFromUtf8(f[col["midi_filename"]])).lexically_normal();
+        const fs::path rel = file.lexically_relative(listFolder);
+        list += pathToUtf8(rel.empty() ? file : rel) + "\t" + drummer + "\t" + style + "\n";
         ++listed;
     }
     mg::Json counts = mg::Json::object();

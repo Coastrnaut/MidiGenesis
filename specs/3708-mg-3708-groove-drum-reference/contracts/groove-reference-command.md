@@ -8,7 +8,8 @@ mg_evidence groove-reference stats --groove-list LIST.tsv --groove-counts COUNTS
 ```
 
 - list: reads info.csv (header row with columns drummer, session, style, beat_type, midi_filename); writes LIST.tsv
-  lines `midi_filename<TAB>drummer<TAB>style` for beat files of funk, soul, hiphop and rock whose session does not
+  lines `FILE<TAB>drummer<TAB>style` (FILE = midi_filename resolved from the info.csv folder, written relative to
+  the list's own folder) for beat files of funk, soul, hiphop and rock whose session does not
   contain `eval_session`, in info.csv order; writes COUNTS.json (canonical). Missing column or bad CSV:
   `evidence.validation.groove_info` (exit 5); unreadable file: exit 3.
 - stats: reads both tables (part-mode header required, else exit 5 `evidence.validation.groove_table`), joins Groove
