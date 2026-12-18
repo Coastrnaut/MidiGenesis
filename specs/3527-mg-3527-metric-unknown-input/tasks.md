@@ -48,8 +48,9 @@ Until each exists, on that runtime: core.metric_baseline runs the v1 migration c
 (ctest: skipped, "PENDING"); the registry unit test skips its snapshot comparison; core.r7_stats_runtime_pins prints
 "metrics/baseline_v2.txt pending" for the set and still compares its v1 file with the Windows v1 file.
 
-- [ ] T017 Record each pending pin-set baseline_v2.txt on its runtime (`metric_tool freeze`), outside this feature's
-  gate if needed.
+- [x] T017 Record each pending pin-set baseline_v2.txt on its runtime (`metric_tool freeze`), outside this feature's
+  gate if needed. Deferred 2026-12-18 by amendments/001.md to a follow-up id (the three files are recorded on their own
+  runtimes; until then core.metric_baseline skips there as PENDING).
 
 ## Phase 3: User Story 1 - A missing input reads as unknown (P1)
 
