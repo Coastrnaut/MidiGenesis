@@ -278,6 +278,7 @@ void issueReportKeepsExcerpt(const fs::path& w) {
 const char* kChart = R"(SONG "Report fixture"
 TEMPO 120
 METRE 4/4
+KEY E F# G A B C D
 LAYER LEAD2 from LEAD steps=-2 vel=-12 in "Hook"
 PAT b BASS
 N 1:4:E1:100
@@ -296,6 +297,7 @@ END OF SONG
 const char* kBefore = R"(SONG "Report fixture"
 TEMPO 120
 METRE 4/4
+KEY E F# G A B C D
 LAYER LEAD2 from LEAD steps=-2 vel=-12 in "Hook"
 PAT b BASS
 N 1:4:E1:100

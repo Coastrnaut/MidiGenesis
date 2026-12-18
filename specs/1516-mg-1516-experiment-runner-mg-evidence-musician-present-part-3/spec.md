@@ -80,7 +80,8 @@ the space available on the disk afterwards.
   (bytes / 1048576, one decimal).
 - **FR-004a**: A missing reuse list is an empty list. A dry run fills every field as a real cleanup would, deletes
   nothing, and reads the space available as it is (freed_bytes is what would be freed).
-- **FR-005**: An unreadable reuse list or song record MUST refuse the cleanup before anything is deleted
+- **FR-005**: An unreadable reuse list, or a song record whose event log cannot be read or trusted (broken chain or
+  schema), MUST refuse the cleanup before anything is deleted
   (`evidence.fragments.reuse_unreadable`, `evidence.fragments.record_unreadable`).
 - **FR-006**: No network or provider contact.
 
@@ -101,5 +102,7 @@ the space available on the disk afterwards.
 
 - "The studio" in the acceptance is the musician-facing experiment runner here; a studio window for it is out of scope.
 - The workspace is a song folder or any folder the musician names; fragments are kept flat in `fragments/`.
+- Files under `fragments/` that no record event names are scratch: the runner's song reports (MG-1511, MG-1512,
+  MG-1515 and this cleanup) do not count them as record problems. Every other record problem still counts.
 - One musician cleans a workspace at a time; a file another program adds during a cleanup may or may not be removed and
   is reported as it was found.

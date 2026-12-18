@@ -16,7 +16,7 @@ namespace mgevidence::musician {
 struct SongScan {
     fs::path dir;
     std::string name;                     // the song folder name
-    mg::factory::RecordCheck check;       // state and problems (checkRecord)
+    mg::factory::RecordCheck check;       // state and problems (checkRecord), less unrecorded files under fragments/
     std::vector<mg::Json> events;         // events.jsonl lines that parse, in order
     bool sendOpen = false;                // the last send has no result after it
     std::string lastOutcome;              // outcome of the last result ("" when none)
@@ -26,6 +26,8 @@ struct SongScan {
     bool unreadable() const { return check.state == "unreadable"; }
     // Problems other than on-disk mismatches (chain, schema, secret).
     bool brokenChain() const;
+    // The event log itself cannot be trusted (record_chain or record_schema problems): its file list is unknown.
+    bool logUntrusted() const;
     // A file mismatch on exactly this path is among the problems.
     bool mismatchOn(const std::string& path) const;
     std::string firstProblem() const;

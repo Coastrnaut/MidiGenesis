@@ -5,18 +5,18 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the shared foundation of MG-1511 (tools/evidence/musician/song_folder.h, the test program tests/evidence/musician/test_musician.cpp and its CMake registration) is in place
+- [X] T001 Confirm the shared foundation of MG-1511 (tools/evidence/musician/song_folder.h, the test program tests/evidence/musician/test_musician.cpp and its CMake registration) is in place
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the command factory to tools/evidence/commands.h and tools/evidence/commands.cpp and the source to tools/evidence/CMakeLists.txt
+- [X] T002 Add the command factory to tools/evidence/commands.h and tools/evidence/commands.cpp and the source to tools/evidence/CMakeLists.txt
 
 ## Phase 3: User Story 1 (P1) — the whole feature
 
 **Independent test**: CTest `backlog.cap_0171.ac02_failed_run_cause_class`.
 
-- [ ] T003 [US1] Implement `run-report` in tools/evidence/musician/run_report.cpp: classes `none, refused_by_model, spend, rate_limit, timeout, malformed, uncertain, interrupted, held, not_sent, record_broken, other` by the spec FR-002 precedence, case-insensitive code words; repairs from `repair` events and `repair-N` sends with the last repair outcome; --failed-only; table and `mg.evidence.run_report/1` with counts
-- [ ] T004 [US1] Add case failed_run_cause_class to tests/evidence/musician/test_musician.cpp (six planted failures giving six classes with their codes, a failed repaired song with repair_tried yes, an unrepaired one with no, an open send as interrupted) and register CTest backlog.cap_0171.ac02_failed_run_cause_class
+- [X] T003 [US1] Implement `run-report` in tools/evidence/musician/run_report.cpp: classes `none, refused_by_model, spend, rate_limit, timeout, malformed, uncertain, interrupted, held, not_sent, record_broken, other` by the spec FR-002 precedence, case-insensitive code words; repairs from `repair` events and `repair-N` sends with the last repair outcome; --failed-only; table and `mg.evidence.run_report/1` with counts
+- [X] T004 [US1] Add case failed_run_cause_class to tests/evidence/musician/test_musician.cpp (six planted failures giving six classes with their codes, a failed repaired song with repair_tried yes, an unrepaired one with no, an open send as interrupted) and register CTest backlog.cap_0171.ac02_failed_run_cause_class
 
 ## Phase 4: Polish
 

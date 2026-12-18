@@ -5,19 +5,19 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the shared foundation of MG-1511 (tools/evidence/musician/song_folder.h, the test program tests/evidence/musician/test_musician.cpp and its CMake registration) is in place
+- [X] T001 Confirm the shared foundation of MG-1511 (tools/evidence/musician/song_folder.h, the test program tests/evidence/musician/test_musician.cpp and its CMake registration) is in place
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the command factory to tools/evidence/commands.h and tools/evidence/commands.cpp and the source to tools/evidence/CMakeLists.txt
+- [X] T002 Add the command factory to tools/evidence/commands.h and tools/evidence/commands.cpp and the source to tools/evidence/CMakeLists.txt
 
 ## Phase 3: User Story 1 (P1) — the whole feature
 
 **Independent test**: CTest `backlog.cap_0171.ac04_cleanup_reports_space_keeps_reuse`.
 
-- [ ] T003 [US1] Implement `fragments mark` in tools/evidence/musician/fragments.cpp: reuse list `fragments/reuse.json` (`mg.evidence.reuse/1`, keep sorted and unique, no path separator), --unmark, `evidence.fragments.not_found` for a name that is not a file in fragments/
-- [ ] T004 [US1] Implement `fragments cleanup` in tools/evidence/musician/fragments.cpp: read the reuse list and the record's `fragments/` files first (refuse `evidence.fragments.reuse_unreadable` / `record_unreadable` before deleting), delete only unlisted, unrecorded regular files directly in fragments/ (never reuse.json), --dry-run, report `mg.evidence.fragments_cleanup/1` with available_bytes = std::filesystem::space(DIR).available read after the cleanup, and the text line in bytes and MiB (one decimal)
-- [ ] T005 [US1] Add case cleanup_reports_space_keeps_reuse to tests/evidence/musician/test_musician.cpp (four fragments, one marked, one recorded: the marked and recorded survive byte for byte, two removed, freed bytes equal their sizes, available > 0; dry run deletes nothing; unreadable reuse list refused with nothing deleted) and register CTest backlog.cap_0171.ac04_cleanup_reports_space_keeps_reuse
+- [X] T003 [US1] Implement `fragments mark` in tools/evidence/musician/fragments.cpp: reuse list `fragments/reuse.json` (`mg.evidence.reuse/1`, keep sorted and unique, no path separator), --unmark, `evidence.fragments.not_found` for a name that is not a file in fragments/
+- [X] T004 [US1] Implement `fragments cleanup` in tools/evidence/musician/fragments.cpp: read the reuse list and the record's `fragments/` files first (refuse `evidence.fragments.reuse_unreadable` / `record_unreadable` before deleting), delete only unlisted, unrecorded regular files directly in fragments/ (never reuse.json), --dry-run, report `mg.evidence.fragments_cleanup/1` with available_bytes = std::filesystem::space(DIR).available read after the cleanup, and the text line in bytes and MiB (one decimal)
+- [X] T005 [US1] Add case cleanup_reports_space_keeps_reuse to tests/evidence/musician/test_musician.cpp (four fragments, one marked, one recorded: the marked and recorded survive byte for byte, two removed, freed bytes equal their sizes, available > 0; dry run deletes nothing; unreadable reuse list refused with nothing deleted) and register CTest backlog.cap_0171.ac04_cleanup_reports_space_keeps_reuse
 
 ## Phase 4: Polish
 

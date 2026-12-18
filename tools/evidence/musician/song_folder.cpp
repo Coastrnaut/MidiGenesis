@@ -13,6 +13,12 @@ bool SongScan::brokenChain() const {
     return false;
 }
 
+bool SongScan::logUntrusted() const {
+    for (const auto& p : check.problems)
+        if (p.code == "factory.record_chain" || p.code == "factory.record_schema") return true;
+    return false;
+}
+
 bool SongScan::mismatchOn(const std::string& path) const {
     for (const auto& p : check.problems)
         if (p.code == "factory.record_mismatch" && p.detail.rfind(path + ":", 0) == 0) return true;
@@ -30,6 +36,12 @@ SongScan scanSong(const fs::path& dir) {
     s.name = pathToUtf8(dir.filename());
     if (s.name.empty()) s.name = pathToUtf8(dir.parent_path().filename());
     s.check = mg::factory::checkRecord(pathToUtf8(dir));
+    // MG-1516: files under fragments/ are the musician's scratch; one that no event names is not a record problem here.
+    auto& ps = s.check.problems;
+    ps.erase(std::remove_if(ps.begin(), ps.end(), [](const mg::factory::RecordProblem& p) {
+                 return p.code == "factory.record_unrecorded" && p.detail.rfind("fragments/", 0) == 0;
+             }),
+             ps.end());
     if (s.unreadable()) return s;
     const std::string log = readBytes(dir / mg::factory::kEventsFile).value_or("");
     std::istringstream lines(log);

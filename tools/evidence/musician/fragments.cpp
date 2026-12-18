@@ -95,7 +95,7 @@ Outcome cleanup(const Args& a) {
     std::set<std::string> recorded;
     if (fs::exists(ws / mg::factory::kRecordFile, ec)) {
         const auto s = musician::scanSong(ws);
-        if (s.unreadable() || s.brokenChain())
+        if (s.unreadable() || s.logUntrusted())
             throw EvidenceError(kExitValidation, "evidence.fragments.record_unreadable", "the song record cannot be read: " + s.firstProblem());
         for (const auto& p : s.recordedFiles)
             if (p.rfind("fragments/", 0) == 0 && p.find('/', 10) == std::string::npos) recorded.insert(p.substr(10));
