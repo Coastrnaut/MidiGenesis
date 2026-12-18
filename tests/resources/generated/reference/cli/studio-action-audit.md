@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 143 | none 97, planned 15, studio 31 |
-| legacy | 110 | legacy 85, planned 13, studio 12 |
+| legacy | 112 | legacy 87, planned 13, studio 12 |
 | mcp | 96 | mcp 73, planned 7, studio 16 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -191,6 +191,7 @@ None.
 | midigenesis | envelope pool | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | envelope write | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | events | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | events hook | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | experiment | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | experiment cancel | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | experiment resume | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
@@ -241,6 +242,7 @@ None.
 | midigenesis | mgl revision | legacy | MGL file tool of the legacy CLI; the studio plan commands cover lint, diff and apply |
 | midigenesis | mgl validate | studio | plan lint |
 | midigenesis | midi-export | planned | MG-691 |
+| midigenesis | occurrences join | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | pipeline | studio | run |
 | midigenesis | presets | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |
 | midigenesis | preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
