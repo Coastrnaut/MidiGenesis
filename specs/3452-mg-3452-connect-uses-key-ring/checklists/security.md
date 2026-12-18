@@ -6,25 +6,25 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the key source on the ring route defined by reference to the existing bench/aisong behaviour? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Are the exact recorded key fields listed, excluding the key text? [Completeness, Spec §FR-002]
-- [ ] CHK003 - Are failure cases (no usable key, ledger unreadable) given an outcome with nothing sent? [Completeness, Spec §FR-005, Edge Cases]
+- [x] CHK001 - Is the key source on the ring route defined by reference to the existing bench/aisong behaviour? [Completeness, Spec §FR-001]
+- [x] CHK002 - Are the exact recorded key fields listed, excluding the key text? [Completeness, Spec §FR-002]
+- [x] CHK003 - Are failure cases (no usable key, ledger unreadable) given an outcome with nothing sent? [Completeness, Spec §FR-005, Edge Cases]
 
 ## Security & Privacy
 
-- [ ] CHK004 - Is it stated that the key text is never printed, logged or written, and is that measurable? [Security, Spec §FR-002, §SC-002]
-- [ ] CHK005 - Is mixing a key file with the ring route excluded? [Security, Spec §FR-003, Clarifications]
-- [ ] CHK006 - Is it stated that no spend is reserved or charged by connect? [Security, Spec §FR-006]
-- [ ] CHK007 - Is the test required to use no network and no real key? [Security, Spec §AC-2 input, Edge Cases]
-- [ ] CHK008 - Is the handling of the stored test credential (removed and verified absent) stated? [Security, Clarifications]
+- [x] CHK004 - Is it stated that the key text is never printed, logged or written, and is that measurable? [Security, Spec §FR-002, §SC-002]
+- [x] CHK005 - Is mixing a key file with the ring route excluded? [Security, Spec §FR-003, Clarifications]
+- [x] CHK006 - Is it stated that no spend is reserved or charged by connect? [Security, Spec §FR-006]
+- [x] CHK007 - Is the test required to use no network and no real key? [Security, Spec §AC-2 input, Edge Cases]
+- [x] CHK008 - Is the handling of the stored test credential (removed and verified absent) stated? [Security, Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK009 - Is FR-004 (key-file route unchanged) consistent with the existing key-file tests in SC-003? [Consistency]
+- [x] CHK009 - Is FR-004 (key-file route unchanged) consistent with the existing key-file tests in SC-003? [Consistency]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK010 - Is it stated that `--share` selects the ring, and that no Music number changes? [Assumption]
+- [x] CHK010 - Is it stated that `--share` selects the ring, and that no Music number changes? [Assumption]
 
 ## Notes
 
