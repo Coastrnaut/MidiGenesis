@@ -12,6 +12,16 @@
 
 Round 6's validity fold has a new version. E41 is now folded from `results/E-41/pairs.json` into the card-results file `results/validity/E-41.json`. The fold index `results/validity/index.json` lists that file with its digest. The metric cards (`tests/resources/generated/engineering/rounds/round6/metric-cards/`) and `validity-summary.md` are rendered from it: untested 771, failing 8, standing "exploratory RC1 result". E43 and E44 are not run. The previous version (untested 1488) is kept as `results/validity/previous-untested-1488/` (index.json and version.json). No live test holds these facts together, so a later edit could change a card, drop a listed file, add an unlisted one, or alter the kept version unnoticed.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: recommended defaults taken and recorded.
+
+- Q: How is hold 3 read, given that the summary has no separate version string and its counts appear verbatim in no card? → A: The lead's default of 2026-12-18, passed to research: rows are matched as metric, field and verdict strings in the cited card-results file, and the version string is the summary's "failing N" and "untested N" against `version.json`'s `superseded_by`.
+- Q: How does a summary row's field name map to the card-results file? → A: "relation X" means `metrics[metric].relations["X"]`; any other field name means the key of that name on the metric's entry. The verdict is compared as text.
+- Q: What happens in a build without the studio program (the GUI-free core build)? → A: The two tests are registered only when the studio program is built. Where they are registered, a missing renderer fails the check and is never skipped.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The cards are the rendering of the listed files (Priority: P1)
@@ -67,7 +77,7 @@ Research needs each line of `validity-summary.md` traceable to the card it cites
 - A clone without 2f8f8241e fails with "history missing" (CI clones full history).
 - `index.json` and the `previous-untested-1488/` folder are not card-results files.
 - The empty tables (undetermined, redundancy) have one row of dashes; it cites nothing and is skipped.
-- The renderer is a GUI-toolkit program; it runs with the offscreen platform.
+- The renderer is a GUI-toolkit program; it runs with the offscreen platform. The tests are registered only where it is built, and a missing renderer fails the check.
 
 ## Requirements *(mandatory)*
 
@@ -76,7 +86,7 @@ Research needs each line of `validity-summary.md` traceable to the card it cites
 - **FR-001 (hold 0)**: The check MUST fail unless the metric cards rendered by `midigenesis_ws studio metrics card --all --results <files>` from exactly the files the fold index lists equal the committed `metric-cards/` pages (`index.md` and every page) as LF text, with no page missing or extra. No number is recomputed by the check.
 - **FR-002 (hold 1)**: The check MUST fail unless every file the fold index lists exists with an LF-content sha256 equal to the listed one, and no other card-results file (`*.json` other than `index.json` at the top of `results/validity/`) exists.
 - **FR-003 (hold 2)**: The check MUST fail unless `previous-untested-1488/index.json` and `version.json` equal their content at 2f8f8241e as LF text; a clone without that commit fails with "history missing".
-- **FR-004 (hold 3)**: The check MUST fail unless, by string comparison only: every non-empty row of the summary's failing, undetermined and redundancy tables names a metric, field and verdict present in the card-results file it cites, and a source result equal to the index's `source_result` for that file; the summary's E41 standing equals the index's; and the summary's "failing N" and "untested N" equal the "untested N, failing N" in `version.json`'s `superseded_by`.
+- **FR-004 (hold 3)**: The check MUST fail unless, by string comparison only: every non-empty row of the summary's failing, undetermined and redundancy tables names a metric, field and verdict present in the card-results file it cites ("relation X" read as the metric's `relations["X"]`, any other field as the metric's key of that name), and a source result equal to the index's `source_result` for that file; the summary's E41 standing equals the index's; and the summary's "failing N" and "untested N" equal the "untested N, failing N" in `version.json`'s `superseded_by`.
 - **FR-005**: The check MUST NOT change any file in the repository; its renderings and planted copies go to a work folder in the build tree.
 - **FR-006**: A planted mode MUST plant at least one fault per hold (a changed card page, an unlisted card-results file, a missing listed file, an edited kept version file, a changed summary verdict, a changed summary count) and each MUST make the check fail naming its hold.
 
