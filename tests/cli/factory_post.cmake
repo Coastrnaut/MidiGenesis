@@ -271,4 +271,26 @@ run(0 factory record check "${V}")
 file(READ "${A}/events.jsonl" alog)
 expect("v1 events carry no trace" NOT alog MATCHES "\"trace\":")
 
+# 9. MG-3688: --genre-keymap takes the key map from the pinned genre table. funk has none: refused, nothing written;
+# with --keymap: a usage error; industrial (the dev fixture as the reply) records selection with the full5 key map.
+set(H "${DIR}/song-h/008")
+init("${H}")
+run(3 factory post "${DIR}/reply.txt" --dialect funk --song "${H}" --genre-keymap)
+expect("funk genre refused: ${err}" err MATCHES "factory.genre_no_keymap" AND err MATCHES "genre funk has no pinned kit keymap")
+expect("funk genre: nothing written" NOT EXISTS "${H}/attempt-1")
+run(2 factory post "${DIR}/reply.txt" --dialect funk --song "${H}" --genre-keymap --keymap "${DIR}/kit-pass.json")
+get_filename_component(fx_dir "${FIXTURE}" DIRECTORY)
+file(READ "${fx_dir}/industrial-035.mgchart" ichart)
+file(WRITE "${DIR}/ireply.txt" "Here is the song.\nBEGIN CHART\n${ichart}\nEND CHART\n")
+set(I "${DIR}/song-i/009")
+init("${I}")
+execute_process(COMMAND "${EXE}" factory post "${DIR}/ireply.txt" --dialect industrial --song "${I}" --genre-keymap --json
+                RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+expect("industrial genre post: ${rc} ${err}" rc MATCHES "^(0|5)$")
+string(JSON sel_km ERROR_VARIABLE e1 GET "${out}" selection keymap)
+string(JSON sel_ver ERROR_VARIABLE e2 GET "${out}" selection weights_version)
+string(JSON sel_sha ERROR_VARIABLE e3 GET "${out}" selection keymap_sha256)
+string(JSON snd_sha ERROR_VARIABLE e4 GET "${out}" sound keymap_sha256)
+expect("industrial selection: ${out}" sel_km STREQUAL "kit.keymap.industrial-full5" AND sel_ver STREQUAL "industrial-v1" AND sel_sha STREQUAL snd_sha)
+
 message(STATUS "cli.factory_post: OK")

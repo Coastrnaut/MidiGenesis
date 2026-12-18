@@ -1,0 +1,20 @@
+{
+  "funk": {
+    "error": "genre funk has no pinned kit keymap"
+  },
+  "industrial": {
+    "dialect": "industrial",
+    "genre": "industrial",
+    "judge_profile": "industrial",
+    "keymap": "kit.keymap.industrial-full5",
+    "keymap_sha256": "20479aa448e25f57d4303388fdc7df02181192a7ba2ea6141b851d392b2dce09",
+    "table_version": "genre-selection/1",
+    "weights": "industrial",
+    "weights_version": "industrial-v1"
+  },
+  "note": "MG-3688 parity oracle: the product (analysis::genreSelection) and accept.py (select_genre) must both equal this file field by field.",
+  "schema": "mg.genre_selection.expected/1",
+  "techno": {
+    "error": "unknown genre 'techno' (known: funk, industrial)"
+  }
+}

@@ -47,6 +47,10 @@ struct PostOptions {
     // with an unknown note, sound is pending (never pass); requireSound then holds it (factory.sound_pending).
     std::string keymap;
     bool requireSound = false;
+    // MG-3688: take the key map from the pinned genre table for this dialect's genre (not with keymap). The record carries
+    // selection {genre, table_version, dialect, weights, weights_version, judge_profile, keymap, keymap_sha256}; a genre
+    // without a pinned key map (funk) is refused (factory.genre_no_keymap), never posted with another genre's map.
+    bool genreKeymap = false;
     // MG-3680: set by a re-proof to the archived record's joined_reply (the runner's attempt record beside the reply is
     // not part of the archive); unset: read from the record beside the reply, as MG-3681 does.
     std::optional<bool> joinedReply;
