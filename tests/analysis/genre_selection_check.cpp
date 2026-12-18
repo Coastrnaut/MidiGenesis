@@ -23,7 +23,12 @@ int parity(const std::string& expectedPath) {
     GS_CHECK(expected.ok());
     const auto industrial = mg::analysis::genreSelection("industrial");
     GS_CHECK(industrial.ok());
-    GS_CHECK(industrial.value().dump() == expected.value()["industrial"].dump());
+    const mg::Json& want = expected.value()["industrial"];
+    GS_CHECK(industrial.value().asObject().size() == want.asObject().size());
+    for (const auto& [key, value] : want.asObject()) {
+        if (industrial.value()[key].dump() != value.dump()) std::printf("genre_selection_check: %s differs\n", key.c_str());
+        GS_CHECK(industrial.value()[key].dump() == value.dump());
+    }
     for (const char* g : {"funk", "techno"}) {
         const auto r = mg::analysis::genreSelection(g);
         GS_CHECK(!r.ok() && r.error().message == expected.value()[g]["error"].asString());
