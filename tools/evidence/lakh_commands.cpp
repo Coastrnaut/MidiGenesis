@@ -199,7 +199,7 @@ Outcome runSelect(const Args& a) {
                           "no_drum_track", "metre_4_4_below_90pct"})
         removed[r] = std::int64_t(0);
     const fs::path lmd = root / "lmd_full";
-    const std::string corpusHeader = "path\tmd5\ttrack\tscore\tfold\tartist_key\tlead_track\tlead_median_pitch\tlead_name\n";
+    const std::string corpusHeader = "# path\tmd5\ttrack\tscore\tfold\tartist_key\tlead_track\tlead_median_pitch\tlead_name\n";
     std::string corpus = corpusHeader;
     std::vector<std::string> corpusRows, mapRows;
     std::int64_t leadNone = 0, leadMapped = 0, leadUnmappable = 0, leadLoadFailed = 0;
@@ -257,7 +257,7 @@ Outcome runSelect(const Args& a) {
     }
     if (ec) fail(kExitIo, "evidence.io.read", "cannot list " + pathToUtf8(lmd) + ": " + ec.message());
     std::sort(all.begin(), all.end());
-    std::string rest = "path\tmd5\n";
+    std::string rest = "# path\tmd5\n";  // "# ": a comment line for the batch list reader
     std::int64_t restRows = 0;
     for (const auto& [md5, path] : all) {
         if (corpusMd5.count(md5)) continue;

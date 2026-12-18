@@ -12,6 +12,8 @@
 
 ## Selected file (corpus.tsv row)
 
+Header lines of corpus.tsv, sample1000.tsv and rest.tsv start with `# ` so `studio metrics batch` reads them as comments.
+
 `path` (absolute), `md5`, `track`, `score` (shortest round-trip decimal), `fold` (0-4), `artist_key` (the casefolded,
 stripped artist name, escaped: `\` as `\\`, tab as `\t`; the fold is computed from the unescaped key). Header:
 `path\tmd5\ttrack\tscore\tfold\tartist_key\tlead_track\tlead_median_pitch\tlead_name`. Ascending md5. `lead_track` is the index

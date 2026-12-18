@@ -308,7 +308,7 @@ void selectCase(const fs::path& tmp) {
     check(s["artist_keys"].asInt() == 3, "three artist keys among the kept (the band, artist tra5, the accented one)");
 
     const auto corpus = rows(read(tmp / "out" / "corpus.tsv"));
-    check(read(tmp / "out" / "corpus.tsv").rfind("path\tmd5\ttrack\tscore\tfold\tartist_key\tlead_track\tlead_median_pitch\tlead_name\n", 0) == 0,
+    check(read(tmp / "out" / "corpus.tsv").rfind("# path\tmd5\ttrack\tscore\tfold\tartist_key\tlead_track\tlead_median_pitch\tlead_name\n", 0) == 0,
           "corpus header");
     std::vector<std::string> md5s;
     std::map<std::string, std::vector<std::string>> byMd5;
