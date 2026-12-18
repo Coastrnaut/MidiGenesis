@@ -97,7 +97,7 @@ Counts are reported per kind and never summed.
 | `harmony.progression` | Generate a chord progression | read_only | catalog.read | seed | bars, bars_per_chord, cadence, exception_rate, key, style |
 | `harmony.substitute` | Propose chord substitutions | read_only | catalog.read | romans, seed | borrowed, diatonic, key, locked, probability, tritone |
 | `harmony.voicing` | Voice a chord sequence | read_only | catalog.read | chords | forbid_crossing, key, max_spacing, require_root, voices |
-| `melody.apply_motif` | Replace a theme motif as a candidate | candidate_write | candidate.write, score.read | base_revision, motif, project_id, rhythm, session_id, theme | candidate_id |
+| `melody.apply_motif` | Replace a theme motif as a candidate | candidate_write | candidate.write, score.read | base_revision, motif, project_id, rhythm, session_id, theme | candidate_id, section, track |
 | `melody.constrained` | Generate a constrained melody | read_only | catalog.read | seed | anchors, bars, beam_width, bpm, chord_tones_on_strong_beats, chords, end_pitch_class, high, key, low, max_leap, meter, notes_per_beat, start_bar |
 | `melody.counterpoint` | Write first-species counterpoint | read_only | catalog.read | cantus, seed | bpm, high, key, low, meter, show_rejects, show_rules, start_bar, strict |
 | `melody.motif` | Generate a motif | read_only | catalog.read | seed | bars, bpm, chords, high, key, length, low, meter, start_bar |
