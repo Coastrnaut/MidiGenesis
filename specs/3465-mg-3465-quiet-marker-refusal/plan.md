@@ -50,4 +50,5 @@ Gate: pass (re-checked after design: pass).
 cmake/gate.cmake                              # refusal
 tests/r6/gate_workflow/quiet_test.cmake       # NEW
 tests/governance/CMakeLists.txt               # governance.gate_quiet
+tests/gate_scope.cmake                        # gate_quiet in MG_GATE_GOVERNANCE (analysis A1)
 ```
