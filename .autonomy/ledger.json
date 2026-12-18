@@ -184269,9 +184269,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3715",
+      "name": "Located fault count (F) and v4 per-title pass check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3714"
+      ],
+      "slug": "mg-3715-v4-fault-target",
+      "spec_path": "specs/3715-mg-3715-v4-fault-target",
+      "scope": "Qt-free detectors that list located faults per lane and bar in a funk chart or MIDI file (pitch-class clashes between comping lanes, wrong-chord notes in bass and sustained-chord lanes, shared-onset clutter, horn stabs in declared stab lanes, out-of-range notes, parse failures, hook-return breaks from occurrence marks), each with frozen, hashed rules and corpus P95 thresholds from folds 1-4; plus a per-title v4 pass check against a configured threshold with anti-gaming guards (located edits only, frozen chord track, lanes and programs, register and note-count limits, no onset shifts, CHART floor), exposed as a CLI command and used by the accept step like the earlier > 0.90 bar",
+      "acceptance": "Planted fixtures for every fault kind and every exemption (dominant tensions, sub-sixteenth notes, approach notes, hocket) give exact counts; each guard refuses its planted gaming edit; the rules file sha is recorded in every report; byte-identical reruns; Qt-free core; corpus thresholds come from a rules file, never computed at check time",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T20:08:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 268 (via PM, 2026-12-18): when the target dialogue ends, implement a per-title threshold for v4 edits like the 0.90 bar used for v3; target dialogue rounds 1-6 chose the located fault count F. Parameters are filled from round 10. Full Spec Kit."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T19:17:46+00:00",
+  "updated_utc": "2026-12-18T20:08:54+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -184487,7 +184515,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2428,
+    "count": 2429,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
