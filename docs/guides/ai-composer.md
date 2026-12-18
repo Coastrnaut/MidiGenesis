@@ -234,8 +234,10 @@ provider says it keeps, see the [provider privacy notice](privacy-security.md#re
 | **Saved by MidiGenesis** | The musical work in your workspace project. | The same, plus counts, fingerprints and outcomes of every request (no prompt or answer text unless you switch transcripts on). | The same as local. | The same as local. |
 
 What is the same for all of them: requests go through one shared pipeline (validation, audit, privacy redaction,
-budget, consent, guarded transport). There is no silent switch from one provider to another, and when a provider cannot
-be used the studio continues offline only with a message that says so and why (never silently). Model answers are not reproducible: sending the same request again can give a
+budget, consent, guarded transport). The studio never changes from one provider to another by itself, remote or
+local: only you switch, after giving the new provider's consent. When a provider cannot be used, the offline fallback
+is always announced: the studio continues offline only with a message that says so and why (never silently). The
+Source facts below name the code and tests of both rules. Model answers are not reproducible: sending the same request again can give a
 different answer, for Claude and local models alike.
 
 ### Two composer surfaces
@@ -535,6 +537,8 @@ Each row names where the statement is implemented and a test that covers it (che
 | Approval is a commit against the base version; stale is refused | `include/midigenesis/workspace/document_bridge.h` | `approve(` | `core.workspace_document_bridge_standalone` | `ws.service.stale` |
 | The resume overview is read-only | `include/midigenesis/orchestration/resume_routing.h` | `resumeOverview` | `core.resume_routing_standalone` | - |
 | Provider pauses are stored and resolved by the person | `include/midigenesis/workspace/provider_pause.h` | `class ProviderPauseLog` | `tests/workspace_qt/test_provider_budget_sqlite.cpp::pendingPauseSurvivesRestart` | `ws.pause.not_authorized` |
+| The studio never switches provider by itself, remote or local; the switch is refused and announced | `include/midigenesis/ai/online_offer.h` | `requestSwitch` | `tests/core_standalone/online_offer_check.cpp::switches` | `offer.switch_refused` |
+| The offline fallback is always announced with its reason | `include/midigenesis/ai/online_offer.h` | `fallback(FallbackReason r)` | `tests/core_standalone/online_offer_check.cpp::fallbackAnnounced` | - |
 | Continue offline is an offer chosen by the person | `include/midigenesis/orchestration/offline_fallback.h` | `chooseOffline` | `tests/gui/test_offline_fallback_panel.cpp::listChooseAndReopen` | - |
 | Provider handoff previews then applies with consent and budget rechecks | `include/midigenesis/orchestration/provider_handoff.h` | `applyHandoff` | `tests/gui/test_provider_handoff_dialog.cpp::previewConsentApplyReopen` | `orch.handoff.consent`, `orch.handoff.budget` |
 | Failover pauses on rate and spend limits | `include/midigenesis/ai/failover_policy.h` | `decideFailover` | `core.failover_policy_standalone` | - |
