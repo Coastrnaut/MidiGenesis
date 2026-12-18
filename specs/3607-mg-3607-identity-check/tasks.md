@@ -13,5 +13,11 @@
 - [x] T008 Trace FR-17 (decision 127 riffs: contour, repeat consistency, octave; riffs required with backing_repitch) to src/mgl/chart_identity.cpp (riff_* rules) and tests/mgl/chart_identity_check.cpp (riff cases) per FR-17 (partial: traceability only, verified 2026-12-18)
 - [x] T009 Trace FR-18 doubling layers (role doubling with doubles, octave relation, hook.doubling_changed) to src/mgl/chart_identity.cpp and the doubling-layer case in tests/mgl/chart_identity_check.cpp per FR-18 (partial: traceability only, verified 2026-12-18)
 - [x] T010 Trace the decision-128 verdict (blocking attacks and denominators, report_only for the rest, rules mgchart-identity/2) to src/mgl/chart_identity.cpp and the verdict view in tests/mgl/chart_identity_check.cpp per spec decision-128 block (partial: traceability only, verified 2026-12-18)
-- [ ] T011 Add a core case in tests/mgl/chart_identity_check.cpp where the scored metric set changes (exit 5, first_failure check denominators, kind metric_set_changed) and one where a side cannot be measured (unknown) per SC-13 (partial)
-- [ ] T012 Add a core case in tests/mgl/chart_identity_check.cpp with a phrase of role quote whose interval changes (hook.interval_changed reported) per FR-18 (partial)
+- [x] T011 Add a core case in tests/mgl/chart_identity_check.cpp where the scored metric set changes (exit 5, first_failure check denominators, kind metric_set_changed) and one where a side cannot be measured (unknown) per SC-13 (partial)
+- [x] T012 Add a core case in tests/mgl/chart_identity_check.cpp with a phrase of role quote whose interval changes (hook.interval_changed reported) per FR-18 (partial)
+
+Evidence T011/T012 (2026-12-18, test code only, tests/mgl/chart_identity_check.cpp): a program change on the lead
+(report-only control) changes the scored metric set -> fail, exit 5, first_failure denominators/metric_set_changed with
+attacks pass; an unreadable candidate -> unknown, exit 7, denominators unknown and listed; a role quote phrase in the
+Bass lane -> hook.interval_changed reported (quote 1, +7 to +8), verdict pass. Release build; chart_identity tests
+(core, cli, mcp) 3/3; agent-ninja-product 2394/2394. No product bug found.
