@@ -50,5 +50,5 @@ T001 → T002 → (T003..T011 in order; same files) → T012, T013 (parallel) �
 
 ## Phase 10: Convergence
 
-- [ ] T015 Add version 2 post-step cases to tests/cli/factory_post.cmake: first post gives trace none, repair without --trace gives pending (study check refuses), --trace with an mg.edit.trace/1 file gives recorded with its sha256, another schema is factory.post_trace with nothing written, version 1 events carry no trace per US4/AC1-AC4, SC-003 (partial)
-- [ ] T016 Add a planted log case to tests/core_standalone/factory_record_v2_check.cpp: a send in a route none log and a hand edit in a study log, written by hand with a valid chain, reported by checkRecord per FR-006, FR-008 (partial)
+- [X] T015 Add version 2 post-step cases to tests/cli/factory_post.cmake: first post gives trace none, repair without --trace gives pending (study check refuses), --trace with an mg.edit.trace/1 file gives recorded with its sha256, another schema is factory.post_trace with nothing written, version 1 events carry no trace per US4/AC1-AC4, SC-003 (partial)
+- [X] T016 Add a planted log case to tests/core_standalone/factory_record_v2_check.cpp: a send in a route none log and a hand edit in a study log, written by hand with a valid chain, reported by checkRecord per FR-006, FR-008 (partial)
