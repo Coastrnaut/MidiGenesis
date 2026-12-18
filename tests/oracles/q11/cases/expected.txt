@@ -8,5 +8,11 @@ missing_flag	q11: fail record: missing generation.all_roles_model_written
 mock_source	q11: fail record: role lead_composer outcome source mock
 recovered_truncation	q11: pass
 result_without_role	q11: fail wire: result line 7 has no role
+rule1_revision_offline	q11: fail record: role revision_specialist outcome source offline
+rule2_clean	q11: pass
+rule2_listed_with_calls	q11: fail record: role revision_specialist outcome source offline
+rule2_missing_list	q11: fail record: missing generation.roles_offline_by_design
+rule2_unknown_rule	q11: fail record: unknown model_written_rule 3
+rule2_unlisted_offline	q11: fail record: role revision_specialist outcome source offline
 truncated_role	q11: fail record: all_roles_model_written is false
 unreadable_wire	q11: fail wire: unreadable line 1
