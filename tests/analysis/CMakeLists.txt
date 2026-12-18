@@ -40,3 +40,8 @@ foreach(_ms_case keymaps key_states silent lengths absolute)
     add_test(NAME analysis.must_sound_${_ms_case} COMMAND mg_core_tests must_sound_check ${_ms_case})
     set_tests_properties(analysis.must_sound_${_ms_case} PROPERTIES PASS_REGULAR_EXPRESSION "must_sound_check ${_ms_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-3681 follow-up: the silent_140 and length_141 regression cases on MG-3678's core guards (silentNew, lengthCheck).
+add_test(NAME regress.silent_140 COMMAND mg_core_tests must_sound_check silent)
+set_tests_properties(regress.silent_140 PROPERTIES PASS_REGULAR_EXPRESSION "must_sound_check silent: OK" TIMEOUT 300)
+add_test(NAME regress.length_141 COMMAND mg_core_tests must_sound_check lengths)
+set_tests_properties(regress.length_141 PROPERTIES PASS_REGULAR_EXPRESSION "must_sound_check lengths: OK" TIMEOUT 300)

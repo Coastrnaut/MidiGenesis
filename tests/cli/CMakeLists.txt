@@ -265,6 +265,20 @@ add_test(NAME cli.factory_binding
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_binding"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_binding.cmake")
 set_tests_properties(cli.factory_binding PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_binding: OK" TIMEOUT 300)
+# MG-3681: regression cases of the week's failures as product guards (specs/3681-mg-3681-product-regression-suite).
+foreach(regress_case join_first_pass credit_only short_evidence)
+    add_test(NAME regress.${regress_case}
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DCASE=${regress_case}"
+                "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+                "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_${regress_case}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
+    set_tests_properties(regress.${regress_case} PROPERTIES PASS_REGULAR_EXPRESSION "regress.${regress_case}: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME regress.labels
+    COMMAND ${CMAKE_COMMAND} "-DCASE=labels" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}" "-DCFG=$<CONFIG>"
+            "-DLIST=${CMAKE_CURRENT_SOURCE_DIR}/cli/regress_cases.txt" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/regress_labels"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/regressions.cmake")
+set_tests_properties(regress.labels PROPERTIES PASS_REGULAR_EXPRESSION "regress.labels: OK" TIMEOUT 300)
 # MG-3673: chart-write --empty writes an explicit empty TAKE (specs/3673-*).
 add_test(NAME cli.chart_empty_take
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

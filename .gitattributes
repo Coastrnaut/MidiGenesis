@@ -222,3 +222,5 @@ tests/fixtures/chart_diag/** -text
 tests/daw/evidence/** -text
 # MG-3654 amendment 001 (owner decision 206): legacy factory format guides, fingerprinted over the exact LF bytes
 resources/factory/guides/*.md text eol=lf
+# MG-3654 amendment 002 (owner decision 214): the 400's harness system texts and PROMPT templates, same rule
+resources/factory/guides/*.txt text eol=lf
