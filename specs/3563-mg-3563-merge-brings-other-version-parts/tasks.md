@@ -5,23 +5,23 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the check program `merge_song_parts_check` and the test `ws.merge_song_parts` (PASS_REGULAR_EXPRESSION `merge_song_parts_check: OK`) in tests/workspace_alternatives.cmake
+- [X] T001 Register the check program `merge_song_parts_check` and the test `ws.merge_song_parts` (PASS_REGULAR_EXPRESSION `merge_song_parts_check: OK`) in tests/workspace_alternatives.cmake
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `struct MergeLeftOut {std::string part, reason;}` and `std::vector<MergeLeftOut> leftOut` (sorted by part) to `StagedMerge` in include/midigenesis/workspace/selective_merge.h, with the contract comment
+- [X] T002 Add `struct MergeLeftOut {std::string part, reason;}` and `std::vector<MergeLeftOut> leftOut` (sorted by part) to `StagedMerge` in include/midigenesis/workspace/selective_merge.h, with the contract comment
 
 ## Phase 3: User Story 1 - tempo, key and motifs come along (P1)
 
-- [ ] T003 [US1] In src/workspace/selective_merge.cpp `mergeEnvelopes`, after constraints: three-way compare tempo (tempo changes + tempo declared), key (key + key declared + key changes) and each motif by id; take tempo and key when only the other version changed, the scope is the whole song and a trial copy passes `orch::lockViolations` and `orch::checkHeardAsBefore` against the current version; take motifs when only the other version changed; add `tempo`, `key`, `motif:<name>` to `applied`
-- [ ] T004 [US1] Planted cases in tests/core_standalone/merge_song_parts_check.cpp: tempo, key with a key change, an added and a changed motif are in the merged song and in `applied`; a track-only merge names tempo and key `outside_scope`
+- [X] T003 [US1] In src/workspace/selective_merge.cpp `mergeEnvelopes`, after constraints: three-way compare tempo (tempo changes + tempo declared), key (key + key declared + key changes) and each motif by id; take tempo and key when only the other version changed, the scope is the whole song and a trial copy passes `orch::lockViolations` and `orch::checkHeardAsBefore` against the current version; take motifs when only the other version changed; add `tempo`, `key`, `motif:<name>` to `applied`
+- [X] T004 [US1] Planted cases in tests/core_standalone/merge_song_parts_check.cpp: tempo, key with a key change, an added and a changed motif are in the merged song and in `applied`; a track-only merge names tempo and key `outside_scope`
 
 ## Phase 4: User Story 2 - every part not taken is named (P1)
 
-- [ ] T005 [US2] In src/workspace/selective_merge.cpp: name `metre` (`metre_not_merged`), `region_lock:<id>` (`lock_not_merged`), `both_changed` and `locked` cases, and after `setTrackFacts` each `engine_record:<track>` lost (`engine_record_lost`) for tracks taken from the other version; sort the list
-- [ ] T006 [US2] Planted cases in tests/core_standalone/merge_song_parts_check.cpp: metre and a new region lock named (the merge stages and the merged song keeps the current locks); tempo on both sides `both_changed`; a key change over a locked section `locked`; no change gives an empty list and an unchanged result
-- [ ] T007 [US2] Report `left_out` in src/workspace/merge_action.cpp; plain text line `  left out <part>: <reason>` in src/cli_ws/ws_cli.cpp; schemas in src/cli/studio/studio_branch.cpp and src/mcp/tools/song_workspace_tools.cpp; status line in src/gui/merge_dialog.cpp
-- [ ] T008 [US2] Report case in tests/core_standalone/merge_song_parts_check.cpp: `mergeActionReport` carries `left_out` with the planted parts
+- [X] T005 [US2] In src/workspace/selective_merge.cpp: name `metre` (`metre_not_merged`), `region_lock:<id>` (`lock_not_merged`), `both_changed` and `locked` cases, and after `setTrackFacts` each `engine_record:<track>` lost (`engine_record_lost`) for tracks taken from the other version; sort the list
+- [X] T006 [US2] Planted cases in tests/core_standalone/merge_song_parts_check.cpp: metre and a new region lock named (the merge stages and the merged song keeps the current locks); tempo on both sides `both_changed`; a key change over a locked section `locked`; no change gives an empty list and an unchanged result
+- [X] T007 [US2] Report `left_out` in src/workspace/merge_action.cpp; plain text line `  left out <part>: <reason>` in src/cli_ws/ws_cli.cpp; schemas in src/cli/studio/studio_branch.cpp and src/mcp/tools/song_workspace_tools.cpp; status line in src/gui/merge_dialog.cpp
+- [X] T008 [US2] Report case in tests/core_standalone/merge_song_parts_check.cpp: `mergeActionReport` carries `left_out` with the planted parts
 
 ## Phase 5: Polish
 
