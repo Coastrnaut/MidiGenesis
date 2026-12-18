@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: Draft
+**Status**: Planned
 
 **Input**: User description: "MG-3478: the post-run result check asks every result for a primary interval and a
 minimum detectable effect (MDE); census, check and by-construction entries have none. AC-1: a result whose weight is
