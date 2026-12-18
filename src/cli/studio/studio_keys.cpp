@@ -223,6 +223,33 @@ R cmdKeysCaps(Invocation& inv) {
     return j;
 }
 
+// ---------------- MG-3528: keys terms ----------------
+// Records the provider terms of one key (version or date, where they were read). Needs no key store: only the ledger is
+// written. The values are typed by the person; a key-shaped value is refused and never echoed.
+R cmdKeysTerms(Invocation& inv) {
+    const std::string label = argWord(inv.params, 0);
+    if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+    if (!inv.params["version"].isString() || !inv.params["source"].isString())
+        return R::fail("studio.usage.terms", "give --version TEXT (the terms version or date) and --source TEXT (where they were read)");
+    auto ring = openRing(inv, true);
+    if (!ring.ok()) return ring.error();
+    const std::string path = ring->ledgerPath;
+    ai::KeyRingSession session(ring->ledger, [path, dry = inv.dryRun](const ai::KeyRingLedger& l) {
+        return dry ? okStatus() : ai::saveKeyRingLedger(path, l);
+    });
+    if (auto s = session.recordTerms(label, inv.params["version"].asString(), inv.params["source"].asString()); !s.ok()) return s.error();
+    if (inv.dryRun) inv.warnings.push_back("dry run: the ledger was not changed");
+    const ai::RingKey* k = session.snapshot().find(label);
+    Json t = Json::object();
+    t["version"] = k->terms->version;
+    t["source"] = k->terms->source;
+    t["recorded_at"] = k->terms->recordedAt;
+    Json j = Json::object();
+    j["label"] = label;
+    j["terms"] = t;
+    return j;
+}
+
 // ---------------- chore C34: keys import ----------------
 // One key per line. Accepted lines: a bare key, "email key" or "email,key" (the MG-169 key-file one-line form); an
 // e-mail line on its own (the block form's first line), blank lines and '#' comments carry no key and are passed over.
@@ -460,6 +487,11 @@ void addKeysCommands(Registry& r) {
          R"J("clear_exhausted": {"type": "boolean", "description": "clear the credit-exhausted mark of the key (a person action)"})J",
          R"J("combined_usd": {"type": "number", "description": "always refused: the combined cap is fixed"})J", kLedgerProp},
         nullptr);  // no required parameter: --combined-usd is refused before the label is checked
+    static const std::string termsParams = obj(
+        {kLabelArgs, R"J("version": {"type": "string", "minLength": 1, "maxLength": 200, "description": "the version or date of the provider terms that apply to the key"})J",
+         R"J("source": {"type": "string", "minLength": 1, "maxLength": 200, "description": "where the terms were read (a URL or a document name); never key text"})J",
+         kLedgerProp},
+        R"J(["args", "version", "source"])J");
     static const std::string importParams = obj(
         {R"J("file": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the key file: one key per line (a bare key, 'email key' or 'email,key'; e-mail lines, blank lines and # comments carry no key); only read, never changed"})J",
          R"J("label_prefix": {"type": "string", "minLength": 1, "maxLength": 24, "description": "labels are PREFIX-1, PREFIX-2, ... (the next free numbers; default key)"})J",
@@ -476,7 +508,8 @@ void addKeysCommands(Registry& r) {
                            "remaining_usd", "exhausted", "removed", "credential_present"], "properties": {"label": {"type": "string"},
                            "active": {"type": "boolean"}, "cap_usd": {"type": "number"}, "spent_usd": {"type": "number"},
                            "reserved_usd": {"type": "number"}, "remaining_usd": {"type": "number"}, "exhausted": {"type": "boolean"},
-                           "removed": {"type": "boolean"}, "credential_present": {"type": "boolean"}}}},
+                           "removed": {"type": "boolean"}, "credential_present": {"type": "boolean"},
+                           "terms": {"type": ["object", "null"], "description": "MG-3528: the provider terms recorded for the key (version, source, recorded_at), null when none"}}}},
                        "active": {"type": "string"}, "combined_cap_usd": {"type": "number"}, "combined_spent_usd": {"type": "number"},
                        "combined_reserved_usd": {"type": "number"}, "combined_remaining_usd": {"type": "number"},
                        "rollovers": {"type": "array", "items": {"type": "object"}}}})J",
@@ -525,6 +558,17 @@ void addKeysCommands(Registry& r) {
                    "write",
                    {{{"studio", "keys", "caps", "k1", "--combined-usd", "600", "--ledger", "{outdir}/keyring-ledger.json", "--json"}, 7,
                      "the combined cap is never changed: studio.keys.combined_cap_fixed"}})));
+    r.add(row("keys terms",
+              "record the provider terms that apply to a key: --version (version or date) and --source (where they were read); a paid "
+              "request on the key ring refuses a key without terms (keyring.terms_missing). Never key text",
+              writeCodes, cmdKeysTerms,
+              info(termsParams.c_str(),
+                   R"J({"type": "object", "required": ["label", "terms"], "properties": {"label": {"type": "string"},
+                       "terms": {"type": "object", "required": ["version", "source", "recorded_at"], "properties": {"version": {"type": "string"},
+                           "source": {"type": "string"}, "recorded_at": {"type": "string"}}}}})J",
+                   "write",
+                   {{{"studio", "keys", "terms", "nosuch", "--version", "2026-11-01", "--source", "terms-page", "--ledger",
+                      "{outdir}/keyring-ledger.json", "--json"}, 7, "an unknown label is refused with keyring.unknown_label"}})));
 }
 
 }  // namespace mg::studio
