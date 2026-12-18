@@ -48,6 +48,20 @@ std::vector<std::string> apiKeyVariables(const EnvMap& parent, const EnvMap& ext
     return out;
 }
 
+std::string cliVersionToken(std::string_view text) {
+    auto space = [](char c) { return std::isspace(static_cast<unsigned char>(c)) != 0; };
+    std::size_t b = 0, e = text.size();
+    while (b < e && space(text[b])) ++b;
+    while (e > b && space(text[e - 1])) --e;
+    const std::string_view t = text.substr(b, e - b);
+    if (t.empty() || !std::isdigit(static_cast<unsigned char>(t[0]))) return std::string(t);
+    std::size_t n = 0;
+    while (n < t.size() && !space(t[n])) ++n;
+    return std::string(t.substr(0, n));
+}
+
+bool sameCliVersion(std::string_view a, std::string_view b) { return cliVersionToken(a) == cliVersionToken(b); }
+
 CliPreflight cliAuthPreflight(const EnvMap& parent, const EnvMap& extra, std::string cliVersion, std::string binarySha256) {
     CliPreflight p;
     p.cliVersion = std::move(cliVersion);
