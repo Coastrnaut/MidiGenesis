@@ -266,6 +266,12 @@ add_test(NAME cli.factory_ask
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_ask"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_ask.cmake")
 set_tests_properties(cli.factory_ask PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_ask: OK" TIMEOUT 300)
+# MG-3679: the arm evidence envelope (write, check, pool) and the factory's study refusal (mock route only).
+add_test(NAME cli.envelope
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/envelope"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/envelope.cmake")
+set_tests_properties(cli.envelope PROPERTIES PASS_REGULAR_EXPRESSION "cli.envelope: OK" TIMEOUT 300)
 # MG-3654: song factory prompt sheets (specs/3654-*).
 add_test(NAME cli.factory_prompt
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"

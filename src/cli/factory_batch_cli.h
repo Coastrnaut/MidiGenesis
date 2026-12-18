@@ -18,6 +18,9 @@ using HostRoutes = std::function<Result<std::unique_ptr<ai::factory::Route>>(
 // from the terminal; returns the new process number. Only midigenesis_ws offers one.
 using Detacher = std::function<Result<long long>(const std::vector<std::string>& args)>;
 
+// MG-3679: the running program's file, hashed into the run envelope's builds (unset or unreadable: "unknown").
+void setFactoryProgram(const std::filesystem::path& program);
+
 // args: everything after `factory`. Returns the exit code.
 int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, const HostRoutes& routes,
                       const Detacher& detach = {});

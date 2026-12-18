@@ -145,6 +145,13 @@ struct RunOptions {
     Liveness liveness;
     // Owner decision 207: a detached runner is unattended (target 80% delivered), any other run attended (95%).
     bool attended = true;
+    // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
+    std::string protocolSha256;
+    std::string pinLockSha256;
+    // MG-3679 envelope label and builds: the dialect (funk | industrial | mixed | unknown, from an MG-3653 pool's
+    // profiles or --dialect) and the sha256 of the running program file ("unknown" when it cannot be read).
+    std::string dialect = "unknown";
+    std::string programSha256 = "unknown";
 };
 
 struct RunResult {
@@ -157,11 +164,15 @@ struct RunResult {
     std::string planSha256; // sha256 of run.json: what consent approves (owner decision 201)
 };
 
-// Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, io.*.
+// Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, study.unpinned (MG-3679), io.*.
 // pilot: the first N cells are the pilot (0 = none); the rest wait for factory release (FR-017).
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                      const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
-                     const std::string& poolSchema = kCellsSchema);
+                     const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
+                     const std::string& pinLockSha256 = "");
+// MG-3679: the arm envelope of a run folder (mg.arm.envelope/1, ai/arm_envelope.h), written as envelope.json at the end of
+// every run or rerun invocation (never by plan or a dry run). routeIdentity: the route's identity (flags, CLI version).
+Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now);
 // Records the release of a pilot run (release.json: author, time). Errors: factory.run, factory.release.
 Status releaseRun(const std::filesystem::path& runDir, const std::string& author, std::int64_t now);
 // Runs (plan first). Refusals (Error): factory.mixed, consent.required, factory.rerun, factory.jobs.
