@@ -415,6 +415,8 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
         spec.motif = options.motif;
         spec.registerLow = options.registerLow;
         spec.registerHigh = options.registerHigh;
+        spec.listen = options.listen;        // MG-3560
+        spec.songMotif = options.songMotif;
         auto rep = edit::regenerateRegion(copy, spec);
         if (!rep.ok()) return rep.error();
         const NotePatch patch = patchBetween(w.base.envelope.score, copy);
