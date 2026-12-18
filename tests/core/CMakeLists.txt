@@ -1780,3 +1780,10 @@ target_link_libraries(review_stdio_check PRIVATE mg_core)
 mg_apply_flags(review_stdio_check)
 add_test(NAME core.review_stdio COMMAND mg_core_tests review_stdio_check)
 set_tests_properties(core.review_stdio PROPERTIES PASS_REGULAR_EXPRESSION "review_stdio_check: OK" TIMEOUT 120)
+
+# MG-3556: a note's release velocity is kept through import, edit, save and export on the person's own imports.
+mg_test_program(mg_core_tests release_velocity_check core_standalone/release_velocity_check.cpp)
+target_link_libraries(release_velocity_check PRIVATE mg_core)
+mg_apply_flags(release_velocity_check)
+add_test(NAME core.release_velocity_round_trip COMMAND mg_core_tests release_velocity_check)
+set_tests_properties(core.release_velocity_round_trip PROPERTIES PASS_REGULAR_EXPRESSION "release_velocity_check: OK" TIMEOUT 300)

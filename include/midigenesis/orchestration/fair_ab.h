@@ -24,8 +24,13 @@
 namespace mg::orch {
 
 // The one setting that side B has and side A doesn't.
-enum class FairSetting { JoinsBars, JoinsBarsMotif };
-std::string_view fairSettingWords(FairSetting s);  // "joins the bars around it" | "joins the bars around it and repeats the motif of the bar before"
+// MG-3560: Listens ("fits the other tracks": no new note clashes with another pitched track sounding at the same time) is
+// compared with the plain version; ListensMotif (that, and every section start opens with the song's motif) with Listens.
+// Both work on bars or the whole song. Contract: specs/3560-mg-3560-setting-listens-to-other-tracks/contracts/listening-settings.md.
+enum class FairSetting { JoinsBars, JoinsBarsMotif, Listens, ListensMotif };
+// "joins the bars around it" | "joins the bars around it and repeats the motif of the bar before" | "fits the other tracks" |
+// "fits the other tracks and repeats the song's motif"
+std::string_view fairSettingWords(FairSetting s);
 
 struct FairPairRequest {
     StableId track = 0;
@@ -37,13 +42,13 @@ struct FairPairRequest {
 struct FairPair {
     ws::TaskId task;
     std::string a, b;        // MG-363 candidate record hashes
-    std::string plain;       // JoinsBarsMotif: the plain candidate made on the way, kept as an ordinary one; else empty
+    std::string plain;       // JoinsBarsMotif, ListensMotif: the plain candidate made on the way, kept as an ordinary one; else empty
     std::uint64_t seed = 0;  // recorded, equal for both
     bool sameNotes = false;  // the setting changed nothing; the store keeps equal notes once, so a == b then
 };
 
 // The way a side was made; Other = a model or a label that isn't one of ours.
-enum class SideMethod { Other, Plain, JoinsBars, JoinsBarsMotif };
+enum class SideMethod { Other, Plain, JoinsBars, JoinsBarsMotif, Listens, ListensMotif };
 
 // How one stored candidate was made, as far as its records say.
 struct CandidateOrigin {
@@ -68,7 +73,9 @@ struct FairVerdict {
 
 // Whether this pair can be made from this song: fair_ab.track (no such track), fair_ab.track_name (two tracks have that name;
 // the records name tracks by name), fair_ab.bars (outside the song), fair_ab.no_bars_around (nothing to join: the whole song,
-// or both neighbouring bars are empty), fair_ab.no_motif (no bar before, or fewer than two notes of the track in it). Reads
+// or both neighbouring bars are empty), fair_ab.no_motif (no bar before, or fewer than two notes of the track in it). MG-3560
+// settings: fair_ab.drum_track (drums have no pitch to fit), fair_ab.no_other_tracks (no other pitched, unmuted track plays in
+// the chosen bars), fair_ab.no_motif (ListensMotif: the track has no bar with two notes). Reads
 // only. The panel asks it to grey out what can't work, and makeFairPair asks it before anything is stored.
 Status checkFairRequest(const Composition& song, const FairPairRequest& request);
 
@@ -86,7 +93,8 @@ Result<std::pair<CandidateOrigin, CandidateOrigin>> pairOrigins(ws::WorkspaceSer
                                                                 std::string_view recordB);
 
 // Fair only when seed, tracks, bars and starting version of both are recorded and equal and the methods differ in
-// exactly one setting: plain and JoinsBars, or JoinsBars and JoinsBarsMotif, in either order.
+// exactly one setting: plain and JoinsBars, JoinsBars and JoinsBarsMotif, plain and Listens, or Listens and ListensMotif,
+// in either order.
 FairVerdict judgeFairness(const CandidateOrigin& a, const CandidateOrigin& b);
 
 }  // namespace mg::orch
