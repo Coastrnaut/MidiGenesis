@@ -9,9 +9,13 @@
 //   {"op":"canon","form":F,"value":V}   -> {"text":T,"sha256":H}  V in the canonical form F, H the sha256 of T's bytes
 // Forms (canonjson.h): pretty, compact, compact-ascii, pretty-unicode, indent1, spaced, and indent2 (pretty without the
 // trailing LF, as json.dumps(v, indent=2, sort_keys=True) writes it).
+//   {"op":"rows.NAME",...}             -> {"text":T}         MG-3696: an experiment.py row helper's answer, T the JSON
+//                                                             text in the old key order (experiment_rows.cpp)
+//                                                             or {"raises":...}, the exception the old helper raised
 // A request that cannot be served gets {"error":REASON,"kind":"missing"|"io"|"value"}; the process keeps serving.
 #include "canonjson.h"
 #include "cli.h"
+#include "experiment_rows.h"
 #include "commands.h"
 #include "files.h"
 
@@ -105,6 +109,7 @@ Json answer(const std::string& line) {
             return fault("value", e.what());
         }
     }
+    if (op->second.asString().rfind("rows.", 0) == 0) return rowsAnswer(op->second.asString().substr(5), r);
     return fault("value", "unknown op " + op->second.asString());
 }
 
