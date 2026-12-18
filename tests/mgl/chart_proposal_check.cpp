@@ -4,11 +4,12 @@
 //     input gives the same bytes.
 // (b) the 001 shape: two parents that differ only by a comment compile to one MIDI digest with two source digests; each
 //     chain of protected-write receipts links back to O, survives export and an unchanged extract and write of every
-//     section and lane byte for byte, and a write naming one parent's digest with the other parent's bytes is refused
-//     chart.write.stale.
+//     section and lane (FR-20: byte for byte or one TAKE line rewritten, comments kept, same MIDI), and a write
+//     naming one parent's digest with the other parent's bytes is refused chart.write.stale.
 #include "mg_test_main.h"
 
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -18,6 +19,7 @@
 #include "midigenesis/mgl/chart_identity.h"
 #include "midigenesis/mgl/chart_select.h"
 #include "midigenesis/mgl/chart_writer.h"
+#include "midigenesis/midi/smf.h"
 
 #define CK(x) do { if (!(x)) { std::printf("chart_proposal_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (false)
 
@@ -132,6 +134,18 @@ int caseSelector() {
     // The control: return-2 re-pitched only (decision 128: report only).
     const std::string repitched = chartOf(notes({{0, 40}, {480, 43}, {960, 45}, {1920, 40}, {2400, 44}, {2880, 45}}), kick);
     CK(!broken.empty() && !repitched.empty());
+    auto total = [](const std::string& chart) {  // the global note count, every lane
+        const auto smf = compileChart(chart, Dialect::Funk);
+        std::size_t n = 0;
+        if (!smf) return n;
+        const auto file = midi::readSmf(smf.value().smf);
+        if (file.ok())
+            for (const auto& track : file.value().tracks)
+                for (const auto& e : track.events)
+                    if ((e.status & 0xF0) == 0x90 && e.data.size() > 1 && e.data[1] > 0) ++n;
+        return n;
+    };
+    CK(total(parent) > 0 && total(parent) == total(broken));
 
     const Json linkedBroken = identity(parent, broken, true), linkedOk = identity(parent, repitched, true);
     const Json plainBroken = identity(parent, broken, false);
@@ -148,6 +162,7 @@ int caseSelector() {
         {"plain-broken", plainBroken, 0.02, 0.02},
         {"unknown", Json(), 0.02, 0.02},
         {"flat", linkedOk, 0.02, 0.0},
+        {"no-midi-delta", linkedOk, 0.02, std::nullopt},
     };
     const Json sel = selectProposals(in);
     std::printf("chart_proposal_check: %s\n", sel.dump().c_str());
@@ -160,6 +175,7 @@ int caseSelector() {
     CK(decision(sel, "plain-broken")["reason"].asString() == "identity");
     CK(decision(sel, "unknown")["reason"].asString() == "identity_unknown");
     CK(decision(sel, "flat")["reason"].asString() == "no_dual_gain");
+    CK(decision(sel, "no-midi-delta")["reason"].asString() == "no_dual_gain");
     CK(selectProposals(in).dump() == sel.dump());  // SC-10
     // With only the broken linked proposal, nothing is selected.
     CK(selectProposals({in[0]})["selected"].isNull());

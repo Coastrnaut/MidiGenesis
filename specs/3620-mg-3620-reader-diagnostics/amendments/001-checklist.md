@@ -32,8 +32,8 @@
 
 ## Requirement quality (checklist pass)
 
-- [x] Consistent with FR-20: restore uses the same unchanged extract and write. SC-9 asks for byte-for-byte equality,
-      which is stricter than FR-20's one-TAKE-line allowance and is stated that way.
+- [x] Consistent with FR-20: restore is the same unchanged extract and write; SC-9 applies FR-20's rule (a lane comes back byte
+      for byte or with only its own TAKE line rewritten, and the same MIDI).
 - [x] Consistent with owner decision 128: only verdict checks block a member (FR-26 and the clarification).
 - [x] Consistent with the spec's privacy rule: synthetic notes only, and the 001 charts are never read or committed
       (FR-29).
