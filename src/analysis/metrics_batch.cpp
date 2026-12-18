@@ -26,9 +26,9 @@ namespace mg::analysis {
 
 namespace {
 
-// One line of LIST or MAP: nullopt for blank and comment lines; a trailing CR removed.
+// One line of LIST or MAP: nullopt for blank and comment lines; trailing CRs removed.
 std::optional<std::string> contentLine(std::string line) {
-    if (!line.empty() && line.back() == '\r') line.pop_back();
+    while (!line.empty() && line.back() == '\r') line.pop_back();
     if (line.empty() || line[0] == '#') return std::nullopt;
     if (line.find_first_not_of(" \t") == std::string::npos) return std::nullopt;
     return line;

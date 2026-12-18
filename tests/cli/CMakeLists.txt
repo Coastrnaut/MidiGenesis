@@ -1104,7 +1104,7 @@ if(TARGET midigenesis_ws)
 endif()
 # MG-3703: `studio metrics batch` through the Qt-free studio host: every cell equals `midigenesis analyze --all`, byte-identical
 # reruns (also --jobs 4 and another working folder), refusals and exit codes (cmake -P, offline, repository fixtures).
-if(TARGET midigenesis AND TARGET midigenesis_studio_core AND TARGET mg_core_tests)
+if(TARGET midigenesis AND TARGET midigenesis_studio_core)
     add_test(NAME cli.metrics_batch
         COMMAND ${CMAKE_COMMAND} "-DANALYZE=$<TARGET_FILE:midigenesis>" "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>"
                 "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/metrics_batch"

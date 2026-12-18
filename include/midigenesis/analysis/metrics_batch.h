@@ -36,8 +36,8 @@ struct BatchEntry {
     std::filesystem::path path;  // resolved against the list file's folder
 };
 
-// LIST text: blank lines and lines starting with '#' skipped; the path is the text before the first tab; a trailing CR
-// is removed. Errors: metrics_batch.empty_list, metrics_batch.duplicate_entry.
+// LIST text: blank lines and lines starting with '#' skipped; the path is the text before the first tab; trailing CRs
+// are removed. Errors: metrics_batch.empty_list, metrics_batch.duplicate_entry.
 Result<std::vector<BatchEntry>> parseBatchList(std::string_view text, const std::filesystem::path& listFolder);
 
 // MAP text: `entry<TAB>track name` lines (same comment rules); every entry must be in `entries`, once, with a non-empty

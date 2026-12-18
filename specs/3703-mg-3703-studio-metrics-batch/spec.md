@@ -150,7 +150,7 @@ every file.
   [--jobs N] [--overwrite]`. It needs no open song.
 - **FR-002**: LIST is a UTF-8 text file. Each non-blank line that does not start with `#` is one entry; the entry's path
   is the text before the first tab (the rest of the line is ignored, so a TSV whose first column is the path works). A
-  relative path is resolved against the folder of the list file. A trailing carriage return is removed from each
+  relative path is resolved against the folder of the list file. Trailing carriage returns are removed from each
   line (CRLF lists work). Entries are scored and written in list order. Two entries with different text that resolve
   to the same file are two rows; the same text twice is refused (Edge Cases).
 - **FR-003**: The table MUST be tab-separated text with `\n` line ends and one header row. Columns, in order: `file`

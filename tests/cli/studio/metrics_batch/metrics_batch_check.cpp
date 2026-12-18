@@ -108,11 +108,13 @@ void table(const std::string& tablePath, const std::string& expectPath) {
     const auto header = split(lines[0], '\t');
     EXPECT(header.size() == 5 + 2 * n, "header has 5 + 2 x " + std::to_string(n) + " columns");
     std::vector<std::pair<std::string, std::string>> expect;
-    for (const auto& l : split(readFile(expectPath), '\n'))
+    for (auto l : split(readFile(expectPath), '\n')) {
+        while (!l.empty() && l.back() == '\r') l.pop_back();  // file(WRITE) writes CRLF on Windows
         if (!l.empty()) {
             const auto tab = l.find('\t');
             expect.push_back({l.substr(0, tab), l.substr(tab + 1)});
         }
+    }
     EXPECT(lines.size() == expect.size() + 1, "table has one row per expected entry");
     std::string scorer;
     std::size_t compared = 0, unknown = 0;
