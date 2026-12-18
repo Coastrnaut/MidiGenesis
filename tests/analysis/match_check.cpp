@@ -124,11 +124,12 @@ int modes() {
     auto i2 = mm::matchEvents(p2, c2, mm::matcherOf("identity").value());
     MC_CHECK(i2.pairing.pairs.empty() && i2.groups.empty());
     // Chained nearby onsets join one edit-2tick group (0, 2, 4); a one-sided track forms no group.
-    const auto p3 = smf({track("Pad", {{0, 50}, {2, 51}, {4, 52}}), track("Only A", {{0, 30}})});
-    const auto c3 = smf({track("Pad", {{0, 60}, {2, 61}, {4, 62}})});
+    // Two voices per onset, no shared pitch or pitch class: no rule decides, so all six notes a side stay unpaired.
+    const auto p3 = smf({track("Pad", {{0, 50}, {0, 53}, {2, 51}, {2, 54}, {4, 52}, {4, 55}}), track("Only A", {{0, 30}})});
+    const auto c3 = smf({track("Pad", {{0, 60}, {0, 63}, {2, 61}, {2, 64}, {4, 62}, {4, 65}})});
     auto e3 = mm::matchEvents(p3, c3, mm::matcherOf("edit-2tick").value());
     MC_CHECK(e3.groups.size() == 1 && e3.groups[0].track == "Pad" && e3.groups[0].firstOnset == 0 && e3.groups[0].lastOnset == 4);
-    MC_CHECK(e3.pairing.unresolvedA.size() == 4);
+    MC_CHECK(e3.pairing.unresolvedA.size() == 7 && e3.groups[0].a.size() == 6 && e3.groups[0].ambiguous);
     return 0;
 }
 

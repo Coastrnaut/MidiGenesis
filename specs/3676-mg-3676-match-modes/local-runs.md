@@ -83,3 +83,14 @@ Limits:
   the ledger.
 - Nothing was replaced. edit-2tick v1 stays the matcher of every verdict; a switch to identity needs its own decision
   with this list in hand.
+
+## Rule hashes (accept.py)
+
+verdict() now writes `category_matcher` and the hook section's `matcher`, so the two rules that hash verdict() change.
+All other rules are unchanged, including silent_140, lengths_141 and hook_161: silent_new, silent_with_receipts,
+length_check, lead_top_line, hook_survival and pair_events are untouched. Base: e45441f06.
+
+| rule | before | after |
+|---|---|---|
+| 128-142 | 47f9e17ca0574006e2f98a02639c2abd5059c150b80143d6585d3e135c7f3269 | 6e6dd77c264273f8e206ed13fb0420410d150626808c32e0553ebff0b8e85653 |
+| chain_revoked | c06bf6c92f8f96b33273bbbc1beb0ccf1a5531c4c0a174273bce8f5af7619cc3 | 638b614750ffa35d8f7bb70311e14b4b54671995e93610fb3b740608453f0fe6 |
