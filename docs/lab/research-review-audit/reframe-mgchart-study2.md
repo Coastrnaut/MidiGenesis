@@ -1681,3 +1681,9 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - **The oracle re-derivation from MG-3682 has started** (decision 230). The 17 previously undefined ids become "reference-derived", so agreement on them is consistency, not independent verification.
 - **MG-3682 follow-up:** chart.syntax.exact is marked reserved, never produced. Guide check: no funk guide calls X or x on guitar a mute (all three define them as loudness letters; dead strums are g or h at length 0.3-0.5), so guide and parser agree. The CHART 3-only no_effect warning is on the morning allocation list as optional.
 - **X1 plan prepared, nothing sent** (f-programme/X1-plan/, cells 1b3b49fe…). 386 prompts and system texts are byte-equal to what was sent. research-x-plans §5/§11 are corrected to the sent pins. The re-proof leg waits for the MG-3680 harness kind; parity400b 7853e87f was verified. The industrial carrier brief is a dev placeholder, and analysis keys on continuity.brief_sha256; a carrier-independence check was asked for. A decision-201 card is still needed.
+- **Oracle re-derived from MG-3682** (oracle repo 4506415..14b27cd; reference sha 03b5856d…).
+  - 50 ids: 5 agree, 29 changed, 16 new. Every id is now defined; partial ones are header.key, header.seed, take.order and the control ids.
+  - **Independence:** only 4 ids stay "independent (FORMAT docs)". 46 are "reference-derived", so for most ids, oracle agreement is consistency with documented behaviour, not independent verification. The paper must say so plainly.
+  - A-xx: most are resolved, with the lead policies kept. A-29..A-40 are new open items.
+  - Dev only: selftest 101/0, synthetic sweep 1,012/0. Still no freeze (decision 220).
+  - Follow-up running: split the 29 changed ids into "gap filled" and "FORMAT doc contradicted by implementation". The second kind is a guide-vs-parser mismatch for the fidelity claim.
