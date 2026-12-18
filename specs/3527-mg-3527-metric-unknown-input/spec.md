@@ -171,3 +171,10 @@ show a value that looks like a measurement.
 - Music's lane reads scores only through the chart scorer. Any other path Music uses would be found and listed in
   the plan.
 - No new metric is added and no weight profile changes.
+
+## Follow-up candidates (not in this feature)
+
+- The export package's metrics.json prints the stored value beside `unknown: true` for every unknown metric. Printing
+  null there would move export goldens beyond these four metrics. Recorded as an RP-713 follow-up candidate (lead,
+  2026-12-18).
+- Making diversity descriptor rule v2 the default (lead, 2026-12-18: v1 stays the default).
