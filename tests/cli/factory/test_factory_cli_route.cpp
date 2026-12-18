@@ -51,6 +51,7 @@ Out run(const QString& exe, const QStringList& args, const QString& fixture = {}
                           "ANTHROPIC_VERTEX_BASE_URL", "ANTHROPIC_FOUNDRY_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK",
                           "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "AWS_BEARER_TOKEN_BEDROCK"})
         env.remove(QString::fromLatin1(k));
+    env.remove(QStringLiteral("MG_BUILD_TOKEN_DIR"));  // MG-3675: the machine's quiet folder never holds a test run
     if (!fixture.isEmpty()) env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/") + fixture);
     if (!mode.isEmpty()) env.insert("FAKE_CLAUDE_MODE", mode);
     if (!childPidFile.isEmpty()) env.insert("FAKE_CLAUDE_CHILD_PID", childPidFile);
@@ -135,7 +136,9 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(run(ws, {"factory", "usage", "--run", run1, "--five-hour", "10", "--weekly", "20"}).code == 0, "reading recorded");
     Out one = run(ws, base, "success.jsonl");
     const QJsonObject r1 = record(run1, 1, 1);
-    check(one.code == 4 && one.out.contains("factory.usage_stale"), "one reading, one send, then paused stale");
+    check(one.code == 4 && one.out.contains("factory.usage_unsettled"),
+          "one typed-in reading, one send, then paused: the typed-in reading never settles the receipt (MG-3675)");
+    check(!r1.value("budget").toObject().value("settled").toBool(true), "the receipt records settled false");
     check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route_actual").toString() == "cli",
           "cell 1 replied through the cli route, recorded as a mock");
     check(!QDir(run1 + "/cells/002/attempt-1").exists(), "cell 2 not started on the stale reading");
@@ -147,6 +150,25 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(limit.code == 5 && limit.out.contains("factory.spend_refusal"), "usage-limit reply stops the run");
     check(record(run1, 2, 1).value("state").toString() == "refused" && !QDir(run1 + "/cells/003/attempt-1").exists(),
           "cell 2 refused, cell 3 never started");
+
+    // MG-3675: consent that no longer matches the running program is refused before any start; a bad age limit is refused
+    {
+        const QString runC = d + "/runC";
+        Out planC = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runC});
+        (void)run(ws, {"factory", "consent", "--run", runC, "--plan-sha256", planSha(planC.out)});
+        (void)run(ws, {"factory", "usage", "--run", runC, "--five-hour", "10", "--weekly", "20"});
+        QJsonObject c = QJsonDocument::fromJson(read(runC + "/consent.json")).object();
+        check(c.value("binary_sha256").toString().size() == 64 && c.contains("cli_version") && c.contains("accepted_at"),
+              "consent pins the program's sha256, the CLI version and the time");
+        c.insert("binary_sha256", QString(64, QLatin1Char('0')));
+        write(runC + "/consent.json", QJsonDocument(c).toJson(QJsonDocument::Compact));
+        const QStringList runCArgs = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", runC, "--fake-claude", fake};
+        Out stale = run(ws, runCArgs, "success.jsonl");
+        check(stale.code == 4 && stale.out.contains("consent.stale") && stale.out.contains("(binary)") &&
+                  !QDir(runC + "/cells/001/attempt-1").exists(), "consent for another program: paused, nothing sent");
+        Out age = run(ws, QStringList(runCArgs) << "--consent-max-age-hours" << "0", "success.jsonl");
+        check(age.code == 2 && age.err.contains("--consent-max-age-hours is 1..168"), "an age limit outside 1..168 is refused");
+    }
 
     // a two-turn reply is flagged and joined
     const QString run2 = d + "/run2";

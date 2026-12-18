@@ -278,7 +278,8 @@ MG_TEST_MAIN(factory_run_check) {
         (void)writeUsage(r.run, 10, 20, r.clock);
         r.clock += 1;
         auto one = r.go(arm, pool(3));
-        check(one.ok() && one.value().code == "factory.usage_stale" && r.planted.sends == 1, "one fresh reading allows one send, then pauses stale");
+        check(one.ok() && one.value().code == "factory.usage_unsettled" && r.planted.sends == 1,
+              "one fresh reading allows one send, then pauses (MG-3675: a typed-in reading never settles the receipt)");
         r.clock += 5;
         (void)writeUsage(r.run, 96, 20, r.clock);
         r.clock += 1;
@@ -422,7 +423,7 @@ MG_TEST_MAIN(factory_run_check) {
         check(res.ok() && res.value().state == "done" && r.planted.peak == 12, "jobs 12 with a fresh reading per start: 12 in flight");
         {
             const Json rec = readJson(r.run / "cells" / "003" / "attempt-1" / "record.json");
-            check(rec["budget"]["usage_source"].asString() == "reader" && rec["budget"]["receipt_id"].asString().rfind("usage:", 0) == 0 &&
+            check(rec["budget"]["usage_source"].asString() == "planted" && rec["budget"]["settled"].asBool() && rec["budget"]["receipt_id"].asString().rfind("usage:", 0) == 0 &&
                       rec["budget"]["usage_before"]["five_hour_percent"].asDouble() == 10.0 &&
                       rec["consent_receipt_id"].asString().rfind("consent:", 0) == 0,
                   "budget receipt names the reading the send went on; consent receipt names consent.json");
