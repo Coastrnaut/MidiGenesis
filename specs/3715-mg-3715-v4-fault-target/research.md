@@ -18,7 +18,7 @@
   first, stable order) and count as unchanged for FR-007; a match with a larger onset difference (up to one bar) is an
   onset shift (FR-008 onset_shift). Rejected: an edit distance over sorted notes (order-sensitive, slower, harder to explain).
 - **R5 Term score boundaries.** Decision: closed formulas of FR-002 in double precision; P5 = P75 (or P25 = P95) is
-  refused as invalid rules. Unknown values score 0. A value beyond the bad bound scores exactly 0, past the good bound exactly 1.
+  refused as invalid rules. Unknown values are left out of their family (decision 271). A value beyond the bad bound scores exactly 0, past the good bound exactly 1.
 - **R6 Threshold comparison.** Decision: CHART ≥ threshold (owner decision 270, 0.90 in the real file). CHART = mean × gate.
 - **R7 Hook-return breaks.** Decision: read an MG-3687 `mg.chart.lock-check/1` record; each `changed` entry is a v4
   fault at its lane and section (section numbers from 1, or a section name), bar = the section's first bar; the record's

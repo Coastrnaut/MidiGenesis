@@ -4,13 +4,13 @@
 
 ## Summary
 
-Owner decision 270: one CHART = equal-weight mean of graded terms × gate; PASS = CHART ≥ threshold (0.90).
+Owner decisions 270 and 271, frozen definition "CHART v2" (sha256 eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c): CHART = GATE × GRADED, GRADED = mean of six equal-weight families (each the mean of its graded terms, a score under 0.5 counts as 0); genre-character terms are P5/P95 gates; PASS = CHART ≥ threshold (0.90).
 - **Core** (`analysis/v4_target`, Qt-free, mg_core): the rules reader (`mg.target.chart/1`), the term score, song
-  loading (chart or MIDI), note matching, the eleven gate reasons, the located fault families (pluggable, rule-defined,
+  loading (chart or MIDI), note matching, the six families, the 0.5 floor, the eleven gate reasons, the located fault families (pluggable, rule-defined,
   gate-only), and the report JSON (`mg.target.check/1`, `mg.target.score/1`).
 - **CLI**: a new `midigenesis target` command, `target check V1 V4` and `target score FILE`.
-- **Rules**: one file per genre; synthetic defaults `resources/target/chart-synthetic-funk.json` and
-  `chart-synthetic-metal.json`, labelled synthetic, in `resources/MANIFEST.json`. No genre data in code (owner: every genre).
+- **Rules**: one file per genre; synthetic defaults `resources/target/chart-synthetic-rnb.json` and
+  `chart-synthetic-metal.json` (aliases funk and industrial), labelled synthetic, in `resources/MANIFEST.json`. No genre data in code (owner: every genre).
 - **Acceptance step**: accept.py gains `--target-rules FILE` (with `--target-plan`, `--target-hook-check`), which runs
   `target check` on O and the final chart in `main()`, outside `accept()` and `verdict()`, so the rule code hashes stay
   unchanged (as MG-3686 did). Without the switch nothing changes.
@@ -44,7 +44,7 @@ fixed number formatting from the core JSON writer).
 - Principle V (proportionate verification): pass. Planted cases per rule; the gate runs them.
 - Principle VI (honest quality): pass. The rules file is labelled synthetic; CHART is an estimate, never listening.
 - Lakh rule (CLAUDE.md 2026-12-18): pass. No dataset is read; percentiles arrive only as a rules file. G's
-  rise to P75 is owner decision 270; whether the CHART may be optimised against is decided outside this check (the
+  rise to P75 is owner decision 271; whether the CHART may be optimised against is decided outside this check (the
   Lakh rule's gameability check). The check itself only reads the file it is given.
 - Python rule: pass. accept.py only calls the product command and copies its result.
 

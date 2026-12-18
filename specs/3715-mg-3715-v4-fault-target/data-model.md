@@ -1,18 +1,24 @@
 # Data model: MG-3715
 
-## CHART rules `mg.target.chart/1`
+The CHART follows the frozen definition "CHART v2" (sha256
+`eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c`, outside the repository). The values below are
+synthetic examples, not the definition's term table or any dataset number.
+
+## CHART rules `mg.target.chart/1` (one file per genre)
 
 ```json
-{"schema": "mg.target.chart/1", "id": "chart-synthetic-funk", "version": "1", "genre": "funk", "provenance": "synthetic ...",
- "excluded": [{"metric": "rhythm.syncopation", "reason": "genre character"}],
+{"schema": "mg.target.chart/1", "id": "chart-synthetic-a", "version": "1", "genre": "synth-a",
+ "aliases": {"funk": "synth-a"}, "provenance": "synthetic ...",
+ "definition_sha256": "eb471d31...",
  "threshold": 0.9,
- "terms": [{"metric": "melody.pitch_entropy", "side": "lower", "p5": 0.1, "p25": 0.2, "p75": 0.4, "p95": 0.5}],
- "range_terms": [{"metric": "harmony.dissonance_rate", "side": "upper", "p5": 0.0, "p95": 0.4}],
- "gate": {"unlocated_share": 0.05, "register_semitones": 5, "note_count_share": 0.15, "note_count_slack": 1,
-          "onset_tolerance_quarters": 0.125},
+ "terms": [
+   {"metric": "melody.pitch_entropy", "side": "lower", "family": "hook_development", "role": "graded",
+    "p5": 0.1, "p25": 0.2, "p75": 0.4, "p95": 0.5, "stands_for": ["melody.contour_variety"]},
+   {"metric": "rhythm.syncopation", "side": "upper", "family": "groove_lock", "role": "gate", "p5": 0.0, "p95": 0.6}],
+ "gate": {"register_semitones": 5, "note_count_share": 0.15, "note_count_slack": 1, "onset_tolerance_quarters": 0.125},
  "lanes": [{"name": "08 Electric bass, finger and slap", "class": "bass", "role": "bass", "program": 33}],
  "programs": [{"from": 56, "to": 71, "class": "horn"}],
- "families": {
+ "fault_families": {
    "clash":       {"classes": ["comping", "horn"], "pc_distances": [1, 11], "max_semitones": 12,
                    "min_sixteenths": 1, "dominant_exempt": [1, 3, 9]},
    "wrong_chord": {"classes": ["bass", "sustained"], "beats": [0, 2], "min_sixteenths": 4,
@@ -23,11 +29,13 @@
    "parse":       {}}}
 ```
 
-Validation (`target.rules.invalid`): schema; non-empty id, version and genre; excluded metrics unique, each with a
-reason, and never also a term or range term; threshold in [0, 1]; 1..16 terms; unique metrics
-within terms and within range_terms; side lower|upper; p5 ≤ p25 ≤ p75 ≤ p95 with p5 < p75 (lower) or p25 < p95 (upper);
-range terms p5 ≤ p95; gate values ≥ 0, shares ≤ 1; family names from the list above; unknown keys refused. A family
-absent from `families` is not configured (its count is null, its gate reason not_measured).
+Validation (`target.rules.invalid`): schema; non-empty id, version and genre; aliases map to the file's own genre;
+`definition_sha256`, when present, equals the frozen definition's; threshold in [0, 1]; 1..64 terms, at least one
+graded; metric unique across terms and `stands_for` members; no metric naming velocity or loudness; family one of
+`hook_development`, `form_contrast`, `arrangement_texture`, `voice_leading_harmony`, `groove_lock`, `energy_arc`; role
+`graded` (p5 ≤ p25 ≤ p75 ≤ p95, p5 < p75 lower or p25 < p95 upper) or `gate` (p5 ≤ p95 only); gate values ≥ 0,
+shares ≤ 1; fault family names and keys from the list above; unknown keys refused. A fault family absent from
+`fault_families` is not configured (count null, its reason not_measured).
 
 Lane classes: drums, bass, comping, sustained, horn, lead, other. Track classification: exact `lanes[].name`, then
 `programs[]` by the track's program (not on channel 10), then channel 10 → drums, else other. Range lookup uses the lane
@@ -38,11 +46,6 @@ entry's role and program; tracks without an entry use their own role and program
 `{"schema": "mg.target.plan/1", "stab_lanes": ["17 Trumpet"], "modal_sections": [2, "Bridge"]}` (section numbers from
 1 or section names).
 
-## Located cells `mg.target.located/1` (optional)
-
-`{"schema": "mg.target.located/1", "cells": [{"lane": "10 Scratch guitar", "first_bar": 4, "last_bar": 5}]}` (bars
-from 1).
-
 ## Fault
 
 `{family, bar (from 1; 0 = song level), lanes [sorted track names], detail}`.
@@ -50,12 +53,17 @@ from 1).
 ## Report `mg.target.check/1`
 
 ```text
-{schema, verdict PASS|FAIL, threshold, rules {id, version, sha256},
- inputs {v1: {kind, sha256}, v4: {...}, plan, located, hook_check (sha256 or null)},
- v1: SONG, v4: SONG, gate [{reason, status pass|fail|not_measured, detail}], located_cells n}
-SONG = {chart, mean, gated (bool: a gate reason failed), reasons [names], terms [{metric, side, value|null, unknown,
-        score, gap}], range_terms [{metric, side, value|null, outside}], faults {counts {family: n|null}, list [...]}}
+{schema, verdict PASS|FAIL, threshold,
+ rules {id, version, genre, genre_source option|chart|rules, sha256, provenance, definition_sha256},
+ inputs {v1: {kind, sha256}, v4: {...}, plan, hook_check (sha256 or null)},
+ v1: SONG, v4: SONG}
+SONG = {chart, graded, gate_value 0|1, reasons [names], families_scored,
+        families [{family, graded_terms, known_terms, status scored|unknown|dropped, score|null}],
+        terms [{metric, family, side, role, value|null, unknown, raw_score, score, gap (graded) | outside (gate),
+                stands_for?}],
+        gate [{reason, code chart.gate.<reason>, status pass|fail|not_measured, detail}],
+        faults {counts {family: n|null}, list [...]}}
 ```
 
-v1's own CHART uses the gate reasons that need no v1 (range, parse, range_term). `target score` prints
-`mg.target.score/1`: {schema, rules, input, song: SONG, gate}.
+v1's own CHART uses only the song-level reasons (range, parse, gate_term). `target score` prints `mg.target.score/1`:
+{schema, rules, threshold, input, song: SONG, verdict}.
