@@ -69,6 +69,25 @@ lead decisions.
   `builds` holds `made` (the item's `made_build`, else `{id: unknown, program_sha256: unknown}`) and `reproved` (the
   running program).
 
+
+### Session 2026-12-18 (lead addition: harness songs)
+
+- Q: How are the 400 harness songs re-proved when their folders hold no song record or post.json?
+  → A: Through a new item kind `harness`. It names the folder, the chart source, the delivered MIDI and the prompt, with
+  their sha256 values and the arm or sheet id. The source is re-judged in memory with the same post-step computation as
+  factory records, under the archived rule set and the current one. Nothing is imported or written into the folder (lead,
+  2026-12-18, slot-7 finding).
+- Q: How does a plan list 400 folders without 400 hand-written JSON items?
+  → A: Through `harness_lists`: tab-separated lists with a header row, one row per folder, whose rows become items. The
+  200 V2 re-exports (reexport rows) and the census rows use the same lists.
+- Q: Is a missing file or hash a plan refusal or an item quarantine?
+  → A: An item quarantine with a named code, so the other songs still run and every census row keeps a disposition:
+  - `reprove.harness_missing`: a file, or a listed hash, is absent;
+  - `reprove.harness_hash`: a hash differs.
+- Q: Does a change between the archived and current rule sets quarantine the song?
+  → A: No. It is disclosed as `rule_change`, and the archived rule set alone decides the re-proof. The two rule versions
+  stay separate (MG-3676 amendment 001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Re-export a credited V2 sheet on the gated build (Priority: P1)
@@ -162,6 +181,54 @@ next to unchanged made, scored and reproved builds.
    - The `builds` field is unchanged.
    - The re-proving build is recorded only as `reproved`.
 
+### User Story 4 - Re-prove a harness song folder (Priority: P1)
+
+An engineer lists the harness song folders in a tab-separated list. Each row names the folder, the delivered MIDI and its
+sha256, the prompt sha256 and the arm or sheet id, and optionally the archived state and reasons from the harness status
+table. The re-proof checks that the files exist and that their hashes match. It then re-judges the chart source on the
+gated build under the archived rule set and the current one, the same way factory records are re-judged.
+
+- A song whose bytes and judgement reproduce is reproved.
+- A missing file, a missing or different hash, different MIDI or a different archived judgement quarantines the song with
+  its own code.
+- The harness folders are never written to.
+
+**Why this priority**: without it the 400 harness songs cannot be re-proved at all (slot-7's finding). The 200 V2
+re-exports and the census rows come from the same folders.
+
+**Independent Test**: planted harness folders, each with a prompt, a source chart (the funk-002 dev chart) and a MIDI.
+
+| Case | Expected result |
+|------|-----------------|
+| Exact (MIDI built from the source with the listed credit) | Reproved |
+| The MIDI file is missing | Quarantined, `reprove.harness_missing` |
+| The listed prompt hash differs | Quarantined, `reprove.harness_hash` |
+| The row gives no prompt hash | Quarantined, `reprove.harness_missing` |
+| The MIDI was built with another credit | Quarantined, `reprove.midi_differs` |
+| The listed archived state differs | Quarantined, `reprove.decision_differs` |
+
+**Acceptance Scenarios**:
+
+1. **Given** a harness folder whose MIDI and prompt hashes match the list, and whose source re-judged under the archived
+   rule set builds the archived MIDI bytes, **When** re-proved, **Then** the item is `reproved`.
+   - The result records, for the archived and the current rule set, the rule set, state, reason codes and MIDI sha256.
+   - It records the arm or sheet id, and both builds.
+2. **Given** a folder where a named file is missing, or a row with no MIDI or prompt hash, **When** re-proved, **Then**
+   the item is `quarantined` with `reprove.harness_missing` naming what is missing, and the run goes on.
+3. **Given** a listed hash that differs from the file's bytes, **When** re-proved, **Then** the item is quarantined with
+   `reprove.harness_hash` naming the file and both hashes. Nothing is re-judged.
+4. **Given** archived-rules MIDI that differs from the archived MIDI, **When** re-proved, **Then** the item is
+   quarantined with `reprove.midi_differs` and both hashes.
+5. **Given** an archived state or reasons in the list that differ from the archived-rules re-judge, **When** re-proved,
+   **Then** the item is quarantined with `reprove.decision_differs`, and the differences are listed.
+6. **Given** a song whose state or reasons differ between the archived and the current rule set, **When** re-proved,
+   **Then** `rule_change` is true, the difference is shown, and this alone does not quarantine the song.
+7. **Given** a harness list with reexport rows (folder-relative chart and MIDI, a credit and a MIDI hash), **When**
+   re-proved, **Then** each row is re-exported as in User Story 1. A different MIDI hash quarantines it with
+   `reprove.harness_hash`.
+8. **Given** any harness run, **When** it ends, **Then** every harness folder holds exactly the files it held before,
+   byte for byte.
+
 ### Edge Cases
 
 - **A re-export chart fails the chart check, or makes no sound.** The item is quarantined with
@@ -240,6 +307,50 @@ next to unchanged made, scored and reproved builds.
 - **FR-A13**: The re-proof MUST change no scoring rule, acceptance rule, verdict or census number of Music's lane. It
   only reports dispositions.
 
+- **FR-A14**: A plan item of kind `harness` MUST name these fields:
+  - `dialect`;
+  - `folder`, relative to the plan;
+  - `midi`, relative to the folder;
+  - `midi_sha256`;
+  - `prompt_sha256`;
+  - `arm`, the arm or sheet id.
+
+  It MAY name these fields:
+  - `source` (default `source.txt`) and `prompt` (default `prompt.txt`), both relative to the folder;
+  - `credit` (default `MG Chart`);
+  - `archived {state, reasons}`, where state is ready or held and reasons is a list of reason codes;
+  - `number` (default the id);
+  - `archived_rules` (default `judge-400`) and `current_rules` (default `judge-strict`);
+  - `purpose`, `census` and `historical`.
+
+  A missing `dialect`, `folder`, `midi` or `arm`, or an unknown rule set, refuses the plan with `factory.usage`. A missing
+  hash does not refuse the plan: it quarantines the item (FR-A15).
+- **FR-A15**: Before anything is re-judged, the harness re-proof MUST check two things:
+  - Every named file (source, MIDI and prompt) exists. A missing file quarantines the item with `reprove.harness_missing`
+    naming the file. An absent `midi_sha256` or `prompt_sha256` quarantines it with the same code, naming the field.
+  - The MIDI and prompt bytes hash to the listed values. A difference quarantines the item with `reprove.harness_hash`,
+    naming the file and both hashes.
+
+  In both cases the item is not re-judged, and the run continues with the other items.
+- **FR-A16**: The re-proof MUST re-judge the source bytes in memory with the MG-3657 post-step computation (first attempt,
+  the item's credit and number), the same computation a factory record's re-proof uses, once under the archived rule set
+  and once under the current one. For each it records `{rules, state, reasons, midi_sha256}`. It writes nothing into the
+  folder or anywhere else except the report.
+- **FR-A17**: The archived-rules MIDI MUST equal the archived MIDI, otherwise the item is quarantined with
+  `reprove.midi_differs` and both hashes. When `archived` is given, its state and its sorted set of reason codes MUST equal
+  the archived-rules re-judge, otherwise `reprove.decision_differs` with the differences. `rule_change` is true when the
+  current-rules state or reasons differ from the archived-rules ones. It is disclosed and never quarantines.
+- **FR-A18**: A plan MAY name `harness_lists`, a list of `{file, dialect}`. Each file is a tab-separated list with a header
+  row:
+  - Required columns: id, folder, midi, midi_sha256, prompt_sha256 and arm.
+  - Optional columns: kind (harness or reexport, default harness), source, prompt, chart, credit, state, reasons
+    (comma-joined), census (comma-joined), purpose, maker and scorer.
+
+  Each row becomes one plan item with the same rules as a JSON item. A reexport row resolves `chart` and `midi` inside its
+  folder, and checks `midi_sha256` as in FR-A15. An unreadable list, a missing required column or a duplicate id refuses
+  the plan with `factory.usage`. Rows count toward the 10000-item limit.
+- **FR-A19**: A `reexport` item MAY name `folder`, which makes `chart` and `midi` folder-relative, and `midi_sha256`. When
+  that hash is given, it is checked as in FR-A15.
 ### Key Entities
 
 - **Re-export item**: one credited V2 sheet with its archived V2 MIDI and V1 credit.
@@ -247,6 +358,9 @@ next to unchanged made, scored and reproved builds.
 - **Census label**: one of the eight categories of the handoff's action 27.
 - **Census row**: one line of census.tsv per result.
 - **Record item**: a census row with no re-provable inputs, and the reason why.
+- **Harness item**: one harness song folder: the chart source, the delivered MIDI and the prompt with their hashes, the arm or
+  sheet id, and the archived judgement.
+- **Harness list**: a tab-separated list of harness folders whose rows become plan items.
 
 ## Success Criteria *(mandatory)*
 
@@ -262,6 +376,12 @@ next to unchanged made, scored and reproved builds.
 - **SC-A05**: After a run, every archived input file is byte-identical, and nothing exists outside the new report folder
   that did not exist before.
 - **SC-A06**: Every existing MG-3680 core and CLI test passes unchanged.
+
+- **SC-A07**: Each planted harness case gets its own code, and an exact planted folder is reproved with both rule sets
+  recorded. The cases are: exact, missing MIDI, missing prompt hash, different prompt hash, different credit and different
+  archived state.
+- **SC-A08**: After a harness run, every planted harness folder is byte-identical to its state before the run. A harness
+  list with harness, reexport and labelled rows yields one census.tsv row per result.
 
 ## Assumptions
 
