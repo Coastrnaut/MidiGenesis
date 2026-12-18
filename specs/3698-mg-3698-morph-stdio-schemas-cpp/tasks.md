@@ -71,7 +71,7 @@
       `tests/cli/CMakeLists.txt` next to core.experiment_contract.
 - [X] T012 Run the one-time old-against-new comparison (quickstart 1) on the same bin folder. Record the counts under
       "Evidence" in quickstart.md.
-- [ ] T013 Run the targeted tests (core.review_stdio, core.review_stdio_parity, mcp.chart_cli_parity,
+- [X] T013 Run the targeted tests (core.review_stdio, core.review_stdio_parity, mcp.chart_cli_parity,
       core.experiment_contract, core.experiment_entry_points, cli.morph_score_batch), then the hand-run review scripts,
       then `ctest --preset agent-ninja-product` (CMake changed).
 - [X] T014 [P] Add a short paragraph on `review-stdio` to `docs/cli/README.md`, and note the thinner adapter in

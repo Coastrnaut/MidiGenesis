@@ -54,3 +54,13 @@ equal.
 - Run alone, the review_stdio_test outputs of the old and new adapters are byte-identical (`diff`).
 - None of these failures involves a moved check: every failing call passed its argument checks and failed in the
   review work itself.
+
+**After merging proto P18 (34cd0363b).**
+- Two governed listings gained the new command. The studio action audit maps `midigenesis review-stdio tools` and
+  `check` as legacy_lab (tests/cli/studio/audit/coverage-map.json), and the regenerated interface index lists them
+  under MG-3698. Both generated references were rewritten with their write modes.
+- The targeted run gave 37/37 passed (log slot7-targeted5): the set above plus the audit pair and
+  core.r7_linux_build_part1.
+- The product guards (`ctest --preset agent-ninja-product`, log slot7-product11) ran 2386 tests. The only failure was
+  governance.interface_index, fixed by the regenerated index above. Its rerun with the selftest and the audit pair gave
+  4/4.
