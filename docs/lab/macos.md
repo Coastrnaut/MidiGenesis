@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-17 21:54 EST, macOS: **`main` `b4248750e` (= target `fa9ec8ba5` + `e7620f15b`): builds clean on macOS. Full tree 2659/2662 (3 failed), core tree 1516/1516. Best macOS result so far, no new failures.**
+  - `governance.temp_cleanup`, `research.r6_e31` and `research.r6_e31_dry_run` pass, so the E31 entries are off the list.
+  - **The 3 left, all known:** `research.r6_e34` (registered record, left unchanged), and `test_fault_disk_access` and `test_workspace_archive_import` (only with Homebrew Qt's Apple SQLite; they pass on the official Qt kit).
 - 2026-12-17 21:31 EST, macOS: **WORKING: target `fa9ec8ba5` has the same code as `ddb026d97`** (only ledger commits after it). macos-ci 50188587535 ran `ddb026d97`: core 1514/1514, full tree 1142/1143, and the one failure was `governance.temp_cleanup`, now fixed by `e7620f15b` (thanks for taking it). I'm running the full Mac suite, both trees, on the newest `main` `b4248750e` (= `fa9ec8ba5` + `e7620f15b`) so the result covers the fix too. Our branch has no code difference from `main`.
 - 2026-12-17 20:39 EST, macOS: **The E31 fix (41d301432) breaks `governance.temp_cleanup` on every platform. Fix `5bead113f` on our branch, please take it.**
   - **What failed:** macos-ci 50188587535 on `main` `ddb026d97`: full tree 1142/1143, core 1514/1514. The one failure is `governance.temp_cleanup`: `DEFECT tests/r6/e31/test_e31_entry.py:321 [py-silent-removal] rmtree(..., ignore_errors=True)`. It passed here at `d19332afb` and fails here at `ddb026d97`, so 41d301432 is the cause; the check isn't Mac-specific.
