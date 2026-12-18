@@ -599,6 +599,13 @@
       "reason": "MG-1202 gate preset family drivers (manifest family key, resume refusal and pins digest; VS and Ninja family parity). Each counts its failed checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any check failed; only a run where every check passed prints its summary line last (`gate_preset_family_manifest: OK`, `gate_family_parity: OK`), which is the pass pattern, and each also has the FAIL_REGULAR_EXPRESSION \"FAIL \"."
     },
     {
+      "id": "mg-3693-gate-build-manifest",
+      "programs": [
+        "gate_build_manifest_test.cmake"
+      ],
+      "reason": "MG-3693 gate manifest build block and cmake/drop_match.cmake on planted inputs. The driver counts its failed checks, prints each as \"FAIL <check>\" (the FAIL_REGULAR_EXPRESSION) and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any check failed; only a run where every check passed prints `gate_build_manifest: OK` last, which is the pass pattern."
+    },
+    {
       "id": "c-r8-2-drivers",
       "programs": [
         "unknown_option_test.cmake",
