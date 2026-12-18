@@ -246,8 +246,40 @@ Result<Plan> readPlan(const std::string& path) {
             if (!chart::dialectFromName(it["dialect"].asString())) return R::fail("factory.usage", "item " + id + ": dialect is funk or industrial");
             if (!it["made_build"].isObject() || it["made_build"]["id"].asString().empty())
                 return R::fail("factory.usage", "item " + id + " needs made_build {id, program_sha256}");
+        } else if (kind == "reexport") {  // amendment 001
+            for (const char* f : {"dialect", "chart", "midi", "credit"})
+                if (auto st = need(f); !st.ok()) return st.error();
+            if (!chart::dialectFromName(it["dialect"].asString())) return R::fail("factory.usage", "item " + id + ": dialect is funk or industrial");
+            const bool safe = id.size() <= 128 && id != "." && id != ".." &&
+                              std::all_of(id.begin(), id.end(), [](char c) {
+                                  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
+                              });
+            if (!safe) return R::fail("factory.usage", "item " + id + ": a reexport id is letters, digits, '.', '_' or '-' (at most 128, not . or ..)");
+            if (it.contains("made_build") && !it["made_build"].isObject())
+                return R::fail("factory.usage", "item " + id + ": made_build is {id, program_sha256}");
+        } else if (kind == "record") {  // amendment 001
+            if (auto st = need("reason"); !st.ok()) return st.error();
         } else {
-            return R::fail("factory.usage", "item " + id + ": kind must be song or step");
+            return R::fail("factory.usage", "item " + id + ": kind must be song, step, reexport or record");
+        }
+        // Amendment 001: census labels from the fixed set, each once; historical maker and scorer are strings or null.
+        if (it.contains("census")) {
+            if (!it["census"].isArray()) return R::fail("factory.usage", "item " + id + ": census is a list of labels");
+            std::set<std::string> seen;
+            for (const auto& l : it["census"].asArray()) {
+                const bool known = l.isString() && std::any_of(std::begin(kReproveCensusLabels), std::end(kReproveCensusLabels),
+                                                               [&](const char* k) { return l.asString() == k; });
+                if (!known) return R::fail("factory.usage", "item " + id + ": census label " + (l.isString() ? l.asString() : l.dump()) +
+                                                                " is not one of invalid, pending, revoked, copy, broad, mismatch, historical, cited");
+                if (!seen.insert(l.asString()).second) return R::fail("factory.usage", "item " + id + ": census label " + l.asString() + " repeats");
+            }
+        }
+        if (it.contains("historical")) {
+            const Json& h = it["historical"];
+            if (!h.isObject()) return R::fail("factory.usage", "item " + id + ": historical is {maker, scorer}");
+            for (const auto& [k, v] : h.asObject())
+                if ((k != "maker" && k != "scorer") || !(v.isString() || v.isNull()))
+                    return R::fail("factory.usage", "item " + id + ": historical holds maker and scorer, each a string or null");
         }
         // Every path of the item passes the holdout guard.
         for (const char* f : {"dir", "chart", "midi", "binding", "verdict", "reverdict", "parent_chart", "coverage", "keymap"})
