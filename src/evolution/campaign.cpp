@@ -301,6 +301,8 @@ Status validateCampaign(const CampaignConfig& cfg) {
         if (!safeId(job.id)) return Status::fail("campaign.bad_job_id", "job id '" + job.id + "' must be 1-64 characters of [A-Za-z0-9._-]");
         if (!ids.insert(job.id).second) return Status::fail("campaign.duplicate_job", "duplicate job id '" + job.id + "'");
         if (!gen::findPreset(job.request.preset)) return Status::fail("campaign.bad_preset", "job '" + job.id + "': unknown preset '" + job.request.preset + "'");
+        if (auto wp = analysis::weightProfileFor(profileName(job)); !wp && wp.error().code.rfind("range.", 0) == 0)
+            return wp.error();  // MG-3706/3707: an ungated range profile is never a campaign target (no override)
         if (!analysis::weightProfileFor(profileName(job))) return Status::fail("campaign.bad_weights", "job '" + job.id + "': no weight profile '" + profileName(job) + "'");
         if (job.recurrenceCeiling && !(*job.recurrenceCeiling >= 0.0 && *job.recurrenceCeiling <= 1.0))
             return Status::fail("campaign.bad_theme", "job '" + job.id + "': theme.recurrenceCeiling must be in 0..1");

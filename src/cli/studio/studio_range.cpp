@@ -278,6 +278,15 @@ Result<Json> cmdGate(Invocation& inv) {
     const Json& p = inv.params;
     for (const char* k : {"profile_file", "date", "out"})
         if (text(p, k).empty()) return usage("give --profile-file, --set funk200=VARIANTS,TABLE (and industrial96, lakh0), --date and --out");
+    std::map<std::string, std::pair<std::string, std::string>> sets;
+    for (const auto& s : many(p["set"])) {
+        const auto eq = s.find('='), comma = s.find(',', eq == std::string::npos ? 0 : eq);
+        if (eq == std::string::npos || comma == std::string::npos || eq == 0 || comma + 1 >= s.size())
+            return usage("--set takes NAME=VARIANTS,TABLE");
+        sets[s.substr(0, eq)] = {s.substr(eq + 1, comma - eq - 1), s.substr(comma + 1)};
+    }
+    for (const char* need : {"funk200", "industrial96", "lakh0"})
+        if (!sets.count(need)) return usage(std::string("the gate needs --set ") + need + "=VARIANTS,TABLE (all three sets)");
     auto doc = readText(text(p, "profile_file"), "profile");
     if (!doc) return doc.error();
     auto profile = analysis::readRangeProfileDocument(doc.value());
@@ -294,15 +303,6 @@ Result<Json> cmdGate(Invocation& inv) {
         if (!cj.ok()) return Result<Json>::fail("range.table", "the coverage file is not JSON");
         in.coverage = cj.value();
     }
-    std::map<std::string, std::pair<std::string, std::string>> sets;
-    for (const auto& s : many(p["set"])) {
-        const auto eq = s.find('='), comma = s.find(',', eq == std::string::npos ? 0 : eq);
-        if (eq == std::string::npos || comma == std::string::npos || eq == 0 || comma + 1 >= s.size())
-            return usage("--set takes NAME=VARIANTS,TABLE");
-        sets[s.substr(0, eq)] = {s.substr(eq + 1, comma - eq - 1), s.substr(comma + 1)};
-    }
-    for (const char* need : {"funk200", "industrial96", "lakh0"})
-        if (!sets.count(need)) return usage(std::string("the gate needs --set ") + need + "=VARIANTS,TABLE (all three sets)");
     for (const auto& [name, files] : sets) {
         auto vt = readText(files.first, "variant list of " + name);
         if (!vt) return vt.error();

@@ -39,28 +39,28 @@ suggest(--score-batch "${WORK}/score.json" --out "${WORK}/score-out.json")
 studio(7 "range.not_gated" chart headroom "${WORK}/song.mgchart" --original "${WORK}/song.mgchart" --dialect funk --weights range-rnb)
 # FR-024: the reporting-only path accepts --profile range-<genre> by name; no profile is built on this branch, so it
 # reports the unknown profile (not a gate refusal), and a non-range --profile is a validation error.
-studio(5 "score.unknown_profile" chart analyze "${WORK}/song.mgchart" --dialect funk --profile range-rnb)
-studio(2 "" chart analyze "${WORK}/song.mgchart" --dialect funk --profile funk)
+studio(3 "score.unknown_profile" chart analyze "${WORK}/song.mgchart" --dialect funk --profile range-rnb)
+studio(3 "chart.analysis.profile" chart analyze "${WORK}/song.mgchart" --dialect funk --profile funk)
 
 # MG-3707 studio range gate: usage (no profile; a missing set) and an unreadable profile.
-studio(2 "studio.usage.range" range gate --date 2026-12-20 --out "${WORK}/gate.json")
+studio(2 "studio.usage" range gate --date 2026-12-20 --out "${WORK}/gate.json")
 studio(2 "studio.usage.range" range gate --profile-file "${WORK}/p.json" --set funk200=a,b --date 2026-12-20 --out "${WORK}/gate.json")
 studio(3 "studio.io.range" range gate --profile-file "${WORK}/nothing.json" --set funk200=a,b --set industrial96=a,b --set lakh0=a,b --date 2026-12-20 --out "${WORK}/gate.json")
 
 file(WRITE "${WORK}/list.txt" "# planted\nmissing.mid\n")
 file(WRITE "${WORK}/empty.txt" "# nothing\n")
-studio(2 "studio.usage.range" range variants --list "${WORK}/list.txt" --out "${WORK}/out")
+studio(2 "studio.usage" range variants --list "${WORK}/list.txt" --out "${WORK}/out")
 studio(2 "studio.usage.range" range variants --list "${WORK}/list.txt" --seeds 1 --ops C10 --out "${WORK}/out")
-studio(3 "studio.io.range" range variants --list "${WORK}/nolist.txt" --seeds 1 --out "${WORK}/out")
-studio(5 "studio.validation.list" range variants --list "${WORK}/empty.txt" --seeds 1 --out "${WORK}/out")
+studio(3 "studio.io.range" range variants --list "${WORK}/nolist.txt" --seeds 1 --genre-median 60 --out "${WORK}/out")
+studio(5 "studio.validation.list" range variants --list "${WORK}/empty.txt" --seeds 1 --genre-median 60 --out "${WORK}/out")
 studio(0 "mg.range_variants/1" range variants --list "${WORK}/list.txt" --seeds 1,2 --ops C0,C1 --out "${WORK}/out")
 file(READ "${WORK}/out/variants.tsv" _table)
 if(NOT _table MATCHES "unreadable:1\tC1\t2\t\tfailed")
     fail("variants.tsv lacks the failed row of the missing file:\n${_table}")
 endif()
-studio(7 "studio.output.exists" range variants --list "${WORK}/list.txt" --seeds 1 --out "${WORK}/out")
-studio(2 "studio.usage.range" range build --genre Rock --out "${WORK}/p.json")
-studio(2 "studio.usage.range" range screen --genre Rock --out "${WORK}/s.json")
+studio(7 "studio.output.exists" range variants --list "${WORK}/list.txt" --seeds 1 --ops C0,C1 --out "${WORK}/out")
+studio(2 "studio.usage" range build --genre Rock --out "${WORK}/p.json")
+studio(2 "studio.usage" range screen --genre Rock --out "${WORK}/s.json")
 studio(3 "studio.io.range" range build --declaration "${WORK}/none.json" --statistics "${WORK}/none.json" --screen "${WORK}/none.json"
        --e41 "${WORK}/none.json" --genre Rock --out "${WORK}/p.json")
 

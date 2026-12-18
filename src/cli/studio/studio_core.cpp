@@ -926,6 +926,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                     std::string name(v);
                     std::replace(name.begin(), name.end(), '-', '_');
                     params[name] = p.get(v);
+                    if (const auto av = p.all.find(v); av != p.all.end() && av->second.size() > 1) {  // MG-3706: a repeated value option (--set, --scored, --variants) keeps every value
+                        Json all = Json::array();
+                        for (const auto& one : av->second) all.push(one);
+                        params[name] = all;
+                    }
                 }
         }
 

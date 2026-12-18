@@ -524,7 +524,7 @@ int report(const std::string& funkPath) {
     RP_CHECK(rr["terms"].asArray()[3]["metric"].asString() == "rhythm.syncopation" &&
              rr["terms"].asArray()[3]["value"].asDouble() == base.value()["metrics"]["rhythm.syncopation"].asDouble());
     RP_CHECK(an::rangeProfileForDialect("funk") == "range-rnb" && an::rangeProfileForDialect("industrial") == "range-metal");
-    RP_CHECK(an::rangeProfileForDialect("industrial", "v3") == "range-electronic-v3" && an::rangeProfileForDialect("jazz").empty());
+    RP_CHECK(an::rangeProfileForDialect("industrial", "v3") == "range-metal-v3" && an::rangeProfileForDialect("jazz").empty());
     return 0;
 }
 
