@@ -10247,3 +10247,7 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3701 — Export assistant audio previews record their SoundFont and licence
 
 **Dependency:** MG-3522. **Spec slug:** mg-3701-export-assistant-soundfont-record. **Scope:** The export assistant writes the MG-3522 SoundFont record beside each audio preview it renders with a SoundFont, listed in its plan before any file is written; oscillator previews and every other byte stay unchanged. **Acceptance:** AC-1: an assistant preview rendered with a SoundFont has a matching .soundfont.json that checkSoundFontRecord accepts and the plan lists it. AC-2: oscillator previews and plans are byte-identical. AC-3: a planted record beside the wrong file fails.
+
+#### MG-3702 — CHART crossings read with velocity_range held at O (official reading)
+
+**Dependency:** MG-3627. **Spec slug:** mg-3702-chart-velocity-frozen-crossings. **Scope:** Chart scoring, accept and stamp/report outputs: compute CHART with the velocity_range term held at the original (O) value; print that reading as the official crossing count and label the 184 and 0.5-cap readings as record-only. **Acceptance:** Every acceptance, stamp and report that prints a crossing count shows the velocity_range-at-O reading as official and labels the others; a velocity-only edit cannot change the official crossing verdict (planted test); funk official count on the 13 crossings reproduces 0 of 13 on fixture equivalents; non-crossing scores unchanged byte for byte.
