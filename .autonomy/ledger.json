@@ -183195,9 +183195,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3714",
+      "name": "Whole-song MIDI to MGChart importer",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3712"
+      ],
+      "slug": "mg-3714-midi-to-mgchart-importer",
+      "spec_path": "specs/3714-mg-3714-midi-to-mgchart-importer",
+      "scope": "A Qt-free importer that turns a whole MIDI song (format 0 or 1, any PPQ, tempo map, time signatures, drums, programs, multiple parts) into one MGChart, with a CLI command and MCP tool; every note, part (channel, program, drum flag), tempo change and time signature carried over, and anything the MGChart format cannot hold refused or reported with a reason code, never silently dropped",
+      "acceptance": "MIDI -> MGChart -> MIDI keeps an identical (pitch, onset, duration, velocity) multiset per part plus tempo map and time signatures on planted fixtures (format 0 and 1, odd PPQ, tempo and meter changes, drums, overlapping notes); unrepresentable content reported per reason; byte-identical reruns; Qt-free core",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T18:18:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 2026-12-18 (lead session: \"yes, one chart always latest, and build the importer first\"); needed by MG-3713 set B and set A chart-2 before the fidelity run of record. Full Spec Kit."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T18:10:47+00:00",
+  "updated_utc": "2026-12-18T18:18:51+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -183413,7 +183441,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2427,
+    "count": 2428,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
