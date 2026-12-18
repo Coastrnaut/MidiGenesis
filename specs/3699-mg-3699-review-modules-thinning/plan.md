@@ -6,7 +6,7 @@
 
 ## Summary
 
-Fourteen pure helpers of the review modules move into a new Qt-free C++ unit of `mg_evidence`, served as `review.*`
+Thirteen pure helpers of the review modules move into a new Qt-free C++ unit of `mg_evidence`, served as `review.*`
 ops of `mg_evidence review-serve` (MG-3618):
 - chart_review: match_cost, scope_cost, expanded_cost, compare, check_patch, near_ties, omissions, name_overlap,
   lead_selection;
