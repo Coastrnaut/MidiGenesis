@@ -1595,6 +1595,12 @@ target_link_libraries(notice_handoff_offline_check PRIVATE mg_core)
 mg_apply_flags(notice_handoff_offline_check)
 add_test(NAME backlog.cap_0003.ac01_fail_middle_role_handoff_offline COMMAND mg_core_tests notice_handoff_offline_check)
 set_tests_properties(backlog.cap_0003.ac01_fail_middle_role_handoff_offline PROPERTIES PASS_REGULAR_EXPRESSION "notice_handoff_offline_check: OK" TIMEOUT 120)
+# MG-1295: release-to-commit and Undo timed separately on notes1m, note multiset restored; slow store/Undo plants.
+mg_test_program(mg_core_tests commit_undo_bench_check core_standalone/commit_undo_bench_check.cpp)
+target_link_libraries(commit_undo_bench_check PRIVATE mg_core)
+mg_apply_flags(commit_undo_bench_check)
+add_test(NAME backlog.cap_0009.ac01_measure_commit_undo_million_notes COMMAND mg_core_tests commit_undo_bench_check)
+set_tests_properties(backlog.cap_0009.ac01_measure_commit_undo_million_notes PROPERTIES PASS_REGULAR_EXPRESSION "commit_undo_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
