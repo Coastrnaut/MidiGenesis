@@ -625,7 +625,12 @@ starts serial and admits a second worker only with measured headroom (run it thr
 whose full key matches; damaged entries are quarantined. `report` partitions requests, keeps denominators apart and
 withholds any forecast while a rate is zero or unknown. A supplied observation may carry `edit_size` (accept.py's
 fields); the report then lists it beside each gain with a per-chain total and points per 100 changes. It is reporting
-only (owner decision 144) and never changes a ranking, proposal or verdict.
+only (owner decision 144) and never changes a ranking, proposal or verdict. A supplied observation may also carry the
+MG-3627 guard's `audibility` record (or `detail.audibility`); when its outcome is not `ok` the step is refused, never
+eligible or proposed, with the cause `experiment.audibility: N velocity cell(s) without a passing MG-3627 guard; first
+...` (MG-3629 amendment 001). With `--catalogue`, credit is also counted once per title across workspaces in
+`CAT/credits/<title>.json`: the same plan and step from another workspace returns the same credit, and any other key
+for a credited title is refused (`experiment.credit_held`).
 
 The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
 SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
