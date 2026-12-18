@@ -655,13 +655,12 @@
       "reason": "MG-3681 regression cases (join first pass, credit-only, short evidence, labels). Each case stops at the first failed check with message(FATAL_ERROR) (non-zero exit, no OK line); `regress.<case>: OK` is the script's last statement, so the pattern adds nothing to the exit code."
     },
     {
-      "id": "proto-1217-ask-envelope-trace-drivers",
+      "id": "proto-1217-ask-envelope-drivers",
       "programs": [
         "factory_ask.cmake",
-        "envelope.cmake",
-        "chart_edit_trace.cmake"
+        "envelope.cmake"
       ],
-      "reason": "MG-3665 factory ask, MG-3679 envelope and MG-3649 chart edit trace CLI drivers. Every check reads the command's exit code, output or written files and stops at once with message(FATAL_ERROR) (the run and expect helpers included; no SEND_ERROR), so a failing case exits non-zero without the OK line; the OK line is the script's last statement, printed only after every check passed. Reviewed 2026-12-17 (fix/honesty-219)."
+      "reason": "MG-3665 factory ask and MG-3679 envelope CLI drivers. Every check reads the command's exit code, output or written files and stops at once with message(FATAL_ERROR) (the run and expect helpers included; no SEND_ERROR), so a failing case exits non-zero without the OK line; the OK line is the script's last statement, printed only after every check passed. Reviewed 2026-12-17 (fix/honesty-219)."
     }
   ]
 }
