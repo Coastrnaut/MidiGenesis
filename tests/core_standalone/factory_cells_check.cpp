@@ -42,7 +42,6 @@ std::string readFile(const fs::path& p) {
     std::ifstream i(p, std::ios::binary);
     return std::string(std::istreambuf_iterator<char>(i), {});
 }
-Json readJson(const fs::path& p) { return Json::parse(readFile(p)).value(); }
 
 std::vector<Cell> pool(int n) {
     std::vector<Cell> v;
