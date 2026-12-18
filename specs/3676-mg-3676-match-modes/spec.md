@@ -47,10 +47,10 @@ Resolved with documented defaults (autonomous run; reversible lead-agent decisio
   feature, and a later switch needs the comparison list and its own owner decision.
 - Q: Which verdicts does the comparison cover? → A: The matcher-dependent numbers per step: paired, unresolved and
   ambiguous counts; gross changed notes (the coverage receipt count); decision-171 ambiguous notes; decision-140 newly
-  silent, unknown and unresolved notes when a key map is given; and hook survival when a hook map is given. A step is
-  listed when any of them differs between the two modes.
+  silent, unknown and unresolved notes when a key map is given. Hook survival uses its own matcher, which neither
+  event mode changes, so it is not compared. A step is listed when any of the numbers differs between the two modes.
 - Q: Where do registered steps come from? → A: A steps file (tab-separated: step, final MIDI, parent MIDI and optional O
-  MIDI, key map and hook map paths) that the operator writes; the product reads the files in place. The registered
+  MIDI and key map paths) that the operator writes; the product reads the files in place. The registered
   steps are Music's private data: the comparison on them is a local run whose summary (counts and hashes only) is
   recorded; tests use dev fixtures only.
 - Q: Through which commands are the modes and the comparison used? → A: `midigenesis events pair A B [--match
