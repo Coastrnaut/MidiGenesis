@@ -3019,6 +3019,42 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
 - The report `DIR/reprove.json` (`mg.factory.reprove/1`) is written once into a new folder that is not inside a song
   folder. Exit 0 every result reproved, 5 any quarantined, 2 usage, 3 input or output failure.
 
+### Parent provenance records (`factory provenance`, MG-3686)
+
+Every attempt that `factory post` makes holds `provenance.json` (`mg.provenance.forward/1`). It is written beside
+`post.json`, never inside it, so re-proofs stay byte-identical. The record names:
+
+- the title and anchor (a pool cell may name `anchor` {title, chart_sha256?, midi_sha256?});
+- the send: brief, request, arm label and arm hash, route, CLI version, reply and runner record;
+- each transformation with its before and after sha256;
+- the credited chart, MIDI and credit.
+
+Any value that no file gives reads `unknown` and is listed; nothing is defaulted. Attempt 1 is cohort `factory`. A
+later attempt is cohort `step` and names the parent attempt's record seal.
+
+```text
+midigenesis factory provenance check RECORD --chart F [--midi F] [--parent-record F] [--json]
+midigenesis factory provenance step --parent-record F --operation NAME --before-chart F --after-chart F
+    [--before-midi F --after-midi F] --out F [--json]
+midigenesis factory provenance historical --inventory TSV --out F [--json]
+```
+
+`check` exits 0 for `ok`. It exits 5 for `provenance_changed` (the seal does not match), `provenance_mismatch` (the
+files are not the credited pair) or `provenance_chain` (the record does not name that parent record).
+
+`historical` builds the V1->V2 record (`mg.provenance.historical/1`) from an inventory TSV with the columns title,
+v1_chart, v1_midi, v2_chart, v2_midi and submission. It records the sha256 of each file that exists, and `unknown`
+otherwise. A transform is known only when a Music B submission's bytes equal the V2 chart; every other transform reads
+`unknown`. The output is deterministic, and holdout paths are refused.
+
+`factory reprove` reports each attempt's `provenance` as `ok`, `absent` (an attempt made before MG-3686) or a code. It
+quarantines `reprove.provenance_mismatch`, and `reprove.parent_provenance` for an item with `parent_chart` but no
+`parent_provenance` record that credits it.
+
+`accept.py` classifies the parent as `historical` (the parent pair is O's), `forward` (the contract's parent
+`provenance` record), `legacy_step_record` (a step id) or `missing`. It always refuses `provenance_mismatch`. It
+refuses `provenance_missing` only for `cohort: factory` or with `--require-provenance`.
+
 ## Campaigns
 
 A campaign is a list of compose and evolve jobs that `midigenesis campaign` runs one after another without
