@@ -50,7 +50,10 @@ MG_TEST_MAIN(factory_reprove_check) {
                           v3678 = "47f9e17ca0574006e2f98a02639c2abd5059c150b80143d6585d3e135c7f3269",
                           c3678 = "c06bf6c92f8f96b33273bbbc1beb0ccf1a5531c4c0a174273bce8f5af7619cc3",
                           vPre = "851e406cad382b7b13d5083e9a57fe3a31fe60dc9c4d533d6b43288da71e833e";
-        check(std::size(fp::kRuleVersions) == 3, "three 128-142 versions are known");
+        check(std::size(fp::kRuleVersions) == 4, "four 128-142 versions are known");
+        check(fp::ruleVersionOf(verdictWith("ddf3b79d40f18f7f12f1dc5ebbcf624508adbfa8a82bddae35e5c4dbcf9b7e6c",
+                                            "8ab51a768e3c70bf9ce8434eb7368ddd6811223fd10ea3c4ae709be1c0336b14")) == "MG-3628",
+              "the MG-3628 pair names version MG-3628 (amendment 006)");
         check(fp::ruleVersionOf(verdictWith(v3676, c3676)) == "MG-3676", "the MG-3676 pair names version MG-3676");
         check(fp::ruleVersionOf(verdictWith(v3678, c3678)) == "MG-3678", "the MG-3678 pair names version MG-3678");
         check(fp::ruleVersionOf(verdictWith(vPre, std::string(64, 'a'))) == "pre-MG-3678", "pre-MG-3678 by 128-142 alone");

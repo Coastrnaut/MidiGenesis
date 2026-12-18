@@ -55,6 +55,9 @@ inline constexpr RuleVersion kRuleVersions[] = {
      "c06bf6c92f8f96b33273bbbc1beb0ccf1a5531c4c0a174273bce8f5af7619cc3"},
     {"MG-3676", "6e6dd77c264273f8e206ed13fb0420410d150626808c32e0553ebff0b8e85653",
      "638b614750ffa35d8f7bb70311e14b4b54671995e93610fb3b740608453f0fe6"},
+    // MG-3628 amendment 006 (T014): below-floor velocity cells cleared only by an exact receipt match.
+    {"MG-3628", "ddf3b79d40f18f7f12f1dc5ebbcf624508adbfa8a82bddae35e5c4dbcf9b7e6c",
+     "8ab51a768e3c70bf9ce8434eb7368ddd6811223fd10ea3c4ae709be1c0336b14"},
 };
 // The version of an accept.py verdict: a name from kRuleVersions, "unknown" when its hashes match none, or "none" when
 // it records no rule_hashes rule list.
