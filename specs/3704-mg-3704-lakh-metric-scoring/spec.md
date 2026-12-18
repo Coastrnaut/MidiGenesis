@@ -55,6 +55,9 @@ MidiGenesis-tmp. Genre labels and genre statistics belong to MG-3705 and are out
   and research): a (chunk, channel) pair. On the real data the chunk reading dropped 7,144 of 18,110 files as "fewer than
   3 pitched tracks", because 16,336 of the 45,129 matched files are format 0 (one chunk holding every channel); the
   rule's intent (instrument parts, with drums named by channel 10) needs the pair.
+- Q: How does the stage 1 lead map name the lead track? → A (lead, 2026-12-18, after the first real selection found
+  3,464 of 13,733 lead tracks with empty or shared names): by index, `#N` (MG-3703 c4f5d6d013), the same
+  Composition::tracks index lakh-select's lead_track holds; a test checks both pick the same track in format 0 and 1.
 - Q: In a multi-track file, which tempo and time-signature events count? → A: events from every track chunk, merged by
   tick; at equal ticks the event of the later track chunk (then the later event in that chunk) wins.
 - Q: What does the 1,000-file determinism check compare? → A: two stage 1 batch runs over sample1000.tsv, the first with
@@ -235,9 +238,9 @@ MSD track id, artist name or per-file value, only counts.
   median; ties go to the lower index in the song's track list; none qualifying = no lead.
 - **FR-018**: `lakh-select` MUST add to corpus.tsv the columns `lead_track` (index or empty), `lead_median_pitch` (or
   empty) and `lead_name` (escaped), and write `lead_map.tsv` and `sample1000_lead_map.tsv` (a `# lead rule <name>` line,
-  then `path<TAB>track name` for every kept file whose lead track has a non-empty name, without tab or line break,
-  shared by no other track, so `--melody-track` selects exactly it). selection.json counts mapped files, files with no
-  lead, names that cannot map and files the song loader refuses. Stage 1 is scored with `--lead-lane-from lead_map.tsv`;
+  then `path<TAB>#N` for every kept file with a lead, N being the lead's index in Composition::tracks as MG-3703's
+  loader opens the song, format 0 split per channel; MG-3703 selects a lead by that index). selection.json counts mapped
+  files, files with no lead and files the song loader refuses. Stage 1 is scored with `--lead-lane-from lead_map.tsv`;
   `lakh-summary` records per stage the mapped row count and, for stage 1 when rows are mapped, `lead_rule`.
 - **FR-016**: `lakh-select` MUST refuse (exit 5) an `--out-dir` that lies inside a Git working tree (a `.git` entry in
   it or any parent folder), so per-file outputs cannot be written into a repository by mistake.

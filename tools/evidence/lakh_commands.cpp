@@ -70,7 +70,6 @@ void refuseInsideGit(const fs::path& dir) {
 // The lead lane of one kept file under the shared rule (FR-017), on the song as `analyze` opens a MIDI file.
 struct Lead {
     std::string track, median, name;  // cells; empty when there is no lead lane
-    bool mapped = false;              // the name selects exactly this track for --melody-track
     bool loadFailed = false;
 };
 Lead leadOf(const fs::path& file) {
@@ -88,9 +87,6 @@ Lead leadOf(const fs::path& file) {
     l.track = std::to_string(*choice.track);
     l.median = Json(*choice.medianPitch).dump();
     l.name = name;
-    // Mapped only when --melody-track NAME selects exactly this track (and the name fits one TSV cell).
-    l.mapped = name.find_first_of("\t\r\n") == std::string::npos &&
-               mg::analysis::melodyTrackByName(song.value(), name) == &tracks[*choice.track];
     return l;
 }
 
@@ -202,7 +198,7 @@ Outcome runSelect(const Args& a) {
     const std::string corpusHeader = "# path\tmd5\ttrack\tscore\tfold\tartist_key\tlead_track\tlead_median_pitch\tlead_name\n";
     std::string corpus = corpusHeader;
     std::vector<std::string> corpusRows, mapRows;
-    std::int64_t leadNone = 0, leadMapped = 0, leadUnmappable = 0, leadLoadFailed = 0;
+    std::int64_t leadNone = 0, leadMapped = 0, leadLoadFailed = 0;
     std::set<std::string> corpusMd5, keys;
     std::array<std::int64_t, 5> folds{};
     std::int64_t limitedKept = 0;
@@ -226,11 +222,11 @@ Outcome runSelect(const Args& a) {
         const Lead lead = leadOf(file);
         if (lead.loadFailed) ++leadLoadFailed;
         else if (lead.track.empty()) ++leadNone;
-        else if (lead.mapped) ++leadMapped;
-        else ++leadUnmappable;
+        else ++leadMapped;
         corpusRows.push_back(path + "\t" + md5 + "\t" + k.track + "\t" + Json(k.score).dump() + "\t" + std::to_string(fold) + "\t" +
                              lakh::escapeCell(key) + "\t" + lead.track + "\t" + lead.median + "\t" + lakh::escapeCell(lead.name) + "\n");
-        mapRows.push_back(lead.mapped ? path + "\t" + lead.name + "\n" : std::string());
+        // MG-3703 lead by index: `#N` is Composition::tracks[N] of the same loader (openSongForAnalysis).
+        mapRows.push_back(lead.track.empty() ? std::string() : path + "\t#" + lead.track + "\n");
     }
     step("validity", corpusRows.size(), withArtist.size() - corpusRows.size());
     std::string sample = corpusHeader;
@@ -284,7 +280,6 @@ Outcome runSelect(const Args& a) {
     lead["rule"] = mg::analysis::kLeadLaneRuleName;
     lead["mapped"] = leadMapped;
     lead["no_lead"] = leadNone;
-    lead["name_not_unique_or_empty"] = leadUnmappable;
     lead["load_failed"] = leadLoadFailed;
     summary["lead"] = Json(std::move(lead));
     Json doc(std::move(summary));

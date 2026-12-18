@@ -10,9 +10,11 @@
 #include "../../support/mg_temp_dir.h"
 
 #include "midigenesis/analysis/lead_lane_rule.h"
+#include "midigenesis/analysis/metrics_batch.h"
 #include "midigenesis/midi/smf.h"
 
 #include <iostream>
+#include <sstream>
 #include <map>
 #include <regex>
 #include <string>
@@ -94,6 +96,29 @@ std::string smf(const Spec& s) {
     return std::string(bytes.begin(), bytes.end());
 }
 
+// Format 0: one chunk, pitched channels 0, 1, 2 (pitches 60, 61, 62) and drums, 90 s; the lead is channel 2.
+std::string formatZero() {
+    mg::midi::SmfFile f0;
+    f0.format = 0;
+    f0.division = 480;
+    mg::midi::RawTrack t;
+    for (int ch : {0, 1, 2, 9}) {
+        mg::midi::RawEvent on;
+        on.tick = 0;
+        on.status = static_cast<std::uint8_t>(0x90 | ch);
+        on.data = {static_cast<std::uint8_t>(ch == 9 ? 36 : 60 + ch), 90};
+        mg::midi::RawEvent off = on;
+        off.tick = 960 * 90;
+        off.status = static_cast<std::uint8_t>(0x80 | ch);
+        off.data[1] = 0;
+        t.events.push_back(on);
+        t.events.push_back(off);
+    }
+    f0.tracks.push_back(t);
+    const auto b = mg::midi::writeSmf(f0);
+    return std::string(b.begin(), b.end());
+}
+
 struct Lakh {
     fs::path root;
     std::map<int, std::string> files;  // n -> bytes written under lmd_full
@@ -121,13 +146,14 @@ Lakh plant(const fs::path& root) {
         "\"TRA5\": {\"" + md5(5) + "\": 0.7, \"" + md5(6) + "\": 0.7}, \"TRNA\": {\"" + md5(7) + "\": 0.8},"
         "\"TRA8\": {\"" + md5(8) + "\": 0.8}, \"TRA10\": {\"" + md5(10) + "\": 0.8}, \"TRA11\": {\"" + md5(11) + "\": 0.8},"
         "\"TRA12\": {\"" + md5(12) + "\": 0.8}, \"TRA13\": {\"" + md5(13) + "\": 0.8}, \"TRA14\": {\"" + md5(14) + "\": 0.8},"
-        "\"TRA15\": {\"" + md5(15) + "\": 1.0}}";
+        "\"TRA15\": {\"" + md5(15) + "\": 1.0}, \"TRA17\": {\"" + md5(17) + "\": 0.8}}";
     put(root / "match_scores.json", scores);
     std::string tracks;
     for (const char* t : {"TRA9", "TRA3", "TRMM", "TRA5", "TRA8", "TRA10", "TRA11", "TRA12", "TRA13", "TRA14"})
         tracks += std::string(t) + "<SEP>SOX<SEP>Artist " + t + "<SEP>Title\n";
     tracks += "TRA1<SEP>SOX<SEP>The Band<SEP>Title\n";
     tracks += "TRA2<SEP>SOX<SEP>  THE BAND \t<SEP>Title\n";
+    tracks += "TRA17<SEP>SOX<SEP>The Band<SEP>Title\n";
     tracks += "TRA15<SEP>SOX<SEP>\xC3\x80\xC3\x89 \xCE\xA9 \xD0\x94<SEP>Title\n";  // "AE Omega De" with accents
     put(root / "msd/unique_tracks.txt", tracks);
     put(root / "msd-mismatch/sid_mismatches.txt",
@@ -155,6 +181,7 @@ Lakh plant(const fs::path& root) {
     slow.seconds = 50.0;  // 50 s at 120 qpm in ticks, the first half at 60 qpm: 25 s * 2 + 25 s = 75 s
     mid(15, smf(slow));
     mid(16, smf(Spec{}));
+    mid(17, formatZero());
     writeSums(root);
     return l;
 }
@@ -296,14 +323,14 @@ void selectCase(const fs::path& tmp) {
         check(removed[k].asInt(-1) == v, "removed " + k + " = " + std::to_string(v) + " (got " + std::to_string(removed[k].asInt(-1)) + ")");
         gone += removed[k].asInt();
     }
-    check(s["steps"].asArray().front()["kept"].asInt() == 15, "15 matched md5s");
-    check(gone + s["stage1_rows"].asInt() == 15, "kept plus removed equals matched");
-    check(s["stage1_rows"].asInt() == 4, "four files kept");
+    check(s["steps"].asArray().front()["kept"].asInt() == 16, "16 matched md5s");
+    check(gone + s["stage1_rows"].asInt() == 16, "kept plus removed equals matched");
+    check(s["stage1_rows"].asInt() == 5, "five files kept");
     check(s["mismatch_tracks"].asInt() == 1 && s["mismatch_lines_unparsed"].asInt() == 1, "mismatch list parsed");
-    check(s["lmd_full_files"].asInt() == 15 && s["stage2_rows"].asInt() == 11, "stage 2 is every other lmd_full file");
+    check(s["lmd_full_files"].asInt() == 16 && s["stage2_rows"].asInt() == 11, "stage 2 is every other lmd_full file");
     std::int64_t binSum = 0;
     for (const auto& b : s["score_bins"].asArray()) binSum += b.asInt();
-    check(binSum == 15 && s["score_bins"].asArray()[19].asInt() == 1 &&
+    check(binSum == 16 && s["score_bins"].asArray()[19].asInt() == 1 &&
               s["score_bins"].asArray()[18].asInt() == 2, "20 score bins; 1.0 in the last, 0.9 twice in bin 18");
     check(s["artist_keys"].asInt() == 3, "three artist keys among the kept (the band, artist tra5, the accented one)");
 
@@ -319,7 +346,7 @@ void selectCase(const fs::path& tmp) {
             byMd5[c[1]] = c;
         }
     }
-    check(md5s == std::vector<std::string>{md5(1), md5(2), md5(5), md5(15)}, "the kept files in md5 order");
+    check(md5s == std::vector<std::string>{md5(1), md5(2), md5(5), md5(15), md5(17)}, "the kept files in md5 order");
     if (byMd5.count(md5(1)) && byMd5.count(md5(2))) {
         check(byMd5[md5(1)][2] == "TRA1", "file 1 goes to its best track");
         check(byMd5[md5(1)][5] == "the band" && byMd5[md5(2)][5] == "the band", "same artist key");
@@ -333,8 +360,24 @@ void selectCase(const fs::path& tmp) {
     }
     const std::string leadMap = read(tmp / "out" / "lead_map.tsv");
     check(leadMap.rfind("# lead rule mg3706-highest-median-30pct-v1\n", 0) == 0, "lead map names the rule");
-    check(rows(leadMap).size() == 4 && leadMap.find("\tP2\n") != std::string::npos, "every kept file mapped to its lead name");
-    check(s["lead"]["rule"].asString() == "mg3706-highest-median-30pct-v1" && s["lead"]["mapped"].asInt() == 4, "lead counts");
+    check(rows(leadMap).size() == 5, "every kept file with a lead is mapped");
+    check(s["lead"]["rule"].asString() == "mg3706-highest-median-30pct-v1" && s["lead"]["mapped"].asInt() == 5, "lead counts");
+    // The `#N` map line and the batch scorer pick the same track: format 1 (P2, pitch 62) and format 0 (channel 2).
+    for (const auto& [n, pitch] : std::vector<std::pair<int, int>>{{1, 62}, {17, 62}}) {
+        if (!byMd5.count(md5(n))) continue;
+        const auto& c = byMd5[md5(n)];
+        const std::string want = c[0] + "\t#" + c[6] + "\n";
+        check(leadMap.find(want) != std::string::npos, "lead map line is path<TAB>#N for file " + std::to_string(n));
+        std::ostringstream notes;
+        auto song = mg::analysis::openSongForAnalysis(c[0], notes);
+        check(song.ok(), "the batch loader opens file " + std::to_string(n));
+        if (!song) continue;
+        const mg::Track* t = mg::analysis::melodyTrackByIndex(song.value(), std::stoul(c[6]));
+        check(t && !t->notes.empty() && t->notes.front().pitch == pitch, "batch #N selects the rule's track in file " + std::to_string(n));
+        mg::analysis::BatchEntry entry{c[0], pathFromUtf8(c[0])};
+        const auto row = mg::analysis::scoreBatchEntry(entry, "#" + c[6]);
+        check(row.ok() && row.leadTrack == "#" + c[6], "a batch row scores under the #N lead for file " + std::to_string(n));
+    }
     const std::string rest = read(tmp / "out" / "rest.tsv");
     check(rest.find(md5(16)) != std::string::npos && rest.find(md5(10)) != std::string::npos &&
               rest.find(md5(1) + "\n") == std::string::npos, "rest.tsv holds the others, not the corpus");

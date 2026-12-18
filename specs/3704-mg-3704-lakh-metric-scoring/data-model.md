@@ -22,7 +22,7 @@ its name (escaped); all three empty when the rule finds no lead (FR-017).
 
 ## Lead maps (lead_map.tsv, sample1000_lead_map.tsv)
 
-`# lead rule mg3706-highest-median-30pct-v1`, then `path<TAB>track name` for each mappable kept file (FR-018); the
+`# lead rule mg3706-highest-median-30pct-v1`, then `path<TAB>#N` for each kept file with a lead (FR-018); the
 `--lead-lane-from` input of `studio metrics batch`.
 
 ## Artist keys (artist_keys.tsv)
