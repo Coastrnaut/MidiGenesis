@@ -10,7 +10,7 @@
 | id_scheme | {schema "mg.occurrence.id/1", logical "mg.lineage/1"} |
 | lineage | null, or {sidecar_sha256, trace_sha256} |
 | rows | one per note-on, ordered by (track, note-on index) |
-| counts | {notes, inherited, new} |
+| counts | {notes, inherited, new, untraced} |
 
 ## Row
 | field | meaning |
@@ -27,4 +27,4 @@
 Validation: every logical_id unique; every midi_id unique within the sidecar (events ids are unique per file).
 
 ## Join `mg.occurrences.join/1`
-{schema, trace_sha256, before_sha256, after_sha256, occurrences: [{occurrence_id, kind, logical_before, logical_after}]}.
+{schema, trace_sha256, before_sha256, after_sha256, occurrences: [{occurrence_id, kind, lane, section, logical_before, logical_after}]} (lane and section from the trace; implement).
