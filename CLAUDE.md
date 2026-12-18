@@ -208,6 +208,13 @@ Engineering plans, round folders, release, security, research register and repor
   Gates move to the Ninja presets only after one batch gate has passed on VS with the Ninja merge in place.
   Priority lane after MG-869 (owner 2026-12-05): repo cleanups and
   documentation updates, then product features.
+  One integration builder per batch (owner decision 216, 2026-12-17, R9-39: "Yes, change the slot rules"; confirmed in
+  the lead session, "yes approved"): each batch has one integration build agent (the lead's integration slot, or one
+  agent the lead names). Only it merges the batch's branches into the integration branch, builds it, runs the targeted
+  tests and publishes the drop. Each drop is a read-only folder per commit (`MidiGenesis-tmp/build-proto-<sha>/` with
+  SHA256SUMS); `build-proto-LATEST.txt` is updated only after its sums are written and checked. The other agents never
+  build the integration branch: they use a drop's binaries read-only and build only their own branch in their own slot
+  (a private build tree that no other agent, gate or drop reads). Build and test tokens and their counts are unchanged.
   3. Gate ctest reruns a failure once (`--repeat until-pass:2`); a test that passes only on the rerun goes to the run's
      `known-flaky.txt` and gets a follow-up fix (RUN_SERIAL, timeout or isolation). A test that fails twice still blocks
      the batch (cycle-time rule 6 holds).

@@ -10171,3 +10171,55 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3682 — Normative MGChart format reference (all directives, both dialects)
 
 **Dependency:** MG-3674. **Spec slug:** mg-3682-mgchart-format-reference. **Scope:** docs (format reference), resources/factory/guides, tests. **Acceptance:** One normative document states every catalogue directive id (SEED, PART, SOUND, LAYER, PUMP, PROGRAM, BEND incl. the place form, DIP, SWELL, CC, section mute, CHORDS, TAKE incl. empty/preserve/order, swing forms, unknown words, repeated TEMPO in one bar) for funk and industrial: syntax, units (TAKE ticks at 480 PPQ, section-local), precedence (TAKE KICK vs KIT kick) and refusals; a test checks that every id in the manifest has exactly one reference entry and that the reference names no id the reader lacks; research can re-derive its MG-3674 oracle from the document alone (no code reading).
+
+#### MG-3683 — Industrial CHART profile v2: calibration plan and versioned profile replacing authored:industrial-v1
+
+**Dependency:** MG-3636. **Spec slug:** mg-3683-industrial-profile-calibration. **Scope:** analysis (Qt-free core) weight profiles, docs, tests. **Acceptance:** A calibration plan agreed with research (round 10 Q46) names its sources, the dev population and the held-out check; the new profile is versioned (industrial-v2) beside v1, never replacing v1 scores in place; every CHART result names its profile version; planted tests show v1 scores byte-identical and v2 scores reproducible.
+
+#### MG-3684 — Per-song lead-lane map for the industrial titles
+
+**Dependency:** MG-3636. **Spec slug:** mg-3684-industrial-lead-lane-map. **Scope:** resources (factory/industrial maps), analysis, accept.py. **Acceptance:** Each industrial title has a pinned lead-lane entry (lane code, source, reason); scoring with the map lifts coverage from 0.60 to every title having a scored lead, so melody and hook terms are scored; a title without an entry is reported unscored, never guessed; the map is fingerprinted in MANIFEST and the C++ and accept.py read the same file.
+
+#### MG-3685 — Industrial drum-kit keymap for the silent and length guards
+
+**Dependency:** MG-3678. **Spec slug:** mg-3685-industrial-kit-keymap. **Scope:** analysis must_sound, resources keymaps, accept.py. **Acceptance:** A versioned keymap for the industrial kit(s) used in REAPER renders is pinned and selected per profile; the silent_140 and lengths_141 guards and studio sound check use it for industrial songs; parity between C++ and the Python oracle holds on planted industrial cases; an unmapped note is reported, never cleared silently.
+
+#### MG-3686 — Title-anchored briefs and a per-parent provenance record (factory reply as a new parent)
+
+**Dependency:** MG-3656, MG-3657, MG-3679. **Spec slug:** mg-3686-factory-parent-provenance. **Scope:** factory runner and post (src/ai/factory, src/orchestration), accept.py, tests. **Acceptance:** A factory brief can name an existing title; the delivered reply becomes a new parent in a separate cohort with a provenance record (brief and prompt hashes, arm, CLI version, reply sha256, every transformation with before/after hashes, the credited export) written before any morph; accept and the reprover refuse a parent with no provenance record; covers research D220-b; historical V1->V2 provenance is reported unknown, never invented.
+
+#### MG-3687 — Hook and lead occurrence lock for chart-morph and experiment ops
+
+**Dependency:** MG-3677, MG-3676, MG-3645. **Spec slug:** mg-3687-hook-lead-occurrence-lock. **Scope:** chart-morph, chart.experiment, analysis. **Acceptance:** A lock names the lead lane and hook occurrences by logical id (mg.occurrence.id/1); morph and experiment ops that would change a locked occurrence are refused with a named code before scoring; an op that keeps them passes unchanged; planted tests show refusal and pass cases and that unlocked lanes are unaffected.
+
+#### MG-3688 — Genre profile and per-kit keymap selection in accept.py and the factory judge
+
+**Dependency:** MG-3683, MG-3685, MG-3678. **Spec slug:** mg-3688-genre-profile-keymap-selection. **Scope:** accept.py, factory judge (src/analysis), resources keymaps. **Acceptance:** accept.py and the factory judge select the weight profile and kit keymap from the song genre (funk, industrial) with versions named in every verdict; a song whose genre has no keymap is refused, never scored with another genre keymap; C++/oracle parity on planted funk and industrial cases.
+
+#### MG-3689 — Factory song record v2 (mg.factory.song/2): served model, route none, conformance purpose, trace in the post-step
+
+**Dependency:** MG-3659, MG-3657, MG-3649. **Spec slug:** mg-3689-factory-song-record-v2. **Scope:** factory record and post (src/ai/factory, src/orchestration), tests. **Acceptance:** mg.factory.song/2 records the served model reported by the route (not only the requested one), route none and the conformance purpose, and the edit trace digest from the post-step; /1 records still read unchanged; a /2 record missing the served model is refused for study arms; MG-3686 references it by hash; planted tests with the fake claude and mock routes.
+
+#### MG-3690 — Interleaved, order-seeded factory runs with recorded cell positions
+
+**Dependency:** MG-3656, MG-3679. **Spec slug:** mg-3690-factory-interleaved-order. **Scope:** factory runner (src/ai/factory), envelope, tests. **Acceptance:** A run plan may declare interleave with an order seed; cells of all arms run in the seeded interleaved order; each cell records its position in the posted order and the seed; the envelope pins the order hash; a resume continues in the same order; planted tests show byte-identical order for the same seed and a different order for a different seed; needed by X4 and research check 12.
+
+#### MG-3691 — Review checks generator-171 provenance from the edit trace
+
+**Dependency:** MG-3640, MG-3644, MG-3649. **Spec slug:** mg-3691-accept-gen171-provenance. **Scope:** review scripts (scripts/experiments/review accept.py, review_evidence.py), tests. **Acceptance:** accept.py derives the decision-171 category from the MG-3649 edit trace (generator id; no later tool changed pitch or duration of those notes) instead of trusting the --gen171 registration; a step whose trace shows a later pitch or duration edit is labelled gen171+post-edit and keeps the attack-count rule; a missing or unreadable trace refuses the gen171 label; planted tests for pure generator output, re-pitched and shortened cases; the rule hash moves and is listed as a new rule version.
+
+#### MG-3692 — Chart tools record the catalogue generator id in the MG-3649 edit trace
+
+**Dependency:** MG-3691. **Spec slug:** mg-3692-chart-trace-generator-id. **Scope:** chart-write, chart-replace and chart-morph traces (Qt-free core). **Acceptance:** AC-1: when a chart edit's notes come from a catalogue generator strategy, the MG-3649 trace records the strategy id and catalogue version for each generated note span. | AC-2: MG-3691 labels such a step gen171 from the trace alone; a hand edit or policy editor (input_policy) never carries a generator id. | AC-3: old traces without the field read as none, unchanged. | AC-4: planted tests for write, replace and morph; no Music number moves for steps registered before the MG-3691 cut.
+
+#### MG-3693 — Gate manifest binds compiler version and binary hashes
+
+**Dependency:** MG-3641. **Spec slug:** mg-3693-gate-binary-manifest. **Scope:** cmake/gate.cmake manifest and drop SHA256SUMS. **Acceptance:** AC-1: each gate manifest records the full compiler version (cl banner), Qt version, preset, commit, clean-tree flag and the sha256 of every built executable and DLL. | AC-2: a prototype drop's SHA256SUMS can be matched to the gate manifest of the same commit by a command that reports match, differs or no gate. | AC-3: an unreadable compiler version is recorded as unknown, never blank.
+
+#### MG-3694 — Index of public interfaces with unsupported list
+
+**Dependency:** MG-3634. **Spec slug:** mg-3694-interface-index. **Scope:** docs and a generated index of CLI, MCP, IA, studio actions, schemas, matchers, sidecars, bindings and traces. **Acceptance:** AC-1: one generated index lists every CLI command, MCP tool, studio action, schema id, matcher, sidecar, binding and trace format with its owning MG id and spec path. | AC-2: a check fails when a registered interface is missing from the index or the index names one that does not exist. | AC-3: interfaces that exist but are unsupported are listed as such.
+
+#### MG-3695 — CHART 3 warning for directives with no MIDI effect
+
+**Dependency:** MG-3682. **Spec slug:** mg-3695-chart-directive-no-effect. **Scope:** MGChart checker (Qt-free core). **Acceptance:** AC-1: in CHART 3 a SOUND or PROGRAM line (and any other directive the MG-3682 reference lists as having no MIDI effect) gives warning chart.directive.no_effect naming the line. | AC-2: CHART 2 output is byte-identical; the MIDI is unchanged in both versions; warnings never hold delivery. | AC-3: the MG-3682 reference names the code.

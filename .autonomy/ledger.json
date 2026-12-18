@@ -180654,9 +180654,384 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3683",
+      "name": "Industrial CHART profile v2: calibration plan and versioned profile replacing authored:industrial-v1",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3636"
+      ],
+      "slug": "mg-3683-industrial-profile-calibration",
+      "spec_path": "specs/3683-mg-3683-industrial-profile-calibration",
+      "scope": "analysis (Qt-free core) weight profiles, docs, tests",
+      "acceptance": "A calibration plan agreed with research (round 10 Q46) names its sources, the dev population and the held-out check; the new profile is versioned (industrial-v2) beside v1, never replacing v1 scores in place; every CHART result names its profile version; planted tests show v1 scores byte-identical and v2 scores reproducible",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:36:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 221 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3684",
+      "name": "Per-song lead-lane map for the industrial titles",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3636"
+      ],
+      "slug": "mg-3684-industrial-lead-lane-map",
+      "spec_path": "specs/3684-mg-3684-industrial-lead-lane-map",
+      "scope": "resources (factory/industrial maps), analysis, accept.py",
+      "acceptance": "Each industrial title has a pinned lead-lane entry (lane code, source, reason); scoring with the map lifts coverage from 0.60 to every title having a scored lead, so melody and hook terms are scored; a title without an entry is reported unscored, never guessed; the map is fingerprinted in MANIFEST and the C++ and accept.py read the same file",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:36:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 221 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3685",
+      "name": "Industrial drum-kit keymap for the silent and length guards",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3678"
+      ],
+      "slug": "mg-3685-industrial-kit-keymap",
+      "spec_path": "specs/3685-mg-3685-industrial-kit-keymap",
+      "scope": "analysis must_sound, resources keymaps, accept.py",
+      "acceptance": "A versioned keymap for the industrial kit(s) used in REAPER renders is pinned and selected per profile; the silent_140 and lengths_141 guards and studio sound check use it for industrial songs; parity between C++ and the Python oracle holds on planted industrial cases; an unmapped note is reported, never cleared silently",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:36:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 221 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3686",
+      "name": "Title-anchored briefs and a per-parent provenance record (factory reply as a new parent)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3657",
+        "MG-3679"
+      ],
+      "slug": "mg-3686-factory-parent-provenance",
+      "spec_path": "specs/3686-mg-3686-factory-parent-provenance",
+      "scope": "factory runner and post (src/ai/factory, src/orchestration), accept.py, tests",
+      "acceptance": "A factory brief can name an existing title; the delivered reply becomes a new parent in a separate cohort with a provenance record (brief and prompt hashes, arm, CLI version, reply sha256, every transformation with before/after hashes, the credited export) written before any morph; accept and the reprover refuse a parent with no provenance record; covers research D220-b; historical V1->V2 provenance is reported unknown, never invented",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:42:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 225 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3687",
+      "name": "Hook and lead occurrence lock for chart-morph and experiment ops",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3677",
+        "MG-3676",
+        "MG-3645"
+      ],
+      "slug": "mg-3687-hook-lead-occurrence-lock",
+      "spec_path": "specs/3687-mg-3687-hook-lead-occurrence-lock",
+      "scope": "chart-morph, chart.experiment, analysis",
+      "acceptance": "A lock names the lead lane and hook occurrences by logical id (mg.occurrence.id/1); morph and experiment ops that would change a locked occurrence are refused with a named code before scoring; an op that keeps them passes unchanged; planted tests show refusal and pass cases and that unlocked lanes are unaffected",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:42:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 225 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3688",
+      "name": "Genre profile and per-kit keymap selection in accept.py and the factory judge",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3683",
+        "MG-3685",
+        "MG-3678"
+      ],
+      "slug": "mg-3688-genre-profile-keymap-selection",
+      "spec_path": "specs/3688-mg-3688-genre-profile-keymap-selection",
+      "scope": "accept.py, factory judge (src/analysis), resources keymaps",
+      "acceptance": "accept.py and the factory judge select the weight profile and kit keymap from the song genre (funk, industrial) with versions named in every verdict; a song whose genre has no keymap is refused, never scored with another genre keymap; C++/oracle parity on planted funk and industrial cases",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:42:35+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 225 (17 Dec), PM relay; lead allocation; fold with MG-3685 at specify time if scopes overlap"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3689",
+      "name": "Factory song record v2 (mg.factory.song/2): served model, route none, conformance purpose, trace in the post-step",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3659",
+        "MG-3657",
+        "MG-3649"
+      ],
+      "slug": "mg-3689-factory-song-record-v2",
+      "spec_path": "specs/3689-mg-3689-factory-song-record-v2",
+      "scope": "factory record and post (src/ai/factory, src/orchestration), tests",
+      "acceptance": "mg.factory.song/2 records the served model reported by the route (not only the requested one), route none and the conformance purpose, and the edit trace digest from the post-step; /1 records still read unchanged; a /2 record missing the served model is refused for study arms; MG-3686 references it by hash; planted tests with the fake claude and mock routes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T03:16:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R10 (Codex, eng-r10-assessment RR-15, research check 6); lead allocation under 231"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3690",
+      "name": "Interleaved, order-seeded factory runs with recorded cell positions",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3656",
+        "MG-3679"
+      ],
+      "slug": "mg-3690-factory-interleaved-order",
+      "spec_path": "specs/3690-mg-3690-factory-interleaved-order",
+      "scope": "factory runner (src/ai/factory), envelope, tests",
+      "acceptance": "A run plan may declare interleave with an order seed; cells of all arms run in the seeded interleaved order; each cell records its position in the posted order and the seed; the envelope pins the order hash; a resume continues in the same order; planted tests show byte-identical order for the same seed and a different order for a different seed; needed by X4 and research check 12",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T03:16:30+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R10 research check 12, X4 plan; lead allocation under 231"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3691",
+      "name": "Review checks generator-171 provenance from the edit trace",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3640",
+        "MG-3644",
+        "MG-3649"
+      ],
+      "slug": "mg-3691-accept-gen171-provenance",
+      "spec_path": "specs/3691-mg-3691-accept-gen171-provenance",
+      "scope": "review scripts (scripts/experiments/review accept.py, review_evidence.py), tests",
+      "acceptance": "accept.py derives the decision-171 category from the MG-3649 edit trace (generator id; no later tool changed pitch or duration of those notes) instead of trusting the --gen171 registration; a step whose trace shows a later pitch or duration edit is labelled gen171+post-edit and keeps the attack-count rule; a missing or unreadable trace refuses the gen171 label; planted tests for pure generator output, re-pitched and shortened cases; the rule hash moves and is listed as a new rule version",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T04:05:18+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research proposal 12-18 after the 163-s008 split diagnosis (f-programme/diag-163-s008.md); lead allocation under 231; scope of 171 itself waits for the owner ruling"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3692",
+      "name": "Chart tools record the catalogue generator id in the MG-3649 edit trace",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3691"
+      ],
+      "slug": "mg-3692-chart-trace-generator-id",
+      "spec_path": "specs/3692-mg-3692-chart-trace-generator-id",
+      "scope": "chart-write, chart-replace and chart-morph traces (Qt-free core)",
+      "acceptance": "AC-1: when a chart edit's notes come from a catalogue generator strategy, the MG-3649 trace records the strategy id and catalogue version for each generated note span. | AC-2: MG-3691 labels such a step gen171 from the trace alone; a hand edit or policy editor (input_policy) never carries a generator id. | AC-3: old traces without the field read as none, unchanged. | AC-4: planted tests for write, replace and morph; no Music number moves for steps registered before the MG-3691 cut",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T06:01:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research review of MG-3691 (3c), lead 2026-12-18: without it the decision-171 exemption cannot be earned in practice."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3693",
+      "name": "Gate manifest binds compiler version and binary hashes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3641"
+      ],
+      "slug": "mg-3693-gate-binary-manifest",
+      "spec_path": "specs/3693-mg-3693-gate-binary-manifest",
+      "scope": "cmake/gate.cmake manifest and drop SHA256SUMS",
+      "acceptance": "AC-1: each gate manifest records the full compiler version (cl banner), Qt version, preset, commit, clean-tree flag and the sha256 of every built executable and DLL. | AC-2: a prototype drop's SHA256SUMS can be matched to the gate manifest of the same commit by a command that reports match, differs or no gate. | AC-3: an unreadable compiler version is recorded as unknown, never blank",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T06:01:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex final handoff action 13 (N-a), engineering handoff check 2026-12-17."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3694",
+      "name": "Index of public interfaces with unsupported list",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3634"
+      ],
+      "slug": "mg-3694-interface-index",
+      "spec_path": "specs/3694-mg-3694-interface-index",
+      "scope": "docs and a generated index of CLI, MCP, IA, studio actions, schemas, matchers, sidecars, bindings and traces",
+      "acceptance": "AC-1: one generated index lists every CLI command, MCP tool, studio action, schema id, matcher, sidecar, binding and trace format with its owning MG id and spec path. | AC-2: a check fails when a registered interface is missing from the index or the index names one that does not exist. | AC-3: interfaces that exist but are unsupported are listed as such",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T06:01:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Codex final handoff action 14 (N-b), engineering handoff check 2026-12-17."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3695",
+      "name": "CHART 3 warning for directives with no MIDI effect",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3682"
+      ],
+      "slug": "mg-3695-chart-directive-no-effect",
+      "spec_path": "specs/3695-mg-3695-chart-directive-no-effect",
+      "scope": "MGChart checker (Qt-free core)",
+      "acceptance": "AC-1: in CHART 3 a SOUND or PROGRAM line (and any other directive the MG-3682 reference lists as having no MIDI effect) gives warning chart.directive.no_effect naming the line. | AC-2: CHART 2 output is byte-identical; the MIDI is unchanged in both versions; warnings never hold delivery. | AC-3: the MG-3682 reference names the code",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T06:01:50+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research review of MG-3682 (optional, low priority), 2026-12-18."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T02:20:14+00:00",
+  "updated_utc": "2026-12-18T06:02:06+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -180854,7 +181229,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2396,
+    "count": 2409,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
