@@ -151,6 +151,15 @@ note is an omission with reason `strategy`. Explicit changes add no attacks.
 It leaves the controller stream unchanged.
 Only note fields survive, including the duration effect of articulation.
 
+`--legacy-reader` (MG-3683 amendment 001, opt-in) on `chart-extract`,
+`chart-write`, `chart-replace` and `midi-export FILE.mgchart --dialect ...` reads
+a chart as `studio chart analyze` does, so archived charts with checker errors
+(an unknown pattern, a short bar) can be extracted, written back and exported.
+Only a fatal reading or a missing end-of-song line refuses. A write or replace may add
+no checker error the base did not have (`chart.write.check`). Every result names
+the mode as `reader` {mode legacy, amendment MG-3683/001, tolerated_errors};
+midi-export prints it on standard error. Without the flag nothing changes.
+
 `midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--out NEW.mgchart]`
 (MG-3644) writes the full notes of whole lanes in one step. The request is
 `{"schema":"mg.chart.replace/1","dialect":"funk","source_sha256":PARENT_SHA,
@@ -2914,6 +2923,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio audibility receipt` | turn each rendered probe measurement into one immutable receipt: pass, fail or unavailable | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-audibility-receipt) |
 | `studio sound check` | decisions 140 and 141 in the product: newly silent, unknown or unresolved notes against a kit key map (mg.kit.keymap/1, hashed into the result; `--keymap-profile industrial` uses the pinned industrial kit map, MG-3685) and notes shorter than O's lane minimum; outcome pass, fail or pending (never pass without a key map) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-sound-check) |
 | `studio chart analyze` | inspect an MG Chart score with explicit weights and optional comparison charts | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-analyze) |
+| `studio chart calibrate` | the versioned industrial CHART profile (industrial-v2) from a title list: seeded fit/check split, exclusions, median targets per kept term, a report; writes files only (MG-3683) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-calibrate) |
 | `studio chart check` | check one MG Chart text: every located problem with a stable code, severity and phase, and accepted (no error); the same result as the MCP tool chart.check | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-check) |
 | `studio chart from-score` | the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-from-score) |
 | `studio chart format` | preview the canonical form of one MG Chart text as a diff only: named variants and whitespace normalisations proved to expand to the same score, changes to the music as proposals; the same result as the MCP tool chart.format_preview | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-chart-format) |
@@ -3010,7 +3020,7 @@ connection and starts no other program.
 midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--number NNN] [--kind first|join|repair|hand|rebuild]
     [--parent-attempt N] [--author AUTHOR] [--reason TEXT] [--owner-order REF] [--catalogue FILE_OR_DIR]...
     [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]...
-    [--keymap KIT.json [--require-sound]] [--json]
+    [--keymap KIT.json | --genre-keymap] [--require-sound] [--json]
 midigenesis factory state DIR [--json]
 ```
 
@@ -3031,6 +3041,10 @@ midigenesis factory state DIR [--json]
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
   (`factory.sound_silent`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
   pass; `--require-sound` then holds the song (`factory.sound_pending`).
+- `--genre-keymap` (MG-3688) takes the key map from the pinned genre table (`resources/factory/genre-selection.json`,
+  the table `accept.py --genre` reads) for the dialect's genre, and `post.json` carries `selection` {genre,
+  table_version, dialect, weights, weights_version, judge_profile, keymap, keymap_sha256}. A genre without a pinned key
+  map (funk) is refused with `factory.genre_no_keymap` and nothing is written; with `--keymap` it is a usage error.
 - Attempt 1 is the first reply; later attempts name their kind and parent and are never first-pass. A `repair` or `hand`
   attempt without `--owner-order` is held with `factory.repair.no_owner_order`, which no override clears.
 - A song made from a parent needs its binding (`factory.accept.missing`, `.mismatch`, `.not_strict`); the coverage

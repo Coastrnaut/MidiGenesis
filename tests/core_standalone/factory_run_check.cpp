@@ -53,6 +53,7 @@ std::vector<Cell> pool(int n) {
 struct Planted {
     std::atomic<int> senders{0}, sends{0}, inFlight{0}, peak{0};
     int delayMs = 20;
+    int gather = 0;  // > 0: each send waits (up to 120 s) until this many are in flight, so overlap does not depend on timing
     bool subscription = false;
     std::function<SendOutcome(int cell)> answer;
     std::map<std::string, int> numberByText;
@@ -66,6 +67,9 @@ public:
         int old = p_.peak.load();
         while (now > old && !p_.peak.compare_exchange_weak(old, now)) {}
         std::this_thread::sleep_for(std::chrono::milliseconds(p_.delayMs));
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(120);
+        while (p_.gather > 0 && p_.peak.load() < p_.gather && std::chrono::steady_clock::now() < until)
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
         SendOutcome o = p_.answer(p_.numberByText.at(req.turns.front().text));
         --p_.inFlight;
         return o;
@@ -418,7 +422,8 @@ MG_TEST_MAIN(factory_run_check) {
         Runner r;
         r.run = root / "jobs12";
         r.planted.subscription = true;
-        r.planted.delayMs = 1500;  // wide enough that 12 starts overlap on a loaded machine (each start reads the lock and consent)
+        r.planted.delayMs = 20;
+        r.planted.gather = 12;  // each send holds until 12 are in flight: a load-proof overlap, no wall-clock window
         r.planted.answer = [](int) { return ok("x"); };
         std::atomic<std::int64_t> t{1800000000};
         std::atomic<int> readings{0};

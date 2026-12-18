@@ -9,6 +9,8 @@
 #include <optional>
 #include <set>
 #include <sstream>
+#include <system_error>
+#include <thread>
 
 #include "midigenesis/core/file_names.h"
 #include "midigenesis/core/fs.h"
@@ -1266,8 +1268,15 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     if (auto st = write("stems.json", std::vector<std::uint8_t>(metaText.begin(), metaText.end())); !st) { cleanup(); return st.error(); }
     const std::string checklist = dawImportChecklist(meta);
     if (auto st = write("daw_import_checklist.md", std::vector<std::uint8_t>(checklist.begin(), checklist.end())); !st) { cleanup(); return st.error(); }
-    if (fs::exists(finalDir, ec)) { cleanup(); return R::fail("production.exists", "destination appeared during export: " + pathToUtf8(finalDir)); }
-    fs::rename(staging, finalDir, ec);
+    // A scanner or indexer can hold a just-written file inside the staging folder for a moment under load, which makes
+    // the rename fail with an access denial or sharing conflict. Retry only that, with a bounded backoff (about 6 s in
+    // all), and check before every try that the destination is still absent.
+    for (const int delayMs : {0, 25, 50, 100, 200, 400, 800, 1600, 2400}) {
+        if (delayMs) std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
+        if (fs::exists(finalDir, ec)) { cleanup(); return R::fail("production.exists", "destination appeared during export: " + pathToUtf8(finalDir)); }
+        fs::rename(staging, finalDir, ec);
+        if (!ec || ec != std::errc::permission_denied) break;
+    }
     if (ec) { cleanup(); return R::fail("production.io", "cannot move the export into place: " + ec.message()); }
     folders.keep = true;
     res.directory = pathToUtf8(finalDir);

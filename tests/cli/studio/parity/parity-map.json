@@ -167,6 +167,17 @@
         }
       ]
     },
+    "chart calibrate": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_chart.cpp",
+          "calls": [
+            "analysis::calibrateIndustrialProfile("
+          ]
+        }
+      ]
+    },
     "chart check": {
       "kind": "cli_only",
       "cli": [

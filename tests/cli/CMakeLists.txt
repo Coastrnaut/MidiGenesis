@@ -129,12 +129,21 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
                 "$<TARGET_FILE_DIR:midigenesis>")
     set_tests_properties(core.experiment_coverage PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 300
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
+    # MG-3650: write-once run receipts (cold, warm, mixed; own-scope CPU) and the paired cold-run speed comparison;
+    # planted warm rerun and CPU scope error refused; experiment and Morph runs on the funk-002 dev fixture.
+    add_test(NAME core.experiment_receipts
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/receipts_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
+    set_tests_properties(core.experiment_receipts PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 600
+        ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # MG-3651: the arm driver (a two-item arm on the funk-002 dev fixture: cap stop, resume, rerun, planted interrupted
     # item, arm.mixed on a changed declaration and on a merge, QUIET starts nothing).
     add_test(NAME core.experiment_arm
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/arm_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(core.experiment_arm PROPERTIES TIMEOUT 900
+    # It drives the same experiment pipeline as the tests below and failed once after 20 s under parallel load (a row
+    # failed, not the timeout), so it takes their scratch lock and runs beside none of them.
+    set_tests_properties(core.experiment_arm PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 900
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # Runner fixes (research's runner check of prototype 3): bounded wait under CPU, memory or disk pressure with a
     # split stop reason, the acceptance rules at the top of result.json, the run's own CPU time, kept ineligible rows.
@@ -221,8 +230,13 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.industrial_profile
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_profile_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3696: experiment.py's row helpers run in mg_evidence review-serve; 101 planted cases against the answers
+    # recorded from the base revision's Python (rows_equiv.expected.json).
+    add_test(NAME core.experiment_rows_equiv
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/rows_equiv_test.py")
+    set_tests_properties(core.experiment_rows_equiv PROPERTIES TIMEOUT 300)  # exit status decides
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
-    set_tests_properties(core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
+    set_tests_properties(core.experiment_rows_equiv core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
         cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
@@ -249,6 +263,13 @@ add_test(NAME cli.chart_write
             "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_write"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_write.cmake")
+# MG-3683 amendment 001: the opt-in legacy reader of chart-extract, chart-write, chart-replace and midi-export.
+add_test(NAME cli.chart_legacy_reader
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/industrial-035.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_legacy_reader"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_legacy_reader.cmake")
+set_tests_properties(cli.chart_legacy_reader PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_legacy_reader: OK" TIMEOUT 300)
 # MG-3644: chart-replace writes whole lanes or sections in one step with one final-state check (specs/3644-*).
 add_test(NAME cli.chart_replace
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -1624,4 +1645,12 @@ if(TARGET midigenesis_studio_core)
                 "-DMANIFEST=${PROJECT_SOURCE_DIR}/resources/MANIFEST.json" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lead_title"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_lead_title.cmake")
     set_tests_properties(cli.chart_lead_title PROPERTIES PASS_REGULAR_EXPRESSION "chart_lead_title: OK" TIMEOUT 300)
+endif()
+# MG-3683: `studio chart calibrate` on a planted list (fixture chart under five titles, no private data).
+if(TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.chart_calibrate
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DCLI=$<TARGET_FILE:midigenesis>"
+                "-DCHART=${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_calibrate"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_calibrate.cmake")
+    set_tests_properties(cli.chart_calibrate PROPERTIES PASS_REGULAR_EXPRESSION "chart_calibrate: OK" TIMEOUT 300)
 endif()

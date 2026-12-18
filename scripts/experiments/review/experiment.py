@@ -1,7 +1,6 @@
 """Bounded, offline evaluation of explicitly supplied alternatives to one parent."""
 import argparse
 import base64
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor,wait,FIRST_COMPLETED
 import json
 import os
@@ -17,30 +16,45 @@ sys.path.insert(0,str(HERE))
 import review_queue as q
 import card
 import coverage as cov
+import receipts as rc
 from review_queue import atomic,load,safe,require,digest,fingerprint,binding
 
 ID=re.compile("[a-zA-Z0-9_-]{1,48}")
-KINDS=("completed","failed","skipped","pending")
-WHEN={"dual","strict","tie","loss","scored","refused","no_gain","contact","coverage_loss"}
+ROW=("id","state","alias","control","scores","delta","dual","strict","eligible","useful","status","contacts","coverage",
+     "effects","metrics","source_sha256","cached","comparable","terms","lead_track")
+SCORES=("chart","midi","midi_sha256","hard_gate")
+
+
+def _rows(op,**args):
+    """MG-3696: the row helpers run in mg_evidence review-serve (tools/evidence/experiment_rows.cpp). The answer comes
+    back as JSON text in the old key order, or as the exception the old code raised; the wrappers below only restore
+    the old types (set, tuple, own objects)."""
+    import review_evidence
+    reply=review_evidence._ask(dict(args,op="rows."+op))
+    if "raises" in reply:
+        raise KeyError(reply["key"]) if reply["raises"]=="KeyError" else \
+            (TypeError if reply["raises"]=="TypeError" else ValueError)(reply["message"])
+    return json.loads(reply["text"])
+
+
+def _slim(row):
+    """Only the fields the row helpers read, so a call sends little."""
+    if not isinstance(row,dict):
+        return row
+    out={k:row[k] for k in ROW if k in row}
+    if isinstance(out.get("scores"),dict):
+        out["scores"]={k:v for k,v in out["scores"].items() if k in SCORES}
+    return out
+
+
+def _pick(d,*keys):
+    return {k:d[k] for k in keys if k in d}
 
 
 def routes(choices):
-    require(isinstance(choices,list) and 1<=len(choices)<=256,"provide 1..256 request IDs")
-    ids={}
-    for c in choices:
-        require(isinstance(c,dict) and isinstance(c.get("id"),str) and ID.fullmatch(c["id"])
-                and c["id"] not in ids,"invalid or duplicate request ID")
-        ids[c["id"]]=c
-    for c in choices:
-        r=c.get("round",1)
-        require(type(r) is int and 1<=r<=3 and type(c.get("control",False)) is bool,
-                "round must be 1..3 and control must be boolean")
-        conditions=c.get("when",{})
-        require(isinstance(conditions,dict),"when maps earlier IDs to observations")
-        for key,signal in conditions.items():
-            require(key in ids and ids[key].get("round",1)<r and signal in WHEN,
-                    "branches must refer to earlier rounds and known predicates")
-    return sorted(choices,key=lambda c:(c.get("round",1),c["id"]))
+    sent=[_pick(c,"id","round","control","when") if isinstance(c,dict) else c for c in choices] \
+        if isinstance(choices,list) else None
+    return [choices[i] for i in _rows("routes",choices=sent)]
 
 
 def expand(plan,base,remote):
@@ -88,142 +102,49 @@ def expand(plan,base,remote):
 
 
 def observed(row):
-    if row["state"]!="completed":
-        return set()
-    if "scores" not in row:
-        return {"refused"}
-    flags={"scored"}
-    if row["dual"]:
-        flags.add("dual")
-    if row["strict"]:
-        flags.add("strict")
-    if max(map(abs,row["delta"].values()))<=1e-9:
-        flags.add("tie")
-    if min(row["delta"].values())< -1e-9:
-        flags.add("loss")
-    if row.get("contacts"):
-        flags.add("contact")
-    if any(v["lost"] for v in row["coverage"].values()):
-        flags.add("coverage_loss")
-    if row["status"] in ("both scores must improve","identical MIDI"):
-        flags.add("no_gain")
-    elif not row["eligible"]:
-        flags.add("refused")
-    return flags
+    return set(_rows("observed",row=_slim(row)))
 
 
 def conditions(choice,rows):
     """F18: a verified false condition skips; an unknown one (pending, failed or invalid prior) stays unresolved."""
-    why,unresolved=[],[]
-    for dependency,predicate in choice.get("when",{}).items():
-        prior=rows[rows[dependency].get("alias",dependency)]
-        if prior["state"] in ("pending","failed","invalid"):
-            unresolved.append(dependency+" is "+prior["state"])
-        elif predicate not in observed(prior):
-            why.append(dependency+" did not satisfy "+predicate)
-    return why,unresolved
+    when=list(choice.get("when",{}).items())
+    need={}
+    for dependency,_ in when:
+        row=rows.get(dependency)
+        if isinstance(row,dict):
+            need[dependency]=_slim(row)
+            alias=row.get("alias",dependency)
+            if isinstance(alias,str) and alias in rows:
+                need[alias]=_slim(rows[alias])
+    return tuple(_rows("conditions",when=when,rows=need))
 
 
 def choose(rows,top=2):
-    pool=[r for r in rows if r.get("eligible") and not r["control"]]
-    pool.sort(key=lambda r:(-min(r["delta"].values()),-sum(r["delta"].values()),r["id"]))
-    seen=set()
-    distinct=[]
-    for row in pool:
-        if row["scores"]["midi_sha256"] not in seen:
-            distinct.append(row)
-            seen.add(row["scores"]["midi_sha256"])
-    candidates=[r for r in distinct if r["strict"] and r.get("useful",True)]
-    chosen=[]
-    effects=set()
-    while candidates and len(chosen)<top:
-        r=candidates[0] if len(chosen)<2 else max(candidates,key=lambda v:len(set(v["effects"])-effects))
-        effects.update(r["effects"])
-        candidates.remove(r)
-        chosen.append(r["id"])
-    return [r["id"] for r in distinct],chosen
+    return tuple(_rows("choose",rows=[_slim(r) for r in rows],top=top))
 
 
 def account(rows):
-    unique=[r for r in rows if not r.get("alias") and r["state"]!="invalid"]
-    scored=[r for r in unique if "scores" in r]
-    counts=Counter(r["state"] for r in rows)
-    values={k:counts[k] for k in KINDS}
-    values.update(requested=len(rows),aliases=counts["alias"],preflight_refused=counts["invalid"],
-                  unique=len(unique),cache_hits=sum(bool(r.get("cached")) for r in unique),
-                  scored=len(scored),distinct_scores=len({(r["scores"]["chart"],r["scores"]["midi"]) for r in scored}),
-                  distinct_charts=len({r["source_sha256"] for r in scored}),
-                  distinct_midi=len({r["scores"]["midi_sha256"] for r in scored}),
-                  distinct_metrics=len({r["metrics"] for r in scored}),
-                  distinct_effects=len({tuple(r["effects"]) for r in scored}),
-                  refused=sum("refused" in observed(r) for r in unique),
-                  no_gain=sum("no_gain" in observed(r) for r in unique),
-                  controls=sum(r["control"] for r in unique))
-    for key in ("dual","comparable","eligible","strict"):
-        values[key]=sum(bool(r.get(key)) for r in scored)
-    require(sum(values[k] for k in KINDS)==len(unique),"inconsistent progress")
-    return values
+    return _rows("account",rows=[_slim(r) for r in rows])
 
 
 def check_groups(groups,ids):
     """F18: declared linked groups. The primary is the combined choice; members are its single arms."""
-    require(isinstance(groups,list) and len(groups)<=64,"groups must be a list of at most 64")
-    seen=set()
-    for g in groups:
-        require(isinstance(g,dict) and set(g)<={"id","primary","members","required"} and ID.fullmatch(str(g.get("id")))
-                and g["id"] not in seen,"each group needs a unique id, a primary and members")
-        seen.add(g["id"])
-        members,required=g.get("members",[]),g.get("required",[])
-        require(g.get("primary") in ids and isinstance(members,list) and isinstance(required,list)
-                and all(m in ids for m in members) and set(required)<=set(members) and g["primary"] not in members,
-                "group members must be supplied choices other than the primary")
+    _rows("check_groups",groups=groups if isinstance(groups,list) else None,ids=list(ids))
 
 
 def group_results(groups,rows):
     """Test each declared primary intact, whatever its members did; a required member left open blocks the group."""
-    out=[]
-    for g in groups:
-        p=rows[rows[g["primary"]].get("alias",g["primary"])]
-        state=lambda m:rows[rows[m].get("alias",m)]["state"]
-        open_required=[m for m in g.get("required",[]) if state(m) not in ("completed","skipped")]
-        open_optional=[m for m in g.get("members",[]) if m not in g.get("required",[]) and state(m)!="completed"]
-        out.append(dict(id=g["id"],primary=g["primary"],state=p["state"],strict=bool(p.get("strict")),
-                        delta=p.get("delta"),members={m:dict(state=state(m),delta=rows[rows[m].get("alias",m)].get("delta"))
-                                                      for m in g.get("members",[])},
-                        qualified=not open_required and p["state"]=="completed",
-                        unresolved_required=open_required,
-                        attribution="complete" if not open_required and not open_optional else
-                                    "unknown" if not open_required else "unresolved"))
-    return out
+    return _rows("group_results",groups=groups,rows={k:_slim(v) for k,v in rows.items()})
 
 
 def record(row,base,floor):
     """One comparison record of the final pair against one parent (base None = the row's own parent)."""
-    final=dict(source_sha256=row["source_sha256"],midi_sha256=row["scores"]["midi_sha256"])
-    if base is None:
-        delta=dict(row["delta"])
-        ok=dict(terms=True,lead=True)
-        parent="parent"
-    else:
-        delta={s:row["scores"][s]-base["scores"][s] for s in ("chart","midi")}
-        ok=dict(terms=base["terms"]==row["terms"],lead=base["track"]==row["lead_track"])
-        parent=base.get("role","original")
-    strict=row["scores"]["chart"]>.90 and all(v>floor for v in delta.values()) and all(ok.values()) \
-        and row.get("comparable") is True and row["scores"].get("hard_gate") is True
-    if base is None:
-        strict=strict and bool(row.get("strict"))
-    return dict(parent=parent,final=final,delta=delta,checks=ok,strict=strict)
+    return _rows("record",row=_slim(row),base=base,floor=floor)
 
 
 def link_records(vs_original,vs_step):
     """10A: the same exact final pair must pass against the step and against the original. Deltas are never added."""
-    reasons=[]
-    if vs_original["final"]!=vs_step["final"]:
-        reasons.append("the two records name different final pairs")
-    for r in (vs_step,vs_original):
-        if not r["strict"]:
-            reasons.append("fails against "+r["parent"])
-    return {"records":[vs_step,vs_original],"reasons":reasons,"pass":not reasons}
+    return {"records":[vs_step,vs_original],**_rows("link_records",vs_original=vs_original,vs_step=vs_step)}
 
 
 def low_notes(parent_raw,child_raw):
@@ -418,16 +339,15 @@ def readback(report,root,lead=None):
 
 def key_status(scores):
     """declared, estimated or unknown, as the chart analysis reports the key (industrial guard I1)."""
-    k=scores.get("key_estimate")
-    return k.get("status","unknown") if isinstance(k,dict) else "unknown"
+    return _rows("key_status",scores=_pick(scores,"key_estimate"))
 
 
 def term_values(scores):
-    return {t["metric"]:t["value"] for t in scores.get("bounds",{}).get("chart",{}).get("bottlenecks",[])}
+    return _rows("term_values",scores=_pick(scores,"bounds"))
 
 
 def term_points(scores):
-    return {t["metric"]:100*t["contribution"] for t in scores.get("bounds",{}).get("chart",{}).get("bottlenecks",[])}
+    return _rows("term_points",scores=_pick(scores,"bounds"))
 
 
 def edit_fields(result):
@@ -440,18 +360,7 @@ def edit_fields(result):
 
 def bundle_fields(bundle):
     """Fields a supplied bundle asks to change, for the card's frozen-field check before scoring."""
-    found=set()
-    for e in bundle:
-        for k in e:
-            if k in ("pitch","octaves"):
-                found.add("pitch")
-            elif k.startswith("start"):
-                found.add("start")
-            elif k.startswith("release") or k=="duration":
-                found.add("release")
-            elif k.startswith("velocity") or k=="accent_from":
-                found.add("velocity")
-    return found
+    return set(_rows("bundle_fields",bundle=bundle))
 
 
 def compare(edit,root,ref,build,seconds):
@@ -584,34 +493,9 @@ def handoff(plan,selected,ref,root,report):
     report["audio_request"]=dict(file=file.name,ids=selected,sha256=digest(file))
 
 
-_JOB=[]
-
-
-def cpu_seconds():
-    """(CPU seconds, scope) of this run's process tree. On Windows the runner puts itself in its own job object
-    once (nested inside any job it was started in), so the job's accounting covers the runner and every native
-    child it starts afterwards, not the containing job. Elsewhere: this process and its waited-for children."""
-    if os.name=="nt":
-        import ctypes as ct
-        k=ct.windll.kernel32
-        k.CreateJobObjectW.restype=k.GetCurrentProcess.restype=ct.c_void_p
-        k.AssignProcessToJobObject.argtypes=[ct.c_void_p,ct.c_void_p]
-        k.QueryInformationJobObject.argtypes=[ct.c_void_p,ct.c_int,ct.c_void_p,ct.c_ulong,ct.c_void_p]
-        if not _JOB:
-            job=k.CreateJobObjectW(None,None)
-            _JOB.append(job if job and k.AssignProcessToJobObject(job,k.GetCurrentProcess()) else None)
-        counters=(ct.c_int64*6)()
-        if _JOB[0] and k.QueryInformationJobObject(_JOB[0],1,ct.byref(counters),ct.sizeof(counters),None):
-            return (counters[0]+counters[1])/1e7,"runner process tree (own job object)"
-        return process_cpu(),"runner process only (no job object; native children not counted)"
-    usage=os.times()
-    return sum(usage[:4]),"runner process and waited-for children"
-
-
-def process_cpu():
-    """CPU seconds of this Python process alone (user plus system)."""
-    usage=os.times()
-    return usage[0]+usage[1]
+# MG-3650: the run's own-scope CPU reading lives in receipts.py (shared with Morph); these names stay for callers.
+cpu_seconds=rc.cpu_seconds
+process_cpu=rc.process_cpu
 
 
 MAX_WAIT=600   # default bound (seconds) on waiting for CPU, memory or disk to clear; QUIET never waits
@@ -696,6 +580,22 @@ def action_result(root,action):
     return load(root/"result.json",64<<20)
 
 
+def keep_receipt(root,report,build,owner,ref,workers,started_ns):
+    """MG-3650: keep this finished or stopped run as reports/result-NNNN.json and receipts/run-NNNN.json, both
+    written once; result.json stays the live view and points at the receipt. Scores and verdicts are not touched."""
+    copy,_=rc.write_numbered(root/"reports","result",(q.canonical(report,"spaced")+"\n").encode())
+    scored=[r for r in report["decisions"] if "scores" in r and not r.get("alias")]
+    reused=sum(bool(r.get("cached")) for r in scored)
+    hashes=dict(build,**rc.own_hashes())
+    receipt=rc.build("experiment",started_ns,report["stop"],report["elapsed"],report["cpu_seconds"],report["cpu_scope"],
+                     workers,reused,len(scored)-reused,hashes,
+                     dict(run_id=owner["run_id"],plan=owner["plan"],source_sha256=ref["source"]["sha256"]),
+                     dict(file="reports/"+copy.name,sha256=digest(copy)))
+    path,_=rc.write(root/"receipts",receipt)
+    report["receipt"]=dict(file="receipts/"+path.name,sha256=receipt["sha256"],cache_state=receipt["cache"]["state"],
+                           cpu_scope_own=receipt["cpu_scope_own"])
+
+
 def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT):
     root=safe(root)
     require(type(max_wait) in (int,float) and 0<=max_wait<=86400,"max_wait is 0..86400 seconds")
@@ -718,6 +618,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
         start=time.monotonic()
         deadline=start+seconds
         stop_at=deadline-reserve
+        started_ns=time.time_ns()
         cpu_start,cpu_scope=cpu_seconds()
         own_start=process_cpu()
         ref,inputs=normalized(plan,base,root,remote)
@@ -811,6 +712,7 @@ def run(plan,base,root,workers=None,seconds=None,remote=False,max_wait=MAX_WAIT)
                                     status=receipt["status"],lead_tested=receipt["lead_tested"])
             if reason!="running" and reason!="round complete":
                 report["time_to_stop_seconds"]=report["elapsed"]
+                keep_receipt(root,report,build,owner,ref,workers,started_ns)
             atomic(root/"result.json",report)
             return report
 

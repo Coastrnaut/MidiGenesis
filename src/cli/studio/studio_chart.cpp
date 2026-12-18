@@ -39,6 +39,7 @@
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/analysis/chart_analysis.h"
 #include "midigenesis/analysis/chart_headroom.h"
+#include "midigenesis/analysis/profile_calibration.h"
 #include "midigenesis/mgl/chart_corpus.h"
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/mgl/chart_parity.h"
@@ -301,6 +302,94 @@ Result<Json> cmdAnalyzeChart(Invocation& inv) {
         options["references"] = list.value();
     }
     return chart::analyzeChart(source.value(), *dialect, options);
+}
+
+// MG-3683: `studio chart calibrate <list.tsv> --out-dir DIR --split-seed N [--exclude T,T] [--format FORMAT.md]`: the industrial
+// v2 profile from a list of title<TAB>chart rows (analysis::calibrateIndustrialProfile). Writes DIR/industrial-v2.json,
+// DIR/split.tsv and DIR/report.json; the result is the report. Offline; reads only the listed files
+// (specs/3683-mg-3683-industrial-profile-calibration/contracts/calibrate-cli.md).
+Result<Json> cmdCalibrate(Invocation& inv) {
+    namespace fs = std::filesystem;
+    using R = Result<Json>;
+    const char* usage = "studio chart calibrate <list.tsv> --out-dir DIR --split-seed N [--exclude T,T,...] [--format FORMAT.md]";
+    const Json& args = inv.params["args"];
+    if (!args.isArray() || args.size() != 1 || !inv.params["out_dir"].isString() || inv.params["out_dir"].asString().empty() ||
+        !inv.params["split_seed"].isInt())
+        return R::fail("studio.usage.chart", std::string("give the list, --out-dir and --split-seed: ") + usage);
+    for (const char* k : {"dialect", "base"})
+        if (inv.params.contains(k) && inv.params[k].asString() != "industrial")
+            return R::fail("studio.usage.chart", std::string("--") + k + " must be industrial (the only calibrated profile)");
+    const auto listPath = args.asArray().front().asString();
+    if (auto e = holdout(listPath)) return R(*e);
+    auto list = readText(listPath, 1u << 20);
+    if (!list.ok()) return R::fail("studio.io.chart", "cannot read the list: " + list.error().message);
+    analysis::CalibrationInput in;
+    in.seed = inv.params["split_seed"].asInt();
+    in.listSha256 = sha256Hex(list.value());
+    const auto base = pathFromUtf8(listPath).parent_path();
+    std::size_t lineNo = 0, start = 0;
+    const std::string& text = list.value();
+    while (start < text.size()) {
+        std::size_t end = text.find('\n', start);
+        if (end == std::string::npos) end = text.size();
+        std::string line = text.substr(start, end - start);
+        start = end + 1;
+        ++lineNo;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty() || line[0] == '#') continue;
+        const auto tab = line.find('\t');
+        if (tab == std::string::npos || tab + 1 >= line.size())
+            return R::fail("studio.parse.chart", "list line " + std::to_string(lineNo) + ": expected title<TAB>chart path");
+        const std::string title = line.substr(0, tab);
+        fs::path chartPath = pathFromUtf8(line.substr(tab + 1));
+        if (chartPath.is_relative()) chartPath = base / chartPath;
+        const auto chartFile = pathToUtf8(chartPath);
+        if (auto e = holdout(chartFile)) return R(*e);
+        auto chartText = readText(chartFile, 262144);
+        if (!chartText.ok()) return R::fail("studio.io.chart", "title " + title + ": " + chartText.error().message);
+        in.titles.push_back({title, chartText.value()});
+    }
+    if (inv.params["exclude"].isString()) {
+        const std::string ex = inv.params["exclude"].asString();
+        std::size_t s = 0;
+        while (s <= ex.size()) {
+            const auto c = std::min(ex.find(',', s), ex.size());
+            if (c > s) in.excluded.push_back(ex.substr(s, c - s));
+            s = c + 1;
+        }
+    }
+    if (inv.params["format"].isString()) {
+        const auto formatPath = inv.params["format"].asString();
+        if (auto e = holdout(formatPath)) return R(*e);
+        auto format = readText(formatPath, 1u << 20);
+        if (!format.ok()) return R::fail("studio.io.chart", "cannot read the FORMAT document: " + format.error().message);
+        in.formatSha256 = sha256Hex(format.value());
+    }
+    const fs::path dir = pathFromUtf8(inv.params["out_dir"].asString());
+    const std::string names[] = {"industrial-v2.json", "split.tsv", "report.json"};
+    std::error_code ec;
+    for (const auto& n : names)
+        if (fs::exists(dir / n, ec) && !inv.params["overwrite"].asBool())
+            return R::fail("studio.output.exists", pathToUtf8(dir / n) + " already exists and was not changed; pass --overwrite to replace it");
+    auto out = analysis::calibrateIndustrialProfile(in);
+    if (!out.ok()) {
+        if (out.error().code == "profile_calibration.input") return R::fail("studio.parse.chart", out.error().message);
+        return R(out.error());
+    }
+    const std::string profileText = out.value().profile.dump(2) + "\n";
+    Json report = out.value().report;
+    report["profile_sha256"] = sha256Hex(profileText);
+    report["split_sha256"] = sha256Hex(out.value().split);
+    const std::string texts[] = {profileText, out.value().split, report.dump(2) + "\n"};
+    const std::string formats[] = {"json", "tsv", "json"};
+    Json written = Json::object();
+    for (int i = 0; i < 3; ++i) {
+        auto w = inv.writeOutput(pathToUtf8(dir / names[i]), texts[i], formats[i]);
+        if (!w.ok()) return R(w.error());
+        written[names[i]] = w.value();
+    }
+    report["written"] = written;
+    return report;
 }
 
 // MG-3642: files in, the core report out. Witness ids are the file names; each verdict file is attached to the witness whose
@@ -576,6 +665,30 @@ CatalogInfo analysisCatalog() {
     return c;
 }
 
+CatalogInfo calibrateCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"json({"type":"object","additionalProperties":false,"properties":{
+        "args":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"string","minLength":1,"maxLength":4096},"description":"the list file: one title<TAB>chart path per line (three-digit titles; # lines ignored; relative paths from the list's folder)"},
+        "out_dir":{"type":"string","minLength":1,"maxLength":4096,"description":"required: existing folder for industrial-v2.json, split.tsv and report.json"},
+        "split_seed":{"type":"integer","description":"required: the split seed (predeclared 3683)"},
+        "exclude":{"type":"string","maxLength":4096,"description":"comma-separated titles kept out of both halves (pilot and R2 titles)"},
+        "format":{"type":"string","minLength":1,"maxLength":4096,"description":"the industrial FORMAT document; its sha256 is recorded"},
+        "dialect":{"type":"string","enum":["industrial"],"description":"the only calibrated dialect"},
+        "base":{"type":"string","enum":["industrial"],"description":"the v1 profile whose terms are calibrated"},
+        "overwrite":{"type":"boolean","description":"replace existing outputs"}}})json");
+    c.output = schemaOf(R"json({"type":"object","required":["schema","profile_version","profile_sha256","split_sha256","seed","counts","terms","check","convention"],"properties":{
+        "schema":{"type":"string","enum":["mg.profile_calibration/1"]},"profile_version":{"type":"string","enum":["industrial-v2"]},
+        "profile_sha256":{"type":"string"},"split_sha256":{"type":"string"},"seed":{"type":"integer"},"counts":{"type":"object"},
+        "terms":{"type":"object","description":"per v1 term: known, unknown, q1, median, q3, iqr, kept"},
+        "check":{"type":"object","description":"v1 and v2 composite distributions (n, min, q1, median, q3, max) and per-title rows on the check split"},
+        "convention":{"type":"string"},"gate":{"type":"string"},"written":{"type":"object"}}})json");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "chart", "calibrate", "{outdir}/none.tsv", "--json"}, 2, "without --out-dir and --split-seed is studio.usage.chart"},
+                  {{"studio", "chart", "calibrate", "{outdir}/none.tsv", "--out-dir", "{outdir}", "--split-seed", "3683", "--json"}, 3, "a missing list is studio.io.chart"}};
+    return c;
+}
+
 CatalogInfo headroomCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type":"object","additionalProperties":false,"properties":{
@@ -775,6 +888,12 @@ void addChartCommands(Registry& r) {
     headroom.catalog = headroomCatalog();
     headroom.songOptional = true;
     r.add(std::move(headroom));
+    CommandRow calibrate{"chart calibrate",
+                         "calibrate the industrial weight profile v2 beside v1 (MG-3683): a seeded title split, per-term median and IQR bands on the calibration half, v1 and v2 distributions on the check half; writes the profile, split and report; offline",
+                         nullptr, false, {0, 1, 2, 3, 4, 7}, cmdCalibrate};
+    calibrate.catalog = calibrateCatalog();
+    calibrate.songOptional = true;
+    r.add(std::move(calibrate));
     CommandRow fromScore{"chart from-score",
                          "the addressed version's kept MG Chart text, unchanged or with an exact note and control delta proved against the score, or a refusal naming the first mismatch; read only; the same result as the MCP tool chart.from_score",
                          nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdFromScore};

@@ -541,7 +541,9 @@ Result<Json> analyzeChart(std::string_view source, Dialect dialect, const Json& 
     for (const auto& id : composite.excluded) excluded.push(id);
     out["composite"] = JsonObject{{"name", "C_W"}, {"weights", weights}, {"basis", profile.value().basis},
         {"coverage", composite.coverage}, {"excluded", excluded},
-        {"value", composite.coverage > 0 ? Json(composite.score) : Json("unknown")}};
+        {"value", composite.coverage > 0 ? Json(composite.score) : Json("unknown")},
+        {"profile_version", analysis::profileVersion(profile.value())}};  // MG-3683: every CHART result names it
+    if (!profile.value().sha256.empty()) out["composite"]["profile_sha256"] = profile.value().sha256;
 
     out["sections"] = Json::array();
     for (const auto& s : score.sections) {
@@ -578,7 +580,7 @@ Json analysisOutputSchema() {
       "properties":{"schema":{"type":"string","enum":["mg.chart.analysis/1"]},"dialect":{"type":"string","enum":["industrial","funk"]},
       "interpretation":{"type":"string"},"diagnostics":{"type":"integer"},"likeness":{"type":"object","properties":{"references":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"}}}}}},
       "key_estimate":{"type":"object","properties":{"scale":{"type":"string"}}},
-      "leads":{"type":"array","items":{"type":"object","properties":{"lane":{"type":"string"}}}},"metrics":{"type":"object"},"composite":{"type":"object","properties":{"name":{"type":"string","enum":["C_W"]},"weights":{"type":"string"},"basis":{"type":"string"},"excluded":{"type":"array","items":{"type":"string"}}}},
+      "leads":{"type":"array","items":{"type":"object","properties":{"lane":{"type":"string"}}}},"metrics":{"type":"object"},"composite":{"type":"object","properties":{"name":{"type":"string","enum":["C_W"]},"weights":{"type":"string"},"basis":{"type":"string"},"excluded":{"type":"array","items":{"type":"string"}},"profile_version":{"type":"string","description":"MG-3683: <name>-v1 for a built-in profile, industrial-v2 for the calibrated profile"},"profile_sha256":{"type":"string","description":"MG-3683: sha256 of the profile resource; present only for a resource profile"}}},
       "sections":{"type":"array","items":{"type":"object","properties":{"section":{"type":"string"}}}},"loop_bars":{"type":"object"},
       "patterns":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"}}}},
       "chart_v2":{"type":"object","description":"MG-3637: present only with original; the CHART v2 candidate beside the official v1","properties":{"version":{"type":"string","enum":["mg.chart.v2/1"]},"definition_sha256":{"type":"string"},"status":{"type":"string","enum":["candidate"]}}},

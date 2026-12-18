@@ -22,7 +22,8 @@ The studio offers AI generation first and falls back to offline. The safeguards:
   session for a named provider. A stored earlier "yes" (setting `ai/onlineOffer/choice`, values `undecided`, `ai`,
   `offline`, holding no provider name, key or prompt text) only preselects AI; reopening the studio never contacts a
   provider by itself. The built studio is checked with `mg_repo_check offline-probe pre-acceptance`, which passes only
-  with zero outbound connections before you accept.
+  with zero outbound connections before you accept. It looks every 5 ms, so it could miss a very short connection
+  made outside the proxy path.
 - **Cloud consent recorded.** Claude and servers on other computers also need your recorded consent for that
   destination and model.
 - **The offline fallback is always announced.** Declining, a failed connection, a refused request, revoked consent or
@@ -168,6 +169,7 @@ Do not add, remove or change keys in the app or with `studio keys` while a paid 
 ## Limitations
 
 - MidiGenesis cannot see what a local server forwards or what a provider keeps.
+- Redaction works by patterns and can miss unusual formats, so read the payload preview before you send.
 - Audit rows protect against mistakes in the app, not against direct editing of the project file.
 - Secure delete covers the database file; copies made outside MidiGenesis, and the drive's own handling of
   overwritten blocks, are outside its control.

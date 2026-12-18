@@ -39,7 +39,8 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     auto fail = [](const std::string& m) { return bad<Arm>("factory.arm", m); };
     if (!j.isObject() || j["schema"].asString() != kArmSchema) return fail(std::string("expected schema ") + kArmSchema);
     std::string unknown;
-    if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock", "wall_limit_s", "sheet_sha256"}, unknown))
+    if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock", "wall_limit_s", "sheet_sha256",
+                         "sent_briefs", "sent_briefs_sha256"}, unknown))
         return fail("unknown field " + unknown);
     Arm a;
     a.route = j["route"].asString();
@@ -90,6 +91,19 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
         pinned["mock"] = Json(a.mockSha256);
     } else if (j.contains("mock")) {
         return fail("mock is only for a mock arm");
+    }
+    // MG-3654 amendment 007: a sent-brief carrier, pinned by its sha256 (the label pins the hash, not the path).
+    if (j.contains("sent_briefs") || j.contains("sent_briefs_sha256")) {
+        if (!j["sent_briefs"].isString() || j["sent_briefs"].asString().empty() || !j["sent_briefs_sha256"].isString())
+            return fail("sent_briefs and sent_briefs_sha256 come together");
+        if (a.sheet == kSheetCreateV1) return fail("sent_briefs needs a pinned sheet (a harness sheet), not create-v1");
+        a.sentBriefsPath = j["sent_briefs"].asString();
+        a.sentBriefsSha256 = j["sent_briefs_sha256"].asString();
+        auto text = readFile(baseDir / pathFromUtf8(a.sentBriefsPath));
+        if (!text.ok()) return Result<Arm>(text.error());
+        if (sha256Hex(text.value()) != a.sentBriefsSha256)
+            return fail("sent_briefs " + a.sentBriefsPath + " has sha256 " + sha256Hex(text.value()) + ", not the pinned " + a.sentBriefsSha256);
+        pinned["sent_briefs"] = Json(a.sentBriefsSha256);
     }
     a.json = pinned;
     a.baseDir = baseDir;

@@ -98,9 +98,9 @@ current workspace and level.
 
 ## Build and test problems
 
-- Fewer tests than expected (no `governance.*` or `oracle.*` tests): CMake did not find Python 3.10 or
-  newer when it configured, so those tests were not registered. Install Python and configure again.
-  These tests are optional for users.
+- Fewer tests than expected (no `governance.*` or `oracle.*` tests), only when you build MidiGenesis from source:
+  CMake did not find Python 3.10 or newer when it configured, so those optional developer checks were not registered.
+  The studio itself needs no Python. If you want these checks, install Python and configure again.
 - A generator mismatch error (`Visual Studio 18 2026` not found): use the `windows-msvc-vs2022` preset on
   Visual Studio 2022.
 
@@ -208,9 +208,9 @@ current workspace and level.
 
 ### Build and test problems
 
-- Fewer tests than expected (no `governance.*` or `oracle.*` tests): CMake did not find Python 3.10 or
-  newer when it configured, so those tests were not registered. Install Python and configure again.
-  These tests are optional for users.
+- Fewer tests than expected (no `governance.*` or `oracle.*` tests), only when you build MidiGenesis from source:
+  CMake did not find Python 3.10 or newer when it configured, so those optional developer checks were not registered.
+  The studio itself needs no Python. If you want these checks, install Python and configure again.
 - A generator mismatch error (`Visual Studio 18 2026` not found): use the `windows-msvc-vs2022` preset on
   Visual Studio 2022.
 - To check the ledger and the evidence table: `build/windows-msvc/Release/mg_ledger.exe validate` and

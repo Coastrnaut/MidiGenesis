@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 102,
     "mcp-route": 3,
-    "schema": 323,
+    "schema": 327,
     "sidecar": 1,
-    "studio": 165,
+    "studio": 166,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -4923,6 +4923,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.genre_selection/1",
+      "owner": "MG-3688",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3688-mg-3688-genre-profile-keymap-selection",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.grammar_decoding/1",
       "owner": "MG-1254",
       "owner_source": "source-header",
@@ -5383,6 +5392,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.profile_calibration/1",
+      "owner": "MG-3683",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3683-mg-3683-industrial-profile-calibration",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.promotion/1",
       "owner": "MG-322",
       "owner_source": "source-header",
@@ -5586,6 +5604,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3631-mg-3631-mgchart-replay-cache",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.revision.correction/1",
+      "owner": "MG-3632",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3632-mg-3632-mgchart-revision-store-sqlite-index",
       "support": "supported"
     },
     {
@@ -6418,6 +6445,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.weight_profile/1",
+      "owner": "MG-3683",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3683-mg-3683-industrial-profile-calibration",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.workspace.command/1",
       "owner": "MG-322",
       "owner_source": "source-header",
@@ -6828,6 +6864,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/3598-mg-3598-chart-analysis",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "chart calibrate",
+      "owner": "MG-3572",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/3572-mg-3572-chart-parity",
       "support": "supported"
     },
     {
