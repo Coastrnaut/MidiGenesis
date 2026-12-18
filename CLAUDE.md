@@ -92,6 +92,15 @@ Engineering plans, round folders, release, security, research register and repor
   statistics with the dataset's attribution are kept. It is downloaded once, on the owner's instruction; the build,
   tests and gates never download it. A score derived from it is never optimised against until research's damaging-edit
   (gameability) check passes, and it rewards no move toward the typical value (one-sided range terms only).
+  Owner amendment (decision 271, 2026-12-18, lead session: "Yes, add it"): the CHART, for every genre, grades each
+  screened metric (one per correlated cluster) from the song's genre P5 (P95) up to P75 (P25) and never beyond,
+  averaged within six fixed equal-weight musical families, where research's damage check confirms its direction in
+  that genre; terms that the frozen genre-character rule marks for a genre stay one-sided P5/P95 gates there; it
+  replaces the range CHART once it passes section 9 pooled and per genre.
+  Owner exception (decision 260, 2026-12-18, lead session: "approved"): one exploratory experiment, E-pre, before that
+  check: 8 v1 titles, score-aware edits against the unlocked prototype, labelled E-pre exploratory, never v4 or an
+  improvement claim, analysed as a gaming dataset after the lock. Research ranks the titles and Music sees only the 8 ids;
+  the CHART is read in report mode only and never set as a target. Every other part of this rule still holds.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.
 - Preserve the MIT license. No artist imitation, no copied songs.
 - **Commit regularly: one scoped commit after each completed task** (not batched at the end).
@@ -208,7 +217,7 @@ Engineering plans, round folders, release, security, research register and repor
   ("approved", build engineer's test-token proposal): once `build/test-token-pool` is merged and gated, the token
   folder has two pools: 4 build tokens for `cmake --build` (including scripts that build before testing) and 3 test
   tokens for `ctest` runs (`-DPOOL=test`); while a gate holds `gate.lock`, builds get 3 and tests 2; holders are not
-  preempted. Until then the 5-token rule above applies. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
+  preempted. Until then the 5-token rule above applies. Reserved critical-path slot (owner 2026-12-18, lead session: "yes, add the reserved critical path slot"; lesson: the MG-3709 selection run waited about 20 minutes behind four full rebuilds started after a gate merge): one of the 4 build tokens is reserved for the critical-path agent the lead names; other agents use at most 3. A critical-path agent builds only the targets it needs (`--target ...`), not the whole preset. Agents off the critical path do not merge main mid-chain; they merge just before their gate. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
   slot root: `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait
   /b cmake --build --preset agent-ninja-release & call exit %^errorlevel%"` and the same wrapper for `ctest --preset
   agent-ninja-release` (outputs in build/windows-msvc-ninja/Release; msvc_env loads the developer environment).
