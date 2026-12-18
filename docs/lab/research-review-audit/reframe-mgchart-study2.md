@@ -1767,3 +1767,9 @@ Limits:
    - Kind 1: "gen171 + post-edit (remove)".
    - Kind 2: "gen171 + post-edit (re-pitch)".
    - When the post-edit part is half the gain or more, or is not measured, the step is reported as a post-edit result. It is not credited to the generator, and it is never pooled with pure gen171 steps in any generator claim.
+
+### 2026-12-18 ~09:58 EST: owner answers on R2 (research session, direct)
+- **Decision 206 reading ("fresh sheet"):** "Original kit, new briefs". The legacy arm uses the 400's sent guide, system text and PROMPT template, with a fresh brief from R2's pool.
+- **Smallest sample:** "Raise to 155". The D40->N table floor rises from 120 to 155 (D40 0-14 -> 155; the rest unchanged; maximum 220). Adaptive power at pd .40 rises from 0.779 to 0.801 (research-r2-power-check.md).
+- **Budget slack:** "Raise to about $1,700". The R2 cap rises from about 1,550 to about 1,700 USD-eq, giving a margin over the 220-pair point cost (about 1,545). The clamp clause stays as the fallback if a cell's sub-cap still binds. Per-cell sub-caps are to be re-derived from 1,700 when the prereg is pinned.
+- Still open for the owner: the API arm's cap and size. The blind loudness A/B is the owner's listening.
