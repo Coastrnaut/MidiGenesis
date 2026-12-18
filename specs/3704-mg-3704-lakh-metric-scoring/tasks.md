@@ -37,7 +37,7 @@ Tests are requested by the spec (SC-001, synthetic folder only; FR-014: no test 
 
 ## Phase 5: User Story 2b - Stage 2 in the background (P3)
 
-- [ ] T014 [US2b] Start quickstart step 5 (stage 2 over rest.tsv) as a background run with below-normal priority; it never blocks MG-3705
+- [X] T014 [US2b] NOT RUN (research-lakh.md section 21, decision 248: stage 2 counted, never scored). Start quickstart step 5 (stage 2 over rest.tsv) as a background run with below-normal priority; it never blocks MG-3705
 
 ## Phase 6: User Story 3 - Counts-only summary (P2)
 

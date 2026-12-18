@@ -58,6 +58,10 @@ MidiGenesis-tmp. Genre labels and genre statistics belong to MG-3705 and are out
 - Q: How does the stage 1 lead map name the lead track? → A (lead, 2026-12-18, after the first real selection found
   3,464 of 13,733 lead tracks with empty or shared names): by index, `#N` (MG-3703 c4f5d6d013), the same
   Composition::tracks index lakh-select's lead_track holds; a test checks both pick the same track in format 0 and 1.
+- Q: Is stage 2 run? → A (research, research-lakh.md section 21, under owner decision 248 "tuned on good data", relayed
+  by the lead 2026-12-18): no. The 164,828 lmd_full files outside the stage 1 corpus are listed in rest.tsv and counted
+  in selection.json, never scored. This supersedes the stage 2 parts of the first clarification, User Story 2b, FR-009's
+  stage 2 run, SC-004b and tasks T014 and the stage 2 summary; "all parseable files scored" now means every stage 1 file.
 - Q: In a multi-track file, which tempo and time-signature events count? → A: events from every track chunk, merged by
   tick; at equal ticks the event of the later track chunk (then the later event in that chunk) wins.
 - Q: What does the 1,000-file determinism check compare? → A: two stage 1 batch runs over sample1000.tsv, the first with
