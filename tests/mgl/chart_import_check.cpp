@@ -331,6 +331,65 @@ MG_TEST_MAIN(chart_import_check) {
               "no LANE: dialect channel, no program change");
     }
 
+    // ---- MCP tool chart.import_midi: the same chart and report as the core (and so as the CLI); its refusals ----
+    {
+        const auto reg = mg::mcp::builtinRegistry();
+        auto call = [&](const mg::Json& args) {
+            mg::mcp::ToolContext ctx;
+            auto o = reg.call("chart.import_midi", args, ctx);
+            check(o.has_value(), "chart.import_midi is registered");
+            return o ? *o : mg::mcp::ToolOutcome{};
+        };
+        auto b64 = [](const std::vector<std::uint8_t>& in) {
+            static const char* k = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+            std::string s;
+            for (std::size_t i = 0; i < in.size(); i += 3) {
+                const std::uint32_t n = (std::uint32_t(in[i]) << 16) | (i + 1 < in.size() ? std::uint32_t(in[i + 1]) << 8 : 0u) |
+                                        (i + 2 < in.size() ? std::uint32_t(in[i + 2]) : 0u);
+                s += k[(n >> 18) & 63];
+                s += k[(n >> 12) & 63];
+                s += i + 1 < in.size() ? k[(n >> 6) & 63] : '=';
+                s += i + 2 < in.size() ? k[n & 63] : '=';
+            }
+            return s;
+        };
+        auto code = [](const mg::mcp::ToolOutcome& o) {
+            const std::string m = o.text.substr(0, o.text.find('\n'));
+            return m.substr(0, m.find(':'));
+        };
+        for (const Dialect d : {Dialect::Funk, Dialect::Industrial}) {
+            ImportOptions opt;
+            opt.dialect = d;
+            const auto core = importMidi(fixtureA(), opt);
+            mg::JsonObject args{{"midi_base64", b64(fixtureA())}};
+            if (d == Dialect::Industrial) args["dialect"] = std::string("industrial");
+            const auto o = call(args);
+            check(!o.isError, "MCP import succeeds (" + o.text + ")");
+            check(!o.isError && o.structured["chart"].asString() == core.chart, "MCP chart equals the core chart");
+            check(!o.isError && o.structured["report"].dump() == core.report.dump(), "MCP report equals the core report");
+            check(!o.isError && o.structured["chart_sha256"].asString() == core.report["chart_sha256"].asString(),
+                  "MCP chart_sha256 equals the report's");
+        }
+        check(code(call(mg::JsonObject{{"midi_base64", std::string("AA*A")}})) == "chart.import.base64", "MCP bad base64");
+        check(code(call(mg::JsonObject{{"midi_base64", std::string("AAAAA")}})) == "chart.import.base64", "MCP base64 length");
+        const auto dl = call(mg::JsonObject{{"midi_base64", b64(fixtureA())}, {"dialect", std::string("polka")}});
+        check(dl.isError, "MCP unknown dialect refused");
+        check(code(call(mg::JsonObject{{"midi_base64", b64({'n', 'o', 't', 'M'})}})) == "chart.import.parse_failed",
+              "MCP refusal code matches the core's");
+        {  // over the tool's 1 MiB chart limit: 4096 notes per lane across many lanes and bars
+            Trk t;
+            t.tempo(0, 500000);
+            for (int i = 0; i < 70000; ++i) t.note(i * 7, 5, i % 16 == 9 ? 0 : i % 16, 24 + (i * 5) % 96, 1 + i % 127);
+            const auto big = smf(1, 480, {t});
+            const std::string enc = b64(big);
+            check(enc.size() <= 1048576u, "large fixture fits the tool input (" + std::to_string(enc.size()) + " chars)");
+            const auto core = importMidi(big);
+            check(core.ok() && core.chart.size() > 1024u * 1024u, "large fixture is over 1 MiB of chart (" +
+                  std::to_string(core.chart.size()) + " bytes)");
+            check(code(call(mg::JsonObject{{"midi_base64", enc}})) == "chart.import.too_large", "MCP 1 MiB chart limit");
+        }
+    }
+
     // ---- 10,000 notes under 5 seconds ----
     {
         Trk t;

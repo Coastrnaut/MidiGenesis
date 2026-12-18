@@ -54,3 +54,8 @@
 
 T001 → T002..T005 → T007..T011 → T012..T013; US2/US3 extend the same file after US1; US4 after US1.
 Parallel: T006 with T007; T020 with T018.
+
+## Phase 8: Convergence
+
+- [ ] T025 Add an MCP handler test for chart.import_midi (same chart, chart_sha256 and report as importMidi on a planted fixture; chart.import.base64, chart.import.dialect and chart.import.too_large refusals) in tests/mgl/chart_import_check.cpp per SC-005 (missing)
+- [ ] T026 Leave the generated-staleness goldens (interface-index.json, studio-action-audit.json/.md) to the lead's regeneration on main per cmake/regen_generated.cmake, and note it in the quickstart results per T019 (partial)
