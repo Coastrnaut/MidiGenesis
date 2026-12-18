@@ -1536,3 +1536,14 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - the 8 hook steps are byte-identical.
 - Research ruling: this is a NEW rule version. Earlier stamps stand; history is judged under its own matcher, and counts are reported per version.
 - Asked: whether any of the 10 is among the 8 or the 215, and whether revoked.tsv a69dfd52 is reproduced.
+
+**Two prospective crossings (Music, provisional prototype work under decisions 177/203).**
+- 017-s011: CHART 90.004, E1 -0.197, guards 0.
+- 124-s004: CHART 90.001, E1 -0.197, guards 0.
+- Both STRICT-PASS on accproto P15 and on acc154. Queued for research's reprover and the 203 re-proof.
+
+**Research ruling on how the paper states them:**
+- **Exact margins.** They are "at-threshold crossings": +0.004 and +0.001 CHART are below one span unit (100/1651 ≈ 0.061), and E1 sits 0.003 inside -0.2.
+- **Sensitivity rows.** A threshold one span unit higher (CHART > 90.061) gives 0 crossings, and E1 at -0.19 gives 0.
+- **Search denominator.** The steps and candidates searched to find them (winner's curse, threshold search) are stated.
+- **The count.** Strict is reported as 8 grandfathered + 2 prospective, never merged, stamped with the rule version and build. It is an attainment secondary (decisions 183/185), with no quality claim.
