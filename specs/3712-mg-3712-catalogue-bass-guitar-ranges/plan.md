@@ -33,7 +33,7 @@ src/theory/voice_counterpoint_instruments.cpp          # the 12 entries; lookups
 src/orchestration/orchestrator.cpp                     # program lookup through instrumentForTrack
 tests/core_standalone/catalogue_ranges_check.cpp       # planted notes, gate text, unchanged entries
 tests/core_standalone/gate_reasons_check.cpp           # uncatalogued-program examples 39 -> 87
-tests/<registration>                                    # core.mg_3712_catalogue_ranges
+tests/core/CMakeLists.txt                              # registers core.mg_3712_catalogue_ranges
 ```
 
 ## Equivalence check (FR-006, outside the repository)

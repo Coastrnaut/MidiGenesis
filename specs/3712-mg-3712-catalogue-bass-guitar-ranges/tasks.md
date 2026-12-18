@@ -17,7 +17,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T008 Build Release; run the quickstart tests and the analysis, gate, chart and theory areas; list any changed fixture or golden hash (FR-007)
+- [ ] T008 Build Release (the configure-time Qt-free link guard and governance.qt_free_core cover FR-008); run the quickstart tests and the analysis, gate, chart and theory areas; list any changed fixture or golden hash (FR-007)
 
 ## Dependencies
 
