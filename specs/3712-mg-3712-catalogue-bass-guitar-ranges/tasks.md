@@ -19,8 +19,13 @@
 
 ## Phase 3: Polish
 
-- [ ] T008 Build Release (the configure-time Qt-free link guard and governance.qt_free_core cover FR-008); run the quickstart tests and the analysis, gate, chart and theory areas; list any changed fixture or golden hash (FR-007)
+- [X] T008 Build Release (the configure-time Qt-free link guard and governance.qt_free_core cover FR-008); run the quickstart tests and the analysis, gate, chart and theory areas; list any changed fixture or golden hash (FR-007)
 
 ## Dependencies
 
 T001 -> T002 -> T003; T004/T005 after T002; T006 after T001; T007 after the build; T008 last.
+
+## Converge note (2026-12-18)
+
+Converged: no findings. Full Release build green; targeted areas 189/189; product guards 2392/2395 with the three
+MG-3538/3547 checks fixed by T009 and rerun green (5/5 with core.mg_3712_catalogue_ranges and core.gate_reasons).
