@@ -18,6 +18,20 @@ studio never needs Python; the sentence reads as an instruction to everyone. The
 reasons" paragraph states two SoundFont playback limits: a SoundFont over 1 GiB is refused, and a FluidSynth library
 older than 2.0 is refused. Nothing checks that these numbers stay equal to the limits the product enforces.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead-agent defaults, reversible):
+
+- Q: Should the troubleshooting Python item be removed or reworded? → A: Reworded. People who build from source still
+  need to know why developer checks are missing; the item is addressed to them and says the studio needs no Python.
+- Q: Where does the check read the product's limits? → A: From the product header text that defines them (the size
+  limit as a power of two in bytes and the minimum major version), so no product code changes and a change there is
+  seen at once.
+- Q: Which test set runs the check? → A: The gate's product documentation set (the same list as the other guide
+  checks), so the gate catches a drift, not only the full suite.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A studio user is not told to install Python (Priority: P1)
