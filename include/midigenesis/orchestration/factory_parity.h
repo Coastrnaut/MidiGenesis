@@ -31,6 +31,7 @@ struct ParityOptions {
     std::string fakeRun;    // optional: an MG-3656 run folder
     std::string expected;   // with fakeRun: the expected run record (mg.factory.parity.expected/1)
     std::string out;        // the report file; its folder holds the scratch song folders
+    std::string binarySha256;  // sha256 of the running program, recorded in the report's `build` ("" = unknown)
 };
 struct ParityResult {
     Json report;            // mg.factory.parity/1
@@ -43,7 +44,7 @@ Result<std::vector<std::map<std::string, std::string>>> statusRows(const std::st
 // attempts, mock and non-mock attempt records. Errors: factory.io, factory.parity_run.
 Result<Json> runCounts(const std::string& runDir);
 // Errors: factory.usage, factory.io, factory.holdout_path, factory.parity_out_path, factory.parity_status_column,
-// factory.parity_api_key (an API-key variable is set), factory.parity_run.
+// factory.parity_key_variable (an API-key variable is set), factory.parity_run.
 Result<ParityResult> parity(const ParityOptions& options);
 
 }  // namespace mg::orch::factory

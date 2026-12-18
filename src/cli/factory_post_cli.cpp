@@ -1,17 +1,33 @@
-// MG-3657: `midigenesis factory post|state|deliver|binding-check` (specs/3657-mg-3657-factory-post/contracts/factory-cli.md). The song
+// MG-3657: `midigenesis factory post|state|deliver|binding-check` (and MG-3680 `factory reprove`) (specs/3657-mg-3657-factory-post/contracts/factory-cli.md). The song
 // factory post-step over one model reply, the song's append-only change events and the record checker. Offline: no
 // provider, network or child process. Exit codes: 0 ready (or clean), 5 held (or a record mismatch), 2 usage, 3 input or
 // output problem. The brief and pool commands of the factory (MG-3653) live in their own file.
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <sstream>
 #include <map>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/arm_envelope.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_parity.h"
 #include "midigenesis/orchestration/factory_post.h"
+#include "midigenesis/orchestration/factory_reprove.h"
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
 
 using namespace mg;
 namespace fp = mg::orch::factory;
@@ -70,7 +86,9 @@ int usageFactory() {
                  "      [--fake-run DIR --expected FILE] --out REPORT.json [--json]\n"
                  "      (MG-3666 parity proof: re-judge a delivered catalogue against its status table, and count a batch run\n"
                  "       against an expected record; no model call; exit 0 clean, 5 a difference or missing song)\n"
-                 "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n";
+                 "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n"
+                 "  midigenesis factory reprove --plan PLAN.json --out DIR [--json]   (MG-3680: re-run the post-step on archived replies and\n"
+                 "      re-build title steps, no model call; DIR/reprove.json; exit 0 all reproved, 5 any quarantined)\n";
     return 2;
 }
 
@@ -254,11 +272,64 @@ int cmdState(int argc, char** argv) {
     return c["state"].asString() == "held" ? 5 : 0;
 }
 
+// MG-3680: factory reprove --plan FILE --out DIR [--json].
+int cmdReprove(int argc, char** argv) {
+    const auto p = parse(argc, argv, 3, {"plan", "out"}, {}, {"json"});
+    if (!p.error.empty()) return usageError(p.error);
+    if (!p.positional.empty()) return usageError("factory reprove takes no positional arguments");
+    fp::ReproveOptions o;
+    o.plan = p.one("plan");
+    o.out = p.one("out");
+    if (o.plan.empty() || o.out.empty()) return usageError("factory reprove needs --plan FILE and --out DIR");
+    o.reprovedBy = mg::envelope::thisBuild(mg::envelope::programSha256(pathFromUtf8(argv[0])));
+    auto r = fp::reprove(o);
+    if (!r.ok()) return fail(r.error());
+    const Json& rep = r.value().report;
+    if (p.flags.count("json")) {
+        std::cout << rep.dump(1) << "\n";
+    } else {
+        for (const auto& x : rep["results"].asArray()) {
+            std::string cs;
+            for (const auto& c : x["codes"].asArray()) cs += (cs.empty() ? "" : ",") + c["code"].asString();
+            std::cout << "reprove " << x["item"].asString() << (x["attempt"].isInt() ? " attempt " + std::to_string(x["attempt"].asInt()) : "")
+                      << " " << x["state"].asString() << (cs.empty() ? "" : " " + cs) << "\n";
+        }
+        std::cout << "reprove: " << r.value().reproved << " reproved, " << r.value().quarantined << " quarantined, " << r.value().splits
+                  << " build splits -> " << o.out << "/reprove.json\n";
+    }
+    return r.value().quarantined > 0 ? 5 : 0;
+}
+
 }  // namespace
 
 // Dispatched from main.cpp for `factory post|state|deliver|binding-check`.
 // MG-3666: factory parity. Each --catalogue starts a group; --status, --profile, --overrides, --reason-map and --prints
 // that follow it belong to that group.
+// The running program's sha256 for the parity report's build identity ("" when unreadable).
+static std::string programSha256() {
+    std::filesystem::path image;
+#ifdef _WIN32
+    std::wstring buf(32768, L'\0');
+    const auto n = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
+    if (n == 0 || n >= buf.size()) return std::string();
+    buf.resize(n);
+    image = buf;
+#elif defined(__APPLE__)
+    std::uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string path(size, '\0');
+    if (size == 0 || _NSGetExecutablePath(path.data(), &size) != 0) return std::string();
+    image = path.c_str();
+#else
+    image = "/proc/self/exe";
+#endif
+    std::ifstream f(image, std::ios::binary);
+    if (!f) return std::string();
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    return sha256Hex(ss.str());
+}
+
 int cmdParity(int argc, char** argv) {
     fp::ParityOptions o;
     bool json = false;
@@ -281,6 +352,7 @@ int cmdParity(int argc, char** argv) {
         else if (a == "--prints") c.prints = v;
         else { std::cerr << "error: [factory.usage] unknown option " << a << "\n"; return usageFactory(); }
     }
+    o.binarySha256 = programSha256();
     auto r = fp::parity(o);
     if (!r.ok()) {
         std::cerr << "error: [" << r.error().code << "] " << r.error().message << "\n";
@@ -292,7 +364,8 @@ int cmdParity(int argc, char** argv) {
         for (const auto& [profile, t] : rep["totals"].asObject())
             std::cout << profile << ": " << t["songs"].asInt() << " songs, " << t["agree"].asInt() << " agree, " << t["differ"].asInt()
                       << " differ, " << t["override"].asInt() << " override, " << t["import"].asInt() << " import, " << t["missing"].asInt()
-                      << " missing, MIDI equal " << t["midi_equal"].asInt() << ", MIDI differ " << t["midi_differ"].asInt() << "\n";
+                      << " missing, MIDI equal " << t["midi_equal"].asInt() << ", MIDI differ " << t["midi_differ"].asInt()
+                      << ", MIDI not built " << t["midi_not_built"].asInt() << "\n";
         if (rep["fake_run"].isObject())
             std::cout << "fake run: " << rep["fake_run"]["counts"]["cells"].asInt() << " cells, "
                       << rep["fake_run"]["differences"].size() << " differences, real calls " << rep["real_calls"].asInt() << "\n";
@@ -309,5 +382,6 @@ int runFactoryPostCommand(int argc, char** argv) {
     if (sub == "deliver") return cmdDeliver(argc, argv);
     if (sub == "binding-check") return cmdBindingCheck(argc, argv);
     if (sub == "parity") return cmdParity(argc, argv);
+    if (sub == "reprove") return cmdReprove(argc, argv);
     return usageFactory();
 }

@@ -1588,12 +1588,25 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+
+# MG-3681 follow-up: a fallback route is refused (factory.route_mismatch); tier_gate, never full or windows_only.
+mg_test_program(mg_core_tests regress_route_check core_standalone/regress_route_check.cpp)
+target_link_libraries(regress_route_check PRIVATE mg_core)
+mg_apply_flags(regress_route_check)
+add_test(NAME regress.route_fallback COMMAND mg_core_tests regress_route_check "${CMAKE_CURRENT_BINARY_DIR}/regress_route")
+set_tests_properties(regress.route_fallback PROPERTIES PASS_REGULAR_EXPRESSION "regress.route_fallback: OK" TIMEOUT 300)
 # MG-3679: the arm evidence envelope (planted envelopes only).
 mg_test_program(mg_core_tests arm_envelope_check core_standalone/arm_envelope_check.cpp)
 target_link_libraries(arm_envelope_check PRIVATE mg_core)
 mg_apply_flags(arm_envelope_check)
 add_test(NAME core.arm_envelope COMMAND mg_core_tests arm_envelope_check)
 set_tests_properties(core.arm_envelope PROPERTIES PASS_REGULAR_EXPRESSION "arm_envelope_check: OK" TIMEOUT 300)
+# MG-3680: factory re-proof comparison rule, plan refusals, item quarantine and the write-once report (planted data).
+mg_test_program(mg_core_tests factory_reprove_check core_standalone/factory_reprove_check.cpp)
+target_link_libraries(factory_reprove_check PRIVATE mg_core)
+mg_apply_flags(factory_reprove_check)
+add_test(NAME core.factory_reprove COMMAND mg_core_tests factory_reprove_check)
+set_tests_properties(core.factory_reprove PROPERTIES PASS_REGULAR_EXPRESSION "factory_reprove_check: OK" TIMEOUT 300)
 # MG-3669: runner lock, restart recovery, events.log, status.tsv, watch, stall alarm and the needs-a-person list.
 mg_test_program(mg_core_tests factory_watch_check core_standalone/factory_watch_check.cpp)
 target_link_libraries(factory_watch_check PRIVATE mg_core)
@@ -1650,6 +1663,13 @@ target_link_libraries(factory_guides_check PRIVATE mg_core)
 mg_apply_flags(factory_guides_check)
 add_test(NAME core.factory_guides COMMAND mg_core_tests factory_guides_check)
 set_tests_properties(core.factory_guides PROPERTIES PASS_REGULAR_EXPRESSION "factory_guides_check: OK" TIMEOUT 300)
+# MG-3654 amendment 002 (owner decision 214): the 400's harness system texts and PROMPT templates (data, pinned).
+add_test(NAME core.factory_harness COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_harness.cmake")
+set_tests_properties(core.factory_harness PROPERTIES PASS_REGULAR_EXPRESSION "factory_harness: OK \\(5/5 pinned\\)" TIMEOUT 300)
+# MG-3654 amendment 003: the pinned guides are the bytes the 400 were sent (text-mode read, strip, LF prompt); planted.
+add_test(NAME core.factory_guide_continuity COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_guide_continuity" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_guide_continuity.cmake")
+set_tests_properties(core.factory_guide_continuity PROPERTIES PASS_REGULAR_EXPRESSION "factory_guide_continuity: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests factory_record_check core/test_factory_record.cpp)
 target_link_libraries(factory_record_check PRIVATE mg_core)
 mg_apply_flags(factory_record_check)

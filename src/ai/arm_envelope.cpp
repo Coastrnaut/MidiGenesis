@@ -24,6 +24,12 @@ const std::set<std::string> kCoverageStates{"COMPLETE", "INCOMPLETE", "none"};
 const std::set<std::string> kDraftKeys{"driver", "treatment", "purpose", "study", "label", "cells", "outcomes",
                                        "scope", "parameters", "builds", "controls", "coverage", "verdict"};
 const std::set<std::string> kFilledKeys{"schema", "state", "study_eligible", "written_at", "envelope_sha256"};
+// Amendment 001: optional fields (envelopes written before it still check).
+const std::set<std::string> kOptionalKeys{"guards"};
+const std::set<std::string> kGuardScopes{"absolute", "root_relative"};
+const std::set<std::string> kApplicability{"applied", "inapplicable"};
+const std::set<std::string> kGuardResults{"pass", "fail", "pending"};
+const std::set<std::string> kFirstAttemptStates{"delivered", "held", "refused", "failed", "pending"};
 
 bool isHex64(const std::string& s) {
     if (s.size() != 64) return false;
@@ -40,8 +46,8 @@ struct Checker {
         }
         return true;
     }
-    // A fixed object: exactly these keys (missing -> schema, extra -> override).
-    bool exact(const Json& o, const std::set<std::string>& keys, const std::string& where) {
+    // A fixed object: exactly these keys plus any of `optional` (missing -> schema, extra -> override).
+    bool exact(const Json& o, const std::set<std::string>& keys, const std::string& where, const std::set<std::string>& optional = {}) {
         if (!o.isObject()) {
             add("envelope.schema", where + " is not an object");
             return false;
@@ -53,7 +59,7 @@ struct Checker {
                 ok = false;
             }
         for (const auto& [k, v] : o.asObject())
-            if (!keys.count(k)) {
+            if (!keys.count(k) && !optional.count(k)) {
                 add("envelope.override", where + " has the unknown field " + k);
                 ok = false;
             }
@@ -139,6 +145,16 @@ std::vector<std::string> controlReasons(const Json& e) {
                 break;
             }
         }
+        // Amendment 001 (R9-11): unchanged controls are repeated changed-output checks against the bytes they reproduce.
+        std::map<std::pair<std::string, std::string>, std::set<std::int64_t>> repeats;
+        for (const auto& c : controls) {
+            if (c["kind"].asString() != "unchanged") continue;
+            repeats[{c["fixture"].asString(), c["build"].asString()}].insert(c["repeat"].asInt());
+            if (!c["input_sha256"].isString() || c["input_sha256"].asString().empty()) out.push_back("controls.unchecked");
+            else if (c["input_sha256"].asString() != c["output_sha256"].asString()) out.push_back("controls.changed_output");
+        }
+        for (const auto& [key, r] : repeats)
+            if (r.size() < 2) out.push_back("controls.unrepeated");
     }
     return sortedUnique(out);
 }
@@ -148,7 +164,7 @@ std::vector<Problem> checkEnvelope(const Json& e) {
     std::set<std::string> top(kDraftKeys);
     top.insert(kFilledKeys.begin(), kFilledKeys.end());
     findOverrideKeys(e, "envelope", c);
-    if (!c.exact(e, top, "envelope")) return c.problems;
+    if (!c.exact(e, top, "envelope", kOptionalKeys)) return c.problems;
     if (e["schema"].asString() != kSchema) c.add("envelope.schema", "schema is not mg.arm.envelope/1");
     if (!kDrivers.count(e["driver"].asString())) c.add("envelope.schema", "driver is factory or experiment_arm");
     if (!kTreatments.count(e["treatment"].asString())) c.add("envelope.schema", "treatment is gen, morph or conformance");
@@ -170,9 +186,10 @@ std::vector<Problem> checkEnvelope(const Json& e) {
         if (!kCoverageStates.count(e["coverage"]["state"].asString())) c.add("envelope.schema", "coverage.state is COMPLETE, INCOMPLETE or none");
         c.str(e["coverage"], "receipt_sha256", "coverage");
     }
-    if (c.exact(e["verdict"], {"value", "reasons"}, "verdict")) {
+    if (c.exact(e["verdict"], {"value", "reasons"}, "verdict", {"success"})) {
         c.str(e["verdict"], "value", "verdict");
         if (!e["verdict"]["reasons"].isArray()) c.add("envelope.schema", "verdict.reasons is not an array");
+        if (e["verdict"].contains("success") && !e["verdict"]["success"].isBool()) c.add("envelope.schema", "verdict.success is true or false");
     }
     if (!e["study_eligible"].isBool()) c.add("envelope.schema", "study_eligible is not a boolean");
     if (!e["written_at"].isInt()) c.add("envelope.schema", "written_at is not an integer");
@@ -185,7 +202,8 @@ std::vector<Problem> checkEnvelope(const Json& e) {
         for (std::size_t i = 0; i < e["controls"].size(); ++i) {
             const Json& k = e["controls"].asArray()[i];
             const std::string w = "controls[" + std::to_string(i) + "]";
-            if (!c.exact(k, {"kind", "fixture", "build", "repeat", "output_sha256"}, w)) continue;
+            if (!c.exact(k, {"kind", "fixture", "build", "repeat", "output_sha256"}, w, {"input_sha256"})) continue;
+            if (k.contains("input_sha256") && !k["input_sha256"].isString()) c.add("envelope.schema", w + ".input_sha256 is not a string");
             if (!kControlKinds.count(k["kind"].asString())) c.add("envelope.schema", w + ".kind is unchanged, same_seed or repeat");
             if (!k["repeat"].isInt() || k["repeat"].asInt() < 1) c.add("envelope.schema", w + ".repeat is a whole number from 1");
             c.str(k, "fixture", w);
@@ -214,7 +232,9 @@ std::vector<Problem> checkEnvelope(const Json& e) {
         for (std::size_t i = 0; i < e["outcomes"].size(); ++i) {
             const Json& o = e["outcomes"].asArray()[i];
             const std::string w = "outcomes[" + std::to_string(i) + "]";
-            if (!c.exact(o, {"cell", "state", "code", "reason", "attempt", "output_sha256", "alias_of"}, w)) continue;
+            if (!c.exact(o, {"cell", "state", "code", "reason", "attempt", "output_sha256", "alias_of"}, w, {"first_attempt"})) continue;
+            if (o.contains("first_attempt") && !kFirstAttemptStates.count(o["first_attempt"].asString()))
+                c.add("envelope.schema", w + ".first_attempt is delivered, held, refused, failed or pending");
             const std::string id = o["cell"].asString(), st = o["state"].asString();
             for (const char* k : {"cell", "state", "code", "reason", "alias_of"}) c.str(o, k, w);
             if (!kOutcomeStates.count(st)) c.add("envelope.schema", w + ".state is delivered, refused, failed, alias, omitted or pending");
@@ -241,7 +261,55 @@ std::vector<Problem> checkEnvelope(const Json& e) {
         for (const auto& [id, n] : cellIds)
             if (n == 0) c.add("envelope.reconcile", "cell " + id + " has no outcome");
     }
+    // Amendment 001 (R9-6): per-guard applicability; a root cannot pass a comparison against itself.
+    std::set<std::string> roots;
+    for (const auto& cell : e["cells"].isArray() ? e["cells"].asArray() : JsonArray{})
+        if (e["driver"].asString() == "factory" || cell["parent_sha256"].asString().empty()) roots.insert(cell["cell"].asString());
+    bool unresolvedGuard = false;
+    if (e.contains("guards")) {
+        if (!e["guards"].isArray()) c.add("envelope.schema", "guards is not an array");
+        else
+            for (std::size_t i = 0; i < e["guards"].size(); ++i) {
+                const Json& g = e["guards"].asArray()[i];
+                const std::string w = "guards[" + std::to_string(i) + "]";
+                if (!c.exact(g, {"name", "cell", "scope", "applicability", "reason", "result"}, w)) continue;
+                for (const char* k : {"name", "cell", "scope", "applicability", "reason", "result"}) c.str(g, k, w);
+                const std::string app = g["applicability"].asString(), res = g["result"].asString(), cell = g["cell"].asString();
+                if (!kGuardScopes.count(g["scope"].asString())) c.add("envelope.schema", w + ".scope is absolute or root_relative");
+                if (!kApplicability.count(app)) {
+                    c.add("envelope.guard_applicability", w + ".applicability is applied or inapplicable");
+                    continue;
+                }
+                if (!cellIds.count(cell)) c.add("envelope.reconcile", w + " names cell " + cell + ", which is not an intended cell");
+                if (app == "inapplicable" && (g["reason"].asString().empty() || !res.empty()))
+                    c.add("envelope.guard_applicability", w + " is inapplicable: it needs a reason and has no result");
+                if (app == "applied" && !kGuardResults.count(res)) c.add("envelope.schema", w + ".result is pass, fail or pending");
+                if (app == "applied" && g["scope"].asString() == "root_relative" && roots.count(cell))
+                    c.add("envelope.guard_self_root", w + " (" + g["name"].asString() + ") compares root cell " + cell +
+                                                          " against itself; record it as inapplicable");
+                if (app == "applied" && (res == "pending" || res == "fail")) unresolvedGuard = true;
+            }
+    }
     if (!c.problems.empty()) return c.problems;
+
+    // Amendment 001 (R9-10/11): a success flag never hides missing controls, unresolved occurrences or a held first attempt.
+    if (e["verdict"]["success"].asBool(false)) {
+        std::vector<std::string> why;
+        for (const auto& r : controlReasons(e)) why.push_back(r);
+        if (anyPending(e)) why.push_back("an outcome is pending");
+        if (unresolvedGuard) why.push_back("an applied guard is pending or failed");
+        for (const auto& o : e["outcomes"].asArray()) {
+            const std::string first = o["first_attempt"].asString();
+            if (first == "held") why.push_back("cell " + o["cell"].asString() + " has a held first attempt");
+            else if (o["attempt"].asInt() > 1 && first.empty()) why.push_back("cell " + o["cell"].asString() + " does not name its first attempt");
+        }
+        if (!why.empty()) {
+            std::string text;
+            for (const auto& x : why) text += (text.empty() ? "" : "; ") + x;
+            c.add("envelope.success_unsupported", "success is not supported: " + text);
+            return c.problems;
+        }
+    }
 
     // Values the writer derives: a hand edit of any of them, or of anything else, breaks the hash.
     if (e["envelope_sha256"].asString() != envelopeHash(e)) c.add("envelope.edited", "the content does not match envelope_sha256");
@@ -276,7 +344,7 @@ Result<Json> completeDraft(const Json& draft, std::int64_t now) {
     if (!draft.isObject()) return R::fail("envelope.schema", "the draft is not a JSON object");
     for (const auto& [k, v] : draft.asObject()) {
         if (kFilledKeys.count(k)) return R::fail("envelope.override", "the draft sets " + k + ", which only the writer fills");
-        if (!kDraftKeys.count(k)) return R::fail("envelope.override", "the draft has the unknown field " + k);
+        if (!kDraftKeys.count(k) && !kOptionalKeys.count(k)) return R::fail("envelope.override", "the draft has the unknown field " + k);
     }
     Json e = draft;
     if (!e.contains("study")) e["study"] = Json();

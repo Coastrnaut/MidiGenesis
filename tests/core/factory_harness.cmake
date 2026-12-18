@@ -1,0 +1,53 @@
+# MG-3654 amendment 002 (owner decision 214): the 400's harness system texts and PROMPT templates, kept as data beside
+# the decision-206 guides. Each file's LF bytes match the hand-entered pin below (independent of resources/MANIFEST.json),
+# the manifest row carries the same sha256, no file holds a CR, the templates hold their <<BRIEF>> <<FORMAT>> <<EXAMPLE>>
+# slots, and the pool form is the source form with the one frame line swapped (the harness make_prompts rule).
+cmake_minimum_required(VERSION 3.25)
+set(G "${REPO}/resources/factory/guides")
+set(pins
+    "harness-funk-system.txt|557edda8e2add466cc07958443239ecd1b950b55685226d88010e30b2899cd1e"
+    "harness-industrial-system.txt|1ee6769d526fb30d25aee5358b90e3a2b501c130da7c406f9467b336270f845b"
+    "harness-funk-prompt.md|fadea27c7fdec866dddd5a214372db41803b7b28bd43fe10f7960654e3de625f"
+    "harness-industrial-prompt.md|4fe1581d3f0f8580cbe3d8ddf6a06ceb3ed94ed43fd46ddb667a858801596c23"
+    "harness-industrial-prompt-pool.md|c1c4fd74e0650a2c6f23ed582f038ad47d61327c2591c534cd81fa38dd27e9f3")
+file(READ "${REPO}/resources/MANIFEST.json" manifest)
+foreach(p IN LISTS pins)
+    string(REPLACE "|" ";" p "${p}")
+    list(GET p 0 name)
+    list(GET p 1 want)
+    file(READ "${G}/${name}" lf)  # file(READ) drops CR bytes on Windows: the CR check reads the bytes as hex
+    file(READ "${G}/${name}" hex HEX)
+    string(REGEX MATCH "^(..)*0d" crm "${hex}")
+    if(crm)
+        set(cr 0)
+    else()
+        set(cr -1)
+    endif()
+    string(SHA256 got "${lf}")
+    if(NOT got STREQUAL want)
+        message(FATAL_ERROR "${name}: sha256 ${got}, pinned ${want}")
+    endif()
+    if(NOT cr EQUAL -1 AND NOT ALLOW_CRLF_CHECKOUT)
+        message(FATAL_ERROR "${name}: holds a CR (eol=lf in .gitattributes)")
+    endif()
+    string(FIND "${manifest}" "\"path\": \"resources/factory/guides/${name}\", \"schema_version\": 1, \"sha256\": \"${want}\"" row)
+    if(row EQUAL -1)
+        message(FATAL_ERROR "${name}: no manifest row with the pinned sha256")
+    endif()
+    if(name MATCHES "prompt")
+        foreach(slot BRIEF FORMAT EXAMPLE)
+            string(FIND "${lf}" "<<${slot}>>" at)
+            if(at EQUAL -1)
+                message(FATAL_ERROR "${name}: no <<${slot}>> slot")
+            endif()
+        endforeach()
+    endif()
+    set(text_${name} "${lf}")
+endforeach()
+set(frame_old "The brief is a starting point, not a cage. Keep its tempo world, its colour and its surprise; everything else is yours.")
+set(frame_new "The surprise and the ending are binding, and so are tempo, metre, tuning and the lanes in front. All the rest is a starting point, not a cage. The hook notes are only a seed. If they open with a note, its upper neighbour and back, give the hook a different opening. Where the form names a section of 8 bars or more, something audible changes at least every four bars inside it.")
+string(REPLACE "${frame_old}" "${frame_new}" pool "${text_harness-industrial-prompt.md}")
+if(pool STREQUAL "${text_harness-industrial-prompt.md}" OR NOT pool STREQUAL "${text_harness-industrial-prompt-pool.md}")
+    message(FATAL_ERROR "the industrial pool template is not the source template with the frame line swapped")
+endif()
+message("factory_harness: OK (5/5 pinned)")

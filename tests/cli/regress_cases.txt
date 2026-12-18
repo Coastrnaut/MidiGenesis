@@ -4,6 +4,9 @@ regress.join_first_pass
 regress.credit_only
 regress.short_evidence
 regress.term_set
+regress.silent_140
+regress.length_141
+regress.route_fallback
 mgl.chart_headroom
 cli.factory_binding
 cli.factory_record

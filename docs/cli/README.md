@@ -184,6 +184,38 @@ replace pairs them as `events pair` does, and a note left unpaired is listed
 with `paired: false`. The trace repeats byte for byte. Review rows embed it and
 coverage receipts count from it, gross; a reverted note is never counted as
 changed.
+The trace also names how its notes were paired and which ids it uses (MG-3649
+amendment 001): `matcher` is an open object with at least `schema` and `mode`
+(`{"schema":"mg.edit.pair/1","mode":"index"}` for a morph,
+`"mode":"events-pair"` for a write or replace; MG-3676 adds its own fields
+there), and `id_scheme` is `{"schema":"mg.occurrence.id/1","logical":null}`.
+Readers ignore matcher fields they do not know.
+
+**Occurrence sidecar (MG-3677).** `midi-export CHART --dialect D --out
+FILE.mid --occurrences SIDECAR.json` also writes an
+`mg.export.occurrences/1` record of the exported file; without the option the
+MIDI is unchanged. It names `midi_sha256`, `chart_sha256`, `dialect`,
+`timing_rules`, `id_scheme`, `lineage` and `counts` (`notes`, `inherited`,
+`new`, `untraced`), and has one row per note-on in file order: `stream`
+(`track` and the note's index among the track's note-ons), `lane`, `source`
+(`first_line` and `last_line` of the chart statement that placed it; a
+derived note has its root's), `occurrence` (the MG-3595 trace key),
+`note_on` and `note_off` (`t<track>.m<message>`, empty for an unterminated
+note), `midi_id` (the `events` id), `logical_id` and `origin`. A logical id is
+`L` and 16 hex of the sha256 of a root and the occurrence key; it never comes
+from pitch or time. With `--lineage-sidecar PREV.json --lineage-trace
+TRACE.json` (the previous export's sidecar and the edit result or trace that
+made this chart) a note the trace links to an earlier note keeps that note's
+logical id, an unchanged note keeps its own, and an added note gets a new one
+whose root also covers the trace, so a removed id never comes back. A trace
+note missing from a sidecar (`occurrences.lineage_missing`) or one logical id
+given twice (`occurrences.lineage_duplicate`) refuses the export with exit 5,
+and nothing is written. `midigenesis occurrences join --trace TRACE.json
+--before PREV.json --after NEW.json [--out FILE.json]` lists each trace
+occurrence with `logical_before` and `logical_after`
+(`mg.occurrences.join/1`). Research's oracle and the conformance companion
+join on `midi_id`, `occurrence` and `logical_id`. All outputs repeat byte for
+byte.
 
 ```powershell
 $sha = (Get-FileHash original.mgchart -Algorithm SHA256).Hash
@@ -2121,13 +2153,16 @@ no model call. Each row is `agree` (delivered and ready, or held and held), `dif
 judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
 that differ only in the conductor's text events (the harness's credit line) count as equal, with the note
 `midi_credit_text_only`; a file whose note tracks are equal but whose conductor differs otherwise (tempo, key or
-markers as an older build wrote them) is not equal and is noted `midi_conductor_only`. With
+markers as an older build wrote them) is not equal and is noted `midi_conductor_only`. A chart that today's
+checker refuses builds no MIDI: the row has `midi_built: false`, `midi_equal: null` and the note `midi_not_built`,
+and counts in the total `midi_not_built`, never `midi_differ`. The report's `build` names the re-judging build
+(`engineVersion`, `sourceCommit`, `binary_sha256` and the rest of `--version --json`). With
 `--reason-map` (JSON, harness reason prefix to rule code) a held song's reasons are compared too. `--fake-run` counts an
 MG-3656 run folder (cells, states, joins, seam kinds, attempts, reruns, mock and real records) against an
 `mg.factory.parity.expected/1` record. The report `mg.factory.parity/1` holds rows, totals per profile, the run counts
 and differences, `backend` and `real_calls` (always 0), and its own sha256; it repeats byte for byte. The report is
 never written inside a catalogue or MidiGenesis-out (`factory.parity_out_path`), a missing column is named
-(`factory.parity_status_column`), and an API-key variable refuses the proof (`factory.parity_api_key`). Exit 0 clean,
+(`factory.parity_status_column`), and an API-key variable refuses the proof (`factory.parity_key_variable`). Exit 0 clean,
 5 a difference or a missing song.
 
 ### Song factory records (MG-3659)
@@ -2272,6 +2307,21 @@ midigenesis envelope pool A.json B.json ... [--out POOL.json]
   (`study.purpose`). The dialect comes from an MG-3653 pool's profiles or from `--dialect` for a cell list.
 - An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
   parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
+- Amendment 001 (all fields optional):
+  - `guards` lists `{name, cell, scope: absolute|root_relative, applicability: applied|inapplicable, reason, result}`.
+    A root-relative guard applied to a root cell (no parent, or any cell of a factory run) is refused with
+    `envelope.guard_self_root`: record it as `inapplicable` with a reason. Other applicability errors are refused with
+    `envelope.guard_applicability`.
+  - `verdict.success: true` is refused with `envelope.success_unsupported` in any of these cases:
+    - a `controls.*` reason is shown;
+    - an outcome is pending;
+    - an applied guard is pending or failed;
+    - a cell's `first_attempt` is `held`, or an attempt greater than 1 does not name its first attempt.
+  - An `unchanged` control names `input_sha256`, the bytes it must reproduce. A morph or conformance arm is flagged
+    with:
+    - `controls.changed_output` when the output differs from `input_sha256`;
+    - `controls.unchecked` when `input_sha256` is not named;
+    - `controls.unrepeated` when there are fewer than 2 distinct repeats per fixture and build.
 
 ### Production MIDI export
 
@@ -2845,6 +2895,43 @@ midigenesis factory state DIR [--json]
 - `state` prints the song's state (ready, held, delivered) with the record check: exit 5 for a held song or a record
   problem (`factory.record_mismatch`, `factory.record_unrecorded`, `factory.record_chain`). Every path passes the holdout
   guard.
+
+
+### Re-proof on the gated build (`factory reprove`, MG-3680)
+
+Before a prototype song or title step counts on a gated build, the same archived bytes must give the same results there.
+`factory reprove` repeats only the deterministic work; it makes no model call, opens no network connection, starts no other
+program and writes nothing except its report.
+
+```
+midigenesis factory reprove --plan PLAN.json --out DIR [--json]
+```
+
+- The plan (`mg.factory.reprove.plan/1`) lists items; paths are relative to the plan's folder:
+  - `{"id", "kind": "song", "dir", "attempt"?, "catalogues"?, "parent_chart"?, "binding"?, "coverage"?, "pins"? {NAME: FILE},
+    "credit"? (default `MG Chart`), "keymap"?, "require_sound"? (default false), "scored_build"? {id, program_sha256}}`:
+    each attempt (or the one named) runs the post-step again in memory on its archived `reply.txt`, with the dialect, kind,
+    parent, rule set, owner order and joined-reply mark its `post.json` records and the inputs the item supplies.
+  - `{"id", "kind": "step", "dialect", "chart", "midi", "binding", "verdict"? (default `verdict.json` beside the binding),
+    "reverdict"?, "made_build" {id, program_sha256}, "purpose"?, "credit"?}`: the MIDI is built again from the chart and
+    compared byte for byte, the mg.binding/1 record is checked against the bytes, and a verdict that accept.py made on this
+    build (`reverdict`) is compared with the archived one.
+- Comparison: numbers match when they differ by at most 1e-12 of their size (`|a-b| <= 1e-12 x max(1,|a|,|b|)`); text,
+  hashes, true/false, empty values, keys and list lengths must be equal. Catalogue inputs compare by their hashes.
+- A result is `reproved` or `quarantined` with codes: `reprove.score_differs`, `reprove.decision_differs` (with each
+  difference's JSON path and both values, at most 200), `reprove.input_mismatch` (a missing or different input, reply or
+  verdict; the re-run is skipped), `reprove.record_problem` (the song record does not check clean), `reprove.midi_differs`,
+  `reprove.binding`, `reprove.not_rescored` (no fresh verdict) and `reprove.build_split` (made on one build, scored on
+  another; listed in `build_splits` with both builds and its parity state). A split clears only with a made/scored parity
+  proof: the step item's `made_verdict` (accept.py's verdict on the made build) equals the archived verdict by the rule
+  below and the step's own re-proof is clean (`parity: proved`); otherwise `not_proved` or `failed`. The named cases
+  023-s003, 026-s003 and 131-s003 stay quarantined until then.
+- Numbers that differ but match within the tolerance are disclosed in `drift` (path and both values), never dropped.
+- Every result names its builds as `{id: version@commit, program_sha256}`: `made` (the song record header, or the step's
+  `made_build`), `scored` (the binding's build, or a song's `scored_build`) and `reproved` (this program). The source's
+  purpose is copied unchanged (`purpose_changed: false`): a dev record stays dev.
+- The report `DIR/reprove.json` (`mg.factory.reprove/1`) is written once into a new folder that is not inside a song
+  folder. Exit 0 every result reproved, 5 any quarantined, 2 usage, 3 input or output failure.
 
 ## Campaigns
 

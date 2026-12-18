@@ -11,8 +11,8 @@ The guarded list in tests/cli/regress_cases.txt is the machine-readable copy of 
 
 | Case | Status | Guard (ctest) | Product guard |
 |---|---|---|---|
-| silent_140 | covered by MG-3678 | (Python now: core.experiment_silent_keys, windows_only) | C++ silent_new / unknown_new in MG-3678 |
-| 141 | covered by MG-3678 | (Python now) | C++ length check in MG-3678 |
+| silent_140 | guarded | regress.silent_140, analysis.must_sound_silent | MG-3678 core silentNew (`studio sound check`, analysis/must_sound.h) |
+| 141 | guarded | regress.length_141, analysis.must_sound_lengths | MG-3678 core lengthCheck (`studio sound check`, analysis/must_sound.h) |
 | term set | guarded (invariance and lead refusal) | regress.term_set, mgl.chart_headroom | `terms_equal_O` pass with nothing missing after edits; a silent lead refused (`chart.analysis.lead`). The fail branch cannot be planted from a chart edit (the term set is fixed per dialect and weights); accept.py's own term-set check stays Python |
 | CRLF lineage | blocked | none | needs a C++ rule-hash byte-form check (owner: the accept port, MG-3678 line) |
 | mixed add/remove, net zero | guarded (Python-backed) | cli.experiment_atomic_bundles | review category 181 |
@@ -31,7 +31,7 @@ The guarded list in tests/cli/regress_cases.txt is the machine-readable copy of 
 | stale parent, pointer races | guarded | core.experiment_controller, core.revision_store_lease | `experiment.stale_parent`, `experiment.stale_plan` |
 | missing or short evidence | guarded | regress.short_evidence, cli.factory_binding, core.factory_record | `binding.receipt_missing`, `binding.receipt_mismatch`, `factory.record_chain` |
 | alias migration | blocked | none | no mg.gen.cell/1 reader and no `factory migrate` yet |
-| route fallback | gap (recorded, not refused) | core.factory_run (route_match recorded) | refusing a mismatched route as a study sample is not built; reported to the lead |
+| route fallback | guarded | regress.route_fallback, core.factory_run | `factory.route_mismatch`: a real route other than the arm's is refused before any send (follow-up fix) |
 | join counted as first pass | guarded | regress.join_first_pass | post `first_pass` false and `joined_reply` (MG-3657 amendment 001) |
 | 112 title refusal | guarded | core.factory_run | `refused_by_model` gives held |
 | 148 repair | guarded | cli.factory_post | `factory.repair.no_owner_order` |
