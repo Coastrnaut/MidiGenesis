@@ -40,7 +40,7 @@ Lakh dataset.
 - [ ] T012 [US3] Implement C0-C10 per FR-019 on the lead lane as a (chunk, channel) unit (format 0: one channel of the chunk; other channels byte-identical) and research.md R3 (out-of-range notes kept; C6 tick-0 rule; C7 four bars from the first note's bar on the meter map; C8 pitch classes sounding in other pitched non-drum tracks at the onset; C9 P5/P95 ±10 within 1..127; C10 round-half-away-from-zero((G - m)/2)) in `src/analysis/edit_operators.cpp`
 - [ ] T013 [US3] Implement the variant writer (one process for a list, `--jobs`, rows sorted by source sha256, op, seed; status ok|failed|no_lead; eligible = at least one note changed; header comments naming R2, R3, R4 and G) in `src/analysis/edit_operators.cpp`
 - [ ] T014 [US3] Add `studio range variants` (contracts/cli.md; C10 without `--genre-median` → exit 2 `studio.usage.range`) in `src/cli/studio/studio_range.cpp` and register the command group with the studio dispatcher
-- [ ] T015 [US3] Write `tests/analysis/edit_operators_check.cpp`: each operator vs expected notes, C0 identity, not-eligible rows, failed row for a truncated MIDI, byte-identical reruns, a lead-rule tie resolved by the shared function
+- [ ] T015 [US3] Write `tests/analysis/edit_operators_check.cpp`: each operator vs expected notes, C0 identity, not-eligible rows, failed row for a truncated MIDI, byte-identical reruns, a lead-rule tie resolved by the shared function, a format-0 file whose lead is one channel of the single chunk (other channels byte-identical after every operator)
 - [ ] T016 [US3] Time 6,600 synthetic variants at `--jobs 8` and record the result in `specs/3706-mg-3706-cross-genre-chart-profile/evidence/timing.md` (SC-008)
 
 ## Phase 4: User Story 2 - Screen candidate metrics (P1)

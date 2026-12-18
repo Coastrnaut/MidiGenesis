@@ -12,11 +12,11 @@ operator's raise rate (at most 5% of titles), agreement with the owner's picks r
 profile as a target until the gate record exists". Rules source, frozen by research before any metric or profile result
 existed: `quality-metrics/research-lakh.md` (sha256 `4478ee85f546857cac1aff453ad07ec7f602c4f42c8c50c44d925c0f412d1c91`; the file with amendments 1-3,
 sections 10-12, is `2034d69fb71f1471e0c2d24454ca934fd3829a68565ebae4f5e5898cc9843601`; with section 13 (tier recount, the lead
-lane as a (chunk, channel) unit), `2f15a7fec9cd75e3dd8dadd0019c1f6c25fa61536db0c482fef6eaa0af8f27f0`; sections 1-9 unchanged). Under section 13 the funk 200 are gated
-under `range-rnb-v1` and the industrial titles map to `range-electronic-v1`; Metal is descriptive only
-section 9 (gate) and section 5 (held-out coverage, agreement), with `quality-metrics/research.md` (sha256
+lane as a (chunk, channel) unit), `2f15a7fec9cd75e3dd8dadd0019c1f6c25fa61536db0c482fef6eaa0af8f27f0`; sections 1-9 unchanged): section 9 (gate) and section 5 (held-out coverage, agreement), with `quality-metrics/research.md` (sha256
 `bc0ba35f54cf0dcc0a7cf977a25cc121cf893b7d536307c424eaf0cf985afdda`) sections 3-6 for the agreement method and the pick
-record. Both stay in MidiGenesis-tmp/steer-dialogue and are cited by hash. The rule is not changed after results are
+record. Both stay in MidiGenesis-tmp/steer-dialogue and are cited by hash. Under section 13 the funk-mapped profile is
+`range-rnb-v1` (the only one agreement can apply to) and industrial titles map to `range-electronic-v1`, with Metal
+descriptive only; every profile is still gated on all three check sets. The rule is not changed after results are
 seen; later changes come only as dated amendments in `amendments/NNN.md`, and a revised profile is a new attempt
 reported beside the failed one (as for MG-3683).
 
