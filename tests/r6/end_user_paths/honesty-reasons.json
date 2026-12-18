@@ -677,6 +677,14 @@
         "envelope.cmake"
       ],
       "reason": "MG-3665 factory ask and MG-3679 envelope CLI drivers. Every check reads the command's exit code, output or written files and stops at once with message(FATAL_ERROR) (the run and expect helpers included; no SEND_ERROR), so a failing case exits non-zero without the OK line; the OK line is the script's last statement, printed only after every check passed. Reviewed 2026-12-17 (fix/honesty-219)."
+    },
+    {
+      "id": "mg-3437-3461-scope-and-net-codes",
+      "programs": [
+        "smf_diff_target.cmake",
+        "net_recovery_codes.cmake"
+      ],
+      "reason": "MG-3437 smf diff --target driver: every failed check is counted and the script ends in message(FATAL_ERROR) before the OK line, so the OK pattern adds nothing to the exit code. MG-3461 net recovery codes: the OK line is printed only when no code is missing (a missing code ends in FATAL_ERROR); the planted run (core.net_recovery_codes_planted) is meant to fail and passes only when the planted code net.planted is named, which a broken scan or a crash cannot print."
     }
   ]
 }
