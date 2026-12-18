@@ -344,15 +344,25 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
     if (route != "mock" && waiting > 0) {
         auto consent = loadJson(runDir / "consent.json");
         const std::string planSha = planSha256(*pin);
+        const Json last = loadJson(runDir / "status.json").value_or(Json::object());
+        const std::string lastCode = last["code"].asString();
         if (!consent || (*consent)["plan_sha256"].asString() != planSha)
             add("consent", 0, "the plan has no consent", "read the plan, then factory consent " + dir + " --plan-sha256 " + planSha);
+        else if (lastCode == "consent.stale")  // MG-3675: the age limit, the CLI version or the program changed
+            add("consent", 0, "the consent no longer covers this run: " + last["message"].asString(),
+                "read the plan, then factory consent " + dir + " --plan-sha256 " + planSha);
+        if (lastCode == "factory.usage_unsettled")  // MG-3675 FR-004: a budget receipt has no after-send reading
+            add("usage", 0, "a send's budget receipt is unsettled: " + last["message"].asString(),
+                "check the account's usage, then factory usage " + dir + " --five-hour P --weekly P");
         auto u = loadJson(runDir / "usage.json");
         std::int64_t lastSend = 0;
         for (const auto& c : cells.value())
             for (int k = 1; k <= c.attempt; ++k)
                 if (auto r = loadJson(attemptDir(runDir, c.number, k) / "record.json")) lastSend = std::max(lastSend, (*r)["started_at"].asInt(0));
         const std::int64_t readAt = u ? (*u)["read_at"].asInt(0) : 0;
-        if (!u || now - readAt > 600 || readAt <= lastSend)
+        const std::int64_t seen = u ? (*u)["sends_seen"].asInt(-1) : -1;
+        const bool after = seen >= 0 ? seen == startedSends(runDir) : readAt > lastSend;  // FR-010: by send count when known
+        if (!u || now - readAt > 600 || !after)
             add("usage", 0, "no fresh usage reading (each CLI send needs one)", "factory usage " + dir + " --five-hour P --weekly P");
     }
     const int pilot = static_cast<int>((*pin)["pilot"].asInt(0));

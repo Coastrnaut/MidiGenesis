@@ -63,5 +63,5 @@ MVP: US1 (ownership). Then US2-US4 (P1), US5, drills and docs.
 
 ## Phase 8: Convergence
 
-- [ ] T016 List a stale consent (status code consent.stale: age, CLI version or binary) in `factory status --attention` with `factory consent` as the next command, in src/ai/factory/factory_watch.cpp per FR-003 (partial)
-- [ ] T017 Judge the attention usage item by `sends_seen` when the reading has one, and list an unsettled receipt (status code factory.usage_unsettled), in src/ai/factory/factory_watch.cpp per FR-010 / FR-004 (partial)
+- [X] T016 List a stale consent (status code consent.stale: age, CLI version or binary) in `factory status --attention` with `factory consent` as the next command, in src/ai/factory/factory_watch.cpp per FR-003 (partial)
+- [X] T017 Judge the attention usage item by `sends_seen` when the reading has one, and list an unsettled receipt (status code factory.usage_unsettled), in src/ai/factory/factory_watch.cpp per FR-010 / FR-004 (partial)

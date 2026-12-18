@@ -167,6 +167,9 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         Out stale = run(ws, runCArgs, "success.jsonl");
         check(stale.code == 4 && stale.out.contains("consent.stale") && stale.out.contains("(binary)") &&
                   !QDir(runC + "/cells/001/attempt-1").exists(), "consent for another program: paused, nothing sent");
+        Out attC = run(ws, {"factory", "status", "--run", runC, "--attention"});
+        check(attC.out.contains("the consent no longer covers this run") && attC.out.contains("factory consent"),
+              "the attention list names the stale consent and the consent command");
         Out age = run(ws, QStringList(runCArgs) << "--consent-max-age-hours" << "0", "success.jsonl");
         check(age.code == 2 && age.err.contains("--consent-max-age-hours is 1..168"), "an age limit outside 1..168 is refused");
     }
