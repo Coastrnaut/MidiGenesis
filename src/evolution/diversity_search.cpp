@@ -12,8 +12,14 @@ namespace mg::evo {
 double descriptorDistance(const Descriptor& a, const Descriptor& b) {
     if (a.size() != b.size()) return std::numeric_limits<double>::infinity();
     double s = 0.0;
-    for (std::size_t i = 0; i < a.size(); ++i) s += (a[i] - b[i]) * (a[i] - b[i]);
-    return std::sqrt(s);
+    std::size_t known = 0;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        if (std::isnan(a[i]) || std::isnan(b[i])) continue;  // MG-3527 v2: an unknown axis
+        s += (a[i] - b[i]) * (a[i] - b[i]);
+        ++known;
+    }
+    if (known == a.size()) return std::sqrt(s);
+    return known == 0 ? 0.0 : std::sqrt(s * double(a.size()) / double(known));
 }
 
 // ---------------- novelty ----------------
@@ -37,18 +43,18 @@ bool NoveltyArchive::consider(const Descriptor& d, double novelty) {
 }
 
 // ---------------- grid ----------------
-Result<QdGrid> QdGrid::make(std::vector<double> lo, std::vector<double> hi, std::vector<int> bins) {
+Result<QdGrid> QdGrid::make(std::vector<double> lo, std::vector<double> hi, std::vector<int> bins, bool unknownBin) {
     using R = Result<QdGrid>;
     if (bins.empty() || lo.size() != bins.size() || hi.size() != bins.size()) return R::fail("diversity.bad_grid", "grid bounds and bins must be non-empty and of equal size");
     std::size_t cells = 1;
     for (std::size_t i = 0; i < bins.size(); ++i) {
         if (!std::isfinite(lo[i]) || !std::isfinite(hi[i]) || !(lo[i] < hi[i])) return R::fail("diversity.bad_grid", "dimension " + std::to_string(i) + " needs finite lo < hi");
         if (bins[i] < 1) return R::fail("diversity.bad_grid", "dimension " + std::to_string(i) + " needs at least one bin");
-        cells *= static_cast<std::size_t>(bins[i]);
+        cells *= static_cast<std::size_t>(bins[i]) + (unknownBin ? 1u : 0u);
         if (cells > kMaxGridCells) return R::fail("diversity.bad_grid", "grid exceeds " + std::to_string(kMaxGridCells) + " cells");
     }
     QdGrid g;
-    g.lo_ = std::move(lo); g.hi_ = std::move(hi); g.bins_ = std::move(bins); g.cells_ = cells;
+    g.lo_ = std::move(lo); g.hi_ = std::move(hi); g.bins_ = std::move(bins); g.unknownBin_ = unknownBin; g.cells_ = cells;
     return g;
 }
 
@@ -57,17 +63,18 @@ Result<std::size_t> QdGrid::cellOf(const Descriptor& d) const {
     if (d.size() != bins_.size()) return R::fail("diversity.bad_descriptor", "descriptor has " + std::to_string(d.size()) + " values, grid has " + std::to_string(bins_.size()) + " dimensions");
     std::size_t idx = 0;
     for (std::size_t i = 0; i < d.size(); ++i) {
+        if (unknownBin_ && std::isnan(d[i])) { idx = idx * radix(i) + static_cast<std::size_t>(bins_[i]); continue; }  // MG-3527 v2
         if (!std::isfinite(d[i])) return R::fail("diversity.bad_descriptor", "non-finite descriptor value");
         double f = (d[i] - lo_[i]) / (hi_[i] - lo_[i]) * bins_[i];
         int b = f <= 0.0 ? 0 : f >= double(bins_[i]) ? bins_[i] - 1 : static_cast<int>(std::floor(f));
-        idx = idx * static_cast<std::size_t>(bins_[i]) + static_cast<std::size_t>(b);
+        idx = idx * radix(i) + static_cast<std::size_t>(b);
     }
     return idx;
 }
 
 std::vector<int> QdGrid::coordsOf(std::size_t cell) const {
     std::vector<int> c(bins_.size(), 0);
-    for (std::size_t i = bins_.size(); i-- > 0;) { c[i] = static_cast<int>(cell % static_cast<std::size_t>(bins_[i])); cell /= static_cast<std::size_t>(bins_[i]); }
+    for (std::size_t i = bins_.size(); i-- > 0;) { c[i] = static_cast<int>(cell % radix(i)); cell /= radix(i); }
     return c;
 }
 
@@ -122,10 +129,11 @@ Status validateDiversityConfig(const DiversityConfig& cfg) {
         return Status::fail("diversity.bad_config", "population size must be 2..10000");
     if (cfg.novelty.k < 1) return Status::fail("diversity.bad_config", "novelty k must be >= 1");
     if (!(cfg.timeBudgetSeconds >= 0)) return Status::fail("diversity.bad_config", "time budget must be >= 0");
+    if (cfg.descriptorRule != "v1" && cfg.descriptorRule != "v2") return Status::fail("diversity.bad_config", "descriptor rule must be v1 or v2");
     bool grid = !cfg.gridBins.empty() || !cfg.gridLow.empty() || !cfg.gridHigh.empty();
     if (cfg.method == DiversityMethod::QualityDiversity && !grid) return Status::fail("diversity.bad_config", "quality diversity needs a grid");
     if (grid) {
-        auto g = QdGrid::make(cfg.gridLow, cfg.gridHigh, cfg.gridBins);
+        auto g = QdGrid::make(cfg.gridLow, cfg.gridHigh, cfg.gridBins, cfg.descriptorRule == "v2");
         if (!g) return Status::fail(g.error().code, g.error().message);
     }
     return okStatus();
@@ -142,7 +150,14 @@ double meanNearest(const std::vector<Descriptor>& ds) {
     }
     return s / double(ds.size());
 }
-std::size_t distinctCount(const std::vector<Descriptor>& ds) { return std::set<Descriptor>(ds.begin(), ds.end()).size(); }
+std::size_t distinctCount(const std::vector<Descriptor>& ds) {
+    std::set<Descriptor> seen;
+    for (auto d : ds) {  // MG-3527 v2: NaN (unknown) compares as one value; without NaN this is the plain set
+        for (auto& v : d) if (std::isnan(v)) v = std::numeric_limits<double>::infinity();
+        seen.insert(std::move(d));
+    }
+    return seen.size();
+}
 }  // namespace detail
 
 Json DiversityReport::toJson() const {
@@ -168,26 +183,33 @@ Json DiversityReport::toJson() const {
     j["fingerprint_mean_nearest"] = fingerprintMeanNearest;
     j["note"] = "research candidate; descriptor statistics, not a quality judgement";
     if (referenceScreen.isObject()) j["reference_screen"] = referenceScreen;  // MG-1245
+    if (!descriptorRule.empty()) {  // MG-3527: v2 only
+        j["descriptor_rule"] = descriptorRule;
+        j["unknown_axes"] = unknownAxes;
+    }
     return j;
 }
 
 const char* referencePolicyName(ReferencePolicy p) { return p == ReferencePolicy::Exclude ? "exclude" : "flag"; }
 
 // ---------------- Composition wrapper ----------------
-Result<DescriptorFn> baselineMetricDescriptor(const std::vector<std::string>& metricIds) {
+Result<DescriptorFn> baselineMetricDescriptor(const std::vector<std::string>& metricIds, const std::string& rule) {
     using R = Result<DescriptorFn>;
     if (metricIds.empty()) return R::fail("diversity.bad_config", "at least one descriptor metric is required");
+    if (rule != "v1" && rule != "v2") return R::fail("diversity.bad_config", "descriptor rule must be v1 or v2, not '" + rule + "'");
     for (const auto& id : metricIds) {
         bool known = false;
         for (const auto& m : analysis::metricCatalog()) if (m.id == id) known = true;
         if (!known) return R::fail("diversity.unknown_metric", "'" + id + "' is not a baseline metric id");
     }
-    DescriptorFn fn = [metricIds](const Composition& c) {
+    const bool v2 = rule == "v2";
+    DescriptorFn fn = [metricIds, v2](const Composition& c) {
         auto all = analysis::computeMetrics(c);
         Descriptor d;
         for (const auto& id : metricIds) {
             auto m = analysis::findMetric(all, id);
-            d.push_back(m && std::isfinite(m->value) ? m->value : 0.5);
+            if (v2) d.push_back(m && !m->unknown && std::isfinite(m->value) ? m->value : std::numeric_limits<double>::quiet_NaN());
+            else d.push_back(m && std::isfinite(m->value) ? m->value : 0.5);
         }
         return d;
     };
@@ -202,7 +224,7 @@ Result<DiversityResult<Composition>> diversitySearchCompositions(const Compositi
         auto probe = analysis::originalityScreenJson(seed, opt.references);
         if (!probe) return R::fail(probe.error().code, probe.error().message);
     }
-    auto desc = baselineMetricDescriptor(opt.descriptorMetrics);
+    auto desc = baselineMetricDescriptor(opt.descriptorMetrics, cfg.descriptorRule);
     if (!desc) return R::fail(desc.error().code, desc.error().message);
     std::vector<std::string> ops = opt.mutationOps;
     if (ops.empty()) for (const auto& o : mutationCatalog()) ops.push_back(o.id);
@@ -221,6 +243,21 @@ Result<DiversityResult<Composition>> diversitySearchCompositions(const Compositi
     auto res = runDiversitySearch(seed, p, cfg, cancel);
     if (!res) return res;
     auto out = std::move(res).take();
+    if (cfg.descriptorRule == "v2") {  // MG-3527: record the rule and each final-set member's unknown axes
+        out.report.descriptorRule = "v2";
+        Json axes = Json::array();
+        for (const auto& m : out.finalSet) {
+            Json ids = Json::array();
+            for (std::size_t i = 0; i < m.descriptor.size() && i < opt.descriptorMetrics.size(); ++i)
+                if (std::isnan(m.descriptor[i])) ids.push(opt.descriptorMetrics[i]);
+            if (ids.size() == 0) continue;
+            Json row = Json::object();
+            row["id"] = m.id;
+            row["axes"] = std::move(ids);
+            axes.push(std::move(row));
+        }
+        out.report.unknownAxes = std::move(axes);
+    }
     if (!opt.references.empty()) {  // MG-1245: screen the final set against the approved references
         Json screen = Json::object();
         screen["policy"] = referencePolicyName(opt.referencePolicy);

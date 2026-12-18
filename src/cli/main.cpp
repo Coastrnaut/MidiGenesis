@@ -769,7 +769,9 @@ int cmdAnalyze(const Args& a) {
         if (!g) return fail(g.error().code.rfind("io.", 0) == 0 ? 3 : 4, "[" + g.error().code + "] " + g.error().message);
         wantedGenre = g.value();
     }
-    auto metrics = analysis::computeMetrics(c.value());
+    // MG-3527 (lead option a): `analyze` is a Music-lane reader (accept.py's ruling-134 known set and its composite), so
+    // it reads the four v2-unknown baseline metrics as mg.metrics.v1 did. Its output is unchanged.
+    auto metrics = analysis::computeMetricsLegacyV1(c.value());
     auto sourceLine = analysis::melodySource(c.value());
     if (selected) {
         // As in chart analysis, only the baseline melody measurements use the isolated line.
@@ -779,7 +781,7 @@ int cmdAnalyze(const Args& a) {
         line.tracks.front().role = TrackRole::Lead;
         sourceLine = analysis::melodySource(line);
         sourceLine.note = "explicit melody track " + selected->name;
-        const auto chosen = analysis::computeMetrics(line);
+        const auto chosen = analysis::computeMetricsLegacyV1(line);
         for (auto& metric : metrics) {
             if (metric.category != analysis::MetricCategory::Melody) continue;
             if (auto replacement = analysis::findMetric(chosen, metric.id)) metric = *replacement;
@@ -795,6 +797,8 @@ int cmdAnalyze(const Args& a) {
     if (all) {
         const auto values = analysis::registryReport(c.value()).values;  // MG-667: the one registry-wide engine
         for (const auto& r : values) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
+        for (const auto& r : metrics)  // MG-3527: the baseline entries as v1 (equal to the registry's except the four)
+            if (!selected || r.category != analysis::MetricCategory::Melody) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
         out["metricCount"] = static_cast<std::int64_t>(values.size());
         out["seams"] = analysis::seamReportToJson(analysis::seamReport(c.value()));  // MG-756 per-boundary seam values
     }

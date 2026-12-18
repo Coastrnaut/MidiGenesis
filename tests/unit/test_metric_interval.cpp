@@ -90,9 +90,9 @@ private slots:
         auto b = computeAllMetrics(melody({60, 67, 66, 71, 71, 71}));
         QCOMPARE(val(b, "melody.leap_recovery"), 0.5);  // leaps > 4: +7 (recovered by -1) and +5 (followed by 0) -> 1/2
         QCOMPARE(raw(b, "interval.gap_fill"), 0.0);     // +7: contrary 1 then -4 -> never 3.5; +5: 0, 0 -> never 2.5
-        // no leaps: baseline reports 1.0 at confidence 0.3, new metric says unknown
+        // no leaps: since MG-3527 (mg.metrics.v2) the baseline says unknown too (legacy 1.0 stays stored); so does the new metric
         auto s = computeAllMetrics(melody({60, 62, 64, 65, 67, 65, 64, 62}));
-        QCOMPARE(val(s, "melody.leap_recovery"), 1.0);
+        QVERIFY(unknown(s, "melody.leap_recovery"));
         QVERIFY(unknown(s, "interval.gap_fill"));
     }
     void monophonicPolicy() {
