@@ -124,9 +124,12 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
     j["interpretation"] = "diagnostic values, not quality judgements";
     if (partMode) {  // MG-3708 (FR-007)
         j["part"] = "drums";
-        j["drum_map_sha256"] = part.map ? Json(part.map->sha256) : Json();
-        j["window_bars"] = part.windowBars ? Json(static_cast<std::int64_t>(*part.windowBars)) : Json();
-        j["windows"] = part.windowBars ? Json(scored) : Json();
+        // Absent rather than null: the catalogue's schema subset has one type per field.
+        if (part.map) j["drum_map_sha256"] = part.map->sha256;
+        if (part.windowBars) {
+            j["window_bars"] = Json(static_cast<std::int64_t>(*part.windowBars));
+            j["windows"] = Json(scored);
+        }
         j["partial_windows_skipped"] = Json(partial);
     }
     return j;
@@ -160,8 +163,8 @@ CatalogInfo metricsBatchCatalog() {
         "metric_count": {"type": "integer", "minimum": 1}, "scorer_sha256": {"type": "string"}, "source_commit": {"type": "string"},
         "jobs": {"type": "integer", "minimum": 1}, "out": {"type": "object"},
         "interpretation": {"type": "string", "enum": ["diagnostic values, not quality judgements"]},
-        "part": {"type": "string", "enum": ["drums"]}, "drum_map_sha256": {"type": ["string", "null"]},
-        "window_bars": {"type": ["integer", "null"]}, "windows": {"type": ["integer", "null"]},
+        "part": {"type": "string", "enum": ["drums"]}, "drum_map_sha256": {"type": "string"},
+        "window_bars": {"type": "integer", "minimum": 1}, "windows": {"type": "integer", "minimum": 0},
         "partial_windows_skipped": {"type": "integer", "minimum": 0}}})json");
     c.sideEffect = "read";  // reads the listed files; writes only the --out table
     c.baseRevision = "none";

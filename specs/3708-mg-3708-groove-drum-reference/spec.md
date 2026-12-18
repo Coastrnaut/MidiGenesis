@@ -185,7 +185,7 @@ IQR and per-position microtiming.
   the file without windows). A failed row has empty window cells and `not scored` statuses.
 - **FR-006**: Without `--part`, `--drum-map` and `--window-bars`, the table and summary MUST stay byte-identical to
   MG-3703.
-- **FR-007**: The scorer digest MUST stay the MG-3703 digest. The summary MUST add, in part mode, `part`, `drum_map_sha256` (null without a map), `window_bars` (null
+- **FR-007**: The scorer digest MUST stay the MG-3703 digest. The summary MUST add, in part mode, `part`, `drum_map_sha256` (absent without a map), `window_bars` (absent
   without windows), `windows` (rows scored) and `partial_windows_skipped`.
 - **FR-008**: Part-mode tables MUST be byte-identical across reruns, working folders and `--jobs` values.
 - **FR-009**: The drum-part and window extraction MUST live in the Qt-free core and change no metric's computation.

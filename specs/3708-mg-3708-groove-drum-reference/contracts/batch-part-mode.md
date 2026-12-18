@@ -14,7 +14,8 @@ studio metrics batch --list LIST --all --out TABLE.tsv --part drums [--drum-map 
   status:<metric ids...>` (tab-separated, LF).
 - Rows: per file in list order; per window in window order. Failed file: one row, `error: io|parse|drum-part|window:
   <message>`.
-- Summary (JSON envelope result): MG-3703 fields plus `part`, `drum_map_sha256`, `window_bars`, `windows`,
-  `partial_windows_skipped`. `rows` counts table rows; `scored` rows with status ok; `failed` the failed rows.
+- Summary (JSON envelope result): MG-3703 fields plus `part` and `partial_windows_skipped`; `drum_map_sha256` only with
+  --drum-map, `window_bars` and `windows` only with --window-bars (absent, not null: one type per field in the catalogue).
+  `rows` counts table rows; `scored` rows with status ok; `failed` the failed rows.
 - Exit codes unchanged: 0, 1, 2, 3, 5, 7.
 - Without the three options the command is MG-3703 byte for byte.
