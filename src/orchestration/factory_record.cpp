@@ -614,10 +614,10 @@ RecordCheck checkRecord(const std::string& dir, bool study) {
         std::string trace;  // the latest chart event's trace state
         for (const auto& e : l.events) {
             const std::string kind = e["kind"].asString();
-            const Json& d = e["data"];
-            if (d.contains("trace")) trace = d["trace"]["state"].asString();
-            if (kind == "step" && d["name"].asString() == "trace") trace = "recorded";
-            if (kind == "result" && d["outcome"].asString() == "ok" && !d.contains("served_model")) {
+            const Json& ed = e["data"];
+            if (ed.contains("trace")) trace = ed["trace"]["state"].asString();
+            if (kind == "step" && ed["name"].asString() == "trace") trace = "recorded";
+            if (kind == "result" && ed["outcome"].asString() == "ok" && !ed.contains("served_model")) {
                 if (study) c.problems.push_back({"factory.record_no_served_model", "event " + std::to_string(e["seq"].asInt()) +
                                                                                        ": the ok result names no served model"});
             }

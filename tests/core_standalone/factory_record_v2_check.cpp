@@ -51,7 +51,7 @@ const std::string b64(64, 'b');
 class PlantedSender : public af::RouteSender {
 public:
     explicit PlantedSender(std::map<int, std::string> served) : served_(std::move(served)) {}
-    af::SendOutcome send(const af::StructuredRequest& req, const fs::path&) override {
+    af::SendOutcome send(const mg::ai::StructuredRequest& req, const fs::path&) override {
         af::SendOutcome o;
         o.response.ok = true;
         const std::string t = req.turns.front().text;
@@ -136,7 +136,6 @@ bool has(const rec::RecordCheck& c, const std::string& code) {
         if (p.code == code) return true;
     return false;
 }
-std::string codeOf(const Status& s) { return s.ok() ? std::string() : s.error().code; }
 template <class T>
 std::string codeOf(const Result<T>& r) { return r.ok() ? std::string() : r.error().code; }
 
