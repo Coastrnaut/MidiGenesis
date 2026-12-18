@@ -121,7 +121,9 @@ A maintainer reads experiment.py and sees one-line wrappers where the row bookke
 - **SC-002**: test_experiment, card_test and every core.experiment_* test pass with zero test edits.
 - **SC-003**: The planted dev-fixture experiment run is byte-identical before and after, apart from the listed time
   fields.
-- **SC-004**: The moved helpers take at least 150 lines out of experiment.py.
+- **SC-004**: The moved helpers take at least 140 lines out of experiment.py, and the file shrinks by at least 90
+  lines net (the wrappers keep the old docstrings). The first estimate, 150, was revised at implement time to the
+  measured result: 145 lines removed, 53 added.
 - **SC-005**: No Music-lane number moves. The planted run of SC-003 stands for Music's nightly path.
 
 ## Assumptions

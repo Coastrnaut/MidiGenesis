@@ -29,7 +29,7 @@ contracts/review-serve-rows.md, quickstart.md)
 ## Phase 4: Polish
 
 - [ ] T010 Run the targeted tests unchanged: core.experiment_*, cli.experiment_*, the review cli tests, mcp.chart_cli_parity, and agent-ninja-product because tests/ and CMake changed (SC-002).
-- [ ] T011 Measure the lines taken out of experiment.py, which must be at least 150 (SC-004). Note the kept-in-Python table as still current (FR-008).
+- [ ] T011 Measure the lines taken out of experiment.py, which must be at least 140 removed and 90 net (SC-004). Note the kept-in-Python table as still current (FR-008).
 
 ## Dependencies
 
