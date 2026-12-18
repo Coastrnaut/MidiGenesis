@@ -127,7 +127,10 @@ reading. Its row carries the official block.
   - O is scored in the same invocation as the step, with the same binary, dialect, weights and lead.
   - No O score is read from a cache made by another build.
   - When the registered parent list is given, the contract's original must be the title's registered pair (same id,
-    same source and MIDI sha256), else the verdict is "error". Without the list the check is reported as not made.
+    same source and MIDI sha256), else the verdict is "error".
+  - Without the list O is not checked: the official status reads "not computed (O not checked)", the official CHART
+    is not given, and the run can never be an official crossing (research's acceptance condition 2). The experiment
+    runner passes the plan's pinned `parents` file.
   - The verdict prints O's scorer sha256 and the registered-parent check beside the official reading.
 - **FR-004 (absent term)**: When the step's or O's CHART has no velocity_range term (or no weight for it),
   chart_official = chart_step and the reading's status is "velocity_range absent". There is no error.
@@ -142,6 +145,9 @@ reading. Its row carries the official block.
   - decision_184: the raw CHART, whether it is above the goal, and the flag "grandfathered (decision 184)" for the
     eight strict steps.
   - cap05: chart_step - max(0, w * (vr_step - vr_O) - 0.005), that is 0.5 points, with its above-goal flag.
+- **FR-007a (rule record)**: Whenever an official block is written (verdict, batch row, runner row), the VRO_242
+  rule_hashes row is written with it, in the verdict, its witness and the runner's top-level rules (research's
+  acceptance condition 1).
 - **FR-007 (every output)**: The official reading and the labelled record-only lines appear in every output that
   reports a crossing verdict:
   - the single-contract verdict;
@@ -195,7 +201,7 @@ reading. Its row carries the official block.
 - Q: Is O the 400 original or the registered parent? → A: Research corrected item 3 (relayed by the lead, 2026-12-18):
   O is the title's registered parent O in parents.json (its v2), scored with the same binary and flags. The velterm
   data and the 0/13 already used v2, so the expected numbers are unchanged. accept.py checks it with --parents.
-- Q: Research wrote "chart_official >= 90.0". The acceptance goal today is strictly above 0.90, and a score equal to
+- Q: (Research ruled to keep the strict ">", 2026-12-18.) Research wrote "chart_official >= 90.0". The acceptance goal today is strictly above 0.90, and a score equal to
   the goal fails. Which comparator applies? → A: The existing strictly-above comparator. Research's item 5 says the
   reading changes only the composite compared with 90, so the comparator stays as it is. The two differ only at
   exact equality. This is a reversible lead decision, reported to the lead.
@@ -205,6 +211,10 @@ reading. Its row carries the official block.
   the official block, which tells verdicts under this rule apart from older ones. Adding "+VRO" to the stamp, with the
   product's expected stamp updated, is left to a follow-up id if the owner wants it. This is a reversible lead decision.
 - Q: Does a grandfathered strict step keep its crossing under the official reading? → A: No. The official reading applies to every step, so the verdict follows the official value; the decision 184 line keeps its credit visible as record-only. Revoking or keeping past credit in Music's records is outside this tool.
+- Q: What happens without the registered parent list? → A: Research's acceptance conditions (relayed by the lead,
+  2026-12-18), with the strict ">" kept: (1) the VRO_242 row is always written with an official block; (2) without
+  --parents the official status is "not computed (O not checked)", the goal cause reads "CHART official reading not
+  computed (O not checked: give --parents)", and the run can never be an official crossing.
 - Q: Are the printed values rounded? → A: No. Every value in the official and record-only readings is the unrounded double (JSON number), as the scores block prints them; only the human cause text uses %.15f like the existing goal cause.
 - Q: Where is O taken from in batch mode? → A: From the batch's pinned original, the same O that every candidate is
   judged against.

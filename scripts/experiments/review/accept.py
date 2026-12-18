@@ -709,11 +709,15 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     if out["source"].get("outside_spans"):
         inconclusive.append("source changes outside the recorded spans: %s" % out["source"]["outside_spans"][:5])
     # MG-3702: the goal compares the official CHART (velocity_range held at O); the gain records above stay raw.
+    # Without --parents O is not checked against the registered list: no official reading, never an official crossing.
+    o_reg = registered_o(parents, c["title"], out["hashes"]["original"])
     off = official_reading(s["final"], s["original"], c["final"].get("id"), out["reader_sha256"],
-                           registration(c["final"], files["final"]["midi"], grandfathered)["status"])
+                           registration(c["final"], files["final"]["midi"], grandfathered)["status"], o_reg["checked"])
+    off["o_registered"] = o_reg
     out["official"] = off
-    off["o_registered"] = registered_o(parents, c["title"], out["hashes"]["original"])
-    if not off["above_goal"]:
+    if off["chart"] is None:
+        causes.append("CHART official reading not computed (O not checked: give --parents); raw %.15f" % off["raw_chart"])
+    elif not off["above_goal"]:
         causes.append("CHART %.15f is not above %.2f" % (off["chart"], GOAL) if off["chart"] == off["raw_chart"] else
                       "CHART %.15f is not above %.2f (official reading, velocity_range held at O; raw %.15f)"
                       % (off["chart"], GOAL, off["raw_chart"]))
@@ -915,7 +919,9 @@ def witness(v, g, e, rules):
                                 d > FLOOR, mode(True, d > FLOOR), reference=r["reference"], side=side))
     m["gain"] = gains
     chart = v["official"]["chart"] if "official" in v else v["scores"]["final"]["chart"]   # MG-3702
-    m["goal"] = [margin(repr(chart), repr(GOAL), "fail if not chart > %g" % GOAL, "exclusive", chart - GOAL, "score",
+    m["goal"] = [margin(None, repr(GOAL), "fail if not official chart > %g (not computed: O not checked)" % GOAL,
+                        "exclusive", None, "score", False, "missing") if chart is None else
+                 margin(repr(chart), repr(GOAL), "fail if not chart > %g" % GOAL, "exclusive", chart - GOAL, "score",
                         chart > GOAL, mode(True, chart > GOAL))]
     o_rec = next(r for r in v["records"] if r["reference"] == "original")
     same = not o_rec["full_terms_changed"] and not any(o_rec["terms_changed"].values())
@@ -981,7 +987,7 @@ def registered_o(parents, title, o_hashes):
     return dict(checked=True, id=title, parents=parents["name"], parents_sha256=parents["sha256"])
 
 
-def official_reading(final_doc, o_doc, step_id=None, o_scorer_sha256=None, registration_status=None):
+def official_reading(final_doc, o_doc, step_id=None, o_scorer_sha256=None, registration_status=None, o_checked=True):
     """MG-3702 (owner decision 242; research's rule relayed by the lead 2026-12-18): the official CHART with
     expression.velocity_range held at O: vr_eff = min(vr_step, vr_O), official = chart - w * (vr_step - vr_eff), w the
     term's weight in the scorer's own CHART terms. One-sided ("min" is research's reversible default): a widening gets
@@ -1010,7 +1016,9 @@ def official_reading(final_doc, o_doc, step_id=None, o_scorer_sha256=None, regis
         cap05 = raw - max(0.0, w * (vs - vo) - VR_CAP05)
         out.update(chart=chart, status="held at O" if vs > vo else "not widened", vr_step=vs, vr_o=vo, vr_eff=eff,
                    weight=w)
-    out["above_goal"] = out["chart"] > GOAL
+    if not o_checked:   # research's acceptance condition: without the registered O the official reading is not made
+        out.update(chart=None, status="not computed (O not checked)")
+    out["above_goal"] = out["chart"] is not None and out["chart"] > GOAL
     out["record_only"] = dict(decision_184=d184, cap05=dict(label="record-only", chart=cap05, above_goal=cap05 > GOAL))
     return out
 

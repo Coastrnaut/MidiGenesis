@@ -96,17 +96,30 @@ with tempfile.TemporaryDirectory() as tmp:
         return d
     key = lambda n: (pairs[n]["source"]["sha256"], pairs[n]["midi"]["sha256"])
 
-    def run(step_vr, step_chart, parents=None):
-        scored = {key("O"): planted("O", 0.893, 0.80, 0.55), key("step"): planted("step", step_chart, 0.81, step_vr)}
-        return accept.verdict(c, tmp, folder, scored=scored, edit_sizes=False, parents=parents)
-    held = run(0.70, 0.905)
-    assert held["official"]["o_registered"] == dict(checked=False, note="not checked (no --parents)")
     # O is the title's registered parent (parents.json, its v2): matched by title id and both sha256s.
     row = lambda n: dict(id="fixture", lead="CLAV", source_sha256=pairs[n]["source"]["sha256"],
                          midi_sha256=pairs[n]["midi"]["sha256"])
     (tmp / "parents.json").write_text(json.dumps([row("O")]), encoding="utf-8")
-    reg = run(0.70, 0.905, accept.load_parents(tmp / "parents.json"))["official"]["o_registered"]
+    registered = accept.load_parents(tmp / "parents.json")
+
+    def run(step_vr, step_chart, parents=registered):
+        scored = {key("O"): planted("O", 0.893, 0.80, 0.55), key("step"): planted("step", step_chart, 0.81, step_vr)}
+        return accept.verdict(c, tmp, folder, scored=scored, edit_sizes=False, parents=parents)
+    held = run(0.70, 0.905)
+    reg = held["official"]["o_registered"]
     assert reg["checked"] and reg["id"] == "fixture" and reg["parents_sha256"] == sha(tmp / "parents.json"), reg
+    # Research's condition 2: without --parents O is not checked, the official reading is "not computed (O not
+    # checked)" and the run can never be an official crossing, even with a raw CHART above the goal and no widening.
+    for vr in (0.55, 0.70):
+        nc = run(vr, 0.95, None)
+        o2 = nc["official"]
+        assert o2["status"] == "not computed (O not checked)" and o2["chart"] is None and o2["above_goal"] is False, o2
+        assert o2["o_registered"] == dict(checked=False, note="not checked (no --parents)") and o2["raw_chart"] == 0.95
+        assert any(x.startswith("CHART official reading not computed (O not checked") for x in nc["causes"]), nc["causes"]
+        g2 = nc["witness"]["margins"]["goal"][0]
+        assert g2["passes"] is False and g2["status"] == "missing" and nc["verdict"] != "strict pass"
+        assert nc["witness"]["guard_status"]["goal"] == "missing"
+        assert "VRO_242" in [r["id"] for r in nc["rule_hashes"]["rules"]]   # condition 1, also here
     for rows, words in (([row("step")], "not title fixture's registered parent O"), ([dict(row("O"), id="001")], "not in")):
         (tmp / "p2.json").write_text(json.dumps(rows), encoding="utf-8")
         try:
@@ -130,4 +143,12 @@ with tempfile.TemporaryDirectory() as tmp:
     # Below the goal without a widening: the cause text is today's, byte for byte.
     low = run(0.55, 0.85)
     assert "CHART %.15f is not above %.2f" % (0.85, accept.GOAL) in low["causes"], low["causes"]
+    # Research's condition 1: wherever an official block is written, the VRO_242 rule_hashes row is written with it:
+    # the verdict, its witness (the batch's strict section carries the witness) and the runner's top-level rules.
+    for v in (held, same, low):
+        assert "official" in v
+        for rh in (v["rule_hashes"], v["witness"]["rule_hashes"]):
+            row242 = next(r for r in rh["rules"] if r["id"] == "VRO_242")
+            assert row242["enabled"] and row242["blocking_mode"] and len(row242["code_sha256"]) == 64, row242
+    assert any(r["id"] == "VRO_242" and r["enabled"] for r in accept.run_rules()["rule_hashes"]["rules"])
 print("velocity_official_test: OK")

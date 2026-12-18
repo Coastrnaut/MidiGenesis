@@ -237,8 +237,12 @@ def acceptance(row,root,ref,plan,base):
     keymap=None
     if isinstance(plan.get("keymap"),dict):
         keymap=load(binding(base,{k:plan["keymap"][k] for k in ("path","sha256")},1<<20))
+    # MG-3702: the plan's registered parent list (parents.json) lets the official reading check O; without it the
+    # official reading is not computed and no row can be a strict pass.
+    parents=accept.load_parents(binding(base,{k:plan["parents"][k] for k in ("path","sha256")},8<<20)) \
+        if isinstance(plan.get("parents"),dict) else None
     try:
-        out=accept.accept(path,HERE,keymap=keymap)
+        out=accept.accept(path,HERE,keymap=keymap,parents=parents)
         off=out.get("official") or {}   # MG-3702: the official CHART reading (velocity_range held at O) beside the verdict
         return dict(verdict=out["verdict"],causes=out["causes"],rules_stamp=out.get("rules_stamp"),contract=path.name,
                     official={k:off.get(k) for k in ("chart","raw_chart","above_goal","status")})
@@ -406,7 +410,7 @@ def reprove(row,root,ref,build):
 
 def normalized(plan,base,root,remote):
     allowed={"schema","reference","choices","question","budget","objective","original","track","title","goal_only","morph_batches","minimum_gain","groups","card","guards","audibility","keymap",
-             "$fields"}   # MG-3648: documentation only, ignored
+             "parents","$fields"}   # MG-3648: documentation only, ignored
     require(isinstance(plan,dict) and set(plan)<=allowed and plan["schema"]=="mg.experiment/1",
             "expected mg.experiment/1")
     require(isinstance(plan["question"],str) and 0<len(plan["question"])<=512,"supply a question")

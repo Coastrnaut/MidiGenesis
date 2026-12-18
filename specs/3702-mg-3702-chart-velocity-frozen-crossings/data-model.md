@@ -8,7 +8,7 @@
 | chart | number | official CHART, 0..1, unrounded |
 | raw_chart | number | the scorer's CHART for the step (equals scores.final.chart) |
 | above_goal | bool | chart > 0.90 |
-| status | "held at O" \| "not widened" \| "velocity_range absent" | how the term was treated |
+| status | "held at O" \| "not widened" \| "velocity_range absent" \| "not computed (O not checked)" | how the term was treated; the last one without --parents (chart null, above_goal false) |
 | term | "expression.velocity_range" | the only held term |
 | vr_step, vr_o, vr_eff, weight | number or null | null when absent |
 | o_registered | object | {checked: false, note} without --parents; {checked: true, id, parents, parents_sha256} when the contract's original is the title's registered parent (else the verdict is an error) |
