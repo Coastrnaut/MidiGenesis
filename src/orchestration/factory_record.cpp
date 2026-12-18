@@ -188,8 +188,9 @@ std::string dataProblem(const std::string& kind, const Json& d) {
         if (d.contains("where") && (!d["where"].isString() || d["where"].asString().size() > 200))
             return "listen: data.where must be text of at most 200 characters";
     } else if (kind == "step") {
-        static const std::set<std::string> names = {"chart", "midi", "scores", "trace", "binding"};
-        if (!names.count(d["name"].asString())) return "step: name must be chart, midi, scores, trace or binding";
+        // MG-3686: "provenance" names an attempt's provenance.json (mg.provenance.forward/1).
+        static const std::set<std::string> names = {"chart", "midi", "scores", "trace", "binding", "provenance"};
+        if (!names.count(d["name"].asString())) return "step: name must be chart, midi, scores, trace, binding or provenance";
         if (!isHex64(d["input_sha256"].asString()) || !isHex64(d["output_sha256"].asString()))
             return "step: input_sha256 and output_sha256 are required";
     }

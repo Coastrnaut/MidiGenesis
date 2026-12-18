@@ -72,6 +72,18 @@ names.
   - Decision: a mismatched anchor digest adds `anchor_mismatch` to the record; it does not refuse the send.
   - Rationale: the brief is a writing instruction; checks belong to accept.
 
+- **R7. Accept's provenance step runs in `main()`, outside `accept()` and `verdict()`.**
+  - Decision: classify and refuse in `main()`.
+  - Rationale: the 128-142 and chain_revoked rule code hashes cover the sources of `accept()` and `verdict()`. Editing
+    them would change the rule versions Music's credit relies on (lead guard rail). The batch path (parent = O) is
+    unchanged.
+- **R8. The MG-3659 song record allows the step name `provenance`.**
+  - Decision: it is one more allowed name; older records stay valid.
+  - Rationale: the post-step registers provenance.json as an event, as R2 requires.
+- **R9. The reprover's provenance part is a public function, `addAttemptProvenance`.**
+  - Decision: make it public so planted records can test `absent`, `ok` and every code.
+  - Rationale: a re-proof of a real song reaches the record-problem check first whenever a file is altered.
+
 ## Project Structure
 
 ```text
