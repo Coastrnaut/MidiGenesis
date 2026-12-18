@@ -3866,7 +3866,7 @@ leaves `workspace.sqlite` and `workspace.lock` behind; delete that folder and ru
 
 `compose` writes a whole new song, so on a song with locked material (a locked chord, track, note, section or region)
 it stops before writing anything with `ws.service.locked` (exit 7). The message names the first locked item the new
-song would change, for example `the locked chord Am of bar 2 (the new song puts F there)`, and how many more there are.
+song would change, for example `the locked chord Am of bar 2 (the new song puts Dm there)`, and how many more there are.
 Unlock it in the studio, or compose into a new song folder.
 
 ```
