@@ -1,6 +1,6 @@
 // MG-3705: evidence.lakh_stats_rules, _determinism, _no_per_song and _refusals. Generates synthetic inputs in code
-// (made-up md5s, track ids TRSYN..., artist keys artist-zq-N, metric values) and never reads the Lakh dataset or any
-// file in MidiGenesis-tmp. The rules file is planted, so the success cases call the library with the planted pin; the
+// (a Lakh and a GigaMIDI source: made-up md5s, sha256s, track ids TRSYN..., artist keys artist-zq-N, metric values) and
+// never reads the Lakh or GigaMIDI dataset or any file in MidiGenesis-tmp. The rules file is planted, so the success cases call the library with the planted pin; the
 // command's own rules check is proved by the refusal case.
 // Usage: mg_evidence_lakh_stats_test CASE
 #include "canonjson.h"
@@ -43,6 +43,7 @@ std::string track(int n) {
 }
 std::string artist(int a) { return "artist-zq-" + std::to_string(a); }
 std::string pathOf(int n) { return "C:/synthetic-lakh/" + md5(n) + ".mid"; }
+std::string shaOf(int n) { return "5ha" + md5(n); }
 
 double r6(double x) {
     const double y = std::round(x * 1e6) / 1e6;
@@ -58,6 +59,9 @@ struct Row {
     bool minority = false;
     bool ok = true;
     double a = 0, b = 0, lead = NAN;
+    std::string gTier;  // non-empty: a GigaMIDI row (genre in t1, tier G1/G2/G3)
+    std::string keyPrefix;
+    bool industrial = false;
 };
 
 struct World {
@@ -66,6 +70,12 @@ struct World {
     std::vector<std::string> extraCd2c;  // label lines for tracks outside the corpus
     std::string tags;                    // Last.fm export
     std::string scorer = "5c0e5c0e";
+
+    Row& giga(int artistId, int fold, const std::string& genre, const std::string& tier) {
+        Row& r = add(artistId, fold, genre);
+        r.gTier = tier;
+        return r;
+    }
 
     Row& add(int artistId, int fold, const std::string& t1, const std::string& t2 = {}) {
         Row r;
@@ -141,6 +151,32 @@ World buildWorld() {
         w.add(nextArtist, nextArtist % 5, "");
         ++nextArtist;
     }
+    // Kappa: 150 Lakh T1 + 50 Giga G2 = 200 at level A (profile A); one Giga file shares the first Kappa Lakh artist's
+    // key (one cluster across sources), one has the variant key "the <key>" of the second.
+    const int kapBase = nextArtist;
+    for (int i = 0; i < 150; ++i) {
+        const int a = nextArtist++;
+        w.add(a, a % 5, "Kappa").a = i;
+    }
+    for (int i = 0; i < 50; ++i) {
+        const int a = i == 0 ? kapBase : (i == 1 ? kapBase + 1 : nextArtist++);
+        Row& r = w.giga(a, a % 5, "Kappa", "G2");
+        r.a = 150 + i;
+        if (i == 1) r.keyPrefix = "the ";
+    }
+    // Lambda: 150 Lakh T1 + 30 Lakh T2 + 20 Giga G3: A 150, B 180, C 200 (profile C, level A beside it).
+    for (int i = 0; i < 200; ++i) {
+        const int a = nextArtist++;
+        if (i < 150) w.add(a, a % 5, "Lambda").a = i;
+        else if (i < 180) w.add(a, a % 5, "", "Lambda").a = i;
+        else w.giga(a, a % 5, "Lambda", "G3").a = i;
+    }
+    // Industrial reference: Lambda files 0..29 (Lakh, 30 artists) and its 20 Giga files, plus the 5 failed Rock rows
+    // (not scored, so not members): n 50.
+    for (Row& r : w.rows) {
+        if (r.t1 == "Lambda" && (r.a < 30 || !r.gTier.empty())) r.industrial = true;
+        if (r.t1 == "Rock" && !r.ok) r.industrial = true;
+    }
     // Zeta: a CD2C label held only by a track outside the corpus.
     w.extraCd2c.push_back(track(999999) + "\tZeta");
     // Last.fm tags on the first Rock tracks (rows 0..8).
@@ -165,40 +201,45 @@ std::string num(double v) {
     return b;
 }
 
+// giga-select's combined corpus (MG-3709, amendment 12): Lakh and GigaMIDI rows, a source column, final folds, the
+// file sha256 and the artist group (a "the <key>" variant is in the group of <key>). Header as a "# " comment line.
 std::string corpusText(const World& w, bool reverse = false, bool withArtist = true) {
-    std::string s = std::string("path\tmd5\ttrack\tscore\tfold\t") + (withArtist ? "artist_key\t" : "") +
-                    "lead_track\tlead_median_pitch\tlead_name\n";
+    std::string s = std::string("# path\tmd5\ttrack\tscore\tfold\t") + (withArtist ? "artist_key\t" : "") +
+                    "lead_track\tlead_median_pitch\tlead_name\tsource\tgenre\ttier\tfile_sha256\tartist_group\tindustrial_tag\n";
     std::vector<Row> rows = w.rows;
     if (reverse) std::reverse(rows.begin(), rows.end());
-    for (const Row& r : rows)
-        s += pathOf(r.n) + "\t" + md5(r.n) + "\t" + track(r.n) + "\t0.9\t" + std::to_string(r.fold) + "\t" +
-             (withArtist ? artist(r.artist) + "\t" : "") + "1:2\t" + num(r.lead) + "\tLead\n";
+    for (const Row& r : rows) {
+        const bool giga = !r.gTier.empty();
+        s += pathOf(r.n) + "\t" + md5(r.n) + "\t" + (giga ? std::string() : track(r.n)) + "\t0.9\t" + std::to_string(r.fold) +
+             "\t" + (withArtist ? r.keyPrefix + artist(r.artist) + "\t" : "") + "1:2\t" + num(r.lead) + "\tLead\t" +
+             (giga ? "giga\t" + r.t1 + "\t" + r.gTier : std::string("lakh\t\t")) + "\t" + shaOf(r.n) + "\t" + artist(r.artist) + "\t" + (r.industrial ? "1" : "0") + "\n";
+    }
     return s;
 }
 
 const char* kTableHeader = "file\tsha256\tscorer_sha256\tlead_track\trow_status\tm.a\tm.b\tm.c\tstatus:m.a\tstatus:m.b\tstatus:m.c\n";
 
-std::string tableText(const World& w, bool reverse = false) {
+// The source's MG-3703 score table. The giga table is a superset: it also holds unselected candidates whose cells are
+// not numbers, which must never be read.
+std::string tableText(const World& w, bool reverse = false, bool giga = false) {
     std::string s = kTableHeader;
     std::vector<Row> rows = w.rows;
     if (reverse) std::reverse(rows.begin(), rows.end());
     for (const Row& r : rows) {
-        if (r.ok) s += pathOf(r.n) + "\tff\t" + w.scorer + "\tLead\tok\t" + num(r.a) + "\t" + num(r.b) + "\t\tknown\tknown\tno lead\n";
-        else s += pathOf(r.n) + "\t\t" + w.scorer + "\t\terror: parse\t\t\t\tnot scored\tnot scored\tnot scored\n";
+        if (r.gTier.empty() == giga) continue;
+        if (r.ok) s += pathOf(r.n) + "\t" + shaOf(r.n) + "\t" + w.scorer + "\tLead\tok\t" + num(r.a) + "\t" + num(r.b) + "\t\tknown\tknown\tno lead\n";
+        else s += pathOf(r.n) + "\t" + shaOf(r.n) + "\t" + w.scorer + "\t\terror: parse\t\t\t\tnot scored\tnot scored\tnot scored\n";
     }
-    return s;
-}
-
-std::string restText(const World& w) {
-    std::string s = kTableHeader;
-    for (int i = 0; i < 50; ++i) s += "C:/synthetic-lakh/rest/" + md5(500000 + i) + ".mid\tff\t" + w.scorer + "\t\tok\t" + std::to_string(i) + "\t1\t\tknown\tknown\tno lead\n";
+    if (giga)
+        for (int i = 0; i < 20; ++i)
+            s += "C:/synthetic-lakh/cand/" + md5(600000 + i) + ".mid\t" + shaOf(600000 + i) + "\tother-scorer\tLead\tok\tnot-a-number\tx\t\tknown\tknown\tno lead\n";
     return s;
 }
 
 std::string cd2cText(const World& w) {
     std::string s = "# synthetic CD2C\n";
     for (const Row& r : w.rows)
-        if (!r.t1.empty()) s += track(r.n) + "\t" + r.t1 + "\n";
+        if (!r.t1.empty() && r.gTier.empty()) s += track(r.n) + "\t" + r.t1 + "\n";
     for (const auto& l : w.extraCd2c) s += l + "\n";
     return s;
 }
@@ -211,15 +252,16 @@ std::string cd2Text(const World& w) {
 }
 
 const char* kSelection = "{\"schema\": \"mg.lakh.selection.v1\", \"removed\": {\"validity\": 3}, \"stage1_rows\": 1}\n";
-const char* kRules = "# planted rules\nsection 1 text\n\n## 10. Amendment\nlater text\n";
+const char* kGigaSelection = "{\"schema\": \"mg.giga.selection.v1\", \"kept\": 70, \"removed\": {\"parse\": 2}}\n";
+const char* kRules = "# planted rules\nsection 1 text\n\n## 28. Amendment 16\nindustrial\n\n## 29. Later amendment\nlater text\n";
 
 lakhstats::Inputs inputsOf(const World& w, bool reverse = false, int jobs = 1) {
     lakhstats::Inputs in;
     in.rules = kRules;
+    // giga first: the document lists the sources by name, whatever the input order
     in.corpus = corpusText(w, reverse);
-    in.selection = kSelection;
-    in.table = tableText(w, reverse);
-    in.restTable = restText(w);
+    in.sources.push_back({kGigaSelection, tableText(w, reverse, true)});
+    in.sources.push_back({kSelection, tableText(w, reverse)});
     in.cd2c = cd2cText(w);
     in.cd2 = cd2Text(w);
     in.lastfm = w.tags;
@@ -232,17 +274,18 @@ lakhstats::Inputs inputsOf(const World& w, bool reverse = false, int jobs = 1) {
 std::string plantedPin() { return sha256(lakhstats::rulesFrozenPart(kRules)); }
 
 void rulesCase() {
-    check(lakhstats::rulesFrozenPart(kRules) == "# planted rules\nsection 1 text\n", "frozen part ends before the blank line");
-    check(lakhstats::rulesFrozenPart("abc\n") == "abc\n", "no amendment: whole file");
+    check(lakhstats::rulesFrozenPart(kRules) == "# planted rules\nsection 1 text\n\n## 28. Amendment 16\nindustrial\n",
+          "pinned part ends before the blank line of section 29");
+    check(lakhstats::rulesFrozenPart("abc\n") == "abc\n", "no later amendment: whole file");
     const World w = buildWorld();
     const Json doc = lakhstats::computeStatistics(inputsOf(w), plantedPin());
     const Json& g = doc["genres"];
 
     // Rock: profile at T1
     const Json& rock = g["Rock"];
-    check(rock["status"].asString() == "profile" && rock["tier"].asString() == "T1" && rock["eligible"].asBool() &&
-              !rock["thin"].asBool() && rock["expected_tier"].asString() == "T1",
-          "Rock is a T1 profile, not thin");
+    check(rock["status"].asString() == "profile" && rock["tier"].asString() == "A" && rock["eligible"].asBool() &&
+              !rock["thin"].asBool() && rock["expected_tier"].asString() == "A",
+          "Rock is a level A profile, not thin");
     check(rock["n"].asInt() == 200, "Rock n excludes the 5 failed rows");
     const Json& ma = rock["stats"]["m.a"];
     check(near(ma["p5"], 0.05 * 199) && near(ma["p25"], 0.25 * 199) && near(ma["p50"], 99.5) && near(ma["p95"], 0.95 * 199),
@@ -290,11 +333,36 @@ void rulesCase() {
     check(rock["spearman"]["m.a|m.c"].isNull() && rock["spearman"].asObject().size() == 3, "Spearman pairs, unknown pair null");
     check(near(rock["lead_median_pitch_p50"], mg::xstats::quantile7(fitLead, 0.5)), "lead median pitch P50");
 
-    // Beta: profile at T1+T2 with T1-only beside it
+    // Beta: profile at level B with level A beside it
     const Json& beta = g["Beta"];
-    check(beta["status"].asString() == "profile" && beta["tier"].asString() == "T1+T2" && beta["n"].asInt() == 210,
-          "Beta is a T1+T2 profile");
-    check(beta["t1_only"]["n"].asInt() == 150 && beta["t1_only"]["stats"].isObject(), "Beta T1-only beside it");
+    check(beta["status"].asString() == "profile" && beta["tier"].asString() == "B" && beta["n"].asInt() == 210,
+          "Beta is a level B profile");
+    check(beta["level_a_only"]["n"].asInt() == 150 && beta["level_a_only"]["stats"].isObject(), "Beta level A beside it");
+    // Kappa: Lakh T1 + Giga G2 reach 200 at level A; one artist key shared across sources is one cluster
+    const Json& kappa = g["Kappa"];
+    check(kappa["status"].asString() == "profile" && kappa["tier"].asString() == "A" && kappa["n"].asInt() == 200 &&
+              kappa["n_by_source"]["giga"].asInt() == 50 && kappa["n_by_source"]["lakh"].asInt() == 150,
+          "Kappa: Giga G2 counts at level A");
+    check(kappa["n_artists"].asInt() == 198 && kappa["n_by_tier"]["G2"].asInt() == 50,
+          "a key shared across sources and a variant group are one artist each");
+    {
+        // rotation 0 per-source block: both sources present, n_known sums to the pooled fit n_known
+        const Json& k0 = kappa["rotations"].asArray()[0];
+        const Json& bs = k0["by_source"];
+        check(bs["lakh"]["stats"]["m.a"].contains("p5") && bs["giga"]["stats"]["m.a"].contains("p95"), "by_source block in rotation 0");
+        check(bs["lakh"]["stats"]["m.a"]["n_known"].asInt() + bs["giga"]["stats"]["m.a"]["n_known"].asInt() ==
+                  k0["stats"]["m.a"]["n_known"].asInt(),
+              "per-source n_known sums to the pooled n_known");
+        check(bs["lakh"]["stats"]["m.a"]["p5"].isNumber() && bs["giga"]["stats"]["m.a"]["p5"].isNull(),
+              "per-source quantiles only from 100 known values");
+        check(!kappa["rotations"].asArray()[1].contains("by_source"), "by_source in rotation 0 only");
+    }
+    check(doc["labels"]["artist_groups_multi_key"].asInt() == 1, "the variant group is reported");
+    // Lambda: A 150, B 180, C 200 (Giga G3 at level C)
+    const Json& lambda = g["Lambda"];
+    check(lambda["status"].asString() == "profile" && lambda["tier"].asString() == "C" && lambda["n_by_level"]["A"].asInt() == 150 &&
+              lambda["n_by_level"]["B"].asInt() == 180 && lambda["n_by_level"]["C"].asInt() == 200 && lambda["level_a_only"]["n"].asInt() == 150,
+          "Lambda: Giga G3 counts at level C");
     check(doc["labels"]["T2_with_minority"].asInt() == 5, "CD2 minority lines counted in T2");
     // Gamma 99: count_only; Delta 100: descriptive
     const Json& gamma = g["Gamma"];
@@ -302,13 +370,13 @@ void rulesCase() {
               !gamma.contains("stats") && gamma["n"].asInt() == 99,
           "99 files: count only");
     const Json& delta = g["Delta"];
-    check(delta["status"].asString() == "descriptive" && delta["tier"].asString() == "T1" && delta["thin"].asBool() &&
+    check(delta["status"].asString() == "descriptive" && delta["tier"].asString() == "A" && delta["thin"].asBool() &&
               delta["stats"].isObject() && !delta.contains("rotations") && !delta["eligible"].asBool(),
           "100 files: descriptive, no rotations");
     // Epsilon: T3 from the artist majority; descriptive on T1 (smallest set reaching 100)
     const Json& eps = g["Epsilon"];
-    check(eps["n_by_tierset"]["T1"].asInt() == 120 && eps["n_by_tierset"]["T1+T2+T3"].asInt() == 199 &&
-              eps["status"].asString() == "descriptive" && eps["tier"].asString() == "T1",
+    check(eps["n_by_level"]["A"].asInt() == 120 && eps["n_by_level"]["C"].asInt() == 199 &&
+              eps["status"].asString() == "descriptive" && eps["tier"].asString() == "A",
           "199 files: descriptive on the smallest set reaching 100");
     // Iota: rotation 0 fit too small
     const Json& iota = g["Iota"];
@@ -317,26 +385,41 @@ void rulesCase() {
           "a fit set under 100 carries counts only");
     check(iota["spearman"].asObject().empty() && iota["lead_median_pitch_p50"].isNull(), "no Spearman or lead P50 under 100");
     // T3 thresholds: E70 qualifies (70%), E2 (2 tracks) and E69 (69%) do not
-    check(g["Eta"]["n_by_tierset"]["T1"].asInt() == 18 && g["Eta"]["n_by_tierset"]["T1+T2+T3"].asInt() == 19,
+    check(g["Eta"]["n_by_level"]["A"].asInt() == 18 && g["Eta"]["n_by_level"]["C"].asInt() == 19,
           "T3 at 3 tracks and 70% only");
     check(g["Zeta"]["n"].asInt() == 0 && g["Zeta"]["status"].asString() == "count_only", "labels come from the CD2C file");
-    check(doc["labels"]["T3"].asInt() == 80 && doc["labels"]["unlabelled"].asInt() == 32, "tier counts");
-    // all and all_lakh_full
-    check(doc["all"]["n"].asInt() == 1066 && doc["all"]["by_tier"]["unlabelled"].asInt() == 32, "all-genre n");
-    check(doc["all_lakh_full"]["n"].asInt() == 1116 && doc["all_lakh_full"]["bootstrap_unit"].asString() == "file",
-          "all_lakh_full covers stage 1 and stage 2 ok rows");
-    // selection copied plus score_failed
-    check(doc["selection"]["removed"]["validity"].asInt() == 3 && doc["selection"]["score_failed"].asInt() == 5,
-          "selection copied, score_failed added");
+    const Json& bt = doc["labels"]["by_tier"];
+    check(bt["T3"].asInt() == 80 && bt["unlabelled"].asInt() == 32 && bt["G2"].asInt() == 50 && bt["G3"].asInt() == 20 &&
+              bt["G1"].asInt() == 0,
+          "tier counts");
+    // all genres, both sources
+    check(doc["all"]["n"].asInt() == 1466 && doc["all"]["by_tier"]["unlabelled"].asInt() == 32 &&
+              doc["all"]["by_source"]["giga"].asInt() == 70,
+          "all-genre n over both sources");
+    check(!doc.contains("all_lakh_full"), "no all-Lakh block (stage 2 dropped, section 21)");
+    // selections copied plus score_failed, per source; inputs listed by source name
+    check(doc["selection"]["lakh"]["removed"]["validity"].asInt() == 3 && doc["selection"]["lakh"]["score_failed"].asInt() == 5 &&
+              doc["selection"]["giga"]["kept"].asInt() == 70 && doc["selection"]["giga"]["score_failed"].asInt() == 0,
+          "selections copied, score_failed added");
+    check(doc["inputs"]["sources"].asArray().size() == 2 && doc["inputs"]["sources"].asArray()[0]["source"].asString() == "lakh",
+          "inputs listed lakh first");
     // Last.fm
     const Json& lf = doc["lastfm"];
     check(lf["funk"]["n"].asInt() == 3 && lf["industrial"]["n"].asInt() == 1 && lf["conflict"].asInt() == 1,
           "Last.fm sets: conflict, top 3, 0.5 x strongest, >= 3 tags, case");
     check(!lf["funk"].contains("stats") && lf["funk"]["labels"]["Rock"].asInt() == 3, "under 100: n and labels only");
     check(lf["note"].asString().find("non-commercial") != std::string::npos, "S1264 note");
+    // industrial reference block (amendment 16)
+    const Json& ir = doc["industrial_reference"];
+    check(ir["label"].asString() == "industrial reference, few artists, descriptive" && ir["n"].asInt() == 50 &&
+              ir["n_artists"].asInt() == 50 && near(ir["top3_artist_share"], 3.0 / 50) && ir["by_source"]["giga"].asInt() == 20,
+          "industrial reference counts");
+    check(ir["stats"]["m.a"]["p50"].isNumber() && ir["stats"]["m.a"]["p50_ci"].isArray() && !ir["stats"]["m.a"].contains("p25") &&
+              ir["stats"]["m.a"]["n_known"].asInt() == 50,
+          "industrial reference: P5, median, P95 with CIs under 100 files");
     // contract fields
     check(doc["schema"].asString() == "mg.lakh.genre_statistics" && doc["schema_version"].asInt() == 1 &&
-              doc["rules"]["frozen_sha256"].asString() == plantedPin() && doc["attribution"].asArray().size() == 4 &&
+              doc["rules"]["pinned_sha256"].asString() == plantedPin() && doc["attribution"].asArray().size() == 5 &&
               doc["interpretation"].asString().find("Not a quality measure") != std::string::npos,
           "top-level contract fields");
     for (const char* f : {"n_known", "unknown_share", "p5", "p25", "p50", "p75", "p95", "p5_ci", "p95_ci", "mode_share", "lead_rule"})
@@ -355,7 +438,8 @@ void determinismCase() {
     // Reversed rows are different input bytes, so only the input hashes may differ.
     Json x = lakhstats::computeStatistics(inputsOf(w), plantedPin());
     Json y = lakhstats::computeStatistics(inputsOf(w, true, 4), plantedPin());
-    check(x["inputs"]["corpus_sha256"].asString() != y["inputs"]["corpus_sha256"].asString(), "reversed corpus hashes differently");
+    check(x["inputs"]["corpus_sha256"].asString() != y["inputs"]["corpus_sha256"].asString(),
+          "reversed corpus hashes differently");
     x["inputs"] = Json(nullptr);
     y["inputs"] = Json(nullptr);
     check(lakhstats::render(x) == lakhstats::render(y), "row order does not change anything but the input hashes");
@@ -364,7 +448,7 @@ void determinismCase() {
 
 bool leaks(const std::string& text, const World& w, std::string& what) {
     for (const Row& r : w.rows)
-        for (const std::string& id : {md5(r.n), track(r.n), pathOf(r.n), artist(r.artist) + "\t", artist(r.artist) + "\""}) {
+        for (const std::string& id : {md5(r.n), track(r.n), pathOf(r.n), shaOf(r.n), artist(r.artist) + "\t", artist(r.artist) + "\""}) {
             if (text.find(id) != std::string::npos) {
                 what = id;
                 return true;
@@ -447,7 +531,34 @@ void refusalsCase(const fs::path& tmp) {
     {
         World x = w;
         x.add(2100, 1, "Rock");
-        refused(run({{"--table", write("t_extra.tsv", tableText(x))}}), kExitValidation, "lakh.join", "an extra table row");
+        refused(run({{"--corpus", write("c_extra.tsv", corpusText(x))}}), kExitValidation, "lakh.join", "a corpus row without a table row");
+    }
+    {
+        // the GigaMIDI source in the combined corpus
+        World g = w;
+        g.next = 9000;  // file ids apart from the Lakh rows
+        g.giga(2000, 0, "Rock", "G1").a = 1;
+        const std::string gc = write("g_corpus.tsv", corpusText(g)), gs = write("g_sel.json", kGigaSelection),
+                          gt = write("g_table.tsv", tableText(g, false, true));
+        refused(run({}, {"--selection", gs}), kExitUsage, "lakh.usage", "selection given twice, table once");
+        refused(run({}, {"--selection", sel, "--table", table}), kExitValidation, "lakh.join", "two lakh sources");
+        refused(run({{"--corpus", gc}}), kExitValidation, "lakh.join", "giga rows without a giga selection and table");
+        World d = w;
+        d.giga(2000, 0, "Rock", "G1").n = w.rows[0].n;  // the same file (sha256) as the first Lakh row
+        refused(run({{"--corpus", write("d_corpus.tsv", corpusText(d))}}, {"--selection", gs, "--table", gt}), kExitValidation,
+                "lakh.join", "a sha256 in both sources");
+        World b = w;
+        b.next = 9000;
+        b.giga(2000, 0, "Rock", "T1");
+        refused(run({{"--corpus", write("b_corpus.tsv", corpusText(b))}}, {"--selection", gs, "--table", gt}), kExitValidation,
+                "lakh.columns", "a giga row without a G tier");
+        World v = w;
+        v.rows[1].artist = v.rows[0].artist;  // same group as row 0
+        v.rows[1].keyPrefix = "the ";         // but a different key
+        v.rows[1].fold = (v.rows[0].fold + 1) % 5;
+        refused(run({{"--corpus", write("v_corpus.tsv", corpusText(v))}}), kExitValidation, "lakh.fold", "an artist group with two folds");
+        refused(run({{"--corpus", gc}}, {"--selection", gs, "--table", gt}), kExitValidation, "lakh.rules",
+                "two sources reach the rules check");
     }
     {
         std::string c = corpusText(w);

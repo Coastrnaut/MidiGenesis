@@ -1,32 +1,34 @@
 # Contract: `mg_evidence lakh-stats`
 
+(Amendment 001: one combined corpus; see amendments/001.md.)
+
 ```
-mg_evidence lakh-stats --rules RULES.md --corpus corpus.tsv --selection selection.json --table table.tsv
-    --cd2c msd_tagtraum_cd2c.cls --cd2 msd_tagtraum_cd2.cls
-    [--rest-table rest-table.tsv] [--lastfm lastfm_tags.tsv]
-    [--lead-rule NAME] --computed-utc YYYY-MM-DDTHH:MM:SSZ
+mg_evidence lakh-stats --rules RULES.md --corpus combined_corpus.tsv
+    (--selection selection.json --table table.tsv)...        one pair per source: lakh (MG-3704), giga (MG-3709)
+    --cd2c msd_tagtraum_cd2c.cls --cd2 msd_tagtraum_cd2.cls [--lastfm lastfm_tags.tsv]
+    [--lead-rule NAME] --computed-utc YYYY-MM-DDTHH:MM:SSZ [--jobs N]
     --out FILE [--replace]
 ```
 
-- Every input is a file path given on the command line; nothing is searched for, downloaded or read from the network.
-- `--out` is normally `resources/analysis/statistics/lakh-genre-statistics-v1.json` in a checkout; the file is written
-  through a temporary file in the same folder and renamed into place only after every check passed.
-- No input path, file name, MD5, track id or artist key is written to the output or to stdout/stderr messages beyond the
-  argument name that failed (for example `--cd2c: unreadable`).
+- Every input is a file path given on the command line. Nothing is searched for, downloaded or read from the network.
+- `--out` is normally `resources/analysis/statistics/lakh-genre-statistics-v1.json` in a checkout. The file is written
+  through a temporary file in the same folder and renamed into place only after every check has passed.
+- No input path, file name, MD5, sha256, track id or artist key is written to the output. Messages on stdout and
+  stderr name only the argument or input that failed (for example `--cd2c: unreadable`).
 - stdout on success: one JSON line `{"schema":"mg.lakh.genre_statistics.summary.v1","out_sha256":…,"genres":…,
   "profile":…,"descriptive":…,"count_only":…,"kept":…,"score_failed":…}`.
 
 | Exit | Code | When |
 |------|------|------|
-| 0 | - | file written |
-| 2 | lakh.usage | missing or unknown argument; `--computed-utc` not in `YYYY-MM-DDTHH:MM:SSZ` form |
-| 3 | lakh.io | an input unreadable; output folder not writable |
-| 5 | lakh.rules | the rules file's frozen part (sections 1-9, FR-002) does not hash to `4478ee85…0c412d1c91` |
-| 5 | lakh.columns | a required column is missing in corpus.tsv or a table; selection.json is not `mg.lakh.selection.v1` |
-| 5 | lakh.join | corpus.tsv and the stage 1 table do not hold the same set of files; duplicate path in either |
-| 5 | lakh.scorer | `scorer_sha256` differs between table rows (or between stage 1 and stage 2) |
-| 5 | lakh.fold | a fold outside 0..4, an empty artist key, or two corpus rows of one artist key with different folds |
-| 7 | lakh.output_exists | `--out` exists without `--replace` |
+| 0 | - | The file is written. |
+| 2 | lakh.usage | An argument is missing or unknown. `--selection` and `--table` are given a different number of times. More than two sources are given. `--computed-utc` is not in `YYYY-MM-DDTHH:MM:SSZ` form. |
+| 3 | lakh.io | An input is unreadable, or the output folder is not writable. |
+| 5 | lakh.rules | The rules file's pinned part does not hash to `54efe3f8…a18ed135`. |
+| 5 | lakh.columns | A required column is missing. A selection is not `mg.lakh.selection.v1` or `mg.giga.selection.v1`. A source is neither lakh nor giga. A giga row has no G1/G2/G3 tier or no genre. A metric cell is not a number. The metric columns differ between the sources. |
+| 5 | lakh.join | A path or file sha256 repeats in the corpus. A corpus row has no table row. A source kind is given twice, or the lakh source is missing. Corpus rows exist for a source that has no selection and table. A file sha256 appears twice. |
+| 5 | lakh.scorer | `scorer_sha256` differs between the selected rows of a table, or between the sources. |
+| 5 | lakh.fold | A fold is outside 0..4. An artist key or artist group is empty. One artist key or one artist group has two folds. One key is in two groups. |
+| 7 | lakh.output_exists | `--out` exists and `--replace` is not given. |
 
-Interpretation stated in the file: distributions of MIDI metrics over human-written transcriptions; not a measure of
-quality.
+The file states its interpretation: distributions of MIDI metrics over human-written transcriptions of known released
+songs. It is not a measure of quality.

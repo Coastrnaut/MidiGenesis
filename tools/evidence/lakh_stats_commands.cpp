@@ -1,8 +1,12 @@
 // `mg_evidence lakh-stats` (MG-3705; contract specs/3705-mg-3705-lakh-genre-statistics/contracts/lakh-stats-command.md):
 //
-//   mg_evidence lakh-stats --rules RULES.md --corpus corpus.tsv --selection selection.json --table table.tsv
-//       --cd2c CD2C.cls --cd2 CD2.cls [--rest-table rest-table.tsv] [--lastfm lastfm_tags.tsv] [--lead-rule NAME]
+//   mg_evidence lakh-stats --rules RULES.md --corpus combined_corpus.tsv (--selection selection.json --table table.tsv)...
+//       --cd2c CD2C.cls --cd2 CD2.cls [--lastfm lastfm_tags.tsv] [--lead-rule NAME]
 //       --computed-utc YYYY-MM-DDTHH:MM:SSZ [--jobs N] --out FILE [--replace]
+//
+// --corpus is giga-select's combined corpus (MG-3709: Lakh plus GigaMIDI, final folds, a source column). --selection
+// and --table repeat once per source and pair up in order (Lakh from MG-3704, GigaMIDI from MG-3709); each selection's
+// schema names its source.
 //
 // Reads only the named files, writes FILE atomically and prints a one-line summary. Messages name the argument that
 // failed, never a path or a row's content. Exit: 0 written, 2 usage, 3 io, 5 validation, 7 output exists.
@@ -34,9 +38,16 @@ std::string readOrFail(const std::string& path, const std::string& option) {
 
 Outcome run(const Args& a) {
     lakhstats::Inputs in;
-    const std::string rules = required(a, "rules"), corpus = required(a, "corpus"), selection = required(a, "selection"),
-                      table = required(a, "table"), cd2c = required(a, "cd2c"), cd2 = required(a, "cd2"),
+    const std::string rules = required(a, "rules"), corpus = required(a, "corpus"), cd2c = required(a, "cd2c"), cd2 = required(a, "cd2"),
                       out = required(a, "out");
+    auto list = [&](const char* name) {
+        auto it = a.lists.find(name);
+        return it == a.lists.end() ? std::vector<std::string>{} : it->second;
+    };
+    const auto selections = list("selection"), tables = list("table");
+    if (selections.empty()) usage("--selection is required");
+    if (tables.size() != selections.size()) usage("--selection and --table must be given the same number of times (one each per source)");
+    if (selections.size() > 2) usage("at most two sources (lakh and giga)");
     in.computedUtc = required(a, "computed-utc");
     if (!lakhstats::validUtc(in.computedUtc)) usage("--computed-utc must have the form YYYY-MM-DDTHH:MM:SSZ");
     if (auto j = a.value("jobs")) {
@@ -55,11 +66,10 @@ Outcome run(const Args& a) {
 
     in.rules = readOrFail(rules, "rules");
     in.corpus = readOrFail(corpus, "corpus");
-    in.selection = readOrFail(selection, "selection");
-    in.table = readOrFail(table, "table");
+    for (std::size_t i = 0; i < selections.size(); ++i)
+        in.sources.push_back({readOrFail(selections[i], "selection"), readOrFail(tables[i], "table")});
     in.cd2c = readOrFail(cd2c, "cd2c");
     in.cd2 = readOrFail(cd2, "cd2");
-    if (auto r = a.value("rest-table")) in.restTable = readOrFail(*r, "rest-table");
     if (auto l = a.value("lastfm")) in.lastfm = readOrFail(*l, "lastfm");
 
     const mg::Json doc = lakhstats::computeStatistics(in);
@@ -76,12 +86,12 @@ Outcome run(const Args& a) {
 Command lakhStatsCommand() {
     Command c;
     c.name = "lakh-stats";
-    c.summary = "MG-3705: per-genre and all-genre metric statistics from the Lakh scores (aggregate only)";
+    c.summary = "MG-3705: per-genre and all-genre metric statistics over the combined Lakh + GigaMIDI scores (aggregate only)";
     c.schema = "mg.lakh.genre_statistics.summary.v1";
-    c.usage = "--rules F --corpus F --selection F --table F --cd2c F --cd2 F [--rest-table F] [--lastfm F] "
+    c.usage = "--rules F --corpus F (--selection F --table F)... --cd2c F --cd2 F [--lastfm F] "
               "[--lead-rule NAME] --computed-utc YYYY-MM-DDTHH:MM:SSZ [--jobs N] --out F [--replace]";
-    c.valueOptions = {"rules", "corpus", "selection", "table", "rest-table", "cd2c", "cd2", "lastfm",
-                      "lead-rule", "computed-utc", "jobs", "out"};
+    c.valueOptions = {"rules", "corpus", "cd2c", "cd2", "lastfm", "lead-rule", "computed-utc", "jobs", "out"};
+    c.listOptions = {"selection", "table"};
     c.flagOptions = {"replace"};
     c.run = run;
     return c;
