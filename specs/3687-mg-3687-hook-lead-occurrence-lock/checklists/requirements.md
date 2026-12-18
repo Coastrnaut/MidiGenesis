@@ -1,4 +1,4 @@
-# Specification Quality Checklist: MG-3686 title-anchored briefs and per-parent provenance
+# Specification Quality Checklist: MG-3687 hook and lead occurrence lock
 
 **Purpose**: check that the specification is complete and of good quality before planning
 **Created**: 2026-12-18
