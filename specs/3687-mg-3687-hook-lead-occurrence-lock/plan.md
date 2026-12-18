@@ -96,3 +96,8 @@ scripts/experiments/review/chart_review.py     lock hook in Runner and evaluate
 scripts/experiments/review/review_evidence.py  plan_scopes: occurrence_lock key
 docs/cli/README.md                             section
 ```
+
+## Phase 0/1 artifacts (backfilled 2026-12-18)
+
+[research.md](research.md) (index of R1-R9 and the 12-18 clarifications), [data-model.md](data-model.md),
+[contracts/lock.md](contracts/lock.md), [quickstart.md](quickstart.md). Constitution re-check: unchanged, pass.
