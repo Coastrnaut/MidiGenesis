@@ -139,6 +139,7 @@ with tempfile.TemporaryDirectory(prefix="mg-3651-") as tmp:
     assert len(env["controls"]) == 6 and env["verdict"]["reasons"] == [], env["controls"]
     assert len(json.loads((ws4 / "items/bass/item.json").read_text())["attempts"]) == 1   # controls are not attempts
     assert envelope("check", str(ws4 / "envelope.json")).returncode == 0
+    assert all(c["input_sha256"] == c["output_sha256"] for c in env["controls"] if c["kind"] == "unchanged"), env["controls"]
     planted = json.loads((ws4 / "controls/same_seed-bass-3/control.json").read_text())
     A.atomic(ws4 / "controls/same_seed-bass-3/control.json", dict(planted, output_sha256="0" * 64))
     A.run_arm(ctl, inputs, ws4)   # every item finished: nothing runs again; the envelope is written again
