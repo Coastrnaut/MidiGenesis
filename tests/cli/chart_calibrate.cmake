@@ -6,7 +6,8 @@
 #  - usage errors (exit 2): no --split-seed, a dialect other than industrial;
 #  - a duplicate title is studio.parse.chart (exit 4); a missing chart is studio.io.chart (exit 3);
 #  - existing outputs without --overwrite are studio.output.exists (exit 7) and are left unchanged.
-# Inputs: -DCORE= (midigenesis_studio_core) -DCHART= (an industrial fixture chart) -DWORK=
+#  - `midigenesis suggest` refuses the banded profile industrial-v2 ("Banded profiles unsupported", exit 5).
+# Inputs: -DCORE= (midigenesis_studio_core) -DCLI= (midigenesis) -DCHART= (an industrial fixture chart) -DWORK=
 cmake_minimum_required(VERSION 3.25)
 set(_failures 0)
 macro(fail msg)
@@ -75,6 +76,12 @@ calibrate(_x 7 "${WORK}/list.tsv" --out-dir "${WORK}/a" --split-seed 3683 --excl
 file(SHA256 "${WORK}/a/report.json" _after)
 if(NOT _before STREQUAL _after)
     fail("an existing report was changed without --overwrite")
+endif()
+
+execute_process(COMMAND "${CLI}" suggest "${WORK}/song.mgchart" --dialect industrial --weights industrial-v2 --lead LEAD
+    --reference-midi "${WORK}/none.mid" --json OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+if(NOT _rc EQUAL 5 OR NOT _err MATCHES "Banded profiles unsupported")
+    fail("suggest with industrial-v2: exit ${_rc} ${_err}")
 endif()
 
 if(_failures)
