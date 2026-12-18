@@ -180654,9 +180654,93 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3683",
+      "name": "Industrial CHART profile v2: calibration plan and versioned profile replacing authored:industrial-v1",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3636"
+      ],
+      "slug": "mg-3683-industrial-profile-calibration",
+      "spec_path": "specs/3683-mg-3683-industrial-profile-calibration",
+      "scope": "analysis (Qt-free core) weight profiles, docs, tests",
+      "acceptance": "A calibration plan agreed with research (round 10 Q46) names its sources, the dev population and the held-out check; the new profile is versioned (industrial-v2) beside v1, never replacing v1 scores in place; every CHART result names its profile version; planted tests show v1 scores byte-identical and v2 scores reproducible",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:36:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 221 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3684",
+      "name": "Per-song lead-lane map for the industrial titles",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3636"
+      ],
+      "slug": "mg-3684-industrial-lead-lane-map",
+      "spec_path": "specs/3684-mg-3684-industrial-lead-lane-map",
+      "scope": "resources (factory/industrial maps), analysis, accept.py",
+      "acceptance": "Each industrial title has a pinned lead-lane entry (lane code, source, reason); scoring with the map lifts coverage from 0.60 to every title having a scored lead, so melody and hook terms are scored; a title without an entry is reported unscored, never guessed; the map is fingerprinted in MANIFEST and the C++ and accept.py read the same file",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:36:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 221 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3685",
+      "name": "Industrial drum-kit keymap for the silent and length guards",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3678"
+      ],
+      "slug": "mg-3685-industrial-kit-keymap",
+      "spec_path": "specs/3685-mg-3685-industrial-kit-keymap",
+      "scope": "analysis must_sound, resources keymaps, accept.py",
+      "acceptance": "A versioned keymap for the industrial kit(s) used in REAPER renders is pinned and selected per profile; the silent_140 and lengths_141 guards and studio sound check use it for industrial songs; parity between C++ and the Python oracle holds on planted industrial cases; an unmapped note is reported, never cleared silently",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-18T02:36:28+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner decision 221 (17 Dec), PM relay; lead allocation"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-18T02:20:14+00:00",
+  "updated_utc": "2026-12-18T02:36:36+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -180854,7 +180938,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2396,
+    "count": 2399,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

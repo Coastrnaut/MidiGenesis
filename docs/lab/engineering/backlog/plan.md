@@ -10171,3 +10171,15 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3682 — Normative MGChart format reference (all directives, both dialects)
 
 **Dependency:** MG-3674. **Spec slug:** mg-3682-mgchart-format-reference. **Scope:** docs (format reference), resources/factory/guides, tests. **Acceptance:** One normative document states every catalogue directive id (SEED, PART, SOUND, LAYER, PUMP, PROGRAM, BEND incl. the place form, DIP, SWELL, CC, section mute, CHORDS, TAKE incl. empty/preserve/order, swing forms, unknown words, repeated TEMPO in one bar) for funk and industrial: syntax, units (TAKE ticks at 480 PPQ, section-local), precedence (TAKE KICK vs KIT kick) and refusals; a test checks that every id in the manifest has exactly one reference entry and that the reference names no id the reader lacks; research can re-derive its MG-3674 oracle from the document alone (no code reading).
+
+#### MG-3683 — Industrial CHART profile v2: calibration plan and versioned profile replacing authored:industrial-v1
+
+**Dependency:** MG-3636. **Spec slug:** mg-3683-industrial-profile-calibration. **Scope:** analysis (Qt-free core) weight profiles, docs, tests. **Acceptance:** A calibration plan agreed with research (round 10 Q46) names its sources, the dev population and the held-out check; the new profile is versioned (industrial-v2) beside v1, never replacing v1 scores in place; every CHART result names its profile version; planted tests show v1 scores byte-identical and v2 scores reproducible.
+
+#### MG-3684 — Per-song lead-lane map for the industrial titles
+
+**Dependency:** MG-3636. **Spec slug:** mg-3684-industrial-lead-lane-map. **Scope:** resources (factory/industrial maps), analysis, accept.py. **Acceptance:** Each industrial title has a pinned lead-lane entry (lane code, source, reason); scoring with the map lifts coverage from 0.60 to every title having a scored lead, so melody and hook terms are scored; a title without an entry is reported unscored, never guessed; the map is fingerprinted in MANIFEST and the C++ and accept.py read the same file.
+
+#### MG-3685 — Industrial drum-kit keymap for the silent and length guards
+
+**Dependency:** MG-3678. **Spec slug:** mg-3685-industrial-kit-keymap. **Scope:** analysis must_sound, resources keymaps, accept.py. **Acceptance:** A versioned keymap for the industrial kit(s) used in REAPER renders is pinned and selected per profile; the silent_140 and lengths_141 guards and studio sound check use it for industrial songs; parity between C++ and the Python oracle holds on planted industrial cases; an unmapped note is reported, never cleared silently.
