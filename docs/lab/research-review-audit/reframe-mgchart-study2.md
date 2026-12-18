@@ -1384,3 +1384,14 @@ No `nollm run` happens until research's oracle is frozen.
   - It is limited to the product call, the parity comparison and the new inconclusive cause.
   - length_check still receives only the length-gate cells.
 - Amendment 001: cells with cc7 or cc11 set stay blocking and are reported as `unclearable` (reason "controller state"). An exact-match receipt on controller state is left to a future id.
+
+**Owner decisions 211-214 (2026-12-17, via the PM).**
+- 211: the claims table is the paper scope.
+- 212: the 7 conditional ids are unparked until their checks exist.
+- 213: the census gate runs the full Release suite once. MG-3662 is required for R2 batches longer than one 5-hour window, and the pilot may run attended.
+- 214: the 400's system text and PROMPT template go into the repo fingerprinted, for the byte-exact continuity check.
+
+The research-r9-assessment addendum on Codex's Music A/B (07a8d53ad) records:
+- the R9-32 cache conflict (Music N-2 against B), resolved by separate cache, copy and frozen fields per step;
+- R9-27, where every funk title is affected (O = V2);
+- a three-threshold sensitivity table for the R9-33 floor.
