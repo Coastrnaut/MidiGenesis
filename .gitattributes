@@ -224,3 +224,8 @@ tests/daw/evidence/** -text
 resources/factory/guides/*.md text eol=lf
 # MG-3654 amendment 002 (owner decision 214): the 400's harness system texts and PROMPT templates, same rule
 resources/factory/guides/*.txt text eol=lf
+# MG-3715 target fixtures and CHART rules files: exact LF bytes (core.chart_lossless reads the charts; MANIFEST sha256)
+tests/fixtures/target/** -text
+resources/target/* text eol=lf
+# MG-3697/MG-3715: core.experiment_runner_equiv records accept.py's file sha256 (rule_hashes); LF in every checkout
+scripts/experiments/review/accept.py text eol=lf
