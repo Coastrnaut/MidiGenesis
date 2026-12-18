@@ -56,6 +56,17 @@ charts are quantised by design, so these numbers never steer an edit (decisions 
 - Q: Which quantile rule and bootstrap? → A: Hyndman-Fan type 7. 95% percentile CIs from a file-cluster bootstrap: 2,000
   resamples of the style's files with replacement, all windows of each drawn file, seed 3708. The bootstrap engine is the
   existing statistics module's cluster bootstrap. Drummers are too few (4) to cluster on; their 4 medians are shown.
+- Q: Does part mode change the scorer digest? → A: No. The scorer digest stays the MG-3703 digest (registry and
+  build); the part, the map hash and the window length are recorded in the summary (FR-007) and the part and window in
+  the row columns (FR-005), so tables made with different options are told apart by their summaries.
+- Q: What is the exit status when every row fails in part mode? → A: 0, as in MG-3703: failed rows are data and are
+  counted in the summary; only usage, list, map and output problems give a non-zero exit.
+- Q: How are 16th positions taken for the descriptive microtiming when a bar is not 4/4? → A: Positions are the 16th
+  slots 0..15 of a 4/4 bar on the window's grid. Onsets in bars that are not 4/4 are skipped and counted
+  (`non_4_4_onsets`). Groove beats are all 4/4.
+- Q: Do the descriptive statistics see the same notes as the metrics? → A: Yes: the same extract (drum part, map applied,
+  window cut). An onset nearer the next bar's first 16th than to its own bar's last one counts at position 0 of the next
+  bar, with a negative offset.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -146,6 +157,7 @@ IQR and per-position microtiming.
 - A song with a meter change inside a window: the window keeps the meters shifted to its own bar 0.
 - A note that starts before a window and sounds into it: not in that window (onsets define windows).
 - A Groove file listed in info.csv but missing on disk: a failed row in the table; the stats step counts it.
+- Every row failing in part mode: exit 0 with the failures counted in the summary (as MG-3703).
 - A metric unknown in a window: left out of that metric's statistics and counted as unknown.
 - A style with fewer than 2 files: statistics written, CIs null, flagged thin.
 
@@ -171,7 +183,7 @@ IQR and per-position microtiming.
   the file without windows). A failed row has empty window cells and `not scored` statuses.
 - **FR-006**: Without `--part`, `--drum-map` and `--window-bars`, the table and summary MUST stay byte-identical to
   MG-3703.
-- **FR-007**: The summary MUST add, in part mode, `part`, `drum_map_sha256` (null without a map), `window_bars` (null
+- **FR-007**: The scorer digest MUST stay the MG-3703 digest. The summary MUST add, in part mode, `part`, `drum_map_sha256` (null without a map), `window_bars` (null
   without windows), `windows` (rows scored) and `partial_windows_skipped`.
 - **FR-008**: Part-mode tables MUST be byte-identical across reruns, working folders and `--jobs` values.
 - **FR-009**: The drum-part and window extraction MUST live in the Qt-free core and change no metric's computation.
@@ -197,7 +209,8 @@ IQR and per-position microtiming.
   the window's median snare velocity; gap = median non-ghost minus median ghost velocity, unknown without ghosts or
   without non-ghosts; a window without snare hits is unknown), hi-hat velocity IQR (42, 46 and 44; type 7; unknown with
   fewer than 2 hits), and microtiming per 16th position 0..15 for kick (35, 36), snare (37, 38, 40) and hat (42, 44, 46):
-  mean and SD in ms of each onset's offset from the nearest 16th grid point (positive = late). Each is summarised by its
+  mean and SD in ms of each onset's offset from the nearest 16th grid point (positive = late), on 4/4 bars only (other
+  onsets skipped and counted as `non_4_4_onsets`). Each is summarised by its
   median and P5-P95 over windows (ghost share, gap, IQR) or pooled over onsets (microtiming: n, mean, SD per position),
   plus the fill/beat file ratio per drummer. Kick-bass interlock and an anticipation metric are not computed.
 - **FR-016**: The statistics file MUST carry the inputs' hashes (research file, zip, map, both window tables' scorer
