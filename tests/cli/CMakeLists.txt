@@ -201,6 +201,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/sound_parity_test.py"
                 "$<TARGET_FILE_DIR:midigenesis_studio_core>")
     set_tests_properties(cli.sound_parity PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+    # MG-3685: the pinned industrial kit key map, product (--keymap-profile) against the oracle on planted cases.
+    add_test(NAME cli.industrial_keymap
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/industrial_keymap_test.py"
+                "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+    set_tests_properties(cli.industrial_keymap PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
     # Stable note event ids and pairing on exported bytes (midigenesis events; F15/F16 follow-up).
     add_test(NAME cli.events
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/events_test.py"
@@ -1597,4 +1602,13 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_cli_route COMMAND mg_qt_tests factory_cli_route)
     set_tests_properties(cli.factory_cli_route PROPERTIES PASS_REGULAR_EXPRESSION "factory_cli_route: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-3684: `studio chart analyze --lead-title` with the pinned industrial lead-lane map (fixture chart, no private data).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.chart_lead_title
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DCHART=${PROJECT_SOURCE_DIR}/tests/fixtures/chart/industrial-035.mgchart"
+                "-DMANIFEST=${PROJECT_SOURCE_DIR}/resources/MANIFEST.json" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lead_title"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_lead_title.cmake")
+    set_tests_properties(cli.chart_lead_title PROPERTIES PASS_REGULAR_EXPRESSION "chart_lead_title: OK" TIMEOUT 300)
 endif()

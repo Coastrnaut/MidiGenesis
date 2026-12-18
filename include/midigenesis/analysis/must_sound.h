@@ -47,6 +47,11 @@ struct Keymap {
 
 // Reads and validates a key map from its JSON text with the review scripts' rules. Error code sound.keymap.
 Result<Keymap> readKeymap(std::string_view text);
+// MG-3685: the pinned key map of a genre profile, from the embedded manifest resource (industrial:
+// kit.keymap.industrial-full4, resources/kit/keymaps/industrial-full4.json), read with readKeymap so its sha256 is the
+// same fingerprint as for a file with the same bytes. Error code sound.keymap_profile for a name not in keymapProfiles().
+Result<Keymap> profileKeymap(std::string_view profile);
+std::vector<std::string> keymapProfiles();  // {"industrial"}
 // The review scripts' fingerprint bytes: compact JSON, sorted keys, non-ASCII escaped as \uXXXX (lower-case hex).
 std::string canonicalAscii(const Json& value);
 

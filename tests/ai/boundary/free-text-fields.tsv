@@ -505,6 +505,8 @@ tool-result	mcp:chart.analyze:out/composite/excluded/*	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/composite/weights	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/interpretation	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/key_estimate/scale	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/lead_map/map_sha256	data-only	mcp-results	-
+tool-result	mcp:chart.analyze:out/lead_map/title	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/leads/*/lane	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/likeness/references/*/id	data-only	mcp-results	-
 tool-result	mcp:chart.analyze:out/patterns/*/pattern	data-only	mcp-results	-
