@@ -56,7 +56,13 @@ Rewritten 2026-12-18 for owner decision 270, then for decision 271 (the frozen C
 - [X] T023 [P] CLI reference and generated catalogs for the new command (docs/cli and the generated reference files the governance checks read), regenerated with the repository's tools
 - [X] T024 Build `midigenesis` and `mg_core_tests`, run `^(analysis\.fault_|cli\.fault_check)` and the CLI and analysis area tests (print one fixture check's time), then the product guards when tests/ or CMake changed
 
-), then the product guards when tests/ or CMake changed
+## Phase 9: Amendment 3 (CHART v2 attempt 2, sha256 83210b00...)
+
+- [ ] T025 [US2] Rules: role `removed` accepted in `src/analysis/v4_target.cpp` (percentiles optional, metric still unique, not counted as graded), listed as `removed_terms` in every song report and ignored in scoring and gating; `kDefinitionSha256` = 83210b00... with 541ce0f6.../eb471d31... still accepted in `include/midigenesis/analysis/v4_target.h`
+- [ ] T026 [US2] Gate terms parent-relative in `src/analysis/v4_target.cpp`: each gate term row carries `beyond` (distance past P5 for lower, past P95 for upper, 0 inside); `gate_term` leaves the song-level rows and joins `parentRows` (inside in parent → child `beyond` must be 0; outside → child `beyond` ≤ parent's), so `editGates` and `checkTarget` share it; `target score` and v1's own row mark outside terms `reported`, never zero
+- [ ] T027 [US2] MIDI without a section map: consecutive 8-bar blocks from bar 1 in `loadMidiInput` (`src/analysis/v4_target.cpp`)
+- [ ] T028 [US2] Tests in `tests/analysis/v4_target_check.cpp`: parent inside then child outside → 0; parent outside then child further out → 0; parent outside then child closer → allowed; score reports an outside term without zeroing; a removed term is listed and not scored; an 8-bar block note-count change on MIDI input; update the synthetic rules files and `resources/MANIFEST.json` to the new definition sha
+- [ ] T029 Targeted build (`-DSLOTS=3`, `midigenesis mg_core_tests`) and `^(analysis\.fault_|cli\.fault_check)`, commit
 
 ## Dependencies
 
