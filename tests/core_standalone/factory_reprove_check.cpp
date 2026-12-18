@@ -20,6 +20,8 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/orchestration/factory_provenance.h"
 #include "midigenesis/orchestration/factory_reprove.h"
 
 namespace {
@@ -421,6 +423,45 @@ MG_TEST_MAIN_ARGS(factory_reprove_check, int argc, char** argv) {
                   "SC-A08: one census.tsv row per result, harness rows included");
         }
         check(snapshot() == before, "SC-A08: every planted harness folder is byte-identical after the run");
+    }
+
+    // --- MG-3686: the provenance part of a re-proved attempt (planted records)
+    {
+        namespace pv = mg::orch::provenance;
+        const fs::path pd = root / "prov";
+        fs::create_directories(pd / "old");
+        const std::string chart = std::string(64, '1'), midi = std::string(64, '2'), parentChart = std::string(64, '3');
+        auto recordFor = [](const std::string& c, const std::string& m) {
+            return pv::sealed(Json(JsonObject{{"schema", Json(pv::kForwardSchema)}, {"cohort", Json("factory")},
+                                              {"credited", Json(JsonObject{{"chart_sha256", Json(c)}, {"midi_sha256", Json(m)}})}}));
+        };
+        auto codesOf = [](const Json& r) {
+            std::string out;
+            for (const auto& c : r["codes"].asArray()) out += (out.empty() ? "" : ",") + c["code"].asString();
+            return out;
+        };
+        Json r = parse(R"({"codes":[]})");
+        fp::addAttemptProvenance(pathToUtf8(pd / "old"), chart, midi, "", "", r);
+        check(r["provenance"].asString() == "absent" && codesOf(r).empty(), "an attempt without a record is absent, not quarantined");
+        write(pd / "a" / "provenance.json", recordFor(chart, midi).dump(1));
+        r = parse(R"({"codes":[]})");
+        fp::addAttemptProvenance(pathToUtf8(pd / "a"), chart, midi, "", "", r);
+        check(r["provenance"].asString() == "ok" && codesOf(r).empty(), "a record that credits the re-run is ok");
+        r = parse(R"({"codes":[]})");
+        fp::addAttemptProvenance(pathToUtf8(pd / "a"), chart, std::string(64, '9'), "", "", r);
+        check(r["provenance"].asString() == "provenance_mismatch" && codesOf(r) == "reprove.provenance_mismatch",
+              "a record that disagrees with the re-run is quarantined");
+        r = parse(R"({"codes":[]})");
+        fp::addAttemptProvenance(pathToUtf8(pd / "a"), chart, midi, parentChart, "", r);
+        check(r["parent_provenance"].asString() == "refused" && codesOf(r) == "reprove.parent_provenance",
+              "a parent chart without parent_provenance is quarantined");
+        write(pd / "parent.json", recordFor(parentChart, midi).dump(1));
+        r = parse(R"({"codes":[]})");
+        fp::addAttemptProvenance(pathToUtf8(pd / "a"), chart, midi, parentChart, pathToUtf8(pd / "parent.json"), r);
+        check(r["parent_provenance"].asString() == "ok" && codesOf(r).empty(), "a parent record that credits the parent chart is ok");
+        r = parse(R"({"codes":[]})");
+        fp::addAttemptProvenance(pathToUtf8(pd / "a"), chart, midi, std::string(64, '4'), pathToUtf8(pd / "parent.json"), r);
+        check(codesOf(r) == "reprove.parent_provenance", "a parent record for another chart is quarantined");
     }
 
     std::error_code ec;

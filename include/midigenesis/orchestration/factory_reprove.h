@@ -91,4 +91,11 @@ struct ReproveResult {
 // missing or different quarantines that item (reprove.input_mismatch); the run goes on.
 Result<ReproveResult> reprove(const ReproveOptions& options);
 
+// MG-3686: the provenance part of one re-proved song attempt, added to its result (and its codes). With a parent chart
+// sha256 (a song made from a parent), parentProvenance must name a record that credits it, else
+// reprove.parent_provenance. The attempt folder's provenance.json, when present, must credit chartSha (and midiSha when
+// not empty), else reprove.provenance_mismatch; without one the result reads provenance "absent" (no code).
+void addAttemptProvenance(const std::string& attemptDir, const std::string& chartSha, const std::string& midiSha,
+                          const std::string& parentChartSha, const std::string& parentProvenance, Json& result);
+
 }  // namespace mg::orch::factory

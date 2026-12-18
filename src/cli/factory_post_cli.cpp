@@ -19,6 +19,8 @@
 #include "midigenesis/orchestration/factory_parity.h"
 #include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/orchestration/factory_reprove.h"
+#include "midigenesis/orchestration/factory_provenance.h"
+#include "midigenesis/core/platform.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -88,7 +90,12 @@ int usageFactory() {
                  "       against an expected record; no model call; exit 0 clean, 5 a difference or missing song)\n"
                  "  midigenesis factory state DIR [--json]   (ready, held or delivered; exit 0 ready or delivered, 5 held or a record problem)\n"
                  "  midigenesis factory reprove --plan PLAN.json --out DIR [--json]   (MG-3680: re-run the post-step on archived replies and\n"
-                 "      re-build title steps, no model call; DIR/reprove.json; exit 0 all reproved, 5 any quarantined)\n";
+                 "      re-build title steps, no model call; DIR/reprove.json; exit 0 all reproved, 5 any quarantined)\n"
+                 "  midigenesis factory provenance check RECORD --chart F [--midi F] [--parent-record F] [--json]\n"
+                 "  midigenesis factory provenance step --parent-record F --operation NAME --before-chart F --after-chart F\n"
+                 "      [--before-midi F --after-midi F] --out F [--json]\n"
+                 "  midigenesis factory provenance historical --inventory TSV --out F [--json]   (MG-3686: per-parent provenance\n"
+                 "      records; check exit 0 ok, 5 provenance_changed|provenance_mismatch|provenance_chain)\n";
     return 2;
 }
 
@@ -375,6 +382,117 @@ int cmdParity(int argc, char** argv) {
     return r.value().clean ? 0 : 5;
 }
 
+// MG-3686: factory provenance check RECORD --chart F [--midi F] [--parent-record F] [--json]
+//          factory provenance step --parent-record F --operation NAME --before-chart F --after-chart F [--before-midi F --after-midi F] --out F [--json]
+//          factory provenance historical --inventory TSV --out F [--json]
+// Exit codes: 0 ok, 5 refused (check), 2 usage, 3 input or output problem.
+int cmdProvenance(int argc, char** argv) {
+    namespace pv = mg::orch::provenance;
+    if (argc < 4) return usageError("factory provenance needs check, step or historical");
+    const std::string verb = argv[3];
+    auto readText = [](const std::string& path, std::string& out) -> int {
+        auto r = platform::readLimited(pathFromUtf8(path), 64u * 1024u * 1024u);
+        if (!r.ok()) {
+            std::cerr << "error: [provenance.io] cannot read " << path << ": " << r.error().message << "\n";
+            return 3;
+        }
+        out = r.value();
+        return 0;
+    };
+    auto readRecord = [&](const std::string& path, Json& out) -> int {
+        std::string t;
+        if (int rc = readText(path, t)) return rc;
+        auto j = Json::parse(t);
+        if (!j.ok() || !j.value().isObject()) {
+            std::cerr << "error: [provenance.io] " << path << " is not a JSON object\n";
+            return 3;
+        }
+        out = j.value();
+        return 0;
+    };
+    auto shaOf = [&](const std::string& path, std::string& out) -> int {
+        if (path.empty()) return 0;
+        std::string t;
+        if (int rc = readText(path, t)) return rc;
+        out = sha256Hex(t);
+        return 0;
+    };
+    auto writeOut = [](const std::string& path, const Json& j) -> int {
+        std::error_code ec;
+        if (std::filesystem::exists(pathFromUtf8(path), ec)) {
+            std::cerr << "error: [factory.usage] --out " << path << " exists; records are never replaced\n";
+            return 2;
+        }
+        std::ofstream f(pathFromUtf8(path), std::ios::binary);
+        f << j.dump(1) << "\n";
+        if (!f) {
+            std::cerr << "error: [provenance.io] cannot write " << path << "\n";
+            return 3;
+        }
+        return 0;
+    };
+    if (verb == "check") {
+        const auto p = parse(argc, argv, 4, {"chart", "midi", "parent-record"}, {}, {"json"});
+        if (!p.error.empty()) return usageError(p.error);
+        if (p.positional.size() != 1 || p.one("chart").empty()) return usageError("factory provenance check takes RECORD and --chart FILE");
+        Json rec, parent;
+        std::string chart, midi;
+        if (int rc = readRecord(p.positional[0], rec)) return rc;
+        if (int rc = shaOf(p.one("chart"), chart)) return rc;
+        if (int rc = shaOf(p.one("midi"), midi)) return rc;
+        if (p.has("parent-record"))
+            if (int rc = readRecord(p.one("parent-record"), parent)) return rc;
+        const auto c = pv::checkRecord(rec, chart, midi, p.has("parent-record") ? &parent : nullptr);
+        if (p.flags.count("json")) {
+            Json out(JsonObject{{"code", Json(c.code)}, {"message", Json(c.message)}, {"record_sha256", rec["sha256"]},
+                                {"cohort", rec["cohort"]}, {"chart_sha256", Json(chart)}});
+            std::cout << out.dump() << "\n";
+        } else {
+            std::cout << "provenance " << c.code << (c.message.empty() ? "" : ": " + c.message) << "\n";
+        }
+        return c.ok() ? 0 : 5;
+    }
+    if (verb == "step") {
+        const auto p = parse(argc, argv, 4, {"parent-record", "operation", "before-chart", "after-chart", "before-midi", "after-midi", "out"}, {}, {"json"});
+        if (!p.error.empty()) return usageError(p.error);
+        if (!p.positional.empty() || p.one("parent-record").empty() || p.one("operation").empty() || p.one("before-chart").empty() ||
+            p.one("after-chart").empty() || p.one("out").empty())
+            return usageError("factory provenance step needs --parent-record, --operation, --before-chart, --after-chart and --out");
+        Json parent;
+        std::string bc, ac, bm, am;
+        if (int rc = readRecord(p.one("parent-record"), parent)) return rc;
+        for (auto [k, dst] : {std::pair<const char*, std::string*>{"before-chart", &bc}, {"after-chart", &ac}, {"before-midi", &bm}, {"after-midi", &am}})
+            if (int rc = shaOf(p.one(k), *dst)) return rc;
+        auto r = pv::buildStep(parent, p.one("operation"), bc, ac, bm, am);
+        if (!r.ok()) {
+            std::cerr << "error: [" << r.error().code << "] " << r.error().message << "\n";
+            return r.error().code == "provenance.usage" ? 2 : 5;
+        }
+        if (int rc = writeOut(p.one("out"), r.value())) return rc;
+        std::cout << (p.flags.count("json") ? r.value().dump() : "provenance step " + r.value()["sha256"].asString() + " -> " + p.one("out")) << "\n";
+        return 0;
+    }
+    if (verb == "historical") {
+        const auto p = parse(argc, argv, 4, {"inventory", "out"}, {}, {"json"});
+        if (!p.error.empty()) return usageError(p.error);
+        if (!p.positional.empty() || p.one("inventory").empty() || p.one("out").empty())
+            return usageError("factory provenance historical needs --inventory TSV and --out FILE");
+        auto r = pv::buildHistorical(p.one("inventory"));
+        if (!r.ok()) {
+            std::cerr << "error: [" << r.error().code << "] " << r.error().message << "\n";
+            return r.error().code == "provenance.usage" ? 2 : 3;
+        }
+        if (int rc = writeOut(p.one("out"), r.value())) return rc;
+        const Json& c = r.value()["counts"];
+        if (p.flags.count("json")) std::cout << r.value().dump() << "\n";
+        else
+            std::cout << "provenance historical " << c["titles"].asInt() << " titles, " << c["known"].asInt() << " known, "
+                      << c["unknown"].asInt() << " unknown -> " << p.one("out") << "\n";
+        return 0;
+    }
+    return usageError("factory provenance needs check, step or historical");
+}
+
 int runFactoryPostCommand(int argc, char** argv) {
     if (argc < 3) return usageFactory();
     const std::string sub = argv[2];
@@ -384,5 +502,6 @@ int runFactoryPostCommand(int argc, char** argv) {
     if (sub == "binding-check") return cmdBindingCheck(argc, argv);
     if (sub == "parity") return cmdParity(argc, argv);
     if (sub == "reprove") return cmdReprove(argc, argv);
+    if (sub == "provenance") return cmdProvenance(argc, argv);
     return usageFactory();
 }

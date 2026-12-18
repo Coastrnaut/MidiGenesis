@@ -1,5 +1,6 @@
 // MG-3680: re-proof of prototype factory songs and title steps (include/midigenesis/orchestration/factory_reprove.h).
 #include "midigenesis/orchestration/factory_reprove.h"
+#include "midigenesis/orchestration/factory_provenance.h"
 
 #include <algorithm>
 #include <cmath>
@@ -403,7 +404,7 @@ Result<Plan> readPlan(const std::string& path) {
                     return R::fail("factory.usage", "item " + id + ": historical holds maker and scorer, each a string or null");
         }
         // Every path of the item passes the holdout guard.
-        for (const char* f : {"dir", "binding", "verdict", "reverdict", "parent_chart", "coverage", "keymap", "folder"})
+        for (const char* f : {"dir", "binding", "verdict", "reverdict", "parent_chart", "coverage", "keymap", "folder", "parent_provenance"})
             if (auto g = guardPath(resolve(plan.base, it[f])); !g.ok()) return g.error();
         for (const char* f : {"chart", "midi", "source", "prompt"})
             if (auto g = guardPath(itemPath(plan.base, it, f)); !g.ok()) return g.error();
@@ -428,6 +429,8 @@ Result<Plan> readPlan(const std::string& path) {
 }
 
 // ---------------- songs ----------------
+
+void reproveProvenance(const Plan& plan, const Json& it, const fs::path& adir, const Json& fresh, const std::string& midiSha, Json& r);
 
 void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json& results, Json& splits) {
     const std::string id = it["id"].asString();
@@ -581,8 +584,15 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         if (cmp.decisionDiffers()) addCode(r, "reprove.decision_differs", "a decision, hash or field differs");
         putDifferences(r, cmp.differences);
         putDrift(r, cmp.drift);
+        reproveProvenance(plan, it, adir, fresh, computed.value().midiSha, r);  // MG-3686
         results.push(r);
     }
+}
+
+// MG-3686: provenance of a re-proved attempt (the plan item's parent_provenance resolved against the plan folder).
+void reproveProvenance(const Plan& plan, const Json& it, const fs::path& adir, const Json& fresh, const std::string& midiSha, Json& r) {
+    addAttemptProvenance(pathToUtf8(adir), fresh["inputs"]["chart"].asString(), midiSha, fresh["inputs"]["parent_chart"].asString(),
+                         resolve(plan.base, it["parent_provenance"]), r);
 }
 
 // ---------------- steps ----------------
@@ -1290,6 +1300,48 @@ Result<ReproveResult> reprove(const ReproveOptions& o) {
         return R::fail("factory.io", "cannot place " + pathToUtf8(out / kReproveFile) + ": " + st.error().message);
     }
     return rr;
+}
+
+
+void addAttemptProvenance(const std::string& attemptDir, const std::string& chartSha, const std::string& midiSha,
+                          const std::string& parentChartSha, const std::string& parentProvenance, Json& r) {
+    namespace pv = mg::orch::provenance;
+    auto load = [](const std::string& path) -> std::optional<Json> {
+        auto b = platform::readLimited(pathFromUtf8(path), 4u * 1024u * 1024u);
+        if (!b.ok()) return std::nullopt;
+        auto j = Json::parse(b.value());
+        if (!j.ok() || !j.value().isObject()) return std::nullopt;
+        return j.value();
+    };
+    if (!r["codes"].isArray()) r["codes"] = Json::array();
+    auto code = [&](const std::string& c, const std::string& m) {
+        Json x = Json::object();
+        x["code"] = c;
+        x["message"] = m;
+        r["codes"].push(x);
+    };
+    if (!parentChartSha.empty()) {
+        std::string why;
+        if (parentProvenance.empty()) {
+            why = "the item names a parent chart but no parent_provenance record";
+        } else if (auto rec = load(parentProvenance); !rec) {
+            why = "parent_provenance " + parentProvenance + " cannot be read as a JSON record";
+        } else if (auto c = pv::checkRecord(*rec, parentChartSha); !c.ok()) {
+            why = c.code + ": " + c.message;
+        }
+        r["parent_provenance"] = why.empty() ? "ok" : "refused";
+        if (!why.empty()) code("reprove.parent_provenance", why);
+    }
+    const fs::path own = pathFromUtf8(attemptDir) / "provenance.json";
+    std::error_code ec;
+    if (!fs::exists(own, ec)) {
+        r["provenance"] = "absent";
+        return;
+    }
+    auto rec = load(pathToUtf8(own));
+    const auto c = rec ? pv::checkRecord(*rec, chartSha, midiSha) : pv::CheckResult{"provenance_changed", "provenance.json is not a JSON record"};
+    r["provenance"] = c.code;
+    if (!c.ok()) code("reprove.provenance_mismatch", c.code + ": " + c.message);
 }
 
 }  // namespace mg::orch::factory

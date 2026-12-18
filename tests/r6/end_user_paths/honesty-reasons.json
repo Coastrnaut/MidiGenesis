@@ -7,9 +7,11 @@
       "programs": [
         "chart_edit_trace.cmake",
         "factory_parity.cmake",
-        "midi_export_occurrences.cmake"
+        "midi_export_occurrences.cmake",
+        "occurrence_lock.cmake",
+        "occurrence_lock_test.py"
       ],
-      "reason": "MG-3649 edit-trace, MG-3666 factory parity and MG-3677 occurrence sidecar drivers. Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or a count that differs; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
+      "reason": "MG-3649 edit-trace, MG-3666 factory parity, MG-3677 occurrence sidecar and MG-3687 occurrence lock drivers (occurrence_lock_test.py exits 1 on any failed check before its OK line). Every check calls message(FATAL_ERROR) (non-zero exit, no OK line) on a wrong exit code, a missing refusal code or a count that differs; the OK line is printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "cli-factory-reprove-envelope-ask",

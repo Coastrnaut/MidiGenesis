@@ -118,8 +118,8 @@ Result<std::vector<Cell>> parsePool(const Json& j) {
     std::set<std::int64_t> numbers;
     std::set<std::string> titles;
     for (const auto& c : j["cells"].asArray()) {
-        if (!c.isObject() || !allowedKeys(c, {"number", "title", "brief", "seed"}, unknown))
-            return fail("a cell holds number, title, brief and seed only");
+        if (!c.isObject() || !allowedKeys(c, {"number", "title", "brief", "seed", "anchor"}, unknown))
+            return fail("a cell holds number, title, brief, seed and anchor only");
         Cell cell;
         if (!c["number"].isInt() || c["number"].asInt() < 1 || c["number"].asInt() > 9999) return fail("cell number is 1..9999");
         cell.number = static_cast<int>(c["number"].asInt());
@@ -127,6 +127,19 @@ Result<std::vector<Cell>> parsePool(const Json& j) {
         cell.brief = c["brief"].asString();
         if (c.contains("seed") && !c["seed"].isInt()) return fail("cell " + std::to_string(cell.number) + ": seed is an integer");
         cell.seed = c["seed"].asInt();
+        if (c.contains("anchor")) {  // MG-3686: {title, chart_sha256?, midi_sha256?}
+            const Json& a = c["anchor"];
+            const auto hex = [](const Json& h) {
+                const std::string v = h.asString();
+                return h.isString() && v.size() == 64 &&
+                       std::all_of(v.begin(), v.end(), [](char x) { return (x >= '0' && x <= '9') || (x >= 'a' && x <= 'f'); });
+            };
+            if (!a.isObject() || !allowedKeys(a, {"title", "chart_sha256", "midi_sha256"}, unknown) || !a["title"].isString() ||
+                a["title"].asString().empty() || (a.contains("chart_sha256") && !hex(a["chart_sha256"])) ||
+                (a.contains("midi_sha256") && !hex(a["midi_sha256"])))
+                return fail("cell " + std::to_string(cell.number) + ": anchor is {title, chart_sha256?, midi_sha256?} (64 lower-case hex)");
+            cell.anchor = a;
+        }
         if (!numbers.insert(cell.number).second) return fail("duplicate cell number " + std::to_string(cell.number));
         if (cell.title.empty() || !titles.insert(cell.title).second) return fail("empty or duplicate title in cell " + std::to_string(cell.number));
         if (cell.brief.empty() || cell.brief.size() > verbs::kMaxSentenceChars)

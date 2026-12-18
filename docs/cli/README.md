@@ -3136,6 +3136,72 @@ prompt, chart, credit, state, reasons, census, purpose, maker, scorer. Every row
 songs, the V2 re-exports (a `folder`-relative chart and MIDI, with `midi_sha256` checked) and the census rows share
 one path.
 
+### Parent provenance records (`factory provenance`, MG-3686)
+
+Every attempt that `factory post` makes holds `provenance.json` (`mg.provenance.forward/1`). It is written beside
+`post.json`, never inside it, so re-proofs stay byte-identical. The record names:
+
+- the title and anchor (a pool cell may name `anchor` {title, chart_sha256?, midi_sha256?});
+- the send: brief, request, arm label and arm hash, route, CLI version, reply and runner record;
+- each transformation with its before and after sha256;
+- the credited chart, MIDI and credit.
+
+Any value that no file gives reads `unknown` and is listed; nothing is defaulted. Attempt 1 is cohort `factory`. A
+later attempt is cohort `step` and names the parent attempt's record seal.
+
+```text
+midigenesis factory provenance check RECORD --chart F [--midi F] [--parent-record F] [--json]
+midigenesis factory provenance step --parent-record F --operation NAME --before-chart F --after-chart F
+    [--before-midi F --after-midi F] --out F [--json]
+midigenesis factory provenance historical --inventory TSV --out F [--json]
+```
+
+`check` exits 0 for `ok`. It exits 5 for `provenance_changed` (the seal does not match), `provenance_mismatch` (the
+files are not the credited pair) or `provenance_chain` (the record does not name that parent record).
+
+`historical` builds the V1->V2 record (`mg.provenance.historical/1`) from a tab-separated inventory file with the columns title,
+v1_chart, v1_midi, v2_chart, v2_midi and submission. It records the sha256 of each file that exists, and `unknown`
+otherwise. A transform is known only when a Music B submission's bytes equal the V2 chart; every other transform reads
+`unknown`. The output is deterministic, and holdout paths are refused.
+
+`factory reprove` reports each attempt's `provenance` as `ok`, `absent` (an attempt made before MG-3686) or a code. It
+quarantines `reprove.provenance_mismatch`, and `reprove.parent_provenance` for an item with `parent_chart` but no
+`parent_provenance` record that credits it.
+
+`accept.py` classifies the parent as `historical` (the parent pair is O's), `forward` (the contract's parent
+`provenance` record), `legacy_step_record` (a step id) or `missing`. It always refuses `provenance_mismatch`. It
+refuses `provenance_missing` only for `cohort: factory` or with `--require-provenance`.
+
+### Occurrence locks (`occurrences lock`, MG-3687)
+
+A lock keeps a song's hook notes fixed while morphs and experiments change the rest.
+
+```text
+midigenesis occurrences lock --sidecar SIDECAR.json --lead LANE --hook ID[,ID...] [--anchors FILE.json --phrase ID[,ID...]] --out LOCK.json
+midigenesis occurrences lock-check --lock LOCK.json --join JOIN.json [--out FILE.json]
+```
+
+`occurrences lock` makes the lock (`mg.chart.occurrence-lock/1`) from the parent's MG-3677 sidecar:
+- `--lead` names the lead lane by the sidecar's lane (the track name).
+- `--hook` names the hook notes by their logical ids (`mg.occurrence.id/1`). Every hook must be in the lead lane.
+- `--anchors` and `--phrase` (optional) link MG-3607 identity-anchors phrases with role hook, answer or quote. A quote
+  phrase allows hooks in any lane.
+- A bad lead, hook or phrase is refused with `chart.lock.invalid` (exit 5).
+
+`occurrences lock-check` reads one join (`occurrences join`) or a JSON array of joins in step order, and prints
+`mg.chart.lock-check/1`.
+- Exit 0 means no locked note changed.
+- Exit 5 means refused:
+  - `chart.lock.occurrence_changed`: a join occurrence's `logical_before` is a locked id, whatever its kind (changed,
+    trimmed, reverted or removed). Each one is listed in `changed`.
+  - `chart.lock.stale`: the chain does not start at the lock's sidecar, or a join does not continue the one before it.
+- Other exits: 2 for usage, 3 for input or output (including an existing `--out`).
+
+In a review plan, `"occurrence_lock": {"path": ..., "sha256": ...}` turns the check on for every candidate. The runner
+exports each step with its lineage, joins it and runs `lock-check` before scoring. A refused candidate is never scored,
+and its reason starts with the code. A step that changed the chart without an edit trace is refused with
+`chart.lock.untraced`. Without the field, reviews are unchanged.
+
 ## Campaigns
 
 A campaign is a list of compose and evolve jobs that `midigenesis campaign` runs one after another without

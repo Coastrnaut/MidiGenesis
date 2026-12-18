@@ -94,6 +94,10 @@ expect("clean re-proof: ${rep}" n_reproved EQUAL 2 AND changed STREQUAL "OFF" AN
        AND made_bin STREQUAL "unknown" AND by MATCHES "@" AND by_bin MATCHES "^[0-9a-f]+$" AND a_sha STREQUAL r_sha AND rep_plan STREQUAL plan_sha)
 snapshot("${P}/songs" after)
 expect("the re-proof changed a song folder" before STREQUAL after)
+# MG-3686: a new attempt's own provenance record credits the re-run chart and MIDI.
+string(JSON prov0 GET "${rep}" results 0 provenance)
+string(JSON prov1 GET "${rep}" results 1 provenance)
+expect("provenance of the re-proved attempts: ${prov0} ${prov1}" prov0 STREQUAL "ok" AND prov1 STREQUAL "ok")
 
 # 2. An existing report folder is refused.
 run(2 factory reprove --plan "${P}/plan.json" --out "${DIR}/out1")

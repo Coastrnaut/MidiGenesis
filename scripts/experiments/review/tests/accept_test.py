@@ -60,6 +60,56 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all(r["full_terms_changed"] == [] and r["attack_count_changed"] == [] for r in v["records"])
     # The parent chain is walked from O: the final step does not beat its parent (a tie), the first failure.
     assert v["chain"]["first_failure"] == {"step": "final", "codes": ["chain_not_improving"]}
+    # MG-3686: the parent is O, so its provenance is the historical record (never refused).
+    assert v["provenance"] == {"class": "historical", "code": None, "record_sha256": None}, v["provenance"]
+    # With a historical record the O parent carries its title's entry (built by the product from an inventory).
+    (tmp/"inv.tsv").write_text("fixture\t\t\t%s\t%s\t\nother\t\t\t\t\t\n" % (src.name, mid.name), encoding="utf-8")
+    subprocess.check_call([cli, "factory", "provenance", "historical", "--inventory", tmp/"inv.tsv", "--out", tmp/"hist.json"],
+                          stdout=subprocess.DEVNULL)
+    rc_h, v_h = run(tmp/"c.json", "--historical", str(tmp/"hist.json"))
+    entry = v_h["provenance"]["historical"]
+    assert entry["title"] == "fixture" and entry["transform"] == "unknown" and entry["v2"]["chart_sha256"] == sha(src), v_h["provenance"]
+    assert (rc_h, v_h["verdict"]) == (rc, v["verdict"]), "the historical entry never moves a verdict"
+    # A factory parent: the product's post-step makes attempt-1 with its provenance record (a hand reply: send unknown).
+    h64 = "a" * 64
+    hdr = dict(schema="mg.factory.song/1", run_id="run-prov", cell=1, purpose="dev", mock=True,
+               build=dict(version="0.0.0-test", commit="0000000"), brief=dict(sha256=h64, seed="7"),
+               prompt=dict(schema="mg.factory.prompt/1", sha256=h64),
+               arm=dict(label="api dev", route="api", model="test-model", effort="default", tools="none"),
+               api=dict(model_id="test-model", key_label="dev"), consent="consent-dev")
+    (tmp/"header.json").write_text(json.dumps(hdr), encoding="utf-8")
+    song = tmp/"song-p"/"002"
+    subprocess.check_call([cli, "factory", "record", "init", song, "--header", tmp/"header.json"], stdout=subprocess.DEVNULL)
+    (tmp/"reply.txt").write_text("BEGIN CHART\n" + src.read_text(encoding="utf-8") + "\nEND CHART\n", encoding="utf-8")
+    post = subprocess.run([cli, "factory", "post", tmp/"reply.txt", "--dialect", "funk", "--song", song], capture_output=True)
+    assert post.returncode in (0, 5), post
+    att = song/"attempt-1"
+    fpair = {"source": {"path": str(att/"chart.mgchart"), "sha256": sha(att/"chart.mgchart")},
+             "midi": {"path": str(att/"song.mid"), "sha256": sha(att/"song.mid")}}
+    assert fpair["midi"]["sha256"] != pair["midi"]["sha256"], "the factory parent must not be O"
+
+    def prov_case(name, parent, *extra):
+        cp = dict(c, parent=parent)
+        (tmp/name).write_text(json.dumps(cp), encoding="utf-8")
+        return run(tmp/name, *extra)
+
+    rc_f, v_f = prov_case("p-forward.json", dict(fpair, provenance=str(att/"provenance.json"), cohort="factory"))
+    assert v_f["verdict"] != "error" and v_f["provenance"]["class"] == "forward", v_f.get("causes")
+    assert v_f["provenance"]["record_sha256"] == json.loads((att/"provenance.json").read_text(encoding="utf-8"))["sha256"]
+    mid_b = tmp/"song-b.mid"
+    subprocess.check_call([cli, "midi-export", att/"chart.mgchart", "--out", mid_b, "--dialect", "funk", "--credit", "Pair B"])
+    rc_m, v_m = prov_case("p-mismatch.json", dict(fpair, provenance=str(att/"provenance.json"),
+                                                  midi={"path": str(mid_b), "sha256": sha(mid_b)}))
+    assert v_m["verdict"] == "error" and v_m["causes"][0].startswith("provenance_mismatch"), v_m
+    rc_c, v_c = prov_case("p-cohort.json", dict(fpair, cohort="factory"))
+    assert v_c["verdict"] == "error" and v_c["causes"][0].startswith("provenance_missing"), v_c
+    rc_r, v_r = prov_case("p-require.json", dict(fpair), "--require-provenance")
+    assert v_r["verdict"] == "error" and v_r["causes"][0].startswith("provenance_missing"), v_r
+    rc_n, v_n = prov_case("p-missing.json", dict(fpair))
+    assert v_n["verdict"] != "error" and v_n["provenance"]["class"] == "missing", v_n.get("causes")
+    rc_l, v_l = prov_case("p-legacy.json", dict(fpair, id="002-s001"))
+    assert v_l["verdict"] != "error" and v_l["provenance"]["class"] == "legacy_step_record", v_l.get("causes")
+    assert (rc_n, v_n["verdict"], v_n["scores"]) == (rc_l, v_l["verdict"], v_l["scores"]), "the class never moves a verdict"
     assert [r["step"] for r in v["chain"]["steps"]] == ["final"] and "chain_not_improving at final" in v["causes"]
     # RG7 is stamped and blocking by default; the tie moves no register, so --register-report-only changes nothing.
     # MG-3640: the fixture's final pair has no step id and no step.json, so it is a new step and E1 blocks: +E1.
