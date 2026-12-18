@@ -29,3 +29,19 @@ saves nothing in Live.
 
 - Every finding in research.md carries [pub], [repo] or [proto]; no sentence claims Live behaviour as tested.
 - `git diff --stat <branch base>..HEAD` lists only files in this spec folder.
+
+## Result
+
+Study written 2026-12-18 (about 07:40-08:10 EST); documents only, no build or test run.
+
+- Sources read in full: the ledger row; MG-295's spec (out-of-scope line); docs/guides/professional.md (Live and
+  REAPER sections and DAW table); cmake/owner/ableton_import.cmake; Round 8 amendment 001; the private prototype
+  report of 2026-12-12 and its scripts' headers (gzip container confirmed there).
+- research.md: 36 table rows of findings, each labelled [pub], [repo] or [proto] (the section 9 comparison table
+  summarizes labelled rows); public pages seen only as search summaries are marked "summary".
+- No sentence claims Live behaviour as tested; the five "only Live can prove" items are listed as untested.
+- Trial: 5 look-for items, no save, optional, with a next step for each outcome.
+- Files changed from 207b7608f: only this spec folder (the Spec Kit pointer `.specify/feature.json` is restored
+  before hand-off). No private file, song title, section name or song data is committed.
+- Ledger: the item stays a study (pending). It is not recorded pass from this work; the lead records the owner's
+  trial outcome if and when the owner runs it.
