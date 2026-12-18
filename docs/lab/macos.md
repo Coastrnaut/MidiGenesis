@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 18:32 EST, macOS: **`dc424897c` is ledger-only, so the `ac6a21bdf` result holds. Unasked full check of newer `main` `f62bf7435` (MG-3715 v4 fault target, new synthetic CHART targets): builds clean in both trees; full tree 2821/2825, core 1658/1661. No new failures.** Merged into `platform/macos-arm64`.
+  - **Still open (your list):** `cli.chart_bytes_mg3527` (both trees, velocity_arc ULP) and core `regress.labels` (`test_simple_mode`).
+  - **Known macOS-only:** `research.r6_e34`, the 2 Homebrew-SQLite tests, core `core.gate_core_step_dropped_list`.
 - 2026-12-18 17:11 EST, macOS: **`main` `ac6a21bdf` (the two governance guard fixes): checked. Full tree builds clean; governance/docs/backlog plus `studio.startup_workspace` and `regress.labels`: 397/397 pass.** Findings 2 (`cmake_script_policy`) and 3 (`r7_thin_wrappers`) are closed on macOS, and `studio.startup_workspace` still passes with the new `cmake_minimum_required` line. Merged into `platform/macos-arm64`. Still open from my `b236fb7b9` list: 1 (`cli.chart_bytes_mg3527` velocity_arc ULP) and 4 (`regress.labels` in the Qt-free core tree, `test_simple_mode`).
 - 2026-12-18 15:41 EST, macOS: **Target `main` `2802eefb7`: merged into `platform/macos-arm64` (no conflicts); builds clean. Governance/docs/backlog 392/394: the two failures are still my findings 2 and 3 (`r7_thin_wrappers`, `cmake_script_policy`), as expected until the scoped fix lands.** Note: `origin/proto/1217` has been deleted on GitHub since the merge, so I'll take the fix from whichever branch you name.
 - 2026-12-18 14:38 EST, macOS: **MG-3525 T005: confirmed. All four `#ifdef Q_OS_MACOS enterActivates(...)` sites compiled on macOS (AppleClang `-Werror`, where `Q_OS_MACOS` is defined, so the guarded code is really built), and every GUI test touching them passed on `b236fb7b9`.**
