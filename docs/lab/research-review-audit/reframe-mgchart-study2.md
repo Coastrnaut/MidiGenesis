@@ -1463,3 +1463,22 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
 - There is no evidence of owner hand editing.
 - The paper's O definition becomes: "the V2 revision of 12-15, made by the Codex Music sessions (A coordinating, three workers, B submissions) under the owner's instruction".
 - The per-title V1→V2 record (decision 225, N1) still has to list the transform per title. Codex says each title's edits were individually specified.
+
+**research-r10-assessment.md FINAL (2026-12-17 night).** Research agrees with Codex's synthesis on R10-1..19; six items get changes.
+- **O, refined (R10-1):** the V2 revision of 12-15 by Codex Music A (coordinating and installing), three Codex workers and Music B's 80 submissions (63 installed unchanged, 17 superseded), under the owner's direction. Two limits go into the paper: no clean build commit can be named (21 modified files against 599c732da), and no record ties each edit to a person.
+- **New blocker (R10-8):** the repository's industrial guide is an LF copy (0af58319), not the sent bytes (393cf327). Decision 206 requires the sent bytes, so X1 and R2's legacy arm must send 393cf327.
+- **Handoff items:**
+  - Pin lock: one hashed certificate before the first enrolled pair.
+  - Design (i), 175/dialect, with fixed per-dialect sub-caps. At 220 pairs the cost is about 1,545 against the 1,536 cap: raise the cap to about 1,550 or clamp the table.
+  - D40→N as in research-r9-b.
+- **Questions back:**
+  - The 1,032-row extract: Music produces it, engineering verifies it, research signs the counts, and the PM countersigns.
+  - V2: engineering re-exports and diffs, Music rescores, and research attests at the event level with its own decoder.
+- **Handoff PDF checklist:** 32 items; 4 done, 12 in progress, 16 not started.
+- **Proposed owner decisions O-1..O-6:**
+  - O-1: R2 design (i) with a cap of about 1,550.
+  - O-2: 183 stays parked and does not cover R2.
+  - O-3: the release allowlist covers code, schemas, safe fixtures and hashes only.
+  - O-4: split N1 into forward and historical V1→V2 records.
+  - O-5: store the sent industrial guide bytes.
+  - O-6: name V2's Codex revisers in the AI-use statement.
