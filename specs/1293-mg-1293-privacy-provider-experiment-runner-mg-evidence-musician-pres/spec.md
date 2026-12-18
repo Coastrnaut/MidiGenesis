@@ -10,6 +10,21 @@
 length stop with separately reported reasoning tokens; correlate typed reason with visible message. Plant same stop
 with unknown reasoning breakdown; UI must avoid asserting a cause."
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run (lead brief: documented defaults, no owner questions).
+
+- Q: Is the "reasoning reported" mark stored in workspace records? → A: No; it lives on the reply in memory where the
+  message is built. Stored usage records keep their current fields (no schema change).
+- Q: Which providers set the mark? → A: The OpenAI-compatible adapter (local servers) when its usage has a
+  completion_tokens_details.reasoning_tokens field; mocks may set it; every other provider leaves it unset (FR-002).
+- Q: Is a truncated reply that still holds text affected? → A: No; it stays a truncated success; only the no-answer
+  cut-off message changes (Edge Cases).
+- Q: What words are banned in the unknown case? → A: The message must not contain "reasoning used", "spent on hidden
+  reasoning" or "reasoning models use"; it says "did not report how many were reasoning tokens" (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The cut-off message says what is known and nothing more (Priority: P1)
