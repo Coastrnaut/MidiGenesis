@@ -218,4 +218,43 @@ string(JSON p1 GET "${rep}" results 1 parity state)
 string(JSON p2 GET "${rep}" results 2 parity state)
 expect("parity states: ${p0} ${p1} ${p2}" p0 STREQUAL "not_proved" AND p1 STREQUAL "failed" AND p2 STREQUAL "failed")
 
+# 6. Amendment 001: re-export of a credited V2 sheet (the funk-002 dev chart) and census dispositions. The first run
+# makes the "archived V2" bytes with credit "V1 credit" (kept in its report folder, archive untouched); the second
+# re-exports with the same credit (reproved) and another credit (credit only), plus a record item, and writes census.tsv.
+set(rx "\"kind\":\"reexport\",\"dialect\":\"funk\",\"chart\":\"t/${chart_name}\"")
+file(WRITE "${P}/plan5.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"items\":[
+ {\"id\":\"seed\",${rx},\"midi\":\"t/other.mid\",\"credit\":\"V1 credit\"}]}")
+run(5 factory reprove --plan "${P}/plan5.json" --out "${DIR}/out5" --json)
+expect("the seed re-export file exists" EXISTS "${DIR}/out5/reexport/seed.mid")
+file(COPY_FILE "${DIR}/out5/reexport/seed.mid" "${P}/t/v2.mid")
+snapshot("${P}/t" before_t)
+file(WRITE "${P}/plan6.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"items\":[
+ {\"id\":\"v2-same\",${rx},\"midi\":\"t/v2.mid\",\"credit\":\"V1 credit\",\"census\":[\"copy\"],\"purpose\":\"dev\"},
+ {\"id\":\"v2-credit\",${rx},\"midi\":\"t/v2.mid\",\"credit\":\"Another credit\",\"census\":[\"mismatch\",\"cited\"]},
+ {\"id\":\"lost\",\"kind\":\"record\",\"reason\":\"no source kept\",\"census\":[\"historical\"],\"historical\":{\"maker\":\"inferred\",\"scorer\":null}}]}")
+run(5 factory reprove --plan "${P}/plan6.json" --out "${DIR}/out6" --json)
+set(rep "${out}")
+codes_of("${rep}" 0 c0)
+codes_of("${rep}" 1 c1)
+codes_of("${rep}" 2 c2)
+string(JSON s0 GET "${rep}" results 0 state)
+string(JSON cond1 GET "${rep}" results 1 reexport conductor)
+string(JSON ctl1 GET "${rep}" results 1 reexport controls differing)
+expect("re-export with its credit is reproved: ${s0} ${c0}" s0 STREQUAL "reproved" AND "${c0}x" STREQUAL "x")
+expect("another credit is credit only: ${c1} ${cond1} ${ctl1}" c1 STREQUAL "reprove.reexport_differs" AND cond1 STREQUAL "credit only" AND ctl1 EQUAL 0)
+expect("record disposition: ${c2}" c2 STREQUAL "reprove.not_reprovable")
+string(JSON nrx GET "${rep}" totals reexports)
+string(JSON nrec GET "${rep}" totals records)
+string(JSON hist_items GET "${rep}" census historical items)
+expect("totals and census counts: ${nrx} ${nrec} ${hist_items}" nrx EQUAL 2 AND nrec EQUAL 1 AND hist_items EQUAL 1)
+file(SHA256 "${DIR}/out6/reexport/v2-same.mid" same_sha)
+file(SHA256 "${P}/t/v2.mid" v2_sha)
+expect("both versions kept: ${same_sha} ${v2_sha}" same_sha STREQUAL v2_sha AND EXISTS "${DIR}/out6/reexport/v2-credit.mid")
+file(STRINGS "${DIR}/out6/census.tsv" rows)
+list(LENGTH rows nrows)
+list(GET rows 3 row3)
+expect("census.tsv: ${nrows} rows, ${row3}" nrows EQUAL 4 AND row3 MATCHES "^lost\trecord\thistorical\tquarantined\treprove.not_reprovable\t-\t-\t[^\t]+\tinferred\t-\tunstated$")
+snapshot("${P}/t" after_t)
+expect("archived chart and MIDI unchanged" before_t STREQUAL after_t)
+
 message("cli.factory_reprove: OK")
