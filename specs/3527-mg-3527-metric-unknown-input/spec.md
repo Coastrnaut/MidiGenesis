@@ -1,131 +1,155 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: metrics say "unknown" when their input is missing (MG-3527)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3527-metric-unknown`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
-**Status**: Draft
+**Status**: Draft (specify only; the lead reviews the impact below before planning)
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-3527, from research item RP-713. Acceptance:
+- AC-1: each metric whose input is missing reports "unknown" with the reason, never 0 or a default, with one case per
+  listed metric.
+- AC-2: a combined score says which metrics it left out.
+
+Renaming the metric field "confidence" is MG-2065 AC-2 and is out of scope here.
+
+## What this would change, and what it must not change
+
+This section is written for the lead's review before planning. It is based on reading the analysis sources at
+1fbff75a1.
+
+**The general metric engine.** Four metrics give a normal-looking value today when their input is missing. This
+feature makes each of them "unknown", with a reason:
+
+| Metric | Today, when the input is missing | Missing input |
+|--------|----------------------------------|---------------|
+| harmony.dissonance_rate | 0.0, "no simultaneous pitch pairs" | no two different pitches sound together |
+| melody.leap_recovery | 1.0, "no leaps larger than a major third" | the melody has no leap larger than a major third |
+| rhythm.accent_alignment | 0.5, "onsets only on or only off beats" | no onsets on the beat, or none off it |
+| arrangement.role_separation | 1.0, "single pitched track" | fewer than two pitched tracks with notes |
+
+**Where numbers would move:**
+1. **Weighted composite scores** from the general engine (`midigenesis analyze` and evaluate, the studio's
+   evaluation panels, the MCP evaluate and metrics tools, the comparative benchmark, campaign guards). These already
+   leave out unknown metrics and list them as excluded. On sparse material the four metrics above would now be left
+   out instead of counted at 0, 0.5 or 1.0, so the composite changes on those songs.
+2. **Diversity search** (`src/evolution/diversity_search.cpp`). A descriptor that is absent or not finite reads as
+   0.5. A descriptor that is unknown reads as its stored 0.0, because unknown metrics carry the value 0. After this
+   change, more descriptors would be unknown. Unless the rule is changed, they would read 0.0 where they used to read
+   0.5 or 1.0, which moves grid placement and novelty, and therefore which songs the search keeps. The spec requires
+   one stated rule for unknown descriptors (FR-004), so search results and their goldens change by an explicit,
+   versioned rule.
+3. **Silent caps** (first 256 bars, 4096 intervals or samples, 65536 beats) change no number. They add a stated
+   scope to the metric's detail text, so the JSON text of those metrics changes on long songs.
+
+**What must not move: Music's chart and MIDI scores.** The chart scorer (chart analysis, used for the chart and MIDI
+scores of every Music experiment and morph) already overrides these four fallbacks. It marks them unknown under
+conditions that contain the engine's new ones:
+- accent_alignment and role_separation: the same conditions;
+- dissonance_rate: the chart scorer's condition is wider;
+- leap_recovery: computed per lane, and skipped when the lane has no leap larger than four semitones.
+
+So the chart and MIDI composite values, their excluded lists and the known-metric sets should be unchanged. One risk
+remains: the stored value and detail of an already-unknown metric could change from, for example, 0.5 to 0.0, and the
+chart report prints them. FR-006 requires the chart scorer's output to stay byte-identical. If the plan finds any
+case where it cannot, implementation stops and goes back to the lead (lead guard rail: any changed metric value or
+composite is an explicit version change with a migration test).
+
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Is the "confidence" rename part of this? → A: No. It belongs to MG-2065 AC-2, as the ledger scope says.
+- Q: Which "combined scores" does AC-2 cover? → A: Every weighted composite that reads these metrics: the engine's
+  profile composite (it already lists `excluded`), the chart scorer's composite, and the diversity search descriptor
+  vector, which must name its unknown descriptors.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A missing input reads as unknown (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person or an AI role reads a song's metrics. When a metric could not be measured, because there is one pitched
+track, no leap, no simultaneous pitches, or onsets only on the beat, the metric says "unknown" and why. It does not
+show a value that looks like a measurement.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: One planted song per listed metric, built so that the metric's input is missing.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song with one pitched track, **When** it is analysed, **Then** arrangement.role_separation is unknown
+   with the reason "fewer than two pitched tracks", and its value is not used in any composite.
+2. **Given** a melody with only steps, **When** it is analysed, **Then** melody.leap_recovery is unknown with its
+   reason.
+3. **Given** a song with no two different pitches sounding together, **When** it is analysed, **Then**
+   harmony.dissonance_rate is unknown with its reason.
+4. **Given** a song whose onsets all fall on beats, **When** it is analysed, **Then** rhythm.accent_alignment is
+   unknown with its reason.
 
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 2 - A combined score says what it left out (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted song where two weighted metrics are unknown, **When** a composite is computed, **Then** it
+   lists both as left out, with their reasons, and the remaining weights are renormalised as today.
+2. **Given** a diversity search over candidates where a descriptor is unknown, **When** descriptors are built,
+   **Then** the descriptor follows the single stated rule of FR-004, and the record names it as unknown.
 
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 3 - Silent caps are stated (Priority: P2)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a song longer than a metric's cap, **When** it is analysed, **Then** the metric's detail states the
+   measured scope, for example "first 256 of 300 bars". The value is unchanged.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- An empty song, or one with only drums, keeps today's unknown results. The reasons are unchanged.
+- A metric that is unknown for one reason (too few onsets) keeps that reason; the new reasons apply only to the four
+  listed cases.
+- The chart scorer's own overrides stay in force (FR-006).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The four metrics in the table MUST report unknown, with a reason naming the missing input, in exactly
+  the conditions listed. They MUST report no default value in those conditions.
+- **FR-002**: Every weighted composite MUST leave unknown metrics out and list them by id with their reason. The
+  engine's profile composite already does this, and keeps its current format.
+- **FR-003**: A metric limited by a cap (256 bars, 4096 intervals or samples, 65536 beats) MUST state the measured
+  scope in its detail when the cap applied. Its value MUST NOT change.
+- **FR-004**: Diversity search MUST use one stated rule for absent and unknown descriptors, and the search record MUST
+  name each unknown descriptor. Today an absent descriptor reads 0.5 and an unknown one reads its stored 0.0; one
+  value must replace both. The rule is chosen in the plan, and the change is versioned.
+- **FR-005**: Every golden or recorded value that moves MUST be regenerated with a stated reason, under an explicit
+  version change of the metric catalogue, with a migration test that shows the old and new values on the planted
+  songs. Golden hashes MUST NOT be edited silently.
+- **FR-006**: The chart scorer's output MUST stay byte-identical on the dev fixtures and the planted songs: values,
+  details, known and unknown flags, composites and excluded lists. If that is not possible, implementation stops and
+  reports to the lead.
+- **FR-007**: The metric field "confidence" MUST NOT be renamed here (MG-2065).
+- **FR-008**: The analysis stays in the Qt-free core, offline and deterministic.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Metric result**: id, value, confidence, unknown flag and detail (the reason when unknown, the scope when capped).
+- **Composite**: score, the weights used, and the excluded metric ids with reasons.
+- **Descriptor vector** (diversity search): one value per descriptor, plus the unknown ones named.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 4 of 4 listed metrics report unknown with a reason on their planted case, and 0 report a default.
+- **SC-002**: Every composite in FR-002 lists 100% of the metrics it left out.
+- **SC-003**: The chart scorer's output is byte-identical on the dev fixtures and the planted songs (0 changed
+  bytes).
+- **SC-004**: Every changed golden is listed with its reason and covered by the migration test.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The chart scorer's override conditions contain the engine's new conditions. This was read from the source at
+  1fbff75a1. The plan proves it on planted cases before any code changes.
+- Music's lane reads scores only through the chart scorer. Any other path Music uses would be found and listed in
+  the plan.
+- No new metric is added and no weight profile changes.
