@@ -69,3 +69,14 @@
   are. Historical freezes govern reproduction only at their cited revision. A test that recomputes from current code
   and compares with them, if one exists outside the `history` label, is listed and handled with a version note, not
   by editing the record.
+
+## R6. Readers that ignore the unknown flag
+
+- **Decision**: no change to readers that ignore the flag. These are the export package's metrics.json (package.cpp:1107,
+  which prints value and unknown side by side) and the code that reads values directly (album relations, listening,
+  campaigns, prompt kit, suggest_explain). R1 keeps the stored value, so they see the same numbers as today and their
+  outputs do not move. The only outputs that change are those that honour the flag: composites, the evaluation
+  view, the metric card and the registry dump's unknown column.
+- **Rationale**: this limits the blast radius to the intended surfaces. Making package.cpp print null for every unknown
+  metric would change export goldens for metrics outside this feature, so it is out of scope. It is a candidate
+  follow-up under RP-713, reported to the lead.
