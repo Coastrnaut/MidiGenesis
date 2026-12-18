@@ -20,6 +20,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/midi/smf.h"
@@ -784,9 +785,7 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     j["engineVersion"] = std::string("midigenesis ") + MIDIGENESIS_VERSION;
     j["build"] = mg::thisBuild().toJson();  // MG-645: the build that wrote the manifest (same object as --version --json)
     const auto& reg = gen::GeneratorRegistry::builtin();
-    std::string catalogKey;
-    for (const auto& s : reg.list(true)) catalogKey += s.id + "@" + std::to_string(s.version) + ";";
-    j["catalog"] = Json(JsonObject{{"strategies", Json(static_cast<std::int64_t>(reg.size()))}, {"sha256", Json(sha256Hex(catalogKey))}});
+    j["catalog"] = Json(JsonObject{{"strategies", Json(static_cast<std::int64_t>(reg.size()))}, {"sha256", Json(gen::catalogueSha256(reg))}});
     if (request) j["request"] = requestJsonImpl(*request);
     Json engines = Json::object();
     bool deterministic = request != nullptr;

@@ -213,6 +213,26 @@ Result<Json> editTrace(const TraceRequest& q) {
             occ.push_back(std::move(o));
         }
 
+    // MG-3692: declared generator notes take their directive by after note.
+    std::map<int, std::int64_t> traced;
+    if (!q.afterDirective.empty()) {
+        const int sectionBegin = after.value().begin;
+        std::vector<bool> taken(q.afterDirective.size(), false);
+        for (auto& o : occ) {
+            if (!o.a || (o.kind != "added" && o.kind != "changed" && o.kind != "trimmed")) continue;
+            for (std::size_t k = 0; k < q.afterDirective.size(); ++k) {
+                if (taken[k]) continue;
+                Row want = q.afterDirective[k].first;
+                want[0] += sectionBegin;
+                if (want != o.a->row) continue;
+                taken[k] = true;
+                o.directive = q.afterDirective[k].second;
+                ++traced[o.directive];
+                break;
+            }
+        }
+    }
+
     auto idOf = [](const Occ& o) { return o.b && !o.b->midiId.empty() ? o.b->midiId : o.a ? o.a->midiId : std::string(); };
     auto rowOf = [](const Occ& o) { return o.b ? o.b->row : o.a->row; };
     std::stable_sort(occ.begin(), occ.end(), [&](const Occ& x, const Occ& y) {
@@ -228,7 +248,18 @@ Result<Json> editTrace(const TraceRequest& q) {
         x["request_index"] = q.directives.asArray()[d]["request_index"];
         x["lane"] = q.lane;
         x["section"] = q.section;
+        const Json& g = q.directives.asArray()[d]["generator"];
+        if (g.isObject()) {  // MG-3692
+            Json gen = g;
+            if (gen["basis"].asString() == "declared") gen["traced_notes"] = traced[static_cast<int>(d)];
+            x["generator"] = gen;
+        }
         directives.push(x);
+    }
+    std::map<int, std::string> generatorOf;  // MG-3692: directive -> "strategy@version"
+    for (std::size_t d = 0; d < q.directives.size(); ++d) {
+        const Json& g = q.directives.asArray()[d]["generator"];
+        if (g.isObject()) generatorOf[static_cast<int>(d)] = g["strategy"].asString() + "@" + std::to_string(g["strategy_version"].asInt());
     }
     std::map<std::string, int> counts{{"unchanged", unchanged}, {"added", 0}, {"removed", 0}, {"changed", 0}, {"reverted", 0}, {"trimmed", 0}};
     Json list = Json::array();
@@ -256,6 +287,7 @@ Result<Json> editTrace(const TraceRequest& q) {
         ids["midi_before"] = orNull(o.b ? o.b->midiId : "");
         ids["midi_after"] = orNull(o.a ? o.a->midiId : "");
         x["ids"] = ids;
+        if (auto g = generatorOf.find(o.directive); g != generatorOf.end()) x["generator"] = g->second;
         list.push(x);
     }
     Json c = Json::object();
