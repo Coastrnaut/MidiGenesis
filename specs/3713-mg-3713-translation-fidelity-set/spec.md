@@ -25,6 +25,10 @@ two differ, the pinned definition wins and the difference is a defect in this sp
   importer, because research's rule keeps the first run; a run refusing every set B member would become the permanent
   first result. This feature delivers the runner, the planted tests, set A's chart → MIDI leg and the member lists; the
   run of record is a separate, later step.
+- Q: Which importer? → A (owner via the lead, 2026-12-18): MG-3714, a whole-song MIDI → MGChart importer, is built
+  first. The runner's import stage calls MG-3714's CLI, which is named by `--import-command` at run time. Without that
+  option the stage records category 2 `no_midi_to_mgchart_importer`. The run of record waits for MG-3714 and MG-3712 in
+  a gated drop.
 - Q: Which dialect does set A export with? → A: each original's own recorded dialect (funk for funk v1); the member list
   carries it.
 
