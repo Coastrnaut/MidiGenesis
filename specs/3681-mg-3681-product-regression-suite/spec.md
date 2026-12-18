@@ -1,131 +1,83 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Regression suite of the week's failures as product guards (MG-3681)
 
-**Feature Branch**: `[###-feature-name]`
-
-**Created**: [DATE]
-
+**Feature Branch**: `feat/mg-3681-regressions`
+**Created**: 2026-12-17
 **Status**: Draft
+**Input**: the MG-3681 ledger acceptance (Codex R9-20 and R9-45; eng-r8 §6 item 13, H21; drop 2). The lead brief of
+17 Dec, with adjustments approved the same day.
 
-**Input**: User description: "$ARGUMENTS"
+## Background
+
+This week's failures were found by people, by research or by Python review scripts. Too few of them are held by a
+test that the product gate runs. Test-product runs every ctest without the `full` (or `history`) label. A failure
+that only Python or a person catches can come back unnoticed.
+
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: Must every case get a new test? → A: No. Every case needs a named, unlabeled ctest that guards it. When such a
+  ctest already exists, the case table names it. New tests are added only for the gaps. (Lead decision, reversible.)
+- Q: What about cases whose guard is Python only? → A: Three groups:
+  - silent_140, 141 and the silent and unknown keys move to C++ in MG-3678 (slot-2). They are listed as covered by
+    MG-3678. Named cases are added once its guard lands, not before.
+  - R8-5, 006, 147 and 511-513/4096-4097 stay Python-only for now. They are listed with their windows_only Python
+    ctests as a recorded gap.
+  - Lead ruling, 17 Dec.
+- Q: What about guards that are not built? → A: The warm-cache overwrite and the overwritten cold receipt are
+  blocked on MG-3650, alias migration on its owning feature, and CRLF lineage on a C++ hash-lineage check. They are
+  recorded as blocked, never faked. (Lead ruling.)
+- Q: The join bug? → A: The survey found it: a reply the runner joined from several turns was posted as a first pass,
+  because post never read `joined` or `turns`. It is fixed in this group with a planted ctest, and recorded as
+  MG-3657 amendment 001. (Lead ruling.)
+- Q: Fixtures? → A: Only the dev fixture tests/fixtures/chart/funk-002.mgchart and planted synthetic files. No private
+  or historical replay. Historical and private replays stay separate, outside this suite.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Every case has a gate guard (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A reviewer reads the case table and finds, for every acceptance case, one of three things:
 
-### User Story 1 - [Brief Title] (Priority: P1)
+- the ctest that guards it in test-product;
+- the feature it is covered by;
+- the feature that blocks it.
 
-[Describe this user journey in plain language]
+**Independent test**: Every ctest named in the table exists, and none has the `full`, `tier_extended` or `history`
+label.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+### User Story 2 - New guards for the gaps (Priority: P1)
 
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+The suite adds these cases:
 
-**Acceptance Scenarios**:
+- `regress.join_first_pass`: a joined reply is never a first pass, while a single-turn reply still is;
+- `regress.credit_only`: two MIDIs of the same chart that differ only in the credit text are refused as a binding
+  mismatch, and the credit hash differs;
+- `regress.short_evidence`: a truncated coverage receipt is refused;
+- `regress.term_set`: a witness whose lead lane is muted fails `terms_equal_O`, while an equal-terms witness passes;
+- `regress.labels`: a check that every regression ctest has no gate-excluded label.
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
-
-### Edge Cases
-
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+**Independent test**: `ctest -R "^regress\."` passes on a Release build.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
-
-*Example of marking unclear requirements:*
-
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **FR-001**: Every acceptance case MUST appear in the case table (contracts/cases.md) with exactly one status:
+  guarded (with ctest names), covered by a named feature, or blocked by a named feature.
+- **FR-002**: New regression ctests MUST be named `regress.<case>`. They MUST carry no `full`, `tier_extended` or
+  `history` label, and MUST NOT be windows_only.
+- **FR-003**: `factory post` MUST set `first_pass` false, and add `joined_reply: true`, when the reply file sits
+  beside a runner attempt record (`mg.factory.attempt/1`) that has a `joined` object or `turns` > 1.
+- **FR-004**: The new cases MUST use only dev fixtures and planted files, written under the test's binary folder.
+- **FR-005**: Running a case MUST change no source file.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of the acceptance cases have a status in the case table.
+- **SC-002**: All `regress.*` tests pass, and all of them run in test-product.
+- **SC-003**: With the FR-003 fix reverted, `regress.join_first_pass` fails.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-3678 lands the C++ silent and length guards separately. The named cases for them follow in a later change.
