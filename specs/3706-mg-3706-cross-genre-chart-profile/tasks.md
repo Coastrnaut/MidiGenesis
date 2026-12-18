@@ -27,7 +27,7 @@ Lakh dataset.
 - [ ] T006 Extend `WeightProfile` in `include/midigenesis/analysis/analysis.h` with `sides`, `bounds`, `widths` maps and `rangeProfile(p)`; existing profiles leave them empty
 - [ ] T007 Add the range branch to `termFit` and `compositeScore` in `src/analysis/analysis.cpp`: lower `v >= b ? 1 : max(0, 1 - (b - v)/w)`, upper `v <= b ? 1 : max(0, 1 - (v - b)/w)`, unknown → 0 and listed, composite = mean over all terms; built-in and banded branches untouched (FR-012, FR-013)
 - [ ] T008 Make `profileVersion` return the resource version for range profiles (`range-<genre>-v1`) in `src/analysis/analysis.cpp`
-- [ ] T009 Commit research's declaration as `resources/analysis/range/declaration-v1.json` (`mg.range_declaration/1`: "side lower or upper", "reason non-empty", priority order, `declared_utc`) with manifest entry `analysis.range.declaration-v1` in `resources/MANIFEST.json`; content comes from research and must be committed before MG-3705 computes statistics (FR-001, FR-003)
+- [ ] T009 Convert research's side declaration (research/paper 8dab39e11a `docs/lab/research-review-audit/lakh-range-sides-v1.tsv`, sha256 205798698a477698d1dd7de9166ad575371e5f4e2993b5aee6f2fb30ea08cc62, declared 2026-12-18T16:44Z) into `resources/analysis/range/declaration-v1.json` (`mg.range_declaration/1`: low → "lower", high → "upper", excluded/none recorded but never terms, "reason non-empty" verbatim, priority = family order then row order, `declared_utc`, source sha256 and commit) with manifest entry `analysis.range.declaration-v1` in `resources/MANIFEST.json`; refuse the conversion when the source sha256 differs (FR-001, FR-003)
 
 **Checkpoint**: migration test passes; range arithmetic available.
 

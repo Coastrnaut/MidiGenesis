@@ -98,6 +98,18 @@ decision; research's frozen rules win where they speak.
 - Q: How do failures surface? → A: named error codes and exit codes in the studio envelope (usage 2, input/output 3,
   validation 5, refused rule 6, output exists 7); every refusal names the file, metric or field; a failing variant row
   is written with status "failed" and its message, never dropped.
+- Wording note (research answer, relayed by the lead 2026-12-18; no FR or SC id changed): the side declaration exists.
+  Research committed it at 11:44 EST (16:44 UTC) on 2026-12-18, before stage 1 of the Lakh run, as
+  `docs/lab/research-review-audit/lakh-range-sides-v1.tsv` on research/paper 8dab39e11a, sha256
+  `205798698a477698d1dd7de9166ad575371e5f4e2993b5aee6f2fb30ea08cc62`. Columns: metric_id, side, reason; 133 rows (45
+  `low`, 35 `high`, 32 `excluded`, 21 `none`). This sha256 is pinned for MG-3706. FR-001's declaration resource is a
+  faithful conversion of that file: `low` → side `lower`, `high` → side `upper`, reason copied verbatim; `excluded` and
+  `none` rows are recorded but can never become terms. Only `low` and `high` metrics are eligible, and only if they pass
+  the section 3 screen. `declared_utc` is the commit time 2026-12-18T16:44Z, and the resource records the source file's
+  sha256 and commit. The file has no family or priority columns, so the priority order (FR-010, FR-013) is research's
+  family order (form, groove, development, texture, tension and harmony, then melody), taking the family from the
+  metric registry, with ties broken by the file's row order. Research accepted the design notes, including the release
+  packaging hold.
 
 ## User Scenarios & Testing *(mandatory)*
 

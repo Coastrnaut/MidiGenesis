@@ -5,11 +5,11 @@
 | Field | Rule |
 |---|---|
 | schema, profile, version, profile_sha256 | identity; profile_sha256 = manifest sha256 of the profile resource |
-| rules | {research_lakh_sha256: 4478ee85…, research_sha256: bc0ba35f…, amendments: []} |
+| rules | {research_lakh_sha256: 4478ee85…, research_sha256: bc0ba35f…, amendments: [research-lakh amendment 2 (zero eligible), sha256 when published]} |
 | inputs | sha256 of each set's variant list and scored table, statistics, screen record, sealed picks, key, pairs |
 | sets[] | `funk200` (frame ad54fd92…), `industrial96` (disclosed: reused MG-3683 check titles), `lakh0` (sha256("3707:"+md5) lowest 200) |
 | sets[].seeds[].noise_floor | number >= 1e-6 |
-| sets[].seeds[].ops[] | {op, class (destructive|velocity|jitter|typicality|identity), eligible, raised, changed_beyond_floor, within_floor, share, rule_pass, note} |
+| sets[].seeds[].ops[] | {op, class (destructive|velocity|jitter|typicality|identity), eligible, raised, changed_beyond_floor, within_floor, share, rule_pass (true|false|not_applicable), note} |
 | sets[].seeds[].c10 | {inside_titles, raised_inside, outside_titles} |
 | robustness | `pass` or `fail`; failures[] each {set, seed, op, count, denominator, share} |
 | coverage | rotations[0..4] each {terms[] {metric, inside, total, share, overfit_flag}, all_terms {inside, total, share}} |

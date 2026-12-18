@@ -8,10 +8,11 @@
 | version | string | `declaration-v1` (a change is a new version) |
 | declared_utc | string | ISO-8601 UTC; must precede the statistics' computed_utc (FR-003) |
 | author | string | `research` |
+| source | object | {path: docs/lab/research-review-audit/lakh-range-sides-v1.tsv, commit: 8dab39e11a, sha256: 20579869…} |
 | rules_sha256 | string | 4478ee85… (research-lakh.md) |
 | terms[] | array | ordered by priority |
 | terms[].metric | string | registered metric id |
-| terms[].side | enum | `lower` or `upper` |
+| terms[].side | enum | `lower` or `upper` (from `low`/`high`); `excluded` and `none` rows kept in `not_terms[]` |
 | terms[].reason | string | one line, non-empty |
 | terms[].family | enum | form, groove, development, texture, tension_harmony, melody |
 

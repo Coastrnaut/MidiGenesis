@@ -91,6 +91,11 @@ decision; research's frozen rules win where they speak.
   the set, operator, seed or item number at fault.
 - Q: Does the gate rescore MIDI itself? → A: no; it reads MG-3703's scored tables (metric values per original and
   variant) and recomputes only the profile composite, so the gate's time is independent of MIDI analysis.
+- Wording note (research ruling, relayed by the lead 2026-12-18; to be research-lakh.md amendment 2; no FR or SC id
+  changed; it adds no threshold): zero eligible titles. For C1, C2, C5, C7 and C8, zero eligible titles in a set fails
+  the gate for that set. For C3, C4 and C9, zero eligible titles is "not applicable", not a fail (constant-velocity Lakh
+  files). For C6 and C10 it is "not applicable", reported with n. This replaces the earlier lead interpretation in Edge
+  Cases. The record lists the amendment in `rules.amendments` once research publishes its text and sha256.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -175,10 +180,9 @@ the overfit flag below 0.90.
 ### Edge Cases
 
 - A title not eligible for an operator (no note changed): excluded from that operator's denominator and counted.
-- An operator with 0 eligible titles in a set and seed: reported "no eligible titles"; it cannot fail the rule but is
-  listed, and a set with no eligible titles for every destructive operator makes robustness "fail" (nothing was tested).
-  This is a lead interpretation of section 9's "on every check set", declared before any result and sent to research
-  for confirmation; it adds no threshold.
+- An operator with 0 eligible titles in a set and seed (research ruling, amendment 2): for C1, C2, C5, C7 or C8 the gate
+  fails for that set, naming operator, seed and set; for C3, C4, C9, C6 and C10 the result is "not applicable",
+  reported with n = 0, never a fail.
 - A check-set file whose original cannot be scored: all its terms count 0; its variants still count.
 - C10 when no title is inside every bound: rule 4 is reported "no inside titles" and cannot fail; listed.
 - Picks with a title missing from the key or a key title without a pick: refused, naming the item number only.
