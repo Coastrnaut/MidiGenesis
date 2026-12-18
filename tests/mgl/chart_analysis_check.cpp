@@ -216,6 +216,23 @@ int caseCli(const fs::path& fixtures) {
             const auto checked = runStudio({"studio", "chart", "check", candidate.generic_string(), "--dialect", "funk", "--json"});
             EXPECT_ANALYSIS(checked.code == 0 && checked.env["result"]["accepted"].asBool());
         }
+        // MG-3637 T013: --original O gives the core object with options.original (the chart_v2 block, version named)
+        {
+            Json withO = options;
+            withO["original"] = text;
+            const auto coreO = analyzeChart(text, d, withO);
+            EXPECT_ANALYSIS(coreO.ok());
+            auto args = base;
+            args.insert(args.end() - 1, {"--original", file.generic_string()});
+            const auto withOriginal = runStudio(args);
+            if (withOriginal.code != 0) std::printf("chart_analysis_check: cli --original gave %d %s\n", withOriginal.code, withOriginal.env.dump().substr(0, 600).c_str());
+            EXPECT_ANALYSIS(withOriginal.code == 0 && withOriginal.env["result"].dump() == coreO.value().dump());
+            EXPECT_ANALYSIS(withOriginal.env["result"]["chart_v2"]["version"].asString() == "mg.chart.v2/1");
+            auto missingO = base;
+            missingO.insert(missingO.end() - 1, {"--original", (dir / "absent.mgchart").generic_string()});
+            const auto refusedO = runStudio(missingO);
+            EXPECT_ANALYSIS(refusedO.code != 0 && !refusedO.env["ok"].asBool());
+        }
         // the references file: one approved reference (the chart itself) gives the core object with that reference
         Json ref = JsonObject{{"id", name}, {"dialect", dialectName(d)}, {"source", text}, {"provenance", "approved:project test fixture"}};
         const fs::path refs = dir / (name + ".refs.json");
