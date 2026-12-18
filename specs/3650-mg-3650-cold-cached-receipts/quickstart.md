@@ -21,3 +21,7 @@
 - Regression ctest `experiment|review|morph|entry_points|thin_wrappers|score_batch|chart_review|deliver|accept`: 66/66
   passed, including governance.r7_thin_wrappers, core.experiment_entry_points, core.experiment_runner_fixes and
   core.experiment_receipts.
+- `ctest --preset agent-ninja-product`: 2367/2367 passed (export.musicxml_xsd skipped as usual).
+- After merging origin/proto/1217 at da41a168a: rebuilt, and the regression set passed 67/67, including
+  core.experiment_receipts.
+- Converge: no gaps, so tasks.md was left as it was.

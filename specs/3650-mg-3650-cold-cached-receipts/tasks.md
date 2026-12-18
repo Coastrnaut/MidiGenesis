@@ -40,7 +40,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T006 Build Release. Run core.experiment_receipts and the regression tests (experiment_*, review_queue_unit, morph, entry points, governance.r7_thin_wrappers). Then run agent-ninja-product. Record the results in quickstart.md.
+- [x] T006 Build Release. Run core.experiment_receipts and the regression tests (experiment_*, review_queue_unit, morph, entry points, governance.r7_thin_wrappers). Then run agent-ninja-product. Record the results in quickstart.md.
 
 ## Dependencies
 
