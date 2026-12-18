@@ -1,7 +1,8 @@
 """MG-3628 (F19): independent acceptance of one proposed chart pair, in its own process, from files on disk.
 
-  python -I accept.py CONTRACT.json [--bin-dir DIR] [--keymap KIT.json [--receipts DIR] [--setup SETUP.json]
-                    [--studio EXE]] [--silent-report-only]
+  python -I accept.py CONTRACT.json [--bin-dir DIR] [--keymap KIT.json | --keymap-profile industrial]
+                    [--receipts DIR] [--setup SETUP.json]
+                    [--studio EXE] [--silent-report-only]
 
 --bin-dir is the folder holding midigenesis.exe; without it MG_BIN_DIR is used.
 
@@ -15,6 +16,11 @@ A minimal contract (paths relative to the contract file, sha256 of each file in 
 
 title, weights, dialect and lead are required non-empty strings (lead is the lane code, as in the experiment
 reference). final, parent and original are required; parent and original may be the same pair.
+MG-3684: an industrial contract may give lead "map": the lane comes from the pinned lead-lane map
+(resources/factory/industrial/lead-lanes.tsv, checked against its MANIFEST sha256, the file the product embeds) and the
+verdict carries lead_map; an unknown or absent title, a stale map, the funk dialect or a title that is not three digits
+is an error verdict (the lead stays unscored, never guessed). MG-3685: --keymap-profile industrial uses the pinned
+industrial kit key map (resources/kit/keymaps/industrial-full4.json, MANIFEST-checked) as --keymap would.
 
 CONTRACT (mg.accept.contract/1) names the title, profile, dialect, lead lane, and three pinned pairs: final, parent
 (the immediate step) and original (the trusted O), each {"source": {path, sha256}, "midi": {path, sha256}}. Optional:
@@ -79,6 +85,7 @@ switches, from the same verdict() code. Every pinned row carries `category` (dec
 import argparse
 from datetime import datetime
 import difflib
+import hashlib
 import inspect
 import json
 import os
@@ -102,6 +109,54 @@ GRANDFATHERED = ("057-s005", "075-s003", "076-s008", "103-s006", "133-s018", "13
 
 class Error(Exception):
     pass
+
+
+# MG-3684/MG-3685: the pinned industrial resources, read from the same files the product embeds; each is checked
+# against its resources/MANIFEST.json sha256 (over the bytes with CRLF folded to LF, as the manifest records it).
+MANIFEST = HERE.parents[2] / "resources" / "MANIFEST.json"
+KEYMAP_PROFILES = {"industrial": "kit.keymap.industrial-full4"}
+LEAD_MAP_ID = "factory.leadmap.industrial"
+
+
+def manifest_text(row_id, manifest=None):
+    """The text (LF line ends) of a manifest resource after its sha256 check; Error on a missing row or a stale file."""
+    manifest = Path(manifest or MANIFEST)
+    rows = [r for r in json.loads(manifest.read_text(encoding="utf-8"))["resources"] if r["id"] == row_id]
+    if len(rows) != 1:
+        raise Error("resource %s is not in %s" % (row_id, manifest))
+    raw = (manifest.parents[1] / rows[0]["path"]).read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(raw).hexdigest() != rows[0]["sha256"]:
+        raise Error("stale %s: %s differs from its MANIFEST sha256" % (row_id, rows[0]["path"]))
+    return raw.decode("utf-8")
+
+
+def profile_keymap(name, manifest=None):
+    """MG-3685: the pinned mg.kit.keymap/1 of a genre profile (industrial: kit full4)."""
+    if name not in KEYMAP_PROFILES:
+        raise Error("unknown keymap profile %r (known: %s)" % (name, ", ".join(sorted(KEYMAP_PROFILES))))
+    return json.loads(manifest_text(KEYMAP_PROFILES[name], manifest))
+
+
+def lead_from_map(c, manifest=None):
+    """MG-3684: contract lead "map": (lane, lead_map record) from the pinned industrial lead-lane map. An unknown or
+    absent title is an Error (its lead stays unscored), never a guessed lane."""
+    title = c.get("title", "")
+    if c.get("dialect") != "industrial":
+        raise Error("lead_map: industrial only (the map covers the industrial titles)")
+    if not (isinstance(title, str) and len(title) == 3 and title.isdigit()):
+        raise Error("lead_map: title must be three digits")
+    text = manifest_text(LEAD_MAP_ID, manifest)
+    lines = text.split("\n")
+    if lines[0] != "title\tlane\tsource_sha256\treason":
+        raise Error("lead_map: unexpected header")
+    rows = {f[0]: f for f in (line.split("\t") for line in lines[1:] if line)}
+    record = dict(title=title, map_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest())
+    if title not in rows:
+        raise Error("lead_map: title %s absent (unscored)" % title)
+    if rows[title][1] == "unknown":
+        raise Error("lead_map: title %s unmapped (unscored)" % title)
+    record.update(lane=rows[title][1], state="mapped", source_sha256=rows[title][2])
+    return rows[title][1], record
 
 
 def sha(path):
@@ -448,6 +503,10 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
     for k in ("title", "weights", "dialect", "lead"):
         if not isinstance(c.get(k), str) or not c[k]:
             raise Error("contract needs " + k)
+    lead_map = None
+    if c["lead"] == "map":   # MG-3684: the lane comes from the pinned industrial lead-lane map
+        lane, lead_map = lead_from_map(c)
+        c = dict(c, lead=lane)
     exe = Path(bin_dir) / "midigenesis.exe"
     files = {k: pinned(folder, c.get(k), k) for k in ("final", "parent", "original")}
     steps = [pinned(folder, ref, "chain step %d" % k) for k, ref in enumerate(c.get("chain", []))]
@@ -474,6 +533,8 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
                hashes={k: {p: sha(v[p]) for p in v} for k, v in files.items()},
                scores={k: dict(chart=v["chart"]["score"], midi=v["midi"]["score"]) for k, v in s.items()},
                hook="not judged (report-only, decision 136)", scope="report-only (decision 131)")
+    if lead_map is not None:
+        out["lead_map"] = lead_map
     causes, inconclusive = [], []
     for k, v in s.items():
         if not v.get("verified") or not v.get("hard_gate"):
@@ -1110,6 +1171,8 @@ def main():
     p.add_argument("--bin-dir", type=Path, default=os.environ.get("MG_BIN_DIR") or None,
                    help="folder with midigenesis.exe (default: MG_BIN_DIR)")
     p.add_argument("--keymap", type=Path, help="mg.kit.keymap/1 JSON (decision 140 silent-key rule)")
+    p.add_argument("--keymap-profile", choices=sorted(KEYMAP_PROFILES), help="MG-3685: the pinned key map of a genre "
+                   "profile (industrial: kit full4, resources/kit/keymaps/industrial-full4.json), instead of --keymap")
     p.add_argument("--silent-report-only", action="store_true", help="diagnostics only: report silent keys")
     p.add_argument("--receipts", type=Path, help="MG-3608 receipt folder; a proven key cell clears it")
     p.add_argument("--setup", type=Path, help="MG-3608 setup JSON for the key check")
@@ -1148,6 +1211,13 @@ def main():
         p.error("give a contract, or --batch (with optional --guard-first)")
     if a.bin_dir is None:
         p.error("give --bin-dir or set MG_BIN_DIR")
+    if a.keymap is not None and a.keymap_profile is not None:
+        p.error("give --keymap or --keymap-profile, not both")
+    if a.keymap_profile is not None:
+        try:
+            profiled = profile_keymap(a.keymap_profile)
+        except (Error, OSError, ValueError) as e:
+            p.error(str(e))
     os.environ.setdefault("MG_BIN_DIR", str(a.bin_dir))   # review_evidence finds mg_evidence there too
     if a.out is not None and a.batch is not None:
         p.error("--out binds one accepted result; it does not go with --batch")
@@ -1161,6 +1231,8 @@ def main():
     listed = ()
     try:
         km = json.loads(a.keymap.read_text(encoding="utf-8")) if a.keymap else None
+        if a.keymap_profile is not None:
+            km = profiled
         if a.hookmap:
             hm = dict(map=json.loads(a.hookmap.read_text(encoding="utf-8")), name=a.hookmap.name, sha256=sha(a.hookmap))
             if not isinstance(hm["map"], dict):

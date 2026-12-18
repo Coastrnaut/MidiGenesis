@@ -13,9 +13,20 @@
 #include <tuple>
 #include <utility>
 
+#include "midigenesis/analysis/lead_map.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::analysis::sound {
+
+Result<Keymap> profileKeymap(std::string_view profile) {
+    if (profile != "industrial")
+        return Error{"sound.keymap_profile", "unknown keymap profile '" + std::string(profile) + "' (known: industrial)"};
+    const auto text = embeddedResource("kit.keymap.industrial-full4");
+    if (text.empty()) return Error{"sound.keymap_profile", "the build carries no kit.keymap.industrial-full4 resource"};
+    return readKeymap(text);
+}
+
+std::vector<std::string> keymapProfiles() { return {"industrial"}; }
 
 namespace {
 
