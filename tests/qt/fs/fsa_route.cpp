@@ -453,6 +453,7 @@ void TestFsaRoute::comparison() {
             QCOMPARE(w["tool_calls"].asInt(), std::int64_t(0));
         }
         QCOMPARE(provider, 2);
+        QCOMPARE(QString::fromStdString(r["generation"]["error"].asString()), QString("comparison.scoring_tool"));
         QVERIFY(noTransport());
     }
     {  // window_loop: the attempt that ended at the loop bound is marked in its row.

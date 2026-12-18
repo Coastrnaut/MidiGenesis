@@ -26,7 +26,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T005 Reconfigure (CMake file changed) and run core.redaction_long_input locally through the test token; record the result here.
+- [X] T005 Reconfigure (CMake file changed) and run core.redaction_long_input locally through the test token; record the result here.
+  Result 2026-12-18: reconfigured; core.redaction_long_input passed in 0.14 s locally (Release); product guards 2395 of 2395 passed.
 
 ## Dependencies
 
