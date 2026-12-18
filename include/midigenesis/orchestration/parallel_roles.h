@@ -191,14 +191,15 @@ struct BatchReport {
 };
 
 struct ParallelOptions {
-    // MG-3523: per-job shares of the shared budget (off by default; see SharedBudget).
-    bool roleShares = false;
     int workers = kDefaultParallelWorkers;
     // Store every merged result as its own MG-363 candidate (default). A caller whose durable result is the merged draft
     // itself (MG-375 full-song stages) may turn this off; conflicting results are always stored (never lost).
     bool storeJobCandidates = true;
     // MG-1237 harmonic-context rule; false = the MG-373 footprint-only rule.
     bool contextCheck = true;
+    // MG-3523: per-job shares of the shared budget (off by default; see SharedBudget). Last, so aggregate
+    // initialisers of the fields above are unchanged.
+    bool roleShares = false;
 };
 
 // MG-1237: the job's explicit declaration, else true for roles harmony_specialist and form_specialist.
