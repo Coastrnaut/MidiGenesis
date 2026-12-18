@@ -1442,3 +1442,16 @@ Music has answered 11/11 fresh A/B items. Research's R9-32 and industrial-O asks
   - D220-c: `--require-sound` refuses delivery.
   - D220-d: research drafts the manuscript to the claims scope.
 - **MG-3674 oracle:** built and passing 68 self-checks, with the synthetic adjudicator sweep at 650/650. A-02 track matching is approved. It stays unfrozen under decision 220.
+
+**Owner decisions 222-226 (2026-12-17 night, via the PM).**
+- 222: a build gate on the prototype now (not a freeze).
+- 223: X1-X4 approved, in order, after their drops. Each batch still needs the owner's one-time plan approval (decision 201); research prepares the plans with the lead.
+- 224: research drafts the MGChart manuscript now, to the claims-table scope; it stays unfrozen.
+- 225: allocated:
+  - N1, the per-title O-provenance record;
+  - N2, a hook lock;
+  - N3, genre and keymap support in the judge;
+  - the `--require-sound` refusal.
+- 226: MG-3682, MG-1037/1038, MG-791 and MG-1106 start after the factory chain.
+
+Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration method; research signs its freeze.
