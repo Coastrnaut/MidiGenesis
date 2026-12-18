@@ -88,7 +88,15 @@ with tempfile.TemporaryDirectory(prefix="mg-3650-") as tmp:
     assert code == 2 and err.startswith("speed.not_cold"), err
     print("speed: paired 3+3 cold OK; refused", sorted(cases) + ["speed.damaged", "speed.not_cold (mixed)"], flush=True)
 
-    # 3. Experiment: a cold run, then a warm rerun in the same workspace.
+    # 3. Experiment: a cold run, then a warm rerun in the same workspace (the package installed beside the binaries,
+    # as mg_offline_experiment does).
+    pkg = tmp / "package"
+    pkg.mkdir()
+    for f in HERE.glob("*.py"):
+        shutil.copy2(f, pkg / f.name)
+    for name in ("midigenesis", "mg_evidence", "midigenesis_studio_core"):
+        shutil.copy2(BIN / (name + EXE), pkg / (name + EXE))
+    sys.path.insert(0, str(pkg))
     import experiment as ex  # noqa: E402
     inputs = tmp / "inputs"
     inputs.mkdir()
