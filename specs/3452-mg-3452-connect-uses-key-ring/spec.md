@@ -1,131 +1,84 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: real_validation connect uses the key ring like bench and aisong (MG-3452)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-3437-3462-cli-messages`
 
-**Created**: [DATE]
+**Created**: 2026-12-18
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger row MG-3452 (owner decision 2026-12-12, RP-758): AC-1: `real_validation connect` without `--preflight`
+resolves the key through the key ring as bench and aisong do, instead of failing with `keyfile.path_empty`. AC-2: a test
+with a mock key ring and no key file shows connect resolves the ring key; no key value is printed or logged; no network
+in the test. Brief: never read or log key text.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Connect check on the key ring (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An operator checks that the studio can connect to Claude with the paid-run client: `mg_real_run connect --share
+research --out DIR`. Today the command only knows `--key-file` and fails with `keyfile.path_empty`, while bench and
+aisong already take their key from the key ring (the key-ring ledger's active key, kept in secure storage). With this
+change connect takes the same key the same way and records only the key's label, length and last four characters.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the whole ledger row.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run connect in mock mode with a mock key-ring ledger, `--share research` and no key file; it
+connects to the mock model list and records the ring key's label.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a mock key-ring ledger whose active key is `k1` and no key file, **When** `connect --share research
+   --key-ring-ledger L --mock yes --local no` runs, **Then** it exits 0, the result's Claude block is connected, and the
+   key record names the source "key ring" and the label `k1`.
+2. **Given** the same run, **When** every file in the output folder and the command's printed text are searched,
+   **Then** the full key text appears nowhere.
+3. **Given** `--share` and `--key-file` together, **When** connect runs, **Then** it refuses with a usage message
+   (the key ring never reads a key file) and sends nothing.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 2 - The key-file route is unchanged (Priority: P2)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** no `--share`, **When** connect runs with `--key-file`, **Then** it behaves exactly as before; without a key
+   file it still reports `keyfile.path_empty`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- No usable key in the ring (all used up or missing from secure storage): the Claude block records the ring's reason
+  code and connect fails without sending.
+- The key-ring ledger cannot be opened: the error code is recorded and nothing is sent.
+- `--preflight yes` still runs the no-send probe and stops before connect (unchanged).
+- The test never opens the network; the mock model listing is used and the test credential target is removed after use
+  (as today).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: With `--share`, connect MUST take its Claude key from the key ring exactly as bench and aisong do (the
+  ring's active key; in mock mode the mock ring key).
+- **FR-002**: The key record MUST hold only the source ("key ring"), the label, the length and a masked last four
+  characters; the key text MUST NOT be printed, logged or written.
+- **FR-003**: With `--share`, `--key-file` MUST be refused (exit 2) before anything is read or sent.
+- **FR-004**: Without `--share`, connect is unchanged.
+- **FR-005**: When the ring has no usable key or cannot be opened, connect MUST record the reason code, send nothing and
+  exit non-zero.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Key ring**: the ledger of key labels, caps and the active label; keys themselves live in secure storage.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The mock key-ring connect run exits 0 and records label `k1` (1 of 1).
+- **SC-002**: 0 occurrences of the key text in the output folder and the printed text.
+- **SC-003**: The existing key-file connect tests still pass unchanged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- `--share` (the Round 6 key-ring route) is what selects the ring, as for bench and aisong.
+- No score, metric or chart number changes; no paid request is made by any test.
