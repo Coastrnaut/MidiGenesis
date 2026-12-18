@@ -188,6 +188,7 @@
     "midigenesis catalog": "legacy:legacy_info",
     "midigenesis chart check": "legacy:legacy_file",
     "midigenesis chart-extract": "legacy:legacy_file",
+    "midigenesis chart-import": "legacy:legacy_file",
     "midigenesis chart-morph": "legacy:legacy_file",
     "midigenesis chart-patch-profile": "legacy:legacy_file",
     "midigenesis chart-replace": "legacy:legacy_file",

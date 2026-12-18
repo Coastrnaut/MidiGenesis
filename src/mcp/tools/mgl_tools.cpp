@@ -16,6 +16,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
+#include "midigenesis/mgl/chart_import.h"
 #include "midigenesis/mgl/chart_identity.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_writer.h"
@@ -1054,6 +1055,66 @@ void registerMglTools(ToolRegistry& r) {
         return out;
     };
     addBuiltin(r, std::move(ex));
+
+    // MG-3714: the inline twin of `midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect D]`. The client supplies
+    // the MIDI bytes as base64; the chart text and the report come back inline. No path, no file, no workspace.
+    ToolSpec im;
+    im.name = "chart.import_midi";
+    im.title = "Import a MIDI song as MG Chart text";
+    im.description = "Turns a whole Standard MIDI File (format 0 or 1, any PPQ) into one CHART 3 MG Chart with the same rules, "
+                     "report and refusal codes as `midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect D]`: every note, "
+                     "part (channel, program, drum flag), tempo, time signature and key signature is kept and checked by a round "
+                     "trip; controllers, bends, text and other content are left out and counted in the report. Reads no files and "
+                     "writes nothing; charts over 1 MiB are refused here (use the command).";
+    im.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["midi_base64"],"properties":{
+      "midi_base64":{"type":"string","minLength":4,"maxLength":4194304,"description":"the MIDI file, base64"},
+      "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"chart dialect; default funk"}}})js").value();
+    im.outputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["chart","chart_sha256","report"],"properties":{
+      "chart":{"type":"string"},"chart_sha256":{"type":"string"},"report":{"type":"object"}}})js").value();
+    im.capabilities = {"mgl.read"};
+    im.sideEffect = SideEffect::ReadOnly;
+    im.handler = [](const Json& args, ToolContext&) {
+        const std::string text = args["midi_base64"].asString();
+        std::vector<std::uint8_t> bytes;
+        {
+            std::uint32_t acc = 0;
+            int bits = 0;
+            std::size_t pad = 0;
+            for (char c : text) {
+                int v = -1;
+                if (c >= 'A' && c <= 'Z') v = c - 'A';
+                else if (c >= 'a' && c <= 'z') v = c - 'a' + 26;
+                else if (c >= '0' && c <= '9') v = c - '0' + 52;
+                else if (c == '+') v = 62;
+                else if (c == '/') v = 63;
+                else if (c == '=') {
+                    ++pad;
+                    continue;
+                }
+                if (v < 0 || pad) return support::fail("chart.import.base64", "midi_base64 is not base64", "/midi_base64");
+                acc = (acc << 6) | static_cast<std::uint32_t>(v);
+                bits += 6;
+                if (bits >= 8) {
+                    bits -= 8;
+                    bytes.push_back(static_cast<std::uint8_t>((acc >> bits) & 0xFF));
+                }
+            }
+            if (pad > 2 || (text.size() % 4) != 0) return support::fail("chart.import.base64", "midi_base64 is not base64", "/midi_base64");
+        }
+        chart::ImportOptions options;
+        if (args.contains("dialect")) {
+            const auto d = chart::dialectFromName(args["dialect"].asString());
+            if (!d) return support::fail("chart.import.dialect", "unknown dialect", "/dialect");
+            options.dialect = *d;
+        }
+        options.maxChartBytes = 1024u * 1024u;
+        auto result = chart::importMidi(bytes, options);
+        if (!result.ok()) return support::fail(result.refusalCode, result.refusalMessage, "/midi_base64");
+        ToolOutcome out;
+        out.structured = JsonObject{{"chart", result.chart}, {"chart_sha256", sha256Hex(result.chart)}, {"report", result.report}};
+        return out;
+    };
+    addBuiltin(r, std::move(im));
 
     ToolSpec fs;  // MG-3595 (design v2 F8 minimum)
     fs.name = "chart.from_score";
