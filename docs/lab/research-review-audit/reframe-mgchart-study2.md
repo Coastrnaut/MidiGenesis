@@ -1423,3 +1423,5 @@ Music has answered 11/11 fresh A/B items. Research's R9-32 and industrial-O asks
 - **Policies:** onset tolerance 0 ticks; note expectations are conditional on the chart being delivered; extra events on lanes with no directive count as spurious.
 - **Before the freeze:** a document reference for the TAKE units, and a synthetic adjudicator test.
 - **Suggested to engineering:** a normative MGChart reference covering the 17 gaps.
+- **TAKE documentation:** docs/cli/README.md:103-108 is the only document. It defines lanes, the four-integer groups, override after swing and humanization, and the validation refusals. Units and KIT-kick precedence are undefined. specs/3673 contracts/empty-take.md is used for take.empty as a separate "spec contract" source.
+- **MG-3682 allocated** (main b4248750e): a normative MGChart format reference. Its acceptance is that research can re-derive the oracle from the document alone. The oracle's v1 freeze uses the documents as they stand; an MG-3682 re-derivation would be a dated amendment.
