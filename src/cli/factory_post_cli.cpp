@@ -313,8 +313,9 @@ int cmdReprove(int argc, char** argv) {
 // Dispatched from main.cpp for `factory post|state|deliver|binding-check`.
 // MG-3666: factory parity. Each --catalogue starts a group; --status, --profile, --overrides, --reason-map and --prints
 // that follow it belong to that group.
-// The running program's sha256 for the parity report's build identity ("" when unreadable).
-static std::string programSha256() {
+// The running program's sha256 for the parity report's build identity ("" when unreadable). MG-3674 amendment 002:
+// also the nollm conformance records' build.binary_sha256 (declared in nollm_cli.cpp).
+std::string runningProgramSha256() {
     std::filesystem::path image;
 #ifdef _WIN32
     std::wstring buf(32768, L'\0');
@@ -360,7 +361,7 @@ int cmdParity(int argc, char** argv) {
         else if (a == "--prints") c.prints = v;
         else { std::cerr << "error: [factory.usage] unknown option " << a << "\n"; return usageFactory(); }
     }
-    o.binarySha256 = programSha256();
+    o.binarySha256 = runningProgramSha256();
     auto r = fp::parity(o);
     if (!r.ok()) {
         std::cerr << "error: [" << r.error().code << "] " << r.error().message << "\n";

@@ -2398,6 +2398,17 @@ midigenesis nollm run FIXTURES --outcomes-sha256 H --out DIR
 - `--class take-bounds` (amendment 001) writes the single-directive take-bounds class (the chart `TAKE` directive) instead. It has 29 fixed cases,
   T0001 onward: ticks just inside, at and past the section end, and the reader's 0..1e8 bounds. The default class is
   `mixed`.
+- **run** also writes one song folder per chart, `DIR/songs/<fixture>/` (amendment 002), in the factory's song-folder
+  layout. Each folder holds:
+  - `record.json`: a `mg.factory.song/2` record with purpose `conformance` and route `none`, naming the program's
+    sha256, the fixture and its hashes, research's outcome hash, the `run.json` sha256 and the hash of the fixture's
+    row;
+  - `chart.mgchart` and `song.mid` (when the product exported one);
+  - `provenance.json`, an MG-3686 forward record with no send;
+  - `events.jsonl`, with the steps chart, midi (when exported) and provenance.
+
+  `factory record check` and `factory provenance check` read these folders. Nothing is sent and nothing costs money.
+  `run.json`, `midi/` and `edits/` are byte-identical to a run without the records.
 - No file states an expected effect. Research owns the expected outcomes and their adjudication (decision 209).
 - Both commands refuse, with exit 5, a folder that is not empty (`nollm.out_not_empty`) or that lies inside
   MidiGenesis-out (`nollm.out_repo`).
