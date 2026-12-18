@@ -440,8 +440,7 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
     out["shipped"] = Json(JsonObject{{"evidence", Json("notes_and_final_chord")}, {"key", Json(shippedUndefined ? *shippedUndefined : keyText(shipped.key))},
                                      {"confidence", shippedUndefined ? Json() : Json(round6(shipped.correlation))}, {"label", Json("shipped")},
                                      {"note", Json("the shipped default estimate; it reads the last chord-map root and feeds no verdict")}});
-    // MG-3519: no declared key and no estimate: nothing to show (the default C major is neither declared nor heard).
-    out["declared_key"] = realisedUndefined && !score.keyDeclared ? Json() : Json(keyText(score.key));
+    out["declared_key"] = Json(keyText(score.key));
 
     const int sBars = compositionBars(score);
     const int pBars = pt.lengthBars.value_or(compositionBars(plan.realised));

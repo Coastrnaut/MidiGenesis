@@ -12,6 +12,7 @@ set_tests_properties(core.brief_adherence PROPERTIES PASS_REGULAR_EXPRESSION "br
 # MG-3519: every key surface says "cannot be estimated" for an empty, a drums-only and a flat (chromatic) song; a
 # pitched song keeps its defined key.
 mg_test_program(mg_core_tests key_not_estimable_check core_standalone/key_not_estimable_check.cpp)
+target_link_libraries(key_not_estimable_check PRIVATE mg_core)
 mg_apply_flags(key_not_estimable_check)
 add_test(NAME core.key_not_estimable COMMAND mg_core_tests key_not_estimable_check)
 set_tests_properties(core.key_not_estimable PROPERTIES PASS_REGULAR_EXPRESSION "key_not_estimable_check: OK" TIMEOUT 300)

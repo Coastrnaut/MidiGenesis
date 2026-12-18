@@ -223,13 +223,14 @@ int caseKey() {
     auto ft = withCode(run(R"({"key":"C major"})", kt), "key.mismatch");
     CHECK(ft[0]->status == FindingStatus::Ambiguous && ft[0]->extra["tied_keys"].size() == 3 && ft[0]->extra["target_in_tie"].asBool());
 
-    // FR-006: the instrument key field on K0 with a C major plan: pass false, status not_estimable, reason empty.
+    // FR-006: the instrument key field on K0 with a C major plan: status not_estimable, reason empty; MG-3519: the
+    // verdict did not run, so pass is null (it was false before MG-3519).
     auto plan = instrumentPlanFromMgl("MGL 1\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 2 BARS\n");
     CHECK(plan.ok());
     auto doc = adherenceInstrumentJson(nullptr, plan.value(), k0);
     CHECK(doc.ok());
     const Json& kf = doc.value()["score_vs_plan"]["key"];
-    CHECK(kf["pass"].isBool() && !kf["pass"].asBool() && kf["status"].asString() == "not_estimable" && kf["reason"].asString() == "empty");
+    CHECK(kf["pass"].isNull() && kf["status"].asString() == "not_estimable" && kf["reason"].asString() == "empty");
     CHECK(kf["tied_keys"].isArray() && kf["tied_keys"].size() == 0 && kf["rule"].asString() == "tonic_and_mode");
     auto docTie = adherenceInstrumentJson(nullptr, plan.value(), kt);
     CHECK(docTie.ok());

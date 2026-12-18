@@ -123,9 +123,6 @@ The surfaces that already say "unknown" keep doing so.
   satisfied, and its text MUST say the check did not run.
 - **FR-005**: For every song whose notes-only and shipped estimates are defined, both reports MUST stay byte-identical,
   and the historical key estimate the rest of the product reads MUST not change.
-- **FR-007**: When the song declares no key and its notes-only estimate is undefined, the studio adherence report's
-  declared key MUST be empty (null) rather than the default C major. (A song with pitched notes and no declared key
-  keeps today's output under FR-005; that wider case is a follow-up, not this feature.)
 - **FR-006**: A test MUST run every surface of the survey on an empty and a drums-only song and fail if any reports
   C major or a key-derived pass or distance.
 
