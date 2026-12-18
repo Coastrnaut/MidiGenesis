@@ -2,7 +2,7 @@
   "aliases": {
     "funk": "rnb"
   },
-  "definition_sha256": "541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6",
+  "definition_sha256": "83210b00df0e9850e4e87448294e5535be8675d756a22f6fb9a64b70a57bf515",
   "fault_families": {
     "clash": {
       "classes": [

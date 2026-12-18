@@ -108,7 +108,7 @@ Result<Rules> parseRules(const std::string& textIn) {
     if (j.contains("provenance") && !j["provenance"].isString()) return invalid("provenance must be a string");
     r.provenance = j["provenance"].asString();
     if (j.contains("definition_sha256") && j["definition_sha256"].asString() != kDefinitionSha256 &&
-        j["definition_sha256"].asString() != kDefinitionSha256Base)
+        j["definition_sha256"].asString() != kDefinitionSha256Amendment1 && j["definition_sha256"].asString() != kDefinitionSha256Base)
         return invalid(std::string("definition_sha256 must name the frozen CHART definition ") + kDefinitionSha256);
     if (j.contains("aliases")) {
         if (!j["aliases"].isObject()) return invalid("aliases must map genre names to this file's genre");
@@ -131,7 +131,15 @@ Result<Rules> parseRules(const std::string& textIn) {
         if (!text(t["family"], x.family) || std::find(chartFamilies().begin(), chartFamilies().end(), x.family) == chartFamilies().end())
             return invalid("term " + x.metric + ": family must be one of the six CHART families");
         const std::string role = t["role"].asString();
-        if (role != "graded" && role != "gate") return invalid("term " + x.metric + ": role must be graded or gate");
+        if (role != "graded" && role != "gate" && role != "removed") return invalid("term " + x.metric + ": role must be graded, gate or removed");
+        if (role == "removed") {  // amendment 3: kept in the file and the report, never scored or gated
+            for (const char* k : {"p5", "p25", "p75", "p95"})
+                if (t.contains(k) && !t[k].isNumber()) return invalid("term " + x.metric + ": percentiles must be numbers");
+            if (t.contains("stands_for")) return invalid("removed term " + x.metric + " takes no stands_for");
+            if (!seen.insert(x.metric).second) return invalid("metric repeats: " + x.metric);
+            r.removed.push_back(x.metric);
+            continue;
+        }
         x.gate = role == "gate";
         if (!number(t["p5"], x.p5) || !number(t["p95"], x.p95) || x.p5 > x.p95) return invalid("term " + x.metric + " needs numbers p5 <= p95");
         if (!x.gate) {
@@ -289,7 +297,9 @@ Result<SongInput> loadMidiInput(const std::string& bytes) {
     in.sha256 = sha256Hex(bytes);
     in.song = std::move(song).take();
     for (const auto& s : in.song.sections) in.sections.push_back({s.label, s.startBar, s.bars});
-    if (in.sections.empty()) in.sections.push_back({"song", 0, std::max(1, in.song.totalBars())});
+    if (in.sections.empty())  // amendment 3: consecutive 8-bar blocks from bar 1, the last one possibly shorter
+        for (int b = 0, n = std::max(1, in.song.totalBars()); b < n; b += 8)
+            in.sections.push_back({"bars " + std::to_string(b + 1) + "-" + std::to_string(std::min(n, b + 8)), b, std::min(8, n - b)});
     in.chords = in.song.chords;
     for (const auto& c : in.chords)
         in.chordTrack.push_back(std::to_string(c.start) + ":" + std::to_string(c.duration) + ":" + c.symbol);
@@ -354,6 +364,10 @@ int barOf(const Composition& c, Tick t) { return c.timeMap.tickToBar(std::max<Ti
 
 Json optValue(bool unknown, double v) { return unknown ? Json() : num(v); }
 
+// How far a gate term's value lies past its band on the bad side: P5 - v for a lower side, v - P95 for an upper side,
+// 0 inside (amendment 3 measures "further out" by this distance).
+double beyondBand(const Term& t, double v) { return t.upper ? std::max(0.0, v - t.p95) : std::max(0.0, t.p5 - v); }
+
 // GRADED and the gate terms of one song: {families, terms, graded}; the gate terms outside their band go to `outside`.
 Json gradedJson(const SongInput& s, const Rules& r, double& graded, std::vector<std::string>& outside, bool& gateTerms) {
     const auto values = metricValues(s.song);
@@ -374,9 +388,10 @@ Json gradedJson(const SongInput& s, const Rules& r, double& graded, std::vector<
         }
         if (t.gate) {
             gateTerms = true;
-            const bool off = !unknown && (t.upper ? v > t.p95 : v < t.p5);
+            const bool off = !unknown && beyondBand(t, v) > 0;
             if (off) outside.push_back(t.metric);
             row["outside"] = Json(off);
+            row["beyond"] = unknown ? Json() : num(beyondBand(t, v));
         } else {
             ++listed[t.family];
             const double raw = unknown ? 0.0 : termScore(t, v), score = unknown ? 0.0 : gradedScore(t, v);
@@ -402,7 +417,10 @@ Json gradedJson(const SongInput& s, const Rules& r, double& graded, std::vector<
                                       {"score", scored ? num(score) : Json()}}));
     }
     graded = counted == 0 ? 0.0 : sum / counted;
-    return Json(JsonObject{{"families", families}, {"terms", terms}, {"graded", num(graded)}, {"families_scored", Json(counted)}});
+    Json removed = Json::array();
+    for (const auto& m : r.removed) removed.push(Json(m));
+    return Json(JsonObject{{"families", families}, {"terms", terms}, {"graded", num(graded)}, {"families_scored", Json(counted)},
+                           {"removed_terms", removed}});
 }
 
 Json faultsJson(const Faults& f) {
@@ -425,7 +443,8 @@ std::optional<int> countOf(const Faults& f, const std::string& family) {
     return it == f.counts.end() ? std::nullopt : it->second;
 }
 
-// The song-level reasons: range, parse, gate_term (hook is added by the check, which has the record).
+// The song-level reasons: range and parse (hook is added by the check, which has the record). Gate terms outside their
+// band are only reported for one song (amendment 3); the parent-relative gate_term row comes from parentRows.
 void songRows(const Faults& f, const std::vector<std::string>& outside, bool gateTerms, std::map<std::string, GateRow>& rows) {
     for (const char* fam : {"range", "parse"}) {
         const auto n = countOf(f, fam);
@@ -433,7 +452,8 @@ void songRows(const Faults& f, const std::vector<std::string>& outside, bool gat
     }
     Json off = Json::array();
     for (const auto& m : outside) off.push(Json(m));
-    rows["gate_term"] = gateTerms ? GateRow{"gate_term", outside.empty() ? "pass" : "fail", off} : GateRow{"gate_term", "not_measured", Json()};
+    if (!rows.count("gate_term"))
+        rows["gate_term"] = gateTerms ? GateRow{"gate_term", outside.empty() ? "pass" : "reported", off} : GateRow{"gate_term", "not_measured", Json()};
 }
 
 struct Pn {
@@ -538,6 +558,28 @@ std::map<std::string, GateRow> parentRows(const SongInput& v1, const SongInput& 
     rows["chord_track"] = {"chord_track", v1.chordTrack == v4.chordTrack ? "pass" : "fail",
                            Json(JsonObject{{"v1", Json(static_cast<std::int64_t>(v1.chordTrack.size()))},
                                            {"v4", Json(static_cast<std::int64_t>(v4.chordTrack.size()))}})};
+    {  // gate_term (amendment 3): inside the band in the parent stays inside; outside may not move further out
+        bool any = false, measured = true;
+        Json moved = Json::array();
+        const auto a1 = metricValues(v1.song), a4 = metricValues(v4.song);
+        for (const auto& t : r.terms) {
+            if (!t.gate) continue;
+            any = true;
+            const auto i1 = a1.find(t.metric), i4 = a4.find(t.metric);
+            if (i1 == a1.end() || i1->second.unknown || i4 == a4.end() || i4->second.unknown) {
+                measured = false;
+                continue;
+            }
+            const double b1 = beyondBand(t, i1->second.value), b4 = beyondBand(t, i4->second.value);
+            if (b4 > b1)
+                moved.push(Json(JsonObject{{"metric", Json(t.metric)}, {"v1", num(i1->second.value)}, {"v4", num(i4->second.value)},
+                                           {"v1_beyond", num(b1)}, {"v4_beyond", num(b4)},
+                                           {"kind", Json(b1 == 0 ? "left the band" : "moved further out")}}));
+        }
+        if (moved.size() > 0) rows["gate_term"] = {"gate_term", "fail", moved};
+        else if (any && measured) rows["gate_term"] = {"gate_term", "pass", moved};
+        else rows["gate_term"] = {"gate_term", "not_measured", moved};
+    }
     {  // lanes
         auto ids = [](const Composition& c) {
             std::vector<std::string> v;

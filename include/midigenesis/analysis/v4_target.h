@@ -31,7 +31,10 @@ inline constexpr const char* kPlanSchema = "mg.target.plan/1";
 inline constexpr const char* kCheckSchema = "mg.target.check/1";
 inline constexpr const char* kScoreSchema = "mg.target.score/1";
 inline constexpr const char* kLockCheckSchema = "mg.chart.lock-check/1";
-inline constexpr const char* kDefinitionSha256 = "541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6";
+// Amendment 3 (attempt 2): gate terms parent-relative, 8-bar blocks without a section map, role "removed".
+inline constexpr const char* kDefinitionSha256 = "83210b00df0e9850e4e87448294e5535be8675d756a22f6fb9a64b70a57bf515";
+// Amendment 1 (unstable terms as gates, dropped families, edit gates on (parent, child)).
+inline constexpr const char* kDefinitionSha256Amendment1 = "541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6";
 // The first frozen text (sections 1-6, unchanged by amendment 1); a rules file may name either.
 inline constexpr const char* kDefinitionSha256Base = "eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c";
 
@@ -61,6 +64,7 @@ struct Rules {
     std::map<std::string, std::string> aliases;  // a genre name -> this file's genre (e.g. funk -> rnb)
     double threshold = 0.9;
     std::vector<Term> terms;
+    std::vector<std::string> removed;  // role "removed": listed in every report, never scored or gated
     GateLimits gate;
     std::vector<LaneRule> lanes;
     std::vector<ProgramRule> programs;
@@ -137,7 +141,7 @@ struct CheckInputs {
     std::string genreSource = "rules";  // where the genre came from: option, chart or rules
 };
 // The parent-relative edit gates of one edit (definition section 4; amendment 1 item 3: every operator application is
-// an edit of its pre-edit parent): hook (with in.hook), note_count, register, chord_track, lanes, onset_shift,
+// an edit of its pre-edit parent): hook (with in.hook), gate_term (parent-relative, amendment 3), note_count, register, chord_track, lanes, onset_shift,
 // fault_rise and velocity_only. Returns {zero: bool, reasons: [failed names], gate: [rows in gateReasons() order, the
 // song-level reasons not_measured]}. Used by checkTarget and callable by the section 9 harness.
 Json editGates(const SongInput& parent, const SongInput& child, const Rules& rules, const CheckInputs& in = {});

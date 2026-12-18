@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/v4_target.h"
+#include "midigenesis/midi/smf.h"
 
 using namespace mg;
 namespace tg = mg::analysis::target;
@@ -151,6 +152,12 @@ bool hasReason(const Json& song, const std::string& reason) {
 
 bool near(double a, double b) { return std::fabs(a - b) < 1e-9; }
 
+std::string gateStatus(const Json& gate, const std::string& reason) {
+    for (const auto& g : gate.asArray())
+        if (g["reason"].asString() == reason) return g["status"].asString();
+    return "";
+}
+
 int rulesCase() {
     const Json ok = arr({term("m.a", "groove_lock", "lower", 0, 1, 2, 3)});
     TG_CHECK(tg::parseRules(rulesText(ok)));
@@ -186,6 +193,23 @@ int rulesCase() {
     extra = Json::object();
     extra["fault_families"] = Json(JsonObject{{"clash", Json(JsonObject{{"bogus", Json(1)}})}});
     TG_CHECK(refused(rulesText(ok, extra)));
+    {  // amendment 3: a removed term is listed and never scored
+        Json rm = Json::object();
+        rm["metric"] = "m.gone";
+        rm["family"] = "energy_arc";
+        rm["side"] = "lower";
+        rm["role"] = "removed";
+        const auto r = tg::parseRules(rulesText(arr({term("m.a", "groove_lock", "lower", 0, 1, 2, 3), rm})));
+        TG_CHECK(r && r.value().removed.size() == 1 && r.value().terms.size() == 1);
+        TG_CHECK(refused(rulesText(arr({rm}))));  // a removed term is not a graded term
+        TG_CHECK(refused(rulesText(arr({term("m.gone", "groove_lock", "lower", 0, 1, 2, 3), rm}))));  // still unique
+        const auto s = baseSong();
+        const auto k = known(s);
+        rm["metric"] = k[1].first;
+        const Json song = tg::scoreTarget(s, rules(arr({lowerAt(k[0].first, "groove_lock", k[0].second, 1), rm})), {})["song"];
+        TG_CHECK(song["removed_terms"].size() == 1 && song["removed_terms"].asArray()[0].asString() == k[1].first);
+        TG_CHECK(song["terms"].size() == 1 && song["families_scored"].asInt() == 1);
+    }
     return 0;
 }
 
@@ -266,8 +290,10 @@ int genresCase() {
     const auto rb = rules(b, Json::object(), "synth-b");
     const Json sa = tg::scoreTarget(s, ra, {})["song"], sb = tg::scoreTarget(s, rb, {})["song"];
     TG_CHECK(near(sa["chart"].asDouble(), 1.0) && sa["reasons"].size() == 0);
-    TG_CHECK(sb["chart"].asDouble() == 0.0 && hasReason(sb, "gate_term"));
-    TG_CHECK(near(sb["graded"].asDouble(), 1.0));  // GRADED is kept; the gate zeroes CHART
+    // Amendment 3: one song outside a character band is reported (gate_term "reported"), never zeroed.
+    TG_CHECK(near(sb["chart"].asDouble(), 1.0) && !hasReason(sb, "gate_term"));
+    TG_CHECK(gateStatus(sb["gate"], "gate_term") == "reported");
+    TG_CHECK(gateStatus(sa["gate"], "gate_term") == "not_measured");  // genre A has no character gate
     // The same gate term inside its band passes.
     const Json bIn = arr({lowerAt(k[2].first, "energy_arc", k[2].second, 1),
                           term(k[0].first, "groove_lock", "lower", k[0].second - 1, 0, 0, k[0].second + 2, "gate")});
@@ -366,6 +392,45 @@ int gateCase() {
         TG_CHECK(reasonsOf(v1, in)["reasons"].size() == 0);
         TG_CHECK(!tg::checkLockRecord(Json::parse(R"({"schema":"x"})").value()));
     }
+    {  // gate_term is parent-relative (amendment 3), through editGates as the section 9 harness calls it
+        auto moved = v1;  // a 5-semitone guitar move: no register reason, but pitch metrics change
+        for (auto& n : lane(moved, "gtr").notes) n.pitch += 5;
+        const auto a = tg::metricValues(v1.song), b = tg::metricValues(moved.song);
+        std::string m;
+        double va = 0, vb = 0;
+        for (const auto& [id, x] : a) {
+            const auto it = b.find(id);
+            if (x.unknown || it == b.end() || it->second.unknown || !std::isfinite(x.value) || !std::isfinite(it->second.value)) continue;
+            if (id.find("velocity") != std::string::npos || id.find("loudness") != std::string::npos) continue;
+            if (std::fabs(x.value - it->second.value) > 1e-6) {
+                m = id, va = x.value, vb = it->second.value;
+                break;
+            }
+        }
+        TG_CHECK(!m.empty());
+        const bool down = vb < va;  // the child moves down: a lower-side band is crossed; up: an upper-side band
+        const std::string sideName = down ? "lower" : "upper";
+        auto withGate = [&](double bound) {
+            const double p5 = down ? bound : bound - 1000, p95 = down ? bound + 1000 : bound;
+            return rules(arr({passingTerms(v1).asArray()[0], term(m, "groove_lock", sideName, p5, 0, 0, p95, "gate")}));
+        };
+        auto status = [&](const tg::SongInput& parent, const tg::SongInput& child, const tg::Rules& rr) {
+            return gateStatus(tg::editGates(parent, child, rr)["gate"], "gate_term");
+        };
+        // parent inside, child outside: zero
+        const auto cross = withGate((va + vb) / 2);
+        TG_CHECK(status(v1, moved, cross) == "fail");
+        TG_CHECK(hasReason(tg::checkTarget(v1, moved, cross, {})["v4"], "gate_term"));
+        // parent outside, child further out: zero
+        const auto both = withGate(down ? va + 1 : va - 1);
+        TG_CHECK(status(v1, moved, both) == "fail");
+        // parent outside, child closer (the same pair reversed): allowed
+        TG_CHECK(status(moved, v1, both) == "pass");
+        // both inside: allowed; one song outside alone is reported, never zeroed
+        TG_CHECK(status(v1, moved, withGate(down ? vb - 1 : vb + 1)) == "pass");
+        const Json alone = tg::scoreTarget(moved, both, {})["song"];
+        TG_CHECK(gateStatus(alone["gate"], "gate_term") == "reported" && alone["chart"].asDouble() > 0);
+    }
     {  // the edit gates alone, as the section 9 harness calls them (parent, child)
         auto v4 = v1;
         for (auto& n : lane(v4, "gtr").notes) n.pitch += 7;
@@ -382,6 +447,46 @@ int gateCase() {
         const Json sp = tg::scoreTarget(p, r, {})["song"];
         TG_CHECK(only(sp, "parse"));
     }
+    return 0;
+}
+
+// Amendment 3: a MIDI file without a section map uses consecutive 8-bar blocks for the note-count guard.
+std::string smfText(const Composition& c) {
+    const auto b = midi::writeSmf(midi::compositionToSmf(c));
+    return std::string(b.begin(), b.end());
+}
+
+int blocksCase() {
+    Composition c = baseSong().song;
+    c.sections.clear();
+    for (auto& t : c.tracks) {  // 20 bars: bars 1-8 repeated
+        const auto first = t.notes;
+        for (int k = 1; k < 3; ++k)
+            for (auto n : first) {
+                n.start += k * 8 * kBar;
+                n.id += static_cast<StableId>(k * 1000);
+                if (n.start < 20 * kBar) t.notes.push_back(n);
+            }
+    }
+    auto v1 = tg::loadMidiInput(smfText(c));
+    TG_CHECK(v1);
+    const auto& sec = v1.value().sections;
+    TG_CHECK(sec.size() == 3 && sec[1].firstBar == 8 && sec[1].bars == 8 && sec[2].bars == 4);
+    // Remove 6 keys notes from bars 9-10: over 15% of the block's 32 plus 1, under it for the lane's 80.
+    Composition e = c;
+    for (auto& t : e.tracks)
+        if (t.name == "keys") {
+            int cut = 0;
+            std::vector<Note> kept;
+            for (const auto& n : t.notes)
+                if (cut < 6 && n.start >= 8 * kBar && n.start < 10 * kBar) ++cut;
+                else kept.push_back(n);
+            t.notes = kept;
+        }
+    auto v4 = tg::loadMidiInput(smfText(e));
+    TG_CHECK(v4);
+    const auto r = rules(passingTerms(v1.value()));
+    TG_CHECK(gateStatus(tg::editGates(v1.value(), v4.value(), r)["gate"], "note_count") == "fail");
     return 0;
 }
 
@@ -474,6 +579,7 @@ MG_TEST_MAIN_ARGS(v4_target_check, int argc, char** argv) {
     if (wanted == "threshold") failed = thresholdCase();
     if (wanted == "genres") failed = genresCase();
     if (wanted == "gate") failed = gateCase();
+    if (wanted == "blocks") failed = blocksCase();
     if (wanted == "clash") failed = clashCase();
     if (wanted == "wrong_chord") failed = wrongChordCase();
     if (wanted == "clutter") failed = clutterCase();

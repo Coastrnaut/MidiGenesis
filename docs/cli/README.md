@@ -377,7 +377,10 @@ limit, so a completed list returns early.
 of owner decision 271: CHART = gate x graded score, the graded score being the mean of six equal-weight families, each the mean of its graded
 terms (a lower-side term 0 at P5 rising to 1 at P75, an upper-side term 0 at P95 rising to 1 at P25, a score under 0.5
 counted as 0). Every term, side, family, role and percentile comes from the genre's rules file
-(`mg.target.chart/1`); terms with role `gate` are one-sided P5/P95 gates. The gate lists every zero by reason
+(`mg.target.chart/1`); terms with role `gate` are one-sided P5/P95 gates, checked against the parent (a term inside its band
+must stay inside, one outside may not move further out); `target score` only lists terms outside their band. Terms with
+role `removed` are listed and never scored. A MIDI file without sections is split into 8-bar blocks for the note-count
+gate. The gate lists every zero by reason
 (`chart.gate.range`, `parse`, `hook`, `gate_term`, `note_count`, `register`, `chord_track`, `lanes`, `onset_shift`,
 `fault_rise`, `velocity_only`). The genre is `--genre`, else the chart's dialect, else the file's own, resolved through
 the file's alias table. Exit 0 on a pass (v4 CHART at or above the file's threshold), 5 on a fail, 2 usage, 3 input or rules
