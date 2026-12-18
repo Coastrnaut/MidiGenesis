@@ -682,12 +682,12 @@ void Reader::importLine(int n, const std::string& word, const std::string& r) {
         MapEvent e;
         e.line = n;
         if (w.size() == 3 && w[0] == "TEMPO") {
-            e.tick = integer(w[1], 0, 1000000000, "tick");
+            e.tick = static_cast<int>(integer(w[1], 0, 1000000000, "tick"));
             const auto us = integer(w[2], 0, 16777215, "microseconds");
             e.kind = 0x51;
             e.data = {static_cast<std::uint8_t>(us >> 16), static_cast<std::uint8_t>(us >> 8), static_cast<std::uint8_t>(us)};
         } else if (w.size() == 5 && w[0] == "METRE") {
-            e.tick = integer(w[1], 0, 1000000000, "tick");
+            e.tick = static_cast<int>(integer(w[1], 0, 1000000000, "tick"));
             const auto p = py::partition(w[2], "/");
             const auto num = integer(p.head, 0, 255, "numerator");
             const auto den = integer(p.tail, 1, 1 << 30, "denominator");
@@ -698,7 +698,7 @@ void Reader::importLine(int n, const std::string& word, const std::string& r) {
             e.data = {static_cast<std::uint8_t>(num), static_cast<std::uint8_t>(exp),
                       static_cast<std::uint8_t>(integer(w[3], 0, 255, "clocks")), static_cast<std::uint8_t>(integer(w[4], 0, 255, "32nds"))};
         } else if (w.size() == 4 && w[0] == "KEY") {
-            e.tick = integer(w[1], 0, 1000000000, "tick");
+            e.tick = static_cast<int>(integer(w[1], 0, 1000000000, "tick"));
             const auto sf = integer(w[2], -128, 127, "sharps or flats");
             e.kind = 0x59;
             e.data = {static_cast<std::uint8_t>(sf & 0xFF), static_cast<std::uint8_t>(integer(w[3], 0, 255, "mode"))};
