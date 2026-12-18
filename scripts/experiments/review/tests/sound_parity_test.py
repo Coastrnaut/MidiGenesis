@@ -78,7 +78,9 @@ def same(tmp, name, keymap, final, parent, original=None, chain=None, proven=(),
     global CASES
     # As in accept.py: key receipts (no gate) go to silent_new, gate receipts to length_check; the product gets both.
     keys, gates = [c for c in proven if c[5] is None], [c for c in proven if c[5] is not None]
-    py_s = norm(ev.silent_new(keymap, final, parent, original, report_only, keys, chain))
+    py_s = ev.silent_new(keymap, final, parent, original, report_only, keys, chain)
+    py_s["unclearable"] = ev.controller_unclearable(py_s)
+    py_s = norm(py_s)
     py_l = norm(ev.length_check(final, original if original is not None else parent, report_only, gates, keymap))
     extra = ["--report-only"] if report_only else []
     rc, r, doc = product(tmp, final, parent, original, chain or (), keymap, list(proven), extra)
@@ -131,6 +133,16 @@ with tempfile.TemporaryDirectory() as d:
     # Controller context at the attack goes into the cells.
     r = same(tmp, "cc context", KEYMAP, smf(fx([(0, 28), (480, 27)], cc=[(0, 7, 90), (240, 11, 64)])), smf(fx([(0, 60), (480, 60)])))
     assert {c["cc7"] for c in r["silent"]["cells"]} == {90}
+    # Amendment 001: those cells are reported as unclearable (controller state) beside the silent count, which still
+    # blocks; a key receipt (no controller state) does not clear them; a cell without controllers is not listed.
+    u = r["silent"]["unclearable"]
+    assert u["reason"] == "controller state" and u["count"] == len(r["silent"]["cells"]) == 2, u
+    assert r["silent"]["silent_new"] == 2 and r["status"] == "fail"
+    cc_child, cc_parent = smf(fx([(0, 28), (480, 27)], cc=[(0, 7, 90), (240, 11, 64)])), smf(fx([(0, 60), (480, 60)]))
+    r = same(tmp, "cc receipt", KEYMAP, cc_child, cc_parent, proven=[("23 FX hits", 28, 100, None, None, None)])
+    assert r["silent"]["unclearable"]["count"] == 2 and r["silent"]["silent_new"] == 2
+    r = same(tmp, "no controllers", KEYMAP, smf(fx([(0, 28)])), smf(fx([(0, 60)])))
+    assert r["silent"]["unclearable"] == {"reason": "controller state", "count": 0, "cells": []}
     # Decision 141: 2 ticks short is below; exactly 1 tick short is exempt; a gate receipt clears its cell.
     po = smf(track("Bass", [(0, 40, 10), (480, 41, 12)]), track("Keys", [(0, 60, 30)]))
     pc = smf(track("Bass", [(0, 40, 8), (480, 41, 9), (960, 42, 8)]), track("Keys", [(0, 60, 29)]), track("New", [(0, 1, 1)]))

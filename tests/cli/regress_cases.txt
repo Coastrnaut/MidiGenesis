@@ -1,0 +1,27 @@
+# MG-3681: the guarded column of specs/3681-mg-3681-product-regression-suite/contracts/cases.md, one ctest per line.
+# regress.labels checks that each exists and carries no full, tier_extended, history or windows_only label.
+regress.join_first_pass
+regress.credit_only
+regress.short_evidence
+regress.term_set
+regress.silent_140
+regress.length_141
+regress.route_fallback
+mgl.chart_headroom
+cli.factory_binding
+cli.factory_record
+core.factory_record
+cli.factory_post
+cli.factory_rebuild
+core.factory_rebuild
+test_simple_mode
+core.chart_lossless
+core.experiment_controller
+core.replay_cache
+core.revision_store_recovery
+export.bundle_safety
+core.revision_store_lease
+core.factory_run
+core.factory_watch
+core.experiment_arm
+cli.experiment_atomic_bundles

@@ -640,6 +640,16 @@ Json silentNew(const Keymap& keymap, const Events& finalEvents, const Events& pa
                      (chain.empty() ? "" : ", O carried along the parent chain");
     out["first"] = Json(first);
     out["cells"] = Json(cellList);
+    {   // MG-3678 amendment 001: receipts carry no controller state, so a cell with cc7 or cc11 set is never cleared.
+        JsonArray stuck;
+        for (const auto& c : cellList)
+            if (!c["cc7"].isNull() || !c["cc11"].isNull()) stuck.push_back(c);
+        JsonObject u;
+        u["reason"] = "controller state";
+        u["count"] = static_cast<std::int64_t>(stuck.size());
+        u["cells"] = Json(stuck);
+        out["unclearable"] = Json(u);
+    }
     // Key receipts only (cells without a gate); gate cells belong to decision 141.
     out["receipts_cleared"] = static_cast<std::int64_t>(std::count_if(proven.begin(), proven.end(), [](const ProvenCell& c) { return !c.gate; }));
     out["blocking"] = !reportOnly;

@@ -177,7 +177,8 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
 Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now);
 // Records the release of a pilot run (release.json: author, time). Errors: factory.run, factory.release.
 Status releaseRun(const std::filesystem::path& runDir, const std::string& author, std::int64_t now);
-// Runs (plan first). Refusals (Error): factory.mixed, consent.required, factory.rerun, factory.jobs.
+// Runs (plan first). Refusals (Error): factory.mixed, consent.required, factory.rerun, factory.jobs, factory.route_mismatch
+// (a real route other than the arm's; MG-3681 follow-up).
 Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                              const RouteResolver& resolve, const RunOptions& opt);
 
