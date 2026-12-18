@@ -133,7 +133,7 @@ per normalisation (7) yields a lossless verdict.
 - **FR-014**: Per-song rows, member lists and dataset files MUST stay in MidiGenesis-tmp; the runner MUST refuse an
   output folder inside a Git working tree. Only aggregate counts and hashes are committed.
 - **FR-015**: The run of record MUST record the binary's sha256 and source commit before the first round trip, run once
-  on a gated build containing MG-3712, and use one binary for the whole set.
+  on a gated build containing MG-3712 and MG-3714 (both sets need the importer), and use one binary for the whole set.
 - **FR-016**: Tests MUST use synthetic files only: one planted loss per category and one planted normalisation each.
 - **FR-017**: The runner MUST be Qt-free and part of the evidence tool, and never contact a network or provider.
 
