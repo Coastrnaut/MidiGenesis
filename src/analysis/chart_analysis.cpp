@@ -580,6 +580,6 @@ Json analysisOutputSchema() {
       "patterns":{"type":"array","items":{"type":"object","properties":{"pattern":{"type":"string"}}}},
       "chart_v2":{"type":"object","description":"MG-3637: present only with original; the CHART v2 candidate beside the official v1","properties":{"version":{"type":"string","enum":["mg.chart.v2/1"]},"definition_sha256":{"type":"string"},"status":{"type":"string","enum":["candidate"]}}},
       "chords":{"type":"object","description":"version 2 only: the declared chord list the chord metrics read","properties":{"source":{"type":"string","enum":["declared"]},"count":{"type":"integer"}}},
-      "lead_map":{"type":"object","description":"MG-3684: present only with lead_title; the industrial lead-lane map entry used","properties":{"title":{"type":"string"},"lane":{"type":["string","null"]},"state":{"type":"string","enum":["mapped","unknown","absent"]},"source_sha256":{"type":["string","null"]},"map_sha256":{"type":"string"},"source_matches":{"type":"boolean"}}}}})js").value();
+      "lead_map":{"type":"object","description":"MG-3684: present only with lead_title; the industrial lead-lane map entry used; also lane (a string, or null when the title is unknown or absent) and source_sha256 (a string, or null when the title is absent)","properties":{"title":{"type":"string"},"state":{"type":"string","enum":["mapped","unknown","absent"]},"map_sha256":{"type":"string"},"source_matches":{"type":"boolean"}}}}})js").value();
 }
 }  // namespace mg::chart

@@ -11,3 +11,10 @@ Prerequisites: a Release build in build/windows-msvc-ninja/Release (agent-ninja-
    absent, stale, funk).
 4. Local check on Music's charts (private, not committed): every mapped title's `--lead-title` report equals its
    `--lead-lane LEAD` report.
+
+## Results (2026-12-18, slot-5 Release build of feat/mg-3684-3685-industrial)
+
+- Local check on Music's 200 industrial O charts (private, read only, nothing committed): 196 titles `mapped` with
+  `source_matches: true`, and each `--lead-title` report (without `lead_map`) equals the `--lead-lane LEAD` report;
+  009, 049, 070, 170 `unknown` with an empty leads list. Composite coverage stays 0.60 with a lead and 0.30 for the 4
+  unscored titles (their melody terms unknown), as research.md R1/R4 describe.
