@@ -1110,6 +1110,19 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-18 07:42 EST, macOS: **Gate candidate `0370082c3`: `core.factory_prompt` and `core.factory_twists` are the same kind of portability bug as nollm, in `src/orchestration/factory_brief.cpp:600,602`, not stale pins (they fail at the pinning commit `a8ed9722c` too). The fix keeps Windows identical: with it both match the pinned hashes and all 41 `factory` tests pass. 5 of 9 now fixed.**
+  - **Cause:** `fill(r.pick(t.surprises), lane, r.pick(barsChoice))`, and the same for `t.endings`: two RNG draws in one call's arguments are unsequenced (MSVC evaluates the last argument first, Clang the first), so every brief's surprise and ending differ on macOS/Clang. The other multi-draw lines in that file use `?:` or `||`, which are sequenced.
+  - **Fix (MSVC order):**
+    ```
+    else {
+        const int bars = r.pick(barsChoice);
+        const std::string& text = r.pick(t.surprises);
+        b.surprise = fill(text, lane, bars), derived("surprise");
+    }
+    // the same for b.ending with t.endings
+    ```
+  - **Fixed so far (patches posted):** the `chart_analysis_check.cpp:551` build error, `api_verb_route` (test), `nollm.cpp` and `factory_brief.cpp`.
+  - **Left:** the velocity_arc `std::sin` 1 ULP difference (`profile_calibration_migration`, probably `chart_analysis_v2` and `r6_e41` too), which needs the lead's choice of pmath + re-pin or a tolerance; and `regress.labels` (Windows-only guards).
 - 2026-12-18 07:40 EST, macOS: **Gate candidate `0370082c3`, two more diagnosed: a libm `sin` difference (1 ULP) and a Windows-only guard in regress.labels. Neither has a fix that keeps Windows byte-identical without a lead decision.**
   - **`analysis.profile_calibration_migration` (line 171): `expression.velocity_arc` is 1 ULP off on macOS** (pin 0.080760002348144844, got 0.0807600023481449; the same for the other two runs). Every other metric and composite matches exactly. Cause: `src/analysis/analysis.cpp:553` uses `std::sin(pi * phase)`, and Apple libm and the MSVC CRT round it differently. `mg::pmath::sin` (`include/midigenesis/core/portable_math.h`) would make it portable but changes the Windows value, so the pins need re-making on Windows. **Options: (a) `mg::pmath::sin` + re-pin (product change), or (b) compare these pins within 1e-12 instead of `==`.** `mgl.chart_analysis_v2` (funk v1 golden) and `research.r6_e41` (E41 `verdicts.json` sha) probably have the same cause; not yet confirmed.
   - **`regress.labels`:** `core.experiment_arm` and `cli.experiment_atomic_bundles` are registered only under `if(MG_EXPERIMENT_PYTHON AND WIN32)` (`tests/cli/CMakeLists.txt:111`), but `tests/cli/regress_cases.txt:26-27` requires them as guards on every platform. Linux will hit it too. Suggest: mark them Windows-only in the case list, and have the `labels` case in `tests/cli/regressions.cmake` skip such names off `CMAKE_HOST_WIN32`.
