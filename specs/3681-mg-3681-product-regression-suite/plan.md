@@ -1,113 +1,58 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-3681 product regression suite
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3681-regressions` | **Spec**: [spec.md](spec.md) | **Cases**: [contracts/cases.md](contracts/cases.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The plan has four parts:
+
+- A case table that maps every acceptance case to its guard.
+- Five new `regress.*` ctests (tier_gate, not windows_only):
+  - one CMake script, tests/cli/regressions.cmake, with a CASE argument for the CLI cases;
+  - one C++ check, tests/core/test_regressions.cpp, for the term set.
+- A labels check over the guarded list.
+- The joined-reply fix in factory post.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- C++20 and CMake.
+- The term-set case links mg_core (chart headroom).
+- The CLI cases run the midigenesis executable on funk-002 and planted files.
+- No Qt in the core.
+- No provider and no network.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| Qt-free core | Only tests and one product fix in src/orchestration (mg_core). Pass |
+| Offline | No provider is called; the runner record is planted. Pass |
+| No copied music | Dev fixture funk-002 and planted files only. Pass |
+| Spec Kit | Full workflow. Pass |
 
-[Gates determined based on constitution file]
+## Design
 
-## Project Structure
+1. `regress.join_first_pass`. Write a planted `record.json` (mg.factory.attempt/1, `turns` 2, `joined` resolved)
+   beside a reply in folder J, and post J/reply.txt with `--kind first`. `first_pass` must be false and
+   `joined_reply` true. Posting the same reply from a folder without the record gives `first_pass` true. The fix
+   reads only `<reply dir>/record.json` with that exact schema.
+2. `regress.credit_only`. Export funk-002 with `--credit A` and with `--credit B`; the two MIDI sha256 values must
+   differ. A binding made from A must refuse B with `binding.midi_mismatch` and accept A.
+3. `regress.short_evidence`. Cut a bound coverage receipt to half its bytes: it must be refused with
+   `binding.receipt_mismatch`, and an empty file likewise.
+4. `regress.term_set`. Run headroomReport with original funk-002, two witnesses and no verdicts:
+   - one with a BASS transposition, which must give `terms_equal_O` pass;
+   - one with SAX muted through every section, which must give `terms_equal_O` fail with a non-empty missing list or
+     a different lead.
+5. `regress.labels`. Read `ctest -N --show-only=json-v1` of the build. Every name in tests/cli/regress_cases.txt must
+   exist and carry none of full, tier_extended, history or windows_only.
 
-### Documentation (this feature)
+## Files
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- src/orchestration/factory_post.cpp (fix)
+- tests/cli/regressions.cmake
+- tests/cli/regress_cases.txt
+- tests/cli/CMakeLists.txt
+- tests/core/test_regressions.cpp
+- tests/core/CMakeLists.txt
+- specs/3657-mg-3657-factory-post/amendments/001.md
