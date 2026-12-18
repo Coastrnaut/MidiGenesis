@@ -51,3 +51,9 @@ T008 can be written beside T004-T007 (different file). Otherwise the work shares
 ## Implementation strategy
 
 MVP = US1 + US2 (one table with explained cells); US3 and US4 follow in the same branch before the hand-back.
+
+## Phase 8: Convergence
+
+- [ ] T017 Add a lead-map row naming a missing track to tests/cli/studio/metrics_batch/metrics_batch_cli.cmake and expect `error: melody-track` with every cell `not scored` per US3/AC2 (partial)
+- [ ] T018 Review the scorer digest's metric version field in src/analysis/metrics_batch.cpp and name it in spec FR-007 per FR-007 (unrequested)
+- [ ] T019 Review the summary's `jobs` field in src/cli/studio/studio_metrics_batch.cpp and name it in spec FR-012 and contracts/cli.md per FR-012 (unrequested)
