@@ -23,9 +23,16 @@ line names a `role`, each role's last result is `ok` with a `stop_reason` outsid
 followed by an accepted answer of the same role passes (process field, not a qualification failure). Anything
 missing, of the wrong type or unreadable fails (fail closed). Exit 0 pass, 1 fail, 2 usage.
 
+MG-3475 (rule 2): a record with `generation.model_written_rule` 2 also carries `generation.roles_offline_by_design`, a
+list of role names; an outcome of a listed role with `source` `offline`, `calls` 0 and `fallback` false is left out of
+"every outcome from a model". The list is read from the record, never from product code. A record without the field
+keeps the rule above; any other value fails.
+
 ## Planted cells
 
 `cases/<name>/result.json` and `wire.jsonl`, hand-specified expectations in `cases/expected.txt`: one clean pass, one
 recovered truncation pass, and failures for a truncated role, a budget skip, a flag/wire disagreement, a result line
 without a role, a missing flag, an unreadable wire log, a consulted role without a wire result, a mock outcome, a
-non-zero fallback count and a failed last result.
+non-zero fallback count and a failed last result. MG-3475 adds a rule-2 pass with an offline revision specialist,
+rule-2 failures for an unlisted offline role, a listed role with calls, a missing list and an unknown rule, and a
+rule-1 record with an offline revision specialist (still a failure).

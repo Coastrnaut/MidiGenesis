@@ -110,7 +110,9 @@ def selfcheck_cases(args):
                  ("changed fixture", "fixture_manifest", {"root": (fixtures, b'"set_sha256": "', b'"set_sha256": "0')}, none),
                  ("swapped binary", "evidence_build", {"bins_root": str(swapped)}, none),
                  ("result without MDE", "results_complete", {},
-                  lambda run: edit_json(run / "E-81/result.json", lambda d: d["primary"].pop("mde"))),
+                  # MG-3478: a contrast result (census, check and by_construction results need no MDE in mg_evidence)
+                  lambda run: edit_json(run / "E-81/result.json",
+                                        lambda d: (d.update(weight="contrast"), d["primary"].pop("mde")))),
                  ("missing outcome", "results_complete", {},
                   lambda run: edit_json(run / "E-82/result.json", lambda d: d.pop("outcome"))),
                  ("unlisted exclusion", "attempt_logs", {}, exclusion),

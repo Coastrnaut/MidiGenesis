@@ -33,7 +33,8 @@ const std::set<std::string> kEarlierGenerationKeys = {"status",     "error",    
                                                      "tool_decisions", "tool_calls_by_name", "tool_calls", "tool_loops",
                                                      "tool_loops_durable", "tool_loop_failures", "proposals"};
 const std::set<std::string> kNewGenerationKeys = {"role_activity", "role_outcomes",      "truncated_by_role", "fallback_by_role",      "roles_truncated",
-                                                 "roles_fallback",     "all_roles_answered", "all_roles_model_written", "fallback_announced"};
+                                                 "roles_fallback",     "all_roles_answered", "all_roles_model_written", "fallback_announced",
+                                                 "roles_offline_by_design", "model_written_rule"};  // MG-3475
 }  // namespace
 
 class TestRealValidationRoleOutcomes : public QObject {
@@ -44,6 +45,7 @@ private slots:
     void partialCutIsAnnouncedTruncation();
     void emptyCutIsTruncation();
     void contextStopIsNotTruncation();
+    void offlineByDesignRule();
 
 private:
     QTemporaryDir dir_;
@@ -114,6 +116,8 @@ void TestRealValidationRoleOutcomes::cleanRunAddsOnlyNewFields() {
     QCOMPARE(g["roles_truncated"].asInt(), std::int64_t(0));
     QVERIFY(!g["role_outcomes"].asArray().empty());
     QVERIFY(!g["all_roles_model_written"].asBool());  // mocks never count as model-written
+    QCOMPARE(g["model_written_rule"].asInt(), std::int64_t(2));  // MG-3475
+    QCOMPARE(g["roles_offline_by_design"].dump(), std::string(R"(["revision_specialist"])"));
     QCOMPARE(std::int64_t(clean_["warnings"].asArray().size()), g["roles_fallback"].asInt());
     QCOMPARE(g["fallback_announced"].asBool(), g["roles_fallback"].asInt() > 0);
     QCOMPARE(clean_["wire_log_totals"]["results_truncated"].asInt(), std::int64_t(0));
@@ -169,6 +173,31 @@ void TestRealValidationRoleOutcomes::contextStopIsNotTruncation() {
     QCOMPARE(r["wire_log_totals"]["results_truncated"].asInt(), std::int64_t(0));
     QCOMPARE(r["wire_log_totals"]["results_context_exhausted"].asInt(), std::int64_t(1));
     checkAnnounced(r);
+}
+
+// MG-3475: the rule-2 flag from planted outcomes (no run, no provider).
+void TestRealValidationRoleOutcomes::offlineByDesignRule() {
+    auto outcome = [](const std::string& role, const std::string& source, int calls, bool fallback) {
+        orch::RoleOutcome o;
+        o.role = role;
+        o.stage = "review";
+        o.source = source;
+        o.calls = calls;
+        o.fallback = fallback;
+        return o;
+    };
+    const auto lead = outcome("lead_composer", "model", 1, false);
+    const auto theorist = outcome("music_theorist", "model", 2, false);
+    const auto reviser = outcome("revision_specialist", "offline", 0, false);
+    QVERIFY(mgrv::allRolesModelWritten({lead, theorist, reviser}));  // AC-2: the offline-by-design role is left out
+    QVERIFY(mgrv::allRolesModelWritten({lead}));
+    QVERIFY(!mgrv::allRolesModelWritten({}));  // no outcomes
+    QVERIFY(!mgrv::allRolesModelWritten({lead, outcome("revision_specialist", "offline", 1, false)}));  // listed, but called
+    QVERIFY(!mgrv::allRolesModelWritten({lead, outcome("revision_specialist", "offline", 0, true)}));    // listed, fell back
+    QVERIFY(!mgrv::allRolesModelWritten({lead, outcome("music_theorist", "offline", 0, false)}));      // not listed
+    QVERIFY(!mgrv::allRolesModelWritten({lead, outcome("music_theorist", "offline", 1, true)}));       // truncated/refused/empty fallback
+    QVERIFY(!mgrv::allRolesModelWritten({outcome("lead_composer", "mock", 1, false), reviser}));        // mocks never count
+    QCOMPARE(mgrv::offlineByDesignRoles(), std::vector<std::string>{"revision_specialist"});
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_role_outcomes, TestRealValidationRoleOutcomes)
