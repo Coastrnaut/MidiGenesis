@@ -25,6 +25,28 @@ file hash. Research owns the genre tag choice (ledger note).
 **Predecessor**: MG-3704 (the Lakh score table; it uses MG-3703 `studio metrics batch`). **Consumer**: MG-3706 (the
 cross-genre CHART profile), which owns the metric screen of rules section 3 and the profile form of section 4.
 
+## Clarifications
+
+### Session 2026-12-18
+
+Autonomous run: each answer is a reversible lead default (CLAUDE.md), reported to research in the next summary.
+
+- Q: How is the artist name casefolded for the artist key, given that the rules name Python-style casefolding and the
+  tool is C++? → A: Surrounding spaces stripped, ASCII letters lowercased, every other byte kept. The number of artist
+  keys that contain non-ASCII bytes is reported, so research can see how many keys could fold differently.
+- Q: Which tier set does a genre that never reaches 200 files use for its descriptive quantiles? → A: The smallest of
+  T1, T1+T2, T1+T2+T3 that reaches 100 files (least pooling, the same principle as the profile tier); n is reported for
+  every tier set of every genre.
+- Q: Do the Last.fm funk and industrial sets get quantiles when they hold fewer than 100 files (rules 7 says "n and
+  descriptive quantiles", rules 2.3 and 2.5 say the n rule applies)? → A: The n rule applies: below 100 files, n and the
+  label distribution only. The wording difference is reported to research; a research amendment can lift it.
+- Q: How is the bootstrap CI computed? → A: 95% percentile interval, 2,000 resamples of artist keys (cluster bootstrap,
+  all files of a drawn artist taken together), seed = the first 8 bytes (big-endian) of sha256("3705:" + population
+  name + "|" + metric id), using the core's existing seeded bootstrap engine.
+- Q: How are numbers written so a recompute is byte-identical? → A: Canonical JSON (sorted keys, two-space indent, LF,
+  final newline); every statistic rounded half-away-from-zero to 6 decimal places and written in fixed notation with
+  trailing zeros removed; counts as integers; a missing statistic as `null`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Per-genre ranges for the cross-genre profile (Priority: P1)
@@ -173,8 +195,9 @@ in the synthetic inputs.
 - **FR-012**: The genre list MUST be read from the CD2C file itself and written with the file's sha256; no label is
   assumed.
 - **FR-013**: For each genre the profile tier MUST be the smallest of T1, T1+T2, T1+T2+T3 that reaches 200 kept files.
-  A genre that reaches 200 is `profile`; one whose largest tier set has 100-199 files is `descriptive`; one with fewer
-  than 100 is `count_only`. Tiers are never pooled silently: every genre block names its tier set.
+  A genre that reaches 200 is `profile`; one whose largest tier set has 100-199 files is `descriptive` and uses the
+  smallest tier set that reaches 100; one with fewer than 100 is `count_only`. Every genre reports n for each of the
+  three tier sets. Tiers are never pooled silently: every genre block names its tier set.
 - **FR-014**: A genre whose status is not `profile` MUST carry `thin: true`; a `profile` genre carries `thin: false`.
 - **FR-015**: For a `profile` or `descriptive` genre whose chosen tier set is wider than T1, the T1-only quantiles MUST
   be reported beside it when T1 has at least 100 files.
@@ -184,8 +207,8 @@ in the synthetic inputs.
 - **FR-016**: For every metric column, every reported population MUST give n known, n unknown and P5, P25, P50, P75,
   P95 over the known values (quantile type 7).
 - **FR-017**: `profile` and `descriptive` populations MUST give a 95% bootstrap CI for each of the five quantiles,
-  resampling artist keys (cluster bootstrap), with a fixed resample count and a seed derived from the genre, tier and
-  metric names, so the result is deterministic.
+  as a percentile interval over 2,000 resamples of artist keys (cluster bootstrap), seeded with the first 8 bytes of
+  sha256("3705:" + population name + "|" + metric id), so the result is deterministic.
 - **FR-018**: A `profile` genre MUST give five fold rows: for fold k, the five quantiles fitted on the other four folds
   and the held-out n of fold k.
 - **FR-019**: The all-genre block MUST cover every kept file, labelled or not, with the same statistics as a `profile`
@@ -206,8 +229,9 @@ in the synthetic inputs.
   and the genre, all-genre and Last.fm blocks.
 - **FR-022**: The output MUST contain no per-file row, file name, path, MD5, MSD track id, song id, title or artist
   name, and no statistic over fewer than 100 files other than counts.
-- **FR-023**: The output MUST be byte-identical for identical inputs (fixed key order, fixed number formatting, no
-  time stamps, no host data).
+- **FR-023**: The output MUST be byte-identical for identical inputs: canonical JSON (sorted keys, two-space indent, LF,
+  final newline), statistics rounded half-away-from-zero to 6 decimal places in fixed notation with trailing zeros
+  removed, counts as integers, missing statistics as `null`, no time stamps and no host data.
 - **FR-024**: A later version of the statistics (new inputs, new rules amendment) MUST be a new file version
   (`-v2.json`); `-v1` is never rewritten after it is committed and recorded.
 - **FR-025**: The command MUST refuse, with a named error and no output, when an input is missing, a required column
