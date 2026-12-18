@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: Draft
+**Status**: Planned
 
 **Input**: User description: "MG-3475: `generation.all_roles_model_written` is never true in a normal run: the revision
 specialist always runs offline with 0 calls, and the real-validation harness sets the flag false for any role outcome
