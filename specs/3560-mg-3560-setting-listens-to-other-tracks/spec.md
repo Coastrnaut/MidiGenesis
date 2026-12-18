@@ -12,11 +12,21 @@
 
 The A/B page's fair pair (MG-1384) makes two offline versions of one track that differ in one setting. Its two settings were first called "fits the other tracks" and "repeats the song's motif", but neither looked at another track's notes or at the song's motif. Amendment 001 of MG-1384 renamed them to what they do ("joins the bars around it", "repeats the motif of the bar before"), refused them on the whole song, and reserved this feature for a setting that really listens to the other tracks.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which distances are a clash? → A: 1 or 11 semitones modulo 12 (a minor second, a major seventh, a minor ninth and their octaves); unisons, octaves and every other distance are allowed.
+- Q: Which tracks are listened to? → A: every track of the starting version except the track being made, drum and percussion tracks, and muted tracks (they are not heard).
+- Q: Does the new setting also join the bars around the range? → A: No. It is independent of joining: side A of "fits the other tracks" is the plain version, so the pair differs in listening only.
+- Q: Can commands or AI tools ask for the new settings? → A: Not in this feature; the fair pair is made from the A/B panel, as today.
+- Q: Where does the motif's transposition search stop? → A: Shifts from 0 outward, -1 before +1, up to 11 semitones each way; the motif's notes must stay inside the track's range.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - "Fits the other tracks" is true (Priority: P1)
 
-A person picks a track, the whole song or some bars, a seed, and the setting "Fits the other tracks". Side A is the plain version; side B is the same generation with the setting. Wherever another track plays at the same time, no new note of side B rubs a semitone against it.
+A person picks a track, the whole song or some bars, a seed, and the setting "Fits the other tracks". Side A is the plain version; side B is the same generation with the setting. Wherever another track plays at the same time, no new note of side B rubs a semitone against it (a clash: 1 or 11 semitones modulo 12).
 
 **Why this priority**: it is the claim the label makes; the old setting did not keep it.
 
@@ -59,7 +69,7 @@ The pair's records say which setting made each side, a pair judged fair differs 
 ### Edge Cases
 
 - The track being made is a drum or percussion track: "fits the other tracks" has no pitch to fit and is refused for it.
-- Other drum or percussion tracks are not listened to (they have no pitch to clash with).
+- Other drum or percussion tracks and muted tracks are not listened to.
 - A new note that clashes moves to the nearest pitch inside the track's range that does not clash (the lower one on a tie, at most 6 semitones away); when there is none it is left out and counted.
 - Other tracks that are also being made in the same request are not listened to; the fair pair makes one track.
 - A song without sections: the motif opens every four bars from the first chosen bar.
@@ -70,7 +80,7 @@ The pair's records say which setting made each side, a pair judged fair differs 
 ### Functional Requirements
 
 - **FR-001**: The fair pair MUST offer two more settings, "fits the other tracks" and "fits the other tracks and repeats the song's motif", next to the two existing ones.
-- **FR-002**: With "fits the other tracks", no new note of the made side MUST sound at a distance of 1, 11, 13 (any semitone off a unison or octave) from a note of another pitched track sounding at the same time; it MUST read the other tracks over all the chosen bars, the whole song included.
+- **FR-002**: With "fits the other tracks", no new note of the made side MUST sound a clash (1 or 11 semitones modulo 12) against a note of a listened-to track sounding at the same time; it MUST read the other tracks over all the chosen bars, the whole song included.
 - **FR-003**: A clashing new note MUST move to the nearest pitch within 6 semitones and the track's range that does not clash (lower on a tie), else be left out; the counts MUST be kept with the candidate's report.
 - **FR-004**: With "repeats the song's motif", every section start in the chosen bars MUST open with the song's motif for the track (its rhythm and pitch steps, transposed as a whole by the smallest shift that fits FR-002 and the track's range), and a start where none fits MUST be left without it and counted.
 - **FR-005**: The song's motif for a track MUST be that track's notes in the first bar of the starting version that holds at least two of its note onsets.
