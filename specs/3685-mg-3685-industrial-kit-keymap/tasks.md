@@ -29,7 +29,7 @@
 ## Phase 6: Polish
 
 - [x] T009 Regenerate the CLI catalog and reference docs and the studio.py api block; docs/cli/README.md note
-- [ ] T010 Targeted tests (analysis.must_sound, industrial_keymap, sound parity, accept tests, catalog/governance) pass
+- [x] T010 Targeted tests (analysis.must_sound, industrial_keymap, sound parity, accept tests, catalog/governance) pass
 
 ## Dependencies
 

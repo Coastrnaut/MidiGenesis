@@ -36,7 +36,7 @@
 
 - [x] T013 Regenerate the CLI catalog and reference docs (tests/resources/generated/reference/cli/*.md, studio.py api block) and docs/cli/README.md note
 - [x] T014 Local check on Music's charts (not committed): 196 `--lead-title` reports equal the `--lead-lane LEAD` reports; record counts in quickstart.md
-- [ ] T015 Targeted tests (analysis.lead_map, cli chart tests, accept tests, resources/governance catalog tests) pass
+- [x] T015 Targeted tests (analysis.lead_map, cli chart tests, accept tests, resources/governance catalog tests) pass
 
 ## Dependencies
 
