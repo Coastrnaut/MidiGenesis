@@ -35,3 +35,15 @@ Metrics: 14 functional requirements (11 + amendment 001 FR-12..14), 6 success cr
 coverage 100% by task; ambiguities 0; duplications 0; critical 0.
 
 Next actions: none block recording.
+
+## Convergence (2026-12-18)
+
+`/speckit-converge` found the feature converged; tasks.md is unchanged. It checked FR-1..FR-14, SC-1..SC-6, the plan's
+write path, recovery and index decisions, and the Qt-free and offline rules, against 08098016e:
+- every refusal code in the contract is defined in src/workspace/revision_store.cpp;
+- recovery has the kept, aborted, rolled_back, revalidated_restored and unavailable states;
+- the index creates its revisions and failures tables in src/workspace_qt/revision_index.cpp;
+- the store source includes no Qt.
+
+The LOW items in the analysis (I1 jobs wording, I2 code location, I3 test rename, U1 FR-7 untestable until F25) are
+wording or deferred-surface notes, not unbuilt work. No gap to report.
