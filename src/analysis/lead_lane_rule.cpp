@@ -32,7 +32,7 @@ double trackMedianPitch(const Track& track) {
     std::vector<int> p;
     p.reserve(track.notes.size());
     for (const auto& n : track.notes) p.push_back(n.pitch);
-    std::sort(p.begin(), p.end());
+    std::stable_sort(p.begin(), p.end());
     const std::size_t m = p.size() / 2;
     return p.size() % 2 == 1 ? static_cast<double>(p[m]) : (p[m - 1] + p[m]) / 2.0;
 }
