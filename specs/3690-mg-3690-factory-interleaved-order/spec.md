@@ -135,12 +135,14 @@ starts it again with the same plan, it continues from the first position that ha
   send is the first attempt of its cell in its own run folder, through that run's gates (consent, usage guard, PAUSE
   and STOP, record before send, no resend). A position whose cell already has an attempt is skipped.
 - **FR-005**: Each attempt record of an interleaved run MUST carry `order {seed, position, order_sha256}`. This holds
-  for the first attempt and for any later `factory rerun`.
+  for the first attempt and for any later `factory rerun`. The order, progress and stamp files hold run names, cell
+  numbers, positions, states, codes and hashes only: no brief, prompt or reply text.
 - **FR-006**: Each run's envelope (MG-3679) MUST pin `order_seed` and `order_sha256` in its parameters when the run is
   interleaved.
 - **FR-007**: Any halt from a run (paused, stopped, the cap, a spend refusal, a rate limit, a refusal such as
   `consent.required`) MUST stop the interleave at that position with that run's code and exit code. The next
-  invocation resumes at the first position without an attempt.
+  invocation resumes at the first position without an attempt. A cell left open (uncertain, failed or held, exit 3)
+  is not a halt: the interleave goes on, and the final exit code is 3.
 - **FR-008**: A second invocation MUST recompute the order from the plan and compare it with `DIR/order.json`. Any
   difference is refused with `factory.order_changed`, and nothing is sent.
 - **FR-009**: `--dry-run` MUST plan and write the order, print each run's plan sha256 and the order sha256, and send
