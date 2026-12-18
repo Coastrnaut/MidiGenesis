@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QListWidget>
 #include <QPlainTextEdit>
+#include <QProcessEnvironment>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -32,6 +33,16 @@ constexpr const char* kFakeVersion = "0.0.0-fake (Claude Code)";
 
 std::int64_t nowS() { return QDateTime::currentSecsSinceEpoch(); }
 
+// The first attempt record of a run (shown when a row fails).
+QString firstRecord(const QString& run) {
+    QDir cells(run + "/cells");
+    for (const QString& c : cells.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+        QFile f(cells.filePath(c) + "/attempt-1/record.json");
+        if (f.open(QIODevice::ReadOnly)) return QString::fromUtf8(f.readAll()).left(1500);
+    }
+    return QStringLiteral("(no record)");
+}
+
 int attemptCount(const QString& run) {
     int n = 0;
     QDir cells(run + "/cells");
@@ -55,17 +66,31 @@ FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0) {
         f.program.prefixArgs = {QStringLiteral(MG_FAKE_CLAUDE_PROGRAM)};
         f.program.fake = true;
         f.program.cliVersion = kFakeVersion;
+        // The send guard refuses to start while an API-key variable is set; the developer's shell may carry one.
+        f.program.environmentSource = [] {
+            mg::ai::EnvMap env;
+            const QProcessEnvironment sys = QProcessEnvironment::systemEnvironment();
+            for (const QString& k : sys.keys())
+                if (!k.startsWith(QLatin1String("ANTHROPIC_")) && !k.startsWith(QLatin1String("CLAUDE_CODE_")) &&
+                    k != QLatin1String("AWS_BEARER_TOKEN_BEDROCK"))
+                    env[k.toStdString()] = sys.value(k).toStdString();
+            return env;
+        };
         f.program.extraEnv["FAKE_CLAUDE_FIXTURE"] = std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_two_turns.jsonl";
         f.model = arm.model;
         f.maxTokens = arm.maxTokens;
         f.timeoutMs = 60000;
         return Result<std::unique_ptr<fac::Route>>(qt::makeFactoryCliRoute(std::move(f)));
     };
-    env.usage = [weekly]() -> std::optional<mg::ai::UsageReading> {
+    // A clock that moves one second per look, so each planted reading is newer than the send before it (a reading is
+    // never valid at or before the last send start, and the runner counts whole seconds).
+    auto tick = std::make_shared<std::atomic<std::int64_t>>(nowS());
+    env.clock = [tick] { return tick->fetch_add(1); };
+    env.usage = [weekly, tick]() -> std::optional<mg::ai::UsageReading> {
         mg::ai::UsageReading r;
         r.fiveHourPercent = 5;
         r.weeklyPercent = weekly;
-        r.readAt = nowS();
+        r.readAt = tick->fetch_add(1);
         r.source = "planted";
         return r;
     };
@@ -151,7 +176,7 @@ void TestFactoryAsk::planPilotRelease() {
 
     QVERIFY(v.release());
     QVERIFY(v.waitIdle(120000));
-    QVERIFY2(v.runState() == "done", qPrintable(v.statusText()));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
     QCOMPARE(v.sendsTotal(), 12);
     QCOMPARE(attemptCount(v.runDir()), 12);
 }
@@ -163,7 +188,7 @@ void TestFactoryAsk::threeSongsNoRelease() {
     QVERIFY(v.planText().contains("Pilot: all 3 songs (no Release step)"));
     QVERIFY(v.approve());
     QVERIFY(v.waitIdle(120000));
-    QVERIFY2(v.runState() == "done", qPrintable(v.statusText()));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
     QCOMPARE(v.sendsTotal(), 3);
     QVERIFY(!v.releaseButton()->isEnabled());
 }
@@ -176,7 +201,7 @@ void TestFactoryAsk::weeklyStopSendsNothing() {
     QVERIFY(v.approve());
     QVERIFY(v.waitIdle(120000));
     QVERIFY2(v.runState() != "done" && v.runState() != "waiting_for_release", qPrintable(v.statusText()));
-    QVERIFY2(v.runCode().contains("usage") || v.runCode().contains("week"), qPrintable(v.runCode()));
+    QCOMPARE(v.runCode(), QStringLiteral("cli.usage.weekly_stop"));
     QCOMPARE(v.sendsTotal(), 0);
     QCOMPARE(attemptCount(v.runDir()), 0);
 }

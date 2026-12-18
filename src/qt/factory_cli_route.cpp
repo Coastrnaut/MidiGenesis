@@ -30,6 +30,7 @@ public:
         cfg.run.idleTimeoutMs = f_.timeoutMs;  // MG-3668: the arm's wall limit is the only limit of a factory call
         cfg.run.endProcessTree = true;        // MG-3668: the call and everything it started end at the limit
         cfg.run.extraEnv = f_.program.extraEnv;
+        cfg.run.environmentSource = f_.program.environmentSource;  // as the studio route (test seam; default: this process)
         cfg.run.transcriptDir = QString::fromStdString(pathToUtf8(attemptDir));
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
         const std::string expected = req.turns.empty() ? std::string() : req.turns.front().text;

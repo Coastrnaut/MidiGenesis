@@ -11,26 +11,26 @@
 
 ## Phase 2: User Story 1 - Plan for one approval (P1)
 
-- [ ] T003 [US1] FactoryAskView (`factoryAskView`): builds the pool (MG-3653, seed recorded) with the note attached to every brief as the person's `said` note (FR-002), plans with pilot min(4, N) through MG-3656's library in a new run folder under `<studio data>/factory-runs/`, shows N, pilot, sheet, arm label, jobs, guard figures and worst case; Approve (`factoryAskApprove`, never default), Close sends nothing (FR-012) in src/gui/factory_ask_view.h and src/gui/factory_ask_view.cpp
-- [ ] T004 [US1] Simple page: a batch sentence with an AI chosen and available opens the view (one at a time; a second request while a run is going is refused); non-batch sentences keep MG-3660 routing; unavailable AI keeps MG-3660's refusal; a changed sentence after the plan discards the shown plan (a new Create plans again) in src/gui/simple_compose_page.cpp and src/gui/studio_shell.cpp
+- [x] T003 [US1] FactoryAskView (`factoryAskView`): builds the pool (MG-3653, seed recorded) with the note attached to every brief as the person's `said` note (FR-002), plans with pilot min(4, N) through MG-3656's library in a new run folder under `<studio data>/factory-runs/`, shows N, pilot, sheet, arm label, jobs, guard figures and worst case; Approve (`factoryAskApprove`, never default), Close sends nothing (FR-012) in src/gui/factory_ask_view.h and src/gui/factory_ask_view.cpp
+- [x] T004 [US1] Simple page: a batch sentence with an AI chosen and available opens the view (one at a time; a second request while a run is going is refused); non-batch sentences keep MG-3660 routing; unavailable AI keeps MG-3660's refusal; a changed sentence after the plan discards the shown plan (a new Create plans again) in src/gui/simple_compose_page.cpp and src/gui/studio_shell.cpp
 
 ## Phase 3: User Story 2 - Approve once, pilot, release (P1)
 
-- [ ] T005 [US2] Approve records the decision-201 approval (MG-3656 consent with the plan sha256) and runs the pilot on a worker thread; per-cell outcomes listed (`factoryAskStatus`); `factory.pilot_hold` shows "waiting for Release"; Release (`factoryAskRelease`) records the release (author = the person's OS user name) and runs the rest in src/gui/factory_ask_view.cpp
-- [ ] T006 [US2] Delivered songs listed; Open makes a new song as MG-3660 does (chart import into a new folder) in src/gui/factory_ask_view.cpp
+- [x] T005 [US2] Approve records the decision-201 approval (MG-3656 consent with the plan sha256) and runs the pilot on a worker thread; per-cell outcomes listed (`factoryAskStatus`); `factory.pilot_hold` shows "waiting for Release"; Release (`factoryAskRelease`) records the release (author = the person's OS user name) and runs the rest in src/gui/factory_ask_view.cpp
+- [x] T006 [US2] Delivered songs listed; Open makes a new song as MG-3660 does (chart import into a new folder) in src/gui/factory_ask_view.cpp
 
 ## Phase 4: User Story 3 - Guards hold (P1)
 
-- [ ] T007 [US3] Before each run step on the CLI route: MG-3662 reading when due, written to the run's `usage.json`; reader failure, pause, weekly stop and spend refusal shown with their codes; Pause/Stop buttons write the runner's PAUSE/STOP files in src/gui/factory_ask_view.cpp
+- [x] T007 [US3] Before each run step on the CLI route: MG-3662 reading when due, written to the run's `usage.json`; reader failure, pause, weekly stop and spend refusal shown with their codes; Pause/Stop buttons write the runner's PAUSE/STOP files in src/gui/factory_ask_view.cpp
 
 ## Phase 5: Tests
 
-- [ ] T008 GUI rows (offscreen, fake claude): "make 12 funk songs" -> plan 12/pilot 4, 0 sends; Approve -> 4 sends, waiting; nothing -> 0 more; Release -> 8 more; "make 3 funk songs" -> 3 and no Release; planted week 79% -> stop, 0 further sends; Close before Approve -> 0 sends, no consent file in tests/gui/test_factory_ask.cpp
+- [x] T008 GUI rows (offscreen, fake claude): "make 12 funk songs" -> plan 12/pilot 4, 0 sends; Approve -> 4 sends, waiting; nothing -> 0 more; Release -> 8 more; "make 3 funk songs" -> 3 and no Release; planted week 79% -> stop, 0 further sends; Close before Approve -> 0 sends, no consent file in tests/gui/test_factory_ask.cpp
 
 ## Phase 6: Polish
 
-- [ ] T009 Panel hook for MG-3661 when it lands (same view, same runner) in src/gui/factory_ask_view.h
-- [ ] T010 Build and run `core.factory_ask`, `test_factory_ask`, `test_simple_mode`, the MG-3656 factory tests (targeted, test token)
+- [x] T009 Panel hook for MG-3661 when it lands (same view, same runner) in src/gui/factory_ask_view.h
+- [x] T010 Build and run `core.factory_ask`, `test_factory_ask`, `test_simple_mode`, the MG-3656 factory tests (targeted, test token)
 
 ## Dependencies
 

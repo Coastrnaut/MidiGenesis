@@ -1723,6 +1723,7 @@ void StudioShell::setConnectionFlow(std::unique_ptr<AiConnectionFlow> flow) {
 StudioAiConnection* StudioShell::aiConnection() const { return findStudioAiConnection(w_); }
 
 AiNewSongWindow* StudioShell::newSongWindow() const { return newSong_; }
+FactoryAskView* StudioShell::factoryAskView() const { return askView_; }
 
 QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
     if (askView_ && askView_->running())

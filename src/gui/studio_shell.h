@@ -172,7 +172,7 @@ public:
     // AI's reply goes into newSongFolder() (default Documents/MidiGenesis).
     AiNewSongWindow* newSongWindow() const;
     // MG-3665: a Create sentence asking for N songs of a known kind opens this view (null until then; one at a time).
-    FactoryAskView* factoryAskView() const { return askView_; }
+    FactoryAskView* factoryAskView() const;
     void setNewSongFolder(const QString& folder) { newSongFolder_ = folder; }
     QString newSongFolder() const;
     DevelopIdeaPanel* developIdeaPanel() const { return developIdea_; }  // MG-1075, under the Compose page
