@@ -37,7 +37,7 @@
 ## Phase 7: Polish
 
 - [x] T014 [P] docs/cli/README.md: sidecar, lineage and join section; trace marker fields; test-honesty reason for the new driver
-- [ ] T015 Reconfigure, build Release, run `^core\.occurrence_sidecar$|^cli\.midi_export_occurrences$|^core\.edit_trace$|^cli\.chart_edit_trace$|^cli\.chart_|^mcp\.` and the product guards
+- [x] T015 Reconfigure, build Release, run `^core\.occurrence_sidecar$|^cli\.midi_export_occurrences$|^core\.edit_trace$|^cli\.chart_edit_trace$|^cli\.chart_|^mcp\.` and the product guards
 
 ## Dependencies
 
@@ -58,3 +58,10 @@ missing and duplicate refusals that write nothing (FR-006..009), the open matche
 under a lineage are rooted at the chart and the trace, so a removed and re-added note gets a fresh id; derived notes carry
 their root's span; counts add `untraced`; join rows add the trace's lane and section. The MCP edit_trace schema is a plain
 object, so it is unchanged. No new tasks.
+
+T015 (17 Dec, after merging proto 2ee547874): Release build clean. Targeted: core.occurrence_sidecar, cli.midi_export_occurrences,
+core.edit_trace, cli.chart_edit_trace, cli.chart_write/morph, cli.midi_export*, mcp.* all pass (52/52). Product guards:
+the failures come from proto (factory_ask/envelope: module edges ai->orchestration, architecture factory_host.cpp,
+ia catalogue factory_ask_view.cpp, studio audit envelope rows unmapped, test_credentials, ux.capability_map x2) except
+the audit row `midigenesis occurrences join`, now mapped in coverage-map.json; the generated audit is regenerated once
+the envelope commands are mapped.
