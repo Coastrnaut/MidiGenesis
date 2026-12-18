@@ -107,4 +107,4 @@ MVP: Phases 1..6 (Briefs, Sheets, Songs in the studio). Then Phase 7 once MG-365
 
 ## Phase 9: Convergence
 
-- [ ] T020 Show each cell's brief in the Run plan table and the caps (jobs, cell cap, pilot, pause limit) with the plan sha256 in src/gui/factory_run_page.cpp, checked in tests/gui/test_factory_panel.cpp, per FR-004 (partial)
+- [x] T020 Show each cell's brief in the Run plan table and the caps (jobs, cell cap, pilot, pause limit) with the plan sha256 in src/gui/factory_run_page.cpp, checked in tests/gui/test_factory_panel.cpp, per FR-004 (partial)

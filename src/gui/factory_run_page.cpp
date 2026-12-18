@@ -140,7 +140,7 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
 
     plan_ = makeButton(this, tr("&Make the plan (sends nothing)"), QStringLiteral("factoryPlan"), tr("Plan"));
     v->addWidget(plan_);
-    planTable_ = makeTable(this, QStringLiteral("factoryPlanTable"), tr("Plan"), {tr("Cell"), tr("Title"), tr("Request sha256"), tr("Pilot")});
+    planTable_ = makeTable(this, QStringLiteral("factoryPlanTable"), tr("Plan"), {tr("Cell"), tr("Title"), tr("Brief"), tr("Request sha256"), tr("Pilot")});
     v->addWidget(planTable_, 2);
     request_ = named(new QPlainTextEdit(this), QStringLiteral("factoryCellRequest"), tr("Cell request text (read only)"));
     request_->setReadOnly(true);
@@ -306,12 +306,19 @@ bool FactoryRunPage::plan() {
         auto text = fac::cellRequestText(c);
         planTable_->insertRow(int(i));
         setRow(planTable_, int(i),
-               {QString::number(c.number), qs(c.title), text.ok() ? qs(sha256Hex(text.value())) : qs(text.error().code),
+               {QString::number(c.number), qs(c.title), qs(c.brief), text.ok() ? qs(sha256Hex(text.value())) : qs(text.error().code),
                 int(i) < ro.pilot ? tr("pilot") : QString()});
     }
     if (!planned_.empty()) planTable_->selectRow(0);
-    sha_->setText(tr("Plan sha256 %1 (arm %2, %n cell(s)). Approving names exactly this plan; any other bytes are refused.", nullptr, int(planned_.size()))
-                      .arg(planSha_, qs(in->arm.label)));
+    // FR-004: the caps are part of what the person reads before approving.
+    const QString caps = tr("caps: %1 at a time, cell cap %2, pilot %3, pause at %4% of the five-hour window")
+                             .arg(ro.jobs)
+                             .arg(ro.capCells ? QString::number(*ro.capCells) : tr("none"))
+                             .arg(ro.pilot ? QString::number(ro.pilot) : tr("none"))
+                             .arg(in->arm.pauseLimit);
+    sha_->setText(tr("Plan sha256 %1 (arm %2, %n cell(s); %3). Approving names exactly this plan; any other bytes are refused.", nullptr,
+                     int(planned_.size()))
+                      .arg(planSha_, qs(in->arm.label), caps));
     lastCode_.clear();
     state_->setText(tr("Planned; nothing was sent. Read the plan, then approve it."));
     post(tr("Plan made: %n cell(s), plan sha256 %1; nothing was sent.", nullptr, int(planned_.size())).arg(planSha_));

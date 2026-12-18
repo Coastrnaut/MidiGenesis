@@ -401,7 +401,14 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QCOMPARE(page->planTable()->rowCount(), 3);
     fac::Cell one{1, "One", "a fast funk song", 1};
     QCOMPARE(page->cellRequestText().toStdString(), fac::cellRequestText(one).value());
-    QCOMPARE(page->planTable()->item(0, 2)->text().toStdString(), sha256Hex(fac::cellRequestText(one).value()));
+    QCOMPARE(page->planTable()->item(0, 2)->text(), QStringLiteral("a fast funk song"));  // FR-004: the brief
+    QCOMPARE(page->planTable()->item(0, 3)->text().toStdString(), sha256Hex(fac::cellRequestText(one).value()));
+    {  // FR-004: the caps are shown with the plan sha256
+        const QString shown = child<QLabel>(page, "factoryPlanSha")->text();
+        QVERIFY2(shown.contains(page->planSha()) && shown.contains(QStringLiteral("cell cap")) &&
+                     shown.contains(QStringLiteral("pilot")) && shown.contains(QStringLiteral("five-hour")),
+                 qPrintable(shown));
+    }
     QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
 
     // Start without the approval on a guarded route: refused by the runner, nothing sent.
