@@ -109,7 +109,7 @@ rows that are CLI-only by design carry `unsupported` for their MCP route with th
 ### Functional Requirements
 
 - **FR-001**: The index is one generated JSON file, `tests/resources/generated/reference/interfaces/interface-index.json`
-  (schema `mg.interface.index/1`), with rows sorted by kind then name; it is never edited by hand.
+  (schema `mg.interface.index/1`), with rows sorted by kind, then program, then name (byte order); it is never edited by hand.
 - **FR-002**: Rows come only from existing registries: the committed studio action audit (legacy `midigenesis` and
   `midigenesis_ws` commands, IA actions and dialogs, MCP tools), the CLI-GUI parity map (studio commands), the chart
   CLI/MCP parity map (review stdio tools and CLI-only routes, captured from the program that holds it), the matcher
@@ -135,7 +135,9 @@ rows that are CLI-only by design carry `unsupported` for their MCP route with th
   runs planted cases (missing, extra, changed, unresolved owner, unknown map entry, unsupported row) and passes only
   when each is detected.
 - **FR-010**: The check reads files only, opens no connection and links no Qt; its driver starts only local programs
-  of the build (the parity-map capture). gate.cmake is not changed.
+  of the build (the parity-map capture). It never walks .git, build, out, .claude or any path whose name contains
+  `holdout`, and reads no private Music data. A missing or unreadable input (other than the committed index) is an input
+  error (exit 2). gate.cmake is not changed.
 
 ### Key Entities
 
