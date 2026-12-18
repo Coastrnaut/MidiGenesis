@@ -1790,3 +1790,9 @@ Limits:
 - So, wherever this log, velterm.tsv, decision 242 and MG-3702 say "O" for funk steps, read "the registered parent O, which is the title's v2". The numbers are unchanged: they were all computed against that registered O. Earlier wording that called it the 400 original is corrected here.
 - Quality-metrics pairs (owner: "whether our editing made the song better than where it started"): the 400 original against the best v3 step, labelled orig400 and v3best.
 - Open: whether v2 already widened velocity_range over the 400 original (no effect on 0/13).
+
+### 2026-12-18 ~11:00 EST: v2 already widened the loudness spread on all 200 funk titles
+- The scorer refuses the 400 originals in suggest ("metadata mismatch at track 0 tick 0"). velocity_range was therefore computed from MIDI with Music's vspan rule (pitched tracks with name prefix > 07; nearest-rank P5/P95; (P95-P5)/127). This matches the scorer exactly on all 13 registered-O (v2) files (research-r/velterm/vr_midi.py 2171d663, vr_midi_lib.py 2e61788c).
+- All 200 titles (vr_all200.py f761d6f6, vr-orig400-v2.tsv 6f9ec0dd): v2's spread is wider than the 400 original's in 200/200. In CHART points (weight 1/13) the gain is median +2.18, range +0.67 to +3.45. On the 13 crossing titles it is +1.64 to +2.79 (for example 133: orig P5-P95 39-96, v2 12-115).
+- Meaning: the CHART rise from the 400 original to the registered O (about 80) and on to 90 contains about 2 points of loudness spread before any ledger step. Under decision 242 measured against v2, the 13 are already 0/13. Measured against the 400 original they fall further. Reported gains "over the original" (v3best status) include this spread.
+- Owner question raised: which baseline "no credit" uses, the registered O (v2) or the 400 original.
