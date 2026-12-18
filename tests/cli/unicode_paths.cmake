@@ -3,12 +3,12 @@
 # cmake/utf8_arguments.manifest); output for an ASCII folder is unchanged. Planted folders under DIR only.
 #
 #   cmake -DCLI=<midigenesis> -DMCP=<midigenesis_mcp> [-DVISUALHOST=<midigenesis_visualhost>] -DREPO_CHECK=<mg_repo_check>
-#         -DCHART=<chart fixture> -DDIR=<scratch dir> -P unicode_paths.cmake
+#         -DDIR=<scratch dir> -P unicode_paths.cmake
 #
 # Judged by its exit code: any failed check ends with message(FATAL_ERROR). VISUALHOST is empty in a build without Qt;
 # its step is then skipped with a note.
 cmake_minimum_required(VERSION 3.25)
-foreach(v CLI MCP REPO_CHECK CHART DIR)
+foreach(v CLI MCP REPO_CHECK DIR)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "unicode_paths.cmake: -D${v}= is required")
     endif()
@@ -47,17 +47,29 @@ set(A "${DIR}/ascii")
 file(MAKE_DIRECTORY "${U}/pkg" "${A}/pkg")
 set(mapping_errors "")
 
-# 1-2. generate --out and validate (AC-1).
-run(gen "${CLI}" generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out "${U}/song.mid")
+# 1-2. generate --out into both folders (same bytes) and validate (AC-1, AC-4).
+set(genargs generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out)
+run(gen "${CLI}" ${genargs} "${U}/song.mid")
+run(gena "${CLI}" ${genargs} "${A}/song.mid")
 check("\"${gen_rc}\" STREQUAL \"0\" AND EXISTS \"${U}/song.mid\"" "generate --out writes into the folder (exit ${gen_rc})")
+set(same_song OFF)
+if(EXISTS "${U}/song.mid" AND EXISTS "${A}/song.mid")
+    file(SHA256 "${U}/song.mid" h1)
+    file(SHA256 "${A}/song.mid" h2)
+    if(h1 STREQUAL h2)
+        set(same_song ON)
+    endif()
+endif()
+check("same_song" "the generated song is byte-identical to the one in the ASCII folder")
 run(val "${CLI}" validate "${U}/song.mid")
-check("\"${val_rc}\" STREQUAL \"0\"" "validate reads the file there (exit ${val_rc})")
+run(vala "${CLI}" validate "${A}/song.mid")
+string(REPLACE "${U}" "<F>" val_norm "${val_out}")
+string(REPLACE "${A}" "<F>" vala_norm "${vala_out}")
+check("\"${val_rc}\" STREQUAL \"0\" AND val_norm STREQUAL vala_norm" "validate reads the file there and prints what it prints for the ASCII folder (exit ${val_rc})")
 
 # 3. midi-export --dir: same files, same bytes as in the ASCII twin (AC-1, AC-4).
-file(COPY_FILE "${CHART}" "${U}/chart.mgchart")
-file(COPY_FILE "${CHART}" "${A}/chart.mgchart")
-run(expu "${CLI}" midi-export "${U}/chart.mgchart" --dir "${U}/export")
-run(expa "${CLI}" midi-export "${A}/chart.mgchart" --dir "${A}/export")
+run(expu "${CLI}" midi-export "${U}/song.mid" --dir "${U}/export")
+run(expa "${CLI}" midi-export "${A}/song.mid" --dir "${A}/export")
 check("\"${expu_rc}\" STREQUAL \"0\" AND \"${expa_rc}\" STREQUAL \"0\"" "midi-export --dir succeeds in both folders (exit ${expu_rc}, ${expa_rc})")
 file(GLOB_RECURSE fu RELATIVE "${U}/export" "${U}/export/*")
 file(GLOB_RECURSE fa RELATIVE "${A}/export" "${A}/export/*")
@@ -68,17 +80,16 @@ check("\"${fu}\" STREQUAL \"${fa}\" AND nfu GREATER 0" "midi-export writes the s
 set(same ON)
 foreach(f IN LISTS fa)
     file(SHA256 "${A}/export/${f}" ha)
+    set(hu "")
     if(EXISTS "${U}/export/${f}")
         file(SHA256 "${U}/export/${f}" hu)
-    else()
-        set(hu "")
     endif()
     if(NOT ha STREQUAL hu)
         set(same OFF)
         message("  differs: ${f}")
     endif()
 endforeach()
-check("same" "the exported files are byte-identical to the ASCII folder's")
+check("same AND nfu GREATER 0" "the exported files are byte-identical to the ASCII folder's")
 
 # 4. MCP root (AC-2): the printed configuration names the folder with its letters intact.
 run(mcp "${MCP}" --print-config mcp-json --root "${U}")
