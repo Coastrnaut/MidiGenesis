@@ -168,7 +168,7 @@ void acceptanceFlow() {
 
     // The session runs on: offline only, never the finished role, and the song finishes.
     const auto log = runSession(w);
-    EXPECT(log.startsByRole[finishedRole] == 0);
+    EXPECT(log.startsByRole.count(finishedRole) == 0);
     EXPECT(log.providerStarts == 0);
     EXPECT(log.offlineStarts == 2);
     for (const char* key : kKeys) EXPECT(w.task(key).state == TaskState::Succeeded);
