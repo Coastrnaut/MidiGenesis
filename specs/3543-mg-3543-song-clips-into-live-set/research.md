@@ -57,13 +57,15 @@ trial (quickstart.md) decides whether a build starts.
 Clips were cut at section starts but never through a sounding note; program changes, volume, pan and sends were left
 out and listed, so the owner's sounds and mix stay; expression, pedal and pitch bend were kept [proto].
 
-## 6. What only Live can prove
+## 6. What only Live can prove [proto]
 
 1. The copy opens without a warning.
 2. Each Native Instruments sound comes back.
 3. Metre changes land correctly (every factory set read was 4/4).
 4. Controller lines move the instrument.
 5. It sounds right.
+
+This list is the prototype report's; the study adds nothing to it and claims none of it.
 
 ## 7. Risks and mitigations
 
