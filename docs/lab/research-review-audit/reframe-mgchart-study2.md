@@ -1649,3 +1649,7 @@ Also: MG-3683 (industrial profile v2) is allocated on research's Q46 calibration
   - **Research note for the paper:** this is a metric-sensitivity case. The crossing comes entirely from moving backing notes by octaves to satisfy the role/register term. The paper reports it as such: the score rewards register placement, which a single octave move can satisfy without other musical change.
   - **a60** is sweeping octave-role moves over the 23 titles at 89.00-89.33. Its search size is the winner's-curse denominator for any crossing it finds, and is reported with it.
   - Bands: 8 / 3 prospective / 2 split.
+- **025-s009 details (Music).**
+  - **Denominator:** 9 steps (1 revoked) by a23 5, a34 2, a52 1 and a59 1. Logged candidates: a59 5. The other agents' counts are unknown (lower bounds 5, 2 and 1).
+  - **Key 96:** inside the keymap's sounding range [24, 96] with shift 0. The calibration measured strings key 96 at velocity 98 at -29.3 dBFS, so it sounds. The 4 notes' own velocities were not probed; research asks for that in the re-proof.
+  - **a60 sweep, pre-declared before any result:** the 23 titles at 89.00-89.33; octave-only backing moves plus lead49 LTK=0 seed sweeps; in place, no gen171. Planned and actually scored candidate counts per title go in a60-new/README.md. Any crossing is reported with that count.
