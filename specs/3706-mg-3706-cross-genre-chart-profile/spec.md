@@ -39,6 +39,13 @@ until that gate passes, the optimiser and the factory refuse the profile as a ta
 Autonomous run (doc-only Spec Kit agent): each answer is the recommended default, recorded as a reversible lead
 decision; research's frozen rules win where they speak.
 
+- Q: Do owner decisions 243/244 change the profile rules? → A: No (research ruling 2026-12-18: the frozen rules are
+  unchanged). One label is allowed: a profile term for melody.motif_recurrence, harmony.scale_alignment or
+  harmony.chromaticism carries `"tag": "owner-suspect (decision 243)"` in the profile document and report. It is a label
+  only: the reader and the scoring ignore it, and a test shows a tagged profile scores exactly as the untagged one.
+  Decisions 243/244 also make range.not_gated strict on every optimisation path (no override flag, variable or fallback);
+  reporting-only scoring stays allowed.
+
 - Q: Who declares each term's side, and how is "declared before any statistic is seen" proven? → A: research writes a
   **declaration** (candidate metric, side lower/upper, one-line musical reason, family, priority order, declared time).
   Engineering commits it as a pinned resource. The profile builder refuses to build when the declaration's declared

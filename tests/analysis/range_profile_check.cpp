@@ -296,6 +296,21 @@ int scoring() {
         }
     }
     RP_CHECK(rises == 0);
+    // Owner decision 243: the owner-suspect tag is a label only; a tagged profile scores exactly as the untagged one.
+    RP_CHECK(an::rangeOwnerSuspectTag("harmony.scale_alignment") == "owner-suspect (decision 243)");
+    RP_CHECK(an::rangeOwnerSuspectTag("melody.motif_recurrence") == "owner-suspect (decision 243)");
+    RP_CHECK(an::rangeOwnerSuspectTag("harmony.chromaticism") == "owner-suspect (decision 243)" && an::rangeOwnerSuspectTag("a.lo").empty());
+    {
+        std::string tagged = kProfile;
+        tagged.replace(tagged.find("\"bound\": 0.4,"), 13, "\"bound\": 0.4, \"tag\": \"owner-suspect (decision 243)\",");
+        auto t = an::readRangeProfileDocument(tagged);
+        RP_CHECK(t.ok() && t->sides == p->sides && t->bounds == p->bounds && t->widths == p->widths && t->weights == p->weights);
+        for (double v : {0.0, 0.1, 0.3, 0.35, 0.4, 0.7, 1.0}) {
+            const std::vector<an::MetricResult> ms = {metric("a.lo", v), metric("b.hi", 1.0 - v), metric("c.lo", v, v > 0.9)};
+            const auto a = an::compositeScore(ms, p.value()), b = an::compositeScore(ms, t.value());
+            RP_CHECK(a.score == b.score && a.coverage == b.coverage && a.excluded == b.excluded);
+        }
+    }
     // Reader refusals.
     RP_CHECK(an::readRangeProfileDocument("{}").error().code == "score.unknown_profile");
     std::string twoTerms = kProfile;

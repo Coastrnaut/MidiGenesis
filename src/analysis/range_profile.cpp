@@ -570,6 +570,7 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in) {
         Json t = JsonObject{{"metric", id}, {"side", d->second->side}, {"reason", d->second->reason}, {"bound", *bound},
                             {"width", width}, {"n_known", static_cast<std::int64_t>(m.nKnown)}};
         t["bound_ci"] = ci ? Json(JsonArray{ci->first, ci->second}) : Json();
+        if (const auto tag = rangeOwnerSuspectTag(id); !tag.empty()) t["tag"] = tag;  // label only (decision 243)
         terms.push(std::move(t));
         if (static_cast<int>(terms.size()) == kRangeMaxTerms) break;
     }
@@ -624,6 +625,12 @@ Result<WeightProfile> readRangeProfileDocument(std::string_view text) {
     p.basis = "range:" + d["genre"].asString() + " (Lakh MIDI Dataset transcriptions, fitting folds 1-4)";
     p.sha256 = sha256Hex(std::string(text));
     return p;
+}
+
+std::string rangeOwnerSuspectTag(const std::string& metric) {
+    if (metric == "melody.motif_recurrence" || metric == "harmony.scale_alignment" || metric == "harmony.chromaticism")
+        return "owner-suspect (decision 243)";
+    return {};
 }
 
 bool rangeProfileName(const std::string& name) { return startsWith(name, "range-") && name.size() > 6; }

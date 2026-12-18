@@ -196,6 +196,10 @@ Result<std::string> buildRangeProfile(const RangeBuildInput& in);
 Result<WeightProfile> readRangeProfileDocument(std::string_view text);
 // The embedded profile range-<genre> (resource analysis.profile.range-<genre>-v1); score.unknown_profile when absent.
 Result<WeightProfile> embeddedRangeProfile(const std::string& name);
+// Owner decision 243 (research ruling: label only, no rule change): "owner-suspect (decision 243)" for
+// melody.motif_recurrence, harmony.scale_alignment and harmony.chromaticism, else empty. The builder writes it as a term's
+// "tag"; the reader and the scoring ignore it.
+std::string rangeOwnerSuspectTag(const std::string& metric);
 // "range-" names.
 bool rangeProfileName(const std::string& name);
 
