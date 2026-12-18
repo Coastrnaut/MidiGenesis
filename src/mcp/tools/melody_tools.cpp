@@ -19,7 +19,9 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/ast.h"
+#include "midigenesis/mgl/theme_isolation.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/theory/theory.h"
 #include "../music_context.h"
 #include "tool_support.h"
@@ -443,7 +445,49 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
     tx.baseRevision = a["base_revision"].asString();
     tx.ops = {op};
     if (!ctx.workspace) return fail("mcp.workspace.unavailable", "workspace sessions are not available in this server");
-    auto c = ctx.workspace->createCandidate(a["session_id"].asString(), a["project_id"].asString(), tx, a["candidate_id"].asString(""));
+    const std::string sid = a["session_id"].asString(), pid = a["project_id"].asString(), from = a["candidate_id"].asString("");
+    // MG-3590 FR-009/FR-013: a motif edit scoped to one cell (track and section) of a shared theme first clones the theme
+    // for that cell in the candidate's plan copy (MG-3577), then replaces the copy's motif, so every other consumer of
+    // the theme keeps its notes. A clone refusal (mgl.clone.*) stages nothing. The project itself never changes.
+    std::string clone;
+    Result<const Candidate*> c = Error{"mcp.workspace.unavailable", ""};
+    if (a.contains("track") || a.contains("section")) {
+        if (!a.contains("track") || !a.contains("section"))
+            return fail("mcp.melody.cell", "a one-cell motif edit names both track and section", a.contains("track") ? "/section" : "/track");
+        Session* s = ctx.workspace->session(sid);
+        if (!s) return fail("mcp.workspace.unknown_session", "unknown or closed session");
+        auto open = s->open.find(pid);
+        if (open == s->open.end()) return fail("mcp.workspace.not_open", "open the project in this session first");
+        mgl::Project work = open->second.project;
+        if (!from.empty()) {
+            auto k = s->candidates.find(from);
+            if (k == s->candidates.end() || k->second.projectId != pid)
+                return fail("mcp.workspace.unknown_candidate", "unknown candidate id for this project in this session");
+            work = k->second.project;
+        }
+        if (mgl::revisionOf(work) != tx.baseRevision)
+            return fail("mcp.workspace.transaction_refused", "mgl.tx.stale_revision: base_revision is not the project's current revision");
+        auto cl = mgl::cloneThemeForCell(work.plan, op.theme, a["track"].asString(), a["section"].asString());
+        if (!cl.ok()) return fail(cl.error());
+        mgl::Project result = work;
+        result.plan = cl.value().plan;
+        clone = cl.value().name;
+        tx.ops[0].theme = clone;
+        tx.baseRevision = mgl::revisionOf(result);
+        auto receipt = mgl::applyTransaction(result, tx);
+        if (!receipt.ok) {
+            std::string msg = "transaction refused";
+            for (const auto& d : receipt.diagnostics)
+                if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
+            return fail("mcp.workspace.transaction_refused", msg);
+        }
+        if (const auto st = orch::checkLocksBeforeSaving(work.score, result.score); !st.ok())
+            return fail("mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message);
+        tx.baseRevision = a["base_revision"].asString();
+        c = ctx.workspace->storeCandidate(sid, pid, std::move(result), from, "melody.apply_motif", mgl::transactionToJson(tx).dump());
+    } else {
+        c = ctx.workspace->createCandidate(sid, pid, tx, from);
+    }
     if (!c.ok()) return fail(c.error());
     const Candidate& cand = *c.value();
     Json r = Json::object();
@@ -460,6 +504,10 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
     prov["theme"] = Json(op.theme);
     prov["transaction"] = Json(clip(mgl::transactionToJson(tx).dump(), 8192));
     r["provenance"] = std::move(prov);
+    if (!clone.empty()) {
+        r["theme_clone"] = Json(clone);
+        r["note"] = Json("theme cloned for " + a["track"].asString() + "/" + a["section"].asString());
+    }
     return ok(std::move(r));
 }
 
@@ -592,15 +640,18 @@ void registerMelodyTools(ToolRegistry& r) {
     addTool(r, "melody.apply_motif", "Replace a theme motif as a candidate",
             "Replaces the motif (pitches and rhythm) of a theme in an opened project's plan as a temporary candidate through an MGL "
             "transaction; tracks playing the theme are re-tiled, locked tracks and sections are refused, the base revision must match, "
-            "and neither the project nor any file is changed.",
+            "and neither the project nor any file is changed. With track and section only that cell changes: the theme is "
+            "cloned for the cell first (refused with mgl.clone.* when it cannot be, for example through a phrase).",
             objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)}, {"candidate_id", parse(kCandidateIdSchema)},
                           {"base_revision", parse(kRevisionSchema)}, {"theme", stringSchema(1, 64, "theme name in the plan")}, {"motif", motifNames},
-                          {"rhythm", rhythm}},
+                          {"rhythm", rhythm},
+                          {"track", stringSchema(1, 64, "with section: edit this track's cell only (the theme is cloned for it first)")},
+                          {"section", stringSchema(1, 64, "with track: edit this section's cell only")}},
                          {"session_id", "project_id", "base_revision", "theme", "motif", "rhythm"}),
             parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
               "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"base_revision":{"type":"string"},"revision":{"type":"string"},
               "notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},"notes_modified":{"type":"integer","minimum":0},
-              "provenance":{"type":"object"}}})"),
+              "provenance":{"type":"object"},"theme_clone":{"type":"string"},"note":{"type":"string"}}})"),
             {"candidate.write", "score.read"}, SideEffect::CandidateWrite, applyMotif);
 }
 

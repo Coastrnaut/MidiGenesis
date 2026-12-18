@@ -4,13 +4,16 @@
 // and the tool count of the candidate tools are unchanged. No candidate tool applies a candidate to a song. Synthetic
 // MGL only, no provider. T019 (FR-008): an AI caller (a role tool loop, or the stdio client) is refused song.merge and
 // song.promote with mcp.tool.host_control_closed; a server the person started with --grant-merge lets the call reach the
-// tool; the person's own call reaches it; the candidate tools are still exactly create, list and discard.
+// tool; the person's own call reaches it; the candidate tools are still exactly create, list and discard. T015 (FR-009,
+// FR-013, SC-004): melody.apply_motif on one cell of a shared theme clones the theme first and changes no note outside
+// the cell; a cell that plays the theme through a phrase is refused with mgl.clone.via_phrase and stages nothing.
 #include "mg_test_main.h"
 #include <QtTest>
 
 #include <algorithm>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "../support/mcp_workspace_fixture.h"
@@ -37,6 +40,33 @@ HARMONY { C | F | G | C }
 TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER C2..C3 }
 TRACK LEAD { ROLE lead; ENGINE contour_arch }
 )";
+
+const char* kShared = R"(MGL 1
+COMPOSITION "Shared hook"
+KEY C_MAJOR
+TEMPO 120
+SECTION A 4 BARS
+SECTION B 4 BARS
+HARMONY main { C | F | G | C }
+THEME HOOK { MOTIF C4 E4 G4 E4; RHYTHM 1/4 1/4 1/4 1/4 }
+PHRASE CALL { HOOK; HOOK }
+TRACK LEAD { ROLE LEAD; THEME HOOK }
+TRACK PAD { ROLE PAD; THEME HOOK }
+TRACK ECHO { ROLE LEAD; THEME CALL }
+TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3 }
+)";
+
+// (track, start, duration, pitch, velocity) of every note, optionally leaving out one track's notes in [from, to).
+std::vector<std::tuple<std::string, long long, long long, int, int>> notesOutside(const Composition& c, const std::string& track, long long from,
+                                                                                   long long to) {
+    std::vector<std::tuple<std::string, long long, long long, int, int>> out;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes)
+            if (!(t.name == track && n.start >= from && n.start < to))
+                out.emplace_back(t.name, static_cast<long long>(n.start), static_cast<long long>(n.duration), n.pitch, n.velocity);
+    std::sort(out.begin(), out.end());
+    return out;
+}
 
 std::string patch(const std::string& rev, const std::string& ops) { return R"({"mgl_patch":1,"base_revision":")" + rev + R"(","ops":[)" + ops + "]}"; }
 Json stdioCall(mcp::McpServer& server, int id, const char* tool, Json arguments) {
@@ -160,6 +190,44 @@ private slots:
             if (spec->name.rfind("candidate.", 0) == 0) candidateTools.push_back(spec->name);
         std::sort(candidateTools.begin(), candidateTools.end());
         QCOMPARE(candidateTools, (std::vector<std::string>{"candidate.create", "candidate.discard", "candidate.list"}));
+    }
+
+    void oneCellMotifEditClonesTheme() {  // T015
+        mgtest::McpWorkspaceFixture f({{"shared.mgl", kShared}});
+        const auto o = f.open("shared.mgl");
+        const Composition before = f.ws()->session(o.session)->open.at(o.project).project.score;
+        Json m = args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(o.revision)},
+                       {"theme", Json("HOOK")}, {"track", Json("LEAD")}, {"section", Json("B")}});
+        JsonArray motif, rhythm;
+        for (const char* p : {"D4", "F4", "A4", "F4"}) motif.push_back(Json(p));
+        for (int i = 0; i < 4; ++i) rhythm.push_back(Json("1/4"));
+        m["motif"] = Json(motif);
+        m["rhythm"] = Json(rhythm);
+        auto made = f.call("melody.apply_motif", m);
+        QVERIFY2(!made.isError, made.text.c_str());
+        QCOMPARE(made.structured["theme_clone"].asString(), std::string("HOOK_LEAD_B"));
+        QCOMPARE(made.structured["note"].asString(), std::string("theme cloned for LEAD/B"));
+        QVERIFY(made.structured["notes_added"].asInt() + made.structured["notes_modified"].asInt() > 0);
+        const mcp::Candidate& cand = f.ws()->session(o.session)->candidates.at(made.structured["candidate_id"].asString());
+        // SC-004: no note outside LEAD's section B (bars 5-8 at 4/4, PPQ 480) changed; the open project is unchanged
+        const long long b0 = 4LL * 1920, b1 = 8LL * 1920;
+        QVERIFY(notesOutside(cand.project.score, "LEAD", b0, b1) == notesOutside(before, "LEAD", b0, b1));
+        QVERIFY(notesOutside(cand.project.score, "", 0, 0) != notesOutside(before, "", 0, 0));
+        QCOMPARE(f.ws()->session(o.session)->open.at(o.project).revision, o.revision);
+        QVERIFY(notesOutside(f.ws()->session(o.session)->open.at(o.project).project.score, "", 0, 0) == notesOutside(before, "", 0, 0));
+
+        // through a phrase: refused, nothing staged
+        const std::size_t kept = f.ws()->session(o.session)->candidates.size();
+        m["track"] = Json("ECHO");
+        auto refused = f.call("melody.apply_motif", m);
+        QVERIFY(refused.isError);
+        QVERIFY2(refused.text.find("mgl.clone.via_phrase") != std::string::npos, refused.text.c_str());
+        QCOMPARE(f.ws()->session(o.session)->candidates.size(), kept);
+        // track without section is a usage refusal
+        m.mutObject().erase("section");
+        m["track"] = Json("LEAD");
+        auto half = f.call("melody.apply_motif", m);
+        QVERIFY(half.isError && half.text.find("mcp.melody.cell") != std::string::npos);
     }
 
     // SC-001 (T007): every generate-class tool keeps nothing or a session candidate only; none keeps the song or a file,
