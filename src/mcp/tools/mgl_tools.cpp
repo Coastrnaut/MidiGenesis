@@ -885,6 +885,9 @@ void registerMglTools(ToolRegistry& r) {
       "note_indices":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096},
         "description":"1-based editable note positions in the extraction. Omit for all editable notes."},
       "boundary_policy":{"type":"string","enum":["preserve"],"maxLength":8},
+      "generated":{"type":"array","minItems":1,"maxItems":64,"description":"MG-3692: which catalogue strategy produced which notes (1-based positions in notes); recorded in the edit trace as a generator directive with basis declared","items":{"type":"object","additionalProperties":false,
+        "required":["strategy","notes"],"properties":{"strategy":{"type":"string","minLength":1,"maxLength":64},
+        "notes":{"type":"array","minItems":1,"maxItems":4096,"items":{"type":"integer","minimum":1,"maximum":4096}}}}},
       "empty":{"type":"boolean","description":"MG-3673: true with notes [] on an intact preserve extraction of a CHART 3 source writes an explicit empty TAKE (removes every editable note; locked notes stay). Without it an empty notes list is refused."},
       "locked_notes":{"type":"array","maxItems":4096,"items":{"type":"object","additionalProperties":false,
         "required":["start","duration","pitch","velocity"],"properties":{

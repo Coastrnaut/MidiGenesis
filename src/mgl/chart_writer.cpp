@@ -1200,8 +1200,8 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
                 const int dir = static_cast<int>(dirs.size());
                 dirs.push(JsonObject{{"op", declared[k].strategy}, {"request_index", static_cast<std::int64_t>(k)},
                                      {"generator", generatorObject(declared[k])}});
-                for (int pos : declared[k].notes) {
-                    const auto& n = notes.asArray()[static_cast<std::size_t>(pos - 1)];
+                for (int position : declared[k].notes) {
+                    const auto& n = notes.asArray()[static_cast<std::size_t>(position - 1)];
                     t.afterDirective.push_back({std::array<int, 4>{static_cast<int>(n["start"].asInt()), static_cast<int>(n["duration"].asInt()),
                                                                    static_cast<int>(n["pitch"].asInt()), static_cast<int>(n["velocity"].asInt())},
                                                 dir});

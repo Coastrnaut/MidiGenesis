@@ -191,6 +191,25 @@ amendment 001): `id_scheme` is `{"schema":"mg.occurrence.id/1","logical":null}`.
 The `matcher` object is open (at least `schema` and `mode`); readers ignore
 matcher fields they do not know.
 
+**Generator ids in the trace (MG-3692).** A `chart-write` request, and a
+`chart-replace` lane or scope entry, may carry `generated`: a list of 1 to 64
+`{strategy, notes}` entries saying which catalogue strategy produced which of
+its notes (1-based positions in that request's or entry's `notes`, each
+position at most once). The strategy must be a registered, enabled catalogue
+strategy; an unknown or disabled id, a policy editor that is not a catalogue
+strategy (such as `silence`) and the ops `write`, `replace`, `changes`,
+`policy` and `input_policy` are refused (`chart.write.generator`,
+`chart.replace.generator`). The declaration changes only the trace: each entry
+becomes a directive whose `op` is the strategy id and whose `generator` is
+`{strategy, strategy_version, catalogue_sha256, basis: "declared",
+declared_notes, traced_notes}`. When every note is declared there is no
+`write` (or `replace`) directive and the removed notes belong to the first
+entry. A `chart-morph` strategy directive carries the same object with `basis:
+"ran"`. Every occurrence of a generator directive carries `generator`
+(`strategy@version`). `catalogue_sha256` is the digest of every catalogue
+strategy's `id@version`, the same as the reproducibility manifest's
+`catalog.sha256`. A trace with no generator directive is unchanged.
+
 **Note matchers (MG-3676).** `midigenesis events FILE.mid --json` lists every
 note with a stable id. `midigenesis events pair A.mid B.mid [--match identity|edit-2tick] --json`
 pairs the notes of two files. Every answer names its matcher as
