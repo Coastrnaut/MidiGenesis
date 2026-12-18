@@ -21,6 +21,10 @@ drill on dev fixtures with the fake claude and the scripted mock. Amends MG-3656
 - Q: Does a quiet-window wait have a time limit? → A: No; it waits while QUIET or gate.lock exists, and STOP or PAUSE ends it.
 - Q: What happens to calls already running when a runner is superseded? → A: They finish and record; no new send starts; the run ends `stopped` with `factory.runner_superseded` (exit 5).
 - Q: How is a usage reading judged fresh when sends run in parallel? → A: By a per-send sequence number, not wall time: a reading records how many sends had started when it was taken, and it allows a start only when no send has started since (lead ruling relayed from slot-3).
+- Owner decision 218 (relayed by the lead, 2026-12-17): the Claude Code `/usage` text is the audit source for usage
+  readings; a reading taken from it is recorded with `source: cli-usage-text` and marked `undocumented` (the text is not a
+  documented interface). A stale or missing reading never authorizes a send: each is a refusal with a named code
+  (`factory.usage_unknown`, `factory.usage_stale`, `factory.usage_unsettled`), tested by the drills.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -163,6 +167,8 @@ usage reader answering in the same second as a parallel send (no `factory.usage_
   folder when the reading was taken), never by whole-second wall times. A reader answering in the same second as a
   parallel send no longer pauses the run with `factory.usage_stale`; a reading taken before a send started never
   allows another start.
+  The budget receipt records the reading's source; a `cli-usage-text` reading is recorded with `source_documented: false`
+  (owner decision 218). A stale or missing reading is always a named refusal, never a send.
 - **FR-009**: Drills (User Story 6) are automated tests using only the fake claude by absolute path and the mock route:
   zero real calls, zero outbound connections. mg_core stays Qt-free.
 

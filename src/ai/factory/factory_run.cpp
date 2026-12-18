@@ -506,7 +506,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             Json before(JsonObject{{"five_hour_percent", Json(u.reading.fiveHourPercent)}, {"weekly_percent", Json(u.reading.weeklyPercent)},
                                    {"read_at", Json(u.reading.readAt)}});
             budget = Json(JsonObject{{"receipt_id", Json("usage:" + sha256Hex(before.dump()))}, {"usage_before", before},
-                                     {"usage_source", Json(opt.usage ? "reader" : "entered")}});
+                                     {"usage_source", Json(opt.usage ? (u.reading.source.empty() ? std::string("reader") : u.reading.source)
+                                                                     : std::string("entered"))}});
+            if (u.reading.source == "cli-usage-text")  // owner decision 218: the /usage text is the audit source, undocumented
+                budget["source_documented"] = Json(false);
         }
         return kGo;
     };
