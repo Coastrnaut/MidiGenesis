@@ -116,7 +116,8 @@ To hear a candidate, call `chart.export_midi` with `source` and `dialect`
 
 To start a chart from a MIDI song, call `chart.import_midi` with `midi_base64`
 (optional `dialect`). It returns `chart`, `chart_sha256` and the `mg.chart.import/1`
-`report`, the same as `midigenesis chart-import` (MG-3714); charts over 1 MiB
+`report`, the same as `midigenesis chart-import` (MG-3714). `midi_base64` holds at most
+1048576 characters (a 768 KiB file), and charts over 1 MiB
 are refused here with `chart.import.too_large`.
 
 Every chart tool takes its chart text, notes and reference MIDI inline and

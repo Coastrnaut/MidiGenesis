@@ -1067,7 +1067,7 @@ void registerMglTools(ToolRegistry& r) {
                      "trip; controllers, bends, text and other content are left out and counted in the report. Reads no files and "
                      "writes nothing; charts over 1 MiB are refused here (use the command).";
     im.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["midi_base64"],"properties":{
-      "midi_base64":{"type":"string","minLength":4,"maxLength":4194304,"description":"the MIDI file, base64"},
+      "midi_base64":{"type":"string","minLength":4,"maxLength":1048576,"description":"the MIDI file, base64 (at most 1048576 characters, a 768 KiB file)"},
       "dialect":{"type":"string","enum":["industrial","funk"],"maxLength":10,"description":"chart dialect; default funk"}}})js").value();
     im.outputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["chart","chart_sha256","report"],"properties":{
       "chart":{"type":"string"},"chart_sha256":{"type":"string"},"report":{"type":"object"}}})js").value();
