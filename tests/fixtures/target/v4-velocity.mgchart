@@ -1,0 +1,32 @@
+# MG-3715 synthetic fixture for the target check: an original eight-bar vamp written for the tests only.
+CHART 2
+SONG "Target Fixture"
+TEMPO 100
+METRE 4/4
+KEY A B C# D E F# G
+SOUND CLAV 7
+SOUND GTL 28
+SOUND BASS 33
+
+PAT riff CLAV
+M @110 A3 2 C#4 2 E4 4 r 4 G4 4
+
+PAT chop GTL
+M @80 r 4 E4 2 r 2 r 4 C#4 2 r 2
+
+PAT low BASS len=0.9
+G x... x... x... x... : A1 A1 E2 A1
+
+PAT kit KIT
+kick  x... x... x... x...
+snare .... x... .... x...
+
+SECTION "Vamp A" bars=4
+CHORDS 1-4 A7
+1-4 riff, chop, low, kit
+
+SECTION "Vamp B" bars=4
+CHORDS 1-4 D7
+1-4 riff, chop, low, kit
+
+END OF SONG

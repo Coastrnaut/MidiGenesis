@@ -1,0 +1,13 @@
+{
+  "aliases": {"funk": "fixture"},
+  "fault_families": {"parse": {}, "range": {}},
+  "genre": "fixture",
+  "id": "target-fixture-wide",
+  "provenance": "synthetic test values: one term that scores 1 on any song with a known value",
+  "schema": "mg.target.chart/1",
+  "terms": [
+    {"family": "groove_lock", "metric": "rhythm.onset_entropy", "p25": -9, "p5": -10, "p75": -8, "p95": 100, "role": "graded", "side": "lower"}
+  ],
+  "threshold": 0.9,
+  "version": "1"
+}

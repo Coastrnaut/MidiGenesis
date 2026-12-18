@@ -1,0 +1,152 @@
+// MG-3715: `midigenesis target check V1 V4` and `midigenesis target score FILE` (the graded CHART of decision 271 and the
+// v4 per-title pass check). See specs/3715-mg-3715-v4-fault-target/contracts/target.md.
+#include <filesystem>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/analysis/v4_target.h"
+#include "midigenesis/core/project.h"
+
+namespace tg = mg::analysis::target;
+
+namespace {
+
+int targetUsage() {
+    std::cerr << "usage:\n"
+                 "  midigenesis target check V1 V4 --rules RULES.json [--genre G] [--dialect funk|industrial] [--plan PLAN.json]\n"
+                 "      [--hook-check LOCKCHECK.json] [--json] [--out FILE.json]\n"
+                 "  midigenesis target score FILE --rules RULES.json [--genre G] [--dialect D] [--plan PLAN.json] [--json] [--out FILE.json]\n"
+                 "V1, V4, FILE: .mgchart (needs --dialect) or MIDI. Exit 0 PASS, 5 FAIL, 2 usage, 3 input or rules error.\n";
+    return 2;
+}
+
+int refuse(const std::string& code, const std::string& message) {
+    std::cerr << code << ": " << message << "\n";
+    return 3;
+}
+
+bool isChart(const std::string& path) {
+    const auto ext = std::filesystem::path(path).extension().string();
+    return ext == ".mgchart";
+}
+
+struct Loaded {
+    bool ok = false;
+    int rc = 0;
+    tg::SongInput song;
+};
+
+Loaded load(const std::string& path, const std::optional<mg::chart::Dialect>& dialect) {
+    Loaded l;
+    auto bytes = mg::readText(path);
+    if (!bytes) {
+        l.rc = refuse("target.input.unreadable", path + ": " + bytes.error().message);
+        return l;
+    }
+    if (isChart(path) && !dialect) {
+        l.rc = refuse("target.input.unreadable", path + ": a chart needs --dialect funk|industrial");
+        return l;
+    }
+    auto song = isChart(path) ? tg::loadChartInput(bytes.value(), *dialect) : tg::loadMidiInput(bytes.value());
+    if (!song) {
+        l.rc = refuse(song.error().code, path + ": " + song.error().message);
+        return l;
+    }
+    l.ok = true;
+    l.song = std::move(song).take();
+    return l;
+}
+
+void printText(const mg::Json& report, bool check) {
+    const mg::Json& song = check ? report["v4"] : report["song"];
+    std::cout << "target " << (check ? "check" : "score") << ": " << report["verdict"].asString() << " CHART " << song["chart"].asDouble()
+              << " (threshold " << report["threshold"].asDouble();
+    if (check) std::cout << "; v1 " << report["v1"]["chart"].asDouble();
+    std::cout << "; genre " << report["rules"]["genre"].asString() << ")\n";
+    for (const auto& g : song["gate"].asArray())
+        if (g["status"].asString() == "fail") std::cout << "  " << g["code"].asString() << ": " << g["detail"].dump() << "\n";
+}
+
+}  // namespace
+
+int runTargetCommand(int argc, char** argv) {
+    if (argc < 3) return targetUsage();
+    const std::string sub = argv[2];
+    const bool check = sub == "check";
+    if (!check && sub != "score") return targetUsage();
+    std::vector<std::string> files;
+    std::map<std::string, std::string> opts;
+    bool json = false;
+    for (int i = 3; i < argc; ++i) {
+        const std::string a = argv[i];
+        if (a == "--json") {
+            json = true;
+        } else if (a == "--rules" || a == "--genre" || a == "--dialect" || a == "--plan" || a == "--hook-check" || a == "--out") {
+            if (i + 1 >= argc || opts.count(a)) return targetUsage();
+            opts[a] = argv[++i];
+        } else if (a.rfind("--", 0) == 0) {
+            return targetUsage();
+        } else {
+            files.push_back(a);
+        }
+    }
+    if (files.size() != (check ? 2u : 1u) || !opts.count("--rules")) return targetUsage();
+    if (!check && opts.count("--hook-check")) return targetUsage();
+    std::optional<mg::chart::Dialect> dialect;
+    if (opts.count("--dialect")) {
+        dialect = mg::chart::dialectFromName(opts["--dialect"]);
+        if (!dialect) return targetUsage();
+    }
+    auto rulesText = mg::readText(opts["--rules"]);
+    if (!rulesText) return refuse("target.rules.invalid", opts["--rules"] + ": " + rulesText.error().message);
+    auto rules = tg::parseRules(rulesText.value());
+    if (!rules) return refuse(rules.error().code, rules.error().message);
+    tg::CheckInputs in;
+    // The genre: --genre, else the chart's dialect, else the rules file's own; resolved through the file's aliases.
+    std::string genre;
+    if (opts.count("--genre")) genre = opts["--genre"], in.genreSource = "option";
+    else if (dialect && isChart(files[0])) genre = mg::chart::dialectName(*dialect), in.genreSource = "chart";
+    if (!genre.empty()) {
+        auto resolved = tg::resolveGenre(rules.value(), genre);
+        if (!resolved) return refuse(resolved.error().code, resolved.error().message);
+    }
+    if (opts.count("--plan")) {
+        auto t = mg::readText(opts["--plan"]);
+        if (!t) return refuse("target.plan.invalid", opts["--plan"] + ": " + t.error().message);
+        auto plan = tg::parsePlan(t.value());
+        if (!plan) return refuse(plan.error().code, plan.error().message);
+        in.plan = plan.value();
+        in.planSha256 = mg::sha256Hex(t.value());
+    }
+    if (opts.count("--hook-check")) {
+        auto t = mg::readText(opts["--hook-check"]);
+        if (!t) return refuse("target.hook.invalid", opts["--hook-check"] + ": " + t.error().message);
+        auto j = mg::Json::parse(t.value());
+        if (!j) return refuse("target.hook.invalid", "not JSON");
+        if (auto st = tg::checkLockRecord(j.value()); !st) return refuse(st.error().code, st.error().message);
+        in.hook = j.value();
+        in.hookSha256 = mg::sha256Hex(t.value());
+    }
+    if (opts.count("--out") && std::filesystem::exists(opts["--out"])) return refuse("target.output.exists", opts["--out"] + " exists");
+    mg::Json report;
+    if (check) {
+        auto v1 = load(files[0], dialect);
+        if (!v1.ok) return v1.rc;
+        auto v4 = load(files[1], dialect);
+        if (!v4.ok) return v4.rc;
+        report = tg::checkTarget(v1.song, v4.song, rules.value(), in);
+    } else {
+        auto s = load(files[0], dialect);
+        if (!s.ok) return s.rc;
+        report = tg::scoreTarget(s.song, rules.value(), in);
+    }
+    const std::string text = report.dump(2) + "\n";
+    if (opts.count("--out")) {
+        if (auto st = mg::writeTextAtomic(opts["--out"], text, false); !st) return refuse("target.output.unwritable", st.error().message);
+    }
+    if (json) std::cout << text;
+    else printText(report, check);
+    return report["verdict"].asString() == "PASS" ? 0 : 5;
+}

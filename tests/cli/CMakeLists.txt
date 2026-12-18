@@ -457,6 +457,15 @@ add_test(NAME cli.chart_identity
             "-DFIXTURES=${MG_FIXTURE_DIR}/chart/identity"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_identity"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_identity.cmake")
+# MG-3715: target check|score (the graded CHART, decision 271) on synthetic chart fixtures: PASS, planted gate zeros,
+# genre resolution and refusal, usage and rules errors, the shipped synthetic rules, identical bytes, analyze --all parity.
+add_test(NAME cli.fault_check
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/target"
+            "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/fault_check"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/fault_check.cmake")
+set_tests_properties(cli.fault_check PROPERTIES TIMEOUT 600)
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.
