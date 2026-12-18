@@ -77,6 +77,7 @@ private slots:
     void connectSelectsNewestOpusAndDeletesTestCredential();
     void connectHonoursPinnedModel();
     void connectBlockedWithoutKeyFile();
+    void connectUsesKeyRing();
     void aisongClaudeMockEndToEnd();
     void aisongLocalMockEndToEnd();
     void aisongFlaggedPlan();
@@ -217,6 +218,40 @@ void TestRealValidationConnect::connectBlockedWithoutKeyFile() {
     const Json r = readJson(QDir(out).filePath("result.json"));
     QCOMPARE(r["claude"]["requests"].asInt(), std::int64_t(0));
     QVERIFY(!r["claude"]["error_code"].asString().empty());
+}
+
+// MG-3452: with --share, connect takes the key ring's active key as bench and aisong do (no key file, MOCK ring, mock
+// model listing, no network). Only the label, length and masked tail are recorded; the key text is in no file.
+void TestRealValidationConnect::connectUsesKeyRing() {
+    const QString ledger = ringLedger("ring-connect", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    const QByteArray ledgerBefore = [&] { QFile f(ledger); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); }();
+    const QString out = path("connect-ring");
+    const int code = run({"connect", "--out", out, "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock", "yes",
+                          "--now-utc", kMockNowUtc});
+    QCOMPARE(code, 0);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["claude"]["connected"].asBool(), true);
+    QCOMPARE(r["claude"]["mock_transport"].asBool(), true);
+    QCOMPARE(QString::fromStdString(r["key"]["source"].asString()), QString("key ring"));
+    QCOMPARE(QString::fromStdString(r["key"]["label"].asString()), QString("k1"));
+    QCOMPARE(r["claude"]["credential"]["verified_absent"].asBool(), true);
+    QVERIFY(r.dump().find("keyfile.") == std::string::npos);  // the key file route was not taken
+    const QByteArray mockKey = QByteArray("sk-ant-mock-c15-k1") + QByteArray(24, '0');
+    for (const QString& folder : {out, QFileInfo(ledger).absolutePath()}) {
+        const auto files = filesBelow(folder);
+        for (auto it = files.begin(); it != files.end(); ++it) QVERIFY2(!it.value().contains(mockKey), qPrintable(it.key()));
+    }
+    // Listing models books nothing: the ledger's keys and amounts are unchanged.
+    const QByteArray ledgerAfter = [&] { QFile f(ledger); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); }();
+    const Json lb = Json::parse(ledgerBefore.toStdString()).value();
+    const Json la = Json::parse(ledgerAfter.toStdString()).value();
+    QCOMPARE(la["keys"].dump(), lb["keys"].dump());
+    // One key source only: --key-file beside --share is a usage error and nothing is sent.
+    QCOMPARE(run({"connect", "--out", path("connect-ring-both"), "--share", "research", "--key-ring-ledger", ledger, "--key-file", keyFile_,
+                  "--local", "no", "--mock", "yes", "--now-utc", kMockNowUtc}),
+             2);
+    QVERIFY(!QFileInfo::exists(QDir(path("connect-ring-both")).filePath("result.json")));
 }
 
 void TestRealValidationConnect::aisongClaudeMockEndToEnd() {

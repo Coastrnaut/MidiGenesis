@@ -1,0 +1,22 @@
+# Tasks: real_validation connect uses the key ring (MG-3452)
+
+**Input**: spec.md, plan.md, research.md, quickstart.md
+
+## Phase 1: User Story 1 - Connect check on the key ring (P1)
+
+- [X] T001 [US1] Refuse `--key-file` beside `--share` with exit 2 before anything runs in cmdConnect, tests/tools/real_validation.cpp (FR-003)
+- [X] T002 [US1] With `--share`, open the ring with ensureRing and take the active key (mock: mock ring key; real: makeKeyRingCredentialSource over CredentialKeyVault) in tests/tools/real_validation.cpp (FR-001)
+- [X] T003 [US1] Record only source "key ring", label, length and maskApiKey; register the key as a session secret, wipe it after use, record keyring.unavailable / keyring.no_usable_key with nothing sent (FR-002, FR-005)
+- [X] T004 [US1] Test slot connectUsesKeyRing in tests/qt/test_real_validation_connect.cpp: exit 0, connected, label k1, key text in no file, ledger keys unchanged, both flags exit 2 (SC-001, SC-002, FR-006)
+
+## Phase 2: User Story 2 - Key-file route unchanged (P2)
+
+- [X] T005 [US2] Leave the key-file branch as before (now the else branch) in tests/tools/real_validation.cpp (FR-004)
+
+## Phase 3: Polish
+
+- [ ] T006 Build and run `^test_real_validation_connect$` and the other real_validation tests (SC-003)
+
+## Dependencies
+
+T001-T005 in one file in order; T006 last.

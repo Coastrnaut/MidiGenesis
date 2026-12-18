@@ -14,8 +14,7 @@ tests/qt/test_real_validation_connect.cpp (mock ring, no key file, no network).
 
 **Language/Version**: C++20, Qt 6 Core/Network (paid-run client, never mg_core)
 **Primary Dependencies**: ai::KeyRingSession, qt::CredentialKeyVault, qt::makeKeyRingCredentialSource (existing)
-**Testing**: `test_real_validation_connect connectUsesKeyRing` (new slot, registered as its own CTest); existing slots
-unchanged
+**Testing**: new slot `connectUsesKeyRing` in the existing CTest `test_real_validation_connect`; existing slots unchanged
 **Constraints**: no key text printed, logged or written; no network in tests; nothing reserved or charged
 **Scale/Scope**: ~40 lines in cmdConnect; one test slot
 
@@ -30,7 +29,6 @@ unchanged
 ```text
 tests/tools/real_validation.cpp                  # cmdConnect key source
 tests/qt/test_real_validation_connect.cpp        # connectUsesKeyRing
-tests/qt/CMakeLists.txt                          # registration of the slot test
 ```
 
 ## Complexity Tracking

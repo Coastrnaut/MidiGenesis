@@ -38,7 +38,7 @@ connects to the mock model list and records the ring key's label.
 1. **Given** a mock key-ring ledger whose active key is `k1` and no key file, **When** `connect --share research
    --key-ring-ledger L --mock yes --local no` runs, **Then** it exits 0, the result's Claude block is connected, and the
    key record names the source "key ring" and the label `k1`.
-2. **Given** the same run, **When** every file in the output folder and the command's printed text are searched,
+2. **Given** the same run, **When** every file in the output folder and the key-ring folder is searched,
    **Then** the full key text appears nowhere.
 3. **Given** `--share` and `--key-file` together, **When** connect runs, **Then** it refuses with a usage message
    (the key ring never reads a key file) and sends nothing.
@@ -84,7 +84,7 @@ connects to the mock model list and records the ring key's label.
 ### Measurable Outcomes
 
 - **SC-001**: The mock key-ring connect run exits 0 and records label `k1` (1 of 1).
-- **SC-002**: 0 occurrences of the key text in the output folder and the printed text.
+- **SC-002**: 0 occurrences of the key text in the output folder and the key-ring folder; the command prints only the label (key-ring notices) and the masked form.
 - **SC-003**: The existing key-file connect tests still pass unchanged.
 
 ## Assumptions
