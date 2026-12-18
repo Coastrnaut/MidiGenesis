@@ -224,3 +224,4 @@ tests/daw/evidence/** -text
 resources/factory/guides/*.md text eol=lf
 # MG-3654 amendment 002 (owner decision 214): the 400's harness system texts and PROMPT templates, same rule
 resources/factory/guides/*.txt text eol=lf
+resources/analysis/statistics/groove-* text eol=lf

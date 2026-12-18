@@ -41,3 +41,6 @@
 ## R7 Where the files live
 - Decision: map and statistics file under resources/analysis/statistics/ (the folder MG-3705 also uses); the list, the
   counts and both window tables stay in MidiGenesis-tmp.
+
+Map file pinned (T001): resources/analysis/statistics/groove-roland-to-gm.tsv, sha256
+`dd2ce5075e5194905ee60bdc987225d0e80142dec5476278bb9ac7ffe30e567b` (LF bytes; .gitattributes keeps LF).

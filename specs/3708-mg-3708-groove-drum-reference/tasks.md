@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Commit the Roland-to-GM map (page GM Mapping column: 22 and 26 drop, the other 20 page pitches map to themselves) in resources/analysis/statistics/groove-roland-to-gm.tsv and record its sha256 in research.md R4
+- [X] T001 Commit the Roland-to-GM map (page GM Mapping column: 22 and 26 drop, the other 20 page pitches map to themselves) in resources/analysis/statistics/groove-roland-to-gm.tsv and record its sha256 in research.md R4
 
 ## Phase 2: Foundational (core extract)
 
