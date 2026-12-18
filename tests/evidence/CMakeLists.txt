@@ -512,3 +512,13 @@ foreach(_mg_harm families one_family_refused)
              COMMAND mg_evidence_harmonise_test ${_mg_harm} "${CMAKE_BINARY_DIR}/evidence/harmonise_${_mg_harm}")
     set_tests_properties(evidence.harmonise_${_mg_harm} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+
+# MG-3704: lakh-select and lakh-summary on a synthetic Lakh-shaped folder in a temporary folder outside every
+# repository (the selection refuses an output folder inside a Git working tree). Never reads the real dataset.
+add_executable(mg_evidence_lakh_test "${CMAKE_CURRENT_LIST_DIR}/lakh/test_lakh.cpp")
+target_link_libraries(mg_evidence_lakh_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_lakh_test)
+foreach(_mg_lakh select refusals summary)
+    add_test(NAME evidence.lakh_${_mg_lakh} COMMAND mg_evidence_lakh_test ${_mg_lakh})
+    set_tests_properties(evidence.lakh_${_mg_lakh} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
