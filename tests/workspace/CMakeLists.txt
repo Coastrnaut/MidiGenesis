@@ -85,8 +85,9 @@ target_link_libraries(section_lock_notes_check PRIVATE mg_core)
 mg_apply_flags(section_lock_notes_check)
 add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_check)
 set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
-# MG-3561: locked bars are heard as before in the song workspace; the place of a section. Written and compiled, not run.
-foreach(_check locked_bars_workspace section_place)
+# MG-3561: locked bars are heard as before in the song workspace; the place of a section; songs without locks keep their
+# versions and fingerprints (lockfree_versions, T020: its --list output is compared between builds before and after).
+foreach(_check locked_bars_workspace section_place lockfree_versions)
     mg_test_program(mg_core_tests ${_check}_check core_standalone/${_check}_check.cpp)
     target_link_libraries(${_check}_check PRIVATE mg_core)
     mg_apply_flags(${_check}_check)
