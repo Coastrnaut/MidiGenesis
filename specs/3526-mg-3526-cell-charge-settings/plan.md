@@ -1,113 +1,60 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Result cells store the billed charge and the settings
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-3526-3528` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/3526-mg-3526-cell-charge-settings/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The factory runner adds a `bench` part (`mg.bench_cell/1`) to every attempt record: state, charge, estimate, settings and
+reached_model. A Qt-free reader lists every planned cell of a run (not_run when there is no attempt, old when the record
+has no bench part) and checks a JSONL export (refusing incomplete lines and a cut last line). New CLI verb
+`factory cells`. Nothing else in the record, the pin, consent, caps or sends changes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new (mg_core Json, platform file helpers)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: attempt records `RUN/cells/NNN/attempt-K/record.json` (added field); JSONL export on stdout
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: new `core.factory_cells` (tests/core_standalone/factory_cells_check.cpp) over the planted mock route;
+`core.factory_run` must stay green unchanged
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux, macOS
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI over the Qt-free core
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: n/a
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; no record text (request, reply, system) in the cells output; pin and plan sha unchanged
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: up to 9999 cells per run
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- II Local-first, deterministic: the reader is offline and deterministic (cell order). Pass.
+- III Safe integrations: no send, cap, consent or retry change. Pass.
+- V Proportionate verification: one check program with planted runs and planted files. Pass.
+- VI Honest quality: the billed charge is null with a source when the route does not bill; never guessed. Pass.
+- VII Provenance and privacy: settings and binary sha recorded; no model text printed. Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/3526-mg-3526-cell-charge-settings/  plan.md research.md data-model.md quickstart.md contracts/factory-cells.md
+                                          checklists/ tasks.md
+include/midigenesis/ai/factory.h          kBenchCellSchema, benchPart, readRunCells, checkBenchCellsJsonl
+src/ai/factory/factory_run.cpp            bench part at both record writes
+src/ai/factory/factory_cells.cpp          state mapping, readers (new)
+src/cli/factory_batch_cli.cpp             `factory cells --run DIR | --check FILE`
+tests/core_standalone/factory_cells_check.cpp, tests/core/CMakeLists.txt   core.factory_cells
+docs/cli/README.md                        factory usage line
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the factory module (MG-3656); one new source file for the readers.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
