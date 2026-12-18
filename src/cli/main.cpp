@@ -40,6 +40,7 @@
 #include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/metrics_batch.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
 #include "midigenesis/arrange/song_from_source.h"
@@ -277,18 +278,8 @@ void printByKind(std::ostream& out, const std::string& what, const std::vector<e
     }
 }
 
-Result<Composition> loadAny(const std::string& path) {
-    if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
-    if (songtext::isSongTextPath(path)) return songtext::loadScore(path, std::cerr);
-    if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, std::cerr);  // MG-1603
-    auto opened = midi::openSongFile(path);
-    if (!opened) return opened.error();
-    for (const auto& w : opened->report.warnings)  // MG-2234
-        if (midi::isOpenNote(w.code)) std::cerr << "note: " << w.message << "\n";
-    midi::OpenedSong song = std::move(opened).take();
-    for (const std::string& remark : theory::completeOpenedSong(song.song, song.report.tracksWithoutProgram)) std::cerr << "remark: " << remark << "\n";  // MG-3549, MG-3552
-    return std::move(song.song);
-}
+// MG-3703: the loader lives in core so `studio metrics batch` loads every file exactly as analyze does.
+Result<Composition> loadAny(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr); }
 
 // "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.
 std::optional<std::pair<int, int>> parseMeter(const std::string& text) {

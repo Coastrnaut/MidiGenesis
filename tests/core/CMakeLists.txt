@@ -1349,6 +1349,13 @@ set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "
 mg_test_program(mg_core_tests r7_smf_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/smf/smf_check.cpp)
 target_link_libraries(r7_smf_check PRIVATE mg_core)
 mg_apply_flags(r7_smf_check)
+# MG-3703: the all-metrics batch table (list/map parsing and table text; the cell-by-cell comparison with analyze --all
+# runs from cli.metrics_batch).
+mg_test_program(mg_core_tests metrics_batch_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/metrics_batch/metrics_batch_check.cpp)
+target_link_libraries(metrics_batch_check PRIVATE mg_core)
+mg_apply_flags(metrics_batch_check)
+add_test(NAME core.metrics_batch_units COMMAND mg_core_tests metrics_batch_check units)
+set_tests_properties(core.metrics_batch_units PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check: OK" TIMEOUT 300)
 # Full case names, written out for the property-check lookup of tests/fixtures/pins-manifest.json:
 #   core.r7_smf_dump core.r7_smf_write
 mg_param_tests(FAMILY smf NAME core.r7_smf_@CASE@ CASES dump write

@@ -8,7 +8,7 @@
     "mcp-route": 3,
     "schema": 327,
     "sidecar": 1,
-    "studio": 166,
+    "studio": 167,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -7406,6 +7406,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/733-mg-733-metric-documentation-cards",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "metrics batch",
+      "owner": "MG-3703",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3703-mg-3703-studio-metrics-batch",
       "support": "supported"
     },
     {

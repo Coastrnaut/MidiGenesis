@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 166
+Catalog version: mg.studio.catalog/1 minor 167
 
-Commands: 166. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 167. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -7268,6 +7268,131 @@ Output schema (`result`):
   },
   "required": [
     "schema"
+  ],
+  "type": "object"
+}
+```
+
+## studio metrics batch
+
+every registered metric of many song files as one table (analyze --all values; no song needed)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio metrics batch --list {song} --out {outdir}/table.tsv --json` -> exit 2: without --all the command is refused with studio.usage.metrics_batch (the table always holds every registered metric)
+- `studio metrics batch --all --out {outdir}/table.tsv --json` -> exit 2: without --list the command is refused with studio.usage.metrics_batch
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "all": {
+      "description": "every registered metric, as analyze --all (required)",
+      "type": "boolean"
+    },
+    "jobs": {
+      "description": "threads, 1 to 16 (default 1); the table is the same for every value",
+      "pattern": "^[0-9]{1,2}$",
+      "type": "string"
+    },
+    "lead_lane_from": {
+      "description": "text file of FILE<TAB>TRACK NAME lines: the lead track of a listed file, as analyze --melody-track",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "list": {
+      "description": "text file naming one song file per line (the text before the first tab; # comments); relative paths from the list's folder",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "the table to write (tab-separated)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "description": "replace an existing table",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "list",
+    "all",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "mg.metrics_batch.summary.v1: the table's row counts, its scorer digest and the written file",
+  "properties": {
+    "failed": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "interpretation": {
+      "enum": [
+        "diagnostic values, not quality judgements"
+      ],
+      "type": "string"
+    },
+    "jobs": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "metric_count": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "out": {
+      "type": "object"
+    },
+    "rows": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema": {
+      "enum": [
+        "mg.metrics_batch.summary.v1"
+      ],
+      "type": "string"
+    },
+    "scored": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "scorer_sha256": {
+      "type": "string"
+    },
+    "source_commit": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "rows",
+    "scored",
+    "failed",
+    "metric_count",
+    "scorer_sha256",
+    "source_commit",
+    "jobs",
+    "out",
+    "interpretation"
   ],
   "type": "object"
 }
