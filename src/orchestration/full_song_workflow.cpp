@@ -306,6 +306,75 @@ static std::optional<mgl::Document> critiquePlanFor(const Composition& score) {
     return plan;
 }
 
+namespace {
+
+// MG-3700: one lock key of orch::lockViolations ("chord:I", "track:NAME", "note:ID", "section:L", "region:ID") in plain
+// words, for the refusal of a compose on a song with locked material. Bars are 1-based.
+std::string describeComposeLock(const Composition& head, const Composition& reference, const std::string& key) {
+    const auto rest = [&](std::string_view prefix) { return key.substr(prefix.size()); };
+    if (key.rfind("chord:", 0) == 0) {
+        std::size_t i = 0;
+        try {
+            i = static_cast<std::size_t>(std::stoull(rest("chord:")));
+        } catch (...) {
+            return key;
+        }
+        if (i >= head.chords.size()) return key;
+        const ChordEvent& ch = head.chords[i];
+        const int bar = head.timeMap.tickToBar(ch.start).bar;
+        std::string out = "the locked chord " + ch.symbol + " of bar " + std::to_string(bar + 1);
+        const Tick at = reference.timeMap.barToTick(bar);
+        const auto it = std::find_if(reference.chords.begin(), reference.chords.end(),
+                                     [&](const ChordEvent& c) { return c.start <= at && at < c.start + std::max<Tick>(c.duration, 1); });
+        if (it == reference.chords.end()) return out + " (the new song has no chord there)";
+        return out + " (the new song puts " + it->symbol + " there)";
+    }
+    if (key.rfind("track:", 0) == 0) return "the locked track " + rest("track:");
+    if (key.rfind("note:", 0) == 0) {
+        for (const auto& t : head.tracks)
+            for (const auto& n : t.notes)
+                if ("note:" + std::to_string(n.id) == key)
+                    return "a locked note of track " + t.name + " in bar " + std::to_string(head.timeMap.tickToBar(n.start).bar + 1);
+        return key;
+    }
+    if (key.rfind("section:", 0) == 0) {
+        const std::string label = rest("section:");
+        for (const auto& sec : head.sections)
+            if (sec.label == label)
+                return "the locked section " + label + " (bars " + std::to_string(sec.startBar + 1) + "-" +
+                       std::to_string(sec.startBar + sec.bars) + ")";
+        return "the locked section " + label;
+    }
+    if (key.rfind("region:", 0) == 0) return "the region lock " + rest("region:");
+    return key;
+}
+
+// MG-3700: compose writes a whole new song, so a song with any locked material is refused before anything is written,
+// naming the first locked item the new song would change (or, when it would change none, the first lock it would drop).
+Status refuseComposeOnLocks(const Composition& head, const LockSummary& locks, const Composition& reference) {
+    if (locks.tracks.empty() && locks.notes.empty() && locks.chords.empty() && locks.sections.empty() && locks.regions.empty())
+        return okStatus();
+    const std::vector<std::string> changed = lockViolations(head, reference);
+    std::string item;
+    if (!changed.empty()) {
+        item = describeComposeLock(head, reference, changed.front());
+        if (changed.size() > 1)
+            item += "; and " + std::to_string(changed.size() - 1) + " more locked item" + (changed.size() == 2 ? "" : "s");
+    } else {
+        std::string key;
+        if (!locks.tracks.empty()) key = "track:" + locks.tracks.front();
+        else if (!locks.notes.empty()) key = "note:" + std::to_string(locks.notes.front());
+        else if (!locks.chords.empty()) key = "chord:" + std::to_string(locks.chords.front());
+        else if (!locks.sections.empty()) key = "section:" + locks.sections.front();
+        else key = "region:" + locks.regions.front().substr(0, locks.regions.front().find('#'));
+        item = describeComposeLock(head, reference, key) + " (compose would remove its lock)";
+    }
+    return Status::fail("ws.service.locked", "compose writes a new song, which would change locked material: " + item +
+                                         "; nothing was written. Unlock it in the studio, or compose into a new song folder.");
+}
+
+}  // namespace
+
 Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const FullSongOptions& options) {
     using R = Result<FullSongReport>;
     if (options.workers < 1 || options.workers > kMaxParallelWorkers || options.maxRepairs < 0 || options.maxRepairs > kMaxWorkflowRepairs ||
@@ -330,6 +399,8 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     // ---- plan: the skeleton draft (never main) ----
     auto mainHead = service.snapshot("main");
     if (!mainHead.ok()) return mainHead.error();
+    if (auto locked = refuseComposeOnLocks(mainHead.value().envelope.score, mainHead.value().envelope.locks, reference); !locked.ok())
+        return locked.error();
     auto skeletonEnv = ws::envelopeFromScore(studySkeleton(reference), mainHead.value().envelope.constraints);
     if (!skeletonEnv.ok()) return skeletonEnv.error();
     auto skeleton = ws::saveCandidate(service, mainHead.value(), "song/plan", skeletonEnv.value(), "lead_composer", "five-minute study: plan skeleton");
