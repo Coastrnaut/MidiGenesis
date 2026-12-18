@@ -2306,6 +2306,36 @@ midigenesis envelope pool A.json B.json ... [--out POOL.json]
     - `controls.unchecked` when `input_sha256` is not named;
     - `controls.unrepeated` when there are fewer than 2 distinct repeats per fixture and build.
 
+### Interleaved factory runs (MG-3690)
+
+```text
+midigenesis factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended]
+```
+
+`factory interleave` sends the cells of 2 to 16 factory runs in one seeded order. No arm then gets all the early or
+all the late sends.
+
+- **The plan**: `mg.factory.interleave/1` holds `order_seed` (0..2^63-1) and `runs`, each `{name, arm, pool, run}`.
+  Paths are relative to the plan file. Names and folders are unique, and there is no pilot. A bad plan is refused with
+  `factory.interleave`.
+- **The order**: one seeded permutation of every (run, cell) pair. It uses SplitMix64 with Fisher-Yates over the
+  runs in plan order and each pool's cells in order. The order is written once to `DIR/order.json`
+  (`mg.factory.order/1`: positions `{position, run, cell}` and `order_sha256`). The same seed gives a byte-identical
+  file.
+- **Planning**: every run's `run.json` pins `interleave {name, order_seed, order_sha256, positions}`, so each run's
+  consent (`factory consent --run FOLDER --plan-sha256 SHA`, using the sha256 that `--dry-run` prints) covers its
+  place in the order.
+- **Sending**: positions go one at a time, in order. Each one is the first attempt of its cell in its own run, through
+  that run's gates. Each record carries `order {seed, position, order_sha256}`, and each run's envelope holds
+  `order_seed` and `order_sha256` in `parameters`. `DIR/progress.tsv` gets one line per position: position, run,
+  cell, state and code.
+- **Halts and resume**:
+  - A pause, a stop, the cap or a refusal (for example `consent.required`) stops the whole interleave at that
+    position.
+  - The same command later resumes at the first position without an attempt. Nothing is resent.
+  - Another seed, plan, run or pool in the same `--out` folder is refused with `factory.order_changed`.
+  - Exit codes: 0 done, 3 a cell open, 4 paused or cap, 5 stopped, 2 refused.
+
 ### Production MIDI export
 
 ```text
