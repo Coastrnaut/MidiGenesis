@@ -48,3 +48,8 @@ foreach(_mc_case descriptor chord modes hook compare)
     add_test(NAME analysis.match_${_mc_case} COMMAND mg_core_tests match_check ${_mc_case})
     set_tests_properties(analysis.match_${_mc_case} PROPERTIES PASS_REGULAR_EXPRESSION "match_check ${_mc_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-3681 follow-up: the silent_140 and length_141 regression cases on MG-3678's core guards (silentNew, lengthCheck).
+add_test(NAME regress.silent_140 COMMAND mg_core_tests must_sound_check silent)
+set_tests_properties(regress.silent_140 PROPERTIES PASS_REGULAR_EXPRESSION "must_sound_check silent: OK" TIMEOUT 300)
+add_test(NAME regress.length_141 COMMAND mg_core_tests must_sound_check lengths)
+set_tests_properties(regress.length_141 PROPERTIES PASS_REGULAR_EXPRESSION "must_sound_check lengths: OK" TIMEOUT 300)

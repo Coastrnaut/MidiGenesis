@@ -476,3 +476,10 @@ target_link_libraries(chart_empty_take_check PRIVATE mg_core)
 mg_apply_flags(chart_empty_take_check)
 add_test(NAME core.chart_empty_take COMMAND mg_core_tests chart_empty_take_check)
 set_tests_properties(core.chart_empty_take PROPERTIES PASS_REGULAR_EXPRESSION "chart_empty_take_check: OK" TIMEOUT 300)
+
+# MG-3681: regression cases of the week's failures as product guards (tier_gate, never full or windows_only).
+mg_test_program(mg_core_tests regress_term_set_check mgl/regress_term_set_check.cpp)
+target_link_libraries(regress_term_set_check PRIVATE mg_core)
+mg_apply_flags(regress_term_set_check)
+add_test(NAME regress.term_set COMMAND mg_core_tests regress_term_set_check "${MG_FIXTURE_DIR}/chart")
+set_tests_properties(regress.term_set PROPERTIES PASS_REGULAR_EXPRESSION "regress.term_set: OK" TIMEOUT 300)

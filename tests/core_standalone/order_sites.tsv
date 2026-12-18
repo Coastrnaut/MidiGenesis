@@ -31,6 +31,13 @@ src/analysis/corpus_holdout.cpp	1	values	names or ids (text)	std::sort(sortedUni
 src/analysis/corpus_taxonomy.cpp	1	values	names or ids (text)	std::sort(unreadable.begin(), unreadable.end());
 src/analysis/critique_set.cpp	1	values	names or ids (text)	std::sort(fs.begin(), fs.end());
 src/analysis/diversity.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(others.begin(), others.end());
+src/analysis/factory_extra.cpp	1	values	the tuple holds every field (onset, lane, indices)	std::sort(found.begin(), found.end());
+src/analysis/factory_judge.cpp	1	values	the comparison covers every JNote field	std::sort(all.begin(), all.end(), [](const JNote& a, const JNote& b) { return std::tie(a.start, a.dur, a.pitch, a.vel) < std::tie(b.start, b.dur, b.pitch, b.vel); });
+src/analysis/factory_judge.cpp	1	values	whole numbers	std::sort(bass.begin(), bass.end());
+src/analysis/factory_judge.cpp	1	values	the tuple holds every field (lane, step, pitch)	std::sort(key.begin(), key.end());
+src/analysis/factory_judge.cpp	1	values	the comparison covers every JNote field	std::sort(ns.begin(), ns.end(), [](const JNote& a, const JNote& b) { return std::tie(a.start, a.pitch, a.dur, a.vel) < std::tie(b.start, b.pitch, b.dur, b.vel); });
+src/analysis/factory_judge.cpp	2	values	whole numbers or reals (percentiles)	std::sort(v.begin(), v.end());
+src/analysis/factory_judge.cpp	1	values	the comparison covers every field (start, duration, pitch, velocity, lane)	std::sort(who.begin(), who.end(), [](const W& x, const W& y) {
 src/analysis/fault_suite.cpp	1	values	every field of the note: start, duration, pitch, velocity	std::sort(got.begin(), got.end());
 src/analysis/fault_suite.cpp	1	values	every field of the note: start, duration, pitch, velocity	std::sort(inWin.begin(), inWin.end());
 src/analysis/fault_suite.cpp	1	values	whole numbers	std::sort(onsets.begin(), onsets.end());
