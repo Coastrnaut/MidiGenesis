@@ -20,7 +20,7 @@ description: "Task list for MG-3627 experiment audibility guard (implemented; ta
 
 ## Phase 2: Foundational
 
-- [ ] T003 Implement `low_notes(parent_raw, child_raw)` returning {track, tick, key, velocity, parent_min} for child notes below the parent's minimum velocity over all parent notes on tracks with the same name, in scripts/experiments/review/experiment.py
+- [X] T003 Implement `low_notes(parent_raw, child_raw)` returning {track, tick, key, velocity, parent_min} for child notes below the parent's minimum velocity over all parent notes on tracks with the same name, in scripts/experiments/review/experiment.py
 
 ## Phase 3: User Story 1 - No new low velocity, no receipt needed (P1)
 
@@ -36,8 +36,8 @@ description: "Task list for MG-3627 experiment audibility guard (implemented; ta
 
 ## Phase 5: User Story 3 - Receipts are bound safely (P1)
 
-- [ ] T010 [US3] Require exactly {setup, receipts}, a local request and a setup matching its sha256 (via `binding`), and refuse with "audibility check failed: ..." when the check exits with an error, listing every new low note (track, tick, key, velocity, parent_min) with status refused, in scripts/experiments/review/experiment.py
-- [ ] T011 [US3] Test a binding without receipts, a setup hash mismatch and a failing check run that still names the low note in scripts/experiments/review/tests/audibility_guard_test.py
+- [X] T010 [US3] Require exactly {setup, receipts}, a local request and a setup matching its sha256 (via `binding`), and refuse with "audibility check failed: ..." when the check exits with an error, listing every new low note (track, tick, key, velocity, parent_min) with status refused, in scripts/experiments/review/experiment.py
+- [X] T011 [US3] Test a binding without receipts, a setup hash mismatch and a failing check run that still names the low note in scripts/experiments/review/tests/audibility_guard_test.py
 
 ## Phase 6: User Story 4 - Kit key map (decision 140) (P2)
 
@@ -49,7 +49,7 @@ description: "Task list for MG-3627 experiment audibility guard (implemented; ta
 
 - [X] T015 [P] Document the audibility binding and the guard in the experiment section of docs/cli/README.md
 - [X] T016 Confirm the guard never changes scores, eligibility, ranking or the 0.90 gate, and never renders audio or starts REAPER, in scripts/experiments/review/experiment.py
-- [ ] T017 Run `core.experiment_audibility_guard` in the Release suite per quickstart.md
+- [X] T017 Run `core.experiment_audibility_guard` in the Release suite per quickstart.md
 
 ## Dependencies
 
@@ -72,6 +72,16 @@ for the local Release run after those fixes.
 
 ## Phase 8: Convergence
 
-- [ ] T018 List every new low note (track, tick, key, velocity, parent_min, status refused, reason "audibility check failed") in the refusal returned when `studio audibility check` exits with an error, in scripts/experiments/review/experiment.py per FR-006 (partial)
-- [ ] T019 Take the parent lane minimum over all parent tracks with the same name instead of the last one, in `low_notes`, scripts/experiments/review/experiment.py per Clarifications Q1 (contradicts)
-- [ ] T020 Test a failing check run (cells still named) and two same-named parent tracks (lower minimum used) in scripts/experiments/review/tests/audibility_guard_test.py per SC-004 (missing)
+- [X] T018 List every new low note (track, tick, key, velocity, parent_min, status refused, reason "audibility check failed") in the refusal returned when `studio audibility check` exits with an error, in scripts/experiments/review/experiment.py per FR-006 (partial)
+- [X] T019 Take the parent lane minimum over all parent tracks with the same name instead of the last one, in `low_notes`, scripts/experiments/review/experiment.py per Clarifications Q1 (contradicts)
+- [X] T020 Test a failing check run (cells still named) and two same-named parent tracks (lower minimum used) in scripts/experiments/review/tests/audibility_guard_test.py per SC-004 (missing)
+
+## Convergence verification (2026-12-17, slot-3 on proto 6704b3e62)
+
+T003/T019: `low_notes` takes the lower minimum over same-named parent tracks (`min([floor.get(name,128)] + ...)`).
+T010/T018: a failing `studio audibility check` run refuses with "audibility check failed: ..." and lists every new
+low note with status refused. T011/T020: audibility_guard_test.py covers a binding without receipts, a setup hash
+mismatch, a failing check run that still names the note, and two same-named parent tracks. T017: the Release build
+passed and `core.experiment_audibility_guard` passed, along with the other `core.experiment_*` tests. One of those,
+`core.experiment_runner_fixes`, failed once in the parallel run: its temp folder cleanup hit a locked
+package/mg_evidence.exe. It passed when rerun alone, and the file is not touched by this feature.
