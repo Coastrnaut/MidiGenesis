@@ -35,8 +35,16 @@ MG_TEST_MAIN_ARGS(r6_e31_dry_run, int argc, char** argv) {
     r.check(valid, "E31-216", "bounded dry run: an outcome word: " + outcome + " " + run.brief());
     if (!valid) return r.finish();
     const std::string reason = r7e::text(r7e::pointer(*res, "/reason"));
-    r.check(outcome != "not_estimable" || reason.find("cross-track link command") != std::string::npos, "E31-220",
-            "one album brief: only the link-command blocker may make it not_estimable: " + reason);
+    // The one brief is album-01 (main-01..06), which holds the related-by-construction pair main-02/main-03, so the
+    // primary (related albums left out) has no unit: "incomplete: 0" is the other allowed not_estimable reason, and only
+    // when album-01 is listed as related.
+    bool relatedOnly = false;
+    if (const auto* rel = r7e::pointer(*res, "/secondary/related_by_construction/albums"))
+        relatedOnly = rel->items.size() == 1 && r7e::text(&rel->items[0]) == "album-01";
+    r.check(outcome != "not_estimable" || reason.find("cross-track link command") != std::string::npos ||
+                (relatedOnly && reason == "incomplete: 0 album briefs observed in both A and B"),
+            "E31-220",
+            "one album brief: only the link-command blocker or the related-only brief may make it not_estimable: " + reason);
     bool allOk = true;
     if (const auto* cov = r7e::pointer(*res, "/coverage"))
         for (const auto& c : cov->items) allOk = allOk && r7e::text(c.find("status")) == "ok";
