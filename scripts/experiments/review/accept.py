@@ -985,8 +985,9 @@ def o_reason(text):
     codes = sorted({part.split('"', 1)[0] for part in text.split('"code":"')[1:]})
     if "hard gate failed" in text and codes:
         return "hard gate failed (%s)" % ", ".join(codes)
-    line = text.replace("reader failed: ", "", 1).strip().splitlines()
-    return (line[0] if line else "scorer refused O")[:160]
+    lines = [x.strip() for x in text.replace("reader failed: ", "", 1).splitlines()
+             if x.strip() and not x.strip().startswith("warning ")]   # the scorer's warnings are not the reason
+    return (lines[0] if lines else "scorer refused O")[:160]
 
 
 def o_unscorable(c, exe, files, reason, score, parents, modes, grandfathered=(), lead_map=None):

@@ -153,7 +153,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert any(r["id"] == "VRO_242" and r["enabled"] for r in accept.run_rules()["rule_hashes"]["rules"])
     # Decision 243 check: an O the scorer refuses (range gate, parse) gives that title "not computed (O not scorable:
     # <reason>)", never an official crossing and never an error; a --batch on that O finishes with every row saying so.
-    bad = {"range": text.replace("M @68 F#4 8 A4 8", "M @68 C0 8 A4 8", 1), "parse": text + "\nTHIS IS NOT MGCHART @@@\n"}
+    bad = {"range": text.replace("M @68 F#4 8 A4 8", "M @68 C0 8 A4 8", 1), "parse": text.replace("M @68 F#4 8 A4 8", "M @68 Q#4 8 A4 8", 1)}   # Q#4 is no pitch
     for kind, body in bad.items():
         src = tmp / ("O-%s.mgchart" % kind)
         src.write_text(body, encoding="utf-8", newline="")
