@@ -32,7 +32,7 @@
 
 - [x] T009 [P] Document the `build` block and `cmake/drop_match.cmake` in docs/cli/README.md (gate section)
 - [x] T010 Build and run the targeted tests: governance.gate_build_manifest, governance.gate_preset_family_manifest, and the gate workflow tests that copy gate.cmake (tests/r6/gate_workflow)
-- [ ] T011 Do not push before 09:30 EST 2026-12-18; push the branch afterwards and report
+- [x] T011 Do not push before 09:30 EST 2026-12-18; push the branch afterwards and report. Closed 2026-12-18 (reversible lead decision): feature branches are no longer pushed; the lead merges the local branch feat/mg-3693-gate-manifest-2 (rebuilt on 08098016e) and reports it
 
 ## Dependencies
 
