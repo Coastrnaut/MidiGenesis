@@ -239,7 +239,9 @@ def acceptance(row,root,ref,plan,base):
         keymap=load(binding(base,{k:plan["keymap"][k] for k in ("path","sha256")},1<<20))
     try:
         out=accept.accept(path,HERE,keymap=keymap)
-        return dict(verdict=out["verdict"],causes=out["causes"],rules_stamp=out.get("rules_stamp"),contract=path.name)
+        off=out.get("official") or {}   # MG-3702: the official CHART reading (velocity_range held at O) beside the verdict
+        return dict(verdict=out["verdict"],causes=out["causes"],rules_stamp=out.get("rules_stamp"),contract=path.name,
+                    official={k:off.get(k) for k in ("chart","raw_chart","above_goal","status")})
     except Exception as error:   # a reader or input failure is an acceptance error, never a pass
         return dict(verdict="error",causes=[str(error)[:300]],contract=path.name)
 

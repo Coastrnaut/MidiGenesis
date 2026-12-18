@@ -111,6 +111,8 @@ E1_SINCE = "2026-12-17T17:00:00Z"
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 SHORT_LEAD = 24   # decision 168: fewer moving (non-zero) lead intervals than this on either side flags e1_short_lead
 GRANDFATHERED = ("057-s005", "075-s003", "076-s008", "103-s006", "133-s018", "137-s025", "148-s006", "169-s004")
+# MG-3702 (owner decision 242, "yes, give the loudness spread no credit"): the official CHART holds this term at O.
+VR_TERM, VR_CAP05 = "expression.velocity_range", 0.005
 
 
 class Error(Exception):
@@ -550,7 +552,8 @@ def rule_modes(keymap=None, silent_report_only=False, revoked=None, register=Non
             "E1": (True, e1_blocking), "silent_140": (keymap is not None, keymap is not None and not silent_report_only),
             "lengths_141": (True, not silent_report_only), "chain_revoked": (bool(revoked), bool(revoked)),
             "hook_161": (hookmap is not None, False),
-            "velocity_3628": (True, False)}   # MG-3628 T014: the sound decision only, never a verdict cause
+            "velocity_3628": (True, False),   # MG-3628 T014: the sound decision only, never a verdict cause
+            "VRO_242": (True, True)}           # MG-3702: the goal reads the official CHART
 
 
 def accept(contract_path, bin_dir, keymap=None, silent_report_only=False, receipts=None, setup=None, studio=None,
@@ -705,9 +708,14 @@ def verdict(c, folder, bin_dir, keymap=None, silent_report_only=False, receipts=
         inconclusive.append("line endings or BOM differ from the parent")
     if out["source"].get("outside_spans"):
         inconclusive.append("source changes outside the recorded spans: %s" % out["source"]["outside_spans"][:5])
-    chart = s["final"]["chart"]["score"]
-    if not chart > GOAL:
-        causes.append("CHART %.15f is not above %.2f" % (chart, GOAL))
+    # MG-3702: the goal compares the official CHART (velocity_range held at O); the gain records above stay raw.
+    off = official_reading(s["final"], s["original"], c["final"].get("id"), out["reader_sha256"],
+                           registration(c["final"], files["final"]["midi"], grandfathered)["status"])
+    out["official"] = off
+    if not off["above_goal"]:
+        causes.append("CHART %.15f is not above %.2f" % (off["chart"], GOAL) if off["chart"] == off["raw_chart"] else
+                      "CHART %.15f is not above %.2f (official reading, velocity_range held at O; raw %.15f)"
+                      % (off["chart"], GOAL, off["raw_chart"]))
     if c.get("recorded"):
         out["recorded_match"] = {k: abs(c["recorded"][k] - s["final"][k]["score"]) <= 1e-12 for k in c["recorded"]}
     # RG7 register guard (owner ruling "Guard, accept <90"): blocking unless the rule says report_only.
@@ -905,7 +913,7 @@ def witness(v, g, e, rules):
             gains.append(margin(repr(d), repr(FLOOR), "fail if not delta > %g" % FLOOR, "exclusive", d - FLOOR, "score",
                                 d > FLOOR, mode(True, d > FLOOR), reference=r["reference"], side=side))
     m["gain"] = gains
-    chart = v["scores"]["final"]["chart"]
+    chart = v["official"]["chart"] if "official" in v else v["scores"]["final"]["chart"]   # MG-3702
     m["goal"] = [margin(repr(chart), repr(GOAL), "fail if not chart > %g" % GOAL, "exclusive", chart - GOAL, "score",
                         chart > GOAL, mode(True, chart > GOAL))]
     o_rec = next(r for r in v["records"] if r["reference"] == "original")
@@ -945,6 +953,40 @@ def witness(v, g, e, rules):
                 limits={k: [(x["comparator"], x["limit"]) for x in rows] for k, rows in m.items()})
     w["id"] = ev.fingerprint(pins)
     return w
+
+
+def official_reading(final_doc, o_doc, step_id=None, o_scorer_sha256=None, registration_status=None):
+    """MG-3702 (owner decision 242; research's rule relayed by the lead 2026-12-18): the official CHART with
+    expression.velocity_range held at O: vr_eff = min(vr_step, vr_O), official = chart - w * (vr_step - vr_eff), w the
+    term's weight in the scorer's own CHART terms. One-sided ("min" is research's reversible default): a widening gets
+    no credit, a narrowing keeps its loss. O is the contract's original scored in this same run (o_doc). Without the
+    term or its weight on either side the official CHART is the raw one ("velocity_range absent"). Two record-only
+    readings sit beside it and never decide anything: decision_184 (the raw CHART, under which the eight strict steps
+    were grandfathered) and cap05 (at most 0.5 points of velocity_range credit)."""
+    raw = final_doc["chart"]["score"]
+    ts = (final_doc["chart"].get("terms") or {}).get(VR_TERM) or {}
+    to = (o_doc["chart"].get("terms") or {}).get(VR_TERM) or {}
+    gf = step_id in GRANDFATHERED or registration_status == "grandfathered"
+    d184 = dict(label="record-only", chart=raw, above_goal=raw > GOAL, grandfathered=gf,
+                note="grandfathered (decision 184)" if gf else None)
+    out = dict(reading="official (decision 242: velocity_range held at O)", term=VR_TERM, raw_chart=raw,
+               o_scorer_sha256=o_scorer_sha256)
+    present = all(isinstance(x.get(k), (int, float)) for x in (ts, to) for k in ("value", "weight"))
+    if not present:
+        cap05 = raw
+        out.update(chart=raw, status="velocity_range absent", vr_step=None, vr_o=None, vr_eff=None, weight=None)
+    else:
+        if abs(ts["weight"] - to["weight"]) > 1e-12:
+            raise Error("velocity_range weight differs between the step (%r) and O (%r)" % (ts["weight"], to["weight"]))
+        w, vs, vo = ts["weight"], ts["value"], to["value"]
+        eff = min(vs, vo)
+        chart = raw - w * (vs - eff)
+        cap05 = raw - max(0.0, w * (vs - vo) - VR_CAP05)
+        out.update(chart=chart, status="held at O" if vs > vo else "not widened", vr_step=vs, vr_o=vo, vr_eff=eff,
+                   weight=w)
+    out["above_goal"] = out["chart"] > GOAL
+    out["record_only"] = dict(decision_184=d184, cap05=dict(label="record-only", chart=cap05, above_goal=cap05 > GOAL))
+    return out
 
 
 def stamp(harmony_rule, legato_rule, e1_blocking):
@@ -1042,7 +1084,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
     records = []
     for cand_id, ref in zip(ids, cands):
         rec = dict(id=cand_id, status="error", reason=None, hashes=None, guards=None, refused_by=None, scores=None,
-                   v1_terms=None, chart_v2=None, e1=None, strict=None,
+                   v1_terms=None, chart_v2=None, e1=None, official=None, strict=None,
                    category=None)
         try:
             files = pinned(folder, ref, "candidate " + cand_id)
@@ -1119,6 +1161,7 @@ def batch(batch_path, bin_dir, guard_first=False, keymap=None, silent_report_onl
                             edit_sizes, register, harmony, revoked, legato, e1, grandfathered, hookmap,
                             scored={**scored, (sha(files["source"]), sha(files["midi"])): sg},
                             guards=rec["_guards"], cache=cache, receipt_build_sha=receipt_build_sha)
+                rec["official"] = v["official"]   # MG-3702: the official reading beside the row's scores
                 rec["strict"] = dict(verdict=v["verdict"], causes=v["causes"], rules_stamp=v["rules_stamp"], category=v["category"],
                                      witness=v["witness"],
                                      e1_flags=v["e1"]["flags"], e1_registration=v["e1"]["registration"]["status"])
@@ -1148,7 +1191,8 @@ def rule_table():
             "E1": [ev.entropy_check, registration, suggest, analyze_known, moving_intervals],
             "silent_140": [ev.silent_new, ev.silent_with_receipts], "lengths_141": [ev.length_check],
             "hook_161": [ev.lead_top_line, ev.hook_survival],
-            "velocity_3628": [ev.velocity_receipts, ev.receipt_matches, cells_of, receipt_build]}
+            "velocity_3628": [ev.velocity_receipts, ev.receipt_matches, cells_of, receipt_build],
+            "VRO_242": [official_reading]}
 
 
 def rule_constants(grandfathered=()):

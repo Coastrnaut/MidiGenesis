@@ -196,6 +196,11 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.chart_accept
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/accept_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3702 (owner decision 242): the official CHART reading holds expression.velocity_range at O; planted widened,
+    # equal, narrowed and absent cases, and one verdict end to end on the funk fixture (exit status decides).
+    add_test(NAME cli.chart_velocity_official
+        COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/velocity_official_test.py"
+                "$<TARGET_FILE_DIR:midigenesis>")
     # MG-3641: N candidates against one O with the decision-154 guards and one scorer start; byte identity with the
     # single commands, guard-first refusal and the 50-candidate timing (printed).
     add_test(NAME cli.chart_score_batch
@@ -244,7 +249,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     # MG-3618 (F11): the review package hashes and writes sorted JSON through mg_evidence review-serve.
     set_tests_properties(core.experiment_rows_equiv core.experiment_contract core.experiment_entry_points cli.score_audit cli.term_explanation
         core.experiment_card core.experiment_audibility_guard core.experiment_silent_keys core.experiment_register
-        cli.chart_accept cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
+        cli.chart_accept cli.chart_velocity_official cli.chart_score_batch core.experiment_witness cli.morph_score_batch cli.events cli.industrial_profile PROPERTIES
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
 endif()
 # MG-3649: chart-morph results carry the mg.edit.trace/1 directive-to-occurrence trace.
