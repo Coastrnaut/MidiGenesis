@@ -157,8 +157,9 @@ refused.
   (`envelope.label_mixed`).
 - **FR-006**: The purpose `study` MUST be refused at plan time without `protocol_sha256` and `pin_lock_sha256`
   (`study.unpinned`); both are pinned and recorded in the envelope. Other purposes record `study_eligible: false`.
-- **FR-007**: The study check MUST, in addition to FR-004, refuse an envelope whose purpose is not `study`, whose hashes
-  are missing, whose dialect is `unknown` (`study.label`), or which carries `controls.disagreement`.
+- **FR-007**: The study check MUST, in addition to FR-004, refuse an envelope whose purpose is not `study`
+  (`study.purpose`), whose hashes are missing (`study.unpinned`), whose dialect is `unknown` (`study.label`), or which
+  carries `controls.disagreement` or `controls.incomplete` (`study.controls`).
 - **FR-008**: Declared controls MUST be recorded under `controls` (kind, fixture, build, repeat, output hash), never as
   attempts of an intended cell. Repeats of one control kind on one fixture and build that differ MUST be flagged
   (`controls.disagreement`). A deterministic arm (morph, conformance) with fewer than 3 unchanged and 3 same-seed
@@ -167,6 +168,12 @@ refused.
   envelope code (the experiment arm through `midigenesis envelope write --draft`), and the envelope MUST be checkable
   by one command (`midigenesis envelope check`, with `--study` for the study check, and `midigenesis envelope pool` for
   pooling).
+- **FR-011**: The envelope MUST hold hashes, codes, counts and the facts listed above only: no prompt or reply text, no
+  credentials, no absolute paths and no user names. Cell parent hashes of the experiment arm are the item plan's
+  `reference.source.sha256` (the parent chart, as the experiment pins it); its dialect is the plan's
+  `reference.dialect`.
+- **FR-012**: Writing an envelope MUST NOT change any driver's scores, verdicts, records or sends, and MUST start no
+  send of its own (no resend).
 - **FR-010**: Tests MUST use dev fixtures, the scripted mock route and planted envelopes only; nothing reaches a model.
 
 ### Key Entities
