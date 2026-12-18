@@ -11,6 +11,19 @@
 amendment 1), held in MidiGenesis-tmp/steer-dialogue/quality-metrics. This spec implements that definition; where the
 two differ, the pinned definition wins and the difference is a defect in this spec.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: What converts MIDI to MGChart for set B (and chart 1 MIDI back to chart 2 for set A)? → A (lead default, reversible;
+  flagged to the lead): the product has no whole-song MIDI → MGChart importer today (`chart-write --notes-from-midi`
+  fills one lane of an existing chart; `midi-export` goes chart → MIDI only). The runner takes the importer as one
+  named stage. Until a product importer exists, every member that reaches that stage gets category 2 (import refusal,
+  reason `no_midi_to_mgchart_importer`), counted in the end-to-end denominator, never excluded. A new importer is a new
+  MG id; the set is then re-run in full on that binary, keeping this run as a record (definition section 4).
+- Q: Which dialect does set A export with? → A: each original's own recorded dialect (funk for funk v1); the member list
+  carries it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Measure chart-first fidelity on the factory originals (Priority: P1)
