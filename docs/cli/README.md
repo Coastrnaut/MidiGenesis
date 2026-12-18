@@ -160,6 +160,16 @@ no checker error the base did not have (`chart.write.check`). Every result names
 the mode as `reader` {mode legacy, amendment MG-3683/001, tolerated_errors};
 midi-export prints it on standard error. Without the flag nothing changes.
 
+`midigenesis chart-import FILE.mid --out SONG.mgchart [--dialect funk|industrial] [--report REPORT.json]`
+(MG-3714) turns a whole MIDI song (format 0 or 1, any PPQ) into one CHART 3 chart. Every note of every part
+(channel, program at its first note, drums on channel 10), the tempo map, the time signatures and the key signatures
+come back exactly from `midi-export SONG.mgchart --dialect ...`, through the chart's LANE, PPQ and MAP lines
+(docs/mgl/chart.md). Controllers, bends, aftertouch, later program changes, system exclusive, text and other meta
+events are left out and counted in the report (`mg.chart.import/1`, printed on standard output). The importer checks
+its own round trip before it writes. A refusal (`chart.import.parse_failed`, `no_notes`, `too_many_lanes`,
+`no_section_cut`, `too_large`, `roundtrip_mismatch`) exits 4, names the code on standard error and writes nothing.
+`midi-export` reads charts up to 16 MiB.
+
 `midigenesis chart-replace REQUEST.json --base PARENT.mgchart [--out NEW.mgchart]`
 (MG-3644) writes the full notes of whole lanes in one step. The request is
 `{"schema":"mg.chart.replace/1","dialect":"funk","source_sha256":PARENT_SHA,
