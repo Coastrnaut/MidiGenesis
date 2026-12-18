@@ -452,7 +452,7 @@ std::map<std::string, std::vector<Pn>> notesByLane(const Composition& c) {
         auto& v = m[t.name];
         for (const auto& n : t.notes) v.push_back({n.start, n.pitch, n.duration, n.velocity});
     }
-    for (auto& [k, v] : m) std::sort(v.begin(), v.end());
+    for (auto& [k, v] : m) std::stable_sort(v.begin(), v.end());  // equal keys are equal notes
     return m;
 }
 
@@ -476,7 +476,7 @@ Diff noteDiff(const SongInput& v1, const SongInput& v4, const Rules& r) {
         if (x != y) d.changed = true;
         auto noVel = [](std::vector<Pn> v) {
             for (auto& n : v) n.vel = 0;
-            std::sort(v.begin(), v.end());
+            std::stable_sort(v.begin(), v.end());
             return v;
         };
         if (noVel(x) != noVel(y)) timingSame = false;
@@ -521,7 +521,7 @@ Diff noteDiff(const SongInput& v1, const SongInput& v4, const Rules& r) {
 }
 
 int lowerMedian(std::vector<int> v) {
-    std::sort(v.begin(), v.end());
+    std::stable_sort(v.begin(), v.end());
     return v[(v.size() - 1) / 2];
 }
 
