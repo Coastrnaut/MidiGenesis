@@ -58,6 +58,10 @@ void guarded(const char* what, const std::function<void()>& f) {
     }
 }
 bool has(const std::string& text, const std::string& what) { return text.find(what) != std::string::npos; }
+// Waits (at most 30 s) until a file holds a text: drills never depend on how fast a loaded machine starts a run.
+void waitFor(const fs::path& p, const std::string& what) {
+    for (int i = 0; i < 3000 && !has(readFile(p), what); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+}
 
 std::vector<Cell> pool(int n) {
     std::vector<Cell> v;
@@ -380,7 +384,8 @@ MG_TEST_MAIN(factory_drills_check) {
         o.quietPollMs = 20;
         std::optional<Result<RunResult>> r;
         std::thread t([&] { guarded("quiet", [&] { r = d.go(arm, pool(2), o); }); });
-        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        waitFor(d.run / "events.log", "quiet_wait");
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
         check(d.planted.sends == 0, "QUIET present: no send starts");
         fs::remove(q / "QUIET");
         t.join();
@@ -393,7 +398,7 @@ MG_TEST_MAIN(factory_drills_check) {
         writeFile(q / "gate.lock", "");
         std::optional<Result<RunResult>> gr;
         std::thread gt([&] { guarded("gate.lock", [&] { gr = g.go(arm, pool(2), o); }); });
-        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        waitFor(g.run / "events.log", "quiet_wait");
         check(g.planted.sends == 0, "gate.lock held: no send starts");
         writeFile(g.run / "STOP", "");
         gt.join();

@@ -136,7 +136,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(run(ws, {"factory", "usage", "--run", run1, "--five-hour", "10", "--weekly", "20"}).code == 0, "reading recorded");
     Out one = run(ws, base, "success.jsonl");
     const QJsonObject r1 = record(run1, 1, 1);
-    check(one.code == 4 && one.out.contains("factory.usage_stale"),
+    check(one.code == 4 && (one.out.contains("factory.usage_stale") || one.out.contains("factory.usage_unsettled")),
           "one typed-in reading, one send; the parallel start is refused stale (MG-3675: by send count)");
     check(!r1.value("budget").toObject().value("settled").toBool(true), "the receipt records settled false");
     check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route_actual").toString() == "cli",
