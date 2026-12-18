@@ -41,7 +41,7 @@ Lakh dataset.
 - [x] T013 [US3] Implement the variant writer (one process for a list, `--jobs`, rows sorted by source sha256, op, seed; status ok|failed|no_lead; eligible = at least one note changed; header comments naming R2, R3, R4 and G) in `src/analysis/edit_operators.cpp`
 - [x] T014 [US3] Add `studio range variants` (contracts/cli.md; C10 without `--genre-median` → exit 2 `studio.usage.range`) in `src/cli/studio/studio_range.cpp` and register the command group with the studio dispatcher
 - [x] T015 [US3] Write `tests/analysis/edit_operators_check.cpp`: each operator vs expected notes, C0 identity, not-eligible rows, failed row for a truncated MIDI, byte-identical reruns, a lead-rule tie resolved by the shared function, a format-0 file whose lead is one channel of the single chunk (other channels byte-identical after every operator)
-- [ ] T016 [US3] Time 6,600 synthetic variants at `--jobs 8` and record the result in `specs/3706-mg-3706-cross-genre-chart-profile/evidence/timing.md` (SC-008)
+- [x] T016 [US3] Time 6,600 synthetic variants at `--jobs 8` and record the result in `specs/3706-mg-3706-cross-genre-chart-profile/evidence/timing.md` (SC-008)
 
 ## Phase 4: User Story 2 - Screen candidate metrics (P1)
 
