@@ -1,113 +1,56 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: New validity cards and summary version, held by a read-only check
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-3587-validity-cards-version` | **Date**: 2026-12-18 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`tests/evidence/mg3587_validity_cards/mg3587_validity_cards.cmake` holds the four facts of the new version without
+changing a file (FR-001..FR-005). A planted mode copies the governed files into the build tree, plants one fault per
+case and expects each to fail naming its hold (FR-006). The two tests are registered in `tests/evidence/CMakeLists.txt`
+inside `if(TARGET midigenesis_ws)` (label evidence, judged by exit code).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language**: CMake 3.25 script, git, the studio CLI `midigenesis_ws` (renderer) | **Testing**: CTest | **Storage**: none
+**Constraints**: no Python; read-only; LF-normalised comparisons; string comparison only for hold 3; QT_QPA_PLATFORM=offscreen
+**Scale**: 1 script, 1 registration, 134 card files compared | **Unknowns**: none (see research.md)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Plan |
+|---|---|
+| I. Qt-free core | test-only; the renderer is the existing Qt studio CLI; mg_core untouched; registered only when that target exists |
+| V. Honest verification | each hold has a planted fault; a missing renderer or missing history fails, never skips |
+| Frozen records | read only; the kept version is compared with git at 2f8f8241e |
+| Research owns numbers | nothing recomputed: the shipped renderer renders, the check compares text |
 
-[Gates determined based on constitution file]
+Gate: pass (re-checked after design: pass).
+
+## Design
+
+- Inputs: `-DROOT` (repository, for git) `-DGIT -DSTUDIO -DWORK [-DMODE=check|planted] [-DDATA=<root of the data, default ROOT>]`.
+  Paths under DATA: `docs/lab/engineering/rounds/round6/results/validity/`, `.../validity-summary.md`,
+  `tests/resources/generated/engineering/rounds/round6/metric-cards/`.
+- Hold 1 (FR-002), run first: for every `files[]` item, the file exists under DATA and its LF sha256 equals `sha256`;
+  the set of top-level `*.json` in the validity folder other than `index.json` equals the set of listed files.
+- Hold 0 (FR-001): run `STUDIO studio metrics card --all --results <listed files joined by ","> --markdown WORK/render --overwrite --json`
+  with the working directory DATA; then every `*.md` under the rendering equals the committed page (LF) and the two
+  name sets are equal.
+- Hold 2 (FR-003): `git cat-file -e 2f8f8241e^{commit}` (else "history missing"); `git show 2f8f8241e:<path>` for the two
+  files; each equals DATA's file as LF text.
+- Hold 3 (FR-004): parse the summary's three tables (rows starting `| \``); split cells on ` | `; skip a row of dashes;
+  the field "relation X" is `relations["X"]` on the metric's entry in the cited file, any other field is the entry's
+  key; the verdict and source result compare as text. E41's row standing (the outcome cell after "contrary, ") equals the
+  index's E41 `standing`; the counts line yields "failing N" and "untested N", and the string "untested U, failing F"
+  must occur in `version.json`'s `superseded_by`.
+- Planted (FR-006): copy the three governed paths into WORK/planted/<case>/, plant, run check mode with DATA there, and
+  expect a failure naming the hold: `cards` (a card page number edited), `index_files` (an unlisted `E-99.json`;
+  a listed file removed), `previous_version` (version.json edited), `summary` (a verdict changed; the untested count
+  changed). The kept-version and git checks still read ROOT's git.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/evidence/mg3587_validity_cards/mg3587_validity_cards.cmake   # NEW
+tests/evidence/CMakeLists.txt                                      # registration
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
