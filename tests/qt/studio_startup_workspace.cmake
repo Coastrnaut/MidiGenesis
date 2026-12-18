@@ -1,14 +1,15 @@
 # MG-3531 (W7-60) studio.startup_workspace: the real studio program opens an existing song workspace folder made by the
 # workspace command line, shows the window on that song, exits normally and lets go of the folder.
-#   cmake -DSTUDIO=<midigenesis_studio> -DWS=<midigenesis_ws> -DPLAN=<an MGL plan> -DTITLE=<its COMPOSITION title>
-#         -DWORK=<scratch folder> -P studio_startup_workspace.cmake
-# Steps: midigenesis_ws import PLAN --into WORK/song; midigenesis_studio --smoke-window --workspace WORK/song must exit 0
+#   cmake -DSTUDIO=<midigenesis_studio> -DWS=<midigenesis_ws> -DWORK=<scratch folder> -P studio_startup_workspace.cmake
+# Steps: a small MGL song without locks (written into WORK: compose on a song with a locked chord stops with
+# ws.service.not_permitted, see the MG-3531 evidence) is imported with midigenesis_ws import --into WORK/song;
+# midigenesis_studio --smoke-window --workspace WORK/song must exit 0
 # and print "main window shown: yes" with the song's title; afterwards the workspace lock description
 # (WORK/song/workspace.lock, mg.workspace.lock/1) must be the studio's own (a new session, not the command line's) and read
 # "released" (a normal close; a crashed or still-running studio leaves "held"); then midigenesis_ws compose must write
 # to the workspace (exit 0). Planted fault: a copy of the description with the state set to held must be refused by the
 # same release check. Any failure ends with FATAL_ERROR; the OK line is the last line.
-foreach(v STUDIO WS PLAN TITLE WORK)
+foreach(v STUDIO WS WORK)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "studio_startup_workspace: -D${v}= is required")
     endif()
@@ -16,6 +17,11 @@ endforeach()
 set(song "${WORK}/song")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
+set(TITLE "Flow W7-60")
+set(PLAN "${WORK}/flow.mgl")
+file(WRITE "${PLAN}" "MGL 1\nCOMPOSITION \"${TITLE}\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 2 BARS\n"
+    "HARMONY { C | G }\nTHEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\nTRACK MEL { ROLE lead; THEME T }\n"
+    "TRACK BASS { ENGINE bass_octave; ROLE bass }\n")
 
 execute_process(COMMAND "${WS}" import "${PLAN}" --into "${song}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 if(NOT rc EQUAL 0)

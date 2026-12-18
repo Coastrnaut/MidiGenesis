@@ -145,7 +145,8 @@ MG_TEST_MAIN_ARGS(propose_change_fuzz_check, int argc, char** argv) {
     const std::uint64_t startSequence = start->sequence;
 
     auto policy = std::make_shared<RoleToolPolicy>();
-    policy->registryTool = mcp::registryToolResolver(mcp::inAppRegistry());
+    const auto registry = mcp::inAppRegistry();  // the resolver refers to it: it must outlive every session
+    policy->registryTool = mcp::registryToolResolver(registry);
 
     // The plan text the role sees (song.plan), the base of the plan-class cases.
     std::string planText;

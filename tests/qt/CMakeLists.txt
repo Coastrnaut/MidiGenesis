@@ -727,8 +727,7 @@ if(MIDIGENESIS_BUILD_QT)
     # line). Judged by its exit code; the planted held description is refused inside the script.
     if(TARGET midigenesis_ws)
         add_test(NAME studio.startup_workspace COMMAND ${CMAKE_COMMAND} "-DSTUDIO=$<TARGET_FILE:midigenesis_studio>"
-            "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DPLAN=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
-            "-DTITLE=Workbench fixture" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_startup_workspace"
+            "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_startup_workspace"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/qt/studio_startup_workspace.cmake")
         set_tests_properties(studio.startup_workspace PROPERTIES TIMEOUT 120 RESOURCE_LOCK qt-offscreen ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
