@@ -19,7 +19,8 @@ Exit codes: 0 PASS; 5 FAIL; 2 usage; 3 input or rules error (`target.rules.inval
 
 Gate reasons, in report order: `chart.gate.range`, `chart.gate.parse`, `chart.gate.hook`, `chart.gate.gate_term`,
 `chart.gate.note_count`, `chart.gate.register`, `chart.gate.chord_track`, `chart.gate.lanes`, `chart.gate.onset_shift`,
-`chart.gate.fault_rise`, `chart.gate.velocity_only`.
+`chart.gate.fault_rise`, `chart.gate.velocity_only`. `gate_term` is parent-relative (check and `editGates`);
+`target score` lists gate terms outside their band with status `reported` and never zeroes on them.
 
 accept.py: `--target-rules RULES.json [--target-plan PLAN.json] [--target-hook-check LOCKCHECK.json]` runs
 `target check O.source final.source --dialect <contract dialect> --rules ... --json` in `main()` after `accept()`; the

@@ -16,8 +16,9 @@ Owner decision 271 (relayed by the lead, 2026-12-18) fixes the final shape, and 
 kind: CHART = GATE × GRADED, GRADED the mean of six equal-weight families, each the mean of its graded terms, for every
 genre. The authoritative definition is frozen outside the repository as "CHART v2" (research-chart2.md, sha256
 `eb471d314ee2b8f7adc4827a8369f7c7313c22d314e90c06d43b2967ff3afb5c`), with amendment 1 now at sha256
-`541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6` (sections 1-6 unchanged, section 7 new); where it
-differs from earlier briefs it wins. Its
+`541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6` (sections 1-6 unchanged, section 7 new) and
+amendment 3 (attempt 2) now at sha256 `83210b00df0e9850e4e87448294e5535be8675d756a22f6fb9a64b70a57bf515` (section 9);
+where it differs from earlier briefs it wins. Its
 contents and any dataset numbers are not copied here: this spec names only the rules the code follows.
 Background: the target dialogue rounds 1-6 (outside the repository).
 
@@ -51,6 +52,15 @@ Autonomous run (CLAUDE.md: reversible choices take the recommended option and ar
   are written into the genre file with role `gate`, as other character gates; a family with no graded term is dropped
   (already FR-004); and the parent-relative edit gates are one library function taking (parent, child) for the
   section 9 harness (FR-015). The noise and viability rulings are research's offline work.
+- Q: Is a gate term outside its P5/P95 a song-level zero (amendment 3 item 1)? → A: No. Gate terms (character and
+  unstable) are parent-relative: in a check or an edit, a term inside its band in the parent must stay inside in the
+  child, and a term outside must not move further out (its distance beyond the band may not grow); either sets
+  `gate_term` (GATE 0). A single song (`target score`) only reports terms outside their band; its GATE covers range,
+  parse and hook.
+- Q: Which sections does the per-lane-section note-count guard use for a file without a section map (amendment 3
+  item 2)? → A: Consecutive 8-bar blocks from bar 1 (the last block may be shorter); charts keep their SECTION map.
+- Q: How does a rules file drop a term that failed the removal check (amendment 3 item 3)? → A: The term keeps its
+  entry with role `removed` (percentiles optional); it is ignored in scoring and gating and listed in the report.
 - Q: How fast must one title's check be? → A: Under 10 seconds for a typical title (about 3 minutes, 27 lanes) on the
   Windows development machine; the check makes no network access and starts no other program.
 
@@ -99,7 +109,8 @@ in-limit edit does not.
 4. **Given** a lane's note count in a section moves more than 15% from v1, **Then** `note_count`.
 5. **Given** a note's onset moves by more than a thirty-second, **Then** `onset_shift`; by a sixty-fourth, **Then** none.
 6. **Given** v4 changes only velocities, **Then** `velocity_only`.
-7. **Given** a gate term's value outside its P5/P95 on its bad side, **Then** `gate_term`.
+7. **Given** a gate term inside its P5/P95 in v1 and outside in v4, **Then** `gate_term`; outside in v1 and further
+   out in v4, **Then** `gate_term`; outside in v1 and closer in v4, **Then** none.
 
 ---
 
@@ -157,8 +168,9 @@ cause when it does not pass. Without the switch its output and verdicts are unch
   added notes beyond the slack of FR-008.
 - A MIDI input has no declared chords: the chord-track check compares the imported chord lists (both empty passes), and
   the wrong-chord and dominant-7 rules see no chord (no wrong-chord fault, no exemption).
-- `target score FILE` (one song) applies only the song-level reasons: range, parse and gate_term (hook needs a
-  lock-check record of an edit); the others are reported `not_measured`.
+- `target score FILE` (one song) applies only the song-level reasons: range and parse (hook needs a lock-check record
+  of an edit); gate terms outside their band are listed (`gate_term` status `reported`), never zeroed; the others are
+  reported `not_measured`.
 - A rules file whose genre does not match `--genre` or the chart's dialect and has no alias for it is refused (exit 3).
 
 ## Requirements *(mandatory)*
@@ -167,8 +179,8 @@ cause when it does not pass. Without the switch its output and verdicts are unch
 
 - **FR-001**: The check MUST read one versioned rules file per genre (schema `mg.target.chart/1`) holding an id, a
   version, the genre, an alias table (other genre names graded through this file), a provenance note, the threshold,
-  1 to 64 terms (metric id, side `lower` or `upper`, family, role `graded` or `gate`, P5 and P95, and P25 and P75 for a
-  graded term, optional clustered members), optional gate limits, lane classes and located fault families. Every number
+  1 to 64 terms (metric id, side `lower` or `upper`, family, role `graded`, `gate` or `removed`, P5 and P95, and P25 and
+  P75 for a graded term (a removed term needs no percentiles and is only listed in the report), optional clustered members), optional gate limits, lane classes and located fault families. Every number
   comes only from this file; nothing is computed from any corpus at check time. A file may name the definition's sha256
   and is refused when it names another. No velocity or loudness metric may be a term (decision 242).
 - **FR-001a**: Nothing genre-specific is built into the check: no genre, term list, side, percentile, role, alias or lane
@@ -191,8 +203,9 @@ cause when it does not pass. Without the switch its output and verdicts are unch
   within one bar is an onset shift.
 - **FR-008**: The gate reasons MUST be, in this order, each `chart.gate.<name>`. Song-level: `range` (a note outside its
   program's playable range), `parse` (a chart reading error), `hook` (the given MG-3687 lock-check record is refused or
-  lists changed hooks), `gate_term` (a gate term's value below P5 for a lower side, above P95 for an upper side).
-  Parent-relative, v4 against v1 only: `note_count` (a lane's notes in a section differ by more than 15% of v1's count
+  lists changed hooks).
+  Parent-relative, v4 against v1 only: `gate_term` (a gate term inside its P5/P95 in v1 and outside in v4, or outside in
+  v1 and further outside in v4; the distance beyond the band is the measure), `note_count` (a lane's notes in a section (a chart SECTION, else consecutive 8-bar blocks from bar 1) differ by more than 15% of v1's count
   plus a slack of 1), `register` (a pitched lane's median pitch moves by more than 5 semitones), `chord_track` (a chart's
   CHORDS lines in order, a MIDI's chord list), `lanes` (the lanes (name, program, channel) or the lanes holding notes),
   `onset_shift` (FR-007), `fault_rise` (a configured family's v4 count above v1's: clash, wrong_chord, clutter, stab),
@@ -212,8 +225,9 @@ cause when it does not pass. Without the switch its output and verdicts are unch
 - **FR-012**: Exit codes: 0 PASS, 5 FAIL, 2 usage error, 3 input or rules error.
 - **FR-013**: The acceptance script MUST gain an opt-in switch (`--target-rules FILE`, with `--target-plan` and
   `--target-hook-check`) that runs the check on the original and final charts with the contract's dialect, records the
-  report and adds a cause on FAIL; without the switch nothing changes, including the rule hashes.
-- **FR-015**: The parent-relative edit gates (hook, note_count, register, chord_track, lanes, onset_shift, fault_rise,
+  report and adds a cause on FAIL; without the switch no verdict or rule code hash changes (only accept.py's own file
+  hash in the rule record moves, as with any edit of it).
+- **FR-015**: The parent-relative edit gates (hook, gate_term, note_count, register, chord_track, lanes, onset_shift, fault_rise,
   velocity_only) MUST be callable on their own for any (parent, child) pair, returning whether the edit is zeroed and its
   reasons, so the section 9 harness applies the same gates to operator variants.
 - **FR-014**: Synthetic rules files for two genres MUST ship under `resources/` labelled synthetic, with no corpus values.
@@ -254,7 +268,7 @@ cause when it does not pass. Without the switch its output and verdicts are unch
   register check and the pitched families skip drum lanes.
 - Bars and beats follow the song's metre map; beats 1 and 3 mean quarter positions 0 and 2 of a 4/4 bar, and in other
   metres the first beat and the half bar.
-- A section is a chart SECTION; for MIDI without sections, the whole song is one section.
+- A section is a chart SECTION; for MIDI without sections, consecutive 8-bar blocks from bar 1 (amendment 3).
 - Lanes are identified by track name.
 - Whether this CHART may be an optimisation target is outside this check (the Lakh rule's gameability check and the
   owner's decisions decide); the check only computes it.

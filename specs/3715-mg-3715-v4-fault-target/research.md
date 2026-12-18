@@ -8,7 +8,7 @@
 - **R2 Chart structure.** Decision: sections and declared chords come from the chart document (toComposition), held
   beside the metric song and never written into it, so the metrics are those of the exported MIDI. The chord track of
   a chart is the text of its CHORDS lines in order with their section index. For MIDI, sections and chords are the
-  imported ones (a song with no sections is one section).
+  imported ones (a song with no sections uses consecutive 8-bar blocks from bar 1, amendment 3).
 - **R3 Lanes.** Decision: a lane is a track, identified by name; for the lanes guard its identity is (name, program,
   channel). Lane classes come from the rules file: exact track-name entries first, then GM program ranges, then
   channel 10 as drums; anything else is `other`. Range lookup takes the role and program named in the entry, else the

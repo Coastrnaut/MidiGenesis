@@ -4,7 +4,7 @@
 
 ## Summary
 
-Owner decisions 270 and 271, frozen definition "CHART v2" (sha256 541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6, amendment 1; sections 1-6 as eb471d31...): CHART = GATE × GRADED, GRADED = mean of six equal-weight families (each the mean of its graded terms, a score under 0.5 counts as 0); genre-character terms are P5/P95 gates; PASS = CHART ≥ threshold (0.90).
+Owner decisions 270 and 271, frozen definition "CHART v2" (sha256 83210b00df0e9850e4e87448294e5535be8675d756a22f6fb9a64b70a57bf515 with amendment 3, attempt 2; amendment 1 at 541ce0f6..., sections 1-6 as eb471d31...): CHART = GATE × GRADED, GRADED = mean of six equal-weight families (each the mean of its graded terms, a score under 0.5 counts as 0); genre-character and unstable terms are parent-relative P5/P95 gates (amendment 3: inside stays inside, outside may not move further out; a single song only reports them), files without a section map use 8-bar blocks for the note-count guard, and role `removed` terms are listed but not scored; PASS = CHART ≥ threshold (0.90).
 - **Core** (`analysis/v4_target`, Qt-free, mg_core): the rules reader (`mg.target.chart/1`), the term score, song
   loading (chart or MIDI), note matching, the six families, the 0.5 floor, the eleven gate reasons, the located fault families (pluggable, rule-defined,
   gate-only), and the report JSON (`mg.target.check/1`, `mg.target.score/1`).
@@ -12,7 +12,7 @@ Owner decisions 270 and 271, frozen definition "CHART v2" (sha256 541ce0f6a1e780
 - **Rules**: one file per genre; synthetic defaults `resources/target/chart-synthetic-rnb.json` and
   `chart-synthetic-metal.json` (aliases funk and industrial), labelled synthetic, in `resources/MANIFEST.json`. No genre data in code (owner: every genre).
 - **Acceptance step**: accept.py gains `--target-rules FILE` (with `--target-plan`, `--target-hook-check`), which runs
-  `target check` on O and the final chart in `main()`, outside `accept()` and `verdict()`, so the rule code hashes stay
+  `target check` on O and the final chart in `main()`, outside `accept()` and `verdict()`, so the rule code hashes (not accept.py's own file hash) stay
   unchanged (as MG-3686 did). Without the switch nothing changes.
 - **MG-3706 coordination**: the range code (src/analysis/range_*, branch feat/mg-3706-3707-cross-genre-chart) has a
   different one-sided score shape (bound and width), its own declaration, statistics and gate-record machinery, and is

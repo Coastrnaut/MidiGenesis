@@ -1,8 +1,8 @@
 # Data model: MG-3715
 
 The CHART follows the frozen definition "CHART v2" (sha256
-`541ce0f6a1e7802eb766a975e4b8648a24cde14e66997b0dd612702ae2955bd6` with amendment 1, sections 1-6 unchanged from
-`eb471d31...`; outside the repository). The values below are
+`83210b00df0e9850e4e87448294e5535be8675d756a22f6fb9a64b70a57bf515` with amendment 3; amendment 1 at `541ce0f6...`,
+sections 1-6 unchanged from `eb471d31...`; outside the repository). The values below are
 synthetic examples, not the definition's term table or any dataset number.
 
 ## CHART rules `mg.target.chart/1` (one file per genre)
@@ -10,7 +10,7 @@ synthetic examples, not the definition's term table or any dataset number.
 ```json
 {"schema": "mg.target.chart/1", "id": "chart-synthetic-a", "version": "1", "genre": "synth-a",
  "aliases": {"funk": "synth-a"}, "provenance": "synthetic ...",
- "definition_sha256": "541ce0f6...",
+ "definition_sha256": "83210b00...",
  "threshold": 0.9,
  "terms": [
    {"metric": "melody.pitch_entropy", "side": "lower", "family": "hook_development", "role": "graded",
@@ -31,10 +31,10 @@ synthetic examples, not the definition's term table or any dataset number.
 ```
 
 Validation (`target.rules.invalid`): schema; non-empty id, version and genre; aliases map to the file's own genre;
-`definition_sha256`, when present, names the frozen definition (541ce0f6... or the base text eb471d31...); threshold in [0, 1]; 1..64 terms, at least one
+`definition_sha256`, when present, names the frozen definition (83210b00..., 541ce0f6... or the base text eb471d31...); threshold in [0, 1]; 1..64 terms, at least one
 graded; metric unique across terms and `stands_for` members; no metric naming velocity or loudness; family one of
 `hook_development`, `form_contrast`, `arrangement_texture`, `voice_leading_harmony`, `groove_lock`, `energy_arc`; role
-`graded` (p5 ≤ p25 ≤ p75 ≤ p95, p5 < p75 lower or p25 < p95 upper) or `gate` (p5 ≤ p95 only); gate values ≥ 0,
+`graded` (p5 ≤ p25 ≤ p75 ≤ p95, p5 < p75 lower or p25 < p95 upper) or `gate` (p5 ≤ p95 only) or `removed` (percentiles optional, listed in `removed_terms`, never scored or gated); gate values ≥ 0,
 shares ≤ 1; fault family names and keys from the list above; unknown keys refused. A fault family absent from
 `fault_families` is not configured (count null, its reason not_measured).
 
@@ -60,11 +60,13 @@ entry's role and program; tracks without an entry use their own role and program
  v1: SONG, v4: SONG}
 SONG = {chart, graded, gate_value 0|1, reasons [names], families_scored,
         families [{family, graded_terms, known_terms, status scored|unknown|dropped, score|null}],
-        terms [{metric, family, side, role, value|null, unknown, raw_score, score, gap (graded) | outside (gate),
+        terms [{metric, family, side, role, value|null, unknown, raw_score, score, gap (graded) | outside, beyond (gate: distance past the band, 0 inside),
                 stands_for?}],
-        gate [{reason, code chart.gate.<reason>, status pass|fail|not_measured, detail}],
+        gate [{reason, code chart.gate.<reason>, status pass|fail|not_measured|reported, detail}],
+        removed_terms [metric ids],
         faults {counts {family: n|null}, list [...]}}
 ```
 
-v1's own CHART uses only the song-level reasons (range, parse, gate_term). `target score` prints `mg.target.score/1`:
+v1's own CHART uses only the song-level reasons (range, parse); its gate terms outside their band are `reported`.
+v4's `gate_term` is parent-relative (inside in v1 → must stay inside; outside → its `beyond` may not grow). `target score` prints `mg.target.score/1`:
 {schema, rules, threshold, input, song: SONG, verdict}.
