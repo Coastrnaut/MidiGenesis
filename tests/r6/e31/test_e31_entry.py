@@ -315,10 +315,10 @@ def main(argv=None) -> int:
     oracle_path = Path(os.environ["MG_R7_ORACLE"]) / E31
     oracle_text = oracle_path.read_text(encoding="utf-8")
     sys.path.insert(0, str(oracle_path.parents[1]))  # the oracle's own stats.py
-    edited = Path(tempfile.mkdtemp(prefix="r7-e31-oracle-")) / "analysis.py"  # the oracle with the E31-216 line edit
-    edited.write_text(sens_edit(c, oracle_text), encoding="utf-8")
-    oracle = load(edited, "e31_oracle")
-    shutil.rmtree(edited.parent, ignore_errors=True)
+    with tempfile.TemporaryDirectory(prefix="r7-e31-oracle-") as od:  # removed on exit; a failed removal is reported
+        edited = Path(od) / "analysis.py"  # the oracle with the E31-216 line edit
+        edited.write_text(sens_edit(c, oracle_text), encoding="utf-8")
+        oracle = load(edited, "e31_oracle")
     step_list = (EP.REPO / E31).read_text(encoding="utf-8")
     c.expect(source_problems(step_list) == [], f"source: step list checks {source_problems(step_list)}")
     c.expect("def paired" in source_problems(step_list + "\ndef paired(p):\n    return 0\n"), "source: a planted paired is found")
