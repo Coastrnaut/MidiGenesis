@@ -114,6 +114,7 @@ private slots:
     void songCap();
     void strictOptions();
     void resumeIdentity();
+    void comparison();
 };
 
 // US1: the five window scripts on two windows, both variants; no transport, the adapter sends what the script implies.
@@ -291,6 +292,11 @@ void TestFsaRoute::strictOptions() {
         {"--windows", "keys:"},   {"--windows", "keys:not-a-window"}, {"--variant", "both"}, {"--mock", "maybe"},
         {"--mock-script", "window_nope"}, {"--song-cap-usd", "0"}, {"--song-cap-usd", "1.0000001"},
         {"--rich-tools", "yes", "--variant", "plan_only"},
+        // MG-3518: a comparison needs the tool-use arm, is refused with the GEN route options, and the planted script
+        // exists only for comparison tests.
+        {"--comparison", "maybe"}, {"--comparison", "yes"}, {"--comparison", "yes", "--variant", "tool_use", "--tool-subset", "gen-t"},
+        {"--comparison", "yes", "--variant", "tool_use", "--guard-families-sha256", "aa"},
+        {"--variant", "tool_use", "--mock-script", "comparison_planted"},
     };
     for (const auto& b : bad) {
         const QString out = fresh("bad");
@@ -377,6 +383,87 @@ void TestFsaRoute::resumeIdentity() {
         bool noted = false;
         for (const auto& l : readLines(out2 + "/wire.jsonl")) noted = noted || l["event"].asString() == "uncertain_not_resent";
         QVERIFY(noted);
+    }
+}
+
+// MG-3518: a comparison run offers the writer the five read-only score readers only (every request), records it, drops the
+// tools-only check-draft sentence; a planted scoring tool fails every provider window before anything is sent; window
+// rows count attempts that stopped at the tool limit.
+void TestFsaRoute::comparison() {
+    const QStringList readers = {"score_summary", "score_sections", "score_notes", "score_harmony", "score_motifs"};
+    {  // window_tools under --comparison yes: one reader call then a valid answer per window.
+        const QString out = fresh("cmp");
+        mgrv::testing::recordRequests(true);
+        QCOMPARE(run(localMock(out, "tool_use", "window_tools", twoKeys()) +
+                     QStringList{"--repairs", "0", "--comparison", "yes", "--check-draft", "yes", "--rich-tools", "yes"}),
+                 0);
+        const auto names = mgrv::testing::recordedToolNames();
+        const auto reqs = mgrv::testing::recordedRequests();
+        mgrv::testing::recordRequests(false);
+        QCOMPARE(names.size(), std::size_t(4));
+        for (const auto& n : names) QCOMPARE(QString::fromStdString(n), readers.join(','));
+        for (const auto& r : reqs) {
+            QVERIFY(r.find("window_check_draft") == std::string::npos);
+            QVERIFY(r.find("Before answering: draft the window, check your draft against the rules above") != std::string::npos);
+        }
+        QVERIFY(reqs.at(1).find("tool_call score_summary") != std::string::npos);
+        const Json r = readJson(out + "/result.json");
+        QVERIFY(r["comparison"].asBool());
+        QStringList offered;
+        for (const auto& t : r["offered_tools"].asArray()) offered << QString::fromStdString(t.asString());
+        QCOMPARE(offered, readers);
+        QCOMPARE(mgrv::transportSpy().adapterSends, std::int64_t(4));
+        QCOMPARE(stageSum(r["report"], "quarantined") + stageSum(r["report"], "failed"), std::int64_t(0));
+        for (const auto& w : r["window_outcomes"].asArray()) QCOMPARE(w["stopped_at_tool_limit"].asInt(-1), std::int64_t(0));
+        QVERIFY(noTransport());
+    }
+    {  // The dry run builds the comparison set (smaller first request than the default tool-use set); nothing is sent.
+        auto first = [&](const QStringList& extra) {
+            const QString out = fresh("cmp-dry");
+            const QString spend = fresh("cmp-dry-spend.jsonl");
+            const int rc = run(QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--variant", "tool_use", "--windows",
+                                           oneKey(), "--out", out, "--spend-file", spend} + extra);
+            [&] { QCOMPARE(rc, 0); }();
+            [&] { QVERIFY(spyZero() && !QFileInfo::exists(spend)); }();
+            return readJson(out + "/dry-run.json")["cells"].asArray().front()["first_input_tokens"].asInt();
+        };
+        const std::int64_t plain = first({}), cmp = first({"--comparison", "yes"});
+        QVERIFY(cmp > 0 && cmp != plain);
+    }
+    {  // A run without --comparison records comparison false and keeps the MG-374 tools.
+        const QString out = fresh("nocmp");
+        mgrv::testing::recordRequests(true);
+        QCOMPARE(run(localMock(out, "tool_use", "window_tools", oneKey()) + QStringList{"--repairs", "0"}), 0);
+        const auto names = mgrv::testing::recordedToolNames();
+        mgrv::testing::recordRequests(false);
+        QVERIFY(!names.empty() && QString::fromStdString(names.front()).startsWith("evaluate_metrics"));
+        QVERIFY(!readJson(out + "/result.json")["comparison"].asBool(true));
+    }
+    {  // Planted scoring tool: nothing is sent, every provider window is refused before sending.
+        const QString out = fresh("cmp-planted");
+        run(localMock(out, "tool_use", "comparison_planted", twoKeys()) + QStringList{"--repairs", "1", "--comparison", "yes"});
+        QCOMPARE(mgrv::transportSpy().adapterSends, std::int64_t(0));
+        const Json r = readJson(out + "/result.json");
+        QVERIFY(r["comparison"].asBool());
+        QCOMPARE(QString::fromStdString(r["offered_tools"].asArray().back().asString()), QString("window_check_draft"));
+        int provider = 0;
+        for (const auto& w : r["window_outcomes"].asArray()) {
+            if (w["route"].asString() != "provider") continue;
+            ++provider;
+            QCOMPARE(QString::fromStdString(w["class"].asString()), QString("not_sent"));
+            QCOMPARE(w["tool_calls"].asInt(), std::int64_t(0));
+        }
+        QCOMPARE(provider, 2);
+        QCOMPARE(QString::fromStdString(r["generation"]["error"].asString()), QString("comparison.scoring_tool"));
+        QVERIFY(noTransport());
+    }
+    {  // window_loop: the attempt that ended at the loop bound is marked in its row.
+        const QString out = fresh("cmp-loop");
+        run(localMock(out, "tool_use", "window_loop", oneKey()) + QStringList{"--repairs", "0", "--comparison", "yes"});
+        const Json r = readJson(out + "/result.json");
+        std::int64_t marked = 0;
+        for (const auto& w : r["window_outcomes"].asArray()) marked += w["stopped_at_tool_limit"].asInt();
+        QCOMPARE(marked, std::int64_t(1));
     }
 }
 

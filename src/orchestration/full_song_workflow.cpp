@@ -492,6 +492,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                                                       : ai::runToolLoop(guarded, req, tools, options.toolLoop);
                                     toolCalls += lr.toolCallsExecuted;
                                     att.toolCalls = lr.toolCallsExecuted;
+                                    att.stoppedAtToolLimit = lr.limitReached || lr.failure.code == "cli.max_turns";  // MG-3518
                                     att.text = lr.text;
                                     if (!lr.ok) failed(lr.failure);
                                     if (!lr.ok) return Error{lr.failure.code, "the tool loop failed"};
